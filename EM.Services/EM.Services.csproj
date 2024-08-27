@@ -590,6 +590,7 @@
     <Compile Include="Controllers\DocumentEditorController.cs" />
     <Compile Include="Controllers\FieldLevelRestrictionFilteringController.cs" />
     <Compile Include="Controllers\FieldLevelRestrictionMaskingController.cs" />
+    <Compile Include="Controllers\LogiApiControllers\LogiAccountController.cs" />
     <Compile Include="Controllers\FileManagerController.cs" />
     <Compile Include="Controllers\CompanyContactController.cs" />
     <Compile Include="Controllers\ConnectorController.cs" />
@@ -599,6 +600,7 @@
     <Compile Include="Controllers\DocumentManagementController.cs" />
     <Compile Include="Controllers\FeatureFlagController.cs" />
     <Compile Include="Controllers\InvestorFirmsController.cs" />
+    <Compile Include="Controllers\LogiApiControllers\LogiGroupController.cs" />
     <Compile Include="Controllers\LongSharesController.cs" />
     <Compile Include="Controllers\EquityHolderAttributeMappingController.cs" />
     <Compile Include="Controllers\EquityHolderAttributeController.cs" />
@@ -742,6 +744,10 @@
     <ProjectReference Include="..\EM.Imports\EM.Imports.csproj">
       <Project>{b3d0148f-f35d-4a20-9c88-64721d80d7f8}</Project>
       <Name>EM.Imports</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\EM.LogiServices\EM.LogiServices.csproj">
+      <Project>{d1d10e47-fb23-440c-af73-1a3ecc53358a}</Project>
+      <Name>EM.LogiServices</Name>
     </ProjectReference>
     <ProjectReference Include="..\EM.NCalc\EM.NCalc.csproj">
       <Project>{f69f692e-5366-4e16-b8c1-4fdd06a4f2b3}</Project>

@@ -38,6 +38,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "EM.NCalc", "EM.NCalc\EM.NCa
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EM.View", "EM.View\EM.View.csproj", "{1FA5C269-BF27-4D38-860C-F6C7D63DB4C6}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EM.LogiServices", "EM.LogiServices\EM.LogiServices.csproj", "{D1D10E47-FB23-440C-AF73-1A3ECC53358A}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -123,6 +125,12 @@ Global
 		{1FA5C269-BF27-4D38-860C-F6C7D63DB4C6}.Deploy|Any CPU.Build.0 = Debug|Any CPU
 		{1FA5C269-BF27-4D38-860C-F6C7D63DB4C6}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{1FA5C269-BF27-4D38-860C-F6C7D63DB4C6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D1D10E47-FB23-440C-AF73-1A3ECC53358A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D1D10E47-FB23-440C-AF73-1A3ECC53358A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D1D10E47-FB23-440C-AF73-1A3ECC53358A}.Deploy|Any CPU.ActiveCfg = Debug|Any CPU
+		{D1D10E47-FB23-440C-AF73-1A3ECC53358A}.Deploy|Any CPU.Build.0 = Debug|Any CPU
+		{D1D10E47-FB23-440C-AF73-1A3ECC53358A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D1D10E47-FB23-440C-AF73-1A3ECC53358A}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

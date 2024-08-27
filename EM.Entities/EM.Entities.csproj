@@ -1350,6 +1350,7 @@
     <Compile Include="Repositories\ReportRestrictionRepository.cs" />
     <Compile Include="Repositories\RestrictionRepository.cs" />
     <Compile Include="Repositories\SandboxEmailRepository.cs" />
+    <Compile Include="Repositories\Logi\LogiUserRepository.cs" />
     <Compile Include="Repositories\Validation\AnalyticsValidationRepository.cs" />
     <Compile Include="Repositories\Validation\ConnectorValidationRepository.cs" />
     <Compile Include="Repositories\Validation\MaskEntitiesValidationRepository.cs" />
@@ -1456,6 +1457,10 @@
     <Compile Include="TokenStore\TOKEN_VALIDITY.cs" />
     <Compile Include="TokenStore\TOKEN_STORE.cs" />
     <Compile Include="Users\BS__EMS_USER_PASSWORDS.cs" />
+    <Compile Include="Users\Configurations\LOGI_EMS_ROLE_GROUP_MAPPING_Configuration.cs" />
+    <Compile Include="Users\Configurations\LOGI_EMS_USER_MAPPING_Configuration.cs" />
+    <Compile Include="Users\LOGI_EMS_ROLE_GROUP_MAPPING.cs" />
+    <Compile Include="Users\LOGI_EMS_USER_MAPPING.cs" />
     <Compile Include="Users\Configurations\BS__EMS_USER_PASSWORDS_Configuration.cs" />
     <Compile Include="Users\Configurations\EMS_CERTENT_INTERNAL_USER_Configuration.cs" />
     <Compile Include="Users\Configurations\EMS_SSO_FEDERATIONID_MAP_Configuration.cs" />

@@ -303,6 +303,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Accounting\Enums\PerformanceFlagType.cs" />
+    <Compile Include="Accounting\LockDowns\LockDown.cs" />
     <Compile Include="Accounting\PerformanceFactors\AnalyticsPerformanceFactor.cs" />
     <Compile Include="Accounting\PeriodsEndClose\PeriodEndClose.cs" />
     <Compile Include="Accounting\RechargeDetails\CountryRule.cs" />
@@ -350,7 +351,7 @@
     <Compile Include="EquityHolderAttribute\EquityHolderAttributeNameResult.cs" />
     <Compile Include="ESPP\Validation\ESPPElectionSettingsValidator.cs" />
     <Compile Include="Features\EnableRetirementEligibilityRuleFeature.cs" />
-	  <Compile Include="Features\LogiFeature.cs" />
+    <Compile Include="Features\LogiFeature.cs" />
     <Compile Include="Features\CustomImportFeature.cs" />
     <Compile Include="FieldLevelRestriction\FieldLevelRestrictionFilter.cs" />
     <Compile Include="FieldLevelRestriction\FieldLevelRestrictionFilterFiledValues.cs" />
@@ -384,8 +385,11 @@
     <Compile Include="Interfaces\Persistence\IEquityHolderAttributeRepository.cs" />
     <Compile Include="Interfaces\Persistence\IFieldLevelRestrictionFilterRepository.cs" />
     <Compile Include="Interfaces\Persistence\IFieldLevelRestrictionMaskingRepository.cs" />
+    <Compile Include="Interfaces\Logi\ILogiGroupService.cs" />
+    <Compile Include="Interfaces\Logi\ILogiAccountService.cs" />
     <Compile Include="Interfaces\Persistence\IFxRateRepository.cs" />
     <Compile Include="Interfaces\Persistence\ISandboxEmailRepository.cs" />
+    <Compile Include="Interfaces\Logi\ILogiUserRepository.cs" />
     <Compile Include="Interfaces\Results\ISaveResultGeneric.cs" />
     <Compile Include="Interfaces\Services\ICompanyPlanRuleService.cs" />
     <Compile Include="Interfaces\Validation\ICompanyRuleValidationRepository.cs" />
@@ -426,6 +430,8 @@
     <Compile Include="Securities\Validation\IsinValidator.cs" />
     <Compile Include="Services\EquityHolderAttributeMappingService.cs" />
     <Compile Include="Services\EquityHolderAttributeService.cs" />
+    <Compile Include="Services\Logi\LogiAccountService.cs" />
+    <Compile Include="Services\Logi\LogiGroupService.cs" />
     <Compile Include="Transactions\TaLetterLog.cs" />
     <Compile Include="Transactions\TaLetter.cs" />
     <Compile Include="Transactions\Validation\TaLetterFieldsValidator.cs" />
@@ -2194,6 +2200,10 @@
     <ProjectReference Include="..\EM.DTO\EM.DTO.csproj">
       <Project>{0cf25387-c625-418e-816d-6236fbc64a8b}</Project>
       <Name>EM.DTO</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\EM.LogiServices\EM.LogiServices.csproj">
+      <Project>{d1d10e47-fb23-440c-af73-1a3ecc53358a}</Project>
+      <Name>EM.LogiServices</Name>
     </ProjectReference>
     <ProjectReference Include="..\EM.Utilities\EM.Utilities.csproj">
       <Project>{794acfe2-fc1d-47d5-9def-04d3ab9564c9}</Project>

@@ -1,17 +1,17 @@
 ﻿namespace settings.utilities {
-    export interface IParticipantAttributeBase {
+    export interface IEquityHolderAttributeBase {
         name: string,
         description: string
     }
-    export interface IParticipantAttributeCreate extends IParticipantAttributeBase {
+    export interface IEquityHolderAttributeCreate extends IEquityHolderAttributeBase {
         isTracked: boolean,
         securityMatrixEnabled: boolean,
         disable: boolean
     }
-    export interface IParticipantAttributeUpdate extends IParticipantAttributeCreate {
+    export interface IEquityHolderAttributeUpdate extends IEquityHolderAttributeCreate {
         id: number
     }
-    export interface IParticipantAttributeGet extends IParticipantAttributeCreate {
+    export interface IEquityHolderAttributeGet extends IEquityHolderAttributeCreate {
         id: number,
         companyId: number,
         displayOrder: number,

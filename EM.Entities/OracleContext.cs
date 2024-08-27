@@ -273,6 +273,9 @@ namespace EM.Entities
         public DbSet<BS__EMS_USER_PASSWORDS> BS__EMS_USER_PASSWORDS { get; set; }
         public DbSet<EMS_CERTENT_INTERNAL_USER> EMS_CERTENT_INTERNAL_USERS { get; set; }
         public DbSet<EMS_VIEW_ROUTE_SECURITY> EMS_VIEW_ROUTE_SECURITY { get; set; }
+        public DbSet<LOGI_EMS_USER_MAPPING> LOGI_EMS_USER_MAPPING { get; set; }
+        public DbSet<LOGI_EMS_ROLE_GROUP_MAPPING> LOGI_EMS_ROLE_GROUP_MAPPING { get; set; }
+
         #endregion
 
         // menus
@@ -1091,6 +1094,9 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_VIEW_ROUTE_SECURITY_Configuration());
             modelBuilder.Configurations.Add(new EMS_EMPLOYEE_FORM_Configuration());
             modelBuilder.Configurations.Add(new EMS_EMPLOYEE_FORM_TO_ROLE_Configuration());
+            modelBuilder.Configurations.Add(new LOGI_EMS_USER_MAPPING_Configuration());
+            modelBuilder.Configurations.Add(new LOGI_EMS_ROLE_GROUP_MAPPING_Configuration());
+
             #endregion
 
             // menus

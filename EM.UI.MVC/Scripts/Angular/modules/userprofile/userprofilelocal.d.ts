@@ -80,6 +80,7 @@ interface UserProfileDTO {
     setFMVWithDBJob: boolean;
     enabledFeatures: UserProfileFeatures[];
     enableRetirementEligibilityRule: boolean;
+    maskingRestrictions: string[];
 }
 
 /** EM.DTO.Companies.BasicCompanyDTO */
