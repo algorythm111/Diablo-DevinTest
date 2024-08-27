@@ -1,14 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Configuration;
-using System.Data;
-using System.Data.Entity;
-using System.Linq;
-using System.Linq.Expressions;
-using System.Security.Cryptography;
-using System.Threading;
-using System.Threading.Tasks;
-using System.Web.UI.WebControls;
+﻿using EM.BusinessLogic.CapControls;
 using EM.BusinessLogic.Companies;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Enums;
@@ -31,6 +21,17 @@ using EM.Utilities.Helpers;
 using LinqKit;
 using NewRelic.Api.Agent;
 using Oracle.ManagedDataAccess.Client;
+using System;
+using System.Collections.Generic;
+using System.Configuration;
+using System.Data;
+using System.Data.Entity;
+using System.Linq;
+using System.Linq.Expressions;
+using System.Security.Cryptography;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Web.UI.WebControls;
 
 namespace EM.Entities.Repositories
 {
@@ -277,7 +278,7 @@ namespace EM.Entities.Repositories
 
         public async Task<UserProfileDTO> GetUserProfileInfoAsync(int userId, int roleId, int companyId, string suid, CancellationToken token = default)
         {
-            return await context.BS__EMS_USERS.AsNoTracking()
+            var dto =  await context.BS__EMS_USERS.AsNoTracking()
                 .Where(u => u.USERID == userId)
                 .Select(u => new UserProfileDTO
                 {
@@ -341,6 +342,69 @@ namespace EM.Entities.Repositories
                         .Max(x => (int)x.SHAREPRECISION)) ?? 0,
                 })
                 .FirstOrDefaultAsync(token);
+
+            // Adding Masking Restriction Settings
+            dto.MaskingRestrictions = new List<string>();
+
+            // Groups
+            var groups = context.EMS_EQUITYHOLDER_MASK_USER_MAPPING
+                        .Join(context.EMS_EQUITYHOLDER_MASK_ENTITY,
+                            mum => mum.MASKID,
+                            me => me.MASKID,
+                            (mum, me) => new { mum, me })
+                        .Where(x => x.me.COMPANYID == companyId && x.mum.USERID == userId)
+                        .Join(context.EMS_EQUITYHOLDER_MASK_GROUP_VALUE,
+                            x => x.mum.MASKID,
+                            fv => fv.MASKID,
+                            (x, fv) => new { x.mum, x.me, fv })
+                        .Join(context.EMS_EQUITYHOLDER_MASK_GROUP,
+                            x => x.fv.GROUPID,
+                            f => f.GROUPID,
+                            (x, f) => "g_" + f.NAME)
+                        .Distinct()
+                        .ToList();
+            dto.MaskingRestrictions.AddRange(groups);
+
+            // Fields
+            var fields = context.EMS_EQUITYHOLDER_MASK_USER_MAPPING
+                        .Join(context.EMS_EQUITYHOLDER_MASK_ENTITY,
+                            mum => mum.MASKID,
+                            me => me.MASKID,
+                            (mum, me) => new { mum, me })
+                        .Where(x => x.me.COMPANYID == companyId && x.mum.USERID == userId)
+                        .Join(context.EMS_EQUITYHOLDER_MASK_FIELD_VALUE,
+                            x => x.mum.MASKID,
+                            fv => fv.MASKID,
+                            (x, fv) => new { x.mum, x.me, fv })
+                        .Join(context.EMS_EQUITYHOLDER_MASK_FIELD,
+                            x => x.fv.FIELDID,
+                            f => f.FIELDID,
+                            (x, f) => "f_" + f.DISPLAYNAME)
+                        .Distinct()
+                        .ToList();
+            dto.MaskingRestrictions.AddRange(fields);
+
+
+            // Equityholder Attributes
+            var equityHolderAttributes = context.EMS_EQUITYHOLDER_MASK_USER_MAPPING
+                        .Join(context.EMS_EQUITYHOLDER_MASK_ENTITY,
+                            mum => mum.MASKID,
+                            me => me.MASKID,
+                            (mum, me) => new { mum, me })
+                        .Where(x => x.me.COMPANYID == companyId && x.mum.USERID == userId)
+                        .Join(context.EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE,
+                            x => x.mum.MASKID,
+                            fv => fv.MASKID,
+                            (x, fv) => new { x.mum, x.me, fv })
+                        .Join(context.EMS_EQUITYHOLDER_ATTRIBUTE,
+                            x => x.fv.EQUITYHOLDERATTRIBUTEID,
+                            f => f.ID,
+                            (x, f) => "pa_" + f.ATTRIBUTENAME)
+                        .Distinct()
+                        .ToList();
+            dto.MaskingRestrictions.AddRange(equityHolderAttributes);
+
+            return dto;
         }
 
         [Transaction]

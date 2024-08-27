@@ -430,10 +430,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			{
 				servicesString += serviceName + "; ";
 			}
-			if (!String.IsNullOrEmpty(servicesString))
-			{
-				servicesString.Substring(0, servicesString.Length - 3);
-			}
+			
 			return servicesString;
 		}
 

@@ -1,0 +1,109 @@
+﻿using EM.BusinessLogic.Interfaces.Logi;
+using EM.DTO.Logi;
+using EM.Entities.Users;
+using NewRelic.Api.Agent;
+using System;
+using System.Data;
+using System.Data.Entity;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace EM.Entities.Repositories.Logi
+{
+    /// <summary>
+    /// Logi Used for accessing "user" things, such as security level.
+    /// </summary>
+    public class LogiUserRepository : SessionInfoRepository, ILogiUserRepository
+    {
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<LogiUserRepository>();
+        private const string ERROR_MESSAGE = "Error during updating logi symphony user mapping on EM database.";
+
+        public LogiUserRepository(IOracleContext databaseContext) : base(databaseContext)
+        {
+
+        }
+
+        /// <summary>
+        /// Get Logi Account Id
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <returns></returns>
+        [Transaction]
+        public async Task<Guid> GetLogiAccountId(int userId)
+        {
+            var result =
+                await context.LOGI_EMS_USER_MAPPING
+                    .Where(x => x.UserId == userId)
+                    .Select(x => x.LogiAccountId)
+                    .FirstOrDefaultAsync();
+            return result;
+        }
+
+        /// <summary>
+        /// Get Name and Email of User
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <returns></returns>
+        [Transaction]
+        public LogiUserDetailDTO GetNameAndEmailOfUser(int userId)
+        {
+            var userDetails = new LogiUserDetailDTO();
+            var userResponse = context.BS__EMS_USERS.Where(usr => usr.USERID == userId)
+                               .Join(context.BS__EMS_CONTACT_INFO, user => user.CONTACTINFOID,
+                                   contact => contact.CONTACTINFOID, (user, contact) => new
+                                   {
+                                       FirstName = contact.FIRSTNAME,
+                                       LastName = contact.LASTNAME,
+                                       EmailAddress = contact.EMAILADDRESS
+                                   }).FirstOrDefault();
+            if (userResponse != null)
+            {
+                userDetails.DisplayName = $"{userResponse.FirstName} {userResponse.LastName}";
+                userDetails.EmailAddress = userResponse.EmailAddress;
+            }
+            return userDetails;
+        }
+
+        /// <summary>
+        /// Update Logi User Mapping
+        /// </summary>
+        /// <param name="logiUser"></param>
+        /// <param name="loggedInUserId"></param>
+        [Transaction]
+        public bool UpdateLogiUserMapping(LogiUserMappingDto logiUser, int loggedInUserId)
+        {
+            var user = context.LOGI_EMS_USER_MAPPING
+                    .Where(x => x.UserId == logiUser.UserId &&
+                    x.LogiAccountId == logiUser.LogiAccountId)
+                    .FirstOrDefaultAsync().Result;
+            //If user exist then just update logi Account Id else create
+            if (user != null)
+            {
+                user.LogiAccountId = logiUser.LogiAccountId;
+            }
+            else
+            {
+                var logiUserMapping = new LOGI_EMS_USER_MAPPING
+                {
+                    UserId = logiUser.UserId,
+                    LogiAccountId = logiUser.LogiAccountId,
+                    LogiAccountName = logiUser.LogiAccountName,
+                    LastModDateTime = DateTime.Now,
+                    LastModUserId = loggedInUserId
+                };
+                context.LOGI_EMS_USER_MAPPING.Add(logiUserMapping);
+            }
+            try
+            {
+                context.SaveChanges();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, ERROR_MESSAGE);
+                return false;
+            }
+        }
+
+    }
+}

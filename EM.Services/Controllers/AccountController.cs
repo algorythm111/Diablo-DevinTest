@@ -1000,6 +1000,7 @@ namespace EM.Services.Controllers
             dto.CapTableAnalyticsEnabled &= features.Contains(FeatureCode.EnableCapTableAnalytics);
             dto.UtxEnabled = features.Contains(FeatureCode.UniversalTransactionInterface);
             dto.FasOrIrsfExpenseRewrite = features.Contains(FeatureCode.FAS_IFRS_EXPENSE_REWRITE);
+            dto.EnableRetirementEligibilityRule = features.Contains(FeatureCode.EnableRetirementEligibilityRule);
 
             dto.ShowPIU = features.Contains(FeatureCode.ProfitInterestUnits) && _schemaPropertiesRepository
                 .GetSchemaPropertyValueByName("ENABLE_PRIVATE_MARKET")

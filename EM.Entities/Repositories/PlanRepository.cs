@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using EM.BusinessLogic.Awards;
+﻿using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
@@ -21,6 +17,10 @@ using EM.Utilities.Extensions;
 using LinqKit;
 using NewRelic.Api.Agent;
 using Oracle.ManagedDataAccess.Client;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
 
 namespace EM.Entities.Repositories
 {
@@ -100,7 +100,7 @@ namespace EM.Entities.Repositories
             // Do we need to union this with proposed plans?
 
             return context.BS__EMS_STOCK_OPTION_PLANS.AsExpandable()
-                .FirstOrDefault(x => x.BS__EMS_SECURITIES.COMPANYID == companyId 
+                .FirstOrDefault(x => x.BS__EMS_SECURITIES.COMPANYID == companyId
                     && x.STOCKOPTIONPLANID == planId)?.BS__EMS_SECURITIES?.STOCKEXCHANGECURRENCY;
         }
 
@@ -1233,6 +1233,7 @@ namespace EM.Entities.Repositories
                 entity.ACCELERATIONPERCENT = plan.AccelerationPercent;
                 entity.ENABLEPIU = plan.EnablePiu ? "Y" : "N";
                 entity.PLANCURRENCY = plan.PlanCurrency;
+                entity.LASTMODDATETIME = DateTime.Now;
 
                 // vesting rounding rules have special handling
                 var vestingRule =

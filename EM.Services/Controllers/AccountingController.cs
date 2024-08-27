@@ -1,41 +1,40 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Configuration;
-using System.Linq;
-using System.Linq.Expressions;
-using System.Net;
-using System.Net.Http;
-using System.Web.Http;
-using System.Web.Http.Description;
-using AutoMapper;
-using EM.BusinessLogic.Accounting;
+﻿using AutoMapper;
 using EM.BusinessLogic.Accounting.PerformanceFactors;
+using EM.BusinessLogic.Accounting.PeriodsEndClose;
 using EM.BusinessLogic.Accounting.RechargeDetails;
 using EM.BusinessLogic.Accounting.ValuationAssumptions;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Taxes;
 using EM.DTO;
 using EM.DTO.Accounting;
 using EM.DTO.Accounting.PerformanceFactors;
+using EM.DTO.Accounting.PeriodsEndClose;
+using EM.DTO.Accounting.RechargeDetails;
 using EM.DTO.Accounting.ValuationAssumptions;
+using EM.DTO.Common;
 using EM.DTO.Taxes;
-using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Services.Helpers;
-using EM.BusinessLogic.Interfaces.Validation;
-using EM.DTO.Accounting.RechargeDetails;
-using EM.DTO.Common;
 using EM.Utilities.Extensions;
-using Newtonsoft.Json;
 using NewRelic.Api.Agent;
+using Newtonsoft.Json;
+using System;
+using System.Collections.Generic;
+using System.Configuration;
+using System.Net;
+using System.Net.Http;
+using System.Web.Http;
+using System.Web.Http.Description;
+using EM.DTO.Accounting.LockDowns;
 
 namespace EM.Services.Controllers
 {
     /// <summary>
     /// Operates on objects/setting under accounting.
     /// </summary>
-    
+
     [RoutePrefix("accounting")]
     public class AccountingController : BaseController
     {
@@ -2105,6 +2104,122 @@ namespace EM.Services.Controllers
         {
             var result = _accountingRepository.DeleteCountryRule(id);
             return Request.CreateResponse(!result.Successful ? HttpStatusCode.BadRequest : HttpStatusCode.OK, result);
+        }
+
+        #endregion
+
+        #region Period End Close (snapshot)
+
+        [HttpGet]
+        [Route("PeriodEndClose")]
+        [ResponseType(typeof(MetaData<List<PeriodEndCloseDto>>))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetPeriodEndCloseList()
+        {
+            var boList = _accountingRepository.GetPeriodEndCloseList(SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<PeriodEndCloseDto>>(boList);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        [HttpGet]
+        [Route("PrevPeriodEndClose/{fiscalPeriodId}")]
+        [ResponseType(typeof(MetaData<List<PeriodEndCloseDto>>))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetPrevPeriodEndCloseList(int fiscalPeriodId)
+        {
+            var boList = _accountingRepository.GetPrevPeriodEndCloseList(fiscalPeriodId, SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<PeriodEndCloseDto>>(boList);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        [HttpPost]
+        [Route("PeriodEndClose")]
+        [ResponseType(typeof(int))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage CreatePeriodEndClose(PeriodEndCloseDto periodEndCloseDto)
+        {
+            PeriodEndClose periodEndClose;
+            try
+            {
+                periodEndClose = Mapper.Map<PeriodEndClose>(periodEndCloseDto);
+            }
+            catch (Exception ex)
+            {
+                log.Error(ex, "Unable to map to fiscal period from dto");
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Unexpected error while trying to save fiscal period.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+
+            periodEndClose.CompanyId = SessionVars.CompanyID;
+            periodEndClose.CreatedBy = SessionVars.LoginID;
+            var result = periodEndClose.Save(_accountingRepository, periodEndCloseDto.FiscalPeriodId);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+
+            return Request.CreateResponse(HttpStatusCode.OK, result);
+        }
+
+        [HttpPut]
+        [Route("PeriodEndClose/{id}")]
+        [ResponseType(typeof(int))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage ReportPeriodEndClose(int id)
+        {
+            var bo = _accountingRepository.GetPeriodEndCloseOrDefault(id);
+            if (bo == null)
+            {
+                return Request.CreateResponse(HttpStatusCode.NotFound, id);
+            }
+
+            var result = bo.SetAsReported(_accountingRepository);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+
+            return Request.CreateResponse(HttpStatusCode.OK, result);
+        }
+
+        [HttpDelete]
+        [Route("PeriodEndClose/{id}")]
+        [ResponseType(typeof(int))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage InactivatePeriodEndClose(int id)
+        {
+            var bo = _accountingRepository.GetPeriodEndCloseOrDefault(id);
+            if (bo == null)
+            {
+                return Request.CreateResponse(HttpStatusCode.NotFound, id);
+            }
+
+            var result = bo.SetAsInactive(_accountingRepository);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+
+            return Request.CreateResponse(HttpStatusCode.OK, result);
+        }
+
+        #endregion
+
+        #region LOCKDOWN
+
+        [HttpGet]
+        [Route("LockDown/{periodEndCloseId}")]
+        [ResponseType(typeof(MetaData<List<LockDownDto>>))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetLockDownList(int periodEndCloseId)
+        {
+            var boList = _accountingRepository.GetLockDownList(periodEndCloseId, SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<LockDownDto>>(boList);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
         }
 
         #endregion

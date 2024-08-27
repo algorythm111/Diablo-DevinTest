@@ -1,10 +1,11 @@
 ﻿<div class="row">
-    <div class="col-sm-12 {{::vm.customClass}}">
+    <div class="col-sm-12 {{::vm.customClass}}" style="overflow:hidden;white-space:nowrap;text-overflow:ellipsis"
+         >
         <label class="control-label btn btn-secondary btn-file">
             Choose File
             <input class="hide" type="file" id="file-upload" bind-file ng-model="vm.fileBuffer"/>
         </label>
         <span class="input-sm no-padding-left" ng-show="!vm.loadedFile">{{vm.fileMessage}}</span>
-        <span class="input-sm no-padding-left" ng-show="vm.loadedFile">{{vm.fileBuffer.name}}</span>
+        <span class="input-sm no-padding-left" ng-show="vm.loadedFile" title="{{vm.fileBuffer.name}}">{{vm.fileBuffer.name}}</span>
     </div>
 </div>
