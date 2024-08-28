@@ -12,6 +12,10 @@ namespace EM.Entities.Users
 
         public Guid LogiGroupId { get; set; }
 
+        public string LogiGroupName { get; set; }
+
+        public decimal SecurityLevel { get; set; }
+
         public DateTime? LastModDateTime { get; set; }
 
         public decimal? LastModUserId { get; set; }

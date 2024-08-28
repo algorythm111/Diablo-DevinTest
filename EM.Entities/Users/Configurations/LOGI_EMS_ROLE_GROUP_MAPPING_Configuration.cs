@@ -9,6 +9,8 @@ namespace EM.Entities.Users.Configurations
         private const string Id = "ID";
         private const string RoleId = "ROLEID";
         private const string LogiGroupId = "LOGIGROUPID";
+        private const string LogiGroupName = "LOGIGROUPNAME";
+        private const string SecurityLevel = "SECURITYLEVEL";
         private const string LastModDateTime = "LASTMODDATETIME";
         private const string LastModUserId = "LASTMODUSERID";
         private const string UniqueRoleGroupConstraintName = "LOGI_EMS_ROLE_GROUP_MAPPING_ROLE_LOGI_GROUP_UK";
@@ -31,6 +33,13 @@ namespace EM.Entities.Users.Configurations
             Property(v => v.LogiGroupId)
              .HasColumnName(LogiGroupId)
              .IsRequired();
+            Property(v => v.LogiGroupName)
+            .HasColumnName(LogiGroupName)
+            .IsRequired();
+            Property(e => e.SecurityLevel)
+                .HasColumnName(SecurityLevel)
+               .HasPrecision(38, 0)
+               .IsRequired();
             Property(v => v.LastModDateTime)
                 .HasColumnName(LastModDateTime)
                 .IsRequired();
