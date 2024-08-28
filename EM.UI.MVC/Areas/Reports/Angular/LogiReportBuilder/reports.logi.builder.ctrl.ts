@@ -11,7 +11,7 @@
         let promise = reportSvc.getCustomizeLogiReport(reportSvc.reportCode);
         promise.then(function (response) {
             reportSvc.isInitialized.initialized = true;
-            listenLogiReport(response.logonToken, response.companyId, response.logiManagedUrl);
+            listenLogiReport(response.logonToken, response.companyId, response.logiBaseUrl);
         });
         promise.catch(function (error) {
             if (angular.isDefined(error.data)) {
@@ -20,14 +20,14 @@
         });
         
         document.addEventListener("DOMContentLoaded", function (event) { });
-        function listenLogiReport(logonToken, companyId, logiManagedUrl) {
+        function listenLogiReport(logonToken, companyId, logiBaseUrl) {
             let parmaters = [];
             if (isNullAndUndefined(companyId) == "N") {
                 parmaters.push(new dundas.embed.ParameterValue("CompanyId", companyId));
             }
 
             let embedOptions = {
-                dundasBIUrl: logiManagedUrl,
+                dundasBIUrl: logiBaseUrl + "/managed",
                 controllerType: dundas.embed.ControllerType.DASHBOARD,
                 fileSystemId: null,
                 logonTokenId: logonToken,
