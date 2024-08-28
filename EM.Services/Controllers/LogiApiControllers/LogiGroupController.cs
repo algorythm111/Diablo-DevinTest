@@ -79,7 +79,7 @@ namespace EM.Services.Controllers.LogiApiControllers
         [Route("")]
         [Transaction(Web = true)]
         // POST: api/LogiGroup
-        public async Task<HttpResponseMessage> Put([FromBody]LogiGroupDataPutDto value)
+        public async Task<HttpResponseMessage> Put([FromBody] LogiGroupDataPutDto value)
         {
             var result = await _logiGroupService.UpdateGroup(value);
             return Request.CreateResponse(result);
@@ -99,7 +99,7 @@ namespace EM.Services.Controllers.LogiApiControllers
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> SyncRoleToGroupAsync()
         {
-            var result = await _logiGroupService.SyncRoleToGroupAsync();
+            var result = await _logiGroupService.SyncRoleToGroupAsync(SessionVars.UserID);
             return CreateResponseFromResult(result);
         }
     }

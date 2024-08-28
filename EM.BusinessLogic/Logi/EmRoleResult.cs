@@ -2,7 +2,7 @@
 {
     public class EmRoleResult
     {
-        public long RoleId { get; set; }
+        public decimal RoleId { get; set; }
         public string RoleName { get; set; }
     }
 }

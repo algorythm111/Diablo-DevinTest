@@ -59,7 +59,35 @@ namespace EM.Entities.Repositories.Logi
 
         /// <inheritdoc cref="ILogiGroupRepository.SaveLogiGroupsAsync"/>
         [Transaction]
-        public async Task<ISaveResult> SaveLogiGroupsAsync(IEnumerable<LogiGroupToCreate> logiGroups, int userId)
+        public async Task<ISaveResult> SaveLogiGroupsAsync(IEnumerable<LogiGroupDbOperation> logiGroups, int userId)
+        {
+            var systemDate = DateTime.Now;
+
+            var logiGroupToCreate = logiGroups.Where(c => c.Type == LogiGroupOperationType.Create)
+                                              .Select(s => new Users.LOGI_EMS_ROLE_GROUP_MAPPING
+                                              {
+                                                  RoleId = s.RoleId,
+                                                  LogiGroupId = s.GroupId,
+                                                  LastModUserId = userId,
+                                                  LastModDateTime = systemDate
+                                              });
+
+            var deletedLogiGroups = logiGroups.Where(c => c.Type == LogiGroupOperationType.Delete);
+            var logiGroupToDelete = context.LOGI_EMS_ROLE_GROUP_MAPPING.Where(c => deletedLogiGroups.Select(s => s.RoleId).Contains(c.RoleId)
+                                                                && deletedLogiGroups.Select(s => s.GroupId).Contains(c.LogiGroupId));
+
+            var query = logiGroupToDelete.ToString();
+
+            context.LOGI_EMS_ROLE_GROUP_MAPPING.AddRange(logiGroupToCreate);
+            context.LOGI_EMS_ROLE_GROUP_MAPPING.RemoveRange(logiGroupToDelete);
+            var rc = await context.SaveChangesAsync();
+
+            return new SaveResult(rc);
+        }
+
+        /// <inheritdoc cref="ILogiGroupRepository.DeleteLogiGroupsAsync"/>
+        [Transaction]
+        public async Task<ISaveResult> DeleteLogiGroupsAsync(IEnumerable<LogiGroupDbOperation> logiGroups, int userId)
         {
             var systemDate = DateTime.Now;
             var createdIds = new List<int>();
@@ -82,7 +110,7 @@ namespace EM.Entities.Repositories.Logi
         /// <param name="logiGroup"></param>
         /// <returns>LOGI_EMS_ROLE_GROUP_MAPPING</returns>
         [Trace]
-        private static LOGI_EMS_ROLE_GROUP_MAPPING LogiGroupEntityToCreate(int userId, DateTime systemDate, LogiGroupToCreate logiGroup)
+        private static LOGI_EMS_ROLE_GROUP_MAPPING LogiGroupEntityToCreate(int userId, DateTime systemDate, LogiGroupDbOperation logiGroup)
         {
             return new Users.LOGI_EMS_ROLE_GROUP_MAPPING
             {

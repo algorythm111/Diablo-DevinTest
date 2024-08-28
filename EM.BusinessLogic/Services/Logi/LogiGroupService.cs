@@ -45,34 +45,10 @@ namespace EM.BusinessLogic.Services.Logi
             var allActiveStandardRoles = await _logiGroupRepo.GetAllActiveStandardRoleAsync();
             var allLogiGroups = await _logiGroupRepo.GetAllLogiGroupAsync();
 
-            var allEmRoles = allActiveStandardRoles.Select(s => s.RoleId);
-            var logiGroupToDelete = allLogiGroups.Where(c => !allEmRoles.Contains(c.RoleId));
-            foreach (var logiGroup in logiGroupToDelete)
-            {
+            var logiGroupToPersist = new List<LogiGroupDbOperation>();
+            await CreateLogiGroupAsync(allActiveStandardRoles, allLogiGroups, logiGroupToPersist);
+            await DeleteLogiGroupAsync(allActiveStandardRoles, allLogiGroups, logiGroupToPersist);
 
-            }
-
-            ISaveResult response = await CreateLogiGroup(userId, allActiveStandardRoles, allLogiGroups);
-            return response;
-        }
-
-        private async Task<ISaveResult> CreateLogiGroup(int userId, IList<EmRoleResult> allActiveStandardRoles, IList<LogiGroupResult> allLogiGroups)
-        {
-            var alreadyCreatedLogiGroups = allLogiGroups.Select(s => s.RoleId).Distinct();
-            var logiGroupToPersist = new List<LogiGroupToCreate>();
-            var logiGroupToCreate = allActiveStandardRoles.Where(c => !alreadyCreatedLogiGroups.Contains(c.RoleId));
-            foreach (var logiGroup in logiGroupToCreate)
-            {
-                var createdGroupResponse = await _logiGroupService.CreateGroup(new LogiGroupDataPostDTO());
-                if (createdGroupResponse?.IsSuccess ?? false)
-                {
-                    logiGroupToPersist.Add(new LogiGroupToCreate
-                    {
-                        RoleId = logiGroup.RoleId,
-                        GroupId = Guid.NewGuid()
-                    });
-                }
-            }
             var response = await _logiGroupRepo.SaveLogiGroupsAsync(logiGroupToPersist, userId);
             return response;
         }
@@ -95,6 +71,76 @@ namespace EM.BusinessLogic.Services.Logi
         public async Task<LogiAPIResponseDTO<LogiGroupDataPutDto>> UpdateGroup(LogiGroupDataPutDto data)
         {
             return await this._logiGroupService.UpdateGroup(data);
+        }
+
+        /// <summary>
+        /// Delete group(s) from LOGI when role is deleted from EM
+        /// </summary>
+        /// <param name="allActiveStandardRoles"></param>
+        /// <param name="allLogiGroups"></param>
+        /// <param name="logiGroupToPersist"></param>
+        /// <returns>IList<LogiGroupDbOperation></returns>
+        [Trace]
+        private async Task<IList<LogiGroupDbOperation>> DeleteLogiGroupAsync(IList<EmRoleResult> allActiveStandardRoles, IList<LogiGroupResult> allLogiGroups, IList<LogiGroupDbOperation> logiGroupToPersist)
+        {
+            var allEmRoles = allActiveStandardRoles.Select(s => s.RoleId);
+            var logiGroupToDelete = allLogiGroups.Where(c => !allEmRoles.Contains(c.RoleId));
+
+            foreach (var logiGroup in logiGroupToDelete)
+            {
+                var deletedGroupResponse = await _logiGroupService.DeleteGroup(logiGroup.GroupId.ToString());
+                if (deletedGroupResponse?.IsSuccess ?? false)
+                {
+                    logiGroupToPersist.Add(new LogiGroupDbOperation
+                    {
+                        RoleId = logiGroup.RoleId,
+                        GroupId = logiGroup.GroupId,
+                        Type = LogiGroupOperationType.Delete
+                    });
+                }
+            }
+            return logiGroupToPersist;
+        }
+
+        /// <summary>
+        /// Create group(s) in LOGI for EM role(s)
+        /// </summary>
+        /// <param name="allActiveStandardRoles"></param>
+        /// <param name="allLogiGroups"></param>
+        /// <param name="logiGroupToPersist"></param>
+        /// <returns></returns>
+        [Trace]
+        private async Task<IList<LogiGroupDbOperation>> CreateLogiGroupAsync(IList<EmRoleResult> allActiveStandardRoles, IList<LogiGroupResult> allLogiGroups, IList<LogiGroupDbOperation> logiGroupToPersist)
+        {
+            var alreadyCreatedLogiGroups = allLogiGroups.Select(s => s.RoleId).Distinct();
+            var logiGroupToCreate = allActiveStandardRoles.Where(c => !alreadyCreatedLogiGroups.Contains(c.RoleId));
+
+            foreach (var logiGroup in logiGroupToCreate)
+            {
+                var createdGroupResponse = await _logiGroupService.CreateGroup(new LogiGroupDataPostDTO());
+                var createdReadonlyGroupResponse = await _logiGroupService.CreateGroup(new LogiGroupDataPostDTO());
+                if (createdGroupResponse?.IsSuccess ?? false)
+                {
+                    logiGroupToPersist.Add(new LogiGroupDbOperation
+                    {
+                        RoleId = logiGroup.RoleId,
+                        GroupId = Guid.NewGuid(),
+                        GroupName = string.Empty,
+                        SecurityMatrix = 1
+                    });
+                }
+                if (createdReadonlyGroupResponse?.IsSuccess ?? false)
+                {
+                    logiGroupToPersist.Add(new LogiGroupDbOperation
+                    {
+                        RoleId = logiGroup.RoleId,
+                        GroupId = Guid.NewGuid(),
+                        GroupName = string.Empty,
+                        SecurityMatrix = 1
+                    });
+                }
+            }
+            return logiGroupToPersist;
         }
     }
 }

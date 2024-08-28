@@ -1,7 +1,10 @@
-﻿namespace EM.BusinessLogic.Logi
-{
-    public class LogiGroupResult : LogiGroupToCreate
-    {
+﻿using System;
 
+namespace EM.BusinessLogic.Logi
+{
+    public class LogiGroupResult
+    {
+        public decimal RoleId { get; set; }
+        public Guid GroupId { get; set; }
     }
 }

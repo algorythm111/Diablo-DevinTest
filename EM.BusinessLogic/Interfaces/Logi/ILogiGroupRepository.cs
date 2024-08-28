@@ -28,6 +28,6 @@ namespace EM.BusinessLogic.Interfaces.Logi
         /// <param name="logiGroups"></param>
         /// <param name="userId"></param>
         /// <returns>ISaveResult</returns>
-        Task<ISaveResult> SaveLogiGroupsAsync(IEnumerable<LogiGroupToCreate> logiGroups, int userId);
+        Task<ISaveResult> SaveLogiGroupsAsync(IEnumerable<LogiGroupDbOperation> logiGroups, int userId);
     }
 }

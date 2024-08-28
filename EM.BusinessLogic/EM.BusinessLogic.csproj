@@ -423,7 +423,7 @@
     <Compile Include="EquityHolderAttribute\Validation\EquityHolderAttributeCreateValidator.cs" />
     <Compile Include="Logi\EmRoleResult.cs" />
     <Compile Include="Logi\LogiGroupResult.cs" />
-    <Compile Include="Logi\LogiGroupToCreate.cs" />
+    <Compile Include="Logi\LogiGroupDbOperation.cs" />
     <Compile Include="ReportRestriction\ReportRestrictionCategoriesToUpdate.cs" />
     <Compile Include="ReportRestriction\ReportRestrictionCategory.cs" />
     <Compile Include="ReportRestriction\ReportRestrictionResult.cs" />
