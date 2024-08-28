@@ -1,5 +1,5 @@
 (() => {
-    document.addEventListener("DOMContentLoaded", (event) => {
+    document.addEventListener('DOMContentLoaded', (event) => {
         const openerWindow = window.opener as Window;
         const h = new URLSearchParams(window.location.search)?.get('h');
         let constructObj = h && openerWindow?.constructObjs && openerWindow.constructObjs[h] as EditDocumentConstructObj;
@@ -22,10 +22,10 @@
                 }
                 delete constructObj.errors;
             }
-            sessionStorage.setItem("de-constructObj", JSON.stringify(constructObj));
+            sessionStorage.setItem('de-constructObj', JSON.stringify(constructObj));
             delete openerWindow.constructObjs[h];
         } else {
-            const json = sessionStorage.getItem("de-constructObj");
+            const json = sessionStorage.getItem('de-constructObj');
             if (json) {
                 constructObj = JSON.parse(json);
             } else if (openerWindow) {
@@ -43,23 +43,23 @@
 
         const toolbarItems/*: CustomToolbarItemModel*/ = [
             {
-                prefixIcon: "e-de-ctnr-upload",
-                tooltipText: "Save the document and return to the main window (Ctrl+S)",
-                text: "Save & Close",
-                id: "SaveAndClose",
+                prefixIcon: 'e-de-ctnr-upload',
+                tooltipText: 'Save the document and return to the main window (Ctrl+S)',
+                text: 'Save & Close',
+                id: 'SaveAndClose',
                 disabled: true,
                 visible: !!openerWindow,
             }, {
-                prefixIcon: "e-de-ctnr-download",
-                tooltipText: "Download the document",
-                text: "Download",
-                id: "Download",
+                prefixIcon: 'e-de-ctnr-download',
+                tooltipText: 'Download the document',
+                text: 'Download',
+                id: 'Download',
                 disabled: false,
             }, {
-                prefixIcon: "e-de-ctnr-print",
-                tooltipText: "Print the document (Ctrl+P)",
-                text: "Print",
-                id: "Print",
+                prefixIcon: 'e-de-ctnr-print',
+                tooltipText: 'Print the document (Ctrl+P)',
+                text: 'Print',
+                id: 'Print',
                 disabled: false,
             },
             'Open',
@@ -68,20 +68,22 @@
             'Redo',
             'Separator',
             {
-                prefixIcon: "e-rename-3",
-                tooltipText: "Insert Merge Field (Ctrl+F9)",
-                text: "Merge Field",
-                id: "InsertTag",
+                prefixIcon: 'e-rename-3',
+                tooltipText: 'Insert Merge Field (Ctrl+F9)',
+                text: 'Merge Field',
+                id: 'InsertEditField',
                 disabled: isReadOnly,
                 visible: !!mergeFields,
+                width: 78,
             },
             {
-                prefixIcon: "e-conditional-formatting",
-                tooltipText: "Edit Merge Field (Ctrl+F9)",
-                text: "Merge Field",
-                id: "InsertTag",
+                prefixIcon: 'e-conditional-formatting',
+                tooltipText: 'Edit Field (Ctrl+F9)',
+                text: 'Edit Field',
+                id: 'InsertEditField',
                 disabled: isReadOnly,
                 visible: false,
+                width: 78,
             },
             'Image',
             'Table',
@@ -129,7 +131,7 @@
                 case 'Download':
                     download();
                     break;
-                case 'InsertTag':
+                case 'InsertEditField':
                     openMergeFieldDialog();
                     break;
             }
@@ -181,7 +183,8 @@
 
                     const fieldInfo = args.source.documentEditor.selection.getFieldInfo();
                     if (fieldInfo) {
-                        if (getFieldResult(getFieldName(fieldInfo.code)) !== fieldInfo.result) {
+                        const fieldName = getFieldName(fieldInfo.code);
+                        if (fieldName && getFieldResult(fieldName) !== fieldInfo.result) {
                             if (!fieldEditToast || fieldEditToast.isDestroyed) {
                                 fieldEditToast = ej.notifications.ToastUtility.show({
                                     title: 'Caution!',
@@ -311,8 +314,8 @@
         let comboBoxObj;
         let checkboxObj;
         const dialogObj/*: Dialog*/ = new ej.popups.Dialog({
-            header: 'Merge Field',
-            content: document.getElementById("mergeTagDialogContent"),
+            header: 'Insert Merge Field',
+            content: document.getElementById('mergeTagDialogContent'),
             showCloseIcon: true,
             allowDragging: true,
             visible: false,
@@ -346,8 +349,8 @@
                 checkboxObj = new ej.buttons.CheckBox({
                     label: 'Use advanced merge fields for custom formatting',
                     enablePersistence: true,
-                    change: (e) => {
-                        comboBoxObj.dataSource = getMergeFieldsComboBoxDataSource(e.checked);
+                    change: (args) => {
+                        comboBoxObj.dataSource = getMergeFieldsComboBoxDataSource(args.checked);
                         comboBoxObj.dataBind();
                     },
                 });
@@ -361,9 +364,9 @@
                     filterType: 'Contains',
                     noRecordsTemplate: '',
                     placeholder: 'Type or select a merge field&hellip;',
-                    change: () => {
+                    change: (args) => {
                         const btn = dialogObj.getButtons(0);
-                        const val = comboBoxObj.value;
+                        const val = args.value;
                         if (btn) btn.disabled = !val || val.trim() === '' || /\s/g.test(val.trim());
                     },
                     filtering: e => {
@@ -391,7 +394,7 @@
         // Init the 'Edit Merge Field' dialog.
         let editFieldObj;
         const editFieldDialogObj/*: Dialog*/ = new ej.popups.Dialog({
-            header: 'Edit Merge Field',
+            header: 'Edit Field',
             content: document.getElementById("editMergeFieldDialogContent"),
             showCloseIcon: true,
             allowDragging: true,
@@ -406,7 +409,6 @@
                         if (fieldName) {
                             editor.editor.setFieldInfo({ code: fieldCode, result: getFieldResult(fieldName) });
                             editFieldDialogObj.hide();
-                            editor.focusIn();
                         }
                     }
                 },
@@ -414,7 +416,6 @@
                     buttonModel: { isPrimary: false, content: 'Cancel' },
                     click: (e: PointerEvent) => {
                         editFieldDialogObj.hide();
-                        editor.focusIn();
                     },
                 },
             ],
@@ -425,7 +426,15 @@
                 editFieldObj = new ej.inputs.TextBox({
                     value: fieldInfo.code,
                     enablePersistence: false,
+                    input: (args) => {
+                        const btn = editFieldDialogObj.getButtons(0);
+                        setTimeout(() => {
+                            if (btn) btn.disabled = !getFieldName(args.value);
+                        });
+                    },
                 });
+                const btn = editFieldDialogObj.getButtons(0);
+                if (btn) btn.disabled = !getFieldName(editFieldObj.value);
                 editFieldObj.appendTo('#editField');
                 setTimeout(() => editFieldObj.focusIn());
                 document.getElementById('editMergeFieldDialogContent').classList.remove('invisible');
@@ -446,7 +455,7 @@
         let textBoxObj;
         const saveAsdialogObj/*: Dialog*/ = new ej.popups.Dialog({
             header: 'Save As',
-            content: document.getElementById("saveAsDialogContent"),
+            content: document.getElementById('saveAsDialogContent'),
             showCloseIcon: true,
             allowDragging: true,
             visible: false,
@@ -585,11 +594,11 @@
         function getFieldResult(fieldName: string) {
             // Tip: '\u00AB' and '\u00BB' are Double Angle Quotation Marks, MS Word uses these symbols for merge fields
             // We've tried changing it to '[[' and ']]', but this caused formatting problems when merging the document.
-            return '\u00AB' + fieldName + '\u00BB';
+            return fieldName ? '\u00AB' + fieldName + '\u00BB' : fieldName;
         }
 
         function getFieldName(fieldCode: string) {
-            const a = /(?<=MERGEFIELD)\s+([A-Za-z][A-Za-z0-9:]*)/.exec(fieldCode);
+            const a = /^\s*MERGEFIELD\s+([A-Za-z][A-Za-z0-9:]*)/.exec(fieldCode);
             return a && a[1];
         }
 
@@ -612,7 +621,7 @@
             };
             let timeout: number;
             resize();
-            window.addEventListener("resize", (event) => {
+            window.addEventListener('resize', (event) => {
                 window.clearTimeout(timeout);
                 timeout = window.setTimeout(resize, 200);
             });
