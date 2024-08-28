@@ -14,7 +14,7 @@ namespace EM.Entities.Users
 
         public string LogiGroupName { get; set; }
 
-        public decimal SecurityLevel { get; set; }
+        public short SecurityLevel { get; set; }
 
         public DateTime? LastModDateTime { get; set; }
 

@@ -38,7 +38,6 @@ namespace EM.Entities.Users.Configurations
             .IsRequired();
             Property(e => e.SecurityLevel)
                 .HasColumnName(SecurityLevel)
-               .HasPrecision(38, 0)
                .IsRequired();
             Property(v => v.LastModDateTime)
                 .HasColumnName(LastModDateTime)
