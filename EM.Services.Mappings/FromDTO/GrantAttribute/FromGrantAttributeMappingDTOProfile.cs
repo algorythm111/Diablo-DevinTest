@@ -1,9 +1,6 @@
 ﻿using AutoMapper;
-using EM.BusinessLogic.EquityHolderAttribute;
 using EM.BusinessLogic.GrantAttribute;
-using EM.DTO.EquityHolderAttribute;
 using EM.DTO.GrantAttribute;
-using EM.Services.Mappings.FromDTO.Awards;
 using NewRelic.Api.Agent;
 using System.Linq;
 
@@ -22,7 +19,7 @@ namespace EM.Services.Mappings.FromDTO.GrantAttribute
             })));
 
             CreateMap<GrantAttributeListValueDto, GrantAttributeListValueResult>();
-            
+
         }
     }
 }

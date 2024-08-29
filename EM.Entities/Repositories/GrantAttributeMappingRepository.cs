@@ -1,27 +1,14 @@
 ﻿using EM.BusinessLogic.Awards;
-using EM.BusinessLogic.DomainServices;
-using EM.BusinessLogic.Enums;
-using EM.BusinessLogic.EquityHolderAttribute;
-using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.GrantAttribute;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Results;
-using EM.DTO.Awards;
-using EM.DTO.GrantAttribute;
-using EM.DTO.GrantAttribute.Enums;
-using EM.DTO.Logi;
-using EM.Entities.EquityHolderAttribute;
 using EM.Entities.GrantAttribute;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
-using LinqKit;
 using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
-using System.Data.Entity;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
@@ -29,7 +16,7 @@ namespace EM.Entities.Repositories
     {
         private const string InvalidData = "Invalid Data.";
         private const string DataTypeMismatch = "The value is not allowed for this datatype";
-        public GrantAttributeMappingRepository(IOracleContext context) : base(context) 
+        public GrantAttributeMappingRepository(IOracleContext context) : base(context)
         {
         }
 
@@ -48,10 +35,10 @@ namespace EM.Entities.Repositories
                     DisplayOrder = a.DisplayOrder,
                     Value = m.GrantAttributeValue,
                     ListValue = a.ListValue,
-                    AttributeIdForValues = a.Id 
+                    AttributeIdForValues = a.Id
                 })
                 .OrderBy(o => o.DisplayOrder)
-                .ToList(); 
+                .ToList();
 
             var attributes = grantAttributes.Select(a => new GrantAttributeMappingResult
             {
@@ -116,238 +103,101 @@ namespace EM.Entities.Repositories
         [Transaction]
         public ISaveResult UpdateGrantAttributeMapping(IStockOption model, int userId, int companyId)
         {
-            try
+            var grantId = model.Id;
+            var result = new SaveResult();
+            var grantAttributeIds = model.GrantAttributes.Select(x => x.AttributeId).ToList();
+
+            var mappingQuery = context.EMS_GRANT_ATTRIBUTE_OPTION_GRANT
+                                .Where(x => x.GrantId == grantId
+                                     && x.CompanyId == companyId
+                                     && grantAttributeIds.Contains((long)x.GrantAttributeId));
+
+            var attributes = context.EMS_GRANT_ATTRIBUTE
+                             .Where(p => p.CompanyId == companyId && grantAttributeIds.Contains((long)p.Id))
+                             .ToList();
+
+            var mappingValues = mappingQuery.ToList();
+
+            foreach (var ga in model.GrantAttributes)
             {
-                var grantId = model.Id;
-                var result = new SaveResult();
-                var grantAttributeIds = model.GrantAttributes.Select(x => x.AttributeId).ToList();
+                result = ValidateMappingData(mappingValues, ga, attributes);
+                if (result.Errors.Any()) return result;
 
-                var mappingQuery = context.EMS_GRANT_ATTRIBUTE_OPTION_GRANT
-                                    .Where(x => x.GrantId == grantId
-                                         && x.CompanyId == companyId
-                                         && grantAttributeIds.Contains((long)x.GrantAttributeId));
+                var grantAttributeData = mappingValues.Find(f => f.GrantAttributeId == ga.AttributeId);
 
-                var attributes = context.EMS_GRANT_ATTRIBUTE
-                                 .Where(p => p.CompanyId == companyId && grantAttributeIds.Contains((long)p.Id))
-                                 .ToList();
-
-                var mappingValues = mappingQuery.ToList();
-
-                foreach (var ga in model.GrantAttributes)
+                if (grantAttributeData == null)
                 {
-                    result = ValidateMappingData(mappingValues, ga, attributes);
-                    if (result.Errors.Any()) return result;
-
-                    var grantAttributeData = mappingValues.Find(f => f.GrantAttributeId == ga.AttributeId);
-
-                    if (grantAttributeData == null)
+                    // Create new grant attribute mapping
+                    grantAttributeData = new EMS_GRANT_ATTRIBUTE_OPTION_GRANT()
                     {
-                        // Create new grant attribute mapping
-                        grantAttributeData = new EMS_GRANT_ATTRIBUTE_OPTION_GRANT()
-                        {
-                            CompanyId = companyId,
-                            GrantId = grantId,
-                            GrantAttributeId = ga.AttributeId,
-                            GrantAttributeValue = ga.Value,
-                            LastModDateTime = DateTime.Now,
-                            LastModUserId = userId
-                        };
-                        context.EMS_GRANT_ATTRIBUTE_OPTION_GRANT.Add(grantAttributeData);
+                        CompanyId = companyId,
+                        GrantId = grantId,
+                        GrantAttributeId = ga.AttributeId,
+                        GrantAttributeValue = ga.Value,
+                        LastModDateTime = DateTime.Now,
+                        LastModUserId = userId
+                    };
+                    context.EMS_GRANT_ATTRIBUTE_OPTION_GRANT.Add(grantAttributeData);
 
-                        // If the attribute has a list of values, add those list values as well
-                        if (attributes.First(a => a.Id == ga.AttributeId).ListValue.ToUpper() == "Y")
-                        {
-                            foreach (var listValue in ga.ListOfValues)
-                            {
-                                var newListValue = new EMS_GRANT_ATTRIBUTE_LIST_VALUE
-                                {
-                                    GrantAttributeId = ga.AttributeId,
-                                    Value = listValue.Value,
-                                    LastModDateTime = DateTime.Now,
-                                    LastModUserId = userId
-                                };
-                                context.EMS_GRANT_ATTRIBUTE_LIST_VALUE.Add(newListValue);
-                            }
-                        }
-                    }
-                    else
-                    {
-                        // Validate that the new value exists in the list of allowed values
-                        if (attributes.First(a => a.Id == ga.AttributeId).ListValue.ToUpper() == "Y")
-                        {
-                            var allowedValues = context.EMS_GRANT_ATTRIBUTE_LIST_VALUE
-                                .Where(lv => lv.GrantAttributeId == ga.AttributeId)
-                                .Select(lv => lv.Value)
-                                .ToList();
-
-                            if (!allowedValues.Contains(ga.Value))
-                            {
-                                result.Errors.Add($"The value '{ga.Value}' is not allowed for the attribute '{attributes.First(a => a.Id == ga.AttributeId).AttributeName}'.");
-                                return result;
-                            }
-                        }
-
-                        GrantEntityUpdate(userId, grantAttributeData, ga);
-                    }
-
-                    if (attributes.First(a => a.Id == ga.AttributeId).ListValue.ToUpper() == "Y")
-                    {
-                        var existingListValues = context.EMS_GRANT_ATTRIBUTE_LIST_VALUE
-                            .Where(lv => lv.GrantAttributeId == ga.AttributeId).ToList();
-
-                        foreach (var listValue in ga.ListOfValues)
-                        {
-                            var existingValue = existingListValues
-                                .FirstOrDefault(ev => ev.Id == listValue.Id);
-
-                            if (existingValue == null)
-                            {
-                                var newListValue = new EMS_GRANT_ATTRIBUTE_LIST_VALUE
-                                {
-                                    GrantAttributeId = ga.AttributeId,
-                                    Value = listValue.Value,
-                                    LastModDateTime = DateTime.Now,
-                                    LastModUserId = userId
-                                };
-                                context.EMS_GRANT_ATTRIBUTE_LIST_VALUE.Add(newListValue);
-                            }
-                            else
-                            {
-                                existingValue.Value = listValue.Value;
-                                existingValue.LastModDateTime = DateTime.Now;
-                                existingValue.LastModUserId = userId;
-                            }
-                        }
-                    }
                 }
-
-                context.SaveChanges();
-                return result;
+                else
+                {
+                    GrantEntityUpdate(userId, grantAttributeData, ga);
+                }
             }
-            catch (Exception ex)
-            {
-               
-            }
-            return null;
+            context.SaveChanges();
+            return result;
         }
 
         /// <inheritdoc cref="IGrantAttributeMappingRepository.UpdateAwardAttributeMapping"/>
         [Transaction]
         public ISaveResult UpdateAwardAttributeMapping(IRestrictedAward model, int userId, int companyId)
         {
-            try
+            var grantId = model.Id;
+            var result = new SaveResult();
+            var grantAttributeIds = model.GrantAttributes.Select(x => x.AttributeId).ToList();
+
+            var mappingQuery = context.EMS_GRANT_ATTRIBUTE_RS_AWARD
+                                .Where(x => x.RSAwardId == grantId
+                                     && x.CompanyId == companyId
+                                     && grantAttributeIds.Contains((long)x.GrantAttributeId));
+
+            var attributes = context.EMS_GRANT_ATTRIBUTE
+                             .Where(p => p.CompanyId == companyId && grantAttributeIds.Contains((long)p.Id))
+                             .ToList();
+
+            var mappingValues = mappingQuery.ToList();
+
+            foreach (var ga in model.GrantAttributes)
             {
-                var grantId = model.Id;
-                var result = new SaveResult();
-                var grantAttributeIds = model.GrantAttributes.Select(x => x.AttributeId).ToList();
+                result = ValidateAwardMappingData(mappingValues, ga, attributes);
+                if (result.Errors.Any()) return result;
 
-                var mappingQuery = context.EMS_GRANT_ATTRIBUTE_RS_AWARD
-                                    .Where(x => x.RSAwardId == grantId
-                                         && x.CompanyId == companyId
-                                         && grantAttributeIds.Contains((long)x.GrantAttributeId));
+                var grantAttributeData = mappingValues.Find(f => f.GrantAttributeId == ga.AttributeId);
 
-                var attributes = context.EMS_GRANT_ATTRIBUTE
-                                 .Where(p => p.CompanyId == companyId && grantAttributeIds.Contains((long)p.Id))
-                                 .ToList();
-
-                var mappingValues = mappingQuery.ToList();
-
-                foreach (var ga in model.GrantAttributes)
+                if (grantAttributeData == null)
                 {
-                    result = ValidateAwardMappingData(mappingValues, ga, attributes);
-                    if (result.Errors.Any()) return result;
-
-                    var grantAttributeData = mappingValues.Find(f => f.GrantAttributeId == ga.AttributeId);
-
-                    if (grantAttributeData == null)
+                    // Create new grant attribute mapping
+                    grantAttributeData = new EMS_GRANT_ATTRIBUTE_RS_AWARD()
                     {
-                        // Create new grant attribute mapping
-                        grantAttributeData = new EMS_GRANT_ATTRIBUTE_RS_AWARD()
-                        {
-                            CompanyId = companyId,
-                            RSAwardId = grantId,
-                            GrantAttributeId = ga.AttributeId,
-                            GrantAttributeValue = ga.Value,
-                            LastModDateTime = DateTime.Now,
-                            LastModUserId = userId
-                        };
-                        context.EMS_GRANT_ATTRIBUTE_RS_AWARD.Add(grantAttributeData);
+                        CompanyId = companyId,
+                        RSAwardId = grantId,
+                        GrantAttributeId = ga.AttributeId,
+                        GrantAttributeValue = ga.Value,
+                        LastModDateTime = DateTime.Now,
+                        LastModUserId = userId
+                    };
+                    context.EMS_GRANT_ATTRIBUTE_RS_AWARD.Add(grantAttributeData);
 
-                        // If the attribute has a list of values, add those list values as well
-                        if (attributes.First(a => a.Id == ga.AttributeId).ListValue.ToUpper() == "Y")
-                        {
-                            foreach (var listValue in ga.ListOfValues)
-                            {
-                                var newListValue = new EMS_GRANT_ATTRIBUTE_LIST_VALUE
-                                {
-                                    GrantAttributeId = ga.AttributeId,
-                                    Value = listValue.Value,
-                                    LastModDateTime = DateTime.Now,
-                                    LastModUserId = userId
-                                };
-                                context.EMS_GRANT_ATTRIBUTE_LIST_VALUE.Add(newListValue);
-                            }
-                        }
-                    }
-                    else
-                    {
-                        // Validate that the new value exists in the list of allowed values
-                        if (attributes.First(a => a.Id == ga.AttributeId).ListValue.ToUpper() == "Y")
-                        {
-                            var allowedValues = context.EMS_GRANT_ATTRIBUTE_LIST_VALUE
-                                .Where(lv => lv.GrantAttributeId == ga.AttributeId)
-                                .Select(lv => lv.Value)
-                                .ToList();
-
-                            if (!allowedValues.Contains(ga.Value))
-                            {
-                                result.Errors.Add($"The value '{ga.Value}' is not allowed for the attribute '{attributes.First(a => a.Id == ga.AttributeId).AttributeName}'.");
-                                return result;
-                            }
-                        }
-
-                        AwardEntityUpdate(userId, grantAttributeData, ga);
-                    }
-
-                    if (attributes.First(a => a.Id == ga.AttributeId).ListValue.ToUpper() == "Y")
-                    {
-                        var existingListValues = context.EMS_GRANT_ATTRIBUTE_LIST_VALUE
-                            .Where(lv => lv.GrantAttributeId == ga.AttributeId).ToList();
-
-                        foreach (var listValue in ga.ListOfValues)
-                        {
-                            var existingValue = existingListValues
-                                .FirstOrDefault(ev => ev.Id == listValue.Id);
-
-                            if (existingValue == null)
-                            {
-                                var newListValue = new EMS_GRANT_ATTRIBUTE_LIST_VALUE
-                                {
-                                    GrantAttributeId = ga.AttributeId,
-                                    Value = listValue.Value,
-                                    LastModDateTime = DateTime.Now,
-                                    LastModUserId = userId
-                                };
-                                context.EMS_GRANT_ATTRIBUTE_LIST_VALUE.Add(newListValue);
-                            }
-                            else
-                            {
-                                existingValue.Value = listValue.Value;
-                                existingValue.LastModDateTime = DateTime.Now;
-                                existingValue.LastModUserId = userId;
-                            }
-                        }
-                    }
                 }
-
-                context.SaveChanges();
-                return result;
+                else
+                {
+                    AwardEntityUpdate(userId, grantAttributeData, ga);
+                }
             }
-            catch (Exception ex)
-            {
 
-            }
-            return null;
+            context.SaveChanges();
+            return result;
         }
 
         [Trace]
@@ -402,42 +252,25 @@ namespace EM.Entities.Repositories
             var gaData = attributeValues
                 .FirstOrDefault(f => f.GrantAttributeId == grantAttributeMapping.AttributeId);
 
-            if (gaData == null && string.IsNullOrWhiteSpace(grantAttributeMapping.Value) && !grantAttributeMapping.ListValue)
+            if (gaData == null && string.IsNullOrWhiteSpace(grantAttributeMapping.Value))
             {
                 result.AddError(InvalidData);
                 return result;
             }
 
-            //GrantAttributeDataType expectedDataType = (GrantAttributeDataType)grantAttributeMapping.DataTypeId;
-            //object value = grantAttributeMapping.Value;
+            if (attributes.First(a => a.Id == grantAttributeMapping.AttributeId).ListValue.ToUpper() == "Y")
+            {
+                var allowedValues = context.EMS_GRANT_ATTRIBUTE_LIST_VALUE
+                    .Where(lv => lv.GrantAttributeId == grantAttributeMapping.AttributeId)
+                    .Select(lv => lv.Value)
+                    .ToList();
 
-            //switch (expectedDataType)
-            //{
-            //    case GrantAttributeDataType.Date:
-            //        if (!(value is DateTime))
-            //        {
-            //            result.AddError(DataTypeMismatch);
-            //        }
-            //        break;
-
-            //    case GrantAttributeDataType.Number:
-            //        if (!(value is int || value is decimal || value is double || value is float))
-            //        {
-            //            result.AddError(DataTypeMismatch);
-            //        }
-            //        break;
-
-            //    case GrantAttributeDataType.Text:
-            //        if (!(value is string))
-            //        {
-            //            result.AddError(DataTypeMismatch);
-            //        }
-            //        break;
-
-            //    default:
-            //        result.AddError(DataTypeMismatch);
-            //        return result;
-            //}
+                if (!string.IsNullOrWhiteSpace(grantAttributeMapping.Value) && !allowedValues.Contains(grantAttributeMapping.Value))
+                {
+                    result.Errors.Add($"The value '{grantAttributeMapping.Value}' is not allowed for the attribute '{attributes.First(a => a.Id == grantAttributeMapping.AttributeId).AttributeName}'.");
+                    return result;
+                }
+            }
 
             return result;
         }
@@ -456,42 +289,25 @@ namespace EM.Entities.Repositories
             var gaData = attributeValues
                 .FirstOrDefault(f => f.GrantAttributeId == grantAttributeMapping.AttributeId);
 
-            if (gaData == null && string.IsNullOrWhiteSpace(grantAttributeMapping.Value) && !grantAttributeMapping.ListValue)
+            if (gaData == null && string.IsNullOrWhiteSpace(grantAttributeMapping.Value))
             {
                 result.AddError(InvalidData);
                 return result;
             }
 
-            //GrantAttributeDataType expectedDataType = (GrantAttributeDataType)grantAttributeMapping.DataTypeId;
-            //object value = grantAttributeMapping.Value;
+            if (attributes.First(a => a.Id == grantAttributeMapping.AttributeId).ListValue.ToUpper() == "Y")
+            {
+                var allowedValues = context.EMS_GRANT_ATTRIBUTE_LIST_VALUE
+                    .Where(lv => lv.GrantAttributeId == grantAttributeMapping.AttributeId)
+                    .Select(lv => lv.Value)
+                    .ToList();
 
-            //switch (expectedDataType)
-            //{
-            //    case GrantAttributeDataType.Date:
-            //        if (!(value is DateTime))
-            //        {
-            //            result.AddError(DataTypeMismatch);
-            //        }
-            //        break;
-
-            //    case GrantAttributeDataType.Number:
-            //        if (!(value is int || value is decimal || value is double || value is float))
-            //        {
-            //            result.AddError(DataTypeMismatch);
-            //        }
-            //        break;
-
-            //    case GrantAttributeDataType.Text:
-            //        if (!(value is string))
-            //        {
-            //            result.AddError(DataTypeMismatch);
-            //        }
-            //        break;
-
-            //    default:
-            //        result.AddError(DataTypeMismatch);
-            //        return result;
-            //}
+                if (!string.IsNullOrWhiteSpace(grantAttributeMapping.Value) && !allowedValues.Contains(grantAttributeMapping.Value))
+                {
+                    result.Errors.Add($"The value '{grantAttributeMapping.Value}' is not allowed for the attribute '{attributes.First(a => a.Id == grantAttributeMapping.AttributeId).AttributeName}'.");
+                    return result;
+                }
+            }
 
             return result;
         }

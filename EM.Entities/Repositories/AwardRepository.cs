@@ -4132,13 +4132,7 @@ namespace EM.Entities.Repositories
             var result = new SaveResult();
             using (var trans = context.Database.BeginTransaction())
             {
-                BS__EMS_OPTION_GRANT entity;
-                bool isOptionAttributeValueChanged = false;
-                bool isAwardAttributeValueChanged = false;
-                IList<GrantAttributeMappingResult> originalOptionAttributeMapping = null;
-                IList<GrantAttributeMappingResult> originalAwardAttributeMapping = null;
-                IList<GrantAttributeMappingResult> updatedOptionAttributeMapping = null;
-                IList<GrantAttributeMappingResult> updatedAwardAttributeMapping = null;
+                BS__EMS_OPTION_GRANT entity;               
 
                 if (createNew)
                 {
@@ -4164,9 +4158,6 @@ namespace EM.Entities.Repositories
                         result.Errors.Add("Cannot locate award");
                         return result;
                     }
-
-                    originalOptionAttributeMapping = _grantAttributeMappingRepository.GetAllAwardGrantAttributeLabels(companyId, entity.GRANTID.ToInt());
-                    originalAwardAttributeMapping = _grantAttributeMappingRepository.GetAllOptionGrantAttributeLabels(companyId, entity.GRANTID.ToInt());
                 }
 
                 var awardTranslator = new AwardEnumTranslator();
@@ -4402,10 +4393,10 @@ namespace EM.Entities.Repositories
                 }
 
                 result = (SaveResult)_grantAttributeMappingRepository.UpdateGrantAttributeMapping(model, userId, companyId);
-                //if (result != null && !result.Successful)
-                //{
-                //    trans.Rollback();
-                //}
+                if (result != null && !result.Successful)
+                {
+                    trans.Rollback();
+                }
 
                 // save overrides
                 if (!createNew)
@@ -5002,11 +4993,10 @@ namespace EM.Entities.Repositories
                 }
 
                 result = (SaveResult)_grantAttributeMappingRepository.UpdateAwardAttributeMapping(model, userId, companyId);
-                //if (result != null && !result.Successful)
-                //{
-                //    trans.Rollback();
-                //    return result;
-                //}
+                if (result != null && !result.Successful)
+                {
+                    trans.Rollback();
+                }
 
                 context.SaveChanges();
 
