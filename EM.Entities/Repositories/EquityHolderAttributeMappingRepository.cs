@@ -221,20 +221,7 @@ namespace EM.Entities.Repositories
                     mappingDataToUpdate.EQUITYHOLDERATTRIBUTEVALUE = mappingData.Value;
                     mappingDataToUpdate.LASTMODDATETIME = systemDate;
                     mappingDataToUpdate.LASTMODUSERID = userId;
-
-                    string failedGrants = GrantUpdateRETaxREDate((long)mappingDataToUpdate.EQUITYHOLDERID, companyId);
-                    if (!string.IsNullOrWhiteSpace(failedGrants))
-                    {
-                        var failedGrantsArr = failedGrants.Split(',').Distinct().ToArray();
-                        if (failedGrantsArr.Length > 2)
-                        {
-                            string.Format(ConstantProvider.BlankMultipleReDates, failedGrantsArr[0], failedGrantsArr[1]);
-                        }
-                        else
-                        {
-                            string.Format(ConstantProvider.BlankReDate, string.Join(", ", failedGrantsArr));
-                        }
-                    }
+                    CheckRetirementEligibilityWarnings(companyId, result, mappingDataToUpdate);
                 }
             }
             var historyData = historyToUpdate.Histories.Where(c => c.Id != default && c.ValueType == EquityHolderAttributeValue.Historical).ToList();
@@ -269,6 +256,25 @@ namespace EM.Entities.Repositories
 
             result.RecordsChanged = await context.SaveChangesAsync();
             return result;
+        }
+
+        private void CheckRetirementEligibilityWarnings(decimal companyId, SaveResult result, EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING mappingDataToUpdate)
+        {
+            string failedGrants = GrantUpdateRETaxREDate((long)mappingDataToUpdate.EQUITYHOLDERID, companyId);
+            if (!string.IsNullOrWhiteSpace(failedGrants))
+            {
+                var failedGrantsArr = failedGrants.Split(',').Distinct().ToArray();
+                if (failedGrantsArr.Length > 2)
+                {
+                    string warning = string.Format(ConstantProvider.BlankMultipleReDates, failedGrantsArr[0], failedGrantsArr[1]);
+                    result.Warnings.Add(warning);
+                }
+                else
+                {
+                    string warning = string.Format(ConstantProvider.BlankReDate, string.Join(", ", failedGrantsArr));
+                    result.Warnings.Add(warning);
+                }
+            }
         }
 
         /// <inheritdoc cref="IEquityHolderAttributeMappingRepository.DeleteEquityHolderAttributeMappingHistoryAsync"/>

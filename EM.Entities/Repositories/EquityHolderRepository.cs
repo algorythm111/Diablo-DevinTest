@@ -3316,21 +3316,7 @@ namespace EM.Entities.Repositories
 
                             if (isDOBChanged || hireDateChanges || isPAValueChanged)
                             {
-                                string failedGrants = _paMappingRepo.GrantUpdateRETaxREDate(equityHolderId, companyId);
-                                if (!string.IsNullOrWhiteSpace(failedGrants))
-                                {
-                                    var failedGrantsArr = failedGrants.Split(',').Distinct().ToArray();
-                                    if (failedGrantsArr.Length > 2)
-                                    {
-                                        string warning = string.Format(ConstantProvider.BlankMultipleReDates, failedGrantsArr[0], failedGrantsArr[1]);
-                                        result.Warnings.Add(warning);
-                                    }
-                                    else
-                                    {
-                                        string warning = string.Format(ConstantProvider.BlankReDate, string.Join(", ", failedGrantsArr));
-                                        result.Warnings.Add(warning);
-                                    }
-                                }
+                                CheckRetirementEligibilityWarnings(companyId, result, equityHolderId);
                             }
                         }
                     }
@@ -3414,6 +3400,25 @@ namespace EM.Entities.Repositories
             }
 
             return result;
+        }
+
+        private void CheckRetirementEligibilityWarnings(int companyId, SaveEquityHolderResult result, int equityHolderId)
+        {
+            string failedGrants = _paMappingRepo.GrantUpdateRETaxREDate(equityHolderId, companyId);
+            if (!string.IsNullOrWhiteSpace(failedGrants))
+            {
+                var failedGrantsArr = failedGrants.Split(',').Distinct().ToArray();
+                if (failedGrantsArr.Length > 2)
+                {
+                    string warning = string.Format(ConstantProvider.BlankMultipleReDates, failedGrantsArr[0], failedGrantsArr[1]);
+                    result.Warnings.Add(warning);
+                }
+                else
+                {
+                    string warning = string.Format(ConstantProvider.BlankReDate, string.Join(", ", failedGrantsArr));
+                    result.Warnings.Add(warning);
+                }
+            }
         }
 
         [Trace]
