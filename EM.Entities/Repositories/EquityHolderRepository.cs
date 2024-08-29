@@ -3322,11 +3322,13 @@ namespace EM.Entities.Repositories
                                     var failedGrantsArr = failedGrants.Split(',').Distinct().ToArray();
                                     if (failedGrantsArr.Length > 2)
                                     {
-                                        string.Format(ConstantProvider.BlankMultipleReDates, failedGrantsArr[0], failedGrantsArr[1]);
+                                        string warning = string.Format(ConstantProvider.BlankMultipleReDates, failedGrantsArr[0], failedGrantsArr[1]);
+                                        result.Warnings.Add(warning);
                                     }
                                     else
                                     {
-                                        string.Format(ConstantProvider.BlankReDate, string.Join(", ", failedGrantsArr));
+                                        string warning = string.Format(ConstantProvider.BlankReDate, string.Join(", ", failedGrantsArr));
+                                        result.Warnings.Add(warning);
                                     }
                                 }
                             }
