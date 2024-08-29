@@ -332,9 +332,9 @@
                             }
                         });
                     }
-                }, 0);   
+                }, 0);
             }
-                   
+
         };
         vm.terminationDateHistory = function () {
             var modalInstance = $uibModal.open({
@@ -648,9 +648,7 @@
                         valueType: item.valueType
                     });
                 });
-                if (_.some(result.deletedItems)) {
-                    promises.push(vm.participantGateway.deletePAHistory(mappingId, historyIds));
-                }
+
                 // process updates in chronological order (sorted on the modal)
                 result.changedItems.forEach(function (item) {
                     historyToUpdates.histories.push({
@@ -661,8 +659,19 @@
                     });
                 });
 
-                if (_.some(result.changedItems)) {
-                    promises.push(vm.participantGateway.updatePAHistory(historyToUpdates));
+                if (_.some(result.changedItems) && _.some(result.deletedItems)) {
+                    let updateHistory = vm.participantGateway.updatePAHistory(historyToUpdates);
+                    updateHistory.then(res => {
+                        vm.participantGateway.deletePAHistory(mappingId, historyIds);
+                    });
+
+                } else {
+                    if (_.some(result.changedItems)) {
+                        promises.push(vm.participantGateway.updatePAHistory(historyToUpdates));
+                    }
+                    if (_.some(result.deletedItems)) {
+                        promises.push(vm.participantGateway.deletePAHistory(mappingId, historyIds));
+                    }
                 }
 
                 $q.all(promises).then(function () {
