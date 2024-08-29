@@ -156,6 +156,8 @@
                     <div class="form form-group col-sm-2">
                         <select id="performanceTreatmentType-{{$index}}" class="form-control input-sm" name="performanceTreatmentType-{{$index}}" element-modifier="inputValModifier" required
                                 ng-model="segment.performanceTreatmentType"
+                                ng-disabled="true"
+                                ng-change="ctrl.performanceTreatmentTypeChange(segment.cycleNumber)"
                                 ng-options="item as item + ' based' for item in ctrl.performanceTreatmentTypes"></select>
                     </div>
 

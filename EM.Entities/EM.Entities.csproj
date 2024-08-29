@@ -295,6 +295,7 @@
     <Compile Include="Accounting\Configurations\EMS_PERF_SEGMENT_METRIC_Configuration.cs" />
     <Compile Include="Accounting\Configurations\EMS_RECHARGE_COUNTRY_RULE_Configuration.cs" />
     <Compile Include="Accounting\Configurations\EMS_RECHARGE_ALLOC_RULE_Configuration.cs" />
+    <Compile Include="Accounting\Configurations\EMS_RS_PERFHYBRID_SCHEDULE_Configuration.cs" />
     <Compile Include="Accounting\Configurations\EMS_TAXABLE_GAIN_RULE_Configuration.cs" />
     <Compile Include="Accounting\Configurations\EMS_RECHARGE_EXER_MARKET_VAL_Configuration.cs" />
     <Compile Include="Accounting\Configurations\EMS_RECHARGE_ENTITY_Configuration.cs" />
@@ -310,6 +311,7 @@
     <Compile Include="Accounting\EMS_PERFORMANCE_FLAG.cs" />
     <Compile Include="Accounting\EMS_PERF_SCHEDULE.cs" />
     <Compile Include="Accounting\EMS_PERF_SEGMENT_METRIC.cs" />
+    <Compile Include="Accounting\EMS_RS_PERFHYBRID_SCHEDULE.cs" />
     <Compile Include="Accounting\EMS_TAXABLE_GAIN_RULE.cs" />
     <Compile Include="Accounting\EMS_RECHARGE_COUNTRY_RULE.cs" />
     <Compile Include="Accounting\EMS_RECHARGE_ALLOC_RULE.cs" />

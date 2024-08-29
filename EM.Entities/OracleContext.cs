@@ -244,6 +244,7 @@ namespace EM.Entities
         public DbSet<BS__EMS_VESTING_TEMPLATE> BS__EMS_VESTING_TEMPLATES { get; set; }
         public DbSet<BS__EMS_VESTING_TMPLT_SEGMENT> BS__EMS_VESTING_TMPLT_SEGMENTS { get; set; }
         public DbSet<EMS_PERF_SCHEDULE> EMS_PERF_SCHEDULES { get; set; }
+        public DbSet<EMS_RS_PERFHYBRID_SCHEDULE> EMS_RS_PERFHYBRID_SCHEDULES { get; set; }
         public DbSet<EMS_PERF_SEGMENT_METRIC> EMS_PERF_SEGMENT_METRICS { get; set; }
         public DbSet<EMS_RECHARGE_ENTITY> EMS_RECHARGE_ENTITIES { get; set; }
         public DbSet<EMS_RECHARGE_EXER_MARKET_VAL> EMS_RECHARGE_EXER_MARKET_VAL { get; set; }
@@ -1061,6 +1062,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new BS__EMS_VESTING_TMPLT_SEGMENT_Configurations());
             modelBuilder.Configurations.Add(new EMS_PERF_SCHEDULE_Configuration());
             modelBuilder.Configurations.Add(new EMS_PERF_SEGMENT_METRIC_Configuration());
+            modelBuilder.Configurations.Add(new EMS_RS_PERFHYBRID_SCHEDULE_Configuration());
             modelBuilder.Configurations.Add(new EMS_RECHARGE_ENTITY_Configuration());
             modelBuilder.Configurations.Add(new EMS_RECHARGE_EXER_MARKET_VAL_Configuration());
             modelBuilder.Configurations.Add(new EMS_RECHARGE_ALLOC_RULE_Configuration());

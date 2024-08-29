@@ -99,7 +99,19 @@
                 field: "cycleNumber", displayName: "Cycle Number", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-center', minWidth: 100
             },
             {
+                field: "cycleBeginDate", displayName: "Cycle Begin Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", filterCellFiltered: true, enableCellEdit: false, type: "date", cellClass: 'grid-align-center', minWidth: 150
+            },
+            {
+                field: "cycleEndDate", displayName: "Cycle End Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", filterCellFiltered: true, enableCellEdit: false, type: "date", cellClass: 'grid-align-center', minWidth: 100
+            },
+            {
                 field: "vestDate", displayName: "Vesting Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", filterCellFiltered: true, enableCellEdit: false, type: "date", cellClass: 'grid-align-center', minWidth: 100
+            },
+            {
+                field: "cycleLength", displayName: "Cycle Length", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
+            },
+            {
+                field: "performanceTreatmentType", displayName: "Performance Treatment Type", enableColumnMenu: false, enableCellEdit: false, type: "text", minWidth: 100
             },
             {
                 field: "percentSharesGranted", displayName: "% of Granted Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100, cellFilter: vm.grantService.formatShareNumber()
@@ -192,7 +204,19 @@
                 field: "cycleNumber", displayName: "Cycle Number", enableColumnMenu: false, enableCellEdit: false, cellClass: 'grid-align-center', type: "number", minWidth: 100
             },
             {
+                field: "cycleBeginDate", displayName: "Cycle Begin Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", cellClass: 'grid-align-center', filterCellFiltered: true, enableCellEdit: false, type: "date", minWidth: 200
+            },
+            {
+                field: "cycleEndDate", displayName: "Cycle End Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", cellClass: 'grid-align-center', filterCellFiltered: true, enableCellEdit: false, type: "date", minWidth: 100
+            },
+            {
                 field: "vestDate", displayName: "Vesting Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", filterCellFiltered: true, enableCellEdit: false, type: "date", cellClass: 'grid-align-center', minWidth: 100
+            },
+            {
+                field: "cycleLength", displayName: "Cycle Length", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
+            },
+            {
+                field: "performanceTreatmentType", displayName: "Performance Treatment Type", enableColumnMenu: false, enableCellEdit: false, type: "text", minWidth: 100
             },
             {
                 field: "percentSharesGranted", displayName: "% of Granted Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
@@ -291,9 +315,6 @@
             },
             {
                 field: "percentOfCycleSegmentShares", displayName: "% of Cycles Segment Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
-            },
-            {
-                field: "performanceTreatmentType", displayName: "Performance Treatment Type", enableColumnMenu: false, enableCellEdit: false, type: "text", minWidth: 100
             },
             {
                 field: "minimumPerformanceFactor", displayName: "Min. Perf. Factor", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
@@ -395,9 +416,6 @@
                 field: "percentOfCycleSegmentShares", displayName: "% of Cycles Segment Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
             },
             {
-                field: "performanceTreatmentType", displayName: "Performance Treatment Type", enableColumnMenu: false, enableCellEdit: false, type: "text", minWidth: 100
-            },
-            {
                 field: "minimumPerformanceFactor", displayName: "Min. Perf. Factor", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
             },
             {
@@ -470,7 +488,7 @@
                             cycleSegment.cycleLength = cycleSegment.time + ' ' + cycleSegment.unit;
                         }
                         cycleSegment.vestingStartDate = vestingStartDate;
-
+                        cycleSegment.performanceTreatmentType = cycleSegment.performanceMetricSegments[0].performanceTreatmentType;
                         cycleSegment.performanceMetricSegments.forEach(function (metricSegment) {
                             var tempMetricSegment = metricSegment;
                             tempMetricSegment.cycleNumber = cycleSegment.cycleNumber;

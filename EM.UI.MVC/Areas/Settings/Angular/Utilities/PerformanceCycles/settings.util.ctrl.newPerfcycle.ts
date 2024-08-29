@@ -177,7 +177,10 @@
 
                 vm.newCycle.performanceCycleSegments = vm.performanceCycles;
                 for (var i = 0, j = vm.performanceCycles.length; i < j; i++) {
-                    vm.newCycle.performanceCycleSegments[i].performanceMetricSegments = vm.performanceMetrics;
+                    for (var a = 0; a < vm.performanceMetrics.length; a++) {
+                        vm.performanceMetrics[a].performanceTreatmentType = vm.performanceCycles[i].performanceTreatmentType;
+                    }
+                    vm.newCycle.performanceCycleSegments[i].performanceMetricSegments = angular.copy(vm.performanceMetrics);
                 }
                 vm.newCycle.performanceAwardType = "Banking";
                 var savePromise = perfcyclesSvc.createPerfcycleParameter(vm.newCycle);
@@ -279,7 +282,7 @@
                 // reset
                 vm.performanceCycleSegment.cycleNumber++;
                 vm.performanceCycleSegment.time = 0;
-                vm.performanceCycleSegment.unit = "Months";
+                vm.performanceCycleSegment.unit = "Month(s)";
                 vm.performanceCycleSegment.percentSharesGranted = 0;
 
                 $scope.forms.addPerfcycleForm.$setPristine();
@@ -331,7 +334,6 @@
                 vm.performanceMetricSegment.metricNumber++;
                 vm.performanceMetricSegment.metricName = "";
                 vm.performanceMetricSegment.percentOfCycleSegmentShares = 0;
-                vm.performanceMetricSegment.performanceTreatmentType = "";
                 vm.performanceMetricSegment.minimumPerformanceFactor = 0;
                 vm.performanceMetricSegment.maximumPerformanceFactor = 0;
 

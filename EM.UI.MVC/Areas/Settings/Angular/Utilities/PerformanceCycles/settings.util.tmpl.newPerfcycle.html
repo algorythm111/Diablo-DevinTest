@@ -122,8 +122,16 @@
                                     <select id="cycleUnit" name="cycleUnit" class="form-control input-sm" ng-options="item as item for item in ctrl.perfcyclesSvc.perfcycleOptions.units" ng-model="ctrl.performanceCycleSegment.unit" required element-modifier="inputValModifier"></select>
                                 </div>
 
+                                <!-- PERFORMANCE TREATMENT TYPE -->
+                                <div class="form form-group col-sm-2">
+                                    <label class="form-label" for="cyclePercentage">PERFORMANCE TREATMENT TYPE</label>
+                                    <select id="performanceTreatmentType" class="form-control input-sm" name="performanceTreatmentType" element-modifier="inputValModifier" required
+                                            ng-model="ctrl.performanceCycleSegment.performanceTreatmentType"
+                                            ng-options="item as item + ' based' for item in ctrl.performanceTreatmentTypes"></select>
+                                </div>
+
                                 <!-- Percentage of Granted Shares -->
-                                <div class="form-group col-sm-3">
+                                <div class="form-group col-sm-2">
                                     <label class="form-label" for="cyclePercentage">PERCENTAGE OF GRANTED SHARES</label>
                                     <input type="number" id="cyclePercentage" name="cyclePercentage" class="form-control input-sm" ng-model="ctrl.performanceCycleSegment.percentSharesGranted" required element-modifier="inputValModifier" />
                                 </div>
@@ -148,7 +156,10 @@
                                 <div class="form-group col-sm-2">
                                     <label class="form-label">UNIT</label>
                                 </div>
-                                <div class="form-group col-sm-3">
+                                <div class="form-group col-sm-2">
+                                    <label class="form-label">PERFORMANCE TREATMENT TYPE</label>
+                                </div>
+                                <div class="form-group col-sm-2">
                                     <label class="form-label">PERCENTAGE OF GRANTED SHARES</label>
                                 </div>
                             </div>
@@ -170,10 +181,15 @@
                                     <div class="form-group col-sm-2">
                                         <select name="unit{{::$index}}" class="form-control input-sm" ng-options="item as item for item in ctrl.perfcyclesSvc.perfcycleOptions.units" ng-model="perfcycle.unit" required element-modifier="inputValModifier"></select>
                                     </div>
-
+                                    <!-- PERFORMANCE TREATMENT TYPE -->
+                                    <div class="form form-group col-sm-2">
+                                        <select id="performanceTreatmentType" class="form-control input-sm" name="performanceTreatmentType" element-modifier="inputValModifier" required
+                                                ng-model="perfcycle.performanceTreatmentType"
+                                                ng-options="item as item + ' based' for item in ctrl.performanceTreatmentTypes"></select>
+                                    </div>
                                     <!-- Percentage of Granted Shares -->
-                                    <div class="form-group col-sm-3">
-                                        <input type="number" name="percentage{{::$index}}" class="form-control input-sm" ng-model="perfcycle.percentSharesGranted" ng-change="ctrl.recalculateCycleTotal()" required element-modifier="inputValModifier"/>
+                                    <div class="form-group col-sm-1">
+                                        <input type="number" name="percentage{{::$index}}" class="form-control input-sm" ng-model="perfcycle.percentSharesGranted" ng-change="ctrl.recalculateCycleTotal()" required element-modifier="inputValModifier" />
                                     </div>
 
                                     <!-- Delete Button-->
@@ -225,13 +241,6 @@
                                     <label class="form-label" for="metricPercentage">PERCENTAGE OF CYCLE SHARES</label>
                                     <input type="number" id="metricPercentage" name="metricPercentage" class="form-control input-sm" ng-model="ctrl.performanceMetricSegment.percentOfCycleSegmentShares" required element-modifier="inputValModifier" />
                                 </div>
-                                <!-- PERFORMANCE TREATMENT TYPE -->
-                                <div class="form form-group col-sm-2">
-                                    <label class="form-label" for="performanceTreatmentType">PERFORMANCE TREATMENT TYPE</label>
-                                    <select id="performanceTreatmentType" class="form-control input-sm" name="performanceTreatmentType" element-modifier="inputValModifier" required
-                                            ng-model="ctrl.performanceMetricSegment.performanceTreatmentType"
-                                            ng-options="item as item + ' based' for item in ctrl.performanceTreatmentTypes"></select>
-                                </div>
                                 <!-- Minimum Perf. Factor -->
                                 <div class="form-group col-sm-2">
                                     <label class="form-label" for="minFactor">MINIMUM PERF. FACTOR</label>
@@ -265,9 +274,6 @@
                                     <label class="form-label">PERCENTAGE OF CYCLE SHARES</label>
                                 </div>
                                 <div class="form-group col-sm-2">
-                                    <label class="form-label">PERFORMANCE TREATMENT TYPE</label>
-                                </div>
-                                <div class="form-group col-sm-2">
                                     <label class="form-label">MINIMUM PERF. FACTOR</label>
                                 </div>
                                 <div class="form-group col-sm-2">
@@ -292,13 +298,6 @@
                                         <!-- Percentage -->
                                         <div class="form-group col-sm-2">
                                             <input type="number" name="metricPercentage{{::$index}}" class="form-control input-sm" ng-change="ctrl.recalculateMetricCycleTotal()" ng-model="perfmetric.percentOfCycleSegmentShares" required element-modifier="inputValModifier" />
-                                        </div>
-
-                                        <!-- PERFORMANCE TREATMENT TYPE -->
-                                        <div class="form form-group col-sm-2">
-                                            <select id="performanceTreatmentType-{{$index}}" class="form-control input-sm" name="performanceTreatmentType-{{$index}}" element-modifier="inputValModifier" required
-                                                    ng-model="perfmetric.performanceTreatmentType"
-                                                    ng-options="item as item + ' based' for item in ctrl.performanceTreatmentTypes"></select>
                                         </div>
 
                                         <!-- Min Factor -->

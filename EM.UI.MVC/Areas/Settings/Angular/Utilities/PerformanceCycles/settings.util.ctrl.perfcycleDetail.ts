@@ -162,6 +162,13 @@
 
         }
 
+        vm.performanceTreatmentTypeChange = function (cycleNumber) {
+            var cycles = vm.convertedCycleSegments.filter(x => x.cycleNumber === cycleNumber);
+            for (var i = 1; i < cycles.length; i++) {
+                cycles[i].performanceTreatmentType = cycles[0].performanceTreatmentType;
+            }
+
+        }
         function checkForMinAndMaxFactors(segments) {
 
             return segments.some(function (segment) {
@@ -182,7 +189,7 @@
                 return segment.maximumPerformanceFactor > 9999;
             });
         }
-
+        
         // delete schedules TODO: currently remove delete function, wait for Brad direction
         //vm.deleteSchedule = function () {
         //    $confirm({ text: 'Are you sure you want to delete this schedule? This cannot be reversed.' },

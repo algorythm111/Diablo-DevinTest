@@ -9,5 +9,6 @@ namespace EM.DTO.Awards
         public decimal Id { get; set; }
         public string Name { get; set; }
         public string EnablePiu { get; set; }
+        public string PerfRoundingRule { get; set; }
     }
 }

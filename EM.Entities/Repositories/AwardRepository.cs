@@ -2212,7 +2212,8 @@ namespace EM.Entities.Repositories
                 {
                     Id = x.STOCKOPTIONPLANID,
                     Name = x.STOCKOPTIONPLANNAME,
-                    EnablePiu = x.ENABLEPIU
+                    EnablePiu = x.ENABLEPIU,
+                    PerfRoundingRule = context.EMS_ROUNDINGS.Where(y => y.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID && y.ROUNDINGPURPOSECODE == 15).Select(y=>y.RULE).DefaultIfEmpty("Down").FirstOrDefault()
                 }).ToList();
 
             var perfSchedules =
@@ -2679,30 +2680,43 @@ namespace EM.Entities.Repositories
                     var awardTranslator = new AwardEnumTranslator();
 
                     performanceCycleParameter.PerformanceCycleSegments.ForEach(
-                        performanceCycleSegment => performanceCycleSegment.PerformanceMetricSegments.ForEach(
-                            cycleMetric =>
-                            {
-                                var cycleEntity = new EMS_PERF_SEGMENT_METRIC();
-                                cycleEntity.SEGMENTMETRICID =
-                                    context.Database.SqlQuery<long>(
-                                            "SELECT SEQ_EMS_PERF_SEGMENT_METRIC.nextval from dual")
-                                        .FirstOrDefault();
-                                cycleEntity.PERFSCHEDULEID = key;
-                                cycleEntity.UNIQUECYCLEID = performanceCycleSegment.CycleNumber;
-                                cycleEntity.UNIQUEMETRICID = cycleMetric.MetricNumber;
-                                cycleEntity.METRICNAME = cycleMetric.MetricName;
-                                cycleEntity.PERCENTOFSHARESGRANTED = performanceCycleSegment.PercentSharesGranted;
-                                cycleEntity.MINPERFFACTOR = cycleMetric.MinimumPerformanceFactor;
-                                cycleEntity.MAXPERFFACTOR = cycleMetric.MaximumPerformanceFactor;
-                                cycleEntity.ACTUALPERFFACTOR = cycleMetric.ActualPerformanceFactor;
-                                cycleEntity.TIMEQUANTITY = performanceCycleSegment.Time.ToDecimal();
-                                cycleEntity.TIMEUNIT = awardEnumTranslator.TranslateLongTimeUnit(performanceCycleSegment.Unit);
-                                cycleEntity.PERCENTOFCYCLESHARES = cycleMetric.PercentOfCycleSegmentShares;
-                                cycleEntity.PERFTREATMENTTYPEID = awardTranslator.TranslatePerformanceTreatmentType(cycleMetric.PerformanceTreatmentType);
-                                cycleEntity.LASTMODDATETIME = DateTime.Now;
-                                cycleEntity.LASTMODUSERID = userId;
-                                context.EMS_PERF_SEGMENT_METRICS.Add(cycleEntity);
-                            }));
+                        performanceCycleSegment => 
+                        {
+                            if(performanceCycleParameter.IsHybridModel){
+
+                                var perfHybridSchedule = new EMS_RS_PERFHYBRID_SCHEDULE();
+                                perfHybridSchedule.PERFSCHEDULEID = key;
+                                perfHybridSchedule.PARENTPERFSCHEDULEID = performanceCycleSegment.PerformanceScheduleId;
+                                perfHybridSchedule.CYCLENUMBER = performanceCycleSegment.CycleNumber;
+                                perfHybridSchedule.CYCLESTARTDATE = performanceCycleSegment.CycleBeginDate;
+                                context.EMS_RS_PERFHYBRID_SCHEDULES.Add(perfHybridSchedule);
+                            }
+
+                            performanceCycleSegment.PerformanceMetricSegments.ForEach(
+                                cycleMetric =>
+                                {
+                                    var cycleEntity = new EMS_PERF_SEGMENT_METRIC();
+                                    cycleEntity.SEGMENTMETRICID =
+                                        context.Database.SqlQuery<long>(
+                                                "SELECT SEQ_EMS_PERF_SEGMENT_METRIC.nextval from dual")
+                                            .FirstOrDefault();
+                                    cycleEntity.PERFSCHEDULEID = key;
+                                    cycleEntity.UNIQUECYCLEID = performanceCycleSegment.CycleNumber;
+                                    cycleEntity.UNIQUEMETRICID = cycleMetric.MetricNumber;
+                                    cycleEntity.METRICNAME = cycleMetric.MetricName;
+                                    cycleEntity.PERCENTOFSHARESGRANTED = performanceCycleSegment.PercentSharesGranted;
+                                    cycleEntity.MINPERFFACTOR = cycleMetric.MinimumPerformanceFactor;
+                                    cycleEntity.MAXPERFFACTOR = cycleMetric.MaximumPerformanceFactor;
+                                    cycleEntity.ACTUALPERFFACTOR = cycleMetric.ActualPerformanceFactor;
+                                    cycleEntity.TIMEQUANTITY = performanceCycleSegment.Time.ToDecimal();
+                                    cycleEntity.TIMEUNIT = awardEnumTranslator.TranslateLongTimeUnit(performanceCycleSegment.Unit);
+                                    cycleEntity.PERCENTOFCYCLESHARES = cycleMetric.PercentOfCycleSegmentShares;
+                                    cycleEntity.PERFTREATMENTTYPEID = awardTranslator.TranslatePerformanceTreatmentType(cycleMetric.PerformanceTreatmentType);
+                                    cycleEntity.LASTMODDATETIME = DateTime.Now;
+                                    cycleEntity.LASTMODUSERID = userId;
+                                    context.EMS_PERF_SEGMENT_METRICS.Add(cycleEntity);
+                                });
+                        });
 
                     try
                     {
@@ -2953,6 +2967,7 @@ namespace EM.Entities.Repositories
             var performanceTypeTranslator = new AwardEnumTranslator();
             var predicate = PredicateBuilder.True<EMS_PERF_SCHEDULE>();
             predicate = predicate.And(x => x.AUTOGENERATED == "N");
+            predicate = predicate.And(x => x.HYBRIDMODEL == "N");
             predicate = predicate.And(x => x.COMPANYID == companyId);
 
             if (performanceScheduleId.HasValue)
@@ -6846,8 +6861,9 @@ namespace EM.Entities.Repositories
                             performanceRestrictedAward.PerformanceCycleSegments.ForEach(segment =>
                             {
                                 segment.VestDate = performanceRestrictedAward.PerformanceAwardType ==
-                                                   PerformanceAwardType.Banking && !performanceRestrictedAward.IsHybridModel
-                                    ? schedule.VestingSegments.Max(a => a.VestDate)
+                                                   PerformanceAwardType.Banking 
+                                    ? performanceRestrictedAward.IsHybridModel ? schedule.VestingSegments.FirstOrDefault(vs => vs.VestDate >= segment.CycleEndDate).VestDate
+                                                    : schedule.VestingSegments.Max(a => a.VestDate)
                                     : schedule.VestingSegments.Where(a => a.VestDate == segment.CycleEndDate)
                                         .Select(a => a.VestDate)
                                         .FirstOrDefault();
