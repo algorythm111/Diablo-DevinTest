@@ -1012,6 +1012,7 @@
         me.getAllLogiReports = function () {
             let getAllLogiReportPromise = me.gateway.getAllLogiReports();
             getAllLogiReportPromise.then(function (response) {
+                console.log(response);
             });
             return getAllLogiReportPromise;
         };

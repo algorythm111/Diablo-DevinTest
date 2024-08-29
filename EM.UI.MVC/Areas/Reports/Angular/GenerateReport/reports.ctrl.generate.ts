@@ -36,12 +36,12 @@
                     "<div ng-click=\"grid.appScope.detailClick(row, $event)\" class='report-text-down-5'>{{row.entity.subCategory}}</div>"
             },
             {
-                field: "reportCode",
-                displayName: "REPORT CODE",
+                field: "reportId",
+                displayName: "REPORT ID",
                 visible: false,
                 minWidth: 50,
                 cellTemplate:
-                    "<div ng-click=\"grid.appScope.detailClick(row, $event)\" class='report-text-down-5'>{{row.entity.reportCode}}</div>"
+                    "<div ng-click=\"grid.appScope.detailClick(row, $event)\" class='report-text-down-5'>{{row.entity.reportId}}</div>"
             },
             {
                 field: "title",
@@ -111,7 +111,7 @@
         }
 
         // Data load
-        let dataPromise = reportGatewaySvc.getAllLogiReports();
+        let dataPromise = vm.reportService.getAllLogiReports();
         vm.datasourcePromise = dataPromise;
 
     }

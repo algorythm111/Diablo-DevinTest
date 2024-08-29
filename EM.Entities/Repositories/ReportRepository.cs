@@ -9362,20 +9362,6 @@ namespace EM.Entities.Repositories
         }
 
         /// <summary>
-        /// Get all Logi migrated reports
-        /// </summary>
-        /// <param name="companyId"></param>
-        /// <param name="roleId"></param>
-        /// <param name="userId"></param>
-        /// <returns></returns>
-        [Transaction]
-        public List<Report> GetAllLogiReports(int companyId, int roleId, int userId)
-        {
-            var reports = QueryReports(companyId, roleId, userId, false, false, "", false);
-            return reports.FindAll(x => x.LogiReportId != null);
-        }
-
-        /// <summary>
         /// Get parametersOnReport from company
         /// </summary>
         /// <param name="companyId"></param>
