@@ -660,8 +660,8 @@
                 });
 
                 if (_.some(result.changedItems) && _.some(result.deletedItems)) {
-                    let updateHistory = vm.participantGateway.updatePAHistory(historyToUpdates);
-                    updateHistory.then(res => {
+                    const updateHistory = vm.participantGateway.updatePAHistory(historyToUpdates);
+                    updateHistory.then(() => {
                         vm.participantGateway.deletePAHistory(mappingId, historyIds);
                     });
 
