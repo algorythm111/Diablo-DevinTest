@@ -712,13 +712,23 @@
         }
 
         function getFieldNameFromSelection() {
-            let text = container.documentEditor.selection.text?.trim() as string;
+            let text = tryGetDocumentEditorSelectionText();
             if (!text || /\s/.test(text)) return null;
             text = trimStart(text, "'['");
             text = trimStart(text, "'\u00AB'");
             text = trimEnd(text, "']'");
             text = trimEnd(text, "'\u00BB'");
             return text;
+        }
+
+        function tryGetDocumentEditorSelectionText() {
+            try {
+                // Syncfusion is garbage and throws an exception under unknown circumstances
+                // when accesing the 'text' property.
+                return container.documentEditor.selection.text as string;
+            } catch {
+                return null;
+            }
         }
 
         function trimStart(str: string, c: string) {
