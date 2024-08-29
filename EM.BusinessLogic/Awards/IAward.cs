@@ -7,7 +7,6 @@ using EM.BusinessLogic.GrantAttribute;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Plans.Enums;
-using EM.DTO.GrantAttribute;
 
 namespace EM.BusinessLogic.Awards
 {

@@ -4,11 +4,9 @@ using System.Linq;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Overrides;
 using EM.BusinessLogic.DomainServices;
-using EM.BusinessLogic.GrantAttribute;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
-using EM.DTO.GrantAttribute;
 using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Awards
@@ -38,6 +36,7 @@ namespace EM.BusinessLogic.Awards
         public decimal? OriginalSharesGranted { get; set; }
         public decimal? MarketPriceAtAward { get; set; }
         public decimal? ISO422ID { get; set; }
+
         public abstract void Exercise();
         public abstract void Reprice();
 

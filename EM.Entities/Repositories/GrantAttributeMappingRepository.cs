@@ -15,7 +15,6 @@ namespace EM.Entities.Repositories
     public class GrantAttributeMappingRepository : SessionInfoRepository, IGrantAttributeMappingRepository
     {
         private const string InvalidData = "Invalid Data.";
-        private const string DataTypeMismatch = "The value is not allowed for this datatype";
         public GrantAttributeMappingRepository(IOracleContext context) : base(context)
         {
         }
@@ -73,7 +72,7 @@ namespace EM.Entities.Repositories
                         Attribute = a,
                         OptionGrant = m
                     })
-                .AsEnumerable() // Switch to LINQ to Objects
+                .AsEnumerable() 
                 .Select(am => new GrantAttributeMappingResult
                 {
                     AttributeId = (long)am.Attribute.Id,
@@ -125,9 +124,10 @@ namespace EM.Entities.Repositories
 
                 var grantAttributeData = mappingValues.Find(f => f.GrantAttributeId == ga.AttributeId);
 
+                if (result.Errors.Any()) return result;
+
                 if (grantAttributeData == null)
                 {
-                    // Create new grant attribute mapping
                     grantAttributeData = new EMS_GRANT_ATTRIBUTE_OPTION_GRANT()
                     {
                         CompanyId = companyId,
@@ -171,13 +171,14 @@ namespace EM.Entities.Repositories
             foreach (var ga in model.GrantAttributes)
             {
                 result = ValidateAwardMappingData(mappingValues, ga, attributes);
-                if (result.Errors.Any()) return result;
+                if (result.Errors.Any()) return result;               
 
                 var grantAttributeData = mappingValues.Find(f => f.GrantAttributeId == ga.AttributeId);
 
+                if (result.Errors.Any()) return result;
+
                 if (grantAttributeData == null)
                 {
-                    // Create new grant attribute mapping
                     grantAttributeData = new EMS_GRANT_ATTRIBUTE_RS_AWARD()
                     {
                         CompanyId = companyId,
@@ -207,7 +208,6 @@ namespace EM.Entities.Repositories
             grantAttributeData.LastModDateTime = DateTime.Now;
             grantAttributeData.LastModUserId = userId;
 
-            // Deleting grant mapping entry when no value is provided in update flow.
             if (!string.IsNullOrWhiteSpace(grantAttributeData.GrantAttributeValue) &&
                 string.IsNullOrWhiteSpace(ga.Value))
             {
@@ -226,7 +226,6 @@ namespace EM.Entities.Repositories
             grantAttributeData.LastModDateTime = DateTime.Now;
             grantAttributeData.LastModUserId = userId;
 
-            // Deleting grant mapping entry when no value is provided in update flow.
             if (!string.IsNullOrWhiteSpace(grantAttributeData.GrantAttributeValue) &&
                 string.IsNullOrWhiteSpace(ga.Value))
             {
@@ -237,7 +236,7 @@ namespace EM.Entities.Repositories
                 grantAttributeData.GrantAttributeValue = ga.Value;
             }
         }
-
+        
         [Trace]
         private SaveResult ValidateMappingData(IList<EMS_GRANT_ATTRIBUTE_OPTION_GRANT> attributeValues, GrantAttributeMappingResult grantAttributeMapping, List<EMS_GRANT_ATTRIBUTE> attributes)
         {

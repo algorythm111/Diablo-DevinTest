@@ -4133,7 +4133,6 @@ namespace EM.Entities.Repositories
             using (var trans = context.Database.BeginTransaction())
             {
                 BS__EMS_OPTION_GRANT entity;               
-
                 if (createNew)
                 {
                     var key =
@@ -4392,11 +4391,7 @@ namespace EM.Entities.Repositories
                     context.EMS_AWARD_LABELS.Add(newLabel);
                 }
 
-                result = (SaveResult)_grantAttributeMappingRepository.UpdateGrantAttributeMapping(model, userId, companyId);
-                if (result != null && !result.Successful)
-                {
-                    trans.Rollback();
-                }
+                result = (SaveResult)_grantAttributeMappingRepository.UpdateGrantAttributeMapping(model, userId, companyId);                
 
                 // save overrides
                 if (!createNew)
@@ -4483,6 +4478,7 @@ namespace EM.Entities.Repositories
                     // update termination configs
                     UpdateTerminationActions(model.Id, model.PlanProvisionOverride.TerminationOverrides);
                 }
+
 
 
                 // cancel/replace grant specific. Link the modified grant
@@ -4992,11 +4988,7 @@ namespace EM.Entities.Repositories
                     context.EMS_RS_AWARD_TERM_ACTIONS.Add(termEntity);
                 }
 
-                result = (SaveResult)_grantAttributeMappingRepository.UpdateAwardAttributeMapping(model, userId, companyId);
-                if (result != null && !result.Successful)
-                {
-                    trans.Rollback();
-                }
+                result = (SaveResult)_grantAttributeMappingRepository.UpdateAwardAttributeMapping(model, userId, companyId);               
 
                 context.SaveChanges();
 
