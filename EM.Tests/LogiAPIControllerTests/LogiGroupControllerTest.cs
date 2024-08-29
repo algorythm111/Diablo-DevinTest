@@ -27,7 +27,7 @@ namespace EM.Tests.LogiAPIControllerTests
 
         }
 
-        [Fact]
+        [Fact(Skip = "Used for testing api only.")]
         [Trait("TestCategory", "IntegrationTest")]
         public async Task AddGroupMembers_Success()
         {
@@ -35,7 +35,7 @@ namespace EM.Tests.LogiAPIControllerTests
             var ctrl = GenerateLogiGroupController();
             Guid[] arrAccountIds = new Guid[1];
             arrAccountIds.SetValue(new Guid("2f096cd8-1683-472c-8e4b-bd2e02653e1e"), 0);
-            var dto = new AddGroupMemberDTO
+            var dto = new LogiAddGroupMemberDTO
             {
                 AccountIds = arrAccountIds
             };
@@ -82,6 +82,29 @@ namespace EM.Tests.LogiAPIControllerTests
             };
             //Act.
             var response = await ctrl.Put(dto);
+
+            // Assert.
+            Assert.NotNull(response);
+
+        }
+
+        [Fact(Skip = "Used for testing api only.")]
+        [Trait("TestCategory", "IntegrationTest")]
+        public async Task RemoveMemberFromGroups_Success()
+        {
+            //Arrange.
+            var ctrl = GenerateLogiGroupController();
+            Guid[] groupdIds = new Guid[2];
+            groupdIds.SetValue(new Guid("86c5ae04-14ca-4ff7-90a8-3cdfb0f321ab"), 0);
+            groupdIds.SetValue(new Guid("51332f60-bbf8-4783-abbb-4d18fdc10c90"), 1);
+            var dto = new LogiModifyGroupOptionsDTO
+            {
+                AccountIds = groupdIds,
+                GroupIds = groupdIds
+            };
+
+            //Act.
+            var response = await ctrl.RemoveMemberFromGroups("4e3a80a6-777f-424e-b295-a896c3ea7357", dto);
 
             // Assert.
             Assert.NotNull(response);

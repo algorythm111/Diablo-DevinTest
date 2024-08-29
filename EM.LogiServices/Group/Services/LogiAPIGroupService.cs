@@ -14,8 +14,10 @@ namespace EM.LogiServices.Group.Services
         private const string LOGI_ADD_GROUPMEMBERS = "Group/AddMembers/";
         private const string LOGI_REMOVE_GROUPMEMBERS = "Group/RemoveMembers/";
         private const string LOGI_FETCH_GROUPMEMBERS = "Group/GetMembers/";
+        private const string LOGI_REMOVE_MEMBER_FROM_GROUPS = "Group/RemoveMemberFromGroups/";
         private const string LOGI_GROUP_DELETE_SUCCESS = "Group deleted successfully";
         private const string LOGI_GROUP_REMOVE_GROUP_MEMBERS_SUCCESS = "Group Members deleted successfully";
+        private const string LOGI_REMOVE_MEMBER_FROM_ALL_GROUP_SUCCESS = "Member deleted successfully from all the given groups";
         private const string LOGI_GROUP_ADD_GROUP_MEMBERS_SUCCESS = "Group Members added successfully";
         private readonly ILogiAPICallHelper _logiAPICallHelper;
 
@@ -39,7 +41,7 @@ namespace EM.LogiServices.Group.Services
             return response;
         }
 
-        public async Task<LogiAPIResponseDTO<string>> AddGroupMember(Guid groupId, AddGroupMemberDTO groupData)
+        public async Task<LogiAPIResponseDTO<string>> AddGroupMember(Guid groupId, LogiAddGroupMemberDTO groupData)
         {
             LogiAPIResponseDTO<string> response = new LogiAPIResponseDTO<string>();
             var adminCreds = _logiAPICallHelper.GetLogiAdminCreds();
@@ -48,7 +50,7 @@ namespace EM.LogiServices.Group.Services
                 var token = await _logiAPICallHelper.GetAdminLoginToken(adminCreds.userName, adminCreds.password);
                 var headers = _logiAPICallHelper.GetAuthHeader(token);
 
-                response = await _logiAPICallHelper.PostAsync<AddGroupMemberDTO, string>(groupData, LOGI_ADD_GROUPMEMBERS + $"/{groupId}/", headers);
+                response = await _logiAPICallHelper.PostAsync<LogiAddGroupMemberDTO, string>(groupData, LOGI_ADD_GROUPMEMBERS + $"/{groupId}/", headers);
                 if (response.IsSuccess)
                 {
                     response.Result = LOGI_GROUP_ADD_GROUP_MEMBERS_SUCCESS;
@@ -116,6 +118,25 @@ namespace EM.LogiServices.Group.Services
                 var headers = _logiAPICallHelper.GetAuthHeader(token); ;
 
                 response = await _logiAPICallHelper.PutAsync<LogiGroupDataPutDto, LogiGroupDataPutDto>(groupData, LOGI_GROUP_ROUTE + $"/{groupData.Id}/", headers);
+            }
+
+            return response;
+        }
+
+        public async Task<LogiAPIResponseDTO<string>> RemoveMemberFromGroups(string id, LogiModifyGroupOptionsDTO groupDetails)
+        {
+            LogiAPIResponseDTO<string> response = new LogiAPIResponseDTO<string>();
+            var adminCreds = _logiAPICallHelper.GetLogiAdminCreds();
+            if (!string.IsNullOrWhiteSpace(adminCreds.userName) && !string.IsNullOrWhiteSpace(adminCreds.password))
+            {
+                var token = await _logiAPICallHelper.GetAdminLoginToken(adminCreds.userName, adminCreds.password);
+                var headers = _logiAPICallHelper.GetAuthHeader(token); ;
+
+                response = await _logiAPICallHelper.PostAsync<LogiModifyGroupOptionsDTO,string>(groupDetails, LOGI_REMOVE_MEMBER_FROM_GROUPS + $"/{id}/", headers);
+                if(response.IsSuccess)
+                {
+                    response.Result = LOGI_REMOVE_MEMBER_FROM_ALL_GROUP_SUCCESS;
+                }
             }
 
             return response;

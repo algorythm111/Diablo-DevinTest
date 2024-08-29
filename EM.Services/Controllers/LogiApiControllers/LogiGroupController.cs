@@ -38,7 +38,7 @@ namespace EM.Services.Controllers.LogiApiControllers
         [ResponseType(typeof(string))]
         [Transaction(Web = true)]
         // POST: api/LogiGroup
-        public async Task<HttpResponseMessage> AddGroupMember(Guid GroupId, [FromBody] AddGroupMemberDTO groupData)
+        public async Task<HttpResponseMessage> AddGroupMember(Guid GroupId, [FromBody] LogiAddGroupMemberDTO groupData)
         {
             var result = await _logiGroupService.AddGroupMember(GroupId, groupData);
             return Request.CreateResponse(result.StatusCode, result);
@@ -84,6 +84,15 @@ namespace EM.Services.Controllers.LogiApiControllers
         {
             var result = await _logiGroupService.UpdateGroup(value);
             return Request.CreateResponse(result);
+        }
+
+        [HttpPost]
+        [Route("RemoveMemberFromGroups")]
+        [Transaction(Web =true)]    
+        public async Task<HttpResponseMessage> RemoveMemberFromGroups(string id, LogiModifyGroupOptionsDTO groupDetails)
+        {
+            var result = await _logiGroupService.RemoveMemberFromGroups(id, groupDetails);
+            return Request.CreateResponse(result.StatusCode, result);
         }
     }
 }
