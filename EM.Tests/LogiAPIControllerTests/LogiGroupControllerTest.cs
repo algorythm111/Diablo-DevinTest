@@ -104,7 +104,7 @@ namespace EM.Tests.LogiAPIControllerTests
             };
 
             //Act.
-            var response = await ctrl.RemoveMemberFromGroups("4e3a80a6-777f-424e-b295-a896c3ea7357", dto);
+            var response = await ctrl.RemoveMemberFromGroups(Guid.NewGuid().ToString(), dto);
 
             // Assert.
             Assert.NotNull(response);
