@@ -192,7 +192,7 @@ namespace EM.Entities.Repositories
                 .AsExpandable()
                 .Where(a => a.CompanyId == companyId)
                 .Select(x => new GrantAttributeResult
-                { 
+                {
                     Id = x.Id,
                     CompanyId = x.CompanyId,
                     Name = x.AttributeName,
@@ -226,13 +226,13 @@ namespace EM.Entities.Repositories
                 DataTypeId = (GrantAttributeDataType)grantAttribute.GrantAttributeDataTypeId,
                 DisplayOrder = grantAttribute.DisplayOrder,
                 Disable = grantAttribute.Disable.ToUpper().Equals("Y"),
-                LastModDateTime = grantAttribute.LastModDateTime,               
+                LastModDateTime = grantAttribute.LastModDateTime,
                 ListValue = grantAttribute.ListValue.ToUpper().Equals("Y"),
                 ListOfValues = grantAttribute.EMS_GRANT_ATTRIBUTE_LIST_VALUE.Select(x => new GrantAttributeListValueResult
                 {
                     Id = x.Id,
                     Value = x.Value
-                }).ToList()
+                }).OrderBy(x => x.Value).ToList()
             };
 
             return grantAttributeResult;
