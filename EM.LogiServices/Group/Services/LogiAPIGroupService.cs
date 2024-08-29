@@ -29,12 +29,9 @@ namespace EM.LogiServices.Group.Services
         public async Task<LogiAPIResponseDTO<LogiGroupDataPostDTO>> CreateGroup(LogiGroupDataPostDTO groupData)
         {
             LogiAPIResponseDTO<LogiGroupDataPostDTO> response = new LogiAPIResponseDTO<LogiGroupDataPostDTO>();
-            var adminCreds = _logiAPICallHelper.GetLogiAdminCreds();
-            if (!string.IsNullOrWhiteSpace(adminCreds.userName) && !string.IsNullOrWhiteSpace(adminCreds.password))
+            var headers = await GenerateHeader();
+            if (headers != null)
             {
-                var token = await _logiAPICallHelper.GetAdminLoginToken(adminCreds.userName, adminCreds.password);
-                var headers = _logiAPICallHelper.GetAuthHeader(token); ;
-
                 response = await _logiAPICallHelper.PostAsync<LogiGroupDataPostDTO, LogiGroupDataPostDTO>(groupData, LOGI_GROUP_ROUTE, headers);
             }
 
@@ -44,12 +41,9 @@ namespace EM.LogiServices.Group.Services
         public async Task<LogiAPIResponseDTO<string>> AddGroupMember(Guid groupId, LogiAddGroupMemberDTO groupData)
         {
             LogiAPIResponseDTO<string> response = new LogiAPIResponseDTO<string>();
-            var adminCreds = _logiAPICallHelper.GetLogiAdminCreds();
-            if (!string.IsNullOrWhiteSpace(adminCreds.userName) && !string.IsNullOrWhiteSpace(adminCreds.password))
+            var headers = await GenerateHeader();
+            if (headers != null)
             {
-                var token = await _logiAPICallHelper.GetAdminLoginToken(adminCreds.userName, adminCreds.password);
-                var headers = _logiAPICallHelper.GetAuthHeader(token);
-
                 response = await _logiAPICallHelper.PostAsync<LogiAddGroupMemberDTO, string>(groupData, LOGI_ADD_GROUPMEMBERS + $"/{groupId}/", headers);
                 if (response.IsSuccess)
                 {
@@ -63,29 +57,24 @@ namespace EM.LogiServices.Group.Services
         public async Task<LogiAPIResponseDTO<string>> DeleteGroup(string groupId)
         {
             LogiAPIResponseDTO<string> response = new LogiAPIResponseDTO<string>();
-            var adminCreds = _logiAPICallHelper.GetLogiAdminCreds();
-            if (!string.IsNullOrWhiteSpace(adminCreds.userName) && !string.IsNullOrWhiteSpace(adminCreds.password))
+            var headers = await GenerateHeader();
+            if (headers != null)
             {
-                var token = await _logiAPICallHelper.GetAdminLoginToken(adminCreds.userName, adminCreds.password);
-                var headers = _logiAPICallHelper.GetAuthHeader(token);
-
                 response = await _logiAPICallHelper.DeleteAsync<string>(LOGI_GROUP_ROUTE + $"/{groupId}/", headers);
                 if (response.IsSuccess)
                 {
                     response.Result = LOGI_GROUP_DELETE_SUCCESS;
                 }
-        }
+            }
             return response;
         }
 
         public async Task<LogiAPIResponseDTO<string>> RemoveGroupMembers(string groupId, LogiModifyGroupOptionsDTO deleteOptions)
         {
             LogiAPIResponseDTO<string> response = new LogiAPIResponseDTO<string>();
-            var adminCreds = _logiAPICallHelper.GetLogiAdminCreds();
-            if (!string.IsNullOrWhiteSpace(adminCreds.userName) && !string.IsNullOrWhiteSpace(adminCreds.password))
+            var headers = await GenerateHeader();
+            if (headers != null)
             {
-                var token = await _logiAPICallHelper.GetAdminLoginToken(adminCreds.userName, adminCreds.password);
-                var headers = _logiAPICallHelper.GetAuthHeader(token);
                 response = await _logiAPICallHelper.PostAsync<LogiModifyGroupOptionsDTO, string>(deleteOptions, LOGI_REMOVE_GROUPMEMBERS + $"/{groupId}/", headers);
                 if (response.IsSuccess)
                 {
@@ -98,11 +87,9 @@ namespace EM.LogiServices.Group.Services
         public async Task<LogiAPIResponseDTO<List<List<LogiGetMemberInfoDto>>>> GetGroupMembersAsync(string groupId)
         {
             var response = new LogiAPIResponseDTO<List<List<LogiGetMemberInfoDto>>>();
-            var adminCreds = _logiAPICallHelper.GetLogiAdminCreds();
-            if (!string.IsNullOrWhiteSpace(adminCreds.userName) && !string.IsNullOrWhiteSpace(adminCreds.password))
+            var headers = await GenerateHeader();
+            if (headers != null)
             {
-                var token = await _logiAPICallHelper.GetAdminLoginToken(adminCreds.userName, adminCreds.password);
-                var headers = _logiAPICallHelper.GetAuthHeader(token);
                 response = await _logiAPICallHelper.GetAsync<List<List<LogiGetMemberInfoDto>>>(LOGI_FETCH_GROUPMEMBERS + $"/{groupId}/", headers);
             }
             return response;
@@ -111,12 +98,9 @@ namespace EM.LogiServices.Group.Services
         public async Task<LogiAPIResponseDTO<LogiGroupDataPutDto>> UpdateGroup(LogiGroupDataPutDto groupData)
         {
             LogiAPIResponseDTO<LogiGroupDataPutDto> response = new LogiAPIResponseDTO<LogiGroupDataPutDto>();
-            var adminCreds = _logiAPICallHelper.GetLogiAdminCreds();
-            if (!string.IsNullOrWhiteSpace(adminCreds.userName) && !string.IsNullOrWhiteSpace(adminCreds.password))
+            var headers = await GenerateHeader();
+            if (headers != null)
             {
-                var token = await _logiAPICallHelper.GetAdminLoginToken(adminCreds.userName, adminCreds.password);
-                var headers = _logiAPICallHelper.GetAuthHeader(token); ;
-
                 response = await _logiAPICallHelper.PutAsync<LogiGroupDataPutDto, LogiGroupDataPutDto>(groupData, LOGI_GROUP_ROUTE + $"/{groupData.Id}/", headers);
             }
 
@@ -126,20 +110,29 @@ namespace EM.LogiServices.Group.Services
         public async Task<LogiAPIResponseDTO<string>> RemoveMemberFromGroups(string id, LogiModifyGroupOptionsDTO groupDetails)
         {
             LogiAPIResponseDTO<string> response = new LogiAPIResponseDTO<string>();
-            var adminCreds = _logiAPICallHelper.GetLogiAdminCreds();
-            if (!string.IsNullOrWhiteSpace(adminCreds.userName) && !string.IsNullOrWhiteSpace(adminCreds.password))
+            var headers = await GenerateHeader();
+            if (headers != null)
             {
-                var token = await _logiAPICallHelper.GetAdminLoginToken(adminCreds.userName, adminCreds.password);
-                var headers = _logiAPICallHelper.GetAuthHeader(token); ;
-
-                response = await _logiAPICallHelper.PostAsync<LogiModifyGroupOptionsDTO,string>(groupDetails, LOGI_REMOVE_MEMBER_FROM_GROUPS + $"/{id}/", headers);
-                if(response.IsSuccess)
+                response = await _logiAPICallHelper.PostAsync<LogiModifyGroupOptionsDTO, string>(groupDetails, LOGI_REMOVE_MEMBER_FROM_GROUPS + $"/{id}/", headers);
+                if (response.IsSuccess)
                 {
                     response.Result = LOGI_REMOVE_MEMBER_FROM_ALL_GROUP_SUCCESS;
                 }
             }
 
             return response;
+        }
+
+        private async Task<Dictionary<string, IEnumerable<string>>> GenerateHeader()
+        {
+            var adminCreds = _logiAPICallHelper.GetLogiAdminCreds();
+            if (!string.IsNullOrWhiteSpace(adminCreds.userName) && !string.IsNullOrWhiteSpace(adminCreds.password))
+            {
+                var token = await _logiAPICallHelper.GetAdminLoginToken(adminCreds.userName, adminCreds.password);
+                var headers = _logiAPICallHelper.GetAuthHeader(token);
+                return headers;
+            }
+            return null;
         }
 
     }
