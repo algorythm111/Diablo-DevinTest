@@ -13,6 +13,8 @@
     // #endregion
 
     public grant = {} as admin.grants.IGrant;
+    public grantAttributes = Array<admin.grants.GrantAttribute>;
+    public grantAttributeDataType = admin.grants.GrantAttributeDataType;
     public grantId = 0;
     public isInitialized = {
         /**
@@ -248,6 +250,7 @@
 
             // store grant
             this.grant = results.grant;
+            this.grantAttributes = results.grant.grantAttributes;
             this.grant.cancellations.forEach((item) => {
                 item.displayCancellationDate = item.cancellationDate;
                 item.cancellationDate = new Date(item.cancellationDate);

@@ -1115,9 +1115,9 @@
                     me.grantService.isInitialized.initialized = true;
                     return;
                 }
-
-                if (me.grantService.grant.grantAttributes && grantService.grant.grantAttributes.length > 0) {
-                    me.grantService.grant.grantAttributes = me.grantService.grant.grantAttributes.filter(grantAttribute => grantAttribute.isDirty).map(grantAttribute => {
+                
+                if (me.grantService.grantAttributes && grantService.grantAttributes.length > 0) {
+                    me.grantService.grant.grantAttributes = me.grantService.grantAttributes.filter(grantAttribute => grantAttribute.isDirty).map(grantAttribute => {
                         return {
                             attributeId: grantAttribute.attributeId,
                             value: grantAttribute.value
