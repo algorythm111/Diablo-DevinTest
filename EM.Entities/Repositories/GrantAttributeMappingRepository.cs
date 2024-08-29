@@ -2,6 +2,7 @@
 using EM.BusinessLogic.GrantAttribute;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.DTO.GrantAttribute.Enums;
 using EM.Entities.GrantAttribute;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
@@ -32,6 +33,7 @@ namespace EM.Entities.Repositories
                     Name = a.AttributeName,
                     Description = a.Description,
                     DisplayOrder = a.DisplayOrder,
+                    GrantAttributeDataTypeResult = a.GrantAttributeDataTypeId,
                     Value = m.GrantAttributeValue,
                     ListValue = a.ListValue,
                     AttributeIdForValues = a.Id
@@ -45,6 +47,7 @@ namespace EM.Entities.Repositories
                 Name = a.Name,
                 Description = a.Description,
                 DisplayOrder = (int)a.DisplayOrder,
+                DataTypeId = (GrantAttributeDataType)a.GrantAttributeDataTypeResult,
                 Value = a.Value,
                 ListValue = a.ListValue.ToUpper().Equals("Y"),
                 ListOfValues = a.ListValue.ToUpper().Equals("Y")
@@ -79,6 +82,7 @@ namespace EM.Entities.Repositories
                     Name = am.Attribute.AttributeName,
                     Description = am.Attribute.Description,
                     DisplayOrder = (int)am.Attribute.DisplayOrder,
+                    DataTypeId = (GrantAttributeDataType)am.Attribute.GrantAttributeDataTypeId,
                     Value = am.OptionGrant?.GrantAttributeValue,
                     ListValue = am.Attribute.ListValue.ToUpper() == "Y",
                     ListOfValues = am.Attribute.ListValue.ToUpper() == "Y"
