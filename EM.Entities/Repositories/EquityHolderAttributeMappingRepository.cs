@@ -208,11 +208,11 @@ namespace EM.Entities.Repositories
         {
             var result = new SaveResult();
             var systemDate = DateTime.Now;
-
+            EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING mappingDataToUpdate = null;
             var mappingData = historyToUpdate.Histories.FirstOrDefault(c => c.Id == default);
             if (mappingData != null)
             {
-                var mappingDataToUpdate = await context.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING
+                mappingDataToUpdate = await context.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING
                     .AsExpandable()
                     .FirstOrDefaultAsync(f => f.ID == mappingData.MappingId && f.COMPANYID == companyId);
 
@@ -221,7 +221,6 @@ namespace EM.Entities.Repositories
                     mappingDataToUpdate.EQUITYHOLDERATTRIBUTEVALUE = mappingData.Value;
                     mappingDataToUpdate.LASTMODDATETIME = systemDate;
                     mappingDataToUpdate.LASTMODUSERID = userId;
-                    CheckRetirementEligibilityWarnings(companyId, result, mappingDataToUpdate);
                 }
             }
             var historyData = historyToUpdate.Histories.Where(c => c.Id != default && c.ValueType == EquityHolderAttributeValue.Historical).ToList();
@@ -255,24 +254,28 @@ namespace EM.Entities.Repositories
             }
 
             result.RecordsChanged = await context.SaveChangesAsync();
+            CheckRetirementEligibilityWarnings(companyId, result, mappingDataToUpdate);
             return result;
         }
 
         private void CheckRetirementEligibilityWarnings(decimal companyId, SaveResult result, EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING mappingDataToUpdate)
         {
-            string failedGrants = GrantUpdateRETaxREDate((long)mappingDataToUpdate.EQUITYHOLDERID, companyId);
-            if (!string.IsNullOrWhiteSpace(failedGrants))
+            if(mappingDataToUpdate != null)
             {
-                var failedGrantsArr = failedGrants.Split(',').Distinct().ToArray();
-                if (failedGrantsArr.Length > 2)
+                string failedGrants = GrantUpdateRETaxREDate((long)mappingDataToUpdate.EQUITYHOLDERID, companyId);
+                if (!string.IsNullOrWhiteSpace(failedGrants))
                 {
-                    string warning = string.Format(ConstantProvider.BlankMultipleReDates, failedGrantsArr[0], failedGrantsArr[1]);
-                    result.Warnings.Add(warning);
-                }
-                else
-                {
-                    string warning = string.Format(ConstantProvider.BlankReDate, string.Join(", ", failedGrantsArr));
-                    result.Warnings.Add(warning);
+                    var failedGrantsArr = failedGrants.Split(',').Distinct().ToArray();
+                    if (failedGrantsArr.Length > 2)
+                    {
+                        string warning = string.Format(ConstantProvider.BlankMultipleReDates, failedGrantsArr[0], failedGrantsArr[1]);
+                        result.Warnings.Add(warning);
+                    }
+                    else
+                    {
+                        string warning = string.Format(ConstantProvider.BlankReDate, string.Join(", ", failedGrantsArr));
+                        result.Warnings.Add(warning);
+                    }
                 }
             }
         }
@@ -286,10 +289,9 @@ namespace EM.Entities.Repositories
             var isMappingData = historyIds.Any(k => k.ValueType == EquityHolderAttributeValue.Current && k.Id == 0);
             var hisIds = historyIds.Where(k => k.ValueType == EquityHolderAttributeValue.Historical).Select(y => y.Id).ToList();
             var futureIds = historyIds.Where(k => k.ValueType == EquityHolderAttributeValue.Future).Select(y => y.Id).ToList();
-            var mappingDataToDelete = await context.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING
+            EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING mappingDataToDelete = await context.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING
                 .AsExpandable()
                 .FirstOrDefaultAsync(f => f.ID == mappingId && isMappingData && f.COMPANYID == companyId);
-
             if (mappingDataToDelete != null)
             {
                 mappingDataToDelete.DISABLE = "N";
@@ -336,7 +338,7 @@ namespace EM.Entities.Repositories
             context.EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA.RemoveRange(futureDataToDelete);
 
             result.RecordsChanged = await context.SaveChangesAsync();
-
+            CheckRetirementEligibilityWarnings(companyId, result, mappingDataToDelete);
             return result;
         }
 
