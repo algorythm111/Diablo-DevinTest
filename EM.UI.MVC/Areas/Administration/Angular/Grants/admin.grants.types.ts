@@ -287,6 +287,12 @@
         value: string;
         dataTypeId: GrantAttributeDataType;
         listValue: boolean;
+        listOfValues: Array<GrantAttributeListValue> | null;
+    }
+
+    export interface GrantAttributeListValue {
+        id: number;
+        value: string;
     }
 
     export enum GrantAttributeDataType {
