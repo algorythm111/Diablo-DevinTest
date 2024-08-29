@@ -3,9 +3,11 @@ using System.Collections.Generic;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Overrides;
 using EM.BusinessLogic.Equityholders;
+using EM.BusinessLogic.GrantAttribute;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Plans.Enums;
+using EM.DTO.GrantAttribute;
 
 namespace EM.BusinessLogic.Awards
 {
@@ -86,6 +88,7 @@ namespace EM.BusinessLogic.Awards
         bool TaxationRetirementEligible { get; set; }
         string RetirementEligibilityRuleName { get; set; }
         string TaxationRetirementEligibilityRuleName { get; set; }
+        IList<GrantAttributeMappingResult> GrantAttributes { get; set; }
 
         void Forfeit();
         void Transfer();
