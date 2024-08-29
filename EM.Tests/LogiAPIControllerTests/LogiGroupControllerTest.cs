@@ -95,8 +95,8 @@ namespace EM.Tests.LogiAPIControllerTests
             //Arrange.
             var ctrl = GenerateLogiGroupController();
             Guid[] groupdIds = new Guid[2];
-            groupdIds.SetValue(new Guid("86c5ae04-14ca-4ff7-90a8-3cdfb0f321ab"), 0);
-            groupdIds.SetValue(new Guid("51332f60-bbf8-4783-abbb-4d18fdc10c90"), 1);
+            groupdIds.SetValue(Guid.NewGuid(), 0);
+            groupdIds.SetValue(Guid.NewGuid(), 1);
             var dto = new LogiModifyGroupOptionsDTO
             {
                 AccountIds = groupdIds,
