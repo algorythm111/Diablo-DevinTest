@@ -28,7 +28,7 @@ namespace EM.UI.MVC.Helpers
         /// </summary>
         public CSPHelper()
         {
-            Active = BrandingHelper.IsBamlBrand() || BrandingHelper.IsNextGenBrand();
+            Active = BrandingHelper.IsBamlBrand();
             Nonce = Active ? GenerateNonce() : "";
         }
 
@@ -79,9 +79,10 @@ namespace EM.UI.MVC.Helpers
         /// [Transaction]
         private string GetCSPWithNonce(bool allowUnsafeAttributesInCsp)
         {
-            var LogiEnvironmentURL = ConfigurationManager.AppSettings["LogiEnvironmentURL"];
+          //  var LogiEnvironmentURL = ConfigurationManager.AppSettings["LogiEnvironmentURL"];
             return "default-src 'self';" +
-                   "object-src 'self' " + LogiEnvironmentURL + ";" +
+                   "object-src 'self';" +
+                   "frame-src 'self'; " +
                    "base-uri 'self' ;" +
                    "connect-src 'self' https://bam.nr-data.net https://app.pendo.io https://acsbapp.com;" +
                    "form-action 'self' https://uschat1.contivio.com https://help.insightsoftware.com;" +

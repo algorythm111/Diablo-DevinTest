@@ -432,6 +432,7 @@
     <Compile Include="APIControllerTests\RestrictionControllerTests.cs" />
     <Compile Include="APIControllerTests\GrantAttributeControllerTest.cs" />
     <Compile Include="BackgroundJobsTests\LongSharesBackgroundJobsTests.cs" />
+    <Compile Include="BusinessLogicTests\Companies\Validation\DashboardSettingsValidatorTests.cs" />
     <Compile Include="BusinessLogicTests\DocPackages\Validation\PackageValidationTests.cs" />
     <Compile Include="BusinessLogicTests\DocPackages\Validation\SeedCapitalAcceptancePackageUpdateValidatorTests.cs" />
     <Compile Include="BusinessLogicTests\DocPackages\Validation\SeedCapitalAcceptancePackageCreateValidatorTests.cs" />
