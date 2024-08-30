@@ -632,8 +632,6 @@
             });
 
             modalInstance.result.then(function (result) {
-                const deferred = $q.defer();
-                const promises = [];
                 let mappingId;
                 let historyIds = [];
                 let historyToUpdates = { "histories": [] };
@@ -661,6 +659,8 @@
                         // Display warnings to the user 
                         uiAlertsService.createWarningAlerts(res.warnings);
                     }
+                    vm.participantService.reloadAndReinitializeData();
+                    vm.participantService.isInitialized.initialized = false;
                 };
 
                 if (_.some(result.changedItems) && _.some(result.deletedItems)) {
@@ -671,29 +671,21 @@
                     }).then((deleteResult) => {
                         handleResultWarnings(deleteResult);
                     });
-                    promises.push(updateHistoryPromise);
+                    
                 } else {
                     if (_.some(result.changedItems)) {
                         const updateHistoryPromise = vm.participantGateway.updatePAHistory(historyToUpdates);
                         updateHistoryPromise.then((updateResult) => {
                             handleResultWarnings(updateResult);
                         });
-                        promises.push(updateHistoryPromise);
                     }
                     if (_.some(result.deletedItems)) {
                         const deleteHistoryPromise = vm.participantGateway.deletePAHistory(mappingId, historyIds);
                         deleteHistoryPromise.then((deleteResult) => {
                             handleResultWarnings(deleteResult);
                         });
-                        promises.push(deleteHistoryPromise);
                     }
                 }
-
-                $q.all(promises).then(function () {
-                    deferred.resolve();
-                    vm.participantService.reloadAndReinitializeData();
-                    vm.participantService.isInitialized.initialized = false;
-                });
             });
         };
 
