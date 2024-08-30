@@ -126,8 +126,8 @@ namespace EM.BusinessLogic.Services.Logi
                     logiGroupToPersist.Add(new LogiGroupDbOperation
                     {
                         RoleId = logiGroup.RoleId,
-                        GroupId = Guid.NewGuid(),
-                        GroupName = string.Empty,
+                        GroupId = createdGroupResponse.Result.Id,
+                        GroupName = logiGroupCreateData.Name,
                         SecurityLevel = (short)LegacySecurityLevel.ReadWrite
                     });
                 }
@@ -140,8 +140,8 @@ namespace EM.BusinessLogic.Services.Logi
                     logiGroupToPersist.Add(new LogiGroupDbOperation
                     {
                         RoleId = logiGroup.RoleId,
-                        GroupId = Guid.NewGuid(),
-                        GroupName = string.Empty,
+                        GroupId = createdGroupResponse.Result.Id,
+                        GroupName = logiGroupCreateData.Name,
                         SecurityLevel = (short)LegacySecurityLevel.Read
                     });
                 }
@@ -155,7 +155,6 @@ namespace EM.BusinessLogic.Services.Logi
             var groupName = readOnly ? $"Role_{roleName}_Readonly" : $"Role_{roleName}";
             return new LogiGroupDataPostDTO
             {
-                Id = Guid.NewGuid(),
                 Name = groupName,
                 DisplayName = groupName
             };

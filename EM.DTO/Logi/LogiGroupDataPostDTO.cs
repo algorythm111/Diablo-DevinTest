@@ -20,9 +20,9 @@ namespace EM.DTO.Logi
 
         public string ProjectId { get; set; } = string.Empty;
 
-        public LogiGroupKindDTO GroupKind { get; set; }
+        public string GroupKind { get; set; } = LogiGroupKindDTO.Standard.ToString();
 
-        public LogiSeatKindDTO SeatKind { get; set; }
+        public string SeatKind { get; set; } = LogiSeatKindDTO.StandardUser.ToString();
 
         public string TeanantId { get; set; } = string.Empty;
 
