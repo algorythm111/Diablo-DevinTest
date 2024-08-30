@@ -30,7 +30,9 @@ namespace EM.Entities.Repositories
         private const string LimitReachedMessage = "Only 150 grant attributes can be defined.";
         private const int GrantAttributeLimitReached = 150;
         private const string GrantAttributeExistInMapping = "The Grant Attribute cannot be deleted as it contains grant data.";
-
+        private const string GrantAttributeDataTypeCantUpdate = "Can not change Data type as values exists.";
+        private const string GrantAttributeDataTypeCantUpdateClearList = "Can not change Data type. Please clear list of values to change Data type.";
+        
         public GrantAttributeRepository(IOracleContext dbContext) : base(dbContext)
         {
 
@@ -103,6 +105,26 @@ namespace EM.Entities.Repositories
                 oldGrantAttribute.LastModDateTime = DateTime.Now;
                 oldGrantAttribute.LastModUserId = userId;
                 oldGrantAttribute.ListValue = grantAttributeToUpdate.ListValue.ToDbString().ToUpper();
+
+                if (oldGrantAttribute.GrantAttributeDataTypeId != (decimal)grantAttributeToUpdate.DataTypeId)
+                {
+                    var grantAttributeAwardMapping = oldGrantAttribute.EMS_GRANT_ATTRIBUTE_RS_AWARD.
+                    Any(x => x.EMS_GRANT_ATTRIBUTE.Disable.ToUpper().Equals("N"));
+
+                    var grantAttributeOptionMapping = oldGrantAttribute.EMS_GRANT_ATTRIBUTE_OPTION_GRANT.
+                        Any(x => x.EMS_GRANT_ATTRIBUTE.Disable.ToUpper().Equals("N"));
+
+                    var grantAttributeListValuesMapping = oldGrantAttribute.EMS_GRANT_ATTRIBUTE_LIST_VALUE.
+                    Any(x => x.EMS_GRANT_ATTRIBUTE.Disable.ToUpper().Equals("N"));
+
+                    if (grantAttributeAwardMapping || grantAttributeOptionMapping)
+                        return ResultErrorFactory.GetErrorResult(GrantAttributeDataTypeCantUpdate);
+
+                    if (grantAttributeListValuesMapping)
+                        return ResultErrorFactory.GetErrorResult(GrantAttributeDataTypeCantUpdateClearList);
+
+                    oldGrantAttribute.GrantAttributeDataTypeId = (decimal)grantAttributeToUpdate.DataTypeId;
+                }
 
                 foreach (var val in grantAttributeToUpdate.ListOfValues)
                 {
@@ -192,7 +214,7 @@ namespace EM.Entities.Repositories
                 .AsExpandable()
                 .Where(a => a.CompanyId == companyId)
                 .Select(x => new GrantAttributeResult
-                { 
+                {
                     Id = x.Id,
                     CompanyId = x.CompanyId,
                     Name = x.AttributeName,
@@ -226,13 +248,13 @@ namespace EM.Entities.Repositories
                 DataTypeId = (GrantAttributeDataType)grantAttribute.GrantAttributeDataTypeId,
                 DisplayOrder = grantAttribute.DisplayOrder,
                 Disable = grantAttribute.Disable.ToUpper().Equals("Y"),
-                LastModDateTime = grantAttribute.LastModDateTime,               
+                LastModDateTime = grantAttribute.LastModDateTime,
                 ListValue = grantAttribute.ListValue.ToUpper().Equals("Y"),
                 ListOfValues = grantAttribute.EMS_GRANT_ATTRIBUTE_LIST_VALUE.Select(x => new GrantAttributeListValueResult
                 {
                     Id = x.Id,
                     Value = x.Value
-                }).ToList()
+                }).OrderBy(x => x.Value).ToList()
             };
 
             return grantAttributeResult;

@@ -1,11 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using EM.BusinessLogic.Accounting;
+﻿using EM.BusinessLogic.Accounting;
+using EM.BusinessLogic.Accounting.LockDowns;
 using EM.BusinessLogic.Accounting.PerformanceFactors;
+using EM.BusinessLogic.Accounting.PeriodsEndClose;
 using EM.BusinessLogic.Accounting.RechargeDetails;
 using EM.BusinessLogic.Accounting.ValuationAssumptions;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Taxes;
+using System;
+using System.Collections.Generic;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
@@ -101,5 +103,11 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult SaveExerciseMarketValue(ExerciseMarketValue emv, int companyId);
         ISaveResult DeleteCountryRule(int allocId);
         ISaveResult SaveCountryRule(CountryRule rule, int companyId);
+        List<PeriodEndClose> GetPeriodEndCloseList(int companyId);
+        PeriodEndClose GetPeriodEndCloseOrDefault(int id);
+        ISaveResult CreatePeriodEndClose(PeriodEndClose periodEndClose);
+        ISaveResult UpdatePeriodEndClose(PeriodEndClose periodEndClose);
+        List<PeriodEndClose> GetPrevPeriodEndCloseList(int fiscalPeriodId, int companyId);
+        List<LockDown> GetLockDownList(int periodEndCloseId, int sessionVarsCompanyId);
     }
 }

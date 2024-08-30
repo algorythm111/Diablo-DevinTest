@@ -539,15 +539,6 @@ input[type="number"]::-webkit-inner-spin-button {
     display: none;
 }
 
-// Change for library awesome-bootstrap-checkbox.scss
-.checkbox {
-    label {
-        &::after {
-            padding-top: 3px;
-        }
-    }
-}
-
 // Changes for library bootstrap-sass/_grid.scss
 body {
     -ms-overflow-style: scrollbar;
@@ -1090,4 +1081,8 @@ div[id="reports.audit"] {
     background-color: $isw-primary-green;
     color: #fff;
     border-radius: 2px;
+}
+
+.blur-field {
+    filter: blur(3px);
 }

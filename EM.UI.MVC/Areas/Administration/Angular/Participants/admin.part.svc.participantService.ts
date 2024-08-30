@@ -42,6 +42,7 @@
         me.contactOptions.workAddressDistricts = [];
         me.contactOptions.workAddressCountries = [];
         me.participantAtributes = [];
+        me.oldEquityHolderAttributes = [];
         // shared validation context
         me.validationContext = {};
         me.validationContext.activeForm = "Profile"; // which form are we looking at?
@@ -75,6 +76,8 @@
 
         // termination review / closing statment button text. Default is TERMINATION PREVIEW, used for create.
         me.statusReportButtonLabel = "TERMINATION PREVIEW";
+
+        me.maskingRestrictions = $localStorage.userProfileLocal.maskingRestrictions;
 
 
         // api calls
@@ -212,6 +215,10 @@
             $rootScope.$broadcast('compensationCurrency', me.compensationCurrency);
         }
 
+        me.isComponentMasked = (componentName) => {
+            return me.maskingRestrictions.includes(componentName);
+        }
+
         // data initialization
         var initializeEquityHolder = function () {
             var asOfDate = new Date();
@@ -220,6 +227,7 @@
 
                 me.equityHolder = angular.copy(result);
 
+                me.oldEquityHolderAttributes = me.equityHolder.equityHolderAttributes;
                 if (!me.equityHolder.equityHolderInfo) {
                     me.equityHolder.equityHolderInfo = {};
                 }

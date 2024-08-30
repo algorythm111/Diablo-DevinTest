@@ -80,14 +80,6 @@
     }
   },
   {
-    "outputFile": "Content/Styles/ej2/siebert.css",
-    "inputFile": "Content/Styles/ej2/siebert.scss",
-    "minify": {
-      "enabled": true,
-      "commentMode": "hacks"
-    }
-  },
-  {
     "outputFile": "Areas/Administration/Content/styles.css",
     "inputFile": "Areas/Administration/Content/styles.scss",
     "minify": {

@@ -399,15 +399,13 @@
                             <!--RETIREMENT ELIGIBILITY DATE-->
                             <div class="col-sm-3" ng-if="ctrl.grantService.grant.awardType !== 'PIU'">
                                 <div class="form-group">
-                                    <label class="control-label" for="retEligDate">
-                                        RETIREMENT ELIGIBILITY DATE
-                                        <span ng-if="ctrl.grantService.grant.retirementEligibilityRuleName">({{ctrl.grantService.grant.retirementEligibilityRuleName}})</span>
-                                    </label>
+                                    <label class="control-label" for="retEligDate">RETIREMENT ELIGIBILITY DATE
+                                        <span ng-if="ctrl.grantService.grant.retirementEligibilityRuleName && ctrl.isRuleRecalculateApplicable()">({{ctrl.grantService.grant.retirementEligibilityRuleName}})</span> </label>
                                     <div class="row">
                                         <div class="col-xs-11">
                                             <date-picker-input input-id="retEligDate" input-name="retEligDate" date-change="ctrl.changeREDate()" date-model="ctrl.grantService.grant.retirementEligibilityDate"></date-picker-input>
                                         </div>
-                                        <div class="col-xs-1 addon-with-datepicker">
+                                        <div class="col-xs-1 addon-with-datepicker" ng-if="ctrl.isRuleRecalculateApplicable()">
                                             <span class="input-group-addon grants-input-btn" ng-class="{'readonly-enabled': ctrl.isCurrentProfileReadOnly}" ng-click="!ctrl.isCurrentProfileReadOnly && ctrl.calculateREDate()">
                                                 <span class="glyphicon"
                                                       ng-class="{'glyphicon-refresh glyphicon-refresh-animate': ctrl.loadingREDate, 'glyphicon-import': !ctrl.loadingREDate}"

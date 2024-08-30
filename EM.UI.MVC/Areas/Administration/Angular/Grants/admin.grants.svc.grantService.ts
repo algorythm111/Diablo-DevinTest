@@ -111,6 +111,8 @@
     // for performance view records
     public perfGrantNumber = null;
 
+    public enableRetirementEligibilityRule = this.$localStorage.userProfileLocal.enableRetirementEligibilityRule;
+
     static readonly $inject = [
         "grantGateway",
         "gatewaySvc",

@@ -154,6 +154,8 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToExerciseMarketValueDTOProfile());
                 config.AddProfile(new ToCountryRuleDTOProfile());
                 config.AddProfile(new ToLegalEntityDTOProfile());
+                config.AddProfile(new ToPeriodEndCloseDtoProfile());
+                config.AddProfile(new ToLockDownDtoProfile());
 
                 // audits
                 config.AddProfile(new FromAuditJoinInfoDTOProfile());
@@ -749,6 +751,8 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromExerciseMarketValueDTOProfile());
                 config.AddProfile(new FromCountryRuleDTOProfile());
                 config.AddProfile(new FromLegalEntityDTOProfile());
+                config.AddProfile(new FromPeriodEndCloseDtoProfile());
+                config.AddProfile(new FromLockDownDtoProfile());
 
                 // brokers
                 config.AddProfile(new FromBrokerDTOProfile());

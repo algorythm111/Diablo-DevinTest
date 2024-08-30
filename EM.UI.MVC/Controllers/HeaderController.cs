@@ -576,25 +576,25 @@ namespace EM.UI.MVC.Controllers
                 Action = "Index",
                 ElementId = "auditLogsNavLink"
             };
-            var reportGenerate = new NavigationLinkViewModel()
-            {
-                Caption = "GENERATE REPORTS",
-                SortOrder = 1,
-                IsVisible = whiteList.Contains("REPORTS.GENERATEREPORT"),
-                Area = "Reports",
-                Controller = "Reports",
-                Action = "GenerateReportBuilder",
-                ElementId = "generateReportBuilderNavLink"
-            };
             var reportCustom = new NavigationLinkViewModel()
             {
                 Caption = "CUSTOM REPORT BUILDER",
-                SortOrder = 4,
+                SortOrder = 5,
                 IsVisible = whiteList.Contains("REPORTS.CUSTOMREPORT"),
                 Area = "Reports",
                 Controller = "Reports",
                 Action = "CustomReportBuilder",
                 ElementId = "customReportBuilderNavLink"
+            };
+            var reportGenerate = new NavigationLinkViewModel()
+            {
+                Caption = "GENERATE REPORTS",
+                SortOrder = 4,
+                IsVisible = whiteList.Contains("REPORTS.GENERATEREPORT"),
+                Area = "Reports",
+                Controller = "Reports",
+                Action = "GenerateReport",
+                ElementId = "generateReportNavLink"
             };
             //var batchReportConsole = new NavigationLinkViewModel()
             //{

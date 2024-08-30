@@ -91,7 +91,7 @@
 
         static readonly $inject = [
             '$confirm',
-            '$location',
+            '$window',
             '$state',
             '$scope',
             '$uibModal',
@@ -104,7 +104,7 @@
 
         constructor(
             private readonly $confirm: IConfirmFactory,
-            private readonly $location: ng.ILocationService,
+            private readonly $window: ng.IWindowService,
             private readonly $state: ng.ui.IStateService,
             private readonly $scope: IScope,
             private readonly $uibModal: ng.ui.bootstrap.IModalService,
@@ -204,7 +204,10 @@
             if (template.id) {
                 this.isLoading = true;
                 this.taLetterService.downloadTemplate(template.id)
-                    .catch(this.serverErrorHandler)
+                    .catch(e => {
+                        if (e.status === 400) this.uiAlertsService.danger('TA letter not found. Please refresh this page or contact support for assistance.');
+                        else this.serverErrorHandler(e);
+                    })
                     .finally(() => this.isLoading = false);
             } else {
                 this.downloadFileSvc.downloadFile(template.$$file, template.$$file.name, template.$$file.type);
@@ -227,18 +230,20 @@
         };
 
         editTemplate = (template: TaLetterTemplate) => {
-            if (template.id) {
+            if (template.editorWindow?.closed === false) {
+                template.editorWindow.focus();
+            } else if (template.id) {
                 this.isLoading = true;
                 this.uiAlertsService.clearAlerts();
                 this.taLetterService.getTemplateAsSfdt(template.id)
                     .then(response => {
                         const sfdtJson = angular.toJson(response);
-                        this.openDocumentEditorWindow(sfdtJson, template.letterName, template.id);
+                        template.editorWindow = this.openDocumentEditorWindow(sfdtJson, template.letterName, template.id);
                     })
                     .catch(this.serverErrorHandler)
                     .finally(() => this.isLoading = false);
             } else if (template.$$sfdt) {
-                this.openDocumentEditorWindow(template.$$sfdt, template.letterName, template.$$hashKey);
+                template.editorWindow = this.openDocumentEditorWindow(template.$$sfdt, template.letterName, template.$$hashKey);
             }
         };
 
@@ -246,6 +251,17 @@
             if (index < 0 || index >= this.templates.length) return;
 
             const template = this.templates[index];
+
+            if (template.editorWindow?.closed === false) {
+                const message = "The editor is currently open for this template. Please close it before deleting to avoid losing any unsaved changes.";
+                this.$confirm({ text: message, ok: 'Focus Editor', title: 'Caution' }, { size: "sm" }).then(() => {
+                    if (template.editorWindow?.closed === false) {
+                        template.editorWindow.focus();
+                    }
+                })
+                return;
+            }
+
             const message = 'Deleting this Transfer Agent Letter template cannot be undone. Continue?';
             this.$confirm({ text: message, ok: 'Delete Template' }, { size: "sm" }).then(() => {
                 if (template.id) {
@@ -274,7 +290,10 @@
                 .then(x => {
                     const t1 = this.templates.find(t => t.id === template.id);
                     const t2 = x.data.find(t => t.id === template.id);
-                    if (!t1 || !t2) return;
+                    if (!t1 || !t2) {
+                        this.uiAlertsService.danger('TA letter not found. Please refresh this page or contact support for assistance.');
+                        return;
+                    }
                     t1.controlNumber = t2.controlNumber;
                     t1.controlNumberPrefix = t2.controlNumberPrefix;
                     this.$uibModal.open({
@@ -306,8 +325,23 @@
             ev.preventDefault();
         };
 
-        private openDocumentEditorWindow = (data?: string, documentName?: string, documentId?) => {
-            const url = this.getCurrentOrigin() + '/em/Edit/Document';
+        private openDocumentEditorWindow = (data?: string, documentName?: string, documentId?, errors?: string[]) => {
+            const uid = crypto.randomUUID();
+            if (!this.$window.constructObjs || typeof this.$window.constructObjs !== 'object') {
+                this.$window.constructObjs = {};
+            }
+            this.$window.constructObjs[uid] = {
+                loginId: this.loginId,
+                isReadOnly: this.profileState.isReadOnly,
+                mergeFields: this.mergeFields,
+                headers: [this.gatewaySvc.defaultCsrfAuth()],
+                data: data,
+                documentName: documentName,
+                documentId: documentId,
+                errors: errors,
+            } as EditDocumentConstructObj;
+
+            const url = `/em/Edit/Document?h=${uid}`;
             const specs = [
                 'left=20',
                 'top=20',
@@ -320,42 +354,40 @@
                 'status=no',
                 'toolbar=no',
             ];
-            const wnd = window.open(url, '_blank', specs.join(','));
 
-            wnd.constructObj = {
-                loginId: this.loginId,
-                isReadOnly: this.profileState.isReadOnly,
-                mergeFields: this.mergeFields,
-                headers: [this.gatewaySvc.defaultHeaderAuth()],
-                data: data,
-                documentName: documentName,
-                documentId: documentId,
-            } as EditDocumentConstructObj;
+            const wnd = this.$window.open(url, '_blank', specs.join());
 
-            wnd.focus();
-        };
+            if (wnd) {
+                wnd.focus();
+            } else {
+                // This is needed for Firefox v128.
+                const msg = 'Pop-ups are blocked. To view this content, please enable pop-ups for our website.';
+                this.$confirm({ title: 'Pop-ups blocked', text: msg, ok: 'Edit Template', }, { size: 'sm' })
+                    .then(() => {
+                        const wnd = this.$window.open(url, '_blank', specs.join());
+                        if (wnd) wnd.focus();
+                        else this.uiAlertsService.warning(msg);
+                    });
+            }
 
-        private getCurrentOrigin = () => {
-            const protocol = this.$location.protocol();
-            const host = this.$location.host();
-            return `${protocol}://${host}`;
+            return wnd;
         };
 
         private receiveMessage = (event: MessageEvent<EditDocumentMessage>): any => {
-            if (event.origin !== this.getCurrentOrigin() || !event.data.blob || !event.data.sfdt) return;
+            if (event.origin !== this.$window.location.origin || !event.data?.blob || !event.data.sfdt) return;
 
             let template = this.templates.find(x => event.data.documentId
                 && (x.id === event.data.documentId || x.$$hashKey === event.data.documentId));
             if (template) {
                 template.letterName = event.data.documentName;
-                template.$$file = new File([event.data.blob], template.letterName);
+                template.$$file = new File([event.data.blob], template.letterName, { type: event.data.contentType });
                 template.$$sfdt = event.data.sfdt;
                 template.isDirty = true;
             } else {
                 let fileName = event.data.documentName;
                 if (!fileName.toLowerCase().endsWith('.docx')) fileName += '.docx';
-                const file = new File([event.data.blob], fileName);
-                template = this.createNewTemplate(event.data.documentName, file, event.data.documentId, event.data.sfdt);
+                const file = new File([event.data.blob], fileName, { type: event.data.contentType });
+                template = this.createNewTemplate(event.data.documentName, file, event.data.sfdt);
                 this.templates.push(template);
                 this.$scope.$apply();
             }
@@ -364,19 +396,29 @@
             this.uiAlertsService.clearAndSaving();
             this.taLetterService.createOrUpdateTaLetterWithFile(template)
                 .then(saveResult => {
-                    const id = saveResult.data.createdIds[0];
+                    const id = saveResult.data.createdIds[0] || template.id;
+                    template.id = id;
                     this.uiAlertsService.success(`Template "${template.letterName}" saved successfully.`)
                     this.taLetterService.getTaLetters()
                         .then(response => {
-                            const t = response.data.find(q => q.id === id);
-                            const idx = +template.id
-                                ? this.templates.findIndex(w => w.id === id)
-                                : this.templates.findIndex(w => !+w.id && w.letterName === t.letterName) // TODO need a better way to identify it
-                            this.templates[idx] = t;
+                            const idx = this.templates.findIndex(w => w.id === id);
+                            if (idx > -1) this.templates[idx] = response.data.find(q => q.id === id);
                         })
                         .catch(this.serverErrorHandler)
                         .finally(() => this.isLoading = false);
-                }).catch(this.serverErrorHandler);
+                }).catch(e => {
+                    if (!+template.id) this.templates.pop();
+
+                    if (e.status === 400 && e.data.errors?.length) {
+                        this.openDocumentEditorWindow(event.data.sfdt, event.data.documentName, event.data.documentId, e.data.errors);
+                        this.isLoading = false;
+                        this.uiAlertsService.clearAlerts();
+                    } else {
+                        // download file in case of error to prevent data loss
+                        this.downloadFileSvc.downloadFile(event.data.blob, event.data.documentName, event.data.contentType);
+                        this.serverErrorHandler(e);
+                    }
+                });
         };
 
         private save = (exit?: boolean) => {
@@ -393,11 +435,20 @@
 
             this.isLoading = true;
             this.uiAlertsService.clearAndSaving();
-            Promise.all(promises)
-                .then(() => {
-                    const count = promises.filter(x => x).length;
-                    if (count) this.uiAlertsService.success(`Saved ${count} template(s).`);
-                    else this.uiAlertsService.clearAlerts();
+            Promise.all<ng.IHttpPromise<ISaveResult>>(promises.map(x => x?.catch(e => e)))
+                .then((results) => {
+                    this.uiAlertsService.clearAlerts();
+                    const fulfilled = results.filter(x => x?.data?.successful);
+                    const rejected = results.filter(x => x?.data?.successful === false);
+
+                    if (fulfilled.length && !rejected.length) {
+                        this.uiAlertsService.success(`Saved ${fulfilled.length} template(s).`);
+                    } else if (fulfilled.length && rejected.length) {
+                        this.uiAlertsService.warning(`Saved ${fulfilled.length} template(s), but ${rejected.length} template(s) failed.`);
+                    }
+
+                    const errors = rejected.reduce((a, v) => a.concat(v.data.errors), [] as string[]);
+                    errors.forEach(e => this.uiAlertsService.addDanger(e));
 
                     if (exit) {
                         this.exit().then(_ => this.uiAlertsService.clearAlerts());
@@ -416,9 +467,9 @@
             return this.$state.go('Transactions.TaLetter');
         };
 
-        private createNewTemplate = (name: string, file: File, id?: number | string, sfdt?: string) => {
+        private createNewTemplate = (name: string, file: File, sfdt?: string) => {
             return {
-                id,
+                id: void 0,
                 letterName: name,
                 schedule: 'N',
                 $$file: file,

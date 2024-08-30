@@ -91,6 +91,15 @@
             }
         });
 
+        $stateProvider.state("PeriodEndClose", {
+            url: "/PeriodEndClose",
+            templateUrl: "/EM/Areas/Settings/Angular/Accounting/PeriodEndClose/settings.accounting.tmpl.periodendclose.html",
+            controller: "periodEndCloseController as ctrl",
+            onEnter: () => {
+                currentContext.set("SETTINGS.ACCOUNTING.PERIODENDCLOSE");
+            }
+        });
+
 
         //$stateProvider.state('ExpectedLife', {
         //    url: '/ExpectedLife',

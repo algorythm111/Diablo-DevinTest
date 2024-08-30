@@ -79,6 +79,8 @@ interface UserProfileDTO {
     enableDocumentManagement: boolean;
     setFMVWithDBJob: boolean;
     enabledFeatures: UserProfileFeatures[];
+    enableRetirementEligibilityRule: boolean;
+    maskingRestrictions: string[];
 }
 
 /** EM.DTO.Companies.BasicCompanyDTO */

@@ -61,6 +61,8 @@
     <Compile Include="FromDTO\Accounting\FromExerciseMarketValueDTOProfile.cs" />
     <Compile Include="FromDTO\Accounting\FromExpectedLifeDTOProfile.cs" />
     <Compile Include="FromDTO\Accounting\FromExpectedPerformanceFactorDTOProfile.cs" />
+    <Compile Include="FromDTO\Accounting\FromLockDownDtoProfile.cs" />
+    <Compile Include="FromDTO\Accounting\FromPeriodEndCloseDtoProfile.cs" />
     <Compile Include="FromDTO\Accounting\FromFiscalPeriodDTOProfile.cs" />
     <Compile Include="FromDTO\Accounting\FromForfeiturePercentageDTOProfile.cs" />
     <Compile Include="FromDTO\Accounting\FromLegalEntityDTOProfile.cs" />
@@ -417,6 +419,8 @@
     <Compile Include="ToDTO\Accounting\ToExerciseMarketValueDTOProfile.cs" />
     <Compile Include="ToDTO\Accounting\ToExpectedLifeDTOProfile.cs" />
     <Compile Include="ToDTO\Accounting\ToExpectedPerformanceFactorDTOProfile.cs" />
+    <Compile Include="ToDTO\Accounting\ToLockDownDtoProfile.cs" />
+    <Compile Include="ToDTO\Accounting\ToPeriodEndCloseDtoProfile.cs" />
     <Compile Include="ToDTO\Accounting\ToFiscalPeriodDTOProfile.cs" />
     <Compile Include="ToDTO\Accounting\ToForfeiturePercentageDTOProfile.cs" />
     <Compile Include="ToDTO\Accounting\ToLegalEntityDTOProfile.cs" />

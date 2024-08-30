@@ -247,9 +247,9 @@ namespace settings.utilities {
         addValueForListValue = (data) => {
             if (this.checkDuplicateData(data))
                 return;
-            this.grantAttribute.listOfValues.push({ id: 0, value: data });
+            this.grantAttribute.listOfValues.unshift({ id: 0, value: data });
             if (!this.isCreatingNew)
-                this.modifiedListOfValues.push({ id: 0, value: data });
+                this.modifiedListOfValues.unshift({ id: 0, value: data });
             this.gridOptions.data = this.grantAttribute.listOfValues;
             this.clearValueBox();
         };
