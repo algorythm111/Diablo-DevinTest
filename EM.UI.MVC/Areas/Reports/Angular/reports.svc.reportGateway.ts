@@ -146,7 +146,12 @@
             let getAllLogiReportsResource = gatewaySvc.createResource("/EM/api/reports/reportsAllLogi");
             return getAllLogiReportsResource.query().$promise;
         };
-        
+
+        me.getVDDTrustedAccessToken = function () {
+            let getVDDTrustedAccessToken = gatewaySvc.createResource("/EM/api/reports/logi/trustedAccessToken", null, false);
+            return getVDDTrustedAccessToken.set().$promise;
+        };
+
     }
 
 })();

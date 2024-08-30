@@ -4,17 +4,37 @@
 }
 <style>
     .height-customizeReport {
-        height: 1000px;
+        height: 700px;
     }
 
-    .margin-top-15 {
-        margin-top: 15px;
-    }
-</style>
-<script src="../Scripts/Embed/dundas.embed.min.js" type="text/javascript"></script>
+ </style>
+<script data-name="composer-embed-manager" src="@ViewBag.LogiDiscoveryEmbedScript"></script>
 <div id="reports">
     <div class="row" ng-controller="logiReportBuilderController as ctrl">
-        <div id="CustomizeBIReport" class="height-customizeReport margin-top-15 col-sm-offset-1 col-sm-10">
+        <div class="row static-second-row">
+            <div class="col-sm-12">
+                <ul class="nav nav-tabs nav-tabs-title" role="tablist">
+                    <li role="presentation" ng-class="ctrl.reportSvc.validationContext.sourceForm || !ctrl.batchReportsSvc.validationContext.sourceForm.validationContext.persistTabErrors ? '' : 'tab-title-error'">
+                        <a href="#" role="tab" ui-sref="CreateSource" ui-sref-opts="{ reload: true }" ui-sref-active="tab-title-active" data-target="#/CreateSource">Create Source</a>
+                    </li>
+                    <li role="presentation" ng-class="ctrl.reportSvc.validationContext.reportForm || !ctrl.batchReportsSvc.validationContext.sourceForm.validationContext.persistTabErrors ? '' : 'tab-title-error'">
+                        <a href="#" role="tab" ui-sref="CreateReport" ui-sref-opts="{ reload: true }" ui-sref-active="tab-title-active" data-target="#/CreateReport">Create Report</a>
+                    </li>
+                </ul>
+            </div>
         </div>
+    </div>
+    <div class="row-spaces"></div>
+    <div class="container-fluid container-fluid-padded static-header-view-container">
+        @*<treasure-overlay-spinner active="!ctrl.reportSvc.isInitialized.initialized">*@
+        @*<treasure-overlay-spinner active="false">*@
+        <div class="row">
+            <div class="col-sm-12">
+
+                <div ui-view></div>
+
+            </div>
+        </div>
+        @*</treasure-overlay-spinner>*@
     </div>
 </div>

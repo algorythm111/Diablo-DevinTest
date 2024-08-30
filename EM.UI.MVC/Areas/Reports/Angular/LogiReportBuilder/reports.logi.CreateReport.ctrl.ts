@@ -1,0 +1,43 @@
+(function () {
+
+    angular.module("reports").controller("logiCreateReportController", ctrlFn);
+
+    ctrlFn.$inject = ["reportSvc", "$scope", "uiAlertsService"];
+    function ctrlFn(reportSvc, $scope, uiAlertsService) {
+
+        let ctrl = this;
+        var url = null;
+        ctrl.reportService = reportSvc;
+
+        reportSvc.isInitialized.initialized = false;
+        const getEmbedManagerPromise = window.initComposerEmbedManager({
+            getToken: function () {
+                // transform for the embed syntax
+                return reportSvc.getVDDTrustedAccessToken().then((result) => { // getToken function uses the Trusted Access API
+                    url = result.logiVDDUrl;
+                    return {
+                        access_token: result.trustedAccessToken,
+                        expires_in: result.expiringIn,
+                    };
+                });
+            },
+        },
+            url,
+
+        );
+        getEmbedManagerPromise.then((embedManager) => {
+            embedManager.createComponent("dashboard", {}).then(component => {
+                // Select the HTML element where the component will be rendered
+                const htmlElement = document.getElementById('CustomizeBIReport');
+
+                // Render the component into the selected HTML element with specified dimensions
+                component.render(htmlElement, { width: '100%', height: '100%' });
+            }).catch(error => {
+                console.error('Error creating or rendering component:', error);
+            });
+        });
+
+        document.addEventListener("DOMContentLoaded", function (event) { });
+
+    }
+})();

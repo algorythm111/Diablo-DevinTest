@@ -55,6 +55,16 @@
         me.formFilterObj = initFormFilterObj();
 
         me.showParametersOnReports = false;
+
+        me.validationContext = {};
+        me.validationContext.persistTabErrors = false;
+        me.validationContext.activeForm = "Source";
+        me.validationContext.sourceForm = true;
+
+        me.validationContext.isValid = function () {
+            return me.validationContext.sourceForm;
+        }
+
         var resetReport = function () {
             me.report = {};
             me.report.frequency = "";
@@ -1012,8 +1022,17 @@
         me.getAllLogiReports = function () {
             let getAllLogiReportPromise = me.gateway.getAllLogiReports();
             getAllLogiReportPromise.then(function (response) {
+                console.log(response);
             });
             return getAllLogiReportPromise;
+        };
+
+        me.getVDDTrustedAccessToken = function () {
+            let getVDDTrustedAccessTokenPromise = me.gateway.getVDDTrustedAccessToken();
+
+            getVDDTrustedAccessTokenPromise.then(function (response) {
+            });
+            return getVDDTrustedAccessTokenPromise;
         };
     }
 
