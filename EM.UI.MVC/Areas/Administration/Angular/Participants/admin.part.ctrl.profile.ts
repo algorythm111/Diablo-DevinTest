@@ -21,9 +21,7 @@
         vm.eqhCodeBuffer = "";
         vm.taxIdBuffer = "";
         vm.particiantInfoDisabled = false; // this is to disable all the regular fields for the participant info
-        uiAlertsService.clearAlerts();
         vm.datasourcepromise;
-        uiAlertsService.clearAlerts();
         vm.AutoCompleteResult;
 
         if (!vm.participantService.isnewppt && $localStorage.userProfileLocal.hideEqhCode === 'Y' &&
@@ -332,9 +330,9 @@
                             }
                         });
                     }
-                }, 0);   
+                }, 0);
             }
-                   
+
         };
         vm.terminationDateHistory = function () {
             var modalInstance = $uibModal.open({
@@ -636,11 +634,11 @@
             modalInstance.result.then(function (result) {
                 const deferred = $q.defer();
                 const promises = [];
-                // process deleted items first
-
                 let mappingId;
                 let historyIds = [];
                 let historyToUpdates = { "histories": [] };
+
+                // Process deleted items first
                 result.deletedItems.forEach(function (item) {
                     mappingId = item.mappingId;
                     historyIds.push({
@@ -648,10 +646,7 @@
                         valueType: item.valueType
                     });
                 });
-                if (_.some(result.deletedItems)) {
-                    promises.push(vm.participantGateway.deletePAHistory(mappingId, historyIds));
-                }
-                // process updates in chronological order (sorted on the modal)
+                // Process updates in chronological order (sorted on the modal)
                 result.changedItems.forEach(function (item) {
                     historyToUpdates.histories.push({
                         id: item.id,
@@ -661,8 +656,37 @@
                     });
                 });
 
-                if (_.some(result.changedItems)) {
-                    promises.push(vm.participantGateway.updatePAHistory(historyToUpdates));
+                const handleResultWarnings = (res: any) => {
+                    if (res.successfulWithWarnings && res.warnings && res.warnings.length > 0) {
+                        // Display warnings to the user 
+                        uiAlertsService.createWarningAlerts(res.warnings);
+                    }
+                };
+
+                if (_.some(result.changedItems) && _.some(result.deletedItems)) {
+                    const updateHistoryPromise = vm.participantGateway.updatePAHistory(historyToUpdates);
+                    updateHistoryPromise.then((updateResult) => {
+                        handleResultWarnings(updateResult);
+                        return vm.participantGateway.deletePAHistory(mappingId, historyIds);
+                    }).then((deleteResult) => {
+                        handleResultWarnings(deleteResult);
+                    });
+                    promises.push(updateHistoryPromise);
+                } else {
+                    if (_.some(result.changedItems)) {
+                        const updateHistoryPromise = vm.participantGateway.updatePAHistory(historyToUpdates);
+                        updateHistoryPromise.then((updateResult) => {
+                            handleResultWarnings(updateResult);
+                        });
+                        promises.push(updateHistoryPromise);
+                    }
+                    if (_.some(result.deletedItems)) {
+                        const deleteHistoryPromise = vm.participantGateway.deletePAHistory(mappingId, historyIds);
+                        deleteHistoryPromise.then((deleteResult) => {
+                            handleResultWarnings(deleteResult);
+                        });
+                        promises.push(deleteHistoryPromise);
+                    }
                 }
 
                 $q.all(promises).then(function () {

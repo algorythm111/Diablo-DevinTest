@@ -1,5 +1,86 @@
 (() => {
-    document.addEventListener("DOMContentLoaded", (event) => {
+    const contextMenuItems = [
+        {
+            iconCss: 'e-icons e-change-case',
+            text: 'Text format',
+            items: [
+                { text: '\\* Caps' },
+                { text: '\\* FirstCap' },
+                { text: '\\* Upper' },
+                { text: '\\* Lower' },
+                { separator: true },
+                { text: '\\* alphabetic' },
+                { text: '\\* ALPHABETIC' },
+                { text: '\\* Arabic' },
+                { text: '\\* ArabicDash' },
+                { text: '\\* CardText ' },
+                { text: '\\* DollarText' },
+                { text: '\\* Hex' },
+                { text: '\\* OrdText ' },
+                { text: '\\* Ordinal' },
+                { text: '\\* roman' },
+                { text: '\\* ROMAN' },
+                { separator: true },
+                { text: '\\* Charformat' },
+                { text: '\\* MERGEFORMAT' },
+            ],
+        },
+        {
+            iconCss: 'e-icons e-symbols',
+            text: 'Numeric format',
+            items: [
+                { text: '\\# #,0' },
+                { text: '\\# #,##0.00' },
+                { text: '\\# 0.00x' },
+                { text: '\\# #,0' },
+                { text: '\\# "#,0 \'shares\' "' },
+            ],
+        },
+        {
+            iconCss: 'e-icons e-date-time',
+            text: 'Date-time format',
+            items: [
+                { text: '\\@ MM/dd/yyyy' },
+                { text: '\\@ "dddd, MMMM d, yyyy"' },
+                { separator: true },
+                { text: 'M' },
+                { text: 'MM' },
+                { text: 'MMM' },
+                { text: 'MMMM' },
+                { separator: true },
+                { text: 'd' },
+                { text: 'dd' },
+                { text: 'ddd' },
+                { text: 'dddd' },
+                { separator: true },
+                { text: 'yy' },
+                { text: 'yyyy' },
+            ],
+        },
+        {
+            iconCss: 'e-icons e-settings',
+            text: 'Switches',
+            items: [
+                { text: '\\b " "' },
+                { text: '\\f " "' },
+                { text: '\\m' },
+                { text: '\\v' },
+            ],
+        },
+        { separator: true },
+        {
+            iconCss: 'e-icons e-hyperlink-open',
+            text: 'Reference: Format field results',
+            url: 'https://support.microsoft.com/en-us/office/format-field-results-baa61f5a-5636-4f11-ab4f-6c36ae43508c',
+        },
+        {
+            iconCss: 'e-icons e-hyperlink-open',
+            text: 'Reference: Merge field codes',
+            url: 'https://support.microsoft.com/en-gb/office/field-codes-mergefield-field-7a6d24a1-68a6-4b05-8359-1dc087daf4e6',
+        },
+    ];
+
+    document.addEventListener('DOMContentLoaded', (event) => {
         const openerWindow = window.opener as Window;
         const h = new URLSearchParams(window.location.search)?.get('h');
         let constructObj = h && openerWindow?.constructObjs && openerWindow.constructObjs[h] as EditDocumentConstructObj;
@@ -22,10 +103,10 @@
                 }
                 delete constructObj.errors;
             }
-            sessionStorage.setItem("de-constructObj", JSON.stringify(constructObj));
+            sessionStorage.setItem('de-constructObj', JSON.stringify(constructObj));
             delete openerWindow.constructObjs[h];
         } else {
-            const json = sessionStorage.getItem("de-constructObj");
+            const json = sessionStorage.getItem('de-constructObj');
             if (json) {
                 constructObj = JSON.parse(json);
             } else if (openerWindow) {
@@ -43,22 +124,23 @@
 
         const toolbarItems/*: CustomToolbarItemModel*/ = [
             {
-                prefixIcon: "e-de-ctnr-upload",
-                tooltipText: "Save the document and return to the main window (Ctrl+S)",
-                text: "Save & Close",
-                id: "SaveAndClose",
+                prefixIcon: 'e-de-ctnr-upload',
+                tooltipText: 'Save the document and return to the main window (Ctrl+S)',
+                text: 'Save & Close',
+                id: 'SaveAndClose',
                 disabled: true,
+                visible: !!openerWindow,
             }, {
-                prefixIcon: "e-de-ctnr-download",
-                tooltipText: "Download the document",
-                text: "Download",
-                id: "Download",
+                prefixIcon: 'e-de-ctnr-download',
+                tooltipText: 'Download the document',
+                text: 'Download',
+                id: 'Download',
                 disabled: false,
             }, {
-                prefixIcon: "e-de-ctnr-print",
-                tooltipText: "Print the document (Ctrl+P)",
-                text: "Print",
-                id: "Print",
+                prefixIcon: 'e-de-ctnr-print',
+                tooltipText: 'Print the document (Ctrl+P)',
+                text: 'Print',
+                id: 'Print',
                 disabled: false,
             },
             'Open',
@@ -67,11 +149,22 @@
             'Redo',
             'Separator',
             {
-                prefixIcon: "e-de-cnt-track",
-                tooltipText: "Insert Merge Field (Ctrl+F9)",
-                text: "Merge Field",
-                id: "InsertTag",
+                prefixIcon: 'e-rename-3',
+                tooltipText: 'Insert Merge Field (Ctrl+F9)',
+                text: 'Merge Field',
+                id: 'InsertEditField',
                 disabled: isReadOnly,
+                visible: !!mergeFields,
+                width: 78,
+            },
+            {
+                prefixIcon: 'e-conditional-formatting',
+                tooltipText: 'Edit Field (Ctrl+F9)',
+                text: 'Edit Field',
+                id: 'InsertEditField',
+                disabled: isReadOnly,
+                visible: false,
+                width: 78,
             },
             'Image',
             'Table',
@@ -91,16 +184,6 @@
             'Separator',
             'LocalClipboard',
         ];
-
-        if (!openerWindow) {
-            const idx = toolbarItems.findIndex(x => x['id'] === "SaveAndClose");
-            if (idx > -1) toolbarItems.splice(idx, 1);
-        }
-
-        if (!mergeFields) {
-            const idx = toolbarItems.findIndex(x => x['id'] === "InsertTag");
-            if (idx > -1) toolbarItems.splice(idx, 1);
-        }
 
         // Disable the animation for all components, regardless of the individual component's animation settings.
         ej.base.setGlobalAnimation(ej.base.GlobalAnimationMode.Disable);
@@ -129,7 +212,7 @@
                 case 'Download':
                     download();
                     break;
-                case 'InsertTag':
+                case 'InsertEditField':
                     openMergeFieldDialog();
                     break;
             }
@@ -164,7 +247,16 @@
                     caretElement.offsetHeight; /* trigger reflow */
                     caretElement.style.animation = null;
                 }
-            }
+
+                if (!!mergeFields) {
+                    setTimeout(() => {
+                        const isInField = args.source.selection.isInField;
+                        container.toolbar.toolbar.hideItem(8, isInField); // Insert Merge Field button
+                        container.toolbar.toolbar.hideItem(9, !isInField); // Edit Merge Field button
+                    });
+                }
+            };
+
             if (!isReadOnly) {
                 container.contentChange = (args) => {
                     window.addEventListener('beforeunload', beforeUnloadHandler);
@@ -172,7 +264,8 @@
 
                     const fieldInfo = args.source.documentEditor.selection.getFieldInfo();
                     if (fieldInfo) {
-                        if (getFieldResult(getFieldName(fieldInfo.code)) !== fieldInfo.result) {
+                        const fieldName = getFieldName(fieldInfo.code);
+                        if (fieldName && getFieldResult(fieldName) !== fieldInfo.result) {
                             if (!fieldEditToast || fieldEditToast.isDestroyed) {
                                 fieldEditToast = ej.notifications.ToastUtility.show({
                                     title: 'Caution!',
@@ -198,7 +291,7 @@
                 editor.beforeFileOpen = (args) => {
                     window.addEventListener('beforeunload', beforeUnloadHandler);
                     container.toolbar.enableItems(0, true);
-                }
+                };
 
                 // Add custom right-click menu options.
                 if (!!mergeFields) {
@@ -206,11 +299,11 @@
                         {
                             text: 'Insert Field&hellip;',
                             id: '_insert_tag',
-                            iconCss: 'e-icons e-de-cnt-track',
+                            iconCss: 'e-icons e-rename-3',
                         }, {
                             text: 'Edit Field&hellip;',
                             id: '_edit_tag',
-                            iconCss: 'e-icons e-de-cnt-track',
+                            iconCss: 'e-icons e-conditional-formatting',
                         },
                         {
                             separator: true,
@@ -278,7 +371,8 @@
                         editor.editor.insertField('TIME \\@ "h:mm am/pm"', new Date().toLocaleTimeString());
                         event.preventDefault();
                     }
-                }
+                };
+
                 // Set spell check options.
                 editor.enableSpellCheck = true;
                 editor.spellChecker.languageID = 1033; // 1033 for English (United States)
@@ -294,15 +388,15 @@
         };
 
         // Render Document Editor component and remove loader.
-        container.appendTo('#DocumentEditor');
         document.getElementById('loader').remove();
+        container.appendTo('#DocumentEditor');
 
         // Init the 'Insert Merge Field' dialog.
         let comboBoxObj;
         let checkboxObj;
         const dialogObj/*: Dialog*/ = new ej.popups.Dialog({
-            header: 'Merge Field',
-            content: document.getElementById("mergeTagDialogContent"),
+            header: 'Insert Merge Field',
+            content: document.getElementById('mergeTagDialogContent'),
             showCloseIcon: true,
             allowDragging: true,
             visible: false,
@@ -336,8 +430,8 @@
                 checkboxObj = new ej.buttons.CheckBox({
                     label: 'Use advanced merge fields for custom formatting',
                     enablePersistence: true,
-                    change: (e) => {
-                        comboBoxObj.dataSource = getMergeFieldsComboBoxDataSource(e.checked);
+                    change: (args) => {
+                        comboBoxObj.dataSource = getMergeFieldsComboBoxDataSource(args.checked);
                         comboBoxObj.dataBind();
                     },
                 });
@@ -351,9 +445,10 @@
                     filterType: 'Contains',
                     noRecordsTemplate: '',
                     placeholder: 'Type or select a merge field&hellip;',
-                    change: () => {
+                    value: getFieldNameFromSelection(),
+                    change: (args) => {
                         const btn = dialogObj.getButtons(0);
-                        const val = comboBoxObj.value;
+                        const val = args.value;
                         if (btn) btn.disabled = !val || val.trim() === '' || /\s/g.test(val.trim());
                     },
                     filtering: e => {
@@ -380,13 +475,17 @@
 
         // Init the 'Edit Merge Field' dialog.
         let editFieldObj;
+        let contextMenuObj;
         const editFieldDialogObj/*: Dialog*/ = new ej.popups.Dialog({
-            header: 'Edit Merge Field',
+            header: 'Edit Field',
             content: document.getElementById("editMergeFieldDialogContent"),
             showCloseIcon: true,
             allowDragging: true,
             visible: false,
             isModal: true,
+            target: document.querySelector('body'),
+            width: '550px',
+            enableResize: true,
             buttons: [
                 {
                     buttonModel: { isPrimary: true, content: 'Change Field' },
@@ -396,7 +495,6 @@
                         if (fieldName) {
                             editor.editor.setFieldInfo({ code: fieldCode, result: getFieldResult(fieldName) });
                             editFieldDialogObj.hide();
-                            editor.focusIn();
                         }
                     }
                 },
@@ -404,24 +502,54 @@
                     buttonModel: { isPrimary: false, content: 'Cancel' },
                     click: (e: PointerEvent) => {
                         editFieldDialogObj.hide();
-                        editor.focusIn();
                     },
                 },
             ],
-            target: document.querySelector('body'),
-            width: '550px',
             beforeOpen: () => {
                 const fieldInfo/*: FieldInfo*/ = editor.selection.getFieldInfo();
                 editFieldObj = new ej.inputs.TextBox({
                     value: fieldInfo.code,
                     enablePersistence: false,
+                    input: (args) => {
+                        const btn = editFieldDialogObj.getButtons(0);
+                        setTimeout(() => {
+                            if (btn) btn.disabled = !getFieldName(args.value);
+                        });
+                    },
                 });
+
+                contextMenuObj = new ej.navigations.ContextMenu({
+                    items: contextMenuItems,
+                    target: '#editField',
+                    select: (args) => {
+                        const text = args.item.text;
+                        if (!args.item.url && !args.item.separator && text) {
+                            const element = editFieldObj.element as HTMLInputElement;
+                            const start = element.selectionStart;
+                            const end = element.selectionEnd;
+                            editFieldObj.value = editFieldObj.value.substring(0, start) + text + editFieldObj.value.substring(end);
+                            editFieldObj.focusIn();
+                            setTimeout(() => {
+                                element.setSelectionRange(start + text.length, start + text.length);
+                            });
+                        }
+                    },
+                    beforeItemRender: (args/*: MenuEventArgs*/) => {
+                        // open url in blank page.
+                        args.element.getElementsByTagName('a').item(0)?.setAttribute('target', '_blank');
+                    },
+                });
+                contextMenuObj.appendTo('#editFieldContextMenu');
+
+                const btn = editFieldDialogObj.getButtons(0);
+                if (btn) btn.disabled = !getFieldName(editFieldObj.value);
                 editFieldObj.appendTo('#editField');
                 setTimeout(() => editFieldObj.focusIn());
                 document.getElementById('editMergeFieldDialogContent').classList.remove('invisible');
             },
             beforeClose: () => {
                 editFieldObj?.destroy();
+                contextMenuObj?.destroy();
 
                 const endOffset = editor.selection.endOffset;
                 if (endOffset) editor.selection.select(endOffset, endOffset);
@@ -436,7 +564,7 @@
         let textBoxObj;
         const saveAsdialogObj/*: Dialog*/ = new ej.popups.Dialog({
             header: 'Save As',
-            content: document.getElementById("saveAsDialogContent"),
+            content: document.getElementById('saveAsDialogContent'),
             showCloseIcon: true,
             allowDragging: true,
             visible: false,
@@ -575,12 +703,46 @@
         function getFieldResult(fieldName: string) {
             // Tip: '\u00AB' and '\u00BB' are Double Angle Quotation Marks, MS Word uses these symbols for merge fields
             // We've tried changing it to '[[' and ']]', but this caused formatting problems when merging the document.
-            return '\u00AB' + fieldName + '\u00BB';
+            return fieldName ? '\u00AB' + fieldName + '\u00BB' : fieldName;
         }
 
         function getFieldName(fieldCode: string) {
-            const a = /(?<=MERGEFIELD)\s+([A-Za-z][A-Za-z0-9:]*)/.exec(fieldCode);
+            const a = /^\s*MERGEFIELD\s+([A-Za-z][A-Za-z0-9:]*)/.exec(fieldCode);
             return a && a[1];
+        }
+
+        function getFieldNameFromSelection() {
+            let text = tryGetDocumentEditorSelectionText();
+            if (!text || /\s/.test(text)) return null;
+            text = trimStart(text, "'['");
+            text = trimStart(text, "'\u00AB'");
+            text = trimEnd(text, "']'");
+            text = trimEnd(text, "'\u00BB'");
+            return text;
+        }
+
+        function tryGetDocumentEditorSelectionText() {
+            try {
+                // Syncfusion is garbage and throws an exception under unknown circumstances
+                // when accesing the 'text' property.
+                return container.documentEditor.selection.text as string;
+            } catch {
+                return null;
+            }
+        }
+
+        function trimStart(str: string, c: string) {
+            c = escapeForRegEx(c);
+            return str.replace(new RegExp("^[" + c + "]+", "g"), "");
+        }
+
+        function trimEnd(str: string, c: string) {
+            c = escapeForRegEx(c);
+            return str.replace(new RegExp("[" + c + "]+$", "g"), "");
+        }
+
+        function escapeForRegEx(c: string) {
+            return c.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&');
         }
 
         function print() {
@@ -599,10 +761,10 @@
                 const h = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
                 container.height = h;
                 // see also container.resize(w, h);
-            }
+            };
             let timeout: number;
             resize();
-            window.addEventListener("resize", (event) => {
+            window.addEventListener('resize', (event) => {
                 window.clearTimeout(timeout);
                 timeout = window.setTimeout(resize, 200);
             });

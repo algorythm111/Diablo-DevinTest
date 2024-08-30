@@ -2111,7 +2111,7 @@ namespace EM.Services.Controllers
             response.CompanyId = SessionVars.CompanyID;
             response.LogonToken = GetLogiDundasLogonToken();
             response.LogiReportId = null;
-            response.LogiManagedUrl = ConfigurationManager.AppSettings.Get("LogiManagedUrl");
+            response.LogiBaseUrl = ConfigurationManager.AppSettings.Get("LogiBaseUrl");
 
             return Request.CreateResponse(response);
         }
@@ -2133,7 +2133,7 @@ namespace EM.Services.Controllers
             response.CompanyId = SessionVars.CompanyID;
             response.LogonToken = GetLogiDundasLogonToken();
             response.LogiReportId = null;
-            response.LogiManagedUrl = ConfigurationManager.AppSettings.Get("LogiManagedUrl");
+            response.LogiBaseUrl = ConfigurationManager.AppSettings.Get("LogiBaseUrl");
 
             return Request.CreateResponse(response);
         }
@@ -2154,7 +2154,7 @@ namespace EM.Services.Controllers
                 };
 
             // Create the REST logon endpoint URI.
-            UriBuilder uriBuilder = new UriBuilder(ConfigurationManager.AppSettings.Get("LogiManagedUrl"));
+            UriBuilder uriBuilder = new UriBuilder(ConfigurationManager.AppSettings.Get("LogiBaseUrl") + "/managed");
             uriBuilder.Path = uriBuilder.Path.TrimEnd('/') + "/api/LogOn/Token/";
             Uri logonEndpoint = uriBuilder.Uri;
 

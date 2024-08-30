@@ -23,8 +23,8 @@
 
         public static string SendGridCustomArgOrigin = "certentOrigin";
 
-        public const string BlankMultipleReDates = "Blank Retirement Eligibility Date for grants : {0}, {1}...";
+        public static string BlankMultipleReDates = "Blank Retirement Eligibility Date for grants : {0}, {1}...";
 
-        public const string BlankReDate = "Blank Retirement Eligibility Date for grant : {0}";
+        public static string BlankReDate = "Blank Retirement Eligibility Date for grant : {0}";
     }
 }
