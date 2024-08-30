@@ -146,8 +146,8 @@ namespace EM.Entities.Repositories
                 LOGI_EMS_REPORT_CAT_SUBCAT_MAP = x.LOGI_EMS_REPORT_CAT_SUBCAT_MAP.Select(z=>new {
                     CategoryId = z.CATEGORYID,
                     SubCategoryId = z.SUBCATEGORYID,
-                    CategoryName = z.EMS_REPORT_SUBCATEGORY.EMS_REPORT_CATEGORY.CATEGORYNAME,
-                    SubCategoryName = z.EMS_REPORT_SUBCATEGORY.SUBCATEGORYNAME,
+                    CategoryName = z.LOGI_EMS_REPORT_SUBCATEGORY.LOGI_EMS_REPORT_CATEGORY.CATEGORYNAME,
+                    SubCategoryName = z.LOGI_EMS_REPORT_SUBCATEGORY.SUBCATEGORYNAME,
                 }).FirstOrDefault(),
             });
 

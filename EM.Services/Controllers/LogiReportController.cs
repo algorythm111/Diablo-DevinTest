@@ -3,6 +3,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.DTO;
 using EM.DTO.Reports;
 using EM.Services.Attributes;
+using EM.Services.Controllers.LogiApiControllers;
 using EM.Services.Helpers;
 using NewRelic.Api.Agent;
 using System;
@@ -30,7 +31,7 @@ namespace EM.Services.Controllers
         /// <summary>
         /// ctor for DI
         /// </summary>
-        /// <param name="reportRepository"></param>
+        /// <param name="logiReportRepository"></param>
         public LogiReportController(ILogiReportRepository logiReportRepository)
         {
             _logiReportRepository = logiReportRepository;
@@ -51,7 +52,7 @@ namespace EM.Services.Controllers
             LogiReportDTO response = new LogiReportDTO();
             response.SessionId = SessionVars.SUID;
             response.CompanyId = SessionVars.CompanyID;
-            response.LogonToken = GetLogiDundasLogonToken();
+            response.LogiLogonTokenId = GetLogiDundasLogonToken();
             response.LogiReportId = null;
             response.LogiBaseUrl = ConfigurationManager.AppSettings.Get("LogiBaseUrl");
 
@@ -73,7 +74,7 @@ namespace EM.Services.Controllers
             LogiReportDTO response = new LogiReportDTO();
             response.SessionId = SessionVars.SUID;
             response.CompanyId = SessionVars.CompanyID;
-            response.LogonToken = GetLogiDundasLogonToken();
+            response.LogiLogonTokenId = GetLogiDundasLogonToken();
             response.LogiReportId = null;
             response.LogiBaseUrl = ConfigurationManager.AppSettings.Get("LogiBaseUrl");
 
@@ -110,7 +111,7 @@ namespace EM.Services.Controllers
                 {
                     //Note: These values were removed from constant file as per review comment.
                     //Also these are hard coded for short period of time since these will be actually coming from Logi Dundas Logon Api.
-                    accountName = "rswaminathan_power", 
+                    accountName = "rswaminathan_power",
                     password = "P@ssword1",
                 };
 

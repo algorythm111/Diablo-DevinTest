@@ -26,6 +26,6 @@ namespace EM.Entities.Reports.Logi
 
         public virtual LOGI_EMS_REPORT LOGI_EMS_REPORT { get; set; }
 
-        public virtual EMS_REPORT_SUBCATEGORY EMS_REPORT_SUBCATEGORY { get; set; }
+        public virtual LOGI_EMS_REPORT_SUBCATEGORY LOGI_EMS_REPORT_SUBCATEGORY { get; set; }
     }
 }
