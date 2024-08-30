@@ -258,28 +258,6 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        private void CheckRetirementEligibilityWarnings(decimal companyId, SaveResult result, EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING mappingDataToUpdate)
-        {
-            if(mappingDataToUpdate != null)
-            {
-                string failedGrants = GrantUpdateRETaxREDate((long)mappingDataToUpdate.EQUITYHOLDERID, companyId);
-                if (!string.IsNullOrWhiteSpace(failedGrants))
-                {
-                    var failedGrantsArr = failedGrants.Split(',').Distinct().ToArray();
-                    if (failedGrantsArr.Length > 2)
-                    {
-                        string warning = string.Format(ConstantProvider.BlankMultipleReDates, failedGrantsArr[0], failedGrantsArr[1]);
-                        result.Warnings.Add(warning);
-                    }
-                    else
-                    {
-                        string warning = string.Format(ConstantProvider.BlankReDate, string.Join(", ", failedGrantsArr));
-                        result.Warnings.Add(warning);
-                    }
-                }
-            }
-        }
-
         /// <inheritdoc cref="IEquityHolderAttributeMappingRepository.DeleteEquityHolderAttributeMappingHistoryAsync"/>
         [Transaction]
         public async Task<ISaveResult> DeleteEquityHolderAttributeMappingHistoryAsync(decimal mappingId, IList<EquityHolderAttributeValueType> historyIds, int userId, decimal companyId)
@@ -593,6 +571,27 @@ namespace EM.Entities.Repositories
                 result.Warnings.Add("Unable to Update Grant Retirement Eligibility or Taxation Retirement Eligibilitydate.");
             }
             return string.Empty;
+        }
+
+        [Trace]
+        private void CheckRetirementEligibilityWarnings(decimal companyId, SaveResult result, EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING mappingDataToUpdate)
+        {
+            if (mappingDataToUpdate is null) return;
+            string failedGrants = GrantUpdateRETaxREDate((long)mappingDataToUpdate.EQUITYHOLDERID, companyId);
+            if (!string.IsNullOrWhiteSpace(failedGrants))
+            {
+                var failedGrantsArr = failedGrants.Split(',').Distinct().ToArray();
+                if (failedGrantsArr.Length > 2)
+                {
+                    string warning = string.Format(ConstantProvider.BlankMultipleReDates, failedGrantsArr[0], failedGrantsArr[1]);
+                    result.Warnings.Add(warning);
+                }
+                else
+                {
+                    string warning = string.Format(ConstantProvider.BlankReDate, string.Join(", ", failedGrantsArr));
+                    result.Warnings.Add(warning);
+                }
+            }
         }
     }
 }
