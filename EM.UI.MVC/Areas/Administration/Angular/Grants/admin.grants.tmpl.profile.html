@@ -132,7 +132,7 @@
                                            name="currencyExchangeRate" id="currencyExchangeRate"
                                            ng-change="ctrl.calculateGrantPrice(grant)"
                                            ng-disabled="ctrl.grantService.grant.grantPriceInput.currency === ctrl.grantService.grant.stockExchangeCurrency"
-                                           ng-model="ctrl.grantService.grant.grantPriceInput.exchangeRate" format-numbers precision="16" valuetype="price" />
+                                               ng-model="ctrl.grantService.grant.grantPriceInput.exchangeRate" format-numbers precision="16" valuetype="price"/>
                                 </div>
                             </div>
 
@@ -433,7 +433,8 @@
                                             <span class="input-group-addon grants-input-btn" ng-class="{'readonly-enabled': ctrl.isCurrentProfileReadOnly}" ng-click="!ctrl.isCurrentProfileReadOnly && ctrl.calculateTaxREDate()">
                                                 <span class="glyphicon"
                                                       ng-class="{'glyphicon-refresh glyphicon-refresh-animate': ctrl.loadingTaxationREDate, 'glyphicon-import': !ctrl.loadingTaxationREDate}"
-                                                      title="Calculate Taxation Retirement Eligibility Date"></span>
+                                                      title="Calculate Taxation Retirement Eligibility Date"
+                                                ></span>
                                             </span>
                                         </div>
                                     </div>
@@ -1084,14 +1085,14 @@
                                                 <label class="form-label" for="grantAttributeValue" title={{grantAttribute.description}}>
                                                     {{grantAttribute.name}}
                                                 </label>
-                                                <date-picker-input input-id="grantAttributeValue" input-name="grantAttributeValue" ng-if="grantAttribute.dataTypeId == ctrl.grantService.grantAttributeDataType.Date"
+                                                <date-picker-input input-id="grantAttributeValue" input-name="grantAttributeValue" ng-if="grantAttribute.dataTypeId == ctrl.grantAttributeDataType.Date"
                                                                    date-model="ctrl.grantService.grantAttributes[$index].value" date-change="ctrl.setDirty(ctrl.grantService.grantAttributes[$index])"></date-picker-input>
-                                                <input type="text" ng-if="grantAttribute.dataTypeId == ctrl.grantService.grantAttributeDataType.Number && !grantAttribute.listValue" input-id="grantAttributeValue" input-name="grantAttributeValue" class="form-control input-sm" ng-maxlength="ctrl.grantAttributeValueMaxLength"
+                                                <input type="text" ng-if="grantAttribute.dataTypeId == ctrl.grantAttributeDataType.Number && !grantAttribute.listValue" input-id="grantAttributeValue" input-name="grantAttributeValue" class="form-control input-sm" ng-maxlength="ctrl.grantAttributeValueMaxLength"
                                                        ng-KeyPress="ctrl.limitTo($event)" ng-change="ctrl.setDirty(ctrl.grantService.grantAttributes[$index])" ng-model="ctrl.grantService.grantAttributes[$index].value" element-modifier="inputValModifier" format-numbers />
-                                                <input type="text" ng-if="grantAttribute.dataTypeId == ctrl.grantService.grantAttributeDataType.Text && !grantAttribute.listValue" input-id="grantAttributeValue" input-name="grantAttributeValue" class="form-control input-sm" ng-maxlength="ctrl.grantAttributeValueMaxLength"
+                                                <input type="text" ng-if="grantAttribute.dataTypeId == ctrl.grantAttributeDataType.Text && !grantAttribute.listValue" input-id="grantAttributeValue" input-name="grantAttributeValue" class="form-control input-sm" ng-maxlength="ctrl.grantAttributeValueMaxLength"
                                                        ng-KeyPress="ctrl.limitTo($event)" ng-change="ctrl.setDirty(ctrl.grantService.grantAttributes[$index])" ng-model="ctrl.grantService.grantAttributes[$index].value" element-modifier="inputValModifier" />
 
-                                                <select name="grantAttributeValue" ng-if="grantAttribute.dataTypeId != ctrl.grantService.grantAttributeDataType.Date && grantAttribute.listValue" ng-model="ctrl.grantService.grantAttributes[$index].value" class="form-control input-sm" element-modifier="inputValModifier"
+                                                <select name="grantAttributeValue" ng-if="grantAttribute.dataTypeId != ctrl.grantAttributeDataType.Date && grantAttribute.listValue" ng-model="ctrl.grantService.grantAttributes[$index].value" class="form-control input-sm" element-modifier="inputValModifier"
                                                         ng-options="item.value for item in grantAttribute.listOfValues | orderBy: 'value'" id="grantAttributeValue" ng-change="ctrl.setDirty(ctrl.grantService.grantAttributes[$index])">
                                                     <option></option>
                                                 </select>

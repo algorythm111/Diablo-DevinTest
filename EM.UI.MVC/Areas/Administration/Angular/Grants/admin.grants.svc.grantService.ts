@@ -14,7 +14,6 @@
 
     public grant = {} as admin.grants.IGrant;
     public grantAttributes = Array<admin.grants.GrantAttribute>;
-    public grantAttributeDataType = admin.grants.GrantAttributeDataType;
     public grantId = 0;
     public isInitialized = {
         /**

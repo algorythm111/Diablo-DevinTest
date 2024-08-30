@@ -277,7 +277,6 @@
         taxationRuleUid: number;
         retirementEligibilityRuleName: string;
         taxationRetirementEligibilityRuleName: string;
-        grantAttributes: Array<GrantAttribute> | null;
     }
 
     export interface GrantAttribute {
@@ -300,7 +299,6 @@
         Number = 2,
         Text = 3
     }
-
     export interface CurrencyInput {
         value: number;
         currency: string;
