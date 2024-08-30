@@ -1,4 +1,6 @@
-﻿namespace EM.BusinessLogic.Logi
+﻿using EM.DTO.Logi.Enums;
+
+namespace EM.BusinessLogic.Logi
 {
     public class LogiGroupDbOperation : LogiGroupResult
     {
@@ -8,13 +10,6 @@
         }
         public LogiGroupOperationType Type { get; set; }
         public string GroupName { get; set; }
-        public byte SecurityMatrix { get; set; }
-    }
-
-    public enum LogiGroupOperationType : byte
-    {
-        Create = 0,
-        Update = 1,
-        Delete = 2
+        public short SecurityLevel { get; set; }
     }
 }

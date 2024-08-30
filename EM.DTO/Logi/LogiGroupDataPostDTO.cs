@@ -1,10 +1,13 @@
-﻿namespace EM.DTO.Logi
+﻿using System;
+
+namespace EM.DTO.Logi
 {
     /// <summary>
     /// Logi Group Data Post DTO
     /// </summary>
     public class LogiGroupDataPostDTO
     {
+        public Guid Id { get; set; }
         public string Name { get; set; }
 
         public string DisplayName { get; set; } = string.Empty;

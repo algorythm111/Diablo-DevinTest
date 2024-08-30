@@ -1,7 +1,9 @@
 ﻿using EM.BusinessLogic.Interfaces.Logi;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Logi;
+using EM.BusinessLogic.Users.Enums;
 using EM.DTO.Logi;
+using EM.DTO.Logi.Enums;
 using EM.LogiServices.Group.Interfaces;
 using NewRelic.Api.Agent;
 using System;
@@ -117,8 +119,8 @@ namespace EM.BusinessLogic.Services.Logi
 
             foreach (var logiGroup in logiGroupToCreate)
             {
-                var createdGroupResponse = await _logiGroupService.CreateGroup(new LogiGroupDataPostDTO());
-                var createdReadonlyGroupResponse = await _logiGroupService.CreateGroup(new LogiGroupDataPostDTO());
+                var logiGroupCreateData = CreateDataForLogiGroup(logiGroup.RoleName);
+                var createdGroupResponse = await _logiGroupService.CreateGroup(logiGroupCreateData);
                 if (createdGroupResponse?.IsSuccess ?? false)
                 {
                     logiGroupToPersist.Add(new LogiGroupDbOperation
@@ -126,9 +128,13 @@ namespace EM.BusinessLogic.Services.Logi
                         RoleId = logiGroup.RoleId,
                         GroupId = Guid.NewGuid(),
                         GroupName = string.Empty,
-                        SecurityMatrix = 1
+                        SecurityLevel = (short)LegacySecurityLevel.ReadWrite
                     });
                 }
+                break;
+
+                var logiReadOnlyGroupCreateData = CreateDataForLogiGroup(logiGroup.RoleName, true);
+                var createdReadonlyGroupResponse = await _logiGroupService.CreateGroup(logiReadOnlyGroupCreateData);
                 if (createdReadonlyGroupResponse?.IsSuccess ?? false)
                 {
                     logiGroupToPersist.Add(new LogiGroupDbOperation
@@ -136,11 +142,23 @@ namespace EM.BusinessLogic.Services.Logi
                         RoleId = logiGroup.RoleId,
                         GroupId = Guid.NewGuid(),
                         GroupName = string.Empty,
-                        SecurityMatrix = 1
+                        SecurityLevel = (short)LegacySecurityLevel.Read
                     });
                 }
             }
             return logiGroupToPersist;
+        }
+
+        [Trace]
+        private LogiGroupDataPostDTO CreateDataForLogiGroup(string roleName, bool readOnly = false)
+        {
+            var groupName = readOnly ? $"Role_{roleName}_Readonly" : $"Role_{roleName}";
+            return new LogiGroupDataPostDTO
+            {
+                Id = Guid.NewGuid(),
+                Name = groupName,
+                DisplayName = groupName
+            };
         }
     }
 }

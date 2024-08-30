@@ -2,8 +2,8 @@
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Logi;
 using EM.BusinessLogic.LongShares;
+using EM.DTO.Logi.Enums;
 using EM.Entities.Results;
-using EM.Entities.Users;
 using LinqKit;
 using NewRelic.Api.Agent;
 using System;
@@ -68,6 +68,8 @@ namespace EM.Entities.Repositories.Logi
                                               {
                                                   RoleId = s.RoleId,
                                                   LogiGroupId = s.GroupId,
+                                                  LogiGroupName = s.GroupName,
+                                                  SecurityLevel = s.SecurityLevel,
                                                   LastModUserId = userId,
                                                   LastModDateTime = systemDate
                                               });
@@ -83,42 +85,6 @@ namespace EM.Entities.Repositories.Logi
             var rc = await context.SaveChangesAsync();
 
             return new SaveResult(rc);
-        }
-
-        /// <inheritdoc cref="ILogiGroupRepository.DeleteLogiGroupsAsync"/>
-        [Transaction]
-        public async Task<ISaveResult> DeleteLogiGroupsAsync(IEnumerable<LogiGroupDbOperation> logiGroups, int userId)
-        {
-            var systemDate = DateTime.Now;
-            var createdIds = new List<int>();
-            foreach (var logiGroup in logiGroups)
-            {
-                var groupEntityToCreate = LogiGroupEntityToCreate(userId, systemDate, logiGroup);
-                context.LOGI_EMS_ROLE_GROUP_MAPPING.Add(groupEntityToCreate);
-                createdIds.Add((int)groupEntityToCreate.Id);
-            }
-
-            var rc = await context.SaveChangesAsync();
-            return new SaveResult(rc, createdIds.ToArray());
-        }
-
-        /// <summary>
-        /// Create a Logi group entity for database saving.
-        /// </summary>
-        /// <param name="userId"></param>
-        /// <param name="systemDate"></param>
-        /// <param name="logiGroup"></param>
-        /// <returns>LOGI_EMS_ROLE_GROUP_MAPPING</returns>
-        [Trace]
-        private static LOGI_EMS_ROLE_GROUP_MAPPING LogiGroupEntityToCreate(int userId, DateTime systemDate, LogiGroupDbOperation logiGroup)
-        {
-            return new Users.LOGI_EMS_ROLE_GROUP_MAPPING
-            {
-                RoleId = logiGroup.RoleId,
-                LogiGroupId = logiGroup.GroupId,
-                LastModUserId = userId,
-                LastModDateTime = systemDate
-            };
         }
     }
 }
