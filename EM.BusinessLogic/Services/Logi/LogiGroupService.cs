@@ -35,7 +35,7 @@ namespace EM.BusinessLogic.Services.Logi
             return await this._logiGroupService.CreateGroup(data);
         }
 
-        public async Task<LogiAPIResponseDTO<string>> AddGroupMember(Guid GroupId, AddGroupMemberDTO groupData)
+        public async Task<LogiAPIResponseDTO<string>> AddGroupMember(Guid GroupId, LogiAddGroupMemberDTO groupData)
         {
             return await this._logiGroupService.AddGroupMember(GroupId, groupData);
         }
@@ -73,6 +73,11 @@ namespace EM.BusinessLogic.Services.Logi
         public async Task<LogiAPIResponseDTO<LogiGroupDataPutDto>> UpdateGroup(LogiGroupDataPutDto data)
         {
             return await this._logiGroupService.UpdateGroup(data);
+        }
+
+        public async Task<LogiAPIResponseDTO<string>> RemoveMemberFromGroups(string id, LogiModifyGroupOptionsDTO groupDetails)
+        {
+            return await this._logiGroupService.RemoveMemberFromGroups(id, groupDetails);
         }
 
         /// <summary>

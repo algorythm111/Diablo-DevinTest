@@ -110,7 +110,7 @@ namespace EM.Tests.LogiSymphonyServiceTest
             string successMsg = "Group Members added successfully";
             Guid[] arrAccountIds = new Guid[1];
             arrAccountIds.SetValue(Guid.NewGuid(), 0);
-            var dto = new AddGroupMemberDTO
+            var dto = new LogiAddGroupMemberDTO
             {
                 AccountIds = arrAccountIds
             };

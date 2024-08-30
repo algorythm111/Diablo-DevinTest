@@ -973,10 +973,13 @@ namespace EM.Entities.Companies
         public virtual BS__EMS_USER BS__EMS_USER { get; set; }
 
         [StringLength(1)]
-        public string PPT_RPT_GRANTSTATUSSTATEMENT { get; set; } 
+        public string PPT_RPT_GRANTSTATUSSTATEMENT { get; set; }
         
         [StringLength(1)]
-        public string PPT_DASH_SHOW_BLACKOUT_PERIOD { get; set; }        
+        public string PPT_DASH_SHOW_BLACKOUT_PERIOD { get; set; }
 
+        public string PPT_SHOWESTIMATEDPRICEVALUE { get; set; }
+        public decimal? PPT_ESTIMATEDPRICEVALUE1 { get; set; }
+        public decimal? PPT_ESTIMATEDPRICEVALUE2 { get; set; }
     }
 }

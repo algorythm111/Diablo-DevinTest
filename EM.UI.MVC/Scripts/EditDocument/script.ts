@@ -1,4 +1,85 @@
 (() => {
+    const contextMenuItems = [
+        {
+            iconCss: 'e-icons e-change-case',
+            text: 'Text format',
+            items: [
+                { text: '\\* Caps' },
+                { text: '\\* FirstCap' },
+                { text: '\\* Upper' },
+                { text: '\\* Lower' },
+                { separator: true },
+                { text: '\\* alphabetic' },
+                { text: '\\* ALPHABETIC' },
+                { text: '\\* Arabic' },
+                { text: '\\* ArabicDash' },
+                { text: '\\* CardText ' },
+                { text: '\\* DollarText' },
+                { text: '\\* Hex' },
+                { text: '\\* OrdText ' },
+                { text: '\\* Ordinal' },
+                { text: '\\* roman' },
+                { text: '\\* ROMAN' },
+                { separator: true },
+                { text: '\\* Charformat' },
+                { text: '\\* MERGEFORMAT' },
+            ],
+        },
+        {
+            iconCss: 'e-icons e-symbols',
+            text: 'Numeric format',
+            items: [
+                { text: '\\# #,0' },
+                { text: '\\# #,##0.00' },
+                { text: '\\# 0.00x' },
+                { text: '\\# #,0' },
+                { text: '\\# "#,0 \'shares\' "' },
+            ],
+        },
+        {
+            iconCss: 'e-icons e-date-time',
+            text: 'Date-time format',
+            items: [
+                { text: '\\@ MM/dd/yyyy' },
+                { text: '\\@ "dddd, MMMM d, yyyy"' },
+                { separator: true },
+                { text: 'M' },
+                { text: 'MM' },
+                { text: 'MMM' },
+                { text: 'MMMM' },
+                { separator: true },
+                { text: 'd' },
+                { text: 'dd' },
+                { text: 'ddd' },
+                { text: 'dddd' },
+                { separator: true },
+                { text: 'yy' },
+                { text: 'yyyy' },
+            ],
+        },
+        {
+            iconCss: 'e-icons e-settings',
+            text: 'Switches',
+            items: [
+                { text: '\\b " "' },
+                { text: '\\f " "' },
+                { text: '\\m' },
+                { text: '\\v' },
+            ],
+        },
+        { separator: true },
+        {
+            iconCss: 'e-icons e-hyperlink-open',
+            text: 'Reference: Format field results',
+            url: 'https://support.microsoft.com/en-us/office/format-field-results-baa61f5a-5636-4f11-ab4f-6c36ae43508c',
+        },
+        {
+            iconCss: 'e-icons e-hyperlink-open',
+            text: 'Reference: Merge field codes',
+            url: 'https://support.microsoft.com/en-gb/office/field-codes-mergefield-field-7a6d24a1-68a6-4b05-8359-1dc087daf4e6',
+        },
+    ];
+
     document.addEventListener('DOMContentLoaded', (event) => {
         const openerWindow = window.opener as Window;
         const h = new URLSearchParams(window.location.search)?.get('h');
@@ -307,8 +388,8 @@
         };
 
         // Render Document Editor component and remove loader.
-        container.appendTo('#DocumentEditor');
         document.getElementById('loader').remove();
+        container.appendTo('#DocumentEditor');
 
         // Init the 'Insert Merge Field' dialog.
         let comboBoxObj;
@@ -364,6 +445,7 @@
                     filterType: 'Contains',
                     noRecordsTemplate: '',
                     placeholder: 'Type or select a merge field&hellip;',
+                    value: getFieldNameFromSelection(),
                     change: (args) => {
                         const btn = dialogObj.getButtons(0);
                         const val = args.value;
@@ -393,6 +475,7 @@
 
         // Init the 'Edit Merge Field' dialog.
         let editFieldObj;
+        let contextMenuObj;
         const editFieldDialogObj/*: Dialog*/ = new ej.popups.Dialog({
             header: 'Edit Field',
             content: document.getElementById("editMergeFieldDialogContent"),
@@ -400,6 +483,9 @@
             allowDragging: true,
             visible: false,
             isModal: true,
+            target: document.querySelector('body'),
+            width: '550px',
+            enableResize: true,
             buttons: [
                 {
                     buttonModel: { isPrimary: true, content: 'Change Field' },
@@ -419,8 +505,6 @@
                     },
                 },
             ],
-            target: document.querySelector('body'),
-            width: '550px',
             beforeOpen: () => {
                 const fieldInfo/*: FieldInfo*/ = editor.selection.getFieldInfo();
                 editFieldObj = new ej.inputs.TextBox({
@@ -433,6 +517,30 @@
                         });
                     },
                 });
+
+                contextMenuObj = new ej.navigations.ContextMenu({
+                    items: contextMenuItems,
+                    target: '#editField',
+                    select: (args) => {
+                        const text = args.item.text;
+                        if (!args.item.url && !args.item.separator && text) {
+                            const element = editFieldObj.element as HTMLInputElement;
+                            const start = element.selectionStart;
+                            const end = element.selectionEnd;
+                            editFieldObj.value = editFieldObj.value.substring(0, start) + text + editFieldObj.value.substring(end);
+                            editFieldObj.focusIn();
+                            setTimeout(() => {
+                                element.setSelectionRange(start + text.length, start + text.length);
+                            });
+                        }
+                    },
+                    beforeItemRender: (args/*: MenuEventArgs*/) => {
+                        // open url in blank page.
+                        args.element.getElementsByTagName('a').item(0)?.setAttribute('target', '_blank');
+                    },
+                });
+                contextMenuObj.appendTo('#editFieldContextMenu');
+
                 const btn = editFieldDialogObj.getButtons(0);
                 if (btn) btn.disabled = !getFieldName(editFieldObj.value);
                 editFieldObj.appendTo('#editField');
@@ -441,6 +549,7 @@
             },
             beforeClose: () => {
                 editFieldObj?.destroy();
+                contextMenuObj?.destroy();
 
                 const endOffset = editor.selection.endOffset;
                 if (endOffset) editor.selection.select(endOffset, endOffset);
@@ -600,6 +709,40 @@
         function getFieldName(fieldCode: string) {
             const a = /^\s*MERGEFIELD\s+([A-Za-z][A-Za-z0-9:]*)/.exec(fieldCode);
             return a && a[1];
+        }
+
+        function getFieldNameFromSelection() {
+            let text = tryGetDocumentEditorSelectionText();
+            if (!text || /\s/.test(text)) return null;
+            text = trimStart(text, "'['");
+            text = trimStart(text, "'\u00AB'");
+            text = trimEnd(text, "']'");
+            text = trimEnd(text, "'\u00BB'");
+            return text;
+        }
+
+        function tryGetDocumentEditorSelectionText() {
+            try {
+                // Syncfusion is garbage and throws an exception under unknown circumstances
+                // when accesing the 'text' property.
+                return container.documentEditor.selection.text as string;
+            } catch {
+                return null;
+            }
+        }
+
+        function trimStart(str: string, c: string) {
+            c = escapeForRegEx(c);
+            return str.replace(new RegExp("^[" + c + "]+", "g"), "");
+        }
+
+        function trimEnd(str: string, c: string) {
+            c = escapeForRegEx(c);
+            return str.replace(new RegExp("[" + c + "]+$", "g"), "");
+        }
+
+        function escapeForRegEx(c: string) {
+            return c.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&');
         }
 
         function print() {
