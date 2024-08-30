@@ -8,8 +8,8 @@ namespace EM.Entities.GrantAttribute
     /// </summary>
     public partial class EMS_GRANT_ATTRIBUTE_LIST_VALUE
     {
-        public decimal Id { get; set; }
-        public decimal GrantAttributeId { get; set; }
+        public long Id { get; set; }
+        public long GrantAttributeId { get; set; }
         public string Value { get; set; }
         public DateTime LastModDateTime { get; set; }
         public decimal LastModUserId { get; set; }

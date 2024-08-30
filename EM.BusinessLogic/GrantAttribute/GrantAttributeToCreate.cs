@@ -8,7 +8,7 @@ namespace EM.BusinessLogic.GrantAttribute
 {
     public class GrantAttributeToCreate : GrantAttributeBase
     {
-        public decimal DisplayOrder { get; set; }
+        public int DisplayOrder { get; set; }
         public List<GrantAttributeListValueResult> ListOfValues { get; set; }
 
         [Transaction]

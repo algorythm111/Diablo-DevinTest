@@ -8,7 +8,7 @@ namespace EM.BusinessLogic.GrantAttribute
 {
     public class GrantAttributeDisplayOrderToUpdate
     {
-        public decimal Id { get; set; }
+        public long Id { get; set; }
         public int DisplayOrder { get; set; }
     }
 }

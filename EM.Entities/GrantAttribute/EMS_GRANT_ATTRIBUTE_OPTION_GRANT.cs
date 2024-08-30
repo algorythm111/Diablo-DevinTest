@@ -11,10 +11,10 @@ namespace EM.Entities.GrantAttribute
     /// </summary>
     public class EMS_GRANT_ATTRIBUTE_OPTION_GRANT
     {
-        public decimal Id { get; set; }
+        public long Id { get; set; }
         public decimal CompanyId { get; set; }
         public decimal GrantId { get; set; }
-        public decimal GrantAttributeId { get; set; }
+        public long GrantAttributeId { get; set; }
         public string GrantAttributeValue { get; set; }
         public string Source { get; set; }
 

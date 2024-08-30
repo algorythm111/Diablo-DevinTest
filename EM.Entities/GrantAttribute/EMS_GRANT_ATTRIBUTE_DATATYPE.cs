@@ -8,7 +8,7 @@ namespace EM.Entities.GrantAttribute
     /// </summary>
     public partial class EMS_GRANT_ATTRIBUTE_DATATYPE
     {
-        public decimal Id { get; set; }
+        public Byte Id { get; set; }
         public string Code { get; set; }
         public string Name { get; set; }
         public DateTime LastModDateTime { get; set; }
