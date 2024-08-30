@@ -12,14 +12,15 @@ namespace EM.Services.Mappings.FromDTO.GrantAttribute
         protected override void Configure()
         {
             CreateMap<GrantAttributeMappingDto, GrantAttributeMappingResult>()
-            .ForMember(dest => dest.ListOfValues, opt => opt.MapFrom(src => src.ListOfValues.Select(v => new GrantAttributeListValueDto
-            {
-                Id = v.Id,
-                Value = v.Value
-            })));
+            .ForMember(dest => dest.ListOfValues, opt => opt.MapFrom(src => src.ListOfValues != null
+                ? src.ListOfValues.Select(v => new GrantAttributeListValueDto
+                {
+                    Id = v.Id,
+                    Value = v.Value
+                }).ToList()
+                : null));
 
             CreateMap<GrantAttributeListValueDto, GrantAttributeListValueResult>();
-
         }
     }
 }
