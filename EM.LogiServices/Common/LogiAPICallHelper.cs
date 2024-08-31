@@ -14,9 +14,9 @@ namespace EM.LogiServices.Common
     /// </summary>
     public class LogiAPICallHelper : ILogiAPICallHelper
     {
-        private HttpClient _httpClient;
+        private readonly HttpClient _httpClient;
 
-        LogiAPICallHelper(HttpClient client)
+        public LogiAPICallHelper(HttpClient client)
         {
             this._httpClient = client;
         }

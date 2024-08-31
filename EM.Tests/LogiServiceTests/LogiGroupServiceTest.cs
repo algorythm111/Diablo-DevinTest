@@ -1,0 +1,172 @@
+﻿using EM.DTO.Logi;
+using EM.LogiServices.Group.Interfaces;
+using EM.Tests.Fixtures;
+using NSubstitute;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Xunit;
+namespace EM.Tests.LogiSymphonyServiceTest
+{
+    [Trait("TestCategory", "UnitTest")]
+    public class LogiGroupServiceTest
+    {
+        private readonly ILogiApiGroupService _logiApiGroupService;
+        private const string GROUP_ID = "a63d43b6-efc2-40c0-bb18-4d443ca8560e";
+
+        public LogiGroupServiceTest()
+        {
+            AutomapperFixture.Initialize();
+            _logiApiGroupService = Substitute.For<ILogiApiGroupService>();
+        }
+
+        [Fact]
+        public async Task DeleteGroup_ShouldReturnSuccessResponse()
+        {
+            // Arrange
+            string successMsg = "Group deleted successfully";
+            _logiApiGroupService.DeleteGroup(GROUP_ID).Returns(new LogiAPIResponseDTO<string>()
+            {
+                IsSuccess = true,
+                Result = successMsg
+            });
+
+            // Act
+            var result = await _logiApiGroupService.DeleteGroup(GROUP_ID);
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.True(result.IsSuccess);
+            Assert.Equal(successMsg, result.Result);
+        }
+
+        [Fact]
+        public async Task DeleteGroup_ShouldReturnFailureResponse()
+        {
+            // Arrange
+            _logiApiGroupService.DeleteGroup(GROUP_ID).Returns(new LogiAPIResponseDTO<string>()
+            {
+                IsSuccess = false
+            });
+            // Act
+            var result = await _logiApiGroupService.DeleteGroup(GROUP_ID);
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.False(result.IsSuccess);
+            Assert.Null(result.Result);
+        }
+
+        [Fact]
+        public async Task RemoveGroupMembers_ShouldReturnFailureResponse()
+        {
+            // Arrange
+            var dto = new LogiModifyGroupOptionsDTO();
+            _logiApiGroupService.RemoveGroupMembers(GROUP_ID, dto).Returns(new LogiAPIResponseDTO<string>()
+            {
+                IsSuccess = false
+            });
+
+            // Act
+            var result = await _logiApiGroupService.RemoveGroupMembers(GROUP_ID, dto);
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.False(result.IsSuccess);
+            Assert.Null(result.Result);
+        }
+
+
+        [Fact]
+        public async Task RemoveGroupMembers_ShouldReturnSuccessResponse()
+        {
+            // Arrange
+            string successMsg = "Group Members deleted successfully";
+            Guid[] arrAccountIds = new Guid[1];
+            arrAccountIds.SetValue(Guid.NewGuid(), 0);
+            var dto = new LogiModifyGroupOptionsDTO
+            {
+                AccountIds = arrAccountIds
+            };
+            _logiApiGroupService.RemoveGroupMembers(GROUP_ID, dto).Returns(new LogiAPIResponseDTO<string>()
+            {
+                IsSuccess = true,
+                Result = successMsg
+            });
+
+            // Act
+            var result = await _logiApiGroupService.RemoveGroupMembers(GROUP_ID, dto);
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.True(result.IsSuccess);
+            Assert.Equal(successMsg, result.Result);
+        }
+
+        [Fact]
+        public async Task AddGroupMember_ShouldReturnSuccessResponse()
+        {
+            // Arrange
+            string successMsg = "Group Members added successfully";
+            Guid[] arrAccountIds = new Guid[1];
+            arrAccountIds.SetValue(Guid.NewGuid(), 0);
+            var dto = new LogiAddGroupMemberDTO
+            {
+                AccountIds = arrAccountIds
+            };
+            _logiApiGroupService.AddGroupMember(new Guid(GROUP_ID), dto).Returns(new LogiAPIResponseDTO<string>()
+            {
+                IsSuccess = true,
+                Result = successMsg
+            });
+
+            // Act
+            var result = await _logiApiGroupService.AddGroupMember(new Guid(GROUP_ID), dto);
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.True(result.IsSuccess);
+            Assert.Equal(successMsg, result.Result);
+        }
+
+        [Fact]
+        public async Task UpdateGroup_ShouldReturnSuccessResponse()
+        {
+            // Arrange
+            var dto = new LogiGroupDataPutDto
+            {
+                Id = Guid.NewGuid(),
+                Description = "Test Desc",
+            };
+            _logiApiGroupService.UpdateGroup(dto).Returns(new LogiAPIResponseDTO<LogiGroupDataPutDto>()
+            {
+                IsSuccess = true,
+                Result = new LogiGroupDataPutDto { Id = Guid.NewGuid(), Name = "Test Name"}
+            });
+
+            // Act
+            var result = await _logiApiGroupService.UpdateGroup(dto);
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.True(result.IsSuccess);
+        }
+
+        [Fact]
+        public async Task GetGroupMembers_ShouldReturnSuccessResponse()
+        {
+            // Arrange
+            _logiApiGroupService.GetGroupMembersAsync(GROUP_ID).Returns(new LogiAPIResponseDTO<List<List<LogiGetMemberInfoDto>>>()
+            {
+                IsSuccess = true,
+            });
+
+            // Act
+            var result = await _logiApiGroupService.GetGroupMembersAsync(GROUP_ID);
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.True(result.IsSuccess);
+        }
+    }
+}

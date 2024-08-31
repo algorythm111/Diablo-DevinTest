@@ -78,6 +78,7 @@
     public enableDocumentManagement = false;
     public setFMVWithDBJob = false;
     public enableRetirementEligibilityRule = false;
+    public maskingRestrictions = [];
 
     private userSession = {} as UserSession;
 
@@ -177,6 +178,7 @@
         this.enableDocumentManagement = false;
         this.setFMVWithDBJob = false;
         this.enableRetirementEligibilityRule = false;
+        this.maskingRestrictions = [];
     }
 
     public reload(forceReload: boolean) {
@@ -279,6 +281,7 @@
                 this.enableDocumentManagement = result.enableDocumentManagement;
                 this.setFMVWithDBJob = result.setFMVWithDBJob;
                 this.enableRetirementEligibilityRule = result.enableRetirementEligibilityRule;
+                this.maskingRestrictions = result.maskingRestrictions;
 
                 this.saveToCache();
                 this.initializing = false;
@@ -432,6 +435,7 @@
         this.storage["enableDocumentManagement"] = this.enableDocumentManagement;
         this.storage["setFMVWithDBJob"] = this.setFMVWithDBJob;
         this.storage["enableRetirementEligibilityRule"] = this.enableRetirementEligibilityRule;
+        this.storage["maskingRestrictions"] = this.maskingRestrictions;
     }
 
     public getUserSession() {

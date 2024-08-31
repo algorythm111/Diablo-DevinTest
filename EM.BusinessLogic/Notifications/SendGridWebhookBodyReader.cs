@@ -94,7 +94,7 @@ namespace EM.BusinessLogic.Notifications
             public DateTimeOffset GetEventTimestamp()
             {
                 double eventTimestamp = _body["timestamp"]?.ToDouble() ?? 0;
-                if (eventTimestamp == 0)
+                if (eventTimestamp.CompareDouble(0))
                 {
                     return DateTimeOffset.MinValue;
                 }

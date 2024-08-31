@@ -22,5 +22,9 @@
         public static string SendGridCustomArgNotificiationId = "certentNotificationId"; // Resolve: Is this a proper value? I feel something like SendGridNotificationId would be better.
 
         public static string SendGridCustomArgOrigin = "certentOrigin";
+
+        public static string BlankMultipleReDates = "Blank Retirement Eligibility Date for grants : {0}, {1}...";
+
+        public static string BlankReDate = "Blank Retirement Eligibility Date for grant : {0}";
     }
 }

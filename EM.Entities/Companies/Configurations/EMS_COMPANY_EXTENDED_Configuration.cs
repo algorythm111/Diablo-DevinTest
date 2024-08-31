@@ -618,6 +618,11 @@ namespace EM.Entities.Companies.Configurations
             Property(e => e.EXERCISEAGREEMENTTYPE)
                 .IsFixedLength()
                 .IsUnicode(false);
+
+            Property(e => e.PPT_SHOWESTIMATEDPRICEVALUE)
+                .HasMaxLength(1)
+                .IsFixedLength()
+                .IsUnicode(false);
         }
     }
 }

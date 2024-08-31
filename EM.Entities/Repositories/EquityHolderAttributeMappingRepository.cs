@@ -9,9 +9,11 @@ using EM.DTO.EquityHolderAttribute;
 using EM.Entities.EquityHolderAttribute;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
+using EM.Utilities;
 using LinqKit;
 using NewRelic.Api.Agent;
 using Oracle.ManagedDataAccess.Client;
+using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -30,6 +32,7 @@ namespace EM.Entities.Repositories
         private const string duplicateAttributeValue = "value is already exist for the date";
         private const string InvalidData = "Invalid Data.";
         private const string InvalidAsOfDate = "Invalid AsOfDate.";
+
         public EquityHolderAttributeMappingRepository(IOracleContext dbContext) : base(dbContext)
         {
 
@@ -205,11 +208,11 @@ namespace EM.Entities.Repositories
         {
             var result = new SaveResult();
             var systemDate = DateTime.Now;
-
+            EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING mappingDataToUpdate = null;
             var mappingData = historyToUpdate.Histories.FirstOrDefault(c => c.Id == default);
             if (mappingData != null)
             {
-                var mappingDataToUpdate = await context.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING
+                mappingDataToUpdate = await context.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING
                     .AsExpandable()
                     .FirstOrDefaultAsync(f => f.ID == mappingData.MappingId && f.COMPANYID == companyId);
 
@@ -251,6 +254,7 @@ namespace EM.Entities.Repositories
             }
 
             result.RecordsChanged = await context.SaveChangesAsync();
+            CheckRetirementEligibilityWarnings(companyId, result, mappingDataToUpdate);
             return result;
         }
 
@@ -263,10 +267,9 @@ namespace EM.Entities.Repositories
             var isMappingData = historyIds.Any(k => k.ValueType == EquityHolderAttributeValue.Current && k.Id == 0);
             var hisIds = historyIds.Where(k => k.ValueType == EquityHolderAttributeValue.Historical).Select(y => y.Id).ToList();
             var futureIds = historyIds.Where(k => k.ValueType == EquityHolderAttributeValue.Future).Select(y => y.Id).ToList();
-            var mappingDataToDelete = await context.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING
+            EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING mappingDataToDelete = await context.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING
                 .AsExpandable()
                 .FirstOrDefaultAsync(f => f.ID == mappingId && isMappingData && f.COMPANYID == companyId);
-
             if (mappingDataToDelete != null)
             {
                 mappingDataToDelete.DISABLE = "N";
@@ -313,7 +316,7 @@ namespace EM.Entities.Repositories
             context.EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA.RemoveRange(futureDataToDelete);
 
             result.RecordsChanged = await context.SaveChangesAsync();
-
+            CheckRetirementEligibilityWarnings(companyId, result, mappingDataToDelete);
             return result;
         }
 
@@ -538,6 +541,57 @@ namespace EM.Entities.Repositories
                 .ToListAsync();
             return attributeValues;
         }
+        public string GrantUpdateRETaxREDate(long equityHolderId, decimal companyId)
+        {
+            var result = new SaveResult();
+            var oracleParams = new[]
+            {
+                new OracleParameter("InEquityHolderId", OracleDbType.Decimal) { Value = equityHolderId },
+                new OracleParameter("InCompanyId", OracleDbType.Decimal) { Value = companyId },
+                new OracleParameter("OutMessage", OracleDbType.Varchar2, ParameterDirection.Output){ Size = 300 }
+            };
 
+            try
+            {
+                context.Database.ExecuteSqlCommand("BEGIN " + "PKG_RETIREMENT_ELIGIBILITY_RULEENGINE_PROCESS.CALCULATE_RE_TAXRE_DATE_AND_UPDATE_GRANTS_BY_PARTICIPANT(" +
+                                                                    "InEquityHolderId => :InEquityHolderId," +
+                                                                    "InCompanyId => :InCompanyId," +
+                                                                    "OutMessage => :OutMessage);" +
+                                                                    "END;", oracleParams);
+
+                if (!((Oracle.ManagedDataAccess.Types.OracleString)oracleParams[2].Value).IsNull)
+                {
+                    return oracleParams[2].Value.ToString();
+                }
+                result.RecordsChanged = context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                Log.Warning(ex, "Unable to Update Grant Retirement Eligibility or Taxation Retirement Eligibility date.");
+                result.Warnings.Add("Unable to Update Grant Retirement Eligibility or Taxation Retirement Eligibilitydate.");
+            }
+            return string.Empty;
+        }
+
+        [Trace]
+        private void CheckRetirementEligibilityWarnings(decimal companyId, SaveResult result, EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING mappingDataToUpdate)
+        {
+            if (mappingDataToUpdate is null) return;
+            string failedGrants = GrantUpdateRETaxREDate((long)mappingDataToUpdate.EQUITYHOLDERID, companyId);
+            if (!string.IsNullOrWhiteSpace(failedGrants))
+            {
+                var failedGrantsArr = failedGrants.Split(',').Distinct().ToArray();
+                if (failedGrantsArr.Length > 2)
+                {
+                    string warning = string.Format(ConstantProvider.BlankMultipleReDates, failedGrantsArr[0], failedGrantsArr[1]);
+                    result.Warnings.Add(warning);
+                }
+                else
+                {
+                    string warning = string.Format(ConstantProvider.BlankReDate, string.Join(", ", failedGrantsArr));
+                    result.Warnings.Add(warning);
+                }
+            }
+        }
     }
 }

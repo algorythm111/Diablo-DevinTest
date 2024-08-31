@@ -27,6 +27,7 @@ using System.Net;
 using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Description;
+using EM.DTO.Accounting.LockDowns;
 
 namespace EM.Services.Controllers
 {
@@ -2153,6 +2154,7 @@ namespace EM.Services.Controllers
             }
 
             periodEndClose.CompanyId = SessionVars.CompanyID;
+            periodEndClose.CreatedBy = SessionVars.LoginID;
             var result = periodEndClose.Save(_accountingRepository, periodEndCloseDto.FiscalPeriodId);
             if (!result.Successful)
             {
@@ -2202,6 +2204,22 @@ namespace EM.Services.Controllers
             }
 
             return Request.CreateResponse(HttpStatusCode.OK, result);
+        }
+
+        #endregion
+
+        #region LOCKDOWN
+
+        [HttpGet]
+        [Route("LockDown/{periodEndCloseId}")]
+        [ResponseType(typeof(MetaData<List<LockDownDto>>))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetLockDownList(int periodEndCloseId)
+        {
+            var boList = _accountingRepository.GetLockDownList(periodEndCloseId, SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<LockDownDto>>(boList);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
         }
 
         #endregion

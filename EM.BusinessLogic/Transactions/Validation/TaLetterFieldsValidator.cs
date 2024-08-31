@@ -29,9 +29,19 @@ namespace EM.BusinessLogic.Transactions.Validation
 
             using (var stream = new MemoryStream(value))
             {
+                WordDocument wordDocument;
                 try
                 {
-                    var wordDocument = new WordDocument(stream, FormatType.Automatic);
+                    wordDocument = new WordDocument(stream, FormatType.Automatic);
+                }
+                catch (Exception ex)
+                {
+                    Log.Error(ex, "TaLetterFieldsValidator document open error: {Message}", ex.Message);
+                    return true;
+                }
+
+                try
+                {
                     TaLetter.ConvertTagsToMergeFields(wordDocument);
                     wordDocument.MailMerge.ClearFields = false;
                     wordDocument.MailMerge.RemoveEmptyGroup = true;
