@@ -44,12 +44,12 @@
                     "<div ng-click=\"grid.appScope.detailClick(row, $event)\" class='report-text-down-5'>{{row.entity.reportId}}</div>"
             },
             {
-                field: "title",
+                field: "name",
                 displayName: "REPORT TITLE",
                 visible: true,
                 minWidth: 400,
                 cellTemplate:
-                    "<div ng-click=\"grid.appScope.detailClick(row, $event)\" class='report-title-ellipsis report-text-down-5'>{{row.entity.title}}</div>"
+                    "<div ng-click=\"grid.appScope.detailClick(row, $event)\" class='report-title-ellipsis report-text-down-5'>{{row.entity.name}}</div>"
             },
             {
                 field: "isCustomizable",
