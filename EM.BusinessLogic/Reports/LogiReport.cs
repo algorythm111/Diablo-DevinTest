@@ -25,9 +25,9 @@ namespace EM.BusinessLogic.Reports
         public bool CompanySpecific { get; set; }
         public int? CompanyId { get; set; }
         public bool IsFavorite { get; set; }
-        public bool ISDELETED { get; set; }
-        public bool ISYSTEMGENERATED { get; set; }
-        public bool ISADHOCREPORT { get; set; }
+        public bool IsDeleted { get; set; }
+        public bool IsSystemGenerated { get; set; }
+        public bool IsAdhocReport { get; set; }
         public bool IsCustomizable { get; set; }
 
         public RoleEnum Role { get; set; }
