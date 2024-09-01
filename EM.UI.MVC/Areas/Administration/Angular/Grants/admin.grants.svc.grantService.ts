@@ -14,6 +14,7 @@
 
     public grant = {} as admin.grants.IGrant;
     public grantAttributes = Array<admin.grants.GrantAttribute>;
+    public grantAttributeDataType = admin.grants.GrantAttributeDataType;
     public grantId = 0;
     public isInitialized = {
         /**
@@ -251,7 +252,16 @@
 
             // store grant
             this.grant = results.grant;
-            this.grantAttributes = results.grant.grantAttributes;
+            if (results.grant.grantAttributes) {
+                this.grantAttributes = results.grant.grantAttributes.map(grantAttribute => {
+                    return {
+                        ...grantAttribute,
+                        value: grantAttribute.dataTypeId === this.grantAttributeDataType.Date &&
+                            grantAttribute.value !== undefined ? new Date(grantAttribute.value) : grantAttribute.value,
+                        isDirty: false
+                    };
+                });
+            }
             this.grant.cancellations.forEach((item) => {
                 item.displayCancellationDate = item.cancellationDate;
                 item.cancellationDate = new Date(item.cancellationDate);
