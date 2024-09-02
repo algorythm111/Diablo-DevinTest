@@ -45,12 +45,30 @@ namespace EM.UI.MVC
                 .Include("~/Content/node_modules/angular-resource/angular-resource.js")
                 .Include("~/Content/node_modules/moment/moment.js") // Moment.js is a legacy project, now in maintenance mode. In most cases, you should choose a different library.
                 .Include("~/Content/node_modules/angular-cookies/angular-cookies.js")
-                .Include("~/Content/node_modules/angular-aria/angular-aria.js")
                 .Include("~/Content/node_modules/ngStorage/ngStorage.js")
                 .Include("~/Content/node_modules/angular-animate/angular-animate.js")
                 .Include("~/Content/node_modules/@uirouter/angularjs/release/angular-ui-router.js")
                 .Include("~/Content/node_modules/angular-ui-bootstrap/dist/ui-bootstrap-tpls.js")
+                .Include("~/Content/node_modules/angular-treasure-overlay-spinner/src/treasure-overlay-spinner.js")
+            );
+
+            bundles.Add(new ScriptBundle("~/bundles/angularLibraries")
+                .IncludeDirectory("~/Areas/Globals", "*.js")
+                .Include("~/Content/node_modules/angular-aria/angular-aria.js")    
+                .Include("~/Content/node_modules/ui-grid-draggable-rows/js/draggable-rows.js")      
+                .Include("~/Content/node_modules/angular-auto-validate/dist/jcs-auto-validate.js")
+                .Include("~/Content/node_modules/angular-local-storage/dist/angular-local-storage.js")
+                .Include("~/Content/node_modules/angular-ui-sortable/src/sortable.js")
+                .Include("~/Content/node_modules/angular-confirm/angular-confirm.js")
+                .Include("~/Content/node_modules/angular-material/angular-material.js")
+                .Include("~/Content/node_modules/angular-material-time-picker/dist/md-time-picker.js")
+                .Include("~/Content/node_modules/underscore/underscore.js")
+                .Include("~/Content/node_modules/angular-input-masks/releases/angular-input-masks-standalone.js")
+                .Include("~/Content/node_modules/jquery-ui/dist/jquery-ui.js")
+                .Include("~/Content/node_modules/jquery-ui-sortable-animation/jquery.ui.sortable-animation.js")
+                .Include("~/Content/node_modules/angular-sanitize/angular-sanitize.js")
                 .Include(
+                    /* ui-grid - Loose modules by feature */
                     "~/Content/node_modules/angular-ui-grid/ui-grid.cellnav.js",
                     "~/Scripts/Angular/modules/uicomponents/ui-grid-customizations/ui-grid.core.custom.js",
                     "~/Content/node_modules/angular-ui-grid/ui-grid.edit.js",
@@ -59,27 +77,7 @@ namespace EM.UI.MVC
                     "~/Content/node_modules/angular-ui-grid/ui-grid.infinite-scroll.js",
                     "~/Content/node_modules/angular-ui-grid/ui-grid.move-columns.js",
                     "~/Content/node_modules/angular-ui-grid/ui-grid.resize-columns.js",
-                    "~/Content/node_modules/angular-ui-grid/ui-grid.selection.js"
-                )
-                .Include("~/Content/node_modules/ui-grid-draggable-rows/js/draggable-rows.js")
-                .Include("~/Content/node_modules/angular-auto-validate/dist/jcs-auto-validate.js")
-                .Include("~/Content/node_modules/angular-local-storage/dist/angular-local-storage.js")
-                .Include("~/Content/node_modules/angular-ui-sortable/src/sortable.js")
-                .Include("~/Content/node_modules/angular-confirm/angular-confirm.js")
-                .Include("~/Content/node_modules/angular-material/angular-material.js")
-                .Include("~/Content/node_modules/angular-material-time-picker/dist/md-time-picker.js")
-                .Include("~/Content/node_modules/angular-treasure-overlay-spinner/src/treasure-overlay-spinner.js")
-                .Include("~/Content/node_modules/underscore/underscore.js")
-                .Include("~/Content/node_modules/angular-input-masks/releases/angular-input-masks-standalone.js")
-                .IncludeDirectory("~/Areas/Globals", "*.js")
-            );
-
-            bundles.Add(new ScriptBundle("~/bundles/angularLibraries")
-                .Include("~/Content/node_modules/jquery-ui/dist/jquery-ui.js")
-                .Include("~/Content/node_modules/jquery-ui-sortable-animation/jquery.ui.sortable-animation.js")
-                .Include("~/Content/node_modules/angular-sanitize/angular-sanitize.js")
-                .Include(
-                    /* ui-grid - Loose modules by feature */
+                    "~/Content/node_modules/angular-ui-grid/ui-grid.selection.js",
                     "~/Content/node_modules/angular-ui-grid/ui-grid.auto-resize.js",
                     "~/Content/node_modules/angular-ui-grid/ui-grid.empty-base-layer.js",
                     "~/Content/node_modules/angular-ui-grid/ui-grid.grouping.js",
