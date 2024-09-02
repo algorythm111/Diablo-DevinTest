@@ -286,7 +286,7 @@
         value: string;
         dataTypeId: GrantAttributeDataType;
         listValue: boolean;
-        listOfValues: Array<GrantAttributeListValue> | null;
+        listOfValues?: Array<GrantAttributeListValue>;
     }
 
     export interface GrantAttributeListValue {

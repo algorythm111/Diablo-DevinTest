@@ -5,6 +5,7 @@
     function ctrlFn(grantService: GrantService, grantValidationService: GrantValidationService, $scope, validationService: ValidationService, $timeout: ng.ITimeoutService, uiAlertsService: uic.UiAlertsService, $uibModal, $localStorage) {
         var me = this;
         me.grantService = grantService;
+        me.grantAttributeTitle = "Grant Attribute";
 
         currentContext.set("ADMINISTRATION.GRANTS.GRANTDETAILS.PROFILE");
         me.YNValues = [{ value: true, label: 'Yes' }, { value: false, label: 'No' }];
