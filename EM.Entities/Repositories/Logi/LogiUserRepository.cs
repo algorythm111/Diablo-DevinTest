@@ -40,6 +40,23 @@ namespace EM.Entities.Repositories.Logi
         }
 
         /// <summary>
+        /// Get Logi Group Id
+        /// </summary>
+        /// <param name="roleId"></param>
+        /// <returns></returns>
+        [Transaction]
+        public async Task<Guid> GetLogiGroupId(int roleId, int securityLevel)
+        {
+            var result =
+                await context.LOGI_EMS_ROLE_GROUP_MAPPING
+                    .Where(x => x.RoleId == roleId &&
+                            x.SecurityLevel == securityLevel)
+                    .Select(x => x.LogiGroupId)
+                    .FirstOrDefaultAsync();
+            return result;
+        }
+
+        /// <summary>
         /// Get Name and Email of User
         /// </summary>
         /// <param name="userId"></param>

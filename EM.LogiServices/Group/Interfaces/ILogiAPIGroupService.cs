@@ -18,5 +18,11 @@ namespace EM.LogiServices.Group.Interfaces
         Task<LogiAPIResponseDTO<List<List<LogiGetMemberInfoDto>>>> GetGroupMembersAsync(string groupId);
         Task<LogiAPIResponseDTO<LogiGroupDataPutDto>> UpdateGroup(LogiGroupDataPutDto groupData);
         Task<LogiAPIResponseDTO<string>> RemoveMemberFromGroups(string id, LogiModifyGroupOptionsDTO groupDetails);
+        /// <summary>
+        /// Gets the groups that the account/group is a member of.
+        /// </summary>
+        /// <param name="memberOfOptionsDto"></param>
+        /// <returns>LogiMemberOfDataDto</returns>
+        Task<LogiAPIResponseDTO<List<LogiMemberOfDataDto>>> GetMemberOf(LogiMemberOfOptionsDto memberOfOptionsDto);
     }
 }
