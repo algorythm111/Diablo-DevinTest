@@ -21,6 +21,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="roleId"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
-        public List<LogiReport> GetFavoriteReports(int companyId, int roleId, int userId);
+        List<LogiReport> GetFavoriteReports(int companyId, int roleId, int userId);
     }
 }
