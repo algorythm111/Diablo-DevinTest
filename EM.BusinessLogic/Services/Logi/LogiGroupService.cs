@@ -3,6 +3,7 @@ using EM.DTO.Logi;
 using EM.LogiServices.Group.Interfaces;
 using System;
 using System.Collections.Generic;
+using System.Net.Http;
 using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Services.Logi
@@ -33,7 +34,7 @@ namespace EM.BusinessLogic.Services.Logi
         }
 
 
-        public async Task<LogiAPIResponseDTO<string>> DeleteGroup(string groupId)
+        public async Task<LogiAPIResponseDTO<HttpResponseMessage>> DeleteGroup(string groupId)
         {
             return await this._logiGroupService.DeleteGroup(groupId);
         }
