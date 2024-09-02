@@ -111,6 +111,40 @@ namespace EM.Tests.LogiAPIControllerTests
 
         }
 
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public async Task DeleteGroup_Success()
+        {
+            //Arrange.
+            var ctrl = GenerateLogiGroupController();
+          
+            //Act.
+            var response = await ctrl.DeleteGroup(Guid.NewGuid().ToString());
+
+            // Assert.
+            Assert.NotNull(response);
+
+        }
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public async Task AddGroup_Success()
+        {
+            //Arrange.
+            var ctrl = GenerateLogiGroupController();
+            var objGrp = new LogiGroupDataPostDTO
+            {
+                Name = "Test Grp1",
+                Description = "Test Description",
+            };
+            //Act.
+            var response = await ctrl.Post(objGrp);
+
+            // Assert.
+            Assert.NotNull(response);
+
+        }
+
         private LogiGroupController GenerateLogiGroupController(
            ILogiGroupService logiGroupService = null)
         {
