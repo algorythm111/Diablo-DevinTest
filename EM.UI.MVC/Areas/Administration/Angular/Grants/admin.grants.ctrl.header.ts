@@ -1116,8 +1116,9 @@
                     return;
                 }
                 
-                if (me.grantService.grantAttributes && grantService.grantAttributes.length > 0) {
-                    me.grantService.grant.grantAttributes = me.grantService.grantAttributes.filter(grantAttribute => grantAttribute.isDirty).map(grantAttribute => {
+                if (me.grantService.grantAttributes && me.grantService.grantAttributes.length > 0) {
+                    let modifiedAttr = validateGrantAttributes(me.grantService.grant.grantAttributes, me.grantService.grantAttributes);
+                    me.grantService.grant.grantAttributes = modifiedAttr.map(grantAttribute => {
                         return {
                             attributeId: grantAttribute.attributeId,
                             value: grantAttribute.value
@@ -1242,6 +1243,32 @@
             }
 
 
+        }
+
+        function validateGrantAttributes(originalGrantAttributes : admin.grants.GrantAttribute[], modifiedGrantAttributes : admin.grants.GrantAttribute[]){
+          return modifiedGrantAttributes.filter(grantAttribute => {
+                if(grantAttribute.isDirty)
+                {
+                    let orgGrantAttribute = originalGrantAttributes.find(orgAttr => orgAttr.attributeId === grantAttribute.attributeId);
+                    if (orgGrantAttribute){
+                        if (orgGrantAttribute.value === undefined &&  grantAttribute.value?.toString().trim() === "") {
+                            return false;
+                        }
+                        else if(orgGrantAttribute.value?.trim() !== grantAttribute.value?.toString().trim())
+                        {
+                             return true
+                        }
+                        else
+                        {
+                            return false;
+                        }   
+                    }
+                    else
+                    {
+                        return false;
+                    }
+                }
+           });
         }
 
         function updateAwards(shouldExitAfterwards, grant, grantType, saveflag?) {
