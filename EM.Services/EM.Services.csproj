@@ -608,6 +608,7 @@
     <Compile Include="Controllers\PartnerController.cs" />
     <Compile Include="Controllers\PreclearanceController.cs" />
     <Compile Include="Controllers\DevOpsController.cs" />
+    <Compile Include="Controllers\LogiReportController.cs" />
     <Compile Include="Controllers\ReportRestrictionController.cs" />
     <Compile Include="Controllers\RestrictionController.cs" />
     <Compile Include="Controllers\SeedCapitalController.cs" />

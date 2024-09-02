@@ -3157,7 +3157,6 @@ namespace EM.Entities.Repositories
                 CapAnalyticsRelativeFlag = x.CAPANALYTICSRELATIVEFLAG,
                 EnableCSVFlag = x.ENABLECSVFLAG,
                 EnableTXTFlag = x.ENABLETXTFLAG,
-                LogiReportId = x.LOGIREPORTID,
             });
             bool? retirementEligibilityRuleEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnableRetirementEligibilityRule, companyId)?.Enabled;
             var reports = new List<Report>();
@@ -3201,7 +3200,6 @@ namespace EM.Entities.Repositories
                 report.CategoryId = (int?)entity.CategoryId;
                 report.SubCategoryId = (int?)entity.SubCategoryId;
                 report.CapAnalyticsRelativeFlag = entity.CapAnalyticsRelativeFlag.ToUpper() == "Y";
-                report.LogiReportId = entity.LogiReportId;
 
                 if (!string.IsNullOrEmpty(entity.AwardTypes))
                 {
@@ -9359,20 +9357,6 @@ namespace EM.Entities.Repositories
         {
             var seqNumber = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_CAPANALYTICS_REPORT.NEXTVAL FROM DUAL").FirstOrDefault();
             return reportCode + "_" + seqNumber.ToString();
-        }
-
-        /// <summary>
-        /// Get all Logi migrated reports
-        /// </summary>
-        /// <param name="companyId"></param>
-        /// <param name="roleId"></param>
-        /// <param name="userId"></param>
-        /// <returns></returns>
-        [Transaction]
-        public List<Report> GetAllLogiReports(int companyId, int roleId, int userId)
-        {
-            var reports = QueryReports(companyId, roleId, userId, false, false, "", false);
-            return reports.FindAll(x => x.LogiReportId != null);
         }
 
         /// <summary>
