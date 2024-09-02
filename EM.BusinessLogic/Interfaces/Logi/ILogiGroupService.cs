@@ -1,6 +1,7 @@
 ﻿using EM.DTO.Logi;
 using System;
 using System.Collections.Generic;
+using System.Net.Http;
 using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Interfaces.Logi
@@ -13,7 +14,7 @@ namespace EM.BusinessLogic.Interfaces.Logi
 
         Task<LogiAPIResponseDTO<string>> RemoveGroupMember(string groupId, LogiModifyGroupOptionsDTO deleteOptions);
 
-        Task<LogiAPIResponseDTO<string>> DeleteGroup(string groupId);
+        Task<LogiAPIResponseDTO<HttpResponseMessage>> DeleteGroup(string groupId);
 
         Task<LogiAPIResponseDTO<string>> AddGroupMember(Guid GroupId, LogiAddGroupMemberDTO groupData);
 
