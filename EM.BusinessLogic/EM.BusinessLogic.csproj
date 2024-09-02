@@ -379,6 +379,7 @@
     <Compile Include="Companies\CurrencyInfo.cs" />
     <Compile Include="Companies\Enums\ExchangeRateBasis.cs" />
     <Compile Include="Companies\Validation\CurrencySettingsValidator.cs" />
+    <Compile Include="Interfaces\Persistence\ILogiReportRepository.cs" />
     <Compile Include="Interfaces\Persistence\IBatchJobStatusRepository.cs" />
     <Compile Include="Interfaces\Persistence\ICompanyPlanRuleRepository.cs" />
     <Compile Include="Interfaces\Persistence\IEquityHolderAttributeMappingRepository.cs" />
@@ -427,6 +428,8 @@
     <Compile Include="ReportRestriction\ReportRestrictionToUpdate.cs" />
     <Compile Include="ReportRestriction\Validation\ReportRestrictionCreateValidator.cs" />
     <Compile Include="ReportRestriction\Validation\ReportRestrictionUpdateValidator.cs" />
+    <Compile Include="Reports\LogiReport.cs" />
+    <Compile Include="Reports\Validation\LogiReportValidator.cs" />
     <Compile Include="Securities\Validation\IsinValidator.cs" />
     <Compile Include="Services\EquityHolderAttributeMappingService.cs" />
     <Compile Include="Services\EquityHolderAttributeService.cs" />

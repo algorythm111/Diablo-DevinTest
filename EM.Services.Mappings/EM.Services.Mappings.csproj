@@ -841,6 +841,7 @@
     <Compile Include="ToDTO\Reports\ToReportColumnInformationDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\ToReportCriteriaDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\ToReportDetailsDTOProfile.cs" />
+    <Compile Include="ToDTO\Reports\ToLogiReportDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\ToReportDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\ToReportFilterDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\ToReportFilterGraphDTOProfile.cs" />
