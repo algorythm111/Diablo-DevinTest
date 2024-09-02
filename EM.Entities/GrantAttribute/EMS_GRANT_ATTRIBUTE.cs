@@ -18,7 +18,7 @@ namespace EM.Entities.GrantAttribute
         public int DisplayOrder { get; set; }
         public string Disable { get; set; }
         public string Source { get; set; }
-        public Byte GrantAttributeDataTypeId { get; set; }
+        public byte GrantAttributeDataTypeId { get; set; }
         
         public DateTime LastModDateTime { get; set; }
         public decimal LastModUserId { get; set; }
