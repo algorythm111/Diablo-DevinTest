@@ -3,6 +3,7 @@ using EM.DTO.Logi;
 using NewRelic.Api.Agent;
 using System;
 using System.Net.Http;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
@@ -87,7 +88,7 @@ namespace EM.Services.Controllers.LogiApiControllers
 
         [HttpPost]
         [Route("RemoveMemberFromGroups")]
-        [Transaction(Web =true)]    
+        [Transaction(Web = true)]
         public async Task<HttpResponseMessage> RemoveMemberFromGroups(string id, LogiModifyGroupOptionsDTO groupDetails)
         {
             var result = await _logiGroupService.RemoveMemberFromGroups(id, groupDetails);
@@ -97,6 +98,7 @@ namespace EM.Services.Controllers.LogiApiControllers
         /// <summary>
         /// Sync EM Role(s) with Logi Group(s).
         /// </summary>
+        /// <param name="ct"></param>
         /// <returns></returns>
         /// <response code="200">OK</response>
         /// <response code="400">Error(s) while syncing EM role(s) with Logi group(s). See validation results.</response>
@@ -106,9 +108,9 @@ namespace EM.Services.Controllers.LogiApiControllers
         [Route("SyncRoleToGroup")]
         [ResponseType(typeof(string))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> SyncRoleToGroupAsync()
+        public async Task<HttpResponseMessage> SyncRoleToGroupAsync(CancellationToken ct)
         {
-            var result = await _logiGroupService.SyncRoleToGroupAsync(SessionVars.UserID);
+            var result = await _logiGroupService.SyncRoleToGroupAsync(SessionVars.UserID, ct);
             return CreateResponseFromResult(result);
         }
     }

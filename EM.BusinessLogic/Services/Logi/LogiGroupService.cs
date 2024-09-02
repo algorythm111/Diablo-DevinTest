@@ -9,6 +9,7 @@ using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Services.Logi
@@ -42,16 +43,16 @@ namespace EM.BusinessLogic.Services.Logi
 
         /// <inheritdoc cref="ILogiGroupService.SyncRoleToGroupAsync"/>
         [Transaction]
-        public async Task<ISaveResult> SyncRoleToGroupAsync(int userId)
+        public async Task<ISaveResult> SyncRoleToGroupAsync(int userId, CancellationToken ct)
         {
-            var allActiveStandardRoles = await _logiGroupRepo.GetAllActiveStandardRoleAsync();
-            var allLogiGroups = await _logiGroupRepo.GetAllLogiGroupAsync();
+            var allActiveStandardRoles = await _logiGroupRepo.GetAllActiveStandardRoleAsync(ct);
+            var allLogiGroups = await _logiGroupRepo.GetAllLogiGroupAsync(ct);
 
             var logiGroupToPersist = new List<LogiGroupDbOperation>();
             await CreateLogiGroupAsync(allActiveStandardRoles, allLogiGroups, logiGroupToPersist);
             await DeleteLogiGroupAsync(allActiveStandardRoles, allLogiGroups, logiGroupToPersist);
 
-            var response = await _logiGroupRepo.SaveLogiGroupsAsync(logiGroupToPersist, userId);
+            var response = await _logiGroupRepo.SaveLogiGroupsAsync(logiGroupToPersist, userId, ct);
             return response;
         }
 
@@ -96,7 +97,7 @@ namespace EM.BusinessLogic.Services.Logi
             foreach (var logiGroup in logiGroupToDelete)
             {
                 var deletedGroupResponse = await _logiGroupService.DeleteGroup(logiGroup.GroupId.ToString());
-                if (deletedGroupResponse?.IsSuccess ?? false)
+                if (deletedGroupResponse.IsSuccess)
                 {
                     logiGroupToPersist.Add(new LogiGroupDbOperation
                     {
@@ -124,44 +125,57 @@ namespace EM.BusinessLogic.Services.Logi
 
             foreach (var logiGroup in logiGroupToCreate)
             {
-                var logiGroupCreateData = CreateDataForLogiGroup(logiGroup.RoleName);
-                var createdGroupResponse = await _logiGroupService.CreateGroup(logiGroupCreateData);
-                if (createdGroupResponse?.IsSuccess ?? false)
-                {
-                    logiGroupToPersist.Add(new LogiGroupDbOperation
-                    {
-                        RoleId = logiGroup.RoleId,
-                        GroupId = createdGroupResponse.Result.Id,
-                        GroupName = logiGroupCreateData.Name,
-                        SecurityLevel = (short)LegacySecurityLevel.ReadWrite
-                    });
-                }
-                break;
-
-                var logiReadOnlyGroupCreateData = CreateDataForLogiGroup(logiGroup.RoleName, true);
-                var createdReadonlyGroupResponse = await _logiGroupService.CreateGroup(logiReadOnlyGroupCreateData);
-                if (createdReadonlyGroupResponse?.IsSuccess ?? false)
-                {
-                    logiGroupToPersist.Add(new LogiGroupDbOperation
-                    {
-                        RoleId = logiGroup.RoleId,
-                        GroupId = createdGroupResponse.Result.Id,
-                        GroupName = logiGroupCreateData.Name,
-                        SecurityLevel = (short)LegacySecurityLevel.Read
-                    });
-                }
+                //For each EM Role, we need to create two logi group (Read-Write, Readonly).
+                await CreateLogiGroupForReadWriteAccess(logiGroupToPersist, logiGroup);
+                await CreateLogiGroupForReadOnlyAccess(logiGroupToPersist, logiGroup);
             }
             return logiGroupToPersist;
+        }
+
+        [Trace]
+        private async Task CreateLogiGroupForReadOnlyAccess(IList<LogiGroupDbOperation> logiGroupToPersist, EmRoleResult logiGroup)
+        {
+            var logiReadOnlyGroupCreateData = CreateDataForLogiGroup(logiGroup.RoleName, true);
+            var createdReadonlyGroupResponse = await _logiGroupService.CreateGroup(logiReadOnlyGroupCreateData);
+            if (createdReadonlyGroupResponse.IsSuccess)
+            {
+                logiGroupToPersist.Add(new LogiGroupDbOperation
+                {
+                    RoleId = logiGroup.RoleId,
+                    GroupId = createdReadonlyGroupResponse.Result.Id,
+                    GroupName = logiReadOnlyGroupCreateData.Name,
+                    SecurityLevel = (short)LegacySecurityLevel.Read
+                });
+            }
+        }
+
+        [Trace]
+        private async Task CreateLogiGroupForReadWriteAccess(IList<LogiGroupDbOperation> logiGroupToPersist, EmRoleResult logiGroup)
+        {
+            var logiGroupCreateData = CreateDataForLogiGroup(logiGroup.RoleName);
+            var createdGroupResponse = await _logiGroupService.CreateGroup(logiGroupCreateData);
+            if (createdGroupResponse.IsSuccess)
+            {
+                logiGroupToPersist.Add(new LogiGroupDbOperation
+                {
+                    RoleId = logiGroup.RoleId,
+                    GroupId = createdGroupResponse.Result.Id,
+                    GroupName = logiGroupCreateData.Name,
+                    SecurityLevel = (short)LegacySecurityLevel.ReadWrite
+                });
+            }
         }
 
         [Trace]
         private LogiGroupDataPostDTO CreateDataForLogiGroup(string roleName, bool readOnly = false)
         {
             var groupName = readOnly ? $"Role_{roleName}_Readonly" : $"Role_{roleName}";
+            var groupDescription = readOnly ? $"{roleName} Readonly Role Group" : $"{roleName} Read-Write Role Group";
             return new LogiGroupDataPostDTO
             {
                 Name = groupName,
-                DisplayName = groupName
+                DisplayName = groupName,
+                Description = groupDescription,
             };
         }
     }

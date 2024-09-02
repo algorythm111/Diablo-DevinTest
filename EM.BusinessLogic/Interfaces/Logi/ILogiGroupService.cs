@@ -2,6 +2,7 @@
 using EM.DTO.Logi;
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Interfaces.Logi
@@ -27,7 +28,8 @@ namespace EM.BusinessLogic.Interfaces.Logi
         /// Sync EM Role(s) with Logi Group(s).
         /// </summary>
         /// <param name="userId"></param>
+        /// <param name="ct"></param>
         /// <returns>ISaveResult</returns>
-        Task<ISaveResult> SyncRoleToGroupAsync(int userId);
+        Task<ISaveResult> SyncRoleToGroupAsync(int userId, CancellationToken ct);
     }
 }
