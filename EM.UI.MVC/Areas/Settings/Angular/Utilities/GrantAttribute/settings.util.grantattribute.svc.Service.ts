@@ -3,7 +3,7 @@ namespace settings.utilities {
         public static readonly $inject = [
             "grantAttributeGatewaySvc"
         ];
-
+        private cacheDataType;
         constructor(private grantAttributeGatewaySvc: GrantAttributeGatewayService) {
         }
 
@@ -29,7 +29,10 @@ namespace settings.utilities {
         }
 
         public getDataType() {
-            return this.grantAttributeGatewaySvc.getDataType();
+            if (!this.cacheDataType) {
+                this.cacheDataType = this.grantAttributeGatewaySvc.getDataType();
+            }
+            return this.cacheDataType;
         }
 
 
