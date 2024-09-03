@@ -462,7 +462,7 @@ namespace EM.Entities.Repositories
                 return (Expression<Func<T, bool>>)(object)predicate;
             }
 
-            if (filter.EMS_EQUITYHOLDER_FILTER_ATTRIBUTE_VALUES != null)
+            if (filter.EMS_EQUITYHOLDER_FILTER_ATTRIBUTE_VALUES != null && filter.EMS_EQUITYHOLDER_FILTER_ATTRIBUTE_VALUES.Count > 0)
             {
                 var equityholderAttributes = filter.EMS_EQUITYHOLDER_FILTER_ATTRIBUTE_VALUES
                     .GroupBy(x => x.EQUITYHOLDERATTRIBUTEID)
@@ -479,7 +479,7 @@ namespace EM.Entities.Repositories
                 }
             }
 
-            if (filter.EMS_EQUITYHOLDER_FILTER_FIELD_VALUES != null)
+            if (filter.EMS_EQUITYHOLDER_FILTER_FIELD_VALUES != null && filter.EMS_EQUITYHOLDER_FILTER_FIELD_VALUES.Count > 0)
             {
                 var staticFields = context.EMS_EQUITYHOLDER_FILTER_FIELDS.Select(x => new { ID = x.ID, FIELDTYPE = x.FIELDTYPE, FIELDSOURCEID = x.FIELDSOURCEID }).ToList();
 

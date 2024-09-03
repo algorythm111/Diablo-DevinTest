@@ -6946,28 +6946,31 @@ namespace EM.Entities.Repositories
         public List<IAward> AwardAndOptionsList(int userId, int companyId, int pageSize, int grantsLoaded, int awardsLoaded,
             Dictionary<string, List<string>> filters, DateTime asOfDate, string sortColumn = "Id", bool sortDescending = false, bool loadAll = false)
         {
-            var filterPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
-
             var awardAndOptions = new List<IAward>();
             var optionsPredicate = PredicateBuilder.True<BS__EMS_OPTION_GRANT>();
             optionsPredicate = optionsPredicate.And(x => x.COMPANYID == companyId);
 
             var awardsPredicate = PredicateBuilder.True<EMS_RS_AWARD>();
             awardsPredicate = awardsPredicate.And(x => x.COMPANYID == companyId);
-
+            
             if (string.IsNullOrEmpty(sortColumn))
             {
                 sortColumn = "grantDate";
+            }
+
+            var restrictionFilterPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
+            if (restrictionFilterPredicate != null)
+            {
+                awardsPredicate = awardsPredicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionFilterPredicate.Invoke(x.EMS_EQUITYHOLDER));
+                optionsPredicate = optionsPredicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionFilterPredicate.Invoke(x.EMS_EQUITYHOLDER));
             }
 
             if (filters != null)
             {
                 var awardFilterPredicate = BuildAwardFilterPredicate(filters, companyId);
                 awardsPredicate = awardsPredicate.And(awardFilterPredicate);
-                awardsPredicate = awardsPredicate.And(x => x.EMS_EQUITYHOLDER != null && filterPredicate.Invoke(x.EMS_EQUITYHOLDER));
                 var optionsFilterPredicate = BuildOptionFilterPredicate(filters, companyId);
                 optionsPredicate = optionsPredicate.And(optionsFilterPredicate);
-                optionsPredicate = optionsPredicate.And(x => x.EMS_EQUITYHOLDER != null && filterPredicate.Invoke(x.EMS_EQUITYHOLDER));
             }
 
             var stockOptions = GetStockOptionEntities(optionsPredicate, asOfDate);
