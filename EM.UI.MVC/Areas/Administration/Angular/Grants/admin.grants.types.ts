@@ -287,6 +287,7 @@
         dataTypeId: GrantAttributeDataType;
         listValue: boolean;
         listOfValues?: Array<GrantAttributeListValue>;
+        isDirty: boolean;
     }
 
     export interface GrantAttributeListValue {
