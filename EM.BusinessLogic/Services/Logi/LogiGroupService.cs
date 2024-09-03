@@ -18,6 +18,11 @@ namespace EM.BusinessLogic.Services.Logi
 {
     public class LogiGroupService : ILogiGroupService
     {
+        const string READ_ONLY_GROUP_NAME = "Role_{0}_Readonly";
+        const string READ_WRITE_GROUP_NAME = "Role_{0}";
+        const string READ_ONLY_GROUP_NAME_DESCRIPTION = "{0} Readonly Role Group";
+        const string READ_WRITE_GROUP_NAME_DESCRIPTION = "{0} Read-Write Role Group";
+
         private readonly ILogiApiGroupService _logiGroupService;
         private readonly ILogiGroupRepository _logiGroupRepo;
 
@@ -170,8 +175,8 @@ namespace EM.BusinessLogic.Services.Logi
         [Trace]
         private LogiGroupDataPostDTO CreateDataForLogiGroup(string roleName, bool readOnly = false)
         {
-            var groupName = readOnly ? $"Role_{roleName}_Readonly" : $"Role_{roleName}";
-            var groupDescription = readOnly ? $"{roleName} Readonly Role Group" : $"{roleName} Read-Write Role Group";
+            var groupName = readOnly ? string.Format(READ_ONLY_GROUP_NAME, roleName) : string.Format(READ_WRITE_GROUP_NAME, roleName);
+            var groupDescription = readOnly ? string.Format(READ_ONLY_GROUP_NAME_DESCRIPTION, roleName) : string.Format(READ_WRITE_GROUP_NAME_DESCRIPTION, roleName);
             return new LogiGroupDataPostDTO
             {
                 Name = groupName,
