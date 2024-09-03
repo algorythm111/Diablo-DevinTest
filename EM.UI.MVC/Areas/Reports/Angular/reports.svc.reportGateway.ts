@@ -143,7 +143,7 @@
         };
 
         me.getAllLogiReports = function () {
-            let getAllLogiReportsResource = gatewaySvc.createResource("/EM/api/reports/reportsAllLogi");
+            let getAllLogiReportsResource = gatewaySvc.createResource("/EM/api/reports/logi/allLogiReports");
             return getAllLogiReportsResource.query().$promise;
         };
         

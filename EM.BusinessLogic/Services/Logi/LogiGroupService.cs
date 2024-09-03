@@ -9,6 +9,7 @@ using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -56,7 +57,7 @@ namespace EM.BusinessLogic.Services.Logi
             return response;
         }
 
-        public async Task<LogiAPIResponseDTO<string>> DeleteGroup(string groupId)
+        public async Task<LogiAPIResponseDTO<HttpResponseMessage>> DeleteGroup(string groupId)
         {
             return await this._logiGroupService.DeleteGroup(groupId);
         }

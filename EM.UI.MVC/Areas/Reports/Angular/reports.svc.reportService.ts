@@ -306,32 +306,36 @@
             origData.forEach(function (item) {
                 // modify data here
                 //item.category = item.category + " > " + item.subCategory;
-                var freqIterator = 0;
-                item.frequencies.forEach(function (freq) {
-                    if (freqIterator === 0) {
-                        item.displayFrequency = freq.frequency;
-                    }
-                    if (freqIterator < 3 && freqIterator > 0) {
-                        item.displayFrequency = item.displayFrequency + ", " + freq.frequency;
-                    }
-                    if (freqIterator === 4) {
-                        item.displayFrequency = item.displayFrequency + "...";
-                    }
-                    freqIterator = freqIterator + 1;
-                });
-                var audIterator = 0;
-                item.audiences.forEach(function (aud) {
-                    if (audIterator === 0) {
-                        item.displayAudience = aud.audience;
-                    }
-                    if (audIterator < 3 && audIterator > 0) {
-                        item.displayAudience = item.displayAudience + ", " + aud.audience;
-                    }
-                    if (audIterator === 4) {
-                        item.displayAudience = item.displayAudience + "...";
-                    }
-                    audIterator = audIterator + 1;
-                });
+                if (item.frequencies != undefined) {
+                    var freqIterator = 0;
+                    item.frequencies.forEach(function (freq) {
+                        if (freqIterator === 0) {
+                            item.displayFrequency = freq.frequency;
+                        }
+                        if (freqIterator < 3 && freqIterator > 0) {
+                            item.displayFrequency = item.displayFrequency + ", " + freq.frequency;
+                        }
+                        if (freqIterator === 4) {
+                            item.displayFrequency = item.displayFrequency + "...";
+                        }
+                        freqIterator = freqIterator + 1;
+                    });
+                }
+                if (item.frequencies != undefined) {
+                    var audIterator = 0;
+                    item.audiences.forEach(function (aud) {
+                        if (audIterator === 0) {
+                            item.displayAudience = aud.audience;
+                        }
+                        if (audIterator < 3 && audIterator > 0) {
+                            item.displayAudience = item.displayAudience + ", " + aud.audience;
+                        }
+                        if (audIterator === 4) {
+                            item.displayAudience = item.displayAudience + "...";
+                        }
+                        audIterator = audIterator + 1;
+                    });
+                }
 
                 newData.push(item);
             });
@@ -1012,6 +1016,7 @@
         me.getAllLogiReports = function () {
             let getAllLogiReportPromise = me.gateway.getAllLogiReports();
             getAllLogiReportPromise.then(function (response) {
+                console.log(response);
             });
             return getAllLogiReportPromise;
         };

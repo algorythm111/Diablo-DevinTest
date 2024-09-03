@@ -2,6 +2,7 @@
 using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Threading;
 using System.Web.Http;
 using System.Web.Http.Controllers;
 using Certent.EM.Logging;
@@ -23,7 +24,8 @@ namespace EM.Services.Security
     public class BaseAuthenticationFilter : AuthorizeAttribute
     {
         private static readonly Serilog.ILogger log = Serilog.Log.ForContext<BaseAuthenticationFilter>();
-        private string _responseReason = "";
+        private static string _responseReason = "";
+        private static readonly ReaderWriterLockSlim _lock = new ReaderWriterLockSlim();
 
         /// <summary>
         /// Checks to make sure the user is authenticated and the token is from the same IP it was issued to.
@@ -35,7 +37,6 @@ namespace EM.Services.Security
         protected override bool IsAuthorized(HttpActionContext actionContext)
         {
             //return base.IsAuthorized(actionContext);
-
             log.Verbose("Retrieving user repository");
             var userRepo = actionContext.Request.GetDependencyScope().GetService(typeof(IUserRepository)) as IUserRepository;
 
@@ -49,7 +50,15 @@ namespace EM.Services.Security
 
             if (string.IsNullOrEmpty(sessionVars.SUID))
             {
-                _responseReason = "Missing session";
+                _lock.EnterWriteLock();
+                try
+                {
+                    _responseReason = "Missing session";
+                }
+                finally
+                {
+                    _lock.ExitWriteLock();
+                }
                 log.Information(_responseReason);
                 return false;
             }
@@ -63,8 +72,16 @@ namespace EM.Services.Security
             log.Verbose("Checking if timed out and refreshing session timestamp...");
             if (!userRepo.UpdateSessionTimestamp(sessionVars.SUID))
             {
-                log.Warning("User session has timed out");
-                _responseReason = "Session timed out";
+                _lock.EnterWriteLock();
+                try
+                {
+                    _responseReason = "Session timed out";
+                }
+                finally
+                {
+                    _lock.ExitWriteLock();
+                }
+                log.Warning(_responseReason);
                 return false;
             }
 
@@ -77,9 +94,17 @@ namespace EM.Services.Security
             var validator = new IPValidator(userRepo);
             if (!validator.IPVerified(originalIp, originalClientIp, currentIp, sessionVars.CompanyID, sessionVars.RoleID))
             {
+                _lock.EnterWriteLock();
+                try
+                {
+                    _responseReason = "Invalid Token due to IP";
+                }
+                finally
+                {
+                    _lock.ExitWriteLock();
+                }
                 log.Warning("Cross origin request for Bearer token detected");
                 log.WithPii().Warning("Invalid Token due to IP. Original IP = {OriginalIp}, Current IP = {CurrentIp}, OriginalClientIP = {OriginalClientIp}", originalIp, currentIp, originalClientIp);
-                _responseReason = "Invalid Token due to IP";
                 return false;
             }
 
@@ -102,7 +127,15 @@ namespace EM.Services.Security
             log.Information("Route access {RouteAccessResult:l} to {AbsolutePath} for role {RoleId}", canAccessRoute ? "granted" : "denied", actionContext.Request.RequestUri.AbsolutePath, sessionVars.RoleID);
             if (!canAccessRoute)
             {
-                _responseReason = "Not authorized: " + actionContext.Request.RequestUri.AbsolutePath;
+                _lock.EnterWriteLock();
+                try
+                {
+                    _responseReason = "Not authorized: " + actionContext.Request.RequestUri.AbsolutePath;
+                }
+                finally
+                {
+                    _lock.ExitWriteLock();
+                }
                 return false;
             }
 
@@ -139,13 +172,20 @@ namespace EM.Services.Security
                 log.Warning(ex, "Authentication failure at {RequestUri}", actionContext.Request.RequestUri);
             }
 
-
             // this handles what happens when the request is not authorized. Sending a 403 Forbidden.
             actionContext.Response = actionContext.Request.CreateResponse(HttpStatusCode.Forbidden);
-            if (!string.IsNullOrEmpty(_responseReason))
+            _lock.EnterReadLock();
+            try
             {
-                // if we have specified a reason for this forbidden-ness, send it now.
-                actionContext.Response.ReasonPhrase = _responseReason;
+                if (!string.IsNullOrEmpty(_responseReason))
+                {
+                    // if we have specified a reason for this forbidden-ness, send it now.
+                    actionContext.Response.ReasonPhrase = _responseReason;
+                }
+            }
+            finally
+            {
+                _lock.ExitReadLock();
             }
         }
 

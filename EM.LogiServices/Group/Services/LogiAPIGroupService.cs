@@ -4,6 +4,7 @@ using EM.LogiServices.Common;
 using EM.LogiServices.Group.Interfaces;
 using System;
 using System.Collections.Generic;
+using System.Net.Http;
 using System.Threading.Tasks;
 
 namespace EM.LogiServices.Group.Services
@@ -15,7 +16,6 @@ namespace EM.LogiServices.Group.Services
         private const string LOGI_REMOVE_GROUPMEMBERS = "Group/RemoveMembers/";
         private const string LOGI_FETCH_GROUPMEMBERS = "Group/GetMembers/";
         private const string LOGI_REMOVE_MEMBER_FROM_GROUPS = "Group/RemoveMemberFromGroups/";
-        private const string LOGI_GROUP_DELETE_SUCCESS = "Group deleted successfully";
         private const string LOGI_GROUP_REMOVE_GROUP_MEMBERS_SUCCESS = "Group Members deleted successfully";
         private const string LOGI_REMOVE_MEMBER_FROM_ALL_GROUP_SUCCESS = "Member deleted successfully from all the given groups";
         private const string LOGI_GROUP_ADD_GROUP_MEMBERS_SUCCESS = "Group Members added successfully";
@@ -54,17 +54,13 @@ namespace EM.LogiServices.Group.Services
 
         }
 
-        public async Task<LogiAPIResponseDTO<string>> DeleteGroup(string groupId)
+        public async Task<LogiAPIResponseDTO<HttpResponseMessage>> DeleteGroup(string groupId)
         {
-            LogiAPIResponseDTO<string> response = new LogiAPIResponseDTO<string>();
+            LogiAPIResponseDTO<HttpResponseMessage> response = new LogiAPIResponseDTO<HttpResponseMessage>();
             var headers = await GenerateHeader();
             if (headers != null)
             {
-                response = await _logiAPICallHelper.DeleteAsync<string>(LOGI_GROUP_ROUTE + $"/{groupId}/", headers);
-                if (response.IsSuccess)
-                {
-                    response.Result = LOGI_GROUP_DELETE_SUCCESS;
-                }
+                response = await _logiAPICallHelper.DeleteAsync<HttpResponseMessage>(LOGI_GROUP_ROUTE + $"/{groupId}/", headers);
             }
             return response;
         }

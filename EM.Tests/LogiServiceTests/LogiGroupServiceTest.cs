@@ -4,6 +4,7 @@ using EM.Tests.Fixtures;
 using NSubstitute;
 using System;
 using System.Collections.Generic;
+using System.Net.Http;
 using System.Threading.Tasks;
 using Xunit;
 namespace EM.Tests.LogiSymphonyServiceTest
@@ -25,10 +26,9 @@ namespace EM.Tests.LogiSymphonyServiceTest
         {
             // Arrange
             string successMsg = "Group deleted successfully";
-            _logiApiGroupService.DeleteGroup(GROUP_ID).Returns(new LogiAPIResponseDTO<string>()
+            _logiApiGroupService.DeleteGroup(GROUP_ID).Returns(new LogiAPIResponseDTO<HttpResponseMessage>()
             {
-                IsSuccess = true,
-                Result = successMsg
+                IsSuccess = true
             });
 
             // Act
@@ -37,14 +37,13 @@ namespace EM.Tests.LogiSymphonyServiceTest
             // Assert
             Assert.NotNull(result);
             Assert.True(result.IsSuccess);
-            Assert.Equal(successMsg, result.Result);
         }
 
         [Fact]
         public async Task DeleteGroup_ShouldReturnFailureResponse()
         {
             // Arrange
-            _logiApiGroupService.DeleteGroup(GROUP_ID).Returns(new LogiAPIResponseDTO<string>()
+            _logiApiGroupService.DeleteGroup(GROUP_ID).Returns(new LogiAPIResponseDTO<HttpResponseMessage>()
             {
                 IsSuccess = false
             });
