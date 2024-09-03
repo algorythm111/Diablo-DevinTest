@@ -3,7 +3,6 @@ namespace settings.utilities {
         public static readonly $inject = [
             "grantAttributeGatewaySvc"
         ];
-        private cacheDataType;
         constructor(private grantAttributeGatewaySvc: GrantAttributeGatewayService) {
         }
 
@@ -27,14 +26,6 @@ namespace settings.utilities {
         public deleteGrantAttribute(grantAttributeId) {
             return this.grantAttributeGatewaySvc.deleteGrantAttribute(grantAttributeId);
         }
-
-        public getDataType() {
-            if (!this.cacheDataType) {
-                this.cacheDataType = this.grantAttributeGatewaySvc.getDataType();
-            }
-            return this.cacheDataType;
-        }
-
 
         public getGrantAttributeById(participantAttributeId) {
             return this.grantAttributeGatewaySvc.getGrantAttributeById(participantAttributeId);

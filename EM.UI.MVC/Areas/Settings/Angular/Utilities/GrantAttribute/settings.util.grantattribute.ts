@@ -26,7 +26,6 @@ namespace settings.utilities {
 
     export interface IGrantAttributeDataType {
         id: number,
-        code: string,
         name: string
     }
 

@@ -100,14 +100,17 @@ namespace settings.utilities {
             });
         }
 
+        getEnumValues<IGrantAttributeDataType>(enumType: IGrantAttributeDataType): { name: string, id: number }[] {
+            return Object.keys(enumType)
+                .filter(key => isNaN(Number(key)))
+                .map(key => ({ name: key, id: (enumType as number)[key] }));
+        }
+
         private getDataType() {
-            const savePromise = this.grantAttributeSvc.getDataType();
-            savePromise.then((result) => {
-                this.lstDataType = result.data;
-                if (this.isCreatingNew) {
-                    this.grantAttribute.dataTypeId = GrantAttributeDataTypeEnum.Text;
-                }
-            });
+            this.lstDataType = this.getEnumValues(GrantAttributeDataTypeEnum);
+            if (this.isCreatingNew) {
+                this.grantAttribute.dataTypeId = GrantAttributeDataTypeEnum.Text;
+            }
         }
 
         private loadData(grantAttributeId) {
