@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.Interfaces.Logi;
+using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Logi;
 using NewRelic.Api.Agent;
 using System;
@@ -106,7 +107,7 @@ namespace EM.Services.Controllers.LogiApiControllers
         /// <response code="500">Unhandled exception occurred.</response>
         [HttpPost]
         [Route("SyncRoleToGroup")]
-        [ResponseType(typeof(string))]
+        [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> SyncRoleToGroupAsync(CancellationToken ct)
         {
