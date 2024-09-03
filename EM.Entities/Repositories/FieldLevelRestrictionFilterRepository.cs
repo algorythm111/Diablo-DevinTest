@@ -439,9 +439,13 @@ namespace EM.Entities.Repositories
             return filtersValue;
         }
 
-
-        public Expression<Func<EMS_EQUITYHOLDER, bool>> GetFilterPredicate(long userId, long companyId)
+        public Expression<Func<T, bool>> GetFilterPredicate<T>(long userId, long companyId) where T : class
         {
+            if (typeof(T) != typeof(EMS_EQUITYHOLDER))
+            {
+                throw new Exception("Error");
+            }
+
             var predicate = PredicateBuilder.True<EMS_EQUITYHOLDER>();
 
             var filter = context.EMS_EQUITYHOLDER_FILTERS
@@ -455,7 +459,7 @@ namespace EM.Entities.Repositories
 
             if (filter is null)
             {
-                return predicate;
+                return (Expression<Func<T, bool>>)(object)predicate;
             }
 
             if (filter.EMS_EQUITYHOLDER_FILTER_ATTRIBUTE_VALUES != null)
@@ -477,7 +481,7 @@ namespace EM.Entities.Repositories
 
             if (filter.EMS_EQUITYHOLDER_FILTER_FIELD_VALUES != null)
             {
-                var staticFields = context.EMS_EQUITYHOLDER_FILTER_FIELDS.Select(x=> new { ID = x.ID, FIELDTYPE = x.FIELDTYPE, FIELDSOURCEID = x.FIELDSOURCEID }).ToList();
+                var staticFields = context.EMS_EQUITYHOLDER_FILTER_FIELDS.Select(x => new { ID = x.ID, FIELDTYPE = x.FIELDTYPE, FIELDSOURCEID = x.FIELDSOURCEID }).ToList();
 
                 var staticFieldValues = filter.EMS_EQUITYHOLDER_FILTER_FIELD_VALUES
                     .GroupBy(x => x.FIELDID)
@@ -504,7 +508,7 @@ namespace EM.Entities.Repositories
                 }
             }
 
-            return predicate;
+            return (Expression<Func<T, bool>>)(object)predicate;
         }
     }
 }
