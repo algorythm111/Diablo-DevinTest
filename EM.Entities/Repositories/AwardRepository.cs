@@ -13,7 +13,6 @@ using EM.BusinessLogic.Common.Enums;
 using EM.BusinessLogic.Companies.Enums;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Features.Enums;
-using EM.BusinessLogic.GrantAttribute;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
@@ -4391,7 +4390,12 @@ namespace EM.Entities.Repositories
                     context.EMS_AWARD_LABELS.Add(newLabel);
                 }
 
-                result = (SaveResult)_grantAttributeMappingRepository.UpdateGrantAttributeMapping(model, userId, companyId);                
+                result = (SaveResult)_grantAttributeMappingRepository.UpdateGrantAttributeMapping(model, userId, companyId);
+                if (result != null && !result.Successful)
+                {
+                    trans.Rollback();
+                    return result;
+                }
 
                 // save overrides
                 if (!createNew)
@@ -4988,7 +4992,12 @@ namespace EM.Entities.Repositories
                     context.EMS_RS_AWARD_TERM_ACTIONS.Add(termEntity);
                 }
 
-                result = (SaveResult)_grantAttributeMappingRepository.UpdateAwardAttributeMapping(model, userId, companyId);               
+                result = (SaveResult)_grantAttributeMappingRepository.UpdateAwardAttributeMapping(model, userId, companyId);
+                if (result != null && !result.Successful)
+                {
+                    trans.Rollback();
+                    return result;
+                }
 
                 context.SaveChanges();
 

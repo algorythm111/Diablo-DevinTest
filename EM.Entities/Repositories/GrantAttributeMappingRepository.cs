@@ -24,42 +24,36 @@ namespace EM.Entities.Repositories
         [Transaction]
         public IList<GrantAttributeMappingResult> GetAllAwardGrantAttributeLabels(int companyId, int grantId)
         {
-            var grantAttributes = context.EMS_GRANT_ATTRIBUTE
+            var attributes = context.EMS_GRANT_ATTRIBUTE
                 .Where(a => a.CompanyId == companyId && a.Disable.ToUpper().Equals("N"))
                 .SelectMany(a => a.EMS_GRANT_ATTRIBUTE_RS_AWARD.Where(m => m.RSAwardId == grantId).DefaultIfEmpty(),
                 (a, m) => new
                 {
-                    AttributeId = a.Id,
-                    Name = a.AttributeName,
-                    Description = a.Description,
-                    DisplayOrder = a.DisplayOrder,
-                    GrantAttributeDataTypeResult = a.GrantAttributeDataTypeId,
-                    Value = m.GrantAttributeValue,
-                    ListValue = a.ListValue,
-                    AttributeIdForValues = a.Id
+                    Attribute = a,
+                    AwardGrant = m
                 })
-                .OrderBy(o => o.DisplayOrder)
-                .ToList();
-
-            var attributes = grantAttributes.Select(a => new GrantAttributeMappingResult
-            {
-                AttributeId = (long)a.AttributeId,
-                Name = a.Name,
-                Description = a.Description,
-                DisplayOrder = (int)a.DisplayOrder,
-                DataTypeId = (GrantAttributeDataType)a.GrantAttributeDataTypeResult,
-                Value = a.Value,
-                ListValue = a.ListValue.ToUpper().Equals("Y"),
-                ListOfValues = a.ListValue.ToUpper().Equals("Y")
-                    ? context.EMS_GRANT_ATTRIBUTE_LIST_VALUE
-                        .Where(x => x.GrantAttributeId == a.AttributeIdForValues)
+                .AsEnumerable()
+                .Select(am => new GrantAttributeMappingResult
+                {
+                AttributeId = (long)am.Attribute.Id,
+                Name = am.Attribute.AttributeName,
+                Description = am.Attribute.Description,
+                DisplayOrder = (int)am.Attribute.DisplayOrder,
+                DataTypeId = (GrantAttributeDataType)am.Attribute.GrantAttributeDataTypeId,
+                Value = am.AwardGrant?.GrantAttributeValue,
+                ListValue = am.Attribute.ListValue.ToUpper().Equals("Y"),
+                ListOfValues = am.Attribute.ListValue.ToUpper().Equals("Y")
+                    ? am.Attribute.EMS_GRANT_ATTRIBUTE_LIST_VALUE
+                        .Where(x => x.GrantAttributeId == am.Attribute.Id)
                         .Select(x => new GrantAttributeListValueResult
                         {
                             Id = x.Id,
                             Value = x.Value
                         }).ToList()
                     : new List<GrantAttributeListValueResult>()
-            }).ToList();
+                })
+                .OrderBy(o => o.DisplayOrder)
+                .ToList();
 
             return attributes;
         }
@@ -86,7 +80,7 @@ namespace EM.Entities.Repositories
                     Value = am.OptionGrant?.GrantAttributeValue,
                     ListValue = am.Attribute.ListValue.ToUpper() == "Y",
                     ListOfValues = am.Attribute.ListValue.ToUpper() == "Y"
-                        ? context.EMS_GRANT_ATTRIBUTE_LIST_VALUE
+                        ? am.Attribute.EMS_GRANT_ATTRIBUTE_LIST_VALUE
                             .Where(x => x.GrantAttributeId == am.Attribute.Id)
                             .Select(x => new GrantAttributeListValueResult
                             {

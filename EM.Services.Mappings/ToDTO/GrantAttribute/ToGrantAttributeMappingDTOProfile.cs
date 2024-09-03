@@ -2,7 +2,6 @@
 using EM.BusinessLogic.GrantAttribute;
 using EM.DTO.GrantAttribute;
 using NewRelic.Api.Agent;
-using System.Linq;
 
 namespace EM.Services.Mappings.ToDTO.GrantAttribute
 {
@@ -11,15 +10,8 @@ namespace EM.Services.Mappings.ToDTO.GrantAttribute
         [Trace]
         protected override void Configure()
         {
-            CreateMap<GrantAttributeMappingResult, GrantAttributeMappingDto>()
-            .ForMember(dest => dest.ListOfValues, opt => opt.MapFrom(src => src.ListOfValues.Select(v => new GrantAttributeListValueDto
-            {
-                Id = v.Id,
-                Value = v.Value
-            })));
-
             CreateMap<GrantAttributeListValueResult, GrantAttributeListValueDto>();
-
+            CreateMap<GrantAttributeMappingResult, GrantAttributeMappingDto>();            
         }
     }
 }
