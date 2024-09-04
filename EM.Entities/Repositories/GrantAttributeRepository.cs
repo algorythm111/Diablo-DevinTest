@@ -106,7 +106,7 @@ namespace EM.Entities.Repositories
                 oldGrantAttribute.LastModUserId = userId;
                 oldGrantAttribute.ListValue = grantAttributeToUpdate.ListValue.ToDbString().ToUpper();
 
-                if (oldGrantAttribute.GrantAttributeDataTypeId != (decimal)grantAttributeToUpdate.DataTypeId)
+                if (oldGrantAttribute.GrantAttributeDataTypeId != (byte)grantAttributeToUpdate.DataTypeId)
                 {
                     var grantAttributeAwardMapping = oldGrantAttribute.EMS_GRANT_ATTRIBUTE_RS_AWARD.
                     Any(x => x.EMS_GRANT_ATTRIBUTE.Disable.ToUpper().Equals("N"));
@@ -123,7 +123,7 @@ namespace EM.Entities.Repositories
                     if (grantAttributeListValuesMapping)
                         return ResultErrorFactory.GetErrorResult(GrantAttributeDataTypeCantUpdateClearList);
 
-                    oldGrantAttribute.GrantAttributeDataTypeId = (decimal)grantAttributeToUpdate.DataTypeId;
+                    oldGrantAttribute.GrantAttributeDataTypeId = (byte)grantAttributeToUpdate.DataTypeId;
                 }
 
                 foreach (var val in grantAttributeToUpdate.ListOfValues)
