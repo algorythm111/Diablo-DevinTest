@@ -379,6 +379,7 @@
     <Compile Include="Companies\CurrencyInfo.cs" />
     <Compile Include="Companies\Enums\ExchangeRateBasis.cs" />
     <Compile Include="Companies\Validation\CurrencySettingsValidator.cs" />
+    <Compile Include="Interfaces\Persistence\IFieldLevelRestrictionFilter.cs" />
     <Compile Include="Interfaces\Persistence\ILogiReportRepository.cs" />
     <Compile Include="Interfaces\Persistence\IBatchJobStatusRepository.cs" />
     <Compile Include="Interfaces\Persistence\ICompanyPlanRuleRepository.cs" />

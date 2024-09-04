@@ -253,6 +253,8 @@
                             }
                         }
 
+                    }).catch((error) => {
+                        if (error.status == "401") { me.exit(); }
                     });
             }
         }
