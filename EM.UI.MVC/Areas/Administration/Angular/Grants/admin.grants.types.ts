@@ -279,6 +279,27 @@
         taxationRetirementEligibilityRuleName: string;
     }
 
+    export interface GrantAttribute {
+        attributeId: number;
+        name: string;
+        description: string;
+        value: string;
+        dataTypeId: GrantAttributeDataType;
+        listValue: boolean;
+        listOfValues?: Array<GrantAttributeListValue>;
+        isDirty: boolean;
+    }
+
+    export interface GrantAttributeListValue {
+        id: number;
+        value: string;
+    }
+
+    export enum GrantAttributeDataType {
+        Date = 1,
+        Number = 2,
+        Text = 3
+    }
     export interface CurrencyInput {
         value: number;
         currency: string;
