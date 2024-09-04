@@ -24,7 +24,6 @@ namespace EM.BusinessLogic.Services.Logi
         private readonly ILogiApiAccountService _accountService;
         private readonly ILogiApiSessionService _sessionService;
         private readonly ILogiApiGroupService _groupService;
-        private readonly IUserRepository _userRepository;
         private const string CREATE_ACCOUNT_MESSAGE = "Creating account in Logi Symphony";
         private const string UPDATE_USER_MAPPING_MESSAGE = "Update account in EM database";
         private const string CREATE_LOGI_LOGIN_TOKEN_MESSAGE = "Logging to Logi Symphony...";
@@ -34,14 +33,12 @@ namespace EM.BusinessLogic.Services.Logi
             ILogi.ILogiUserRepository logiUserRepository,
             ILogiApiAccountService accountService,
             ILogiApiSessionService sessionService,
-            ILogiApiGroupService groupService,
-            IUserRepository userRepoistory)
+            ILogiApiGroupService groupService)
         {
             _logiUserRepository = logiUserRepository;
             _accountService = accountService;
             _sessionService = sessionService;
             _groupService = groupService;
-            _userRepository = userRepoistory;
         }
 
         /// <summary>
