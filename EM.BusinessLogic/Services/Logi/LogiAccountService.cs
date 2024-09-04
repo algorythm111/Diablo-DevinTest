@@ -187,7 +187,7 @@ namespace EM.BusinessLogic.Services.Logi
                     await _groupService.RemoveMemberFromGroups(logiAccountId.ToString(), modifyGroupOptions);
             }
             //Add logged in role group membership
-            var groupMember = new LogiAddGroupMemberDTO() { AccountIds = [logiAccountId] };
+            var groupMember = new LogiAddGroupMemberDTO() { AccountIds = new Guid[] { logiAccountId } };
             if (!alreadyAdded)
             {
                 var isGroupAdded = await _groupService.AddGroupMember(loggedInRoleGroupId, groupMember);
