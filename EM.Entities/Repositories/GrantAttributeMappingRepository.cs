@@ -122,8 +122,6 @@ namespace EM.Entities.Repositories
 
                 var grantAttributeData = mappingValues.Find(f => f.GrantAttributeId == ga.AttributeId);
 
-                if (result.Errors.Any()) return result;
-
                 if (grantAttributeData == null)
                 {
                     grantAttributeData = new EMS_GRANT_ATTRIBUTE_OPTION_GRANT()
