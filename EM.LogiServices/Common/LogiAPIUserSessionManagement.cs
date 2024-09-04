@@ -17,6 +17,8 @@ namespace EM.LogiServices.Common
         private const string ISVALIDSESSION_ROUTE = "Session/IsValid/";
         private const string KEEPALIVE_ROUTE = "Session/KeepAlive/";
         private const string GETSESSION_ROUTE = "Session/GetSession/";
+        private const string DELETESESSION_ROUTE = "/Session/Current/";
+        
 
         public LogiAPIUserSessionManagement(IMemoryCache memoryCache, ILogiAPICallHelper logiAPICallHelper)
         {
@@ -25,15 +27,16 @@ namespace EM.LogiServices.Common
             _key = ConfigurationManager.AppSettings[LogiConstants.LOGI_SYM_KEY];
         }
 
-        public Task<LogiAPIResponseDTO<int>> DeleteUserSessionAsync(string accountId)
+        public async Task<LogiAPIResponseDTO<bool>> DeleteUserSessionAsync(string sessionId)
         {
-            throw new System.NotImplementedException();
+            var headers = _logiAPICallHelper.GetAuthHeader(sessionId);
+            return await this._logiAPICallHelper.GetAsync<bool>(DELETESESSION_ROUTE, headers);
         }
 
         public async Task<string> GetAdminSessionTokenAsync()
         {
             string token = null;
-            this._memoryCache.TryGetValue<string>(ADMINTOKEN, out var response); // Need to implement Global cache Redis
+            this._memoryCache.TryGetValue<string>(ADMINTOKEN, out var response); // Need to implement Global caching here later via DB cache approach
             if (!string.IsNullOrWhiteSpace(response))
             {
                 token = SymmetricKeyEncryptDecrypt.DecryptString(_key, response);
@@ -76,16 +79,14 @@ namespace EM.LogiServices.Common
 
         }
 
-        public Task<LogiAPIResponseDTO<string>> GetCurrentSessionId()
+        public Task<LogiAPIResponseDTO<string>> GetLogiCurrentSessionIdFromEMSessionValues()
         {
             throw new System.NotImplementedException();
-
         }
-
-        public Task<bool> SetSessionId()
-        { 
-            throw new System.NotImplementedException();
-
+       
+        public Task<LogiAPIResponseDTO<string>> SetLogiSessionIdWithEMSession()
+        {
+            throw new NotImplementedException();
         }
     }
 }

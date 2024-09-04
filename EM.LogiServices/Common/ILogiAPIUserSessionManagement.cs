@@ -8,7 +8,7 @@ namespace EM.LogiServices.Common
     {
         Task<string> GetAdminSessionTokenAsync();
 
-        Task<LogiAPIResponseDTO<int>> DeleteUserSessionAsync(string accountId);
+        Task<LogiAPIResponseDTO<bool>> DeleteUserSessionAsync(string accountId);
 
         Task<LogiAPIResponseDTO<LogiSessionDataDTO>> GetSessionDetailAsync(string sessionId);
 
@@ -16,7 +16,10 @@ namespace EM.LogiServices.Common
 
         Task<LogiAPIResponseDTO<bool>> KeepAlive(string sessionId);
 
-        Task<LogiAPIResponseDTO<string>> GetCurrentSessionId();
+        Task<LogiAPIResponseDTO<string>> GetLogiCurrentSessionIdFromEMSessionValues();
+
+        Task<LogiAPIResponseDTO<string>> SetLogiSessionIdWithEMSession();
+
 
     }
 }
