@@ -238,24 +238,6 @@ namespace EM.Entities.Repositories
             return grantAttributeResult;
         }
 
-        /// <inheritdoc cref="IGrantAttributeRepository.GetGrantAttributeDataTypeAsync"/>
-        [Transaction]
-        public async Task<IList<GrantAttributeDataTypeResult>> GetGrantAttributeDataTypeAsync(CancellationToken ct)
-        {
-            var lstGADataType = await context.EMS_GRANT_ATTRIBUTE_DATATYPE
-                .AsNoTracking()
-                .AsExpandable()
-                .Select(x => new GrantAttributeDataTypeResult
-                {
-                    Id = x.Id,
-                    Code = x.Code,
-                    Name = x.Name
-                })
-                .OrderBy(x => x.Name)
-                .ToListAsync(ct);
-            return lstGADataType;
-        }
-
         /// <inheritdoc cref="IGrantAttributeRepository.GetGrantAttributeListValueAsync"/>
         [Transaction]
         public async Task<IList<GrantAttributeListValueResult>> GetGrantAttributeListValueAsync(decimal attributeId, int companyId, CancellationToken ct)

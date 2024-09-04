@@ -58,7 +58,7 @@ namespace EM.Services.Controllers
 
             var newGrantAttribute = Mapper.Map<GrantAttributeToCreate>(createDto);
             await new GrantAttributeCreateValidator().ValidateAndThrowAsync(newGrantAttribute);
-            var result = await newGrantAttribute.SaveAsync(_grantAttributeService, SessionVars.CompanyID,
+            var result = await _grantAttributeService.CreateGrantAttributeAsync(newGrantAttribute, SessionVars.CompanyID,
                  SessionVars.UserID);
             return CreateResponseFromResult(result);
         }
@@ -133,24 +133,6 @@ namespace EM.Services.Controllers
             var attributes = await _grantAttributeService.GetGrantAttributesAsync(SessionVars.CompanyID, ct);
             var grantAttributes = Mapper.Map<IList<GrantAttributeGetDto>>(attributes);
             return Request.CreateResponseMessage(grantAttributes);
-        }
-
-        /// <summary>
-        /// Gets a list of grant attributes datatypes
-        /// </summary>
-        /// <returns></returns>
-        /// <response code="200">OK</response>
-        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
-        /// <response code="500">Unhandled exception occurred.</response>
-        [HttpGet]
-        [Route("getgrantattributedatatypes")]
-        [ResponseType(typeof(IList<GrantAttributeDataTypeDto>))]
-        [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> GetGrantAttributeDataTypeAsync(CancellationToken ct)
-        {
-            var res = await _grantAttributeService.GetGrantAttributeDataTypeAsync(ct);
-            var lstDataType = Mapper.Map<IList<GrantAttributeDataTypeDto>>(res);
-            return Request.CreateResponseMessage(lstDataType);
         }
 
         /// <summary>

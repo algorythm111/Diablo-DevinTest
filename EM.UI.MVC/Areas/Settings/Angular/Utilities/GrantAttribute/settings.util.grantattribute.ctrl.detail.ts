@@ -100,7 +100,7 @@ namespace settings.utilities {
             });
         }
 
-        getEnumValues<IGrantAttributeDataType>(enumType: IGrantAttributeDataType): { name: string, id: number }[] {
+        private getEnumValues<IGrantAttributeDataType>(enumType: IGrantAttributeDataType): { name: string, id: number }[] {
             return Object.keys(enumType)
                 .filter(key => isNaN(Number(key)))
                 .map(key => ({ name: key, id: (enumType as number)[key] }));

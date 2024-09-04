@@ -28,13 +28,6 @@ namespace EM.BusinessLogic.Interfaces
         Task<IList<GrantAttributeResult>> GetAllGrantAttributesAsync(int companyId, CancellationToken ct);
 
         /// <summary>
-        /// Returns all the grant attributes datatype.
-        /// </summary>
-        /// <param name=""></param>
-        /// <param name="ct"></param>
-        Task<IList<GrantAttributeDataTypeResult>> GetGrantAttributeDataTypeAsync(CancellationToken ct);
-
-        /// <summary>
         /// Returns all the grant attributes list value by attributeid.
         /// </summary>
         /// <param name="attributeId"></param>

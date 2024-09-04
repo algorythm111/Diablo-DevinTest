@@ -10,11 +10,5 @@ namespace EM.BusinessLogic.GrantAttribute
     {
         public int DisplayOrder { get; set; }
         public List<GrantAttributeListValueResult> ListOfValues { get; set; }
-
-        [Transaction]
-        public virtual async Task<ISaveResult> SaveAsync(IGrantAttributeService service, int companyId, int userId)
-        {
-            return await service.CreateGrantAttributeAsync(this, companyId, userId);
-        }
     }
 }
