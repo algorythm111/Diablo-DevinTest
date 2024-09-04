@@ -17,7 +17,7 @@ namespace EM.Entities.Repositories.Logi
     {
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<LogiUserRepository>();
         private const string ERROR_MESSAGE = "Error during updating logi symphony user mapping on EM database.";
-
+        private const int SECURITYLEVEL_READ_WRITE = 2;
         public LogiUserRepository(IOracleContext databaseContext) : base(databaseContext)
         {
 
@@ -52,9 +52,9 @@ namespace EM.Entities.Repositories.Logi
             //security level of 10 that was implemented because of legacy and a certain situation that existed back
             //when we flipped users over from then Legacy to the new Diablo back years ago
             //if security level comes greater then 2 then provide Read & write group
-            if (securityLevel > 2)
+            if (securityLevel > SECURITYLEVEL_READ_WRITE)
             {
-                securityLevel = 2;
+                securityLevel = SECURITYLEVEL_READ_WRITE;
             }
             var result =
                 await context.LOGI_EMS_ROLE_GROUP_MAPPING
