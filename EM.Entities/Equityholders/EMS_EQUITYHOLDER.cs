@@ -5,6 +5,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 using EM.Entities.Analytics;
 using EM.Entities.Awards;
 using EM.Entities.Companies;
+using EM.Entities.EquityHolderAttribute;
 using EM.Entities.Connectors;
 using EM.Entities.Lookups;
 using EM.Entities.Plans;
@@ -39,6 +40,7 @@ namespace EM.Entities.Equityholders
             EMS_RS_AWARD = new HashSet<EMS_RS_AWARD>();
             //EMS_SERVICE_PERIOD_OVERRIDE = new HashSet<EMS_SERVICE_PERIOD_OVERRIDE>();
             EMS_EQUITYHOLDER_TAX_ENTITY = new HashSet<EMS_EQUITYHOLDER_TAX_ENTITY>();
+            EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPINGS = new HashSet<EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING>();
             EMS_TRANCHE_ACCELERATION = new HashSet<EMS_TRANCHE_ACCELERATION>();
             EMS_EQUITYHOLDER_ADVISOR = new HashSet<EMS_EQUITYHOLDER_ADVISOR>();
             EMS_EQUITYHOLDER1 = new HashSet<EMS_EQUITYHOLDER>();
@@ -168,7 +170,9 @@ namespace EM.Entities.Equityholders
         //public virtual ICollection<EMS_SERVICE_PERIOD_OVERRIDE> EMS_SERVICE_PERIOD_OVERRIDE { get; set; }
 
         public virtual ICollection<EMS_EQUITYHOLDER_TAX_ENTITY> EMS_EQUITYHOLDER_TAX_ENTITY { get; set; }
-
+        
+        public virtual ICollection<EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING> EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPINGS { get; set; }
+        
         public virtual ICollection<EMS_TRANCHE_ACCELERATION> EMS_TRANCHE_ACCELERATION { get; set; }
 
         public virtual ICollection<EMS_EQUITYHOLDER_ADVISOR> EMS_EQUITYHOLDER_ADVISOR { get; set; }

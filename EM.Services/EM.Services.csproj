@@ -663,6 +663,7 @@
     <Compile Include="Providers\NewRelicConfigurationProvider.cs" />
     <Compile Include="Providers\SessionProvider.cs" />
     <Compile Include="Security\BaseAuthenticationFilter.cs" />
+    <Compile Include="Security\FieldLevelRestrictionFilterAttribute.cs" />
     <Compile Include="Security\MachineKeyDataProtector.cs" />
     <Compile Include="Security\SecurityResponseHeadersFilter.cs" />
     <Compile Include="Attributes\SkipURLCheckAttribute.cs" />

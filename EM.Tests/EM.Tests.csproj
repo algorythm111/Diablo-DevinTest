@@ -589,6 +589,7 @@
     <Compile Include="RepositoryTests\EquityHolderAttributeRepositoryTest.cs" />
     <Compile Include="RepositoryTests\ESPPTransactionsMoneyAmountRepositoryUnitTests.cs" />
     <Compile Include="RepositoryTests\ESPPValidationRepositoryUnitTests.cs" />
+    <Compile Include="RepositoryTests\FieldLevelRestrictionFilterRepositoryTests.cs" />
     <Compile Include="RepositoryTests\FieldLevelRestrictionRepositoryTest.cs" />
     <Compile Include="RepositoryTests\FileManagerRepositoryTests.cs" />
     <Compile Include="RepositoryTests\EquityHolderGroupRepositoryIntegrationTests.cs" />
