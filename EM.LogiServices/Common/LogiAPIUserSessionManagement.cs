@@ -13,7 +13,7 @@ namespace EM.LogiServices.Common
         private readonly IMemoryCache _memoryCache;
         private readonly ILogiAPICallHelper _logiAPICallHelper;
         private readonly TimeSpan _timeout = new TimeSpan(0, 50, 0);
-        private readonly string _key;
+        private readonly string _key = ConfigurationManager.AppSettings[LogiConstants.LOGI_SYM_KEY];;
         private const string ISVALIDSESSION_ROUTE = "Session/IsValid/";
         private const string KEEPALIVE_ROUTE = "Session/KeepAlive/";
         private const string GETSESSION_ROUTE = "Session/GetSession/";
@@ -24,15 +24,23 @@ namespace EM.LogiServices.Common
         {
             _memoryCache = memoryCache;
             _logiAPICallHelper = logiAPICallHelper;
-            _key = ConfigurationManager.AppSettings[LogiConstants.LOGI_SYM_KEY];
         }
 
+        /// <summary>
+        /// Delete UserSession 
+        /// /// </summary>
+        /// <param name="sessionId"></param>
+        /// <returns></returns>
         public async Task<LogiAPIResponseDTO<bool>> DeleteUserSessionAsync(string sessionId)
         {
             var headers = _logiAPICallHelper.GetAuthHeader(sessionId);
             return await this._logiAPICallHelper.GetAsync<bool>(DELETESESSION_ROUTE, headers);
         }
 
+        /// <summary>
+        /// Get Admin SessionToken
+        /// </summary>
+        /// <returns></returns>
         public async Task<string> GetAdminSessionTokenAsync()
         {
             string token = null;
@@ -57,6 +65,11 @@ namespace EM.LogiServices.Common
             return token;
         }
 
+        /// <summary>
+        /// Get Session Detail which we need to read info live like valid until etc.
+        /// </summary>
+        /// <param name="sessionId"></param>
+        /// <returns></returns>
         public async Task<LogiAPIResponseDTO<LogiSessionDataDTO>> GetSessionDetailAsync(string sessionId)
         {
             var getSessionOptionsDto = new LogiGetSessionOptionsDTO() { SessionId = new Guid(sessionId) };
@@ -64,6 +77,11 @@ namespace EM.LogiServices.Common
             return await this._logiAPICallHelper.PostAsync<LogiGetSessionOptionsDTO, LogiSessionDataDTO>(getSessionOptionsDto, GETSESSION_ROUTE, headers);
         }
 
+        /// <summary>
+        /// Check if a given session id is valid or not
+        /// </summary>
+        /// <param name="sessionId"></param>
+        /// <returns></returns>
         public async Task<LogiAPIResponseDTO<bool>> IsValidSessionAsync(string sessionId)
         {
             var sessionDto = new LogiIsSessionValidDTO() { OverrideSessionId = new Guid(sessionId) };
@@ -71,6 +89,11 @@ namespace EM.LogiServices.Common
             return await this._logiAPICallHelper.PostAsync<LogiIsSessionValidDTO, bool>(sessionDto, ISVALIDSESSION_ROUTE, headers);
         }
 
+        /// <summary>
+        /// Call Keep Alive to increase the session LIfe time
+        /// </summary>
+        /// <param name="sessionId"></param>
+        /// <returns></returns>
         public async Task<LogiAPIResponseDTO<bool>> KeepAlive(string sessionId)
         {
             var keepAliveSessionOptionsDto = new LogiKeepAliveSessionOptionsDTO() { SessionId = new Guid(sessionId) };
@@ -79,6 +102,11 @@ namespace EM.LogiServices.Common
 
         }
 
+        /// <summary>
+        /// Gets the Logi Session From EM session variables
+        /// </summary>
+        /// <returns></returns>
+        /// <exception cref="System.NotImplementedException"></exception>
         public Task<LogiAPIResponseDTO<string>> GetLogiCurrentSessionIdFromEMSessionValues()
         {
             throw new System.NotImplementedException();
