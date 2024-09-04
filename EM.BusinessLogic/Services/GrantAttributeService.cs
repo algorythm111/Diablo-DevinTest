@@ -65,14 +65,6 @@ namespace EM.BusinessLogic.Services
             return attributes;
         }
 
-        /// <inheritdoc cref="IGrantAttributeService.GetGrantAttributeDataTypeAsync"/>
-        [Transaction]
-        public async Task<IList<GrantAttributeDataTypeResult>> GetGrantAttributeDataTypeAsync(CancellationToken ct)
-        {
-            var lstDataType = await _grantAttributeRepo.GetGrantAttributeDataTypeAsync(ct);
-            return lstDataType;
-        }
-
         /// <inheritdoc cref="IGrantAttributeService.GetGrantAttributeListValueAsync"/>
         [Transaction]
         public async Task<IList<GrantAttributeListValueResult>> GetGrantAttributeListValueAsync(decimal attributeId, int companyId, CancellationToken ct)

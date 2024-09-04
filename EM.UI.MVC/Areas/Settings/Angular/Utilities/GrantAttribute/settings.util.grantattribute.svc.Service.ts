@@ -3,7 +3,6 @@ namespace settings.utilities {
         public static readonly $inject = [
             "grantAttributeGatewaySvc"
         ];
-
         constructor(private grantAttributeGatewaySvc: GrantAttributeGatewayService) {
         }
 
@@ -27,11 +26,6 @@ namespace settings.utilities {
         public deleteGrantAttribute(grantAttributeId) {
             return this.grantAttributeGatewaySvc.deleteGrantAttribute(grantAttributeId);
         }
-
-        public getDataType() {
-            return this.grantAttributeGatewaySvc.getDataType();
-        }
-
 
         public getGrantAttributeById(participantAttributeId) {
             return this.grantAttributeGatewaySvc.getGrantAttributeById(participantAttributeId);

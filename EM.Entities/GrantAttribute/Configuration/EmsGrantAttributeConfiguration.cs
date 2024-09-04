@@ -34,7 +34,6 @@ namespace EM.Entities.GrantAttribute.Configuration
             Property(e => e.Id)
                 .HasColumnName(Id)
                 .HasDatabaseGeneratedOption(DatabaseGeneratedOption.Identity)
-                .HasPrecision(38, 0)
                 .IsRequired();
 
             Property(v => v.CompanyId)
@@ -57,7 +56,6 @@ namespace EM.Entities.GrantAttribute.Configuration
 
             Property(v => v.DisplayOrder)
                 .HasColumnName(DisplayOrder)
-                .HasPrecision(38, 0)
                 .IsRequired();
 
             Property(v => v.Disable)
@@ -69,7 +67,6 @@ namespace EM.Entities.GrantAttribute.Configuration
 
             Property(v => v.GrantAttributeDataTypeId)
                 .HasColumnName(GrantAttributeDataTypeId)
-                .HasPrecision(38, 0)
                 .IsRequired();
 
             Property(v => v.ListValue)
