@@ -117,7 +117,7 @@ namespace EM.Services.Controllers
             LogiVDDTokenDTO response = GetLogiVDDLogonToken();
             response.SessionId = SessionVars.SUID;
             response.CompanyId = SessionVars.CompanyID;
-            response.LogiVDDUrl = ConfigurationManager.AppSettings.Get("LogiBaseUrl") + ConfigurationManager.AppSettings.Get("LogiDiscoveryPath");
+            response.LogiVDDUrl = ConfigurationManager.AppSettings.Get("LogiBaseUrl") + "/discovery/";
 
             return Request.CreateResponse(response);
         }

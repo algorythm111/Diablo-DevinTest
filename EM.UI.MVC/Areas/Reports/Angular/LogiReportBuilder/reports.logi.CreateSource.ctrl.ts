@@ -33,9 +33,9 @@
                 // Render the component into the selected HTML element with specified dimensions
                 component.render(htmlElement, { width: '100%', height: '100%' });
 
-               /* component.addEventListener("composer-dashboard-ready", (e) => {
-                    dashboardReady();
-                });*/
+                component.addEventListener("composer-source-editor-ready", (e) => {
+                    sourceEditorReady();
+                });
             }).catch(error => {
                 console.error('Error creating or rendering component:', error);
             });
@@ -44,5 +44,11 @@
         reportSvc.isInitialized.initialized = true;
         document.addEventListener("DOMContentLoaded", function (event) { });
 
+        function sourceEditorReady() {
+            var srcName = document.querySelector('[data-testid="source-name"]') as HTMLInputElement;
+            if (srcName && srcName.value == 'Untitled dashboard') {
+                srcName.value = 'testing';
+            }
+        }
     }
 })();
