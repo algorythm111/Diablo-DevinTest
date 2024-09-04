@@ -837,6 +837,7 @@
     <Compile Include="ToDTO\Reports\ToInteractiveDataDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\ToInteractiveReportDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\ToInteractiveReportResultDTOProfile.cs" />
+    <Compile Include="ToDTO\Reports\ToReportCategoryDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\ToReportAudienceDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\ToReportColumnInformationDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\ToReportCriteriaDTOProfile.cs" />

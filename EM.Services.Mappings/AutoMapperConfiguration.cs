@@ -585,6 +585,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToInteractiveReportDTOProfile());
                 config.AddProfile(new ToInteractiveReportResultDTOProfile());
                 config.AddProfile(new ToLogiReportDTOProfile());
+                config.AddProfile(new ToReportCategoryDTOProfile());
 
                 // Report Restriction
                 config.AddProfile(new ToReportRestrictonEntitiesDTOProfile());

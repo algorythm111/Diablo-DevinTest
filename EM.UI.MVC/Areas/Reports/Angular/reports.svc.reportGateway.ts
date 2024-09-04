@@ -149,7 +149,12 @@
 
         me.getVDDTrustedAccessToken = function () {
             let getVDDTrustedAccessToken = gatewaySvc.createResource("/EM/api/reports/logi/trustedAccessToken", null, false);
-            return getVDDTrustedAccessToken.set().$promise;
+            return getVDDTrustedAccessToken.query().$promise;
+        };
+
+        me.getLogiReportCategorization = function () {
+            let getLogiReportCategorizationResource = gatewaySvc.createResource("/EM/api/reports/logi/logiReportCategorization");
+            return getLogiReportCategorizationResource.query().$promise;
         };
 
     }

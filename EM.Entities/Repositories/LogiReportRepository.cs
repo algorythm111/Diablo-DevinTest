@@ -106,6 +106,33 @@ namespace EM.Entities.Repositories
             return reports;
         }
 
+        /// <summary>
+        /// Gets the List of Catagory and subcatagories
+        /// </summary>
+        /// <returns></returns>
+        [Transaction]
+        public List<ReportCategory> GetLogiCategorizationOptions()
+        {
+            var categories = new List<ReportCategory>();
+            categories = context.LOGI_EMS_REPORT_CATEGORY
+                .Select(cat => new ReportCategory
+                {
+                    CatagoryId = (int)cat.CATEGORYID,
+                    CatagoryName = cat.CATEGORYNAME,
+                    reportSubcategories = context.LOGI_EMS_REPORT_SUBCATEGORY
+                    .Where(sub => sub.CATEGORYID == cat.CATEGORYID)
+                    .Select(sub => new ReportSubcategory
+                    {
+                        Id = (int)sub.SUBCATEGORYID,
+                        Name = sub.SUBCATEGORYNAME
+                    })
+                    .ToList()
+                })
+                .ToList();
+
+            return categories;
+        }
+
         [Trace]
         private List<LogiReport> QueryReports(int companyId, int roleId, int userId, bool filterToFavorites = false)
         {

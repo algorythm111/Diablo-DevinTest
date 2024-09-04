@@ -58,7 +58,7 @@
 
         me.validationContext = {};
         me.validationContext.persistTabErrors = false;
-        me.validationContext.activeForm = "Source";
+        me.validationContext.activeForm = "CreateSource";
         me.validationContext.sourceForm = true;
 
         me.validationContext.isValid = function () {
@@ -1037,6 +1037,14 @@
             getVDDTrustedAccessTokenPromise.then(function (response) {
             });
             return getVDDTrustedAccessTokenPromise;
+        };
+
+        me.getLogiReportCategorization = function () {
+            let getLogiReportCategorizationPromise = me.gateway.getLogiReportCategorization();
+            getLogiReportCategorizationPromise.then(function (response) {
+                console.log(response);
+            });
+            return getLogiReportCategorizationPromise;
         };
     }
 

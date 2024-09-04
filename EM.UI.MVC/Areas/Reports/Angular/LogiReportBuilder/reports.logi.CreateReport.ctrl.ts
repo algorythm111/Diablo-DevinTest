@@ -3,41 +3,132 @@
     angular.module("reports").controller("logiCreateReportController", ctrlFn);
 
     ctrlFn.$inject = ["reportSvc", "$scope", "uiAlertsService"];
+
     function ctrlFn(reportSvc, $scope, uiAlertsService) {
 
         let ctrl = this;
         var url = null;
+        var reportRendered = false;
+        var dataSource = [];
+
+        ctrl.validateAndInitialize = validateAndInitialize;
+        ctrl.DropdownSelected = DropdownSelected;
         ctrl.reportService = reportSvc;
+        function validateAndInitialize() {
+            if (ctrl.selectedCategory != null && ctrl.selectedSubCategory != null && !reportRendered) {
+                reportSvc.isInitialized.initialized = false;
+                const getEmbedManagerPromise = window.initComposerEmbedManager({
+                    getToken: function () {
+                        // transform for the embed syntax
+                        return reportSvc.getVDDTrustedAccessToken().then((result) => { // getToken function uses the Trusted Access API
+                            url = result.logiVDDUrl;
+                            return {
+                                access_token: result.trustedAccessToken,
+                                expires_in: result.expiringIn,
+                            };
+                        });
+                    },
+                },
+                    url,
 
-        reportSvc.isInitialized.initialized = false;
-        const getEmbedManagerPromise = window.initComposerEmbedManager({
-            getToken: function () {
-                // transform for the embed syntax
-                return reportSvc.getVDDTrustedAccessToken().then((result) => { // getToken function uses the Trusted Access API
-                    url = result.logiVDDUrl;
-                    return {
-                        access_token: result.trustedAccessToken,
-                        expires_in: result.expiringIn,
-                    };
+                );
+                getEmbedManagerPromise.then((embedManager) => {
+                    embedManager.createComponent("dashboard", {}).then(component => {
+                        // Select the HTML element where the component will be rendered
+                        const htmlElement = document.getElementById('CustomizeBIReport');
+
+                        // Render the component into the selected HTML element with specified dimensions
+                        component.render(htmlElement, { width: '100%', height: '100%' });
+                        reportRendered = true;
+                        component.addEventListener("composer-dashboard-ready", (e) => {
+                            dashboardReady();
+                        });
+
+                        component.addEventListener("composer-dashboard-saved", (e) => {
+                            saveReport(e.detail.dashboard);
+                        });
+                    }).catch(error => {
+                        console.error('Error creating or rendering component:', error);
+                    });
                 });
-            },
-        },
-            url,
-
-        );
-        getEmbedManagerPromise.then((embedManager) => {
-            embedManager.createComponent("dashboard", {}).then(component => {
-                // Select the HTML element where the component will be rendered
-                const htmlElement = document.getElementById('CustomizeBIReport');
-
-                // Render the component into the selected HTML element with specified dimensions
-                component.render(htmlElement, { width: '100%', height: '100%' });
-            }).catch(error => {
-                console.error('Error creating or rendering component:', error);
-            });
-        });
+            }
+        }
 
         document.addEventListener("DOMContentLoaded", function (event) { });
 
-    }
+        // Data load
+        reportSvc.getLogiReportCategorization().then(function (response) {
+            
+            let categories : KeyValuePair<number, string>[] = response.data.map(item => ({
+                key: item.catagoryId,
+                value: item.catagoryName
+            }));
+
+            dataSource = response.data;
+
+            ctrl.categoryDataSource = categories;
+            ctrl.selectedCategory = null;
+        }).catch(function (error) {
+            // Handle errors if needed
+            console.error('Error in controller:', error);
+        });
+
+        function DropdownSelected(dropdown) { 
+            console.log(ctrl.selectedCategory);
+            if (dropdown == 'category') {
+                dataSource.forEach(item => {
+                    if (item.catagoryId == ctrl.selectedCategory.key) {
+                        ctrl.subCategoryDataSource = item.reportSubcategories;
+                        ctrl.selectedSubCategory = null;
+                    }
+                });
+                
+            }
+            else { }
+
+        }
+
+        function dashboardReady() {
+            setTimeout(() => {
+                var addVisualBtn = document.querySelector('[data-testid="dashboard-add-visualization-button"]');
+                addVisualBtn.addEventListener("click", (e) => {
+                    setTimeout(() => {
+                        customizeUI(); 
+                    }, 30);
+                });
+                var saveBtn = document.querySelector('[data-testid="dashboard-save-menu-button"]');
+                saveBtn.addEventListener("click", (e) => {
+                    setTimeout(() => {
+                        customizeSavePopup();
+                    }, 30);
+                });
+                
+            customizeUI();
+            }, 30);
+        }
+        function customizeUI() {
+            var addVisualMenu = document.querySelector('[data-testid="add-visualization-menu"]');
+            var visualOptions = addVisualMenu.querySelectorAll('li');
+            addVisualMenu.removeChild(visualOptions[1]);
+
+            let parentContainer = document.querySelector('.dashboard-title-control');
+            let textElement = parentContainer.querySelector('.bp3-editable-text-content');
+            if (textElement && textElement.textContent == 'Untitled dashboard') {
+                textElement.textContent = 'testing';
+            }
+        }
+
+        function customizeSavePopup() {
+            var input = document.querySelector('[data-testid="save-name-input"]') as HTMLInputElement;
+            if (input && input.value == 'Untitled dashboard') {
+                input.value = 'testing';
+                //input.setAttribute('value', 'testing');
+            }
+        }
+        function saveReport(report) {
+            console.log(report.id);
+            dashboardReady();
+        }
+
+    } 
 })();

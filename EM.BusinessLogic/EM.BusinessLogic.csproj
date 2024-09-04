@@ -429,6 +429,7 @@
     <Compile Include="ReportRestriction\Validation\ReportRestrictionCreateValidator.cs" />
     <Compile Include="ReportRestriction\Validation\ReportRestrictionUpdateValidator.cs" />
     <Compile Include="Reports\LogiReport.cs" />
+    <Compile Include="Reports\ReportCategory.cs" />
     <Compile Include="Reports\Validation\LogiReportValidator.cs" />
     <Compile Include="Securities\Validation\IsinValidator.cs" />
     <Compile Include="Services\EquityHolderAttributeMappingService.cs" />

@@ -32,6 +32,10 @@
 
                 // Render the component into the selected HTML element with specified dimensions
                 component.render(htmlElement, { width: '100%', height: '100%' });
+
+               /* component.addEventListener("composer-dashboard-ready", (e) => {
+                    dashboardReady();
+                });*/
             }).catch(error => {
                 console.error('Error creating or rendering component:', error);
             });
