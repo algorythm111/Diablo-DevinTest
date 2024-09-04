@@ -47,8 +47,8 @@ namespace EM.Entities.Repositories.Logi
         [Transaction]
         public async Task<Guid> GetLogiGroupId(int roleId, int securityLevel)
         {
-            //As per the discussion with SME and Team, recenlty we are only maintaining security level 1(Read only) and
-            //2(Read Write) but in legacy we were also maintaing securitylevel=10 which can come in few scenarios. 
+            //As per the discussion with SME and Team, recently we are only maintaining security level 1(Read only) and
+            //2(Read Write) but in legacy we were also maintain securitylevel=10 which can come in few scenarios. 
             //security level of 10 that was implemented because of legacy and a certain situation that existed back
             //when we flipped users over from then Legacy to the new Diablo back years ago
             //if security level comes greater then 2 then provide Read & write group
