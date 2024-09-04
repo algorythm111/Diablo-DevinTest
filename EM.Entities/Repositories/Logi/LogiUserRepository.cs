@@ -17,7 +17,7 @@ namespace EM.Entities.Repositories.Logi
     {
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<LogiUserRepository>();
         private const string ERROR_MESSAGE = "Error during updating logi symphony user mapping on EM database.";
-
+        private const int SECURITYLEVEL_READ_WRITE = 2;
         public LogiUserRepository(IOracleContext databaseContext) : base(databaseContext)
         {
 
@@ -35,6 +35,32 @@ namespace EM.Entities.Repositories.Logi
                 await context.LOGI_EMS_USER_MAPPING
                     .Where(x => x.UserId == userId)
                     .Select(x => x.LogiAccountId)
+                    .FirstOrDefaultAsync();
+            return result;
+        }
+
+        /// <summary>
+        /// Get Logi Group Id
+        /// </summary>
+        /// <param name="roleId"></param>
+        /// <returns></returns>
+        [Transaction]
+        public async Task<Guid> GetLogiGroupId(int roleId, int securityLevel)
+        {
+            //As per the discussion with SME and Team, recently we are only maintaining security level 1(Read only) and
+            //2(Read Write) but in legacy we were also maintain securitylevel=10 which can come in few scenarios. 
+            //security level of 10 that was implemented because of legacy and a certain situation that existed back
+            //when we flipped users over from then Legacy to the new Diablo back years ago
+            //if security level comes greater then 2 then provide Read & write group
+            if (securityLevel > SECURITYLEVEL_READ_WRITE)
+            {
+                securityLevel = SECURITYLEVEL_READ_WRITE;
+            }
+            var result =
+                await context.LOGI_EMS_ROLE_GROUP_MAPPING
+                    .Where(x => x.RoleId == roleId &&
+                            x.SecurityLevel == securityLevel)
+                    .Select(x => x.LogiGroupId)
                     .FirstOrDefaultAsync();
             return result;
         }
