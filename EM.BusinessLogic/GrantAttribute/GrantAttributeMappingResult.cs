@@ -16,7 +16,7 @@ namespace EM.BusinessLogic.GrantAttribute
 
         public GrantAttributeMappingResult()
         {
-            ListOfValues = [];
+            ListOfValues = new List<GrantAttributeListValueResult>();
         }
     }
 }
