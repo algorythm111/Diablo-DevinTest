@@ -1009,13 +1009,6 @@
             };
         }
 
-        me.getCustomizeLogiReport = function () {
-            let getCustomizeLogiReport = me.gateway.getCustomizeLogiReport();
-            getCustomizeLogiReport.then(function (response) {
-            });
-            return getCustomizeLogiReport;
-        };
-
         me.getGenerateLogiReport = function () {
             let getGenerateLogiReport = me.gateway.getGenerateLogiReport();
             getGenerateLogiReport.then(function (response) {

@@ -40,28 +40,6 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// Get details for Customize Logi report
-        /// </summary>
-        /// <returns></returns>
-        /// <response code="200">OK</response>
-        [HttpPost]
-        [Route("customize")]
-        [ResponseType(typeof(string))]
-        [SkipURLCheck]
-        [Transaction(Web = true)]
-        public HttpResponseMessage GetCustomizeLogiReport()
-        {
-            LogiReportDTO response = new LogiReportDTO();
-            response.SessionId = SessionVars.SUID;
-            response.CompanyId = SessionVars.CompanyID;
-            response.LogiLogonTokenId = GetLogiDundasLogonToken();
-            response.LogiReportId = null;
-            response.LogiBaseUrl = ConfigurationManager.AppSettings.Get("LogiBaseUrl");
-
-            return Request.CreateResponse(response);
-        }
-
-        /// <summary>
         /// Get details for Generate Logi report
         /// </summary>
         /// <returns></returns>

@@ -130,12 +130,6 @@
             return deleteReport.query().$promise;
         };
 
-        me.getCustomizeLogiReport = function () {
-            let getCustomizeLogiReport = gatewaySvc
-                .createResourceWithParams("/EM/api/reports/logi/customize", null, false);
-            return getCustomizeLogiReport.set().$promise;
-        };
-
         me.getGenerateLogiReport = function () {
             let getGenerateLogiReport = gatewaySvc
                 .createResourceWithParams("/EM/api/reports/logi/generate", null, false);
