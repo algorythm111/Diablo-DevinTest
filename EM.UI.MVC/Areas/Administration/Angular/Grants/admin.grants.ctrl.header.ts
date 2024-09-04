@@ -1117,8 +1117,8 @@
                 }
                 
                 if (me.grantService.grantAttributes && me.grantService.grantAttributes.length > 0) {
-                    let modifiedAttr = validateGrantAttributes(me.grantService.grant.grantAttributes, me.grantService.grantAttributes);
-                    me.grantService.grant.grantAttributes = modifiedAttr.map(grantAttribute => {
+                    const modifiedAttr = validateGrantAttributes(me.grantService.grant.grantAttributes, me.grantService.grantAttributes);
+                    me.grantService.grant.grantAttributes = modifiedAttr?.map(grantAttribute => {
                         return {
                             attributeId: grantAttribute.attributeId,
                             value: grantAttribute.value
@@ -1249,24 +1249,16 @@
           return modifiedGrantAttributes.filter(grantAttribute => {
                 if(grantAttribute.isDirty)
                 {
-                    let orgGrantAttribute = originalGrantAttributes.find(orgAttr => orgAttr.attributeId === grantAttribute.attributeId);
-                    if (orgGrantAttribute){
-                        if (orgGrantAttribute.value === undefined &&  grantAttribute.value?.toString().trim() === "") {
-                            return false;
-                        }
-                        else if(orgGrantAttribute.value?.trim() !== grantAttribute.value?.toString().trim())
-                        {
-                             return true
-                        }
-                        else
-                        {
-                            return false;
-                        }   
-                    }
-                    else
-                    {
+                    const orgGrantAttribute = originalGrantAttributes.find(orgAttr => orgAttr.attributeId === grantAttribute.attributeId);
+                    if(!orgGrantAttribute) return false;    
+                    if (orgGrantAttribute.value === undefined &&  grantAttribute.value?.toString().trim() === "") {
                         return false;
                     }
+                    else 
+                    {
+                       return orgGrantAttribute.value?.trim() !== grantAttribute.value?.toString().trim();
+                    }
+                     
                 }
            });
         }
