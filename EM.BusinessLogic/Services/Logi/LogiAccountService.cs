@@ -100,26 +100,13 @@ namespace EM.BusinessLogic.Services.Logi
             var sessionId = await AccountSession(account);
             if (!sessionId.IsSuccess)
                 return GetError(errorAccountCreationMessage, new List<string>() { errorAccountCreationMessage });
-            // update the token expiration to 1 day. 
+            // update the token expiration to 1 day 
             var tokenLifetime = new TimeSpan(1, 0, 0, 0);
-            //var tokenLifetime = GetTokenLifeTime(account.SUID);
             var sessionTokenOption = new LogiSessionTokenOptionsDto() { SessionId = sessionId.Result, TokenLifetime = tokenLifetime };
             var sessionToken = await _sessionService.GetSessionToken(sessionTokenOption);
             if (!sessionToken.IsSuccess)
                 return GetError(errorSessionTokenMessage, new List<string>() { errorSessionTokenMessage });
             return sessionToken;
-        }
-        /// <summary>
-        /// Get Token life time as per our EM Timeout
-        /// </summary>
-        /// <param name="suid"></param>
-        /// <returns></returns>
-        private TimeSpan GetTokenLifeTime(string suid)
-        {
-            //var defaultTimeout= ConfigurationManager.AppSettings["DefaultTimeout"].ToInt();
-            decimal expectedtimeOutEM = 86400 + _userRepository.GetWebsiteSessionTimeout(suid);//86400 is 1 day
-            TimeSpan tokenLifetime = TimeSpan.FromSeconds(expectedtimeOutEM.ToDouble());
-            return tokenLifetime;
         }
 
         /// <summary>
@@ -185,7 +172,6 @@ namespace EM.BusinessLogic.Services.Logi
                 return false;
             //Get Logged in role group
             var loggedInRoleGroupId = await _logiUserRepository.GetLogiGroupId(account.RoleId, account.SecurityLevel);
-            loggedInRoleGroupId = Guid.Parse("7a46dcab-ac19-4354-b629-ec235c30edd3");//need to remove
             if (loggedInRoleGroupId == Guid.Empty)
                 return false;
             var modifyGroupOptions = new LogiModifyGroupOptionsDTO()
