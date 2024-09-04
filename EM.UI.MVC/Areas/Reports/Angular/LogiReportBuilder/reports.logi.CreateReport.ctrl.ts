@@ -11,10 +11,10 @@
         var reportRendered = false;
         var dataSource = [];
 
-        ctrl.validateAndInitialize = validateAndInitialize;
+        ctrl.loadReportBuilder = loadReportBuilder;
         ctrl.DropdownSelected = DropdownSelected;
         ctrl.reportService = reportSvc;
-        function validateAndInitialize() {
+        function loadReportBuilder(form) {
             if (ctrl.selectedCategory != null && ctrl.selectedSubCategory != null && !reportRendered) {
                 reportSvc.isInitialized.initialized = false;
                 const getEmbedManagerPromise = window.initComposerEmbedManager({
@@ -52,6 +52,11 @@
                     });
                 });
             }
+            else {
+                angular.forEach(form.$error.required, function (field) {
+                    field.$touched = true;
+                });
+            }
         }
 
         document.addEventListener("DOMContentLoaded", function (event) { });
@@ -82,10 +87,12 @@
                         ctrl.selectedSubCategory = null;
                     }
                 });
+                ctrl.form.category.$touched = true;
                 
             }
-            else { }
-
+            else {
+                ctrl.form.subcategory.$touched = true;
+            }
         }
 
         function dashboardReady() {
