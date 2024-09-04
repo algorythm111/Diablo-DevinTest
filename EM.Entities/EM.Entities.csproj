@@ -1338,6 +1338,7 @@
     <Compile Include="Repositories\CompanyPlanRuleRepository.cs" />
     <Compile Include="Repositories\EquityHolderAttributeMappingRepository.cs" />
     <Compile Include="Repositories\EquityHolderAttributeRepository.cs" />
+    <Compile Include="Repositories\GrantAttributeMappingRepository.cs" />
     <Compile Include="Repositories\GrantAttributeRepository.cs" />
     <Compile Include="Repositories\DeltaFilesRepository.cs" />
     <Compile Include="Repositories\FieldLevelRestrictionFilterRepository.cs" />
