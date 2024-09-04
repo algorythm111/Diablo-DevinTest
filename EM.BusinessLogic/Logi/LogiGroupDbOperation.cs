@@ -4,12 +4,8 @@ namespace EM.BusinessLogic.Logi
 {
     public class LogiGroupDbOperation : LogiGroupResult
     {
-        public LogiGroupDbOperation()
-        {
-            Type = LogiGroupOperationType.Create;
-        }
-        public LogiGroupOperationType Type { get; set; }
-        public string GroupName { get; set; }
+        public LogiGroupOperationType Type { get; set; } = LogiGroupOperationType.Create;
         public short SecurityLevel { get; set; }
+        public bool Status { get; set; }
     }
 }

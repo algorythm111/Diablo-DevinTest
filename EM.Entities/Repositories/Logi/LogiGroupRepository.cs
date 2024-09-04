@@ -51,7 +51,8 @@ namespace EM.Entities.Repositories.Logi
                 .Select(s => new LogiGroupResult
                 {
                     RoleId = (long)s.RoleId,
-                    GroupId = s.LogiGroupId
+                    GroupId = s.LogiGroupId,
+                    GroupName = s.LogiGroupName
                 })
                 .ToListAsync(ct);
 
@@ -62,7 +63,7 @@ namespace EM.Entities.Repositories.Logi
         [Transaction]
         public async Task<ISaveResult> SaveLogiGroupsAsync(IEnumerable<LogiGroupDbOperation> logiGroups, int userId, CancellationToken ct)
         {
-            var logiGroupToCreate = logiGroups.Where(c => c.Type == LogiGroupOperationType.Create)
+            var logiGroupToCreate = logiGroups.Where(c => c.Type == LogiGroupOperationType.Create && c.Status)
                                               .Select(s => new Users.LOGI_EMS_ROLE_GROUP_MAPPING
                                               {
                                                   RoleId = s.RoleId,
@@ -73,16 +74,18 @@ namespace EM.Entities.Repositories.Logi
                                                   LastModDateTime = DateTime.Now
                                               });
 
-            var logiGroupIdToDelete = logiGroups.Where(c => c.Type == LogiGroupOperationType.Delete).Select(s => s.GroupId);
+            var logiGroupIdToDelete = logiGroups.Where(c => c.Type == LogiGroupOperationType.Delete && c.Status)
+                                                .Select(s => s.GroupId);
+
             var logiGroupToDelete = context.LOGI_EMS_ROLE_GROUP_MAPPING
                                             .AsExpandable()
                                             .Where(c => logiGroupIdToDelete.Contains(c.LogiGroupId));
 
             context.LOGI_EMS_ROLE_GROUP_MAPPING.AddRange(logiGroupToCreate);
             context.LOGI_EMS_ROLE_GROUP_MAPPING.RemoveRange(logiGroupToDelete);
-            var recortChanged = await context.SaveChangesAsync(ct);
+            var recordChanged = await context.SaveChangesAsync(ct);
 
-            return new SaveResult(recortChanged);
+            return new SaveResult(recordChanged);
         }
     }
 }
