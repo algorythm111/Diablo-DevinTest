@@ -1,10 +1,15 @@
-﻿using EM.DTO.Logi;
+﻿using EM.BusinessLogic.Interfaces.Logi;
+using EM.BusinessLogic.Logi;
+using EM.BusinessLogic.Services.Logi;
+using EM.DTO.Logi;
 using EM.LogiServices.Group.Interfaces;
 using EM.Tests.Fixtures;
+using FluentAssertions;
 using NSubstitute;
 using System;
 using System.Collections.Generic;
 using System.Net.Http;
+using System.Threading;
 using System.Threading.Tasks;
 using Xunit;
 namespace EM.Tests.LogiSymphonyServiceTest
@@ -12,6 +17,8 @@ namespace EM.Tests.LogiSymphonyServiceTest
     [Trait("TestCategory", "UnitTest")]
     public class LogiGroupServiceTest
     {
+        private const int USER_ID = 1;
+        private readonly ILogiGroupRepository _logiGroupRepo;
         private readonly ILogiApiGroupService _logiApiGroupService;
         private const string GROUP_ID = "a63d43b6-efc2-40c0-bb18-4d443ca8560e";
 
@@ -19,6 +26,7 @@ namespace EM.Tests.LogiSymphonyServiceTest
         {
             AutomapperFixture.Initialize();
             _logiApiGroupService = Substitute.For<ILogiApiGroupService>();
+            _logiGroupRepo = Substitute.For<ILogiGroupRepository>();
         }
 
         [Fact]
@@ -140,7 +148,7 @@ namespace EM.Tests.LogiSymphonyServiceTest
             _logiApiGroupService.UpdateGroup(dto).Returns(new LogiAPIResponseDTO<LogiGroupDataPutDto>()
             {
                 IsSuccess = true,
-                Result = new LogiGroupDataPutDto { Id = Guid.NewGuid(), Name = "Test Name"}
+                Result = new LogiGroupDataPutDto { Id = Guid.NewGuid(), Name = "Test Name" }
             });
 
             // Act
@@ -166,6 +174,73 @@ namespace EM.Tests.LogiSymphonyServiceTest
             // Assert
             Assert.NotNull(result);
             Assert.True(result.IsSuccess);
+        }
+
+        [Fact(Skip ="Invalid Test")]
+        public async Task SyncRoleToGroupAsync_Test()
+        {
+            //Arrange.
+            var cancellationToken = CancellationToken.None;
+
+            //Mock.
+            _logiGroupRepo.GetAllActiveStandardRoleAsync(cancellationToken)
+                .Returns(new List<EmRoleResult>
+                {
+                    new EmRoleResult
+                    {
+                        RoleId = 1,
+                        RoleName = "Mock_Role"
+                    }
+                });
+            _logiGroupRepo.GetAllLogiGroupAsync(cancellationToken)
+                .Returns(new List<LogiGroupResult>
+                {
+                    new LogiGroupResult
+                    {
+                        RoleId = 2,
+                        GroupId = Guid.NewGuid(),
+                        GroupName = "Role_Mock_Role"
+                    },
+                    new LogiGroupResult
+                    {
+                        RoleId = 2,
+                        GroupId = Guid.NewGuid(),
+                        GroupName = "Role_Mock_Role_Readonly"
+                    }
+                });
+
+            _logiApiGroupService.CreateGroup(new LogiGroupDataPostDTO { Name = "Mock_Role" })
+                .Returns(new LogiAPIResponseDTO<LogiGroupDataPostDTO>
+                {
+                    Result = new LogiGroupDataPostDTO
+                    {
+                        Id = Guid.NewGuid()
+                    }
+                });
+
+            _logiApiGroupService.DeleteGroup(Guid.NewGuid().ToString())
+               .Returns(new LogiAPIResponseDTO<HttpResponseMessage>
+               {
+                   IsSuccess = true
+               });
+
+            // Act
+            var subjectUnderTest = CreateSubjectUnderTest(_logiApiGroupService, _logiGroupRepo);
+            var result = await subjectUnderTest.SyncRoleToGroupAsync(USER_ID, cancellationToken);
+
+            //Assert.
+            result.Successful
+                 .Should()
+                 .BeTrue();
+
+            result.Errors.Count
+                .Should()
+                .Be(0);
+        }
+
+        private static LogiGroupService CreateSubjectUnderTest(ILogiApiGroupService logiApiGroupService = null, ILogiGroupRepository logiGroupRepo = null)
+        {
+            return new LogiGroupService(logiApiGroupService, logiGroupRepo);
         }
     }
 }
