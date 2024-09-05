@@ -13,24 +13,29 @@ using System.Threading.Tasks;
 using System.Web.Security;
 using Xunit;
 
-
 namespace EM.Tests.LogiServiceTests
 {
     [Trait("TestCategory", "UnitTest")]
     public class LogiAPIAccountServiceTest : BaseTest
     {
         private readonly ILogiAPICallHelper _logiAPICallHelper;
+        private readonly LogiUserDetailDTO _userDetail;
+        private readonly LogiCustomAttributeDTO _customAttribute;
+        private readonly CustomAttributeData _customAttributeData;
+        private readonly LogiAccountDataDTO _accountData;
+        private readonly Dictionary<string, IEnumerable<string>> _headers;
+        private readonly string _sessionId = "123";
+        private readonly string _url = "https://logidevng.certent.com/managed/";
+
         private const string LOGI_ACCOUNT_ROUTE = "Account/";
         private const string LOGI_ACCOUNT_NAME_ROUTE = LOGI_ACCOUNT_ROUTE + "Name/";
+
         public LogiAPIAccountServiceTest()
         {
             AutomapperFixture.Initialize();
             _logiAPICallHelper = Substitute.For<ILogiAPICallHelper>();
-        }
-        [Fact]
-        public async Task CreateAccountSuccess()
-        {
-            LogiUserDetailDTO userDetail = new LogiUserDetailDTO
+
+            _userDetail = new LogiUserDetailDTO
             {
                 CompanyId = 1,
                 UserId = 1,
@@ -48,52 +53,52 @@ namespace EM.Tests.LogiServiceTests
                 Name = "UserId",
                 TenantId = "Tenant123"
             };
-            var customAttribute = new LogiCustomAttributeDTO { Key = "user1", Value = logiCustomAttributeValue };
-            int customAttributeValue = 134;
-            CustomAttributeData customAttributeDatas = new CustomAttributeData
+            _customAttribute = new LogiCustomAttributeDTO { Key = "user1", Value = logiCustomAttributeValue };
+            _customAttributeData = new CustomAttributeData
             {
-                Key = customAttribute.Key,
+                Key = _customAttribute.Key,
                 Value = new Value
                 {
-                    AttributeId = customAttribute.Key,
+                    AttributeId = _customAttribute.Key,
                     SingleValue = "test",
-                    Values = new List<string> { customAttributeValue.ToString() }
+                    Values = new List<string> { "134" }
                 }
             };
-            List<CustomAttributeData> customAttributesList = new List<CustomAttributeData>();
-            customAttributesList.Add(customAttributeDatas);
-            List<LogiCustomAttributeDTO> customAttributeDTO = new List<LogiCustomAttributeDTO>();
-            customAttributeDTO.Add(customAttribute);
-            string sessionId = "123";
-            Dictionary<string, IEnumerable<string>> headers = new Dictionary<string, IEnumerable<string>>();
-            headers["Content-Type"] = new List<string> { "application/json" };
-            headers["Accept"] = new List<string> { "application/xml" };
+            var customAttributesList = new List<CustomAttributeData> { _customAttributeData };
+            var customAttributeDTO = new List<LogiCustomAttributeDTO> { _customAttribute };
 
-            LogiAccountDataDTO accountData = new LogiAccountDataDTO
+            _accountData = new LogiAccountDataDTO
             {
-                Name = userDetail.Name,
+                Name = _userDetail.Name,
                 Id = Guid.NewGuid(),
                 AccountType = LogiConstants.DEFAULT_ACCOUNT_TYPE,
                 SeatKind = LogiSeatKindDTO.PowerUser,
                 Password = Membership.GeneratePassword(25, 10),
-                DisplayName = userDetail.DisplayName,
-                EmailAddress = userDetail.EmailAddress,
+                DisplayName = _userDetail.DisplayName,
+                EmailAddress = _userDetail.EmailAddress,
                 CustomAttributes = customAttributesList
             };
-            string url = "https://logidevng.certent.com/managed/";
+            _headers = new Dictionary<string, IEnumerable<string>>
+            {
+                { "Content-Type", new List<string> { "application/json" } },
+                { "Accept", new List<string> { "application/xml" } }
+            };
+        }
 
+        [Fact]
+        public async Task CreateAccountSuccess()
+        {
             var svc = CreateServiceInstance(_logiAPICallHelper);
 
-            _logiAPICallHelper.GetAuthHeader(sessionId).Returns(headers);
-            _logiAPICallHelper.GetAsync<List<LogiCustomAttributeDTO>>(LogiConstants.LOGI_CUSTOM_ATTRIBUTE_ROUTE, headers)
+            _logiAPICallHelper.GetAuthHeader(_sessionId).Returns(_headers);
+            _logiAPICallHelper.GetAsync<List<LogiCustomAttributeDTO>>(LogiConstants.LOGI_CUSTOM_ATTRIBUTE_ROUTE, _headers)
                 .Returns(new LogiAPIResponseDTO<List<LogiCustomAttributeDTO>>
                 {
                     IsSuccess = true,
-                    Result = customAttributeDTO
+                    Result = new List<LogiCustomAttributeDTO> { _customAttribute }
                 });
-            _logiAPICallHelper.GetAppBaseUrl().Returns(url);
 
-
+            _logiAPICallHelper.GetAppBaseUrl().Returns(_url);
             _logiAPICallHelper.PostAsync<LogiAccountDataDTO, LogiAccountDataDTO>(
                 Arg.Any<LogiAccountDataDTO>(),
                 LOGI_ACCOUNT_ROUTE,
@@ -101,79 +106,22 @@ namespace EM.Tests.LogiServiceTests
                 .Returns(new LogiAPIResponseDTO<LogiAccountDataDTO>
                 {
                     IsSuccess = true,
-                    Result = accountData
+                    Result = _accountData
                 });
 
+            // Act
+            var result = await svc.CreateAccount(_userDetail, _sessionId);
 
-            //Act
-            var result = await svc.CreateAccount(userDetail, sessionId);
-
-            //Assert
+            // Assert
             Assert.True(result.IsSuccess);
         }
 
         [Fact]
         public async Task GetAccountByNameSuccess()
         {
-            LogiUserDetailDTO userDetail = new LogiUserDetailDTO
-            {
-                CompanyId = 1,
-                UserId = 1,
-                EmailAddress = "dd@dd.com",
-                DisplayName = "User",
-                Name = "UserName"
-            };
-            var logiCustomAttributeValue = new LogiCustomAttributeValue
-            {
-                Description = "Sample description",
-                Id = "12345",
-                IsBuiltIn = false,
-                IsMultiValue = true,
-                IsSecure = false,
-                Name = "UserId",
-                TenantId = "Tenant123"
-            };
-
-            var customAttribute = new LogiCustomAttributeDTO { Key = "user1", Value = logiCustomAttributeValue };
-            int customAttributeValue = 134;
-
-            CustomAttributeData customAttributeDatas = new CustomAttributeData
-            {
-                Key = customAttribute.Key,
-                Value = new Value
-                {
-                    AttributeId = customAttribute.Key,
-                    SingleValue = "test",
-                    Values = new List<string> { customAttributeValue.ToString() }
-                }
-            };
-            List<CustomAttributeData> customAttributesList = new List<CustomAttributeData>();
-            customAttributesList.Add(customAttributeDatas);
-            List<LogiCustomAttributeDTO> customAttributeDTO = new List<LogiCustomAttributeDTO>();
-            customAttributeDTO.Add(customAttribute);
-
-
-            string sessionId = "123";
-            Dictionary<string, IEnumerable<string>> headers = new Dictionary<string, IEnumerable<string>>();
-            headers["Content-Type"] = new List<string> { "application/json" };
-            headers["Accept"] = new List<string> { "application/xml" };
-            LogiAccountDataDTO accountData = new LogiAccountDataDTO
-            {
-                Name = userDetail.Name,
-                Id = Guid.NewGuid(),
-                AccountType = LogiConstants.DEFAULT_ACCOUNT_TYPE,
-                SeatKind = LogiSeatKindDTO.PowerUser,
-                Password = Membership.GeneratePassword(25, 10),
-                DisplayName = userDetail.DisplayName,
-                EmailAddress = userDetail.EmailAddress,
-                CustomAttributes = customAttributesList
-            };
-            string url = "https://logidevng.certent.com/managed/";
-
             var svc = CreateServiceInstance(_logiAPICallHelper);
-
-            _logiAPICallHelper.GetAuthHeader(sessionId).Returns(headers);
-            _logiAPICallHelper.GetAppBaseUrl().Returns(url);
+            _logiAPICallHelper.GetAuthHeader(_sessionId).Returns(_headers);
+            _logiAPICallHelper.GetAppBaseUrl().Returns(_url);
             _logiAPICallHelper.PostAsync<string, LogiAccountDataDTO>(
                 Arg.Any<string>(),
                 LOGI_ACCOUNT_NAME_ROUTE,
@@ -181,23 +129,21 @@ namespace EM.Tests.LogiServiceTests
                .Returns(new LogiAPIResponseDTO<LogiAccountDataDTO>
                {
                    IsSuccess = true,
-                   Result = accountData
+                   Result = _accountData
                });
 
-            //Act
-            var result = await svc.GetAccountByName(userDetail.Name, sessionId);
+            // Act
+            var result = await svc.GetAccountByName(_userDetail.Name, _sessionId);
 
-            //Act
+            // Assert
             Assert.NotNull(result);
             Assert.True(result.IsSuccess);
-            Assert.Equal(accountData, result.Result);
-
+            Assert.Equal(_accountData, result.Result);
         }
 
         private static LogiApiAccountService CreateServiceInstance(ILogiAPICallHelper logiAPICallHelper)
         {
             return new LogiApiAccountService(logiAPICallHelper);
-
         }
     }
 }
