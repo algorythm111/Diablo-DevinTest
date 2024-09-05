@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Logi;
 using EM.BusinessLogic.Services.Logi;
 using EM.DTO.Logi;
+using EM.Entities.Results;
 using EM.LogiServices.Group.Interfaces;
 using EM.Tests.Fixtures;
 using FluentAssertions;
@@ -176,11 +177,11 @@ namespace EM.Tests.LogiSymphonyServiceTest
             Assert.True(result.IsSuccess);
         }
 
-        [Fact(Skip ="Invalid Test")]
+        [Fact]
         public async Task SyncRoleToGroupAsync_Test()
         {
             //Arrange.
-            var cancellationToken = CancellationToken.None;
+            var cancellationToken = Arg.Any<CancellationToken>();
 
             //Mock.
             _logiGroupRepo.GetAllActiveStandardRoleAsync(cancellationToken)
@@ -209,20 +210,23 @@ namespace EM.Tests.LogiSymphonyServiceTest
                     }
                 });
 
-            _logiApiGroupService.CreateGroup(new LogiGroupDataPostDTO { Name = "Mock_Role" })
-                .Returns(new LogiAPIResponseDTO<LogiGroupDataPostDTO>
-                {
-                    Result = new LogiGroupDataPostDTO
-                    {
-                        Id = Guid.NewGuid()
-                    }
-                });
+            _logiApiGroupService.CreateGroup(Arg.Any<LogiGroupDataPostDTO>())
+                 .Returns(new LogiAPIResponseDTO<LogiGroupDataPostDTO>
+                 {
+                     Result = new LogiGroupDataPostDTO
+                     {
+                         Id = Guid.NewGuid()
+                     }
+                 });
 
-            _logiApiGroupService.DeleteGroup(Guid.NewGuid().ToString())
+            _logiApiGroupService.DeleteGroup(Arg.Any<string>())
                .Returns(new LogiAPIResponseDTO<HttpResponseMessage>
                {
                    IsSuccess = true
                });
+
+            _logiGroupRepo.SaveLogiGroupsAsync(Arg.Any<IEnumerable<LogiGroupDbOperation>>(), Arg.Any<int>(), cancellationToken)
+                .Returns(new SaveResult());
 
             // Act
             var subjectUnderTest = CreateSubjectUnderTest(_logiApiGroupService, _logiGroupRepo);
