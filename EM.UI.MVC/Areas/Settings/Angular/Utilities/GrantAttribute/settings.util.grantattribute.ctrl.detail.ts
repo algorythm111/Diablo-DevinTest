@@ -43,7 +43,7 @@ namespace settings.utilities {
         safeForReadOnly: boolean;
         gridOptions = {
             columnDefs: [
-                { field: 'value', displayName: 'Value', enableColumnMenu: true, enableCellEdit: false }
+                { field: 'value', displayName: 'VALUES', enableColumnMenu: true, enableCellEdit: false }
             ],
             data: []
         }
@@ -116,10 +116,13 @@ namespace settings.utilities {
         private loadData(grantAttributeId) {
             this.utilitiesMainService.isInitialized.intialized = false;
             const getGrantAttributePromise = this.grantAttributeSvc.getGrantAttributeById(grantAttributeId);
-
             getGrantAttributePromise.then(result => {
                 this.grantAttribute = result;
-                this.gridOptions.data = this.grantAttribute.listOfValues;
+                this.previousDataTypeId = result.dataTypeId;
+                if (result.dataTypeId == GrantAttributeDataTypeEnum.Number)
+                    this.gridOptions.data = this.grantAttribute.listOfValues.sort((a, b) => parseInt(a.value) - parseInt(b.value));
+                else
+                    this.gridOptions.data = this.grantAttribute.listOfValues;
             });
             getGrantAttributePromise.catch((err) => {
                 this.uiAlertsService.danger(err);
@@ -142,7 +145,7 @@ namespace settings.utilities {
 
 
         changeDatatype = () => {
-            if (this.grantAttribute.listOfValues.length > 0) {
+            if (this.grantAttribute.listOfValues.length > 0 || this.deleteListOfValues.length > 0) {
                 this.grantAttribute.dataTypeId = this.previousDataTypeId;
                 this.uiAlertsService.danger("Can not change Data type. Please clear list of values to change Data type.");
                 return;
@@ -204,6 +207,7 @@ namespace settings.utilities {
                     deletedListOfValues: this.deleteListOfValues
                 };
                 savePromise = this.grantAttributeSvc.updateGrantAttribute(this.grantAttributeUpdate);
+                this.deleteListOfValues = [];
             }
             return savePromise;
         }
@@ -220,19 +224,18 @@ namespace settings.utilities {
         }
 
         private delete() {
-            const grantAttribute = this.grantAttribute;
-
-            this.$confirm({ text: `Delete Grant Attribute : ${grantAttribute.name} ?`, ok: 'Yes', cancel: 'No' }, { size: 'sm' }).then(() => {
+            this.$confirm({ text: `Delete Grant Attribute : ${this.grantAttribute.name} ?`, ok: 'Yes', cancel: 'No' }, { size: 'sm' }).then(() => {
                 this.uiAlertsService.clearAlerts();
                 this.uiAlertsService.createSavingAlert();
-                let deletePromise = this.grantAttributeSvc.deleteGrantAttribute(this.grantAttributeId);
+                const deletePromise = this.grantAttributeSvc.deleteGrantAttribute(this.grantAttributeId);
                 deletePromise.then((result) => {
                     if (result.successful) {
-                        this.uiAlertsService.success(`Grant Attribute deleted: ${grantAttribute.name}`);
+                        this.uiAlertsService.success(`Grant Attribute deleted: ${this.grantAttribute.name}`);
                         this.$state.go("GrantAttribute", {}, { reload: true });
                     }
                 }).catch((err) => {
-                    this.uiAlertsService.danger(err);
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createErrorAlert(err);
                 });
             });
         }
