@@ -28,7 +28,7 @@ namespace EM.BusinessLogic.Services.Logi
         private const string UPDATE_USER_MAPPING_MESSAGE = "Update account in EM database";
         private const string CREATE_LOGI_LOGIN_TOKEN_MESSAGE = "Logging to Logi Symphony...";
         private const string CREATE_LOGI_USER_SESSION_MESSAGE = "Create Logi Symphony user session.";
-        private const string ROLE_GROUP_NAME_INITIAL = "ROLE_";
+        private const string ROLE_GROUP_NAME_INITIAL = "Role_";
         public LogiAccountService(
             ILogi.ILogiUserRepository logiUserRepository,
             ILogiApiAccountService accountService,
@@ -171,14 +171,16 @@ namespace EM.BusinessLogic.Services.Logi
             var loggedInRoleGroupId = await _logiUserRepository.GetLogiGroupId(account.RoleId, account.SecurityLevel);
             if (loggedInRoleGroupId == Guid.Empty)
                 return false;
+            var groupOptions = userGroups.Result.Where(x => x.MemberInfo.DisplayName.Contains(ROLE_GROUP_NAME_INITIAL))
+                                          .Select(x => x.Id).ToArray();
             var modifyGroupOptions = new LogiModifyGroupOptionsDTO()
             {
-                AccountIds = userGroups.Result.Where(x => x.MemberInfo.DisplayName.Contains(ROLE_GROUP_NAME_INITIAL))
-                                          .Select(x => x.Id).ToArray()
+                AccountIds = groupOptions,
+                GroupIds = groupOptions
             };
             var alreadyAdded = false;
             //If Role changed from Logged in Role then Delete from role groups
-            if (modifyGroupOptions.AccountIds.Count() > 1)
+            if (modifyGroupOptions.AccountIds.Count() > 0)
             {
                 if (modifyGroupOptions.AccountIds.Contains(loggedInRoleGroupId)
                     && modifyGroupOptions.AccountIds.Count() == 1)
