@@ -98,7 +98,7 @@ namespace EM.Services.Controllers
         public async Task<HttpResponseMessage> DeleteGrantAttributesAsync(decimal Id)
         {
             var result = await _grantAttributeService.DeleteGrantAttributeAsync(Id, SessionVars.CompanyID);
-            return Request.CreateResponse(result);
+            return CreateResponseFromResult(result);
         }
 
         /// <summary>
