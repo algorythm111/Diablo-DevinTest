@@ -1102,6 +1102,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToGrantAttributeDataTypeDtoProfile());
                 config.AddProfile(new ToGrantAttributeListValueDtoProfile());
                 config.AddProfile(new ToGrantAttributeMappingDTOProfile());
+                config.AddProfile(new ToGrantAttributeAutoComplete());
 
                 // Merge
                 config.AddProfile(new ToTagGroupEnumDTOProfile());

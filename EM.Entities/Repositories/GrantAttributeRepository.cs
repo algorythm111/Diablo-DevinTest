@@ -309,6 +309,44 @@ namespace EM.Entities.Repositories
             return new SaveResult(recordsChanged);
         }
 
+        /// <inheritdoc cref="IGrantAttributeRepository.GetGrantAttributeForAutocomplete"/>
+        [Transaction]
+        public async Task<IList<GrantAttributeAutoCompleteResult>> GetGrantAttributeForAutocomplete(int companyId)
+        {
+            var res = await context.EMS_GRANT_ATTRIBUTE_OPTION_GRANT
+                     .AsExpandable()
+                     .Where(x => x.CompanyId == companyId)
+                     .Select(x => new
+                     {
+                         AttributeId = x.GrantAttributeId,
+                         AttributeName = x.EMS_GRANT_ATTRIBUTE.AttributeName,
+                         AttributeValue = x.GrantAttributeValue,
+                         Disable = x.EMS_GRANT_ATTRIBUTE.Disable
+                     }).Union(context.EMS_GRANT_ATTRIBUTE_RS_AWARD
+                     .AsExpandable()
+                     .Where(x => x.CompanyId == companyId)
+                     .Select(x => new
+                     {
+                         AttributeId = x.GrantAttributeId,
+                         AttributeName = x.EMS_GRANT_ATTRIBUTE.AttributeName,
+                         AttributeValue = x.GrantAttributeValue,
+                         Disable = x.EMS_GRANT_ATTRIBUTE.Disable
+                     }))
+                     .ToListAsync();
+
+            var result = res.GroupBy(p => p.AttributeName).Select(grp => new GrantAttributeAutoCompleteResult
+            {
+                Name = grp.Key,
+                AttributeId = grp.Select(x => x.AttributeId).FirstOrDefault(),
+                AttributeValues = grp.Where(x => x.Disable.ToUpper() == "N")
+                                     .Select(x => x.AttributeValue)
+                                     .Distinct()
+                                     .ToList()
+            }).ToList();
+
+            return result;
+        }
+
         [Trace]
         private static EMS_GRANT_ATTRIBUTE CreateNewEntity(int userId, int companyId,
             GrantAttributeToCreate newGrantAttribute)
