@@ -315,7 +315,7 @@ namespace EM.Entities.Repositories
         {
             var res = await context.EMS_GRANT_ATTRIBUTE_OPTION_GRANT
                      .AsExpandable()
-                     .Where(x => x.CompanyId == companyId)
+                     .Where(x => x.CompanyId == companyId && x.EMS_GRANT_ATTRIBUTE.GrantAttributeDataTypeId != (byte)GrantAttributeDataType.Date)
                      .Select(x => new
                      {
                          AttributeId = x.GrantAttributeId,
@@ -324,7 +324,7 @@ namespace EM.Entities.Repositories
                          Disable = x.EMS_GRANT_ATTRIBUTE.Disable
                      }).Union(context.EMS_GRANT_ATTRIBUTE_RS_AWARD
                      .AsExpandable()
-                     .Where(x => x.CompanyId == companyId)
+                     .Where(x => x.CompanyId == companyId && x.EMS_GRANT_ATTRIBUTE.GrantAttributeDataTypeId != (byte)GrantAttributeDataType.Date)
                      .Select(x => new
                      {
                          AttributeId = x.GrantAttributeId,
