@@ -35,6 +35,7 @@ using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Helpers;
 using EM.Entities.Repositories;
 using EM.Entities.Repositories.Infrastructure;
+using EM.Entities.Repositories.Logi;
 using EM.Entities.Repositories.Validation;
 using EM.Imports.Common.DataAccess;
 using EM.Imports.Common.DataAccess.Interfaces;
@@ -54,6 +55,8 @@ using EM.Imports.UploadDocuments.DataAccess;
 using EM.Imports.UploadDocuments.DataAccess.Interfaces;
 using EM.Imports.UploadDocuments.Services;
 using EM.Imports.UploadDocuments.Services.Interfaces;
+using EM.LogiServices.Account.Interfaces;
+using EM.LogiServices.Account.Services;
 using EM.LogiServices.Common;
 using EM.LogiServices.Group.Interfaces;
 using EM.LogiServices.Group.Services;
@@ -225,6 +228,9 @@ namespace EM.Tests
         public ILogiGroupService LogiGroupService => _scope.ServiceProvider.GetService<ILogiGroupService>();
         public ILogiApiGroupService LogiGroupPostService => _scope.ServiceProvider.GetService<ILogiApiGroupService>();
         public ILogiAPICallHelper LogiAPICallHelper => _scope.ServiceProvider.GetService<ILogiAPICallHelper>();
+        public ILogiAccountService LogiAccountService => _scope.ServiceProvider.GetService<ILogiAccountService>();
+        public ILogiUserRepository LogiUserRepository => _scope.ServiceProvider.GetService<ILogiUserRepository>();
+        public ILogiApiSessionService LogiApiSessionService => _scope.ServiceProvider.GetService<ILogiApiSessionService>();
         #endregion
 
         public SessionScaffolder SessionScaffolder { get; private set; }
@@ -501,6 +507,9 @@ namespace EM.Tests
             collection.AddScoped<ILogiGroupService, LogiGroupService>();
             collection.AddScoped<ILogiApiGroupService, LogiApiGroupService>();
             collection.AddHttpClient<ILogiAPICallHelper, LogiAPICallHelper>();
+            collection.AddScoped<ILogiAccountService, LogiAccountService>();
+            collection.AddScoped<ILogiUserRepository, LogiUserRepository>();
+            collection.AddScoped<ILogiApiSessionService, LogiApiSessionService>();
             #endregion
 
             //Add .Net Core Style Configuration
