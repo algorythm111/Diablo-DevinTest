@@ -1024,12 +1024,12 @@
             return getAllLogiReportPromise;
         };
 
-        me.getVDDTrustedAccessToken = function () {
-            let getVDDTrustedAccessTokenPromise = me.gateway.getVDDTrustedAccessToken();
+        me.getVddTrustedAccessToken = function () {
+            let getVddTrustedAccessTokenPromise = me.gateway.getVddTrustedAccessToken();
 
-            getVDDTrustedAccessTokenPromise.then(function (response) {
+            getVddTrustedAccessTokenPromise.then(function (response) {
             });
-            return getVDDTrustedAccessTokenPromise;
+            return getVddTrustedAccessTokenPromise;
         };
 
         me.getLogiReportCategorization = function () {

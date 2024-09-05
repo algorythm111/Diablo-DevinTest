@@ -88,14 +88,14 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("trustedAccessToken")]
         [ResponseType(typeof(string))]
-        [SkipURLCheck] // report code is string and will break route lookup. protection is done in repo       
+        [SkipURLCheck]      
         [Transaction(Web = true)]
-        public HttpResponseMessage GetVDDTrustedAccessToken()
+        public HttpResponseMessage GetVddTrustedAccessToken()
         {
-            LogiVDDTokenDTO response = GetLogiVDDLogonToken();
+            LogiVddTokenDTO response = GetLogiVddLogonToken();
             response.SessionId = SessionVars.SUID;
             response.CompanyId = SessionVars.CompanyID;
-            response.LogiVDDUrl = ConfigurationManager.AppSettings.Get("LogiBaseUrl") + "/discovery/";
+            response.LogiVddUrl = ConfigurationManager.AppSettings.Get("LogiBaseUrl") + "/discovery/";
 
             return Request.CreateResponse(response);
         }
@@ -108,13 +108,13 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]
         [Route("logiReportCategorization")]
-        [ResponseType(typeof(MetaData<List<ReportCatagoryDTO>>))]
+        [ResponseType(typeof(MetaData<List<ReportCategoryDTO>>))]
         [Transaction(Web = true)]
         [AllowAnonymous]
         public HttpResponseMessage getLogiReportCategorization()
         {
             var categories = _logiReportRepository.GetLogiCategorizationOptions();
-            var dtos = Mapper.Map<List<ReportCatagoryDTO>>(categories);
+            var dtos = Mapper.Map<List<ReportCategoryDTO>>(categories);
             var response = Request.CreateResponseMessage(dtos);
             return response;
         }
@@ -190,13 +190,12 @@ namespace EM.Services.Controllers
         /// This function calls Logi Visual Data Discovery API with credential to get Logon Token so that Composer can be loaded directly.
         /// </summary>
         /// <returns></returns>
-        private LogiVDDTokenDTO GetLogiVDDLogonToken()
+        private LogiVddTokenDTO GetLogiVddLogonToken()
         {
             var logOnOptions =
                 new
                 {
-                    //Note: These values were removed from constant file as per review comment.
-                    //Also these are hard coded for short period of time since these will be actually coming from Logi VDD Trusted access token Api.
+                    // these are hard coded for short period of time since these will be actually coming from Logi VDD Trusted access token Api.
                     username = "akhilketha.admin",
                     account = "Visual Data Discovery"
                 };
@@ -240,7 +239,7 @@ namespace EM.Services.Controllers
             Dictionary<string, object> responseData =
                 (Dictionary<string, object>)javaScriptSerializer.Deserialize(responseString, typeof(object));
 
-            return new LogiVDDTokenDTO() { TrustedAccessToken = responseData["access_token"].ToString(), ExpiringIn = responseData["expires_in"].ToInt() };
+            return new LogiVddTokenDTO() { TrustedAccessToken = responseData["access_token"].ToString(), ExpiringIn = responseData["expires_in"].ToInt() };
 
         }
 

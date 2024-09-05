@@ -13,8 +13,8 @@
         const getEmbedManagerPromise = window.initComposerEmbedManager({
             getToken: function () {
                 // transform for the embed syntax
-                return reportSvc.getVDDTrustedAccessToken().then((result) => { // getToken function uses the Trusted Access API
-                    url = result.logiVDDUrl;
+                return reportSvc.getVddTrustedAccessToken().then((result) => { // getToken function uses the Trusted Access API
+                    url = result.logiVddUrl;
                     return {
                         access_token: result.trustedAccessToken,
                         expires_in: result.expiringIn,

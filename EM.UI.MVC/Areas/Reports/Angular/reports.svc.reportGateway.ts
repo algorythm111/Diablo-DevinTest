@@ -141,9 +141,9 @@
             return getAllLogiReportsResource.query().$promise;
         };
 
-        me.getVDDTrustedAccessToken = function () {
-            let getVDDTrustedAccessToken = gatewaySvc.createResource("/EM/api/reports/logi/trustedAccessToken", null, false);
-            return getVDDTrustedAccessToken.query().$promise;
+        me.getVddTrustedAccessToken = function () {
+            let getVddTrustedAccessToken = gatewaySvc.createResource("/EM/api/reports/logi/trustedAccessToken", null, false);
+            return getVddTrustedAccessToken.query().$promise;
         };
 
         me.getLogiReportCategorization = function () {

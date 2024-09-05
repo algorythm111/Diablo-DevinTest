@@ -4,8 +4,8 @@ namespace EM.BusinessLogic.Reports
 {
     public class ReportCategory
     {
-        public int CatagoryId { get; set; }
-        public string CatagoryName { get; set; }
-        public List<ReportSubcategory> reportSubcategories { get; set; }
+        public int CategoryId { get; set; }
+        public string CategoryName { get; set; }
+        public List<ReportSubcategory> ReportSubcategories { get; set; }
     }
 }

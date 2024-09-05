@@ -20,8 +20,8 @@
                 const getEmbedManagerPromise = window.initComposerEmbedManager({
                     getToken: function () {
                         // transform for the embed syntax
-                        return reportSvc.getVDDTrustedAccessToken().then((result) => { // getToken function uses the Trusted Access API
-                            url = result.logiVDDUrl;
+                        return reportSvc.getVddTrustedAccessToken().then((result) => { // getToken function uses the Trusted Access API
+                            url = result.logiVddUrl;
                             return {
                                 access_token: result.trustedAccessToken,
                                 expires_in: result.expiringIn,
@@ -65,8 +65,8 @@
         reportSvc.getLogiReportCategorization().then(function (response) {
             
             let categories : KeyValuePair<number, string>[] = response.data.map(item => ({
-                key: item.catagoryId,
-                value: item.catagoryName
+                key: item.categoryId,
+                value: item.categoryName
             }));
 
             dataSource = response.data;
@@ -82,7 +82,7 @@
             console.log(ctrl.selectedCategory);
             if (dropdown == 'category') {
                 dataSource.forEach(item => {
-                    if (item.catagoryId == ctrl.selectedCategory.key) {
+                    if (item.categoryId == ctrl.selectedCategory.key) {
                         ctrl.subCategoryDataSource = item.reportSubcategories;
                         ctrl.selectedSubCategory = null;
                     }

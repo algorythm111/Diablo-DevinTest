@@ -117,9 +117,9 @@ namespace EM.Entities.Repositories
             categories = context.LOGI_EMS_REPORT_CATEGORY
                 .Select(cat => new ReportCategory
                 {
-                    CatagoryId = (int)cat.CATEGORYID,
-                    CatagoryName = cat.CATEGORYNAME,
-                    reportSubcategories = context.LOGI_EMS_REPORT_SUBCATEGORY
+                    CategoryId = (int)cat.CATEGORYID,
+                    CategoryName = cat.CATEGORYNAME,
+                    ReportSubcategories = context.LOGI_EMS_REPORT_SUBCATEGORY
                     .Where(sub => sub.CATEGORYID == cat.CATEGORYID)
                     .Select(sub => new ReportSubcategory
                     {

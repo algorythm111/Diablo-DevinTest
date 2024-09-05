@@ -16,7 +16,7 @@ namespace EM.Services.Mappings.ToDTO.Reports
         [Trace]
         protected override void Configure()
         {
-            Mapper.CreateMap<ReportCategory, ReportCatagoryDTO>();
+            Mapper.CreateMap<ReportCategory, ReportCategoryDTO>();
         }
     }
 }
