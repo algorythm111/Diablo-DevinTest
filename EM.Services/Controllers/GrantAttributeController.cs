@@ -168,8 +168,7 @@ namespace EM.Services.Controllers
         {
             var grantAttribute = await _grantAttributeService.GetGrantAttributeForAutocomplete(SessionVars.CompanyID);
             var result = Mapper.Map<IList<GrantAttributeAutocompleteDto>>(grantAttribute);
-            var res = Request.CreateResponseMessage(result);
-            return res;
+            return Request.CreateResponseMessage(result);
         }
 
         /// <summary>

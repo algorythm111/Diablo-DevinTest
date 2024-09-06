@@ -314,23 +314,21 @@ namespace EM.Entities.Repositories
         public async Task<IList<GrantAttributeAutoCompleteResult>> GetGrantAttributeForAutocomplete(int companyId)
         {
             var res = await context.EMS_GRANT_ATTRIBUTE_OPTION_GRANT
-                     .AsExpandable()
-                     .Where(x => x.CompanyId == companyId && x.EMS_GRANT_ATTRIBUTE.GrantAttributeDataTypeId != (byte)GrantAttributeDataType.Date)
+                     .Where(x => x.CompanyId == companyId && x.EMS_GRANT_ATTRIBUTE.Disable.ToUpper() == "N" 
+                     && x.EMS_GRANT_ATTRIBUTE.GrantAttributeDataTypeId != (byte)GrantAttributeDataType.Date)
                      .Select(x => new
                      {
                          AttributeId = x.GrantAttributeId,
                          AttributeName = x.EMS_GRANT_ATTRIBUTE.AttributeName,
                          AttributeValue = x.GrantAttributeValue,
-                         Disable = x.EMS_GRANT_ATTRIBUTE.Disable
                      }).Union(context.EMS_GRANT_ATTRIBUTE_RS_AWARD
-                     .AsExpandable()
-                     .Where(x => x.CompanyId == companyId && x.EMS_GRANT_ATTRIBUTE.GrantAttributeDataTypeId != (byte)GrantAttributeDataType.Date)
+                     .Where(x => x.CompanyId == companyId && x.EMS_GRANT_ATTRIBUTE.Disable.ToUpper() == "N" 
+                     && x.EMS_GRANT_ATTRIBUTE.GrantAttributeDataTypeId != (byte)GrantAttributeDataType.Date)
                      .Select(x => new
                      {
                          AttributeId = x.GrantAttributeId,
                          AttributeName = x.EMS_GRANT_ATTRIBUTE.AttributeName,
                          AttributeValue = x.GrantAttributeValue,
-                         Disable = x.EMS_GRANT_ATTRIBUTE.Disable
                      }))
                      .ToListAsync();
 
@@ -338,8 +336,7 @@ namespace EM.Entities.Repositories
             {
                 Name = grp.Key,
                 AttributeId = grp.Select(x => x.AttributeId).FirstOrDefault(),
-                AttributeValues = grp.Where(x => x.Disable.ToUpper() == "N")
-                                     .Select(x => x.AttributeValue)
+                AttributeValues = grp.Select(x => x.AttributeValue)
                                      .Distinct()
                                      .ToList()
             }).ToList();
