@@ -5,6 +5,7 @@ using EM.DTO.Reports;
 using EM.Services.Attributes;
 using EM.Services.Controllers.LogiApiControllers;
 using EM.Services.Helpers;
+using EM.Utilities.Extensions;
 using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
@@ -12,6 +13,7 @@ using System.Configuration;
 using System.IO;
 using System.Net;
 using System.Net.Http;
+using System.Text;
 using System.Web.Http;
 using System.Web.Http.Description;
 using System.Web.Script.Serialization;
@@ -35,28 +37,6 @@ namespace EM.Services.Controllers
         public LogiReportController(ILogiReportRepository logiReportRepository)
         {
             _logiReportRepository = logiReportRepository;
-        }
-
-        /// <summary>
-        /// Get details for Customize Logi report
-        /// </summary>
-        /// <returns></returns>
-        /// <response code="200">OK</response>
-        [HttpPost]
-        [Route("customize")]
-        [ResponseType(typeof(string))]
-        [SkipURLCheck]
-        [Transaction(Web = true)]
-        public HttpResponseMessage GetCustomizeLogiReport()
-        {
-            LogiReportDTO response = new LogiReportDTO();
-            response.SessionId = SessionVars.SUID;
-            response.CompanyId = SessionVars.CompanyID;
-            response.LogiLogonTokenId = GetLogiDundasLogonToken();
-            response.LogiReportId = null;
-            response.LogiBaseUrl = ConfigurationManager.AppSettings.Get("LogiBaseUrl");
-
-            return Request.CreateResponse(response);
         }
 
         /// <summary>
@@ -96,6 +76,45 @@ namespace EM.Services.Controllers
         {
             var reports = _logiReportRepository.GetAllLogiReports(SessionVars.CompanyID,SessionVars.RoleID,SessionVars.UserID);
             var dtos = Mapper.Map<List<LogiReportDTO>>(reports);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        ///<summary>
+        /// Get Trusted Access Token for Composer Embedding
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        [HttpGet]
+        [Route("trustedAccessToken")]
+        [ResponseType(typeof(string))]
+        [SkipURLCheck]      
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetVddTrustedAccessToken()
+        {
+            LogiVddTokenDTO response = GetLogiVddLogonToken();
+            response.SessionId = SessionVars.SUID;
+            response.CompanyId = SessionVars.CompanyID;
+            response.LogiVddUrl = ConfigurationManager.AppSettings.Get("LogiBaseUrl") + "/discovery/";
+
+            return Request.CreateResponse(response);
+        }
+
+        /// <summary>
+        /// Gets a list of all available Logi reports
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("logiReportCategoySubCategory")]
+        [ResponseType(typeof(MetaData<List<ReportCategoryDTO>>))]
+        [Transaction(Web = true)]
+        [AllowAnonymous]
+        public HttpResponseMessage GetLogiReportCatSubCat()
+        {
+            var categories = _logiReportRepository.GetLogiReportCatSubCat();
+            var dtos = Mapper.Map<List<ReportCategoryDTO>>(categories);
             var response = Request.CreateResponseMessage(dtos);
             return response;
         }
@@ -166,5 +185,63 @@ namespace EM.Services.Controllers
             Guid logOnToken = new Guid(responseData["logOnToken"].ToString());
             return logOnToken.ToString();
         }
+
+        /// <summary>
+        /// This function calls Logi Visual Data Discovery API with credential to get Logon Token so that Composer can be loaded directly.
+        /// </summary>
+        /// <returns></returns>
+        private LogiVddTokenDTO GetLogiVddLogonToken()
+        {
+            var logOnOptions =
+                new
+                {
+                    // these are hard coded for short period of time since these will be actually coming from Logi VDD Trusted access token Api.
+                    username = "akhilketha.admin",
+                    account = "Visual Data Discovery"
+                };
+            // Create the REST logon endpoint URI.
+            UriBuilder uriBuilder = new UriBuilder(ConfigurationManager.AppSettings.Get("LogiBaseUrl") + "/discovery/");
+            uriBuilder.Path = uriBuilder.Path.TrimEnd('/') + "/api/trusted-access/pull/tokens";
+            Uri logonEndpoint = uriBuilder.Uri;
+
+            // Create string used in request body.
+            JavaScriptSerializer javaScriptSerializer = new JavaScriptSerializer();
+            string logOnTokenOptionsAsString =
+                javaScriptSerializer.Serialize(logOnOptions);
+
+            // Create the HttpWebRequest.
+            HttpWebRequest request = (HttpWebRequest)WebRequest.Create(logonEndpoint);
+            byte[] bytes = Encoding.UTF8.GetBytes(ConfigurationManager.AppSettings.Get("LogiDiscoveryClientId") + ":" + ConfigurationManager.AppSettings.Get("LogiDiscoveryClientSecret"));
+            string encryptedCredentials = Convert.ToBase64String(bytes);
+            request.Method = "POST";
+            request.Headers.Add("Authorization", "Basic " + encryptedCredentials);
+            request.ContentType = "application/vnd.composer.v3+json";
+            request.ContentLength = logOnTokenOptionsAsString.Length;
+
+            // Write the request body to the stream.
+            using (StreamWriter requestWriter = new StreamWriter(request.GetRequestStream(), System.Text.Encoding.ASCII))
+            {
+                requestWriter.Write(logOnTokenOptionsAsString);
+            }
+
+            // Send the request and get the response.
+            string responseString;
+            using (WebResponse webResponse = request.GetResponse())
+            {
+                Stream webStream = webResponse.GetResponseStream();
+                using (StreamReader responseReader = new StreamReader(webStream))
+                {
+                    responseString = responseReader.ReadToEnd();
+                }
+            }
+
+            // Process the response.
+            Dictionary<string, object> responseData =
+                (Dictionary<string, object>)javaScriptSerializer.Deserialize(responseString, typeof(object));
+
+            return new LogiVddTokenDTO() { TrustedAccessToken = responseData["access_token"].ToString(), ExpiringIn = responseData["expires_in"].ToInt() };
+
+        }
+
     }
 }

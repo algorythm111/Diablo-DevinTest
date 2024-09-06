@@ -55,6 +55,16 @@
         me.formFilterObj = initFormFilterObj();
 
         me.showParametersOnReports = false;
+
+        me.validationContext = {};
+        me.validationContext.persistTabErrors = false;
+        me.validationContext.activeForm = "CreateSource";
+        me.validationContext.sourceForm = true;
+
+        me.validationContext.isValid = function () {
+            return me.validationContext.sourceForm;
+        }
+
         var resetReport = function () {
             me.report = {};
             me.report.frequency = "";
@@ -999,13 +1009,6 @@
             };
         }
 
-        me.getCustomizeLogiReport = function () {
-            let getCustomizeLogiReport = me.gateway.getCustomizeLogiReport();
-            getCustomizeLogiReport.then(function (response) {
-            });
-            return getCustomizeLogiReport;
-        };
-
         me.getGenerateLogiReport = function () {
             let getGenerateLogiReport = me.gateway.getGenerateLogiReport();
             getGenerateLogiReport.then(function (response) {
@@ -1019,6 +1022,22 @@
                 console.log(response);
             });
             return getAllLogiReportPromise;
+        };
+
+        me.getVddTrustedAccessToken = function () {
+            let getVddTrustedAccessTokenPromise = me.gateway.getVddTrustedAccessToken();
+
+            getVddTrustedAccessTokenPromise.then(function (response) {
+            });
+            return getVddTrustedAccessTokenPromise;
+        };
+
+        me.getLogiReportCatSubCat = function () {
+            let getLogiReportCatSubCatPromise = me.gateway.getLogiReportCatSubCat();
+            getLogiReportCatSubCatPromise.then(function (response) {
+                console.log(response);
+            });
+            return getLogiReportCatSubCatPromise;
         };
     }
 

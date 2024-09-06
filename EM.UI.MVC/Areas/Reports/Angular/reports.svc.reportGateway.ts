@@ -130,12 +130,6 @@
             return deleteReport.query().$promise;
         };
 
-        me.getCustomizeLogiReport = function () {
-            let getCustomizeLogiReport = gatewaySvc
-                .createResourceWithParams("/EM/api/reports/logi/customize", null, false);
-            return getCustomizeLogiReport.set().$promise;
-        };
-
         me.getGenerateLogiReport = function () {
             let getGenerateLogiReport = gatewaySvc
                 .createResourceWithParams("/EM/api/reports/logi/generate", null, false);
@@ -146,7 +140,16 @@
             let getAllLogiReportsResource = gatewaySvc.createResource("/EM/api/reports/logi/allLogiReports");
             return getAllLogiReportsResource.query().$promise;
         };
-        
-    }
 
+        me.getVddTrustedAccessToken = function () {
+            let getVddTrustedAccessToken = gatewaySvc.createResource("/EM/api/reports/logi/trustedAccessToken", null, false);
+            return getVddTrustedAccessToken.query().$promise;
+        };
+
+        me.getLogiReportCatSubCat = function () {
+            let getLogiReportCatSubCatResource = gatewaySvc.createResource("/EM/api/reports/logi/logiReportCategoySubCategory");
+            return getLogiReportCatSubCatResource.query().$promise;
+        };
+
+    }
 })();

@@ -22,5 +22,11 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="userId"></param>
         /// <returns></returns>
         List<LogiReport> GetFavoriteReports(int companyId, int roleId, int userId);
+
+        /// <summary>
+        /// Gets the List of Catagory and subcatagories
+        /// </summary>
+        /// <returns></returns>
+        List<ReportCategory> GetLogiReportCatSubCat();
     }
 }
