@@ -1,4 +1,5 @@
-﻿using EM.DTO.Logi;
+﻿using EM.BusinessLogic.TokenStore;
+using EM.DTO.Logi;
 using EM.Identity;
 using EM.LogiServices.Common;
 using EM.LogiServices.Group.Services;
@@ -24,12 +25,20 @@ namespace EM.Tests.LogiAPIControllerTests
         private readonly ILogiAPICallHelper _logiAPICallHelper;
         private readonly IMemoryCache _memoryCache;
         private readonly string _key = "EF629118A2DE549FB390680E26D85AFA";
-
+        private string token;
+        private Dictionary<string, IEnumerable<string>> headers;
+        private const string ISVALIDSESSION_ROUTE = "Session/IsValid/";
+        private const string KEEPALIVE_ROUTE = "Session/KeepAlive/";
+        private const string GETSESSION_ROUTE = "Session/GetSession/";
+        private const string DELETESESSION_ROUTE = "Session/Current/";
 
         public LogiAPIUserSessionManagementTests()
         {
             AutomapperFixture.Initialize();
             _logiAPICallHelper = Substitute.For<ILogiAPICallHelper>();
+            token = Guid.NewGuid().ToString();
+            headers = new Dictionary<string, IEnumerable<string>>();
+            headers[LogiConstants.AUTHORIZATION] = new string[] { $"{LogiConstants.BEARER} {token}" };
         }
 
         private static LogiAPIUserSessionManagement CreateLogiUserSessionManagementInstance(IMemoryCache memoryCache, ILogiAPICallHelper logiAPICallHelper, string keyValue)
@@ -43,13 +52,8 @@ namespace EM.Tests.LogiAPIControllerTests
         public async Task DeleteUserSessionAsync_ShouldReturnSuccessResponse()
         {
             //Arrange
-            var resourcePath = "Session/Current/";
-            var token = Guid.NewGuid().ToString();
-            Dictionary<string, IEnumerable<string>> headers = new Dictionary<string, IEnumerable<string>>();
-            headers[LogiConstants.AUTHORIZATION] = new string[] { $"{LogiConstants.BEARER} {token}" };
-
             _logiAPICallHelper.GetAuthHeader(token).Returns(headers);
-            _logiAPICallHelper.GetAsync<bool>(resourcePath, headers).Returns(new LogiAPIResponseDTO<bool>()
+            _logiAPICallHelper.GetAsync<bool>(DELETESESSION_ROUTE, headers).Returns(new LogiAPIResponseDTO<bool>()
             {
                 IsSuccess = true,
                 Result = true
@@ -70,13 +74,8 @@ namespace EM.Tests.LogiAPIControllerTests
         public async Task DeleteUserSessionAsync_ShouldReturnFailureResponse()
         {
             //Arrange
-            var resourcePath = "Session/Current/";
-            var token = Guid.NewGuid().ToString();
-            Dictionary<string, IEnumerable<string>> headers = new Dictionary<string, IEnumerable<string>>();
-            headers[LogiConstants.AUTHORIZATION] = new string[] { $"{LogiConstants.BEARER} {token}" };
-
             _logiAPICallHelper.GetAuthHeader(token).Returns(headers);
-            _logiAPICallHelper.GetAsync<bool>(resourcePath, headers).Returns(new LogiAPIResponseDTO<bool>()
+            _logiAPICallHelper.GetAsync<bool>(DELETESESSION_ROUTE, headers).Returns(new LogiAPIResponseDTO<bool>()
             {
                 IsSuccess = false,
                 Result = false
@@ -98,7 +97,6 @@ namespace EM.Tests.LogiAPIControllerTests
         public async Task GetAdminSessionTokenAsync_Case1Test()
         {
             //Arrange
-            var token = Guid.NewGuid().ToString();
             _logiAPICallHelper.GetAdminLoginToken().Returns(token); 
             var memoryCache = new MemoryCache(new MemoryCacheOptions());
             var _logiUserManagementInstance = CreateLogiUserSessionManagementInstance(memoryCache, _logiAPICallHelper, _key);
@@ -116,7 +114,6 @@ namespace EM.Tests.LogiAPIControllerTests
         public async Task GetAdminSessionTokenAsync_Case2Test()
         {
             //Arrange
-            var token = Guid.NewGuid().ToString();
             _logiAPICallHelper.GetAdminLoginToken().Returns(token);
             var memoryCache = new MemoryCache(new MemoryCacheOptions());
 
@@ -137,16 +134,11 @@ namespace EM.Tests.LogiAPIControllerTests
         public async Task GetSessionDetailAsync_ShouldReturnSuccessResponse()
         { 
             //Arrange
-            var resourcePath = "Session/GetSession/";
-            var token = Guid.NewGuid().ToString();
-            Dictionary<string, IEnumerable<string>> headers = new Dictionary<string, IEnumerable<string>>();
-            headers[LogiConstants.AUTHORIZATION] = new string[] { $"{LogiConstants.BEARER} {token}" };
-
             var id = Guid.NewGuid().ToString();
             var name = "Test";
 
             _logiAPICallHelper.GetAuthHeader(token).Returns(headers);
-            _logiAPICallHelper.PostAsync<LogiGetSessionOptionsDTO, LogiSessionDataDTO>(Arg.Any<LogiGetSessionOptionsDTO>(), resourcePath, headers)
+            _logiAPICallHelper.PostAsync<LogiGetSessionOptionsDTO, LogiSessionDataDTO>(Arg.Any<LogiGetSessionOptionsDTO>(), GETSESSION_ROUTE, headers)
                 .Returns(new LogiAPIResponseDTO<LogiSessionDataDTO>()
                 {
                     IsSuccess = true,
@@ -173,13 +165,8 @@ namespace EM.Tests.LogiAPIControllerTests
         public async Task GetSessionDetailAsync_ShouldReturnFailureResponse()
         {
             //Arrange
-            var resourcePath = "Session/GetSession/";
-            var token = Guid.NewGuid().ToString();
-            Dictionary<string, IEnumerable<string>> headers = new Dictionary<string, IEnumerable<string>>();
-            headers[LogiConstants.AUTHORIZATION] = new string[] { $"{LogiConstants.BEARER} {token}" };
-
             _logiAPICallHelper.GetAuthHeader(token).Returns(headers);
-            _logiAPICallHelper.PostAsync<LogiGetSessionOptionsDTO, LogiSessionDataDTO>(Arg.Any<LogiGetSessionOptionsDTO>(), resourcePath, headers)
+            _logiAPICallHelper.PostAsync<LogiGetSessionOptionsDTO, LogiSessionDataDTO>(Arg.Any<LogiGetSessionOptionsDTO>(), GETSESSION_ROUTE, headers)
                 .Returns(new LogiAPIResponseDTO<LogiSessionDataDTO>()
                 {
                     IsSuccess = false,
@@ -199,13 +186,8 @@ namespace EM.Tests.LogiAPIControllerTests
         public async Task IsValidSessionAsync_ShouldReturnSuccessResponse()
         {
             //Arrange
-            var resourcePath = "Session/IsValid/";
-            var token = Guid.NewGuid().ToString();
-            Dictionary<string, IEnumerable<string>> headers = new Dictionary<string, IEnumerable<string>>();
-            headers[LogiConstants.AUTHORIZATION] = new string[] { $"{LogiConstants.BEARER} {token}" };
-
             _logiAPICallHelper.GetAuthHeader(token).Returns(headers);
-            _logiAPICallHelper.PostAsync<LogiIsSessionValidDTO, bool>(Arg.Any<LogiIsSessionValidDTO>(), resourcePath, headers).
+            _logiAPICallHelper.PostAsync<LogiIsSessionValidDTO, bool>(Arg.Any<LogiIsSessionValidDTO>(), ISVALIDSESSION_ROUTE, headers).
                 Returns(new LogiAPIResponseDTO<bool>()
                 {
                     IsSuccess = true,
@@ -227,13 +209,8 @@ namespace EM.Tests.LogiAPIControllerTests
         public async Task IsValidSessionAsync_ShouldReturnFailureResponse()
         {
             //Arrange
-            var resourcePath = "Session/IsValid/";
-            var token = Guid.NewGuid().ToString();
-            Dictionary<string, IEnumerable<string>> headers = new Dictionary<string, IEnumerable<string>>();
-            headers[LogiConstants.AUTHORIZATION] = new string[] { $"{LogiConstants.BEARER} {token}" };
-
             _logiAPICallHelper.GetAuthHeader(token).Returns(headers);
-            _logiAPICallHelper.PostAsync<LogiIsSessionValidDTO, bool>(Arg.Any<LogiIsSessionValidDTO>(), resourcePath, headers).
+            _logiAPICallHelper.PostAsync<LogiIsSessionValidDTO, bool>(Arg.Any<LogiIsSessionValidDTO>(), ISVALIDSESSION_ROUTE, headers).
                 Returns(new LogiAPIResponseDTO<bool>()
                 {
                     IsSuccess = false,
@@ -254,18 +231,14 @@ namespace EM.Tests.LogiAPIControllerTests
         [Fact]
         public async Task KeepAlive_ShouldReturnSuccessResponse()
         {
-            var token =Guid.NewGuid().ToString();
-            var resourcePath = "Session/KeepAlive/";
-            var keepAliveSessionOptionsDto = new LogiKeepAliveSessionOptionsDTO() { SessionId = new Guid(token) };
-            var headers = new Dictionary<string, IEnumerable<string>>();
-            headers[LogiConstants.AUTHORIZATION] = new string[] { $"{LogiConstants.BEARER} {token}" };
-
+            //Arrange
             _logiAPICallHelper.GetAuthHeader(token).Returns(headers);
-            _logiAPICallHelper.PostAsync<LogiKeepAliveSessionOptionsDTO, bool>(Arg.Any<LogiKeepAliveSessionOptionsDTO>(), resourcePath, headers).Returns(new LogiAPIResponseDTO<bool>()
-            {
-                IsSuccess = true,
-                Result = true
-            });
+            _logiAPICallHelper.PostAsync<LogiKeepAliveSessionOptionsDTO, bool>(Arg.Any<LogiKeepAliveSessionOptionsDTO>(), KEEPALIVE_ROUTE, headers)
+                .Returns(new LogiAPIResponseDTO<bool>()
+                {
+                    IsSuccess = true,
+                    Result = true
+                });
             var _logiUserManagementInstance = CreateLogiUserSessionManagementInstance(_memoryCache, _logiAPICallHelper, _key);
 
             //Act
@@ -280,18 +253,14 @@ namespace EM.Tests.LogiAPIControllerTests
         [Fact]
         public async Task KeepAlive_ShouldReturnFailureResponse()
         {
-            var token = Guid.NewGuid().ToString();
-            var resourcePath = "Session/KeepAlive/";
-            var keepAliveSessionOptionsDto = new LogiKeepAliveSessionOptionsDTO() { SessionId = new Guid(token) };
-            var headers = new Dictionary<string, IEnumerable<string>>();
-            headers[LogiConstants.AUTHORIZATION] = new string[] { $"{LogiConstants.BEARER} {token}" };
-
+            //Arrange
             _logiAPICallHelper.GetAuthHeader(token).Returns(headers);
-            _logiAPICallHelper.PostAsync<LogiKeepAliveSessionOptionsDTO, bool>(Arg.Any<LogiKeepAliveSessionOptionsDTO>(), resourcePath, headers).Returns(new LogiAPIResponseDTO<bool>()
-            {
-                IsSuccess = false,
-                Result = false
-            });
+            _logiAPICallHelper.PostAsync<LogiKeepAliveSessionOptionsDTO, bool>(Arg.Any<LogiKeepAliveSessionOptionsDTO>(), KEEPALIVE_ROUTE, headers)
+                .Returns(new LogiAPIResponseDTO<bool>()
+                {
+                    IsSuccess = false,
+                    Result = false
+                });
             var _logiUserManagementInstance = CreateLogiUserSessionManagementInstance(_memoryCache, _logiAPICallHelper, _key);
 
             //Act
@@ -302,5 +271,6 @@ namespace EM.Tests.LogiAPIControllerTests
             Assert.False(response.IsSuccess);
             Assert.False(response.Result);
         }
+
     }
 }
