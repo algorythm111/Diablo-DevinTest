@@ -161,13 +161,16 @@ namespace EM.BusinessLogic.Services.Logi
             var logiGroupDbOperation = new LogiGroupDbOperation
             {
                 RoleId = logiGroup.RoleId,
-                GroupId = createdReadonlyGroupResponse.Result.Id,
                 GroupName = logiReadOnlyGroupCreateData.Name,
                 SecurityLevel = (short)LegacySecurityLevel.Read
             };
 
             if (createdReadonlyGroupResponse.IsSuccess)
+            {
+                logiGroupDbOperation.GroupId = createdReadonlyGroupResponse.Result.Id;
                 logiGroupDbOperation.Status = true;
+            }
+
 
             logiGroupToPersist.Add(logiGroupDbOperation);
         }
@@ -180,12 +183,15 @@ namespace EM.BusinessLogic.Services.Logi
             var logiGroupDbOperation = new LogiGroupDbOperation
             {
                 RoleId = logiGroup.RoleId,
-                GroupId = createdGroupResponse.Result.Id,
                 GroupName = logiGroupCreateData.Name,
                 SecurityLevel = (short)LegacySecurityLevel.ReadWrite
             };
             if (createdGroupResponse.IsSuccess)
+            {
+                logiGroupDbOperation.GroupId = createdGroupResponse.Result.Id;
                 logiGroupDbOperation.Status = true;
+            }
+
 
             logiGroupToPersist.Add(logiGroupDbOperation);
         }
