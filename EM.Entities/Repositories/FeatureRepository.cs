@@ -41,17 +41,14 @@ namespace EM.Entities.Repositories
             {
                 companyFeature.ENABLED = "Y";
             }
-            else
+            _context.EMS_FEATURE_COMPANIES.Add(new EMS_FEATURE_COMPANY()
             {
-                _context.EMS_FEATURE_COMPANIES.Add(new EMS_FEATURE_COMPANY()
-                {
-                    COMPANYID = companyId,
-                    EMS_FEATURE = docManagementFeature,
-                    ENABLED = "Y",
-                    FEATUREID = docManagementFeature.FEATUREID,
-                    FEATURECOMPANYID = _context.GetSequence("SEQ_FEATURE_COMPANY").GetNextVal()
-                });
-            }
+                COMPANYID = companyId,
+                EMS_FEATURE = docManagementFeature,
+                ENABLED = "Y",
+                FEATUREID = docManagementFeature.FEATUREID,
+                FEATURECOMPANYID = _context.GetSequence("SEQ_FEATURE_COMPANY").GetNextVal()
+            });
 
             _context.SaveChanges();
             _cacheRepository.ClearCompanyCache(companyId); 
