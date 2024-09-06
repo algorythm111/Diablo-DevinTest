@@ -1032,12 +1032,12 @@
             return getVddTrustedAccessTokenPromise;
         };
 
-        me.getLogiReportCategorization = function () {
-            let getLogiReportCategorizationPromise = me.gateway.getLogiReportCategorization();
-            getLogiReportCategorizationPromise.then(function (response) {
+        me.getLogiReportCatSubCat = function () {
+            let getLogiReportCatSubCatPromise = me.gateway.getLogiReportCatSubCat();
+            getLogiReportCatSubCatPromise.then(function (response) {
                 console.log(response);
             });
-            return getLogiReportCategorizationPromise;
+            return getLogiReportCatSubCatPromise;
         };
     }
 

@@ -107,13 +107,13 @@ namespace EM.Services.Controllers
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]
-        [Route("logiReportCategorization")]
+        [Route("logiReportCategoySubCategory")]
         [ResponseType(typeof(MetaData<List<ReportCategoryDTO>>))]
         [Transaction(Web = true)]
         [AllowAnonymous]
-        public HttpResponseMessage getLogiReportCategorization()
+        public HttpResponseMessage GetLogiReportCatSubCat()
         {
-            var categories = _logiReportRepository.GetLogiCategorizationOptions();
+            var categories = _logiReportRepository.GetLogiReportCatSubCat();
             var dtos = Mapper.Map<List<ReportCategoryDTO>>(categories);
             var response = Request.CreateResponseMessage(dtos);
             return response;

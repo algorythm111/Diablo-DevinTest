@@ -111,16 +111,16 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <returns></returns>
         [Transaction]
-        public List<ReportCategory> GetLogiCategorizationOptions()
+        public List<ReportCategory> GetLogiReportCatSubCat()
         {
             var categories = new List<ReportCategory>();
             categories = context.LOGI_EMS_REPORT_CATEGORY
+                .Include(cat => cat.LOGI_EMS_REPORT_SUBCATEGORY)
                 .Select(cat => new ReportCategory
                 {
                     CategoryId = (int)cat.CATEGORYID,
                     CategoryName = cat.CATEGORYNAME,
-                    ReportSubcategories = context.LOGI_EMS_REPORT_SUBCATEGORY
-                    .Where(sub => sub.CATEGORYID == cat.CATEGORYID)
+                    ReportSubcategories = cat.LOGI_EMS_REPORT_SUBCATEGORY
                     .Select(sub => new ReportSubcategory
                     {
                         Id = (int)sub.SUBCATEGORYID,

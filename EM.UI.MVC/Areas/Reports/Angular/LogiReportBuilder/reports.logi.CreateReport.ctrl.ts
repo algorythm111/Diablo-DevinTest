@@ -62,7 +62,7 @@
         document.addEventListener("DOMContentLoaded", function (event) { });
 
         // Data load
-        reportSvc.getLogiReportCategorization().then(function (response) {
+        reportSvc.getLogiReportCatSubCat().then(function (response) {
             
             let categories : KeyValuePair<number, string>[] = response.data.map(item => ({
                 key: item.categoryId,

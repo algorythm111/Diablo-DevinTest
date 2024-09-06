@@ -146,11 +146,10 @@
             return getVddTrustedAccessToken.query().$promise;
         };
 
-        me.getLogiReportCategorization = function () {
-            let getLogiReportCategorizationResource = gatewaySvc.createResource("/EM/api/reports/logi/logiReportCategorization");
-            return getLogiReportCategorizationResource.query().$promise;
+        me.getLogiReportCatSubCat = function () {
+            let getLogiReportCatSubCatResource = gatewaySvc.createResource("/EM/api/reports/logi/logiReportCategoySubCategory");
+            return getLogiReportCatSubCatResource.query().$promise;
         };
 
     }
-
 })();

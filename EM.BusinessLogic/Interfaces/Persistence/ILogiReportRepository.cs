@@ -27,6 +27,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// Gets the List of Catagory and subcatagories
         /// </summary>
         /// <returns></returns>
-        List<ReportCategory> GetLogiCategorizationOptions();
+        List<ReportCategory> GetLogiReportCatSubCat();
     }
 }
