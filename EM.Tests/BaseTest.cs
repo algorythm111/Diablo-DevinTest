@@ -231,6 +231,7 @@ namespace EM.Tests
         public ILogiAccountService LogiAccountService => _scope.ServiceProvider.GetService<ILogiAccountService>();
         public ILogiUserRepository LogiUserRepository => _scope.ServiceProvider.GetService<ILogiUserRepository>();
         public ILogiApiSessionService LogiApiSessionService => _scope.ServiceProvider.GetService<ILogiApiSessionService>();
+        public ILogiAPIUserSessionManagement LogiAPIUsersSessionManagement => _scope.ServiceProvider.GetService<ILogiAPIUserSessionManagement>();
         #endregion
 
         public SessionScaffolder SessionScaffolder { get; private set; }
@@ -510,6 +511,7 @@ namespace EM.Tests
             collection.AddScoped<ILogiAccountService, LogiAccountService>();
             collection.AddScoped<ILogiUserRepository, LogiUserRepository>();
             collection.AddScoped<ILogiApiSessionService, LogiApiSessionService>();
+            collection.AddScoped<ILogiAPIUserSessionManagement, LogiAPIUserSessionManagement>();
             #endregion
 
             //Add .Net Core Style Configuration

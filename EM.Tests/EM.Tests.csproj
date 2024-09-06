@@ -574,6 +574,7 @@
     <Compile Include="HelperTests\ReflectionHelperTests.cs" />
     <Compile Include="LogiAPICallHelperTests\LogiAPICallHelperTests.cs" />
     <Compile Include="LogiAPIControllerTests\LogiAccountControllerTest.cs" />
+    <Compile Include="LogiAPICallHelperTests\LogiAPIUserSessionManagementTests.cs" />
     <Compile Include="LogiAPIControllerTests\LogiGroupControllerTest.cs" />
     <Compile Include="LogiServiceTests\LogiAccountServiceTest.cs" />
     <Compile Include="LogiServiceTests\LogiApiAccountServiceTest.cs" />

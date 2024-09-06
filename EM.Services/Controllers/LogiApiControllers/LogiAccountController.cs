@@ -18,6 +18,7 @@ namespace EM.Services.Controllers.LogiApiControllers
         {
             _logiAccountService = logiAccountService;
         }
+
         /// <summary>
         /// Creates a logi account if not exist. Returns session id.
         /// </summary>
