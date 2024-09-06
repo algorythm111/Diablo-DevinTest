@@ -285,6 +285,24 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Gets the errors for a specified transfer
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        [HttpGet]
+        [Route("{connectorId:int}/EnabledFiles")]
+        [ResponseType(typeof(MetaData<List<ConnectorFileDTO>>))]
+        [SkipURLCheck]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetEnabledFiles(int connectorId)
+        {
+            var companyFiles = _connectorRepository.GetCompanySpecificEnabledFiles(connectorId, SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<ConnectorFileDTO>>(companyFiles);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
         /// Exports data to the connector for the currently logged in company
         /// </summary>
         /// <returns></returns>

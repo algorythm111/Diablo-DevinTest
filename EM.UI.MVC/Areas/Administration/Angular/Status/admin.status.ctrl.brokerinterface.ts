@@ -225,6 +225,7 @@
         var esppFilesTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.deliveresppfiles.html";
         var udbiApprovalTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.updateapproval.html";
         var enableDisableTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.enabledisablefiletransfer.html";
+        var nextGenEnableDisableFileTransfer = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.nextgenenabledisablefiletransfer.html";
 
         // the grid will use this function to fire on-click
         me.onclickfunc = function (row) {
@@ -449,20 +450,40 @@
 
         me.enableDisableFileTransfer = function () {
             uiAlertsService.clearAlerts();
-            var modalInstance = $uibModal.open({
-                templateUrl: enableDisableTemplate,
-                controller: 'statusEnableDisableFileModalController',
-                controllerAs: 'ctrl',
-                size: 'multiselect',
-                scope: $scope,
-                // feed these into the controller
-                resolve: {
-                    profile: function () {
-                        return me.brokerProfile;
-                    },
-                    transferTypeCode: () => "P"
+
+            if (me.brokerProfile.connectorCompanyName == 'NextGen') {
+                var modalInstance = $uibModal.open({
+                    templateUrl: nextGenEnableDisableFileTransfer,
+                    controller: 'StatusNextGenExpBrokerErrModalController',
+                    controllerAs: 'ctrl',
+                    size: 'bulk-edit',
+                    scope: $scope,
+                    // feed these into the controller
+                    resolve: {
+                        brokerlog: row
+                    }
+                });
+                modalInstance.result.then(function (result) {
+                    return;
+                });
+            }
+            else { 
+                var modalInstance = $uibModal.open({
+                    templateUrl: enableDisableTemplate,
+                    controller: 'statusEnableDisableFileModalController',
+                    controllerAs: 'ctrl',
+                    size: 'multiselect',
+                    scope: $scope,
+                    // feed these into the controller
+                    resolve: {
+                        profile: function () {
+                            return me.brokerProfile;
+                        },
+                        transferTypeCode: () => "P"
+                    }
                 }
             });
+
             modalInstance.result.then(function (result) {
                 uiAlertsService.info("Updating company file status...");
 

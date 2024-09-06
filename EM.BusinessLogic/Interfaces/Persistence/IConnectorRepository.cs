@@ -11,8 +11,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 {
     public interface IConnectorRepository
     {
-        int GetConnectorId(int companyId);
-        List<Connector> GetConnectors();
         Connector GetConnectorById(int connectorId);
         List<ConnectorRelationship> GetConnectorRelationships();
         List<TransferJob> GetTransferJobs(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType, int pageSize, int page);
@@ -29,6 +27,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<TransferJobError> GetTransferErrors(int companyId, int transferId, int connectorFileId, ConnectorType connectorType);
         List<ConnectorFile> GetConnectorFiles(int connectorId, int companyId, string transferTypeCode);
         List<ConnectorCompanyFile> GetConnectorCompanyFiles(int connectorId, int companyId);
+        List<ConnectorCompanyFile> GetCompanySpecificEnabledFiles(int connectorId, int companyId);
         ISaveResult EnableDisableCompanyFiles(int connectorId, int companyId, int userId, List<int> enabledFileIds);
         int GetActiveExportFileCount(int companyId, int connectorId);
         List<FilterConfigurationDefinition> GetCompanyFileFiltersForExport(int companyId, int connectorId);

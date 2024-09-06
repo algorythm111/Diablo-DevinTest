@@ -1,0 +1,64 @@
+﻿<div class="modal-header">
+    <h3 class="modal-title">Enable/Disable File Transfer</h3>
+</div>
+<div class="modal-body" ng-form="enableDisableFileTransferForm" ng-style="{'overflow':'auto'}">
+    <treasure-overlay-spinner active="!ctrl.initialized">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form form-group">
+                    <label class="control-label">Select Manual Export Files To Enable</label>
+                    <multiselect id="connectorCompanyFiles"
+                                 name="connectorCompanyFiles"
+                                 class="input-xlarge multiselect"
+                                 ng-model="ctrl.selectedFileIds"
+                                 options="item.label for item in ctrl.connectorCompanyFiles"
+                                 complex-models="true"
+                                 enable-filter="false"
+                                 show-all="true"
+                                 multiple="true"
+                                 selected-header="files enabled"
+                                 element-modifier="inputValModifier">
+                    </multiselect>
+                </div>
+                <div class="form form-group">
+                    <label class="control-label">Select Scheduled Export Files To Enable</label>
+                    <multiselect id="connectorCompanyFiles"
+                                 name="connectorCompanyFiles"
+                                 class="input-xlarge multiselect"
+                                 ng-model="ctrl.selectedFileIds"
+                                 options="item.label for item in ctrl.connectorCompanyFiles"
+                                 complex-models="true"
+                                 enable-filter="false"
+                                 show-all="true"
+                                 multiple="true"
+                                 selected-header="files enabled"
+                                 element-modifier="inputValModifier">
+                    </multiselect>
+                </div>
+                <div class="form form-group">
+                    <label class="control-label">Select Import Files To Enable</label>
+                    <multiselect id="connectorCompanyFiles"
+                                 name="connectorCompanyFiles"
+                                 class="input-xlarge multiselect"
+                                 ng-model="ctrl.selectedFileIds"
+                                 options="item.label for item in ctrl.connectorCompanyFiles"
+                                 complex-models="true"
+                                 enable-filter="false"
+                                 show-all="true"
+                                 multiple="true"
+                                 selected-header="files enabled"
+                                 element-modifier="inputValModifier">
+                    </multiselect>
+                </div>
+            </div>
+        </div>
+    </treasure-overlay-spinner>
+</div>
+<div class="modal-footer">
+    <button class="btn btn-primary" type="button" ng-click="ctrl.ok()">
+        Save
+    </button>
+    <button class="btn btn-secondary" type="button" ng-click="ctrl.cancel()">
+        Cancel
+    </button>
+</div>

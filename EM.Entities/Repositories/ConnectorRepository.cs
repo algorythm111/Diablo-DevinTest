@@ -1,11 +1,12 @@
-﻿using EM.BusinessLogic.Connectors;
+﻿using EM.BusinessLogic.Communications;
+using EM.BusinessLogic.Connectors;
 using EM.BusinessLogic.Connectors.Enums;
-using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.ESPP.Enums;
 using EM.BusinessLogic.ESPPProvider;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Taxes.Enums;
+using EM.Entities.Brokers;
 using EM.Entities.Companies;
 using EM.Entities.Connectors;
 using EM.Entities.Functions;
@@ -13,20 +14,18 @@ using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using LinqKit;
+using NewRelic.Api.Agent;
 using Newtonsoft.Json;
 using Oracle.ManagedDataAccess.Client;
 using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Data;
+using System.Data.Entity;
 using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
-using NewRelic.Api.Agent;
-using System.Data.Entity;
-using EM.BusinessLogic.Communications;
-using EM.Entities.Brokers;
 
 namespace EM.Entities.Repositories
 {
@@ -37,30 +36,6 @@ namespace EM.Entities.Repositories
         public ConnectorRepository(IOracleContext databaseContext)
             : base(databaseContext)
         {
-        }
-
-        [Transaction]
-        public int GetConnectorId(int companyId)
-        {
-            throw new NotImplementedException();
-            //int connectorId = 0;
-
-            //var id =
-            //    context.EMS_COMPANY_BROKER_INTERFACES.Where(
-            //        x => x.BS__EMS_COMPANY.COMPANYID == companyId && x.BS__EMS_COMPANY.STATUS.ToUpper() == "A")
-            //        .Select(x => (int)x.BROKERID)
-            //        .FirstOrDefault();
-
-            //if (id != 0) connectorId = id;
-
-            //return connectorId;
-        }
-
-        [Transaction]
-        public List<Connector> GetConnectors()
-        {
-            throw new NotImplementedException();
-            //return QueryBrokers();
         }
 
         [Transaction]
@@ -1177,6 +1152,60 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
+        public List<ConnectorCompanyFile> GetCompanySpecificEnabledFiles(int connectorId, int companyId)
+        {
+            List<ConnectorCompanyFile> connectorCompanyFiles = new List<ConnectorCompanyFile>();
+            try
+            {
+                var entities = context.EMS_CONNECTOR_COMPANY_FILES
+                               .Where(x => x.COMPANYID == companyId &&
+                                           x.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID == connectorId &&
+                                           (x.EMS_CONNECTOR_FILE.TRANSFERTYPECODE == "G" || x.EMS_CONNECTOR_FILE.TRANSFERTYPECODE == "P"))
+                               .Select(x => new
+                               {
+                                   x.CONNECTORCOMPANYFILEID,
+                                   //x.FILENAME,
+                                   x.EMS_CONNECTOR_FILE.NAME,
+                                   x.INCLUDED,
+                                   x.TRANSFERPARMS,
+                                   x.EMS_CONNECTOR_FILE.TRANSFERTYPECODE
+                               }).ToList();
+
+                entities.ForEach(ncf =>
+                {
+                    FilterConfigurationDefinition filter = ncf.TRANSFERPARMS != null
+                                 ? ConvertFilterConfigurationToObj(ncf.TRANSFERPARMS)
+                                 : new FilterConfigurationDefinition();
+
+                    var ncfObject = new ConnectorCompanyFile
+                    {
+                        ConnectorCompanyFileId = ncf.CONNECTORCOMPANYFILEID.ToInt(),
+                        FileName = ncf.NAME
+                    };
+
+                    if (filter != null)
+                    {
+                        if (filter.FileID != null)
+                        {
+                            ncfObject.FileName = filter.FileID;
+                        }
+
+                    }
+                    ncfObject.Included = ncf.INCLUDED;
+                    ncfObject.TransferType = ncf.TRANSFERTYPECODE;
+                    connectorCompanyFiles.Add(ncfObject);
+                });
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Unable to get connector company files");
+            }
+
+            return connectorCompanyFiles;
+        }
+
+
+        [Transaction]
         public List<ConnectorCompanyFile> GetConnectorCompanyFiles(int connectorId, int companyId)
         {
             List<ConnectorCompanyFile> connectorCompanyFiles = new List<ConnectorCompanyFile>();
@@ -1336,28 +1365,6 @@ namespace EM.Entities.Repositories
         public ISaveResult CancelPendingTransfers(int companyId)
         {
             throw new NotImplementedException();
-            //var result = new SaveResult();
-            //var startDate = DateTime.Now.Date;
-            //var endDate = startDate.AddDays(1).AddSeconds(-1);
-
-            //var entities =
-            //    context.EMS_TRANSFER_QUEUE.Where(
-            //        x =>
-            //            x.EMS_CONNECTOR_COMPANY_FILE.COMPANYID == companyId && x.QUEUETIMESTAMP >= startDate &&
-            //            x.QUEUETIMESTAMP <= endDate && x.STATUS == "P");
-            //context.EMS_TRANSFER_QUEUE.RemoveRange(entities);
-
-            //try
-            //{
-            //    result.RecordsChanged = context.SaveChanges();
-            //}
-            //catch (Exception ex)
-            //{
-            //    Log.Error(ex, "Unable to delete pending operations");
-            //    result.AddError("Unable to delete pending operations");
-            //}
-
-            //return result;
         }
 
         [Transaction]
@@ -1651,7 +1658,6 @@ namespace EM.Entities.Repositories
         public Connector GetConnectorById(int connectorId)
         {
             throw new NotImplementedException();
-            //return QueryBrokers(connectorId).FirstOrDefault() ?? new Broker();
         }
 
         [Trace]
@@ -2007,21 +2013,6 @@ namespace EM.Entities.Repositories
             entity.CONNECTORFILEID = connector;
             entity.FILENAME = fileName;
 
-        }
-
-        [Trace]
-        private List<Connector> QueryConnectors(int? connectorId = null)
-        {
-            throw new NotImplementedException();
-            //var predicate = PredicateBuilder.True<EMS_BROKER>();
-            //if (connectorId.HasValue) predicate = predicate.And(x => x.BROKERID == connectorId.Value);
-
-            //var entities = context.EMS_BROKERS.AsExpandable().Where(predicate).Select(b => new Broker()
-            //{
-            //    Id = (int) b.BROKERID,
-            //    CorporateBrokerageId = (int)(b.CORPORATEBROKERAGEID ?? 0)
-            //});
-            //return entities.ToList();
         }
 
         [Trace]
