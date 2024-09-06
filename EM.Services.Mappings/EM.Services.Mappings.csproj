@@ -739,6 +739,7 @@
     <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToStatictAttributeCategoryValuesDTOProfile.cs" />
     <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToUserRestrictionResponseDTOProfile.cs" />
     <Compile Include="ToDTO\FxRates\ToFxRateViewResultDTOProfile.cs" />
+    <Compile Include="ToDTO\GrantAttribute\ToGrantAttributeAutoComplete.cs" />
     <Compile Include="ToDTO\GrantAttribute\ToGrantAttributeDataTypeDtoProfile.cs" />
     <Compile Include="ToDTO\GrantAttribute\ToGrantAttributeGetDtoProfile.cs" />
     <Compile Include="ToDTO\GrantAttribute\ToGrantAttributeListValueDtoProfile.cs" />

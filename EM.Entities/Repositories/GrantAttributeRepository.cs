@@ -309,6 +309,41 @@ namespace EM.Entities.Repositories
             return new SaveResult(recordsChanged);
         }
 
+        /// <inheritdoc cref="IGrantAttributeRepository.GetGrantAttributeForAutocomplete"/>
+        [Transaction]
+        public async Task<IList<GrantAttributeAutoCompleteResult>> GetGrantAttributeForAutocomplete(int companyId)
+        {
+            var res = await context.EMS_GRANT_ATTRIBUTE_OPTION_GRANT
+                     .Where(x => x.CompanyId == companyId && x.EMS_GRANT_ATTRIBUTE.Disable.ToUpper() == "N" 
+                     && x.EMS_GRANT_ATTRIBUTE.GrantAttributeDataTypeId != (byte)GrantAttributeDataType.Date)
+                     .Select(x => new
+                     {
+                         AttributeId = x.GrantAttributeId,
+                         AttributeName = x.EMS_GRANT_ATTRIBUTE.AttributeName,
+                         AttributeValue = x.GrantAttributeValue,
+                     }).Union(context.EMS_GRANT_ATTRIBUTE_RS_AWARD
+                     .Where(x => x.CompanyId == companyId && x.EMS_GRANT_ATTRIBUTE.Disable.ToUpper() == "N" 
+                     && x.EMS_GRANT_ATTRIBUTE.GrantAttributeDataTypeId != (byte)GrantAttributeDataType.Date)
+                     .Select(x => new
+                     {
+                         AttributeId = x.GrantAttributeId,
+                         AttributeName = x.EMS_GRANT_ATTRIBUTE.AttributeName,
+                         AttributeValue = x.GrantAttributeValue,
+                     }))
+                     .ToListAsync();
+
+            var result = res.GroupBy(p => p.AttributeName).Select(grp => new GrantAttributeAutoCompleteResult
+            {
+                Name = grp.Key,
+                AttributeId = grp.Select(x => x.AttributeId).FirstOrDefault(),
+                AttributeValues = grp.Select(x => x.AttributeValue)
+                                     .Distinct()
+                                     .ToList()
+            }).ToList();
+
+            return result;
+        }
+
         [Trace]
         private static EMS_GRANT_ATTRIBUTE CreateNewEntity(int userId, int companyId,
             GrantAttributeToCreate newGrantAttribute)

@@ -1,11 +1,8 @@
-﻿using EM.BusinessLogic.DomainServices;
-using EM.BusinessLogic.GrantAttribute;
+﻿using EM.BusinessLogic.GrantAttribute;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Results;
 using NewRelic.Api.Agent;
-using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -78,6 +75,14 @@ namespace EM.BusinessLogic.Services
         public async Task<ISaveResult> UpdateAttributeDisplayOrderAsync(IList<GrantAttributeDisplayOrderToUpdate> newGrantAttributeDisplayOrders, int companyId, int userId, CancellationToken ct)
         {
             var result = await _grantAttributeRepo.UpdateAttributeDisplayOrderAsync(newGrantAttributeDisplayOrders, companyId, userId, ct);
+            return result;
+        }
+
+        /// <inheritdoc cref="IGrantAttributeService.GetGrantAttributeForAutocomplete"/>
+        [Transaction]
+        public async Task<IList<GrantAttributeAutoCompleteResult>> GetGrantAttributeForAutocomplete(int companyId)
+        {
+            var result = await _grantAttributeRepo.GetGrantAttributeForAutocomplete(companyId);
             return result;
         }
     }

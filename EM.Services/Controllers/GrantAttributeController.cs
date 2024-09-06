@@ -154,6 +154,24 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Get Values for Autocomplete
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        /// <response code="500">Unhandled exception occurred.</response>
+        [HttpGet]
+        [Route("Autocomplete")]
+        [ResponseType(typeof(IList<GrantAttributeAutocompleteDto>))]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> GetGrantAttributeForAutocomplete()
+        {
+            var grantAttribute = await _grantAttributeService.GetGrantAttributeForAutocomplete(SessionVars.CompanyID);
+            var result = Mapper.Map<IList<GrantAttributeAutocompleteDto>>(grantAttribute);
+            return Request.CreateResponseMessage(result);
+        }
+
+        /// <summary>
         /// Update display order of Grant Attributes
         /// </summary>
         /// <returns></returns>
