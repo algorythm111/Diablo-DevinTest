@@ -1,14 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net.Http;
-using System.Security.Claims;
-using System.Web.Helpers;
-using System.Web.Http;
-using System.Web.Http.Dependencies;
-using System.Web.Http.Dispatcher;
-using System.Web.Mvc;
-using Certent.EM.AppMonitoring;
+﻿using Certent.EM.AppMonitoring;
 using Certent.EM.AppMonitoring.Enrichment;
 using Certent.EM.AppMonitoring.Enrichment.Interfaces;
 using Certent.EM.AppMonitoring.NewRelic;
@@ -34,6 +24,7 @@ using EM.BusinessLogic.Features.Interface;
 using EM.BusinessLogic.FileManager;
 using EM.BusinessLogic.FileManager.Base;
 using EM.BusinessLogic.Interfaces;
+using EM.BusinessLogic.Interfaces.Logi;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Interfaces.Translators;
@@ -41,6 +32,7 @@ using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Merge;
 using EM.BusinessLogic.Services;
 using EM.BusinessLogic.Services.Interfaces;
+using EM.BusinessLogic.Services.Logi;
 using EM.Entities;
 using EM.Entities.BackgroundJobs;
 using EM.Entities.DataAccess;
@@ -48,6 +40,7 @@ using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Helpers;
 using EM.Entities.Repositories;
 using EM.Entities.Repositories.Infrastructure;
+using EM.Entities.Repositories.Logi;
 using EM.Entities.Repositories.Validation;
 using EM.Identity;
 using EM.Imports.Common.DataAccess;
@@ -68,6 +61,11 @@ using EM.Imports.UploadDocuments.DataAccess;
 using EM.Imports.UploadDocuments.DataAccess.Interfaces;
 using EM.Imports.UploadDocuments.Services;
 using EM.Imports.UploadDocuments.Services.Interfaces;
+using EM.LogiServices.Account.Interfaces;
+using EM.LogiServices.Account.Services;
+using EM.LogiServices.Common;
+using EM.LogiServices.Group.Interfaces;
+using EM.LogiServices.Group.Services;
 using EM.Services.Adatpers;
 using EM.Services.Background;
 using EM.Services.Mappings;
@@ -95,15 +93,17 @@ using Newtonsoft.Json.Converters;
 using Owin;
 using Polly;
 using Serilog;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net.Http;
+using System.Security.Claims;
+using System.Web.Helpers;
+using System.Web.Http;
+using System.Web.Http.Dependencies;
+using System.Web.Http.Dispatcher;
+using System.Web.Mvc;
 using ConfigurationManager = System.Configuration.ConfigurationManager;
-using EM.LogiServices.Account.Interfaces;
-using EM.LogiServices.Account.Services;
-using EM.LogiServices.Group.Interfaces;
-using EM.LogiServices.Group.Services;
-using EM.BusinessLogic.Services.Logi;
-using EM.BusinessLogic.Interfaces.Logi;
-using EM.Entities.Repositories.Logi;
-using EM.LogiServices.Common;
 
 [assembly: OwinStartup("SECURE", typeof(EM.Services.Startup))]
 namespace EM.Services
@@ -399,6 +399,7 @@ namespace EM.Services
             collection.AddScoped<IFieldLevelRestrictionMaskingService, FieldLevelRestrictionMaskingService>();
             collection.AddScoped<IFieldLevelRestrictionFilterService, FieldLevelRestrictionFilterService>();
             collection.AddScoped<ILogiUserRepository, LogiUserRepository>();
+            collection.AddScoped<ILogiGroupRepository, LogiGroupRepository>();
             // Register Partner API client and factory
             collection.AddSingleton<PartnerApiHttpClient>();
             collection.AddSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
@@ -581,7 +582,7 @@ namespace EM.Services
             collection.AddScoped<ILogiGroupService, LogiGroupService>();
             collection.AddScoped<ILogiReportRepository, LogiReportRepository>();
             #endregion
-            
+
             var serviceProvider = collection.BuildServiceProvider(true);
             _logger.Information("IoC registration complete");
 

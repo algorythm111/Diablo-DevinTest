@@ -15,6 +15,7 @@ namespace EM.LogiServices.Group.Services
         private const string LOGI_ADD_GROUPMEMBERS = "Group/AddMembers/";
         private const string LOGI_REMOVE_GROUPMEMBERS = "Group/RemoveMembers/";
         private const string LOGI_FETCH_GROUPMEMBERS = "Group/GetMembers/";
+        private const string LOGI_FETCH_GROUPMEMBEROF = "Group/GetMemberOf/";
         private const string LOGI_REMOVE_MEMBER_FROM_GROUPS = "Group/RemoveMemberFromGroups/";
         private const string LOGI_GROUP_REMOVE_GROUP_MEMBERS_SUCCESS = "Group Members deleted successfully";
         private const string LOGI_REMOVE_MEMBER_FROM_ALL_GROUP_SUCCESS = "Member deleted successfully from all the given groups";
@@ -116,6 +117,21 @@ namespace EM.LogiServices.Group.Services
                 }
             }
 
+            return response;
+        }
+        /// <summary>
+        /// Gets the groups that the account/group is a member of.
+        /// </summary>
+        /// <param name="memberOfOptionsDto"></param>
+        /// <returns>LogiMemberOfDataDto</returns>
+        public async Task<LogiAPIResponseDTO<List<LogiMemberOfDataDto>>> GetMemberOf(LogiMemberOfOptionsDto memberOfOptionsDto)
+        {
+            var response = new LogiAPIResponseDTO<List<LogiMemberOfDataDto>>();
+            var headers = await GenerateHeader();
+            if (headers != null)
+            {
+                response = await _logiAPICallHelper.PostAsync<LogiMemberOfOptionsDto, List<LogiMemberOfDataDto>>(memberOfOptionsDto, LOGI_FETCH_GROUPMEMBEROF, headers);
+            }
             return response;
         }
 

@@ -15,6 +15,7 @@
         public const string CUSTOM_ATTRIBUTE_COMPANY_ID = "CompanyID";
         public const string EXPECTED_EXCEPTION_NOT_FOUND = "Dundas.BI.NotFoundException";
         public const string EXPECTED_ACCOUNT_CREATION_ERROR = "Account Creation Failed.";
+        public const string EXPECTED_SESSION_TOKEN_ERROR = "Error getting session Token.";
         public const string EXPECTED_ADMIN_SESSION_ERROR = "Error in Admin session on Logi Symphony.";
         public static readonly string SERVER_ERROR = "Server Error";
         public static readonly string AUTHORIZATION = "Authorization";

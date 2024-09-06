@@ -9,5 +9,6 @@ namespace EM.BusinessLogic.Interfaces.Logi
         Task<Guid> GetLogiAccountId(int userId);
         LogiUserDetailDTO GetNameAndEmailOfUser(int userId);
         bool UpdateLogiUserMapping(LogiUserMappingDto logiUser, int loggedInUserId);
+        Task<Guid> GetLogiGroupId(int roleId, int securityLevel);
     }
 }
