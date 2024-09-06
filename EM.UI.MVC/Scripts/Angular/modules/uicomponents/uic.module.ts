@@ -10,7 +10,6 @@
         "ui.grid.selection",
         "ui.grid.moveColumns",
         "ui.grid.edit",
-        "ngTouch",
         "ui.sortable",
         "ui.bootstrap",
         "ui.grid.exporter",

@@ -10,7 +10,7 @@ using EquityHolderOption = EM.BusinessLogic.Awards.EquityHolderOption;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
-    public interface IAwardRepository
+    public interface IAwardRepository : IFieldLevelRestrictionFilter
     {
         void VoidPendingGrants(int companyId, int equityHolderId, int userId); // used for terms
         void ForfeitOptions(int equityHolderId, DateTime terminationDate, int userId); // used for terms
@@ -133,7 +133,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal GetMarketPrice(int planId, DateTime asOfDate, string priceType = "LASTKNOWNGOOD");
         decimal GetIsoGrantPrice(EquityHolder equityHolder, decimal grantPrice, decimal marketPrice);
 
-        List<IAward> AwardAndOptionsList(int companyId, int pageSize, int grantsLoaded, int awardsLoaded,
+        List<IAward> AwardAndOptionsList(int userId, int companyId, int pageSize, int grantsLoaded, int awardsLoaded,
             Dictionary<string, List<string>> filters, DateTime asOfDate, string sortColumn = "Id", bool sortDescending = false,
             bool loadAll = false);
 

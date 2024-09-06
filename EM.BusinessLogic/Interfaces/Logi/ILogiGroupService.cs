@@ -1,6 +1,9 @@
-﻿using EM.DTO.Logi;
+﻿using EM.BusinessLogic.Interfaces.Results;
+using EM.DTO.Logi;
 using System;
 using System.Collections.Generic;
+using System.Net.Http;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Interfaces.Logi
@@ -13,7 +16,7 @@ namespace EM.BusinessLogic.Interfaces.Logi
 
         Task<LogiAPIResponseDTO<string>> RemoveGroupMember(string groupId, LogiModifyGroupOptionsDTO deleteOptions);
 
-        Task<LogiAPIResponseDTO<string>> DeleteGroup(string groupId);
+        Task<LogiAPIResponseDTO<HttpResponseMessage>> DeleteGroup(string groupId);
 
         Task<LogiAPIResponseDTO<string>> AddGroupMember(Guid GroupId, LogiAddGroupMemberDTO groupData);
 
@@ -21,5 +24,13 @@ namespace EM.BusinessLogic.Interfaces.Logi
 
         Task<LogiAPIResponseDTO<LogiGroupDataPutDto>> UpdateGroup(LogiGroupDataPutDto data);
         Task<LogiAPIResponseDTO<string>> RemoveMemberFromGroups(string id, LogiModifyGroupOptionsDTO groupDetails);
+
+        /// <summary>
+        /// Sync EM Role(s) with Logi Group(s).
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <param name="ct"></param>
+        /// <returns>ISaveResult</returns>
+        Task<ISaveResult> SyncRoleToGroupAsync(int userId, CancellationToken ct);
     }
 }
