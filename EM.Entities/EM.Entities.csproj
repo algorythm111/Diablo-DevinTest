@@ -1359,6 +1359,7 @@
     <Compile Include="Repositories\Infrastructure\LongSharesLotUpdateManager.cs" />
     <Compile Include="Repositories\Infrastructure\LongSharesLotUpdateManagerFactory.cs" />
     <Compile Include="Repositories\InvestorFirmsRepository.cs" />
+    <Compile Include="Repositories\Logi\LogiGroupRepository.cs" />
     <Compile Include="Repositories\NotificationEventRepository.cs" />
     <Compile Include="Repositories\PreclearanceRepository.cs" />
     <Compile Include="Repositories\LogiReportRepository.cs" />

@@ -6,6 +6,10 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using EM.LogiServices.Common;
+using EM.LogiServices.Group.Interfaces;
+using System.Linq;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.Utilities.Extensions;
 
 namespace EM.BusinessLogic.Services.Logi
 {
@@ -19,18 +23,22 @@ namespace EM.BusinessLogic.Services.Logi
         private readonly ILogi.ILogiUserRepository _logiUserRepository;
         private readonly ILogiApiAccountService _accountService;
         private readonly ILogiApiSessionService _sessionService;
+        private readonly ILogiApiGroupService _groupService;
         private const string CREATE_ACCOUNT_MESSAGE = "Creating account in Logi Symphony";
         private const string UPDATE_USER_MAPPING_MESSAGE = "Update account in EM database";
         private const string CREATE_LOGI_LOGIN_TOKEN_MESSAGE = "Logging to Logi Symphony...";
         private const string CREATE_LOGI_USER_SESSION_MESSAGE = "Create Logi Symphony user session.";
+        private const string ROLE_GROUP_NAME_INITIAL = "Role_";
         public LogiAccountService(
             ILogi.ILogiUserRepository logiUserRepository,
             ILogiApiAccountService accountService,
-            ILogiApiSessionService sessionService)
+            ILogiApiSessionService sessionService,
+            ILogiApiGroupService groupService)
         {
             _logiUserRepository = logiUserRepository;
             _accountService = accountService;
             _sessionService = sessionService;
+            _groupService = groupService;
         }
 
         /// <summary>
@@ -58,16 +66,44 @@ namespace EM.BusinessLogic.Services.Logi
                 {
                     return GetError(errorMessage, new List<string>() { errorMessage });
                 }
+                logiId = logiUserResponse.Result.LogiAccountId;
                 var isLogiUserMappingUpdated = _logiUserRepository.UpdateLogiUserMapping(logiUserResponse.Result, account.UserId);
-                if (isLogiUserMappingUpdated)
+                if (!isLogiUserMappingUpdated)
                 {
                     return GetError(errorMessage, new List<string>() { errorMessage });
                 }
             }
-
+            //User Role Group Management
+            var isRoleGroupProcessCompleted = await UserRoleGroupManagement(logiId, account);
+            if (!isRoleGroupProcessCompleted)
+            {
+                return GetError(errorMessage, new List<string>() { errorMessage });
+            }
             //Create session
             var session = await CreateSession(account.LoginName, errorMessage);
             return session;
+        }
+
+        /// <summary>
+        /// Responsible for creating user on logi if not exist and return session Token
+        /// </summary>
+        /// <param name="account"></param>
+        /// <returns>Session Token with response of LogiAPIResponseDTO</returns>
+        [Transaction]
+        public async Task<LogiAPIResponseDTO<string>> AccountSessionToken(LogiAccountDto account)
+        {
+            var errorAccountCreationMessage = LogiConstants.EXPECTED_ACCOUNT_CREATION_ERROR;
+            var errorSessionTokenMessage = LogiConstants.EXPECTED_SESSION_TOKEN_ERROR;
+            var sessionId = await AccountSession(account);
+            if (!sessionId.IsSuccess)
+                return GetError(errorAccountCreationMessage, new List<string>() { errorAccountCreationMessage });
+            // update the token expiration to 1 day 
+            var tokenLifetime = new TimeSpan(1, 0, 0, 0);
+            var sessionTokenOption = new LogiSessionTokenOptionsDto() { SessionId = sessionId.Result, TokenLifetime = tokenLifetime };
+            var sessionToken = await _sessionService.GetSessionToken(sessionTokenOption);
+            if (!sessionToken.IsSuccess)
+                return GetError(errorSessionTokenMessage, new List<string>() { errorSessionTokenMessage });
+            return sessionToken;
         }
 
         /// <summary>
@@ -114,11 +150,62 @@ namespace EM.BusinessLogic.Services.Logi
             log.Information(UPDATE_USER_MAPPING_MESSAGE);
 
             var isLogiUserMappingUpdated = _logiUserRepository.UpdateLogiUserMapping(result, userDetail.UserId);
-            if (isLogiUserMappingUpdated)
+            if (!isLogiUserMappingUpdated)
             {
                 return GetError<LogiUserMappingDto>(log, new List<string>() { LogiConstants.EXPECTED_ACCOUNT_CREATION_ERROR });
             }
             return new LogiAPIResponseDTO<LogiUserMappingDto>() { Result = result, IsSuccess = true };
+        }
+
+        /// <summary>
+        /// Allocate group access to created user as per the role
+        /// </summary>
+        /// <param name="account"></param>
+        private async Task<bool> UserRoleGroupManagement(Guid logiAccountId, LogiAccountDto account)
+        {
+            //Get all user role groups
+            var userGroups = await _groupService.GetMemberOf(new LogiMemberOfOptionsDto() { Id = logiAccountId, IncludeInherited = true });
+            if (!userGroups.IsSuccess)
+                return false;
+            //Get Logged in role group
+            var loggedInRoleGroupId = await _logiUserRepository.GetLogiGroupId(account.RoleId, account.SecurityLevel);
+            if (loggedInRoleGroupId == Guid.Empty)
+                return false;
+            var groupOptions = userGroups.Result.Where(x => x.MemberInfo.DisplayName.Contains(ROLE_GROUP_NAME_INITIAL))
+                                          .Select(x => x.Id).ToArray();
+            var modifyGroupOptions = new LogiModifyGroupOptionsDTO()
+            {
+                AccountIds = groupOptions,
+                GroupIds = groupOptions
+            };
+            var alreadyAdded = false;
+            //If Role changed from Logged in Role then Delete from role groups
+            if (modifyGroupOptions.AccountIds.Count() > 0)
+            {
+                if (modifyGroupOptions.AccountIds.Contains(loggedInRoleGroupId)
+                    && modifyGroupOptions.AccountIds.Count() == 1)
+                    alreadyAdded = true;
+                else
+                    await _groupService.RemoveMemberFromGroups(logiAccountId.ToString(), modifyGroupOptions);
+            }
+            //Add logged in role group membership
+            var groupMember = new LogiAddGroupMemberDTO() { AccountIds = new Guid[] { logiAccountId } };
+            if (!alreadyAdded)
+            {
+                var isGroupAdded = await _groupService.AddGroupMember(loggedInRoleGroupId, groupMember);
+                if (!isGroupAdded.IsSuccess)
+                    return false;
+            }
+            //Update Custom Attribute
+            var isCustomAttributeProccesed = await UpdateCustomAttribute(logiAccountId, account.CompanyId);
+            if (!isCustomAttributeProccesed)
+                return false;
+            return true;
+        }
+
+        private async Task<bool> UpdateCustomAttribute(Guid logiAccountId, int companyId)
+        {
+            return await _accountService.UpdateCustomAttribute(logiAccountId, companyId);
         }
 
         /// <summary>

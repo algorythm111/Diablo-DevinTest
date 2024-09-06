@@ -32,9 +32,29 @@ namespace EM.Services.Controllers.LogiApiControllers
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> LogiAccountSession()
         {
-            LogiAccountDto account = new LogiAccountDto(SessionVars.LoginID, SessionVars.UserID,
-                                                                      SessionVars.CompanyID, SessionVars.RoleID, SessionVars.SecurityLevel);
+            LogiAccountDto account = new LogiAccountDto(SessionVars.LoginID, SessionVars.UserID, SessionVars.CompanyID,
+                                                                       SessionVars.RoleID, SessionVars.SecurityLevel, SessionVars.SUID);
             var result = await _logiAccountService.AccountSession(account);
+            return !result.IsSuccess ? Request.CreateErrorResponse(System.Net.HttpStatusCode.BadRequest, result.Result) :
+                 Request.CreateResponseMessage(result.Result);
+        }
+
+        /// <summary>
+        /// Creates a logi account if not exist. Returns session token.
+        /// </summary>
+        /// <returns>session id</returns>
+        /// <response code="200">OK</response>
+        /// <response code="400">Errors encountered when creating the account.</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("sessionToken")]
+        [ResponseType(typeof(string))]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> LogiAccountSessionToken()
+        {
+            LogiAccountDto account = new LogiAccountDto(SessionVars.LoginID, SessionVars.UserID, SessionVars.CompanyID,
+                SessionVars.RoleID, SessionVars.SecurityLevel, SessionVars.SUID);
+            var result = await _logiAccountService.AccountSessionToken(account);
             return !result.IsSuccess ? Request.CreateErrorResponse(System.Net.HttpStatusCode.BadRequest, result.Result) :
                  Request.CreateResponseMessage(result.Result);
         }

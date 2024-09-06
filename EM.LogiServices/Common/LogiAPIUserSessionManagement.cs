@@ -13,11 +13,15 @@ namespace EM.LogiServices.Common
         private readonly IMemoryCache _memoryCache;
         private readonly ILogiAPICallHelper _logiAPICallHelper;
         private readonly TimeSpan _timeout = new TimeSpan(0, 50, 0);
-        private readonly string _key = ConfigurationManager.AppSettings[LogiConstants.LOGI_SYM_KEY];
+        private string _key = ConfigurationManager.AppSettings[LogiConstants.LOGI_SYM_KEY];
         private const string ISVALIDSESSION_ROUTE = "Session/IsValid/";
         private const string KEEPALIVE_ROUTE = "Session/KeepAlive/";
         private const string GETSESSION_ROUTE = "Session/GetSession/";
-        private const string DELETESESSION_ROUTE = "/Session/Current/";
+        private const string DELETESESSION_ROUTE = "Session/Current/";
+
+        public string SetKey       { 
+            set { _key = value; } 
+        }
         
 
         public LogiAPIUserSessionManagement(IMemoryCache memoryCache, ILogiAPICallHelper logiAPICallHelper)
@@ -54,11 +58,10 @@ namespace EM.LogiServices.Common
             {
                 token = await this._logiAPICallHelper.GetAdminLoginToken();
 
-                if (string.IsNullOrWhiteSpace(token))
+                if (!string.IsNullOrWhiteSpace(token))
                 {
                     var cipherText = SymmetricKeyEncryptDecrypt.EncryptString(_key, token);
                     this._memoryCache.Set(ADMINTOKEN, cipherText, _timeout);
-                    return token;
                 }
 
             }
@@ -71,7 +74,7 @@ namespace EM.LogiServices.Common
         /// <param name="sessionId"></param>
         /// <returns></returns>
         public async Task<LogiAPIResponseDTO<LogiSessionDataDTO>> GetSessionDetailAsync(string sessionId)
-        {
+        {  
             var getSessionOptionsDto = new LogiGetSessionOptionsDTO() { SessionId = new Guid(sessionId) };
             var headers = _logiAPICallHelper.GetAuthHeader(sessionId);
             return await this._logiAPICallHelper.PostAsync<LogiGetSessionOptionsDTO, LogiSessionDataDTO>(getSessionOptionsDto, GETSESSION_ROUTE, headers);
