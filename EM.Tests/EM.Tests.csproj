@@ -573,6 +573,7 @@
     <Compile Include="Helpers\TokenGenerator.cs" />
     <Compile Include="HelperTests\ReflectionHelperTests.cs" />
     <Compile Include="LogiAPICallHelperTests\LogiAPICallHelperTests.cs" />
+    <Compile Include="LogiAPICallHelperTests\LogiAPIUserSessionManagementTests.cs" />
     <Compile Include="LogiAPIControllerTests\LogiGroupControllerTest.cs" />
     <Compile Include="LogiServiceTests\LogiGroupServiceTest.cs" />
     <Compile Include="MappingTests\DocumentManagementMapperTests.cs" />

@@ -46,7 +46,7 @@ namespace EM.Tests.LogiAPICallHelperTests
 
         [Fact]
         //Tests the successful flow of the method
-        public async Task GetAdminLoginToken_SuccessTest()
+        public async Task GetAdminLoginToken_ShouldReturnvalidID()
         {
             //Arrange
             var credentials = LogiAPICallHelper.GetLogiAdminCreds();
@@ -63,7 +63,7 @@ namespace EM.Tests.LogiAPICallHelperTests
 
         [Fact]
         //Tests the flow of the method when provided credentials are incorrect
-        public async Task GetAdminLoginToken_FailTest()
+        public async Task GetAdminLoginToken_ShouldReturnNullID()
         {
             //Arrange
             var expectedResponseJson = "{\"AdditionalDetails\":\"null\",\"LogOnFailureReason\":\"None\",\"SessionId\":\"null\",\"Message\":\"The provided user credentials were not recognized.\"}";
@@ -96,7 +96,7 @@ namespace EM.Tests.LogiAPICallHelperTests
 
         [Fact]
         //Tests the successful flow of the method provided the valid parameters
-        public async Task PostAsync_Case1SuccessTest()
+        public async Task PostAsync_Case1ShouldReturnSuccessResponse()
         {
             var resourcePath = "Group/AddMembers/";
             var headers = await GenerateHeader();
@@ -145,7 +145,7 @@ namespace EM.Tests.LogiAPICallHelperTests
 
         [Fact]
         //Tests the successful flow of the method provided the valid parameters
-        public async Task GetAsync_Case1SuccessTest()
+        public async Task GetAsync_Case1ShouldReturnSuccessResponse()
         {
             //Arrange
             var resourcePath = "Group/GetMembers/";
@@ -188,7 +188,7 @@ namespace EM.Tests.LogiAPICallHelperTests
 
         [Fact]
         //Tests the successful flow of the method provided the valid parameters
-        public async Task PutAsync_Case1SuccessTest()
+        public async Task PutAsync_Case1ShouldReturnSuccessResponse()
         {
             //Arrange
             var resourcePath = "Group/";
@@ -239,7 +239,7 @@ namespace EM.Tests.LogiAPICallHelperTests
 
         [Fact]
         //Tests the successful flow of the method provided the valid parameters
-        public async Task DeleteAsync_Case1SuccessTest()
+        public async Task DeleteAsync_Case1ShouldReturnSuccessResponse()
         {
             //Arrange
             var resourcePath = "Group/";
