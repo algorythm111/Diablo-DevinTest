@@ -12,13 +12,13 @@ namespace EM.LogiServices.Common
     {
             public static string EncryptString(string key, string plainText)
             {
-                byte[] iv = new byte[16];
+                byte[] rgbIV = new byte[16];
                 byte[] array;
 
                 using (Aes aes = Aes.Create())
                 {
                     aes.Key = Encoding.UTF8.GetBytes(key);
-                    aes.IV = iv;
+                    aes.IV = rgbIV;
 
                     ICryptoTransform encryptor = aes.CreateEncryptor(aes.Key, aes.IV);
 

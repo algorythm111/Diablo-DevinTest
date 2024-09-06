@@ -16,10 +16,5 @@ namespace EM.LogiServices.Common
 
         Task<LogiAPIResponseDTO<bool>> KeepAlive(string sessionId);
 
-        Task<LogiAPIResponseDTO<string>> GetLogiCurrentSessionIdFromEMSessionValues();
-
-        Task<LogiAPIResponseDTO<string>> SetLogiSessionIdWithEMSession();
-
-
     }
 }

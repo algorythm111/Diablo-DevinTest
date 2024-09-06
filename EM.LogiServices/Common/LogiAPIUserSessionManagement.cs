@@ -104,20 +104,6 @@ namespace EM.LogiServices.Common
             return await this._logiAPICallHelper.PostAsync<LogiKeepAliveSessionOptionsDTO, bool>(keepAliveSessionOptionsDto, KEEPALIVE_ROUTE, headers);
 
         }
-
-        /// <summary>
-        /// Gets the Logi Session From EM session variables
-        /// </summary>
-        /// <returns></returns>
-        /// <exception cref="System.NotImplementedException"></exception>
-        public Task<LogiAPIResponseDTO<string>> GetLogiCurrentSessionIdFromEMSessionValues()
-        {
-            throw new System.NotImplementedException();
-        }
        
-        public Task<LogiAPIResponseDTO<string>> SetLogiSessionIdWithEMSession()
-        {
-            throw new NotImplementedException();
-        }
     }
 }
