@@ -13,7 +13,7 @@ namespace EM.LogiServices.Common
         private readonly IMemoryCache _memoryCache;
         private readonly ILogiAPICallHelper _logiAPICallHelper;
         private readonly TimeSpan _timeout = new TimeSpan(0, 50, 0);
-        private readonly string _key = ConfigurationManager.AppSettings[LogiConstants.LOGI_SYM_KEY];;
+        private readonly string _key = ConfigurationManager.AppSettings[LogiConstants.LOGI_SYM_KEY];
         private const string ISVALIDSESSION_ROUTE = "Session/IsValid/";
         private const string KEEPALIVE_ROUTE = "Session/KeepAlive/";
         private const string GETSESSION_ROUTE = "Session/GetSession/";
@@ -101,20 +101,6 @@ namespace EM.LogiServices.Common
             return await this._logiAPICallHelper.PostAsync<LogiKeepAliveSessionOptionsDTO, bool>(keepAliveSessionOptionsDto, KEEPALIVE_ROUTE, headers);
 
         }
-
-        /// <summary>
-        /// Gets the Logi Session From EM session variables
-        /// </summary>
-        /// <returns></returns>
-        /// <exception cref="System.NotImplementedException"></exception>
-        public Task<LogiAPIResponseDTO<string>> GetLogiCurrentSessionIdFromEMSessionValues()
-        {
-            throw new System.NotImplementedException();
-        }
        
-        public Task<LogiAPIResponseDTO<string>> SetLogiSessionIdWithEMSession()
-        {
-            throw new NotImplementedException();
-        }
     }
 }
