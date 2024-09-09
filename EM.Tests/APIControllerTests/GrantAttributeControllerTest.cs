@@ -1,5 +1,4 @@
-﻿using EM.BusinessLogic.EquityHolderAttribute;
-using EM.BusinessLogic.GrantAttribute;
+﻿using EM.BusinessLogic.GrantAttribute;
 using EM.BusinessLogic.Interfaces;
 using EM.DTO;
 using EM.DTO.GrantAttribute;
@@ -481,7 +480,27 @@ namespace EM.Tests.APIControllerTests
             var result = JsonConvert.DeserializeObject<MetaData<List<GrantAttributeGetDto>>>(await response.Content.ReadAsStringAsync());
 
             result.Should().NotBeNull();
-        }       
+        }
+
+        [Trait("TestCategory", "UnitTest")]
+        [Fact]
+        public async Task GetGrantAttributeForAutocomplete_Test()
+        {
+            //Arrange.           
+            var sut = GenerateGrantAttributeController(_grantAttributeService);
+            _grantAttributeService.GetGrantAttributeForAutocomplete(COMPANY_ID)
+                .Returns(new List<GrantAttributeAutoCompleteResult>());
+
+            //Act
+            var response = await sut.GetGrantAttributeForAutocomplete();
+
+            //Assert
+            response.Should().BeAssignableTo<HttpResponseMessage>();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+            var result = JsonConvert.DeserializeObject<MetaData<List<GrantAttributeAutocompleteDto>>>(await response.Content.ReadAsStringAsync());
+
+            result.Should().NotBeNull();
+        }
 
         public static IEnumerable<object[]> GrantAttributeData()
         {

@@ -81,6 +81,17 @@ namespace EM.Tests.BusinessLogicTests.GrantAttribute
             result.Should().NotBeNull();
         }
 
+        [Fact]
+        public async Task GetGrantAttributeForAutocomplete_Test()
+        {
+            //Arrange
+            var sut = CreateSubjectUnderTest(_grantAttributeRepo);
+            //Act
+            var result = await sut.GetGrantAttributeForAutocomplete(COMPANY_ID);
+            //Assert
+            result.Should().NotBeNull();
+        }
+
         public static IEnumerable<object[]> GrantAttributeData()
         {
             return Data().Select(d => new object[] { d });
