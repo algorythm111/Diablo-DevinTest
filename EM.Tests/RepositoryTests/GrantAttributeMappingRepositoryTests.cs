@@ -74,25 +74,28 @@ namespace EM.Tests.RepositoryTests
         public void UpdateGrantAttributeMapping_Test()
 
         {
-            //Arrange.
-
-            // Act
+            //Arrange            
 
             var entityToUpdate = new ISO()
             {
                 Id = 9663801,
-                GrantAttributes = new List<GrantAttributeMappingResult>(){new GrantAttributeMappingResult(){
-                AttributeId = 21,
-                Value = "testing"
-        },
-        new GrantAttributeMappingResult(){
-                AttributeId = 22,
-                Value = "testing2"
-        },new GrantAttributeMappingResult(){
-                AttributeId = 23,
-                Value = "testing3"
-        } }
+                GrantAttributes = new List<GrantAttributeMappingResult>(){
+                    new GrantAttributeMappingResult(){
+                        AttributeId = 21,
+                        Value = "testing"
+                    },
+                    new GrantAttributeMappingResult(){
+                        AttributeId = 22,
+                        Value = "testing2"
+                    },
+                    new GrantAttributeMappingResult(){
+                        AttributeId = 23,
+                        Value = "testing3"
+                    } 
+                }
             };
+
+            // Act
 
             _dbContextMock.WithMockData(g => g.EMS_GRANT_ATTRIBUTE, new EMS_GRANT_ATTRIBUTE()
             {
@@ -132,23 +135,26 @@ namespace EM.Tests.RepositoryTests
         {
             //Arrange.
 
-            // Act
-
             var entityToUpdate = new RSA()
             {
                 Id = 9663801,
-                GrantAttributes = new List<GrantAttributeMappingResult>(){new GrantAttributeMappingResult(){
-                AttributeId = 21,
-                Value = "testing"
-        },
-        new GrantAttributeMappingResult(){
-                AttributeId = 22,
-                Value = "testing2"
-        },new GrantAttributeMappingResult(){
-                AttributeId = 23,
-                Value = "testing3"
-        } }
+                GrantAttributes = new List<GrantAttributeMappingResult>(){
+                    new GrantAttributeMappingResult(){
+                        AttributeId = 21,
+                        Value = "testing"
+                    },
+                    new GrantAttributeMappingResult(){
+                        AttributeId = 22,
+                        Value = "testing2"
+                    },
+                    new GrantAttributeMappingResult(){
+                        AttributeId = 23,
+                        Value = "testing3"
+                    } 
+                }
             };
+
+            //Act
 
             _dbContextMock.WithMockData(g => g.EMS_GRANT_ATTRIBUTE, new EMS_GRANT_ATTRIBUTE()
             {
@@ -181,7 +187,7 @@ namespace EM.Tests.RepositoryTests
                 .Should()
                 .Be(1);
         }
-       
+
         private static GrantAttributeMappingRepository CreateSubjectUnderTest(IOracleContext oracleContext = null)
         {
             return new GrantAttributeMappingRepository(oracleContext);
