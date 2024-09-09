@@ -3800,7 +3800,7 @@ namespace EM.Entities.Repositories
             if(!string.IsNullOrEmpty(entity.EXERCISEDATE.ToString()))
             {
                 warrant.WarrantStatus = WarrantStatus.Exercised;
-                entity.STATUS  =transactionTranslator.TranslateWarrantStatus(warrant.WarrantStatus);
+                entity.STATUS = transactionTranslator.TranslateWarrantStatus(warrant.WarrantStatus);
             }
             if (warrant.WarrantStatus != WarrantStatus.Inactive && warrant.WarrantStatus != WarrantStatus.Exercised)
             {
