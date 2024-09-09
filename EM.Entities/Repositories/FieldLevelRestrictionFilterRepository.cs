@@ -536,7 +536,6 @@ namespace EM.Entities.Repositories
                                 predicate = predicate.And(e => e.EMS_EQUITYHOLDER_LOCATION
                                 .Any(loc => selectCountries.Any(c => c == loc.COUNTRYCODE) && loc.LOCATIONTYPECODE == "R"));
                                 break;
-                            default;
                         }
                     }
                 }
