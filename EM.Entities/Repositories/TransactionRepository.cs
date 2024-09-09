@@ -5368,7 +5368,7 @@ namespace EM.Entities.Repositories
                             .Where(e => e.STATUS == "T" || e.STATUS == "S"), // Transacted, Settled
                         rsevents = x.EMS_RS_AWARD
                             .SelectMany(t => t.EMS_RS_TAXABLE_EVENT)
-                            .Where(t => DbFunctions.TruncateTime(t.EVENTDATE) == currentDate),
+                            .Where(t => DbFunctions.TruncateTime(t.SYSENTRYDATE) == currentDate), // was t.EVENTDATE
                         purchases = context.ESPP_EMPLOYEE_TRANSACTIONS
                             .Where(t => t.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.COMPANYID == companyId)
                             .Where(t => t.TRANSACTIONTYPECODE == "PURCHASE")
