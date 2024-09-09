@@ -1035,9 +1035,18 @@
         me.getLogiReportCatSubCat = function () {
             let getLogiReportCatSubCatPromise = me.gateway.getLogiReportCatSubCat();
             getLogiReportCatSubCatPromise.then(function (response) {
-                console.log(response);
+                //console.log(response);
             });
             return getLogiReportCatSubCatPromise;
+        };
+
+        me.getLogiLogonSession = function () {
+            let getLogiLogonSessionPromise = me.gateway.getLogiLogonSession();
+            getLogiLogonSessionPromise.then(function (response) {
+                //console.log(response);
+                $localStorage["LogiLogonSession"] = response.data;
+            });
+            return getLogiLogonSessionPromise;
         };
     }
 

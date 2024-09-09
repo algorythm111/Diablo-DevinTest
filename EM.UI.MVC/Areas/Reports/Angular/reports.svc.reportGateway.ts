@@ -132,7 +132,7 @@
 
         me.getGenerateLogiReport = function () {
             let getGenerateLogiReport = gatewaySvc
-                .createResourceWithParams("/EM/api/reports/logi/generate", null, false);
+                .createResource("/EM/api/reports/logi/generate", null, false);
             return getGenerateLogiReport.set().$promise;
         };
 
@@ -141,6 +141,11 @@
             return getAllLogiReportsResource.query().$promise;
         };
 
+        me.getLogiLogonSession = function () {
+            let getLogiLogonSessionResource = gatewaySvc.createResource("/EM/api/Logi/account/sessionToken");
+            return getLogiLogonSessionResource.set().$promise;
+        };
+        
         me.getVddTrustedAccessToken = function () {
             let getVddTrustedAccessToken = gatewaySvc.createResource("/EM/api/reports/logi/trustedAccessToken", null, false);
             return getVddTrustedAccessToken.query().$promise;
