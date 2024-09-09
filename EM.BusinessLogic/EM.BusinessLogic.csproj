@@ -394,6 +394,9 @@
     <Compile Include="Companies\CurrencyInfo.cs" />
     <Compile Include="Companies\Enums\ExchangeRateBasis.cs" />
     <Compile Include="Companies\Validation\CurrencySettingsValidator.cs" />
+    <Compile Include="Interfaces\Persistence\IFieldLevelRestrictionFilter.cs" />
+    <Compile Include="Interfaces\Persistence\ILogiReportRepository.cs" />
+    <Compile Include="Interfaces\Logi\ILogiGroupRepository.cs" />
     <Compile Include="Interfaces\Persistence\IBatchJobStatusRepository.cs" />
     <Compile Include="Interfaces\Persistence\ICompanyPlanRuleRepository.cs" />
     <Compile Include="Interfaces\Persistence\IEquityHolderAttributeMappingRepository.cs" />
@@ -435,6 +438,9 @@
     <Compile Include="EquityHolderAttribute\Validation\EquityHolderAttributeUpdateValidator.cs" />
     <Compile Include="EquityHolderAttribute\Validation\EquityHolderAttributeValidator.cs" />
     <Compile Include="EquityHolderAttribute\Validation\EquityHolderAttributeCreateValidator.cs" />
+    <Compile Include="Logi\EmRoleResult.cs" />
+    <Compile Include="Logi\LogiGroupResult.cs" />
+    <Compile Include="Logi\LogiGroupDbOperation.cs" />
     <Compile Include="ReportRestriction\ReportRestrictionCategoriesToUpdate.cs" />
     <Compile Include="ReportRestriction\ReportRestrictionCategory.cs" />
     <Compile Include="ReportRestriction\ReportRestrictionResult.cs" />
@@ -442,6 +448,9 @@
     <Compile Include="ReportRestriction\ReportRestrictionToUpdate.cs" />
     <Compile Include="ReportRestriction\Validation\ReportRestrictionCreateValidator.cs" />
     <Compile Include="ReportRestriction\Validation\ReportRestrictionUpdateValidator.cs" />
+    <Compile Include="Reports\LogiReport.cs" />
+    <Compile Include="Reports\ReportCategory.cs" />
+    <Compile Include="Reports\Validation\LogiReportValidator.cs" />
     <Compile Include="Securities\Validation\IsinValidator.cs" />
     <Compile Include="Services\EquityHolderAttributeMappingService.cs" />
     <Compile Include="Services\EquityHolderAttributeService.cs" />

@@ -1,0 +1,32 @@
+﻿using EM.BusinessLogic.Reports;
+using System.Collections.Generic;
+
+namespace EM.BusinessLogic.Interfaces.Persistence
+{
+    public interface ILogiReportRepository
+    {
+        /// <summary>
+        /// This methods retuns information on all the reports which exists in Logi Symphony and recorded in EM DB.
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="roleId"></param>
+        /// <param name="userId"></param>
+        /// <returns></returns>
+        List<LogiReport> GetAllLogiReports(int companyId, int roleId, int userId);
+
+        /// <summary>
+        ///  Get the list of Favorite Logi Reports.
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="roleId"></param>
+        /// <param name="userId"></param>
+        /// <returns></returns>
+        List<LogiReport> GetFavoriteReports(int companyId, int roleId, int userId);
+
+        /// <summary>
+        /// Gets the List of Catagory and subcatagories
+        /// </summary>
+        /// <returns></returns>
+        List<ReportCategory> GetLogiReportCatSubCat();
+    }
+}

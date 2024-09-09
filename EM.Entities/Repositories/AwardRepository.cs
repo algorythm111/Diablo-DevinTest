@@ -1,11 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Data.Entity;
-using System.Linq;
-using System.Linq.Expressions;
-using System.Text;
-using EM.BusinessLogic.Awards;
+﻿using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Helpers;
 using EM.BusinessLogic.Awards.Overrides;
@@ -25,6 +18,7 @@ using EM.Entities.Awards;
 using EM.Entities.Connectors;
 using EM.Entities.DataAccess;
 using EM.Entities.Enums;
+using EM.Entities.Equityholders;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
 using EM.Entities.Plans;
@@ -34,6 +28,14 @@ using EM.Utilities.Extensions;
 using LinqKit;
 using NewRelic.Api.Agent;
 using Oracle.ManagedDataAccess.Client;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.Entity;
+using System.Linq;
+using System.Linq.Expressions;
+using System.Text;
+using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
@@ -45,15 +47,17 @@ namespace EM.Entities.Repositories
         private readonly ICompanyPlanRuleRepository _companyPlanRuleRepository;
         private readonly IGrantAttributeMappingRepository _grantAttributeMappingRepository;
         private readonly AwardEnumTranslator _awardEnumTranslator;
+        private readonly IFieldLevelRestrictionFilterRepository _fieldLevelRestrictionFilterRepository;
         private static readonly string truths = "Y|N|true|false";
 
-        public AwardRepository(IOracleContext databaseContext, IEquityHolderRepository equityHolderRepository, IFeatureRepository featureRepository, AwardEnumTranslator awardEnumTranslator, ICompanyPlanRuleRepository companyPlanRuleRepository, IGrantAttributeMappingRepository grantAttributeMappingRepository) : base(databaseContext)
+        public AwardRepository(IOracleContext databaseContext, IEquityHolderRepository equityHolderRepository, IFeatureRepository featureRepository, AwardEnumTranslator awardEnumTranslator, ICompanyPlanRuleRepository companyPlanRuleRepository, IGrantAttributeMappingRepository grantAttributeMappingRepository, IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository) : base(databaseContext)
         {
             _equityHolderRepository = equityHolderRepository;
             _featureRepository = featureRepository;
             _awardEnumTranslator = awardEnumTranslator;
             _companyPlanRuleRepository = companyPlanRuleRepository;
             _grantAttributeMappingRepository = grantAttributeMappingRepository;
+            _fieldLevelRestrictionFilterRepository = fieldLevelRestrictionFilterRepository;
         }
 
         [Transaction]
@@ -4131,7 +4135,7 @@ namespace EM.Entities.Repositories
             var result = new SaveResult();
             using (var trans = context.Database.BeginTransaction())
             {
-                BS__EMS_OPTION_GRANT entity;               
+                BS__EMS_OPTION_GRANT entity;
                 if (createNew)
                 {
                     var key =
@@ -4840,11 +4844,11 @@ namespace EM.Entities.Repositories
                 if (model is IPerformanceProfitInterest piuPerformanceModel && piuPerformanceModel.PiuPerformanceTrueUpProcessedDate != null)
                 {
                     var vestingScheduleSegment = (from award in context.EMS_RS_AWARDS
-                                                    join segment in context.BS__EMS_VESTING_SCHED_SEGMENTS on award.VESTINGSCHEDULEID equals segment.VESTINGSCHEDULEID
-                                                    where award.RSAWARDID == entity.RSAWARDID
-                                                    && segment.VESTINGSCHEDULEID == entity.VESTINGSCHEDULEID
-                                                    && segment.DATEPERFORMANCETRUEUPPROCESSED != null
-                                                    select new { segment }).FirstOrDefault();
+                                                  join segment in context.BS__EMS_VESTING_SCHED_SEGMENTS on award.VESTINGSCHEDULEID equals segment.VESTINGSCHEDULEID
+                                                  where award.RSAWARDID == entity.RSAWARDID
+                                                  && segment.VESTINGSCHEDULEID == entity.VESTINGSCHEDULEID
+                                                  && segment.DATEPERFORMANCETRUEUPPROCESSED != null
+                                                  select new { segment }).FirstOrDefault();
 
                     if (vestingScheduleSegment != null)
                     {
@@ -4923,14 +4927,14 @@ namespace EM.Entities.Repositories
 
                     var query =
                         (from awardCodeSet in awardCodeSets
-                            join paymentMethod in context.EMS_RS_AWARD_TX_PMNT_METHODS on
-                                                    new { awardCodeSet.RSAWARDID, awardCodeSet.TRANSACTIONTYPECODE } equals
-                                                    new { paymentMethod.RSAWARDID, paymentMethod.TRANSACTIONTYPECODE } into awardMethodSets
-                            from awardMethodSet in awardMethodSets.DefaultIfEmpty()
-                            select new
-                            {
-                                awardMethodSet
-                            }).FirstOrDefault();
+                         join paymentMethod in context.EMS_RS_AWARD_TX_PMNT_METHODS on
+                                                 new { awardCodeSet.RSAWARDID, awardCodeSet.TRANSACTIONTYPECODE } equals
+                                                 new { paymentMethod.RSAWARDID, paymentMethod.TRANSACTIONTYPECODE } into awardMethodSets
+                         from awardMethodSet in awardMethodSets.DefaultIfEmpty()
+                         select new
+                         {
+                             awardMethodSet
+                         }).FirstOrDefault();
 
                     var taxPaymentMethod = awardTranslator.TranslateAwardPaymentMethod(def.TaxPaymentMethod);
                     var manuallyOverridden = GetDateForManuallyOverridden(model.Id, tranTypeCode, taxPaymentMethod) ?? null;
@@ -6544,7 +6548,7 @@ namespace EM.Entities.Repositories
                 award.TaxationRetirementEligible = entity.TaxationRetirementEligible == "Y";
                 award.EquityHolder.RetirementEligibilityDate = entity.EquityHolder.RETELIGIBILITYDATE?.Date;
                 award.EquityHolder.TaxationREDate = !award.TaxationRetirementEligible ? null : entity.EquityHolder.TAXATIONREDATE?.Date;
-                if(retirementEligibilityRuleEnabled)
+                if (retirementEligibilityRuleEnabled)
                 {
                     award.RetirementEligibilityDate = entity.RetireEligDate?.Date;
 
@@ -6927,11 +6931,34 @@ namespace EM.Entities.Repositories
 
         }
 
+        [Transaction]
+        public async Task<bool> ValidateFilter(int id, int userId, int companyId)
+        {
+            var filterPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
+
+            var optionsPredicate = PredicateBuilder.True<BS__EMS_OPTION_GRANT>();
+            optionsPredicate = optionsPredicate.And(x => x.GRANTID == id && x.COMPANYID == companyId);
+            optionsPredicate = optionsPredicate.And(x => x.EMS_EQUITYHOLDER != null
+            && filterPredicate.Invoke(x.EMS_EQUITYHOLDER));
+
+            var awardsPredicate = PredicateBuilder.True<EMS_RS_AWARD>();
+            awardsPredicate = awardsPredicate.And(x => x.RSAWARDID == id && x.COMPANYID == companyId);
+            awardsPredicate = awardsPredicate.And(x => x.EMS_EQUITYHOLDER != null
+            && filterPredicate.Invoke(x.EMS_EQUITYHOLDER));
+
+            var optionExists = context.BS__EMS_OPTION_GRANTS.AsExpandable().AnyAsync(optionsPredicate);
+            var awardExists = context.EMS_RS_AWARDS.AsExpandable().AnyAsync(awardsPredicate);
+
+            await Task.WhenAll(optionExists, awardExists);
+
+            return optionExists.Result || awardExists.Result;
+        }
+
 
         #region query functions for list page
 
         [Transaction]
-        public List<IAward> AwardAndOptionsList(int companyId, int pageSize, int grantsLoaded, int awardsLoaded,
+        public List<IAward> AwardAndOptionsList(int userId, int companyId, int pageSize, int grantsLoaded, int awardsLoaded,
             Dictionary<string, List<string>> filters, DateTime asOfDate, string sortColumn = "Id", bool sortDescending = false, bool loadAll = false)
         {
             var awardAndOptions = new List<IAward>();
@@ -6944,6 +6971,13 @@ namespace EM.Entities.Repositories
             if (string.IsNullOrEmpty(sortColumn))
             {
                 sortColumn = "grantDate";
+            }
+
+            var restrictionFilterPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
+            if (restrictionFilterPredicate != null)
+            {
+                awardsPredicate = awardsPredicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionFilterPredicate.Invoke(x.EMS_EQUITYHOLDER));
+                optionsPredicate = optionsPredicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionFilterPredicate.Invoke(x.EMS_EQUITYHOLDER));
             }
 
             if (filters != null)

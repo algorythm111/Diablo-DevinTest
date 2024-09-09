@@ -32,6 +32,7 @@ namespace EM.Entities.Repositories
         private const string duplicateAttributeValue = "value is already exist for the date";
         private const string InvalidData = "Invalid Data.";
         private const string InvalidAsOfDate = "Invalid AsOfDate.";
+        private const string GrantREDateUpdateException = "Unable to Update Grant Retirement Eligibility or Taxation Retirement Eligibility date.";
 
         public EquityHolderAttributeMappingRepository(IOracleContext dbContext) : base(dbContext)
         {
@@ -256,28 +257,6 @@ namespace EM.Entities.Repositories
             result.RecordsChanged = await context.SaveChangesAsync();
             CheckRetirementEligibilityWarnings(companyId, result, mappingDataToUpdate);
             return result;
-        }
-
-        private void CheckRetirementEligibilityWarnings(decimal companyId, SaveResult result, EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING mappingDataToUpdate)
-        {
-            if(mappingDataToUpdate != null)
-            {
-                string failedGrants = GrantUpdateRETaxREDate((long)mappingDataToUpdate.EQUITYHOLDERID, companyId);
-                if (!string.IsNullOrWhiteSpace(failedGrants))
-                {
-                    var failedGrantsArr = failedGrants.Split(',').Distinct().ToArray();
-                    if (failedGrantsArr.Length > 2)
-                    {
-                        string warning = string.Format(ConstantProvider.BlankMultipleReDates, failedGrantsArr[0], failedGrantsArr[1]);
-                        result.Warnings.Add(warning);
-                    }
-                    else
-                    {
-                        string warning = string.Format(ConstantProvider.BlankReDate, string.Join(", ", failedGrantsArr));
-                        result.Warnings.Add(warning);
-                    }
-                }
-            }
         }
 
         /// <inheritdoc cref="IEquityHolderAttributeMappingRepository.DeleteEquityHolderAttributeMappingHistoryAsync"/>
@@ -589,10 +568,31 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Warning(ex, "Unable to Update Grant Retirement Eligibility or Taxation Retirement Eligibility date.");
-                result.Warnings.Add("Unable to Update Grant Retirement Eligibility or Taxation Retirement Eligibilitydate.");
+                Log.Warning(ex, GrantREDateUpdateException);
+                result.Warnings.Add(GrantREDateUpdateException);
             }
             return string.Empty;
+        }
+
+        [Trace]
+        private void CheckRetirementEligibilityWarnings(decimal companyId, SaveResult result, EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING mappingDataToUpdate)
+        {
+            if (mappingDataToUpdate is null) return;
+            string failedGrants = GrantUpdateRETaxREDate((long)mappingDataToUpdate.EQUITYHOLDERID, companyId);
+            if (!string.IsNullOrWhiteSpace(failedGrants))
+            {
+                var failedGrantsArr = failedGrants.Split(',').Distinct().ToArray();
+                string warning;
+                if (failedGrantsArr.Length > 2)
+                {
+                    warning = string.Format(ConstantProvider.BlankMultipleReDates, failedGrantsArr[0], failedGrantsArr[1]);
+                }
+                else
+                {
+                    warning = string.Format(ConstantProvider.BlankReDate, string.Join(", ", failedGrantsArr));
+                }
+                result.Warnings.Add(warning);
+            }
         }
     }
 }

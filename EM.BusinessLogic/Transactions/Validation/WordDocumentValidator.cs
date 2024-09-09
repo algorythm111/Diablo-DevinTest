@@ -31,7 +31,7 @@ namespace EM.BusinessLogic.Transactions.Validation
                 try
                 {
                     var wordDocument = new WordDocument(stream, FormatType.Automatic);
-                    return true;
+                    return !wordDocument.HasMacros; // per OWASP, do not allow macros
                 }
                 catch (Exception e)
                 {
@@ -44,6 +44,15 @@ namespace EM.BusinessLogic.Transactions.Validation
 
     public static partial class DefaultValidatorExtensions
     {
+        /// <summary>
+        /// Defines a 'word document' validator on the current rule builder.
+        /// The validation will succeed if the property value is a valid Word file with no macroses in it, 
+        /// and fails otherwise.
+        /// </summary>
+        /// <typeparam name="T">Type of object being validated</typeparam>
+        /// <typeparam name="TProperty">Type of property being validated</typeparam>
+        /// <param name="ruleBuilder">The rule builder on which the validator should be defined</param>
+        /// <returns></returns>
         public static IRuleBuilderOptions<T, TProperty> WordDocument<T, TProperty>(this IRuleBuilder<T, TProperty> ruleBuilder)
         {
             return ruleBuilder.SetValidator(new WordDocumentValidator());

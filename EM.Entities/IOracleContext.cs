@@ -32,6 +32,7 @@ using EM.Entities.PartnerIntegration;
 using EM.Entities.Plans;
 using EM.Entities.Preclearance;
 using EM.Entities.Reports;
+using EM.Entities.Reports.Logi;
 using EM.Entities.SchemaProperties;
 using EM.Entities.Section16;
 using EM.Entities.Securities;
@@ -642,6 +643,15 @@ namespace EM.Entities
         DbSet<IMP_UPLOAD_DOCUMENTS_STAGING> IMP_UPLOAD_DOCUMENTS_STAGINGS { get; set; }
         DbSet<IMP_LSSALES_STAGING> IMP_LSSALES_STAGINGS { get; set; }
         DbSet<IMP_PPT_CONTACTS_STAGING> IMP_PPT_CONTACTS_STAGINGS { get; set; }
+        #endregion
+
+        #region Logi
+        DbSet<LOGI_EMS_REPORT> LOGI_EMS_REPORT { get; set; }
+        DbSet<LOGI_EMS_REPORT_COMPANY_MAP> LOGI_EMS_REPORT_COMPANY_MAP { get; set; }
+        DbSet<LOGI_EMS_REPORT_CAT_SUBCAT_MAP> LOGI_EMS_REPORT_CAT_SUBCAT_MAP { get; set; }
+        DbSet<LOGI_EMS_REPORT_COMPANY> LOGI_EMS_REPORT_COMPANY { get; set; }
+        DbSet<LOGI_REPORT_EMS_USER_PREFERENCE> LOGI_REPORT_EMS_USER_PREFERENCE { get; set; }
+        DbSet<LOGI_EMS_REPORT_CATEGORY> LOGI_EMS_REPORT_CATEGORY { get; set; }
         #endregion
 
         // brought over from IdentityDbContext

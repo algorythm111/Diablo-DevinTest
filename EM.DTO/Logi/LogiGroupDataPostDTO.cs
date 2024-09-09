@@ -1,10 +1,13 @@
-﻿namespace EM.DTO.Logi
+﻿using System;
+
+namespace EM.DTO.Logi
 {
     /// <summary>
     /// Logi Group Data Post DTO
     /// </summary>
     public class LogiGroupDataPostDTO
     {
+        public Guid Id { get; set; }
         public string Name { get; set; }
 
         public string DisplayName { get; set; } = string.Empty;
@@ -17,9 +20,9 @@
 
         public string ProjectId { get; set; } = string.Empty;
 
-        public LogiGroupKindDTO GroupKind { get; set; }
+        public string GroupKind { get; set; } = LogiGroupKindDTO.Standard.ToString();
 
-        public LogiSeatKindDTO SeatKind { get; set; }
+        public string SeatKind { get; set; } = LogiSeatKindDTO.StandardUser.ToString();
 
         public string TeanantId { get; set; } = string.Empty;
 

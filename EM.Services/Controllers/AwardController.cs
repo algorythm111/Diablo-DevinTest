@@ -26,6 +26,7 @@ using System.Web.Http.Description;
 using NewRelic.Api.Agent;
 using EM.BusinessLogic.Interfaces;
 using EM.DTO.GrantAttribute;
+using EM.Services.Security;
 
 namespace EM.Services.Controllers
 {
@@ -94,7 +95,7 @@ namespace EM.Services.Controllers
             var optionsCount = _awardRepository.CountAllOptions(SessionVars.CompanyID, deserializedFilters);
             var rsCount = _awardRepository.CountAllRestrictedAwards(SessionVars.CompanyID, deserializedFilters);
             var totalCount = optionsCount + rsCount;
-            var awardsAndOptions = _awardRepository.AwardAndOptionsList(SessionVars.CompanyID, pageSize, grantsLoaded, awardsLoaded,
+            var awardsAndOptions = _awardRepository.AwardAndOptionsList(SessionVars.UserID, SessionVars.CompanyID, pageSize, grantsLoaded, awardsLoaded,
                 deserializedFilters, dataAsOfDate, sortDto.SortColumn, sortDto.SortDescending, loadAll);
             var awardDtos = new List<BaseAwardDTO>();
             foreach (var awardsAndOption in awardsAndOptions)
@@ -176,6 +177,7 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]
         [Route("options/{id}")]
+        [FieldLevelRestrictionFilter(typeof(IAwardRepository))]
         [ResponseType(typeof(StockOptionDTO))]
         [Transaction(Web = true)]
         public HttpResponseMessage GetOption(int id)
@@ -952,6 +954,7 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]
         [Route("perfoptions/{id}")]
+        [FieldLevelRestrictionFilter(typeof(IAwardRepository))]
         [ResponseType(typeof(PerformanceStockOptionDTO))]
         [Transaction(Web = true)]
         public HttpResponseMessage GetPerformanceOption(int id)
@@ -1290,6 +1293,7 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]
         [Route("rs/{id}")]
+        [FieldLevelRestrictionFilter(typeof(IAwardRepository))]
         [ResponseType(typeof(RestrictedAwardDTO))]
         [Transaction(Web = true)]
         public HttpResponseMessage GetRestrictedAward(int id)
@@ -2223,6 +2227,7 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]
         [Route("perfrs/{id}")]
+        [FieldLevelRestrictionFilter(typeof(IAwardRepository))]
         [ResponseType(typeof(PerformanceRestrictedAwardDTO))]
         [Transaction(Web = true)]
         public HttpResponseMessage GetPerformanceAward(int id)

@@ -8,13 +8,13 @@
         ctrl.reportService = reportSvc;
 
         let pathArray = window.location.pathname.split("/");
-        let reportId = pathArray.pop();
+        let logiReportId = pathArray.pop();
 
         reportSvc.isInitialized.initialized = false;
-        let promise = reportSvc.getGenerateLogiReport(reportId);
+        let promise = reportSvc.getGenerateLogiReport(logiReportId);
         promise.then(function (response) {
             reportSvc.isInitialized.initialized = true;
-            listenLogiReport(response.logonToken, response.companyId, reportId, response.logiBaseUrl);
+            listenLogiReport(response.logiLogonTokenId, response.companyId, logiReportId, response.logiBaseUrl);
         });
         promise.catch(function (error) {
             if (angular.isDefined(error.data)) {
@@ -23,7 +23,7 @@
         });
         
         document.addEventListener("DOMContentLoaded", function (event) { });
-        function listenLogiReport(dundasLogonToken, companyId, logiReportId, logiBaseUrl) {
+        function listenLogiReport(logiLogonTokenId, companyId, logiReportId, logiBaseUrl) {
             let parmaters = [];
             if (isNullAndUndefined(companyId) == "N") {
                 parmaters.push(new dundas.embed.ParameterValue("CompanyId", companyId));
@@ -33,7 +33,7 @@
                 dundasBIUrl: logiBaseUrl + "/managed",
                 controllerType: dundas.embed.ControllerType.DASHBOARD,
                 fileSystemId: logiReportId,
-                logonTokenId: dundasLogonToken,
+                logonTokenId: logiLogonTokenId,
                 viewOptions: dundas.embed.ViewOptions.VIEW_ONLY,
                 parameterValues: parmaters,
                 otherUrlParameterOptions: [new dundas.embed.UrlParameterOption("e", "false"),
