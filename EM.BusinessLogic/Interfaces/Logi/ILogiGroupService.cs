@@ -31,6 +31,6 @@ namespace EM.BusinessLogic.Interfaces.Logi
         /// <param name="userId"></param>
         /// <param name="ct"></param>
         /// <returns>ISaveResult</returns>
-        Task<ISaveResult> SyncRoleToGroupAsync(int userId, CancellationToken ct);
+        Task<ISaveResult> SyncRoleToGroupAsync(int userId, CancellationToken ct = default);
     }
 }
