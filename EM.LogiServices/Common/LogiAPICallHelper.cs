@@ -75,6 +75,30 @@ namespace EM.LogiServices.Common
         }
 
         /// <summary>
+        /// Get session token post admin login
+        /// </summary>
+        /// <returns>token id</returns>
+        public async Task<string> GetAdminLoginToken()
+        {
+            var result = this.GetLogiAdminCreds();
+            string sessionId = string.Empty;
+            var logonOptions = new LogiLogOnDTO
+            {
+                AccountName = result.userName,
+                Password = result.password,
+                CultureName = string.Empty,
+                DeleteOtherSessions = true,
+                isWindowsLogOn = false
+            };
+            var response = await PostAsync<LogiLogOnDTO, LogiLogOnResultDataDTO>(logonOptions, LogiConstants.LOGI_LOG_ON_ROUTE);
+            if (response.StatusCode != HttpStatusCode.OK
+                || response.Result == null)
+                return string.Empty;
+            sessionId = response.Result.SessionId;
+            return sessionId;
+        }
+
+        /// <summary>
         /// Post a resource to a http server 
         /// </summary>
         /// <typeparam name="TInput">Generic return type.</typeparam>
@@ -248,7 +272,7 @@ namespace EM.LogiServices.Common
             LogiAPIResponseDTO<TResult> result = new LogiAPIResponseDTO<TResult>();
 
             result.StatusCode = response.StatusCode;
-            var jsonStringRes = response.Content.ReadAsStringAsync().Result;
+            var jsonStringRes = response.Content?.ReadAsStringAsync().Result;
 
             if (response.StatusCode != HttpStatusCode.OK)
             {

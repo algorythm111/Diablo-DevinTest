@@ -51,7 +51,7 @@ namespace EM.BusinessLogic.Services.Logi
 
         /// <inheritdoc cref="ILogiGroupService.SyncRoleToGroupAsync"/>
         [Transaction]
-        public async Task<ISaveResult> SyncRoleToGroupAsync(int userId, CancellationToken ct)
+        public async Task<ISaveResult> SyncRoleToGroupAsync(int userId, CancellationToken ct = default)
         {
             var allActiveStandardRoles = await _logiGroupRepo.GetAllActiveStandardRoleAsync(ct);
             var allLogiGroups = await _logiGroupRepo.GetAllLogiGroupAsync(ct);

@@ -581,6 +581,7 @@ namespace EM.Services
             collection.AddScoped<ILogiApiGroupService, LogiApiGroupService>();
             collection.AddScoped<ILogiGroupService, LogiGroupService>();
             collection.AddScoped<ILogiReportRepository, LogiReportRepository>();
+            collection.AddScoped<ILogiAPIUserSessionManagement, LogiAPIUserSessionManagement>();
             #endregion
 
             var serviceProvider = collection.BuildServiceProvider(true);
