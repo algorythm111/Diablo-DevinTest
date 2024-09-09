@@ -106,7 +106,7 @@ namespace EM.Entities.Repositories
                 oldGrantAttribute.LastModUserId = userId;
                 oldGrantAttribute.ListValue = grantAttributeToUpdate.ListValue.ToDbString().ToUpper();
 
-                if (oldGrantAttribute.GrantAttributeDataTypeId != (decimal)grantAttributeToUpdate.DataTypeId)
+                if (oldGrantAttribute.GrantAttributeDataTypeId != (byte)grantAttributeToUpdate.DataTypeId)
                 {
                     var grantAttributeAwardMapping = oldGrantAttribute.EMS_GRANT_ATTRIBUTE_RS_AWARD.
                     Any(x => x.EMS_GRANT_ATTRIBUTE.Disable.ToUpper().Equals("N"));
@@ -123,7 +123,7 @@ namespace EM.Entities.Repositories
                     if (grantAttributeListValuesMapping)
                         return ResultErrorFactory.GetErrorResult(GrantAttributeDataTypeCantUpdateClearList);
 
-                    oldGrantAttribute.GrantAttributeDataTypeId = (decimal)grantAttributeToUpdate.DataTypeId;
+                    oldGrantAttribute.GrantAttributeDataTypeId = (byte)grantAttributeToUpdate.DataTypeId;
                 }
 
                 foreach (var val in grantAttributeToUpdate.ListOfValues)
@@ -260,24 +260,6 @@ namespace EM.Entities.Repositories
             return grantAttributeResult;
         }
 
-        /// <inheritdoc cref="IGrantAttributeRepository.GetGrantAttributeDataTypeAsync"/>
-        [Transaction]
-        public async Task<IList<GrantAttributeDataTypeResult>> GetGrantAttributeDataTypeAsync(CancellationToken ct)
-        {
-            var lstGADataType = await context.EMS_GRANT_ATTRIBUTE_DATATYPE
-                .AsNoTracking()
-                .AsExpandable()
-                .Select(x => new GrantAttributeDataTypeResult
-                {
-                    Id = x.Id,
-                    Code = x.Code,
-                    Name = x.Name
-                })
-                .OrderBy(x => x.Name)
-                .ToListAsync(ct);
-            return lstGADataType;
-        }
-
         /// <inheritdoc cref="IGrantAttributeRepository.GetGrantAttributeListValueAsync"/>
         [Transaction]
         public async Task<IList<GrantAttributeListValueResult>> GetGrantAttributeListValueAsync(decimal attributeId, int companyId, CancellationToken ct)
@@ -327,6 +309,41 @@ namespace EM.Entities.Repositories
             return new SaveResult(recordsChanged);
         }
 
+        /// <inheritdoc cref="IGrantAttributeRepository.GetGrantAttributeForAutocomplete"/>
+        [Transaction]
+        public async Task<IList<GrantAttributeAutoCompleteResult>> GetGrantAttributeForAutocomplete(int companyId)
+        {
+            var res = await context.EMS_GRANT_ATTRIBUTE_OPTION_GRANT
+                     .Where(x => x.CompanyId == companyId && x.EMS_GRANT_ATTRIBUTE.Disable.ToUpper() == "N" 
+                     && x.EMS_GRANT_ATTRIBUTE.GrantAttributeDataTypeId != (byte)GrantAttributeDataType.Date)
+                     .Select(x => new
+                     {
+                         AttributeId = x.GrantAttributeId,
+                         AttributeName = x.EMS_GRANT_ATTRIBUTE.AttributeName,
+                         AttributeValue = x.GrantAttributeValue,
+                     }).Union(context.EMS_GRANT_ATTRIBUTE_RS_AWARD
+                     .Where(x => x.CompanyId == companyId && x.EMS_GRANT_ATTRIBUTE.Disable.ToUpper() == "N" 
+                     && x.EMS_GRANT_ATTRIBUTE.GrantAttributeDataTypeId != (byte)GrantAttributeDataType.Date)
+                     .Select(x => new
+                     {
+                         AttributeId = x.GrantAttributeId,
+                         AttributeName = x.EMS_GRANT_ATTRIBUTE.AttributeName,
+                         AttributeValue = x.GrantAttributeValue,
+                     }))
+                     .ToListAsync();
+
+            var result = res.GroupBy(p => p.AttributeName).Select(grp => new GrantAttributeAutoCompleteResult
+            {
+                Name = grp.Key,
+                AttributeId = grp.Select(x => x.AttributeId).FirstOrDefault(),
+                AttributeValues = grp.Select(x => x.AttributeValue)
+                                     .Distinct()
+                                     .ToList()
+            }).ToList();
+
+            return result;
+        }
+
         [Trace]
         private static EMS_GRANT_ATTRIBUTE CreateNewEntity(int userId, int companyId,
             GrantAttributeToCreate newGrantAttribute)
@@ -340,7 +357,7 @@ namespace EM.Entities.Repositories
                 Disable = newGrantAttribute.Disable.ToDbString().ToUpper(),
                 LastModUserId = userId,
                 LastModDateTime = DateTime.Now,
-                GrantAttributeDataTypeId = (int)newGrantAttribute.DataTypeId,
+                GrantAttributeDataTypeId = (byte)newGrantAttribute.DataTypeId,
                 ListValue = newGrantAttribute.ListValue.ToDbString().ToUpper(),
                 EMS_GRANT_ATTRIBUTE_LIST_VALUE = GrantAttributeListValueEntity(newGrantAttribute.ListOfValues, userId)
             };

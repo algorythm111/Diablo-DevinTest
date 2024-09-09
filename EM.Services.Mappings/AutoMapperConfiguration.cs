@@ -844,6 +844,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromCPSUBDTOProfile());
                 config.AddProfile(new FromCPSUMDTOProfile());
                 config.AddProfile(new FromCRSUDTOProfile());
+                config.AddProfile(new FromGrantAttributeMappingDTOProfile());
                 config.AddProfile(new FromCSARDTOProfile());
                 config.AddProfile(new FromISODTOProfile());
                 config.AddProfile(new FromNQSODTOProfile());
@@ -1102,6 +1103,8 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToGrantAttributeGetDtoProfile());
                 config.AddProfile(new ToGrantAttributeDataTypeDtoProfile());
                 config.AddProfile(new ToGrantAttributeListValueDtoProfile());
+                config.AddProfile(new ToGrantAttributeMappingDTOProfile());
+                config.AddProfile(new ToGrantAttributeAutoComplete());
 
                 // Merge
                 config.AddProfile(new ToTagGroupEnumDTOProfile());

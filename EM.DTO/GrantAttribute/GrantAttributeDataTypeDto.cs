@@ -2,7 +2,7 @@
 {
     public class GrantAttributeDataTypeDto
     {
-        public decimal Id { get; set; }
+        public byte Id { get; set; }
         public string Code { get; set; }
         public string Name { get; set; }
     }

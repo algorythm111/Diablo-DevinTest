@@ -1,13 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Data.Entity;
-using System.Linq;
-using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
-using System.Web.UI.WebControls.WebParts;
-using EM.BusinessLogic.Awards;
+﻿using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Helpers;
 using EM.BusinessLogic.Awards.Overrides;
@@ -15,6 +6,7 @@ using EM.BusinessLogic.Common.Enums;
 using EM.BusinessLogic.Companies.Enums;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Features.Enums;
+using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Plans;
@@ -36,7 +28,14 @@ using EM.Utilities.Extensions;
 using LinqKit;
 using NewRelic.Api.Agent;
 using Oracle.ManagedDataAccess.Client;
-using static FluentValidation.Validators.PredicateValidator;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.Entity;
+using System.Linq;
+using System.Linq.Expressions;
+using System.Text;
+using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
@@ -46,16 +45,18 @@ namespace EM.Entities.Repositories
         private readonly IEquityHolderRepository _equityHolderRepository;
         private readonly IFeatureRepository _featureRepository;
         private readonly ICompanyPlanRuleRepository _companyPlanRuleRepository;
+        private readonly IGrantAttributeMappingRepository _grantAttributeMappingRepository;
         private readonly AwardEnumTranslator _awardEnumTranslator;
         private readonly IFieldLevelRestrictionFilterRepository _fieldLevelRestrictionFilterRepository;
         private static readonly string truths = "Y|N|true|false";
 
-        public AwardRepository(IOracleContext databaseContext, IEquityHolderRepository equityHolderRepository, IFeatureRepository featureRepository, AwardEnumTranslator awardEnumTranslator, ICompanyPlanRuleRepository companyPlanRuleRepository, IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository) : base(databaseContext)
+        public AwardRepository(IOracleContext databaseContext, IEquityHolderRepository equityHolderRepository, IFeatureRepository featureRepository, AwardEnumTranslator awardEnumTranslator, ICompanyPlanRuleRepository companyPlanRuleRepository, IGrantAttributeMappingRepository grantAttributeMappingRepository, IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository) : base(databaseContext)
         {
             _equityHolderRepository = equityHolderRepository;
             _featureRepository = featureRepository;
             _awardEnumTranslator = awardEnumTranslator;
             _companyPlanRuleRepository = companyPlanRuleRepository;
+            _grantAttributeMappingRepository = grantAttributeMappingRepository;
             _fieldLevelRestrictionFilterRepository = fieldLevelRestrictionFilterRepository;
         }
 
@@ -4393,6 +4394,12 @@ namespace EM.Entities.Repositories
                     context.EMS_AWARD_LABELS.Add(newLabel);
                 }
 
+                result = (SaveResult)_grantAttributeMappingRepository.UpdateGrantAttributeMapping(model, userId, companyId);
+                if (result != null && !result.Successful)
+                {
+                    trans.Rollback();
+                    return result;
+                }
 
                 // save overrides
                 if (!createNew)
@@ -4988,6 +4995,14 @@ namespace EM.Entities.Repositories
                         planTranslator.TranslateTerminationAction(termConfig.TerminationAction);
                     context.EMS_RS_AWARD_TERM_ACTIONS.Add(termEntity);
                 }
+
+                result = (SaveResult)_grantAttributeMappingRepository.UpdateAwardAttributeMapping(model, userId, companyId);
+                if (result != null && !result.Successful)
+                {
+                    trans.Rollback();
+                    return result;
+                }
+
                 context.SaveChanges();
 
                 if (createNew)
@@ -6952,7 +6967,7 @@ namespace EM.Entities.Repositories
 
             var awardsPredicate = PredicateBuilder.True<EMS_RS_AWARD>();
             awardsPredicate = awardsPredicate.And(x => x.COMPANYID == companyId);
-            
+
             if (string.IsNullOrEmpty(sortColumn))
             {
                 sortColumn = "grantDate";

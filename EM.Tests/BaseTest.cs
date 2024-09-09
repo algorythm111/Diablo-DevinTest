@@ -111,6 +111,7 @@ namespace EM.Tests
         public IRestrictionService RestrictionService => _scope.ServiceProvider.GetService<IRestrictionService>();
         public IRestrictionRepository RestrictionRepository => _scope.ServiceProvider.GetService<IRestrictionRepository>();
         public IGrantAttributeService GrantAttributeService => _scope.ServiceProvider.GetService<IGrantAttributeService>();
+        public IGrantAttributeMappingRepository GrantAttributeMappingRepository => _scope.ServiceProvider.GetService<IGrantAttributeMappingRepository>();
 
         public ICurrencyRatesProvider CurrencyRatesProvider => _scope.ServiceProvider.GetService<ICurrencyRatesProvider>();
         public ILegacyRepository LegacyRepository => _scope.ServiceProvider.GetService<ILegacyRepository>();
@@ -486,6 +487,7 @@ namespace EM.Tests
             collection.AddScoped<IReportRestrictionService, ReportRestrictionService>();
             collection.AddScoped<IRestrictionService, RestrictionService>();
             collection.AddScoped<IGrantAttributeService, GrantAttributeService>();
+            collection.AddScoped<IGrantAttributeMappingRepository, GrantAttributeMappingRepository>();
 
             // Xignite
             collection.AddScoped<IXignite, Xignite>();

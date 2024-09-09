@@ -43,7 +43,7 @@ namespace settings.utilities {
         safeForReadOnly: boolean;
         gridOptions = {
             columnDefs: [
-                { field: 'value', displayName: 'Value', enableColumnMenu: true, enableCellEdit: false }
+                { field: 'value', displayName: 'VALUES', enableColumnMenu: true, enableCellEdit: false }
             ],
             data: []
         }
@@ -100,23 +100,28 @@ namespace settings.utilities {
             });
         }
 
+        private getEnumValues<IGrantAttributeDataType>(enumType: IGrantAttributeDataType): { name: string, id: number }[] {
+            return Object.keys(enumType)
+                .filter(key => isNaN(Number(key)))
+                .map(key => ({ name: key, id: (enumType as number)[key] }));
+        }
+
         private getDataType() {
-            const savePromise = this.grantAttributeSvc.getDataType();
-            savePromise.then((result) => {
-                this.lstDataType = result.data;
-                if (this.isCreatingNew) {
-                    this.grantAttribute.dataTypeId = GrantAttributeDataTypeEnum.Text;
-                }
-            });
+            this.lstDataType = this.getEnumValues(GrantAttributeDataTypeEnum);
+            if (this.isCreatingNew) {
+                this.grantAttribute.dataTypeId = GrantAttributeDataTypeEnum.Text;
+            }
         }
 
         private loadData(grantAttributeId) {
             this.utilitiesMainService.isInitialized.intialized = false;
             const getGrantAttributePromise = this.grantAttributeSvc.getGrantAttributeById(grantAttributeId);
-
             getGrantAttributePromise.then(result => {
                 this.grantAttribute = result;
+                this.previousDataTypeId = result.dataTypeId;
                 this.gridOptions.data = this.grantAttribute.listOfValues;
+                if (result.dataTypeId === GrantAttributeDataTypeEnum.Number)
+                    this.gridOptions.data = this.grantAttribute.listOfValues.sort((a, b) => parseInt(a.value) - parseInt(b.value));
             });
             getGrantAttributePromise.catch((err) => {
                 this.uiAlertsService.danger(err);
@@ -139,7 +144,7 @@ namespace settings.utilities {
 
 
         changeDatatype = () => {
-            if (this.grantAttribute.listOfValues.length > 0) {
+            if (this.grantAttribute.listOfValues.length > 0 || this.deleteListOfValues.length > 0) {
                 this.grantAttribute.dataTypeId = this.previousDataTypeId;
                 this.uiAlertsService.danger("Can not change Data type. Please clear list of values to change Data type.");
                 return;
@@ -201,6 +206,7 @@ namespace settings.utilities {
                     deletedListOfValues: this.deleteListOfValues
                 };
                 savePromise = this.grantAttributeSvc.updateGrantAttribute(this.grantAttributeUpdate);
+                this.deleteListOfValues = [];
             }
             return savePromise;
         }
@@ -217,19 +223,18 @@ namespace settings.utilities {
         }
 
         private delete() {
-            const grantAttribute = this.grantAttribute;
-
-            this.$confirm({ text: `Delete Grant Attribute : ${grantAttribute.name} ?`, ok: 'Yes', cancel: 'No' }, { size: 'sm' }).then(() => {
+            this.$confirm({ text: `Delete Grant Attribute : ${this.grantAttribute.name} ?`, ok: 'Yes', cancel: 'No' }, { size: 'sm' }).then(() => {
                 this.uiAlertsService.clearAlerts();
                 this.uiAlertsService.createSavingAlert();
-                let deletePromise = this.grantAttributeSvc.deleteGrantAttribute(this.grantAttributeId);
+                const deletePromise = this.grantAttributeSvc.deleteGrantAttribute(this.grantAttributeId);
                 deletePromise.then((result) => {
                     if (result.successful) {
-                        this.uiAlertsService.success(`Grant Attribute deleted: ${grantAttribute.name}`);
+                        this.uiAlertsService.success(`Grant Attribute deleted: ${this.grantAttribute.name}`);
                         this.$state.go("GrantAttribute", {}, { reload: true });
                     }
                 }).catch((err) => {
-                    this.uiAlertsService.danger(err);
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createErrorAlert(err);
                 });
             });
         }

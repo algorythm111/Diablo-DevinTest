@@ -11,14 +11,14 @@ namespace EM.Entities.GrantAttribute
     /// </summary>
     public partial class EMS_GRANT_ATTRIBUTE
     {
-        public decimal Id { get; set; }
+        public long Id { get; set; }
         public decimal CompanyId { get; set; }
         public string AttributeName { get; set; }
         public string Description { get; set; }
-        public decimal DisplayOrder { get; set; }
+        public int DisplayOrder { get; set; }
         public string Disable { get; set; }
         public string Source { get; set; }
-        public decimal GrantAttributeDataTypeId { get; set; }
+        public byte GrantAttributeDataTypeId { get; set; }
         
         public DateTime LastModDateTime { get; set; }
         public decimal LastModUserId { get; set; }

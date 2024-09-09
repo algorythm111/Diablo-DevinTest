@@ -248,6 +248,7 @@ namespace EM.Services
             collection.AddScoped<IReportRestrictionRepository, ReportRestrictionRepository>();
 
             collection.AddScoped<IGrantAttributeRepository, GrantAttributeRepository>();
+            collection.AddScoped<IGrantAttributeMappingRepository, GrantAttributeMappingRepository>();
 
 
 

@@ -286,6 +286,7 @@
     <Compile Include="FromDTO\FxRates\FromFxRateToUpdateDTOProfile.cs" />
     <Compile Include="FromDTO\GrantAttribute\FromGrantAttributeCreateDtoProfile.cs" />
     <Compile Include="FromDTO\GrantAttribute\FromGrantAttributeListValueProfile.cs" />
+    <Compile Include="FromDTO\GrantAttribute\FromGrantAttributeMappingDTOProfile.cs" />
     <Compile Include="FromDTO\GrantAttribute\FromGrantAttributeUpdateDtoProfile.cs" />
     <Compile Include="FromDTO\GrantAttribute\FromGrantAttributeDisplayOrderUpdateDtoProfile.cs" />
     <Compile Include="FromDTO\Home\FromDashboardMessageDTOProfile.cs" />
@@ -738,9 +739,11 @@
     <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToStatictAttributeCategoryValuesDTOProfile.cs" />
     <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToUserRestrictionResponseDTOProfile.cs" />
     <Compile Include="ToDTO\FxRates\ToFxRateViewResultDTOProfile.cs" />
+    <Compile Include="ToDTO\GrantAttribute\ToGrantAttributeAutoComplete.cs" />
     <Compile Include="ToDTO\GrantAttribute\ToGrantAttributeDataTypeDtoProfile.cs" />
     <Compile Include="ToDTO\GrantAttribute\ToGrantAttributeGetDtoProfile.cs" />
     <Compile Include="ToDTO\GrantAttribute\ToGrantAttributeListValueDtoProfile.cs" />
+    <Compile Include="ToDTO\GrantAttribute\ToGrantAttributeMappingDTOProfile.cs" />
     <Compile Include="ToDTO\Home\Enum\ToWidgetEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Home\ToDashboardMessageDTOProfile.cs" />
     <Compile Include="ToDTO\Home\ToESPPMilestoneDTOProfile.cs" />

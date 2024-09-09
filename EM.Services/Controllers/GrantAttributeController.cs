@@ -58,7 +58,7 @@ namespace EM.Services.Controllers
 
             var newGrantAttribute = Mapper.Map<GrantAttributeToCreate>(createDto);
             await new GrantAttributeCreateValidator().ValidateAndThrowAsync(newGrantAttribute);
-            var result = await newGrantAttribute.SaveAsync(_grantAttributeService, SessionVars.CompanyID,
+            var result = await _grantAttributeService.CreateGrantAttributeAsync(newGrantAttribute, SessionVars.CompanyID,
                  SessionVars.UserID);
             return CreateResponseFromResult(result);
         }
@@ -98,7 +98,7 @@ namespace EM.Services.Controllers
         public async Task<HttpResponseMessage> DeleteGrantAttributesAsync(decimal Id)
         {
             var result = await _grantAttributeService.DeleteGrantAttributeAsync(Id, SessionVars.CompanyID);
-            return Request.CreateResponse(result);
+            return CreateResponseFromResult(result);
         }
 
         /// <summary>
@@ -143,24 +143,6 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         /// <response code="500">Unhandled exception occurred.</response>
         [HttpGet]
-        [Route("getgrantattributedatatypes")]
-        [ResponseType(typeof(IList<GrantAttributeDataTypeDto>))]
-        [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> GetGrantAttributeDataTypeAsync(CancellationToken ct)
-        {
-            var res = await _grantAttributeService.GetGrantAttributeDataTypeAsync(ct);
-            var lstDataType = Mapper.Map<IList<GrantAttributeDataTypeDto>>(res);
-            return Request.CreateResponseMessage(lstDataType);
-        }
-
-        /// <summary>
-        /// Gets a list of grant attributes datatypes
-        /// </summary>
-        /// <returns></returns>
-        /// <response code="200">OK</response>
-        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
-        /// <response code="500">Unhandled exception occurred.</response>
-        [HttpGet]
         [Route("")]
         [ResponseType(typeof(IList<GrantAttributeDataTypeDto>))]
         [Transaction(Web = true)]
@@ -169,6 +151,24 @@ namespace EM.Services.Controllers
             var lstGrantAttributeValue = await _grantAttributeService.GetGrantAttributeListValueAsync(attributeId, SessionVars.CompanyID, ct);
             var listValue = Mapper.Map<IList<GrantAttributeListValueDto>>(lstGrantAttributeValue);
             return Request.CreateResponseMessage(listValue);
+        }
+
+        /// <summary>
+        /// Get Values for Autocomplete
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        /// <response code="500">Unhandled exception occurred.</response>
+        [HttpGet]
+        [Route("Autocomplete")]
+        [ResponseType(typeof(IList<GrantAttributeAutocompleteDto>))]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> GetGrantAttributeForAutocomplete()
+        {
+            var grantAttribute = await _grantAttributeService.GetGrantAttributeForAutocomplete(SessionVars.CompanyID);
+            var result = Mapper.Map<IList<GrantAttributeAutocompleteDto>>(grantAttribute);
+            return Request.CreateResponseMessage(result);
         }
 
         /// <summary>

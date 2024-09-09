@@ -24,6 +24,8 @@ using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Description;
 using NewRelic.Api.Agent;
+using EM.BusinessLogic.Interfaces;
+using EM.DTO.GrantAttribute;
 using EM.Services.Security;
 
 namespace EM.Services.Controllers
@@ -41,6 +43,7 @@ namespace EM.Services.Controllers
         private readonly ITaxRepository _taxRepository;
         private readonly IPlanRepository _planRepository;
         private readonly IUserRepository _userRepository;
+        private readonly IGrantAttributeMappingRepository _grantAttributeMappingRepository;
 
         /// <summary>
         /// Default ctor for dependency injection
@@ -51,8 +54,9 @@ namespace EM.Services.Controllers
         /// <param name="taxRepository"></param>
         /// <param name="planRepository"></param>
         /// <param name="userRepository"></param>
+        /// <param name="grantAttributeMappingRepository"></param>
         public AwardController(IAwardRepository awardRepository, IAwardValidationRepository validationRepo, ITransactionRepository transactionRepository,
-            ITaxRepository taxRepository, IPlanRepository planRepository, IUserRepository userRepository)
+            ITaxRepository taxRepository, IPlanRepository planRepository, IUserRepository userRepository, IGrantAttributeMappingRepository grantAttributeMappingRepository)
         {
             _awardRepository = awardRepository;
             _validationRepository = validationRepo;
@@ -60,6 +64,7 @@ namespace EM.Services.Controllers
             _taxRepository = taxRepository;
             _planRepository = planRepository;
             _userRepository = userRepository;
+            _grantAttributeMappingRepository = grantAttributeMappingRepository;
         }
 
         /// <summary>
@@ -188,25 +193,33 @@ namespace EM.Services.Controllers
                     if (award == null) return GetPerformanceOption(id);
                 }
             }
+            var grantAttributes = _grantAttributeMappingRepository.GetAllOptionGrantAttributeLabels(SessionVars.CompanyID, id);
+            var grantAttibutesDto = Mapper.Map<IList<GrantAttributeMappingDto>>(grantAttributes);
+
             HttpResponseMessage response;
+            StockOptionDTO dto;
+
             switch (award.AwardType)
             {
                 case AwardType.ISO:
-                    response = Request.CreateResponse(Mapper.Map<ISODTO>(award));
+                    dto = Mapper.Map<ISODTO>(award);
                     break;
                 case AwardType.NQSO:
-                    response = Request.CreateResponse(Mapper.Map<NQSODTO>(award));
+                    dto = Mapper.Map<NQSODTO>(award);
                     break;
                 case AwardType.SSAR:
-                    response = Request.CreateResponse(Mapper.Map<SSARDTO>(award));
+                    dto = Mapper.Map<SSARDTO>(award);
                     break;
                 case AwardType.CSAR:
-                    response = Request.CreateResponse(Mapper.Map<CSARDTO>(award));
+                    dto = Mapper.Map<CSARDTO>(award);
                     break;
                 default:
-                    response = Request.CreateResponse(Mapper.Map<StockOptionDTO>(award));
+                    dto = Mapper.Map<StockOptionDTO>(award);
                     break;
             }
+
+            dto.GrantAttributes = grantAttibutesDto;
+            response = Request.CreateResponse(dto);
             return response;
         }
 
@@ -955,16 +968,23 @@ namespace EM.Services.Controllers
                     award = _awardRepository.GetPerformanceStockOption(SessionVars.CompanyID, id);
                 }
             }
+            var grantAttributes = _grantAttributeMappingRepository.GetAllOptionGrantAttributeLabels(SessionVars.CompanyID, id);
+            var grantAttibutesDto = Mapper.Map<IList<GrantAttributeMappingDto>>(grantAttributes);
+
             HttpResponseMessage response;
+            StockOptionDTO dto;
+
             switch (award.AwardType)
             {
                 case AwardType.PNQ:
-                    response = Request.CreateResponse(Mapper.Map<PNQDTO>(award));
+                    dto = Mapper.Map<PNQDTO>(award);
                     break;
                 default:
-                    response = Request.CreateResponse(Mapper.Map<PerformanceStockOptionDTO>(award));
+                    dto = Mapper.Map<PerformanceStockOptionDTO>(award);
                     break;
             }
+            dto.GrantAttributes = grantAttibutesDto;
+            response = Request.CreateResponse(dto);
             return response;
         }
 
@@ -1279,28 +1299,35 @@ namespace EM.Services.Controllers
         public HttpResponseMessage GetRestrictedAward(int id)
         {
             var award = _awardRepository.GetRestrictedAward(SessionVars.CompanyID, id);
+            var grantAttributes = _grantAttributeMappingRepository.GetAllAwardGrantAttributeLabels(SessionVars.CompanyID, id);
+            var grantAttibutesDto = Mapper.Map<IList<GrantAttributeMappingDto>>(grantAttributes);
+
+            RestrictedAwardDTO dto;
+
             HttpResponseMessage response;
             switch (award.AwardType)
             {
                 case AwardType.RSU:
-                    response = Request.CreateResponse(Mapper.Map<RSUDTO>(award));
+                    dto = Mapper.Map<RSUDTO>(award);
                     break;
                 case AwardType.RSP:
-                    response = Request.CreateResponse(Mapper.Map<RSPDTO>(award));
+                    dto = Mapper.Map<RSPDTO>(award);
                     break;
                 case AwardType.RSA:
-                    response = Request.CreateResponse(Mapper.Map<RSADTO>(award));
+                    dto = Mapper.Map<RSADTO>(award);
                     break;
                 case AwardType.CRSU:
-                    response = Request.CreateResponse(Mapper.Map<CRSUDTO>(award));
+                    dto = Mapper.Map<CRSUDTO>(award);
                     break;
                 case AwardType.PIU:
-                    response = Request.CreateResponse(Mapper.Map<PIUDTO>(award));
+                    dto = Mapper.Map<PIUDTO>(award);
                     break;
                 default:
-                    response = Request.CreateResponse(Mapper.Map<RestrictedAwardDTO>(award));
+                    dto = Mapper.Map<RestrictedAwardDTO>(award);
                     break;
             }
+            dto.GrantAttributes = grantAttibutesDto;
+            response = Request.CreateResponse(dto);
             return response;
         }
 
@@ -2206,34 +2233,41 @@ namespace EM.Services.Controllers
         public HttpResponseMessage GetPerformanceAward(int id)
         {
             var award = _awardRepository.GetPerformanceRestrictedAward(SessionVars.CompanyID, id);
+            var grantAttributes = _grantAttributeMappingRepository.GetAllAwardGrantAttributeLabels(SessionVars.CompanyID, id);
+            var grantAttibutesDto = Mapper.Map<IList<GrantAttributeMappingDto>>(grantAttributes);
+
+            RestrictedAwardDTO dto;
             HttpResponseMessage response;
+
             switch (award.AwardType)
             {
                 case AwardType.CPSUB:
-                    response = Request.CreateResponse(Mapper.Map<CPSUBDTO>(award));
+                    dto = Mapper.Map<CPSUBDTO>(award);
                     break;
                 case AwardType.CPSUM:
-                    response = Request.CreateResponse(Mapper.Map<CPSUMDTO>(award));
+                    dto = Mapper.Map<CPSUMDTO>(award);
                     break;
                 case AwardType.PSSB:
-                    response = Request.CreateResponse(Mapper.Map<PSSBDTO>(award));
+                    dto = Mapper.Map<PSSBDTO>(award);
                     break;
                 case AwardType.PSSM:
-                    response = Request.CreateResponse(Mapper.Map<PSSMDTO>(award));
+                    dto = Mapper.Map<PSSMDTO>(award);
                     break;
                 case AwardType.PSUB:
-                    response = Request.CreateResponse(Mapper.Map<PSUBDTO>(award));
+                    dto = Mapper.Map<PSUBDTO>(award);
                     break;
                 case AwardType.PSUM:
-                    response = Request.CreateResponse(Mapper.Map<PSUMDTO>(award));
+                    dto = Mapper.Map<PSUMDTO>(award);
                     break;
                 case AwardType.PIU:
-                    response = Request.CreateResponse(Mapper.Map<PPIUDTO>(award));
+                    dto = Mapper.Map<PPIUDTO>(award);
                     break;
                 default:
-                    response = Request.CreateResponse(Mapper.Map<PerformanceRestrictedAwardDTO>(award));
+                    dto = Mapper.Map<PerformanceRestrictedAwardDTO>(award);
                     break;
             }
+            dto.GrantAttributes = grantAttibutesDto;
+            response = Request.CreateResponse(dto);
             return response;
         }
 
