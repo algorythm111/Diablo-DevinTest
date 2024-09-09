@@ -1,7 +1,6 @@
 ﻿using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Logi;
 using System.Collections.Generic;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Interfaces.Logi
@@ -14,24 +13,21 @@ namespace EM.BusinessLogic.Interfaces.Logi
         /// <summary>
         /// Fetch all active & standard EM role(s) from database.
         /// </summary>
-        /// <param name="ct"></param>
         /// <returns>IList<EmRoleResult></returns>
-        Task<IList<EmRoleResult>> GetAllActiveStandardRoleAsync(CancellationToken ct);
+        Task<IList<EmRoleResult>> GetAllActiveStandardRoleAsync();
 
         /// <summary>
         /// Fetch all logi group(s) which are already created.
         /// </summary>
-        /// <param name="ct"></param>
         /// <returns>IList<LogiGroupResult></returns>
-        Task<IList<LogiGroupResult>> GetAllLogiGroupAsync(CancellationToken ct);
+        Task<IList<LogiGroupResult>> GetAllLogiGroupAsync();
 
         /// <summary>
         /// Persist logi group entity into database.
         /// </summary>
         /// <param name="logiGroups"></param>
         /// <param name="userId"></param>
-        /// <param name="ct"></param>
         /// <returns>ISaveResult</returns>
-        Task<ISaveResult> SaveLogiGroupsAsync(IEnumerable<LogiGroupDbOperation> logiGroups, int userId, CancellationToken ct);
+        Task<ISaveResult> SaveLogiGroupsAsync(IEnumerable<LogiGroupDbOperation> logiGroups, int userId);
     }
 }
