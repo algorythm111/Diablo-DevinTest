@@ -27,6 +27,13 @@ namespace EM.LogiServices.Common
         /// <returns>token id</returns>
         Task<string> GetAdminLoginToken(string accountName, string password);
 
+
+        /// <summary>
+        /// Get session token post admin login
+        /// </summary>
+        /// <returns>token id</returns>
+        Task<string> GetAdminLoginToken();
+
         /// <summary>
         /// Post a resource to a http server 
         /// </summary>

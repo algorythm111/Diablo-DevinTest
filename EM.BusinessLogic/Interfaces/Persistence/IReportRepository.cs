@@ -113,7 +113,5 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="jobId"></param>
         /// <returns></returns>
         string GetJobRunTime(int jobId);
-
-        List<Report> GetAllLogiReports(int companyId, int roleId, int userId);
     }
 }

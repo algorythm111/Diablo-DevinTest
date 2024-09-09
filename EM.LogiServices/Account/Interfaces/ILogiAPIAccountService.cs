@@ -1,4 +1,5 @@
 ﻿using EM.DTO.Logi;
+using System;
 using System.Threading.Tasks;
 
 namespace EM.LogiServices.Account.Interfaces
@@ -20,6 +21,11 @@ namespace EM.LogiServices.Account.Interfaces
         /// <param name="sessionId"></param>
         /// <returns>Response of Account data </returns>
         Task<LogiAPIResponseDTO<LogiAccountDataDTO>> CreateAccount(LogiUserDetailDTO userDetail, string sessionId);
-
+        /// <summary>
+        /// Update Custom Attribute for User
+        /// </summary>
+        /// <param name="logiAccountId"></param>
+        /// <param name="companyId"></param>
+        Task<bool> UpdateCustomAttribute(Guid logiAccountId, int companyId);
     }
 }
