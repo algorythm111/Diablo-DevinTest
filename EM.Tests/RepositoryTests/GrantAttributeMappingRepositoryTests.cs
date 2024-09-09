@@ -16,12 +16,11 @@ namespace EM.Tests.RepositoryTests
         private const int COMPANY_ID = 106371; // ABCC Sample Company
 
         private readonly IOracleContext _dbContextMock;
-        private readonly int _userId;
+        private const int USER_ID = 1 ;
 
         public GrantAttributeMappingRepositoryTests()
         {
             _dbContextMock = Substitute.For<IOracleContext>();
-            _userId = SessionScaffolder.GetUserId("ENGR");
         }
 
         [Fact]
@@ -117,7 +116,7 @@ namespace EM.Tests.RepositoryTests
 
             var sut = CreateSubjectUnderTest(_dbContextMock);
 
-            var result = sut.UpdateGrantAttributeMapping(entityToUpdate, _userId, COMPANY_ID);
+            var result = sut.UpdateGrantAttributeMapping(entityToUpdate, USER_ID, COMPANY_ID);
 
             //Assert.
             result.Successful
@@ -176,7 +175,7 @@ namespace EM.Tests.RepositoryTests
 
             var sut = CreateSubjectUnderTest(_dbContextMock);
 
-            var result = sut.UpdateAwardAttributeMapping(entityToUpdate, _userId, COMPANY_ID);
+            var result = sut.UpdateAwardAttributeMapping(entityToUpdate, USER_ID, COMPANY_ID);
 
             //Assert.
             result.Successful

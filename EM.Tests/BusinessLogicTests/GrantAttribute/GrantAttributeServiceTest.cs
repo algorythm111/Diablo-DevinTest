@@ -7,6 +7,7 @@ using EM.Tests.Fixtures;
 using EM.Tests.Helpers;
 using FluentAssertions;
 using NSubstitute;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -86,6 +87,20 @@ namespace EM.Tests.BusinessLogicTests.GrantAttribute
         {
             //Arrange
             var sut = CreateSubjectUnderTest(_grantAttributeRepo);
+            // Mock
+            _grantAttributeRepo.GetGrantAttributeForAutocomplete(COMPANY_ID)
+                .Returns(new List<GrantAttributeAutoCompleteResult>
+                    {
+                        new GrantAttributeAutoCompleteResult
+                        {
+                            Name = "GA1",
+                            AttributeId = 1, 
+                            AttributeValues = new List<String>() {                                
+                                    "Test",
+                                    "Test2"
+                            }
+                        }
+                    });           
             //Act
             var result = await sut.GetGrantAttributeForAutocomplete(COMPANY_ID);
             //Assert
