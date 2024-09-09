@@ -10,7 +10,6 @@ using NSubstitute;
 using System;
 using System.Collections.Generic;
 using System.Net.Http;
-using System.Threading;
 using System.Threading.Tasks;
 using Xunit;
 namespace EM.Tests.LogiSymphonyServiceTest
@@ -180,11 +179,8 @@ namespace EM.Tests.LogiSymphonyServiceTest
         [Fact]
         public async Task SyncRoleToGroupAsync_Test()
         {
-            //Arrange.
-            var cancellationToken = Arg.Any<CancellationToken>();
-
             //Mock.
-            _logiGroupRepo.GetAllActiveStandardRoleAsync(cancellationToken)
+            _logiGroupRepo.GetAllActiveStandardRoleAsync()
                 .Returns(new List<EmRoleResult>
                 {
                     new EmRoleResult
@@ -193,7 +189,7 @@ namespace EM.Tests.LogiSymphonyServiceTest
                         RoleName = "Mock_Role"
                     }
                 });
-            _logiGroupRepo.GetAllLogiGroupAsync(cancellationToken)
+            _logiGroupRepo.GetAllLogiGroupAsync()
                 .Returns(new List<LogiGroupResult>
                 {
                     new LogiGroupResult
@@ -225,12 +221,12 @@ namespace EM.Tests.LogiSymphonyServiceTest
                    IsSuccess = true
                });
 
-            _logiGroupRepo.SaveLogiGroupsAsync(Arg.Any<IEnumerable<LogiGroupDbOperation>>(), Arg.Any<int>(), cancellationToken)
+            _logiGroupRepo.SaveLogiGroupsAsync(Arg.Any<IEnumerable<LogiGroupDbOperation>>(), Arg.Any<int>())
                 .Returns(new SaveResult());
 
             // Act
             var subjectUnderTest = CreateSubjectUnderTest(_logiApiGroupService, _logiGroupRepo);
-            var result = await subjectUnderTest.SyncRoleToGroupAsync(USER_ID, cancellationToken);
+            var result = await subjectUnderTest.SyncRoleToGroupAsync(USER_ID);
 
             //Assert.
             result.Successful

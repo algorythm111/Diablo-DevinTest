@@ -10,7 +10,6 @@ using System;
 using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories.Logi
@@ -26,7 +25,7 @@ namespace EM.Entities.Repositories.Logi
 
         /// <inheritdoc cref="ILogiGroupRepository.GetAllActiveStandardRoleAsync"/>
         [Transaction]
-        public async Task<IList<EmRoleResult>> GetAllActiveStandardRoleAsync(CancellationToken ct)
+        public async Task<IList<EmRoleResult>> GetAllActiveStandardRoleAsync()
         {
             var allActiveStandardRoles = await context.BS__EMS_ROLES
                 .AsExpandable()
@@ -37,14 +36,14 @@ namespace EM.Entities.Repositories.Logi
                     RoleId = (long)s.ROLEID,
                     RoleName = s.ROLENAME
                 })
-                .ToListAsync(ct);
+                .ToListAsync();
 
             return allActiveStandardRoles;
         }
 
         /// <inheritdoc cref="ILogiGroupRepository.GetAllLogiGroupAsync"/>
         [Transaction]
-        public async Task<IList<LogiGroupResult>> GetAllLogiGroupAsync(CancellationToken ct)
+        public async Task<IList<LogiGroupResult>> GetAllLogiGroupAsync()
         {
             var allLogiGroups = await context.LOGI_EMS_ROLE_GROUP_MAPPING
                 .AsExpandable()
@@ -54,14 +53,14 @@ namespace EM.Entities.Repositories.Logi
                     GroupId = s.LogiGroupId,
                     GroupName = s.LogiGroupName
                 })
-                .ToListAsync(ct);
+                .ToListAsync();
 
             return allLogiGroups;
         }
 
         /// <inheritdoc cref="ILogiGroupRepository.SaveLogiGroupsAsync"/>
         [Transaction]
-        public async Task<ISaveResult> SaveLogiGroupsAsync(IEnumerable<LogiGroupDbOperation> logiGroups, int userId, CancellationToken ct)
+        public async Task<ISaveResult> SaveLogiGroupsAsync(IEnumerable<LogiGroupDbOperation> logiGroups, int userId)
         {
             var logiGroupToCreate = logiGroups.Where(c => c.Type == LogiGroupOperationType.Create && c.Status)
                                               .Select(s => new Users.LOGI_EMS_ROLE_GROUP_MAPPING
@@ -83,7 +82,7 @@ namespace EM.Entities.Repositories.Logi
 
             context.LOGI_EMS_ROLE_GROUP_MAPPING.AddRange(logiGroupToCreate);
             context.LOGI_EMS_ROLE_GROUP_MAPPING.RemoveRange(logiGroupToDelete);
-            var recordChanged = await context.SaveChangesAsync(ct);
+            var recordChanged = await context.SaveChangesAsync();
 
             return new SaveResult(recordChanged);
         }
