@@ -1,8 +1,10 @@
-﻿namespace EM.DTO.GrantAttribute
+﻿using EM.DTO.GrantAttribute.Enums;
+
+namespace EM.DTO.GrantAttribute
 {
     public class GrantAttributeDataTypeDto
     {
-        public byte Id { get; set; }
+        public GrantAttributeDataType Id { get; set; }
         public string Code { get; set; }
         public string Name { get; set; }
     }
