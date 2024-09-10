@@ -8,7 +8,6 @@ using FluentAssertions;
 using NSubstitute;
 using System;
 using System.Collections.Generic;
-using System.Threading;
 using System.Threading.Tasks;
 using Xunit;
 
@@ -28,9 +27,6 @@ namespace EM.Tests.RepositoryTests.Logi
         [Fact]
         public async Task GetAllActiveStandardRoleAsync_Test()
         {
-            //Arrange.
-            var cancellationToken = CancellationToken.None;
-
             //Mock.
             _dbContextMock.WithMockData(x =>
                 x.BS__EMS_ROLES, new BS__EMS_ROLE[]
@@ -74,7 +70,7 @@ namespace EM.Tests.RepositoryTests.Logi
 
             // Act
             var subjectUnderTest = CreateSubjectUnderTest(_dbContextMock);
-            var result = await subjectUnderTest.GetAllActiveStandardRoleAsync(cancellationToken);
+            var result = await subjectUnderTest.GetAllActiveStandardRoleAsync();
 
             //Assert.
             result
@@ -89,9 +85,6 @@ namespace EM.Tests.RepositoryTests.Logi
         [Fact]
         public async Task GetAllLogiGroupAsync_Test()
         {
-            //Arrange.
-            var cancellationToken = CancellationToken.None;
-
             //Mock.
             _dbContextMock.WithMockData(x =>
                 x.LOGI_EMS_ROLE_GROUP_MAPPING, new LOGI_EMS_ROLE_GROUP_MAPPING[]
@@ -110,7 +103,7 @@ namespace EM.Tests.RepositoryTests.Logi
 
             // Act
             var subjectUnderTest = CreateSubjectUnderTest(_dbContextMock);
-            var result = await subjectUnderTest.GetAllLogiGroupAsync(cancellationToken);
+            var result = await subjectUnderTest.GetAllLogiGroupAsync();
 
             //Assert.
             result
@@ -126,7 +119,6 @@ namespace EM.Tests.RepositoryTests.Logi
         public async Task SaveLogiGroupsAsync_Test()
         {
             //Arrange.
-            var cancellationToken = CancellationToken.None;
             var logiGroups = new List<LogiGroupDbOperation>
             {
                 new LogiGroupDbOperation
@@ -169,7 +161,7 @@ namespace EM.Tests.RepositoryTests.Logi
 
             // Act
             var subjectUnderTest = CreateSubjectUnderTest(_dbContextMock);
-            var result = await subjectUnderTest.SaveLogiGroupsAsync(logiGroups, USER_ID, cancellationToken);
+            var result = await subjectUnderTest.SaveLogiGroupsAsync(logiGroups, USER_ID);
 
             //Assert.
             result.Successful

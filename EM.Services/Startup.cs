@@ -334,6 +334,7 @@ namespace EM.Services
             collection.AddScoped<ITokenStoreRepository, TokenStoreRepository>();
             collection.AddScoped<IPartnerIntegrationRepository, PartnerIntegrationRepository>();
             collection.AddScoped<IFeatureRepository, FeatureRepository>();
+            collection.AddSingleton<FeatureCacheRepository>();
             collection.AddScoped<ILongSharesRepository, LongSharesRepository>();
             collection.AddScoped<ILongSharesLotRepository, LongSharesLotRepository>();
             collection.AddScoped<IPreclearanceRepository, PreclearanceRepository>();
