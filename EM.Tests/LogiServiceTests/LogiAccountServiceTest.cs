@@ -111,13 +111,14 @@ namespace EM.Tests.LogiServiceTests
         [Fact]
         public async Task AccountSessionTokenSuccess()
         {
+            //Arrange
             var ctrl = CreateRepoInstance(_logiUserRepository, _logiApiAccountService, _sessionService, _groupService);
             _sessionService.GetSessionToken(Arg.Any<LogiSessionTokenOptionsDto>())
-                .Returns(new LogiAPIResponseDTO<string>
-                {
-                    IsSuccess = true,
-                    Result = "7687538748"
-                });
+               .Returns(new LogiAPIResponseDTO<string>
+               {
+                   IsSuccess = true,
+                   Result = "7687538748"
+               });
 
             // Act
             var result = await ctrl.AccountSessionToken(_accountDto);
@@ -127,6 +128,24 @@ namespace EM.Tests.LogiServiceTests
             Assert.True(result.IsSuccess);
         }
 
+        [Fact]
+        public async Task DataDiscoveryTokenSuccess()
+        {
+            //Arrange
+            var ctrl = CreateRepoInstance(_logiUserRepository, _logiApiAccountService, _sessionService, _groupService);
+            _sessionService.GetDataDiscoveryToken(Arg.Any<string>())
+                .Returns(new LogiAPIResponseDTO<string>
+                {
+                    IsSuccess = true,
+                    Result = "test"
+                });
+            // Act
+            var result = await ctrl.DataDiscoveryToken(_accountDto);
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.True(result.IsSuccess);
+        }
         private static LogiAccountService CreateRepoInstance(ILogiUserRepository logiUserRepository, ILogiApiAccountService logiAccountService,
            ILogiApiSessionService sessionService, ILogiApiGroupService groupService)
         {
