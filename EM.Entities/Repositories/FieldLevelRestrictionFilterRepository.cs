@@ -47,7 +47,7 @@ namespace EM.Entities.Repositories
                     AttributeCategoryName = a.ATTRIBUTENAME,
                     AttributeFilterIds = context.EMS_EQUITYHOLDER_FILTER_ATTRIBUTE_VALUES.Where(f => f.EQUITYHOLDERATTRIBUTEID == a.ID && filterIds.Contains(f.FILTERID)).Select(f => f.FILTERID).Distinct().ToList()
                 }).ToList();
-            var lststaticAttributeCategory = context.EMS_EQUITYHOLDER_FILTER_FIELDS.Select(a => new StatictAttributeCategory
+            var lststaticAttributeCategory = context.EMS_EQUITYHOLDER_FILTER_FIELDS.Where(x => x.ISDELETED == "N").Select(a => new StatictAttributeCategory
             {
                 Id = a.ID,
                 FieldName = a.FIELDNAME,
@@ -86,7 +86,7 @@ namespace EM.Entities.Repositories
         public IList<StaticAttributeValues> GetStaticAttributeValues(int companyId, int fieldId, decimal filterId)
         {
             var fieldValues = context.EMS_EQUITYHOLDER_FILTER_FIELD_VALUES.Where(x => x.FILTERID == filterId).ToList();
-            var sourceId = context.EMS_EQUITYHOLDER_FILTER_FIELDS.Where(x => x.ID == fieldId).Select(x => x.FIELDSOURCEID).FirstOrDefault();
+            var sourceId = context.EMS_EQUITYHOLDER_FILTER_FIELDS.Where(x => x.ID == fieldId && x.ISDELETED == "N").Select(x => x.FIELDSOURCEID).FirstOrDefault();
             IList<StaticAttributeValues> entityValues = null;
 
             if (sourceId == -1)
@@ -481,7 +481,9 @@ namespace EM.Entities.Repositories
 
             if (filter.EMS_EQUITYHOLDER_FILTER_FIELD_VALUES != null && filter.EMS_EQUITYHOLDER_FILTER_FIELD_VALUES.Count > 0)
             {
-                var staticFields = context.EMS_EQUITYHOLDER_FILTER_FIELDS.Select(x => new { ID = x.ID, FIELDTYPE = x.FIELDTYPE, FIELDSOURCEID = x.FIELDSOURCEID }).ToList();
+                var staticFields = context.EMS_EQUITYHOLDER_FILTER_FIELDS
+                    .Where(x => x.ISDELETED == "N")
+                    .Select(x => new { ID = x.ID, FIELDTYPE = x.FIELDTYPE, FIELDSOURCEID = x.FIELDSOURCEID, FIELDNAME = x.FIELDNAME }).ToList();
 
                 var staticFieldValues = filter.EMS_EQUITYHOLDER_FILTER_FIELD_VALUES
                     .GroupBy(x => x.FIELDID)
@@ -492,18 +494,49 @@ namespace EM.Entities.Repositories
                         Field = staticFields.First(x => x.ID == g.Key)
                     });
 
+                var countries = context.BS__LOOKUP_VALUES.Where(a => a.LOOKUPCATEGORYID == 6 && a.COMPANYID == companyId)
+                    .Select(a => new { Key = (long)a.LOOKUPID, Value = a.VALUE }).ToList();
+
                 foreach (var fieldValue in staticFieldValues)
                 {
-                    switch (fieldValue.Field.FIELDTYPE)
+                    var field = staticFields.FirstOrDefault(x => x.ID == fieldValue.Key && x.FIELDSOURCEID == 6);
+                    if (field is null)
                     {
-                        case "LKU":
-                            predicate = predicate.And(x => x.EMS_EQUITYHOLDER_LOOKUP_CATEG
-                            .Any(y => y.LOOKUPCATEGORYID == fieldValue.Field.FIELDSOURCEID && fieldValue.Value.Any(z => z == y.LOOKUPID)));
-                            break;
-                        case "TCE":
-                            predicate = predicate.And(x => x.EMS_EQUITYHOLDER_TAX_ENTITY
-                            .Any(y => fieldValue.Value.Any(z => z == y.TAXENTITYID)));
-                            break;
+                        switch (fieldValue.Field.FIELDTYPE)
+                        {
+                            case "LKU":
+                                predicate = predicate.And(x => x.EMS_EQUITYHOLDER_LOOKUP_CATEG
+                                .Any(y => y.LOOKUPCATEGORYID == fieldValue.Field.FIELDSOURCEID && fieldValue.Value.Any(z => z == y.LOOKUPID)));
+                                break;
+                            case "TCE":
+                                predicate = predicate.And(x => x.EMS_EQUITYHOLDER_TAX_ENTITY
+                                .Any(y => fieldValue.Value.Any(z => z == y.TAXENTITYID)));
+                                break;
+                        }
+                    }
+                    else
+                    {
+                        var selectCountries = countries.Where(c => fieldValue.Value.Exists(v => v == c.Key)).Select(x => x.Value);
+
+                        switch (field.FIELDNAME)
+                        {
+                            case "Home Country":
+                                predicate = predicate.And(e => e.EMS_EQUITYHOLDER_DATA
+                                .Any(data => fieldValue.Value.Any(v => v == data.HOMECOUNTRYLOOKUPID)));
+                                break;
+                            case "Host Country":
+                                predicate = predicate.And(e => e.EMS_EQUITYHOLDER_DATA
+                                .Any(data => fieldValue.Value.Any(v => v == data.HOSTCOUNTRYLOOKUPID)));
+                                break;
+                            case "Work":
+                                predicate = predicate.And(e => e.EMS_EQUITYHOLDER_LOCATION
+                                .Any(loc => selectCountries.Any(c => c == loc.COUNTRYCODE) && loc.LOCATIONTYPECODE == "W"));
+                                break;
+                            case "Residence":
+                                predicate = predicate.And(e => e.EMS_EQUITYHOLDER_LOCATION
+                                .Any(loc => selectCountries.Any(c => c == loc.COUNTRYCODE) && loc.LOCATIONTYPECODE == "R"));
+                                break;
+                        }
                     }
                 }
             }

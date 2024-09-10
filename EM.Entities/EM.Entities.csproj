@@ -1355,6 +1355,7 @@
     <Compile Include="Repositories\GrantAttributeMappingRepository.cs" />
     <Compile Include="Repositories\GrantAttributeRepository.cs" />
     <Compile Include="Repositories\DeltaFilesRepository.cs" />
+    <Compile Include="Repositories\FeatureCacheRepository.cs" />
     <Compile Include="Repositories\FieldLevelRestrictionFilterRepository.cs" />
     <Compile Include="Repositories\FieldLevelRestrictionMaskingRepository.cs" />
     <Compile Include="Repositories\FileManagerRepository.cs" />
