@@ -93,7 +93,7 @@ namespace EM.BusinessLogic.Services.Logi
         public async Task<LogiAPIResponseDTO<string>> AccountSessionToken(LogiAccountDto account)
         {
             var errorAccountCreationMessage = LogiConstants.EXPECTED_ACCOUNT_CREATION_ERROR;
-            var errorSessionTokenMessage = LogiConstants.EXPECTED_SESSION_TOKEN_ERROR;
+            var errorSessionTokenMessage = LogiConstants.EXPECTED_TOKEN_ERROR;
             var sessionId = await AccountSession(account);
             if (!sessionId.IsSuccess)
                 return GetError(errorAccountCreationMessage, new List<string>() { errorAccountCreationMessage });
@@ -104,6 +104,25 @@ namespace EM.BusinessLogic.Services.Logi
             if (!sessionToken.IsSuccess)
                 return GetError(errorSessionTokenMessage, new List<string>() { errorSessionTokenMessage });
             return sessionToken;
+        }
+
+        /// <summary>
+        /// Responsible for creating user on logi if not exist and return data discovery Token
+        /// </summary>
+        /// <param name="account"></param>
+        /// <returns>Data Discovey Token with response of LogiAPIResponseDTO</returns>
+        [Transaction]
+        public async Task<LogiAPIResponseDTO<string>> DataDiscoveryToken(LogiAccountDto account)
+        {
+            var errorAccountCreationMessage = LogiConstants.EXPECTED_ACCOUNT_CREATION_ERROR;
+            var errorTokenMessage = LogiConstants.EXPECTED_TOKEN_ERROR;
+            var sessionId = await AccountSession(account);
+            if (!sessionId.IsSuccess)
+                return GetError(errorAccountCreationMessage, new List<string>() { errorAccountCreationMessage });
+            var dataDiscoveryToken = await _sessionService.GetDataDiscoveryToken(sessionId.Result);
+            if (!dataDiscoveryToken.IsSuccess)
+                return GetError(errorTokenMessage, new List<string>() { errorTokenMessage });
+            return dataDiscoveryToken;
         }
 
         /// <summary>

@@ -1343,6 +1343,7 @@
     <Compile Include="Repositories\EquityHolderAttributeMappingRepository.cs" />
     <Compile Include="Repositories\EquityHolderAttributeRepository.cs" />
     <Compile Include="Repositories\DeltaFilesRepository.cs" />
+    <Compile Include="Repositories\FeatureCacheRepository.cs" />
     <Compile Include="Repositories\FieldLevelRestrictionFilterRepository.cs" />
     <Compile Include="Repositories\FieldLevelRestrictionMaskingRepository.cs" />
     <Compile Include="Repositories\FileManagerRepository.cs" />

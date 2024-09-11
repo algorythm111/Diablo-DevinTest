@@ -14,7 +14,7 @@ namespace EM.Tests.LogiServiceTests
     {
         private readonly ILogiAPICallHelper _logiAPICallHelper;
         private readonly LogiApiSessionService _service;
-        private readonly string LOGI_LOG_ON_ROUTE = "LogOn/";
+        private readonly string LOGI_GET_DATADISCOVERYTOKEN = "Session/DataDiscoveryToken/";
         private readonly string _testUserName = "TestUser";
         private readonly (string, string) AdminCreds = ("test", "pwd");
 
@@ -75,6 +75,22 @@ namespace EM.Tests.LogiServiceTests
             Assert.Equal(expectedSessionId, result);
         }
 
+        [Fact]
+        public async Task GetDataDiscoveryToken_ShouldReturnToken()
+        {
+            // Arrange
+            var sessionId = "testSessionId";
+            var expectedToken = "token123";
+            SetupDataDiscovery(expectedToken);
+
+            // Act
+            var result = await _service.GetDataDiscoveryToken(sessionId);
+
+            // Assert
+            Assert.True(result.IsSuccess);
+            Assert.Equal(expectedToken, result.Result);
+        }
+
         private void SetupLogiAPICallHelperForLogOnToken((string, string) adminCreds, LogiLogOnTokenResponseDTO tokenResponse)
         {
             _logiAPICallHelper.GetLogiAdminCreds().Returns(adminCreds);
@@ -94,6 +110,17 @@ namespace EM.Tests.LogiServiceTests
             _logiAPICallHelper.GetLogiAdminCreds().Returns(adminCreds);
             _logiAPICallHelper.GetAdminLoginToken(adminCreds.Item1, adminCreds.Item2)
                 .Returns(sessionId);
+        }
+
+        private void SetupDataDiscovery(string sessionToken)
+        {
+            _logiAPICallHelper.GetAsync<string>(
+                 LOGI_GET_DATADISCOVERYTOKEN, Arg.Any<Dictionary<string, IEnumerable<string>>>())
+                 .Returns(new LogiAPIResponseDTO<string>
+                 {
+                     IsSuccess = true,
+                     Result = sessionToken
+                 });
         }
     }
 }

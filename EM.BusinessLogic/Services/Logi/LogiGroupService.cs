@@ -10,7 +10,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Services.Logi
@@ -51,16 +50,16 @@ namespace EM.BusinessLogic.Services.Logi
 
         /// <inheritdoc cref="ILogiGroupService.SyncRoleToGroupAsync"/>
         [Transaction]
-        public async Task<ISaveResult> SyncRoleToGroupAsync(int userId, CancellationToken ct)
+        public async Task<ISaveResult> SyncRoleToGroupAsync(int userId)
         {
-            var allActiveStandardRoles = await _logiGroupRepo.GetAllActiveStandardRoleAsync(ct);
-            var allLogiGroups = await _logiGroupRepo.GetAllLogiGroupAsync(ct);
+            var allActiveStandardRoles = await _logiGroupRepo.GetAllActiveStandardRoleAsync();
+            var allLogiGroups = await _logiGroupRepo.GetAllLogiGroupAsync();
 
             var logiGroupToPersist = new List<LogiGroupDbOperation>();
             await CreateLogiGroupAsync(allActiveStandardRoles, allLogiGroups, logiGroupToPersist);
             await DeleteLogiGroupAsync(allActiveStandardRoles, allLogiGroups, logiGroupToPersist);
 
-            var response = await _logiGroupRepo.SaveLogiGroupsAsync(logiGroupToPersist, userId, ct);
+            var response = await _logiGroupRepo.SaveLogiGroupsAsync(logiGroupToPersist, userId);
 
             var failedGroupCreation = logiGroupToPersist.Where(c => c.Type == LogiGroupOperationType.Create && !c.Status).Select(s => s.GroupName);
             var failedGroupDeletion = logiGroupToPersist.Where(c => c.Type == LogiGroupOperationType.Delete && !c.Status).Select(s => s.GroupName);
