@@ -2,24 +2,25 @@
 
     angular.module("reports").controller("logiCreateSourceController", ctrlFn);
 
-    ctrlFn.$inject = ["reportSvc", "$scope", "uiAlertsService"];
-    function ctrlFn(reportSvc, $scope, uiAlertsService) {
+    ctrlFn.$inject = ["reportSvc", "$scope", "uiAlertsService", "$localStorage"];
+    function ctrlFn(reportSvc, $scope, uiAlertsService, $localStorage) {
 
         let ctrl = this;
         var url = null;
         ctrl.reportService = reportSvc;
         let addEntityobserver = null;
         let selectConnectionobserver = null;
+        let initialLoad = true;
 
         reportSvc.isInitialized.initialized = false;
+        url = $localStorage["LogiDiscoveryURL"];
         const getEmbedManagerPromise = window.initComposerEmbedManager({
             getToken: function () {
                 // transform for the embed syntax
-                return reportSvc.getVddTrustedAccessToken().then((result) => { // getToken function uses the Trusted Access API
-                    url = result.logiVddUrl;
+                return reportSvc.getLogiDataDiscoveryToken().then((result) => { // getToken function uses the Trusted Access API
                     return {
-                        access_token: result.trustedAccessToken,
-                        expires_in: result.expiringIn,
+                        access_token: result.data,
+                        expires_in: $localStorage["LogiSessionTimeout"],
                     };
                 });
             },
@@ -41,25 +42,28 @@
                 });
         });
 
-            reportSvc.isInitialized.initialized = true;
-            document.addEventListener("DOMContentLoaded", function (event) { });
+        reportSvc.isInitialized.initialized = true;
+        document.addEventListener("DOMContentLoaded", function (event) { });
 
-            function sourceEditorReady() {
+        function sourceEditorReady() {
+            if (initialLoad) {
                 setTimeout(() => {
-                    var srcName = document.querySelector('[data-testid="source-name"]') as HTMLInputElement;
-                    if (srcName && (srcName.value == 'Untitled dashboard')) {
+                    var addEntityBtn = document.querySelector('[data-testid="add-entities-button"]');
+                    if (addEntityBtn) {
+                        addEntityBtn.addEventListener("click", (e) => {
+                            addEntityobserver = observeDOMChanges(onAddEntityDOMChange);
+                        });
+                    }
+
+                    var srcName = document.getElementById('source-name') as HTMLInputElement;
+                    if (srcName && (srcName.value == 'Untitled Source')) {
                         srcName.value = 'testing';
                     }
-                    var addEntityBtn = document.querySelector('[data-testid="add-entities-button"]');
-                    addEntityBtn.addEventListener("click", (e) => {
-                        addEntityobserver = observeDOMChanges(onAddEntityDOMChange);
-                    });
                 }, 20);
-
             }
+        }
+
         function loadEntityCreation() {
-          //  var addEntityDropdown = document.querySelector('[data-testid="add-entity-menu"]');
-          //  addEntityDropdown.setAttribute('visibility', 'hidden');
             var addEntityFromDataConnection = document.querySelector('[data-testid="add-entity-from-connection"]') as HTMLElement;
             if (addEntityFromDataConnection) {
                 addEntityFromDataConnection.click();
@@ -113,6 +117,5 @@
                 }
             }
         }
-
     }
 })();

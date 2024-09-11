@@ -1027,12 +1027,14 @@
             return getAllLogiReportPromise;
         };
 
-        me.getVddTrustedAccessToken = function () {
-            let getVddTrustedAccessTokenPromise = me.gateway.getVddTrustedAccessToken();
+        me.getLogiDataDiscoveryToken = function () {
+            let getLogiDataDiscoveryTokenPromise = me.gateway.getLogiDataDiscoveryToken();
 
-            getVddTrustedAccessTokenPromise.then(function (response) {
-            });
-            return getVddTrustedAccessTokenPromise;
+            getLogiDataDiscoveryTokenPromise.then(
+                function (response) {
+                }
+            );
+            return getLogiDataDiscoveryTokenPromise;
         };
 
         me.getLogiReportCatSubCat = function () {

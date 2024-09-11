@@ -2,9 +2,9 @@
 
     angular.module("reports").controller("logiCreateReportController", ctrlFn);
 
-    ctrlFn.$inject = ["reportSvc", "$scope", "uiAlertsService"];
+    ctrlFn.$inject = ["reportSvc", "$scope", "uiAlertsService", "$localStorage"];
 
-    function ctrlFn(reportSvc, $scope, uiAlertsService) {
+    function ctrlFn(reportSvc, $scope, uiAlertsService, $localStorage) {
 
         let ctrl = this;
         var url = null;
@@ -12,19 +12,20 @@
         var dataSource = [];
         let addVisualobserver = null;
         let initialLoad = true;
+        let reportName = null;
 
         ctrl.DropdownSelected = DropdownSelected;
         ctrl.reportService = reportSvc;
 
-        reportSvc.isInitialized.initialized = false;
+        reportSvc.isInitialized.initialized = false
+        url = $localStorage["LogiDiscoveryURL"];
         const getEmbedManagerPromise = window.initComposerEmbedManager({
             getToken: function () {
                 // transform for the embed syntax
-                return reportSvc.getVddTrustedAccessToken().then((result) => { // getToken function uses the Trusted Access API
-                    url = result.logiVddUrl;
+                return reportSvc.getLogiDataDiscoveryToken().then((result) => { // getToken function uses the Trusted Access API
                     return {
-                        access_token: result.trustedAccessToken,
-                        expires_in: result.expiringIn,
+                        access_token: result.data,
+                        expires_in: $localStorage["LogiSessionTimeout"],
                     };
                 });
             },
@@ -85,23 +86,37 @@
 
         function dashboardReady() {
             if (initialLoad) {
+                
                 var visualizationMenu = document.querySelector('[data-testid="add-visualization-menu"]') as HTMLElement;
                 visualizationMenu.style.display = "none";
 
                 setTimeout(() => {
                     var addVisualBtn = document.querySelector('[data-testid="dashboard-add-visualization-button"]');
-                    addVisualBtn.addEventListener("click", (e) => {
-                        addVisual();
-                    });
+                    if (addVisualBtn) {
+                        addVisualBtn.addEventListener("click", (e) => {
+                            addVisual();
+                        });
+                    }
                     var saveBtn = document.querySelector('[data-testid="dashboard-save-menu-button"]');
-                    saveBtn.addEventListener("click", (e) => {
-                        setTimeout(() => {
-                            customizeSavePopup();
-                        }, 30);
-                    });
+                    if (saveBtn) {
+                        saveBtn.addEventListener("click", (e) => {
+                            setTimeout(() => {
+                                customizeSavePopup();
+                            }, 30);
+                        });
+                    }
                 }, 40);
+
+                const now = new Date();
+                reportName = now.toISOString() + '- Report';
+                let parentContainer = document.querySelector('.dashboard-title-control');
+                let textElement = parentContainer.querySelector('.bp3-editable-text-content');
+                if (textElement && textElement.textContent == 'Untitled dashboard') {
+                    textElement.textContent = reportName;
+                }
+
                 initialLoad = false;
-            }
+            } 
         }
         function addVisual() {
             addVisualobserver = observeDOMChanges(onAddEntityDOMChange);
@@ -109,7 +124,7 @@
         function customizeSavePopup() {
             var input = document.querySelector('[data-testid="save-name-input"]') as HTMLInputElement;
             if (input && input.value == 'Untitled dashboard') {
-                input.value = 'testing';
+                input.value = reportName;
                 //input.setAttribute('value', 'testing');
             }
         }
