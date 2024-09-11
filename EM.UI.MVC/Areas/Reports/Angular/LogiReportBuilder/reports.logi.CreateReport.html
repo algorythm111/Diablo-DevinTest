@@ -4,36 +4,32 @@
         <div class="col-sm-2">
             <div class="form form-group">
                 <label class="control-label" for="category-dropdown">CATEGORY</label>
-                <select name="category" ng-model="ctrl2.selectedCategory" class="form-control input-sm"
-                        id="category-dropdown" element-modifier="inputValModifier" ng-change="ctrl2.DropdownSelected('category')"
-                        ng-options="item as item.value for item in ctrl2.categoryDataSource" required>
-                    <option value="" disabled>-- Choose --</option>
-                </select>
-                <div ng-show="form.category.$touched && form.category.$error.required" class="text-danger" style="margin-top: 5px">
-                    * Category is required.
-                </div>
+                <!--<select name="category" ng-model="ctrl2.selectedCategory" class="form-control input-sm"
+                    id="category-dropdown" element-modifier="inputValModifier" ng-change="ctrl2.DropdownSelected('category')"
+                    ng-options="item as item.value for item in ctrl2.categoryDataSource" required>
+                <option value="" disabled>-- Choose --</option>
+            </select> -->
+                <multiselect class="multiselect" ng-model="ctrl2.selectedCategory"
+                             options="item as item.value for item in ctrl2.categoryDataSource"
+                             enable-filter="true" selected-header="options selected" multiple="false" complex-models="true" ng-change="ctrl2.DropdownSelected('category')">
+                </multiselect>
             </div>
         </div>
         <div class="col-sm-2">
             <div class="form form-group">
                 <label class="control-label" for="subcategory-dropdown">SUB CATEGORY</label>
-                <select name="subcategory" ng-model="ctrl2.selectedSubCategory" class="form-control input-sm"
-                        id="subcategory-dropdown" element-modifier="inputValModifier" ng-change="ctrl2.DropdownSelected('subcategory')"
-                        ng-options="item as item.name for item in ctrl2.subCategoryDataSource" required>
-                    <option value="" disabled>-- Choose --</option>
-                </select>
-                
-                <div ng-show="form.subcategory.$touched && form.subcategory.$error.required" class="text-danger" style="margin-top: 5px">
-                    * Subcategory is required.
-                </div>
+                <multiselect class="multiselect" ng-model="ctrl2.selectedSubCategory"
+                             options="item as item.name for item in ctrl2.subCategoryDataSource"
+                             enable-filter="true" selected-header="options selected" multiple="false" complex-models="true" ng-change="ctrl2.DropdownSelected('subCategory')">
+                </multiselect>
             </div>
         </div>
-        <div class="col-sm-2 m-t">
-            <button class="btn btn-primary proceed-btn" type="button" ng-click="ctrl2.loadReportBuilder(form)">
-                Proceed
-            </button>
-        </div>
-        <div id="CustomizeBIReport" class="height-customizeReport margin-top-15 col-sm-10">
+        <!--<div class="col-sm-2 m-t">
+        <button class="btn btn-primary proceed-btn" type="button" ng-click="ctrl2.loadReportBuilder(form)">
+            Proceed
+        </button>
+    </div>-->
+        <div id="CustomizeBIReport" class="height-customizeReport margin-top-15 col-sm-10" ng-show="ctrl2.selectedCategory != null && ctrl2.selectedSubCategory != null">
         </div>
     </form>
 </div>

@@ -58,11 +58,11 @@
 
         me.validationContext = {};
         me.validationContext.persistTabErrors = false;
-        me.validationContext.activeForm = "CreateSource";
-        me.validationContext.sourceForm = true;
+        me.validationContext.activeForm = "CreateReport";
+        me.validationContext.reportForm = true;
 
         me.validationContext.isValid = function () {
-            return me.validationContext.sourceForm;
+            return me.validationContext.reportForm;
         }
 
         var resetReport = function () {

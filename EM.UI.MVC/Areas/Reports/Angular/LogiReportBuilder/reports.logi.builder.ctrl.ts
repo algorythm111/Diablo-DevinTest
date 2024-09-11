@@ -9,9 +9,9 @@
         me.validationSvc = validationService;
         me.reportSvc = reportSvc;
         
-        me.reportSvc.validationContext.activeForm = "CreateSource";
+        me.reportSvc.validationContext.activeForm = "CreateReport";
 
-        $state.go('CreateSource');
+        $state.go('CreateReport');
         
     }
 })();
