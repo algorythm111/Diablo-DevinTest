@@ -1009,18 +1009,21 @@
             };
         }
 
-        me.getGenerateLogiReport = function () {
-            let getGenerateLogiReport = me.gateway.getGenerateLogiReport();
-            getGenerateLogiReport.then(function (response) {
-            });
-            return getGenerateLogiReport;
+        me.getInfoForLogiReport = function () {
+            let getInfoForLogiReport = me.gateway.getInfoForLogiReport();
+            getInfoForLogiReport.then(
+                function (response) { }
+            );
+            return getInfoForLogiReport;
         };
 
         me.getAllLogiReports = function () {
             let getAllLogiReportPromise = me.gateway.getAllLogiReports();
-            getAllLogiReportPromise.then(function (response) {
-                console.log(response);
-            });
+            getAllLogiReportPromise.then(
+                function (response) {
+                    console.log(response);
+                }
+            );
             return getAllLogiReportPromise;
         };
 

@@ -44,12 +44,12 @@ namespace EM.Services.Controllers
         /// </summary>
         /// <returns></returns>
         /// <response code="200">OK</response>
-        [HttpPost]
-        [Route("generate")]
+        [HttpGet]
+        [Route("infoForLogiReport")]
         [ResponseType(typeof(string))]
         [SkipURLCheck]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetGenerateLogiReport()
+        public HttpResponseMessage GetInfoForLogiReport()
         {
             LogiReportDTO response = new LogiReportDTO();
             response.SessionId = SessionVars.SUID;

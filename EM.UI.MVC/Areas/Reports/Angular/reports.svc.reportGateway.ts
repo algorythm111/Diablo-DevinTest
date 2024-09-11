@@ -130,10 +130,9 @@
             return deleteReport.query().$promise;
         };
 
-        me.getGenerateLogiReport = function () {
-            let getGenerateLogiReport = gatewaySvc
-                .createResource("/EM/api/reports/logi/generate", null, false);
-            return getGenerateLogiReport.set().$promise;
+        me.getInfoForLogiReport = function () {
+            let getInfoForLogiReport = gatewaySvc.createResource("/EM/api/reports/logi/infoForLogiReport");
+            return getInfoForLogiReport.query().$promise;
         };
 
         me.getAllLogiReports = function () {
