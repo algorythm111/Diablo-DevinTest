@@ -11,7 +11,7 @@
         let logiReportId = pathArray.pop();
 
         reportSvc.isInitialized.initialized = false;
-        let promise = reportSvc.getGenerateLogiReport(logiReportId);
+        let promise = reportSvc.getInfoForLogiReport();
         promise.then(function (response) {
             reportSvc.isInitialized.initialized = true;
             listenLogiReport(response.companyId, logiReportId, response.logiBaseUrl);
