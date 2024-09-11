@@ -140,6 +140,13 @@
             return getAllLogiReportsResource.query().$promise;
         };
 
+        me.updateLogiFavorite = function (report) {
+            var updateLogiFavoriteReportsResource = gatewaySvc
+                .createResourceWithParams("/EM/api/reports/logi/favorite", null, false);
+            return updateLogiFavoriteReportsResource.update(report).$promise;
+        };
+        
+
         me.getLogiLogonSession = function () {
             let getLogiLogonSessionResource = gatewaySvc.createResource("/EM/api/Logi/account/sessionToken");
             return getLogiLogonSessionResource.set().$promise;

@@ -212,5 +212,50 @@ namespace EM.Entities.Repositories
 
             return logiReports.OrderBy(x => x.Name).ToList();
         }
+
+        [Transaction]
+        public ISaveResult UpdateFavoriteReport(int companyId, int roleId, int userId, int reportId, bool isFavorite)
+        {
+            var result = new SaveResult();
+            try
+            {
+                var report =
+                    (from reports in context.LOGI_EMS_REPORT
+                     join rpt_cmp in context.LOGI_EMS_REPORT_COMPANY on reports.REPORTID equals rpt_cmp.REPORTID
+                     select new { reports.REPORTID, rpt_cmp.COMPANYID, rpt_cmp.ROLEID, rpt_cmp.USERID })
+                    .First(x => (x.COMPANYID == companyId || x.COMPANYID == 0)
+                                && (x.ROLEID == roleId || x.ROLEID == 0)
+                                && (x.USERID == 0)
+                                && x.REPORTID == reportId);
+                var entities =
+                    context.LOGI_REPORT_EMS_USER_PREFERENCE.Where(x =>
+                            x.USERID == userId && x.ROLEID == roleId && x.USERREPORTPREFERENCEID == report.REPORTID &&
+                            x.USERPREFERENCETYPEID == 1).ToList();
+                if (entities.Any())
+                {
+                    context.LOGI_REPORT_EMS_USER_PREFERENCE.RemoveRange(entities);
+                }
+                if (isFavorite)
+                {
+                    var newFav = new LOGI_REPORT_EMS_USER_PREFERENCE();
+                    newFav.ROLEID = roleId;
+                    newFav.USERID = userId;
+                    newFav.USERPREFERENCETYPEID = 1; //Defaulting to 1 since User Preference Type 1 is for Favouriting a report.
+                    newFav.USERREPORTPREFERENCEID = report.REPORTID;
+                    newFav.LASTMODUSERID = userId;
+                    newFav.LASTMODDATETIME = DateTime.Now;
+                    context.LOGI_REPORT_EMS_USER_PREFERENCE.Add(newFav);
+                }
+
+                result.RecordsChanged = context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Failure updating report favorite.");
+                result.AddError("Unable to update report favorite.");
+            }
+            return result;
+        }
+
     }
 }
