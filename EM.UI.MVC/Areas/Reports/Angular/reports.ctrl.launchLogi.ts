@@ -2,8 +2,8 @@
 
     angular.module("reports").controller("launchLogiReportController", ctrlFn);
 
-    ctrlFn.$inject = ["reportSvc", "$scope", "uiAlertsService"];
-    function ctrlFn(reportSvc, $scope, uiAlertsService) {
+    ctrlFn.$inject = ["reportSvc", "$scope", "uiAlertsService", "$localStorage"];
+    function ctrlFn(reportSvc, $scope, uiAlertsService, $localStorage) {
         let ctrl = this;
         ctrl.reportService = reportSvc;
 
@@ -14,7 +14,7 @@
         let promise = reportSvc.getGenerateLogiReport(logiReportId);
         promise.then(function (response) {
             reportSvc.isInitialized.initialized = true;
-            listenLogiReport(response.logiLogonTokenId, response.companyId, logiReportId, response.logiBaseUrl);
+            listenLogiReport(response.companyId, logiReportId, response.logiBaseUrl);
         });
         promise.catch(function (error) {
             if (angular.isDefined(error.data)) {
@@ -23,7 +23,7 @@
         });
         
         document.addEventListener("DOMContentLoaded", function (event) { });
-        function listenLogiReport(logiLogonTokenId, companyId, logiReportId, logiBaseUrl) {
+        function listenLogiReport(companyId, logiReportId, logiBaseUrl) {
             let parmaters = [];
             if (isNullAndUndefined(companyId) == "N") {
                 parmaters.push(new dundas.embed.ParameterValue("CompanyId", companyId));
@@ -33,7 +33,7 @@
                 dundasBIUrl: logiBaseUrl + "/managed",
                 controllerType: dundas.embed.ControllerType.DASHBOARD,
                 fileSystemId: logiReportId,
-                logonTokenId: logiLogonTokenId,
+                sessionToken: $localStorage["LogiLogonSession"],
                 viewOptions: dundas.embed.ViewOptions.VIEW_ONLY,
                 parameterValues: parmaters,
                 otherUrlParameterOptions: [new dundas.embed.UrlParameterOption("e", "false"),
