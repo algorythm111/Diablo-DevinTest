@@ -2,8 +2,8 @@
 
     angular.module("reports").controller("logiCreateSourceController", ctrlFn);
 
-    ctrlFn.$inject = ["reportSvc", "$scope", "uiAlertsService", "$localStorage"];
-    function ctrlFn(reportSvc, $scope, uiAlertsService, $localStorage) {
+    ctrlFn.$inject = ["reportSvc", "$localStorage"];
+    function ctrlFn(reportSvc, $localStorage) {
 
         let ctrl = this;
         var url = null;
