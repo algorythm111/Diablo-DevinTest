@@ -1,4 +1,5 @@
-﻿// EM.BusinessLogic.CapControls
+﻿//namespace EM.BusinessLogic.CapControls
+//using CapControls.Common;
 //using CapControls.Common.Auditing;
 using System;
 using System.Collections.Generic;
