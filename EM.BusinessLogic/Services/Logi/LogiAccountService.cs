@@ -219,15 +219,15 @@ namespace EM.BusinessLogic.Services.Logi
                     return false;
             }
             //Update Custom Attribute
-            var isCustomAttributeProccesed = await UpdateCustomAttribute(logiAccountId, account.CompanyId, showParametersOnReports);
+            var isCustomAttributeProccesed = await UpdateCustomAttribute(logiAccountId, account.CompanyId, account.UserId, showParametersOnReports);
             if (!isCustomAttributeProccesed)
                 return false;
             return true;
         }
 
-        private async Task<bool> UpdateCustomAttribute(Guid logiAccountId, int companyId, int showParametersOnReports)
+        private async Task<bool> UpdateCustomAttribute(Guid logiAccountId, int companyId, int userId, int showParametersOnReports)
         {
-            return await _accountService.UpdateCustomAttribute(logiAccountId, companyId, showParametersOnReports);
+            return await _accountService.UpdateCustomAttribute(logiAccountId, companyId, userId, showParametersOnReports);
         }
 
         /// <summary>

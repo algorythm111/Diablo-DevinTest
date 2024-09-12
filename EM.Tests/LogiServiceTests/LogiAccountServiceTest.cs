@@ -26,7 +26,7 @@ namespace EM.Tests.LogiServiceTests
         private const int UserId = 1;
         private const int CompanyId = 123;
         private const int RoleId = 1;
-        private const int showParamsOnReports = 1;
+        private const int showParamsOnReports = 0;
         private const int SecurityLevel = 1;
         private static readonly Guid Id = new Guid("a63d43b6-efc2-40c0-bb18-4d443ca8560e");
         private const string SessionId = "123";
@@ -38,6 +38,7 @@ namespace EM.Tests.LogiServiceTests
             _logiUserRepository = Substitute.For<ILogiUserRepository>();
             _sessionService = Substitute.For<ILogiApiSessionService>();
             _groupService = Substitute.For<ILogiApiGroupService>();
+            _companyRepository = Substitute.For<ICompanyRepository>();
 
             _accountDto = new LogiAccountDto(
                 LoginName,
@@ -55,7 +56,7 @@ namespace EM.Tests.LogiServiceTests
             _logiUserRepository.GetLogiAccountId(UserId).Returns(Id);
             _logiUserRepository.GetNameAndEmailOfUser(UserId).Returns(new LogiUserDetailDTO());
             _logiUserRepository.UpdateLogiUserMapping(Arg.Any<LogiUserMappingDto>(), UserId).Returns(true);
-
+            _companyRepository.GetCompanyById(CompanyId).Returns(new BusinessLogic.Companies.Company());
             _sessionService.GetAdminSession().Returns(SessionId);
             _sessionService.CreateLogOnToken(LoginName).Returns(new LogiAPIResponseDTO<LogiLogOnTokenResponseDTO>
             {
@@ -94,7 +95,7 @@ namespace EM.Tests.LogiServiceTests
                 IsSuccess = true,
                 Result = "Group Members added successfully"
             });
-            _logiApiAccountService.UpdateCustomAttribute(Arg.Any<Guid>(), CompanyId, showParamsOnReports).Returns(true);
+            _logiApiAccountService.UpdateCustomAttribute(Arg.Any<Guid>(), CompanyId, UserId, showParamsOnReports).Returns(true);
         }
 
         [Fact]
