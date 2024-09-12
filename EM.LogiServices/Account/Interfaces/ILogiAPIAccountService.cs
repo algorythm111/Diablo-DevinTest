@@ -26,6 +26,7 @@ namespace EM.LogiServices.Account.Interfaces
         /// </summary>
         /// <param name="logiAccountId"></param>
         /// <param name="companyId"></param>
-        Task<bool> UpdateCustomAttribute(Guid logiAccountId, int companyId);
+        /// <param name="showParametersOnReports"></param>
+        Task<bool> UpdateCustomAttribute(Guid logiAccountId, int companyId, int showParametersOnReports);
     }
 }

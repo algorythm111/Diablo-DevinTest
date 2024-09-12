@@ -115,8 +115,9 @@ namespace EM.LogiServices.Account.Services
         /// </summary>
         /// <param name="logiAccountId"></param>
         /// <param name="companyId"></param>
+        /// <param name="showParametersOnReports"></param>
         /// <returns>Boolean</returns>
-        public async Task<bool> UpdateCustomAttribute(Guid logiAccountId, int companyId)
+        public async Task<bool> UpdateCustomAttribute(Guid logiAccountId, int companyId, int showParametersOnReports)
         {
             var adminHeader = await GetAdminHeader();
             if (adminHeader != null)
@@ -125,7 +126,8 @@ namespace EM.LogiServices.Account.Services
                 if (!customAtrributes.IsSuccess)
                     return false;
                 var companyCustomAttribute = customAtrributes.Result.FirstOrDefault(x => x.Value.Name == LogiConstants.CUSTOM_ATTRIBUTE_COMPANY_ID);
-                var customAttribute = new CustomAttributeData
+                var showParamsOnReportsCustomAttribute = customAtrributes.Result.FirstOrDefault(x => x.Value.Name == LogiConstants.CUSTOM_ATTRIBUTE_SHOWPARAMETERSONREPORT);
+                var customAtrributeList = new List<CustomAttributeData>(){ new CustomAttributeData
                 {
                     Key = companyCustomAttribute?.Key,
                     Value = new Value
@@ -134,8 +136,19 @@ namespace EM.LogiServices.Account.Services
                         SingleValue = companyId.ToString(),
                         Values = new List<string>() { companyId.ToString() }
                     }
-                };
-                var updateCustomAttribute = await _logiAPICallHelper.PostAsync<List<CustomAttributeData>, LogiAccountDataDTO>(new List<CustomAttributeData>() { customAttribute }, LOGI_ACCOUNT_UPDATE_CUSTOM_ATTRIBUTE_ROUTE + logiAccountId, adminHeader);
+                },
+                new CustomAttributeData
+                {
+                    Key = showParamsOnReportsCustomAttribute?.Key,
+                    Value = new Value
+                    {
+                        AttributeId = showParamsOnReportsCustomAttribute?.Key,
+                        SingleValue = showParametersOnReports.ToString(),
+                        Values = new List<string>() { showParametersOnReports.ToString() }
+                    }
+                } };
+                
+                var updateCustomAttribute = await _logiAPICallHelper.PostAsync<List<CustomAttributeData>, LogiAccountDataDTO>(customAtrributeList, LOGI_ACCOUNT_UPDATE_CUSTOM_ATTRIBUTE_ROUTE + logiAccountId, adminHeader);
                 if (updateCustomAttribute.IsSuccess)
                     return true;
             }
