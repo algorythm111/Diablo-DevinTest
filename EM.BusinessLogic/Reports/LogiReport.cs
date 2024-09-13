@@ -13,7 +13,8 @@ namespace EM.BusinessLogic.Reports
     {
         public int ReportId { get; set; }
         public string ReportCode { get; set; }
-        public string LogiReportId { get; set; }
+        public string DundasReportId { get; set; }
+        public string ComposerDashboardId { get; set; }
         public string Category { get; set; }
         public int? CategoryId { get; set; }
         public string SubCategory { get; set; }

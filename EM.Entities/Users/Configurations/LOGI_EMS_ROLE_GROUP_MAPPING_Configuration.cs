@@ -8,8 +8,8 @@ namespace EM.Entities.Users.Configurations
         private const string DefaultTableName = "LOGI_EMS_ROLE_GROUP_MAPPING";
         private const string Id = "ID";
         private const string RoleId = "ROLEID";
-        private const string LogiGroupId = "LOGIGROUPID";
-        private const string LogiGroupName = "LOGIGROUPNAME";
+        private const string DundasGroupId = "DUNDASGROUPID";
+        private const string GroupName = "GROUPNAME";
         private const string SecurityLevel = "SECURITYLEVEL";
         private const string LastModDateTime = "LASTMODDATETIME";
         private const string LastModUserId = "LASTMODUSERID";
@@ -19,7 +19,7 @@ namespace EM.Entities.Users.Configurations
             // Table and key mappings
             ToTable(tableName)
                 .HasKey(k => k.Id)
-                .HasIndex(u => new { u.RoleId, u.LogiGroupId }).IsUnique()
+                .HasIndex(u => new { u.RoleId, u.DundasGroupId }).IsUnique()
                 .HasName(UniqueRoleGroupConstraintName);
             //Property Mappings
             Property(e => e.Id)
@@ -30,11 +30,11 @@ namespace EM.Entities.Users.Configurations
                 .HasColumnName(RoleId)
                .HasPrecision(38, 0)
                .IsRequired();
-            Property(v => v.LogiGroupId)
-             .HasColumnName(LogiGroupId)
+            Property(v => v.DundasGroupId)
+             .HasColumnName(DundasGroupId)
              .IsRequired();
-            Property(v => v.LogiGroupName)
-            .HasColumnName(LogiGroupName)
+            Property(v => v.GroupName)
+            .HasColumnName(GroupName)
             .IsRequired();
             Property(e => e.SecurityLevel)
                 .HasColumnName(SecurityLevel)

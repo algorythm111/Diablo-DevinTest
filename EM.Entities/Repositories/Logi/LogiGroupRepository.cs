@@ -50,8 +50,8 @@ namespace EM.Entities.Repositories.Logi
                 .Select(s => new LogiGroupResult
                 {
                     RoleId = (long)s.RoleId,
-                    GroupId = s.LogiGroupId,
-                    GroupName = s.LogiGroupName
+                    DundasGroupId = s.DundasGroupId,
+                    GroupName = s.GroupName
                 })
                 .ToListAsync();
 
@@ -66,19 +66,19 @@ namespace EM.Entities.Repositories.Logi
                                               .Select(s => new Users.LOGI_EMS_ROLE_GROUP_MAPPING
                                               {
                                                   RoleId = s.RoleId,
-                                                  LogiGroupId = s.GroupId,
-                                                  LogiGroupName = s.GroupName,
+                                                  DundasGroupId = s.DundasGroupId,
+                                                  GroupName = s.GroupName,
                                                   SecurityLevel = s.SecurityLevel,
                                                   LastModUserId = userId,
                                                   LastModDateTime = DateTime.Now
                                               });
 
             var logiGroupIdToDelete = logiGroups.Where(c => c.Type == LogiGroupOperationType.Delete && c.Status)
-                                                .Select(s => s.GroupId);
+                                                .Select(s => s.DundasGroupId);
 
             var logiGroupToDelete = context.LOGI_EMS_ROLE_GROUP_MAPPING
                                             .AsExpandable()
-                                            .Where(c => logiGroupIdToDelete.Contains(c.LogiGroupId));
+                                            .Where(c => logiGroupIdToDelete.Contains(c.DundasGroupId));
 
             context.LOGI_EMS_ROLE_GROUP_MAPPING.AddRange(logiGroupToCreate);
             context.LOGI_EMS_ROLE_GROUP_MAPPING.RemoveRange(logiGroupToDelete);
