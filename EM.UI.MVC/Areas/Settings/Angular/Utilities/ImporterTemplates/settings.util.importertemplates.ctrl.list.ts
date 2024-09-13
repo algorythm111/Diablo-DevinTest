@@ -489,6 +489,13 @@
                 fileName: "definegrantattribute.txt",
                 abstract: "Used to define grant attribute label(s)."
 
+            },
+            {
+                type: "Grant Attribute",
+                templateName: "Grant Attribute Value",
+                fileName: "grantattributes.txt",
+                abstract: "Used to add/update value(s) for grant attribute label(s)."
+
             }
         ];
 
