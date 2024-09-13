@@ -1190,11 +1190,11 @@ namespace EM.Entities.Repositories
 
                 var tickerExchanges = GetTickerExchanges(tickerSymbol, securityName, marketName);
 
-                foreach (var tickx in tickerExchanges)
+                if (tickerExchanges != null && tickerExchanges.Count > 0)
                 {
+                    var tickx = tickerExchanges[0];
                     tickerSymbol = System.Convert.ToString(tickx.TickerSymbol);
                     xiExchangeID = System.Convert.ToString(tickx.XIExchangeID);
-                    break;
                 }
 
                 var sql = @"select peergrouptickerid, tickersymbol

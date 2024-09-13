@@ -24,6 +24,7 @@ namespace EM.BusinessLogic.Services.Logi
         private readonly ILogiApiAccountService _accountService;
         private readonly ILogiApiSessionService _sessionService;
         private readonly ILogiApiGroupService _groupService;
+        private readonly ICompanyRepository _companyRepository;
         private const string CREATE_ACCOUNT_MESSAGE = "Creating account in Logi Symphony";
         private const string UPDATE_USER_MAPPING_MESSAGE = "Update account in EM database";
         private const string CREATE_LOGI_LOGIN_TOKEN_MESSAGE = "Logging to Logi Symphony...";
@@ -33,12 +34,14 @@ namespace EM.BusinessLogic.Services.Logi
             ILogi.ILogiUserRepository logiUserRepository,
             ILogiApiAccountService accountService,
             ILogiApiSessionService sessionService,
-            ILogiApiGroupService groupService)
+            ILogiApiGroupService groupService,
+            ICompanyRepository companyRepository)
         {
             _logiUserRepository = logiUserRepository;
             _accountService = accountService;
             _sessionService = sessionService;
             _groupService = groupService;
+            _companyRepository = companyRepository;
         }
 
         /// <summary>
@@ -52,7 +55,7 @@ namespace EM.BusinessLogic.Services.Logi
             //Check user exist
             var logiId = await _logiUserRepository.GetLogiAccountId(account.UserId);
             var errorMessage = LogiConstants.EXPECTED_ACCOUNT_CREATION_ERROR;
-
+            var showParametersOnReports = _companyRepository.GetCompanyById(account.CompanyId).ShowParametersOnReports ? 1 : 0;
             //If not exist create user and update mapping table
             if (logiId == Guid.Empty)
             {
@@ -74,7 +77,7 @@ namespace EM.BusinessLogic.Services.Logi
                 }
             }
             //User Role Group Management
-            var isRoleGroupProcessCompleted = await UserRoleGroupManagement(logiId, account);
+            var isRoleGroupProcessCompleted = await UserRoleAndAttibuteManagement(logiId, account, showParametersOnReports);
             if (!isRoleGroupProcessCompleted)
             {
                 return GetError(errorMessage, new List<string>() { errorMessage });
@@ -93,7 +96,7 @@ namespace EM.BusinessLogic.Services.Logi
         public async Task<LogiAPIResponseDTO<string>> AccountSessionToken(LogiAccountDto account)
         {
             var errorAccountCreationMessage = LogiConstants.EXPECTED_ACCOUNT_CREATION_ERROR;
-            var errorSessionTokenMessage = LogiConstants.EXPECTED_SESSION_TOKEN_ERROR;
+            var errorSessionTokenMessage = LogiConstants.EXPECTED_TOKEN_ERROR;
             var sessionId = await AccountSession(account);
             if (!sessionId.IsSuccess)
                 return GetError(errorAccountCreationMessage, new List<string>() { errorAccountCreationMessage });
@@ -104,6 +107,25 @@ namespace EM.BusinessLogic.Services.Logi
             if (!sessionToken.IsSuccess)
                 return GetError(errorSessionTokenMessage, new List<string>() { errorSessionTokenMessage });
             return sessionToken;
+        }
+
+        /// <summary>
+        /// Responsible for creating user on logi if not exist and return data discovery Token
+        /// </summary>
+        /// <param name="account"></param>
+        /// <returns>Data Discovey Token with response of LogiAPIResponseDTO</returns>
+        [Transaction]
+        public async Task<LogiAPIResponseDTO<string>> DataDiscoveryToken(LogiAccountDto account)
+        {
+            var errorAccountCreationMessage = LogiConstants.EXPECTED_ACCOUNT_CREATION_ERROR;
+            var errorTokenMessage = LogiConstants.EXPECTED_TOKEN_ERROR;
+            var sessionId = await AccountSession(account);
+            if (!sessionId.IsSuccess)
+                return GetError(errorAccountCreationMessage, new List<string>() { errorAccountCreationMessage });
+            var dataDiscoveryToken = await _sessionService.GetDataDiscoveryToken(sessionId.Result);
+            if (!dataDiscoveryToken.IsSuccess)
+                return GetError(errorTokenMessage, new List<string>() { errorTokenMessage });
+            return dataDiscoveryToken;
         }
 
         /// <summary>
@@ -161,7 +183,7 @@ namespace EM.BusinessLogic.Services.Logi
         /// Allocate group access to created user as per the role
         /// </summary>
         /// <param name="account"></param>
-        private async Task<bool> UserRoleGroupManagement(Guid logiAccountId, LogiAccountDto account)
+        private async Task<bool> UserRoleAndAttibuteManagement(Guid logiAccountId, LogiAccountDto account, int showParametersOnReports)
         {
             //Get all user role groups
             var userGroups = await _groupService.GetMemberOf(new LogiMemberOfOptionsDto() { Id = logiAccountId, IncludeInherited = true });
@@ -197,15 +219,15 @@ namespace EM.BusinessLogic.Services.Logi
                     return false;
             }
             //Update Custom Attribute
-            var isCustomAttributeProccesed = await UpdateCustomAttribute(logiAccountId, account.CompanyId);
+            var isCustomAttributeProccesed = await UpdateCustomAttribute(logiAccountId, account.CompanyId, account.UserId, showParametersOnReports);
             if (!isCustomAttributeProccesed)
                 return false;
             return true;
         }
 
-        private async Task<bool> UpdateCustomAttribute(Guid logiAccountId, int companyId)
+        private async Task<bool> UpdateCustomAttribute(Guid logiAccountId, int companyId, int userId, int showParametersOnReports)
         {
-            return await _accountService.UpdateCustomAttribute(logiAccountId, companyId);
+            return await _accountService.UpdateCustomAttribute(logiAccountId, companyId, userId, showParametersOnReports);
         }
 
         /// <summary>
