@@ -77,7 +77,7 @@ namespace EM.BusinessLogic.Services.Logi
                 }
             }
             //User Role Group Management
-            var isRoleGroupProcessCompleted = await UserRoleGroupManagement(logiId, account, showParametersOnReports);
+            var isRoleGroupProcessCompleted = await UserRoleAndAttibuteManagement(logiId, account, showParametersOnReports);
             if (!isRoleGroupProcessCompleted)
             {
                 return GetError(errorMessage, new List<string>() { errorMessage });
@@ -183,7 +183,7 @@ namespace EM.BusinessLogic.Services.Logi
         /// Allocate group access to created user as per the role
         /// </summary>
         /// <param name="account"></param>
-        private async Task<bool> UserRoleGroupManagement(Guid logiAccountId, LogiAccountDto account, int showParametersOnReports)
+        private async Task<bool> UserRoleAndAttibuteManagement(Guid logiAccountId, LogiAccountDto account, int showParametersOnReports)
         {
             //Get all user role groups
             var userGroups = await _groupService.GetMemberOf(new LogiMemberOfOptionsDto() { Id = logiAccountId, IncludeInherited = true });
