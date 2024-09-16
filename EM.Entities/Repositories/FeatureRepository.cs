@@ -41,17 +41,20 @@ namespace EM.Entities.Repositories
             {
                 companyFeature.ENABLED = "Y";
             }
-            _context.EMS_FEATURE_COMPANIES.Add(new EMS_FEATURE_COMPANY()
+            else
             {
-                COMPANYID = companyId,
-                EMS_FEATURE = docManagementFeature,
-                ENABLED = "Y",
-                FEATUREID = docManagementFeature.FEATUREID,
-                FEATURECOMPANYID = _context.GetSequence("SEQ_FEATURE_COMPANY").GetNextVal()
-            });
+                _context.EMS_FEATURE_COMPANIES.Add(new EMS_FEATURE_COMPANY()
+                {
+                    COMPANYID = companyId,
+                    EMS_FEATURE = docManagementFeature,
+                    ENABLED = "Y",
+                    FEATUREID = docManagementFeature.FEATUREID,
+                    FEATURECOMPANYID = _context.GetSequence("SEQ_FEATURE_COMPANY").GetNextVal()
+                });
 
-            _context.SaveChanges();
-            _cacheRepository.ClearCompanyCache(companyId); 
+                _context.SaveChanges();
+                _cacheRepository.ClearCompanyCache(companyId);
+            }     
         }
 
         [Transaction]
@@ -99,13 +102,15 @@ namespace EM.Entities.Repositories
         [Transaction]
         public bool IsMulticurrencyEnabled(int companyId)
         {
-            string featureCode = new FeatureCodeEnumTranslator().TranslateFeatureCode(FeatureCode.EnableForeignExchangeRate).ToUpper();
+            string featureCode = new FeatureCodeEnumTranslator()
+                .TranslateFeatureCode(FeatureCode.EnableForeignExchangeRate).ToUpper();
             return _context.BS__EMS_COMPANIES.Any(
                 c => c.COMPANYID == companyId
                   && c.ALLOWMULTICURRENCY == "Y"
                   && c.EMS_COMPANY_CURRENCIES.Any()
-                  && c.EMS_FEATURE_COMPANY.Any(f => f.EMS_FEATURE.FEATURECODE.ToUpper() == featureCode && f.ENABLED.ToUpper() == "Y")
-            );
+                  && c.EMS_FEATURE_COMPANY.Any(
+                      f => f.EMS_FEATURE.FEATURECODE.ToUpper() == featureCode
+                        && f.ENABLED.ToUpper() == "Y"));
         }
 
         [Transaction]
