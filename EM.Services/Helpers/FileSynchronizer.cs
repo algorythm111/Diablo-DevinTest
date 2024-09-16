@@ -132,8 +132,10 @@ namespace EM.Services.Helpers
                                 }
                                 else
                                 {
-                                    var image = Image.FromStream(ms);
-                                    image.Save(fileName, ImageFormat.Png);
+                                    using(var image = Image.FromStream(ms))
+                                    {
+                                        image.Save(fileName, ImageFormat.Png);
+                                    }
                                 }
                                 File.SetLastWriteTime(fileName, new DateTime(lastWriteDB.Ticks));
                             }
