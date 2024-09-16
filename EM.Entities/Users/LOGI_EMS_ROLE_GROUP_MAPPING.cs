@@ -10,7 +10,7 @@ namespace EM.Entities.Users
 
         public decimal RoleId { get; set; }
 
-        public Guid DundasGroupId { get; set; }
+        public Guid LogiGroupId { get; set; }
 
         public string GroupName { get; set; }
 

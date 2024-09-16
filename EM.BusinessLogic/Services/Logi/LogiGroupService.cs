@@ -113,11 +113,11 @@ namespace EM.BusinessLogic.Services.Logi
 
             foreach (var logiGroup in logiGroupToDeleteList)
             {
-                var deletedGroupResponse = await _logiGroupService.DeleteGroup(logiGroup.DundasGroupId.ToString());
+                var deletedGroupResponse = await _logiGroupService.DeleteGroup(logiGroup.LogiGroupId.ToString());
                 var logiGroupDbOperation = new LogiGroupDbOperation
                 {
                     RoleId = logiGroup.RoleId,
-                    DundasGroupId = logiGroup.DundasGroupId,
+                    LogiGroupId = logiGroup.LogiGroupId,
                     GroupName = logiGroup.GroupName,
                     Type = LogiGroupOperationType.Delete
                 };
@@ -166,7 +166,7 @@ namespace EM.BusinessLogic.Services.Logi
 
             if (createdReadonlyGroupResponse.IsSuccess)
             {
-                logiGroupDbOperation.DundasGroupId = createdReadonlyGroupResponse.Result.Id;
+                logiGroupDbOperation.LogiGroupId = createdReadonlyGroupResponse.Result.Id;
                 logiGroupDbOperation.Status = true;
             }
 
@@ -187,7 +187,7 @@ namespace EM.BusinessLogic.Services.Logi
             };
             if (createdGroupResponse.IsSuccess)
             {
-                logiGroupDbOperation.DundasGroupId = createdGroupResponse.Result.Id;
+                logiGroupDbOperation.LogiGroupId = createdGroupResponse.Result.Id;
                 logiGroupDbOperation.Status = true;
             }
 

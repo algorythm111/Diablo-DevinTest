@@ -60,7 +60,7 @@ namespace EM.Entities.Repositories.Logi
                 await context.LOGI_EMS_ROLE_GROUP_MAPPING
                     .Where(x => x.RoleId == roleId &&
                             x.SecurityLevel == securityLevel)
-                    .Select(x => x.DundasGroupId)
+                    .Select(x => x.LogiGroupId)
                     .FirstOrDefaultAsync();
             return result;
         }
