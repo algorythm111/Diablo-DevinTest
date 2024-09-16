@@ -2,8 +2,8 @@
 
     angular.module('reports').controller('reportGenerateController', ctrlFn);
 
-    ctrlFn.$inject = ["reportSvc", "reportGatewaySvc", "$window", "profileState", "roleEnum", "uiGridConstants"];
-    function ctrlFn(reportSvc, reportGatewaySvc, $window, profileState, roleEnum, uiGridConstants) {
+    ctrlFn.$inject = ["reportSvc", "reportGatewaySvc", "$window", "profileState", "uiGridConstants", "$localStorage"];
+    function ctrlFn(reportSvc, reportGatewaySvc, $window, profileState, uiGridConstants, $localStorage) {
         let vm = this;
 
         currentContext.set("REPORTS");
@@ -110,10 +110,11 @@
             }
         }
 
+        //Getting Logi Symphony Session Info
+        vm.reportService.getLogiLogonSession();
         // Data load
         let dataPromise = vm.reportService.getAllLogiReports();
         vm.datasourcePromise = dataPromise;
-
     }
 
 })();

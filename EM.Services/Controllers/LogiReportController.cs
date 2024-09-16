@@ -44,20 +44,17 @@ namespace EM.Services.Controllers
         /// </summary>
         /// <returns></returns>
         /// <response code="200">OK</response>
-        [HttpPost]
-        [Route("generate")]
+        [HttpGet]
+        [Route("infoForLogiReport")]
         [ResponseType(typeof(string))]
         [SkipURLCheck]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetGenerateLogiReport()
+        public HttpResponseMessage GetInfoForLogiReport()
         {
             LogiReportDTO response = new LogiReportDTO();
             response.SessionId = SessionVars.SUID;
             response.CompanyId = SessionVars.CompanyID;
-            response.LogiLogonTokenId = GetLogiDundasLogonToken();
-            response.LogiReportId = null;
             response.LogiBaseUrl = ConfigurationManager.AppSettings.Get("LogiBaseUrl");
-
             return Request.CreateResponse(response);
         }
 
@@ -117,73 +114,6 @@ namespace EM.Services.Controllers
             var dtos = Mapper.Map<List<ReportCategoryDTO>>(categories);
             var response = Request.CreateResponseMessage(dtos);
             return response;
-        }
-
-        /// <summary>
-        /// This function calls Logi Dundas API with credential to get Logon Token Id so that Dundas Report can be loaded directly.
-        /// </summary>
-        /// <returns></returns>
-        private string GetLogiDundasLogonToken()
-        {
-            var logOnTokenOptions =
-                new
-                {
-                    //Note: These values were removed from constant file as per review comment.
-                    //Also these are hard coded for short period of time since these will be actually coming from Logi Dundas Logon Api.
-                    accountName = "rswaminathan_power",
-                    password = "P@ssword1",
-                };
-
-            // Create the REST logon endpoint URI.
-            UriBuilder uriBuilder = new UriBuilder(ConfigurationManager.AppSettings.Get("LogiBaseUrl") + "/managed");
-            uriBuilder.Path = uriBuilder.Path.TrimEnd('/') + "/api/LogOn/Token/";
-            Uri logonEndpoint = uriBuilder.Uri;
-
-            // Create string used in request body.
-            JavaScriptSerializer javaScriptSerializer = new JavaScriptSerializer();
-            string logOnTokenOptionsAsString =
-                javaScriptSerializer.Serialize(logOnTokenOptions);
-
-            // Create the HttpWebRequest.
-            HttpWebRequest request = (HttpWebRequest)WebRequest.Create(logonEndpoint);
-            request.Method = "POST";
-            request.UseDefaultCredentials = true;
-            request.ContentType = "application/json";
-            request.ContentLength = logOnTokenOptionsAsString.Length;
-
-            // Write the request body to the stream.
-            using (StreamWriter requestWriter = new StreamWriter(request.GetRequestStream(), System.Text.Encoding.ASCII))
-            {
-                requestWriter.Write(logOnTokenOptionsAsString);
-            }
-
-            // Send the request and get the response.
-            string responseString;
-            using (WebResponse webResponse = request.GetResponse())
-            {
-                Stream webStream = webResponse.GetResponseStream();
-                using (StreamReader responseReader = new StreamReader(webStream))
-                {
-                    responseString = responseReader.ReadToEnd();
-                }
-            }
-
-            // Process the response.
-            Dictionary<string, object> responseData =
-                (Dictionary<string, object>)javaScriptSerializer.Deserialize(responseString, typeof(object));
-
-            string logOnFailureReason = responseData["logOnFailureReason"].ToString();
-            string message = responseData["message"].ToString();
-
-            if (logOnFailureReason != "None")
-            {
-                // Logon error.
-                throw new Exception(logOnFailureReason + ": " + message);
-            }
-
-            // Authentication successful - return the logon token.
-            Guid logOnToken = new Guid(responseData["logOnToken"].ToString());
-            return logOnToken.ToString();
         }
 
         /// <summary>
