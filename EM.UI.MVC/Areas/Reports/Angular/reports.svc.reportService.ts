@@ -1009,18 +1009,21 @@
             };
         }
 
-        me.getGenerateLogiReport = function () {
-            let getGenerateLogiReport = me.gateway.getGenerateLogiReport();
-            getGenerateLogiReport.then(function (response) {
-            });
-            return getGenerateLogiReport;
+        me.getInfoForLogiReport = function () {
+            let getInfoForLogiReport = me.gateway.getInfoForLogiReport();
+            getInfoForLogiReport.then(
+                function (response) { }
+            );
+            return getInfoForLogiReport;
         };
 
         me.getAllLogiReports = function () {
             let getAllLogiReportPromise = me.gateway.getAllLogiReports();
-            getAllLogiReportPromise.then(function (response) {
-                console.log(response);
-            });
+            getAllLogiReportPromise.then(
+                function (response) {
+                    console.log(response);
+                }
+            );
             return getAllLogiReportPromise;
         };
 
@@ -1035,9 +1038,18 @@
         me.getLogiReportCatSubCat = function () {
             let getLogiReportCatSubCatPromise = me.gateway.getLogiReportCatSubCat();
             getLogiReportCatSubCatPromise.then(function (response) {
-                console.log(response);
+                //console.log(response);
             });
             return getLogiReportCatSubCatPromise;
+        };
+
+        me.getLogiLogonSession = function () {
+            let getLogiLogonSessionPromise = me.gateway.getLogiLogonSession();
+            getLogiLogonSessionPromise.then(function (response) {
+                //console.log(response);
+                $localStorage["LogiLogonSession"] = response.data;
+            });
+            return getLogiLogonSessionPromise;
         };
     }
 
