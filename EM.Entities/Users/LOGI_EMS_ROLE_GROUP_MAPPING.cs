@@ -11,7 +11,6 @@ namespace EM.Entities.Users
         public decimal RoleId { get; set; }
 
         public Guid DundasGroupId { get; set; }
-        public string ComposerGroupId { get; set; }
 
         public string GroupName { get; set; }
 
