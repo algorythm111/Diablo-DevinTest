@@ -284,7 +284,7 @@
         name: string;
         description: string;
         value: string;
-        dataTypeId: GrantAttributeDataType;
+        dataTypeId: settings.utilities.GrantAttributeDataTypeEnum;
         listValue: boolean;
         listOfValues?: Array<GrantAttributeListValue>;
         isDirty: boolean;
@@ -295,11 +295,6 @@
         value: string;
     }
 
-    export enum GrantAttributeDataType {
-        Date = 1,
-        Number = 2,
-        Text = 3
-    }
     export interface CurrencyInput {
         value: number;
         currency: string;
