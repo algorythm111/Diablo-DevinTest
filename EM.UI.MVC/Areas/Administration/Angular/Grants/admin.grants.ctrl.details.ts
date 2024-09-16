@@ -215,6 +215,9 @@
                     this.grantService.grant.performanceScheduleId = null;
                 }
             }
+            else if (this.grantService.grant.performanceAwardType === 'Hybrid' ) {
+                this.grantService.grant.isHybridModel = true;
+            }
         }
 
         /** On grantDate change */
@@ -244,6 +247,12 @@
             this.grantService.grant.taxationRetirementEligible = false;
             this.loadDefaultGrantAction();
         }
+
+        public resetHybridPerfCycles() {
+            if(this.grantService.grant.isHybridModel)
+                this.grantService.grant.performanceCycleSegments = [];
+        }
+        
 
         /** On grant price input currency change */
         public changeGrantPriceInputCurrency(isoSymbol: string) {

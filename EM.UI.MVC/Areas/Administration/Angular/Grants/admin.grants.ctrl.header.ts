@@ -92,7 +92,8 @@
                 else {
                     me.checkMPgoNext();
                 }
-            } else if (me.currentState.includes("PerformanceCycles")) {
+            } else if (me.currentState.includes("PerformanceCycles")) {                
+                me.grantService.grant.performanceAwardType = 'Banking';
                 me.checkMPgoNext();
             }
         }
@@ -106,6 +107,7 @@
                     $state.go("Details");  
                 }
             } else if (me.currentState.includes("PerformanceCycles")) {
+                me.grantService.grant.performanceAwardType = 'Hybrid';
                 $state.go("Details");         
             } else if (me.currentState.includes("Details")) {
                 $state.go("Grantees");

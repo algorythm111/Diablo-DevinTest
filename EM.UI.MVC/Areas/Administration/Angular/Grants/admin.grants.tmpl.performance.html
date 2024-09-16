@@ -1,5 +1,10 @@
 ﻿<div ng-form="detailForm.performanceForm" class="container-fluid" ng-class="headerCtrl.useExpandedSize ? 'full-width' : ''">
     <div class="row">
+        <div class="bottom-buffer col-sm-1 col-sm-offset-10">
+            <button class="btn btn-primary pull-right" ng-click="ctrl.modifyScheduleAndPerformanceCycles()">
+                Modify
+            </button>
+        </div>
         <div class="bottom-buffer col-sm-1">
             <button class="btn btn-secondary pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
         </div>

@@ -187,13 +187,6 @@
                     segment.unit = perfSchedule.performanceCycleSegments[i].unit;
                     segment.cycleEndDate = this.getCycleEndDate(segment.cycleBeginDate, segment.unit, segment.time);
                     prevCycleEndDate = segment.cycleEndDate;
-                    /*
-                    if (segment.segmentNumber > 1) {
-                        var data = this.grantService.grant.performanceCycleSegments.filter(x => x.segmentNumber == segment.segmentNumber - 1);
-                        var newTime = Math.floor((segment.cycleEndDate - data[data.length - 1].cycleEndDate.getTime()) / (24 * 60 * 60 * 1000));
-                        segment.time = newTime;
-                        segment.unit = 'Day(s)';
-                    }*/
 
                     perfSchedule.performanceCycleSegments[i].performanceMetricSegments.forEach((value) => {
 
@@ -249,7 +242,6 @@
                 }
             }
 
-            //Need calculate shares, use perfRoundingRule
             this.grantService.grant.performanceCycleSegments = this.grantService.grant.performanceCycleSegments.sort(function (a, b) {
                 return a.cycleEndDate.getTime() - b.cycleEndDate.getTime();
             });
@@ -315,20 +307,9 @@
             });
 
             var cycleLength = this.grantService.grant.performanceCycleSegments.length;
-            //var sumSegmentPercent = 0;
 
             for (var i = 1; i <= cycleLength; i++) {
                 this.grantService.grant.performanceCycleSegments[i - 1].cycleNumber = i;
-                /*if (i == cycleLength) {
-                    this.grantService.grant.performanceCycleSegments[i - 1].percentOfSegmentShares = 100 - sumSegmentPercent;
-                }
-                else {
-                    this.grantService.grant.performanceCycleSegments[i - 1].percentOfSegmentShares = (100 / cycleLength).toFixed(2);
-                    sumSegmentPercent += this.grantService.grant.performanceCycleSegments[i].percentOfSegmentShares;
-                }
-                this.grantService.grant.performanceCycleSegments[i - 1].performanceMetricSegments.forEach((value) => {
-                    value.percentOfSegmentShares = this.grantService.grant.performanceCycleSegments[i - 1].percentOfSegmentShares;
-                });*/
             }
         }
 

@@ -53,7 +53,7 @@
         performanceTreatmentTypes: ["Market", "Performance"],
         cancellationReasons: ["Termination", "Performance", "Expiration", "Modification"],
         terminationActions: ["Forfeit", "Accelerate", "Continue Vest"],
-        performanceAwardTypes: ["Multiplier", "Banking"],
+        performanceAwardTypes: ["Multiplier", "Banking", "Hybrid"],
         isoddSources: ["At Exercise (SDS)", "At Exercise (WHTC)", "At Exercise (SDS/WHTC)", "Sale", "Gift", "Other"],
         piuVestingTypes: ["Time Based", "Performance Based"],
         piuDistributionMethods: ["Cash", "Stock"],
