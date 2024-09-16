@@ -1,8 +1,8 @@
 ﻿(function () {
     angular.module('admin.grants').controller('adminGrantsProfileController', ctrlFn);
 
-    ctrlFn.$inject = ["grantService", "grantValidationService", "$scope", "validationService", "$timeout", "uiAlertsService", "$uibModal", "$localStorage"];
-    function ctrlFn(grantService: GrantService, grantValidationService: GrantValidationService, $scope, validationService: ValidationService, $timeout: ng.ITimeoutService, uiAlertsService: uic.UiAlertsService, $uibModal, $localStorage) {
+    ctrlFn.$inject = ["grantService", "grantValidationService", "$scope", "validationService", "$timeout", "uiAlertsService", "$uibModal", "$localStorage", "$q"];
+    function ctrlFn(grantService: GrantService, grantValidationService: GrantValidationService, $scope, validationService: ValidationService, $timeout: ng.ITimeoutService, uiAlertsService: uic.UiAlertsService, $uibModal, $localStorage, $q) {
         var me = this;
         me.grantService = grantService;
         me.grantAttributeTitle = "Grant Attribute";
@@ -34,6 +34,8 @@
         me.loadingREDate = false;
         me.loadingTaxationREDate = false;
         me.toggleAllText = "Collapse All";
+        me.datasourcepromise;
+        me.AutoCompleteResult;
         me.toggleAll = function () {
             if (me.toggleAllText === "Collapse All") {
                 me.profileSection.open =
@@ -185,6 +187,27 @@
             return true;
 
         }
+
+        me.GetAutocompleteValues = function () {
+            if (!me.grantAttributeSection.open) {
+                let deferred = $q.defer();
+                let promises = [];
+                promises.push(me.grantService.getGrantAttributesForAutocomplete());
+                me.grantService.isInitialized.initialized = false;
+                $q.all(promises).then(function (gaMapping) {
+                    me.grantService.isInitialized.initialized = true;
+                    deferred.resolve();
+                    me.AutoCompleteResult = gaMapping[0].data;
+                });
+            }
+        }
+
+        me.grantTypeAheadDataSource = function (name) {
+            if (me.AutoCompleteResult != null && me.AutoCompleteResult != undefined) {
+                return me.AutoCompleteResult.find(x => x.name == name)?.attributeValues;
+            }
+        }
+
         me.calculateGrantPrice = function () {
             grantService.calculateGrantPrice(grantService.grant);
             setNoExchangeRateValidity(true);

@@ -678,6 +678,11 @@
         return participantListPromise;
     }
 
+    public getGrantAttributesForAutocomplete() {
+        let getGAAutocompletePromise = this.grantGateway.getGrantAttributesForAutocomplete();
+        return getGAAutocompletePromise;
+    }
+
     public getResidenceAddressHistory(equityHolderId) {
         const getPromise = this.grantGateway.getResidenceAddressHistory(equityHolderId);
         return getPromise;
