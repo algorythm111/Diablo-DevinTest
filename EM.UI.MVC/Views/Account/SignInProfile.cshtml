@@ -33,8 +33,8 @@
     @Html.Partial("_HeaderCommon")
     @Styles.Render("~/Content/primaryCss")
     @Scripts.Render("~/bundles/angular")
-    @Scripts.Render("~/bundles/angularLibraries")
-    @Scripts.Render("~/bundles/app")
+    @Scripts.Render("~/bundles/angularLibrariesCommon")
+    @Scripts.Render("~/bundles/appCommon")
 
     <link rel="stylesheet" href="@Url.Content("~/content/styles/areas/login/login.min.css")" />
 </head>
@@ -65,7 +65,7 @@
                                                 ng-change="ctrl.pickRole()" required>
                                             <option value="" selected disabled>select role</option>
                                         </select>
-                                     </treasure-overlay-spinner>
+                                    </treasure-overlay-spinner>
                                 </div>
                                 <div class="form-group" ng-show="ctrl.profileService.selectedRole.id && ctrl.profileService.selectedRole.companyRequired">
                                     <treasure-overlay-spinner active='ctrl.profileService.companySpinner.active'>
@@ -77,14 +77,14 @@
                                             <option value="" selected disabled>select company</option>
                                         </select>
                                     </treasure-overlay-spinner>
-                                </div> 
+                                </div>
                                 <div class="form-group" ng-show="ctrl.profileService.selectedCompany.id && ctrl.profileService.selectedRole.proxyCompanyRequired">
                                     <treasure-overlay-spinner active='ctrl.profileService.proxyCompanySpinner.active'>
-                                         <select id="proxyCompanies"
-                                                 ng-model="ctrl.profileService.selectedProxyCompany"
-                                                 ng-options="proxyCompany as proxyCompany.value for proxyCompany in ctrl.profileService.proxyCompanyList | orderBy: 'value' track by proxyCompany.id"
-                                                 class="form-control"
-                                                 ng-change="ctrl.pickProxyCompany()" required>
+                                        <select id="proxyCompanies"
+                                                ng-model="ctrl.profileService.selectedProxyCompany"
+                                                ng-options="proxyCompany as proxyCompany.value for proxyCompany in ctrl.profileService.proxyCompanyList | orderBy: 'value' track by proxyCompany.id"
+                                                class="form-control"
+                                                ng-change="ctrl.pickProxyCompany()" required>
                                             <option value="" disabled selected>select proxy company</option>
                                         </select>
                                     </treasure-overlay-spinner>
