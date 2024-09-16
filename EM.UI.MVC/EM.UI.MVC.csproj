@@ -437,6 +437,7 @@
     <Content Include="Areas\Administration\Angular\Status\admin.status.modal.nextgenexpbrokererrordetail.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\mergeFieldHelp.modal.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\runOptions.modal.tmpl.html" />
+    <TypeScriptCompile Include="Areas\Reports\Angular\reports.types.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\LogiReportBuilder\reports.logi.builder.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\LogiReportBuilder\reports.logi.CreateReport.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\LogiReportBuilder\reports.logi.routes.ts" />

@@ -1,5 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Reports;
 using EM.DTO;
 using EM.DTO.Reports;
 using EM.Services.Attributes;
@@ -116,6 +118,18 @@ namespace EM.Services.Controllers
             return response;
         }
 
+        [HttpPost]
+        [Route("createOrUpdateLogiReport")]
+        [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
+        [AllowAnonymous]
+        public HttpResponseMessage CreateorUpdateLogiReport(LogiReport report)
+        {
+            report.UserId = SessionVars.UserID;
+            report.CompanyId = SessionVars.CompanyID;
+            var response = _logiReportRepository.CreateLogiReport(report);
+            return Request.CreateResponseMessage(response); ;
+        }
         /// <summary>
         /// This function calls Logi Visual Data Discovery API with credential to get Logon Token so that Composer can be loaded directly.
         /// </summary>
@@ -126,7 +140,7 @@ namespace EM.Services.Controllers
                 new
                 {
                     // these are hard coded for short period of time since these will be actually coming from Logi VDD Trusted access token Api.
-                    username = "akhilketha.admin",
+                    username = "ashish.sharma.admin",
                     account = "Visual Data Discovery"
                 };
             // Create the REST logon endpoint URI.

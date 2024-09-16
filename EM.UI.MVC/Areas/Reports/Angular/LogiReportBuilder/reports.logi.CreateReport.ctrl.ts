@@ -134,7 +134,30 @@
         }
         function saveReport(report) {
             console.log(report.id);
-            dashboardReady();
+            var logireport = <logiReport>{
+                reportId: null,
+                reportCode: null,
+                logiReportId: report.id,
+                category: ctrl.selectedCategory.value,
+                categoryId: ctrl.selectedCategory.key,
+                subCategory: ctrl.selectedSubCategory.name,
+                subCategoryId: ctrl.selectedSubCategory.id,
+                name: report.name,
+                description: report.description,
+                storedProcedureName: null,
+                tempTable: null,
+                companySpecific: null,
+                companyId: 0,
+                isFavorite: null,
+                isDeleted: null,
+                isSystemGenerated: null,
+                isAdhocReport: null,
+                isCustomizable: null,
+
+                role: null,
+                userId: null,
+            }
+            reportSvc.createOrUpdateLogiReport(logireport);
         }
 
     } 

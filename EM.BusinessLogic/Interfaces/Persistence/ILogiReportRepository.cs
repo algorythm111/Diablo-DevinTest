@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Reports;
+﻿using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Reports;
 using System.Collections.Generic;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
@@ -28,5 +29,12 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// </summary>
         /// <returns></returns>
         List<ReportCategory> GetLogiReportCatSubCat();
+
+        /// <summary>
+        /// Creates entry of report in EM
+        /// </summary>
+        /// <param name="logiReport"></param>
+        /// <returns></returns>
+        ISaveResult CreateLogiReport(LogiReport logiReport);
     }
 }

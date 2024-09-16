@@ -95,6 +95,7 @@ using System.Runtime.CompilerServices;
 using EM.Entities.BatchStatus;
 using EM.Entities.BatchStatus.Configurations;
 using EM.Entities.Reports.Logi;
+using EM.Entities.Reports.Logi.Configurations;
 
 [assembly: InternalsVisibleTo("EM.Tests")]
 [assembly: InternalsVisibleTo("Newtonsoft.Json")]
@@ -1743,6 +1744,17 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new IMP_UPLOAD_DOCUMENTS_STAGING_Configuration());
             modelBuilder.Configurations.Add(new IMP_LSSALES_STAGING_Configuration());
             modelBuilder.Configurations.Add(new IMP_PPT_CONTACTS_STAGING_Configuration());
+            #endregion
+
+            // Logi
+            #region Logi
+            modelBuilder.Configurations.Add(new LOGI_EMS_REPORT_Configuration());
+            modelBuilder.Configurations.Add(new LOGI_EMS_REPORT_COMPANY_Configuration());
+            modelBuilder.Configurations.Add(new LOGI_EMS_REPORT_COMPANY_MAP_Configuration());
+            modelBuilder.Configurations.Add(new LOGI_EMS_REPORT_CATEGORY_Configuration());
+            modelBuilder.Configurations.Add(new LOGI_EMS_REPORT_CAT_SUBCAT_MAP_Configuration());
+            modelBuilder.Configurations.Add(new LOGI_EMS_REPORT_SUBCATEGORY_Configuration()); 
+            modelBuilder.Configurations.Add(new LOGI_REPORT_EMS_USER_PREFERENCE_Configuration());
             #endregion
 
             modelBuilder.Conventions.Add(new FunctionConvention(typeof(OracleFunctions)));

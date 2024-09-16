@@ -45,6 +45,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Reports;
 using EM.BusinessLogic.Reports.Enums;
+using EM.BusinessLogic.Users;
 using EM.DTO.Reports;
 using EM.Entities.Enums;
 using EM.Entities.Functions;
@@ -129,8 +130,71 @@ namespace EM.Entities.Repositories
                     .ToList()
                 })
                 .ToList();
-
             return categories;
+        }
+
+        /// <summary>
+        /// Creates entry of report in EM
+        /// </summary>
+        /// <param name="logiReport"></param>
+        /// <returns></returns>
+        [Transaction]
+        public ISaveResult CreateLogiReport(LogiReport logiReport)
+        {
+            var result = new SaveResult();
+            try
+            {
+                var enitity = new LOGI_EMS_REPORT
+                {
+                    LOGIREPORTID = logiReport.LogiReportId,
+                    REPORTNAME = logiReport.Name,
+                    REPORTDESCRIPTION = logiReport.Description,
+                    LASTMODDATETIME = DateTime.Now,
+                    LASTMODUSERID = logiReport.UserId,
+                    ISYSTEMGENERATED = "N",
+                    ISADHOCREPORT = "Y",
+              /*      LOGI_EMS_REPORT_COMPANY = new List<LOGI_EMS_REPORT_COMPANY>
+                    {
+                        new LOGI_EMS_REPORT_COMPANY
+                        {
+                            COMPANYID = logiReport.CompanyId.Value,
+                            REPORTID = logiReport.ReportId,
+                            ROLEID = 0,
+                            USERID = logiReport.UserId,
+                            LASTMODDATETIME = DateTime.Now,
+                            LASTMODUSERID= logiReport.UserId
+                        }
+                    },
+                    LOGI_EMS_REPORT_CAT_SUBCAT_MAP = new List<LOGI_EMS_REPORT_CAT_SUBCAT_MAP>
+                    {
+                        new LOGI_EMS_REPORT_CAT_SUBCAT_MAP
+                        {
+                            REPORTID = logiReport.ReportId,
+                            CATEGORYID = logiReport.CategoryId.Value,
+                            SUBCATEGORYID = logiReport.SubCategoryId.Value,
+                            LASTMODDATETIME = DateTime.Now,
+                            LASTMODUSERID = logiReport.UserId
+                        }
+                    },
+                    LOGI_EMS_REPORT_COMPANY_MAP = new List<LOGI_EMS_REPORT_COMPANY_MAP>
+                    {
+                        new LOGI_EMS_REPORT_COMPANY_MAP
+                        {
+                            REPORTID = logiReport.ReportId,
+                            COMPANYID = logiReport.CompanyId.Value,
+                            LASTMODDATETIME = DateTime.Now,
+                            LASTMODUSERID = logiReport.UserId
+                        }
+                    }*/
+                };
+                context.LOGI_EMS_REPORT.Add(enitity);
+                context.SaveChanges();
+            }
+            catch (Exception ex) {
+                Log.Error(ex, "Error adding report to EM "+ logiReport.LogiReportId);
+                result.Errors.Add("Error adding report to EM "+ logiReport.LogiReportId );
+            } 
+            return result;
         }
 
         [Trace]

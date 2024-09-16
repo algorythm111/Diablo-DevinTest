@@ -1051,6 +1051,14 @@
             });
             return getLogiLogonSessionPromise;
         };
+
+        me.createOrUpdateLogiReport = function (logiReport: logiReport) {
+            let createOrUpdateLogiReportPromise = me.gateway.createOrUpdateLogiReport(logiReport);
+            createOrUpdateLogiReportPromise.then(function (response) {
+                //console.log(response);
+            });
+            return createOrUpdateLogiReportPromise;
+        };
     }
 
 })();
