@@ -3,6 +3,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.ReportRestriction;
 using EM.Entities.Extensions;
 using EM.Entities.Reports;
+using EM.Entities.Reports.Logi;
 using EM.Entities.Results;
 using FluentValidation;
 using LinqKit;
@@ -143,7 +144,7 @@ namespace EM.Entities.Repositories
                         {
                             categoryToDelete.INCLUDEALLSUBCATEGORIES = "N";
                             var subCategoriesRemoved = subCategoriesToBeUpdate.Where(s => !s.IsSubCategorySelected).Select(s => s.SubCategoryId);
-                            var subCategoriesInserted = await context.EMS_REPORT_SUBCATEGORIES.Where(s => s.CATEGORYID == category.CategoryId).ToListAsync();
+                            var subCategoriesInserted = await context.LOGI_EMS_REPORT_SUBCATEGORY.Where(s => s.CATEGORYID == category.CategoryId).ToListAsync();
                             var subCategoriesReportUpdated = subCategoriesToBeUpdate.Where(s => s.IsSubCategorySelected && !s.IncludeAllReports).Select(s => s.SubCategoryId);
                             foreach(var updatedSub in subCategoriesReportUpdated)
                             {
@@ -286,12 +287,12 @@ namespace EM.Entities.Repositories
         [Transaction]
         public async Task<IList<ReportRestrictionCategory>> GetReportRestrictionCategoriesAsync(decimal restrictionId, int companyId)
         {
-            var categories = await context.EMS_REPORT_CATEGORIES
+            var categories = await context.LOGI_EMS_REPORT_CATEGORY
                 .Select(c => new
                 {
                     Category = c,
                     IncludeAllSubCategories = context.EMS_REPORT_RESTRICTION_CATEGORY_VALUE.Any(cv => cv.RESTRICTIONID == restrictionId && cv.CATEGORYID == c.CATEGORYID && cv.INCLUDEALLSUBCATEGORIES == "Y") ? "Y" : "N",
-                    Subcategories = context.EMS_REPORT_SUBCATEGORIES
+                    Subcategories = context.LOGI_EMS_REPORT_SUBCATEGORY
                         .Where(s => s.CATEGORYID == c.CATEGORYID)
                         .Select(s => new
                         {
@@ -305,7 +306,7 @@ namespace EM.Entities.Repositories
                 })
                 .ToListAsync();
 
-            var reports = await context.EMS_REPORTS.Where(r => (r.EMS_REPORT_COMPANY.Any(rc => rc.COMPANYID == 0 || rc.COMPANYID == companyId))).ToListAsync();
+            var reports = await context.LOGI_EMS_REPORT.Where(r => (r.LOGI_EMS_REPORT_COMPANY.Any(rc => rc.COMPANYID == 0 || rc.COMPANYID == companyId))).ToListAsync();
             var reportValues = await context.EMS_REPORT_RESTRICTION_REPORT_VALUE.Where(rv => rv.RESTRICTIONID == restrictionId).ToListAsync() ;
 
             var reportRestrictionCategories = categories.Select(c => new ReportRestrictionCategory
@@ -424,11 +425,19 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private IList<ReportRestrictionCategory> GetRespectiveReports(List<EMS_REPORT> reports, List<EMS_REPORT_RESTRICTION_REPORT_VALUE> reportValues, decimal categoryId, decimal subCategoryId)
+        private IList<ReportRestrictionCategory> GetRespectiveReports(List<LOGI_EMS_REPORT> reports, List<EMS_REPORT_RESTRICTION_REPORT_VALUE> reportValues, decimal categoryId, decimal subCategoryId)
         {
             var result = new List<ReportRestrictionCategory>();
-            var requiredReports = reports.Where(r => r.CATEGORYID == categoryId && r.SUBCATEGORYID == subCategoryId);
-            foreach(var r in requiredReports)
+            var requiredReports = reports
+            .Join(context.LOGI_EMS_REPORT_CAT_SUBCAT_MAP,
+                  report => report.REPORTID,
+                  map => map.REPORTID,
+                  (report, map) => new { report, map })
+            .Where(x => x.map.CATEGORYID == categoryId && x.map.SUBCATEGORYID == subCategoryId)
+            .Select(x => x.report)
+            .ToList();
+
+            foreach (var r in requiredReports)
             {
                 result.Add(
                     new ReportRestrictionCategory

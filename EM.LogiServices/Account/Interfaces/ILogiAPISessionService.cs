@@ -25,10 +25,17 @@ namespace EM.LogiServices.Account.Interfaces
         Task<string> GetAdminSession();
 
         /// <summary>
-        ///  Creates a logi account if not exist. Returns session token.
+        ///  Gets a session token.
         /// </summary>
         /// <param name="sessionId"></param>
         /// <returns>session token</returns>
         Task<LogiAPIResponseDTO<string>> GetSessionToken(LogiSessionTokenOptionsDto sessionTokenOption);
+
+        /// <summary>
+        ///  Gets a data discovery token.
+        /// </summary>
+        /// <param name="sessionId"></param>
+        /// <returns>data discovery token</returns>
+        Task<LogiAPIResponseDTO<string>> GetDataDiscoveryToken(string sessionId);
     }
 }

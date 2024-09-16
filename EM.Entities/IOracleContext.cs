@@ -652,6 +652,7 @@ namespace EM.Entities
         DbSet<LOGI_EMS_REPORT_COMPANY> LOGI_EMS_REPORT_COMPANY { get; set; }
         DbSet<LOGI_REPORT_EMS_USER_PREFERENCE> LOGI_REPORT_EMS_USER_PREFERENCE { get; set; }
         DbSet<LOGI_EMS_REPORT_CATEGORY> LOGI_EMS_REPORT_CATEGORY { get; set; }
+        DbSet<LOGI_EMS_REPORT_SUBCATEGORY> LOGI_EMS_REPORT_SUBCATEGORY { get; set; }
         #endregion
 
         // brought over from IdentityDbContext

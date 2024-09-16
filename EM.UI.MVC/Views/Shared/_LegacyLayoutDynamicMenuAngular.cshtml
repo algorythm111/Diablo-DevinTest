@@ -17,6 +17,7 @@
     @RenderSection("AddHeadScripts", required: false)
 }
 @section AddScripts {
+    @Scripts.Render("~/bundles/angularLibrariesCommon")
     @Scripts.Render("~/bundles/angularLibraries")
     @RenderSection("AddScripts", required: false)
 }
