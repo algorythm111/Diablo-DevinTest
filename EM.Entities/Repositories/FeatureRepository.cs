@@ -48,10 +48,9 @@ namespace EM.Entities.Repositories
                     FEATUREID = docManagementFeature.FEATUREID,
                     FEATURECOMPANYID = context.GetSequence("SEQ_FEATURE_COMPANY").GetNextVal()
                 });
-
-                context.SaveChanges();
-                _cacheRepository.ClearCompanyCache(companyId);
-            }     
+            }
+            context.SaveChanges();
+            _cacheRepository.ClearCompanyCache(companyId);
         }
 
         [Transaction]
