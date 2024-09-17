@@ -34,6 +34,7 @@ using System.Net;
 using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Description;
+using EM.Services.Security;
 
 namespace EM.Services.Controllers
 {
@@ -116,7 +117,7 @@ namespace EM.Services.Controllers
             if (page < 1) page = 1;
             if (pageSize > maxPageSize) pageSize = maxPageSize;
 
-            var tuple = _equityHolderRepository.GetEquityholdersWithSprocNew(SessionVars.CompanyID, pageSize, page,
+            var tuple = _equityHolderRepository.GetEquityholdersWithSprocNew(SessionVars.UserID, SessionVars.CompanyID, pageSize, page,
                 asOfDate, deserializedFilters, deserializedSort.SortColumn, deserializedSort.SortDescending);
 
             var count = tuple.Item1;
@@ -217,6 +218,7 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]
         [Route("{id}")]
+        [FieldLevelRestrictionFilter(typeof(IEquityHolderRepository))]
         [ResponseType(typeof(EquityHolderDTO))]
         [Transaction(Web = true)]
         public HttpResponseMessage GetEquityholder(int id, DateTime asOfDate)
