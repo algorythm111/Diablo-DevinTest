@@ -9,11 +9,11 @@ using EM.BusinessLogic.Interfaces.Validation;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
-    public interface IEquityHolderRepository
+    public interface IEquityHolderRepository : IFieldLevelRestrictionFilter
     {
         int CountEquityholders(int companyID, DateTime asOfDate, Dictionary<string, List<string>> filters = null);
         ICollection<EquityHolder> GetEquityholders(int companyID, int pageSize, int page, DateTime asOfDate, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false);
-        Tuple<int, List<EquityHolder>> GetEquityholdersWithSprocNew(int companyId, int pageSize, int page, DateTime asOfDate, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false);
+        Tuple<int, List<EquityHolder>> GetEquityholdersWithSprocNew(int userId, int companyId, int pageSize, int page, DateTime asOfDate, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false);
 
         List<EquityHolder> GetEsppParticipantsForDisposition(int companyID, DateTime asOfDate, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false);
         List<EquityHolder> GetEsppParticipantsForPurchases(int companyId, int purchasePeriodId);
