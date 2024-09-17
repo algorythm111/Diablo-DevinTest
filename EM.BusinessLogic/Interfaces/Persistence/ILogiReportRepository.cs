@@ -1,5 +1,7 @@
-﻿using EM.BusinessLogic.Reports;
+﻿using EM.BusinessLogic.Logi;
+using EM.BusinessLogic.Reports;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
@@ -28,5 +30,11 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// </summary>
         /// <returns></returns>
         List<ReportCategory> GetLogiReportCatSubCat();
+
+        /// <summary>
+        /// Fetch all global Role reports.
+        /// </summary>
+        /// <returns>IList<LogiRoleResultResult></returns>
+        Task<IList<LogiRoleReportResult>> GetGlobalRoleReportsAsync();
     }
 }

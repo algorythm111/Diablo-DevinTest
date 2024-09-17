@@ -29,5 +29,11 @@ namespace EM.BusinessLogic.Interfaces.Logi
         /// <param name="userId"></param>
         /// <returns>ISaveResult</returns>
         Task<ISaveResult> SaveLogiGroupsAsync(IEnumerable<LogiGroupDbOperation> logiGroups, int userId);
+        /// <summary>
+        /// Fetch Groups wrt Role
+        /// </summary>
+        /// <param name="roleId"></param>
+        /// <returns></returns>
+        Task<IList<LogiRoleGroupResult>> GetRoleLogiGroups(decimal roleId);
     }
 }

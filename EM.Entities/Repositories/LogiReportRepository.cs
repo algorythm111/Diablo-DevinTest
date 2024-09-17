@@ -43,6 +43,7 @@ using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Logi;
 using EM.BusinessLogic.Reports;
 using EM.BusinessLogic.Reports.Enums;
 using EM.DTO.Reports;
@@ -170,7 +171,8 @@ namespace EM.Entities.Repositories
                             y =>
                                 y.USERPREFERENCETYPEID == 1 && y.USERREPORTPREFERENCEID == x.REPORTID && y.ROLEID == roleId &&
                                 y.USERID == userId),
-                LOGI_EMS_REPORT_CAT_SUBCAT_MAP = x.LOGI_EMS_REPORT_CAT_SUBCAT_MAP.Select(z=>new {
+                LOGI_EMS_REPORT_CAT_SUBCAT_MAP = x.LOGI_EMS_REPORT_CAT_SUBCAT_MAP.Select(z => new
+                {
                     CategoryId = z.CATEGORYID,
                     SubCategoryId = z.SUBCATEGORYID,
                     CategoryName = z.LOGI_EMS_REPORT_SUBCATEGORY.LOGI_EMS_REPORT_CATEGORY.CATEGORYNAME,
@@ -211,6 +213,25 @@ namespace EM.Entities.Repositories
             }
 
             return logiReports.OrderBy(x => x.Name).ToList();
+        }
+
+        /// <inheritdoc cref="ILogiGroupRepository.GetRoleReportsAsync"/>
+        [Transaction]
+        public async Task<IList<LogiRoleReportResult>> GetGlobalRoleReportsAsync()
+        {
+            var roleReports = await context.LOGI_EMS_REPORT_COMPANY
+                .Join(context.LOGI_EMS_REPORT, el => el.REPORTID, vt => vt.REPORTID, (el, vt) => new
+                {
+                    ROLE_REPORT = el,
+                    REPORT = vt
+                })
+                .Where(c => c.ROLE_REPORT.COMPANYID == 0 && c.ROLE_REPORT.USERID == 0 
+                       && c.REPORT.ISYSTEMGENERATED == "Y")
+                .GroupBy(p => p.REPORT.LOGIREPORTID, p => p.ROLE_REPORT.ROLEID, (report, roles) =>
+                new LogiRoleReportResult { LogiReportId = report, RoleIds = roles.ToList() })
+                .ToListAsync();
+
+            return roleReports;
         }
     }
 }
