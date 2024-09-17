@@ -94,8 +94,7 @@
 
     public getGrantAttributesForAutocomplete() {
         const apiResource = this.gatewaySvc.createResourceWithParams('/em/api/GrantAttribute/Autocomplete');
-        const getGAAutocompletePromise = apiResource.query().$promise;
-        return getGAAutocompletePromise;
+        return apiResource.query().$promise;
     }
 
     public getPerformanceGrant(grantId) {

@@ -679,7 +679,7 @@
     }
 
     public getGrantAttributesForAutocomplete() {
-        let getGAAutocompletePromise = this.grantGateway.getGrantAttributesForAutocomplete();
+        const getGAAutocompletePromise = this.grantGateway.getGrantAttributesForAutocomplete();
         return getGAAutocompletePromise;
     }
 
