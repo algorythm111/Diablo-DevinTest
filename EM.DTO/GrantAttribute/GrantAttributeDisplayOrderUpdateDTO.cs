@@ -2,7 +2,7 @@
 {
     public class GrantAttributeDisplayOrderUpdateDTO
     {
-        public int Id { get; set; }
+        public long Id { get; set; }
         public int DisplayOrder { get; set; }
     }
 }

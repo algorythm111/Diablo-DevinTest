@@ -1069,9 +1069,9 @@
                 <!-- Grant Attribute -->
                 <uib-accordion-group class="card card-default card-section" is-open="ctrl.grantAttributeSection.open" 
                                      ng-if="ctrl.grantService.grantAttributes && ctrl.grantService.grantAttributes.length > 0">
-                    <uib-accordion-heading>
-                        <span class="card-heading no-border">{{ctrl.grantAttributeTitle}}</span>
-                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.grantAttributeSection.open, 'glyphicon-chevron-right': !ctrl.grantAttributeSection.open}"></i>
+                    <uib-accordion-heading ng-click="ctrl.GetAutocompleteValues()">
+                        <span ng-click="ctrl.GetAutocompleteValues()" class="card-heading no-border">{{ctrl.grantAttributeTitle}}</span>
+                        <i ng-click="ctrl.GetAutocompleteValues()" class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.grantAttributeSection.open, 'glyphicon-chevron-right': !ctrl.grantAttributeSection.open}"></i>
                     </uib-accordion-heading>
                     <div class="row">
                         <div ng-repeat="grantAttribute in ctrl.grantService.grantAttributes track by $index">
@@ -1083,9 +1083,9 @@
                                     </label>
                                     <date-picker-input input-id="grantAttributeValue" input-name="grantAttributeValue" ng-if="grantAttribute.dataTypeId == ctrl.grantService.grantAttributeDataType.Date"
                                                        date-model="ctrl.grantService.grantAttributes[$index].value" date-change="ctrl.setDirty(ctrl.grantService.grantAttributes[$index])"></date-picker-input>
-                                    <input type="text" ng-if="grantAttribute.dataTypeId == ctrl.grantService.grantAttributeDataType.Number && !grantAttribute.listValue" input-id="grantAttributeValue" input-name="grantAttributeValue" class="form-control input-sm" ng-maxlength="ctrl.grantAttributeValueMaxLength"
+                                    <input type="text" ng-if="grantAttribute.dataTypeId == ctrl.grantService.grantAttributeDataType.Number && !grantAttribute.listValue" input-id="grantAttributeValue" input-name="grantAttributeValue" uib-typeahead="group for group in ctrl.grantTypeAheadDataSource(ctrl.grantService.grantAttributes[$index].name) | filter:$viewValue | limitTo:10" class="form-control input-sm" ng-maxlength="ctrl.grantAttributeValueMaxLength"
                                            ng-KeyPress="ctrl.limitTo($event)" ng-change="ctrl.setDirty(ctrl.grantService.grantAttributes[$index])" ng-model="ctrl.grantService.grantAttributes[$index].value" element-modifier="inputValModifier" format-numbers />
-                                    <input type="text" ng-if="grantAttribute.dataTypeId == ctrl.grantService.grantAttributeDataType.Text && !grantAttribute.listValue" input-id="grantAttributeValue" input-name="grantAttributeValue" class="form-control input-sm" ng-maxlength="ctrl.grantAttributeValueMaxLength"
+                                    <input type="text" ng-if="grantAttribute.dataTypeId == ctrl.grantService.grantAttributeDataType.Text && !grantAttribute.listValue" input-id="grantAttributeValue" input-name="grantAttributeValue" uib-typeahead="group for group in ctrl.grantTypeAheadDataSource(ctrl.grantService.grantAttributes[$index].name) | filter:$viewValue | limitTo:10" class="form-control input-sm" ng-maxlength="ctrl.grantAttributeValueMaxLength"
                                            ng-KeyPress="ctrl.limitTo($event)" ng-change="ctrl.setDirty(ctrl.grantService.grantAttributes[$index])" ng-model="ctrl.grantService.grantAttributes[$index].value" element-modifier="inputValModifier" />
                 
                                     <select name="grantAttributeValue" ng-if="grantAttribute.dataTypeId != ctrl.grantService.grantAttributeDataType.Date && grantAttribute.listValue" ng-model="ctrl.grantService.grantAttributes[$index].value" class="form-control input-sm" element-modifier="inputValModifier"
