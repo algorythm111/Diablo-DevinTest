@@ -195,10 +195,7 @@
                 autocompletePromise.then((gaMapping) => {
                     me.grantService.isInitialized.initialized = true;
                     me.AutoCompleteResult = gaMapping.data;
-                })
-                .catch((error) => {
-                    console.error(error);
-                });               
+                });                               
             }
         }
 
