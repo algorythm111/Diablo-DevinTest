@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Reports;
@@ -127,6 +128,7 @@ namespace EM.Services.Controllers
         {
             report.UserId = SessionVars.UserID;
             report.CompanyId = SessionVars.CompanyID;
+            report.Role = (RoleEnum)SessionVars.RoleID;
             var response = _logiReportRepository.CreateLogiReport(report);
             return Request.CreateResponseMessage(response); ;
         }
@@ -140,7 +142,7 @@ namespace EM.Services.Controllers
                 new
                 {
                     // these are hard coded for short period of time since these will be actually coming from Logi VDD Trusted access token Api.
-                    username = "ashish.sharma.admin",
+                    username = "akhilketha",
                     account = "Visual Data Discovery"
                 };
             // Create the REST logon endpoint URI.

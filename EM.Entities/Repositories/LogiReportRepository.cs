@@ -144,50 +144,55 @@ namespace EM.Entities.Repositories
             var result = new SaveResult();
             try
             {
-                var enitity = new LOGI_EMS_REPORT
+                var entity = new LOGI_EMS_REPORT
                 {
                     LOGIREPORTID = logiReport.LogiReportId,
+                    REPORTCODE = logiReport.Name,
                     REPORTNAME = logiReport.Name,
                     REPORTDESCRIPTION = logiReport.Description,
                     LASTMODDATETIME = DateTime.Now,
                     LASTMODUSERID = logiReport.UserId,
+                    ISDELETED = "N",
                     ISYSTEMGENERATED = "N",
-                    ISADHOCREPORT = "Y",
-              /*      LOGI_EMS_REPORT_COMPANY = new List<LOGI_EMS_REPORT_COMPANY>
-                    {
-                        new LOGI_EMS_REPORT_COMPANY
-                        {
-                            COMPANYID = logiReport.CompanyId.Value,
-                            REPORTID = logiReport.ReportId,
-                            ROLEID = 0,
-                            USERID = logiReport.UserId,
-                            LASTMODDATETIME = DateTime.Now,
-                            LASTMODUSERID= logiReport.UserId
-                        }
-                    },
-                    LOGI_EMS_REPORT_CAT_SUBCAT_MAP = new List<LOGI_EMS_REPORT_CAT_SUBCAT_MAP>
-                    {
-                        new LOGI_EMS_REPORT_CAT_SUBCAT_MAP
-                        {
-                            REPORTID = logiReport.ReportId,
-                            CATEGORYID = logiReport.CategoryId.Value,
-                            SUBCATEGORYID = logiReport.SubCategoryId.Value,
-                            LASTMODDATETIME = DateTime.Now,
-                            LASTMODUSERID = logiReport.UserId
-                        }
-                    },
-                    LOGI_EMS_REPORT_COMPANY_MAP = new List<LOGI_EMS_REPORT_COMPANY_MAP>
-                    {
-                        new LOGI_EMS_REPORT_COMPANY_MAP
-                        {
-                            REPORTID = logiReport.ReportId,
-                            COMPANYID = logiReport.CompanyId.Value,
-                            LASTMODDATETIME = DateTime.Now,
-                            LASTMODUSERID = logiReport.UserId
-                        }
-                    }*/
+                    ISADHOCREPORT = "Y"
                 };
-                context.LOGI_EMS_REPORT.Add(enitity);
+
+                context.LOGI_EMS_REPORT.Add(entity);
+                context.SaveChanges();
+
+                entity.LOGI_EMS_REPORT_COMPANY = new List<LOGI_EMS_REPORT_COMPANY>()  {
+                              new LOGI_EMS_REPORT_COMPANY
+                              {
+                                  COMPANYID = logiReport.CompanyId.Value,
+                                  REPORTID = entity.REPORTID,
+                                  ROLEID = logiReport.Role.ToDecimal(),
+                                  USERID = logiReport.UserId,
+                                  LASTMODDATETIME = DateTime.Now,
+                                  LASTMODUSERID= logiReport.UserId
+                              }
+                };
+
+                entity.LOGI_EMS_REPORT_CAT_SUBCAT_MAP = new List<LOGI_EMS_REPORT_CAT_SUBCAT_MAP>() {
+                              new LOGI_EMS_REPORT_CAT_SUBCAT_MAP
+                              {
+                                  REPORTID = entity.REPORTID,
+                                  CATEGORYID = logiReport.CategoryId.Value,
+                                  SUBCATEGORYID = logiReport.SubCategoryId.Value,
+                                  LASTMODDATETIME = DateTime.Now,
+                                  LASTMODUSERID = logiReport.UserId
+                              }
+                };
+
+                entity.LOGI_EMS_REPORT_COMPANY_MAP = new List<LOGI_EMS_REPORT_COMPANY_MAP>() {
+                              new LOGI_EMS_REPORT_COMPANY_MAP
+                              {
+                                  REPORTID = entity.REPORTID,
+                                  COMPANYID = logiReport.CompanyId.Value,
+                                  LASTMODDATETIME = DateTime.Now,
+                                  LASTMODUSERID = logiReport.UserId
+                              }
+                };
+
                 context.SaveChanges();
             }
             catch (Exception ex) {
@@ -202,7 +207,7 @@ namespace EM.Entities.Repositories
         {
             var goodReportId = context.LOGI_EMS_REPORT_COMPANY.Where(x => x.ROLEID == roleId
                                                                         && (x.COMPANYID == 0 || x.COMPANYID == companyId)
-                                                                        && (x.USERID == 0)).Select(x => x.REPORTID);
+                                                                        && (x.USERID == 0 || x.USERID == userId)).Select(x => x.REPORTID);
 
             var predicate = PredicateBuilder.True<LOGI_EMS_REPORT>();
             predicate = predicate.And(x => x.ISDELETED == "N");
