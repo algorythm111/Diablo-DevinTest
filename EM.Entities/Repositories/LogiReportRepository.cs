@@ -275,6 +275,9 @@ namespace EM.Entities.Repositories
                 logiReport.IsFavorite = entity.Favorite > 0;
                 logiReport.IsCustomizable = true;
                 logiReport.LogiReportId = entity.LogiReportId;
+                logiReport.IsAdhocReport = entity.IsAdhocReport == "Y" ? true : false;
+                logiReport.IsSystemGenerated = entity.IsSystemGeneratedReport == "Y" ? true : false;
+
 
                 logiReports.Add(logiReport);
             }
