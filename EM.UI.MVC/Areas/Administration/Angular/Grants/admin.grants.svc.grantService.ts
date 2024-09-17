@@ -679,8 +679,7 @@
     }
 
     public getGrantAttributesForAutocomplete() {
-        const getGAAutocompletePromise = this.grantGateway.getGrantAttributesForAutocomplete();
-        return getGAAutocompletePromise;
+        return this.grantGateway.getGrantAttributesForAutocomplete();
     }
 
     public getResidenceAddressHistory(equityHolderId) {

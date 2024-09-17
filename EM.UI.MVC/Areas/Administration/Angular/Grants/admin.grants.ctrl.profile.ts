@@ -1,8 +1,8 @@
 ﻿(function () {
     angular.module('admin.grants').controller('adminGrantsProfileController', ctrlFn);
 
-    ctrlFn.$inject = ["grantService", "grantValidationService", "$scope", "validationService", "$timeout", "uiAlertsService", "$uibModal", "$localStorage", "$q"];
-    function ctrlFn(grantService: GrantService, grantValidationService: GrantValidationService, $scope, validationService: ValidationService, $timeout: ng.ITimeoutService, uiAlertsService: uic.UiAlertsService, $uibModal, $localStorage, $q: ng.IQService) {
+    ctrlFn.$inject = ["grantService", "grantValidationService", "$scope", "validationService", "$timeout", "uiAlertsService", "$uibModal", "$localStorage"];
+    function ctrlFn(grantService: GrantService, grantValidationService: GrantValidationService, $scope, validationService: ValidationService, $timeout: ng.ITimeoutService, uiAlertsService: uic.UiAlertsService, $uibModal, $localStorage) {
         var me = this;
         me.grantService = grantService;
         me.grantAttributeTitle = "Grant Attribute";
@@ -188,15 +188,16 @@
         }
 
         me.GetAutocompleteValues = function () {
-            if (!me.grantAttributeSection.open) {
-                const deferred = $q.defer();
-                const promises = [];
-                promises.push(me.grantService.getGrantAttributesForAutocomplete());
+            if (!me.grantAttributeSection.open) {                
                 me.grantService.isInitialized.initialized = false;
-                $q.all(promises).then(function (gaMapping) {
+
+                const autocompletePromise = me.grantService.getGrantAttributesForAutocomplete();
+                autocompletePromise.then((gaMapping) => {
                     me.grantService.isInitialized.initialized = true;
-                    deferred.resolve();
-                    me.AutoCompleteResult = gaMapping[0].data;
+                    me.AutoCompleteResult = gaMapping.data;
+                })
+                .catch((error) => {
+                    console.error(error);
                 });               
             }
         }
