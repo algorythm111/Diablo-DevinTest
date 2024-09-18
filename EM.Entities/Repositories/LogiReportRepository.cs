@@ -158,7 +158,7 @@ namespace EM.Entities.Repositories
             {
                 ReportId = x.REPORTID,
                 CompanyId = companyId,
-                DundasReportId = x.DUNDASREPORTID,
+                LogiReportId = x.LOGIREPORTID,
                 ReportCode = x.REPORTCODE,
                 Name = x.REPORTNAME,
                 Description = x.REPORTDESCRIPTION,
@@ -195,7 +195,7 @@ namespace EM.Entities.Repositories
                     logiReport.CompanySpecific = false;
                 }
                 logiReport.ReportId = (int)entity.ReportId;
-                logiReport.DundasReportId = entity.DundasReportId;
+                logiReport.LogiReportId = entity.LogiReportId;
                 logiReport.ReportCode = entity.ReportCode;
                 logiReport.CategoryId = (int?)entity.LOGI_EMS_REPORT_CAT_SUBCAT_MAP.CategoryId;
                 logiReport.Category = entity.LOGI_EMS_REPORT_CAT_SUBCAT_MAP.CategoryName;
@@ -207,7 +207,7 @@ namespace EM.Entities.Repositories
                 logiReport.TempTable = entity.TempTable ?? "";
                 logiReport.IsFavorite = entity.Favorite > 0;
                 logiReport.IsCustomizable = true;
-                logiReport.DundasReportId = entity.DundasReportId;
+                logiReport.LogiReportId = entity.LogiReportId;
 
                 logiReports.Add(logiReport);
             }

@@ -13,15 +13,10 @@ namespace EM.Entities.Reports.Logi.Configurations
             Property(e => e.REPORTCODE)
             .IsUnicode(false);
 
-            Property(e => e.DUNDASREPORTID)
+            Property(e => e.LOGIREPORTID)
             .IsUnicode(false);
 
             Property(e => e.REPORTNAME)
-            .IsUnicode(false);
-
-            Property(e => e.ComposerDashboardId)
-            .HasMaxLength(32)
-            .IsFixedLength()
             .IsUnicode(false);
 
             Property(e => e.REPORTDESCRIPTION)
