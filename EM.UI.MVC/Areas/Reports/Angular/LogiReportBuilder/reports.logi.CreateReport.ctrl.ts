@@ -150,8 +150,8 @@
                 companyId: 0,
                 isFavorite: null,
                 isDeleted: null,
-                isSystemGenerated: null,
-                isAdhocReport: null,
+                isSystemGenerated: false,
+                isAdhocReport: true,
                 isCustomizable: null,
 
                 role: null,

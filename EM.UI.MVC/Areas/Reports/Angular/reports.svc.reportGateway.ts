@@ -156,7 +156,7 @@
         };
 
         me.createOrUpdateLogiReport = function (logiReport: logiReport): ng.IPromise<util.interfaces.ISaveResult>  {
-            let createOrUpdateLogiReportResource = gatewaySvc.createResource("/EM/api/reports/logi/createOrUpdateLogiReport");
+            let createOrUpdateLogiReportResource = gatewaySvc.createResource("/EM/api/reports/logi/createOrUpdateCustomReport");
             return createOrUpdateLogiReportResource.set(logiReport).$promise;
         };
     }

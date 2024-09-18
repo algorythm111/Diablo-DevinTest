@@ -134,71 +134,91 @@ namespace EM.Entities.Repositories
         }
 
         /// <summary>
-        /// Creates entry of report in EM
+        /// Creates or updates VDD report entry of in EM
         /// </summary>
         /// <param name="logiReport"></param>
         /// <returns></returns>
         [Transaction]
-        public ISaveResult CreateLogiReport(LogiReport logiReport)
+        public ISaveResult CreateorUpdateCustomReport(LogiReport logiReport)
         {
             var result = new SaveResult();
             try
             {
-                var entity = new LOGI_EMS_REPORT
+                var existingReport = context.LOGI_EMS_REPORT.Where(x => x.LOGIREPORTID == logiReport.LogiReportId).FirstOrDefault();
+                if (existingReport != null)
                 {
-                    LOGIREPORTID = logiReport.LogiReportId,
-                    REPORTCODE = logiReport.Name,
-                    REPORTNAME = logiReport.Name,
-                    REPORTDESCRIPTION = logiReport.Description,
-                    LASTMODDATETIME = DateTime.Now,
-                    LASTMODUSERID = logiReport.UserId,
-                    ISDELETED = "N",
-                    ISYSTEMGENERATED = "N",
-                    ISADHOCREPORT = "Y"
-                };
+                    existingReport.REPORTNAME = logiReport.Name;
+                    existingReport.LASTMODDATETIME = DateTime.Now;
+                    existingReport.LASTMODUSERID = logiReport.UserId;
+                    context.SaveChanges();
+                }
+                else
+                {
+                    var report = new LOGI_EMS_REPORT
+                    {
+                        LOGIREPORTID = logiReport.LogiReportId,
+                        REPORTCODE = logiReport.Name,
+                        REPORTNAME = logiReport.Name,
+                        REPORTDESCRIPTION = logiReport.Description,
+                        LASTMODDATETIME = DateTime.Now,
+                        LASTMODUSERID = logiReport.UserId,
+                        ISDELETED = "N",
+                        ISYSTEMGENERATED = logiReport.IsSystemGenerated ? "Y" : "N",
+                        ISADHOCREPORT = logiReport.IsAdhocReport ? "Y" : "N"
+                    };
 
-                context.LOGI_EMS_REPORT.Add(entity);
-                context.SaveChanges();
-
-                entity.LOGI_EMS_REPORT_COMPANY = new List<LOGI_EMS_REPORT_COMPANY>()  {
+                    context.LOGI_EMS_REPORT.Add(report);
+                    context.SaveChanges();
+                    if (report.REPORTID != 0)
+                    {
+                        report.LOGI_EMS_REPORT_COMPANY = new List<LOGI_EMS_REPORT_COMPANY>()
+                        {
                               new LOGI_EMS_REPORT_COMPANY
                               {
                                   COMPANYID = logiReport.CompanyId.Value,
-                                  REPORTID = entity.REPORTID,
+                                  REPORTID = report.REPORTID,
                                   ROLEID = logiReport.Role.ToDecimal(),
                                   USERID = logiReport.UserId,
                                   LASTMODDATETIME = DateTime.Now,
                                   LASTMODUSERID= logiReport.UserId
                               }
-                };
+                        };
 
-                entity.LOGI_EMS_REPORT_CAT_SUBCAT_MAP = new List<LOGI_EMS_REPORT_CAT_SUBCAT_MAP>() {
-                              new LOGI_EMS_REPORT_CAT_SUBCAT_MAP
-                              {
-                                  REPORTID = entity.REPORTID,
-                                  CATEGORYID = logiReport.CategoryId.Value,
-                                  SUBCATEGORYID = logiReport.SubCategoryId.Value,
-                                  LASTMODDATETIME = DateTime.Now,
-                                  LASTMODUSERID = logiReport.UserId
-                              }
-                };
+                        if (logiReport.CategoryId != 0 && logiReport.SubCategoryId != 0)
+                        {
+                            report.LOGI_EMS_REPORT_CAT_SUBCAT_MAP = new List<LOGI_EMS_REPORT_CAT_SUBCAT_MAP>()
+                            {
+                                new LOGI_EMS_REPORT_CAT_SUBCAT_MAP
+                                {
+                                    REPORTID = report.REPORTID,
+                                    CATEGORYID = logiReport.CategoryId.Value,
+                                    SUBCATEGORYID = logiReport.SubCategoryId.Value,
+                                    LASTMODDATETIME = DateTime.Now,
+                                    LASTMODUSERID = logiReport.UserId
+                                }
+                            };
+                        }
 
-                entity.LOGI_EMS_REPORT_COMPANY_MAP = new List<LOGI_EMS_REPORT_COMPANY_MAP>() {
+                        report.LOGI_EMS_REPORT_COMPANY_MAP = new List<LOGI_EMS_REPORT_COMPANY_MAP>()
+                        {
                               new LOGI_EMS_REPORT_COMPANY_MAP
                               {
-                                  REPORTID = entity.REPORTID,
+                                  REPORTID = report.REPORTID,
                                   COMPANYID = logiReport.CompanyId.Value,
                                   LASTMODDATETIME = DateTime.Now,
                                   LASTMODUSERID = logiReport.UserId
                               }
-                };
+                        };
 
-                context.SaveChanges();
+                        context.SaveChanges();
+                    }
+                }
             }
-            catch (Exception ex) {
-                Log.Error(ex, "Error adding report to EM "+ logiReport.LogiReportId);
-                result.Errors.Add("Error adding report to EM "+ logiReport.LogiReportId );
-            } 
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Error adding report to EM " + logiReport.LogiReportId);
+                result.Errors.Add("Error adding report to EM " + logiReport.LogiReportId);
+            }
             return result;
         }
 

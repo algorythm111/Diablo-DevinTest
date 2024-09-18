@@ -120,7 +120,7 @@ namespace EM.Services.Controllers
         }
 
         [HttpPost]
-        [Route("createOrUpdateLogiReport")]
+        [Route("createOrUpdateCustomReport")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
         [AllowAnonymous]
@@ -129,7 +129,7 @@ namespace EM.Services.Controllers
             report.UserId = SessionVars.UserID;
             report.CompanyId = SessionVars.CompanyID;
             report.Role = (RoleEnum)SessionVars.RoleID;
-            var response = _logiReportRepository.CreateLogiReport(report);
+            var response = _logiReportRepository.CreateorUpdateCustomReport(report);
             return Request.CreateResponseMessage(response); ;
         }
         /// <summary>

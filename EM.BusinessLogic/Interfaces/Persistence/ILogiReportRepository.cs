@@ -31,10 +31,10 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<ReportCategory> GetLogiReportCatSubCat();
 
         /// <summary>
-        /// Creates entry of report in EM
+        /// Creates or Updates VDD Report entry of in EM
         /// </summary>
         /// <param name="logiReport"></param>
         /// <returns></returns>
-        ISaveResult CreateLogiReport(LogiReport logiReport);
+        ISaveResult CreateorUpdateCustomReport(LogiReport logiReport);
     }
 }
