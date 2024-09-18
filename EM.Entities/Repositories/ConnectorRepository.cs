@@ -869,11 +869,11 @@ namespace EM.Entities.Repositories
         {
             var result = new SaveResult();
             // Combines path of the user's temporary folder and the rendom file name to create the full path
-            var randomfilefullpath = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+            var randomFileFullPath = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
             try
             {
                 // stage the uploaded file in a temporary spot
-                File.WriteAllBytes(randomfilefullpath, file);
+                File.WriteAllBytes(randomFileFullPath, file);
 
                 var clientCompanyId =
                     context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId)
@@ -884,7 +884,7 @@ namespace EM.Entities.Repositories
                 var importFolderPath = context.EMS_SCHEMA_PROPERTIES.Where(x => x.NAME == "CONTINUOUS_IMPORT_ROOT").Select(x => x.VALUE).FirstOrDefault() ?? "";
                 importFolderPath = Path.Combine(importFolderPath, string.Format("Imp{0}", DateTime.Today.ToString("yyyy-MM-dd")));
                 var destFileFullPath = Path.Combine(importFolderPath, importFileName);
-                var fileCopySuccess = ImportFileCopy(randomfilefullpath, importFolderPath, destFileFullPath);
+                var fileCopySuccess = ImportFileCopy(randomFileFullPath, importFolderPath, destFileFullPath);
                 var shaHash = string.Empty;
 
                 if (fileCopySuccess)
@@ -892,11 +892,11 @@ namespace EM.Entities.Repositories
                     var p1 = new OracleParameter("in_connectorid", connector.ConnectorId);
                     var p2 = new OracleParameter("in_companyid", companyId);
                     var p3 = new OracleParameter("in_connectorcompanyfileid", fileTypeId);
-                    var p4 = new OracleParameter("in_sourcefolder", Path.GetDirectoryName(randomfilefullpath));
+                    var p4 = new OracleParameter("in_sourcefolder", Path.GetDirectoryName(randomFileFullPath));
                     var p5 = new OracleParameter("in_guidfolder", importFolderPath);
-                    var p6 = new OracleParameter("in_sourcefilename", Path.GetFileName(randomfilefullpath));
+                    var p6 = new OracleParameter("in_sourcefilename", Path.GetFileName(randomFileFullPath));
                     var p7 = new OracleParameter("in_guidfilename", importFileName);
-                    var p8 = new OracleParameter("in_filesize", GetFileLength(randomfilefullpath, ref shaHash));
+                    var p8 = new OracleParameter("in_filesize", GetFileLength(randomFileFullPath, ref shaHash));
                     var p9 = new OracleParameter("in_filehash", shaHash);
                     var p10 = new OracleParameter("in_userid", userId);
                     var p11 = new OracleParameter("out_RunID", OracleDbType.Decimal, ParameterDirection.Output);
@@ -933,9 +933,9 @@ namespace EM.Entities.Repositories
             }
             finally
             {
-                if (File.Exists(randomfilefullpath))
+                if (File.Exists(randomFileFullPath))
                 {
-                    File.Delete(randomfilefullpath);
+                    File.Delete(randomFileFullPath);
                 }
             }
 
@@ -1259,37 +1259,37 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISaveResult EnableDisableCompanyFiles(int connectorId, int companyId, int userId, List<int> enabledFileIds)
+        public ISaveResult EnableDisableCompanyFiles(int connectorId, int companyId, string transferTypeCode, int userId, int[] enabledFiles)
         {
             var result = new SaveResult();
 
             try
             {
-                // Set the included flag to 'N' for all connector company files not in the list of enabled FileIds
-                var convertedIds = enabledFileIds.Select(id => id.ToDecimal()).ToList();
-                var entities = context.EMS_CONNECTOR_COMPANY_FILES.Where(
-                                       x => x.COMPANYID == companyId &&
-                                            x.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID == connectorId &&
-                                            convertedIds.Contains(x.CONNECTORCOMPANYFILEID) == false).ToList();
+                var convertedIds = enabledFiles.Select(id => id.ToDecimal()).ToList();
+
+                var predicate = PredicateBuilder.True<EMS_CONNECTOR_COMPANY_FILE>();
+                predicate = predicate.And(x => x.COMPANYID == companyId);
+                predicate = predicate.And(x => x.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID == connectorId);
+                if (transferTypeCode != "ALL")
+                {
+                    predicate = predicate.And(x => x.EMS_CONNECTOR_FILE.TRANSFERTYPECODE == transferTypeCode);
+                }
+                var entities = context.EMS_CONNECTOR_COMPANY_FILES.AsExpandable().Where(predicate);
+
                 foreach (var entity in entities)
                 {
-                    entity.INCLUDED = "N";
-                }
+                    var previouslyIncluded = entity.INCLUDED;
 
-                // Set the included flag to 'Y' for all connector company files that is in the list of enabled FileIds
-                enabledFileIds.ForEach(connectorCompanyFileId =>
-                {
-                    var ncfObject = (from fileInfo in context.EMS_CONNECTOR_COMPANY_FILES
-                                     where fileInfo.CONNECTORCOMPANYFILEID == connectorCompanyFileId
-                                     select new { fileInfo }).FirstOrDefault();
+                    entity.INCLUDED = convertedIds.Contains(entity.CONNECTORCOMPANYFILEID) ? "Y" : "N";
 
-                    if (ncfObject != null)
+                    var isUpdated = previouslyIncluded != entity.INCLUDED;
+
+                    if (isUpdated)
                     {
-                        ncfObject.fileInfo.INCLUDED = "Y";
-                        ncfObject.fileInfo.LASTMODDATETIME = DateTime.Now;
-                        ncfObject.fileInfo.LASTMODUSERID = userId;
+                        entity.LASTMODDATETIME = DateTime.Now;
+                        entity.LASTMODUSERID = userId;
                     }
-                });
+                }
 
                 result.RecordsChanged += context.SaveChanges();
             }

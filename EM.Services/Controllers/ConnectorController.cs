@@ -309,17 +309,20 @@ namespace EM.Services.Controllers
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
         /// <param name="connectorId">Connector ID the export is for</param>
-        /// <param name="fileIds">List of specific connector company file ids to enable.</param>
+        /// <param name="enabledFiles">List of specific connector company file ids to enable.</param>
         [HttpPost]
         [Route("{connectorId:int}/enableDisableFiles")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public HttpResponseMessage EnableDisableFiles(int connectorId, [FromBody] List<int> fileIds)
+        public HttpResponseMessage EnableDisableFiles(int connectorId, [FromBody] ConnectorCompanyEnabledFilesDTO enabledFiles)
         {
-            ISaveResult result;
+
+            if (enabledFiles.TransferTypeCode == null || !(new[] { "G", "P", "X", "ALL" }).Contains(enabledFiles.TransferTypeCode))
+                return Request.CreateErrorResponse(HttpStatusCode.BadRequest, "Incorrect transfer type code");
+
             try
             {
-                result = _connectorRepository.EnableDisableCompanyFiles(connectorId, SessionVars.CompanyID, SessionVars.UserID, fileIds);
+                ISaveResult result = _connectorRepository.EnableDisableCompanyFiles(connectorId, SessionVars.CompanyID, enabledFiles.TransferTypeCode, SessionVars.UserID, enabledFiles.FileIds);
                 if (!result.Successful)
                 {
                     return Request.CreateResponse(HttpStatusCode.BadRequest, result);

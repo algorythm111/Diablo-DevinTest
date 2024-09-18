@@ -29,7 +29,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<ConnectorFile> GetConnectorFiles(int connectorId, int companyId, string transferTypeCode);
         List<ConnectorCompanyFile> GetConnectorCompanyFiles(int connectorId, int companyId);
         List<ConnectorCompanyFile> GetCompanySpecificEnabledFiles(int connectorId, int companyId);
-        ISaveResult EnableDisableCompanyFiles(int connectorId, int companyId, int userId, List<int> enabledFileIds);
+        ISaveResult EnableDisableCompanyFiles(int connectorId, int companyId, string transferTypeCode, int userId, int[] enabledFileIds);
         ISaveResult UpdateConnectorFilesTransferMode(int connectorId, int companyId, int userId, CompanyFileTransferModeDTO enabledFileIds);
         int GetActiveExportFileCount(int companyId, int connectorId);
         List<FilterConfigurationDefinition> GetCompanyFileFiltersForExport(int companyId, int connectorId);

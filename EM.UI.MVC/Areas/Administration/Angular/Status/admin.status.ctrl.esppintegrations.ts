@@ -337,6 +337,7 @@
 
         vm.enableDisableFileTransfer = function () {
             uiAlertsService.clearAlerts();
+            const transferTypeCode = "ALL";
             var modalInstance = $uibModal.open({
                 templateUrl: enableDisableTemplate,
                 controller: 'statusEnableDisableFileModalController',
@@ -348,7 +349,7 @@
                     profile: function () {
                         return vm.esppProfile;
                     },
-                    transferTypeCode: () => "ALL"
+                    transferTypeCode: () => transferTypeCode
                 }
             });
             modalInstance.result.then(function (result) {
@@ -357,8 +358,13 @@
                 uiAlertsService.addNewAlert(alert);
 
                 var connectorId = result.connectorId;
-                var enabledFileIds = result.selectedFileIds;
-                var enableDisableFilePromise = vm.gateway.enableDisableFiles(connectorId, enabledFileIds);
+
+                var enabledFiles = {
+                    fileIds : result.selectedFileIds,
+                    transferTypeCode : transferTypeCode
+                }
+
+                var enableDisableFilePromise = vm.gateway.enableDisableFiles(connectorId, transferTypeCode, enabledFiles);
 
                 enableDisableFilePromise.then(function () {
                     $window.location.reload();

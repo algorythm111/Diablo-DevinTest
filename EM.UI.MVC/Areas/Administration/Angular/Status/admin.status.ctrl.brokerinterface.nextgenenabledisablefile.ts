@@ -62,9 +62,11 @@
 
             me.initialized = true;
         });
+
         me.selectSize = function () {
             return me.connectorCompanyFiles.length <= 20 ? me.connectorCompanyFiles.length : 20;
         };
+
         me.ok = function () {
             var manualExportFileIds = [];
             var scheduledExportFileIds = [];

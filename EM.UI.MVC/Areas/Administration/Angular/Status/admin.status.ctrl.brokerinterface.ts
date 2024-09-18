@@ -451,7 +451,9 @@
         me.enableDisableFileTransfer = function () {
             uiAlertsService.clearAlerts();
 
-            if (me.brokerProfile.connectorCompanyName == 'NextGen') {
+            const transferTypeCode = "P";
+
+            if (me.brokerProfile.connectorCompanyName === 'NextGen') {
                 var modalInstance = $uibModal.open({
                     templateUrl: nextGenEnableDisableFileTransfer,
                     controller: 'nextGenStatusEnableDisableFileModalController',
@@ -472,7 +474,7 @@
                     scope: $scope,
                     resolve: {
                         profile: () => me.brokerProfile,
-                        transferTypeCode: () => "P"
+                        transferTypeCode: () => transferTypeCode
                     }
                 });
             }
@@ -481,9 +483,9 @@
                 uiAlertsService.info("Updating company file status...");
 
                 var connectorId = result.connectorId;
-                const data: Record<string, any> = {};
 
-                if (me.brokerProfile.connectorCompanyName == 'NextGen') {
+                if (me.brokerProfile.connectorCompanyName === 'NextGen') {
+                    const data: Record<string, any> = {};
                     if (result.scheduledExportSelectedFileIds != null) {
                         data.scheduledExportFileIds = result.scheduledExportSelectedFileIds;
                     }
@@ -497,7 +499,12 @@
                     }
                     var enableDisableFilePromise = me.gateway.enableDisableFilesTransferMode(connectorId, data);
                 } else {
-                    var enableDisableFilePromise = me.gateway.enableDisableFiles(connectorId, result.selectedFileIds);
+
+                    var enabledFiles = {
+                        fileIds: result.selectedFileIds,
+                        transferTypeCode: transferTypeCode
+                    }
+                    var enableDisableFilePromise = me.gateway.enableDisableFiles(connectorId, enabledFiles);
                 }
 
 

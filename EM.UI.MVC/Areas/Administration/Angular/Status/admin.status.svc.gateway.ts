@@ -252,9 +252,9 @@
             return connectorResource.query().$promise;
         };
 
-        me.enableDisableFiles = function(connectorId, fileIds) {
+        me.enableDisableFiles = function(connectorId, enabledFiles) {
             var connectorResource = gatewaySvc.createResourceWithParams('/em/api/connector/:connectorId/enableDisableFiles', { connectorId: connectorId });
-            return connectorResource.set(angular.toJson(fileIds)).$promise;
+            return connectorResource.set(angular.toJson(enabledFiles)).$promise;
         };
 
         me.enableDisableFilesTransferMode = function (connectorId, fileIds) {
