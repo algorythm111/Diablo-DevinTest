@@ -162,7 +162,7 @@
             return getLogiReportCatSubCatResource.query().$promise;
         };
 
-        me.createOrUpdateLogiReport = function (logiReport: logiReport): ng.IPromise<util.interfaces.ISaveResult>  {
+        me.createOrUpdateLogiReport = function (logiReport: LogiReport): ng.IPromise<util.interfaces.ISaveResult>  {
             let createOrUpdateLogiReportResource = gatewaySvc.createResource("/EM/api/reports/logi/createOrUpdateCustomReport");
             return createOrUpdateLogiReportResource.set(logiReport).$promise;
         };

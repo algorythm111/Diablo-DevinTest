@@ -1,4 +1,4 @@
-interface logiReport {
+interface LogiReport {
     reportId : number,
     reportCode : string,
     logiReportId: string,

@@ -1052,7 +1052,7 @@
             return getLogiLogonSessionPromise;
         };
 
-        me.createOrUpdateLogiReport = function (logiReport: logiReport) {
+        me.createOrUpdateLogiReport = function (logiReport: LogiReport) {
             let createOrUpdateLogiReportPromise = me.gateway.createOrUpdateLogiReport(logiReport);
             createOrUpdateLogiReportPromise.then(function (response) {
                 //console.log(response);

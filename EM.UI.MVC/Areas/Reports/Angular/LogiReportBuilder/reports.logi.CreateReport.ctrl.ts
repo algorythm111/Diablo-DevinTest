@@ -138,7 +138,7 @@
             }
         }
         function saveReport(report) {
-            var logireport = <logiReport>{
+            var logireport = <LogiReport>{
                 reportId: null,
                 reportCode: null,
                 logiReportId: report.id,
