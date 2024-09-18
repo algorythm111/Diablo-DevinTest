@@ -439,7 +439,7 @@
     <Content Include="Areas\Administration\Angular\Status\admin.status.modal.nextgenexpbrokererrordetail.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\mergeFieldHelp.modal.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\runOptions.modal.tmpl.html" />
-    <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.integrations.nextgenenabledisablefile.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.brokerinterface.nextgenenabledisablefile.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\PeriodEndClose\settings.accounting.ctrl.periodendclose.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\ApplyRestrictions\settings.restrictions.ctrl.apply-restrictions.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\Filtering\settings.restrictions.ctrl.filtering.ts" />

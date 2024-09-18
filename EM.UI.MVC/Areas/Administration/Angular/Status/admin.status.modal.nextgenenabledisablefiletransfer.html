@@ -1,17 +1,18 @@
-﻿<div class="modal-header">
-    <h3 class="modal-title">Enable/Disable File Transfer</h3>
+﻿
+<div class="modal-header">
+    <h3 class="modal-title">Select Enable/Disable File Transfer</h3>
 </div>
-<div class="modal-body" ng-form="enableDisableFileTransferForm" ng-style="{'overflow':'auto'}">
+<div class="modal-body" ng-form="nextGenEableDisableFileTransferForm" ng-style="{'overflow':'auto'}">
     <treasure-overlay-spinner active="!ctrl.initialized">
         <div class="row">
             <div class="col-md-12">
                 <div class="form form-group">
-                    <label class="control-label">Select Manual Export Files To Enable</label>
-                    <multiselect id="connectorCompanyFiles"
-                                 name="connectorCompanyFiles"
+                    <label class="control-label">Manual Export Files</label>
+                    <multiselect id="manualExportFiles"
+                                 name="manualExportFiles"
                                  class="input-xlarge multiselect"
-                                 ng-model="ctrl.selectedFileIds"
-                                 options="item.label for item in ctrl.connectorCompanyFiles"
+                                 ng-model="ctrl.manualExportSelectedFileIds"
+                                 options="item.label for item in ctrl.manualExportFiles"
                                  complex-models="true"
                                  enable-filter="false"
                                  show-all="true"
@@ -21,12 +22,12 @@
                     </multiselect>
                 </div>
                 <div class="form form-group">
-                    <label class="control-label">Select Scheduled Export Files To Enable</label>
-                    <multiselect id="connectorCompanyFiles"
-                                 name="connectorCompanyFiles"
+                    <label class="control-label">Scheduled Export Files</label>
+                    <multiselect id="scheduledExportFiles"
+                                 name="scheduledExportFiles"
                                  class="input-xlarge multiselect"
-                                 ng-model="ctrl.selectedFileIds"
-                                 options="item.label for item in ctrl.connectorCompanyFiles"
+                                 ng-model="ctrl.scheduledExportSelectedFileIds"
+                                 options="item.label for item in ctrl.scheduledExportFiles"
                                  complex-models="true"
                                  enable-filter="false"
                                  show-all="true"
@@ -36,12 +37,12 @@
                     </multiselect>
                 </div>
                 <div class="form form-group">
-                    <label class="control-label">Select Import Files To Enable</label>
-                    <multiselect id="connectorCompanyFiles"
-                                 name="connectorCompanyFiles"
+                    <label class="control-label">Import Files</label>
+                    <multiselect id="importFiles"
+                                 name="importFiles"
                                  class="input-xlarge multiselect"
-                                 ng-model="ctrl.selectedFileIds"
-                                 options="item.label for item in ctrl.connectorCompanyFiles"
+                                 ng-model="ctrl.importSelectedFileIds"
+                                 options="item.label for item in ctrl.importFiles"
                                  complex-models="true"
                                  enable-filter="false"
                                  show-all="true"

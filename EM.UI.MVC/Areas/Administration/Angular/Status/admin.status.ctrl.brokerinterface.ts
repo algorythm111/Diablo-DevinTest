@@ -454,44 +454,55 @@
             if (me.brokerProfile.connectorCompanyName == 'NextGen') {
                 var modalInstance = $uibModal.open({
                     templateUrl: nextGenEnableDisableFileTransfer,
-                    controller: 'StatusNextGenExpBrokerErrModalController',
+                    controller: 'nextGenStatusEnableDisableFileModalController',
                     controllerAs: 'ctrl',
-                    size: 'bulk-edit',
+                    size: 'multiselect',
                     scope: $scope,
-                    // feed these into the controller
                     resolve: {
-                        brokerlog: row
+                        profile: () => me.brokerProfile
                     }
                 });
-                modalInstance.result.then(function (result) {
-                    return;
-                });
             }
-            else { 
+            else {
                 var modalInstance = $uibModal.open({
                     templateUrl: enableDisableTemplate,
                     controller: 'statusEnableDisableFileModalController',
                     controllerAs: 'ctrl',
                     size: 'multiselect',
                     scope: $scope,
-                    // feed these into the controller
                     resolve: {
-                        profile: function () {
-                            return me.brokerProfile;
-                        },
+                        profile: () => me.brokerProfile,
                         transferTypeCode: () => "P"
                     }
-                }
-            });
+                });
+            }
 
             modalInstance.result.then(function (result) {
                 uiAlertsService.info("Updating company file status...");
 
                 var connectorId = result.connectorId;
-                var enabledFileIds = result.selectedFileIds;
-                var enableDisableFilePromise = me.gateway.enableDisableFiles(connectorId, enabledFileIds);
+                const data: Record<string, any> = {};
+
+                if (me.brokerProfile.connectorCompanyName == 'NextGen') {
+                    if (result.scheduledExportSelectedFileIds != null) {
+                        data.scheduledExportFileIds = result.scheduledExportSelectedFileIds;
+                    }
+
+                    if (result.manualExportSelectedFileIds != null) {
+                        data.manualExportFileIds = result.manualExportSelectedFileIds;
+                    }
+
+                    if (result.importSelectedFileIds != null) {
+                        data.importFileIds = result.importSelectedFileIds;
+                    }
+                    var enableDisableFilePromise = me.gateway.enableDisableFilesTransferMode(connectorId, data);
+                } else {
+                    var enableDisableFilePromise = me.gateway.enableDisableFiles(connectorId, result.selectedFileIds);
+                }
+
 
                 enableDisableFilePromise.then(function () {
+                    uiAlertsService.success("Update Successful");
                     $window.location.reload();
                 })
                     .catch(function (err) {

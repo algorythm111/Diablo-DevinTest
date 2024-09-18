@@ -257,6 +257,11 @@
             return connectorResource.set(angular.toJson(fileIds)).$promise;
         };
 
+        me.enableDisableFilesTransferMode = function (connectorId, fileIds) {
+            var connectorResource = gatewaySvc.createResourceWithParams('/em/api/connector/:connectorId/enableDisableFilesTransferMode', { connectorId: connectorId });
+            return connectorResource.set(angular.toJson(fileIds)).$promise;
+        };
+
         me.getEsppPlans = function() {
             var esppPlanResource = gatewaySvc.createResourceWithParams('/em/api/espp/plans', {});
             return esppPlanResource.query().$promise;

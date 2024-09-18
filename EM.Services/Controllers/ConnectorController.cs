@@ -303,7 +303,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// Exports data to the connector for the currently logged in company
+        /// Enables or disables connector company files
         /// </summary>
         /// <returns></returns>
         /// <response code="200">OK</response>
@@ -325,6 +325,40 @@ namespace EM.Services.Controllers
                     return Request.CreateResponse(HttpStatusCode.BadRequest, result);
                 }
             }
+            catch (Exception ex)
+            {
+                log.Error(ex, "There was an error while enabling/disabling connector company files.");
+                var errResult = new SaveResult();
+                errResult.Errors.Add("There was an error enabling/disabling connector company files.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+            return Request.CreateResponse();
+        }
+
+
+        /// <summary>
+        /// Enables or disables transfer modes of connector company files
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        /// <param name="connectorId">Connector ID the export is for</param>
+        /// <param name="fileIds">List of specific connector company file ids to enable transfer mode.</param>
+        [HttpPost]
+        [Route("{connectorId:int}/enableDisableFilesTransferMode")]
+        [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage UpdateFilesTransferMode(int connectorId, [FromBody] CompanyFileTransferModeDTO fileIds)
+        {
+            try
+            {
+                var result = _connectorRepository.UpdateConnectorFilesTransferMode(connectorId, SessionVars.CompanyID, SessionVars.UserID, fileIds);
+                if (!result.Successful)
+                {
+                    return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+                }
+            }
+
             catch (Exception ex)
             {
                 log.Error(ex, "There was an error while enabling/disabling connector company files.");

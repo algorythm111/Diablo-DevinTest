@@ -6,6 +6,8 @@ using EM.BusinessLogic.ESPPProvider;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Taxes.Enums;
+using EM.DTO.Connectors.Enums;
+using EM.DTO.Connectors;
 using EM.Entities.Brokers;
 using EM.Entities.Companies;
 using EM.Entities.Connectors;
@@ -1204,7 +1206,6 @@ namespace EM.Entities.Repositories
             return connectorCompanyFiles;
         }
 
-
         [Transaction]
         public List<ConnectorCompanyFile> GetConnectorCompanyFiles(int connectorId, int companyId)
         {
@@ -1212,22 +1213,24 @@ namespace EM.Entities.Repositories
             try
             {
                 var entities = context.EMS_CONNECTOR_COMPANY_FILES
-                               .Where(x => x.COMPANYID == companyId &&
-                                           x.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID == connectorId)
-                               .Select(x => new
-                               {
-                                   x.CONNECTORCOMPANYFILEID,
-                                   x.FILENAME,
-                                   x.EMS_CONNECTOR_FILE.NAME,
-                                   x.INCLUDED,
-                                   x.TRANSFERPARMS
-                               }).ToList();
+                    .Where(x => x.COMPANYID == companyId &&
+                                x.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID == connectorId)
+                    .Select(x => new
+                    {
+                        x.CONNECTORCOMPANYFILEID,
+                        x.FILENAME,
+                        x.EMS_CONNECTOR_FILE.NAME,
+                        x.INCLUDED,
+                        x.TRANSFERPARMS,
+                        x.INCLUDEINMANUAL,
+                        x.EMS_CONNECTOR_FILE.TRANSFERTYPECODE
+                    }).ToList();
 
                 entities.ForEach(ncf =>
                 {
                     FilterConfigurationDefinition filter = ncf.TRANSFERPARMS != null
-                                 ? ConvertFilterConfigurationToObj(ncf.TRANSFERPARMS)
-                                 : new FilterConfigurationDefinition();
+                        ? ConvertFilterConfigurationToObj(ncf.TRANSFERPARMS)
+                        : new FilterConfigurationDefinition();
 
                     var ncfObject = new ConnectorCompanyFile();
 
@@ -1242,6 +1245,8 @@ namespace EM.Entities.Repositories
 
                     }
                     ncfObject.Included = ncf.INCLUDED;
+                    ncfObject.IncludedInManual = ncf.INCLUDEINMANUAL;
+                    ncfObject.TransferType = ncf.TRANSFERTYPECODE;
                     connectorCompanyFiles.Add(ncfObject);
                 });
             }
@@ -1285,6 +1290,48 @@ namespace EM.Entities.Repositories
                         ncfObject.fileInfo.LASTMODUSERID = userId;
                     }
                 });
+
+                result.RecordsChanged += context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Error while enabling/disabling connector company files.");
+                result.Errors.Add("Error while enabling/disabling connector company files.");
+            }
+
+            return result;
+        }
+
+        [Transaction]
+        public ISaveResult UpdateConnectorFilesTransferMode(int connectorId, int companyId, int userId, CompanyFileTransferModeDTO enabledFileIds)
+        {
+            var result = new SaveResult();
+
+            try
+            {
+                var entities = context.EMS_CONNECTOR_COMPANY_FILES.Where(x =>
+                    x.COMPANYID == companyId &&
+                    x.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID == connectorId);
+
+                foreach (var entity in entities)
+                {
+                    var enabledTransferModes = enabledFileIds.GetEnabledTransferModes(Convert.ToInt32(entity.CONNECTORCOMPANYFILEID)).ToArray();
+
+                    var previouslyIncluded = entity.INCLUDED;
+                    var previouslyIncludedInManual = entity.INCLUDEINMANUAL;
+
+                    entity.INCLUDED = enabledTransferModes.Contains(TransferMode.Scheduled) ? "Y" : "N";
+                    entity.INCLUDEINMANUAL = enabledTransferModes.Contains(TransferMode.Manual) ? "Y" : "N";
+
+                    var isUpdated = previouslyIncluded != entity.INCLUDED ||
+                                    previouslyIncludedInManual != entity.INCLUDEINMANUAL;
+
+                    if (isUpdated)
+                    {
+                        entity.LASTMODDATETIME = DateTime.Now;
+                        entity.LASTMODUSERID = userId;
+                    }
+                }
 
                 result.RecordsChanged += context.SaveChanges();
             }

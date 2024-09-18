@@ -47,6 +47,11 @@ namespace EM.Entities.Connectors
         [StringLength(1)]
         public string INCLUDED { get; set; }
 
+        [Required]
+        [StringLength(1)]
+        public string INCLUDEINMANUAL { get; set; } = "Y";
+
+
         [StringLength(250)]
         public string IMPLEMENTATIONFILENAME { get; set; }
 

@@ -6,6 +6,7 @@ using EM.BusinessLogic.Connectors;
 using EM.BusinessLogic.Connectors.Enums;
 using EM.BusinessLogic.ESPPProvider;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.DTO.Connectors;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
@@ -29,6 +30,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<ConnectorCompanyFile> GetConnectorCompanyFiles(int connectorId, int companyId);
         List<ConnectorCompanyFile> GetCompanySpecificEnabledFiles(int connectorId, int companyId);
         ISaveResult EnableDisableCompanyFiles(int connectorId, int companyId, int userId, List<int> enabledFileIds);
+        ISaveResult UpdateConnectorFilesTransferMode(int connectorId, int companyId, int userId, CompanyFileTransferModeDTO enabledFileIds);
         int GetActiveExportFileCount(int companyId, int connectorId);
         List<FilterConfigurationDefinition> GetCompanyFileFiltersForExport(int companyId, int connectorId);
         ISaveResult CancelPendingTransfers(int companyId);
