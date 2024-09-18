@@ -52,10 +52,18 @@ namespace EM.Services.Controllers
                         if (string.IsNullOrEmpty(_sessionValues.SUID))
                         {
                             _sessionValues = RequestContext.Principal.Identity.IsAuthenticated ? RequestContext.Principal.Identity.CreateSessionValues() : new SessionValues();
-                            Request.Properties.Add("SessionVars",_sessionValues);
+                            Request.Properties.Add("SessionVars", _sessionValues);
                         }
                     }
-                    HttpContext.Current.Items.Add("LogiSessionId", _sessionValues.LogiSessionId);
+                    if (!HttpContext.Current.Items.Contains("LogiSessionId"))
+                    {
+                        HttpContext.Current.Items.Add("LogiSessionId", _sessionValues.LogiSessionId);
+                    }
+                    else
+                    {
+                        HttpContext.Current.Items["LogiSessionId"] = _sessionValues.LogiSessionId;
+                    }
+
                     return _sessionValues;
                 }
                 return new SessionValues();
@@ -87,7 +95,7 @@ namespace EM.Services.Controllers
         [Trace]
         protected HttpResponseMessage GetResponse<TDto>(Func<IFuncClass> action)
         {
-            return Request.CreateResponse(Mapper.Map<TDto>(action()));            
+            return Request.CreateResponse(Mapper.Map<TDto>(action()));
         }
 
         /// <summary>
@@ -141,15 +149,15 @@ namespace EM.Services.Controllers
             totalRecords = totalRecords == 0 ? collection.Count : totalRecords;
             var returnedResults = collection.Count;
             var metadata = new MetaData<IEnumerable<T>>
-                           {
-                               Data = collection,
-                               Page = page,
-                               PageSize = pageSize,
-                               ReturnedResults = returnedResults,
-                               StatusCode = HttpStatusCode.OK,
-                               Timestamp = DateTime.UtcNow,
-                               TotalResults = totalRecords
-                           };
+            {
+                Data = collection,
+                Page = page,
+                PageSize = pageSize,
+                ReturnedResults = returnedResults,
+                StatusCode = HttpStatusCode.OK,
+                Timestamp = DateTime.UtcNow,
+                TotalResults = totalRecords
+            };
 
             return base.Ok(metadata);
         }

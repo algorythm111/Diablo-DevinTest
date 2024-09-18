@@ -115,7 +115,7 @@ namespace EM.LogiServices.Common
                 var sessionVale = HttpContext.Current.Items["LogiSessionId"].ToString();
                 result.Result = !string.IsNullOrWhiteSpace(sessionVale) ? sessionVale : "";
             }
-
+           
             return result;
         }
 

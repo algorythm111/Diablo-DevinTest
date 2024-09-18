@@ -1,9 +1,16 @@
 ﻿using EM.BusinessLogic.Interfaces.Logi;
+using EM.BusinessLogic.Users;
 using EM.DTO.Logi;
 using EM.Services.Controllers.LogiApiControllers;
+using EM.Services.Providers;
+using EM.Tests.APIControllerTests;
 using EM.Tests.Fixtures;
 using NSubstitute;
+using NSubstitute.Core;
+using System.Collections.Generic;
+using System.IO;
 using System.Threading.Tasks;
+using System.Web;
 using System.Web.Http;
 using Xunit;
 
@@ -12,17 +19,20 @@ namespace EM.Tests.LogiAPIControllerTests
     public class LogiAccountControllerTest : BaseTest
     {
         private readonly ILogiAccountService _logiAccountService;
+        private readonly ISessionProvider _sessionProvider;
+
         public LogiAccountControllerTest()
         {
             AutomapperFixture.Initialize();
             _logiAccountService = Substitute.For<ILogiAccountService>();
+            _sessionProvider = Substitute.For<ISessionProvider>();
         }
         [Trait("TestCategory", "IntegrationTest")]
-        [Fact(Skip = "Used for testing api only.")]
+        [Fact]
         public async Task AccountControllerSuccess()
         {
             //Arrange
-            var ctrl = CreateCtrlInstance(_logiAccountService);
+            var ctrl = CreateCtrlInstance(_logiAccountService, _sessionProvider);
             _logiAccountService.AccountSession(Arg.Any<LogiAccountDto>()).Returns(new LogiAPIResponseDTO<string>()
             {
                 IsSuccess = true,
@@ -38,12 +48,12 @@ namespace EM.Tests.LogiAPIControllerTests
         }
 
         [Trait("TestCategory", "IntegrationTest")]
-        [Fact(Skip = "Used for testing api only.")]
+        [Fact]
         public async Task AccountControllerFail()
         {
             //Arrange
 
-            var ctrl = CreateCtrlInstance(_logiAccountService);
+            var ctrl = CreateCtrlInstance(_logiAccountService, _sessionProvider);
             _logiAccountService.AccountSession(Arg.Any<LogiAccountDto>()).Returns(new LogiAPIResponseDTO<string>()
             {
                 IsSuccess = false,
@@ -58,35 +68,46 @@ namespace EM.Tests.LogiAPIControllerTests
             Assert.Equal("Bad Request", result.ReasonPhrase);
         }
         [Trait("TestCategory", "IntegrationTest")]
-        [Fact(Skip = "Used for testing api only.")]
+        [Fact]
         public async Task LogiAccountSessionTokenSuccess()
         {
             //Arrange
-            var ctrl = CreateCtrlInstance(_logiAccountService);
-            _logiAccountService.AccountSessionToken(Arg.Any<LogiAccountDto>()).Returns(new LogiAPIResponseDTO<string>()
+            var ctrl = CreateCtrlInstance(_logiAccountService, _sessionProvider);
+
+
+            var returnValues = new Dictionary<string, string>();
+            returnValues.Add("LogiSessionId", "SessionId-1234");
+            returnValues.Add("LogiSessionToken","SessionToken123");
+            _logiAccountService.AccountSessionToken(Arg.Any<LogiAccountDto>(), Arg.Any<string>()).Returns(new LogiAPIResponseDTO<IDictionary<string, string>>()
             {
                 IsSuccess = true,
-                Result = "123"
+                Result = returnValues
             });
 
             //Act
             var result = await ctrl.LogiAccountSessionToken();
-
+            var logisessionid = HttpContext.Current.Items["LogiSessionId"];
             //Assert
             Assert.NotNull(result);
             Assert.Equal("OK", result.ReasonPhrase);
         }
+        //(Skip = "Used for testing api only.")
         [Trait("TestCategory", "IntegrationTest")]
-        [Fact(Skip = "Used for testing api only.")]
+        [Fact]
         public async Task LogiAccountSessionTokenFail()
         {
             //Arrange
 
-            var ctrl = CreateCtrlInstance(_logiAccountService);
-            _logiAccountService.AccountSessionToken(Arg.Any<LogiAccountDto>()).Returns(new LogiAPIResponseDTO<string>()
+            var ctrl = CreateCtrlInstance(_logiAccountService, _sessionProvider);
+            var returnValues = new Dictionary<string, string>();
+            returnValues.Add("LogiSessionId", "SessionId-1234");
+            returnValues.Add("LogiSessionToken", "SessionToken123");
+
+            _logiAccountService.AccountSessionToken(Arg.Any<LogiAccountDto>(), Arg.Any<string>()).Returns(new LogiAPIResponseDTO<IDictionary<string, string>>()
             {
                 IsSuccess = false,
-                Result = "Session Token not created"
+                Result = returnValues,
+                ValidationMessages = new List<string> { "Failed" }
             });
 
             //Act
@@ -98,11 +119,11 @@ namespace EM.Tests.LogiAPIControllerTests
         }
 
         [Trait("TestCategory", "IntegrationTest")]
-        [Fact(Skip = "Used for testing api only.")]
+        [Fact]
         public async Task LogiDataDiscoveryTokenSuccess()
         {
             //Arrange
-            var ctrl = CreateCtrlInstance(_logiAccountService);
+            var ctrl = CreateCtrlInstance(_logiAccountService, _sessionProvider);
             _logiAccountService.DataDiscoveryToken(Arg.Any<LogiAccountDto>()).Returns(new LogiAPIResponseDTO<string>()
             {
                 IsSuccess = true,
@@ -118,12 +139,12 @@ namespace EM.Tests.LogiAPIControllerTests
         }
 
         [Trait("TestCategory", "IntegrationTest")]
-        [Fact(Skip = "Used for testing api only.")]
+        [Fact]
         public async Task LogiDataDiscoveryTokenFail()
         {
             //Arrange
 
-            var ctrl = CreateCtrlInstance(_logiAccountService);
+            var ctrl = CreateCtrlInstance(_logiAccountService, _sessionProvider);
             _logiAccountService.DataDiscoveryToken(Arg.Any<LogiAccountDto>()).Returns(new LogiAPIResponseDTO<string>()
             {
                 IsSuccess = false,
@@ -139,14 +160,22 @@ namespace EM.Tests.LogiAPIControllerTests
         }
 
 
-        private static LogiAccountController CreateCtrlInstance(ILogiAccountService logiAccountService)
+        private static LogiAccountController CreateCtrlInstance(ILogiAccountService logiAccountService, ISessionProvider sessionProvider)
         {
             var req = new System.Net.Http.HttpRequestMessage();
-            var ctrl = new LogiAccountController(logiAccountService)
+            var ctrl = new LogiAccountController(logiAccountService, sessionProvider)
             {
                 Request = req,
-                Configuration = new HttpConfiguration()
+                Configuration = new HttpConfiguration(),
+
             };
+            ctrl.Request.Properties.Add("SessionVars", new SessionValues { LogiSessionId = "", SUID = "dfshsd" });
+
+            HttpContext.Current = new HttpContext(
+            new HttpRequest("", "http://tempuri.org", ""),
+            new HttpResponse(new StringWriter())
+            );
+
             return ctrl;
         }
     }
