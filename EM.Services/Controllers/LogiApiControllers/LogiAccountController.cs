@@ -1,9 +1,17 @@
-﻿using EM.BusinessLogic.Interfaces.Logi;
+﻿using Elasticsearch.Net;
+using EM.BusinessLogic.com.netsuite.webservices;
+using EM.BusinessLogic.Interfaces.Logi;
 using EM.DTO.Logi;
+using EM.Identity;
 using EM.Services.Helpers;
+using EM.Services.Providers;
 using NewRelic.Api.Agent;
+using NHibernate.Mapping;
+using System.Collections.Generic;
+using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
+using System.Web;
 using System.Web.Http;
 using System.Web.Http.Description;
 
@@ -13,10 +21,12 @@ namespace EM.Services.Controllers.LogiApiControllers
     public class LogiAccountController : BaseController
     {
         private readonly ILogiAccountService _logiAccountService;
+        private readonly ISessionProvider sessionProvider;
 
-        public LogiAccountController(ILogiAccountService logiAccountService)
+        public LogiAccountController(ILogiAccountService logiAccountService, ISessionProvider sessionProvider)
         {
             _logiAccountService = logiAccountService;
+            this.sessionProvider = sessionProvider;
         }
 
         /// <summary>
@@ -54,9 +64,31 @@ namespace EM.Services.Controllers.LogiApiControllers
         {
             LogiAccountDto account = new LogiAccountDto(SessionVars.LoginID, SessionVars.UserID, SessionVars.CompanyID,
                 SessionVars.RoleID, SessionVars.SecurityLevel, SessionVars.SUID);
-            var result = await _logiAccountService.AccountSessionToken(account);
-            return !result.IsSuccess ? Request.CreateErrorResponse(System.Net.HttpStatusCode.BadRequest, result.Result) :
-                 Request.CreateResponseMessage(result.Result);
+            var result = await _logiAccountService.AccountSessionToken(account, SessionVars.LogiSessionId);
+            string token = string.Empty;
+            string sessionId = string.Empty;
+
+            if (result.IsSuccess)
+            {
+                // Saving them to Current httpContext so that later down at Logi service project we can fetch and use them
+                HttpContext.Current.Items["LogiSessionId"] = result.Result.TryGetValue("LogiSessionId", out sessionId) == true ? sessionId : "";
+                HttpContext.Current.Items["LogiSessionToken"] = result.Result.TryGetValue("LogiSessionToken", out token) == true ? token : "";
+
+                //Ssave logi session to oracle session
+                var dbresult = await sessionProvider.UpdateDbSessionAttributes(new List<KeyValuePair<string, object>> { new KeyValuePair<string, object>("LOGISESSIONID", sessionId), }, SessionVars.SessionID);
+
+                RequestContext.Principal.Identity.CreateSessionValues();
+            }
+
+
+            //return result.IsSuccess == true && !string.IsNullOrWhiteSpace(token) ? Request.CreateResponseMessage(token) :
+            //   Request.CreateErrorResponse(System.Net.HttpStatusCode.BadRequest, result.ValidationMessages.FirstOrDefault());
+
+            // Note below code is temporarily added for QA testing which be removed once UI integration are done with the APIs
+
+            result.InfoMessages.Add($"SessionId from EM session: {SessionVars.LogiSessionId}");
+            return result.IsSuccess == true && !string.IsNullOrWhiteSpace(token) && !string.IsNullOrWhiteSpace(sessionId) ? Request.CreateResponseMessage(result.Result) :
+               Request.CreateErrorResponse(System.Net.HttpStatusCode.BadRequest, result.ValidationMessages.FirstOrDefault());
         }
 
         /// <summary>

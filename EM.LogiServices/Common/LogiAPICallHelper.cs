@@ -276,14 +276,14 @@ namespace EM.LogiServices.Common
 
             if (response.StatusCode != HttpStatusCode.OK)
             {
-                LogiErrorResponseDto error;
+                LogiAPIErrorResponseDto error;
                 if (jsonStringRes != null && TryParseJson(jsonStringRes, out error))
                 {
                     result.Errors.Add(error);
                 }
                 else
                 {
-                    error = new LogiErrorResponseDto();
+                    error = new LogiAPIErrorResponseDto();
                     if (jsonStringRes != null)
                     {
                         error.Errors.Add(jsonStringRes);

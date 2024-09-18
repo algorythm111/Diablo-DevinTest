@@ -23,6 +23,8 @@ namespace EM.Entities.Users
         [Key]
         public decimal SESSIONID { get; set; }
 
+        public string LOGISESSIONID { get; set; }
+
         [Required]
         [StringLength(32)]
         public string SUID { get; set; }

@@ -102,7 +102,7 @@ namespace EM.Tests.LogiAPIControllerTests
             var _logiUserManagementInstance = CreateLogiUserSessionManagementInstance(memoryCache, _logiAPICallHelper, _key);
 
             //Act
-            var response = _logiUserManagementInstance.GetAdminSessionTokenAsync();
+            var response = _logiUserManagementInstance.GetAdminSessionIdAsync();
 
             //Assert
             Assert.NotNull(response);
@@ -122,7 +122,7 @@ namespace EM.Tests.LogiAPIControllerTests
             var _logiUserManagementInstance = CreateLogiUserSessionManagementInstance(memoryCache, _logiAPICallHelper, _key);
 
             //Act
-            var response = await _logiUserManagementInstance.GetAdminSessionTokenAsync();
+            var response = await _logiUserManagementInstance.GetAdminSessionIdAsync();
 
             //Assert
             Assert.NotNull(response);

@@ -3,7 +3,9 @@ using EM.DTO.Logi;
 using Microsoft.Extensions.Caching.Memory;
 using System;
 using System.Configuration;
+using System.Net.Http;
 using System.Threading.Tasks;
+using System.Web;
 
 namespace EM.LogiServices.Common
 {
@@ -45,7 +47,7 @@ namespace EM.LogiServices.Common
         /// Get Admin SessionToken
         /// </summary>
         /// <returns></returns>
-        public async Task<string> GetAdminSessionTokenAsync()
+        public async Task<string> GetAdminSessionIdAsync()
         {
             string token = null;
             this._memoryCache.TryGetValue<string>(ADMINTOKEN, out var response); // Need to implement Global caching here later via DB cache approach
@@ -104,6 +106,18 @@ namespace EM.LogiServices.Common
             return await this._logiAPICallHelper.PostAsync<LogiKeepAliveSessionOptionsDTO, bool>(keepAliveSessionOptionsDto, KEEPALIVE_ROUTE, headers);
 
         }
-       
+
+        public LogiServiceResponseDTO<string> CheckLogiSessionIdFromEMSessionValues()
+        {
+            var result = new LogiServiceResponseDTO<string>();
+            if (HttpContext.Current.Items.Contains("LogiSessionId"))
+            {
+                var sessionVale = HttpContext.Current.Items["LogiSessionId"].ToString();
+                result.Result = !string.IsNullOrWhiteSpace(sessionVale) ? sessionVale : "";
+            }
+
+            return result;
+        }
+
     }
 }
