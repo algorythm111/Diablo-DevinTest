@@ -108,7 +108,7 @@
             },
             favoriteClick: function (item) {
                 item.isFavorite = !item.isFavorite;
-                let promise = vm.gateway.updateFavorite(item);
+                vm.gateway.updateLogiFavorite(item);
             },
             showQuickLook: function (item) {
                 //This code needs to be updated once NextGen documentation is ready for Quick Look.

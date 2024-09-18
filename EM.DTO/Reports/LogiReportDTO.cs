@@ -4,6 +4,7 @@ namespace EM.DTO.Reports
 {
     public class LogiReportDTO
     {
+        public int ReportId { get; set; }
         public string ReportCode { get; set; }
         public string LogiReportId { get; set; }
         public string Category { get; set; }

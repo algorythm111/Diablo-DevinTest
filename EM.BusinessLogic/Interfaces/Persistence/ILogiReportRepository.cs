@@ -25,6 +25,17 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<LogiReport> GetFavoriteReports(int companyId, int roleId, int userId);
 
         /// <summary>
+        /// Sets user marked favorite report in database.
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="roleId"></param>
+        /// <param name="userId"></param>
+        /// <param name="reportCode"></param>
+        /// <param name="isFavorite"></param>
+        /// <returns></returns>
+        ISaveResult UpdateFavoriteReport(int companyId, int roleId, int userId, int reportId, bool isFavorite);
+
+        /// <summary>
         /// Gets the List of Catagory and subcatagories
         /// </summary>
         /// <returns></returns>

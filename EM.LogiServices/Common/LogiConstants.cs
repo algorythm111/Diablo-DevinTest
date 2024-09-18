@@ -20,6 +20,7 @@
         public static readonly string SERVER_ERROR = "Server Error";
         public static readonly string AUTHORIZATION = "Authorization";
         public static readonly string BEARER = "Bearer";
+        public const string CUSTOM_ATTRIBUTE_SHOWPARAMETERSONREPORT = "ShowParametersOnReport";
 
         // Routes
         public const string LOGI_LOG_ON_ROUTE = "LogOn/";

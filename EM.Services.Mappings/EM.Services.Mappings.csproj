@@ -336,6 +336,7 @@
     <Compile Include="FromDTO\Reports\FromScheduleBatchOptionsDTOProfile.cs" />
     <Compile Include="FromDTO\Reports\FromSubmitBatchOptionsDTOProfile.cs" />
     <Compile Include="FromDTO\Reports\ReverseReportEnumMapping.cs" />
+    <Compile Include="FromDTO\Reports\FromLogiReportDTOProfile.cs" />
     <Compile Include="FromDTO\Securities\FromAuthorizedSharesDTOProfile.cs" />
     <Compile Include="FromDTO\Securities\FromBlackoutAssignmentDTOProfile.cs" />
     <Compile Include="FromDTO\Securities\FromBlackoutPeriodDTOProfile.cs" />
