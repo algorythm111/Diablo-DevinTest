@@ -437,6 +437,7 @@
     <Content Include="Areas\Administration\Angular\Status\admin.status.modal.nextgenexpbrokererrordetail.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\mergeFieldHelp.modal.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\runOptions.modal.tmpl.html" />
+    <TypeScriptCompile Include="Areas\Reports\Angular\reports.ctrl.launchCustomReport.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\reports.types.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\LogiReportBuilder\reports.logi.builder.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\LogiReportBuilder\reports.logi.CreateReport.ctrl.ts" />
@@ -462,6 +463,7 @@
       <DependentUpon>styles.scss</DependentUpon>
     </Content>
     <Content Include="Areas\SessionProfile\Content\styles.css" />
+    <Content Include="Areas\Reports\Views\Reports\LaunchCustomReport.cshtml" />
     <None Include="Areas\Settings\Content\retirementEligibility.scss" />
     <Content Include="Areas\Settings\Angular\Utilities\CustomImport\settings.util.customimport.tmpl.html" />
     <Content Include="Areas\Settings\Content\styles.css">
