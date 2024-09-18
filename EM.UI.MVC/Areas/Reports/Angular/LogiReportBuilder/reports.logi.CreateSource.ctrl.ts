@@ -69,14 +69,19 @@
                 addEntityFromDataConnection.click();
                 var connectionDropdown = document.querySelector('[data-testid="connection-select"]') as HTMLElement;
                 selectConnectionobserver = observeDOMChanges(onConnectionDOMChange);
+                connectionDropdown.removeAttribute('disabled'); 
                 connectionDropdown.click();
-                connectionDropdown.setAttribute('disabled', 'true'); 
+                
             }
         }
 
         function selectEntitySource() {
             var managedConnection = document.querySelector('[data-testid="target-item-Managed"]') as HTMLElement;
-            managedConnection.click();
+            if (managedConnection) {
+                managedConnection.click();
+                var connectionDropdown = document.querySelector('[data-testid="connection-select"]') as HTMLElement;
+                connectionDropdown.setAttribute('disabled', 'true'); 
+            }
         }
 
         // Function to observe DOM changes

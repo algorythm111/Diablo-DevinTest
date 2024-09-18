@@ -89,6 +89,8 @@
                 
                 var visualizationMenu = document.querySelector('[data-testid="add-visualization-menu"]') as HTMLElement;
                 visualizationMenu.style.display = "none";
+                var arrow = document.querySelector('.bp3-popover-arrow') as HTMLElement;
+                arrow.style.display = "none";
 
                 setTimeout(() => {
                     var addVisualBtn = document.querySelector('[data-testid="dashboard-add-visualization-button"]');
@@ -159,7 +161,8 @@
         }
         function saveReport(report) {
             console.log(report.id);
-            dashboardReady();
+            initialLoad = true;
+            setTimeout(() => { dashboardReady(); }, 60);
         }
 
     }
