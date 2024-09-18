@@ -159,5 +159,10 @@
             let createOrUpdateLogiReportResource = gatewaySvc.createResource("/EM/api/reports/logi/createOrUpdateCustomReport");
             return createOrUpdateLogiReportResource.set(logiReport).$promise;
         };
+
+        me.deleteLogiReport = function (logiReportId) {
+            let deleteLogiReportResource = gatewaySvc.createResource("/EM/api/reports/logi/deleteCustomReport/:logiReportId", { logiReportId : logiReportId });
+            return deleteLogiReportResource.delete().$promise;
+        };
     }
 })();

@@ -36,5 +36,12 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="logiReport"></param>
         /// <returns></returns>
         ISaveResult CreateorUpdateCustomReport(LogiReport logiReport);
+
+        /// <summary>
+        /// deletes Vdd report from em
+        /// </summary>
+        /// <param name="logiReportId"></param>
+        /// <returns></returns>
+        ISaveResult DeleteCustomReport(string logiReportId);
     }
 }

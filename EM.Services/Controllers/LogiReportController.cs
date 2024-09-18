@@ -132,6 +132,19 @@ namespace EM.Services.Controllers
             var response = _logiReportRepository.CreateorUpdateCustomReport(report);
             return Request.CreateResponseMessage(response); ;
         }
+
+        [HttpDelete]
+        [Route("deleteCustomReport/{logiReportId:string}")]
+        [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
+        [AllowAnonymous]
+        public HttpResponseMessage DeleteLogiReport(string logiReportId)
+        {
+            
+            var response = _logiReportRepository.DeleteCustomReport(logiReportId);
+            return Request.CreateResponseMessage(response); ;
+        }
+
         /// <summary>
         /// This function calls Logi Visual Data Discovery API with credential to get Logon Token so that Composer can be loaded directly.
         /// </summary>

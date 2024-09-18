@@ -1059,6 +1059,14 @@
             });
             return createOrUpdateLogiReportPromise;
         };
+
+        me.deleteLogiReport = function (logiReportId) {
+            let deleteLogiReportPromise = me.gateway.deleteLogiReport(logiReportId);
+            deleteLogiReportPromise.then(function (response) {
+                //console.log(response);
+            });
+            return deleteLogiReportPromise;
+        };
     }
 
 })();

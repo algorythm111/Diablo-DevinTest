@@ -222,6 +222,26 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        public ISaveResult DeleteCustomReport(string logiReportId)
+        {
+            var result = new SaveResult();
+            try
+            {
+                var report = context.LOGI_EMS_REPORT.Where(x => x.LOGIREPORTID == logiReportId).FirstOrDefault();
+                if (report != null)
+                {
+                    report.ISDELETED = "Y";
+                    context.SaveChanges();
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Error deleting report to EM " + logiReportId);
+                result.Errors.Add("Error deleting report to EM " + logiReportId);
+            }
+            return result;
+        }
+
         [Trace]
         private List<LogiReport> QueryReports(int companyId, int roleId, int userId, bool filterToFavorites = false)
         {

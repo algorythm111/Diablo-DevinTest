@@ -53,7 +53,7 @@
         getEmbedManagerPromise.then((embedManager) => {
             embedManager.createComponent("dashboard", reportConfig).then(component => {
                 // Select the HTML element where the component will be rendered
-                const htmlElement = document.getElementById('CustomizeBIReport');
+                const htmlElement = document.getElementById('GenerateBIReport');
 
                 // Render the component into the selected HTML element with specified dimensions
                 component.render(htmlElement, { width: '100%', height: '100%' });
@@ -75,6 +75,8 @@
 
                 var visualizationMenu = document.querySelector('[data-testid="add-visualization-menu"]') as HTMLElement;
                 visualizationMenu.style.display = "none";
+                var arrow = document.querySelector('.bp3-popover-arrow') as HTMLElement;
+                arrow.style.display = "none";
 
                 setTimeout(() => {
                     var addVisualBtn = document.querySelector('[data-testid="dashboard-add-visualization-button"]');

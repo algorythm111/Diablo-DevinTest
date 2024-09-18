@@ -47,6 +47,11 @@
                         component.addEventListener("composer-dashboard-saved", (e) => {
                             saveReport(e.detail.dashboard);
                         });
+
+                        component.addEventListener("composer-dashboard-deleted", (e) => {
+                            deleteReport(e.detail.dashboard);
+                        });
+                        
                     }).catch(error => {
                         console.error('Error creating or rendering component:', error);
                     });
@@ -133,7 +138,6 @@
             }
         }
         function saveReport(report) {
-            console.log(report.id);
             var logireport = <logiReport>{
                 reportId: null,
                 reportCode: null,
@@ -158,6 +162,10 @@
                 userId: null,
             }
             reportSvc.createOrUpdateLogiReport(logireport);
+        }
+
+        function deleteReport(report) {
+            reportSvc.deleteLogiReport(report.id);
         }
 
     } 
