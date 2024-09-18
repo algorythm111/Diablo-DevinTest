@@ -177,7 +177,7 @@ namespace EM.Entities.Repositories
                               {
                                   COMPANYID = logiReport.CompanyId.Value,
                                   REPORTID = report.REPORTID,
-                                  ROLEID = logiReport.Role.ToDecimal(),
+                                  ROLEID = (int)logiReport.Role,
                                   USERID = logiReport.UserId,
                                   LASTMODDATETIME = DateTime.Now,
                                   LASTMODUSERID= logiReport.UserId

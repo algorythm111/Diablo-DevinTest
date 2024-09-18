@@ -144,7 +144,7 @@ namespace EM.Services.Controllers
         /// <param name="logiReportId"></param>
         /// <returns></returns>
         [HttpDelete]
-        [Route("deleteCustomReport/{logiReportId:string}")]
+        [Route("deleteCustomReport/{logiReportId}")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
         [AllowAnonymous]

@@ -2,9 +2,9 @@
 
     angular.module("reports").controller("launchCustomReportController", ctrlFn);
 
-    ctrlFn.$inject = ["reportSvc", "$localStorage"];
+    ctrlFn.$inject = ["reportSvc", "$localStorage","$window"];
 
-    function ctrlFn(reportSvc, $localStorage) {
+    function ctrlFn(reportSvc, $localStorage, $window) {
 
         let ctrl = this;
         var url = null;
@@ -65,6 +65,11 @@
                 component.addEventListener("composer-dashboard-saved", (e) => {
                     saveReport(e.detail.dashboard);
                 });
+
+                component.addEventListener("composer-dashboard-deleted", (e) => {
+                    deleteReport(e.detail.dashboard);
+                });
+
             }).catch(error => {
                 console.error('Error creating or rendering component:', error);
             });
@@ -73,10 +78,7 @@
         function reportReady() {
             if (initialLoad) {
 
-                var visualizationMenu = document.querySelector('[data-testid="add-visualization-menu"]') as HTMLElement;
-                visualizationMenu.style.display = "none";
-                var arrow = document.querySelector('.bp3-popover-arrow') as HTMLElement;
-                arrow.style.display = "none";
+                hideVisualizationMenu();
 
                 setTimeout(() => {
                     var addVisualBtn = document.querySelector('[data-testid="dashboard-add-visualization-button"]');
@@ -124,9 +126,42 @@
         }
 
         function saveReport(report) {
-            console.log(report.id);
-            reportReady();
+            var logireport = <LogiReport>{
+                reportId: null,
+                reportCode: null,
+                logiReportId: report.id,
+                category: null,
+                categoryId: null,
+                subCategory: null,
+                subCategoryId: null,
+                name: report.name,
+                description: report.description,
+                storedProcedureName: null,
+                tempTable: null,
+                companySpecific: null,
+                companyId: 0,
+                isFavorite: null,
+                isDeleted: null,
+                isSystemGenerated: false,
+                isAdhocReport: true,
+                isCustomizable: null,
+
+                role: null,
+                userId: null,
+            }
+            reportSvc.createOrUpdateLogiReport(logireport);
         }
 
+        function deleteReport(report) {
+            reportSvc.deleteLogiReport(report.id);
+            $window.location = "/em/Reports/GenerateReport";
+        }
+
+        function hideVisualizationMenu() {
+            var visualizationMenu = document.querySelector('[data-testid="add-visualization-menu"]') as HTMLElement;
+            visualizationMenu.style.display = "none";
+            var arrow = document.querySelector('.bp3-popover-arrow') as HTMLElement;
+            arrow.style.display = "none";
+        }
     }
 })();

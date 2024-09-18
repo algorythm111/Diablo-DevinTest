@@ -2,9 +2,9 @@
 
     angular.module("reports").controller("logiCreateReportController", ctrlFn);
 
-    ctrlFn.$inject = ["reportSvc", "$scope", "uiAlertsService"];
+    ctrlFn.$inject = ["reportSvc", "$scope", "uiAlertsService", "$window"];
 
-    function ctrlFn(reportSvc, $scope, uiAlertsService) {
+    function ctrlFn(reportSvc, $scope, uiAlertsService, $window) {
 
         let ctrl = this;
         var url = null;
@@ -166,6 +166,7 @@
 
         function deleteReport(report) {
             reportSvc.deleteLogiReport(report.id);
+            $window.location = "/em/Reports/GenerateReport";
         }
 
     } 
