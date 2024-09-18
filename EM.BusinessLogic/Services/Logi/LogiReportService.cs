@@ -19,7 +19,10 @@ namespace EM.BusinessLogic.Services.Logi
         private readonly ILogiReportRepository _logiReportRepository;
         private readonly ILogiGroupRepository _logiGroupRepository;
         private const string LOGI_FULL_CONTROL_PRIVILEGE = "Full Control";
+        private const string LOGI_WRITE_PRIVILEGE = "Write";
+        private const string LOGI_DELETE_PRIVILEGE = "Delete";
         private const string LOGI_READ_PRIVILEGE = "Read";
+        private const string EXPECTED_ROLE_PRIVILEGE_ERROR_MESSAGE = "Error in Assigning Role Privileges to MVP Reports for report ";
 
         public LogiReportService(ILogiApiReportService reportService, ILogiReportRepository reportRepository,
                                    ILogiGroupRepository logiGroupRepository)
@@ -50,8 +53,8 @@ namespace EM.BusinessLogic.Services.Logi
                 response = await _logiApiReportService.AssignRolePrivileges(privilegeOptions, roleReport.LogiReportId);
                 if (!response.IsSuccess)
                 {
-                    var validationMessages = $"Error in Assigning Role Privileges to MVP Reports for report {roleReport.LogiReportId}";
-                    log.Error("Validation Error: {ValidationMessages}", validationMessages);
+                    var errorMessages = $"{EXPECTED_ROLE_PRIVILEGE_ERROR_MESSAGE} {roleReport.LogiReportId}";
+                    log.Error("Error: {ErrorMessages}", errorMessages);
                     return new LogiAPIResponseDTO<bool>() { Errors = response.Errors, Result = false, IsSuccess = false };
                 }
             }
@@ -79,14 +82,36 @@ namespace EM.BusinessLogic.Services.Logi
                     //Read and Write
                     else if (group.SecurityLevel == (short)LegacySecurityLevel.ReadWrite)
                     {
-                        var readWritePrivilege = privileges.Where(x => x.DisplayName == LOGI_FULL_CONTROL_PRIVILEGE).Select(x => x.Id).FirstOrDefault();
-                        privilegeAssignments.Add(SetPrivilegeAssignmentData(readWritePrivilege, group.LogiGroupId));
+                        //Set Power User Privileges
+                        privilegeAssignments.AddRange(SetPowerUserSeatTypePrivileges(privileges, group.LogiGroupId));
                     }
                 }
             }
             if (existingReportPrivileges != null && existingReportPrivileges.Count() > 0)
                 privilegeAssignments.AddRange(existingReportPrivileges);
             return privilegeAssignments;
+        }
+
+        private IEnumerable<PrivilegeAssignmentData> SetPowerUserSeatTypePrivileges(IList<LogiPrivilegeDataDto> privileges, Guid groupId)
+        {
+            var powerUserSeatTypePrivileges = new List<PrivilegeAssignmentData>();
+            foreach (var privilege in privileges)
+            {
+                switch (privilege.DisplayName)
+                {
+                    case LOGI_FULL_CONTROL_PRIVILEGE:
+                        powerUserSeatTypePrivileges.Add(SetPrivilegeAssignmentData(privilege.Id, groupId, LogiPrivilegeAssignmentKind.None));
+                        break;
+                    case LOGI_WRITE_PRIVILEGE:
+                    case LOGI_DELETE_PRIVILEGE:
+                        powerUserSeatTypePrivileges.Add(SetPrivilegeAssignmentData(privilege.Id, groupId, LogiPrivilegeAssignmentKind.Deny));
+                        break;
+                    default:
+                        powerUserSeatTypePrivileges.Add(SetPrivilegeAssignmentData(privilege.Id, groupId));
+                        break;
+                }
+            }
+            return powerUserSeatTypePrivileges;
         }
 
         private LogiSetPrivilegesOptionsDto SetLogiPrivilegeOptions(List<PrivilegeAssignmentData> privilegeAssignments)
@@ -98,13 +123,13 @@ namespace EM.BusinessLogic.Services.Logi
                 PrivilegePropagationBehavior = LogiPrivilegePropagationBehavior.None
             };
         }
-        private PrivilegeAssignmentData SetPrivilegeAssignmentData(Guid privilegeId, Guid groupId)
+        private PrivilegeAssignmentData SetPrivilegeAssignmentData(Guid privilegeId, Guid groupId, LogiPrivilegeAssignmentKind assignmentKind = LogiPrivilegeAssignmentKind.Grant)
         {
             return new PrivilegeAssignmentData()
             {
                 Assignee = new LogiGetMemberInfoDto() { Id = groupId },
                 AssigneeKind = LogiPrivilegeAssigneeKind.Group,
-                AssignmentKind = LogiPrivilegeAssignmentKind.Grant,
+                AssignmentKind = assignmentKind,
                 PrivilegeId = privilegeId
             };
 
