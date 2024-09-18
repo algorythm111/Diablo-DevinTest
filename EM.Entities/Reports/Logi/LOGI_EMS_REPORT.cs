@@ -20,16 +20,19 @@ namespace EM.Entities.Reports.Logi
         public decimal REPORTID { get; set; }
 
         [StringLength(25)]
-        public string REPORTCODE{ get; set; }
+        public string REPORTCODE { get; set; }
 
         [StringLength(100)]
-        public string LOGIREPORTID { get; set; }
+        public string DUNDASREPORTID { get; set; }
 
         [StringLength(100)]
         public string REPORTNAME { get; set; }
 
         [StringLength(1000)]
         public string REPORTDESCRIPTION { get; set; }
+
+        [StringLength(32)]
+        public string ComposerDashboardId { get; set; }
 
         [StringLength(70)]
         public string STOREDPROCNAME { get; set; }

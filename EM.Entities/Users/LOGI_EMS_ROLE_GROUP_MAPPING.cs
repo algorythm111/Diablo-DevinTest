@@ -12,7 +12,7 @@ namespace EM.Entities.Users
 
         public Guid LogiGroupId { get; set; }
 
-        public string LogiGroupName { get; set; }
+        public string GroupName { get; set; }
 
         public short SecurityLevel { get; set; }
 
