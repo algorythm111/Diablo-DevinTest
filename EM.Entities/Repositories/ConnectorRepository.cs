@@ -840,24 +840,16 @@ namespace EM.Entities.Repositories
         [Transaction]
         public Dictionary<int, string> GetImportFileTypes(int companyId, int connectorId)
         {
-            var files =
-                context.EMS_CONNECTOR_COMPANY.Where(x => x.COMPANYID == companyId && x.CONNECTORID == connectorId)
-                    .SelectMany(
-                        company =>
-                            company.EMS_CONNECTOR.EMS_CONNECTOR_FILE_TYPE.SelectMany(
-                                filetype => filetype.EMS_CONNECTOR_FILE.SelectMany(
-                                    connectorfile => connectorfile.EMS_CONNECTOR_COMPANY_FILE.Select(z => z.CONNECTORCOMPANYFILEID))))
-                    .ToList();
-
             var predicate = PredicateBuilder.True<EMS_CONNECTOR_COMPANY_FILE>();
             predicate = predicate.And(x => x.COMPANYID == companyId);
-            predicate = predicate.And(x => files.Contains(x.CONNECTORCOMPANYFILEID));
+            predicate = predicate.And(x => x.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID == connectorId);
             predicate = predicate.And(x => x.EMS_CONNECTOR_FILE.TRANSFERTYPECODE == "G");
+            predicate = predicate.And(x => x.ISCONFIGURABLE == "N" || x.INCLUDEDINMANUAL == "Y" );
 
             var entities = context.EMS_CONNECTOR_COMPANY_FILES.AsExpandable().Where(predicate);
 
             var results = new Dictionary<int, string>();
-            foreach (var entity in entities.ToList())
+            foreach (var entity in entities)
             {
                 results.Add(entity.CONNECTORCOMPANYFILEID.ToInt(), entity.EMS_CONNECTOR_FILE.NAME);
             }
@@ -1214,7 +1206,8 @@ namespace EM.Entities.Repositories
             {
                 var entities = context.EMS_CONNECTOR_COMPANY_FILES
                     .Where(x => x.COMPANYID == companyId &&
-                                x.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID == connectorId)
+                                x.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID == connectorId &&
+                                x.ISCONFIGURABLE == "Y")
                     .Select(x => new
                     {
                         x.CONNECTORCOMPANYFILEID,
@@ -1222,7 +1215,7 @@ namespace EM.Entities.Repositories
                         x.EMS_CONNECTOR_FILE.NAME,
                         x.INCLUDED,
                         x.TRANSFERPARMS,
-                        x.INCLUDEINMANUAL,
+                        x.INCLUDEDINMANUAL,
                         x.EMS_CONNECTOR_FILE.TRANSFERTYPECODE
                     }).ToList();
 
@@ -1245,7 +1238,7 @@ namespace EM.Entities.Repositories
 
                     }
                     ncfObject.Included = ncf.INCLUDED;
-                    ncfObject.IncludedInManual = ncf.INCLUDEINMANUAL;
+                    ncfObject.IncludedInManual = ncf.INCLUDEDINMANUAL;
                     ncfObject.TransferType = ncf.TRANSFERTYPECODE;
                     connectorCompanyFiles.Add(ncfObject);
                 });
@@ -1318,13 +1311,13 @@ namespace EM.Entities.Repositories
                     var enabledTransferModes = enabledFileIds.GetEnabledTransferModes(Convert.ToInt32(entity.CONNECTORCOMPANYFILEID)).ToArray();
 
                     var previouslyIncluded = entity.INCLUDED;
-                    var previouslyIncludedInManual = entity.INCLUDEINMANUAL;
+                    var previouslyIncludedInManual = entity.INCLUDEDINMANUAL;
 
                     entity.INCLUDED = enabledTransferModes.Contains(TransferMode.Scheduled) ? "Y" : "N";
-                    entity.INCLUDEINMANUAL = enabledTransferModes.Contains(TransferMode.Manual) ? "Y" : "N";
+                    entity.INCLUDEDINMANUAL = enabledTransferModes.Contains(TransferMode.Manual) ? "Y" : "N";
 
                     var isUpdated = previouslyIncluded != entity.INCLUDED ||
-                                    previouslyIncludedInManual != entity.INCLUDEINMANUAL;
+                                    previouslyIncludedInManual != entity.INCLUDEDINMANUAL;
 
                     if (isUpdated)
                     {
