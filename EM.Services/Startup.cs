@@ -241,6 +241,7 @@ namespace EM.Services
 
             //session providers
             collection.AddScoped<ISessionProvider, SessionProvider>();
+            collection.AddScoped<IEMSAppGlobalCacheRepository, EMSAppGlobalCacheRepository>();
 
             // database mappings
             collection.AddScoped<IEquityHolderAttributeMappingRepository, EquityHolderAttributeMappingRepository>();

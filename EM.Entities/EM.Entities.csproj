@@ -1322,6 +1322,7 @@
     <Compile Include="Reports\EMS_REPORT_COMPANY.cs" />
     <Compile Include="Reports\EMS_REPORT_ERROR_LOG.cs" />
     <Compile Include="Reports\EMS_REPORT_JSON_DATA.cs" />
+    <Compile Include="Users\Configurations\EMS_GLOBAL_CACHE_Configuration.cs" />
     <Compile Include="Reports\Logi\Configuration\LOGI_EMS_REPORT_SUBCATEGORY_Configuration.cs" />
     <Compile Include="Reports\Logi\Configuration\LOGI_EMS_REPORT_CATEGORY_Configuration.cs" />
     <Compile Include="Reports\Logi\Configuration\LOGI_EMS_USER_PREFERENCE_Configuration.cs" />
@@ -1329,6 +1330,7 @@
     <Compile Include="Reports\Logi\Configuration\LOGI_EMS_REPORT_COMPANY_MAP_Configuration.cs" />
     <Compile Include="Reports\Logi\Configuration\LOGI_EMS_REPORT_CAT_SUBCAT_MAP_Configuration.cs" />
     <Compile Include="Reports\Logi\Configuration\LOGI_EMS_REPORT_Configuration.cs" />
+    <Compile Include="Users\EMS_GLOBAL_CACHE.cs" />
     <Compile Include="Reports\Logi\LOGI_EMS_REPORT_CATEGORY.cs" />
     <Compile Include="Reports\Logi\LOGI_EMS_REPORT_SUBCATEGORY.cs" />
     <Compile Include="Reports\Logi\LOGI_EMS_REPORT_COMPANY_MAP.cs" />
