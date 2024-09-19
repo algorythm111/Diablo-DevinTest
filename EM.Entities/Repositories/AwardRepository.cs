@@ -2856,7 +2856,7 @@ namespace EM.Entities.Repositories
             var restrictionFilterPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
             predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionFilterPredicate.Invoke(x.EMS_EQUITYHOLDER));
             var ids =
-                context.EMS_RS_AWARDS.AsExpandable().Where(predicate).Where(x => x.COMPANYID == companyId && x.STATUS == "P")
+                context.EMS_RS_AWARDS.AsExpandable().Where(predicate)
                     .Select(x => x.RSAWARDID)
                     .ToList();
             foreach (var id in ids)
