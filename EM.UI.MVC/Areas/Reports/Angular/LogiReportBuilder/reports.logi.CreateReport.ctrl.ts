@@ -100,6 +100,7 @@
             addVisualobserver = observeDOMChanges(onAddEntityDOMChange);
         }
 
+        // hiding visual menu on first load as it directly pops up when dashboard is ready.
         function hideVisualMenu() {
 
             var visualizationMenu = document.querySelector('[data-testid="add-visualization-menu"]') as HTMLElement;
