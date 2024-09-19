@@ -28,7 +28,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<TransferJobError> GetTransferErrors(int companyId, int transferId, int connectorFileId, ConnectorType connectorType);
         List<ConnectorFile> GetConnectorFiles(int connectorId, int companyId, string transferTypeCode);
         List<ConnectorCompanyFile> GetConnectorCompanyFiles(int connectorId, int companyId);
-        List<ConnectorCompanyFile> GetCompanySpecificEnabledFiles(int connectorId, int companyId);
         ISaveResult EnableDisableCompanyFiles(int connectorId, int companyId, string transferTypeCode, int userId, int[] enabledFileIds);
         ISaveResult UpdateConnectorFilesTransferMode(int connectorId, int companyId, int userId, CompanyFileTransferModeDTO enabledFileIds);
         int GetActiveExportFileCount(int companyId, int connectorId);

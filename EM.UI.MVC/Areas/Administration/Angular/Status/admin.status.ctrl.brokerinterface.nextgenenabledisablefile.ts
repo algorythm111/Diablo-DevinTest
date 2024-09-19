@@ -2,14 +2,13 @@
 (function () {
     'use strict';
     angular.module("admin.status").controller("nextGenStatusEnableDisableFileModalController", modalCtrl);
-    modalCtrl.$inject = ["statusGateway", "$q", "$scope", "$uibModalInstance", "gatewaySvc", "profile"];
-    function modalCtrl(statusGateway, $q, $scope, $uibModalInstance, gatewaySvc, profile) {
+    modalCtrl.$inject = ["statusGateway", "$uibModalInstance", "gatewaySvc", "profile"];
+    function modalCtrl(statusGateway, $uibModalInstance, gatewaySvc, profile) {
         var me = this;
         me.initialized = false;
         me.statusGateway = statusGateway;
         me.gateway = gatewaySvc;
         me.profile = profile;
-        me.selectedFiles = true;
         me.manualExportSelectedFileIds = [];
         me.scheduledExportSelectedFileIds = [];
         me.importSelectedFileIds = [];
@@ -62,10 +61,6 @@
 
             me.initialized = true;
         });
-
-        me.selectSize = function () {
-            return me.connectorCompanyFiles.length <= 20 ? me.connectorCompanyFiles.length : 20;
-        };
 
         me.ok = function () {
             var manualExportFileIds = [];

@@ -1146,59 +1146,6 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public List<ConnectorCompanyFile> GetCompanySpecificEnabledFiles(int connectorId, int companyId)
-        {
-            List<ConnectorCompanyFile> connectorCompanyFiles = new List<ConnectorCompanyFile>();
-            try
-            {
-                var entities = context.EMS_CONNECTOR_COMPANY_FILES
-                               .Where(x => x.COMPANYID == companyId &&
-                                           x.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID == connectorId &&
-                                           (x.EMS_CONNECTOR_FILE.TRANSFERTYPECODE == "G" || x.EMS_CONNECTOR_FILE.TRANSFERTYPECODE == "P"))
-                               .Select(x => new
-                               {
-                                   x.CONNECTORCOMPANYFILEID,
-                                   //x.FILENAME,
-                                   x.EMS_CONNECTOR_FILE.NAME,
-                                   x.INCLUDED,
-                                   x.TRANSFERPARMS,
-                                   x.EMS_CONNECTOR_FILE.TRANSFERTYPECODE
-                               }).ToList();
-
-                entities.ForEach(ncf =>
-                {
-                    FilterConfigurationDefinition filter = ncf.TRANSFERPARMS != null
-                                 ? ConvertFilterConfigurationToObj(ncf.TRANSFERPARMS)
-                                 : new FilterConfigurationDefinition();
-
-                    var ncfObject = new ConnectorCompanyFile
-                    {
-                        ConnectorCompanyFileId = ncf.CONNECTORCOMPANYFILEID.ToInt(),
-                        FileName = ncf.NAME
-                    };
-
-                    if (filter != null)
-                    {
-                        if (filter.FileID != null)
-                        {
-                            ncfObject.FileName = filter.FileID;
-                        }
-
-                    }
-                    ncfObject.Included = ncf.INCLUDED;
-                    ncfObject.TransferType = ncf.TRANSFERTYPECODE;
-                    connectorCompanyFiles.Add(ncfObject);
-                });
-            }
-            catch (Exception ex)
-            {
-                Log.Error(ex, "Unable to get connector company files");
-            }
-
-            return connectorCompanyFiles;
-        }
-
-        [Transaction]
         public List<ConnectorCompanyFile> GetConnectorCompanyFiles(int connectorId, int companyId)
         {
             List<ConnectorCompanyFile> connectorCompanyFiles = new List<ConnectorCompanyFile>();
