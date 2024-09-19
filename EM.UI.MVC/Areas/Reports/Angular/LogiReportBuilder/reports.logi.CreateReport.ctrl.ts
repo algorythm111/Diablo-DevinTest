@@ -70,7 +70,6 @@
         });
 
         function DropdownSelected(dropdown) {
-            console.log(ctrl.selectedCategory);
             if (dropdown == 'category') {
                 dataSource.forEach(item => {
                     if (item.categoryId == ctrl.selectedCategory.key) {
@@ -138,7 +137,6 @@
             addExistingVisual.click();
         }
         function saveReport(report) {
-            console.log(report.id);
             initialLoad = true;
             setTimeout(() => { reportReady(); }, 60);
         }
