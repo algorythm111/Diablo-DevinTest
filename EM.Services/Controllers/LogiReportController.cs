@@ -10,7 +10,6 @@ using EM.Services.Attributes;
 using EM.Services.Helpers;
 using EM.Utilities.Extensions;
 using NewRelic.Api.Agent;
-using Superpower.Model;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
