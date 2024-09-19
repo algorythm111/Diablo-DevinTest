@@ -54,11 +54,6 @@
                             addEntityobserver = observeDOMChanges(onAddEntityDOMChange);
                         });
                     }
-
-                    var srcName = document.getElementById('source-name') as HTMLInputElement;
-                    if (srcName && (srcName.value == 'Untitled Source')) {
-                        srcName.value = 'testing';
-                    }
                 }, 20);
             }
         }

@@ -42,7 +42,7 @@
                 component.render(htmlElement, { width: '100%', height: '100%' });
                 reportRendered = true;
                 component.addEventListener("composer-dashboard-ready", (e) => {
-                    dashboardReady();
+                    reportReady();
                 });
 
                 component.addEventListener("composer-dashboard-saved", (e) => {
@@ -52,8 +52,6 @@
                 console.error('Error creating or rendering component:', error);
             });
         });
-
-        document.addEventListener("DOMContentLoaded", function (event) { });
 
         // Data load
         reportSvc.getLogiReportCatSubCat().then(function (response) {
@@ -84,14 +82,10 @@
             }
         }
 
-        function dashboardReady() {
+        function reportReady() {
             if (initialLoad) {
-                
-                var visualizationMenu = document.querySelector('[data-testid="add-visualization-menu"]') as HTMLElement;
-                visualizationMenu.style.display = "none";
-                var arrow = document.querySelector('.bp3-popover-arrow') as HTMLElement;
-                arrow.style.display = "none";
 
+                hideVisualMenu()
                 setTimeout(() => {
                     var addVisualBtn = document.querySelector('[data-testid="dashboard-add-visualization-button"]');
                     if (addVisualBtn) {
@@ -99,36 +93,21 @@
                             addVisual();
                         });
                     }
-                    var saveBtn = document.querySelector('[data-testid="dashboard-save-menu-button"]');
-                    if (saveBtn) {
-                        saveBtn.addEventListener("click", (e) => {
-                            setTimeout(() => {
-                                customizeSavePopup();
-                            }, 30);
-                        });
-                    }
                 }, 40);
-
-                const now = new Date();
-                reportName = now.toISOString() + '- Report';
-                let parentContainer = document.querySelector('.dashboard-title-control');
-                let textElement = parentContainer.querySelector('.bp3-editable-text-content');
-                if (textElement && textElement.textContent == 'Untitled dashboard') {
-                    textElement.textContent = reportName;
-                }
-
                 initialLoad = false;
             } 
         }
+
         function addVisual() {
             addVisualobserver = observeDOMChanges(onAddEntityDOMChange);
         }
-        function customizeSavePopup() {
-            var input = document.querySelector('[data-testid="save-name-input"]') as HTMLInputElement;
-            if (input && input.value == 'Untitled dashboard') {
-                input.value = reportName;
-                //input.setAttribute('value', 'testing');
-            }
+
+        function hideVisualMenu() {
+
+            var visualizationMenu = document.querySelector('[data-testid="add-visualization-menu"]') as HTMLElement;
+            visualizationMenu.style.display = "none";
+            var arrow = document.querySelector('.bp3-popover-arrow') as HTMLElement;
+            arrow.style.display = "none";
         }
 
         // Function to observe DOM changes
@@ -161,8 +140,7 @@
         }
         function saveReport(report) {
             console.log(report.id);
-            initialLoad = true;
-            setTimeout(() => { dashboardReady(); }, 60);
+            setTimeout(() => { hideVisualMenu(); }, 60);
         }
 
     }
