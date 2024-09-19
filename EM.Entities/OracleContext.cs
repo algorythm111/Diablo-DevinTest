@@ -33,6 +33,8 @@ using EM.Entities.FieldLevelRestriction.Configuration;
 using EM.Entities.Functions;
 using EM.Entities.FxRates;
 using EM.Entities.FxRates.Configurations;
+using EM.Entities.GrantAttribute;
+using EM.Entities.GrantAttribute.Configuration;
 using EM.Entities.Home;
 using EM.Entities.Home.Configurations;
 using EM.Entities.Identity;
@@ -229,6 +231,12 @@ namespace EM.Entities
         public DbSet<EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING> EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING { get; set; }
         public DbSet<EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_HISTORY> EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_HISTORY { get; set; }
         public DbSet<EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA> EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA { get; set; }
+
+        public DbSet<EMS_GRANT_ATTRIBUTE> EMS_GRANT_ATTRIBUTE { get; set; }
+        public DbSet<EMS_GRANT_ATTRIBUTE_OPTION_GRANT> EMS_GRANT_ATTRIBUTE_OPTION_GRANT { get; set; }
+        public DbSet<EMS_GRANT_ATTRIBUTE_RS_AWARD> EMS_GRANT_ATTRIBUTE_RS_AWARD { get; set; }
+        public DbSet<EMS_GRANT_ATTRIBUTE_DATATYPE> EMS_GRANT_ATTRIBUTE_DATATYPE { get; set; }
+        public DbSet<EMS_GRANT_ATTRIBUTE_LIST_VALUE> EMS_GRANT_ATTRIBUTE_LIST_VALUE { get; set; }
 
         public DbSet<EMS_FISCAL_PERIOD> EMS_FISCAL_PERIOD { get; set; }
         public DbSet<EMS_VOLATILITY_RATE> EMS_VOLATILITY_RATES { get; set; }
@@ -956,6 +964,12 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EmsEquityHolderAttributeHistoryConfiguration());
             modelBuilder.Configurations.Add(new EmsEquityHolderAttributeFutureDataConfiguration());
             modelBuilder.Configurations.Add(new EMS_RE_BATCH_RPT_Configuration());
+
+            modelBuilder.Configurations.Add(new EmsGrantAttributeConfiguration());
+            modelBuilder.Configurations.Add(new EmsGrantAttributeOptionMappingConfiguration());
+            modelBuilder.Configurations.Add(new EmsGrantAttributeRSAwardMappingConfiguration());
+            modelBuilder.Configurations.Add(new EmsGrantAttributeDataTypeConfiguration());
+            modelBuilder.Configurations.Add(new EmsGrantAttributeListValueConfiguration());
 
             // Wrapper functions
             #region Wrapper functions

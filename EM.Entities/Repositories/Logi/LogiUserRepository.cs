@@ -34,7 +34,7 @@ namespace EM.Entities.Repositories.Logi
             var result =
                 await context.LOGI_EMS_USER_MAPPING
                     .Where(x => x.UserId == userId)
-                    .Select(x => x.LogiAccountId)
+                    .Select(x => x.DundasUserId)
                     .FirstOrDefaultAsync();
             return result;
         }
@@ -100,20 +100,20 @@ namespace EM.Entities.Repositories.Logi
         {
             var user = context.LOGI_EMS_USER_MAPPING
                     .Where(x => x.UserId == logiUser.UserId &&
-                    x.LogiAccountId == logiUser.LogiAccountId)
+                    x.DundasUserId == logiUser.DundasUserId)
                     .FirstOrDefaultAsync().Result;
             //If user exist then just update logi Account Id else create
             if (user != null)
             {
-                user.LogiAccountId = logiUser.LogiAccountId;
+                user.DundasUserId = logiUser.DundasUserId;
             }
             else
             {
                 var logiUserMapping = new LOGI_EMS_USER_MAPPING
                 {
                     UserId = logiUser.UserId,
-                    LogiAccountId = logiUser.LogiAccountId,
-                    LogiAccountName = logiUser.LogiAccountName,
+                    DundasUserId = logiUser.DundasUserId,
+                    LogiUserName = logiUser.LogiUserName,
                     LastModDateTime = DateTime.Now,
                     LastModUserId = loggedInUserId
                 };
