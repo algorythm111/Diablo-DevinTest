@@ -87,8 +87,8 @@ namespace EM.Services.Controllers
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
                           new Dictionary<string, List<string>>();
 
-            var optionsCount = _awardRepository.CountAllOptions(SessionVars.CompanyID, deserializedFilters);
-            var rsCount = _awardRepository.CountAllRestrictedAwards(SessionVars.CompanyID, deserializedFilters);
+            var optionsCount = _awardRepository.CountAllOptions(SessionVars.UserID, SessionVars.CompanyID, deserializedFilters);
+            var rsCount = _awardRepository.CountAllRestrictedAwards(SessionVars.UserID, SessionVars.CompanyID, deserializedFilters);
             var totalCount = optionsCount + rsCount;
             var awardsAndOptions = _awardRepository.AwardAndOptionsList(SessionVars.UserID, SessionVars.CompanyID, pageSize, grantsLoaded, awardsLoaded,
                 deserializedFilters, dataAsOfDate, sortDto.SortColumn, sortDto.SortDescending, loadAll);
