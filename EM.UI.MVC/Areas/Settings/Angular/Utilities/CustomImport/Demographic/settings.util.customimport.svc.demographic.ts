@@ -7,7 +7,7 @@
 
         constructor(
             private customImportDemographicGatewaySvc: ISettingsUtilitiesCustomImportDemographicGateway,
-            private $q: any,
+            private $q: IQService,
         ) {
 
         }

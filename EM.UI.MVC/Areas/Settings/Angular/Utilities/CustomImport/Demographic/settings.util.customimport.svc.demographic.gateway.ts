@@ -6,8 +6,8 @@
         ];
 
         constructor(
-            private gatewaySvc: any,
-            private $q: any,
+            private gatewaySvc: GatewayService,
+            private $q: IQService,
         ) {
 
         }
