@@ -101,6 +101,7 @@ namespace EM.UI.MVC
                 .Include("~/Content/node_modules/d3-mitch-tree/dist/js/d3-mitch-tree.js")
                 .Include("~/Content/node_modules/bluebird/js/browser/bluebird.js")
                 .Include("~/Content/node_modules/angular-input-masks/releases/angular-input-masks-standalone.js")
+                .Include("~/Content/node_modules/xlsx/xlsx.js")
                 .IncludeDirectory("~/Areas/Globals", "*.js")
             );
 

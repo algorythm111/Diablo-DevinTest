@@ -1,0 +1,86 @@
+﻿.demographic {
+    margin: 15px 0;
+
+    .header {
+        display: flex;
+        margin-bottom: -15px;
+    }
+
+    .title {
+        font-size: 17px;
+        color: #001737;
+        font-weight: 450;
+        font-family: "Inter", sans-serif;
+        margin-bottom: 1.5rem;
+    }
+
+    .types {
+        text-overflow: ellipsis;
+    }
+
+    .validation-wrapper {
+        margin-bottom: 15px;
+    }
+
+    .validation {
+        border: 1px solid #b8c5d5;
+        border-radius: 5px;
+        background-color: white;
+        padding: 1.5rem;
+        height: 100%;
+    }
+
+    .validation-title {
+        font-weight: bold;
+        margin-bottom: .5rem;
+    }
+
+    .form-group {
+        display: flex;
+        align-items: center;
+    }
+
+    select.form-control {
+        height: 100%;
+    }
+
+    .type-label {
+        margin: 0;
+    }
+
+    .ignored-label {
+        margin: 0;
+    }
+
+    .content {
+        margin-bottom: 15px;
+    }
+
+    .additional-information-cell {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .blank {
+        margin-top: 0;
+    }
+
+    .bot {
+        justify-content: end;
+        margin-bottom: 0;
+
+        > button {
+            margin: 0 1rem 0 0;
+        }
+
+        > button:last-child {
+            margin: 0;
+        }
+    }
+
+    .field-name {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}

@@ -264,6 +264,20 @@
                 }
             });
 
+        $stateProvider.state("CustomImport.Demographic", {
+            url: "/Demographic",
+            params: {
+                fields: [],
+                fileName: ''
+            },
+            views: {
+                "main@CustomImport": {
+                    templateUrl: "/EM/Areas/Settings/Angular/Utilities/CustomImport/Demographic/settings.util.customimport.tmpl.demographic.html",
+                    controller: "settingsUtilitiesCustomImportDemographicController as ctrl",
+                },
+            },
+        });
+
         $stateProvider.state("UserGroups",
             {
                 url: "/UserGroups",

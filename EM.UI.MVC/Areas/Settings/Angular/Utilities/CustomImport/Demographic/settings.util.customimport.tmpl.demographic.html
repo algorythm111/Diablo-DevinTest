@@ -1,0 +1,99 @@
+﻿<div class="card col-xs-12 col-lg-8" ng-form>
+    <form class="form form-group demographic">
+        <div class="card-body">
+            <div class="row header">
+                <div class="col-xs-6 col-md-5">
+                    <div class="title">Importing {{ctrl.fileName}}</div>
+                    <div class="row form-group">
+                        <div class="col-xs-5 col-sm-4">
+                            <label class="type-label" for="types">Import Type</label>
+                        </div>
+                        <div class="col-xs-7 col-sm-8">
+                            <select class="form-control input-sm types" name="types" id="types">
+                                <option value="insert">Insert</option>
+                                <option value="update">Update</option>
+                                <option value="upsert">Insert and Update</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row form-group" title="Example value: '2, 3, 4, 8-10'">
+                        <div class="col-xs-5 col-sm-4">
+                            <label class="ignored-label" for="ignored">Ignored Rows</label>
+                        </div>
+                        <div class="col-xs-7 col-sm-8">
+                            <input class="form-control" type="text" name="ignored" id="ignored">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xs-6 col-md-7 validation-wrapper">
+                    <div class="validation">
+                        <div class="validation-title">Mapping Validations:</div>
+                        <div class="validation-container">Field Name AND Last Name OR Owner Name is Required</div>
+                    </div>
+                </div>
+            </div>
+            <hr>
+            <div class="content">
+                <table class="table table-bordered" style="table-layout: fixed;">
+                    <thead>
+                        <tr class="row">
+                            <th scope="col" style="width: 50px;">#</th>
+                            <th scope="col" class="col-xs-4">Fields on File</th>
+                            <th scope="col" class="col-xs-4">Mapping Field</th>
+                            <th scope="col" class="col-xs-4">Additional Information</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="row" ng-repeat="tableRow in ctrl.tableRows">
+                            <th  style="width: 50px;" scope="row">{{$index + 1}}</th>
+                            <td class="col-xs-4 field-name" title="{{tableRow.fieldName}}">{{tableRow.fieldName}}</td>
+                            <td class="col-xs-4">
+                                <input type="text" name="field-map" id="field-map" ng-model="tableRow.selectedMappingField" ng-change="" placeholder="Select Mapping Field..."
+                                       uib-typeahead="mappingField as mappingField.fieldName for mappingField in ctrl.mappingFields | filter:{fieldName:$viewValue}"
+                                       class="form-control" typeahead-show-hint="true" typeahead-min-length="0">
+                            </td>
+                            <td class="col-xs-4">
+                                <div class="additional-information-cell">
+                                    <div class="row form-group" ng-show="tableRow.selectedMappingField && tableRow.selectedMappingField.type === 'Date'">
+                                        <div class="col-xs-4 col-md-3">
+                                            <label for="date-format">Date Format</label>
+                                        </div>
+                                        <div class="col-xs-8 col-md-9">
+                                            <select class="form-control" name="date-format" id="date-format">
+                                                <option value="1">YYYY-MM-DD</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="blank form-group checkbox checkbox-default" ng-show="tableRow.selectedMappingField && !tableRow.selectedMappingField.isRequired">
+                                        <input type="checkbox" name="blank" id="blank">
+                                        <label for="blank">If blank, overwrite existing data with blank values</label>
+                                    </div>
+                                    <div class="row form-group" ng-show="tableRow.selectedMappingField && tableRow.selectedMappingField.isParticipantAttribute">
+                                        <div class="col-xs-4 col-md-3">
+                                            <label for="date-format">As Of Date</label>
+                                        </div>
+                                        <div class="col-xs-8 col-md-9">
+                                            <date-picker-input input-id="asOfDate" input-name="asOfDate" is-required="true"
+                                                               date-model="tableRow.asOfDate"></date-picker-input>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="bot form-group">
+                <button class="btn btn-success" ng-click="ctrl.continue()">
+                    Continue
+                </button>
+                <button class="btn btn-default" ng-click="ctrl.saveForLater()">
+                    Save for Later
+                </button>
+                <button class="btn btn-danger" ng-click="ctrl.cancel($event)">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
