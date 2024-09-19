@@ -379,6 +379,7 @@
     <Compile Include="Companies\CurrencyInfo.cs" />
     <Compile Include="Companies\Enums\ExchangeRateBasis.cs" />
     <Compile Include="Companies\Validation\CurrencySettingsValidator.cs" />
+    <Compile Include="Interfaces\Logi\ILogiProjectService.cs" />
     <Compile Include="Interfaces\Persistence\IFieldLevelRestrictionFilter.cs" />
     <Compile Include="Interfaces\Persistence\ILogiReportRepository.cs" />
     <Compile Include="Interfaces\Logi\ILogiGroupRepository.cs" />
@@ -440,6 +441,7 @@
     <Compile Include="Services\EquityHolderAttributeMappingService.cs" />
     <Compile Include="Services\EquityHolderAttributeService.cs" />
     <Compile Include="Services\Logi\LogiAccountService.cs" />
+    <Compile Include="Services\Logi\LogiProjectService.cs" />
     <Compile Include="Services\Logi\LogiGroupService.cs" />
     <Compile Include="Transactions\TaLetterLog.cs" />
     <Compile Include="Transactions\TaLetter.cs" />

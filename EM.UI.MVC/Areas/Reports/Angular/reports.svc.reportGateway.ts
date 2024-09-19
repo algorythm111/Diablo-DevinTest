@@ -162,5 +162,10 @@
             return getLogiReportCatSubCatResource.query().$promise;
         };
 
+        me.getAllLogiManagedProjectItems = function () {
+            let getAllLogiManagedProjectItemsResource = gatewaySvc.createResource("/EM/api/logi/project/allManagedProjectItems");
+            return getAllLogiManagedProjectItemsResource.query().$promise;
+        };
+
     }
 })();

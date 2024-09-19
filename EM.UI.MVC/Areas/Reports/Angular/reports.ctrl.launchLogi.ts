@@ -14,7 +14,12 @@
         let promise = reportSvc.getInfoForLogiReport();
         promise.then(function (response) {
             reportSvc.isInitialized.initialized = true;
-            listenLogiReport(logiReportId, response.logiBaseUrl);
+            if (!isNullOrEmptyOrUndefined(logiReportId) && !isNullOrEmptyOrUndefined(response.logiBaseUrl) &&
+                !isNullOrEmptyOrUndefined($localStorage["LogiLogonSession"].toString())) {
+                listenLogiReport(logiReportId, response.logiBaseUrl);
+            } else {
+                uiAlertsService.danger("Error occured. Please try again.");
+            }
         });
         promise.catch(function (error) {
             if (angular.isDefined(error.data)) {
@@ -39,6 +44,12 @@
         };
         function isNullAndUndefined(value) {
             if (value == undefined || value == null || value == "undefined")
+                return "Y";
+            else
+                return "N";
+        };
+        function isNullOrEmptyOrUndefined(value) {
+            if (value == undefined || value == null || value == "undefined" || value.trim() == "")
                 return "Y";
             else
                 return "N";

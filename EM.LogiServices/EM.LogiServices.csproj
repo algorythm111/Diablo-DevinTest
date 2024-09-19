@@ -81,6 +81,8 @@
     <Compile Include="Common\SymmetricKeyEncryptDecrypt.cs" />
     <Compile Include="Group\Interfaces\ILogiAPIGroupService.cs" />
     <Compile Include="Group\Services\LogiAPIGroupService.cs" />
+    <Compile Include="Project\Interfaces\ILogiAPIProjectService.cs" />
+    <Compile Include="Project\Services\LogiAPIProjectService.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup />

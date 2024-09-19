@@ -66,6 +66,8 @@ using EM.LogiServices.Account.Services;
 using EM.LogiServices.Common;
 using EM.LogiServices.Group.Interfaces;
 using EM.LogiServices.Group.Services;
+using EM.LogiServices.Project.Interfaces;
+using EM.LogiServices.Project.Services;
 using EM.Services.Adatpers;
 using EM.Services.Background;
 using EM.Services.Mappings;
@@ -583,6 +585,8 @@ namespace EM.Services
             collection.AddScoped<ILogiGroupService, LogiGroupService>();
             collection.AddScoped<ILogiReportRepository, LogiReportRepository>();
             collection.AddScoped<ILogiAPIUserSessionManagement, LogiAPIUserSessionManagement>();
+            collection.AddScoped<ILogiApiProjectService, LogiApiProjectService>();
+            collection.AddScoped<ILogiProjectService, LogiProjectService>();
             #endregion
 
             var serviceProvider = collection.BuildServiceProvider(true);

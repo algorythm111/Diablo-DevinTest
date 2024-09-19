@@ -1014,6 +1014,11 @@
             getInfoForLogiReport.then(
                 function (response) { }
             );
+            getInfoForLogiReport.catch(function (error) {
+                if (angular.isDefined(error)) {
+                    uiAlertsService.danger(error);
+                }
+            });
             return getInfoForLogiReport;
         };
 
@@ -1024,6 +1029,11 @@
                     console.log(response);
                 }
             );
+            getAllLogiReportPromise.catch(function (error) {
+                if (angular.isDefined(error)) {
+                    uiAlertsService.danger(error);
+                }
+            });
             return getAllLogiReportPromise;
         };
 
@@ -1032,13 +1042,22 @@
 
             getVddTrustedAccessTokenPromise.then(function (response) {
             });
+            getVddTrustedAccessTokenPromise.catch(function (error) {
+                if (angular.isDefined(error)) {
+                    uiAlertsService.danger(error);
+                }
+            });
             return getVddTrustedAccessTokenPromise;
         };
 
         me.getLogiReportCatSubCat = function () {
             let getLogiReportCatSubCatPromise = me.gateway.getLogiReportCatSubCat();
             getLogiReportCatSubCatPromise.then(function (response) {
-                //console.log(response);
+            });
+            getLogiReportCatSubCatPromise.catch(function (error) {
+                if (angular.isDefined(error)) {
+                    uiAlertsService.danger(error);
+                }
             });
             return getLogiReportCatSubCatPromise;
         };
@@ -1046,10 +1065,26 @@
         me.getLogiLogonSession = function () {
             let getLogiLogonSessionPromise = me.gateway.getLogiLogonSession();
             getLogiLogonSessionPromise.then(function (response) {
-                //console.log(response);
                 $localStorage["LogiLogonSession"] = response.data;
             });
+            getLogiLogonSessionPromise.catch(function (error) {
+                if (angular.isDefined(error)) {
+                    uiAlertsService.danger(error.statusText);
+                }
+            });
             return getLogiLogonSessionPromise;
+        };
+
+        me.getAllLogiManagedProjectItems = function () {
+            let getAllLogiManagedProjectItemsPromise = me.gateway.getAllLogiManagedProjectItems();
+            getAllLogiManagedProjectItemsPromise.then(function (response) {
+            });
+            getAllLogiManagedProjectItemsPromise.catch(function (error) {
+                if (angular.isDefined(error)) {
+                    uiAlertsService.danger(error.statusText);
+                }
+            });
+            return getAllLogiManagedProjectItemsPromise;
         };
     }
 
