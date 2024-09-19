@@ -10,6 +10,7 @@ using EM.Services.Attributes;
 using EM.Services.Helpers;
 using EM.Utilities.Extensions;
 using NewRelic.Api.Agent;
+using Superpower.Model;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -129,13 +130,14 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
         [AllowAnonymous]
-        public HttpResponseMessage CreateorUpdateLogiReport(LogiReport report)
+        public HttpResponseMessage CreateorUpdateCustomReport(LogiReport report)
         {
             report.UserId = SessionVars.UserID;
             report.CompanyId = SessionVars.CompanyID;
             report.Role = (RoleEnum)SessionVars.RoleID;
-            var response = _logiReportRepository.CreateorUpdateCustomReport(report);
-            return Request.CreateResponseMessage(response); ;
+            var result = _logiReportRepository.CreateorUpdateCustomReport(report);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
         }
 
         /// <summary>
@@ -151,8 +153,9 @@ namespace EM.Services.Controllers
         public HttpResponseMessage DeleteLogiReport(string logiReportId)
         {
             
-            var response = _logiReportRepository.DeleteCustomReport(logiReportId);
-            return Request.CreateResponseMessage(response); ;
+            var result = _logiReportRepository.DeleteCustomReport(logiReportId);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
         }
 
         /// <summary>

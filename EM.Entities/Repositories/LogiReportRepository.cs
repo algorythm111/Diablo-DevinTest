@@ -34,42 +34,20 @@
 //                                                                                       ~~
 //
 #endregion
-using EM.BusinessLogic.Accounting.ValuationAssumptions;
-using EM.BusinessLogic.Common;
-using EM.BusinessLogic.Communications;
-using EM.BusinessLogic.CompanyContacts;
-using EM.BusinessLogic.DomainServices;
-using EM.BusinessLogic.Enums;
-using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Reports;
-using EM.BusinessLogic.Reports.Enums;
-using EM.BusinessLogic.Users;
-using EM.DTO.Reports;
-using EM.Entities.Enums;
-using EM.Entities.Functions;
 using EM.Entities.Helpers;
-using EM.Entities.Reports;
 using EM.Entities.Reports.Logi;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
-using EM.Utilities.Helpers;
 using LinqKit;
 using NewRelic.Api.Agent;
-using Newtonsoft.Json;
-using Oracle.ManagedDataAccess.Client;
 using System;
 using System.Collections.Generic;
-using System.Configuration;
 using System.Data;
 using System.Data.Entity;
-using System.Globalization;
-using System.IO;
 using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
@@ -142,36 +120,38 @@ namespace EM.Entities.Repositories
         public ISaveResult CreateorUpdateCustomReport(LogiReport logiReport)
         {
             var result = new SaveResult();
-            try
+            if (logiReport != null && logiReport.LogiReportId != null && logiReport.Name != null)
             {
-                var existingReport = context.LOGI_EMS_REPORT.Where(x => x.LOGIREPORTID == logiReport.LogiReportId).FirstOrDefault();
-                if (existingReport != null)
+                try
                 {
-                    existingReport.REPORTNAME = logiReport.Name;
-                    existingReport.LASTMODDATETIME = DateTime.Now;
-                    existingReport.LASTMODUSERID = logiReport.UserId;
-                    context.SaveChanges();
-                }
-                else
-                {
-                    var report = new LOGI_EMS_REPORT
+                    var existingReport = context.LOGI_EMS_REPORT.Where(x => x.LOGIREPORTID == logiReport.LogiReportId).FirstOrDefault();
+                    if (existingReport != null)
                     {
-                        LOGIREPORTID = logiReport.LogiReportId,
-                        REPORTCODE = logiReport.Name,
-                        REPORTNAME = logiReport.Name,
-                        REPORTDESCRIPTION = logiReport.Description,
-                        LASTMODDATETIME = DateTime.Now,
-                        LASTMODUSERID = logiReport.UserId,
-                        ISDELETED = "N",
-                        ISYSTEMGENERATED = logiReport.IsSystemGenerated ? "Y" : "N",
-                        ISADHOCREPORT = logiReport.IsAdhocReport ? "Y" : "N"
-                    };
+                        existingReport.REPORTNAME = logiReport.Name;
+                        existingReport.LASTMODDATETIME = DateTime.Now;
+                        existingReport.LASTMODUSERID = logiReport.UserId;
+                        context.SaveChanges();
+                    }
+                    else
+                    {
+                        var report = new LOGI_EMS_REPORT
+                        {
+                            LOGIREPORTID = logiReport.LogiReportId,
+                            REPORTCODE = logiReport.Name,
+                            REPORTNAME = logiReport.Name,
+                            REPORTDESCRIPTION = logiReport.Description,
+                            LASTMODDATETIME = DateTime.Now,
+                            LASTMODUSERID = logiReport.UserId,
+                            ISDELETED = "N",
+                            ISYSTEMGENERATED = logiReport.IsSystemGenerated ? "Y" : "N",
+                            ISADHOCREPORT = logiReport.IsAdhocReport ? "Y" : "N"
+                        };
 
-                    context.LOGI_EMS_REPORT.Add(report);
-                    context.SaveChanges();
-                    if (report.REPORTID != 0)
-                    {
-                        report.LOGI_EMS_REPORT_COMPANY = new List<LOGI_EMS_REPORT_COMPANY>()
+                        context.LOGI_EMS_REPORT.Add(report);
+                        context.SaveChanges();
+                        if (report.REPORTID != 0)
+                        {
+                            report.LOGI_EMS_REPORT_COMPANY = new List<LOGI_EMS_REPORT_COMPANY>()
                         {
                               new LOGI_EMS_REPORT_COMPANY
                               {
@@ -184,9 +164,9 @@ namespace EM.Entities.Repositories
                               }
                         };
 
-                        if (logiReport.CategoryId != 0 && logiReport.SubCategoryId != 0)
-                        {
-                            report.LOGI_EMS_REPORT_CAT_SUBCAT_MAP = new List<LOGI_EMS_REPORT_CAT_SUBCAT_MAP>()
+                            if (logiReport.CategoryId != 0 && logiReport.SubCategoryId != 0)
+                            {
+                                report.LOGI_EMS_REPORT_CAT_SUBCAT_MAP = new List<LOGI_EMS_REPORT_CAT_SUBCAT_MAP>()
                             {
                                 new LOGI_EMS_REPORT_CAT_SUBCAT_MAP
                                 {
@@ -197,9 +177,9 @@ namespace EM.Entities.Repositories
                                     LASTMODUSERID = logiReport.UserId
                                 }
                             };
-                        }
+                            }
 
-                        report.LOGI_EMS_REPORT_COMPANY_MAP = new List<LOGI_EMS_REPORT_COMPANY_MAP>()
+                            report.LOGI_EMS_REPORT_COMPANY_MAP = new List<LOGI_EMS_REPORT_COMPANY_MAP>()
                         {
                               new LOGI_EMS_REPORT_COMPANY_MAP
                               {
@@ -210,14 +190,19 @@ namespace EM.Entities.Repositories
                               }
                         };
 
-                        context.SaveChanges();
+                            result.RecordsChanged =  context.SaveChanges();
+                        }
                     }
                 }
+                catch (Exception ex)
+                {
+                    Log.Error(ex, "Error adding report to EM " + logiReport.LogiReportId);
+                    result.Errors.Add("Error adding report to EM " + logiReport.LogiReportId);
+                }
             }
-            catch (Exception ex)
+            else
             {
-                Log.Error(ex, "Error adding report to EM " + logiReport.LogiReportId);
-                result.Errors.Add("Error adding report to EM " + logiReport.LogiReportId);
+                result.Errors.Add("Unable to add the report to the EM system due to invalid data");
             }
             return result;
         }
@@ -225,19 +210,26 @@ namespace EM.Entities.Repositories
         public ISaveResult DeleteCustomReport(string logiReportId)
         {
             var result = new SaveResult();
-            try
+            if (!string.IsNullOrEmpty(logiReportId))
             {
-                var report = context.LOGI_EMS_REPORT.Where(x => x.LOGIREPORTID == logiReportId).FirstOrDefault();
-                if (report != null)
+                try
                 {
-                    report.ISDELETED = "Y";
-                    context.SaveChanges();
+                    var report = context.LOGI_EMS_REPORT.Where(x => x.LOGIREPORTID == logiReportId).FirstOrDefault();
+                    if (report != null)
+                    {
+                        report.ISDELETED = "Y";
+                        result.RecordsChanged = context.SaveChanges();
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Log.Error(ex, "Error deleting report to EM " + logiReportId);
+                    result.Errors.Add("Error deleting report to EM " + logiReportId);
                 }
             }
-            catch (Exception ex)
+            else
             {
-                Log.Error(ex, "Error deleting report to EM " + logiReportId);
-                result.Errors.Add("Error deleting report to EM " + logiReportId);
+                result.Errors.Add("Unable to delete the report as provided logiReportId is null");
             }
             return result;
         }
