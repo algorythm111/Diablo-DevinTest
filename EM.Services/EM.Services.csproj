@@ -600,6 +600,7 @@
     <Compile Include="Controllers\CurrencyController.cs" />
     <Compile Include="Controllers\DocumentManagementController.cs" />
     <Compile Include="Controllers\FeatureFlagController.cs" />
+    <Compile Include="Controllers\GrantAttributeController.cs" />
     <Compile Include="Controllers\InvestorFirmsController.cs" />
     <Compile Include="Controllers\LogiApiControllers\LogiGroupController.cs" />
     <Compile Include="Controllers\LongSharesController.cs" />
@@ -717,13 +718,10 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Views\FxRate\" />
+    <Folder Include="Views\GrantAttribute\" />
     <Folder Include="Views\InvestorFirms\" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="$(SolutionDir)\EM.BusinessLogic\EM.BusinessLogic.csproj">
-      <Project>{edcdf6a3-552e-4e42-9392-d9dd082fe6e6}</Project>
-      <Name>EM.BusinessLogic</Name>
-    </ProjectReference>
     <ProjectReference Include="$(SolutionDir)\EM.Entities\EM.Entities.csproj">
       <Project>{8149ee10-aa21-4edd-ab3a-b1fdd39304fc}</Project>
       <Name>EM.Entities</Name>
@@ -739,6 +737,10 @@
     <ProjectReference Include="$(SolutionDir)\EM.Utilities\EM.Utilities.csproj">
       <Project>{794acfe2-fc1d-47d5-9def-04d3ab9564c9}</Project>
       <Name>EM.Utilities</Name>
+    </ProjectReference>
+    <ProjectReference Include="$(SolutionDir)\EM.BusinessLogic\EM.BusinessLogic.csproj">
+      <Project>{edcdf6a3-552e-4e42-9392-d9dd082fe6e6}</Project>
+      <Name>EM.BusinessLogic</Name>
     </ProjectReference>
     <ProjectReference Include="..\EM.DTO\EM.DTO.csproj">
       <Project>{0cf25387-c625-418e-816d-6236fbc64a8b}</Project>

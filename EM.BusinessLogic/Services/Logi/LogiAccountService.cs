@@ -24,6 +24,7 @@ namespace EM.BusinessLogic.Services.Logi
         private readonly ILogiApiAccountService _accountService;
         private readonly ILogiApiSessionService _sessionService;
         private readonly ILogiApiGroupService _groupService;
+        private readonly ICompanyRepository _companyRepository;
         private const string CREATE_ACCOUNT_MESSAGE = "Creating account in Logi Symphony";
         private const string UPDATE_USER_MAPPING_MESSAGE = "Update account in EM database";
         private const string CREATE_LOGI_LOGIN_TOKEN_MESSAGE = "Logging to Logi Symphony...";
@@ -33,12 +34,14 @@ namespace EM.BusinessLogic.Services.Logi
             ILogi.ILogiUserRepository logiUserRepository,
             ILogiApiAccountService accountService,
             ILogiApiSessionService sessionService,
-            ILogiApiGroupService groupService)
+            ILogiApiGroupService groupService,
+            ICompanyRepository companyRepository)
         {
             _logiUserRepository = logiUserRepository;
             _accountService = accountService;
             _sessionService = sessionService;
             _groupService = groupService;
+            _companyRepository = companyRepository;
         }
 
         /// <summary>
@@ -52,7 +55,7 @@ namespace EM.BusinessLogic.Services.Logi
             //Check user exist
             var logiId = await _logiUserRepository.GetLogiAccountId(account.UserId);
             var errorMessage = LogiConstants.EXPECTED_ACCOUNT_CREATION_ERROR;
-
+            var showParametersOnReports = _companyRepository.GetCompanyById(account.CompanyId).ShowParametersOnReports ? 1 : 0;
             //If not exist create user and update mapping table
             if (logiId == Guid.Empty)
             {
@@ -66,7 +69,7 @@ namespace EM.BusinessLogic.Services.Logi
                 {
                     return GetError(errorMessage, new List<string>() { errorMessage });
                 }
-                logiId = logiUserResponse.Result.LogiAccountId;
+                logiId = logiUserResponse.Result.DundasUserId;
                 var isLogiUserMappingUpdated = _logiUserRepository.UpdateLogiUserMapping(logiUserResponse.Result, account.UserId);
                 if (!isLogiUserMappingUpdated)
                 {
@@ -74,7 +77,7 @@ namespace EM.BusinessLogic.Services.Logi
                 }
             }
             //User Role Group Management
-            var isRoleGroupProcessCompleted = await UserRoleGroupManagement(logiId, account);
+            var isRoleGroupProcessCompleted = await UserRoleAndAttibuteManagement(logiId, account, showParametersOnReports);
             if (!isRoleGroupProcessCompleted)
             {
                 return GetError(errorMessage, new List<string>() { errorMessage });
@@ -180,7 +183,7 @@ namespace EM.BusinessLogic.Services.Logi
         /// Allocate group access to created user as per the role
         /// </summary>
         /// <param name="account"></param>
-        private async Task<bool> UserRoleGroupManagement(Guid logiAccountId, LogiAccountDto account)
+        private async Task<bool> UserRoleAndAttibuteManagement(Guid logiAccountId, LogiAccountDto account, int showParametersOnReports)
         {
             //Get all user role groups
             var userGroups = await _groupService.GetMemberOf(new LogiMemberOfOptionsDto() { Id = logiAccountId, IncludeInherited = true });
@@ -216,15 +219,15 @@ namespace EM.BusinessLogic.Services.Logi
                     return false;
             }
             //Update Custom Attribute
-            var isCustomAttributeProccesed = await UpdateCustomAttribute(logiAccountId, account.CompanyId);
+            var isCustomAttributeProccesed = await UpdateCustomAttribute(logiAccountId, account.CompanyId, account.UserId, showParametersOnReports);
             if (!isCustomAttributeProccesed)
                 return false;
             return true;
         }
 
-        private async Task<bool> UpdateCustomAttribute(Guid logiAccountId, int companyId)
+        private async Task<bool> UpdateCustomAttribute(Guid logiAccountId, int companyId, int userId, int showParametersOnReports)
         {
-            return await _accountService.UpdateCustomAttribute(logiAccountId, companyId);
+            return await _accountService.UpdateCustomAttribute(logiAccountId, companyId, userId, showParametersOnReports);
         }
 
         /// <summary>
@@ -254,8 +257,8 @@ namespace EM.BusinessLogic.Services.Logi
 
         private void SetLogiDetails(LogiUserMappingDto result, LogiAccountDataDTO accountResult)
         {
-            result.LogiAccountId = accountResult.Id;
-            result.LogiAccountName = accountResult.Name;
+            result.DundasUserId = accountResult.Id;
+            result.LogiUserName = accountResult.Name;
         }
         private LogiAPIResponseDTO<string> GetError(string errorMessage, IList<string> errors)
         {

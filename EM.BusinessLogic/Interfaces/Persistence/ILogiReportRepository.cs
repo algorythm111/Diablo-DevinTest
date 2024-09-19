@@ -40,5 +40,19 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// </summary>
         /// <returns></returns>
         List<ReportCategory> GetLogiReportCatSubCat();
+
+        /// <summary>
+        /// Creates or Updates Custom Report entry in EM
+        /// </summary>
+        /// <param name="logiReport"></param>
+        /// <returns></returns>
+        ISaveResult CreateorUpdateCustomReport(LogiReport logiReport);
+
+        /// <summary>
+        /// Deletes Custom Report entry from em
+        /// </summary>
+        /// <param name="logiReportId"></param>
+        /// <returns></returns>
+        ISaveResult DeleteCustomReport(string logiReportId);
     }
 }

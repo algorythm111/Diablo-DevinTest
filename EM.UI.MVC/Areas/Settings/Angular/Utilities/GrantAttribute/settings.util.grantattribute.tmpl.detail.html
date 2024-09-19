@@ -1,0 +1,114 @@
+﻿<div class="card card-section" ng-form="grantAttributeDetailForm">
+    <div class="card-header">
+        <div class="row">
+            <div class="col-sm-5 top-buffer10">
+                <a ui-sref="GrantAttribute" ui-sref-opts="{ reload: true }" class="disabled-gray">GRANT ATTRIBUTE</a> <i class="fa fa-angle-right disabled-gray"></i>
+                {{ctrl.isCreatingNew ? "CREATE GRANT ATTRIBUTE" : ctrl.grantAttribute.name}}
+            </div>
+            <div class="col-sm-7 pull-right">
+                <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card-body">
+        <div class="row">
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label class="form-label text-uppercase">Data Type</label>
+                    <select class="form-control input-sm" ng-model="ctrl.grantAttribute.dataTypeId" id="datatypelist" ng-change="ctrl.changeDatatype()" element-modifier="inputValModifier"
+                            ng-options="data.id as data.name for data in ctrl.lstDataType">
+                    </select>
+                </div>
+            </div>
+
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label class="form-label text-uppercase">
+                        Name
+                    </label>
+                    <input type="text" id="grantAttribute.name" name="grantAttribute.name" class="input-sm form-control" maxlength="50" ng-model="ctrl.grantAttribute.name" required="required" title="{{ctrl.grantAttribute.name}}" element-modifier="inputValModifier" autocomplete="off" />
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label class="form-label text-uppercase">
+                        Description
+                    </label>
+                    <input type="text" id="grantAttribute.description" name="grantAttribute.description" class="input-sm form-control" ng-model="ctrl.grantAttribute.description" maxlength="100" title="{{ctrl.grantAttribute.description}}" element-modifier="inputValModifier" autocomplete="off" />
+                </div>
+            </div>
+            <div class="form-group col-sm-1 margin-top15">
+                <div class="checkbox checkbox-primary">
+                    <input type="checkbox" id="disable" ng-model="ctrl.grantAttribute.disable" />
+                    <label for="disable" class="form-label text-uppercase">Disable</label>
+                </div>
+            </div>
+            <div class="form-group col-sm-2 margin-top15">
+                <div class="checkbox checkbox-primary">
+                    <input type="checkbox" ng-change="ctrl.chkLstValueChange()" id="listvalue" ng-disabled="ctrl.grantAttribute.dataTypeId === ctrl.grantAttributeDataTypeEnum.Date" ng-model="ctrl.grantAttribute.listValue" />
+                    <label for="listvalue" class="form-label text-uppercase">List Value</label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-footer text-muted" ng-if="ctrl.grantAttribute.listValue">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-sm-5 medium-header">
+                    LIST OF VALUES
+                </div>
+            </div>
+            <hr />
+            <div class="row">
+                <div class="col-sm-4" ng-if="ctrl.grantAttribute.dataTypeId == ctrl.grantAttributeDataTypeEnum.Text">
+                    <div class="form form-group">
+                        <label for="taxyear">VALUE</label>
+                        <input type="text" id="value" name="value" class="input-sm form-control" maxlength="100" ng-model="ctrl.value" element-modifier="inputValModifier" />
+                    </div>
+                </div>
+                <div class="col-sm-4" ng-if="ctrl.grantAttribute.dataTypeId == ctrl.grantAttributeDataTypeEnum.Number">
+                    <div class="form form-group">
+                        <label for="taxyear">VALUE</label>
+                        <input type="text" id="value" name="value" class="input-sm form-control" maxlength="100" ng-model="ctrl.value" element-modifier="inputValModifier" format-numbers />
+                    </div>
+                </div>
+                <div class="col-sm-6 margin-top1" ng-if="ctrl.isBtnAddVisible">
+                    <div class="form form-group col-sm-2">
+                        <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.addValueForListValue(ctrl.value)" ng-disabled="!ctrl.value">Add</button>
+                    </div>
+                </div>
+                <div class="col-sm-6 margin-top1" ng-if="!ctrl.isBtnAddVisible">
+                    <div class="form form-group col-sm-2">
+                        <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.updateValueForListValue(ctrl.value)" ng-disabled="!ctrl.value">Update</button>
+                    </div>
+                    <div class="form form-group col-sm-2">
+                        <button type="button" class="form-control input-sm btn btn-danger" ng-click="ctrl.deleteValueForListValue(ctrl.value)" ng-disabled="!ctrl.value">Delete</button>
+                    </div>
+                    <div class="form form-group col-sm-2">
+                        <button type="button" class="form-control input-sm btn btn-default" ng-click="ctrl.cancelValueForListValue(ctrl.value)">Cancel</button>
+                    </div>
+
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-12">
+                    <hr />
+                    <!-- fair value override grid list -->
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <sub-list-grid options="ctrl.gridOptions" onclickfunc="ctrl.onclickFunc"></sub-list-grid>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
