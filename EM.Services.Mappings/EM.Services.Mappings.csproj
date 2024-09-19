@@ -284,6 +284,11 @@
     <Compile Include="FromDTO\FieldLevelRestriction\FromUserRestrictionRequestDTOProfile.cs" />
     <Compile Include="FromDTO\FxRates\FromFxRateToCreateDTOProfile.cs" />
     <Compile Include="FromDTO\FxRates\FromFxRateToUpdateDTOProfile.cs" />
+    <Compile Include="FromDTO\GrantAttribute\FromGrantAttributeCreateDtoProfile.cs" />
+    <Compile Include="FromDTO\GrantAttribute\FromGrantAttributeListValueProfile.cs" />
+    <Compile Include="FromDTO\GrantAttribute\FromGrantAttributeMappingDTOProfile.cs" />
+    <Compile Include="FromDTO\GrantAttribute\FromGrantAttributeUpdateDtoProfile.cs" />
+    <Compile Include="FromDTO\GrantAttribute\FromGrantAttributeDisplayOrderUpdateDtoProfile.cs" />
     <Compile Include="FromDTO\Home\FromDashboardMessageDTOProfile.cs" />
     <Compile Include="FromDTO\Home\FromESPPMilestoneDTOProfile.cs" />
     <Compile Include="FromDTO\Home\ReverseWidgetMapping.cs" />
@@ -336,6 +341,7 @@
     <Compile Include="FromDTO\Reports\FromScheduleBatchOptionsDTOProfile.cs" />
     <Compile Include="FromDTO\Reports\FromSubmitBatchOptionsDTOProfile.cs" />
     <Compile Include="FromDTO\Reports\ReverseReportEnumMapping.cs" />
+    <Compile Include="FromDTO\Reports\FromLogiReportDTOProfile.cs" />
     <Compile Include="FromDTO\Securities\FromAuthorizedSharesDTOProfile.cs" />
     <Compile Include="FromDTO\Securities\FromBlackoutAssignmentDTOProfile.cs" />
     <Compile Include="FromDTO\Securities\FromBlackoutPeriodDTOProfile.cs" />
@@ -734,6 +740,11 @@
     <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToStatictAttributeCategoryValuesDTOProfile.cs" />
     <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToUserRestrictionResponseDTOProfile.cs" />
     <Compile Include="ToDTO\FxRates\ToFxRateViewResultDTOProfile.cs" />
+    <Compile Include="ToDTO\GrantAttribute\ToGrantAttributeAutoComplete.cs" />
+    <Compile Include="ToDTO\GrantAttribute\ToGrantAttributeDataTypeDtoProfile.cs" />
+    <Compile Include="ToDTO\GrantAttribute\ToGrantAttributeGetDtoProfile.cs" />
+    <Compile Include="ToDTO\GrantAttribute\ToGrantAttributeListValueDtoProfile.cs" />
+    <Compile Include="ToDTO\GrantAttribute\ToGrantAttributeMappingDTOProfile.cs" />
     <Compile Include="ToDTO\Home\Enum\ToWidgetEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Home\ToDashboardMessageDTOProfile.cs" />
     <Compile Include="ToDTO\Home\ToESPPMilestoneDTOProfile.cs" />
@@ -837,10 +848,12 @@
     <Compile Include="ToDTO\Reports\ToInteractiveDataDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\ToInteractiveReportDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\ToInteractiveReportResultDTOProfile.cs" />
+    <Compile Include="ToDTO\Reports\ToReportCategoryDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\ToReportAudienceDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\ToReportColumnInformationDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\ToReportCriteriaDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\ToReportDetailsDTOProfile.cs" />
+    <Compile Include="ToDTO\Reports\ToLogiReportDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\ToReportDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\ToReportFilterDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\ToReportFilterGraphDTOProfile.cs" />

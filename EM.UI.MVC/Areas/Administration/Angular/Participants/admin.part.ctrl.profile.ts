@@ -302,11 +302,11 @@
                     var msg = '';
                     var showDialog = false;
                     if (itemType === 'RetirementDate') {
-                        msg = `Do you want to apply RETIREMENT ELIGIBILITY DATE to participant's grant without Retirement Eligibility date?`;
+                        msg = `Do you want to apply this RETIREMENT ELIGIBILITY DATE to participant's grants without Retirement Eligibility date?`;
                         vm.participantService.equityHolder?.retirementEligibilityDate !== null ? showDialog = true : vm.participantService.applyRetirementDatetoAllGrants = false;
                     }
                     else {
-                        msg = `Do you want to apply TAXATION RETIREMENT ELIGIBILITY DATE to participant's grant without Taxation Retirement Eligibility date?`;
+                        msg = `Do you want to apply this TAXATION RETIREMENT ELIGIBILITY DATE to participant's grants without Taxation Retirement Eligibility date?`;
                         vm.participantService.equityHolder?.taxationREDate !== null ? showDialog = true : vm.participantService.applyTaxRetirementDatetoAllGrants = false;
                     }
                     if (showDialog) {
@@ -644,6 +644,7 @@
                         valueType: item.valueType
                     });
                 });
+
                 // Process updates in chronological order (sorted on the modal)
                 result.changedItems.forEach(function (item) {
                     historyToUpdates.histories.push({
@@ -655,7 +656,7 @@
                 });
 
                 const handleResultWarnings = (res: any) => {
-                    if (res.successfulWithWarnings && res.warnings && res.warnings.length > 0) {
+                    if (res && res.successfulWithWarnings && res.warnings && res.warnings.length > 0) {
                         // Display warnings to the user 
                         uiAlertsService.createWarningAlerts(res.warnings);
                     }
@@ -663,27 +664,36 @@
                     vm.participantService.isInitialized.initialized = false;
                 };
 
-                if (_.some(result.changedItems) && _.some(result.deletedItems)) {
-                    const updateHistoryPromise = vm.participantGateway.updatePAHistory(historyToUpdates);
-                    updateHistoryPromise.then((updateResult) => {
+                const updateAndDeleteHistories = () => {
+                    vm.participantGateway.updatePAHistory(historyToUpdates).then((updateResult) => {
                         handleResultWarnings(updateResult);
                         return vm.participantGateway.deletePAHistory(mappingId, historyIds);
                     }).then((deleteResult) => {
                         handleResultWarnings(deleteResult);
                     });
-                    
-                } else {
+                };
+
+                const updateHistories = () => {
+                    vm.participantGateway.updatePAHistory(historyToUpdates).then((updateResult) => {
+                        handleResultWarnings(updateResult);
+                    });
+                };
+
+                const deleteHistories = () => {
+                    vm.participantGateway.deletePAHistory(mappingId, historyIds).then((deleteResult) => {
+                        handleResultWarnings(deleteResult);
+                    });
+                };
+
+                if (_.some(result.changedItems) && _.some(result.deletedItems)) {
+                    updateAndDeleteHistories();
+                }
+                else {
                     if (_.some(result.changedItems)) {
-                        const updateHistoryPromise = vm.participantGateway.updatePAHistory(historyToUpdates);
-                        updateHistoryPromise.then((updateResult) => {
-                            handleResultWarnings(updateResult);
-                        });
+                        updateHistories();
                     }
                     if (_.some(result.deletedItems)) {
-                        const deleteHistoryPromise = vm.participantGateway.deletePAHistory(mappingId, historyIds);
-                        deleteHistoryPromise.then((deleteResult) => {
-                            handleResultWarnings(deleteResult);
-                        });
+                        deleteHistories();
                     }
                 }
             });

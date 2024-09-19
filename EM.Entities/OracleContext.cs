@@ -33,6 +33,8 @@ using EM.Entities.FieldLevelRestriction.Configuration;
 using EM.Entities.Functions;
 using EM.Entities.FxRates;
 using EM.Entities.FxRates.Configurations;
+using EM.Entities.GrantAttribute;
+using EM.Entities.GrantAttribute.Configuration;
 using EM.Entities.Home;
 using EM.Entities.Home.Configurations;
 using EM.Entities.Identity;
@@ -94,6 +96,7 @@ using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using EM.Entities.BatchStatus;
 using EM.Entities.BatchStatus.Configurations;
+using EM.Entities.Reports.Logi;
 
 [assembly: InternalsVisibleTo("EM.Tests")]
 [assembly: InternalsVisibleTo("Newtonsoft.Json")]
@@ -227,6 +230,12 @@ namespace EM.Entities
         public DbSet<EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING> EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING { get; set; }
         public DbSet<EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_HISTORY> EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_HISTORY { get; set; }
         public DbSet<EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA> EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA { get; set; }
+
+        public DbSet<EMS_GRANT_ATTRIBUTE> EMS_GRANT_ATTRIBUTE { get; set; }
+        public DbSet<EMS_GRANT_ATTRIBUTE_OPTION_GRANT> EMS_GRANT_ATTRIBUTE_OPTION_GRANT { get; set; }
+        public DbSet<EMS_GRANT_ATTRIBUTE_RS_AWARD> EMS_GRANT_ATTRIBUTE_RS_AWARD { get; set; }
+        public DbSet<EMS_GRANT_ATTRIBUTE_DATATYPE> EMS_GRANT_ATTRIBUTE_DATATYPE { get; set; }
+        public DbSet<EMS_GRANT_ATTRIBUTE_LIST_VALUE> EMS_GRANT_ATTRIBUTE_LIST_VALUE { get; set; }
 
         public DbSet<EMS_FISCAL_PERIOD> EMS_FISCAL_PERIOD { get; set; }
         public DbSet<EMS_VOLATILITY_RATE> EMS_VOLATILITY_RATES { get; set; }
@@ -915,6 +924,17 @@ namespace EM.Entities
         public DbSet<INV_FIRM_COMPANY_LINK> INV_FIRM_COMPANY_LINKS { get; set; }
         #endregion
 
+        #region Logi
+        public DbSet<LOGI_EMS_REPORT> LOGI_EMS_REPORT { get; set; }
+        public DbSet<LOGI_EMS_REPORT_COMPANY_MAP> LOGI_EMS_REPORT_COMPANY_MAP { get; set; }
+        public DbSet<LOGI_EMS_REPORT_CAT_SUBCAT_MAP> LOGI_EMS_REPORT_CAT_SUBCAT_MAP { get; set; }
+        public DbSet<LOGI_EMS_REPORT_COMPANY> LOGI_EMS_REPORT_COMPANY { get; set; }
+        public DbSet<LOGI_REPORT_EMS_USER_PREFERENCE> LOGI_REPORT_EMS_USER_PREFERENCE { get; set; }
+        public DbSet<LOGI_EMS_REPORT_CATEGORY> LOGI_EMS_REPORT_CATEGORY { get; set; }
+        public DbSet<LOGI_EMS_REPORT_SUBCATEGORY> LOGI_EMS_REPORT_SUBCATEGORY { get; set; }
+
+        #endregion
+
 
         public DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS { get; set; }
         public DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT { get; set; }
@@ -943,6 +963,12 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EmsEquityHolderAttributeHistoryConfiguration());
             modelBuilder.Configurations.Add(new EmsEquityHolderAttributeFutureDataConfiguration());
             modelBuilder.Configurations.Add(new EMS_RE_BATCH_RPT_Configuration());
+
+            modelBuilder.Configurations.Add(new EmsGrantAttributeConfiguration());
+            modelBuilder.Configurations.Add(new EmsGrantAttributeOptionMappingConfiguration());
+            modelBuilder.Configurations.Add(new EmsGrantAttributeRSAwardMappingConfiguration());
+            modelBuilder.Configurations.Add(new EmsGrantAttributeDataTypeConfiguration());
+            modelBuilder.Configurations.Add(new EmsGrantAttributeListValueConfiguration());
 
             // Wrapper functions
             #region Wrapper functions

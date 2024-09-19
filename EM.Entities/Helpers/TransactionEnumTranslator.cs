@@ -278,7 +278,7 @@ namespace EM.Entities.Helpers
             }
             if (code == WarrantStatus.Active) return "A";
             if (code == WarrantStatus.Cancelled) return "C";
-
+            if (code == WarrantStatus.Exercised) return "E";
             throw new ArgumentException("Unsupported value for " + code);
         }
 

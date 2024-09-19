@@ -253,6 +253,8 @@
                             }
                         }
 
+                    }).catch((error) => {
+                        if (error.status == "401") { me.exit(); }
                     });
             }
         }
@@ -1115,6 +1117,16 @@
                     me.grantService.isInitialized.initialized = true;
                     return;
                 }
+                
+                if (me.grantService.grantAttributes && me.grantService.grantAttributes.length > 0) {
+                    const modifiedAttr = validateGrantAttributes(me.grantService.grant.grantAttributes, me.grantService.grantAttributes);
+                    me.grantService.grant.grantAttributes = modifiedAttr?.map(grantAttribute => {
+                        return {
+                            attributeId: grantAttribute.attributeId,
+                            value: grantAttribute.value
+                        };
+                    });
+                }
 
                 alert.message = "";
 
@@ -1233,6 +1245,24 @@
             }
 
 
+        }
+
+        function validateGrantAttributes(originalGrantAttributes : admin.grants.GrantAttribute[], modifiedGrantAttributes : admin.grants.GrantAttribute[]){
+          return modifiedGrantAttributes.filter(grantAttribute => {
+                if(grantAttribute.isDirty)
+                {
+                    const orgGrantAttribute = originalGrantAttributes.find(orgAttr => orgAttr.attributeId === grantAttribute.attributeId);
+                    if(!orgGrantAttribute) return false;    
+                    if (orgGrantAttribute.value === undefined &&  grantAttribute.value?.toString().trim() === "") {
+                        return false;
+                    }
+                    else 
+                    {
+                       return orgGrantAttribute.value?.trim() !== grantAttribute.value?.toString().trim();
+                    }
+                     
+                }
+           });
         }
 
         function updateAwards(shouldExitAfterwards, grant, grantType, saveflag?) {

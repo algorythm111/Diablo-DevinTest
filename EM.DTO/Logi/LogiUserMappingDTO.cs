@@ -8,8 +8,9 @@ namespace EM.DTO.Logi
     public class LogiUserMappingDto
     {
         public int UserId { get; set; }
-        public Guid LogiAccountId { get; set; }
-        public string LogiAccountName { get; set; }
+        public Guid DundasUserId { get; set; }
+        public string LogiUserName { get; set; }
+        public string ComposerUserId { get; set; }
         public int CompanyId { get; set; }
     }
 }

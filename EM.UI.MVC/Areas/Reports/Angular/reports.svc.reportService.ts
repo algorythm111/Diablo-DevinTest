@@ -55,6 +55,16 @@
         me.formFilterObj = initFormFilterObj();
 
         me.showParametersOnReports = false;
+
+        me.validationContext = {};
+        me.validationContext.persistTabErrors = false;
+        me.validationContext.activeForm = "CreateSource";
+        me.validationContext.sourceForm = true;
+
+        me.validationContext.isValid = function () {
+            return me.validationContext.sourceForm;
+        }
+
         var resetReport = function () {
             me.report = {};
             me.report.frequency = "";
@@ -306,32 +316,36 @@
             origData.forEach(function (item) {
                 // modify data here
                 //item.category = item.category + " > " + item.subCategory;
-                var freqIterator = 0;
-                item.frequencies.forEach(function (freq) {
-                    if (freqIterator === 0) {
-                        item.displayFrequency = freq.frequency;
-                    }
-                    if (freqIterator < 3 && freqIterator > 0) {
-                        item.displayFrequency = item.displayFrequency + ", " + freq.frequency;
-                    }
-                    if (freqIterator === 4) {
-                        item.displayFrequency = item.displayFrequency + "...";
-                    }
-                    freqIterator = freqIterator + 1;
-                });
-                var audIterator = 0;
-                item.audiences.forEach(function (aud) {
-                    if (audIterator === 0) {
-                        item.displayAudience = aud.audience;
-                    }
-                    if (audIterator < 3 && audIterator > 0) {
-                        item.displayAudience = item.displayAudience + ", " + aud.audience;
-                    }
-                    if (audIterator === 4) {
-                        item.displayAudience = item.displayAudience + "...";
-                    }
-                    audIterator = audIterator + 1;
-                });
+                if (item.frequencies != undefined) {
+                    var freqIterator = 0;
+                    item.frequencies.forEach(function (freq) {
+                        if (freqIterator === 0) {
+                            item.displayFrequency = freq.frequency;
+                        }
+                        if (freqIterator < 3 && freqIterator > 0) {
+                            item.displayFrequency = item.displayFrequency + ", " + freq.frequency;
+                        }
+                        if (freqIterator === 4) {
+                            item.displayFrequency = item.displayFrequency + "...";
+                        }
+                        freqIterator = freqIterator + 1;
+                    });
+                }
+                if (item.frequencies != undefined) {
+                    var audIterator = 0;
+                    item.audiences.forEach(function (aud) {
+                        if (audIterator === 0) {
+                            item.displayAudience = aud.audience;
+                        }
+                        if (audIterator < 3 && audIterator > 0) {
+                            item.displayAudience = item.displayAudience + ", " + aud.audience;
+                        }
+                        if (audIterator === 4) {
+                            item.displayAudience = item.displayAudience + "...";
+                        }
+                        audIterator = audIterator + 1;
+                    });
+                }
 
                 newData.push(item);
             });
@@ -995,25 +1009,47 @@
             };
         }
 
-        me.getCustomizeLogiReport = function () {
-            let getCustomizeLogiReport = me.gateway.getCustomizeLogiReport();
-            getCustomizeLogiReport.then(function (response) {
-            });
-            return getCustomizeLogiReport;
-        };
-
-        me.getGenerateLogiReport = function () {
-            let getGenerateLogiReport = me.gateway.getGenerateLogiReport();
-            getGenerateLogiReport.then(function (response) {
-            });
-            return getGenerateLogiReport;
+        me.getInfoForLogiReport = function () {
+            let getInfoForLogiReport = me.gateway.getInfoForLogiReport();
+            getInfoForLogiReport.then(
+                function (response) { }
+            );
+            return getInfoForLogiReport;
         };
 
         me.getAllLogiReports = function () {
             let getAllLogiReportPromise = me.gateway.getAllLogiReports();
-            getAllLogiReportPromise.then(function (response) {
-            });
+            getAllLogiReportPromise.then(
+                function (response) {
+                    console.log(response);
+                }
+            );
             return getAllLogiReportPromise;
+        };
+
+        me.getVddTrustedAccessToken = function () {
+            let getVddTrustedAccessTokenPromise = me.gateway.getVddTrustedAccessToken();
+
+            getVddTrustedAccessTokenPromise.then(function (response) {
+            });
+            return getVddTrustedAccessTokenPromise;
+        };
+
+        me.getLogiReportCatSubCat = function () {
+            let getLogiReportCatSubCatPromise = me.gateway.getLogiReportCatSubCat();
+            getLogiReportCatSubCatPromise.then(function (response) {
+                //console.log(response);
+            });
+            return getLogiReportCatSubCatPromise;
+        };
+
+        me.getLogiLogonSession = function () {
+            let getLogiLogonSessionPromise = me.gateway.getLogiLogonSession();
+            getLogiLogonSessionPromise.then(function (response) {
+                //console.log(response);
+                $localStorage["LogiLogonSession"] = response.data;
+            });
+            return getLogiLogonSessionPromise;
         };
     }
 

@@ -97,7 +97,7 @@ namespace admin.status {
 
         private getHeaderName(fileType: string): string {
             switch (fileType) {
-                case 'Transaction':
+                case 'Broker Transaction':
                 case 'Grant Acceptance Info':
                     return 'Grant Number';
                 case 'Participant Information Data - OS':

@@ -9,7 +9,16 @@ namespace EM.BusinessLogic.Interfaces.Logi
         /// Creates a logi account if not exist. Returns session id.
         /// </summary>
         /// <param name="account"></param>
-        /// <returns></returns>
         Task<LogiAPIResponseDTO<string>> AccountSession(LogiAccountDto account);
+        /// <summary>
+        /// Creates a logi account if not exist. Returns session token.
+        /// </summary>
+        /// <param name="account"></param>
+        Task<LogiAPIResponseDTO<string>> AccountSessionToken(LogiAccountDto account);
+        /// <summary>
+        /// Creates a logi account if not exist. Returns a data discovery trusted access token for the current user session.
+        /// </summary>
+        /// <returns>data discovery token</returns>
+        Task<LogiAPIResponseDTO<string>> DataDiscoveryToken(LogiAccountDto account);
     }
 }

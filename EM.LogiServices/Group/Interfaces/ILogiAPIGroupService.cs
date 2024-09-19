@@ -2,6 +2,7 @@
 using EM.DTO.Logi;
 using System;
 using System.Collections.Generic;
+using System.Net.Http;
 using System.Threading.Tasks;
 
 namespace EM.LogiServices.Group.Interfaces
@@ -12,11 +13,17 @@ namespace EM.LogiServices.Group.Interfaces
 
         Task<LogiAPIResponseDTO<string>> AddGroupMember(Guid groupId, LogiAddGroupMemberDTO groupData);
 
-        Task<LogiAPIResponseDTO<string>> DeleteGroup(string groupId);
+        Task<LogiAPIResponseDTO<HttpResponseMessage>> DeleteGroup(string groupId);
 
         Task<LogiAPIResponseDTO<string>> RemoveGroupMembers(string groupId, LogiModifyGroupOptionsDTO deleteOptions);
         Task<LogiAPIResponseDTO<List<List<LogiGetMemberInfoDto>>>> GetGroupMembersAsync(string groupId);
         Task<LogiAPIResponseDTO<LogiGroupDataPutDto>> UpdateGroup(LogiGroupDataPutDto groupData);
         Task<LogiAPIResponseDTO<string>> RemoveMemberFromGroups(string id, LogiModifyGroupOptionsDTO groupDetails);
+        /// <summary>
+        /// Gets the groups that the account/group is a member of.
+        /// </summary>
+        /// <param name="memberOfOptionsDto"></param>
+        /// <returns>LogiMemberOfDataDto</returns>
+        Task<LogiAPIResponseDTO<List<LogiMemberOfDataDto>>> GetMemberOf(LogiMemberOfOptionsDto memberOfOptionsDto);
     }
 }

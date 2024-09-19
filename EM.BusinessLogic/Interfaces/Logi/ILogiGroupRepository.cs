@@ -1,0 +1,33 @@
+﻿using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Logi;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+
+namespace EM.BusinessLogic.Interfaces.Logi
+{
+    /// <summary>
+    /// Expose the contract for working with log-group repository database operation.
+    /// </summary>
+    public interface ILogiGroupRepository
+    {
+        /// <summary>
+        /// Fetch all active & standard EM role(s) from database.
+        /// </summary>
+        /// <returns>IList<EmRoleResult></returns>
+        Task<IList<EmRoleResult>> GetAllActiveStandardRoleAsync();
+
+        /// <summary>
+        /// Fetch all logi group(s) which are already created.
+        /// </summary>
+        /// <returns>IList<LogiGroupResult></returns>
+        Task<IList<LogiGroupResult>> GetAllLogiGroupAsync();
+
+        /// <summary>
+        /// Persist logi group entity into database.
+        /// </summary>
+        /// <param name="logiGroups"></param>
+        /// <param name="userId"></param>
+        /// <returns>ISaveResult</returns>
+        Task<ISaveResult> SaveLogiGroupsAsync(IEnumerable<LogiGroupDbOperation> logiGroups, int userId);
+    }
+}

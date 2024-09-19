@@ -559,6 +559,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
         [Transaction(Web = true)]
         public ActionResult CustomReportBuilder()
         {
+            ViewBag.LogiVddEmbedScript = ConfigurationManager.AppSettings.Get("LogiBaseUrl") + "/discovery/embed/embed.js";
             return View("~/Areas/Reports/Views/CustomReportBuilder/Index.cshtml");
         }
 

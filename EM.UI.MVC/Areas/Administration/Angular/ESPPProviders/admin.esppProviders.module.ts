@@ -5,7 +5,6 @@
             "gateway",
             "ngResource",
             "ngAnimate",
-            "ngTouch",
             "treasure-overlay-spinner",
             "ui.router",
             "ui.bootstrap",

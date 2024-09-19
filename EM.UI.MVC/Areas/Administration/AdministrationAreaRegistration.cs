@@ -78,7 +78,8 @@ namespace EM.UI.MVC.Areas.Administration
                          .Include("~/Areas/Administration/Angular/ESPPProviders/admin.esppProviders.module.js")
                 .IncludeDirectory("~/Areas/Administration/Angular/ESPPProviders", "*.js", true)
                          .Include("~/Areas/Administration/Angular/FileManager/admin.fileManager.module.js")
-                .IncludeDirectory("~/Areas/Administration/Angular/FileManager", "*.js", true));
+                .IncludeDirectory("~/Areas/Administration/Angular/FileManager", "*.js", true)
+                        .Include("~/Areas/Settings/Angular/Utilities/GrantAttribute/settings.util.grantattribute.js"));
 
             // CSS needed for this area
             bundles.Add(new StyleBundle("~/Administration/css")

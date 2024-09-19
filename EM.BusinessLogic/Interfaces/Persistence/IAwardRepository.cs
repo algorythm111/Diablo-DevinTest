@@ -10,7 +10,7 @@ using EquityHolderOption = EM.BusinessLogic.Awards.EquityHolderOption;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
-    public interface IAwardRepository
+    public interface IAwardRepository : IFieldLevelRestrictionFilter
     {
         void VoidPendingGrants(int companyId, int equityHolderId, int userId); // used for terms
         void ForfeitOptions(int equityHolderId, DateTime terminationDate, int userId); // used for terms
@@ -20,9 +20,9 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         int GetExpiringOptionsCount(int companyId, DateTime searchStart, DateTime searchEnd);
         int GetVestingAwardsCount(int companyId, DateTime searchStart, DateTime searchEnd);
         List<IStockOption> GetAllStockOptions(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters, string sortColumn = "Id", bool sortDescending = false);
-        int CountAllOptions(int companyId, Dictionary<string, List<string>> filters);
+        int CountAllOptions(int userId, int companyId, Dictionary<string, List<string>> filters);
         List<IRestrictedAward> GetAllRestrictedAwards(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters, string sortColumn = "Id", bool sortDescending = false);
-        int CountAllRestrictedAwards(int companyId, Dictionary<string, List<string>> filters);
+        int CountAllRestrictedAwards(int userId, int companyId, Dictionary<string, List<string>> filters);
         List<IRestrictedAward> GetRestrictedAwards(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false);
         IRestrictedAward GetRestrictedAward(int companyId, int awardId);
         List<IPerformanceRestrictedAward> GetPerformanceRestrictedAwards(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false);
@@ -133,7 +133,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal GetMarketPrice(int planId, DateTime asOfDate, string priceType = "LASTKNOWNGOOD");
         decimal GetIsoGrantPrice(EquityHolder equityHolder, decimal grantPrice, decimal marketPrice);
 
-        List<IAward> AwardAndOptionsList(int companyId, int pageSize, int grantsLoaded, int awardsLoaded,
+        List<IAward> AwardAndOptionsList(int userId, int companyId, int pageSize, int grantsLoaded, int awardsLoaded,
             Dictionary<string, List<string>> filters, DateTime asOfDate, string sortColumn = "Id", bool sortDescending = false,
             bool loadAll = false);
 
