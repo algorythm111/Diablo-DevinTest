@@ -34,10 +34,10 @@
             </div>
             <hr>
             <div class="content">
-                <table class="table table-bordered" style="table-layout: fixed;">
+                <table class="table table-bordered">
                     <thead>
                         <tr class="row">
-                            <th scope="col" style="width: 50px;">#</th>
+                            <th scope="col" class="index">#</th>
                             <th scope="col" class="col-xs-4">Fields on File</th>
                             <th scope="col" class="col-xs-4">Mapping Field</th>
                             <th scope="col" class="col-xs-4">Additional Information</th>
@@ -45,7 +45,7 @@
                     </thead>
                     <tbody>
                         <tr class="row" ng-repeat="tableRow in ctrl.tableRows">
-                            <th  style="width: 50px;" scope="row">{{$index + 1}}</th>
+                            <th class="index" scope="row">{{$index + 1}}</th>
                             <td class="col-xs-4 field-name" title="{{tableRow.fieldName}}">{{tableRow.fieldName}}</td>
                             <td class="col-xs-4">
                                 <input type="text" name="field-map" id="field-map" ng-model="tableRow.selectedMappingField" ng-change="" placeholder="Select Mapping Field..."
@@ -73,8 +73,7 @@
                                             <label for="date-format">As Of Date</label>
                                         </div>
                                         <div class="col-xs-8 col-md-9">
-                                            <date-picker-input input-id="asOfDate" input-name="asOfDate" is-required="true"
-                                                               date-model="tableRow.asOfDate"></date-picker-input>
+                                            <date-picker-input input-id="asOfDate" input-name="asOfDate" date-model="tableRow.asOfDate"></date-picker-input>
                                         </div>
                                     </div>
                                 </div>

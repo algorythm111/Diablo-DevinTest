@@ -19,7 +19,7 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Gets the list of mapping fields for demographic import
         /// </summary>
-        /// <returns>List of historical items</returns>
+        /// <returns>List of Demographic Mapping Fields</returns>
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]

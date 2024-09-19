@@ -461,10 +461,12 @@
       <DependentUpon>styles.scss</DependentUpon>
     </Content>
     <Content Include="Areas\SessionProfile\Content\styles.css" />
+    <Content Include="Areas\Settings\Content\_demographic.scss" />
     <None Include="Areas\Settings\Content\retirementEligibility.scss" />
     <Content Include="Areas\Settings\Angular\Utilities\CustomImport\settings.util.customimport.tmpl.html" />
     <Content Include="Areas\Settings\Angular\Utilities\GrantAttribute\settings.util.grantattribute.tmpl.detail.html" />
     <Content Include="Areas\Settings\Angular\Utilities\GrantAttribute\settings.util.grantattribute.tmpl.list.html" />
+    <Content Include="Areas\Settings\Angular\Utilities\CustomImport\Demographic\settings.util.customimport.tmpl.demographic.html" />
     <Content Include="Areas\Settings\Content\styles.css">
       <DependentUpon>styles.scss</DependentUpon>
     </Content>
@@ -507,8 +509,12 @@
     </Content>
     <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.nextgenimpbrokerinterface.errormodal.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.retirementEligibility.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\CustomImport\Demographic\settings.util.customimport.svc.demographic.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\CustomImport\Demographic\settings.util.customimport.svc.demographic.gateway.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\CustomImport\Demographic\settings.util.customimport.types.demographic.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\CustomImport\settings.util.customimport.types.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\CustomImport\settings.util.customimport.ctrl.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\CustomImport\Demographic\settings.util.customimport.ctrl.demographic.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.ctrl.ruleDetail.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.svc.Service.ts" />

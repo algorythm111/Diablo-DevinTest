@@ -54,6 +54,14 @@
 
     .content {
         margin-bottom: 15px;
+
+        .table {
+            table-layout: fixed;
+
+            .index {
+                width: 50px;
+            }
+        }
     }
 
     .additional-information-cell {
