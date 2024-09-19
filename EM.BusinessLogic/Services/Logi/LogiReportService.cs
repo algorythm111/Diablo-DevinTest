@@ -38,7 +38,7 @@ namespace EM.BusinessLogic.Services.Logi
         /// <returns>bool</returns>
         public async Task<LogiAPIResponseDTO<bool>> AssignRolePrivileges()
         {
-            var roleReports = await _logiReportRepository.GetGlobalRoleReportsAsync();
+            var roleReports = await _logiReportRepository.GetSystemGeneratedRoleReportsAsync();
             return await AssignReportRolePrivileges(roleReports);
         }
 

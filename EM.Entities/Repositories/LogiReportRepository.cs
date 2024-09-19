@@ -215,15 +215,15 @@ namespace EM.Entities.Repositories
             return logiReports.OrderBy(x => x.Name).ToList();
         }
 
-        /// <inheritdoc cref="ILogiGroupRepository.GetRoleReportsAsync"/>
+        /// <inheritdoc cref="ILogiReportRepository.GetSystemGeneratedRoleReportsAsync"/>
         [Transaction]
-        public async Task<IList<LogiRoleReportResult>> GetGlobalRoleReportsAsync()
+        public async Task<IList<LogiRoleReportResult>> GetSystemGeneratedRoleReportsAsync()
         {
             var roleReports = await context.LOGI_EMS_REPORT_COMPANY
-                .Join(context.LOGI_EMS_REPORT, el => el.REPORTID, vt => vt.REPORTID, (el, vt) => new
+                .Join(context.LOGI_EMS_REPORT, role_report => role_report.REPORTID, report => report.REPORTID, (role_report, report) => new
                 {
-                    ROLE_REPORT = el,
-                    REPORT = vt
+                    ROLE_REPORT = role_report,
+                    REPORT = report
                 })
                 .Where(c => c.ROLE_REPORT.COMPANYID == 0 && c.ROLE_REPORT.USERID == 0 
                        && c.REPORT.ISYSTEMGENERATED == "Y")

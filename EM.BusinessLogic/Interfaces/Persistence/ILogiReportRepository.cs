@@ -44,9 +44,9 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<ReportCategory> GetLogiReportCatSubCat();
 
         /// <summary>
-        /// Fetch all global Role reports.
+        /// Fetch all system generated Role reports.
         /// </summary>
         /// <returns>IList<LogiRoleResultResult></returns>
-        Task<IList<LogiRoleReportResult>> GetGlobalRoleReportsAsync();
+        Task<IList<LogiRoleReportResult>> GetSystemGeneratedRoleReportsAsync();
     }
 }

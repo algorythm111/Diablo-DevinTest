@@ -33,7 +33,7 @@ namespace EM.BusinessLogic.Interfaces.Logi
         /// Fetch Groups wrt Role
         /// </summary>
         /// <param name="roleId"></param>
-        /// <returns></returns>
+        /// <returns>IList<LogiRoleGroupResult></returns>
         Task<IList<LogiRoleGroupResult>> GetRoleLogiGroups(decimal roleId);
     }
 }
