@@ -94,6 +94,7 @@ using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using EM.Entities.BatchStatus;
 using EM.Entities.BatchStatus.Configurations;
+using EM.Entities.Reports.Logi;
 
 [assembly: InternalsVisibleTo("EM.Tests")]
 [assembly: InternalsVisibleTo("Newtonsoft.Json")]
@@ -913,6 +914,17 @@ namespace EM.Entities
         #region Investor View
 
         public DbSet<INV_FIRM_COMPANY_LINK> INV_FIRM_COMPANY_LINKS { get; set; }
+        #endregion
+
+        #region Logi
+        public DbSet<LOGI_EMS_REPORT> LOGI_EMS_REPORT { get; set; }
+        public DbSet<LOGI_EMS_REPORT_COMPANY_MAP> LOGI_EMS_REPORT_COMPANY_MAP { get; set; }
+        public DbSet<LOGI_EMS_REPORT_CAT_SUBCAT_MAP> LOGI_EMS_REPORT_CAT_SUBCAT_MAP { get; set; }
+        public DbSet<LOGI_EMS_REPORT_COMPANY> LOGI_EMS_REPORT_COMPANY { get; set; }
+        public DbSet<LOGI_REPORT_EMS_USER_PREFERENCE> LOGI_REPORT_EMS_USER_PREFERENCE { get; set; }
+        public DbSet<LOGI_EMS_REPORT_CATEGORY> LOGI_EMS_REPORT_CATEGORY { get; set; }
+        public DbSet<LOGI_EMS_REPORT_SUBCATEGORY> LOGI_EMS_REPORT_SUBCATEGORY { get; set; }
+
         #endregion
 
 

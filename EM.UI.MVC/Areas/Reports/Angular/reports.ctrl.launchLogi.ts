@@ -2,40 +2,34 @@
 
     angular.module("reports").controller("launchLogiReportController", ctrlFn);
 
-    ctrlFn.$inject = ["reportSvc", "$scope", "uiAlertsService"];
-    function ctrlFn(reportSvc, $scope, uiAlertsService) {
+    ctrlFn.$inject = ["reportSvc", "$scope", "uiAlertsService", "$localStorage"];
+    function ctrlFn(reportSvc, $scope, uiAlertsService, $localStorage) {
         let ctrl = this;
         ctrl.reportService = reportSvc;
 
         let pathArray = window.location.pathname.split("/");
-        let reportId = pathArray.pop();
+        let logiReportId = pathArray.pop();
 
         reportSvc.isInitialized.initialized = false;
-        let promise = reportSvc.getGenerateLogiReport(reportId);
+        let promise = reportSvc.getInfoForLogiReport();
         promise.then(function (response) {
             reportSvc.isInitialized.initialized = true;
-            listenLogiReport(response.logonToken, response.companyId, reportId, response.logiBaseUrl);
+            listenLogiReport(logiReportId, response.logiBaseUrl);
         });
         promise.catch(function (error) {
             if (angular.isDefined(error.data)) {
-                uiAlertsService.danger(error); 
+                uiAlertsService.danger(error);
             }
         });
-        
-        document.addEventListener("DOMContentLoaded", function (event) { });
-        function listenLogiReport(dundasLogonToken, companyId, logiReportId, logiBaseUrl) {
-            let parmaters = [];
-            if (isNullAndUndefined(companyId) == "N") {
-                parmaters.push(new dundas.embed.ParameterValue("CompanyId", companyId));
-            }
 
+        document.addEventListener("DOMContentLoaded", function (event) { });
+        function listenLogiReport(logiReportId, logiBaseUrl) {
             let embedOptions = {
                 dundasBIUrl: logiBaseUrl + "/managed",
                 controllerType: dundas.embed.ControllerType.DASHBOARD,
                 fileSystemId: logiReportId,
-                logonTokenId: dundasLogonToken,
+                sessionToken: $localStorage["LogiLogonSession"],
                 viewOptions: dundas.embed.ViewOptions.VIEW_ONLY,
-                parameterValues: parmaters,
                 otherUrlParameterOptions: [new dundas.embed.UrlParameterOption("e", "false"),
                 new dundas.embed.UrlParameterOption("vo", "viewonly")],
             };

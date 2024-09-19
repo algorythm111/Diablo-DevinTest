@@ -2,8 +2,8 @@
 
     angular.module('reports').controller('reportGenerateController', ctrlFn);
 
-    ctrlFn.$inject = ["reportSvc", "reportGatewaySvc", "$window", "profileState", "roleEnum", "uiGridConstants"];
-    function ctrlFn(reportSvc, reportGatewaySvc, $window, profileState, roleEnum, uiGridConstants) {
+    ctrlFn.$inject = ["reportSvc", "reportGatewaySvc", "$window", "profileState", "uiGridConstants", "$localStorage"];
+    function ctrlFn(reportSvc, reportGatewaySvc, $window, profileState, uiGridConstants, $localStorage) {
         let vm = this;
 
         currentContext.set("REPORTS");
@@ -36,20 +36,20 @@
                     "<div ng-click=\"grid.appScope.detailClick(row, $event)\" class='report-text-down-5'>{{row.entity.subCategory}}</div>"
             },
             {
-                field: "reportCode",
-                displayName: "REPORT CODE",
+                field: "reportId",
+                displayName: "REPORT ID",
                 visible: false,
                 minWidth: 50,
                 cellTemplate:
-                    "<div ng-click=\"grid.appScope.detailClick(row, $event)\" class='report-text-down-5'>{{row.entity.reportCode}}</div>"
+                    "<div ng-click=\"grid.appScope.detailClick(row, $event)\" class='report-text-down-5'>{{row.entity.reportId}}</div>"
             },
             {
-                field: "title",
+                field: "name",
                 displayName: "REPORT TITLE",
                 visible: true,
                 minWidth: 400,
                 cellTemplate:
-                    "<div ng-click=\"grid.appScope.detailClick(row, $event)\" class='report-title-ellipsis report-text-down-5'>{{row.entity.title}}</div>"
+                    "<div ng-click=\"grid.appScope.detailClick(row, $event)\" class='report-title-ellipsis report-text-down-5'>{{row.entity.name}}</div>"
             },
             {
                 field: "isCustomizable",
@@ -103,17 +103,18 @@
             },
             favoriteClick: function (item) {
                 item.isFavorite = !item.isFavorite;
-                let promise = vm.gateway.updateFavorite(item);
+                vm.gateway.updateLogiFavorite(item);
             },
             showQuickLook: function (item) {
                 //This code needs to be updated once NextGen documentation is ready for Quick Look.
             }
         }
 
+        //Getting Logi Symphony Session Info
+        vm.reportService.getLogiLogonSession();
         // Data load
-        let dataPromise = reportGatewaySvc.getAllLogiReports();
+        let dataPromise = vm.reportService.getAllLogiReports();
         vm.datasourcePromise = dataPromise;
-
     }
 
 })();

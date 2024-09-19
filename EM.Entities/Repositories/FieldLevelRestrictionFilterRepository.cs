@@ -3,11 +3,13 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Users;
 using EM.Entities.Enums;
+using EM.Entities.Equityholders;
 using EM.Entities.FieldLevelRestriction;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using LinqKit;
 using NewRelic.Api.Agent;
+using Newtonsoft.Json.Linq;
 using Serilog;
 using Syncfusion.DocIO.DLS;
 using System;
@@ -15,6 +17,7 @@ using System.Collections.Generic;
 using System.Data.Entity;
 using System.Diagnostics;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
@@ -29,24 +32,22 @@ namespace EM.Entities.Repositories
         [Transaction]
         public ParentAttributeCategory GetAttributeCategory(int companyId)
         {
-
             ParentAttributeCategory parentattrCategory = new ParentAttributeCategory();
 
-
             decimal decCompanyId = Convert.ToDecimal(companyId);
-            var lstFilters = context.EMS_EQUITYHOLDER_FILTERS.Where(x => x.COMPANYID == companyId && x.ISDELETED=="N").Select(x => new FieldLevelFilters { FilterId = x.ID, FilterName = x.FILTERNAME }).OrderBy(f => f.FilterName).ToList();
+            var lstFilters = context.EMS_EQUITYHOLDER_FILTERS.Where(x => x.COMPANYID == companyId && x.ISDELETED == "N").Select(x => new FieldLevelFilters { FilterId = x.ID, FilterName = x.FILTERNAME }).OrderBy(f => f.FilterName).ToList();
 
             var filterIds = lstFilters.Select(f => f.FilterId).ToList();
 
             var lstAttributeCategory = context.EMS_EQUITYHOLDER_ATTRIBUTE
                 .Where(a => a.COMPANYID == decCompanyId && a.SECURITYMATRIXENABLED.ToUpper().Equals("Y") && a.DISABLE.ToUpper().Equals("N"))
                 .Select(a => new PartciapantAttributeCategory
-            {
-                AttributeCategoryId = a.ID,
-                AttributeCategoryName = a.ATTRIBUTENAME,
-                AttributeFilterIds = context.EMS_EQUITYHOLDER_FILTER_ATTRIBUTE_VALUES.Where(f => f.EQUITYHOLDERATTRIBUTEID == a.ID && filterIds.Contains(f.FILTERID)).Select(f => f.FILTERID).Distinct().ToList()
-            }).ToList();
-            var lststaticAttributeCategory = context.EMS_EQUITYHOLDER_FILTER_FIELDS.Select(a => new StatictAttributeCategory
+                {
+                    AttributeCategoryId = a.ID,
+                    AttributeCategoryName = a.ATTRIBUTENAME,
+                    AttributeFilterIds = context.EMS_EQUITYHOLDER_FILTER_ATTRIBUTE_VALUES.Where(f => f.EQUITYHOLDERATTRIBUTEID == a.ID && filterIds.Contains(f.FILTERID)).Select(f => f.FILTERID).Distinct().ToList()
+                }).ToList();
+            var lststaticAttributeCategory = context.EMS_EQUITYHOLDER_FILTER_FIELDS.Where(x => x.ISDELETED == "N").Select(a => new StatictAttributeCategory
             {
                 Id = a.ID,
                 FieldName = a.FIELDNAME,
@@ -64,7 +65,7 @@ namespace EM.Entities.Repositories
         {
 
 
-            var lstParticipantAttributeValue = context.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING.Where(x => x.EQUITYHOLDERATTRIBUTEID == attributeId && x.COMPANYID == companyId).Distinct(x=>x.EQUITYHOLDERATTRIBUTEVALUE).Select(x => new { x.EQUITYHOLDERATTRIBUTEID, x.EQUITYHOLDERATTRIBUTEVALUE }).ToList();
+            var lstParticipantAttributeValue = context.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING.Where(x => x.EQUITYHOLDERATTRIBUTEID == attributeId && x.COMPANYID == companyId).Distinct(x => x.EQUITYHOLDERATTRIBUTEVALUE).Select(x => new { x.EQUITYHOLDERATTRIBUTEID, x.EQUITYHOLDERATTRIBUTEVALUE }).ToList();
             var lstParticipantFieldAttributeValue = context.EMS_EQUITYHOLDER_FILTER_ATTRIBUTE_VALUES.Where(x => x.EQUITYHOLDERATTRIBUTEID == attributeId && x.FILTERID == filterId).Select(x => new { x.EQUITYHOLDERATTRIBUTEID, x.EQUITYHOLDERATTRIBUTEVALUE }).ToList();
 
             var matchedItems = (from item1 in lstParticipantAttributeValue
@@ -85,7 +86,7 @@ namespace EM.Entities.Repositories
         public IList<StaticAttributeValues> GetStaticAttributeValues(int companyId, int fieldId, decimal filterId)
         {
             var fieldValues = context.EMS_EQUITYHOLDER_FILTER_FIELD_VALUES.Where(x => x.FILTERID == filterId).ToList();
-            var sourceId = context.EMS_EQUITYHOLDER_FILTER_FIELDS.Where(x => x.ID == fieldId).Select(x => x.FIELDSOURCEID).FirstOrDefault();
+            var sourceId = context.EMS_EQUITYHOLDER_FILTER_FIELDS.Where(x => x.ID == fieldId && x.ISDELETED == "N").Select(x => x.FIELDSOURCEID).FirstOrDefault();
             IList<StaticAttributeValues> entityValues = null;
 
             if (sourceId == -1)
@@ -432,10 +433,115 @@ namespace EM.Entities.Repositories
         public async Task<IList<string>> GetFilterValuesByParticipantAttributeId(decimal ParticipantAttributeId)
         {
             var filtersValue = await context.EMS_EQUITYHOLDER_FILTER_ATTRIBUTE_VALUES.AsExpandable()
-                .Where(x=>x.EQUITYHOLDERATTRIBUTEID == ParticipantAttributeId && x.EMS_EQUITYHOLDER_FILTERS.ISDELETED.ToUpper().Equals("N"))
-                .Select(x=>x.EMS_EQUITYHOLDER_FILTERS.FILTERNAME)
+                .Where(x => x.EQUITYHOLDERATTRIBUTEID == ParticipantAttributeId && x.EMS_EQUITYHOLDER_FILTERS.ISDELETED.ToUpper().Equals("N"))
+                .Select(x => x.EMS_EQUITYHOLDER_FILTERS.FILTERNAME)
                 .ToListAsync();
             return filtersValue;
+        }
+
+        public Expression<Func<T, bool>> GetFilterPredicate<T>(long userId, long companyId) where T : class
+        {
+            if (typeof(T) != typeof(EMS_EQUITYHOLDER))
+            {
+                throw new Exception("Error");
+            }
+
+            var predicate = PredicateBuilder.True<EMS_EQUITYHOLDER>();
+
+            var filter = context.EMS_EQUITYHOLDER_FILTERS
+                .Include(x => x.EMS_EQUITYHOLDER_FILTER_ATTRIBUTE_VALUES)
+                .Include(x => x.EMS_EQUITYHOLDER_FILTER_FIELD_VALUES)
+                .FirstOrDefault(x =>
+                    x.COMPANYID == companyId &&
+                    x.ISDELETED.ToUpper().Equals("N") &&
+                    x.EMS_EQUITYHOLDER_FILTER_USER_MAPPINGS.Any(y => y.USERID == userId)
+                    );
+
+            if (filter is null)
+            {
+                return (Expression<Func<T, bool>>)(object)predicate;
+            }
+
+            if (filter.EMS_EQUITYHOLDER_FILTER_ATTRIBUTE_VALUES != null && filter.EMS_EQUITYHOLDER_FILTER_ATTRIBUTE_VALUES.Count > 0)
+            {
+                var equityholderAttributes = filter.EMS_EQUITYHOLDER_FILTER_ATTRIBUTE_VALUES
+                    .GroupBy(x => x.EQUITYHOLDERATTRIBUTEID)
+                    .Select(g => new
+                    {
+                        Key = g.Key,
+                        Value = g.Select(v => v.EQUITYHOLDERATTRIBUTEVALUE).ToList()
+                    });
+
+                foreach (var attr in equityholderAttributes)
+                {
+                    predicate = predicate.And(x => x.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPINGS
+                    .Any(y => y.EQUITYHOLDERATTRIBUTEID == attr.Key && attr.Value.Any(z => z.Equals(y.EQUITYHOLDERATTRIBUTEVALUE, StringComparison.InvariantCultureIgnoreCase))));
+                }
+            }
+
+            if (filter.EMS_EQUITYHOLDER_FILTER_FIELD_VALUES != null && filter.EMS_EQUITYHOLDER_FILTER_FIELD_VALUES.Count > 0)
+            {
+                var staticFields = context.EMS_EQUITYHOLDER_FILTER_FIELDS
+                    .Where(x => x.ISDELETED == "N")
+                    .Select(x => new { ID = x.ID, FIELDTYPE = x.FIELDTYPE, FIELDSOURCEID = x.FIELDSOURCEID, FIELDNAME = x.FIELDNAME }).ToList();
+
+                var staticFieldValues = filter.EMS_EQUITYHOLDER_FILTER_FIELD_VALUES
+                    .GroupBy(x => x.FIELDID)
+                    .Select(g => new
+                    {
+                        Key = g.Key,
+                        Value = g.Select(v => v.FIELDVALUEID).ToList(),
+                        Field = staticFields.First(x => x.ID == g.Key)
+                    });
+
+                var countries = context.BS__LOOKUP_VALUES.Where(a => a.LOOKUPCATEGORYID == 6 && a.COMPANYID == companyId)
+                    .Select(a => new { Key = (long)a.LOOKUPID, Value = a.VALUE }).ToList();
+
+                foreach (var fieldValue in staticFieldValues)
+                {
+                    var field = staticFields.FirstOrDefault(x => x.ID == fieldValue.Key && x.FIELDSOURCEID == 6);
+                    if (field is null)
+                    {
+                        switch (fieldValue.Field.FIELDTYPE)
+                        {
+                            case "LKU":
+                                predicate = predicate.And(x => x.EMS_EQUITYHOLDER_LOOKUP_CATEG
+                                .Any(y => y.LOOKUPCATEGORYID == fieldValue.Field.FIELDSOURCEID && fieldValue.Value.Any(z => z == y.LOOKUPID)));
+                                break;
+                            case "TCE":
+                                predicate = predicate.And(x => x.EMS_EQUITYHOLDER_TAX_ENTITY
+                                .Any(y => fieldValue.Value.Any(z => z == y.TAXENTITYID)));
+                                break;
+                        }
+                    }
+                    else
+                    {
+                        var selectCountries = countries.Where(c => fieldValue.Value.Exists(v => v == c.Key)).Select(x => x.Value);
+
+                        switch (field.FIELDNAME)
+                        {
+                            case "Home Country":
+                                predicate = predicate.And(e => e.EMS_EQUITYHOLDER_DATA
+                                .Any(data => fieldValue.Value.Any(v => v == data.HOMECOUNTRYLOOKUPID)));
+                                break;
+                            case "Host Country":
+                                predicate = predicate.And(e => e.EMS_EQUITYHOLDER_DATA
+                                .Any(data => fieldValue.Value.Any(v => v == data.HOSTCOUNTRYLOOKUPID)));
+                                break;
+                            case "Work":
+                                predicate = predicate.And(e => e.EMS_EQUITYHOLDER_LOCATION
+                                .Any(loc => selectCountries.Any(c => c == loc.COUNTRYCODE) && loc.LOCATIONTYPECODE == "W"));
+                                break;
+                            case "Residence":
+                                predicate = predicate.And(e => e.EMS_EQUITYHOLDER_LOCATION
+                                .Any(loc => selectCountries.Any(c => c == loc.COUNTRYCODE) && loc.LOCATIONTYPECODE == "R"));
+                                break;
+                        }
+                    }
+                }
+            }
+
+            return (Expression<Func<T, bool>>)(object)predicate;
         }
     }
 }

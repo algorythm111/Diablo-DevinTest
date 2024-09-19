@@ -14,7 +14,8 @@ namespace EM.LogiServices.Account.Services
     {
         private const string LOGI_ACCOUNT_ROUTE = "Account/";
         private const string LOGI_ACCOUNT_NAME_ROUTE = LOGI_ACCOUNT_ROUTE + "Name/";
-        private ILogiAPICallHelper _logiAPICallHelper;
+        private const string LOGI_ACCOUNT_UPDATE_CUSTOM_ATTRIBUTE_ROUTE = LOGI_ACCOUNT_ROUTE + "UpdateCustomAttributesForAccount/";
+        private readonly ILogiAPICallHelper _logiAPICallHelper;
 
         public LogiApiAccountService(ILogiAPICallHelper logiAPICallHelper)
         {
@@ -41,7 +42,7 @@ namespace EM.LogiServices.Account.Services
                 SeatKind = LogiSeatKindDTO.PowerUser,
                 Password = Membership.GeneratePassword(25, 10),
                 DisplayName = userDetail.DisplayName,
-                EmailAddress=userDetail.EmailAddress,
+                EmailAddress = userDetail.EmailAddress,
                 CustomAttributes = customAttributes
             };
             var response = await _logiAPICallHelper.PostAsync<LogiAccountDataDTO, LogiAccountDataDTO>(accountData, LOGI_ACCOUNT_ROUTE, headers);
@@ -109,6 +110,75 @@ namespace EM.LogiServices.Account.Services
 
             return response;
         }
+        /// <summary>
+        /// Update Custom Attribute for User
+        /// </summary>
+        /// <param name="logiAccountId"></param>
+        /// <param name="companyId"></param>
+        /// <param name="userId"></param>
+        /// <param name="showParametersOnReports"></param>
+        /// <returns>Boolean</returns>
+        public async Task<bool> UpdateCustomAttribute(Guid logiAccountId, int companyId, int userId, int showParametersOnReports)
+        {
+            var adminHeader = await GetAdminHeader();
+            if (adminHeader != null)
+            {
+                var customAtrributes = await _logiAPICallHelper.GetAsync<List<LogiCustomAttributeDTO>>(LogiConstants.LOGI_CUSTOM_ATTRIBUTE_ROUTE, adminHeader);
+                if (!customAtrributes.IsSuccess)
+                    return false;
+                var companyCustomAttribute = customAtrributes.Result.FirstOrDefault(x => x.Value.Name == LogiConstants.CUSTOM_ATTRIBUTE_COMPANY_ID);
+                var showParamsOnReportsCustomAttribute = customAtrributes.Result.FirstOrDefault(x => x.Value.Name == LogiConstants.CUSTOM_ATTRIBUTE_SHOWPARAMETERSONREPORT);
+                var userIdCustomAttribute = customAtrributes.Result.FirstOrDefault(x => x.Value.Name == LogiConstants.CUSTOM_ATTRIBUTE_USER_ID);
+                var customAtrributeList = new List<CustomAttributeData>(){ 
+                    new CustomAttributeData
+                    {
+                        Key = companyCustomAttribute?.Key,
+                        Value = new Value
+                        {
+                            AttributeId = companyCustomAttribute?.Key,
+                            SingleValue = companyId.ToString(),
+                            Values = new List<string>() { companyId.ToString() }
+                        }
+                    },
+                    new CustomAttributeData
+                    {
+                        Key = showParamsOnReportsCustomAttribute?.Key,
+                        Value = new Value
+                        {
+                            AttributeId = showParamsOnReportsCustomAttribute?.Key,
+                            SingleValue = showParametersOnReports.ToString(),
+                            Values = new List<string>() { showParametersOnReports.ToString() }
+                        }
+                    },
+                    new CustomAttributeData
+                    {
+                        Key = userIdCustomAttribute?.Key,
+                        Value = new Value
+                        {
+                            AttributeId = userIdCustomAttribute?.Key,
+                            SingleValue = userId.ToString(),
+                            Values = new List<string>() { userId.ToString() }
+                        }
+                    }
+                };
+                
+                var updateCustomAttribute = await _logiAPICallHelper.PostAsync<List<CustomAttributeData>, LogiAccountDataDTO>(customAtrributeList, LOGI_ACCOUNT_UPDATE_CUSTOM_ATTRIBUTE_ROUTE + logiAccountId, adminHeader);
+                if (updateCustomAttribute.IsSuccess)
+                    return true;
+            }
+            return false;
+        }
 
+        private async Task<Dictionary<string, IEnumerable<string>>> GetAdminHeader()
+        {
+            var adminCreds = _logiAPICallHelper.GetLogiAdminCreds();
+            if (!string.IsNullOrWhiteSpace(adminCreds.userName) && !string.IsNullOrWhiteSpace(adminCreds.password))
+            {
+                var token = await _logiAPICallHelper.GetAdminLoginToken(adminCreds.userName, adminCreds.password);
+                var headers = _logiAPICallHelper.GetAuthHeader(token);
+                return headers;
+            }
+            return null;
+        }
     }
 }

@@ -13,7 +13,9 @@
     @RenderSection("AddHeadScripts", required: false)
 }
 @section AddScripts {
+    @Scripts.Render("~/bundles/angularLibrariesCommon")
     @Scripts.Render("~/bundles/angularLibraries")
+    @Scripts.Render("~/bundles/appCommon")
     @Scripts.Render("~/bundles/app")
     @Scripts.Render("~/bundles/js/contivio")
     @Scripts.Render("~/bundles/js/pendo")

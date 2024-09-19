@@ -439,6 +439,9 @@
     <Content Include="Areas\Administration\Angular\Status\admin.status.modal.nextgenexpbrokererrordetail.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\mergeFieldHelp.modal.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\runOptions.modal.tmpl.html" />
+    <TypeScriptCompile Include="Areas\Reports\Angular\LogiReportBuilder\reports.logi.builder.ctrl.ts" />
+    <TypeScriptCompile Include="Areas\Reports\Angular\LogiReportBuilder\reports.logi.CreateReport.ctrl.ts" />
+    <TypeScriptCompile Include="Areas\Reports\Angular\LogiReportBuilder\reports.logi.routes.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.brokerinterface.nextgenenabledisablefile.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\PeriodEndClose\settings.accounting.ctrl.periodendclose.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\ApplyRestrictions\settings.restrictions.ctrl.apply-restrictions.ts" />
@@ -448,6 +451,8 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\Masking\settings.restrictions.ctrl.masking.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\Masking\settings.restrictions.svc.maskingGateway.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\Masking\settings.restrictions.svc.maskingService.ts" />
+    <Content Include="Areas\Reports\Angular\LogiReportBuilder\reports.logi.CreateReport.html" />
+    <Content Include="Areas\Reports\Angular\LogiReportBuilder\reports.logi.CreateSource.html" />
     <Content Include="Areas\Settings\Angular\Accounting\PeriodEndClose\settings.accounting.tmpl.periodendclose.html" />
     <Content Include="Areas\Settings\Angular\Restrictions\ApplyRestrictions\settings.restrictions.tmpl.apply-restrictions.html" />
     <Content Include="Areas\Settings\Angular\Restrictions\ReportRestriction\settings.restrictions.tmpl.reportRestriction.html" />
@@ -494,7 +499,7 @@
     <Content Include="Views\Angular\Index.cshtml" />
     <Content Include="Views\Angular\_Layout.cshtml" />
     <TypeScriptCompile Include="Areas\Reports\Angular\GenerateReport\reports.ctrl.generate.ts" />
-    <TypeScriptCompile Include="Areas\Reports\Angular\LogiReportBuilder\reports.logi.builder.ctrl.ts" />
+    <TypeScriptCompile Include="Areas\Reports\Angular\LogiReportBuilder\reports.logi.CreateSource.ctrl.ts" />
     <Content Include="Content\Styles\angular-ui-grid\index.css">
       <DependentUpon>index.less</DependentUpon>
     </Content>

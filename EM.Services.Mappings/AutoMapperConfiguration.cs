@@ -584,6 +584,8 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToReportPoolingResultDTOProfile());
                 config.AddProfile(new ToInteractiveReportDTOProfile());
                 config.AddProfile(new ToInteractiveReportResultDTOProfile());
+                config.AddProfile(new ToLogiReportDTOProfile());
+                config.AddProfile(new ToReportCategoryDTOProfile());
 
                 // Report Restriction
                 config.AddProfile(new ToReportRestrictonEntitiesDTOProfile());
@@ -938,6 +940,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromBatchScheduleEventDTOProfile());
                 config.AddProfile(new FromScheduleBatchOptionsDTOProfile());
                 config.AddProfile(new FromFormReportFilterDTOProfile());
+                config.AddProfile(new FromLogiReportDTOProfile());
 
                 // Report Restriction
                 config.AddProfile(new FromReportRestrictionCreateDTOProfile());

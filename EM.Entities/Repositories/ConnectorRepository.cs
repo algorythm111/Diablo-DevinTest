@@ -2152,8 +2152,9 @@ namespace EM.Entities.Repositories
                 new OracleDataAdapter(cmd).Fill(UDBIDataTable);
             }
 
-            foreach (DataRow row in UDBIDataTable.Rows)
+            if (UDBIDataTable.Rows != null && UDBIDataTable.Rows.Count > 0)
             {
+                DataRow row = UDBIDataTable.Rows[0];
                 profile.UDBIDescription = row.Field<string>("DESCRIPTION");
                 profile.ReleaseStartDate = row.Field<string>("STARTDATE");
                 profile.ReleaseEndDate = row.Field<string>("ENDDATE");
@@ -2162,7 +2163,6 @@ namespace EM.Entities.Repositories
                 profile.ApprovedBy = row.Field<string>("APPROVEDBY");
                 profile.ApprovedFlag = row.Field<string>("APPROVED");
                 profile.LastRunDate = row.Field<string>("LASTRUN");
-                break;
             }
 
             return profile;

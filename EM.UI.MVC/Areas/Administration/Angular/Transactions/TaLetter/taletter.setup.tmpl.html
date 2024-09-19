@@ -84,7 +84,7 @@
                             <div class="top-buffer25 bottom-buffer-lg">
                                 <label for="addNewBtn" class="btn btn-primary btn-big px-3rem py-1rem" ng-disabled="ctrl.maxFiles">
                                     Upload Template
-                                    <input class="hidden" accept="{{ctrl.acceptAttr}}" id="addNewBtn" name="addNewBtn" type="file" onclick="this.value=null;" ng-file-model="ctrl.newFiles" emit-message="fileUploaded" multiple />
+                                    <input class="hidden" accept="{{ctrl.acceptAttr}}" id="addNewBtn" name="addNewBtn" type="file" onclick="this.value=null;" ng-file-model="ctrl.newFiles" emit-message="fileUploaded" multiple ng-disabled="ctrl.maxFiles" />
                                 </label>
                                 <button class="btn btn-secondary btn-big left-buffer-lg" ng-click="ctrl.createTemplate()" ng-disabled="ctrl.maxFiles">Create Template</button>
                             </div>

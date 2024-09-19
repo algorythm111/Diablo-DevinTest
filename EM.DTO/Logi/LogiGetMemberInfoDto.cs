@@ -8,5 +8,6 @@ namespace EM.DTO.Logi
         public Guid Id { get; set; }
         public string Name { get; set; }
         public bool IsGlobal { get; set; }
+        public LogiGroupKindDTO? GroupKind { get; set; }
     }
 }

@@ -8,7 +8,9 @@ namespace EM.LogiServices.Account.Services
 {
     public class LogiApiSessionService : ILogiApiSessionService
     {
-        private ILogiAPICallHelper _logiAPICallHelper;
+        private readonly ILogiAPICallHelper _logiAPICallHelper;
+        private const string LOGI_GET_SESSIONTOKEN = "LogOn/GetSessionToken/";
+        private const string LOGI_GET_DATADISCOVERYTOKEN = "Session/DataDiscoveryToken/";
 
         public LogiApiSessionService(ILogiAPICallHelper logiAPICallHelper)
         {
@@ -55,6 +57,30 @@ namespace EM.LogiServices.Account.Services
             var password = adminCreds.password;
             var adminSession = await _logiAPICallHelper.GetAdminLoginToken(userame, password);
             return adminSession;
+        }
+
+        /// <summary>
+        ///  Creates a logi account if not exist. Returns session token.
+        /// </summary>
+        /// <param name="sessionId"></param>
+        /// <returns>session token</returns>
+        public async Task<LogiAPIResponseDTO<string>> GetSessionToken(LogiSessionTokenOptionsDto sessionTokenOption)
+        {
+            var headers = _logiAPICallHelper.GetAuthHeader(sessionTokenOption.SessionId);
+            var response = await _logiAPICallHelper.PostAsync<LogiSessionTokenOptionsDto, string>(sessionTokenOption, LOGI_GET_SESSIONTOKEN, headers);
+            return response;
+        }
+
+        /// <summary>
+        ///  Gets a data discovery token.
+        /// </summary>
+        /// <param name="sessionId"></param>
+        /// <returns>data discovery token</returns>
+        public async Task<LogiAPIResponseDTO<string>> GetDataDiscoveryToken(string sessionId)
+        {
+            var headers = _logiAPICallHelper.GetAuthHeader(sessionId);
+            var response = await _logiAPICallHelper.GetAsync<string>(LOGI_GET_DATADISCOVERYTOKEN, headers);
+            return response;
         }
     }
 }

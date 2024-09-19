@@ -336,6 +336,7 @@
     <Compile Include="FromDTO\Reports\FromScheduleBatchOptionsDTOProfile.cs" />
     <Compile Include="FromDTO\Reports\FromSubmitBatchOptionsDTOProfile.cs" />
     <Compile Include="FromDTO\Reports\ReverseReportEnumMapping.cs" />
+    <Compile Include="FromDTO\Reports\FromLogiReportDTOProfile.cs" />
     <Compile Include="FromDTO\Securities\FromAuthorizedSharesDTOProfile.cs" />
     <Compile Include="FromDTO\Securities\FromBlackoutAssignmentDTOProfile.cs" />
     <Compile Include="FromDTO\Securities\FromBlackoutPeriodDTOProfile.cs" />
@@ -837,10 +838,12 @@
     <Compile Include="ToDTO\Reports\ToInteractiveDataDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\ToInteractiveReportDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\ToInteractiveReportResultDTOProfile.cs" />
+    <Compile Include="ToDTO\Reports\ToReportCategoryDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\ToReportAudienceDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\ToReportColumnInformationDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\ToReportCriteriaDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\ToReportDetailsDTOProfile.cs" />
+    <Compile Include="ToDTO\Reports\ToLogiReportDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\ToReportDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\ToReportFilterDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\ToReportFilterGraphDTOProfile.cs" />
