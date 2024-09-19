@@ -12,7 +12,6 @@
         var dataSource = [];
         let addVisualobserver = null;
         let initialLoad = true;
-        let reportName = null;
 
         ctrl.DropdownSelected = DropdownSelected;
         ctrl.reportService = reportSvc;
@@ -41,9 +40,7 @@
                 // Render the component into the selected HTML element with specified dimensions
                 component.render(htmlElement, { width: '100%', height: '100%' });
                 reportRendered = true;
-                component.addEventListener("composer-dashboard-ready", (e) => {
-                    reportReady();
-                });
+                component.addEventListener("composer-dashboard-ready", reportReady);
 
                 component.addEventListener("composer-dashboard-saved", (e) => {
                     saveReport(e.detail.dashboard);
@@ -140,7 +137,8 @@
         }
         function saveReport(report) {
             console.log(report.id);
-            setTimeout(() => { hideVisualMenu(); }, 60);
+            initialLoad = true;
+            setTimeout(() => { reportReady(); }, 60);
         }
 
     }
