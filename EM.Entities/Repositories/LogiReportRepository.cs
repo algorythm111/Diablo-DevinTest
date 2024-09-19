@@ -112,7 +112,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <summary>
-        /// Creates or updates VDD report entry of in EM
+        /// Creates or updates Custom report entry in EM
         /// </summary>
         /// <param name="logiReport"></param>
         /// <returns></returns>
@@ -207,6 +207,11 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        /// <summary>
+        /// Deletes Custom report entry from EM
+        /// </summary>
+        /// <param name="logiReportId"></param>
+        /// <returns></returns>
         public ISaveResult DeleteCustomReport(string logiReportId)
         {
             var result = new SaveResult();

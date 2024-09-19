@@ -93,10 +93,10 @@
         vm.columnDefs = vm.generateReportColumnDefs;
 
         vm.onclickfunc = function (rowEntity) {
-            if (!rowEntity.isAdhocReport && rowEntity.isSystemGenerated) {
+            if (rowEntity.isSystemGenerated) {
                 $window.location = "/em/Reports/LaunchLogiReport/" + rowEntity.logiReportId;
             }
-            else {
+            else if (rowEntity.isAdhocReport) {
                 $window.location = "/em/Reports/LaunchCustomReport/" + rowEntity.logiReportId;
             }
         };
