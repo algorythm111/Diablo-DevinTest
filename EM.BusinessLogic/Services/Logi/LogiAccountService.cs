@@ -69,7 +69,7 @@ namespace EM.BusinessLogic.Services.Logi
                 {
                     return GetError(errorMessage, new List<string>() { errorMessage });
                 }
-                logiId = logiUserResponse.Result.LogiAccountId;
+                logiId = logiUserResponse.Result.DundasUserId;
                 var isLogiUserMappingUpdated = _logiUserRepository.UpdateLogiUserMapping(logiUserResponse.Result, account.UserId);
                 if (!isLogiUserMappingUpdated)
                 {
@@ -257,8 +257,8 @@ namespace EM.BusinessLogic.Services.Logi
 
         private void SetLogiDetails(LogiUserMappingDto result, LogiAccountDataDTO accountResult)
         {
-            result.LogiAccountId = accountResult.Id;
-            result.LogiAccountName = accountResult.Name;
+            result.DundasUserId = accountResult.Id;
+            result.LogiUserName = accountResult.Name;
         }
         private LogiAPIResponseDTO<string> GetError(string errorMessage, IList<string> errors)
         {

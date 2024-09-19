@@ -20,7 +20,7 @@ namespace EM.Entities.Reports.Logi
         public decimal REPORTID { get; set; }
 
         [StringLength(25)]
-        public string REPORTCODE{ get; set; }
+        public string REPORTCODE { get; set; }
 
         [StringLength(100)]
         public string LOGIREPORTID { get; set; }

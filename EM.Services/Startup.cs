@@ -246,6 +246,12 @@ namespace EM.Services
             collection.AddScoped<IEquityHolderAttributeMappingRepository, EquityHolderAttributeMappingRepository>();
             collection.AddScoped<IEquityHolderAttributeRepository, EquityHolderAttributeRepository>();
             collection.AddScoped<IReportRestrictionRepository, ReportRestrictionRepository>();
+
+            collection.AddScoped<IGrantAttributeRepository, GrantAttributeRepository>();
+            collection.AddScoped<IGrantAttributeMappingRepository, GrantAttributeMappingRepository>();
+
+
+
             collection.AddScoped<ISessionInfoRepository, SessionInfoRepository>();
             collection.AddScoped<IUserRepository, UserRepository>();
             collection.AddScoped<IUserValidationRepository, UserValidationRepository>();
@@ -394,6 +400,7 @@ namespace EM.Services
             collection.AddScoped<DocumentEditorService, DocumentEditorService>();
             collection.AddScoped<IEquityHolderAttributeService, EquityHolderAttributeService>();
             collection.AddScoped<IEquityHolderAttributeMappingService, EquityHolderAttributeMappingService>();
+            collection.AddScoped<IGrantAttributeService, GrantAttributeService>();
 
             collection.AddScoped<IReportRestrictionService, ReportRestrictionService>();
             collection.AddScoped<IRestrictionService, RestrictionService>();

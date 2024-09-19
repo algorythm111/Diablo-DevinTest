@@ -195,13 +195,13 @@ namespace EM.Tests.LogiSymphonyServiceTest
                     new LogiGroupResult
                     {
                         RoleId = 2,
-                        GroupId = Guid.NewGuid(),
+                        LogiGroupId = Guid.NewGuid(),
                         GroupName = "Role_Mock_Role"
                     },
                     new LogiGroupResult
                     {
                         RoleId = 2,
-                        GroupId = Guid.NewGuid(),
+                        LogiGroupId = Guid.NewGuid(),
                         GroupName = "Role_Mock_Role_Readonly"
                     }
                 });
