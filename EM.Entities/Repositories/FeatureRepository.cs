@@ -21,14 +21,11 @@ namespace EM.Entities.Repositories
     public class FeatureRepository : SessionInfoRepository, IFeatureRepository
     {
         private static readonly Serilog.ILogger log = Serilog.Log.ForContext<FeatureRepository>();
-        private readonly IOracleContext _context;
-        private readonly FeatureCacheRepository _cacheRepository;
+        private readonly FeatureCacheRepository _cacheRepository = new FeatureCacheRepository();
 
-        public FeatureRepository(IOracleContext databaseContext) : base(databaseContext)
-        {
-            _context = databaseContext;
-            _cacheRepository = new FeatureCacheRepository();
-        }
+        public FeatureRepository(IOracleContext databaseContext)
+            : base(databaseContext)
+        { }
 
         [Transaction]
         public void EnableFeatureForCompany(FeatureCode featureCode, decimal companyId)
@@ -41,17 +38,19 @@ namespace EM.Entities.Repositories
             {
                 companyFeature.ENABLED = "Y";
             }
-            _context.EMS_FEATURE_COMPANIES.Add(new EMS_FEATURE_COMPANY()
+            else
             {
-                COMPANYID = companyId,
-                EMS_FEATURE = docManagementFeature,
-                ENABLED = "Y",
-                FEATUREID = docManagementFeature.FEATUREID,
-                FEATURECOMPANYID = _context.GetSequence("SEQ_FEATURE_COMPANY").GetNextVal()
-            });
-
-            _context.SaveChanges();
-            _cacheRepository.ClearCompanyCache(companyId); 
+                context.EMS_FEATURE_COMPANIES.Add(new EMS_FEATURE_COMPANY()
+                {
+                    COMPANYID = companyId,
+                    EMS_FEATURE = docManagementFeature,
+                    ENABLED = "Y",
+                    FEATUREID = docManagementFeature.FEATUREID,
+                    FEATURECOMPANYID = context.GetSequence("SEQ_FEATURE_COMPANY").GetNextVal()
+                });
+            }
+            context.SaveChanges();
+            _cacheRepository.ClearCompanyCache(companyId);
         }
 
         [Transaction]
@@ -99,13 +98,15 @@ namespace EM.Entities.Repositories
         [Transaction]
         public bool IsMulticurrencyEnabled(int companyId)
         {
-            string featureCode = new FeatureCodeEnumTranslator().TranslateFeatureCode(FeatureCode.EnableForeignExchangeRate).ToUpper();
-            return _context.BS__EMS_COMPANIES.Any(
+            string featureCode = new FeatureCodeEnumTranslator()
+                .TranslateFeatureCode(FeatureCode.EnableForeignExchangeRate).ToUpper();
+            return context.BS__EMS_COMPANIES.Any(
                 c => c.COMPANYID == companyId
                   && c.ALLOWMULTICURRENCY == "Y"
                   && c.EMS_COMPANY_CURRENCIES.Any()
-                  && c.EMS_FEATURE_COMPANY.Any(f => f.EMS_FEATURE.FEATURECODE.ToUpper() == featureCode && f.ENABLED.ToUpper() == "Y")
-            );
+                  && c.EMS_FEATURE_COMPANY.Any(
+                      f => f.EMS_FEATURE.FEATURECODE.ToUpper() == featureCode
+                        && f.ENABLED.ToUpper() == "Y"));
         }
 
         [Transaction]
@@ -121,15 +122,15 @@ namespace EM.Entities.Repositories
 
         private EMS_FEATURE GetFeatureByCode(string featureCodeString)
         {
-            return _context.EMS_FEATURES.First(ef => ef.FEATURECODE.ToUpper() == featureCodeString);
+            return context.EMS_FEATURES.First(ef => ef.FEATURECODE.ToUpper() == featureCodeString);
         }
 
         private async Task<List<FeatureCode>> FetchEnabledFeatureCodes(int companyId, CancellationToken token)
         {
-            var query = _context.EMS_FEATURE_COMPANIES
+            var query = context.EMS_FEATURE_COMPANIES
                 .Where(x => x.COMPANYID == companyId && x.ENABLED.ToUpper() == "Y")
                 .SelectMany(
-                    o => _context.EMS_FEATURE_PARTNER_ISSUERS
+                    o => context.EMS_FEATURE_PARTNER_ISSUERS
                         .Where(i => i.COMPANYID == companyId && i.FEATUREID == o.FEATUREID)
                         .DefaultIfEmpty(),
                     (fc, fpi) => new
@@ -153,7 +154,7 @@ namespace EM.Entities.Repositories
 
         private IsFeatureEnabledResult IsFeatureEnabled(Expression<Func<EMS_FEATURE, bool>> featurePredicate, decimal companyId, string featureId)
         {
-            EMS_FEATURE entity = _context.EMS_FEATURES
+            EMS_FEATURE entity = context.EMS_FEATURES
                 .AsExpandable()
                 .Include(f => f.EMS_FEATURE_PARTNER.Select(p => p.EMS_FEATURE_PARTNER_ISSUER))
                 .Include(f => f.EMS_FEATURE_COMPANY)

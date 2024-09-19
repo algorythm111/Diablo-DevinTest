@@ -15,6 +15,7 @@ using EM.Services.Mappings.FromDTO.ESPP;
 using EM.Services.Mappings.FromDTO.ESPPProvider;
 using EM.Services.Mappings.FromDTO.FieldLevelRestriction;
 using EM.Services.Mappings.FromDTO.FxRates;
+using EM.Services.Mappings.FromDTO.GrantAttribute;
 using EM.Services.Mappings.FromDTO.Home;
 using EM.Services.Mappings.FromDTO.LongShares;
 using EM.Services.Mappings.FromDTO.Lookup;
@@ -54,6 +55,7 @@ using EM.Services.Mappings.ToDTO.ESPP.Enums;
 using EM.Services.Mappings.ToDTO.ESPPProvider;
 using EM.Services.Mappings.ToDTO.FieldLevelRestrictionFilter;
 using EM.Services.Mappings.ToDTO.FxRates;
+using EM.Services.Mappings.ToDTO.GrantAttribute;
 using EM.Services.Mappings.ToDTO.Home;
 using EM.Services.Mappings.ToDTO.Home.Enum;
 using EM.Services.Mappings.ToDTO.Integrations;
@@ -719,6 +721,13 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromEquityHolderAttributeDisplayOrderUpdateDtoProfile());
                 config.AddProfile(new FromEquityHolderAttributeMappingHistoryDtoProfile());
 
+                
+                // Grant Attribute
+                config.AddProfile(new FromGrantAttributeCreateDtoProfile());
+                config.AddProfile(new FromGrantAttributeListValueProfile());
+                config.AddProfile(new FromGrantAttributeUpdateDtoProfile());
+                config.AddProfile(new FromGrantAttributeDisplayOrderUpdateDtoProfile());
+
                 // analytics
                 config.AddProfile(new FromEquityDetailDTOProfile());
                 config.AddProfile(new FromManagementCarveOutDTOProfile());
@@ -835,6 +844,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromCPSUBDTOProfile());
                 config.AddProfile(new FromCPSUMDTOProfile());
                 config.AddProfile(new FromCRSUDTOProfile());
+                config.AddProfile(new FromGrantAttributeMappingDTOProfile());
                 config.AddProfile(new FromCSARDTOProfile());
                 config.AddProfile(new FromISODTOProfile());
                 config.AddProfile(new FromNQSODTOProfile());
@@ -940,6 +950,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromBatchScheduleEventDTOProfile());
                 config.AddProfile(new FromScheduleBatchOptionsDTOProfile());
                 config.AddProfile(new FromFormReportFilterDTOProfile());
+                config.AddProfile(new FromLogiReportDTOProfile());
 
                 // Report Restriction
                 config.AddProfile(new FromReportRestrictionCreateDTOProfile());
@@ -1088,6 +1099,13 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToEquityHolderAttributeMappingHistoryDtoProfile());
                 config.AddProfile(new ToEquityHolderAttributeNameGetDtoProfile());
                 config.AddProfile(new ToEquityHolderParticipantValuesGetDtoProfile());
+
+                // Grant Attribute
+                config.AddProfile(new ToGrantAttributeGetDtoProfile());
+                config.AddProfile(new ToGrantAttributeDataTypeDtoProfile());
+                config.AddProfile(new ToGrantAttributeListValueDtoProfile());
+                config.AddProfile(new ToGrantAttributeMappingDTOProfile());
+                config.AddProfile(new ToGrantAttributeAutoComplete());
 
                 // Merge
                 config.AddProfile(new ToTagGroupEnumDTOProfile());

@@ -1,13 +1,16 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Reports;
 using EM.DTO;
 using EM.DTO.Reports;
+using EM.Entities.Results;
 using EM.Services.Attributes;
 using EM.Services.Helpers;
 using EM.Utilities.Extensions;
 using NewRelic.Api.Agent;
 using System.Collections.Generic;
 using System.Configuration;
+using System.Net;
 using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Description;
@@ -23,7 +26,7 @@ namespace EM.Services.Controllers
         private static readonly Serilog.ILogger log = Serilog.Log.ForContext<LogiReportController>();
 
         private readonly ILogiReportRepository _logiReportRepository;
-
+        
         /// <summary>
         /// ctor for DI
         /// </summary>
@@ -91,5 +94,24 @@ namespace EM.Services.Controllers
             return response;
         }
 
+        /// <summary>
+        /// Updates a report's favorite status
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("favorite")]
+        [ResponseType(typeof(SaveResult))]
+        [SkipReadOnlyCheck]
+        [Transaction(Web = true)]
+        public HttpResponseMessage UpdateFavoriteReport(LogiReportDTO report)
+        {
+            var bo = Mapper.Map<LogiReport>(report);
+            var result = _logiReportRepository.UpdateFavoriteReport(SessionVars.CompanyID, SessionVars.RoleID,
+                SessionVars.UserID, bo.ReportId, bo.IsFavorite);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
     }
 }
