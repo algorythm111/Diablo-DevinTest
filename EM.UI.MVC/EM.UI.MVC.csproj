@@ -1099,9 +1099,6 @@
     <Content Include="Views\DocumentResult\DocumentLater.cshtml" />
     <Content Include="Views\DocumentResult\DocumentError.cshtml" />
     <Content Include="serilog*.json" />
-    <TypeScriptCompile Include="Areas\AdminHeader\Angular\adminHeader.ctrl.adminHeaderCtrl.ts" />
-    <TypeScriptCompile Include="Areas\AdminHeader\Angular\adminHeader.module.ts" />
-    <Content Include="Areas\AdminHeader\Angular\adminHeader.tmpl.main.html" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOut\ParticipantSelection\admin.analytics.ctrl.participant-selection.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\OutcomeScenario\OutcomeScenarioDetail\admin.analytics.outcome-scenario.detail.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\Header\admin.analytics.ctrl.header.ts" />
@@ -1915,8 +1912,6 @@
     <Content Include="Areas\DeveloperOperations\Content\developeroptions.css" />
     <Content Include="Areas\DeveloperOperations\Views\TFSDashboard\Index.cshtml" />
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\TFSDashboard\devops.tfsdashboard.types.ts" />
-    <TypeScriptCompile Include="Areas\Navigation\Angular\em.nav.module.ts" />
-    <Content Include="Areas\Navigation\Content\nav.css" />
     <TypeScriptCompile Include="Areas\Reports\Angular\BatchReporting\reports.batch.ctrl.batchReportDetails.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\BatchReporting\reports.batch.module.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\BatchReporting\reports.batch.routes.ts" />
@@ -2093,22 +2088,6 @@
     <Content Include="Scripts\Angular\modules\header\nav.modal.changePassword.html" />
     <Content Include="Scripts\Angular\modules\tour\tour.ctrl.main.js" />
     <Content Include="Scripts\Angular\modules\tour\tour.modal.html" />
-    <Content Include="Areas\DmTemplates\Angular\templates\Directives\_ctCheckbox.html" />
-    <Content Include="Areas\DmTemplates\Angular\templates\Directives\_ctRadioButton.html" />
-    <Content Include="Areas\DmTemplates\Angular\templates\Modals\_changePasswordModal.html" />
-    <Content Include="Areas\DmTemplates\Angular\templates\Modals\_confirmDeleteRelatedFile.html" />
-    <Content Include="Areas\DmTemplates\Angular\templates\Modals\_invalidRelatedFiles-modal.html" />
-    <Content Include="Areas\DmTemplates\Angular\templates\Modals\_modal.html" />
-    <Content Include="Areas\DmTemplates\Angular\templates\Modals\_resetPasswordModal.html" />
-    <Content Include="Areas\DmTemplates\Angular\templates\Navigation\_currentUserPopover.html" />
-    <Content Include="Areas\DmTemplates\Angular\templates\Navigation\_helpPopover.html" />
-    <Content Include="Areas\DmTemplates\Angular\templates\Navigation\_launchPopover.html" />
-    <Content Include="Areas\DmTemplates\Angular\templates\Navigation\_mainNav.html" />
-    <Content Include="Areas\DmTemplates\Angular\templates\Projects\_listProjects.html" />
-    <Content Include="Areas\DmTemplates\Angular\templates\Projects\_listProjectsBreadcrumbs.html" />
-    <Content Include="Areas\DmTemplates\Angular\templates\Reports\_relatedFiles.html" />
-    <Content Include="Areas\DmTemplates\Angular\templates\Reports\_reportDetails.html" />
-    <Content Include="Areas\DmTemplates\Angular\templates\Reports\_reportDetailsBreadcrumbs.html" />
     <TypeScriptCompile Include="Areas\Home\Angular\home.ctrl.userMsgModalCtrl.ts" />
     <TypeScriptCompile Include="Areas\Home\Angular\home.ctrl.alertModalCtrl.ts" />
     <TypeScriptCompile Include="Areas\Home\Angular\home.ctrl.homeAlertCtrl.ts" />
@@ -2177,10 +2156,6 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\Lookups\Services\settings.utilities.lookups.services.svc.lookupService.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\Lookups\Services\settings.utilities.lookups.services.module.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\Lookups\Services\settings.utilities.lookups.services.types.ts" />
-    <TypeScriptCompile Include="Areas\StyleGuide\Angular\StyleGuide.ctrl.StyleGuideCtrl.ts" />
-    <TypeScriptCompile Include="Areas\StyleGuide\Angular\StyleGuide.module.ts" />
-    <TypeScriptCompile Include="Areas\StyleGuide\Angular\StyleGuide.route.ts" />
-    <Content Include="Areas\StyleGuide\Angular\StyleGuide.tmpl.main.html" />
     <Content Include="Content\assets\certent\announcement.png" />
     <Content Include="Content\assets\certent\exercise.png" />
     <Content Include="Content\assets\certent\grant.png" />
@@ -2289,12 +2264,7 @@
     <None Include="Content\DmStyles\styles\_ct-reports.scss" />
     <None Include="Content\DmStyles\styles\_ct-timeline.scss" />
     <None Include="Content\DmStyles\styles\_ct-validation.scss" />
-    <Content Include="Areas\StyleGuide\Views\web.config" />
-    <Content Include="Areas\StyleGuide\Views\StyleGuide\StyleGuide.cshtml" />
     <None Include="Content\newprimary.scss" />
-    <Content Include="Areas\DmTemplates\Views\web.config" />
-    <Content Include="Areas\AdminHeader\Views\web.config" />
-    <TypeScriptCompile Include="Areas\AdminHeader\Angular\adminHeader.svc.menuDataSvc.ts" />
     <Content Include="Content\LegacyStyles\treasure-overlay-spinner.css.map">
       <DependentUpon>treasure-overlay-spinner.css</DependentUpon>
     </Content>
@@ -2512,9 +2482,6 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.securityTransactionsList.ts" />
     <Content Include="Areas\Administration\Views\Grants\ViewProcessEvents.cshtml" />
     <Content Include="Areas\Reports\Views\BatchReporting\BatchReportDetail.cshtml" />
-    <Content Include="Areas\Navigation\Views\web.config" />
-    <Content Include="Areas\Navigation\Views\Shared\_NavigationLayout.cshtml" />
-    <Content Include="Areas\Navigation\Views\Navigation\Index.cshtml" />
     <Content Include="Areas\Reports\Views\Reports\CAP003.cshtml" />
     <Content Include="Areas\Reports\Views\Reports\CAP001.cshtml" />
     <Content Include="Areas\Reports\Views\Reports\LEG001.cshtml" />
@@ -2635,7 +2602,6 @@
     <Compile Include="App_Start\FilterConfig.cs" />
     <Compile Include="App_Start\RouteConfig.cs" />
     <Compile Include="App_Start\Startup.Auth.cs" />
-    <Compile Include="Areas\AdminHeader\AdminHeaderAreaRegistration.cs" />
     <Compile Include="Areas\Administration\AdministrationAreaRegistration.cs" />
     <Content Include="Areas\Administration\Angular\FileManager\admin.fileManager.modal.uploadFileConfirmation.html" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.modal.nextgenimpbrokererrordetail.html" />
@@ -2662,11 +2628,8 @@
     <Compile Include="Areas\DeveloperOperations\Controllers\TFSDashboardController.cs" />
     <Compile Include="Areas\DeveloperOperations\Controllers\ToolsController.cs" />
     <Compile Include="Areas\DeveloperOperations\DeveloperOperationsAreaRegistration.cs" />
-    <Compile Include="Areas\DmTemplates\DmTemplatesAreaRegistration.cs" />
     <Compile Include="Areas\Edit\Controllers\EditController.cs" />
     <Compile Include="Areas\Edit\EditAreaRegistration.cs" />
-    <Compile Include="Areas\Navigation\Controllers\NavigationController.cs" />
-    <Compile Include="Areas\Navigation\NavigationAreaRegistration.cs" />
     <Compile Include="Areas\Administration\Controllers\CapControlsController.cs" />
     <Compile Include="Areas\Settings\Controllers\DashboardEditorController.cs" />
     <Compile Include="Areas\Settings\Controllers\ESPPForfeiturePercentageController.cs" />
@@ -2681,8 +2644,6 @@
     <Compile Include="Areas\Settings\Models\PlanDetailViewModel.cs" />
     <Compile Include="Areas\Settings\Models\PlanIndexViewModel.cs" />
     <Compile Include="Areas\Settings\Models\PlanTileViewModel.cs" />
-    <Compile Include="Areas\StyleGuide\Controllers\StyleGuideController.cs" />
-    <Compile Include="Areas\StyleGuide\StyleGuideAreaRegistration.cs" />
     <Compile Include="Attributes\FriendlyHandleErrorAttribute.cs" />
     <Compile Include="Attributes\MultipleButtonAttribute.cs" />
     <Compile Include="Controllers\AngularController.cs" />
@@ -2796,20 +2757,11 @@
     </Content>
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="Areas\AdminHeader\Controllers\" />
-    <Folder Include="Areas\AdminHeader\Models\" />
-    <Folder Include="Areas\AdminHeader\Views\Shared\" />
     <Folder Include="Areas\DeveloperOperations\Models\" />
-    <Folder Include="Areas\DmTemplates\Controllers\" />
-    <Folder Include="Areas\DmTemplates\Models\" />
-    <Folder Include="Areas\DmTemplates\Views\Shared\" />
     <Folder Include="Areas\Edit\Views\Shared\" />
     <Folder Include="Areas\Home\Views\Shared\" />
-    <Folder Include="Areas\Navigation\Models\" />
     <Folder Include="Areas\Reports\Models\" />
     <Folder Include="Areas\SessionProfile\Views\Shared\" />
-    <Folder Include="Areas\StyleGuide\Models\" />
-    <Folder Include="Areas\StyleGuide\Views\Shared\" />
     <Folder Include="Views\ReportHelper\" />
   </ItemGroup>
   <ItemGroup>
