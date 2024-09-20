@@ -1,0 +1,33 @@
+﻿<div class="container-fluid">
+    <div class="row">
+        <!--<div id="ct-panel-report" class="col-xs-offset-2 col-xs-8">-->
+        <div id="ct-panel-report" class="col-xs-12">
+                <div id="ct-panel-report-overview">
+                    <div class="row">
+                        <!--one row for the report title (which is a link, huh?)-->
+                        <div class="col-xs-12">
+                            <h1>
+                            <a class="ct-report-title ct-report-title-link" ng-href="{{ getActionUrl(state.report) }}">
+                                <i class="fa" ng-class="reportTypes[state.report.ReportType].iconClass"></i>&nbsp;&nbsp;{{ state.report.Name }}
+                            </a>
+                            </h1>
+                        </div>
+                    </div>
+                </div>
+
+                <!--one row for all the tab content, all tabs, sets standard background if nothing else-->
+                <div id="ct-panel-report-tab-content">
+                    <div class="row">
+                        <div class="col-xs-12">
+                            <uib-tabset>
+                                <uib-tab heading="Related Files">
+                                    <ng-include src="'/templates/Reports/_relatedFiles.html'"></ng-include>
+                                </uib-tab>
+                            </uib-tabset>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    </div>
+</div>
+

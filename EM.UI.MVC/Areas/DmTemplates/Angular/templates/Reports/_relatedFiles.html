@@ -1,0 +1,42 @@
+﻿<div id="ct-related-files-header">
+    <div class="row">
+        <div class="col-xs-12">
+            <ct-file-upload destination="{{ buildUrl(state.companyService.currentCompany.Id, state.stateParams.projectId, state.stateParams.reportId) }}"
+                            upload-started="onUploadStarted"
+                            file-types="state.allowedUploadTypes"
+                            invalid-selection="onInvalidUploadFilesSelected">
+            </ct-file-upload>&nbsp;
+            <span>
+                <ct-loading promise="state.uploadPromise"></ct-loading>
+            </span>
+        </div>
+    </div>
+</div>
+
+<!--THE EMPTY FILE LIST PANEL-->
+<div class="ct-related-file-row" ng-show="state.report.RelatedFiles.length == 0">
+    <div class="row">
+        <div class="col-xs-12">
+            <h2>No files found</h2>
+        </div>
+    </div>
+</div>
+
+<!--THE PANEL WITH THE (non-empty) FILE LIST-->
+<div class="ct-related-file-row" ng-repeat="rf in state.report.RelatedFiles">
+    <div class="row">
+        <div class="col-xs-9">
+            <div class="btn-group" uib-dropdown>
+                <span class="ct-pdf-file"><i class="fa fa-fw fa-file-o"></i></span>
+                &nbsp;
+                <span class="ct-related-file-title" ng-bind="rf.Name"></span>
+            </div>
+        </div>
+        <div class="col-xs-3">
+            <div class="pull-right">
+                <button class="btn btn-xs btn-secondary ct-btn-download" ng-click="downloadRelatedFile(rf)"><i class="fa fa-download fa-fw"></i>Download</button>
+                <button class="btn btn-xs btn-ghost ct-btn-delete" ng-click="deleteRelatedFile($index)"><i class="fa fa-trash-o fa-fw"></i>Delete</button>
+            </div>
+        </div>
+    </div>
+</div>

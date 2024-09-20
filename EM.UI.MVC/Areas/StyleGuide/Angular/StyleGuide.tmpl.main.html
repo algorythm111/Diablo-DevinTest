@@ -1,0 +1,185 @@
+﻿<div ng-controller="StyleGuideCtrl as ctrl">
+    <!-- Header and Description -->
+    <div class="container">
+        <div class="row">
+            <div class="col-sm-12">
+                <h1>Certent Style Guide</h1>
+            </div>
+        </div>
+    </div>
+
+    <!-- Nav Bar -->
+    <h1>Nav Bar (DM)</h1>
+
+    <nav id="ct-main-nav" class="navbar navbar-inverse">
+        <div class="container-fluid">
+            <div class="col-xs-12">
+
+                <!--The link list at the left of the top nav bar-->
+                <ul class="nav navbar-nav">
+                    <li><span class="navbar-brand"><img src="/EM/content/assets/certent/logo.png" /></span></li>
+                    <li class="active"><a class="ct-nav-text-link-current">Projects</a></li>
+                    <li><a href="" target="_blank" class="ct-nav-text-link">Forms</a></li>
+                    <li><a href="" target="_blank" class="ct-nav-text-link">Research</a></li>
+                    <!--<li><a href="#">Settings</a></li>-->
+                </ul>
+
+                <!--The icon row at the right of the top nav bar-->
+                <ul id="ct-main-nav-right" class="nav navbar-nav pull-right">
+                    <li id="nav-launch-icon">
+                        <a ng-href="" popover-placement="bottom" uib-popover-template="'/EM/Areas/DmTemplates/Angular/templates/Navigation/_launchPopover.html'">
+                            <i class="fa fa-book ct-nav-icon-link"></i>
+                        </a>
+                    </li>
+                    <li id="nav-help-icon">
+                        <a ng-href="" popover-placement="bottom" uib-popover-template="'/EM/Areas/DmTemplates/Angular/templates/Navigation/_helpPopover.html'">
+                            <i class="fa fa-question-circle ct-nav-icon-link"></i>
+                        </a>
+                    </li>
+                    <li id="nav-user-icon">
+                        <a ng-href="" popover-placement="bottom" uib-popover-template="'/EM/Areas/DmTemplates/Angular/templates/Navigation/_currentUserPopover.html'">
+                            <i class="fa fa-user ct-nav-icon-link"></i>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    <div class="m-top-2rem"></div>
+    <!-- Nav Bar -->
+    <nav class="navbar navbar-inverse">
+        <div class="container-fluid">
+            <div class="navbar-header">
+                <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
+                    <span class="icon-bar"></span>
+                </button>
+                <a class="navbar-brand header-branding-logo" href="#">
+                    <img src="/EM/content/assets/certent/logo.png" alt="Certent" />
+                </a>
+            </div>
+
+            <div class="navbar-collapse collapse">
+                <ul class="nav navbar-nav">
+                    <li uib-dropdown>
+                        <a href="#" class="navbar-item" role="button" uib-dropdown-toggle>Test Caption<span class="caret"></span></a>
+                        <ul class="dropdown-menu dropdown-menu-custom dropdown-menu-custom-leftarrow" uib-dropdown-menu>
+                            <li><a href="" target="_blank">Test Caption</a></li>
+                        </ul>
+                    </li>
+                    <li class="navbar-item">Test</li>
+                </ul>
+
+                <ul id="ct-main-nav-right" class="nav navbar-nav navbar-right">
+                    <li uib-dropdown>
+                        <a href="#" class="navbar-item" uib-dropdown-toggle>
+                            <span class="icon icon-sm icon-notification-alert"></span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-custom dropdown-menu-custom-rightarrow" uib-dropdown-menu>
+                            <li>
+                                Notifications not implemented
+                            </li>
+                        </ul>
+                    </li>
+                    <li uib-dropdown>
+                        <a href="#" class="navbar-item" uib-dropdown-toggle>
+                            <span class="icon icon-sm icon-search"></span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-custom dropdown-menu-custom-rightarrow" uib-dropdown-menu>
+                            <li>
+                                Search not implemented
+                            </li>
+                        </ul>
+                    </li>
+
+                    <li uib-dropdown>
+                        <a href="#" class="navbar-item" uib-dropdown-toggle>
+                            <span class="icon icon-sm icon-help"></span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-custom dropdown-menu-custom-rightarrow" uib-dropdown-menu aria-labelledby="simple-dropdown">
+                            <li>
+                                <a href="#">
+                                    <span class="icon icon-sm icon-help-help"></span>
+                                    <span class="icon">Help</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#">
+                                    <span class="icon icon-sm icon-help-support"></span>
+                                    <span class="icon">Support</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#">
+                                    <span class="icon icon-sm icon-help-training"></span>
+                                    <span class="icon">Training</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#">
+                                    <span class="icon icon-sm icon-help-community"></span>
+                                    <span class="icon">Community</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#">
+                                    <span class="icon icon-sm icon-help-tour"></span>
+                                    <span class="icon">Quick Tour</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#">
+                                    <span class="icon icon-sm icon-help-contact-us"></span>
+                                    <span class="icon">Contact Us</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+
+                    <li uib-dropdown>
+                        <a href="#" class="navbar-item" uib-dropdown-toggle>
+                            <span class="icon icon-sm icon-user"></span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-custom panel panel-default dropdown-menu-custom-rightarrow" uib-dropdown-menu aria-labelledby="simple-dropdown">
+                            <div class="panel-heading">
+                                <div class="pointer-top"></div>
+                                <h2 class="panel-title">TODO - Username</h2>
+                                <p>TODO - Company</p>
+                            </div>
+                            <li>
+                                <a>
+                                    <span class="icon icon-sm icon-user-notifications"></span>
+                                    <span class="icon">Notification Settings</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a>
+                                    <span class="icon icon-sm icon-user-switch-user"></span>
+                                    <span class="icon"> Switch Profile</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a>
+                                    <span class="icon icon-sm icon-user-switch-company"></span>
+                                    <span class="icon">Switch Company</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a>
+                                    <span class="icon icon-sm icon-user-change-password"></span>
+                                    <span class="icon">Change Password</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a>
+                                    <span class="icon icon-sm icon-user-log-out"></span>
+                                    <span class="icon">Logout</span>
+                                </a>
+
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+</div>

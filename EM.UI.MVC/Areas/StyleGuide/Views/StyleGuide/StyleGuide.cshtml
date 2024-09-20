@@ -1,0 +1,27 @@
+﻿
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>StyleGuide</title>
+
+    
+    @Styles.Render("~/Content/newPrimaryCss")
+
+    @Scripts.Render("~/bundles/angular")
+</head>
+<body>
+    <div ng-app="StyleGuide">
+            <ui-view></ui-view>
+    </div>
+
+    @Scripts.Render("~/bundles/angularLibrariesCommon")
+    @Scripts.Render("~/bundles/angularLibraries")
+    @Scripts.Render("~/bundles/js/StyleGuide/")
+</body>
+</html>
