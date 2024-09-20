@@ -60,4 +60,11 @@ namespace EM.DTO.Logi
         public GroupKind? GroupKind { get; set; }
         public Guid Id { get; set; }
     }
+
+    public class DataWarningData
+    {
+        public WarningCode Code { get; set; }
+        public string Message { get; set; }
+        public string Source { get; set; }
+    }
 }

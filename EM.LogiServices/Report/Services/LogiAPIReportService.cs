@@ -49,10 +49,10 @@ namespace EM.LogiServices.Report.Services
         /// </summary>
         /// <param name="logiReportId"></param>
         /// <returns></returns>
-        public async Task<LogiAPIResponseDTO<LogiFileDataDto>> GetFilePrivileges(string logiReportId)
+        public async Task<LogiAPIResponseDTO<LogiFileDataDTO>> GetFilePrivileges(string logiReportId)
         {
             var adminheaders = await GetAdminHeader();
-            var response = await _logiAPICallHelper.GetAsync<LogiFileDataDto>(LOGI_FILE_ROUTE + $"/{logiReportId}/", adminheaders);
+            var response = await _logiAPICallHelper.GetAsync<LogiFileDataDTO>(LOGI_FILE_ROUTE + $"/{logiReportId}/", adminheaders);
             return response;
         }
         private async Task<Dictionary<string, IEnumerable<string>>> GetAdminHeader()

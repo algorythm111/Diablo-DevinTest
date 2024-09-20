@@ -1090,7 +1090,11 @@
         me.createOrUpdateLogiReport = function (logiReport: LogiReport) {
             let createOrUpdateLogiReportPromise = me.gateway.createOrUpdateLogiReport(logiReport);
             createOrUpdateLogiReportPromise.then(function (response) {
-                //console.log(response);
+            });
+            createOrUpdateLogiReportPromise.catch(function (error) {
+                if (angular.isDefined(error)) {
+                    uiAlertsService.danger(error.statusText);
+                }
             });
             return createOrUpdateLogiReportPromise;
         };
@@ -1098,7 +1102,11 @@
         me.deleteLogiReport = function (logiReportId) {
             let deleteLogiReportPromise = me.gateway.deleteLogiReport(logiReportId);
             deleteLogiReportPromise.then(function (response) {
-                //console.log(response);
+            });
+            deleteLogiReportPromise.catch(function (error) {
+                if (angular.isDefined(error)) {
+                    uiAlertsService.danger(error.statusText);
+                }
             });
             return deleteLogiReportPromise;
         };
