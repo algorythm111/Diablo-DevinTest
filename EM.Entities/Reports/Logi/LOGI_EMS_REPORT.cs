@@ -17,6 +17,7 @@ namespace EM.Entities.Reports.Logi
 
 
         [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public decimal REPORTID { get; set; }
 
         [StringLength(25)]

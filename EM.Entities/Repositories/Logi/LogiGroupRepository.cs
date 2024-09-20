@@ -86,5 +86,17 @@ namespace EM.Entities.Repositories.Logi
 
             return new SaveResult(recordChanged);
         }
+        /// <inheritdoc cref="ILogiGroupRepository.GetRoleLogiGroupIds"/>
+        public async Task<IList<LogiRoleGroupResult>> GetRoleLogiGroups(decimal roleId)
+        {
+            var roleGroups = await context.LOGI_EMS_ROLE_GROUP_MAPPING
+                   .Where(x => x.RoleId == roleId)
+                  .Select(s => new LogiRoleGroupResult
+                  {
+                      LogiGroupId = s.LogiGroupId,
+                      SecurityLevel = s.SecurityLevel
+                  }).ToListAsync();
+            return roleGroups;
+        }
     }
 }

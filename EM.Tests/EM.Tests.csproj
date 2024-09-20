@@ -430,6 +430,7 @@
     <Compile Include="APIControllerTests\FieldLevelRestrictionMaskingControllerTest.cs" />
     <Compile Include="APIControllerTests\ReportRestrictionControllerTests.cs" />
     <Compile Include="APIControllerTests\RestrictionControllerTests.cs" />
+    <Compile Include="APIControllerTests\GrantAttributeControllerTest.cs" />
     <Compile Include="BackgroundJobsTests\LongSharesBackgroundJobsTests.cs" />
     <Compile Include="BusinessLogicTests\Companies\Validation\DashboardSettingsValidatorTests.cs" />
     <Compile Include="BusinessLogicTests\DocPackages\Validation\PackageValidationTests.cs" />
@@ -442,6 +443,9 @@
     <Compile Include="BusinessLogicTests\Documents\Envelopes\Validation\EnvelopeEventValidatorTests.cs" />
     <Compile Include="BusinessLogicTests\Features\DocumentManagementFeatureTests.cs" />
     <Compile Include="BusinessLogicTests\Features\FeatureServiceTests.cs" />
+    <Compile Include="BusinessLogicTests\GrantAttribute\GrantAttributeServiceTest.cs" />
+    <Compile Include="BusinessLogicTests\GrantAttribute\Validation\GrantAttributeCreateValidatorTest.cs" />
+    <Compile Include="BusinessLogicTests\GrantAttribute\Validation\GrantAttributeUpdateValidatorTest.cs" />
     <Compile Include="BusinessLogicTests\Imports\ImportsIntegrationTests.cs" />
     <Compile Include="BusinessLogicTests\Imports\LsSalesImportTests.cs" />
     <Compile Include="BusinessLogicTests\Imports\UploadDocumentsTests.cs" />
@@ -458,6 +462,8 @@
     <Compile Include="BusinessLogicTests\Services\CompanyPlanRuleServiceTests.cs" />
     <Compile Include="BusinessLogicTests\Services\FileManagerServiceTests.cs" />
     <Compile Include="BusinessObjectTests\Securities\IsinValidatorTests.cs" />
+    <Compile Include="RepositoryTests\GrantAttributeMappingRepositoryTests.cs" />
+    <Compile Include="RepositoryTests\GrantAttributeRepositoryTest.cs" />
     <Compile Include="HelperTests\MathHelperTests.cs" />
     <Compile Include="BusinessLogicTests\Services\FileServiceTests.cs" />
     <Compile Include="BusinessObjectTests\Securities\ConversionCalculatorTests.cs" />
