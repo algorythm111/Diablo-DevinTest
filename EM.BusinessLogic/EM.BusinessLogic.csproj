@@ -394,6 +394,7 @@
     <Compile Include="Companies\CurrencyInfo.cs" />
     <Compile Include="Companies\Enums\ExchangeRateBasis.cs" />
     <Compile Include="Companies\Validation\CurrencySettingsValidator.cs" />
+    <Compile Include="Interfaces\Logi\ILogiReportService.cs" />
     <Compile Include="Interfaces\Logi\ILogiProjectService.cs" />
     <Compile Include="Interfaces\Persistence\IFieldLevelRestrictionFilter.cs" />
     <Compile Include="Interfaces\Persistence\ILogiReportRepository.cs" />
@@ -440,6 +441,8 @@
     <Compile Include="EquityHolderAttribute\Validation\EquityHolderAttributeValidator.cs" />
     <Compile Include="EquityHolderAttribute\Validation\EquityHolderAttributeCreateValidator.cs" />
     <Compile Include="Logi\EmRoleResult.cs" />
+    <Compile Include="Logi\LogiRoleGroupResult.cs" />
+    <Compile Include="Logi\LogiRoleReportResult.cs" />
     <Compile Include="Logi\LogiGroupResult.cs" />
     <Compile Include="Logi\LogiGroupDbOperation.cs" />
     <Compile Include="ReportRestriction\ReportRestrictionCategoriesToUpdate.cs" />
@@ -457,6 +460,7 @@
     <Compile Include="Services\EquityHolderAttributeService.cs" />
     <Compile Include="Services\Logi\LogiAccountService.cs" />
     <Compile Include="Services\Logi\LogiProjectService.cs" />
+    <Compile Include="Services\Logi\LogiReportService.cs" />
     <Compile Include="Services\Logi\LogiGroupService.cs" />
     <Compile Include="Services\GrantAttributeService.cs" />
     <Compile Include="Transactions\TaLetterLog.cs" />

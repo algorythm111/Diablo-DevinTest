@@ -50,6 +50,8 @@ namespace EM.DTO.Logi
 
         public List<DataWarningData> Warnings { get; set; }
 
+        public IList<PrivilegeAssignmentData> Privileges { get; set; }
+
     }
 
     public class MemberInfoData
@@ -57,15 +59,5 @@ namespace EM.DTO.Logi
         public string DisplayName { get; set; }
         public GroupKind? GroupKind { get; set; }
         public Guid Id { get; set; }
-        public bool IsGlobal { get; set; }
-        public MemberInfoKind MemberKind { get; set; }
-        public string Name { get; set; }
-    }
-
-    public class DataWarningData
-    {
-        public WarningCode Code { get; set; }
-        public string Message { get; set; }
-        public string Source { get; set; }
     }
 }
