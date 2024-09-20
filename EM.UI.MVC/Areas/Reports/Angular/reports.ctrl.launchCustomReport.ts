@@ -19,22 +19,12 @@
         reportSvc.isInitialized.initialized = false
         url = $localStorage["LogiDiscoveryURL"];
         const getEmbedManagerPromise = window.initComposerEmbedManager({
-            /*getToken: function () {
+            getToken: function () {
                 // transform for the embed syntax
                 return reportSvc.getLogiDataDiscoveryToken().then((result) => { 
                     return {
                         access_token: result.data,
                         expires_in: $localStorage["LogiSessionTimeout"],
-                    };
-                });
-            },*/
-            getToken: function () {
-                // transform for the embed syntax
-                return reportSvc.getVddTrustedAccessToken().then((result) => { // getToken function uses the Trusted Access API
-                    url = result.logiVddUrl;
-                    return {
-                        access_token: result.trustedAccessToken,
-                        expires_in: result.expiringIn,
                     };
                 });
             },
@@ -53,7 +43,7 @@
         getEmbedManagerPromise.then((embedManager) => {
             embedManager.createComponent("dashboard", reportConfig).then(component => {
                 // Select the HTML element where the component will be rendered
-                const htmlElement = document.getElementById('GenerateBIReport');
+                const htmlElement = document.getElementById('CustomBIReport');
 
                 // Render the component into the selected HTML element with specified dimensions
                 component.render(htmlElement, { width: '100%', height: '100%' });
