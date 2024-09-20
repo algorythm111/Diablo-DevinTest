@@ -94,9 +94,12 @@ namespace EM.Identity.Claims
                     }
 
                     // Logi session Id
-                    if (identity.HasClaim(x => x.Type == CustomClaimTypes.LogiSessionId))
-                        identity.RemoveClaim(identity.Claims.FirstOrDefault(x => x.Type == CustomClaimTypes.LogiSessionId));
-                    identity.AddClaim(new Claim(CustomClaimTypes.LogiSessionId, sessionUser.LOGISESSIONID));
+                    if (sessionUser.LOGISESSIONID != null)
+                    {
+                        if (identity.HasClaim(x => x.Type == CustomClaimTypes.LogiSessionId))
+                            identity.RemoveClaim(identity.Claims.FirstOrDefault(x => x.Type == CustomClaimTypes.LogiSessionId));
+                        identity.AddClaim(new Claim(CustomClaimTypes.LogiSessionId, sessionUser.LOGISESSIONID));
+                    }
                 }
             }
 
