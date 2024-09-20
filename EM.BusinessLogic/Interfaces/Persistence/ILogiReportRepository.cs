@@ -1,6 +1,8 @@
 ﻿using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Logi;
 using EM.BusinessLogic.Reports;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
@@ -40,6 +42,12 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// </summary>
         /// <returns></returns>
         List<ReportCategory> GetLogiReportCatSubCat();
+
+        /// <summary>
+        /// Fetch all system generated Role reports.
+        /// </summary>
+        /// <returns>IList<LogiRoleResultResult></returns>
+        Task<IList<LogiRoleReportResult>> GetSystemGeneratedRoleReportsAsync();
 
         /// <summary>
         /// Creates or Updates Custom Report entry in EM

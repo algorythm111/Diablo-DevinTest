@@ -36,6 +36,7 @@
 #endregion
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Logi;
 using EM.BusinessLogic.Reports;
 using EM.Entities.Helpers;
 using EM.Entities.Reports.Logi;
@@ -48,6 +49,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
@@ -276,7 +278,8 @@ namespace EM.Entities.Repositories
                             y =>
                                 y.USERPREFERENCETYPEID == 1 && y.USERREPORTPREFERENCEID == x.REPORTID && y.ROLEID == roleId &&
                                 y.USERID == userId),
-                LOGI_EMS_REPORT_CAT_SUBCAT_MAP = x.LOGI_EMS_REPORT_CAT_SUBCAT_MAP.Select(z=>new {
+                LOGI_EMS_REPORT_CAT_SUBCAT_MAP = x.LOGI_EMS_REPORT_CAT_SUBCAT_MAP.Select(z => new
+                {
                     CategoryId = z.CATEGORYID,
                     SubCategoryId = z.SUBCATEGORYID,
                     CategoryName = z.LOGI_EMS_REPORT_SUBCATEGORY.LOGI_EMS_REPORT_CATEGORY.CATEGORYNAME,
@@ -320,6 +323,25 @@ namespace EM.Entities.Repositories
             }
 
             return logiReports.OrderBy(x => x.Name).ToList();
+        }
+
+        /// <inheritdoc cref="ILogiReportRepository.GetSystemGeneratedRoleReportsAsync"/>
+        [Transaction]
+        public async Task<IList<LogiRoleReportResult>> GetSystemGeneratedRoleReportsAsync()
+        {
+            var roleReports = await context.LOGI_EMS_REPORT_COMPANY
+                .Join(context.LOGI_EMS_REPORT, role_report => role_report.REPORTID, report => report.REPORTID, (role_report, report) => new
+                {
+                    ROLE_REPORT = role_report,
+                    REPORT = report
+                })
+                .Where(c => c.ROLE_REPORT.COMPANYID == 0 && c.ROLE_REPORT.USERID == 0 
+                       && c.REPORT.ISYSTEMGENERATED == "Y")
+                .GroupBy(p => p.REPORT.LOGIREPORTID, p => p.ROLE_REPORT.ROLEID, (report, roles) =>
+                new LogiRoleReportResult { LogiReportId = report, RoleIds = roles.ToList() })
+                .ToListAsync();
+
+            return roleReports;
         }
 
         [Transaction]
