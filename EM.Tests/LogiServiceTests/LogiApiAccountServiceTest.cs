@@ -1,8 +1,4 @@
-﻿using EM.BusinessLogic.Interfaces.Logi;
-using EM.BusinessLogic.Services.Logi;
-using EM.DTO.Logi;
-using EM.Entities.Repositories.Logi;
-using EM.LogiServices.Account.Interfaces;
+﻿using EM.DTO.Logi;
 using EM.LogiServices.Account.Services;
 using EM.LogiServices.Common;
 using EM.Tests.Fixtures;
@@ -23,6 +19,7 @@ namespace EM.Tests.LogiServiceTests
         private readonly LogiCustomAttributeDTO _customAttribute;
         private readonly CustomAttributeData _customAttributeData;
         private readonly LogiAccountDataDTO _accountData;
+        private readonly List<LogiProjectDataDto> _projects;
         private readonly Dictionary<string, IEnumerable<string>> _headers;
         private readonly string _sessionId = "123";
         private readonly string _url = "https://logidevng.certent.com/managed/";
@@ -34,7 +31,7 @@ namespace EM.Tests.LogiServiceTests
         {
             AutomapperFixture.Initialize();
             _logiAPICallHelper = Substitute.For<ILogiAPICallHelper>();
-
+            _projects = Substitute.For<List<LogiProjectDataDto>>();
             _userDetail = new LogiUserDetailDTO
             {
                 CompanyId = 1,
@@ -139,6 +136,49 @@ namespace EM.Tests.LogiServiceTests
             Assert.NotNull(result);
             Assert.True(result.IsSuccess);
             Assert.Equal(_accountData, result.Result);
+        }
+
+        [Fact]
+        public async Task GetAllProjectsSuccess()
+        {
+            //Arrange
+            var svc = CreateServiceInstance(_logiAPICallHelper);
+            _logiAPICallHelper.GetAsync<List<LogiProjectDataDto>>(Arg.Any<string>(), Arg.Any<Dictionary<string, IEnumerable<string>>>())
+               .Returns(new LogiAPIResponseDTO<List<LogiProjectDataDto>>
+               {
+                   IsSuccess = true,
+                   Result = _projects
+               });
+
+            // Act
+            var result = await svc.GetAllProjects();
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.True(result.IsSuccess);
+            Assert.Equal(_projects, result.Result);
+        }
+
+        [Fact]
+        public async Task SetDefaultProjectToUserSuccess()
+        {
+            //Arrange
+            var svc = CreateServiceInstance(_logiAPICallHelper);
+            _logiAPICallHelper.PostAsync<LogiWriteUserDataOptionsDto, bool>(
+                Arg.Any<LogiWriteUserDataOptionsDto>(), Arg.Any<string>(),
+                Arg.Any<Dictionary<string, IEnumerable<string>>>())
+                .Returns(new LogiAPIResponseDTO<bool>
+                {
+                    IsSuccess = true,
+                    Result = true
+                });
+
+            // Act
+            var result = await svc.SetDefaultProjectToUser(Guid.NewGuid(), Guid.NewGuid());
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.True(result.IsSuccess);
         }
 
         private static LogiApiAccountService CreateServiceInstance(ILogiAPICallHelper logiAPICallHelper)

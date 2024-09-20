@@ -1,15 +1,14 @@
-﻿using ILogi = EM.BusinessLogic.Interfaces.Logi;
+﻿using EM.BusinessLogic.Interfaces.Persistence;
 using EM.DTO.Logi;
 using EM.LogiServices.Account.Interfaces;
+using EM.LogiServices.Common;
+using EM.LogiServices.Group.Interfaces;
 using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
-using System.Threading.Tasks;
-using EM.LogiServices.Common;
-using EM.LogiServices.Group.Interfaces;
 using System.Linq;
-using EM.BusinessLogic.Interfaces.Persistence;
-using EM.Utilities.Extensions;
+using System.Threading.Tasks;
+using ILogi = EM.BusinessLogic.Interfaces.Logi;
 
 namespace EM.BusinessLogic.Services.Logi
 {
@@ -29,7 +28,9 @@ namespace EM.BusinessLogic.Services.Logi
         private const string UPDATE_USER_MAPPING_MESSAGE = "Update account in EM database";
         private const string CREATE_LOGI_LOGIN_TOKEN_MESSAGE = "Logging to Logi Symphony...";
         private const string CREATE_LOGI_USER_SESSION_MESSAGE = "Create Logi Symphony user session.";
+        private const string DEFAULT_PROJECT_SETUP_ERROR_MESSAGE = "Default Project not setup for this user.";
         private const string ROLE_GROUP_NAME_INITIAL = "Role_";
+        private const string DEFAULT_PROJECT = "EquityManagement";
         public LogiAccountService(
             ILogi.ILogiUserRepository logiUserRepository,
             ILogiApiAccountService accountService,
@@ -176,7 +177,30 @@ namespace EM.BusinessLogic.Services.Logi
             {
                 return GetError<LogiUserMappingDto>(log, new List<string>() { LogiConstants.EXPECTED_ACCOUNT_CREATION_ERROR });
             }
+            var defaultProject = await GetDefaultProject();
+            //Set Default Project
+            if (defaultProject != null)
+            {
+                var isDefaultProjectSetup = await _accountService.SetDefaultProjectToUser(result.DundasUserId, defaultProject.Id);
+                if (!isDefaultProjectSetup.IsSuccess)
+                {
+                    return GetError<LogiUserMappingDto>(log, new List<string>() { DEFAULT_PROJECT_SETUP_ERROR_MESSAGE });
+                }
+            }
             return new LogiAPIResponseDTO<LogiUserMappingDto>() { Result = result, IsSuccess = true };
+        }
+
+        /// <summary>
+        /// Get Default Project
+        /// </summary>
+        /// <returns></returns>
+        public async Task<LogiProjectDataDto> GetDefaultProject()
+        {
+            var projects = await _accountService.GetAllProjects();
+            if (!projects.IsSuccess)
+                return null;
+            var defaultProject = projects.Result.FirstOrDefault(x => x.Name == DEFAULT_PROJECT);
+            return defaultProject;
         }
 
         /// <summary>
