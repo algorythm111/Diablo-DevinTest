@@ -1051,6 +1051,22 @@
             });
             return getLogiLogonSessionPromise;
         };
+
+        me.createOrUpdateLogiReport = function (logiReport: LogiReport) {
+            let createOrUpdateLogiReportPromise = me.gateway.createOrUpdateLogiReport(logiReport);
+            createOrUpdateLogiReportPromise.then(function (response) {
+                //console.log(response);
+            });
+            return createOrUpdateLogiReportPromise;
+        };
+
+        me.deleteLogiReport = function (logiReportId) {
+            let deleteLogiReportPromise = me.gateway.deleteLogiReport(logiReportId);
+            deleteLogiReportPromise.then(function (response) {
+                //console.log(response);
+            });
+            return deleteLogiReportPromise;
+        };
     }
 
 })();
