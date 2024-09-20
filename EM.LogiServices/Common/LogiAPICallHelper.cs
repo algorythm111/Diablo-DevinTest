@@ -6,6 +6,7 @@ using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
 using EM.DTO.Logi;
+using EM.DTO.Logi.Enums;
 using Newtonsoft.Json;
 namespace EM.LogiServices.Common
 {
@@ -27,6 +28,12 @@ namespace EM.LogiServices.Common
         public string GetAppBaseUrl()
         {
             string logiBaseUrl = ConfigurationManager.AppSettings[LogiConstants.LOGI_MAPNAGED_API_URL_KEY];
+            return logiBaseUrl;
+        }
+
+        public string GetDiscoveryBaseUrl()
+        {
+            string logiBaseUrl = ConfigurationManager.AppSettings[LogiConstants.LOGI_DISCOVERY_API_URL_KEY];
             return logiBaseUrl;
         }
 
@@ -55,7 +62,7 @@ namespace EM.LogiServices.Common
         /// <param name="accountName"></param>
         /// <param name="password"></param>
         /// <returns>token id</returns>
-        public async Task<string> GetAdminLoginToken(string accountName, string password)
+        public async Task<string> GetAdminLoginToken(string accountName, string password, LogiServiceTypeEnum serviceType = LogiServiceTypeEnum.Dundas)
         {
             string sessionId = string.Empty;
             var logonOptions = new LogiLogOnDTO
@@ -66,7 +73,7 @@ namespace EM.LogiServices.Common
                 DeleteOtherSessions = true,
                 isWindowsLogOn = false
             };
-            var response = await PostAsync<LogiLogOnDTO, LogiLogOnResultDataDTO>(logonOptions, LogiConstants.LOGI_LOG_ON_ROUTE);
+            var response = await PostAsync<LogiLogOnDTO, LogiLogOnResultDataDTO>(logonOptions, LogiConstants.LOGI_LOG_ON_ROUTE, null, serviceType);
             if (response.StatusCode != HttpStatusCode.OK
                 || response.Result == null)
                 return string.Empty;
@@ -107,7 +114,7 @@ namespace EM.LogiServices.Common
         /// <param name="uri">Url of the http resource.</param>
         /// <param name="headers">Contains the required headers to be set.</param>
         /// <returns>Task of Generic type</returns>
-        public async Task<LogiAPIResponseDTO<TResult>> PostAsync<TInput, TResult>(TInput postData, string resourcePath, Dictionary<string, IEnumerable<string>> headers = null)
+        public async Task<LogiAPIResponseDTO<TResult>> PostAsync<TInput, TResult>(TInput postData, string resourcePath, Dictionary<string, IEnumerable<string>> headers = null, LogiServiceTypeEnum serviceType = LogiServiceTypeEnum.Dundas)
         {
             LogiAPIResponseDTO<TResult> returnResult = new LogiAPIResponseDTO<TResult>();
             StringContent httpContent = GetHttpContent(postData);
@@ -116,10 +123,16 @@ namespace EM.LogiServices.Common
                 AddHeaders(headers, _httpClient);
             }
             string url = GetAppBaseUrl() + resourcePath;
+            if (serviceType == LogiServiceTypeEnum.Composer)
+            {
+                url = GetDiscoveryBaseUrl() + resourcePath;
+            }
+
             using (var response = await _httpClient.PostAsync(url, httpContent))
             {
                 returnResult = ProcessResponse<TResult>(response);
             }
+
             return returnResult;
         }
 
@@ -130,8 +143,7 @@ namespace EM.LogiServices.Common
         /// <param name="resourcePath">Resource path of the http resource.</param>
         /// <param name="headers">Contains the required http headers to be set.</param>
         /// <returns>Task of Generic type</returns>
-        public async Task<LogiAPIResponseDTO<TResult>> GetAsync<TResult>(string resourcePath, Dictionary<string, IEnumerable<string>> headers)
-
+        public async Task<LogiAPIResponseDTO<TResult>> GetAsync<TResult>(string resourcePath, Dictionary<string, IEnumerable<string>> headers, LogiServiceTypeEnum serviceType = LogiServiceTypeEnum.Dundas)
         {
             LogiAPIResponseDTO<TResult> returnResult = new LogiAPIResponseDTO<TResult>();
             HttpResponseMessage httpResponse = null;
@@ -140,11 +152,14 @@ namespace EM.LogiServices.Common
                 AddHeaders(headers, _httpClient);
             }
             string url = GetAppBaseUrl() + resourcePath;
+            if (serviceType == LogiServiceTypeEnum.Composer)
+            {
+                url = GetDiscoveryBaseUrl() + resourcePath;
+            }
             using (httpResponse = await _httpClient.GetAsync(url))
             {
                 returnResult = ProcessResponse<TResult>(httpResponse);
             }
-
             return returnResult;
         }
 
@@ -157,7 +172,7 @@ namespace EM.LogiServices.Common
         /// <param name="resourcePath">resource Path of the http resource.</param>
         /// <param name="headers">Contains the required http headers to be set</param>
         /// <returns>Task of Generic type</returns>
-        public async Task<LogiAPIResponseDTO<TResult>> PutAsync<TInput, TResult>(TInput postData, string resourcePath, Dictionary<string, IEnumerable<string>> headers)
+        public async Task<LogiAPIResponseDTO<TResult>> PutAsync<TInput, TResult>(TInput postData, string resourcePath, Dictionary<string, IEnumerable<string>> headers, LogiServiceTypeEnum serviceType = LogiServiceTypeEnum.Dundas)
         {
             LogiAPIResponseDTO<TResult> returnResult = new LogiAPIResponseDTO<TResult>();
             HttpResponseMessage httpResponse = null;
@@ -167,6 +182,10 @@ namespace EM.LogiServices.Common
                 AddHeaders(headers, _httpClient);
             }
             string url = GetAppBaseUrl() + resourcePath;
+            if (serviceType == LogiServiceTypeEnum.Composer)
+            {
+                url = GetDiscoveryBaseUrl() + resourcePath;
+            }
             using (httpResponse = await _httpClient.PutAsync(url, httpContent))
             {
                 returnResult = ProcessResponse<TResult>(httpResponse);
@@ -183,7 +202,7 @@ namespace EM.LogiServices.Common
         /// <param name="resourcePath">resourcePath of the http resource.</param>
         /// <param name="headers">Contains the required http headers to be set.</param>
         /// <returns>Task of Generic type</returns>
-        public async Task<LogiAPIResponseDTO<TResult>> DeleteAsync<TResult>(string resourcePath, Dictionary<string, IEnumerable<string>> headers)
+        public async Task<LogiAPIResponseDTO<TResult>> DeleteAsync<TResult>(string resourcePath, Dictionary<string, IEnumerable<string>> headers, LogiServiceTypeEnum serviceType = LogiServiceTypeEnum.Dundas)
         {
             LogiAPIResponseDTO<TResult> returnResult = new LogiAPIResponseDTO<TResult>();
             HttpResponseMessage httpResponse = null;
@@ -193,6 +212,10 @@ namespace EM.LogiServices.Common
                 AddHeaders(headers, _httpClient);
             }
             string url = GetAppBaseUrl() + resourcePath;
+            if (serviceType == LogiServiceTypeEnum.Composer)
+            {
+                url = GetDiscoveryBaseUrl() + resourcePath;
+            }
             using (httpResponse = await _httpClient.DeleteAsync(url))
             {
                 returnResult = ProcessResponse<TResult>(httpResponse);

@@ -580,6 +580,7 @@
     <Compile Include="LogiServiceTests\LogiApiAccountServiceTest.cs" />
     <Compile Include="LogiServiceTests\LogiApiSessionServiceTest.cs" />
     <Compile Include="LogiServiceTests\LogiApiGroupServiceTest.cs" />
+    <Compile Include="LogiServiceTests\LogiComposerAPIServiceTest.cs" />
     <Compile Include="LogiServiceTests\LogiGroupServiceTest.cs" />
     <Compile Include="MappingTests\DocumentManagementMapperTests.cs" />
     <Compile Include="MappingTests\ESPPNotificationMapperTests.cs" />

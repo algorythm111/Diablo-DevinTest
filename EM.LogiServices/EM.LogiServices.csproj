@@ -79,6 +79,8 @@
     <Compile Include="Common\LogiConstants.cs" />
     <Compile Include="Common\LogiAPICallHelper.cs" />
     <Compile Include="Common\SymmetricKeyEncryptDecrypt.cs" />
+    <Compile Include="Composer\Interfaces\ILogiAPIComposerService.cs" />
+    <Compile Include="Composer\Services\LogiApiComposerService.cs" />
     <Compile Include="Group\Interfaces\ILogiAPIGroupService.cs" />
     <Compile Include="Group\Services\LogiAPIGroupService.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

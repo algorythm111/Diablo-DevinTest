@@ -1,5 +1,6 @@
 ﻿
 using EM.DTO.Logi;
+using EM.DTO.Logi.Enums;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -25,7 +26,7 @@ namespace EM.LogiServices.Common
         /// <param name="accountName"></param>
         /// <param name="password"></param>
         /// <returns>token id</returns>
-        Task<string> GetAdminLoginToken(string accountName, string password);
+        Task<string> GetAdminLoginToken(string accountName, string password, LogiServiceTypeEnum serviceType = LogiServiceTypeEnum.Dundas);
 
 
         /// <summary>
@@ -43,7 +44,7 @@ namespace EM.LogiServices.Common
         /// <param name="uri">Url of the http resource.</param>
         /// <param name="headers">Contains the required headers to be set.</param>
         /// <returns>Task of Generic type</returns>
-        Task<LogiAPIResponseDTO<TResult>> PostAsync<TInput, TResult>(TInput postData, string resourcePath, Dictionary<string, IEnumerable<string>> headers = null);
+        Task<LogiAPIResponseDTO<TResult>> PostAsync<TInput, TResult>(TInput postData, string resourcePath, Dictionary<string, IEnumerable<string>> headers = null, LogiServiceTypeEnum serviceType = LogiServiceTypeEnum.Dundas);
 
         /// <summary>
         /// Get data from the specified http resource url
@@ -51,8 +52,9 @@ namespace EM.LogiServices.Common
         /// <typeparam name="TResult"></typeparam>
         /// <param name="resourcePath">Resource path of the http resource.</param>
         /// <param name="headers">Contains the required http headers to be set.</param>
+        /// <param name="serviceType">Indicate service type.eg. Dundas or Composer</param>
         /// <returns>Task of Generic type</returns>
-        Task<LogiAPIResponseDTO<TResult>> GetAsync<TResult>(string resourcePath, Dictionary<string, IEnumerable<string>> headers);
+        Task<LogiAPIResponseDTO<TResult>> GetAsync<TResult>(string resourcePath, Dictionary<string, IEnumerable<string>> headers, LogiServiceTypeEnum serviceType = LogiServiceTypeEnum.Dundas);
 
         /// <summary>
         /// Updates an existing  http resource.
@@ -63,7 +65,7 @@ namespace EM.LogiServices.Common
         /// <param name="resourcePath">resource Path of the http resource.</param>
         /// <param name="headers">Contains the required http headers to be set</param>
         /// <returns>Task of Generic type</returns>
-        Task<LogiAPIResponseDTO<TResult>> PutAsync<TInput, TResult>(TInput postData, string resourcePath, Dictionary<string, IEnumerable<string>> headers);
+        Task<LogiAPIResponseDTO<TResult>> PutAsync<TInput, TResult>(TInput postData, string resourcePath, Dictionary<string, IEnumerable<string>> headers, LogiServiceTypeEnum serviceType = LogiServiceTypeEnum.Dundas);
 
 
         /// <summary>
@@ -73,7 +75,7 @@ namespace EM.LogiServices.Common
         /// <param name="resourcePath">resourcePath of the http resource.</param>
         /// <param name="headers">Contains the required http headers to be set.</param>
         /// <returns>Task of Generic type</returns>
-        Task<LogiAPIResponseDTO<TResult>> DeleteAsync<TResult>(string resourcePath, Dictionary<string, IEnumerable<string>> headers);
+        Task<LogiAPIResponseDTO<TResult>> DeleteAsync<TResult>(string resourcePath, Dictionary<string, IEnumerable<string>> headers, LogiServiceTypeEnum serviceType = LogiServiceTypeEnum.Dundas);
 
         /// <summary>
         /// Short hand to get the auth header
