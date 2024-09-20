@@ -5299,15 +5299,14 @@ namespace EM.Entities.Repositories
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="filterName"></param>
         /// <param name="companyId"></param>
         /// <param name="value"></param>
         /// <returns></returns>
         [Transaction]
-        public Dictionary<string, string> LoadFilterItemsFromSQLWithSearch(string filterName, int companyId,
-            string value = null)
+        public Dictionary<string, string> LoadFilterItemsFromSQLWithSearch(string filterName, int companyId, string value = null)
         {
             switch (filterName)
             {
@@ -5326,6 +5325,9 @@ namespace EM.Entities.Repositories
                 case "P":
                 case "Participant Name":
                     return SearchGrantee(companyId, value);
+                case "E":
+                case "Employee Group":
+                    return SearchEmployeeGroup(companyId, value);
                 case "C":
                 case "Country":
                     return SearchCountry(companyId, value);
@@ -5427,6 +5429,47 @@ namespace EM.Entities.Repositories
                 x => x.Id,
                 x => x.Value,
                 x => !String.IsNullOrEmpty(x.Value));
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="value"></param>
+        /// <returns></returns>
+        [Trace]
+        private Dictionary<string, string> SearchEmployeeGroup(int companyId, string value)
+        {
+            // Retrieve the equity holder attributes filtered by company ID and the search value.
+            var attributeValuesQuery = context.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING
+                .AsNoTracking()
+                .AsExpandable()
+                .Where(a => a.COMPANYID == companyId
+                            && a.DISABLE == "N");
+
+            if (!string.IsNullOrEmpty(value))
+            {
+                // Apply search filtering on the equity holder attributes.
+                attributeValuesQuery = attributeValuesQuery.Where(a => a.EQUITYHOLDERATTRIBUTEVALUE.ToLower().Contains(value.ToLower()));
+            }
+
+            // Select distinct attribute values and order them.
+            var attributeValues = attributeValuesQuery
+                .Select(x => new
+                {
+                    AttributeValue = x.EQUITYHOLDERATTRIBUTEVALUE
+                })
+                .Distinct()
+                .OrderBy(x => x.AttributeValue)
+                .ToList();
+
+            // Convert the result to a dictionary where the key is the attribute value and the value is the display string.
+            var result = attributeValues.ToSafeDictionary(
+                x => x.AttributeValue,
+                x => x.AttributeValue,
+                x => !string.IsNullOrEmpty(x.AttributeValue));
+
+            return result;
         }
 
         /// <summary>
