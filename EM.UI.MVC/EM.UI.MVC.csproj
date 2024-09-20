@@ -461,6 +461,7 @@
       <DependentUpon>styles.scss</DependentUpon>
     </Content>
     <Content Include="Areas\SessionProfile\Content\styles.css" />
+    <Content Include="Areas\Settings\Content\grantAttribute.scss" />
     <None Include="Areas\Settings\Content\retirementEligibility.scss" />
     <Content Include="Areas\Settings\Angular\Utilities\CustomImport\settings.util.customimport.tmpl.html" />
     <Content Include="Areas\Settings\Angular\Utilities\GrantAttribute\settings.util.grantattribute.tmpl.detail.html" />
