@@ -43,7 +43,7 @@ namespace settings.utilities {
         safeForReadOnly: boolean;
         gridOptions = {
             columnDefs: [
-                { field: 'value', displayName: 'VALUES', enableColumnMenu: true, enableCellEdit: false }
+                { field: 'value', displayName: 'VALUES', enableColumnMenu: false, enableCellEdit: false }
             ],
             data: []
         }

@@ -330,6 +330,7 @@ namespace EM.Entities.Repositories
                          AttributeName = x.EMS_GRANT_ATTRIBUTE.AttributeName,
                          AttributeValue = x.GrantAttributeValue,
                      }))
+                     .OrderBy(x => x.AttributeValue)
                      .ToListAsync();
 
             var result = res.GroupBy(p => p.AttributeName).Select(grp => new GrantAttributeAutoCompleteResult
