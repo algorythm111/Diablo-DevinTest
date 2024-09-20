@@ -10,6 +10,7 @@ namespace EM.Entities.Reports.Logi
     public partial class LOGI_EMS_REPORT_COMPANY_MAP
     {
         [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public decimal ID { get; set; }
 
         [Required]

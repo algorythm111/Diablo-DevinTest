@@ -300,7 +300,7 @@ namespace EM.LogiServices.Common
             }
             else
             {
-                if (jsonStringRes != null)
+                if (!string.IsNullOrEmpty(jsonStringRes))
                 {
                     result.Result = JsonConvert.DeserializeObject<TResult>(jsonStringRes);
                 }

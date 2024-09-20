@@ -60,6 +60,7 @@ using EM.LogiServices.Account.Services;
 using EM.LogiServices.Common;
 using EM.LogiServices.Group.Interfaces;
 using EM.LogiServices.Group.Services;
+using EM.LogiServices.Report.Interfaces;
 using EM.Services.Adatpers;
 using EM.Services.Background;
 using EM.Services.Controllers;
@@ -110,6 +111,8 @@ namespace EM.Tests
         public IReportRestrictionRepository ReportRestrictionRepository => _scope.ServiceProvider.GetService<IReportRestrictionRepository>();
         public IRestrictionService RestrictionService => _scope.ServiceProvider.GetService<IRestrictionService>();
         public IRestrictionRepository RestrictionRepository => _scope.ServiceProvider.GetService<IRestrictionRepository>();
+        public IGrantAttributeService GrantAttributeService => _scope.ServiceProvider.GetService<IGrantAttributeService>();
+        public IGrantAttributeMappingRepository GrantAttributeMappingRepository => _scope.ServiceProvider.GetService<IGrantAttributeMappingRepository>();
 
         public ICurrencyRatesProvider CurrencyRatesProvider => _scope.ServiceProvider.GetService<ICurrencyRatesProvider>();
         public ILegacyRepository LegacyRepository => _scope.ServiceProvider.GetService<ILegacyRepository>();
@@ -232,6 +235,8 @@ namespace EM.Tests
         public ILogiUserRepository LogiUserRepository => _scope.ServiceProvider.GetService<ILogiUserRepository>();
         public ILogiApiSessionService LogiApiSessionService => _scope.ServiceProvider.GetService<ILogiApiSessionService>();
         public ILogiAPIUserSessionManagement LogiAPIUsersSessionManagement => _scope.ServiceProvider.GetService<ILogiAPIUserSessionManagement>();
+        public ILogiReportService LogiReportService => _scope.ServiceProvider.GetService<ILogiReportService>();
+        public ILogiApiReportService LogiApiReportService => _scope.ServiceProvider.GetService<ILogiApiReportService>();
         public IEMSAppGlobalCacheRepository EMSAppGlobalCacheRepository => _scope.ServiceProvider.GetService<IEMSAppGlobalCacheRepository>();
         #endregion
 
@@ -280,6 +285,7 @@ namespace EM.Tests
             collection.AddScoped<IFieldLevelRestrictionFilterRepository, FieldLevelRestrictionFilterRepository>();
             collection.AddScoped<IReportRestrictionRepository, ReportRestrictionRepository>();
             collection.AddScoped<IRestrictionRepository, RestrictionRepository>();
+            collection.AddScoped<IGrantAttributeRepository, GrantAttributeRepository>();
             collection.AddScoped<IMergeService, MergeService>();
             collection.AddScoped<INotificationService, NotificationService>();
             collection.AddScoped<ISessionInfoRepository, SessionInfoRepository>();
@@ -486,6 +492,8 @@ namespace EM.Tests
             collection.AddScoped<IEquityHolderAttributeMappingService, EquityHolderAttributeMappingService>();
             collection.AddScoped<IReportRestrictionService, ReportRestrictionService>();
             collection.AddScoped<IRestrictionService, RestrictionService>();
+            collection.AddScoped<IGrantAttributeService, GrantAttributeService>();
+            collection.AddScoped<IGrantAttributeMappingRepository, GrantAttributeMappingRepository>();
 
             // Xignite
             collection.AddScoped<IXignite, Xignite>();
