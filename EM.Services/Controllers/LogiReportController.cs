@@ -1,5 +1,7 @@
 ﻿using AutoMapper;
+using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Reports;
 using EM.DTO;
 using EM.DTO.Reports;
@@ -85,13 +87,51 @@ namespace EM.Services.Controllers
         [Route("logiReportCategoySubCategory")]
         [ResponseType(typeof(MetaData<List<ReportCategoryDTO>>))]
         [Transaction(Web = true)]
-        [AllowAnonymous]
+        [SkipURLCheck]
         public HttpResponseMessage GetLogiReportCatSubCat()
         {
             var categories = _logiReportRepository.GetLogiReportCatSubCat();
             var dtos = Mapper.Map<List<ReportCategoryDTO>>(categories);
             var response = Request.CreateResponseMessage(dtos);
             return response;
+        }
+
+        /// <summary>
+        /// Creates or Updates Custom Report entry in EM
+        /// </summary>
+        /// <param name="report"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("createOrUpdateCustomReport")]
+        [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
+        [SkipURLCheck]
+        public HttpResponseMessage CreateorUpdateCustomReport(LogiReport report)
+        {
+            report.UserId = SessionVars.UserID;
+            report.CompanyId = SessionVars.CompanyID;
+            report.Role = (RoleEnum)SessionVars.RoleID;
+            var result = _logiReportRepository.CreateorUpdateCustomReport(report);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Deletes Custom Report entry in EM
+        /// </summary>
+        /// <param name="logiReportId"></param>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("deleteCustomReport/{logiReportId}")]
+        [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
+        [SkipURLCheck]
+        public HttpResponseMessage DeleteLogiReport(string logiReportId)
+        {
+            
+            var result = _logiReportRepository.DeleteCustomReport(logiReportId);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
         }
 
         /// <summary>

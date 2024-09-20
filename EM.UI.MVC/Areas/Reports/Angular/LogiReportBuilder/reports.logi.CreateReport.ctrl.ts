@@ -2,9 +2,9 @@
 
     angular.module("reports").controller("logiCreateReportController", ctrlFn);
 
-    ctrlFn.$inject = ["reportSvc", "$localStorage"];
+    ctrlFn.$inject = ["reportSvc", "$localStorage", "$window"];
 
-    function ctrlFn(reportSvc, $localStorage) {
+    function ctrlFn(reportSvc, $localStorage, $window) {
 
         let ctrl = this;
         var url = null;
@@ -46,6 +46,10 @@
 
                 component.addEventListener("composer-dashboard-saved", (e) => {
                     saveReport(e.detail.dashboard);
+                });
+
+                component.addEventListener("composer-dashboard-deleted", (e) => {
+                    deleteReport(e.detail.dashboard);
                 });
             }).catch(error => {
                 console.error('Error creating or rendering component:', error);
@@ -97,7 +101,7 @@
         }
 
         function addVisual() {
-            addVisualobserver = observeDOMChanges(onAddEntityDOMChange);
+            addVisualobserver = observeDOMChanges(onAddVisualDOMChange);
         }
 
         // hiding visual menu on first load as it directly pops up when dashboard is ready.
@@ -118,7 +122,7 @@
         }
 
         // Callback function to handle Add Button DOM changes
-        function onAddEntityDOMChange(mutations) {
+        function onAddVisualDOMChange(mutations) {
             for (let mutation of mutations) {
                 if (mutation.addedNodes.length) {
                     // Check if the options list or the popup is present
@@ -138,8 +142,37 @@
             addExistingVisual.click();
         }
         function saveReport(report) {
+            var logireport = <LogiReport>{
+                reportId: null,
+                reportCode: null,
+                logiReportId: report.id,
+                category: ctrl.selectedCategory.value,
+                categoryId: ctrl.selectedCategory.key,
+                subCategory: ctrl.selectedSubCategory.name,
+                subCategoryId: ctrl.selectedSubCategory.id,
+                name: report.name,
+                description: report.description,
+                storedProcedureName: null,
+                tempTable: null,
+                companySpecific: null,
+                companyId: 0,
+                isFavorite: null,
+                isDeleted: null,
+                isSystemGenerated: false,
+                isAdhocReport: true,
+                isCustomizable: null,
+
+                role: null,
+                userId: null,
+            }
+            reportSvc.createOrUpdateLogiReport(logireport);
             initialLoad = true;
             setTimeout(() => { reportReady(); }, 60);
+        }
+
+        function deleteReport(report) {
+            reportSvc.deleteLogiReport(report.id);
+            $window.location = "/em/Reports/GenerateReport";
         }
 
     }
