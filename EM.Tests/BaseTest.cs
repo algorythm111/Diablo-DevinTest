@@ -237,7 +237,6 @@ namespace EM.Tests
         public ILogiAPIUserSessionManagement LogiAPIUsersSessionManagement => _scope.ServiceProvider.GetService<ILogiAPIUserSessionManagement>();
         public ILogiReportService LogiReportService => _scope.ServiceProvider.GetService<ILogiReportService>();
         public ILogiApiReportService LogiApiReportService => _scope.ServiceProvider.GetService<ILogiApiReportService>();
-
         #endregion
 
         public SessionScaffolder SessionScaffolder { get; private set; }

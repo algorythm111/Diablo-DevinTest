@@ -4408,11 +4408,14 @@ namespace EM.Entities.Repositories
                     context.EMS_AWARD_LABELS.Add(newLabel);
                 }
 
-                result = (SaveResult)_grantAttributeMappingRepository.UpdateGrantAttributeMapping(model, userId, companyId);
-                if (result != null && !result.Successful)
+                if (!createNew)
                 {
-                    trans.Rollback();
-                    return result;
+                    result = (SaveResult)_grantAttributeMappingRepository.UpdateGrantAttributeMapping(model, userId, companyId);
+                    if (result != null && !result.Successful)
+                    {
+                        trans.Rollback();
+                        return result;
+                    }
                 }
 
                 // save overrides
@@ -5009,15 +5012,17 @@ namespace EM.Entities.Repositories
                         planTranslator.TranslateTerminationAction(termConfig.TerminationAction);
                     context.EMS_RS_AWARD_TERM_ACTIONS.Add(termEntity);
                 }
-
-                result = (SaveResult)_grantAttributeMappingRepository.UpdateAwardAttributeMapping(model, userId, companyId);
-                if (result != null && !result.Successful)
+                if (!createNew)
                 {
-                    trans.Rollback();
-                    return result;
-                }
+                    result = (SaveResult)_grantAttributeMappingRepository.UpdateAwardAttributeMapping(model, userId, companyId);
+                    if (result != null && !result.Successful)
+                    {
+                        trans.Rollback();
+                        return result;
+                    }
+                }            
 
-                context.SaveChanges();
+            context.SaveChanges();
 
                 if (createNew)
                 {

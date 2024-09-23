@@ -29,5 +29,12 @@ namespace EM.LogiServices.Account.Interfaces
         /// <param name="userId"></param>
         /// <param name="showParametersOnReports"></param>
         Task<bool> UpdateCustomAttribute(Guid logiAccountId, int companyId, int userId, int showParametersOnReports);
+
+        /// <summary>
+        /// Get Logi Composer By Name
+        /// </summary>
+        /// <param name="name"></param>
+        /// <param name="adminToken"></param>
+        Task<LogiAPIResponseDTO<ComposerByName>> GetLogiComposerByName(string name, string adminToken);
     }
 }
