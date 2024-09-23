@@ -91,7 +91,7 @@ namespace EM.UI.MVC.Helpers
             {
                 allowUnsafeAttributesInCsp = true;
                 LogiBaseUrl = ConfigurationManager.AppSettings["LogiBaseUrl"];
-                string wssurl = " wss://*.certent.com";
+                string wssurl = " wss://*.certent.com     ";
                 cspXML = "default-src 'self' " + wssurl + LogiBaseUrl + ";" +
                    "object-src 'self' " + wssurl + LogiBaseUrl + ";" +
                    "frame-src 'self' " + wssurl + LogiBaseUrl + ";" +
