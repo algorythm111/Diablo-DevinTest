@@ -122,7 +122,7 @@
                 this.flattenTree(m);
             }
             this.reportRestrictionMembersFlat = this.reportRestrictionMembersFlat.filter((m) => {
-                return m.isDirty;
+                return (m.isCategorySelected || m.isSubCategorySelected || m.isReportSelected);
             }).map((m) => {
                 let { ['isDirty']: _, ...newItem } = m;
                 return newItem;
@@ -222,7 +222,7 @@
                 isCategory: node.isCategory,
                 isSubCategory: node.isSubCategory,
                 isCategorySelected: node.isCategory && (node.isSelected || node.isSelected == null),
-                isSubCategorySelected: node.isSubCategory && node.isSelected,
+                isSubCategorySelected: node.isSubCategory && (node.isSelected || node.isSelected == null),
                 categoryId: node.isCategory ? node.id : node.parentId,
                 subCategoryId: node.isSubCategory ? node.id : node.parentId,
                 parentId: node.parentId,

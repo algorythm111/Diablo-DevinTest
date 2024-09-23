@@ -14,6 +14,7 @@
         public long RESTRICTIONID { get; set; }
 
         public string REPORTCODE { get; set; }
+        public long SUBCATEGORYVALUEID { get; set; }
 
         public long LASTMODUSERID { get; set; }
 
