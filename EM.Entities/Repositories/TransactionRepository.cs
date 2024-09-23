@@ -5635,7 +5635,7 @@ namespace EM.Entities.Repositories
             return await context.EMS_CONNECTOR_COMPANY_FILES
                 .Where(ncf => ncf.COMPANYID == companyId
                     && ncf.EMS_CONNECTOR_FILE.TRANSFERTYPEID == ImportTransferTypeId
-                    && ncf.EMS_CONNECTOR_FILE.NAME.Equals("Transaction")
+                    && ncf.EMS_CONNECTOR_FILE.NAME.Equals("Broker Transaction")
                     && ncf.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR.EMS_CONNECTOR_INTERFACE_TYPE.CONNECTORINTERFACETYPECODE.Equals(BDBI)
                     && ncf.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR.BS__EMS_COMPANY.CLIENTCOMPANYID.Equals("NEXTGEN111111"))
                 .AnyAsync(ct);
