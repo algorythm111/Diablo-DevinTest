@@ -2,7 +2,6 @@
 using EM.DTO.Logi;
 using EM.LogiServices.Account.Interfaces;
 using EM.LogiServices.Common;
-using EM.LogiServices.Composer.Interfaces;
 using EM.LogiServices.Group.Interfaces;
 using NewRelic.Api.Agent;
 using System;
@@ -25,7 +24,6 @@ namespace EM.BusinessLogic.Services.Logi
         private readonly ILogiApiSessionService _sessionService;
         private readonly ILogiApiGroupService _groupService;
         private readonly ICompanyRepository _companyRepository;
-        private readonly ILogiAPIComposerService _composerService;
         private const string CREATE_ACCOUNT_MESSAGE = "Creating account in Logi Symphony";
         private const string UPDATE_USER_MAPPING_MESSAGE = "Update account in EM database";
         private const string CREATE_LOGI_LOGIN_TOKEN_MESSAGE = "Logging to Logi Symphony...";
@@ -36,15 +34,13 @@ namespace EM.BusinessLogic.Services.Logi
             ILogiApiAccountService accountService,
             ILogiApiSessionService sessionService,
             ILogiApiGroupService groupService,
-            ICompanyRepository companyRepository,
-            ILogiAPIComposerService composerService)
+            ICompanyRepository companyRepository)
         {
             _logiUserRepository = logiUserRepository;
             _accountService = accountService;
             _sessionService = sessionService;
             _groupService = groupService;
             _companyRepository = companyRepository;
-            _composerService = composerService;
         }
 
         /// <summary>
@@ -263,7 +259,7 @@ namespace EM.BusinessLogic.Services.Logi
             result.DundasUserId = accountResult.Id;
             result.LogiUserName = accountResult.Name;
             //Call method to set composer id in logi.
-            var res = await _composerService.GetLogiComposerByName(accountResult.Name, adminToken);
+            var res = await _accountService.GetLogiComposerByName(accountResult.Name, adminToken);
             if (res != null && res.Result != null)
             {
                 // Add composer Id in table

@@ -3,7 +3,6 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Services.Logi;
 using EM.DTO.Logi;
 using EM.LogiServices.Account.Interfaces;
-using EM.LogiServices.Composer.Interfaces;
 using EM.LogiServices.Group.Interfaces;
 using EM.Tests.Fixtures;
 using NSubstitute;
@@ -23,7 +22,6 @@ namespace EM.Tests.LogiServiceTests
         private readonly ILogiApiGroupService _groupService;
         private readonly ICompanyRepository _companyRepository;
         private readonly LogiAccountDto _accountDto;
-        private readonly ILogiAPIComposerService _composerService;
         private const string LoginName = "Varun";
         private const int UserId = 1;
         private const int CompanyId = 123;
@@ -41,7 +39,6 @@ namespace EM.Tests.LogiServiceTests
             _sessionService = Substitute.For<ILogiApiSessionService>();
             _groupService = Substitute.For<ILogiApiGroupService>();
             _companyRepository = Substitute.For<ICompanyRepository>();
-            _composerService = Substitute.For<ILogiAPIComposerService>();
             _accountDto = new LogiAccountDto(
                 LoginName,
                 UserId,
@@ -104,7 +101,7 @@ namespace EM.Tests.LogiServiceTests
         public async Task GetAccountSessionSuccess()
         {
             // Arrange
-            var ctrl = CreateRepoInstance(_logiUserRepository, _logiApiAccountService, _sessionService, _groupService, _companyRepository, _composerService);
+            var ctrl = CreateRepoInstance(_logiUserRepository, _logiApiAccountService, _sessionService, _groupService, _companyRepository);
 
             // Act
             var result = ctrl.AccountSession(_accountDto);
@@ -118,7 +115,7 @@ namespace EM.Tests.LogiServiceTests
         public async Task AccountSessionTokenSuccess()
         {
             //Arrange
-            var ctrl = CreateRepoInstance(_logiUserRepository, _logiApiAccountService, _sessionService, _groupService, _companyRepository, _composerService);
+            var ctrl = CreateRepoInstance(_logiUserRepository, _logiApiAccountService, _sessionService, _groupService, _companyRepository);
             _sessionService.GetSessionToken(Arg.Any<LogiSessionTokenOptionsDto>())
                .Returns(new LogiAPIResponseDTO<string>
                {
@@ -138,7 +135,7 @@ namespace EM.Tests.LogiServiceTests
         public async Task DataDiscoveryTokenSuccess()
         {
             //Arrange
-            var ctrl = CreateRepoInstance(_logiUserRepository, _logiApiAccountService, _sessionService, _groupService, _companyRepository, _composerService);
+            var ctrl = CreateRepoInstance(_logiUserRepository, _logiApiAccountService, _sessionService, _groupService, _companyRepository);
             _sessionService.GetDataDiscoveryToken(Arg.Any<string>())
                 .Returns(new LogiAPIResponseDTO<string>
                 {
@@ -153,9 +150,9 @@ namespace EM.Tests.LogiServiceTests
             Assert.True(result.IsSuccess);
         }
         private static LogiAccountService CreateRepoInstance(ILogiUserRepository logiUserRepository, ILogiApiAccountService logiAccountService,
-           ILogiApiSessionService sessionService, ILogiApiGroupService groupService, ICompanyRepository companyRepository, ILogiAPIComposerService composerAPIService)
+           ILogiApiSessionService sessionService, ILogiApiGroupService groupService, ICompanyRepository companyRepository)
         {
-            return new LogiAccountService(logiUserRepository, logiAccountService, sessionService, groupService, companyRepository, composerAPIService);
+            return new LogiAccountService(logiUserRepository, logiAccountService, sessionService, groupService, companyRepository);
         }
     }
 }

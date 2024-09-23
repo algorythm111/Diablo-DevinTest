@@ -58,8 +58,6 @@ using EM.Imports.UploadDocuments.Services.Interfaces;
 using EM.LogiServices.Account.Interfaces;
 using EM.LogiServices.Account.Services;
 using EM.LogiServices.Common;
-using EM.LogiServices.Composer.Interfaces;
-using EM.LogiServices.Composer.Services;
 using EM.LogiServices.Group.Interfaces;
 using EM.LogiServices.Group.Services;
 using EM.LogiServices.Report.Interfaces;
@@ -239,8 +237,6 @@ namespace EM.Tests
         public ILogiAPIUserSessionManagement LogiAPIUsersSessionManagement => _scope.ServiceProvider.GetService<ILogiAPIUserSessionManagement>();
         public ILogiReportService LogiReportService => _scope.ServiceProvider.GetService<ILogiReportService>();
         public ILogiApiReportService LogiApiReportService => _scope.ServiceProvider.GetService<ILogiApiReportService>();
-
-        public ILogiAPIComposerService LogiApiComposerService => _scope.ServiceProvider.GetService<ILogiAPIComposerService>();
         #endregion
 
         public SessionScaffolder SessionScaffolder { get; private set; }
@@ -525,7 +521,6 @@ namespace EM.Tests
             collection.AddScoped<ILogiUserRepository, LogiUserRepository>();
             collection.AddScoped<ILogiApiSessionService, LogiApiSessionService>();
             collection.AddScoped<ILogiAPIUserSessionManagement, LogiAPIUserSessionManagement>();
-            collection.AddScoped<ILogiAPIComposerService, LogiApiComposerService>();
             #endregion
 
             //Add .Net Core Style Configuration

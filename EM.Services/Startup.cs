@@ -64,8 +64,6 @@ using EM.Imports.UploadDocuments.Services.Interfaces;
 using EM.LogiServices.Account.Interfaces;
 using EM.LogiServices.Account.Services;
 using EM.LogiServices.Common;
-using EM.LogiServices.Composer.Interfaces;
-using EM.LogiServices.Composer.Services;
 using EM.LogiServices.Group.Interfaces;
 using EM.LogiServices.Group.Services;
 using EM.LogiServices.Report.Interfaces;
@@ -596,7 +594,6 @@ namespace EM.Services
             collection.AddScoped<ILogiReportService, LogiReportService>();
             collection.AddScoped<ILogiApiReportService, LogiApiReportService>();
             collection.AddScoped<ILogiAPIUserSessionManagement, LogiAPIUserSessionManagement>();
-            collection.AddScoped<ILogiAPIComposerService, LogiApiComposerService>();
             #endregion
 
             var serviceProvider = collection.BuildServiceProvider(true);

@@ -25,18 +25,15 @@ namespace EM.LogiServices.Common
         /// Get the base url from the the settings
         /// </summary>
         /// <returns>string url </returns>
-        public string GetAppBaseUrl()
+        public string GetAppBaseUrl(LogiServiceTypeEnum serviceType = LogiServiceTypeEnum.Dundas)
         {
-            string logiBaseUrl = ConfigurationManager.AppSettings[LogiConstants.LOGI_MAPNAGED_API_URL_KEY];
+            string logiBaseUrl = string.Empty;
+            if (serviceType == LogiServiceTypeEnum.Dundas)
+                logiBaseUrl = ConfigurationManager.AppSettings[LogiConstants.LOGI_MAPNAGED_API_URL_KEY];
+            else if(serviceType == LogiServiceTypeEnum.Composer)
+                logiBaseUrl = ConfigurationManager.AppSettings[LogiConstants.LOGI_DISCOVERY_API_URL_KEY];
             return logiBaseUrl;
         }
-
-        public string GetDiscoveryBaseUrl()
-        {
-            string logiBaseUrl = ConfigurationManager.AppSettings[LogiConstants.LOGI_DISCOVERY_API_URL_KEY];
-            return logiBaseUrl;
-        }
-
         /// <summary>
         /// Get Logi Admin Credentials
         /// </summary>
@@ -122,11 +119,7 @@ namespace EM.LogiServices.Common
             {
                 AddHeaders(headers, _httpClient);
             }
-            string url = GetAppBaseUrl() + resourcePath;
-            if (serviceType == LogiServiceTypeEnum.Composer)
-            {
-                url = GetDiscoveryBaseUrl() + resourcePath;
-            }
+            string url = GetAppBaseUrl(serviceType) + resourcePath;
 
             using (var response = await _httpClient.PostAsync(url, httpContent))
             {
@@ -151,11 +144,7 @@ namespace EM.LogiServices.Common
             {
                 AddHeaders(headers, _httpClient);
             }
-            string url = GetAppBaseUrl() + resourcePath;
-            if (serviceType == LogiServiceTypeEnum.Composer)
-            {
-                url = GetDiscoveryBaseUrl() + resourcePath;
-            }
+            string url = GetAppBaseUrl(serviceType) + resourcePath;
             using (httpResponse = await _httpClient.GetAsync(url))
             {
                 returnResult = ProcessResponse<TResult>(httpResponse);
@@ -181,11 +170,7 @@ namespace EM.LogiServices.Common
             {
                 AddHeaders(headers, _httpClient);
             }
-            string url = GetAppBaseUrl() + resourcePath;
-            if (serviceType == LogiServiceTypeEnum.Composer)
-            {
-                url = GetDiscoveryBaseUrl() + resourcePath;
-            }
+            string url = GetAppBaseUrl(serviceType) + resourcePath;
             using (httpResponse = await _httpClient.PutAsync(url, httpContent))
             {
                 returnResult = ProcessResponse<TResult>(httpResponse);
@@ -211,11 +196,7 @@ namespace EM.LogiServices.Common
             {
                 AddHeaders(headers, _httpClient);
             }
-            string url = GetAppBaseUrl() + resourcePath;
-            if (serviceType == LogiServiceTypeEnum.Composer)
-            {
-                url = GetDiscoveryBaseUrl() + resourcePath;
-            }
+            string url = GetAppBaseUrl(serviceType) + resourcePath;
             using (httpResponse = await _httpClient.DeleteAsync(url))
             {
                 returnResult = ProcessResponse<TResult>(httpResponse);

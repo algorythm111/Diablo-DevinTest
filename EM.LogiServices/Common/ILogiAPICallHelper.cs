@@ -12,7 +12,7 @@ namespace EM.LogiServices.Common
         /// Get the base url from the the settings
         /// </summary>
         /// <returns>string url </returns>
-        string GetAppBaseUrl();
+        string GetAppBaseUrl(LogiServiceTypeEnum serviceType = LogiServiceTypeEnum.Dundas);
 
         /// <summary>
         /// Get Logi Admin Credentials
