@@ -39,7 +39,6 @@ namespace EM.Tests.LogiServiceTests
             _sessionService = Substitute.For<ILogiApiSessionService>();
             _groupService = Substitute.For<ILogiApiGroupService>();
             _companyRepository = Substitute.For<ICompanyRepository>();
-
             _accountDto = new LogiAccountDto(
                 LoginName,
                 UserId,
