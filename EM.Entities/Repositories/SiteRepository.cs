@@ -118,10 +118,10 @@ namespace EM.Entities.Repositories
                                   || p == "ADMINISTRATION.COMMUNICATION.NOTIFICATIONCENTER.AUTOMATEDNOTIFICATIONS");
             }
 
-            // We are hididng existing Run Reports & Report Builder when Logi reporting is enabled.
+            // We are hididng existing Run Reports & Report Builder when Logi reporting is enabled. We are also hiding Batch Reporting for now.
             if (IsLogiReportingEnabled)
             {
-                paths.RemoveAll(p => p == "REPORTS.RUNREPORTS" || p == "REPORTS.REPORTBUILDER");
+                paths.RemoveAll(p => p == "REPORTS.RUNREPORTS" || p == "REPORTS.REPORTBUILDER" || p == "REPORTS.BATCHREPORTING");
             }
 
             if (!isPeriodEndCLoseEnabled)
