@@ -6,7 +6,7 @@
     public static class LogiConstants
     {
         public const string LOGI_MAPNAGED_API_URL_KEY = "LogiManagedAPIURL";
-        public const string LOGI_DISCOVERY_API_URL_KEY = "LogiDiscoveryAPIURL";
+        public const string LOGI_COMPOSER_API_URL_KEY = "LogiComposerAPIURL";
         public const string LOGI_SYM_KEY = "SYM_KEY";
         public const string SESSIONID = "sessionId";
         public const string APPLICATION_TYPE_JSON = "application/json";

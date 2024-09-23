@@ -31,7 +31,7 @@ namespace EM.LogiServices.Common
             if (serviceType == LogiServiceTypeEnum.Dundas)
                 logiBaseUrl = ConfigurationManager.AppSettings[LogiConstants.LOGI_MAPNAGED_API_URL_KEY];
             else if(serviceType == LogiServiceTypeEnum.Composer)
-                logiBaseUrl = ConfigurationManager.AppSettings[LogiConstants.LOGI_DISCOVERY_API_URL_KEY];
+                logiBaseUrl = ConfigurationManager.AppSettings[LogiConstants.LOGI_COMPOSER_API_URL_KEY];
             return logiBaseUrl;
         }
         /// <summary>
