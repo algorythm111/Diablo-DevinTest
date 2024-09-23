@@ -164,11 +164,11 @@ namespace EM.BusinessLogic.Services.Logi
                 {
                     return GetError<LogiUserMappingDto>(log, account.ValidationMessages);
                 }
-                SetLogiDetails(result, account.Result);
+                await SetLogiDetails(result, account.Result, adminSession);
             }
             else
             {
-                SetLogiDetails(result, existingLogiUser.Result);
+                await SetLogiDetails(result, existingLogiUser.Result, adminSession);
             }
             log.Information(UPDATE_USER_MAPPING_MESSAGE);
 
@@ -279,10 +279,17 @@ namespace EM.BusinessLogic.Services.Logi
             return new LogiAPIResponseDTO<string>() { Result = session.Result.SessionId, IsSuccess = true };
         }
 
-        private void SetLogiDetails(LogiUserMappingDto result, LogiAccountDataDTO accountResult)
+        private async Task SetLogiDetails(LogiUserMappingDto result, LogiAccountDataDTO accountResult, string adminToken)
         {
             result.DundasUserId = accountResult.Id;
             result.LogiUserName = accountResult.Name;
+            //Call method to set composer id in logi.
+            var res = await _accountService.GetLogiComposerByName(accountResult.Name, adminToken);
+            if (res != null && res.Result != null)
+            {
+                // Add composer Id in table
+                result.ComposerUserId = res.Result.Content.FirstOrDefault()?.Id;
+            }
         }
         private LogiAPIResponseDTO<string> GetError(string errorMessage, IList<string> errors)
         {

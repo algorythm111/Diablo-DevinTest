@@ -1,4 +1,5 @@
 ﻿using EM.DTO.Logi;
+using EM.DTO.Logi.Enums;
 using EM.LogiServices.Account.Interfaces;
 using EM.LogiServices.Common;
 using System;
@@ -18,7 +19,8 @@ namespace EM.LogiServices.Account.Services
         private const string LOGI_PROJECT_ROUTE = "Project/";
         private const string LOGI_ACCOUNT_USER_DATA_ROUTE = LOGI_ACCOUNT_ROUTE + "UserData/";
         private const string LOGI_PROJECT_KEY_VALUE = "dundas_webapp_projectid";
-
+        private const string LOGI_COMPOSER_GET_BY_NAME = "users/autocomplete";
+        private const string LOGI_DATA_DISCOVERY_URL = "Session/DataDiscoveryToken/";
         private readonly ILogiAPICallHelper _logiAPICallHelper;
 
         public LogiApiAccountService(ILogiAPICallHelper logiAPICallHelper)
@@ -207,5 +209,23 @@ namespace EM.LogiServices.Account.Services
             }
             return null;
         }
+
+        #region Composer Service
+        public async Task<LogiAPIResponseDTO<ComposerByName>> GetLogiComposerByName(string name, string adminToken)
+        {
+            LogiAPIResponseDTO<ComposerByName> response = new LogiAPIResponseDTO<ComposerByName>();
+            if (!string.IsNullOrWhiteSpace(adminToken))
+            {
+                var headers = _logiAPICallHelper.GetAuthHeader(adminToken);
+                var result = await _logiAPICallHelper.GetAsync<string>(LOGI_DATA_DISCOVERY_URL, headers);
+
+                var token = new Dictionary<string, IEnumerable<string>>() {
+                        { LogiConstants.AUTHORIZATION, new string[] { $"{LogiConstants.BEARER} {result.Result}" } }
+                    };
+                response = await _logiAPICallHelper.GetAsync<ComposerByName>(LOGI_COMPOSER_GET_BY_NAME + "?query=" + name, token, LogiServiceTypeEnum.Composer);
+            }
+            return response;
+        }
+        #endregion
     }
 }

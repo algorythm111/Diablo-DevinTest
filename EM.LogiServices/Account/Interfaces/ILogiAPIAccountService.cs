@@ -42,5 +42,12 @@ namespace EM.LogiServices.Account.Interfaces
         /// </summary>
         /// <returns>List<LogiProjectDataDto></returns>
         Task<LogiAPIResponseDTO<List<LogiProjectDataDto>>> GetAllProjects();
+
+        /// <summary>
+        /// Get Logi Composer By Name
+        /// </summary>
+        /// <param name="name"></param>
+        /// <param name="adminToken"></param>
+        Task<LogiAPIResponseDTO<ComposerByName>> GetLogiComposerByName(string name, string adminToken);
     }
 }
