@@ -19,6 +19,7 @@ namespace EM.Tests.LogiServiceTests
     public class LogiAPIAccountServiceTest : BaseTest
     {
         private readonly ILogiAPICallHelper _logiAPICallHelper;
+        private readonly ILogiAPIUserSessionManagement _logiAPIUserSessionManagement;
         private readonly LogiUserDetailDTO _userDetail;
         private readonly LogiCustomAttributeDTO _customAttribute;
         private readonly CustomAttributeData _customAttributeData;
@@ -88,7 +89,7 @@ namespace EM.Tests.LogiServiceTests
         [Fact]
         public async Task CreateAccountSuccess()
         {
-            var svc = CreateServiceInstance(_logiAPICallHelper);
+            var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
 
             _logiAPICallHelper.GetAuthHeader(_sessionId).Returns(_headers);
             _logiAPICallHelper.GetAsync<List<LogiCustomAttributeDTO>>(LogiConstants.LOGI_CUSTOM_ATTRIBUTE_ROUTE, _headers)
@@ -119,7 +120,7 @@ namespace EM.Tests.LogiServiceTests
         [Fact]
         public async Task GetAccountByNameSuccess()
         {
-            var svc = CreateServiceInstance(_logiAPICallHelper);
+            var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
             _logiAPICallHelper.GetAuthHeader(_sessionId).Returns(_headers);
             _logiAPICallHelper.GetAppBaseUrl().Returns(_url);
             _logiAPICallHelper.PostAsync<string, LogiAccountDataDTO>(
@@ -141,9 +142,9 @@ namespace EM.Tests.LogiServiceTests
             Assert.Equal(_accountData, result.Result);
         }
 
-        private static LogiApiAccountService CreateServiceInstance(ILogiAPICallHelper logiAPICallHelper)
+        private static LogiApiAccountService CreateServiceInstance(ILogiAPICallHelper logiAPICallHelper, ILogiAPIUserSessionManagement logiAPIUserSessionManagement)
         {
-            return new LogiApiAccountService(logiAPICallHelper);
+            return new LogiApiAccountService(logiAPICallHelper, logiAPIUserSessionManagement);
         }
     }
 }

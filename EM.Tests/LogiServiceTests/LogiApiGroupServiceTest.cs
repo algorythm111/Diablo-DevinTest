@@ -17,6 +17,7 @@ namespace EM.Tests.LogiServiceTests
     {
         private readonly ILogiApiGroupService _logiApiGroupService;
         private readonly ILogiAPICallHelper _logiAPICallHelper;
+        private readonly ILogiAPIUserSessionManagement _logiAPIUserSessionManagement;
         private const string LOGI_GROUP_ROUTE = "Group/";
         private const string LOGI_ADD_GROUPMEMBERS = "Group/AddMembers/";
         private const string LOGI_REMOVE_GROUPMEMBERS = "Group/RemoveMembers/";
@@ -43,9 +44,9 @@ namespace EM.Tests.LogiServiceTests
             };
         }
 
-        private static LogiApiGroupService CreateServiceInstance(ILogiAPICallHelper logiAPICallHelper)
+        private static LogiApiGroupService CreateServiceInstance(ILogiAPICallHelper logiAPICallHelper, ILogiAPIUserSessionManagement logiAPIUserSessionManagement)
         {
-            return new LogiApiGroupService(logiAPICallHelper);
+            return new LogiApiGroupService(logiAPICallHelper, logiAPIUserSessionManagement);
         }
 
         private void SetupCommonMocks()
@@ -78,7 +79,7 @@ namespace EM.Tests.LogiServiceTests
                     IsSuccess = true,
                     Result = logiGroupData
                 });
-            var svc = CreateServiceInstance(_logiAPICallHelper);
+            var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
 
             // Act 
             var result = await svc.CreateGroup(logiGroupData);
@@ -109,7 +110,7 @@ namespace EM.Tests.LogiServiceTests
                     IsSuccess = false,
                     Result =  new LogiGroupDataPostDTO { }
                 });
-            var svc = CreateServiceInstance(_logiAPICallHelper);
+            var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
 
             // Act 
             var result = await svc.CreateGroup(logiGroupData);
@@ -142,7 +143,7 @@ namespace EM.Tests.LogiServiceTests
                     IsSuccess = true,
                     Result = "Success"
                 });
-            var svc = CreateServiceInstance(_logiAPICallHelper);
+            var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
 
             // Act 
             var result = await svc.AddGroupMember(AddgroupId, logAddGroupMemberDTO);
@@ -175,7 +176,7 @@ namespace EM.Tests.LogiServiceTests
                     IsSuccess = false,
                     Result = ""
                 });
-            var svc = CreateServiceInstance(_logiAPICallHelper);
+            var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
 
             // Act 
             var result = await svc.AddGroupMember(AddgroupId, logAddGroupMemberDTO);
@@ -198,7 +199,7 @@ namespace EM.Tests.LogiServiceTests
                     IsSuccess = true,
                     Result = new HttpResponseMessage() { ReasonPhrase = "OK" }
                 });
-            var svc = CreateServiceInstance(_logiAPICallHelper);
+            var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
 
             // Act 
             var result = await svc.DeleteGroup(Id);
@@ -219,7 +220,7 @@ namespace EM.Tests.LogiServiceTests
                     IsSuccess = false,
                     Result = new HttpResponseMessage() { ReasonPhrase = "Bad Request" }
                 });
-            var svc = CreateServiceInstance(_logiAPICallHelper);
+            var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
 
             // Act 
             var result = await svc.DeleteGroup(Id);
@@ -251,7 +252,7 @@ namespace EM.Tests.LogiServiceTests
                     IsSuccess = true,
                     Result = "Group Members deleted successfully"
                 });
-            var svc = CreateServiceInstance(_logiAPICallHelper);
+            var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
 
             // Act 
             var result = await svc.RemoveGroupMembers(Id, logiGroupMember);
@@ -283,7 +284,7 @@ namespace EM.Tests.LogiServiceTests
                     IsSuccess = false,
                     Result = ""
                 });
-            var svc = CreateServiceInstance(_logiAPICallHelper);
+            var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
 
             // Act 
             var result = await svc.RemoveGroupMembers(Id, logiGroupMember);
@@ -317,7 +318,7 @@ namespace EM.Tests.LogiServiceTests
                     IsSuccess = true,
                     Result = logiGroupMembers
                 });
-            var svc = CreateServiceInstance(_logiAPICallHelper);
+            var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
 
             // Act 
             var result = await svc.GetGroupMembersAsync(Id);
@@ -349,7 +350,7 @@ namespace EM.Tests.LogiServiceTests
                     IsSuccess = false,
                     Result = new List<List<LogiGetMemberInfoDto>>()
                 });
-            var svc = CreateServiceInstance(_logiAPICallHelper);
+            var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
 
             // Act 
             var result = await svc.GetGroupMembersAsync(Id);
@@ -380,7 +381,7 @@ namespace EM.Tests.LogiServiceTests
                     IsSuccess = true,
                     Result = groupData
                 });
-            var svc = CreateServiceInstance(_logiAPICallHelper);
+            var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
 
             // Act 
             var result = await svc.UpdateGroup(groupData);
@@ -410,7 +411,7 @@ namespace EM.Tests.LogiServiceTests
                     IsSuccess = true,
                     Result = new LogiGroupDataPutDto()
                 });
-            var svc = CreateServiceInstance(_logiAPICallHelper);
+            var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
 
             // Act 
             var result = await svc.UpdateGroup(groupData);
@@ -440,7 +441,7 @@ namespace EM.Tests.LogiServiceTests
                     IsSuccess = true,
                     Result = "Member deleted successfully from all the given groups"
                 });
-            var svc = CreateServiceInstance(_logiAPICallHelper);
+            var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
 
             // Act 
             var result = await svc.RemoveMemberFromGroups(Id, groupDetails);
@@ -470,7 +471,7 @@ namespace EM.Tests.LogiServiceTests
                     IsSuccess = false,
                     Result = ""
                 });
-            var svc = CreateServiceInstance(_logiAPICallHelper);
+            var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
 
             // Act 
             var result = await svc.RemoveMemberFromGroups(Id, groupDetails);

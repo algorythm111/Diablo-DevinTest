@@ -16,10 +16,12 @@ namespace EM.LogiServices.Account.Services
         private const string LOGI_ACCOUNT_NAME_ROUTE = LOGI_ACCOUNT_ROUTE + "Name/";
         private const string LOGI_ACCOUNT_UPDATE_CUSTOM_ATTRIBUTE_ROUTE = LOGI_ACCOUNT_ROUTE + "UpdateCustomAttributesForAccount/";
         private readonly ILogiAPICallHelper _logiAPICallHelper;
+        private readonly ILogiAPIUserSessionManagement _logiAPIUserSessionManagement;
 
-        public LogiApiAccountService(ILogiAPICallHelper logiAPICallHelper)
+        public LogiApiAccountService(ILogiAPICallHelper logiAPICallHelper, ILogiAPIUserSessionManagement logiAPIUserSessionManagement)
         {
             this._logiAPICallHelper = logiAPICallHelper;
+            this._logiAPIUserSessionManagement = logiAPIUserSessionManagement;
         }
 
         /// <summary>
@@ -171,14 +173,9 @@ namespace EM.LogiServices.Account.Services
 
         private async Task<Dictionary<string, IEnumerable<string>>> GetAdminHeader()
         {
-            var adminCreds = _logiAPICallHelper.GetLogiAdminCreds();
-            if (!string.IsNullOrWhiteSpace(adminCreds.userName) && !string.IsNullOrWhiteSpace(adminCreds.password))
-            {
-                var token = await _logiAPICallHelper.GetAdminLoginToken(adminCreds.userName, adminCreds.password);
-                var headers = _logiAPICallHelper.GetAuthHeader(token);
-                return headers;
-            }
-            return null;
+            var token = await _logiAPIUserSessionManagement.GetAdminSessionIdAsync();
+            var headers = _logiAPICallHelper.GetAuthHeader(token);
+            return headers;
         }
     }
 }

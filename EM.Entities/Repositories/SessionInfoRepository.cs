@@ -36,7 +36,10 @@ namespace EM.Entities.Repositories
                     var updateItems = new List<string>();
                     foreach (var attr in attributes)
                     {
-                        parameters.Add(new OracleParameter(attr.Key, attr.Value));
+                        Guid guid = Guid.Parse(attr.Value.ToString());
+                        // Convert GUID to byte array
+                        byte[] guidBytes = guid.ToByteArray();
+                        parameters.Add(new OracleParameter(attr.Key, guidBytes));
                         updateItems.Add($"{attr.Key} = :{attr.Key}");
                     }
                     parameters.Add(new OracleParameter("SESSIONID", OracleDbType.Int64, sessionId, ParameterDirection.Input));

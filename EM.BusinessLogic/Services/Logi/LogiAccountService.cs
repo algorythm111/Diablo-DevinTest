@@ -25,6 +25,7 @@ namespace EM.BusinessLogic.Services.Logi
         private readonly ILogiApiSessionService _sessionService;
         private readonly ILogiApiGroupService _groupService;
         private readonly ICompanyRepository _companyRepository;
+        private readonly ILogiAPIUserSessionManagement _logiAPIUserSessionManagement;
         private const string CREATE_ACCOUNT_MESSAGE = "Creating account in Logi Symphony";
         private const string UPDATE_USER_MAPPING_MESSAGE = "Update account in EM database";
         private const string CREATE_LOGI_LOGIN_TOKEN_MESSAGE = "Logging to Logi Symphony...";
@@ -35,13 +36,15 @@ namespace EM.BusinessLogic.Services.Logi
             ILogiApiAccountService accountService,
             ILogiApiSessionService sessionService,
             ILogiApiGroupService groupService,
-            ICompanyRepository companyRepository)
+            ICompanyRepository companyRepository,
+            ILogiAPIUserSessionManagement logiAPIUserSessionManagement)
         {
             _logiUserRepository = logiUserRepository;
             _accountService = accountService;
             _sessionService = sessionService;
             _groupService = groupService;
             _companyRepository = companyRepository;
+            _logiAPIUserSessionManagement = logiAPIUserSessionManagement;
         }
 
         /// <summary>
@@ -116,6 +119,7 @@ namespace EM.BusinessLogic.Services.Logi
                 return GetError<IDictionary<string, string>>(log, new List<string>() { errorSessionTokenMessage });
             sessionAndSessionToken.Add("LogiSessionToken", sessionToken.Result);
             result.Result = sessionAndSessionToken;
+            result.IsSuccess = true;
             return result;
         }
 
@@ -147,7 +151,7 @@ namespace EM.BusinessLogic.Services.Logi
         /// <returns>LogiUserMappingDto with response of LogiAPIResponseDTO</returns>
         private async Task<LogiAPIResponseDTO<LogiUserMappingDto>> CreateUserInLogi(LogiUserDetailDTO userDetail)
         {
-            var adminSession = await _sessionService.GetAdminSession();
+            var adminSession = await _logiAPIUserSessionManagement.GetAdminSessionIdAsync();
             if (string.IsNullOrEmpty(adminSession))
             {
                 var errorMessage = LogiConstants.EXPECTED_ADMIN_SESSION_ERROR;
