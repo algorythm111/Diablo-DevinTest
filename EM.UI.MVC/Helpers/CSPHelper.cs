@@ -96,7 +96,7 @@ namespace EM.UI.MVC.Helpers
                    "object-src 'self' " + wssurl + LogiBaseUrl + ";" +
                    "frame-src 'self' " + wssurl + LogiBaseUrl + ";" +
                    "base-uri 'self' " + wssurl + LogiBaseUrl + ";" +
-                   "connect-src 'self' " + wssurl + wssurl + LogiBaseUrl + "/discovery/api/version " + LogiBaseUrl + " https://bam.nr-data.net https://app.pendo.io https://acsbapp.com;" +
+                   "connect-src 'self' " + wssurl + LogiBaseUrl + "/discovery/api/version " + LogiBaseUrl + " https://bam.nr-data.net https://app.pendo.io https://acsbapp.com;" +
                    "form-action 'self'  " + wssurl + LogiBaseUrl + " https://uschat1.contivio.com https://help.insightsoftware.com;" +
                    "font-src 'self'  " + wssurl + LogiBaseUrl + " https://cdnjs.cloudflare.com https://fonts.gstatic.com https://maxcdn.bootstrapcdn.com https://cdn.jsdelivr.net data:;" +
                    "img-src 'self'  " + wssurl + LogiBaseUrl + " https://sdr.totango.com https://bam.nr-data.net https://app.pendo.io https://fonts.gstatic.com https://*.googleapis.com data:;" +
