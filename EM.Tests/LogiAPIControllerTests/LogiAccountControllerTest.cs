@@ -9,9 +9,11 @@ using NSubstitute;
 using NSubstitute.Core;
 using System.Collections.Generic;
 using System.IO;
+using System.Net.Http;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.Http;
+using System.Web.Script.Serialization;
 using Xunit;
 
 namespace EM.Tests.LogiAPIControllerTests
@@ -29,10 +31,10 @@ namespace EM.Tests.LogiAPIControllerTests
         }
         [Trait("TestCategory", "IntegrationTest")]
         [Fact]
-        public async Task AccountControllerSuccess()
+        public async Task AccountGetAccountSessionSuccessTest()
         {
             //Arrange
-            var ctrl = CreateCtrlInstance(_logiAccountService, _sessionProvider);
+            var ctrl = CreateCtrlInstance(_logiAccountService, _sessionProvider, "Session1234");
             _logiAccountService.AccountSession(Arg.Any<LogiAccountDto>()).Returns(new LogiAPIResponseDTO<string>()
             {
                 IsSuccess = true,
@@ -40,11 +42,14 @@ namespace EM.Tests.LogiAPIControllerTests
             });
 
             //Act
-            var result = await ctrl.LogiAccountSession();
+            var response = await ctrl.LogiAccountSession();
+            var Jconverter = new JavaScriptSerializer();
+            var responseData = (dynamic)Jconverter.DeserializeObject(await ParseResponseData(response));
 
             //Assert
-            Assert.NotNull(result);
-            Assert.Equal("OK", result.ReasonPhrase);
+            Assert.NotNull(response);
+            Assert.Equal("Session1234", responseData["Data"]);
+            Assert.Equal("OK", response.ReasonPhrase);
         }
 
         [Trait("TestCategory", "IntegrationTest")]
@@ -160,7 +165,7 @@ namespace EM.Tests.LogiAPIControllerTests
         }
 
 
-        private static LogiAccountController CreateCtrlInstance(ILogiAccountService logiAccountService, ISessionProvider sessionProvider)
+        private static LogiAccountController CreateCtrlInstance(ILogiAccountService logiAccountService, ISessionProvider sessionProvider, string logiSessionId = "")
         {
             var req = new System.Net.Http.HttpRequestMessage();
             var ctrl = new LogiAccountController(logiAccountService, sessionProvider)
@@ -169,7 +174,7 @@ namespace EM.Tests.LogiAPIControllerTests
                 Configuration = new HttpConfiguration(),
 
             };
-            ctrl.Request.Properties.Add("SessionVars", new SessionValues { LogiSessionId = "", SUID = "dfshsd" });
+            ctrl.Request.Properties.Add("SessionVars", new SessionValues { LogiSessionId = logiSessionId, SUID = "dfshsd" });
 
             HttpContext.Current = new HttpContext(
             new HttpRequest("", "http://tempuri.org", ""),
@@ -177,6 +182,11 @@ namespace EM.Tests.LogiAPIControllerTests
             );
 
             return ctrl;
+        }
+
+        private  async Task<string> ParseResponseData(HttpResponseMessage response)
+        {
+           return  await response.Content.ReadAsStringAsync();
         }
     }
 }

@@ -30,21 +30,38 @@ namespace EM.Services.Controllers.LogiApiControllers
         }
 
         /// <summary>
-        /// Creates a logi account if not exist. Returns session id.
+        /// Creates a logi account if not exist. Returns session id. NOTE: As of now this is only for QA testing
         /// </summary>
         /// <returns>session id</returns>
         /// <response code="200">OK</response>
         /// <response code="400">Errors encountered when creating the account.</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
-        [HttpPost]
-        [Route("")]
+        [HttpGet]
+        [Route("GetLogiSession")]
         [ResponseType(typeof(string))]
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> LogiAccountSession()
         {
+            if (!string.IsNullOrWhiteSpace(SessionVars.LogiSessionId))
+            {
+                return Request.CreateResponseMessage(SessionVars.LogiSessionId);
+            }
+
             LogiAccountDto account = new LogiAccountDto(SessionVars.LoginID, SessionVars.UserID, SessionVars.CompanyID,
                                                                        SessionVars.RoleID, SessionVars.SecurityLevel, SessionVars.SUID);
             var result = await _logiAccountService.AccountSession(account);
+
+            if (result.IsSuccess)
+            {
+                // Saving them to Current httpContext so that later down at Logi service project we can fetch and use them
+                HttpContext.Current.Items["LogiSessionId"] = result.Result;
+
+                //Ssave logi session to oracle session
+                var dbresult = await sessionProvider.UpdateDbSessionAttributes(new List<KeyValuePair<string, object>> { new KeyValuePair<string, object>("LOGISESSIONID", result.Result), }, SessionVars.SessionID);
+
+                RequestContext.Principal.Identity.CreateSessionValues();
+            }
+
             return !result.IsSuccess ? Request.CreateErrorResponse(System.Net.HttpStatusCode.BadRequest, result.Result) :
                  Request.CreateResponseMessage(result.Result);
         }
