@@ -93,7 +93,12 @@
         vm.columnDefs = vm.generateReportColumnDefs;
 
         vm.onclickfunc = function (rowEntity) {
-            $window.location = "/em/Reports/LaunchLogiReport/" + rowEntity.logiReportId;
+            if (!rowEntity.isAdhocReport) {
+                $window.location = "/em/Reports/LaunchLogiReport/" + rowEntity.logiReportId;
+            }
+            else {
+                $window.location = "/em/Reports/LaunchCustomReport/" + rowEntity.logiReportId;
+            }
         };
 
         // things to pass into the directive local scope
@@ -103,7 +108,7 @@
             },
             favoriteClick: function (item) {
                 item.isFavorite = !item.isFavorite;
-                let promise = vm.gateway.updateFavorite(item);
+                vm.gateway.updateLogiFavorite(item);
             },
             showQuickLook: function (item) {
                 //This code needs to be updated once NextGen documentation is ready for Quick Look.

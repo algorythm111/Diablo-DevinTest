@@ -1,9 +1,12 @@
 ﻿using AutoMapper;
+using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Reports;
 using EM.DTO;
 using EM.DTO.Reports;
+using EM.Entities.Results;
 using EM.Services.Attributes;
-using EM.Services.Controllers.LogiApiControllers;
 using EM.Services.Helpers;
 using EM.Utilities.Extensions;
 using NewRelic.Api.Agent;
@@ -29,7 +32,7 @@ namespace EM.Services.Controllers
         private static readonly Serilog.ILogger log = Serilog.Log.ForContext<LogiReportController>();
 
         private readonly ILogiReportRepository _logiReportRepository;
-
+        
         /// <summary>
         /// ctor for DI
         /// </summary>
@@ -117,6 +120,44 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Creates or Updates Custom Report entry in EM
+        /// </summary>
+        /// <param name="report"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("createOrUpdateCustomReport")]
+        [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
+        [AllowAnonymous]
+        public HttpResponseMessage CreateorUpdateCustomReport(LogiReport report)
+        {
+            report.UserId = SessionVars.UserID;
+            report.CompanyId = SessionVars.CompanyID;
+            report.Role = (RoleEnum)SessionVars.RoleID;
+            var result = _logiReportRepository.CreateorUpdateCustomReport(report);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Deletes Custom Report entry in EM
+        /// </summary>
+        /// <param name="logiReportId"></param>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("deleteCustomReport/{logiReportId}")]
+        [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
+        [AllowAnonymous]
+        public HttpResponseMessage DeleteLogiReport(string logiReportId)
+        {
+            
+            var result = _logiReportRepository.DeleteCustomReport(logiReportId);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
         /// This function calls Logi Visual Data Discovery API with credential to get Logon Token so that Composer can be loaded directly.
         /// </summary>
         /// <returns></returns>
@@ -126,7 +167,7 @@ namespace EM.Services.Controllers
                 new
                 {
                     // these are hard coded for short period of time since these will be actually coming from Logi VDD Trusted access token Api.
-                    username = "akhilketha.admin",
+                    username = "akhilketha",
                     account = "Visual Data Discovery"
                 };
             // Create the REST logon endpoint URI.
@@ -173,5 +214,24 @@ namespace EM.Services.Controllers
 
         }
 
+        /// <summary>
+        /// Updates a report's favorite status
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("favorite")]
+        [ResponseType(typeof(SaveResult))]
+        [SkipReadOnlyCheck]
+        [Transaction(Web = true)]
+        public HttpResponseMessage UpdateFavoriteReport(LogiReportDTO report)
+        {
+            var bo = Mapper.Map<LogiReport>(report);
+            var result = _logiReportRepository.UpdateFavoriteReport(SessionVars.CompanyID, SessionVars.RoleID,
+                SessionVars.UserID, bo.ReportId, bo.IsFavorite);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
     }
 }

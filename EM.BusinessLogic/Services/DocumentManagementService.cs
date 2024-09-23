@@ -3018,7 +3018,6 @@ namespace EM.BusinessLogic.Services
                     {
                         Auth = r.RecipientAuth == RecipientAuth.EmailTwoFactor ? DocLib.Enums.RecipientAuth.EmailTwoFactor :
                             r.RecipientAuth == RecipientAuth.SmsTwoFactor ? DocLib.Enums.RecipientAuth.SmsTwoFactor :
-                            r.RecipientAuth == RecipientAuth.Portal ? DocLib.Enums.RecipientAuth.None :
                             DocLib.Enums.RecipientAuth.None,
                         CountryCode = countryCode.HasValue ? "+" + countryCode.Value.ToString() : null,
                         Email = r.Email,
