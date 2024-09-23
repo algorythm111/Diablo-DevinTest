@@ -254,7 +254,7 @@ namespace EM.BusinessLogic.Services.Logi
             return new LogiAPIResponseDTO<string>() { Result = session.Result.SessionId, IsSuccess = true };
         }
 
-        private async System.Threading.Tasks.Task SetLogiDetails(LogiUserMappingDto result, LogiAccountDataDTO accountResult, string adminToken)
+        private async Task SetLogiDetails(LogiUserMappingDto result, LogiAccountDataDTO accountResult, string adminToken)
         {
             result.DundasUserId = accountResult.Id;
             result.LogiUserName = accountResult.Name;
