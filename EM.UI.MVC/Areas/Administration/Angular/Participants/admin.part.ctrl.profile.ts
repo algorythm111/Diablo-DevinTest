@@ -302,11 +302,11 @@
                     var msg = '';
                     var showDialog = false;
                     if (itemType === 'RetirementDate') {
-                        msg = `Do you want to apply RETIREMENT ELIGIBILITY DATE to participant's grant without Retirement Eligibility date?`;
+                        msg = `Do you want to apply this RETIREMENT ELIGIBILITY DATE to participant's grants without Retirement Eligibility date?`;
                         vm.participantService.equityHolder?.retirementEligibilityDate !== null ? showDialog = true : vm.participantService.applyRetirementDatetoAllGrants = false;
                     }
                     else {
-                        msg = `Do you want to apply TAXATION RETIREMENT ELIGIBILITY DATE to participant's grant without Taxation Retirement Eligibility date?`;
+                        msg = `Do you want to apply this TAXATION RETIREMENT ELIGIBILITY DATE to participant's grants without Taxation Retirement Eligibility date?`;
                         vm.participantService.equityHolder?.taxationREDate !== null ? showDialog = true : vm.participantService.applyTaxRetirementDatetoAllGrants = false;
                     }
                     if (showDialog) {

@@ -4,6 +4,7 @@ namespace EM.DTO.Reports
 {
     public class LogiReportDTO
     {
+        public int ReportId { get; set; }
         public string ReportCode { get; set; }
         public string LogiReportId { get; set; }
         public string Category { get; set; }
@@ -24,5 +25,7 @@ namespace EM.DTO.Reports
         public string ReportEndDate { get; set; }
         public string LogiBaseUrl { get; set; }
         public string SessionId { get; set; }
+        public bool IsSystemGenerated { get; set; }
+        public bool IsAdhocReport { get; set; }
     }   
 }

@@ -178,15 +178,22 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public int CountAllOptions(int companyId, Dictionary<string, List<string>> filters)
+        public int CountAllOptions(int userId, int companyId, Dictionary<string, List<string>> filters)
         {
             var predicate = PredicateBuilder.True<BS__EMS_OPTION_GRANT>();
             predicate = predicate.And(x => x.COMPANYID == companyId);
+
+            var restrictionPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
 
             if (filters != null)
             {
                 var filterPredicate = BuildOptionFilterPredicate(filters, companyId);
                 predicate = predicate.And(filterPredicate);
+            }
+
+            if (restrictionPredicate != null)
+            {
+                predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_EQUITYHOLDER));
             }
 
             var count = context.BS__EMS_OPTION_GRANTS.AsExpandable().Where(predicate).Count();
@@ -212,15 +219,22 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public int CountAllRestrictedAwards(int companyId, Dictionary<string, List<string>> filters)
+        public int CountAllRestrictedAwards(int userId, int companyId, Dictionary<string, List<string>> filters)
         {
             var predicate = PredicateBuilder.True<EMS_RS_AWARD>();
             predicate = predicate.And(x => x.COMPANYID == companyId);
+            
+            var restrictionPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
 
             if (filters != null)
             {
                 var filterPredicate = BuildAwardFilterPredicate(filters, companyId);
                 predicate = predicate.And(filterPredicate);
+            }
+
+            if (restrictionPredicate != null)
+            {
+                predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_EQUITYHOLDER));
             }
 
             var count = context.EMS_RS_AWARDS.AsExpandable().Where(predicate).Count();

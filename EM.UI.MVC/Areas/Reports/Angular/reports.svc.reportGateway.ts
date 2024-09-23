@@ -140,6 +140,13 @@
             return getAllLogiReportsResource.query().$promise;
         };
 
+        me.updateLogiFavorite = function (report) {
+            var updateLogiFavoriteReportsResource = gatewaySvc
+                .createResourceWithParams("/EM/api/reports/logi/favorite", null, false);
+            return updateLogiFavoriteReportsResource.update(report).$promise;
+        };
+        
+
         me.getLogiLogonSession = function () {
             let getLogiLogonSessionResource = gatewaySvc.createResource("/EM/api/Logi/account/sessionToken");
             return getLogiLogonSessionResource.set().$promise;
@@ -155,5 +162,14 @@
             return getLogiReportCatSubCatResource.query().$promise;
         };
 
+        me.createOrUpdateLogiReport = function (logiReport: LogiReport): ng.IPromise<util.interfaces.ISaveResult>  {
+            let createOrUpdateLogiReportResource = gatewaySvc.createResource("/EM/api/reports/logi/createOrUpdateCustomReport");
+            return createOrUpdateLogiReportResource.set(logiReport).$promise;
+        };
+
+        me.deleteLogiReport = function (reportId) {
+            let deleteLogiReportResource = gatewaySvc.createResourceWithParams("/EM/api/reports/logi/deleteCustomReport/:logiReportId", { logiReportId: reportId });
+            return deleteLogiReportResource.delete().$promise;
+        };
     }
 })();
