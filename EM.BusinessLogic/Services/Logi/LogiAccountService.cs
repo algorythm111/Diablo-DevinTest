@@ -6,6 +6,7 @@ using EM.LogiServices.Group.Interfaces;
 using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Linq;
 using System.Threading.Tasks;
 using ILogi = EM.BusinessLogic.Interfaces.Logi;
@@ -30,7 +31,6 @@ namespace EM.BusinessLogic.Services.Logi
         private const string CREATE_LOGI_USER_SESSION_MESSAGE = "Create Logi Symphony user session.";
         private const string DEFAULT_PROJECT_SETUP_ERROR_MESSAGE = "Default Project not setup for this user.";
         private const string ROLE_GROUP_NAME_INITIAL = "Role_";
-        private const string DEFAULT_PROJECT = "EquityManagement";
         public LogiAccountService(
             ILogi.ILogiUserRepository logiUserRepository,
             ILogiApiAccountService accountService,
@@ -199,7 +199,7 @@ namespace EM.BusinessLogic.Services.Logi
             var projects = await _accountService.GetAllProjects();
             if (!projects.IsSuccess)
                 return null;
-            var defaultProject = projects.Result.FirstOrDefault(x => x.Name == DEFAULT_PROJECT);
+            var defaultProject = projects.Result.FirstOrDefault(x => x.Name == ConfigurationManager.AppSettings[LogiConstants.LOGI_DEFAULT_PROJECT]);
             return defaultProject;
         }
 
