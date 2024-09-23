@@ -9,8 +9,50 @@
     }
     .logi-container {
         width: 100%;
-        margin-top: 70px;
+        margin-top: 50px;
         position: relative;
+    }
+
+    .info-container {
+        position: fixed; /* Fix the position */
+        right: 30px; /* Distance from the right edge */
+        top: 73px; /* Distance from the top edge */
+        z-index: 250;
+    }
+
+
+    .info-icon {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 28px;
+        height: 28px;
+        background-color: lightgray;
+        border: 2.5px solid grey; /* Set border width, style, and color */
+        color: grey;
+        border-radius: 50%; /* This keeps the icon circular */
+        cursor: pointer;
+        font-size: 15px;
+        font-weight: bold;
+    }
+
+    .info-tooltip {
+        display: none; /* Hidden by default */
+        position: absolute;
+        background-color: #fff;
+        border: 1px solid #ccc;
+        padding: 10px;
+        border-radius: 4px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        z-index: 300; /* Increased z-index for higher stacking order */
+        top: 0; /* Align with the top of the icon */
+        right: 30px; /* Position it 30px to the left of the icon */
+        width: 220px; /* Tooltip width */
+    }
+
+    /* Show tooltip on hover */
+    .info-container:hover .info-tooltip {
+        display: block;
     }
  </style>
 <script data-name="composer-embed-manager" src="@ViewBag.LogiVddEmbedScript"></script>
