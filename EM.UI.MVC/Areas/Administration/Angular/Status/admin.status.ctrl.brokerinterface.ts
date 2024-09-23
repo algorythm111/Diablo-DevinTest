@@ -225,7 +225,7 @@
         var esppFilesTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.deliveresppfiles.html";
         var udbiApprovalTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.updateapproval.html";
         var enableDisableTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.enabledisablefiletransfer.html";
-        var nextGenEnableDisableFileTransfer = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.nextgenenabledisablefiletransfer.html";
+        var enableDisableFileTransferMode = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.enabledisablefiletransferMode.html";
 
         // the grid will use this function to fire on-click
         me.onclickfunc = function (row) {
@@ -455,8 +455,8 @@
 
             if (me.brokerProfile.connectorCompanyName === 'NextGen') {
                 var modalInstance = $uibModal.open({
-                    templateUrl: nextGenEnableDisableFileTransfer,
-                    controller: 'nextGenStatusEnableDisableFileModalController',
+                    templateUrl: enableDisableFileTransferMode,
+                    controller: 'statusEnableDisableFileTransferModeModalController',
                     controllerAs: 'ctrl',
                     size: 'multiselect',
                     scope: $scope,

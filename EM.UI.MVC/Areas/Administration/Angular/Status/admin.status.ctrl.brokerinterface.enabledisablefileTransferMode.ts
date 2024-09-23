@@ -1,7 +1,7 @@
 ﻿"use strict";
 (function () {
     'use strict';
-    angular.module("admin.status").controller("nextGenStatusEnableDisableFileModalController", modalCtrl);
+    angular.module("admin.status").controller("statusEnableDisableFileTransferModeModalController", modalCtrl);
     modalCtrl.$inject = ["statusGateway", "$uibModalInstance", "gatewaySvc", "profile"];
     function modalCtrl(statusGateway, $uibModalInstance, gatewaySvc, profile) {
         var me = this;
@@ -24,26 +24,23 @@
             me.files.forEach(function (item) {
 
                 if (item.transferType === "P") {
+
                     //Loading scheduled export file options
-
+                    me.scheduledExportFiles.push({
+                        id: item.connectorCompanyFileId,
+                        label: item.fileName
+                    });
                     if (item.included) {
-                        me.scheduledExportFiles.push({
-                            id: item.connectorCompanyFileId,
-                            label: item.fileName
-                        });
-                        if (item.included === "Y") {
-                            me.scheduledExportSelectedFileIds.push({ id: item.connectorCompanyFileId });
-                        }
+                        me.scheduledExportSelectedFileIds.push({ id: item.connectorCompanyFileId });
+                    }
 
-                        //Loading manual export file options
-                        me.manualExportFiles.push({
-                            id: item.connectorCompanyFileId,
-                            label: item.fileName
-                        });
-                        if (item.includedInManual === "Y") {
-                            me.manualExportSelectedFileIds.push({ id: item.connectorCompanyFileId });
-                        }
-
+                    //Loading manual export file options
+                    me.manualExportFiles.push({
+                        id: item.connectorCompanyFileId,
+                        label: item.fileName
+                    });
+                    if (item.includedInManual) {
+                        me.manualExportSelectedFileIds.push({ id: item.connectorCompanyFileId });
                     }
                 }
 
@@ -53,7 +50,7 @@
                         id: item.connectorCompanyFileId,
                         label: item.fileName
                     });
-                    if (item.included === "Y" || item.includedInManual === "Y") {
+                    if (item.included || item.includedInManual) {
                         me.importSelectedFileIds.push({ id: item.connectorCompanyFileId });
                     }
                 }

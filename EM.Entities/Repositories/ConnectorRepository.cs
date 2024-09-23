@@ -1140,7 +1140,7 @@ namespace EM.Entities.Repositories
                 TemplateFileName = entity.EMS_CONNECTOR_FILE.TEMPLATEFILENAME,
                 Optional = entity.EMS_CONNECTOR_FILE.OPTIONAL,
                 CacheTableName = string.Empty,
-                Included = entity.INCLUDED,
+                Included = entity.INCLUDED == "Y",
                 ConnectorCompanyFileId = entity.CONNECTORCOMPANYFILEID.ToInt()
             }).ToList();
         }
@@ -1184,8 +1184,8 @@ namespace EM.Entities.Repositories
                         }
 
                     }
-                    ncfObject.Included = ncf.INCLUDED;
-                    ncfObject.IncludedInManual = ncf.INCLUDEDINMANUAL;
+                    ncfObject.Included = ncf.INCLUDED == "Y";
+                    ncfObject.IncludedInManual = ncf.INCLUDEDINMANUAL == "Y";
                     ncfObject.TransferType = ncf.TRANSFERTYPECODE;
                     connectorCompanyFiles.Add(ncfObject);
                 });
@@ -1214,7 +1214,7 @@ namespace EM.Entities.Repositories
                 {
                     predicate = predicate.And(x => x.EMS_CONNECTOR_FILE.TRANSFERTYPECODE == transferTypeCode);
                 }
-                var entities = context.EMS_CONNECTOR_COMPANY_FILES.AsExpandable().Where(predicate);
+                var entities = context.EMS_CONNECTOR_COMPANY_FILES.AsExpandable().Where(predicate).ToList();
 
                 foreach (var entity in entities)
                 {

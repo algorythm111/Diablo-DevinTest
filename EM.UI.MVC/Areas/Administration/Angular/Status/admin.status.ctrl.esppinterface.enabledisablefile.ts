@@ -21,7 +21,7 @@
                     id: item.connectorCompanyFileId,
                     label: me.transferTypeCode === "P" ? item.name : item.fileName
                 });
-                if (item.included === "Y") {
+                if (item.included) {
                     me.selectedFileIds.push({ id: item.connectorCompanyFileId });
                 }
 
