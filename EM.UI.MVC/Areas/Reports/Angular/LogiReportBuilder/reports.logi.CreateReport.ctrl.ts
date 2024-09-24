@@ -2,73 +2,63 @@
 
     angular.module("reports").controller("logiCreateReportController", ctrlFn);
 
-    ctrlFn.$inject = ["reportSvc", "$scope", "uiAlertsService", "$window"];
+    ctrlFn.$inject = ["reportSvc", "$localStorage", "$window"];
 
-    function ctrlFn(reportSvc, $scope, uiAlertsService, $window) {
+    function ctrlFn(reportSvc, $localStorage, $window) {
 
         let ctrl = this;
         var url = null;
         var reportRendered = false;
         var dataSource = [];
+        let addVisualobserver = null;
+        let initialLoad = true;
 
-        ctrl.loadReportBuilder = loadReportBuilder;
         ctrl.DropdownSelected = DropdownSelected;
         ctrl.reportService = reportSvc;
-        function loadReportBuilder(form) {
-            if (ctrl.selectedCategory != null && ctrl.selectedSubCategory != null && !reportRendered) {
-                reportSvc.isInitialized.initialized = false;
-                const getEmbedManagerPromise = window.initComposerEmbedManager({
-                    getToken: function () {
-                        // transform for the embed syntax
-                        return reportSvc.getVddTrustedAccessToken().then((result) => { // getToken function uses the Trusted Access API
-                            url = result.logiVddUrl;
-                            return {
-                                access_token: result.trustedAccessToken,
-                                expires_in: result.expiringIn,
-                            };
-                        });
-                    },
-                },
-                    url,
 
-                );
-                getEmbedManagerPromise.then((embedManager) => {
-                    embedManager.createComponent("dashboard", {}).then(component => {
-                        // Select the HTML element where the component will be rendered
-                        const htmlElement = document.getElementById('CustomizeBIReport');
-
-                        // Render the component into the selected HTML element with specified dimensions
-                        component.render(htmlElement, { width: '100%', height: '100%' });
-                        reportRendered = true;
-                        component.addEventListener("composer-dashboard-ready", (e) => {
-                            dashboardReady();
-                        });
-
-                        component.addEventListener("composer-dashboard-saved", (e) => {
-                            saveReport(e.detail.dashboard);
-                        });
-
-                        component.addEventListener("composer-dashboard-deleted", (e) => {
-                            deleteReport(e.detail.dashboard);
-                        });
-                        
-                    }).catch(error => {
-                        console.error('Error creating or rendering component:', error);
-                    });
+        reportSvc.isInitialized.initialized = false
+        url = $localStorage["LogiDiscoveryURL"];
+        const getEmbedManagerPromise = window.initComposerEmbedManager({
+            getToken: function () {
+                // transform for the embed syntax
+                return reportSvc.getLogiDataDiscoveryToken().then((result) => { // getToken function uses the Trusted Access API
+                    return {
+                        access_token: result.data,
+                        expires_in: $localStorage["LogiSessionTimeout"],
+                    };
                 });
-            }
-            else {
-                angular.forEach(form.$error.required, function (field) {
-                    field.$touched = true;
-                });
-            }
-        }
+            },
+        },
+            url,
 
-        document.addEventListener("DOMContentLoaded", function (event) { });
+        );
+        getEmbedManagerPromise.then((embedManager) => {
+            embedManager.createComponent("dashboard", {}).then(component => {
+                // Select the HTML element where the component will be rendered
+                const htmlElement = document.getElementById('CustomizeBIReport');
+
+                // Render the component into the selected HTML element with specified dimensions
+                component.render(htmlElement, { width: '100%', height: '100%' });
+                reportRendered = true;
+                component.addEventListener("composer-dashboard-ready", (e) => {
+                    reportReady();
+                });
+
+                component.addEventListener("composer-dashboard-saved", (e) => {
+                    saveReport(e.detail.dashboard);
+                });
+
+                component.addEventListener("composer-dashboard-deleted", (e) => {
+                    deleteReport(e.detail.dashboard);
+                });
+            }).catch(error => {
+                console.error('Error creating or rendering component:', error);
+            });
+        });
 
         // Data load
         reportSvc.getLogiReportCatSubCat().then(function (response) {
-            
+
             let categories : KeyValuePair<number, string>[] = response.data.map(item => ({
                 key: item.categoryId,
                 value: item.categoryName
@@ -83,8 +73,7 @@
             console.error('Error in controller:', error);
         });
 
-        function DropdownSelected(dropdown) { 
-            console.log(ctrl.selectedCategory);
+        function DropdownSelected(dropdown) {
             if (dropdown == 'category') {
                 dataSource.forEach(item => {
                     if (item.categoryId == ctrl.selectedCategory.key) {
@@ -92,50 +81,65 @@
                         ctrl.selectedSubCategory = null;
                     }
                 });
-                ctrl.form.category.$touched = true;
-                
-            }
-            else {
-                ctrl.form.subcategory.$touched = true;
             }
         }
 
-        function dashboardReady() {
-            setTimeout(() => {
-                var addVisualBtn = document.querySelector('[data-testid="dashboard-add-visualization-button"]');
-                addVisualBtn.addEventListener("click", (e) => {
-                    setTimeout(() => {
-                        customizeUI(); 
-                    }, 30);
-                });
-                var saveBtn = document.querySelector('[data-testid="dashboard-save-menu-button"]');
-                saveBtn.addEventListener("click", (e) => {
-                    setTimeout(() => {
-                        customizeSavePopup();
-                    }, 30);
-                });
-                
-            customizeUI();
-            }, 30);
-        }
-        function customizeUI() {
-            var addVisualMenu = document.querySelector('[data-testid="add-visualization-menu"]');
-            var visualOptions = addVisualMenu.querySelectorAll('li');
-            addVisualMenu.removeChild(visualOptions[1]);
+        function reportReady() {
+            if (initialLoad) {
 
-            let parentContainer = document.querySelector('.dashboard-title-control');
-            let textElement = parentContainer.querySelector('.bp3-editable-text-content');
-            if (textElement && textElement.textContent == 'Untitled dashboard') {
-                textElement.textContent = 'testing';
+                hideVisualMenu()
+                setTimeout(() => {
+                    var addVisualBtn = document.querySelector('[data-testid="dashboard-add-visualization-button"]');
+                    if (addVisualBtn) {
+                        addVisualBtn.addEventListener("click", (e) => {
+                            addVisual();
+                        });
+                    }
+                }, 40);
+                initialLoad = false;
+            } 
+        }
+
+        function addVisual() {
+            addVisualobserver = observeDOMChanges(onAddVisualDOMChange);
+        }
+
+        // hiding visual menu on first load as it directly pops up when dashboard is ready.
+        function hideVisualMenu() {
+
+            var visualizationMenu = document.querySelector('[data-testid="add-visualization-menu"]') as HTMLElement;
+            visualizationMenu.style.display = "none";
+            var arrow = document.querySelector('.bp3-popover-arrow') as HTMLElement;
+            arrow.style.display = "none";
+        }
+
+        // Function to observe DOM changes
+        function observeDOMChanges(callback) {
+            var observer = new MutationObserver(callback);
+            var component = document.getElementById('logi-modal-root');
+            observer.observe(component, { childList: true, subtree: true });
+            return observer;
+        }
+
+        // Callback function to handle Add Button DOM changes
+        function onAddVisualDOMChange(mutations) {
+            for (let mutation of mutations) {
+                if (mutation.addedNodes.length) {
+                    // Check if the options list or the popup is present
+                    var optionsList = document.querySelector('[data-testid="add-visualization-menu"]');
+                    if (optionsList) {
+                        // Stop observing after options are found
+                        addVisualobserver.disconnect();
+                        createDashboardFromExistingVisual();
+                        return;
+                    }
+                }
             }
         }
 
-        function customizeSavePopup() {
-            var input = document.querySelector('[data-testid="save-name-input"]') as HTMLInputElement;
-            if (input && input.value == 'Untitled dashboard') {
-                input.value = 'testing';
-                //input.setAttribute('value', 'testing');
-            }
+        function createDashboardFromExistingVisual() {
+            var addExistingVisual = document.querySelector('[data-testid="add-visualization-menu-item"]') as HTMLElement;
+            addExistingVisual.click();
         }
         function saveReport(report) {
             var logireport = <LogiReport>{
@@ -162,6 +166,8 @@
                 userId: null,
             }
             reportSvc.createOrUpdateLogiReport(logireport);
+            initialLoad = true;
+            setTimeout(() => { reportReady(); }, 60);
         }
 
         function deleteReport(report) {
@@ -169,5 +175,5 @@
             $window.location = "/em/Reports/GenerateReport";
         }
 
-    } 
+    }
 })();

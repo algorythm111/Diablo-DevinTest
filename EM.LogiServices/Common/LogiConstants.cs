@@ -6,6 +6,7 @@
     public static class LogiConstants
     {
         public const string LOGI_MAPNAGED_API_URL_KEY = "LogiManagedAPIURL";
+        public const string LOGI_COMPOSER_API_URL_KEY = "LogiComposerAPIURL";
         public const string LOGI_SYM_KEY = "SYM_KEY";
         public const string SESSIONID = "sessionId";
         public const string APPLICATION_TYPE_JSON = "application/json";
@@ -21,6 +22,7 @@
         public static readonly string AUTHORIZATION = "Authorization";
         public static readonly string BEARER = "Bearer";
         public const string CUSTOM_ATTRIBUTE_SHOWPARAMETERSONREPORT = "ShowParametersOnReport";
+        public const string LOGI_DEFAULT_PROJECT = "LogiDefaultProject";
 
         // Routes
         public const string LOGI_LOG_ON_ROUTE = "LogOn/";
