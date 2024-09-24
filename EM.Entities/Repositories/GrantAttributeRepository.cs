@@ -239,11 +239,12 @@ namespace EM.Entities.Repositories
                 .Where(a => a.Id == Id && a.CompanyId == companyId)
                 .FirstOrDefaultAsync();
 
-            GrantAttributeListValueResult grantAttributeListValue = new GrantAttributeListValueResult();
             List<GrantAttributeListValueResult> grantAttributeListValues = new List<GrantAttributeListValueResult>();
 
             foreach (var val in grantAttribute.EMS_GRANT_ATTRIBUTE_LIST_VALUE)
             {
+                GrantAttributeListValueResult grantAttributeListValue = new GrantAttributeListValueResult();
+
                 grantAttributeListValue.Id = val.Id;
                 grantAttributeListValue.Value = val.Value;
 
