@@ -1158,8 +1158,7 @@ namespace EM.Entities.Repositories
 
                 if(includeConfigurablesOnly)
                 {
-                    //All exports are configurable by default for now
-                    predicate = predicate.And(x => x.EMS_CONNECTOR_FILE.ISTRANSFERMODECONFIGURABLE == "Y" || x.EMS_CONNECTOR_FILE.TRANSFERTYPECODE == "P");
+                    predicate = predicate.And(x => x.EMS_CONNECTOR_FILE.ISTRANSFERMODECONFIGURABLE == "Y");
                 }
 
                 var entities = context.EMS_CONNECTOR_COMPANY_FILES.AsExpandable().Where(predicate);
