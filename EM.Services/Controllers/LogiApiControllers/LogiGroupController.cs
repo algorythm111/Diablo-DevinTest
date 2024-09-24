@@ -126,9 +126,9 @@ namespace EM.Services.Controllers.LogiApiControllers
         [Route("reports/privileges")]
         [Transaction(Web = true)]
         // POST: api/Logi/Report
-        public async Task<HttpResponseMessage> AssignRolePrivileges()
+        public async Task<HttpResponseMessage> AssignReportRolePrivileges()
         {
-            var result = await _logiReportService.AssignRolePrivileges();
+            var result = await _logiReportService.AssignReportRolePrivileges();
             return Request.CreateResponse(result.StatusCode, result);
         }
     }
