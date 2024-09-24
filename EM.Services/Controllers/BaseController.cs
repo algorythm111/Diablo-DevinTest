@@ -27,6 +27,7 @@ namespace EM.Services.Controllers
     public abstract class BaseController : ApiController
     {
         private SessionValues _sessionValues = null;
+        private const string logiSessionID = "LogiSessionId";
 
         ///<summary>
         /// Do not put anything action specific in the ctor as it won't be found
@@ -42,6 +43,7 @@ namespace EM.Services.Controllers
         /// </summary>
         protected SessionValues SessionVars
         {
+
             get
             {
                 if (RequestContext.Principal != null)
@@ -55,18 +57,23 @@ namespace EM.Services.Controllers
                             Request.Properties.Add("SessionVars", _sessionValues);
                         }
                     }
-                    if (!HttpContext.Current.Items.Contains("LogiSessionId"))
-                    {
-                        HttpContext.Current.Items.Add("LogiSessionId", _sessionValues.LogiSessionId);
-                    }
-                    else
-                    {
-                        HttpContext.Current.Items["LogiSessionId"] = _sessionValues.LogiSessionId;
-                    }
+                    SetHttpContextItems(logiSessionID, _sessionValues.LogiSessionId);
 
                     return _sessionValues;
                 }
                 return new SessionValues();
+            }
+        }
+
+        protected void SetHttpContextItems(string key,string value)
+        {
+            if (!HttpContext.Current.Items.Contains(key))
+            {
+                HttpContext.Current.Items.Add(key, value);
+            }
+            else
+            {
+                HttpContext.Current.Items[key] = value;
             }
         }
 

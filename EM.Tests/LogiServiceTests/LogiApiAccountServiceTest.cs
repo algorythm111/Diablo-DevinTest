@@ -159,7 +159,7 @@ namespace EM.Tests.LogiServiceTests
                     }
                 }
             };
-            var svc = CreateServiceInstance(_logiAPICallHelper);
+            var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
             _logiAPICallHelper.GetAuthHeader(_sessionId).Returns(_headers);
             _logiAPICallHelper.GetAsync<string>(Arg.Any<string>(), _headers).Returns(new LogiAPIResponseDTO<string> { IsSuccess = true, Result = _sessionId });
             _logiAPICallHelper.GetAsync<ComposerByName>(Arg.Any<string>(), Arg.Any<Dictionary<string, IEnumerable<string>>>(), LogiServiceTypeEnum.Composer).Returns(new LogiAPIResponseDTO<ComposerByName> { IsSuccess = true, Result = customAttribute });

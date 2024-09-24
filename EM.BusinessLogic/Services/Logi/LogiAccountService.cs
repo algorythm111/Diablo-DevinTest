@@ -102,7 +102,7 @@ namespace EM.BusinessLogic.Services.Logi
             var errorAccountCreationMessage = LogiConstants.EXPECTED_ACCOUNT_CREATION_ERROR;
             var errorSessionTokenMessage = LogiConstants.EXPECTED_TOKEN_ERROR;
             string sessionId = logiSessionId;
-            if (string.IsNullOrWhiteSpace(sessionId)) {
+            if (sessionId == Guid.Empty.ToString()) {
                 var session = await AccountSession(account);
                 if (!session.IsSuccess)
                     return GetError<IDictionary<string, string>>(log, new List<string>() { errorAccountCreationMessage });

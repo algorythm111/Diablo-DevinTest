@@ -1,6 +1,7 @@
 ﻿using EM.DTO.Logi;
 using EM.LogiServices.Account.Interfaces;
 using EM.LogiServices.Common;
+using System;
 using System.Threading.Tasks;
 using System.Web;
 
@@ -43,7 +44,8 @@ namespace EM.LogiServices.Account.Services
         /// <returns>LogiAPIResponseDTO<LogOnResultDataDto></returns>
         public async Task<LogiAPIResponseDTO<LogiLogOnResultDataDTO>> CreateUserSession(LogOnTokenRequest logOnToken)
         {
-            if (HttpContext.Current.Items.Contains("LogiSessionId") && !string.IsNullOrEmpty(HttpContext.Current.Items["LogiSessionId"].ToString()))
+            if (HttpContext.Current.Items.Contains("LogiSessionId") && HttpContext.Current.Items["LogiSessionId"] != null && 
+                HttpContext.Current.Items["LogiSessionId"].ToString() != Guid.Empty.ToString())
             {
                 return new LogiAPIResponseDTO<LogiLogOnResultDataDTO>() {   
                     Result = new LogiLogOnResultDataDTO() { 

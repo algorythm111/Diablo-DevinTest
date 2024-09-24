@@ -93,7 +93,7 @@ namespace EM.Services.Controllers.LogiApiControllers
                 SetHttpContextItems("LogiSessionToken", result.Result.TryGetValue("LogiSessionToken", out token) == true ? token : "");
 
                 //Ssave logi session to oracle session
-                if (string.IsNullOrWhiteSpace(SessionVars.LogiSessionId) && !string.IsNullOrWhiteSpace(sessionId))
+                if (SessionVars.LogiSessionId == Guid.Empty.ToString() && !string.IsNullOrWhiteSpace(sessionId))
                 {
                     var dbresult = await sessionProvider.UpdateDbSessionAttributes(new List<KeyValuePair<string, object>> { new KeyValuePair<string, object>("LOGISESSIONID", sessionId), }, SessionVars.SessionID);
                     RequestContext.Principal.Identity.CreateSessionValues();

@@ -15,7 +15,7 @@ namespace EM.LogiServices.Common
         private readonly IMemoryCache _memoryCache;
         private readonly ILogiAPICallHelper _logiAPICallHelper;
         private readonly TimeSpan _timeout = new TimeSpan(0, 50, 0);
-        private string _key = "EF629118A2DE549FB390680E26D85AFA";// ConfigurationManager.AppSettings[LogiConstants.LOGI_SYM_KEY];
+        private string _key = "EF629118A2DE549FB390680E26D85AFA";
         private const string ISVALIDSESSION_ROUTE = "Session/IsValid/";
         private const string KEEPALIVE_ROUTE = "Session/KeepAlive/";
         private const string GETSESSION_ROUTE = "Session/GetSession/";
@@ -49,7 +49,7 @@ namespace EM.LogiServices.Common
         /// <returns></returns>
         public async Task<string> GetAdminSessionIdAsync()
         {
-            string token = null;
+            string token = null; 
             this._memoryCache.TryGetValue<string>(ADMINTOKEN, out var response); // Need to implement Global caching here later via DB cache approach
             if (!string.IsNullOrWhiteSpace(response))
             {

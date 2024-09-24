@@ -35,6 +35,7 @@ namespace EM.Tests.LogiServiceTests
         {
             AutomapperFixture.Initialize();
             _logiAPICallHelper = Substitute.For<ILogiAPICallHelper>();
+            _logiAPIUserSessionManagement = Substitute.For<ILogiAPIUserSessionManagement>();
 
             // Initialize the header dictionary
             _headers = new Dictionary<string, IEnumerable<string>>
@@ -51,9 +52,7 @@ namespace EM.Tests.LogiServiceTests
 
         private void SetupCommonMocks()
         {
-            _logiAPICallHelper.GetLogiAdminCreds().Returns(AdminCreds);
-            _logiAPICallHelper.GetAdminLoginToken(Arg.Any<string>(), Arg.Any<string>())
-                .Returns(ExpectedSessionId);
+            _logiAPIUserSessionManagement.GetAdminSessionIdAsync().Returns(ExpectedSessionId);
             _logiAPICallHelper.GetAuthHeader(ExpectedSessionId).Returns(_headers);
         }
 
@@ -108,7 +107,7 @@ namespace EM.Tests.LogiServiceTests
                 .Returns(new LogiAPIResponseDTO<LogiGroupDataPostDTO>
                 {
                     IsSuccess = false,
-                    Result =  new LogiGroupDataPostDTO { }
+                    Result = new LogiGroupDataPostDTO { }
                 });
             var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
 
