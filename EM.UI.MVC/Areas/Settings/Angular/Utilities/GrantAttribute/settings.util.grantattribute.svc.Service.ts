@@ -20,7 +20,7 @@ namespace settings.utilities {
         }
 
         public updateGrantAttribute(grantAttribute) {
-            return this.grantAttributeGatewaySvc.updateParticipantAttribute(grantAttribute);
+            return this.grantAttributeGatewaySvc.updateGrantAttribute(grantAttribute);
         }
 
         public deleteGrantAttribute(grantAttributeId) {

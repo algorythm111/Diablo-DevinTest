@@ -239,6 +239,26 @@ namespace EM.Entities.Repositories
                 .Where(a => a.Id == Id && a.CompanyId == companyId)
                 .FirstOrDefaultAsync();
 
+            GrantAttributeListValueResult grantAttributeListValue = new GrantAttributeListValueResult();
+            List<GrantAttributeListValueResult> grantAttributeListValues = new List<GrantAttributeListValueResult>();
+
+            foreach (var val in grantAttribute.EMS_GRANT_ATTRIBUTE_LIST_VALUE)
+            {
+                grantAttributeListValue.Id = val.Id;
+                grantAttributeListValue.Value = val.Value;
+
+                var listValueOptionMapping = grantAttribute.EMS_GRANT_ATTRIBUTE_OPTION_GRANT.
+                      Any(x => x.EMS_GRANT_ATTRIBUTE.Disable.ToUpper().Equals("N") && x.GrantAttributeValue == val.Value);
+
+                var listValueAwardMapping = grantAttribute.EMS_GRANT_ATTRIBUTE_RS_AWARD.
+                    Any(x => x.EMS_GRANT_ATTRIBUTE.Disable.ToUpper().Equals("N") && x.GrantAttributeValue == val.Value);
+
+                if (listValueOptionMapping || listValueAwardMapping)
+                    grantAttributeListValue.IsValueUsed = true;
+
+                grantAttributeListValues.Add(grantAttributeListValue);
+            }            
+
             var grantAttributeResult = new GrantAttributeResult
             {
                 Id = grantAttribute.Id,
@@ -250,11 +270,7 @@ namespace EM.Entities.Repositories
                 Disable = grantAttribute.Disable.ToUpper().Equals("Y"),
                 LastModDateTime = grantAttribute.LastModDateTime,
                 ListValue = grantAttribute.ListValue.ToUpper().Equals("Y"),
-                ListOfValues = grantAttribute.EMS_GRANT_ATTRIBUTE_LIST_VALUE.Select(x => new GrantAttributeListValueResult
-                {
-                    Id = x.Id,
-                    Value = x.Value
-                }).OrderBy(x => x.Value).ToList()
+                ListOfValues = grantAttributeListValues.OrderBy(x => x.Value).ToList()
             };
 
             return grantAttributeResult;
@@ -339,6 +355,7 @@ namespace EM.Entities.Repositories
                 AttributeId = grp.Select(x => x.AttributeId).FirstOrDefault(),
                 AttributeValues = grp.Select(x => x.AttributeValue)
                                      .Distinct()
+                                     .OrderBy(x => x)
                                      .ToList()
             }).ToList();
 

@@ -281,13 +281,23 @@ namespace settings.utilities {
             if (this.checkDuplicateData(data))
                 return;
             const item = this.grantAttribute.listOfValues.find(item => item.value === this.oldValue);
+            if (item.isValueUsed) {
+                this.$confirm({ text: `The grant attribute list value contains grant data. Do you still want to update it?`, ok: 'Yes', cancel: 'No' }, { size: 'sm' }).then(() => {
+                    this.updateListOfValue(item, data);
+                });
+            }
+            else
+                this.updateListOfValue(item, data);
+        };
+
+        private updateListOfValue(item, data) {
             item.value = data;
             if (!this.isCreatingNew) {
                 this.updateListValue(item, data);
             }
             this.toggleBtnFlag();
             this.clearValueBox();
-        };
+        }
 
         private updateListValue(item: IGrantAttributeListOfValues, data) {
             const modifyData = this.modifiedListOfValues.find(item =>
@@ -302,10 +312,23 @@ namespace settings.utilities {
 
         deleteValueForListValue = (data) => {
             const index = this.grantAttribute.listOfValues.findIndex(item => item.value === data);
+            const isValueUsed = this.grantAttribute.listOfValues[index].isValueUsed;
+
             if (index === -1) {
                 this.uiAlertsService.danger(`Value '${data}' doesn't exist.`);
                 return;
             }
+
+            if (isValueUsed) {
+                this.$confirm({ text: `The grant attribute list value contains grant data. Do you still want to delete it?`, ok: 'Yes', cancel: 'No' }, { size: 'sm' }).then(() => {
+                    this.deleteListOfValue(index, data);
+                });
+            }
+            else
+                this.deleteListOfValue(index, data);
+        }
+
+        private deleteListOfValue(index, data) {
             if (!this.isCreatingNew) {
                 this.removeValueForUpdate(data);
             }
