@@ -20,7 +20,7 @@
                 return reportSvc.getLogiDataDiscoveryToken().then((result) => { // getToken function uses the Trusted Access API
                     return {
                         access_token: result.data,
-                        expires_in: $localStorage["LogiSessionTimeout"],
+                        expires_in: $localStorage["LogiTokenTimeout"],
                     };
                 });
             },

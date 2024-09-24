@@ -16,7 +16,7 @@
         reportSvc.isInitialized.initialized = false;
         let promise = reportSvc.getInfoForLogiReport();
         promise.then(function (response) {
-            $localStorage["LogiSessionTimeout"] = response.logiSessionTimeout;
+            $localStorage["LogiTokenTimeout"] = response.logiTokenTimeout;
             $localStorage["LogiDiscoveryURL"] = response.logiBaseUrl + "/discovery";
         });
 
