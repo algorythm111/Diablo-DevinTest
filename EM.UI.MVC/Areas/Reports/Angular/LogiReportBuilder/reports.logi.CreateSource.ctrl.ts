@@ -43,11 +43,52 @@
         });
 
         reportSvc.isInitialized.initialized = true;
-        document.addEventListener("DOMContentLoaded", function (event) { });
+
+        function addHelp() {
+            const tooltip = document.getElementById('helpTooltip');
+            const tooltipText = document.getElementById('tooltipText');
+
+            const helpTargets = [
+                {
+                    selector: 'h1',
+                    helpText: 'Define basic information about this data source.',
+                },
+                {
+                    selector: '[data-testid="collapsible-container-heading"]',
+                    helpText: 'Add and edit the unique Name and optional Description of your source.',
+                }
+            ];
+
+            // Show tooltip on mouseenter
+            helpTargets.forEach(target => {
+                const element = document.querySelector(target.selector);
+                if (element) {
+                    element.addEventListener('mouseenter', function (event) {
+                        tooltipText.innerText = target.helpText;
+                        tooltip.style.display = 'block';
+
+                        // Position the tooltip below the element
+                        const rect = element.getBoundingClientRect();
+                        tooltip.style.left = rect.left + 'px';
+                        tooltip.style.top = (rect.bottom + window.scrollY + 5) + 'px'; // Adjust position
+
+                        tooltip.style.opacity = '1'; // Show tooltip
+                    });
+
+                    element.addEventListener('mouseleave', function () {
+                        tooltip.style.display = 'none'; // Hide tooltip
+                        tooltip.style.opacity = '0'; // Fade out
+                    });
+                }
+            });
+        };
+
+
 
         function sourceEditorReady() {
             if (initialLoad) {
                 setTimeout(() => {
+                    addHelp();
                     var addEntityBtn = document.querySelector('[data-testid="add-entities-button"]');
                     if (addEntityBtn) {
                         addEntityBtn.addEventListener("click", (e) => {
