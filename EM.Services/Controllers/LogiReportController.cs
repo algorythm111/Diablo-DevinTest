@@ -54,7 +54,7 @@ namespace EM.Services.Controllers
             response.SessionId = SessionVars.SUID;
             response.CompanyId = SessionVars.CompanyID;
             response.LogiBaseUrl = ConfigurationManager.AppSettings.Get("LogiBaseUrl");
-            response.LogiSessionTimeout = (ConfigurationManager.AppSettings.Get("LogiSessionTimeout") != null ? 
+            response.LogiSessionTimeout = (!string.IsNullOrEmpty(ConfigurationManager.AppSettings.Get("LogiSessionTimeout")) ? 
                       ConfigurationManager.AppSettings.Get("LogiSessionTimeout").ToInt() :
                       300) * 1000;
             return Request.CreateResponse(response);
