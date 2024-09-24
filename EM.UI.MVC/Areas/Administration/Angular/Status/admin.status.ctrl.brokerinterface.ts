@@ -450,7 +450,7 @@
 
         me.enableDisableFileTransfer = function () {
 
-            if (me.brokerProfile.connectorCompanyName !== 'NextGen') {
+            if (me.brokerProfile.connectorCompanyName === 'NextGen') {
                 me.enableDisableFileTransfetModeModal();
                 return;
             }
