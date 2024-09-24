@@ -1,6 +1,5 @@
 ﻿using EM.BusinessLogic.Interfaces.Logi;
 using EM.DTO.Logi;
-using EM.Services.Helpers;
 using NewRelic.Api.Agent;
 using System;
 using System.Net.Http;
@@ -30,10 +29,10 @@ namespace EM.Services.Controllers.LogiApiControllers
         /// <response code="400">Errors encountered when creating the account.</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]
-        [Route("allManagedProjectItems")]
+        [Route("allReportsFromManaged")]
         [ResponseType(typeof(string))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> GetAllManagedProjectItems()
+        public async Task<HttpResponseMessage> GetAllReportsFromManaged()
         {
             //Below account call needs to be removed once Gautam finish mapping Logi Session Id in SessionVars
             LogiAccountDto account = new LogiAccountDto(SessionVars.LoginID, SessionVars.UserID, SessionVars.CompanyID,
@@ -43,7 +42,7 @@ namespace EM.Services.Controllers.LogiApiControllers
             //hard code project id, need to fetch it from Gourav's Logi API when created
             Guid projectId = Guid.Parse("7d5bedbb-130b-4f03-855f-ea26b1a2b757");
             LogiProjectDTO projectRequest = new LogiProjectDTO(projectId);
-            var result = await _logiProjectService.GetAllManagedProjectItems(projectRequest, resultSession.Result);
+            var result = await _logiProjectService.GetAllReportsFromManaged(projectRequest, resultSession.Result);
 
             return Request.CreateResponse(result.StatusCode, result);
         }

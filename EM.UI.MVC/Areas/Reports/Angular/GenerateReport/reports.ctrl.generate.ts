@@ -122,7 +122,7 @@
         vm.reportService.getLogiLogonSession();
 
         //Getting Logi Symphony Session Info
-        vm.reportService.getAllLogiManagedProjectItems();
+        vm.reportService.getAllReportsFromManaged();
     }
 
 })();

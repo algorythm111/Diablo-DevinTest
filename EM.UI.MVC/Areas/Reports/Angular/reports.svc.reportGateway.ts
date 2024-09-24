@@ -162,9 +162,9 @@
             return getLogiReportCatSubCatResource.query().$promise;
         };
 
-        me.getAllLogiManagedProjectItems = function () {
-            let getAllLogiManagedProjectItemsResource = gatewaySvc.createResource("/EM/api/logi/project/allManagedProjectItems");
-            return getAllLogiManagedProjectItemsResource.query().$promise;
+        me.getAllReportsFromManaged = function () {
+            let getAllReportsFromManagedResource = gatewaySvc.createResource("/EM/api/logi/project/allReportsFromManaged");
+            return getAllReportsFromManagedResource.query().$promise;
         };
 
         me.createOrUpdateLogiReport = function (logiReport: LogiReport): ng.IPromise<util.interfaces.ISaveResult>  {

@@ -598,6 +598,8 @@ namespace EM.Services
             collection.AddScoped<ILogiAPIUserSessionManagement, LogiAPIUserSessionManagement>();
             collection.AddScoped<ILogiApiProjectService, LogiApiProjectService>();
             collection.AddScoped<ILogiProjectService, LogiProjectService>();
+            collection.AddScoped<ILogiApiFileService, LogiApiFileService>();
+            collection.AddScoped<ILogiFileService, LogiFileService>();
             #endregion
 
             var serviceProvider = collection.BuildServiceProvider(true);

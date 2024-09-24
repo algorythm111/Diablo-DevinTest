@@ -1,26 +1,30 @@
 ﻿using EM.DTO.Logi.Enums;
 using System;
 using System.Collections.Generic;
+using System.Runtime.Serialization;
 
 namespace EM.DTO.Logi
 {
     /// <summary>
-    /// Logi Group Data Post DTO
+    /// Logi File Data Post Dto
     /// </summary>
-    public class LogiFileDataDTO
+    public class LogiFileDataDto
     {
         public MemberInfoData CheckedOutTo { get; set; }
+
         public int ChildCount { get; set; }
 
         public MemberInfoData CreatedBy { get; set; }
 
         public DateTime CreatedTime { get; set; }
 
-        public List<Guid> EffectiveCallerPrivileges { get; set; }
+        public string Description { get; set; }
 
-        public List<LogiFileDataDTO> Files { get; set; }
+        public IList<Guid> EffectiveCallerPrivileges { get; set; }
 
-        public List<LogiFileDataDTO> Folders { get; set; }
+        public IList<LogiFileDataDto> Files { get; set; }
+
+        public IList<LogiFileDataDto> Folders { get; set; }
 
         public string FriendlyFullName { get; set; }
 
@@ -40,30 +44,43 @@ namespace EM.DTO.Logi
 
         public bool IsRecycled { get; set; }
 
-        public Guid ParentId { get; set; }
-
-        public Guid ProjectId { get; set; }
-
         public DateTime? LastCheckedInTime { get; set; }
 
         public DateTime? LastModifiedTime { get; set; }
 
-        public List<DataWarningData> Warnings { get; set; }
+        public string Location { get; set; } = String.Empty;
+
+        public string Name { get; set; }
+
+        public string ObjectType { get; set; }
+
+        public Guid ParentId { get; set; }
+
+        public Guid PrimaryEntryId { get; set; }
 
         public IList<PrivilegeAssignmentData> Privileges { get; set; }
+
+        public Guid ProjectId { get; set; }
+
+        public int Subtype { get; set; }
+
+        public Guid? TenantId { get; set; }
+
+        public IList<DataWarningData> Warnings { get; set; }
+        public string UIClassName { get; set; }
 
     }
 
     public class MemberInfoData
     {
         public string DisplayName { get; set; }
-        public GroupKind? GroupKind { get; set; }
+        public string GroupKind { get; set; }
         public Guid Id { get; set; }
     }
 
     public class DataWarningData
     {
-        public WarningCode Code { get; set; }
+        public string Code { get; set; }
         public string Message { get; set; }
         public string Source { get; set; }
     }

@@ -32,6 +32,7 @@ namespace EM.BusinessLogic.Reports
 
         public RoleEnum Role { get; set; }
         public int UserId { get; set; }
+        public string CreatedBy { get; set; } = String.Empty;
 
         public LogiReport(){}
         public LogiReport(int roleId, int userId, string reportCode, int companyId)

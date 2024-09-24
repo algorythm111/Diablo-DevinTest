@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Reports;
 using EM.DTO.Logi;
 using System;
 using System.Collections.Generic;
@@ -9,6 +10,6 @@ namespace EM.BusinessLogic.Interfaces.Logi
 {
     public interface ILogiProjectService
     {
-        Task<LogiAPIResponseDTO<LogiFileDataDTO>> GetAllManagedProjectItems(LogiProjectDTO data, string sessionId);
+        Task<LogiAPIResponseDTO<string>> GetAllReportsFromManaged(LogiProjectDTO data, string sessionId);
     }
 }

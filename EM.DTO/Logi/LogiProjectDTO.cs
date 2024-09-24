@@ -1,5 +1,4 @@
-﻿using EM.DTO.Logi.Enums;
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace EM.DTO.Logi
@@ -26,13 +25,5 @@ namespace EM.DTO.Logi
         public int PageNumber { get; set; }
         public int PageSize { get; set; }
         public string SearchTerm { get; set; }
-    }
-
-    public class FileSystemQueryFilterRuleData
-    {
-        public FileSystemQueryField Fields { get; set; }
-        public QueryFilterOperator Operator { get; set; }
-        public QueryFilterOptions Options { get; set; }
-        public Object Value { get; set; }
     }
 }

@@ -1075,16 +1075,16 @@
             return getLogiLogonSessionPromise;
         };
 
-        me.getAllLogiManagedProjectItems = function () {
-            let getAllLogiManagedProjectItemsPromise = me.gateway.getAllLogiManagedProjectItems();
-            getAllLogiManagedProjectItemsPromise.then(function (response) {
+        me.getAllReportsFromManaged = function () {
+            let getAllReportsFromManagedPromise = me.gateway.getAllReportsFromManaged();
+            getAllReportsFromManagedPromise.then(function (response) {
             });
-            getAllLogiManagedProjectItemsPromise.catch(function (error) {
+            getAllReportsFromManagedPromise.catch(function (error) {
                 if (angular.isDefined(error)) {
                     uiAlertsService.danger(error.statusText);
                 }
             });
-            return getAllLogiManagedProjectItemsPromise;
+            return getAllReportsFromManagedPromise;
         };
 
         me.createOrUpdateLogiReport = function (logiReport: LogiReport) {

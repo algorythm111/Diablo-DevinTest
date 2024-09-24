@@ -23,6 +23,6 @@ namespace EM.LogiServices.Report.Interfaces
         /// </summary>
         /// <param name="logiReportId"></param>
         /// <returns>LogiFileDataDTO</returns>
-        Task<LogiAPIResponseDTO<LogiFileDataDTO>> GetFilePrivileges(string logiReportId);
+        Task<LogiAPIResponseDTO<LogiFileDataDto>> GetFilePrivileges(string logiReportId);
     }
 }

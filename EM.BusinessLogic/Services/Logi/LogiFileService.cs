@@ -1,0 +1,23 @@
+﻿using EM.BusinessLogic.Interfaces.Logi;
+using EM.DTO.Logi;
+using EM.LogiServices.Project.Interfaces;
+using System.Threading.Tasks;
+
+namespace EM.BusinessLogic.Services.Logi
+
+{
+    public class LogiFileService : ILogiFileService
+    {
+        private readonly ILogiApiFileService _logiApiFileService;
+
+        public LogiFileService(ILogiApiFileService fileService)
+        {
+            this._logiApiFileService = fileService;
+        }
+
+        public async Task<LogiAPIResponseDTO<LogiFileDataDto[]>> GetAllDashboards(LogiFileSystemEntriesOptionsDto data, string sessionId)
+        {
+            return await this._logiApiFileService.GetAllReportsFromManaged(data, sessionId);
+        }
+    }
+}

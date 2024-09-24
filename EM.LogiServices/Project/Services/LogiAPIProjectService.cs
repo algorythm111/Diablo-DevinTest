@@ -9,7 +9,7 @@ namespace EM.LogiServices.Project.Services
 {
     public class LogiApiProjectService : ILogiApiProjectService
     {
-        private const string LOGI_GROUP_ROUTE = "PROJECT/GETALLPROJECTITEMS/";
+        private const string LOGI_GET_PROJECT_ROUTE = "PROJECT/";
         private readonly ILogiAPICallHelper _logiAPICallHelper;
 
         public LogiApiProjectService(ILogiAPICallHelper logiAPICallHelper)
@@ -17,22 +17,29 @@ namespace EM.LogiServices.Project.Services
             this._logiAPICallHelper = logiAPICallHelper;
         }
 
-        public async Task<LogiAPIResponseDTO<LogiFileDataDTO>> GetAllManagedProjectItems(LogiProjectDTO data, string sessionId)
+        public Task<LogiAPIResponseDTO<LogiProjectDataDto>> GetProjectDetails(LogiProjectDTO data, string sessionId)
         {
-            LogiAPIResponseDTO<LogiFileDataDTO> response = new LogiAPIResponseDTO<LogiFileDataDTO>();
-            var headers = await GenerateHeader(sessionId);
-            if (headers != null)
+            LogiAPIResponseDTO<LogiProjectDataDto> response = new LogiAPIResponseDTO<LogiProjectDataDto>();
+            var headers = GetAuthHeader(sessionId);
+            if (headers == null)
             {
-                response = await _logiAPICallHelper.PostAsync<LogiProjectDTO, LogiFileDataDTO>(data, LOGI_GROUP_ROUTE, headers);
+                return Task.FromResult(response);
             }
 
-            return response;
+            return _logiAPICallHelper.GetAsync<LogiProjectDataDto>(LOGI_GET_PROJECT_ROUTE + $"{data.ProjectId}/", headers);
         }
 
-        private async Task<Dictionary<string, IEnumerable<string>>> GenerateHeader(string sessionId)
+        /// <summary>
+        /// Short hand to get the auth header
+        /// </summary>
+        /// <param name="sessionId"></param>
+        /// <returns>Dictionary<string, IEnumerable<string>></returns>
+        public Dictionary<string, IEnumerable<string>> GetAuthHeader(string sessionId)
         {
-            var headers = _logiAPICallHelper.GetAuthHeader(sessionId);
-            return headers;
+            return new Dictionary<string, IEnumerable<string>>
+            {
+                { LogiConstants.AUTHORIZATION, new string[] { $"{LogiConstants.BEARER} {sessionId}" } }
+            };
         }
     }
 }
