@@ -47,7 +47,7 @@
                         const rect = element.getBoundingClientRect();
                         tooltip.style.left = rect.left + 'px';
                         tooltip.style.top = (rect.bottom + window.scrollY + 5) + 'px';
-
+                        tooltip.style.maxWidth = '400px';
                         tooltip.style.opacity = '1';
                     });
 
