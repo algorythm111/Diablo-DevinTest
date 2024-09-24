@@ -449,35 +449,28 @@
         };
 
         me.enableDisableFileTransfer = function () {
+
+            if (me.brokerProfile.connectorCompanyName !== 'NextGen') {
+                me.enableDisableFileTransfetModeModal();
+                return;
+            }
+
+            me.enableDisableFileTransferModal();
+        };
+
+        me.enableDisableFileTransfetModeModal = () => {
             uiAlertsService.clearAlerts();
 
-            const transferTypeCode = "P";
-
-            if (me.brokerProfile.connectorCompanyName === 'NextGen') {
-                var modalInstance = $uibModal.open({
-                    templateUrl: enableDisableFileTransferMode,
-                    controller: 'statusEnableDisableFileTransferModeModalController',
-                    controllerAs: 'ctrl',
-                    size: 'multiselect',
-                    scope: $scope,
-                    resolve: {
-                        profile: () => me.brokerProfile
-                    }
-                });
-            }
-            else {
-                var modalInstance = $uibModal.open({
-                    templateUrl: enableDisableTemplate,
-                    controller: 'statusEnableDisableFileModalController',
-                    controllerAs: 'ctrl',
-                    size: 'multiselect',
-                    scope: $scope,
-                    resolve: {
-                        profile: () => me.brokerProfile,
-                        transferTypeCode: () => transferTypeCode
-                    }
-                });
-            }
+            var modalInstance = $uibModal.open({
+                templateUrl: enableDisableFileTransferMode,
+                controller: 'statusEnableDisableFileTransferModeModalController',
+                controllerAs: 'ctrl',
+                size: 'multiselect',
+                scope: $scope,
+                resolve: {
+                    profile: () => me.brokerProfile
+                }
+            });
 
             modalInstance.result.then(function (result) {
                 uiAlertsService.info("Updating company file status...");
@@ -498,15 +491,42 @@
                         data.importFileIds = result.importSelectedFileIds;
                     }
                     var enableDisableFilePromise = me.gateway.enableDisableFilesTransferMode(connectorId, data);
-                } else {
-
-                    var enabledFiles = {
-                        fileIds: result.selectedFileIds,
-                        transferTypeCode: transferTypeCode
-                    }
-                    var enableDisableFilePromise = me.gateway.enableDisableFiles(connectorId, enabledFiles);
                 }
+                enableDisableFilePromise.then(function () {
+                    uiAlertsService.success("Update Successful");
+                    $window.location.reload();
+                })
+                    .catch(function (err) {
+                        uiAlertsService.clearAlerts();
+                        uiAlertsService.createErrorAlert(err);
+                    });
+                return;
+            });
+        };
 
+        me.enableDisableFileTransferModal = () => {
+            uiAlertsService.clearAlerts();
+            const transferTypeCode = 'P';
+            var modalInstance = $uibModal.open({
+                templateUrl: enableDisableTemplate,
+                controller: 'statusEnableDisableFileModalController',
+                controllerAs: 'ctrl',
+                size: 'multiselect',
+                scope: $scope,
+                resolve: {
+                    profile: () => me.brokerProfile,
+                    transferTypeCode: () => transferTypeCode
+                }
+            });
+
+            modalInstance.result.then(function (result) {
+                uiAlertsService.info("Updating company file status...");
+                var connectorId = result.connectorId;
+                var enabledFiles = {
+                    fileIds: result.selectedFileIds,
+                    transferTypeCode: transferTypeCode
+                }
+                var enableDisableFilePromise = me.gateway.enableDisableFiles(connectorId, enabledFiles);
 
                 enableDisableFilePromise.then(function () {
                     uiAlertsService.success("Update Successful");
@@ -517,6 +537,18 @@
                         uiAlertsService.createErrorAlert(err);
                     });
                 return;
+            });
+        };
+
+        me.setapproval = function () {
+            uiAlertsService.info("Changing Approval Status...");
+            var approve = !me.isApproved;
+            var approvePromise = me.gateway.setApproval(me.profileState.brokerId, approve);
+            approvePromise.then(function () {
+                $window.location.reload();
+            }).catch(function (err) {
+                uiAlertsService.clearAlerts();
+                uiAlertsService.createErrorAlert(err);
             });
         };
 

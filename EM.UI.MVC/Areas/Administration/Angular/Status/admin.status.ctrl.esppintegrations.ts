@@ -364,7 +364,7 @@
                     transferTypeCode : transferTypeCode
                 }
 
-                var enableDisableFilePromise = vm.gateway.enableDisableFiles(connectorId, transferTypeCode, enabledFiles);
+                var enableDisableFilePromise = vm.gateway.enableDisableFiles(connectorId, enabledFiles);
 
                 enableDisableFilePromise.then(function () {
                     $window.location.reload();
