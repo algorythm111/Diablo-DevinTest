@@ -1,4 +1,5 @@
-﻿using System.Globalization;
+﻿using System;
+using System.Globalization;
 using System.Linq;
 using System.Security.Claims;
 using System.Security.Principal;
@@ -32,7 +33,7 @@ namespace EM.Identity.Claims
                         x.BS__EMS_USER.LOGINID,
                         PARENTROLEID = x.BS__EMS_ROLE.PARENTROLEID ?? 0,
                         SessionVars = x.BS__EMS_WEB_SITE_SESSION_VAR,
-                        x.LOGISESSIONID
+                        LOGISESSIONID = x.LOGISESSIONID != null ? x.LOGISESSIONID : Guid.Empty
                     }).FirstOrDefault(x => x.SUID == suid);
                      
                     if (sessionUser == null) return identity;
@@ -98,7 +99,7 @@ namespace EM.Identity.Claims
                     {
                         if (identity.HasClaim(x => x.Type == CustomClaimTypes.LogiSessionId))
                             identity.RemoveClaim(identity.Claims.FirstOrDefault(x => x.Type == CustomClaimTypes.LogiSessionId));
-                        identity.AddClaim(new Claim(CustomClaimTypes.LogiSessionId, sessionUser.LOGISESSIONID));
+                        identity.AddClaim(new Claim(CustomClaimTypes.LogiSessionId, sessionUser.LOGISESSIONID.ToString()));
                     }
                 }
             }
