@@ -199,9 +199,18 @@
             }
         }
 
-        me.grantTypeAheadDataSource = function (name) {
+        me.grantTypeAheadTextDataSource = function (name) {
             return me.AutoCompleteResult?.find(x => x.name === name)?.attributeValues;
         }
+        me.grantTypeAheadNumericDataSource = function (name) {
+            const attributeValues = me.AutoCompleteResult?.find(x => x.name === name)?.attributeValues;
+
+            if (attributeValues) {
+                return attributeValues.sort((a, b) => parseFloat(a) - parseFloat(b));
+            }
+
+            return [];
+        };
 
         me.calculateGrantPrice = function () {
             grantService.calculateGrantPrice(grantService.grant);
