@@ -65,7 +65,11 @@
                         equityHolderAttributesData.data.map(pa => pa.isDirty = false);
                         this.uiAlertsService.clearAlerts();
                         this.uiAlertsService.createSavedAlert();
-                    }
+                        let saveButton = _.find(this.actionList, { displayName: "SAVE" });
+                        if (angular.isDefined(saveButton)) {
+                            saveButton.disabled = true;
+                        }
+                    }                        
                 }).catch((error) => {
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createErrorAlert(error);

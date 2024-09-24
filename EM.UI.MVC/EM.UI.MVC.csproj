@@ -439,6 +439,8 @@
     <Content Include="Areas\Administration\Angular\Status\admin.status.modal.nextgenexpbrokererrordetail.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\mergeFieldHelp.modal.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\runOptions.modal.tmpl.html" />
+    <TypeScriptCompile Include="Areas\Reports\Angular\reports.ctrl.launchCustomReport.ts" />
+    <TypeScriptCompile Include="Areas\Reports\Angular\reports.types.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\LogiReportBuilder\reports.logi.builder.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\LogiReportBuilder\reports.logi.CreateReport.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\LogiReportBuilder\reports.logi.routes.ts" />
@@ -464,8 +466,11 @@
       <DependentUpon>styles.scss</DependentUpon>
     </Content>
     <Content Include="Areas\SessionProfile\Content\styles.css" />
+    <Content Include="Areas\Reports\Views\Reports\LaunchCustomReport.cshtml" />
     <None Include="Areas\Settings\Content\retirementEligibility.scss" />
     <Content Include="Areas\Settings\Angular\Utilities\CustomImport\settings.util.customimport.tmpl.html" />
+    <Content Include="Areas\Settings\Angular\Utilities\GrantAttribute\settings.util.grantattribute.tmpl.detail.html" />
+    <Content Include="Areas\Settings\Angular\Utilities\GrantAttribute\settings.util.grantattribute.tmpl.list.html" />
     <Content Include="Areas\Settings\Content\styles.css">
       <DependentUpon>styles.scss</DependentUpon>
     </Content>
@@ -533,6 +538,11 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\EquityHolderAttribute\settings.util.equityholderattribute.ts" />
     <Content Include="Views\Shared\_AntiForgeryToken.cshtml" />
     <TypeScriptCompile Include="Areas\Reports\Angular\reports.ctrl.launchLogi.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\GrantAttribute\settings.util.grantattribute.ctrl.detail.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\GrantAttribute\settings.util.grantattribute.ctrl.list.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\GrantAttribute\settings.util.grantattribute.svc.Gateway.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\GrantAttribute\settings.util.grantattribute.svc.Service.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\GrantAttribute\settings.util.grantattribute.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\integer.ts" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.tmpl.retirementEligibility.html" />
     <Content Include="Areas\Settings\Angular\Utilities\RetirementEligibility\ruledetails.partials\settings.util.retirementeligibility.tmpl.qualification.html" />
@@ -973,6 +983,7 @@
     <Content Include="Scripts\jquery-csp-fix.js" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\participantAttributeData.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\participantAttributePopup.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\subgrid.dir.list.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\ui-grid-customizations\ui-grid.exporter.custom.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\wizard.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\index.d.ts" />

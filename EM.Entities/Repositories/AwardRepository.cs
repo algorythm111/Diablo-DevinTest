@@ -1,13 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Data.Entity;
-using System.Linq;
-using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
-using System.Web.UI.WebControls.WebParts;
-using EM.BusinessLogic.Awards;
+﻿using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Helpers;
 using EM.BusinessLogic.Awards.Overrides;
@@ -15,6 +6,7 @@ using EM.BusinessLogic.Common.Enums;
 using EM.BusinessLogic.Companies.Enums;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Features.Enums;
+using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Plans;
@@ -36,7 +28,14 @@ using EM.Utilities.Extensions;
 using LinqKit;
 using NewRelic.Api.Agent;
 using Oracle.ManagedDataAccess.Client;
-using static FluentValidation.Validators.PredicateValidator;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.Entity;
+using System.Linq;
+using System.Linq.Expressions;
+using System.Text;
+using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
@@ -46,16 +45,18 @@ namespace EM.Entities.Repositories
         private readonly IEquityHolderRepository _equityHolderRepository;
         private readonly IFeatureRepository _featureRepository;
         private readonly ICompanyPlanRuleRepository _companyPlanRuleRepository;
+        private readonly IGrantAttributeMappingRepository _grantAttributeMappingRepository;
         private readonly AwardEnumTranslator _awardEnumTranslator;
         private readonly IFieldLevelRestrictionFilterRepository _fieldLevelRestrictionFilterRepository;
         private static readonly string truths = "Y|N|true|false";
 
-        public AwardRepository(IOracleContext databaseContext, IEquityHolderRepository equityHolderRepository, IFeatureRepository featureRepository, AwardEnumTranslator awardEnumTranslator, ICompanyPlanRuleRepository companyPlanRuleRepository, IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository) : base(databaseContext)
+        public AwardRepository(IOracleContext databaseContext, IEquityHolderRepository equityHolderRepository, IFeatureRepository featureRepository, AwardEnumTranslator awardEnumTranslator, ICompanyPlanRuleRepository companyPlanRuleRepository, IGrantAttributeMappingRepository grantAttributeMappingRepository, IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository) : base(databaseContext)
         {
             _equityHolderRepository = equityHolderRepository;
             _featureRepository = featureRepository;
             _awardEnumTranslator = awardEnumTranslator;
             _companyPlanRuleRepository = companyPlanRuleRepository;
+            _grantAttributeMappingRepository = grantAttributeMappingRepository;
             _fieldLevelRestrictionFilterRepository = fieldLevelRestrictionFilterRepository;
         }
 
@@ -177,15 +178,22 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public int CountAllOptions(int companyId, Dictionary<string, List<string>> filters)
+        public int CountAllOptions(int userId, int companyId, Dictionary<string, List<string>> filters)
         {
             var predicate = PredicateBuilder.True<BS__EMS_OPTION_GRANT>();
             predicate = predicate.And(x => x.COMPANYID == companyId);
+
+            var restrictionPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
 
             if (filters != null)
             {
                 var filterPredicate = BuildOptionFilterPredicate(filters, companyId);
                 predicate = predicate.And(filterPredicate);
+            }
+
+            if (restrictionPredicate != null)
+            {
+                predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_EQUITYHOLDER));
             }
 
             var count = context.BS__EMS_OPTION_GRANTS.AsExpandable().Where(predicate).Count();
@@ -211,15 +219,22 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public int CountAllRestrictedAwards(int companyId, Dictionary<string, List<string>> filters)
+        public int CountAllRestrictedAwards(int userId, int companyId, Dictionary<string, List<string>> filters)
         {
             var predicate = PredicateBuilder.True<EMS_RS_AWARD>();
             predicate = predicate.And(x => x.COMPANYID == companyId);
+            
+            var restrictionPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
 
             if (filters != null)
             {
                 var filterPredicate = BuildAwardFilterPredicate(filters, companyId);
                 predicate = predicate.And(filterPredicate);
+            }
+
+            if (restrictionPredicate != null)
+            {
+                predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_EQUITYHOLDER));
             }
 
             var count = context.EMS_RS_AWARDS.AsExpandable().Where(predicate).Count();
@@ -2767,9 +2782,29 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISaveResult ActivatePendingGrant(int awardId, int companyId, int userId)
+        public ISaveResult ActivatePendingGrant(int awardId, int companyId, int userId, bool validationRequired = false)
         {
             var result = new SaveResult();
+
+            if (validationRequired)
+            {
+                var predicate = PredicateBuilder.True<BS__EMS_OPTION_GRANT>();
+                var restrictionFilterPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
+                predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionFilterPredicate.Invoke(x.EMS_EQUITYHOLDER));
+
+                var valid =
+                    context.BS__EMS_OPTION_GRANTS
+                    .AsExpandable()
+                    .Where(predicate)
+                    .Any(x => x.COMPANYID == companyId && x.STATUS == "P" && x.GRANTID == awardId);
+
+                if (!valid)
+                {
+                    result.AddError("Unable to activate grant");
+                    return result;
+                }
+            }
+
             try
             {
                 var p1 = new OracleParameter("in_companyid", companyId);
@@ -2794,22 +2829,46 @@ namespace EM.Entities.Repositories
         public ISaveResult ActivateAllPendingGrant(int companyId, int userId)
         {
             var result = new SaveResult();
+            var predicate = PredicateBuilder.True<BS__EMS_OPTION_GRANT>();
+            var restrictionFilterPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
+            predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionFilterPredicate.Invoke(x.EMS_EQUITYHOLDER));
+
             var ids =
-                context.BS__EMS_OPTION_GRANTS.Where(x => x.COMPANYID == companyId && x.STATUS == "P")
+                context.BS__EMS_OPTION_GRANTS.AsExpandable().Where(predicate).Where(x => x.COMPANYID == companyId && x.STATUS == "P")
                     .Select(x => x.GRANTID)
                     .ToList();
             foreach (var id in ids)
             {
-                var res = ActivatePendingGrant(id.ToInt(), companyId, userId);
+                var res = ActivatePendingGrant(id.ToInt(), companyId, userId, false);
                 result.MergeResults(res);
             }
             return result;
         }
 
         [Transaction]
-        public ISaveResult ActivatePendingRS(int awardId, int companyId, int userId)
+        public ISaveResult ActivatePendingRS(int awardId, int companyId, int userId, bool validationRequired = false)
         {
             var result = new SaveResult();
+
+            if (validationRequired)
+            {
+                var predicate = PredicateBuilder.True<EMS_RS_AWARD>();
+                var restrictionFilterPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
+                predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionFilterPredicate.Invoke(x.EMS_EQUITYHOLDER));
+
+                var valid =
+                    context.EMS_RS_AWARDS
+                    .AsExpandable()
+                    .Where(predicate)
+                    .Any(x => x.COMPANYID == companyId && x.STATUS == "P" && x.RSAWARDID == awardId);
+
+                if(!valid)
+                {
+                    result.AddError("Unable to activate award");
+                    return result;
+                }
+            }
+
             try
             {
                 var p1 = new OracleParameter("in_companyid", companyId);
@@ -2832,20 +2891,32 @@ namespace EM.Entities.Repositories
 
         public ISaveResult[] ActivatePendingRsAwards(IEnumerable<int> awardIds, int companyId, int userId)
         {
-            return awardIds.Select(x => ActivatePendingRS(x, companyId, userId)).ToArray();
+            var predicate = PredicateBuilder.True<EMS_RS_AWARD>();
+            var restrictionFilterPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
+            predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionFilterPredicate.Invoke(x.EMS_EQUITYHOLDER));
+            
+            var ids =
+                context.EMS_RS_AWARDS.AsExpandable().Where(predicate).Where(x => x.COMPANYID == companyId && x.STATUS == "P" &&
+                awardIds.Any(y => y == x.RSAWARDID))
+                    .Select(x => (int)x.RSAWARDID)
+                    .ToList();
+            return ids.Select(x => ActivatePendingRS(x, companyId, userId, false)).ToArray();
         }
 
         [Transaction]
         public ISaveResult ActivateAllPendingRS(int companyId, int userId)
         {
             var result = new SaveResult();
+            var predicate = PredicateBuilder.True<EMS_RS_AWARD>();
+            var restrictionFilterPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
+            predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionFilterPredicate.Invoke(x.EMS_EQUITYHOLDER));
             var ids =
-                context.EMS_RS_AWARDS.Where(x => x.COMPANYID == companyId && x.STATUS == "P")
+                context.EMS_RS_AWARDS.AsExpandable().Where(predicate)
                     .Select(x => x.RSAWARDID)
                     .ToList();
             foreach (var id in ids)
             {
-                var res = ActivatePendingRS(id.ToInt(), companyId, userId);
+                var res = ActivatePendingRS(id.ToInt(), companyId, userId, false);
                 result.MergeResults(res);
             }
 
@@ -4393,6 +4464,15 @@ namespace EM.Entities.Repositories
                     context.EMS_AWARD_LABELS.Add(newLabel);
                 }
 
+                if (!createNew)
+                {
+                    result = (SaveResult)_grantAttributeMappingRepository.UpdateGrantAttributeMapping(model, userId, companyId);
+                    if (result != null && !result.Successful)
+                    {
+                        trans.Rollback();
+                        return result;
+                    }
+                }
 
                 // save overrides
                 if (!createNew)
@@ -4988,7 +5068,17 @@ namespace EM.Entities.Repositories
                         planTranslator.TranslateTerminationAction(termConfig.TerminationAction);
                     context.EMS_RS_AWARD_TERM_ACTIONS.Add(termEntity);
                 }
-                context.SaveChanges();
+                if (!createNew)
+                {
+                    result = (SaveResult)_grantAttributeMappingRepository.UpdateAwardAttributeMapping(model, userId, companyId);
+                    if (result != null && !result.Successful)
+                    {
+                        trans.Rollback();
+                        return result;
+                    }
+                }            
+
+            context.SaveChanges();
 
                 if (createNew)
                 {
@@ -6952,7 +7042,7 @@ namespace EM.Entities.Repositories
 
             var awardsPredicate = PredicateBuilder.True<EMS_RS_AWARD>();
             awardsPredicate = awardsPredicate.And(x => x.COMPANYID == companyId);
-            
+
             if (string.IsNullOrEmpty(sortColumn))
             {
                 sortColumn = "grantDate";

@@ -322,6 +322,28 @@
                 }
             });
 
+        $stateProvider.state('GrantAttribute', {
+            url: '/GrantAttribute',
+            templateUrl: '/EM/Areas/Settings/Angular/Utilities/GrantAttribute/settings.util.grantattribute.tmpl.list.html',
+            controller: 'utilGrantAttributeListController as ctrl',
+            onEnter: function () {
+                currentContext.set('SETTINGS.UTILITIES.GRANTATTRIBUTE');
+            }
+        });
+
+        $stateProvider.state('GrantAttribute.Details',
+            {
+                url: '/Details/:id',
+                views: {
+                    "main@GrantAttribute": {
+                        templateUrl: '/EM/Areas/Settings/Angular/Utilities/GrantAttribute/settings.util.grantattribute.tmpl.detail.html',
+                        controller: 'settingsUtilGrantAttributeDetailController as ctrl'
+                    }
+                },
+                onEnter: function () {
+                    currentContext.set('SETTINGS.UTILITIES.GRANTATTRIBUTE');
+                }
+            });
     }
 
 })();

@@ -900,6 +900,10 @@ EM.UI.MVC/Scripts/Angular/modules/uicomponents/forminput.ts
 /EM.UI.MVC/Areas/Settings/Angular/Utilities/ParticipantAttribute/*.js
 /EM.UI.MVC/Areas/Settings/Angular/Utilities/ParticipantAttribute/*.js.map
 
+#Grant Attribute
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/GrantAttribute/*.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/GrantAttribute/*.js.map
+
 #Restrictions
 /EM.UI.MVC/Areas/Settings/Angular/Restrictions/*.js
 /EM.UI.MVC/Areas/Settings/Angular/Restrictions/*/*.js
@@ -908,3 +912,8 @@ EM.UI.MVC/Scripts/Angular/modules/uicomponents/forminput.ts
 /EM.UI.MVC/Content/Angular/.vscode
 /EM.UI.MVC/Content/Angular/dist/**/*
 /EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.ctrl.retirementEligibility.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/GrantAttribute/settings.util.grantattribute.ctrl.detail.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/GrantAttribute/settings.util.grantattribute.ctrl.list.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/GrantAttribute/settings.util.grantattribute.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/GrantAttribute/settings.util.grantattribute.svc.Gateway.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/GrantAttribute/settings.util.grantattribute.svc.Service.js

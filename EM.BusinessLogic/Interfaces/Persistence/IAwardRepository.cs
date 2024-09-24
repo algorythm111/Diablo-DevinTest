@@ -20,9 +20,9 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         int GetExpiringOptionsCount(int companyId, DateTime searchStart, DateTime searchEnd);
         int GetVestingAwardsCount(int companyId, DateTime searchStart, DateTime searchEnd);
         List<IStockOption> GetAllStockOptions(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters, string sortColumn = "Id", bool sortDescending = false);
-        int CountAllOptions(int companyId, Dictionary<string, List<string>> filters);
+        int CountAllOptions(int userId, int companyId, Dictionary<string, List<string>> filters);
         List<IRestrictedAward> GetAllRestrictedAwards(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters, string sortColumn = "Id", bool sortDescending = false);
-        int CountAllRestrictedAwards(int companyId, Dictionary<string, List<string>> filters);
+        int CountAllRestrictedAwards(int userId, int companyId, Dictionary<string, List<string>> filters);
         List<IRestrictedAward> GetRestrictedAwards(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false);
         IRestrictedAward GetRestrictedAward(int companyId, int awardId);
         List<IPerformanceRestrictedAward> GetPerformanceRestrictedAwards(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false);
@@ -106,9 +106,9 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<PerformanceCycleParameter> GetPerformanceCycleParameters(int companyId);
         PerformanceCycleParameter GetPerformanceCycleParameter(int companyId, int performanceScheduleId);
         Dictionary<int, string> GetStockOptionPlansForCycle(int companyId);
-        ISaveResult ActivatePendingGrant(int awardId, int companyId, int userId);
+        ISaveResult ActivatePendingGrant(int awardId, int companyId, int userId, bool validationRequired = false);
         ISaveResult ActivateAllPendingGrant(int companyId, int userId);
-        ISaveResult ActivatePendingRS(int awardId, int companyId, int userId);
+        ISaveResult ActivatePendingRS(int awardId, int companyId, int userId, bool validationRequired = false);
         ISaveResult[] ActivatePendingRsAwards(IEnumerable<int> awardIds, int companyId, int userId);
         ISaveResult ActivateAllPendingRS(int companyId, int userId);
         ISaveResult ModifyVestingSchedule(VestingSchedule vestingSchedule, int companyId, int userId);
