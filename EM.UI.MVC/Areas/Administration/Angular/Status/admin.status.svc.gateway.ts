@@ -247,8 +247,9 @@
             }).$promise;
         };
 
-        me.getConnectorFiles = function(connectorId, fileType) {
-            var connectorResource = gatewaySvc.createResourceWithParams('/em/api/connector/:connectorId/files/:fileType', { connectorId: connectorId, fileType: fileType });
+        me.getConnectorFiles = function (connectorId, fileType, includeConfigurablesOnly) {
+            var connectorResource = gatewaySvc.createResourceWithParams('/em/api/connector/:connectorId/files/:fileType/:includeConfigurablesOnly',
+                { connectorId: connectorId, fileType: fileType, includeConfigurablesOnly: includeConfigurablesOnly });
             return connectorResource.query().$promise;
         };
 

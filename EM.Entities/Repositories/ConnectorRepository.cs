@@ -844,7 +844,7 @@ namespace EM.Entities.Repositories
             predicate = predicate.And(x => x.COMPANYID == companyId);
             predicate = predicate.And(x => x.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID == connectorId);
             predicate = predicate.And(x => x.EMS_CONNECTOR_FILE.TRANSFERTYPECODE == "G");
-            predicate = predicate.And(x => x.ISCONFIGURABLE == "N" || x.INCLUDEDINMANUAL == "Y" );
+            predicate = predicate.And(x => x.INCLUDEDINMANUAL == "Y");
 
             var entities = context.EMS_CONNECTOR_COMPANY_FILES.AsExpandable().Where(predicate);
 
@@ -1146,27 +1146,36 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public List<ConnectorCompanyFile> GetConnectorCompanyFiles(int connectorId, int companyId)
+        public List<ConnectorCompanyFile> GetConnectorCompanyFiles(int connectorId, int companyId, bool includeConfigurablesOnly)
         {
             List<ConnectorCompanyFile> connectorCompanyFiles = new List<ConnectorCompanyFile>();
             try
             {
-                var entities = context.EMS_CONNECTOR_COMPANY_FILES
-                    .Where(x => x.COMPANYID == companyId &&
-                                x.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID == connectorId &&
-                                x.ISCONFIGURABLE == "Y")
-                    .Select(x => new
-                    {
-                        x.CONNECTORCOMPANYFILEID,
-                        x.FILENAME,
-                        x.EMS_CONNECTOR_FILE.NAME,
-                        x.INCLUDED,
-                        x.TRANSFERPARMS,
-                        x.INCLUDEDINMANUAL,
-                        x.EMS_CONNECTOR_FILE.TRANSFERTYPECODE
-                    }).ToList();
 
-                entities.ForEach(ncf =>
+                var predicate = PredicateBuilder.True<EMS_CONNECTOR_COMPANY_FILE>();
+                predicate = predicate.And(x => x.COMPANYID == companyId);
+                predicate = predicate.And(x => x.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID == connectorId);
+
+                if(includeConfigurablesOnly)
+                {
+                    //All exports are configurable by default for now
+                    predicate = predicate.And(x => x.EMS_CONNECTOR_FILE.ISTRANSFERMODECONFIGURABLE == "Y" || x.EMS_CONNECTOR_FILE.TRANSFERTYPECODE == "P");
+                }
+
+                var entities = context.EMS_CONNECTOR_COMPANY_FILES.AsExpandable().Where(predicate);
+
+                var connectorCompanayFiles = entities.Select(x => new
+                {
+                    x.CONNECTORCOMPANYFILEID,
+                    x.FILENAME,
+                    x.EMS_CONNECTOR_FILE.NAME,
+                    x.INCLUDED,
+                    x.TRANSFERPARMS,
+                    x.INCLUDEDINMANUAL,
+                    x.EMS_CONNECTOR_FILE.TRANSFERTYPECODE
+                }).ToList();
+
+                connectorCompanayFiles.ForEach(ncf =>
                 {
                     FilterConfigurationDefinition filter = ncf.TRANSFERPARMS != null
                         ? ConvertFilterConfigurationToObj(ncf.TRANSFERPARMS)

@@ -245,9 +245,10 @@ namespace EM.Tests.RepositoryTests
             var companyId = 101025; // Invacare Corporation
             var connectorType = ConnectorType.Broker;
             var connector = ConnectorRepository.GetConnectorCompanyProfile(companyId, connectorType);
+            var includeConfigurablesOnly = true;
 
             //ACT
-            var result = ConnectorRepository.GetConnectorCompanyFiles(companyId, connector.ConnectorId);
+            var result = ConnectorRepository.GetConnectorCompanyFiles(companyId, connector.ConnectorId, includeConfigurablesOnly);
 
             //ASSERT
             Assert.NotEmpty(result);
@@ -260,9 +261,10 @@ namespace EM.Tests.RepositoryTests
             //ARRANGE
             var companyId = 101025; // Invacare Corporation
             ConnectorCompanyProfile connector = _fixture.Build<ConnectorCompanyProfile>().Create();
+            var includeConfigurablesOnly = false;
 
             //ACT
-            var result = ConnectorRepository.GetConnectorCompanyFiles(companyId, connector.ConnectorId);
+            var result = ConnectorRepository.GetConnectorCompanyFiles(companyId, connector.ConnectorId, includeConfigurablesOnly);
 
             //ASSERT
             Assert.Empty(result);

@@ -51,10 +51,6 @@ namespace EM.Entities.Connectors
         [StringLength(1)]
         public string INCLUDEDINMANUAL { get; set; } = "Y";
 
-        [Required]
-        [StringLength(1)]
-        public string ISCONFIGURABLE { get; set; } = "Y";
-
         [StringLength(250)]
         public string IMPLEMENTATIONFILENAME { get; set; }
 

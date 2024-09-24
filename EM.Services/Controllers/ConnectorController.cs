@@ -262,16 +262,17 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
         /// <param name="connectorId">Connector ID to fetch connector files.</param> 
         /// <param name="transferTypeCode">To filter connector files based on transferTypeCode.</param>
+        /// <param name="includeConfigurablesOnly">Filters connector files based on IsTransferModeConfigurable flag</param>
         [HttpGet]
-        [Route("{connectorId:int}/files/{transferTypeCode}")]
+        [Route("{connectorId:int}/files/{transferTypeCode}/{includeConfigurablesOnly:bool}")]
         [ResponseType(typeof(MetaData<List<ConnectorFileDTO>>))]
         [SkipURLCheck]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetConnectorFiles(int connectorId, string transferTypeCode)
+        public HttpResponseMessage GetConnectorFiles(int connectorId, string transferTypeCode, bool includeConfigurablesOnly)
         {
             if (transferTypeCode == "ALL")
             {
-                var companyFiles = _connectorRepository.GetConnectorCompanyFiles(connectorId, SessionVars.CompanyID);
+                var companyFiles = _connectorRepository.GetConnectorCompanyFiles(connectorId, SessionVars.CompanyID, includeConfigurablesOnly);
                 var dtos = Mapper.Map<List<ConnectorCompanyFileDTO>>(companyFiles);
                 return Request.CreateResponseMessage(dtos);
             }

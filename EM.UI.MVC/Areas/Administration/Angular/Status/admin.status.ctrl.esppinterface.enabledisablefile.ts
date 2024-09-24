@@ -13,8 +13,9 @@
         me.selectedFileIds = [];
         me.connectorCompanyFiles = [];
         me.transferTypeCode = transferTypeCode ?? "ALL";
+        me.includeConfigurablesOnly = false;
 
-        var companyFilesPromise = me.statusGateway.getConnectorFiles(me.profile.connectorId, me.transferTypeCode);
+        var companyFilesPromise = me.statusGateway.getConnectorFiles(me.profile.connectorId, me.transferTypeCode, me.includeConfigurablesOnly);
         companyFilesPromise.then(function (result) {            
             result.data.forEach(function (item) {
                 me.connectorCompanyFiles.push({

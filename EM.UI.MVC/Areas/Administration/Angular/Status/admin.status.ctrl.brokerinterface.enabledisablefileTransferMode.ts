@@ -16,8 +16,9 @@
         me.scheduledExportFiles = [];
         me.importFiles = [];
         me.transferTypeCode = "ALL";
+        me.includeConfigurablesOnly = true;
 
-        var companyFilesPromise = me.statusGateway.getConnectorFiles(me.profile.connectorId, me.transferTypeCode);
+        var companyFilesPromise = me.statusGateway.getConnectorFiles(me.profile.connectorId, me.transferTypeCode, me.includeConfigurablesOnly);
         companyFilesPromise.then(function (result) {
             me.files = result.data;
 
