@@ -24,7 +24,7 @@
                 return reportSvc.getLogiDataDiscoveryToken().then((result) => { 
                     return {
                         access_token: result.data,
-                        expires_in: $localStorage["LogiSessionTimeout"],
+                        expires_in: $localStorage["LogiTokenTimeout"],
                     };
                 });
             },
