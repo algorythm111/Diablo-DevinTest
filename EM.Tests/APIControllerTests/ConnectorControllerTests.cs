@@ -103,7 +103,7 @@ namespace EM.Tests.APIControllerTests
             var result = _controller.UpdateFilesTransferMode(connectorId, dto);
 
             //ASSERT
-            Assert.Equal(HttpStatusCode.InternalServerError, result.StatusCode);
+            Assert.Equal(HttpStatusCode.BadRequest, result.StatusCode);
             var errorContent = result.Content.ReadAsAsync<ISaveResult>().Result;
             Assert.Equal("There was an error enabling/disabling connector company files.", errorContent.Errors[0]);
 
@@ -187,7 +187,7 @@ namespace EM.Tests.APIControllerTests
             var result = _controller.EnableDisableFiles(connectorId, dto);
 
             //ASSERT
-            Assert.Equal(HttpStatusCode.InternalServerError, result.StatusCode);
+            Assert.Equal(HttpStatusCode.BadRequest, result.StatusCode);
             var errorContent = result.Content.ReadAsAsync<ISaveResult>().Result;
             Assert.Equal("There was an error enabling/disabling connector company files.", errorContent.Errors[0]);
 

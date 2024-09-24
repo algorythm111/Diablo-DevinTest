@@ -318,7 +318,7 @@ namespace EM.Services.Controllers
                 log.Error(ex, "There was an error while enabling/disabling connector company files.");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an error enabling/disabling connector company files.");
-                return Request.CreateResponse(HttpStatusCode.InternalServerError, errResult);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
             }
             return Request.CreateResponse();
         }
@@ -352,7 +352,7 @@ namespace EM.Services.Controllers
                 log.Error(ex, "There was an error while enabling/disabling connector company files.");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an error enabling/disabling connector company files.");
-                return Request.CreateResponse(HttpStatusCode.InternalServerError, errResult);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
             }
             return Request.CreateResponse();
         }
