@@ -111,11 +111,11 @@ namespace EM.Tests.LogiServiceTests
             var ctrl = CreateRepoInstance(_logiUserRepository, _logiApiAccountService, _sessionService, _groupService, _companyRepository);
 
             // Act
-            var result = ctrl.AccountSession(_accountDto);
+            var result = await ctrl.AccountSession(_accountDto);
 
             // Assert
             Assert.NotNull(result);
-            Assert.True(result.Result.IsSuccess);
+            Assert.True(result.IsSuccess);
         }
 
         [Fact]
@@ -159,7 +159,6 @@ namespace EM.Tests.LogiServiceTests
         [Fact]
         public async Task GetDefaultProjectSuccess()
         {
-
             // Arrange
             var ctrl = CreateRepoInstance(_logiUserRepository, _logiApiAccountService, _sessionService, _groupService, _companyRepository);
 
