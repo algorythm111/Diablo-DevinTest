@@ -38,7 +38,7 @@ namespace EM.LogiServices.Account.Interfaces
         /// <returns>bool</returns>
         Task<LogiAPIResponseDTO<bool>> SetDefaultProjectToUser(Guid logiUserId, Guid defaultProjectId);
         /// <summary>
-        /// Get Default Project by name
+        /// Get All Logi Projects
         /// </summary>
         /// <returns>List<LogiProjectDataDto></returns>
         Task<LogiAPIResponseDTO<List<LogiProjectDataDto>>> GetAllProjects();

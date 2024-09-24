@@ -177,17 +177,24 @@ namespace EM.BusinessLogic.Services.Logi
             {
                 return GetError<LogiUserMappingDto>(log, new List<string>() { LogiConstants.EXPECTED_ACCOUNT_CREATION_ERROR });
             }
+            var isDefaultProjectSetup = await SetDefaultProjectToUser(result.DundasUserId);
+            if (!isDefaultProjectSetup.IsSuccess)
+            {
+                return GetError<LogiUserMappingDto>(log, new List<string>() { DEFAULT_PROJECT_SETUP_ERROR_MESSAGE });
+            }
+
+            return new LogiAPIResponseDTO<LogiUserMappingDto>() { Result = result, IsSuccess = true };
+        }
+
+        private async Task<LogiAPIResponseDTO<bool>> SetDefaultProjectToUser(Guid userId)
+        {
             var defaultProject = await GetDefaultProject();
             //Set Default Project
             if (defaultProject != null)
             {
-                var isDefaultProjectSetup = await _accountService.SetDefaultProjectToUser(result.DundasUserId, defaultProject.Id);
-                if (!isDefaultProjectSetup.IsSuccess)
-                {
-                    return GetError<LogiUserMappingDto>(log, new List<string>() { DEFAULT_PROJECT_SETUP_ERROR_MESSAGE });
-                }
+                return await _accountService.SetDefaultProjectToUser(userId, defaultProject.Id);
             }
-            return new LogiAPIResponseDTO<LogiUserMappingDto>() { Result = result, IsSuccess = true };
+            return new LogiAPIResponseDTO<bool>() { Result = false, IsSuccess = false };
         }
 
         /// <summary>
