@@ -540,18 +540,6 @@
             });
         };
 
-        me.setapproval = function () {
-            uiAlertsService.info("Changing Approval Status...");
-            var approve = !me.isApproved;
-            var approvePromise = me.gateway.setApproval(me.profileState.brokerId, approve);
-            approvePromise.then(function () {
-                $window.location.reload();
-            }).catch(function (err) {
-                uiAlertsService.clearAlerts();
-                uiAlertsService.createErrorAlert(err);
-            });
-        };
-
         me.actionList = [
             {
                 displayName: 'Export Now',
