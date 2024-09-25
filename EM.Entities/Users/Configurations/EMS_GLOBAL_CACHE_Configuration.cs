@@ -15,7 +15,7 @@ namespace EM.Entities.Users.Configurations
                 .IsRequired();
 
             Property(x => x.COMPANYID)
-                .IsOptional();
+                .HasPrecision(38, 0);
 
             Property(x => x.CACHEKEY)
                 .IsRequired();

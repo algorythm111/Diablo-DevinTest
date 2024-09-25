@@ -64,7 +64,7 @@ namespace EM.LogiServices.Common
             else // If value not in case than first check in Db
             {
                 var dbCacheItem = this.eMSGlobalCache.IsCacheExistsInDB(ADMINTOKEN);
-                if (dbCacheItem != null && !string.IsNullOrWhiteSpace(dbCacheItem.CacheValue) && DateTime.Compare(dbCacheItem.CacheExpiry.ToUniversalTime(), DateTime.UtcNow) > 0)
+                if (dbCacheItem != null && !string.IsNullOrWhiteSpace(dbCacheItem.CacheValue) && DateTime.Compare(dbCacheItem.CacheExpiry.ToUniversalTime(), DateTime.UtcNow) < 0)
                 {   
                     var timeSpan = (dbCacheItem.CacheExpiry.ToUniversalTime() - DateTime.UtcNow).TotalMinutes;
                     var cacheEntryOptions = new MemoryCacheEntryOptions().SetAbsoluteExpiration(TimeSpan.FromMinutes(timeSpan)).RegisterPostEvictionCallback(this.PostEvictionCallback);
@@ -131,7 +131,7 @@ namespace EM.LogiServices.Common
         public void PostEvictionCallback(object cacheKey, object cacheValue, EvictionReason evictionReason, object state)
         {
             var key = cacheKey.ToString();
-            if (key == ADMINTOKEN)
+            if (key == ADMINTOKEN && evictionReason == EvictionReason.Expired)
             {
                 this.eMSGlobalCache.RemoveCacheItem(key);
                 this.GetFreshAdminTokenAndUpdateCache().GetAwaiter();

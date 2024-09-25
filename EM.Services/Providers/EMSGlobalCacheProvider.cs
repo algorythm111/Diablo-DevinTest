@@ -5,6 +5,7 @@ using EM.DTO.Users;
 using EM.Utilities.Extensions;
 using Microsoft.Extensions.Caching.Memory;
 using Newtonsoft.Json;
+using System;
 
 
 namespace EM.Services.Providers
@@ -50,7 +51,7 @@ namespace EM.Services.Providers
             var data = new EMSGlobalCacheDTO();
             data.CacheKey = key;
             data.CacheValue = JsonConvert.SerializeObject(Value);
-            data.CacheExpiry = cacheEntryOptions.AbsoluteExpiration.ToDateTime();
+            data.CacheExpiry = DateTime.UtcNow.Add((TimeSpan)cacheEntryOptions.AbsoluteExpirationRelativeToNow);
             data.CompanyID = 0;
             var saveResult = this._eMSAppGlobalCacheRepository.SaveNewGlobalCacheDetails(data);
             if (saveResult.RecordsChanged > 0)

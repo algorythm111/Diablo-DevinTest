@@ -38,11 +38,11 @@ namespace EM.Entities.Repositories.Logi
         public EMSGlobalCacheDTO GetGlobalCacheDetails(string cacheKey = null)
         {
             EMSGlobalCacheDTO result = null;
-            var cacheItems = context.EMS_GLOBAL_CACHE.Where(y => y.COMPANYID == null)
+            var cacheItems = context.EMS_GLOBAL_CACHE
                         .Select(x => new EMSGlobalCacheDTO()
-                        {
-                            CacheKey = x.CACHEKEY,
-                            CacheValue = x.CACHEVALUE,
+            {
+                                    CacheKey = x.CACHEKEY,
+                                    CacheValue = x.CACHEVALUE,
                             CacheExpiry = x.CACHEEXPIRY
                         }).AsEnumerable();
 
@@ -86,17 +86,20 @@ namespace EM.Entities.Repositories.Logi
         public ISaveResult DeleteSelectedGlobalCacheDetails(string cachekey)
         {
             var result = new SaveResult();
-            var entity = context.EMS_GLOBAL_CACHE.FirstOrDefault(x => x.CACHEKEY == cachekey);
-            try
+            using (var newContext = new OracleContext())
             {
-                context.EMS_GLOBAL_CACHE.Remove(entity);
-                result.RecordsChanged += context.SaveChanges();
-            }
-            catch (Exception ex)
-            {
-                Log.Error(ex, "Database error while deleting the cache: {ExceptionMessage}", ex.Message);
-                result.Errors.Add("Database error while deleting the cache");
-                throw;
+                var entity = newContext.EMS_GLOBAL_CACHE.FirstOrDefault(x => x.CACHEKEY == cachekey);
+                try
+                {
+                    newContext.EMS_GLOBAL_CACHE.Remove(entity);
+                    result.RecordsChanged += newContext.SaveChanges();
+                }
+                catch (Exception ex)
+                {
+                    Log.Error(ex, "Database error while deleting the cache: {ExceptionMessage}", ex.Message);
+                    result.Errors.Add("Database error while deleting the cache");
+                    throw;
+                }
             }
             return result;
         }
