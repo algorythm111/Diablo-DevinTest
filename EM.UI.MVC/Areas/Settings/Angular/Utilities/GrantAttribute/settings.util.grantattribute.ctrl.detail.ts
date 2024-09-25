@@ -76,7 +76,7 @@ namespace settings.utilities {
             private $state: ng.ui.IStateService,
             private $confirm: IConfirmFactory,
             private localStorage: LocalStorageService,
-            private customModalTemplateProvider
+            private customModalTemplateProvider: util.interfaces.ICustomModalTemplateProvider
         ) {
             this.$localStorage = this.localStorage;
             this.grantAttributeId = this.stateParams?.id;
