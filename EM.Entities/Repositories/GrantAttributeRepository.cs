@@ -239,26 +239,17 @@ namespace EM.Entities.Repositories
                 .Where(a => a.Id == Id && a.CompanyId == companyId)
                 .FirstOrDefaultAsync();
 
-            List<GrantAttributeListValueResult> grantAttributeListValues = new List<GrantAttributeListValueResult>();
-
-            foreach (var val in grantAttribute.EMS_GRANT_ATTRIBUTE_LIST_VALUE)
-            {
-                GrantAttributeListValueResult grantAttributeListValue = new GrantAttributeListValueResult();
-
-                grantAttributeListValue.Id = val.Id;
-                grantAttributeListValue.Value = val.Value;
-
-                var listValueOptionMapping = grantAttribute.EMS_GRANT_ATTRIBUTE_OPTION_GRANT.
-                      Any(x => x.EMS_GRANT_ATTRIBUTE.Disable.ToUpper().Equals("N") && x.GrantAttributeValue == val.Value);
-
-                var listValueAwardMapping = grantAttribute.EMS_GRANT_ATTRIBUTE_RS_AWARD.
-                    Any(x => x.EMS_GRANT_ATTRIBUTE.Disable.ToUpper().Equals("N") && x.GrantAttributeValue == val.Value);
-
-                if (listValueOptionMapping || listValueAwardMapping)
-                    grantAttributeListValue.IsValueUsed = true;
-
-                grantAttributeListValues.Add(grantAttributeListValue);
-            }            
+            List<GrantAttributeListValueResult> grantAttributeListValues = grantAttribute.EMS_GRANT_ATTRIBUTE_LIST_VALUE
+                 .Select(val => new GrantAttributeListValueResult
+                 {
+                     Id = val.Id,
+                     Value = val.Value,
+                     IsValueUsed = grantAttribute.EMS_GRANT_ATTRIBUTE_OPTION_GRANT
+                       .Any(x => x.EMS_GRANT_ATTRIBUTE.Disable.ToUpper() == "N" && x.GrantAttributeValue == val.Value)
+                     || grantAttribute.EMS_GRANT_ATTRIBUTE_RS_AWARD
+                       .Any(x => x.EMS_GRANT_ATTRIBUTE.Disable.ToUpper() == "N" && x.GrantAttributeValue == val.Value)
+                 })
+                 .ToList();
 
             var grantAttributeResult = new GrantAttributeResult
             {
@@ -331,7 +322,7 @@ namespace EM.Entities.Repositories
         public async Task<IList<GrantAttributeAutoCompleteResult>> GetGrantAttributeForAutocomplete(int companyId)
         {
             var res = await context.EMS_GRANT_ATTRIBUTE_OPTION_GRANT
-                     .Where(x => x.CompanyId == companyId && x.EMS_GRANT_ATTRIBUTE.Disable.ToUpper() == "N" 
+                     .Where(x => x.CompanyId == companyId && x.EMS_GRANT_ATTRIBUTE.Disable.ToUpper().Equals("N") 
                      && x.EMS_GRANT_ATTRIBUTE.GrantAttributeDataTypeId != (byte)GrantAttributeDataType.Date)
                      .Select(x => new
                      {
@@ -339,7 +330,7 @@ namespace EM.Entities.Repositories
                          AttributeName = x.EMS_GRANT_ATTRIBUTE.AttributeName,
                          AttributeValue = x.GrantAttributeValue,
                      }).Union(context.EMS_GRANT_ATTRIBUTE_RS_AWARD
-                     .Where(x => x.CompanyId == companyId && x.EMS_GRANT_ATTRIBUTE.Disable.ToUpper() == "N" 
+                     .Where(x => x.CompanyId == companyId && x.EMS_GRANT_ATTRIBUTE.Disable.ToUpper().Equals("N")
                      && x.EMS_GRANT_ATTRIBUTE.GrantAttributeDataTypeId != (byte)GrantAttributeDataType.Date)
                      .Select(x => new
                      {

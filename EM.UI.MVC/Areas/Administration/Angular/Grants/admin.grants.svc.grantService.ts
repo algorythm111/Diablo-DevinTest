@@ -248,9 +248,9 @@
             return null;
         }
 
-        function getListOfValues(grantAttribute) {
+        const getListOfValues = (grantAttribute) => {
             if (grantAttribute.listValue && grantAttribute.value) {
-                return grantAttribute.listOfValues?.find(item => item.value === grantAttribute.value)
+                return grantAttribute.listOfValues.find(item => item.value === grantAttribute.value)
                     ? grantAttribute.listOfValues
                     : [...grantAttribute.listOfValues, { id: 0, value: grantAttribute.value }]
             }
