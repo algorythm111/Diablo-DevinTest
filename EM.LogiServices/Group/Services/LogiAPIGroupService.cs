@@ -142,20 +142,15 @@ namespace EM.LogiServices.Group.Services
         /// </summary>
         /// <param name="groupName"></param>
         /// <returns>LogiGroupDataDto</returns>
-        public async Task<LogiAPIResponseDTO<List<LogiGroupDataDto>>> GetGroupByGroupName(string groupName)
+        public async Task<LogiAPIResponseDTO<List<LogiGroupDataDto>>> GetAllGroup()
         {
             var response = new LogiAPIResponseDTO<List<LogiGroupDataDto>>();
             var input = new LogiGetGroupsOptionsDto
             {
                 QueryGroupsOptions = new QueryGroupsOptions
                 {
-                    Filter = new List<GroupQueryFilterRuleData> {
-                        new GroupQueryFilterRuleData {
-                            Field = GroupQueryField.Name,
-                            Operator = QueryFilterOperator.Equals,
-                            Value = groupName,
-                        }
-                    }
+                    PageNumber = 1,
+                    PageSize = 500
                 }
             };
             var headers = await GenerateHeader();

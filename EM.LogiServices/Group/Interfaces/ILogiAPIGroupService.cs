@@ -30,6 +30,6 @@ namespace EM.LogiServices.Group.Interfaces
         /// </summary>
         /// <param name="groupName"></param>
         /// <returns>LogiGroupDataDto</returns>
-        Task<LogiAPIResponseDTO<List<LogiGroupDataDto>>> GetGroupByGroupName(string groupName);
+        Task<LogiAPIResponseDTO<List<LogiGroupDataDto>>> GetAllGroup();
     }
 }

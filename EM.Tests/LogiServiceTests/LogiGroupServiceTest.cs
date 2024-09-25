@@ -224,7 +224,7 @@ namespace EM.Tests.LogiSymphonyServiceTest
             _logiGroupRepo.SaveLogiGroupsAsync(Arg.Any<IEnumerable<LogiGroupDbOperation>>(), Arg.Any<int>())
                 .Returns(new SaveResult());
 
-            _logiApiGroupService.GetGroupByGroupName(Arg.Any<string>()).Returns(new LogiAPIResponseDTO<List<LogiGroupDataDto>>
+            _logiApiGroupService.GetAllGroup().Returns(new LogiAPIResponseDTO<List<LogiGroupDataDto>>
             {
                 IsSuccess = false
             });

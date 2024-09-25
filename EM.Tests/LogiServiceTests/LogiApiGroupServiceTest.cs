@@ -488,7 +488,6 @@ namespace EM.Tests.LogiServiceTests
         {
             // Arrange
             SetupCommonMocks();
-            const string grpName = "Test_Grp1";
 
             _logiAPICallHelper.PostAsync<LogiGetGroupsOptionsDto, List<LogiGroupDataDto>>(
                 Arg.Any<LogiGetGroupsOptionsDto>(),
@@ -496,18 +495,16 @@ namespace EM.Tests.LogiServiceTests
                 Arg.Any<Dictionary<string, IEnumerable<string>>>()).Returns(new LogiAPIResponseDTO<List<LogiGroupDataDto>>
                 {
                     IsSuccess = true,
-                    Result = new List<LogiGroupDataDto> { new LogiGroupDataDto { Name = grpName, Id = Guid.NewGuid().ToString() } }
+                    Result = new List<LogiGroupDataDto> {  }
                 });
             var svc = CreateServiceInstance(_logiAPICallHelper);
 
             // Act 
-            var result = await svc.GetGroupByGroupName(grpName);
+            var result = await svc.GetAllGroup();
 
             // Assert
             Assert.NotNull(result.Result);
-            Assert.True(result.IsSuccess);
-            Assert.Equal(grpName, result.Result.First().Name);
-            
+            Assert.True(result.IsSuccess);            
         }
     }
 }
