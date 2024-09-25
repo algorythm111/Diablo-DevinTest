@@ -2782,9 +2782,29 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISaveResult ActivatePendingGrant(int awardId, int companyId, int userId)
+        public ISaveResult ActivatePendingGrant(int awardId, int companyId, int userId, bool validationRequired = false)
         {
             var result = new SaveResult();
+
+            if (validationRequired)
+            {
+                var predicate = PredicateBuilder.True<BS__EMS_OPTION_GRANT>();
+                var restrictionFilterPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
+                predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionFilterPredicate.Invoke(x.EMS_EQUITYHOLDER));
+
+                var valid =
+                    context.BS__EMS_OPTION_GRANTS
+                    .AsExpandable()
+                    .Where(predicate)
+                    .Any(x => x.COMPANYID == companyId && x.STATUS == "P" && x.GRANTID == awardId);
+
+                if (!valid)
+                {
+                    result.AddError("Unable to activate grant");
+                    return result;
+                }
+            }
+
             try
             {
                 var p1 = new OracleParameter("in_companyid", companyId);
@@ -2809,22 +2829,46 @@ namespace EM.Entities.Repositories
         public ISaveResult ActivateAllPendingGrant(int companyId, int userId)
         {
             var result = new SaveResult();
+            var predicate = PredicateBuilder.True<BS__EMS_OPTION_GRANT>();
+            var restrictionFilterPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
+            predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionFilterPredicate.Invoke(x.EMS_EQUITYHOLDER));
+
             var ids =
-                context.BS__EMS_OPTION_GRANTS.Where(x => x.COMPANYID == companyId && x.STATUS == "P")
+                context.BS__EMS_OPTION_GRANTS.AsExpandable().Where(predicate).Where(x => x.COMPANYID == companyId && x.STATUS == "P")
                     .Select(x => x.GRANTID)
                     .ToList();
             foreach (var id in ids)
             {
-                var res = ActivatePendingGrant(id.ToInt(), companyId, userId);
+                var res = ActivatePendingGrant(id.ToInt(), companyId, userId, false);
                 result.MergeResults(res);
             }
             return result;
         }
 
         [Transaction]
-        public ISaveResult ActivatePendingRS(int awardId, int companyId, int userId)
+        public ISaveResult ActivatePendingRS(int awardId, int companyId, int userId, bool validationRequired = false)
         {
             var result = new SaveResult();
+
+            if (validationRequired)
+            {
+                var predicate = PredicateBuilder.True<EMS_RS_AWARD>();
+                var restrictionFilterPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
+                predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionFilterPredicate.Invoke(x.EMS_EQUITYHOLDER));
+
+                var valid =
+                    context.EMS_RS_AWARDS
+                    .AsExpandable()
+                    .Where(predicate)
+                    .Any(x => x.COMPANYID == companyId && x.STATUS == "P" && x.RSAWARDID == awardId);
+
+                if(!valid)
+                {
+                    result.AddError("Unable to activate award");
+                    return result;
+                }
+            }
+
             try
             {
                 var p1 = new OracleParameter("in_companyid", companyId);
@@ -2847,20 +2891,32 @@ namespace EM.Entities.Repositories
 
         public ISaveResult[] ActivatePendingRsAwards(IEnumerable<int> awardIds, int companyId, int userId)
         {
-            return awardIds.Select(x => ActivatePendingRS(x, companyId, userId)).ToArray();
+            var predicate = PredicateBuilder.True<EMS_RS_AWARD>();
+            var restrictionFilterPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
+            predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionFilterPredicate.Invoke(x.EMS_EQUITYHOLDER));
+            
+            var ids =
+                context.EMS_RS_AWARDS.AsExpandable().Where(predicate).Where(x => x.COMPANYID == companyId && x.STATUS == "P" &&
+                awardIds.Any(y => y == x.RSAWARDID))
+                    .Select(x => (int)x.RSAWARDID)
+                    .ToList();
+            return ids.Select(x => ActivatePendingRS(x, companyId, userId, false)).ToArray();
         }
 
         [Transaction]
         public ISaveResult ActivateAllPendingRS(int companyId, int userId)
         {
             var result = new SaveResult();
+            var predicate = PredicateBuilder.True<EMS_RS_AWARD>();
+            var restrictionFilterPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
+            predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionFilterPredicate.Invoke(x.EMS_EQUITYHOLDER));
             var ids =
-                context.EMS_RS_AWARDS.Where(x => x.COMPANYID == companyId && x.STATUS == "P")
+                context.EMS_RS_AWARDS.AsExpandable().Where(predicate)
                     .Select(x => x.RSAWARDID)
                     .ToList();
             foreach (var id in ids)
             {
-                var res = ActivatePendingRS(id.ToInt(), companyId, userId);
+                var res = ActivatePendingRS(id.ToInt(), companyId, userId, false);
                 result.MergeResults(res);
             }
 

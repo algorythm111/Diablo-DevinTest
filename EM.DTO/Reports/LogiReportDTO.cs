@@ -27,5 +27,6 @@ namespace EM.DTO.Reports
         public string SessionId { get; set; }
         public bool IsSystemGenerated { get; set; }
         public bool IsAdhocReport { get; set; }
+        public int LogiTokenTimeout { get; set; }
     }   
 }

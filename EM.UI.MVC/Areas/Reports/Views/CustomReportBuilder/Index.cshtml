@@ -4,47 +4,55 @@
 }
 <style>
     .height-customizeReport {
-        height: 600px;
+        height: 1000px;
         width:100%
-    }
-    .m-t {
-        margin-top:18px;
-    }
-    .proceed-btn {
-        height:40px;
-        width:100px;
     }
     .logi-container {
         width: 100%;
-        margin-top: 70px;
+        margin-top: 50px;
         position: relative;
+        z-index:0;
+    }
+    .tooltip {
+        position: absolute;
+        background-color: #333; /* Dark background */
+        color: #fff; /* White text for contrast */
+        padding: 10px; /* Increased padding */
+        border-radius: 5px; /* Rounded corners */
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5); /* Depth */
+        transition: opacity 0.3s ease;
+        opacity: 0; /* Start as invisible */
+        z-index: 1000; /* Above other elements */
+        pointer-events: none; /* Prevent mouse interference */
     }
  </style>
 <script data-name="composer-embed-manager" src="@ViewBag.LogiVddEmbedScript"></script>
+<div class="tooltip" id="helpTooltip" style="display: none;">
+    <span id="tooltipText"></span>
+</div>
 <div id="reports">
     <div class="row" ng-controller="logiReportBuilderController as ctrl">
         <div class="static-first-row">
             <div class="col-sm-12">
                 <ul class="nav nav-tabs nav-tabs-title" role="tablist">
-                    <li role="presentation" ng-class="ctrl.reportSvc.validationContext.sourceForm || !ctrl.reportSvc.validationContext.persistTabErrors ? '' : 'tab-title-error'">
-                        <a href="#" role="tab" ui-sref="CreateSource" ui-sref-opts="{ reload: true }" ui-sref-active="tab-title-active" data-target="#/CreateSource">Create Source</a>
-                    </li>
                     <li role="presentation" ng-class="ctrl.reportSvc.validationContext.reportForm || !ctrl.reportSvc.validationContext.persistTabErrors ? '' : 'tab-title-error'">
-                        <a href="#" role="tab" ui-sref="CreateReport" ui-sref-opts="{ reload: true }" ui-sref-active="tab-title-active" data-target="#/CreateReport">Create Report</a>
+                        <a id="CreateReport" href="#" role="tab" ui-sref="CreateReport" ui-sref-opts="{ reload: true }" ui-sref-active="tab-title-active" data-target="#/CreateReport">Create Report</a>
                     </li>
+                    <li role="presentation" ng-class="ctrl.reportSvc.validationContext.sourceForm || !ctrl.reportSvc.validationContext.persistTabErrors ? '' : 'tab-title-error'">
+                        <a id="CreateSource" href="#" role="tab" ui-sref="CreateSource" ui-sref-opts="{ reload: true }" ui-sref-active="tab-title-active" data-target="#/CreateSource">Create Source</a>
+                    </li>
+
                 </ul>
             </div>
         </div>
         <div class="container-fluid container-fluid-padded logi-container">
-            @*<treasure-overlay-spinner active="!ctrl.reportSvc.isInitialized.initialized">*@
-            @*<treasure-overlay-spinner active="false">*@
-
+            
             <div class="col-sm-12">
 
                 <div ui-view></div>
 
             </div>
-            @*</treasure-overlay-spinner>*@
+            
         </div>
     </div> 
 </div>

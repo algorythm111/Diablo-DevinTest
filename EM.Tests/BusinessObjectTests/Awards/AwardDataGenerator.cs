@@ -25,6 +25,7 @@ namespace EM.Tests.BusinessObjectTests.Awards
             award.SharesGranted = 10;
             award.PlanId = 72716; // rsa reg
             award.GrantPrice = 1;
+            award.GrantPriceInput = new CurrencyInput { Currency= "USD" ,ExchangeRate = 1, Value = 1 };
             award.VestingTemplateId = 105117; // 4 year 1 yr cliff
             award.EquityHolder = new EquityHolder {Id = equityHolderId};
             award.EquityHolder.EquityHolderCompanyInfo.HireDate = new DateTime(1990,1,1);

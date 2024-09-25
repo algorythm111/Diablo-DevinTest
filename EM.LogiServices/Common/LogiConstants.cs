@@ -25,6 +25,7 @@ namespace EM.LogiServices.Common
         public static readonly string AUTHORIZATION = "Authorization";
         public static readonly string BEARER = "Bearer";
         public const string CUSTOM_ATTRIBUTE_SHOWPARAMETERSONREPORT = "ShowParametersOnReport";
+        public const string LOGI_DEFAULT_PROJECT = "LogiDefaultProject";
 
         // Routes
         public const string LOGI_LOG_ON_ROUTE = "LogOn/";

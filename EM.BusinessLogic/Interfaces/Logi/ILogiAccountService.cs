@@ -21,5 +21,10 @@ namespace EM.BusinessLogic.Interfaces.Logi
         /// </summary>
         /// <returns>data discovery token</returns>
         Task<LogiAPIResponseDTO<string>> DataDiscoveryToken(LogiAccountDto account);
+        /// <summary>
+        /// Get Default Project Details
+        /// </summary>
+        /// <returns>LogiProjectDataDto</returns>
+        Task<LogiProjectDataDto> GetDefaultProject();
     }
 }

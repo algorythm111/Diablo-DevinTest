@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Interfaces.Logi;
 using EM.DTO.Logi;
+using EM.Services.Attributes;
 using EM.LogiServices.Common;
 using EM.Services.Helpers;
 using EM.Services.Providers;
@@ -74,6 +75,7 @@ namespace EM.Services.Controllers.LogiApiControllers
         [Route("sessionToken")]
         [ResponseType(typeof(string))]
         [Transaction(Web = true)]
+        [SkipReadOnlyCheck]
         public async Task<HttpResponseMessage> LogiAccountSessionToken()
         {
             LogiAccountDto account = new LogiAccountDto(SessionVars.LoginID, SessionVars.UserID, SessionVars.CompanyID,
@@ -95,15 +97,9 @@ namespace EM.Services.Controllers.LogiApiControllers
                     RequestContext.Principal.Identity.CreateSessionValues();
                 }
             }
-
-
-            //return result.IsSuccess == true && !string.IsNullOrWhiteSpace(token) ? Request.CreateResponseMessage(token) :
-            //   Request.CreateErrorResponse(System.Net.HttpStatusCode.BadRequest, result.ValidationMessages.FirstOrDefault());
-
+            
             // Note below code is temporarily added for QA testing which be removed once UI integration are done with the APIs
-
-            result.InfoMessages.Add($"SessionId from EM session: {SessionVars.LogiSessionId}");
-            return result.IsSuccess == true && !string.IsNullOrWhiteSpace(token) && !string.IsNullOrWhiteSpace(sessionId) ? Request.CreateResponseMessage(result.Result) :
+            return result.IsSuccess == true && !string.IsNullOrWhiteSpace(token) ? Request.CreateResponseMessage(token) :
                Request.CreateErrorResponse(System.Net.HttpStatusCode.BadRequest, result.ValidationMessages.FirstOrDefault());
         }
 
