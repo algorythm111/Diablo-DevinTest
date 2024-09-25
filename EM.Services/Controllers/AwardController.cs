@@ -360,7 +360,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage ActivatePendingOption(int id)
         {
-            var result = _awardRepository.ActivatePendingGrant(id, SessionVars.CompanyID, SessionVars.UserID);
+            var result = _awardRepository.ActivatePendingGrant(id, SessionVars.CompanyID, SessionVars.UserID, true);
             return Request.CreateResponse(result);
         }
 
@@ -1247,7 +1247,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage ActivatePendingRS(int id)
         {
-            var result = _awardRepository.ActivatePendingRS(id, SessionVars.CompanyID, SessionVars.UserID);
+            var result = _awardRepository.ActivatePendingRS(id, SessionVars.CompanyID, SessionVars.UserID, true);
             return Request.CreateResponse(result);
         }
 

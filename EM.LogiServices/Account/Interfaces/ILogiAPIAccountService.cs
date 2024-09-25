@@ -1,5 +1,6 @@
 ﻿using EM.DTO.Logi;
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace EM.LogiServices.Account.Interfaces
@@ -29,6 +30,18 @@ namespace EM.LogiServices.Account.Interfaces
         /// <param name="userId"></param>
         /// <param name="showParametersOnReports"></param>
         Task<bool> UpdateCustomAttribute(Guid logiAccountId, int companyId, int userId, int showParametersOnReports);
+        /// <summary>
+        /// Set Default Project to User
+        /// </summary>
+        /// <param name="logiUserId"></param>
+        /// <param name="defaultProjectId"></param>
+        /// <returns>bool</returns>
+        Task<LogiAPIResponseDTO<bool>> SetDefaultProjectToUser(Guid logiUserId, Guid defaultProjectId);
+        /// <summary>
+        /// Get All Logi Projects
+        /// </summary>
+        /// <returns>List<LogiProjectDataDto></returns>
+        Task<LogiAPIResponseDTO<List<LogiProjectDataDto>>> GetAllProjects();
 
         /// <summary>
         /// Get Logi Composer By Name

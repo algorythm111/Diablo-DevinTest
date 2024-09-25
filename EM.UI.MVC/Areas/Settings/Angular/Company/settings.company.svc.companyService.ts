@@ -211,7 +211,7 @@
                 _.find(this.options.possiblebrokers,
                     (obj: any) => {
                         return obj.id == brokerId;
-                    }));
+                    }));     
         } else {
             this.isInitialized.initialized = false;
 

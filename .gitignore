@@ -472,6 +472,7 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.types.js
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.brokerinterface.configure.js
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.brokerinterface.js
+/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.brokerinterface.enabledisablefiletransferMode.js
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.brokerinterface.errormodal.js
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.nextgenbrokererrordetail.js
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.nextgenimpbrokerinterface.errormodal.js

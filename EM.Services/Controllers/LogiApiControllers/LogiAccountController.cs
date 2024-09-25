@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Interfaces.Logi;
 using EM.DTO.Logi;
+using EM.Services.Attributes;
 using EM.Services.Helpers;
 using EM.Services.Providers;
 using NewRelic.Api.Agent;
@@ -73,6 +74,7 @@ namespace EM.Services.Controllers.LogiApiControllers
         [Route("sessionToken")]
         [ResponseType(typeof(string))]
         [Transaction(Web = true)]
+        [SkipReadOnlyCheck]
         public async Task<HttpResponseMessage> LogiAccountSessionToken()
         {
             LogiAccountDto account = new LogiAccountDto(SessionVars.LoginID, SessionVars.UserID, SessionVars.CompanyID,
