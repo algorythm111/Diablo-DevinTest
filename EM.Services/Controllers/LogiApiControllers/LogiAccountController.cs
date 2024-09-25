@@ -98,7 +98,6 @@ namespace EM.Services.Controllers.LogiApiControllers
                 }
             }
             
-            // Note below code is temporarily added for QA testing which be removed once UI integration are done with the APIs
             return result.IsSuccess == true && !string.IsNullOrWhiteSpace(token) ? Request.CreateResponseMessage(token) :
                Request.CreateErrorResponse(System.Net.HttpStatusCode.BadRequest, result.ValidationMessages.FirstOrDefault());
         }
