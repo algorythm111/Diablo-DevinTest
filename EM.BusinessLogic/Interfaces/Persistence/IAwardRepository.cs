@@ -106,9 +106,9 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<PerformanceCycleParameter> GetPerformanceCycleParameters(int companyId);
         PerformanceCycleParameter GetPerformanceCycleParameter(int companyId, int performanceScheduleId);
         Dictionary<int, string> GetStockOptionPlansForCycle(int companyId);
-        ISaveResult ActivatePendingGrant(int awardId, int companyId, int userId);
+        ISaveResult ActivatePendingGrant(int awardId, int companyId, int userId, bool validationRequired = false);
         ISaveResult ActivateAllPendingGrant(int companyId, int userId);
-        ISaveResult ActivatePendingRS(int awardId, int companyId, int userId);
+        ISaveResult ActivatePendingRS(int awardId, int companyId, int userId, bool validationRequired = false);
         ISaveResult[] ActivatePendingRsAwards(IEnumerable<int> awardIds, int companyId, int userId);
         ISaveResult ActivateAllPendingRS(int companyId, int userId);
         ISaveResult ModifyVestingSchedule(VestingSchedule vestingSchedule, int companyId, int userId);

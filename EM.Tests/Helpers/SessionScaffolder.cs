@@ -1,5 +1,4 @@
-﻿using System.Linq;
-using EM.BusinessLogic.Features.Interface;
+﻿using EM.BusinessLogic.Features.Interface;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Validation;
@@ -13,6 +12,7 @@ using EM.Utilities.Extensions;
 using EM.Utilities.Helpers;
 using Microsoft.Extensions.Logging;
 using Oracle.ManagedDataAccess.Client;
+using System.Linq;
 
 namespace EM.Tests.Helpers
 {
@@ -188,6 +188,12 @@ namespace EM.Tests.Helpers
         public int GetUserId(string loginId)
         {
             var userId = _oracleContext.Database.SqlQuery<decimal>("SELECT USERID FROM BS__EMS_USER WHERE UPPER(LOGINID) = :LOGINID", loginId.ToUpper()).FirstOrDefault();
+            return userId.ToInt();
+        }
+
+        public int GetUserIdBySuid(string suid)
+        {
+            var userId = _oracleContext.Database.SqlQuery<decimal>("SELECT USERID FROM BS__EMS_WEB_SITE_SESSION WHERE UPPER(SUID) = :SUID", suid.ToUpper()).FirstOrDefault();
             return userId.ToInt();
         }
 
