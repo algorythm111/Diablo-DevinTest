@@ -65,7 +65,7 @@ namespace EM.Services.Controllers
             }
         }
 
-        protected void SetHttpContextItems(string key,string value)
+        public void SetHttpContextItems(string key,string value)
         {
             if (!HttpContext.Current.Items.Contains(key))
             {

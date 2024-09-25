@@ -1,25 +1,16 @@
-﻿using EM.BusinessLogic.Interfaces.Results;
-using EM.BusinessLogic.TokenStore;
-using EM.DTO.Companies;
+﻿using EM.BusinessLogic.Interfaces.Logi;
+using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Users;
 using EM.Entities;
-using EM.Entities.Companies;
-using EM.Entities.Repositories;
+using EM.Entities.Repositories.Logi;
 using EM.Entities.Users;
-using EM.LogiServices.Common;
-using EM.Services.Providers;
 using EM.Tests.Fixtures;
 using EM.Utilities.Extensions;
 using FluentAssertions;
 using Microsoft.Extensions.Caching.Memory;
-using Newtonsoft.Json.Linq;
 using NSubstitute;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Web.Http.Results;
 using Xunit;
 
 namespace EM.Tests.RepositoryTests
@@ -104,7 +95,7 @@ namespace EM.Tests.RepositoryTests
             };
 
             var sut = CreateSubjectUnderTest(_dbContextMock, _memoryCache);
-            _emsAppGlobalCacheRepositoryMock.SaveNewGlobalcacheDetails(Arg.Any<EMSGlobalCacheDTO>()).ReturnsForAnyArgs(ci =>
+            _emsAppGlobalCacheRepositoryMock.SaveNewGlobalCacheDetails(Arg.Any<EMSGlobalCacheDTO>()).ReturnsForAnyArgs(ci =>
             {
                 var saveResult = Substitute.For<ISaveResult>();
                 try
@@ -121,7 +112,7 @@ namespace EM.Tests.RepositoryTests
                 }
                 return saveResult;
             });
-            var response = _emsAppGlobalCacheRepositoryMock.SaveNewGlobalcacheDetails(cacheData);
+            var response = _emsAppGlobalCacheRepositoryMock.SaveNewGlobalCacheDetails(cacheData);
 
             //Assert
             Assert.NotNull(response);
@@ -140,7 +131,7 @@ namespace EM.Tests.RepositoryTests
             };
 
             var sut = CreateSubjectUnderTest(_dbContextMock, _memoryCache);
-            _emsAppGlobalCacheRepositoryMock.UpdateGlobalcacheDetails(Arg.Any<EMSGlobalCacheDTO>()).ReturnsForAnyArgs(ci =>
+            _emsAppGlobalCacheRepositoryMock.UpdateGlobalCacheDetails(Arg.Any<EMSGlobalCacheDTO>()).ReturnsForAnyArgs(ci =>
             {
                 var saveResult = Substitute.For<ISaveResult>();
                 try
@@ -157,7 +148,7 @@ namespace EM.Tests.RepositoryTests
                 }
                 return saveResult;
             });
-            var response = _emsAppGlobalCacheRepositoryMock.UpdateGlobalcacheDetails(cacheData);
+            var response = _emsAppGlobalCacheRepositoryMock.UpdateGlobalCacheDetails(cacheData);
 
             //Assert
             Assert.NotNull(response);
@@ -170,7 +161,7 @@ namespace EM.Tests.RepositoryTests
             var CacheKey = "TestKey";
 
             var sut = CreateSubjectUnderTest(_dbContextMock, _memoryCache);
-            _emsAppGlobalCacheRepositoryMock.DeleteSelectedGlobalcacheDetails(Arg.Any<string>()).ReturnsForAnyArgs(ci =>
+            _emsAppGlobalCacheRepositoryMock.DeleteSelectedGlobalCacheDetails(Arg.Any<string>()).ReturnsForAnyArgs(ci =>
             {
                 var saveResult = Substitute.For<ISaveResult>();
                 try
@@ -187,7 +178,7 @@ namespace EM.Tests.RepositoryTests
                 }
                 return saveResult;
             });
-            var response = _emsAppGlobalCacheRepositoryMock.DeleteSelectedGlobalcacheDetails(CacheKey);
+            var response = _emsAppGlobalCacheRepositoryMock.DeleteSelectedGlobalCacheDetails(CacheKey);
 
             //Assert
             Assert.NotNull(response);
@@ -196,7 +187,7 @@ namespace EM.Tests.RepositoryTests
 
         private static EMSAppGlobalCacheRepository CreateSubjectUnderTest(IOracleContext oracleContext, IMemoryCache memoryCache)
         {
-            return new EMSAppGlobalCacheRepository(oracleContext, memoryCache);
+            return new EMSAppGlobalCacheRepository(oracleContext);
         }
 
     }

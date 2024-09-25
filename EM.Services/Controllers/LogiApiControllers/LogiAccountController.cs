@@ -1,13 +1,8 @@
-﻿using Elasticsearch.Net;
-using EM.BusinessLogic.com.netsuite.webservices;
-using EM.BusinessLogic.Interfaces.Logi;
+﻿using EM.BusinessLogic.Interfaces.Logi;
 using EM.DTO.Logi;
-using EM.Identity;
 using EM.Services.Helpers;
 using EM.Services.Providers;
-using Microsoft.Extensions.Caching.Memory;
 using NewRelic.Api.Agent;
-using NHibernate.Mapping;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
@@ -93,7 +88,7 @@ namespace EM.Services.Controllers.LogiApiControllers
                 SetHttpContextItems("LogiSessionToken", result.Result.TryGetValue("LogiSessionToken", out token) == true ? token : "");
 
                 //Ssave logi session to oracle session
-                if (SessionVars.LogiSessionId == Guid.Empty.ToString() && !string.IsNullOrWhiteSpace(sessionId))
+                if (SessionVars.LogiSessionId == System.Guid.Empty.ToString() && !string.IsNullOrWhiteSpace(sessionId))
                 {
                     var dbresult = await sessionProvider.UpdateDbSessionAttributes(new List<KeyValuePair<string, object>> { new KeyValuePair<string, object>("LOGISESSIONID", sessionId), }, SessionVars.SessionID);
                     RequestContext.Principal.Identity.CreateSessionValues();

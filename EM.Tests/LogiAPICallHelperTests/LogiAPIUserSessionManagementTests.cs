@@ -1,20 +1,12 @@
-﻿using EM.BusinessLogic.TokenStore;
+﻿using EM.DTO.GlobalCacheContracts;
 using EM.DTO.Logi;
-using EM.Identity;
 using EM.LogiServices.Common;
-using EM.LogiServices.Group.Services;
 using EM.Tests.Fixtures;
-using EM.Tests.SecurityTests;
-using FluentValidation.Validators;
 using Microsoft.Extensions.Caching.Memory;
 using Moq;
 using NSubstitute;
 using System;
 using System.Collections.Generic;
-using System.Configuration;
-using System.Linq;
-using System.Runtime.CompilerServices;
-using System.Text;
 using System.Threading.Tasks;
 using Xunit;
 
@@ -23,7 +15,7 @@ namespace EM.Tests.LogiAPIControllerTests
     public class LogiAPIUserSessionManagementTests : BaseTest
     {
         private readonly ILogiAPICallHelper _logiAPICallHelper;
-        private readonly IMemoryCache _memoryCache;
+        private readonly IEMSGlobalCache _emsGlobalCache;
         private readonly string _key = "EF629118A2DE549FB390680E26D85AFA";
         private string token;
         private Dictionary<string, IEnumerable<string>> headers;
@@ -41,9 +33,9 @@ namespace EM.Tests.LogiAPIControllerTests
             headers[LogiConstants.AUTHORIZATION] = new string[] { $"{LogiConstants.BEARER} {token}" };
         }
 
-        private static LogiAPIUserSessionManagement CreateLogiUserSessionManagementInstance(IMemoryCache memoryCache, ILogiAPICallHelper logiAPICallHelper, string keyValue)
+        private static LogiAPIUserSessionManagement CreateLogiUserSessionManagementInstance(IEMSGlobalCache _emsGlobalCache, ILogiAPICallHelper logiAPICallHelper, string keyValue)
         {
-           var instance = new LogiAPIUserSessionManagement(memoryCache, logiAPICallHelper);
+            var instance = new LogiAPIUserSessionManagement(_emsGlobalCache, logiAPICallHelper);
             instance.SetKey = keyValue;
             return instance;
         }
@@ -59,7 +51,7 @@ namespace EM.Tests.LogiAPIControllerTests
                 Result = true
             });
 
-            var _logiUserManagementInstance = CreateLogiUserSessionManagementInstance(_memoryCache, _logiAPICallHelper, _key);
+            var _logiUserManagementInstance = CreateLogiUserSessionManagementInstance(_emsGlobalCache, _logiAPICallHelper, _key);
 
             //Act
             var response = await _logiUserManagementInstance.DeleteUserSessionAsync(token);
@@ -81,7 +73,7 @@ namespace EM.Tests.LogiAPIControllerTests
                 Result = false
             });
 
-            var _logiUserManagementInstance = CreateLogiUserSessionManagementInstance(_memoryCache, _logiAPICallHelper, _key);
+            var _logiUserManagementInstance = CreateLogiUserSessionManagementInstance(_emsGlobalCache, _logiAPICallHelper, _key);
 
             //Act
             var response = await _logiUserManagementInstance.DeleteUserSessionAsync(token);
@@ -99,7 +91,7 @@ namespace EM.Tests.LogiAPIControllerTests
             //Arrange
             _logiAPICallHelper.GetAdminLoginToken().Returns(token); 
             var memoryCache = new MemoryCache(new MemoryCacheOptions());
-            var _logiUserManagementInstance = CreateLogiUserSessionManagementInstance(memoryCache, _logiAPICallHelper, _key);
+            var _logiUserManagementInstance = CreateLogiUserSessionManagementInstance(_emsGlobalCache, _logiAPICallHelper, _key);
 
             //Act
             var response = _logiUserManagementInstance.GetAdminSessionIdAsync();
@@ -119,7 +111,7 @@ namespace EM.Tests.LogiAPIControllerTests
 
             var cipherText  =SymmetricKeyEncryptDecrypt.EncryptString(_key,token);
             memoryCache.Set<string>("ADMIN_TOKEN", cipherText);
-            var _logiUserManagementInstance = CreateLogiUserSessionManagementInstance(memoryCache, _logiAPICallHelper, _key);
+            var _logiUserManagementInstance = CreateLogiUserSessionManagementInstance(_emsGlobalCache, _logiAPICallHelper, _key);
 
             //Act
             var response = await _logiUserManagementInstance.GetAdminSessionIdAsync();
@@ -149,7 +141,7 @@ namespace EM.Tests.LogiAPIControllerTests
                         AccountId = id
                     }
                 });
-            var _logiUserManagementInstance = CreateLogiUserSessionManagementInstance(_memoryCache, _logiAPICallHelper, _key);
+            var _logiUserManagementInstance = CreateLogiUserSessionManagementInstance(_emsGlobalCache, _logiAPICallHelper, _key);
 
             //Act
             var response = await _logiUserManagementInstance.GetSessionDetailAsync(token);
@@ -171,7 +163,7 @@ namespace EM.Tests.LogiAPIControllerTests
                 {
                     IsSuccess = false,
                 });
-            var _logiUserManagementInstance = CreateLogiUserSessionManagementInstance(_memoryCache, _logiAPICallHelper, _key);
+            var _logiUserManagementInstance = CreateLogiUserSessionManagementInstance(_emsGlobalCache, _logiAPICallHelper, _key);
 
             //Act
             var response = await _logiUserManagementInstance.GetSessionDetailAsync(token);
@@ -194,7 +186,7 @@ namespace EM.Tests.LogiAPIControllerTests
                     Result = true
                 });
 
-            var _logiUserManagementInstance = CreateLogiUserSessionManagementInstance(_memoryCache, _logiAPICallHelper, _key);
+            var _logiUserManagementInstance = CreateLogiUserSessionManagementInstance(_emsGlobalCache, _logiAPICallHelper, _key);
 
             //Act
             var response = await _logiUserManagementInstance.IsValidSessionAsync(token);
@@ -217,7 +209,7 @@ namespace EM.Tests.LogiAPIControllerTests
                     Result = false
                 });
 
-            var _logiUserManagementInstance = CreateLogiUserSessionManagementInstance(_memoryCache, _logiAPICallHelper, _key);
+            var _logiUserManagementInstance = CreateLogiUserSessionManagementInstance(_emsGlobalCache, _logiAPICallHelper, _key);
 
             //Act
             var response = await _logiUserManagementInstance.IsValidSessionAsync(token);
@@ -239,7 +231,7 @@ namespace EM.Tests.LogiAPIControllerTests
                     IsSuccess = true,
                     Result = true
                 });
-            var _logiUserManagementInstance = CreateLogiUserSessionManagementInstance(_memoryCache, _logiAPICallHelper, _key);
+            var _logiUserManagementInstance = CreateLogiUserSessionManagementInstance(_emsGlobalCache, _logiAPICallHelper, _key);
 
             //Act
             var response = await _logiUserManagementInstance.KeepAlive(token);
@@ -261,7 +253,7 @@ namespace EM.Tests.LogiAPIControllerTests
                     IsSuccess = false,
                     Result = false
                 });
-            var _logiUserManagementInstance = CreateLogiUserSessionManagementInstance(_memoryCache, _logiAPICallHelper, _key);
+            var _logiUserManagementInstance = CreateLogiUserSessionManagementInstance(_emsGlobalCache, _logiAPICallHelper, _key);
 
             //Act
             var response = await _logiUserManagementInstance.KeepAlive(token);
@@ -271,6 +263,5 @@ namespace EM.Tests.LogiAPIControllerTests
             Assert.False(response.IsSuccess);
             Assert.False(response.Result);
         }
-
     }
 }

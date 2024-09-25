@@ -1,9 +1,13 @@
 ﻿
+using EM.DTO.GlobalCacheContracts;
 using EM.DTO.Logi;
+using EM.DTO.Users;
 using Microsoft.Extensions.Caching.Memory;
+using Newtonsoft.Json.Linq;
 using System;
 using System.Configuration;
 using System.Net.Http;
+using System.Runtime.Caching;
 using System.Threading.Tasks;
 using System.Web;
 
@@ -12,7 +16,7 @@ namespace EM.LogiServices.Common
     public class LogiAPIUserSessionManagement : ILogiAPIUserSessionManagement
     {
         private const string ADMINTOKEN = "ADMIN_TOKEN";
-        private readonly IMemoryCache _memoryCache;
+        private readonly IEMSGlobalCache eMSGlobalCache;
         private readonly ILogiAPICallHelper _logiAPICallHelper;
         private readonly TimeSpan _timeout = new TimeSpan(0, 50, 0);
         private string _key = "EF629118A2DE549FB390680E26D85AFA";
@@ -21,14 +25,15 @@ namespace EM.LogiServices.Common
         private const string GETSESSION_ROUTE = "Session/GetSession/";
         private const string DELETESESSION_ROUTE = "Session/Current/";
 
-        public string SetKey       { 
-            set { _key = value; } 
-        }
-        
-
-        public LogiAPIUserSessionManagement(IMemoryCache memoryCache, ILogiAPICallHelper logiAPICallHelper)
+        public string SetKey
         {
-            _memoryCache = memoryCache;
+            set { _key = value; }
+        }
+
+
+        public LogiAPIUserSessionManagement(IEMSGlobalCache eMSGlobalCache, ILogiAPICallHelper logiAPICallHelper)
+        {
+            this.eMSGlobalCache = eMSGlobalCache;
             _logiAPICallHelper = logiAPICallHelper;
         }
 
@@ -49,26 +54,30 @@ namespace EM.LogiServices.Common
         /// <returns></returns>
         public async Task<string> GetAdminSessionIdAsync()
         {
-            string token = null; 
-            this._memoryCache.TryGetValue<string>(ADMINTOKEN, out var response); // Need to implement Global caching here later via DB cache approach
-            if (!string.IsNullOrWhiteSpace(response))
+            string token = null;
+            var cacheValue = this.eMSGlobalCache.GetCacheValue<string>(ADMINTOKEN);
+            if (!string.IsNullOrWhiteSpace(cacheValue))
             {
-                token = SymmetricKeyEncryptDecrypt.DecryptString(_key, response);
+                token = SymmetricKeyEncryptDecrypt.DecryptString(_key, cacheValue);
                 return token;
             }
-            else
+            else // If value not in case than first check in Db
             {
-                token = await this._logiAPICallHelper.GetAdminLoginToken();
-
-                if (!string.IsNullOrWhiteSpace(token))
+                var dbCacheItem = this.eMSGlobalCache.IsCacheExistsInDB(ADMINTOKEN);
+                if (dbCacheItem != null && !string.IsNullOrWhiteSpace(dbCacheItem.CacheValue))
                 {
-                    var cipherText = SymmetricKeyEncryptDecrypt.EncryptString(_key, token);
-                    this._memoryCache.Set(ADMINTOKEN, cipherText, _timeout);
+                    var timeSpan = (dbCacheItem.CacheExpiry.ToUniversalTime() - DateTime.UtcNow).TotalMinutes;
+                    var cacheEntryOptions = new MemoryCacheEntryOptions().SetAbsoluteExpiration(TimeSpan.FromMinutes(timeSpan)).RegisterPostEvictionCallback(this.PostEvictionCallback);
+                    this.eMSGlobalCache.SetItemToCacheOnly<string>(ADMINTOKEN, token, cacheEntryOptions);
                 }
-
+                else // If the value dont exist both in Db and Cache than create a fresh token
+                {
+                    token = await GetFreshAdminTokenAndUpdateCache();
+                }
             }
             return token;
         }
+
 
         /// <summary>
         /// Get Session Detail which we need to read info live like valid until etc.
@@ -76,7 +85,7 @@ namespace EM.LogiServices.Common
         /// <param name="sessionId"></param>
         /// <returns></returns>
         public async Task<LogiAPIResponseDTO<LogiSessionDataDTO>> GetSessionDetailAsync(string sessionId)
-        {  
+        {
             var getSessionOptionsDto = new LogiGetSessionOptionsDTO() { SessionId = new Guid(sessionId) };
             var headers = _logiAPICallHelper.GetAuthHeader(sessionId);
             return await this._logiAPICallHelper.PostAsync<LogiGetSessionOptionsDTO, LogiSessionDataDTO>(getSessionOptionsDto, GETSESSION_ROUTE, headers);
@@ -115,9 +124,33 @@ namespace EM.LogiServices.Common
                 var sessionVale = HttpContext.Current.Items["LogiSessionId"].ToString();
                 result.Result = !string.IsNullOrWhiteSpace(sessionVale) ? sessionVale : "";
             }
-           
+
             return result;
         }
 
+        public void PostEvictionCallback(object cacheKey, object cacheValue, EvictionReason evictionReason, object state)
+        {
+            var key = cacheKey.ToString();
+            if (key == ADMINTOKEN)
+            {
+                this.eMSGlobalCache.RemoveCacheItem(key);
+                this.GetFreshAdminTokenAndUpdateCache().GetAwaiter();
+            }
+        }
+
+        public async Task<string> GetFreshAdminTokenAndUpdateCache()
+        {
+            var token = await this._logiAPICallHelper.GetAdminLoginToken();
+            var sessionDetails = await this.GetSessionDetailAsync(token);
+            if (!string.IsNullOrWhiteSpace(token))
+            {
+                var cipherText = SymmetricKeyEncryptDecrypt.EncryptString(_key, token);
+                var timeSpan = (sessionDetails.Result.ValidUntil.ToUniversalTime() - DateTime.UtcNow).TotalMinutes;
+                var cacheEntryOptions = new MemoryCacheEntryOptions().SetAbsoluteExpiration(TimeSpan.FromMinutes(timeSpan)).RegisterPostEvictionCallback(this.PostEvictionCallback);
+                this.eMSGlobalCache.SetItemToDBAndCache<string>(ADMINTOKEN, cipherText, cacheEntryOptions);
+            }
+
+            return token;
+        }
     }
 }

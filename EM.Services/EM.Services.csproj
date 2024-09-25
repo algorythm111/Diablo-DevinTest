@@ -659,8 +659,7 @@
     <Compile Include="Providers\CurrencyRates\CurrencyRatesResponseError.cs" />
     <Compile Include="Providers\CurrencyRates\ICurrencyRatesProvider.cs" />
     <Compile Include="Providers\EmConfigurationProvider.cs" />
-    <Compile Include="Providers\EMSAppGlobalCacheRepository.cs" />
-    <Compile Include="Providers\IEMSAppGlobalCacheRepository.cs" />
+    <Compile Include="Providers\EMSGlobalCacheProvider.cs" />
     <Compile Include="Providers\ISessionProvider.cs" />
     <Compile Include="Providers\MachineKeyProtectionProvider.cs" />
     <Compile Include="Providers\NewRelicConfigurationProvider.cs" />
