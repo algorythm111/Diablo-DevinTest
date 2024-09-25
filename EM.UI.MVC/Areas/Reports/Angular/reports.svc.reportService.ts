@@ -58,11 +58,11 @@
 
         me.validationContext = {};
         me.validationContext.persistTabErrors = false;
-        me.validationContext.activeForm = "CreateSource";
-        me.validationContext.sourceForm = true;
+        me.validationContext.activeForm = "CreateReport";
+        me.validationContext.reportForm = true;
 
         me.validationContext.isValid = function () {
-            return me.validationContext.sourceForm;
+            return me.validationContext.reportForm;
         }
 
         var resetReport = function () {
@@ -1027,12 +1027,14 @@
             return getAllLogiReportPromise;
         };
 
-        me.getVddTrustedAccessToken = function () {
-            let getVddTrustedAccessTokenPromise = me.gateway.getVddTrustedAccessToken();
+        me.getLogiDataDiscoveryToken = function () {
+            let getLogiDataDiscoveryTokenPromise = me.gateway.getLogiDataDiscoveryToken();
 
-            getVddTrustedAccessTokenPromise.then(function (response) {
-            });
-            return getVddTrustedAccessTokenPromise;
+            getLogiDataDiscoveryTokenPromise.then(
+                function (response) {
+                }
+            );
+            return getLogiDataDiscoveryTokenPromise;
         };
 
         me.getLogiReportCatSubCat = function () {
