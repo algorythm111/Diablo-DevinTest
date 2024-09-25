@@ -6,6 +6,6 @@ namespace EM.DTO.Logi
     public class LogiFileDataDto
     {
         public Guid Id { get; set; }
-        public IList<PrivilegeAssignmentData> Privileges { get; set; }
+        public IList<LogiPrivilegeAssignmentDataDto> Privileges { get; set; }
     }
 }

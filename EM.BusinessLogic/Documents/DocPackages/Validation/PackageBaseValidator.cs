@@ -41,25 +41,36 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
                 .MaximumLength(256);
 
             RuleFor(x => x.Documents)
-                .Transform(x => x.Select(d => d.DocumentIndex))
-                .Must(i => !i.GroupBy(x => x).Any(x => x.Count() > 1))
+                .Must(docs =>
+                {
+                    var i = docs.Select(d => d.DocumentIndex);
+                    return !i.GroupBy(x => x).Any(x => x.Count() > 1);
+                })
                 .Unless(x => x.Documents == null)
                 .WithMessage("DocumentIndex must be unique.");
 
             RuleFor(x => x.Documents)
-                .Transform(x => x.Select(d => d.Name))
-                .Must(n => !n.GroupBy(x => x).Any(g => g.Count() > 1))
+                .Must(docs =>
+                {
+                    var n = docs.Select(d => d.Name);
+                    return !n.GroupBy(x => x).Any(g => g.Count() > 1);
+                })
                 .Unless(x => x.Documents == null)
                 .WithMessage("Document Name must be unique within a package.");
 
             RuleFor(x => x.Documents)
-                .Transform(x => x.Sum(d => d.ContentLength))
-                .LessThanOrEqualTo(20 * 1000 * 1000)
+                .Must(docs =>
+                {
+                    var totalContentLength = docs.Sum(d => d.ContentLength);
+                    return totalContentLength <= 20 * 1000 * 1000;
+                })
                 .Unless(x => x.Documents == null);
 
             RuleFor(x => x.Documents)
-                .Transform(x => x.Count)
-                .LessThanOrEqualTo(10)
+                .Must(documents =>
+                {
+                    return documents.Count <= 10;
+                })
                 .Unless(x => x.Documents == null)
                 .WithMessage("Cannot attach more than 10 documents.");
 
@@ -75,8 +86,11 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
             );
 
             RuleFor(x => x.Recipients)
-                .Transform(x => x.Count(r => !(r is DynamicRecipient dr && dr.DynamicType == RecipientDynamicType.LinkedNone)))
-                .LessThanOrEqualTo(10)
+                .Must(docs =>
+                {
+                    var recipientCount = docs.Count(r => !(r is DynamicRecipient dr && dr.DynamicType == RecipientDynamicType.LinkedNone));
+                    return recipientCount <= 10;
+                })
                 .Unless(x => x.Recipients == null)
                 .WithMessage("Cannot add more than 10 recipients.");
 

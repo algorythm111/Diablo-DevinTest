@@ -5,16 +5,22 @@
 <style>
     .height-customizeReport {
         height: 1000px;
+        width: 97.5%
     }
 
     .margin-top-15 {
         margin-top: 15px;
     }
+
+    .margin-left-20{
+        margin-left: 20px;
+    }
+
 </style>
 <script data-name="composer-embed-manager" src="@ViewBag.LogiVddEmbedScript"></script>
 <div id="reports">
     <div class="row" ng-controller="launchCustomReportController as ctrl">
-        <div id="GenerateBIReport" class="height-customizeReport margin-top-15 col-sm-offset-1 col-sm-10">
+        <div id="CustomBIReport" class="height-customizeReport margin-top-15 margin-left-20 col-sm-10">
         </div>
     </div>
 </div>
