@@ -63,7 +63,8 @@ namespace settings.utilities {
             "uiAlertsService",
             "$state",
             "$confirm",
-            "$localStorage"
+            "$localStorage",
+            "customModalTemplateProvider"
         ];
         constructor(
             private $scope: ng.IScope,
@@ -74,7 +75,8 @@ namespace settings.utilities {
             private uiAlertsService: uic.UiAlertsService,
             private $state: ng.ui.IStateService,
             private $confirm: IConfirmFactory,
-            private localStorage: LocalStorageService
+            private localStorage: LocalStorageService,
+            private customModalTemplateProvider
         ) {
             this.$localStorage = this.localStorage;
             this.grantAttributeId = this.stateParams?.id;
@@ -283,8 +285,9 @@ namespace settings.utilities {
             const item = this.grantAttribute.listOfValues.find(item => item.value === this.oldValue);
             if (item.isValueUsed) {
                 this.$confirm({
-                    text: `The grant attribute list value contains grant data. Do you still want to update it?\n
-                           [Existing Grant Attribute Data will persist, but updated list value won't be available for future selection]`, ok: 'Yes', cancel: 'No' }, { size: 'sm' }).then(() => {
+                    text: "The grant attribute list value contains grant data. Do you still want to update it? <br><br>" +
+                    "[Existing Grant Attribute Data will persist, but updated list value won't be available for future selection]", ok: 'Yes', cancel: 'No'
+                }, { size: 'sm', template: this.customModalTemplateProvider.template }).then(() => {
                     this.updateListOfValue(item, data);
                 });
             }
@@ -323,9 +326,9 @@ namespace settings.utilities {
 
             if (isValueUsed) {
                 this.$confirm({
-                    text: `The grant attribute list value contains grant data. Do you still want to delete it?
-                           [Existing Grant Attribute Data will persist, but deleted list value won't be available for future selection]`, ok: 'Yes', cancel: 'No'
-                }, { size: 'sm' }).then(() => {
+                    text: "The grant attribute list value contains grant data. Do you still want to delete it? <br><br>"+
+                           "[Existing Grant Attribute Data will persist, but deleted list value won't be available for future selection]", ok: 'Yes', cancel: 'No'
+                }, { size: 'sm', template: this.customModalTemplateProvider.template }).then(() => {
                     this.deleteListOfValue(index, data);
                 });
             }
