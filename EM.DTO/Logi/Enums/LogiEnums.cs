@@ -54,4 +54,9 @@
         InvertOperator,
         CaseSensitive
     }
+    public enum LogiServiceTypeEnum
+    {
+        Dundas,
+        Composer
+    }
 }

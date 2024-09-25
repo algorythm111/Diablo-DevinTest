@@ -43,7 +43,8 @@
         me.specificEnd = me.defaultEnd;
 
         me.loadFilterData = function () {
-            var getConnectorFilesPromise = me.statusGateway.getConnectorFiles(me.profile.connectorId, "P");
+            const includeConfigurablesOnly = false;
+            var getConnectorFilesPromise = me.statusGateway.getConnectorFiles(me.profile.connectorId, "P", includeConfigurablesOnly);
             var getEsppPlansPromise = me.statusGateway.getEsppPlans();
             var getOfferingPeriodsPromise = me.statusGateway.getEsppOfferingPeriods();
             var getPurchasePeriodsPromise = me.statusGateway.getEsppPurchasePeriods();

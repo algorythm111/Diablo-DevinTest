@@ -106,6 +106,7 @@ namespace EM.Entities.Repositories.Logi
             if (user != null)
             {
                 user.DundasUserId = logiUser.DundasUserId;
+                user.ComposerUserId = logiUser.ComposerUserId;
             }
             else
             {
@@ -115,7 +116,8 @@ namespace EM.Entities.Repositories.Logi
                     DundasUserId = logiUser.DundasUserId,
                     LogiUserName = logiUser.LogiUserName,
                     LastModDateTime = DateTime.Now,
-                    LastModUserId = loggedInUserId
+                    LastModUserId = loggedInUserId,
+                    ComposerUserId = logiUser.ComposerUserId
                 };
                 context.LOGI_EMS_USER_MAPPING.Add(logiUserMapping);
             }

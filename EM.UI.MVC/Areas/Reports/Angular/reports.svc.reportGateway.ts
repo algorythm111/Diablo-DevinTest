@@ -152,9 +152,9 @@
             return getLogiLogonSessionResource.set().$promise;
         };
         
-        me.getVddTrustedAccessToken = function () {
-            let getVddTrustedAccessToken = gatewaySvc.createResource("/EM/api/reports/logi/trustedAccessToken", null, false);
-            return getVddTrustedAccessToken.query().$promise;
+        me.getLogiDataDiscoveryToken = function () {
+            let getLogiDataDiscoveryToken = gatewaySvc.createResource("/EM/api/Logi/account/DataDiscoveryToken", null, false);
+            return getLogiDataDiscoveryToken.set().$promise;
         };
 
         me.getLogiReportCatSubCat = function () {
