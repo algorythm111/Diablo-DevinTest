@@ -1,5 +1,4 @@
-﻿
-using EM.DTO.Logi;
+﻿using EM.DTO.Logi;
 using EM.DTO.Logi.Enums;
 using System.Collections.Generic;
 using System.Threading.Tasks;
