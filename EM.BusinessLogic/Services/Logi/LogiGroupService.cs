@@ -162,7 +162,7 @@ namespace EM.BusinessLogic.Services.Logi
                 GroupName = logiReadOnlyGroupCreateData.Name,
                 SecurityLevel = (short)LegacySecurityLevel.Read
             };
-            if (allDundasGroup.IsSuccess && !allDundasGroup.Result.Any(x=>x.Name == logiReadOnlyGroupCreateData.Name))
+            if (allDundasGroup.IsSuccess && !allDundasGroup.Result.Any(x => x.Name == logiReadOnlyGroupCreateData.Name))
             {
                 // If group is not in dudas group list than create new group
                 var createdReadonlyGroupResponse = await _logiGroupService.CreateGroup(logiReadOnlyGroupCreateData);
@@ -172,7 +172,7 @@ namespace EM.BusinessLogic.Services.Logi
                     logiGroupDbOperation.Status = true;
                 }
             }
-            else // Group is present in Dundas
+            else if (allDundasGroup.IsSuccess)// Group is present in Dundas
             {
                 logiGroupDbOperation.LogiGroupId = new Guid(allDundasGroup.Result.First(x => x.Name == logiReadOnlyGroupCreateData.Name).Id);
                 logiGroupDbOperation.Status = true;
@@ -191,7 +191,7 @@ namespace EM.BusinessLogic.Services.Logi
                 GroupName = logiGroupCreateData.Name,
                 SecurityLevel = (short)LegacySecurityLevel.ReadWrite
             };
-            
+
             if (allDundasGroup.IsSuccess && !allDundasGroup.Result.Any(x => x.Name == logiGroupCreateData.Name))
             {
                 // If group is not in dudas group list than create new group
@@ -202,7 +202,7 @@ namespace EM.BusinessLogic.Services.Logi
                     logiGroupDbOperation.Status = true;
                 }
             }
-            else // Group is present in Dundas
+            else if (allDundasGroup.IsSuccess) // Group is present in Dundas
             {
                 logiGroupDbOperation.LogiGroupId = new Guid(allDundasGroup.Result.First(x => x.Name == logiGroupCreateData.Name).Id);
                 logiGroupDbOperation.Status = true;
