@@ -237,35 +237,33 @@ namespace EM.Entities.Repositories
                 .AsNoTracking()
                 .AsExpandable()
                 .Where(a => a.Id == Id && a.CompanyId == companyId)
+                .Select(x => new GrantAttributeResult
+                {
+                    Id = x.Id,
+                    CompanyId = x.CompanyId,
+                    Name = x.AttributeName,
+                    Description = x.Description,
+                    DataTypeId = (GrantAttributeDataType)x.GrantAttributeDataTypeId,
+                    DisplayOrder = x.DisplayOrder,
+                    Disable = x.Disable.ToUpper().Equals("Y"),
+                    LastModDateTime = x.LastModDateTime,
+                    ListValue = x.ListValue.ToUpper().Equals("Y"),
+                    ListOfValues = x.EMS_GRANT_ATTRIBUTE_LIST_VALUE
+                    .Select(val => new GrantAttributeListValueResult
+                    {
+                        Id = val.Id,
+                        Value = val.Value,
+                        IsValueUsed = x.EMS_GRANT_ATTRIBUTE_OPTION_GRANT
+                       .Any(y => y.EMS_GRANT_ATTRIBUTE.Disable.Equals("N") && y.GrantAttributeValue == val.Value)
+                        || x.EMS_GRANT_ATTRIBUTE_RS_AWARD
+                       .Any(y => y.EMS_GRANT_ATTRIBUTE.Disable.Equals("N") && y.GrantAttributeValue == val.Value)
+                    })
+                    .OrderBy(y => y.Value)
+                    .ToList()
+                })
                 .FirstOrDefaultAsync();
 
-            List<GrantAttributeListValueResult> grantAttributeListValues = grantAttribute.EMS_GRANT_ATTRIBUTE_LIST_VALUE
-                 .Select(val => new GrantAttributeListValueResult
-                 {
-                     Id = val.Id,
-                     Value = val.Value,
-                     IsValueUsed = grantAttribute.EMS_GRANT_ATTRIBUTE_OPTION_GRANT
-                       .Any(x => x.EMS_GRANT_ATTRIBUTE.Disable.ToUpper() == "N" && x.GrantAttributeValue == val.Value)
-                     || grantAttribute.EMS_GRANT_ATTRIBUTE_RS_AWARD
-                       .Any(x => x.EMS_GRANT_ATTRIBUTE.Disable.ToUpper() == "N" && x.GrantAttributeValue == val.Value)
-                 })
-                 .ToList();
-
-            var grantAttributeResult = new GrantAttributeResult
-            {
-                Id = grantAttribute.Id,
-                CompanyId = grantAttribute.CompanyId,
-                Name = grantAttribute.AttributeName,
-                Description = grantAttribute.Description,
-                DataTypeId = (GrantAttributeDataType)grantAttribute.GrantAttributeDataTypeId,
-                DisplayOrder = grantAttribute.DisplayOrder,
-                Disable = grantAttribute.Disable.ToUpper().Equals("Y"),
-                LastModDateTime = grantAttribute.LastModDateTime,
-                ListValue = grantAttribute.ListValue.ToUpper().Equals("Y"),
-                ListOfValues = grantAttributeListValues.OrderBy(x => x.Value).ToList()
-            };
-
-            return grantAttributeResult;
+            return grantAttribute;
         }
 
         /// <inheritdoc cref="IGrantAttributeRepository.GetGrantAttributeListValueAsync"/>
