@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Interfaces.Logi;
 using EM.DTO.Logi;
+using EM.LogiServices.Common;
 using EM.Services.Helpers;
 using EM.Services.Providers;
 using NewRelic.Api.Agent;
@@ -50,10 +51,10 @@ namespace EM.Services.Controllers.LogiApiControllers
             if (result.IsSuccess)
             {
                 // Saving them to Current httpContext so that later down at Logi service project we can fetch and use them
-                HttpContext.Current.Items["LogiSessionId"] = result.Result;
+                HttpContext.Current.Items[LogiConstants.LOGISESSIONID] = result.Result;
 
                 //Ssave logi session to oracle session
-                var dbresult = await sessionProvider.UpdateDbSessionAttributes(new List<KeyValuePair<string, object>> { new KeyValuePair<string, object>("LOGISESSIONID", result.Result), }, SessionVars.SessionID);
+                var dbresult = await sessionProvider.UpdateDbSessionAttributes(new List<KeyValuePair<string, object>> { new KeyValuePair<string, object>(LogiConstants.LOGISESSIONID, result.Result), }, SessionVars.SessionID);
 
                 RequestContext.Principal.Identity.CreateSessionValues();
             }
@@ -84,13 +85,13 @@ namespace EM.Services.Controllers.LogiApiControllers
             if (result.IsSuccess)
             {
                 // Saving them to Current httpContext so that later down at Logi service project we can fetch and use them
-                SetHttpContextItems("LogiSessionId", result.Result.TryGetValue("LogiSessionId", out sessionId) == true ? sessionId : "");
-                SetHttpContextItems("LogiSessionToken", result.Result.TryGetValue("LogiSessionToken", out token) == true ? token : "");
+                SetHttpContextItems(LogiConstants.LOGISESSIONID, result.Result.TryGetValue(LogiConstants.LOGISESSIONID, out sessionId) == true ? sessionId : "");
+                SetHttpContextItems(LogiConstants.LOGISESSIONTOKEN, result.Result.TryGetValue(LogiConstants.LOGISESSIONTOKEN, out token) == true ? token : "");
 
                 //Ssave logi session to oracle session
                 if (SessionVars.LogiSessionId == System.Guid.Empty.ToString() && !string.IsNullOrWhiteSpace(sessionId))
                 {
-                    var dbresult = await sessionProvider.UpdateDbSessionAttributes(new List<KeyValuePair<string, object>> { new KeyValuePair<string, object>("LOGISESSIONID", sessionId), }, SessionVars.SessionID);
+                    var dbresult = await sessionProvider.UpdateDbSessionAttributes(new List<KeyValuePair<string, object>> { new KeyValuePair<string, object>(LogiConstants.LOGISESSIONID, sessionId), }, SessionVars.SessionID);
                     RequestContext.Principal.Identity.CreateSessionValues();
                 }
             }

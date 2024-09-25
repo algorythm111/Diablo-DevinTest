@@ -102,11 +102,11 @@ namespace EM.BusinessLogic.Services.Logi
             var errorAccountCreationMessage = LogiConstants.EXPECTED_ACCOUNT_CREATION_ERROR;
             var errorSessionTokenMessage = LogiConstants.EXPECTED_TOKEN_ERROR;
             string sessionId = logiSessionId;
-            if (sessionId == Guid.Empty.ToString()) {
+            if (string.IsNullOrWhiteSpace(sessionId)) {
                 var session = await AccountSession(account);
                 if (!session.IsSuccess)
                     return GetError<IDictionary<string, string>>(log, new List<string>() { errorAccountCreationMessage });
-                sessionAndSessionToken.Add("LogiSessionId", session.Result);
+                sessionAndSessionToken.Add(LogiConstants.LOGISESSIONID, session.Result);
                 sessionId = session.Result;
             }
             
@@ -116,7 +116,7 @@ namespace EM.BusinessLogic.Services.Logi
             var sessionToken = await _sessionService.GetSessionToken(sessionTokenOption);
             if (!sessionToken.IsSuccess)
                 return GetError<IDictionary<string, string>>(log, new List<string>() { errorSessionTokenMessage });
-            sessionAndSessionToken.Add("LogiSessionToken", sessionToken.Result);
+            sessionAndSessionToken.Add(LogiConstants.LOGISESSIONTOKEN, sessionToken.Result);
             result.Result = sessionAndSessionToken;
             result.IsSuccess = true;
             return result;
