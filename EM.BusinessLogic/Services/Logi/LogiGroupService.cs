@@ -169,7 +169,15 @@ namespace EM.BusinessLogic.Services.Logi
                 logiGroupDbOperation.LogiGroupId = createdReadonlyGroupResponse.Result.Id;
                 logiGroupDbOperation.Status = true;
             }
-
+            else if (!createdReadonlyGroupResponse.IsSuccess && createdReadonlyGroupResponse.Errors.Count > 0 && !string.IsNullOrWhiteSpace(createdReadonlyGroupResponse.Errors.First().ExceptionMessage) && createdReadonlyGroupResponse.Errors.First().ExceptionMessage.Equals($"A group with the name \"{logiReadOnlyGroupCreateData.Name}\" already exists.")) //If IsSuccess is false due to Group already exist than get the group info from dundas.
+            {
+                var groupDetail = await _logiGroupService.GetGroupByGroupName(logiReadOnlyGroupCreateData.Name);
+                if (groupDetail.IsSuccess && groupDetail.Result.Count > 0)
+                {
+                    logiGroupDbOperation.LogiGroupId = new Guid(groupDetail.Result.First().Id);
+                    logiGroupDbOperation.Status = groupDetail.IsSuccess;
+                }
+            }
 
             logiGroupToPersist.Add(logiGroupDbOperation);
         }
@@ -190,8 +198,15 @@ namespace EM.BusinessLogic.Services.Logi
                 logiGroupDbOperation.LogiGroupId = createdGroupResponse.Result.Id;
                 logiGroupDbOperation.Status = true;
             }
-
-
+            else if(!createdGroupResponse.IsSuccess && createdGroupResponse.Errors.Count > 0 && !string.IsNullOrWhiteSpace(createdGroupResponse.Errors.First().ExceptionMessage) && createdGroupResponse.Errors.First().ExceptionMessage.Equals($"A group with the name \"{logiGroupCreateData.Name}\" already exists.")) //If IsSuccess is false due to Group already exist than get the group info from dundas.
+            {
+                var groupDetail = await _logiGroupService.GetGroupByGroupName(logiGroupCreateData.Name);
+                if(groupDetail.IsSuccess && groupDetail.Result.Count > 0)
+                {
+                    logiGroupDbOperation.LogiGroupId = new Guid(groupDetail.Result.First().Id);
+                    logiGroupDbOperation.Status = groupDetail.IsSuccess;
+                }
+            }
             logiGroupToPersist.Add(logiGroupDbOperation);
         }
 

@@ -1,5 +1,6 @@
 ﻿
 using EM.DTO.Logi;
+using EM.DTO.Logi.Enums;
 using EM.LogiServices.Common;
 using EM.LogiServices.Group.Interfaces;
 using System;
@@ -17,6 +18,7 @@ namespace EM.LogiServices.Group.Services
         private const string LOGI_FETCH_GROUPMEMBERS = "Group/GetMembers/";
         private const string LOGI_FETCH_GROUPMEMBEROF = "Group/GetMemberOf/";
         private const string LOGI_REMOVE_MEMBER_FROM_GROUPS = "Group/RemoveMemberFromGroups/";
+        private const string LOGI_GET_GROUP_QUERY = "Group/Query/";
         private const string LOGI_GROUP_REMOVE_GROUP_MEMBERS_SUCCESS = "Group Members deleted successfully";
         private const string LOGI_REMOVE_MEMBER_FROM_ALL_GROUP_SUCCESS = "Member deleted successfully from all the given groups";
         private const string LOGI_GROUP_ADD_GROUP_MEMBERS_SUCCESS = "Group Members added successfully";
@@ -131,6 +133,35 @@ namespace EM.LogiServices.Group.Services
             if (headers != null)
             {
                 response = await _logiAPICallHelper.PostAsync<LogiMemberOfOptionsDto, List<LogiMemberOfDataDto>>(memberOfOptionsDto, LOGI_FETCH_GROUPMEMBEROF, headers);
+            }
+            return response;
+        }
+
+        /// <summary>
+        /// Gets the group by name
+        /// </summary>
+        /// <param name="groupName"></param>
+        /// <returns>LogiGroupDataDto</returns>
+        public async Task<LogiAPIResponseDTO<List<LogiGroupDataDto>>> GetGroupByGroupName(string groupName)
+        {
+            var response = new LogiAPIResponseDTO<List<LogiGroupDataDto>>();
+            var input = new LogiGetGroupsOptionsDto
+            {
+                QueryGroupsOptions = new QueryGroupsOptions
+                {
+                    Filter = new List<GroupQueryFilterRuleData> {
+                        new GroupQueryFilterRuleData {
+                            Field = GroupQueryField.Name,
+                            Operator = QueryFilterOperator.Equals,
+                            Value = groupName,
+                        }
+                    }
+                }
+            };
+            var headers = await GenerateHeader();
+            if (headers != null)
+            {
+                response = await _logiAPICallHelper.PostAsync<LogiGetGroupsOptionsDto, List<LogiGroupDataDto>>(input, LOGI_GET_GROUP_QUERY, headers);
             }
             return response;
         }
