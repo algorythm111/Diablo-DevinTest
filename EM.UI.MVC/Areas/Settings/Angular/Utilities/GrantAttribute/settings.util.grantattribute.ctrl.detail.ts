@@ -282,7 +282,9 @@ namespace settings.utilities {
                 return;
             const item = this.grantAttribute.listOfValues.find(item => item.value === this.oldValue);
             if (item.isValueUsed) {
-                this.$confirm({ text: `Existing Grant Attribute data will persist, but updated list value won't be available for future selection`, ok: 'Yes', cancel: 'No' }, { size: 'sm' }).then(() => {
+                this.$confirm({
+                    text: `The grant attribute list value contains grant data. Do you still want to update it?\n
+                           [Existing Grant Attribute Data will persist, but updated list value won't be available for future selection]`, ok: 'Yes', cancel: 'No' }, { size: 'sm' }).then(() => {
                     this.updateListOfValue(item, data);
                 });
             }
@@ -320,7 +322,10 @@ namespace settings.utilities {
             }
 
             if (isValueUsed) {
-                this.$confirm({ text: `Existing Grant Attribute data will persist, but deleted list value won't be available for future selection`, ok: 'Yes', cancel: 'No' }, { size: 'sm' }).then(() => {
+                this.$confirm({
+                    text: `The grant attribute list value contains grant data. Do you still want to delete it?
+                           [Existing Grant Attribute Data will persist, but deleted list value won't be available for future selection]`, ok: 'Yes', cancel: 'No'
+                }, { size: 'sm' }).then(() => {
                     this.deleteListOfValue(index, data);
                 });
             }
