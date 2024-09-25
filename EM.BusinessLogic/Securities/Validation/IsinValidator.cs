@@ -7,19 +7,19 @@ using FluentValidation.Validators;
 
 namespace EM.BusinessLogic.Securities.Validation
 {
-    public class IsinValidator : PropertyValidator
+    public class IsinValidator<T> : PropertyValidator<T, string>
     {
         private static readonly Regex regex = new Regex("[A-Z]{2}([A-Z0-9]){9}[0-9]", RegexOptions.Compiled);
 
-        protected override string GetDefaultMessageTemplate()
+        public override string Name => "IsinValidator";
+
+        protected override string GetDefaultMessageTemplate(string errorCode)
         {
             return "'{PropertyName}' is not a valid International Securities Identification Number.";
         }
 
-        protected override bool IsValid(PropertyValidatorContext context)
+        public override bool IsValid(ValidationContext<T> context, string value)
         {
-            string value = context.PropertyValue as string;
-
             // Optional values are always valid.
             if (value == null)
             {
@@ -75,9 +75,9 @@ namespace EM.BusinessLogic.Securities.Validation
         /// <typeparam name="TProperty">Type of property being validated</typeparam>
         /// <param name="ruleBuilder">The rule builder on which the validator should be defined</param>
         /// <returns></returns>
-        public static IRuleBuilderOptions<T, TProperty> Isin<T, TProperty>(this IRuleBuilder<T, TProperty> ruleBuilder)
+        public static IRuleBuilderOptions<T, string> Isin<T>(this IRuleBuilder<T, string> ruleBuilder)
         {
-            return ruleBuilder.SetValidator(new IsinValidator());
+            return ruleBuilder.SetValidator(new IsinValidator<T>());
         }
     }
 }

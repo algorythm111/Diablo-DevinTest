@@ -12,7 +12,7 @@
         var dataSource = [];
         let addVisualobserver = null;
         let initialLoad = true;
-
+        
         ctrl.DropdownSelected = DropdownSelected;
         ctrl.reportService = reportSvc;
 
@@ -24,7 +24,7 @@
                 return reportSvc.getLogiDataDiscoveryToken().then((result) => { // getToken function uses the Trusted Access API
                     return {
                         access_token: result.data,
-                        expires_in: $localStorage["LogiSessionTimeout"],
+                        expires_in: $localStorage["LogiTokenTimeout"],
                     };
                 });
             },
@@ -33,6 +33,8 @@
 
         );
         getEmbedManagerPromise.then((embedManager) => {
+            // Adding the below line to refresh the embed manager everytime we are into create report page to ensure we get the correct list of datasources.
+            embedManager.refresh();
             embedManager.createComponent("dashboard", {}).then(component => {
                 // Select the HTML element where the component will be rendered
                 const htmlElement = document.getElementById('CustomizeBIReport');
