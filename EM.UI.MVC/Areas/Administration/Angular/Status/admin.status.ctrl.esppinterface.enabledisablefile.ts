@@ -13,15 +13,16 @@
         me.selectedFileIds = [];
         me.connectorCompanyFiles = [];
         me.transferTypeCode = transferTypeCode ?? "ALL";
+        me.includeConfigurablesOnly = false;
 
-        var companyFilesPromise = me.statusGateway.getConnectorFiles(me.profile.connectorId, me.transferTypeCode);
+        var companyFilesPromise = me.statusGateway.getConnectorFiles(me.profile.connectorId, me.transferTypeCode, me.includeConfigurablesOnly);
         companyFilesPromise.then(function (result) {            
             result.data.forEach(function (item) {
                 me.connectorCompanyFiles.push({
                     id: item.connectorCompanyFileId,
                     label: me.transferTypeCode === "P" ? item.name : item.fileName
                 });
-                if (item.included === "Y") {
+                if (item.included) {
                     me.selectedFileIds.push({ id: item.connectorCompanyFileId });
                 }
 
