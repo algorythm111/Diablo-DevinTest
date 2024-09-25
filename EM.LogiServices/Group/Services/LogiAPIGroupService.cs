@@ -142,7 +142,7 @@ namespace EM.LogiServices.Group.Services
         /// </summary>
         /// <param name="groupName"></param>
         /// <returns>LogiGroupDataDto</returns>
-        public async Task<LogiAPIResponseDTO<List<LogiGroupDataDto>>> GetAllGroup()
+        public async Task<LogiAPIResponseDTO<List<LogiGroupDataDto>>> GetAllGroups()
         {
             var response = new LogiAPIResponseDTO<List<LogiGroupDataDto>>();
             var input = new LogiGetGroupsOptionsDto

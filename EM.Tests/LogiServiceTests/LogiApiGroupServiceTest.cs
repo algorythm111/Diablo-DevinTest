@@ -500,7 +500,7 @@ namespace EM.Tests.LogiServiceTests
             var svc = CreateServiceInstance(_logiAPICallHelper);
 
             // Act 
-            var result = await svc.GetAllGroup();
+            var result = await svc.GetAllGroups();
 
             // Assert
             Assert.NotNull(result.Result);

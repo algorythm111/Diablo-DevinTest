@@ -142,7 +142,7 @@ namespace EM.BusinessLogic.Services.Logi
         {
             var alreadyCreatedLogiGroups = allLogiGroups.Select(s => s.RoleId).Distinct();
             var logiGroupToCreateList = allActiveStandardRoles.Where(c => !alreadyCreatedLogiGroups.Contains(c.RoleId));
-            var allLogiGroupsFromDundas = await _logiGroupService.GetAllGroup(); // Get All logi groups
+            var allLogiGroupsFromDundas = await _logiGroupService.GetAllGroups(); // Get All logi groups
             foreach (var logiGroup in logiGroupToCreateList)
             {
                 //For each EM Role, we need to create two logi group (Read-Write, Readonly).
