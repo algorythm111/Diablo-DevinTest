@@ -2593,6 +2593,8 @@ namespace EM.Entities.Repositories
                         filter.GridHeader = "NAME (PARTICIPANT ID)";
                     else if (filter.FilterName.ToLower().Contains("award"))
                         filter.GridHeader = "GRANT NUMBER (PARTICIPANT ID)";
+                    else if (filter.FilterName.ToLower().Contains("employee"))
+                        filter.GridHeader = "EMPLOYEE ATTRIBUTE (ID)";
                     filter.LoadFilterItemsFromSQLWithSearch(filter.FilterName, companyId, this);
                 }
                 else if (!string.IsNullOrEmpty(lookupFunc))
