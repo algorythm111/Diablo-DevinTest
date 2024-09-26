@@ -159,7 +159,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage Search(string filter, string value)
         {
-            if (value == null || !(new[] { "1", "A", "2", "F", "3", "G", "P","C" }).Contains(filter))
+            if (value == null || !(new[] { "1", "A", "2", "F", "3", "G", "P","C","E" }).Contains(filter))
                 return Request.CreateErrorResponse(HttpStatusCode.BadRequest, "Incorrect filter name");
 
             var items = _reportRepository.SearchFilterItems(SessionVars.CompanyID, filter, value);
