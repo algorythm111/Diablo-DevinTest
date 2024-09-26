@@ -185,8 +185,9 @@
                 this.grantService.grant.isHybridModel = false;
                 this.grantService.grant.performanceScheduleId = templateId;
             }
-            else if (this.grantService.grant.performanceAwardType === 'Banking' && !this.grantService.grant.isHybridModel) {
+            else if (this.grantService.grant.performanceAwardType === 'Banking') {
 
+                this.grantService.grant.isHybridModel = false;
                 this.isPerformanceCycleDisabled = false;
 
                 // reset vesting template id if the id is not in the current option list. Doing so triggers the validation when click save.

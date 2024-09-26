@@ -2213,6 +2213,7 @@ namespace EM.Entities.Repositories
                     Id = x.STOCKOPTIONPLANID,
                     Name = x.STOCKOPTIONPLANNAME,
                     EnablePiu = x.ENABLEPIU,
+                    VestRoundingRule = x.VESTROUNDING,
                     PerfRoundingRule = context.EMS_ROUNDINGS.Where(y => y.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID && y.ROUNDINGPURPOSECODE == 15).Select(y=>y.RULE).DefaultIfEmpty("Down").FirstOrDefault()
                 }).ToList();
 

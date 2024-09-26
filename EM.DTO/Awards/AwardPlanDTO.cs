@@ -10,5 +10,6 @@ namespace EM.DTO.Awards
         public string Name { get; set; }
         public string EnablePiu { get; set; }
         public string PerfRoundingRule { get; set; }
+        public string VestRoundingRule { get; set; }
     }
 }

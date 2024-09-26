@@ -10,7 +10,8 @@
         ];
 
         private vestingTemplate: any;
-        private roundingRule: string;
+        private perfRoundingRule: string;
+        private vestRoundingRule: string;
 
         constructor(
             public readonly grantService: GrantService, // used in html template!
@@ -38,8 +39,11 @@
             this.$scope.$on("manualValidation", () => {
                 validationService.setFormDirty($scope.performanceCyclesForm);
             });
-
-            this.roundingRule = this.grantService.awardOptions.plans.find(plan => plan.id === this.grantService.grant.planId).perfRoundingRule;
+            let plan = this.grantService.awardOptions.plans.find(plan => plan.id === this.grantService.grant.planId);
+            if (plan) {
+                this.perfRoundingRule = plan.perfRoundingRule;
+                this.vestRoundingRule = plan.vestRoundingRule;
+            }
 
             this.prepareCycles();
         }
@@ -52,7 +56,10 @@
                 if (this.vestingTemplate !== null && this.vestingTemplate !== undefined) {
                     let vestingSegments = this.vestingTemplate.vestingTemplateSegments;
                     let vestDate = new Date(this.grantService.grant.vestingStartDate);
+                    let vestingSegmentsCount = 0;
+                    let totalShares = 0;
                     vestingSegments.forEach((value) => {
+                        vestingSegmentsCount++;
                         let prevSegmentNumber = this.grantService.grant.performanceCycleSegments.length;
                         let months = 0;
                         switch (value.periodicUnitType) {
@@ -72,13 +79,23 @@
                         let segments = value.vestFrequency === 'Once at End' ? 1 : value.periodicUnits;
                         let vestingPercent = (value.vestingPercent / segments).toFixed(2);
                         let lastVestingPercent = (100 - Number(vestingPercent) * (segments - 1)).toFixed(2);
+                        let totalSharesDraw = 0;
+                        let totalPercentShares = 0;
+
 
                         for (var i = 0; i < segments; i++) {
                             let cycleSegment = {} as any;
                             cycleSegment.cycleNumber = 1;
                             cycleSegment.segmentNumber = prevSegmentNumber + i + 1;
-                            cycleSegment.percentSharesGranted = i!=0 && i == segments - 1 ? lastVestingPercent : vestingPercent;
-                            cycleSegment.vestingPercent = i != 0 && i == segments - 1 ? lastVestingPercent : vestingPercent;;
+                            cycleSegment.percentSharesGranted = i != 0 && i == segments - 1 ? lastVestingPercent : vestingPercent;
+                            cycleSegment.vestingPercent = i != 0 && i == segments - 1 ? lastVestingPercent : vestingPercent;
+
+                            totalPercentShares += Number(cycleSegment.vestingPercent);
+                            totalSharesDraw = totalPercentShares * this.grantService.grant.sharesGranted / 100;
+                            cycleSegment.vestingShares = i == segments - 1 && (i != 0 || vestingSegmentsCount === this.vestingTemplate.vestingTemplateSegments.length) ?
+                                this.roundShares(this.grantService.grant.sharesGranted - totalShares, this.vestRoundingRule) :
+                                this.roundShares(totalSharesDraw - totalShares, this.vestRoundingRule);
+                            totalShares += cycleSegment.vestingShares;
                             cycleSegment.percentSegmentGranted = 100;
                             cycleSegment.cycleBeginDate = new Date(vestDate);
 
@@ -147,7 +164,7 @@
                 segment.performanceMetricSegments.find(metric => metric.cycleNumber === cycleNumber)).performanceMetricSegments.length == metricNumber;
         }
 
-        public filterForPerformanceSchedules(segment:any) {
+        public filterForPerformanceSchedules(segment: any) {
             return (cycle) => {
                 if (!this.grantService.grant.planId) {
                     return true;
@@ -158,7 +175,7 @@
                 }
                 return ((cycleEndDate.getTime() - segment.vestDate.getTime()) <= 0) && (Object.keys(cycle.stockOptionPlans).indexOf(this.grantService.grant.planId.toString()) > -1);
             }
-            
+
         }
 
         public onPerformanceScheduleChange(segment: any) {
@@ -203,9 +220,9 @@
                         performanceMetricSegment.percentOfSegmentShares = perfSchedule.performanceCycleSegments[i].percentSharesGranted;
                         performanceMetricSegment.cycleEndDate = segment.cycleEndDate;
 
-                        var metricShares = this.grantService.grant.sharesGranted * segment.vestingPercent / 100 * perfSchedule.performanceCycleSegments[i].percentSharesGranted / 100 * value.percentOfCycleSegmentShares / 100;
+                        var metricShares = segment.vestingShares * perfSchedule.performanceCycleSegments[i].percentSharesGranted / 100 * value.percentOfCycleSegmentShares / 100;
                         aggregateShares += metricShares;
-                        performanceMetricSegment.metricShares = this.roundMetric(aggregateShares - totalCycleShares);
+                        performanceMetricSegment.metricShares = this.roundShares(aggregateShares - totalCycleShares, this.perfRoundingRule);
                         totalCycleShares += performanceMetricSegment.metricShares;
                         totalMetricShares += performanceMetricSegment.metricShares;
 
@@ -227,9 +244,9 @@
                         value.cycleEndDate = newSegment.cycleEndDate;
                         value.performanceTreatmentType = perfSchedule.performanceCycleSegments[i].performanceMetricSegments[0].performanceTreatmentType;
 
-                        var metricShares = this.grantService.grant.sharesGranted * segment.vestingPercent / 100 * perfSchedule.performanceCycleSegments[i].percentSharesGranted / 100 * value.percentOfCycleSegmentShares / 100;
+                        var metricShares = segment.vestingShares * perfSchedule.performanceCycleSegments[i].percentSharesGranted / 100 * value.percentOfCycleSegmentShares / 100;
                         aggregateShares += metricShares;
-                        value.metricShares = this.roundMetric(aggregateShares - totalCycleShares);
+                        value.metricShares = this.roundShares(aggregateShares - totalCycleShares, this.perfRoundingRule);
                         totalCycleShares += value.metricShares;
                         totalMetricShares += value.metricShares;
                     });
@@ -250,21 +267,21 @@
             }
         }
 
-        public roundMetric(metricShares: number) {
-            switch (this.roundingRule) {
+        public roundShares(shares: number, roundingRule: string) {
+            switch (roundingRule) {
                 case 'UP':
                 case 'CEIL':
-                    metricShares = Math.ceil(metricShares);
+                    shares = Math.ceil(shares);
                     break;
                 case 'FIVE4':
-                    metricShares = Math.round(metricShares);
+                    shares = Math.round(shares);
                     break;
                 default:
-                    metricShares = Math.floor(metricShares);
+                    shares = Math.floor(shares);
                     break;
             }
 
-            return metricShares;
+            return shares;
         }
 
         private getCycleEndDate(cycleBeginDate: Date, unit: string, time: number) {
@@ -277,7 +294,7 @@
                     cycleEndDate = new Date(cycleEndDate.setMonth(cycleEndDate.getMonth() + time));
                     break;
                 case 'QUARTER(S)':
-                    cycleEndDate = new Date(cycleEndDate.setMonth(cycleEndDate.getMonth() + time*3));
+                    cycleEndDate = new Date(cycleEndDate.setMonth(cycleEndDate.getMonth() + time * 3));
                     break;
                 case 'YEAR(S)':
                     cycleEndDate = new Date(cycleEndDate.setMonth(cycleEndDate.getMonth() + time * 12));

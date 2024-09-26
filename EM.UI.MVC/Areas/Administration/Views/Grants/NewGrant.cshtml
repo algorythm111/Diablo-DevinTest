@@ -33,15 +33,15 @@
                         <li role="presentation" ng-class="headerCtrl.valService.validationContext.newGrantDetailsForm || !headerCtrl.valService.validationContext.persistTabErrors ? '' : 'tab-title-error'">
                             <a role="tab" ng-class="headerCtrl.currentState.includes('Details') ? 'tab-title-active': ''">2. GRANT DETAILS</a>
                         </li>
-                        <li role="presentation" ng-if="headerCtrl.grantService.grant.isHybridModel && headerCtrl.grantService.grant.performanceAwardType === 'Hybrid'" 
+                        <li role="presentation" ng-if="headerCtrl.grantService.grant.isHybridModel" 
                                  ng-class="headerCtrl.valService.validationContext.performanceCyclesForm || !headerCtrl.valService.validationContext.persistTabErrors ? '' : 'tab-title-erro'">
                             <a role="tab" ng-class="headerCtrl.currentState.includes('PerformanceCycles') ? 'tab-title-active': ''">3. PERFORMANCE CYCLES</a>
                         </li>
-                        <li role="presentation" ng-if="headerCtrl.grantService.grant.isHybridModel && headerCtrl.grantService.grant.performanceAwardType === 'Hybrid'"
+                        <li role="presentation" ng-if="headerCtrl.grantService.grant.isHybridModel"
                             ng-class="headerCtrl.valService.validationContext.grantConfirmationForm || !headerCtrl.valService.validationContext.persistTabErrors ? '' : 'tab-title-erro'">
                             <a role="tab" ng-class="headerCtrl.currentState.includes('Confirm') ? 'tab-title-active': ''">4. CONFIRM GRANTS</a>
                         </li>
-                        <li role="presentation" ng-if="!(headerCtrl.grantService.grant.isHybridModel && headerCtrl.grantService.grant.performanceAwardType === 'Hybrid')"
+                        <li role="presentation" ng-if="!headerCtrl.grantService.grant.isHybridModel"
                             ng-class="headerCtrl.valService.validationContext.grantConfirmationForm || !headerCtrl.valService.validationContext.persistTabErrors ? '' : 'tab-title-erro'">
                             <a role="tab" ng-class="headerCtrl.currentState.includes('Confirm') ? 'tab-title-active': ''">3. CONFIRM GRANTS</a>
                         </li>
