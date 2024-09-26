@@ -23,10 +23,12 @@ namespace EM.LogiServices.Group.Services
         private const string LOGI_REMOVE_MEMBER_FROM_ALL_GROUP_SUCCESS = "Member deleted successfully from all the given groups";
         private const string LOGI_GROUP_ADD_GROUP_MEMBERS_SUCCESS = "Group Members added successfully";
         private readonly ILogiAPICallHelper _logiAPICallHelper;
+        private readonly ILogiAPIUserSessionManagement _logiAPIUserSessionManagement;
 
-        public LogiApiGroupService(ILogiAPICallHelper logiAPICallHelper)
+        public LogiApiGroupService(ILogiAPICallHelper logiAPICallHelper, ILogiAPIUserSessionManagement logiAPIUserSessionManagement)
         {
             this._logiAPICallHelper = logiAPICallHelper;
+            this._logiAPIUserSessionManagement = logiAPIUserSessionManagement;
         }
 
         public async Task<LogiAPIResponseDTO<LogiGroupDataPostDTO>> CreateGroup(LogiGroupDataPostDTO groupData)
@@ -163,14 +165,9 @@ namespace EM.LogiServices.Group.Services
 
         private async Task<Dictionary<string, IEnumerable<string>>> GenerateHeader()
         {
-            var adminCreds = _logiAPICallHelper.GetLogiAdminCreds();
-            if (!string.IsNullOrWhiteSpace(adminCreds.userName) && !string.IsNullOrWhiteSpace(adminCreds.password))
-            {
-                var token = await _logiAPICallHelper.GetAdminLoginToken(adminCreds.userName, adminCreds.password);
-                var headers = _logiAPICallHelper.GetAuthHeader(token);
-                return headers;
-            }
-            return null;
+            var token = await _logiAPIUserSessionManagement.GetAdminSessionIdAsync();
+            var headers = _logiAPICallHelper.GetAuthHeader(token);
+            return headers;
         }
 
     }

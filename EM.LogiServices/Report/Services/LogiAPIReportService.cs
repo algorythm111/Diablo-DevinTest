@@ -13,10 +13,12 @@ namespace EM.LogiServices.Report.Services
         private const string LOGI_FILE_PRIVILEGES_ROUTE = LOGI_FILE_ROUTE + "Privileges/";
         private const string LOGI_PRIVILEGE_ROUTE = "Privilege/ObjectPrivileges/";
         private readonly ILogiAPICallHelper _logiAPICallHelper;
+        private readonly ILogiAPIUserSessionManagement _logiAPIUserSessionManagement;
 
-        public LogiApiReportService(ILogiAPICallHelper logiAPICallHelper)
+        public LogiApiReportService(ILogiAPICallHelper logiAPICallHelper, ILogiAPIUserSessionManagement logiAPIUserSessionManagement)
         {
             _logiAPICallHelper = logiAPICallHelper;
+            _logiAPIUserSessionManagement = logiAPIUserSessionManagement;
         }
 
         /// <summary>
@@ -57,8 +59,7 @@ namespace EM.LogiServices.Report.Services
         }
         private async Task<Dictionary<string, IEnumerable<string>>> GetAdminHeader()
         {
-            var (userName, password) = _logiAPICallHelper.GetLogiAdminCreds();
-            var token = await _logiAPICallHelper.GetAdminLoginToken(userName, password);
+            var token = await _logiAPIUserSessionManagement.GetAdminSessionIdAsync();
             var headers = _logiAPICallHelper.GetAuthHeader(token);
             return headers;
         }

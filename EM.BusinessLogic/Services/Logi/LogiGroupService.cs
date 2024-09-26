@@ -33,11 +33,6 @@ namespace EM.BusinessLogic.Services.Logi
             _logiGroupRepo = logiGroupRepo;
         }
 
-        public Task<LogiAPIResponseDTO> AddGroupMembers(string GroupId, LogiModifyGroupOptionsDTO addOptions)
-        {
-            throw new System.NotImplementedException();
-        }
-
         public async Task<LogiAPIResponseDTO<LogiGroupDataPostDTO>> CreatGroup(LogiGroupDataPostDTO data)
         {
             return await this._logiGroupService.CreateGroup(data);

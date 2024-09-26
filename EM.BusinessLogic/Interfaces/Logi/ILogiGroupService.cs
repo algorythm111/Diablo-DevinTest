@@ -11,8 +11,6 @@ namespace EM.BusinessLogic.Interfaces.Logi
     {
         Task<LogiAPIResponseDTO<LogiGroupDataPostDTO>> CreatGroup(LogiGroupDataPostDTO data);
 
-        Task<LogiAPIResponseDTO> AddGroupMembers(string GroupId, LogiModifyGroupOptionsDTO addOptions);
-
         Task<LogiAPIResponseDTO<string>> RemoveGroupMember(string groupId, LogiModifyGroupOptionsDTO deleteOptions);
 
         Task<LogiAPIResponseDTO<HttpResponseMessage>> DeleteGroup(string groupId);

@@ -103,6 +103,8 @@ namespace EM.BusinessLogic.Users
 
         public List<string> AccessiblePaths { get; set; }
 
+        public string LogiSessionId { get; set; } = null;
+
         [Transaction]
         public override string ToString()
         {
@@ -113,6 +115,8 @@ namespace EM.BusinessLogic.Users
             sb.Append($"CompanyID={(AdvisorCompanyId > 0 ? AdvisorCompanyId : CompanyID)},");
             sb.Append("RoleID=" + RoleID + ",");
             sb.Append("IPAddress=" + IPAddress);
+            sb.Append("LogiSessionId=" + LogiSessionId);
+
             return sb.ToString();
         }
     }
