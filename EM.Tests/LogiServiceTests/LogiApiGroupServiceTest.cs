@@ -497,7 +497,7 @@ namespace EM.Tests.LogiServiceTests
                     IsSuccess = true,
                     Result = new List<LogiGroupDataDto> {  }
                 });
-            var svc = CreateServiceInstance(_logiAPICallHelper);
+            var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
 
             // Act 
             var result = await svc.GetAllGroups();

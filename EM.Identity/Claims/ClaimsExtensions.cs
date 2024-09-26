@@ -99,7 +99,7 @@ namespace EM.Identity.Claims
                     {
                         if (identity.HasClaim(x => x.Type == CustomClaimTypes.LogiSessionId))
                             identity.RemoveClaim(identity.Claims.FirstOrDefault(x => x.Type == CustomClaimTypes.LogiSessionId));
-                        identity.AddClaim(new Claim(CustomClaimTypes.LogiSessionId, sessionUser.LOGISESSIONID.ToString()));
+                        identity.AddClaim(new Claim(CustomClaimTypes.LogiSessionId, sessionUser.LOGISESSIONID == Guid.Empty ? "" : sessionUser.LOGISESSIONID.ToString()));
                     }
                 }
             }
