@@ -35,6 +35,7 @@ namespace EM.Tests.LogiServiceTests
         {
             AutomapperFixture.Initialize();
             _logiAPICallHelper = Substitute.For<ILogiAPICallHelper>();
+            _logiAPIUserSessionManagement = Substitute.For<ILogiAPIUserSessionManagement>();
             _projects = Substitute.For<List<LogiProjectDataDto>>();
             _userDetail = new LogiUserDetailDTO
             {
@@ -178,6 +179,7 @@ namespace EM.Tests.LogiServiceTests
         {
             //Arrange
             var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
+            _logiAPIUserSessionManagement.GetAdminSessionIdAsync().Returns(_sessionId);
             _logiAPICallHelper.GetAsync<List<LogiProjectDataDto>>(Arg.Any<string>(), Arg.Any<Dictionary<string, IEnumerable<string>>>())
                .Returns(new LogiAPIResponseDTO<List<LogiProjectDataDto>>
                {
@@ -199,6 +201,7 @@ namespace EM.Tests.LogiServiceTests
         {
             //Arrange
             var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
+            _logiAPIUserSessionManagement.GetAdminSessionIdAsync().Returns(_sessionId);
             _logiAPICallHelper.PostAsync<LogiWriteUserDataOptionsDto, bool>(
                 Arg.Any<LogiWriteUserDataOptionsDto>(), Arg.Any<string>(),
                 Arg.Any<Dictionary<string, IEnumerable<string>>>())

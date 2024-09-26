@@ -1,5 +1,7 @@
 ﻿using EM.DTO.GlobalCacheContracts;
 using EM.DTO.Logi;
+using EM.DTO.Users;
+using EM.Identity;
 using EM.LogiServices.Common;
 using EM.Tests.Fixtures;
 using Microsoft.Extensions.Caching.Memory;
@@ -8,6 +10,7 @@ using NSubstitute;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using System.Xml.Linq;
 using Xunit;
 
 namespace EM.Tests.LogiAPIControllerTests
@@ -23,19 +26,21 @@ namespace EM.Tests.LogiAPIControllerTests
         private const string KEEPALIVE_ROUTE = "Session/KeepAlive/";
         private const string GETSESSION_ROUTE = "Session/GetSession/";
         private const string DELETESESSION_ROUTE = "Session/Current/";
+        private const string ADMINTOKEN = "ADMIN_TOKEN";
 
         public LogiAPIUserSessionManagementTests()
         {
             AutomapperFixture.Initialize();
             _logiAPICallHelper = Substitute.For<ILogiAPICallHelper>();
+            _emsGlobalCache = Substitute.For<IEMSGlobalCache>();
             token = Guid.NewGuid().ToString();
             headers = new Dictionary<string, IEnumerable<string>>();
             headers[LogiConstants.AUTHORIZATION] = new string[] { $"{LogiConstants.BEARER} {token}" };
         }
 
-        private static LogiAPIUserSessionManagement CreateLogiUserSessionManagementInstance(IEMSGlobalCache _emsGlobalCache, ILogiAPICallHelper logiAPICallHelper, string keyValue)
+        private static LogiAPIUserSessionManagement CreateLogiUserSessionManagementInstance(IEMSGlobalCache emsGlobalCache, ILogiAPICallHelper logiAPICallHelper, string keyValue)
         {
-            var instance = new LogiAPIUserSessionManagement(_emsGlobalCache, logiAPICallHelper);
+            var instance = new LogiAPIUserSessionManagement(emsGlobalCache, logiAPICallHelper);
             instance.SetKey = keyValue;
             return instance;
         }
@@ -89,7 +94,19 @@ namespace EM.Tests.LogiAPIControllerTests
         public async Task GetAdminSessionTokenAsync_Case1Test()
         {
             //Arrange
+            _emsGlobalCache.GetCacheValue<string>(ADMINTOKEN).Returns("");
+            _emsGlobalCache.IsCacheExistsInDB(ADMINTOKEN).Returns(new EMSGlobalCacheDTO());
             _logiAPICallHelper.GetAdminLoginToken().Returns(token); 
+            _logiAPICallHelper.GetAuthHeader(token).Returns(headers);
+            _logiAPICallHelper.PostAsync<LogiGetSessionOptionsDTO, LogiSessionDataDTO>(Arg.Any<LogiGetSessionOptionsDTO>(), GETSESSION_ROUTE, headers)
+                .Returns(new LogiAPIResponseDTO<LogiSessionDataDTO>()
+                {
+                    IsSuccess = true,
+                    Result = new LogiSessionDataDTO()
+                    {
+                        ValidUntil = DateTime.UtcNow.AddMinutes(59),
+                    }
+                });
             var memoryCache = new MemoryCache(new MemoryCacheOptions());
             var _logiUserManagementInstance = CreateLogiUserSessionManagementInstance(_emsGlobalCache, _logiAPICallHelper, _key);
 
@@ -111,6 +128,7 @@ namespace EM.Tests.LogiAPIControllerTests
 
             var cipherText  =SymmetricKeyEncryptDecrypt.EncryptString(_key,token);
             memoryCache.Set<string>("ADMIN_TOKEN", cipherText);
+            _emsGlobalCache.GetCacheValue<string>(ADMINTOKEN).Returns(cipherText);
             var _logiUserManagementInstance = CreateLogiUserSessionManagementInstance(_emsGlobalCache, _logiAPICallHelper, _key);
 
             //Act
