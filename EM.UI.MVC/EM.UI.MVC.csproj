@@ -498,6 +498,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.svc.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.setup.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.list.ctrl.ts" />
+    <Content Include="Scripts\Logi\LogiManaged-JSOverride.js" />
     <Content Include="Views\Angular\Index.cshtml" />
     <Content Include="Views\Angular\_Layout.cshtml" />
     <TypeScriptCompile Include="Areas\Reports\Angular\GenerateReport\reports.ctrl.generate.ts" />
