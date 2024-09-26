@@ -33,6 +33,8 @@
 
         );
         getEmbedManagerPromise.then((embedManager) => {
+            // Adding the below line to refresh the embed manager everytime we are into create report page to ensure we get the correct list of datasources.
+            embedManager.refresh();
             embedManager.createComponent("dashboard", {}).then(component => {
                 // Select the HTML element where the component will be rendered
                 const htmlElement = document.getElementById('CustomizeBIReport');
