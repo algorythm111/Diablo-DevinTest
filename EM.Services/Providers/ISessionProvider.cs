@@ -1,4 +1,7 @@
-﻿using EM.BusinessLogic.Users;
+﻿using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Users;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace EM.Services.Providers
 {
@@ -12,5 +15,13 @@ namespace EM.Services.Providers
         /// </summary>
         /// <param name="sessionValues"></param>
         void SetSession(SessionValues sessionValues);
+
+        /// <summary>
+        /// Update any specific set of session values to DB
+        /// </summary>
+        /// <param name="attributes"></param>
+        /// <param name="sessionId"></param>
+        /// <returns></returns>
+        Task<ISaveResult> UpdateDbSessionAttributes(IList<KeyValuePair<string, object>> attributes, int sessionId);
     }
 }

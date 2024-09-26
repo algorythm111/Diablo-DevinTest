@@ -606,6 +606,7 @@
     <Compile Include="RepositoryTests\BatchJobStatusRepositoryTests.cs" />
     <Compile Include="RepositoryTests\CompanyPlanRuleRepositoryTests.cs" />
     <Compile Include="RepositoryTests\DocumentManagementRepositoryTests.cs" />
+    <Compile Include="RepositoryTests\EMSAppGlobalCacheRepositoryTests.cs" />
     <Compile Include="RepositoryTests\EquityHolderAttributeMappingRepositoryTest.cs" />
     <Compile Include="RepositoryTests\EquityHolderAttributeRepositoryTest.cs" />
     <Compile Include="RepositoryTests\ESPPTransactionsMoneyAmountRepositoryUnitTests.cs" />

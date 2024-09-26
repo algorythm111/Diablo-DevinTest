@@ -18,6 +18,7 @@ namespace EM.Tests.LogiServiceTests
     public class LogiAPIAccountServiceTest : BaseTest
     {
         private readonly ILogiAPICallHelper _logiAPICallHelper;
+        private readonly ILogiAPIUserSessionManagement _logiAPIUserSessionManagement;
         private readonly LogiUserDetailDTO _userDetail;
         private readonly LogiCustomAttributeDTO _customAttribute;
         private readonly CustomAttributeData _customAttributeData;
@@ -34,6 +35,7 @@ namespace EM.Tests.LogiServiceTests
         {
             AutomapperFixture.Initialize();
             _logiAPICallHelper = Substitute.For<ILogiAPICallHelper>();
+            _logiAPIUserSessionManagement = Substitute.For<ILogiAPIUserSessionManagement>();
             _projects = Substitute.For<List<LogiProjectDataDto>>();
             _userDetail = new LogiUserDetailDTO
             {
@@ -88,7 +90,7 @@ namespace EM.Tests.LogiServiceTests
         [Fact]
         public async Task CreateAccountSuccess()
         {
-            var svc = CreateServiceInstance(_logiAPICallHelper);
+            var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
 
             _logiAPICallHelper.GetAuthHeader(_sessionId).Returns(_headers);
             _logiAPICallHelper.GetAsync<List<LogiCustomAttributeDTO>>(LogiConstants.LOGI_CUSTOM_ATTRIBUTE_ROUTE, _headers)
@@ -119,7 +121,7 @@ namespace EM.Tests.LogiServiceTests
         [Fact]
         public async Task GetAccountByNameSuccess()
         {
-            var svc = CreateServiceInstance(_logiAPICallHelper);
+            var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
             _logiAPICallHelper.GetAuthHeader(_sessionId).Returns(_headers);
             _logiAPICallHelper.GetAppBaseUrl().Returns(_url);
             _logiAPICallHelper.PostAsync<string, LogiAccountDataDTO>(
@@ -157,7 +159,7 @@ namespace EM.Tests.LogiServiceTests
                     }
                 }
             };
-            var svc = CreateServiceInstance(_logiAPICallHelper);
+            var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
             _logiAPICallHelper.GetAuthHeader(_sessionId).Returns(_headers);
             _logiAPICallHelper.GetAsync<string>(Arg.Any<string>(), _headers).Returns(new LogiAPIResponseDTO<string> { IsSuccess = true, Result = _sessionId });
             _logiAPICallHelper.GetAsync<ComposerByName>(Arg.Any<string>(), Arg.Any<Dictionary<string, IEnumerable<string>>>(), LogiServiceTypeEnum.Composer).Returns(new LogiAPIResponseDTO<ComposerByName> { IsSuccess = true, Result = customAttribute });
@@ -176,7 +178,8 @@ namespace EM.Tests.LogiServiceTests
         public async Task GetAllProjectsSuccess()
         {
             //Arrange
-            var svc = CreateServiceInstance(_logiAPICallHelper);
+            var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
+            _logiAPIUserSessionManagement.GetAdminSessionIdAsync().Returns(_sessionId);
             _logiAPICallHelper.GetAsync<List<LogiProjectDataDto>>(Arg.Any<string>(), Arg.Any<Dictionary<string, IEnumerable<string>>>())
                .Returns(new LogiAPIResponseDTO<List<LogiProjectDataDto>>
                {
@@ -197,7 +200,8 @@ namespace EM.Tests.LogiServiceTests
         public async Task SetDefaultProjectToUserSuccess()
         {
             //Arrange
-            var svc = CreateServiceInstance(_logiAPICallHelper);
+            var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
+            _logiAPIUserSessionManagement.GetAdminSessionIdAsync().Returns(_sessionId);
             _logiAPICallHelper.PostAsync<LogiWriteUserDataOptionsDto, bool>(
                 Arg.Any<LogiWriteUserDataOptionsDto>(), Arg.Any<string>(),
                 Arg.Any<Dictionary<string, IEnumerable<string>>>())
@@ -215,9 +219,9 @@ namespace EM.Tests.LogiServiceTests
             Assert.True(result.IsSuccess);
         }
 
-        private static LogiApiAccountService CreateServiceInstance(ILogiAPICallHelper logiAPICallHelper)
+        private static LogiApiAccountService CreateServiceInstance(ILogiAPICallHelper logiAPICallHelper, ILogiAPIUserSessionManagement logiAPIUserSessionManagement)
         {
-            return new LogiApiAccountService(logiAPICallHelper);
+            return new LogiApiAccountService(logiAPICallHelper, logiAPIUserSessionManagement);
         }
     }
 }

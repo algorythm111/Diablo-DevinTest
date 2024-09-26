@@ -33,6 +33,7 @@ using EM.BusinessLogic.Merge;
 using EM.BusinessLogic.Services;
 using EM.BusinessLogic.Services.Interfaces;
 using EM.BusinessLogic.Services.Logi;
+using EM.DTO.GlobalCacheContracts;
 using EM.Entities;
 using EM.Entities.BackgroundJobs;
 using EM.Entities.DataAccess;
@@ -243,7 +244,10 @@ namespace EM.Services
 
             //session providers
             collection.AddScoped<ISessionProvider, SessionProvider>();
+            collection.AddScoped<IEMSAppGlobalCacheRepository, EMSAppGlobalCacheRepository>();
 
+            // EMS Global Cache Service Provider
+            collection.AddScoped<IEMSGlobalCache, EMSGlobalCacheProvider>();
             // database mappings
             collection.AddScoped<IEquityHolderAttributeMappingRepository, EquityHolderAttributeMappingRepository>();
             collection.AddScoped<IEquityHolderAttributeRepository, EquityHolderAttributeRepository>();

@@ -1222,7 +1222,7 @@ namespace EM.Entities.Repositories
                 {
                     predicate = predicate.And(x => x.EMS_CONNECTOR_FILE.TRANSFERTYPECODE == transferTypeCode);
                 }
-                var entities = context.EMS_CONNECTOR_COMPANY_FILES.AsExpandable().Where(predicate).ToList();
+                var entities = context.EMS_CONNECTOR_COMPANY_FILES.AsExpandable().Where(predicate);
 
                 foreach (var entity in entities)
                 {
@@ -1258,8 +1258,9 @@ namespace EM.Entities.Repositories
             try
             {
                 var entities = context.EMS_CONNECTOR_COMPANY_FILES.Where(x =>
-                    x.COMPANYID == companyId &&
-                    x.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID == connectorId);
+                    x.COMPANYID == companyId 
+                    && x.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID == connectorId
+                    && x.EMS_CONNECTOR_FILE.ISTRANSFERMODECONFIGURABLE == "Y");
 
                 foreach (var entity in entities)
                 {

@@ -10,6 +10,7 @@ namespace EM.Entities.Users.Configurations
                 Property(e => e.SESSIONID)
                 .HasPrecision(38, 0);
 
+                Property(e => e.LOGISESSIONID);
             
                 Property(e => e.SUID)
                 .IsUnicode(false);
