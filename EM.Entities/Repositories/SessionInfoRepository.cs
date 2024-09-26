@@ -15,6 +15,7 @@ namespace EM.Entities.Repositories
     public class SessionInfoRepository : BaseRepository, ISessionInfoRepository
     {
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<SessionInfoRepository>();
+
         public SessionInfoRepository(IOracleContext dbContext) : base(dbContext)
         {
         }
@@ -25,7 +26,7 @@ namespace EM.Entities.Repositories
             context.SetSession(sessionValues.SessionID, sessionValues.CompanyID, sessionValues.UserID, sessionValues.RoleID, sessionValues.IPAddress);
         }
 
-        public async Task<ISaveResult> UpdateDbSessionAttributes(IList<KeyValuePair<string, object>> attributes, int sessionId)
+        public async Task<ISaveResult> UpdateDbEMSessionObjectAttributes(IList<KeyValuePair<string, object>> attributes, int sessionId)
         {
             var result = new SaveResult();
             try
@@ -36,10 +37,19 @@ namespace EM.Entities.Repositories
                     var updateItems = new List<string>();
                     foreach (var attr in attributes)
                     {
-                        Guid guid = Guid.Parse(attr.Value.ToString());
-                        // Convert GUID to byte array
-                        byte[] guidBytes = guid.ToByteArray();
-                        parameters.Add(new OracleParameter(attr.Key, guidBytes));
+                        if (attr.Key == "LogiSessionId")
+                        {
+
+                            Guid guid = Guid.Parse(attr.Value.ToString());
+                            // Convert GUID to byte array
+                            byte[] guidBytes = guid.ToByteArray();
+                            parameters.Add(new OracleParameter(attr.Key, guidBytes));
+                        }
+                        else
+                        {
+                            parameters.Add(new OracleParameter(attr.Key, attr.Value));
+                        }
+
                         updateItems.Add($"{attr.Key} = :{attr.Key}");
                     }
                     parameters.Add(new OracleParameter("SESSIONID", OracleDbType.Int64, sessionId, ParameterDirection.Input));

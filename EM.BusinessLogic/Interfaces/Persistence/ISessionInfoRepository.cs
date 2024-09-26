@@ -9,6 +9,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
     {
         void SetSession(SessionValues sessionValues);
 
-        Task<ISaveResult> UpdateDbSessionAttributes(IList<KeyValuePair<string, object>> attributes, int sessionId);
+        Task<ISaveResult> UpdateDbEMSessionObjectAttributes(IList<KeyValuePair<string, object>> attributes, int sessionId);
     }
 }

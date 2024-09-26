@@ -45,7 +45,7 @@ namespace EM.Services.Providers
         /// <returns></returns>
         public async Task<ISaveResult> UpdateDbSessionAttributes(IList<KeyValuePair<string, object>> attributes, int sessionId)
         {
-            return await _sessionInfoRepository.UpdateDbSessionAttributes(attributes, sessionId);
+            return await _sessionInfoRepository.UpdateDbEMSessionObjectAttributes(attributes, sessionId);
         }
     }
 }
