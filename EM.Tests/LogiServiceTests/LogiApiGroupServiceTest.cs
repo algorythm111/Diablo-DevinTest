@@ -9,6 +9,7 @@ using EM.LogiServices.Group.Services;
 using Xunit;
 using EM.Tests.Fixtures;
 using System.Net.Http;
+using System.Linq;
 
 namespace EM.Tests.LogiServiceTests
 {
@@ -22,6 +23,7 @@ namespace EM.Tests.LogiServiceTests
         private const string LOGI_REMOVE_GROUPMEMBERS = "Group/RemoveMembers/";
         private const string LOGI_FETCH_GROUPMEMBERS = "Group/GetMembers/";
         private const string LOGI_REMOVE_MEMBER_FROM_GROUPS = "Group/RemoveMemberFromGroups/";
+        private const string LOGI_GET_GROUP_FROM_GROUP_NAME = "Group/Query/";
         private const string Name = "Test";
         private (string, string) AdminCreds = ("test", "pwd");
         private const string Id = "a63d43b6-efc2-40c0-bb18-4d443ca8560e";
@@ -479,6 +481,30 @@ namespace EM.Tests.LogiServiceTests
             Assert.NotNull(result.Result);
             Assert.True(!result.IsSuccess);
             Assert.NotEqual(expectedResult, result.Result);
+        }
+
+        [Fact]
+        public async Task GetGroupByGroupNameSuccess()
+        {
+            // Arrange
+            SetupCommonMocks();
+
+            _logiAPICallHelper.PostAsync<LogiGetGroupsOptionsDto, List<LogiGroupDataDto>>(
+                Arg.Any<LogiGetGroupsOptionsDto>(),
+                LOGI_GET_GROUP_FROM_GROUP_NAME,
+                Arg.Any<Dictionary<string, IEnumerable<string>>>()).Returns(new LogiAPIResponseDTO<List<LogiGroupDataDto>>
+                {
+                    IsSuccess = true,
+                    Result = new List<LogiGroupDataDto> {  }
+                });
+            var svc = CreateServiceInstance(_logiAPICallHelper);
+
+            // Act 
+            var result = await svc.GetAllGroups();
+
+            // Assert
+            Assert.NotNull(result.Result);
+            Assert.True(result.IsSuccess);            
         }
     }
 }

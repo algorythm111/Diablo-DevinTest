@@ -224,6 +224,11 @@ namespace EM.Tests.LogiSymphonyServiceTest
             _logiGroupRepo.SaveLogiGroupsAsync(Arg.Any<IEnumerable<LogiGroupDbOperation>>(), Arg.Any<int>())
                 .Returns(new SaveResult());
 
+            _logiApiGroupService.GetAllGroups().Returns(new LogiAPIResponseDTO<List<LogiGroupDataDto>>
+            {
+                IsSuccess = false
+            });
+
             // Act
             var subjectUnderTest = CreateSubjectUnderTest(_logiApiGroupService, _logiGroupRepo);
             var result = await subjectUnderTest.SyncRoleToGroupAsync(USER_ID);
