@@ -18,7 +18,6 @@ namespace EM.LogiServices.Common
         private const string ADMINTOKEN = "ADMIN_TOKEN";
         private readonly IEMSGlobalCache eMSGlobalCache;
         private readonly ILogiAPICallHelper _logiAPICallHelper;
-        private readonly TimeSpan _timeout = new TimeSpan(0, 50, 0);
         private string _key = "EF629118A2DE549FB390680E26D85AFA";
         private const string ISVALIDSESSION_ROUTE = "Session/IsValid/";
         private const string KEEPALIVE_ROUTE = "Session/KeepAlive/";
@@ -64,9 +63,11 @@ namespace EM.LogiServices.Common
             else // If value not in case than first check in Db
             {
                 var dbCacheItem = this.eMSGlobalCache.IsCacheExistsInDB(ADMINTOKEN);
-                if (dbCacheItem != null && !string.IsNullOrWhiteSpace(dbCacheItem.CacheValue) && DateTime.Compare(dbCacheItem.CacheExpiry.ToUniversalTime(), DateTime.UtcNow) < 0)
+                //DateTime expiry of the cache fetch from DB is in UTC hence, comaring it to UTC without converting to universal time
+                //DateTime.Compare(date1,date2) > 0 when date1 is later than date2. 
+                if (dbCacheItem != null && !string.IsNullOrWhiteSpace(dbCacheItem.CacheValue) && DateTime.Compare(dbCacheItem.CacheExpiry, DateTime.UtcNow) > 0)
                 {   
-                    var timeSpan = (dbCacheItem.CacheExpiry.ToUniversalTime() - DateTime.UtcNow).TotalMinutes;
+                     var timeSpan = (dbCacheItem.CacheExpiry - DateTime.UtcNow).TotalMinutes;
                     var cacheEntryOptions = new MemoryCacheEntryOptions().SetAbsoluteExpiration(TimeSpan.FromMinutes(timeSpan)).RegisterPostEvictionCallback(this.PostEvictionCallback);
                     this.eMSGlobalCache.SetItemToCacheOnly<string>(ADMINTOKEN, token, cacheEntryOptions);
                 }
