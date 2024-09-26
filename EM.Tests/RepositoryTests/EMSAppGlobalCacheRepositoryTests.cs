@@ -76,7 +76,7 @@ namespace EM.Tests.RepositoryTests
 
 
             var sut = CreateSubjectUnderTest(_dbContextMock, _memoryCache);
-            var response = sut.GetGlobalCacheDetails();
+            var response = sut.GetGlobalCacheDetails("TestKey1");
 
             //Assert
             Assert.NotNull(response);

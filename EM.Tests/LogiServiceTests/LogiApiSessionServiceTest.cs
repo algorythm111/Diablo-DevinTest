@@ -6,6 +6,8 @@ using NSubstitute;
 using EM.DTO.Logi;
 using EM.LogiServices.Account.Services;
 using EM.LogiServices.Common;
+using System.IO;
+using System.Web;
 
 namespace EM.Tests.LogiServiceTests
 {
@@ -22,6 +24,10 @@ namespace EM.Tests.LogiServiceTests
         {
             _logiAPICallHelper = Substitute.For<ILogiAPICallHelper>();
             _service = new LogiApiSessionService(_logiAPICallHelper);
+            HttpContext.Current = new HttpContext(
+            new HttpRequest("", "http://tempuri.org", ""),
+            new HttpResponse(new StringWriter())
+            );
         }
 
         [Fact]
