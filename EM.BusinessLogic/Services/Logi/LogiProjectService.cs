@@ -33,7 +33,6 @@ namespace EM.BusinessLogic.Services.Logi
             //Calling Logi /Project/{ProjectId} API to get Dashboard Root Folder guid.
             var projectDetails = await _logiApiProjectService.GetProjectDetails(data, sessionId);
 
-            //Task.WhenAll(projectDetails);
             LogiFileSystemEntriesOptionsDto fileSystemEntriesOption = null;
 
             if (projectDetails?.Result != null)
@@ -56,23 +55,23 @@ namespace EM.BusinessLogic.Services.Logi
 
         private LogiFileSystemEntriesOptionsDto BuildFileSystemEntriesOptionDataFromProjectData(LogiProjectDataDto data)
         {
-            FileSystemQueryFilterRuleData fileSystemQueryFilterRuleData = new FileSystemQueryFilterRuleData() { 
-                Fields = "ObjectType", Operator = "Equals", Options = "None", Value = "Dashboard" 
+            FileSystemQueryFilterRuleData dashboardSearchFilter = new FileSystemQueryFilterRuleData() { 
+                Field = "ObjectType", Operator = "Equals", Options = "None", Value = "Dashboard" 
             };
 
-            IList<FileSystemQueryFilterRuleData> fileSystemQueryFilterRuleDatas = new List<FileSystemQueryFilterRuleData>();
-            fileSystemQueryFilterRuleDatas.Add(fileSystemQueryFilterRuleData);
+            IList<FileSystemQueryFilterRuleData> filters = new List<FileSystemQueryFilterRuleData>();
+            filters.Add(dashboardSearchFilter);
 
             Guid[] queryRootIds = new Guid[] { data.DashboardsRootFolder.Id };
 
             QueryFileSystemEntriesOptions queryFileSystemEntriesOptions = new QueryFileSystemEntriesOptions
             {
                 QueryRootIds = queryRootIds,
-                Filter = fileSystemQueryFilterRuleDatas,
+                Filter = filters,
                 QueryOptions = "RecursiveQuery"
             };
 
-            return new LogiFileSystemEntriesOptionsDto(null, null, queryFileSystemEntriesOptions);
+            return new LogiFileSystemEntriesOptionsDto(queryFileSystemEntriesOptions);
         }
 
         private List<LogiReport> BuildLogiReportFromManagedFileData(LogiFileDataDto[] data)
