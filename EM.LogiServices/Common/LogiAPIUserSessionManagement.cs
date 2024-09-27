@@ -57,13 +57,13 @@ namespace EM.LogiServices.Common
             string token = null;
             string freshToken = null;
             var cacheValue = this.eMSGlobalCache.GetCacheValue<string>(ADMINTOKEN);
-            var dbCacheItem = this.eMSGlobalCache.IsCacheExistsInDB(ADMINTOKEN);
             if (!string.IsNullOrWhiteSpace(cacheValue))
             {
                 token = SymmetricKeyEncryptDecrypt.DecryptString(_key, cacheValue);
             }
             else // If value not in case than first check in Db
             {
+                var dbCacheItem = this.eMSGlobalCache.IsCacheExistsInDB(ADMINTOKEN);
                 //DateTime expiry of the cache fetch from DB is in UTC hence, comaring it to UTC without converting to universal time
                 //DateTime.Compare(date1,date2) > 0 when date1 is later than date2. 
                 if (dbCacheItem != null && !string.IsNullOrWhiteSpace(dbCacheItem.CacheValue) && DateTime.Compare(dbCacheItem.CacheExpiry, DateTime.UtcNow) > 0)
@@ -75,7 +75,6 @@ namespace EM.LogiServices.Common
                 }
                 else // If the value dont exist both in Db and Cache than create a fresh token
                 {
-                    this.eMSGlobalCache.RemoveCacheItem(ADMINTOKEN);
                     freshToken = await GetFreshAdminTokenAndUpdateCache();
                 }
             }
@@ -87,7 +86,6 @@ namespace EM.LogiServices.Common
                 if (!isValid.Result)
                 {
                     //if invalid token, regenerating a new token
-                    this.eMSGlobalCache.RemoveCacheItem(ADMINTOKEN);
                     freshToken = await GetFreshAdminTokenAndUpdateCache();
                 }
                 else { return token; }
@@ -150,7 +148,6 @@ namespace EM.LogiServices.Common
             var key = cacheKey.ToString();
             if (key == ADMINTOKEN && evictionReason == EvictionReason.Expired)
             {
-                this.eMSGlobalCache.RemoveCacheItem(key);
                 this.GetFreshAdminTokenAndUpdateCache().GetAwaiter();
             }
         }
@@ -164,6 +161,7 @@ namespace EM.LogiServices.Common
                 var cipherText = SymmetricKeyEncryptDecrypt.EncryptString(_key, token);
                 var timeSpan = (sessionDetails.Result.ValidUntil.ToUniversalTime() - DateTime.UtcNow).TotalMinutes;
                 var cacheEntryOptions = new MemoryCacheEntryOptions().SetAbsoluteExpiration(TimeSpan.FromMinutes(timeSpan)).RegisterPostEvictionCallback(this.AdminTokenExpiryCallback);
+                this.eMSGlobalCache.RemoveCacheItem(ADMINTOKEN);
                 this.eMSGlobalCache.SetItemToDBAndCache<string>(ADMINTOKEN, cipherText, cacheEntryOptions);
             }
 

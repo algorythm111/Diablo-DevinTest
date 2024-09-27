@@ -47,18 +47,19 @@ namespace EM.LogiServices.Account.Services
         public async Task<LogiAPIResponseDTO<LogiLogOnResultDataDTO>> CreateUserSession(LogOnTokenRequest logOnToken)
         {
             var logiSessionIdExists = HttpContext.Current.Items.Contains("LogiSessionId") && HttpContext.Current.Items["LogiSessionId"] != null &&
-                !string.IsNullOrEmpty(HttpContext.Current.Items["LogiSessionId"].ToString());
+                !string.IsNullOrWhiteSpace(HttpContext.Current.Items["LogiSessionId"].ToString());
 
             if (logiSessionIdExists)
             {
-                var response = await _logiAPIUserSessionManagement.IsValidSessionAsync(HttpContext.Current.Items["LogiSessionId"].ToString());
+                var existingLogiSessionID = HttpContext.Current.Items["LogiSessionId"].ToString();
+                var response = await _logiAPIUserSessionManagement.IsValidSessionAsync(existingLogiSessionID);
                 if (response.Result)
                 {
                     return new LogiAPIResponseDTO<LogiLogOnResultDataDTO>()
                     {
                         Result = new LogiLogOnResultDataDTO()
                         {
-                            SessionId = HttpContext.Current.Items["LogiSessionId"].ToString()
+                            SessionId = existingLogiSessionID
                         },
                         IsSuccess = true
                     };
