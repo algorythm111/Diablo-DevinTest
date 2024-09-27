@@ -3,6 +3,7 @@ using EM.DTO.GlobalCacheContracts;
 using EM.DTO.Logi;
 using EM.DTO.Users;
 using Microsoft.Extensions.Caching.Memory;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Configuration;
@@ -54,11 +55,11 @@ namespace EM.LogiServices.Common
         public async Task<string> GetAdminSessionIdAsync()
         {
             string token = null;
+            string freshToken = null;
             var cacheValue = this.eMSGlobalCache.GetCacheValue<string>(ADMINTOKEN);
             if (!string.IsNullOrWhiteSpace(cacheValue))
             {
                 token = SymmetricKeyEncryptDecrypt.DecryptString(_key, cacheValue);
-                return token;
             }
             else // If value not in case than first check in Db
             {
@@ -67,16 +68,29 @@ namespace EM.LogiServices.Common
                 //DateTime.Compare(date1,date2) > 0 when date1 is later than date2. 
                 if (dbCacheItem != null && !string.IsNullOrWhiteSpace(dbCacheItem.CacheValue) && DateTime.Compare(dbCacheItem.CacheExpiry, DateTime.UtcNow) > 0)
                 {   
-                     var timeSpan = (dbCacheItem.CacheExpiry - DateTime.UtcNow).TotalMinutes;
-                    var cacheEntryOptions = new MemoryCacheEntryOptions().SetAbsoluteExpiration(TimeSpan.FromMinutes(timeSpan)).RegisterPostEvictionCallback(this.PostEvictionCallback);
+                    var timeSpan = (dbCacheItem.CacheExpiry - DateTime.UtcNow).TotalMinutes;
+                    var cacheEntryOptions = new MemoryCacheEntryOptions().SetAbsoluteExpiration(TimeSpan.FromMinutes(timeSpan)).RegisterPostEvictionCallback(this.AdminTokenExpiryCallback);
                     this.eMSGlobalCache.SetItemToCacheOnly<string>(ADMINTOKEN, token, cacheEntryOptions);
+                    token = SymmetricKeyEncryptDecrypt.DecryptString(_key, JsonConvert.DeserializeObject(dbCacheItem.CacheValue).ToString());
                 }
                 else // If the value dont exist both in Db and Cache than create a fresh token
                 {
-                    token = await GetFreshAdminTokenAndUpdateCache();
+                    freshToken = await GetFreshAdminTokenAndUpdateCache();
                 }
             }
-            return token;
+            if(string.IsNullOrWhiteSpace(freshToken))
+            {
+                //cross validating if the old token is valid even though it has not expired.
+                //This check is to avoid when same admin user logs in manually to LOGI app and makes the old token invalid.
+                var isValid = await IsValidSessionAsync(token);
+                if (!isValid.Result)
+                {
+                    //if invalid token, regenerating a new token
+                    freshToken = await GetFreshAdminTokenAndUpdateCache();
+                }
+                else { return token; }
+            }
+            return freshToken;
         }
 
 
@@ -129,12 +143,11 @@ namespace EM.LogiServices.Common
             return result;
         }
 
-        public void PostEvictionCallback(object cacheKey, object cacheValue, EvictionReason evictionReason, object state)
+        public void AdminTokenExpiryCallback(object cacheKey, object cacheValue, EvictionReason evictionReason, object state)
         {
             var key = cacheKey.ToString();
             if (key == ADMINTOKEN && evictionReason == EvictionReason.Expired)
             {
-                this.eMSGlobalCache.RemoveCacheItem(key);
                 this.GetFreshAdminTokenAndUpdateCache().GetAwaiter();
             }
         }
@@ -147,7 +160,8 @@ namespace EM.LogiServices.Common
             {
                 var cipherText = SymmetricKeyEncryptDecrypt.EncryptString(_key, token);
                 var timeSpan = (sessionDetails.Result.ValidUntil.ToUniversalTime() - DateTime.UtcNow).TotalMinutes;
-                var cacheEntryOptions = new MemoryCacheEntryOptions().SetAbsoluteExpiration(TimeSpan.FromMinutes(timeSpan)).RegisterPostEvictionCallback(this.PostEvictionCallback);
+                var cacheEntryOptions = new MemoryCacheEntryOptions().SetAbsoluteExpiration(TimeSpan.FromMinutes(timeSpan)).RegisterPostEvictionCallback(this.AdminTokenExpiryCallback);
+                this.eMSGlobalCache.RemoveCacheItem(ADMINTOKEN);
                 this.eMSGlobalCache.SetItemToDBAndCache<string>(ADMINTOKEN, cipherText, cacheEntryOptions);
             }
 

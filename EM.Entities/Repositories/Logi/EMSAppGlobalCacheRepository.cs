@@ -91,8 +91,11 @@ namespace EM.Entities.Repositories.Logi
                 var entity = newContext.EMS_GLOBAL_CACHE.FirstOrDefault(x => x.CACHEKEY == cachekey);
                 try
                 {
-                    newContext.EMS_GLOBAL_CACHE.Remove(entity);
-                    result.RecordsChanged += newContext.SaveChanges();
+                    if (entity != null)
+                    {
+                        newContext.EMS_GLOBAL_CACHE.Remove(entity);
+                        result.RecordsChanged += newContext.SaveChanges();
+                    }
                 }
                 catch (Exception ex)
                 {

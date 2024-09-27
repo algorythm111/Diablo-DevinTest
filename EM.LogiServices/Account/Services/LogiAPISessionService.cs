@@ -11,12 +11,14 @@ namespace EM.LogiServices.Account.Services
     public class LogiApiSessionService : ILogiApiSessionService
     {
         private readonly ILogiAPICallHelper _logiAPICallHelper;
+        private readonly ILogiAPIUserSessionManagement _logiAPIUserSessionManagement;
         private const string LOGI_GET_SESSIONTOKEN = "LogOn/GetSessionToken/";
         private const string LOGI_GET_DATADISCOVERYTOKEN = "Session/DataDiscoveryToken/";
 
-        public LogiApiSessionService(ILogiAPICallHelper logiAPICallHelper)
+        public LogiApiSessionService(ILogiAPICallHelper logiAPICallHelper, ILogiAPIUserSessionManagement logiAPIUserSessionManagement)
         {
             this._logiAPICallHelper = logiAPICallHelper;
+            _logiAPIUserSessionManagement = logiAPIUserSessionManagement;
         }
 
         /// <summary>
@@ -44,15 +46,24 @@ namespace EM.LogiServices.Account.Services
         /// <returns>LogiAPIResponseDTO<LogOnResultDataDto></returns>
         public async Task<LogiAPIResponseDTO<LogiLogOnResultDataDTO>> CreateUserSession(LogOnTokenRequest logOnToken)
         {
-            if (HttpContext.Current.Items.Contains("LogiSessionId") && HttpContext.Current.Items["LogiSessionId"] != null &&
-                !string.IsNullOrEmpty(HttpContext.Current.Items["LogiSessionId"].ToString()))
+            var logiSessionIdExists = HttpContext.Current.Items.Contains("LogiSessionId") && HttpContext.Current.Items["LogiSessionId"] != null &&
+                !string.IsNullOrWhiteSpace(HttpContext.Current.Items["LogiSessionId"].ToString());
+
+            if (logiSessionIdExists)
             {
-                return new LogiAPIResponseDTO<LogiLogOnResultDataDTO>() {   
-                    Result = new LogiLogOnResultDataDTO() { 
-                        SessionId = HttpContext.Current.Items["LogiSessionId"].ToString() 
-                    }, 
-                    IsSuccess = true 
-                };
+                var existingLogiSessionID = HttpContext.Current.Items["LogiSessionId"].ToString();
+                var response = await _logiAPIUserSessionManagement.IsValidSessionAsync(existingLogiSessionID);
+                if (response.Result)
+                {
+                    return new LogiAPIResponseDTO<LogiLogOnResultDataDTO>()
+                    {
+                        Result = new LogiLogOnResultDataDTO()
+                        {
+                            SessionId = existingLogiSessionID
+                        },
+                        IsSuccess = true
+                    };
+                }
             }
             var session = await _logiAPICallHelper.PostAsync<LogOnTokenRequest, LogiLogOnResultDataDTO>(logOnToken, LogiConstants.LOGI_LOG_ON_ROUTE);
             return session;
