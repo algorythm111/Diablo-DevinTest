@@ -8,7 +8,7 @@ namespace EM.DTO.Logi
     /// </summary>
     public class LogiFileSystemEntriesOptionsDto
     {
-        public LogiFileSystemEntriesOptionsDto(Guid[] entryIds, string getEntryOptions = null, QueryFileSystemEntriesOptions queryFileSystemEntriesOptions = null)
+        public LogiFileSystemEntriesOptionsDto(Guid[] entryIds = null, string getEntryOptions = null, QueryFileSystemEntriesOptions queryFileSystemEntriesOptions = null)
         {
             EntryIds = entryIds;
             GetEntryOptions = getEntryOptions;
@@ -24,10 +24,6 @@ namespace EM.DTO.Logi
     {
         public Guid? AccountId { get; set; }
         public IList<FileSystemQueryFilterRuleData> Filter { get; set; }
-        public Guid? ObjectPrivilegeId { get; set; }
-        public IList<FileSystemEntryOrderByData> OrderBy { get; set; }
-        public int PageNumber { get; set; }
-        public int PageSize { get; set; }
         public string QueryOptions { get; set; }
         public Guid[] QueryRootIds { get; set; }
     }

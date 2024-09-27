@@ -121,7 +121,7 @@ namespace EM.Entities.Repositories
             // We are hididng existing Run Reports & Report Builder when Logi reporting is enabled. We are also hiding Batch Reporting for now.
             if (IsLogiReportingEnabled)
             {
-                paths.RemoveAll(p => p == "REPORTS.RUNREPORTS" || p == "REPORTS.REPORTBUILDER" || p == "REPORTS.BATCHREPORTING");
+                paths.RemoveAll(p => p == "REPORTS.RUNREPORTS" || p == "REPORTS.REPORTBUILDER" || p == "REPORTS.BATCHREPORTING" || p == "REPORTS.AUDITLOGS");
             }
 
             if (!isPeriodEndCLoseEnabled)

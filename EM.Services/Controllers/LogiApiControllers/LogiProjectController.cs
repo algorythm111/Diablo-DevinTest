@@ -2,6 +2,7 @@
 using EM.DTO.Logi;
 using NewRelic.Api.Agent;
 using System;
+using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
 using System.Web.Http;
@@ -44,7 +45,7 @@ namespace EM.Services.Controllers.LogiApiControllers
             LogiProjectDTO projectRequest = new LogiProjectDTO(projectId);
             var result = await _logiProjectService.GetAllReportsFromManaged(projectRequest, resultSession.Result);
 
-            return Request.CreateResponse(result.StatusCode, result);
+            return Request.CreateResponse(result != null ? result.StatusCode : HttpStatusCode.BadRequest, result);
         }
     }
 }

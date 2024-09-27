@@ -23,25 +23,33 @@ namespace EM.BusinessLogic.Services.Logi
 
         public async Task<LogiAPIResponseDTO<string>> GetAllReportsFromManaged(LogiProjectDTO data, string sessionId)
         {
-            var reports = GetReportsListFromManaged(data, sessionId);
+            var reports = await GetReportsListFromManaged(data, sessionId);
 
             return null;
         }
 
-        private List<LogiReport> GetReportsListFromManaged(LogiProjectDTO data, string sessionId)
+        private async Task<List<LogiReport>> GetReportsListFromManaged(LogiProjectDTO data, string sessionId)
         {
             //Calling Logi /Project/{ProjectId} API to get Dashboard Root Folder guid.
-            var projectDetails = _logiApiProjectService.GetProjectDetails(data, sessionId);
+            var projectDetails = await _logiApiProjectService.GetProjectDetails(data, sessionId);
 
             //Task.WhenAll(projectDetails);
+            LogiFileSystemEntriesOptionsDto fileSystemEntriesOption = null;
 
-            //Building request for File Query API call
-            LogiFileSystemEntriesOptionsDto fileSystemEntriesOption = BuildFileSystemEntriesOptionDataFromProjectData(projectDetails?.Result?.Result);
+            if (projectDetails?.Result != null)
+            {
+                //Building request for File Query API call
+                fileSystemEntriesOption = BuildFileSystemEntriesOptionDataFromProjectData(projectDetails.Result);
+            }
             //Calling Logi /File/Query API to get list of Dashboards under Dashboard root folder.
-            var allReportFiles = _logiApiFileService.GetAllReportsFromManaged(fileSystemEntriesOption, sessionId);
+            var allReportFiles = await _logiApiFileService.GetAllReportsFromManaged(fileSystemEntriesOption, sessionId);
 
-            //Converting all report files to LogiReport.
-            List<LogiReport> logiReports = BuildLogiReportFromManagedFileData(allReportFiles?.Result?.Result);
+            List<LogiReport> logiReports = null;
+            if (allReportFiles?.Result != null)
+            {
+                //Converting all report files to LogiReport.
+                logiReports = BuildLogiReportFromManagedFileData(allReportFiles.Result);
+            }
 
             return logiReports;
         }
@@ -55,13 +63,16 @@ namespace EM.BusinessLogic.Services.Logi
             IList<FileSystemQueryFilterRuleData> fileSystemQueryFilterRuleDatas = new List<FileSystemQueryFilterRuleData>();
             fileSystemQueryFilterRuleDatas.Add(fileSystemQueryFilterRuleData);
 
+            Guid[] queryRootIds = new Guid[] { data.DashboardsRootFolder.Id };
+
             QueryFileSystemEntriesOptions queryFileSystemEntriesOptions = new QueryFileSystemEntriesOptions
             {
+                QueryRootIds = queryRootIds,
                 Filter = fileSystemQueryFilterRuleDatas,
                 QueryOptions = "RecursiveQuery"
             };
 
-            return new LogiFileSystemEntriesOptionsDto(new Guid[1] { data.DashboardsRootFolder.Id }, null, queryFileSystemEntriesOptions);
+            return new LogiFileSystemEntriesOptionsDto(null, null, queryFileSystemEntriesOptions);
         }
 
         private List<LogiReport> BuildLogiReportFromManagedFileData(LogiFileDataDto[] data)

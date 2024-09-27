@@ -114,15 +114,15 @@
                 //This code needs to be updated once NextGen documentation is ready for Quick Look.
             }
         }
-        // Data load
-        let dataPromise = vm.reportService.getAllLogiReports();
-        vm.datasourcePromise = dataPromise;
 
         //Getting Logi Symphony Session Info
         vm.reportService.getLogiLogonSession();
 
         //Getting Logi Symphony Session Info
         vm.reportService.getAllReportsFromManaged();
+        // Data load
+        let dataPromise = vm.reportService.getAllLogiReports();
+        vm.datasourcePromise = dataPromise;
     }
 
 })();

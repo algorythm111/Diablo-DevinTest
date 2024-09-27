@@ -9,7 +9,7 @@ namespace EM.LogiServices.Project.Services
 {
     public class LogiApiFileService : ILogiApiFileService
     {
-        private const string LOGI_QUERY_ROUTE = "/File/Query/";
+        private const string LOGI_QUERY_ROUTE = "File/Query/";
         private readonly ILogiAPICallHelper _logiAPICallHelper;
 
         public LogiApiFileService(ILogiAPICallHelper logiAPICallHelper)
@@ -17,16 +17,16 @@ namespace EM.LogiServices.Project.Services
             this._logiAPICallHelper = logiAPICallHelper;
         }
 
-        public Task<LogiAPIResponseDTO<LogiFileDataDto[]>> GetAllReportsFromManaged(LogiFileSystemEntriesOptionsDto data, string sessionId)
+        public async Task<LogiAPIResponseDTO<LogiFileDataDto[]>> GetAllReportsFromManaged(LogiFileSystemEntriesOptionsDto data, string sessionId)
         {
             LogiAPIResponseDTO<LogiFileDataDto[]> response = new LogiAPIResponseDTO<LogiFileDataDto[]>();
             var headers = GetAuthHeader(sessionId);
             if (headers == null)
             {
-                return Task.FromResult(response);
+                return await Task.FromResult(response);
             }
 
-            return _logiAPICallHelper.PostAsync<LogiFileSystemEntriesOptionsDto, LogiFileDataDto[]>(data, LOGI_QUERY_ROUTE, headers);
+            return await _logiAPICallHelper.PostAsync<LogiFileSystemEntriesOptionsDto, LogiFileDataDto[]>(data, LOGI_QUERY_ROUTE, headers);
         }
 
         /// <summary>

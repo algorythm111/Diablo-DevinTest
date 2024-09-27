@@ -17,16 +17,16 @@ namespace EM.LogiServices.Project.Services
             this._logiAPICallHelper = logiAPICallHelper;
         }
 
-        public Task<LogiAPIResponseDTO<LogiProjectDataDto>> GetProjectDetails(LogiProjectDTO data, string sessionId)
+        public async Task<LogiAPIResponseDTO<LogiProjectDataDto>> GetProjectDetails(LogiProjectDTO data, string sessionId)
         {
             LogiAPIResponseDTO<LogiProjectDataDto> response = new LogiAPIResponseDTO<LogiProjectDataDto>();
             var headers = GetAuthHeader(sessionId);
             if (headers == null)
             {
-                return Task.FromResult(response);
+                return await Task.FromResult(response);
             }
 
-            return _logiAPICallHelper.GetAsync<LogiProjectDataDto>(LOGI_GET_PROJECT_ROUTE + $"{data.ProjectId}/", headers);
+            return await _logiAPICallHelper.GetAsync<LogiProjectDataDto>(LOGI_GET_PROJECT_ROUTE + $"{data.ProjectId}/", headers);
         }
 
         /// <summary>

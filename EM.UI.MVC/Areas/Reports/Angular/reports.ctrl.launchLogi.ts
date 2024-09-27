@@ -2,8 +2,8 @@
 
     angular.module("reports").controller("launchLogiReportController", ctrlFn);
 
-    ctrlFn.$inject = ["reportSvc", "$scope", "uiAlertsService", "$localStorage"];
-    function ctrlFn(reportSvc, $scope, uiAlertsService, $localStorage) {
+    ctrlFn.$inject = ["reportSvc", "$scope", "uiAlertsService", "$sessionStorage"];
+    function ctrlFn(reportSvc, $scope, uiAlertsService, $sessionStorage) {
         let ctrl = this;
         ctrl.reportService = reportSvc;
 
@@ -15,7 +15,7 @@
         promise.then(function (response) {
             reportSvc.isInitialized.initialized = true;
             if (!isNullOrEmptyOrUndefined(logiReportId) && !isNullOrEmptyOrUndefined(response.logiBaseUrl) &&
-                !isNullOrEmptyOrUndefined($localStorage["LogiLogonSession"].toString())) {
+                !isNullOrEmptyOrUndefined($sessionStorage["LogiLogonSession"].toString())) {
                 listenLogiReport(logiReportId, response.logiBaseUrl);
             } else {
                 uiAlertsService.danger("Error occured. Please try again.");
@@ -33,7 +33,7 @@
                 dundasBIUrl: logiBaseUrl + "/managed",
                 controllerType: dundas.embed.ControllerType.DASHBOARD,
                 fileSystemId: logiReportId,
-                sessionToken: $localStorage["LogiLogonSession"],
+                sessionToken: $sessionStorage["LogiLogonSession"],
                 viewOptions: dundas.embed.ViewOptions.VIEW_ONLY,
                 otherUrlParameterOptions: [new dundas.embed.UrlParameterOption("e", "false"),
                 new dundas.embed.UrlParameterOption("vo", "viewonly")],

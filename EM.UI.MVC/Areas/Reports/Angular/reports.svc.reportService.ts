@@ -1065,7 +1065,9 @@
         me.getLogiLogonSession = function () {
             let getLogiLogonSessionPromise = me.gateway.getLogiLogonSession();
             getLogiLogonSessionPromise.then(function (response) {
-                $localStorage["LogiLogonSession"] = response.data;
+                //Connected with Principal engineer to confirm to use session storgae for storing Logi Logon Session Token.
+                //This token is a intermdeiatory token that is used by Logi to generate session so it has minimal security risk.
+                $sessionStorage["LogiLogonSession"] = response.data;
             });
             getLogiLogonSessionPromise.catch(function (error) {
                 if (angular.isDefined(error)) {
