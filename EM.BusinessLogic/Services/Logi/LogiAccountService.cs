@@ -104,7 +104,11 @@ namespace EM.BusinessLogic.Services.Logi
             var errorAccountCreationMessage = LogiConstants.EXPECTED_ACCOUNT_CREATION_ERROR;
             var errorSessionTokenMessage = LogiConstants.EXPECTED_TOKEN_ERROR;
             string sessionId = logiSessionId;
-            if (string.IsNullOrWhiteSpace(sessionId)) {
+            var isLogiSessionIDValid = new LogiAPIResponseDTO<bool>();
+            if (!string.IsNullOrWhiteSpace(sessionId)) {
+                isLogiSessionIDValid = await _logiAPIUserSessionManagement.IsValidSessionAsync(sessionId);
+            }
+            if (string.IsNullOrWhiteSpace(sessionId) || !isLogiSessionIDValid.Result) {
                 var session = await AccountSession(account);
                 if (!session.IsSuccess)
                     return GetError<IDictionary<string, string>>(log, new List<string>() { errorAccountCreationMessage });
