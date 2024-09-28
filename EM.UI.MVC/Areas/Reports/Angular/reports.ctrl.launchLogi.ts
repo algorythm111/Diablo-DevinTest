@@ -8,15 +8,15 @@
         ctrl.reportService = reportSvc;
 
         let pathArray = window.location.pathname.split("/");
-        let logiReportId = pathArray.pop();
+        ctrl.logiReportId = pathArray.pop();
 
         reportSvc.isInitialized.initialized = false;
         let promise = reportSvc.getInfoForLogiReport();
         promise.then(function (response) {
             reportSvc.isInitialized.initialized = true;
-            if (!isNullOrEmptyOrUndefined(logiReportId) && !isNullOrEmptyOrUndefined(response.logiBaseUrl) &&
+            if (!isNullOrEmptyOrUndefined(ctrl.logiReportId) && !isNullOrEmptyOrUndefined(response.logiBaseUrl) &&
                 !isNullOrEmptyOrUndefined($sessionStorage["LogiLogonSession"].toString())) {
-                listenLogiReport(logiReportId, response.logiBaseUrl);
+                listenLogiReport(ctrl.logiReportId, response.logiBaseUrl);
             } else {
                 uiAlertsService.danger("Error occured. Please try again.");
             }
@@ -50,9 +50,9 @@
         };
         function isNullOrEmptyOrUndefined(value) {
             if (value == undefined || value == null || value == "undefined" || value.trim() == "")
-                return "Y";
+                return true;
             else
-                return "N";
+                return false;
         };
     }
 })();

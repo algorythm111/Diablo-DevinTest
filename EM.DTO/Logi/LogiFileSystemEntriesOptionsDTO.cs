@@ -27,6 +27,6 @@ namespace EM.DTO.Logi
         public string Field { get; set; }
         public string Operator { get; set; }
         public string Options { get; set; }
-        public Object Value { get; set; }
+        public string Value { get; set; }
     }
 }
