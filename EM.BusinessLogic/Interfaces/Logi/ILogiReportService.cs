@@ -15,6 +15,6 @@ namespace EM.BusinessLogic.Interfaces.Logi
         /// Get All Reports from Logi Managed Dashboard.
         /// </summary>
         /// <returns>bool</returns>
-        Task<LogiAPIResponseDTO<string>> GetAllReportsFromManagedDashboard(LogiProjectDTO data, string sessionId);
+        Task<LogiAPIResponseDTO> GetAllReportsFromManagedDashboard(LogiProjectDTO data, string sessionId, int UserId, int CompanyId);
     }
 }

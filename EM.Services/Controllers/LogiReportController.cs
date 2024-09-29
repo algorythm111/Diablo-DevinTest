@@ -16,6 +16,7 @@ using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Text;
@@ -262,9 +263,10 @@ namespace EM.Services.Controllers
             //hard code project id, need to fetch it from Gourav's Logi API when created
             Guid projectId = Guid.Parse("7d5bedbb-130b-4f03-855f-ea26b1a2b757");
             LogiProjectDTO projectRequest = new LogiProjectDTO(projectId);
-            var result = await _logiReportService.GetAllReportsFromManagedDashboard(projectRequest, resultSession.Result);
+            var result = await _logiReportService.GetAllReportsFromManagedDashboard(projectRequest, resultSession.Result, SessionVars.UserID, SessionVars.CompanyID);
 
-            return Request.CreateResponse(result != null ? result.StatusCode : HttpStatusCode.BadRequest, result);
+            if (result != null && result.IsSuccess) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result?.Errors?.FirstOrDefault()?.ExceptionMessage));
         }
     }
 }

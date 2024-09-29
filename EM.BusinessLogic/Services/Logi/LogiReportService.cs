@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Interfaces.Logi;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Logi;
 using EM.BusinessLogic.Reports;
 using EM.BusinessLogic.Users.Enums;
@@ -7,6 +8,7 @@ using EM.DTO.Logi;
 using EM.DTO.Logi.Enums;
 using EM.LogiServices.Project.Interfaces;
 using EM.LogiServices.Report.Interfaces;
+using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -142,37 +144,73 @@ namespace EM.BusinessLogic.Services.Logi
 
         }
 
-        public async Task<LogiAPIResponseDTO<string>> GetAllReportsFromManagedDashboard(LogiProjectDTO data, string sessionId)
+        public async Task<LogiAPIResponseDTO> GetAllReportsFromManagedDashboard(LogiProjectDTO data, string sessionId, int UserId, int CompanyId)
         {
-            var reports = await GetReportsListFromManagedDashboard(data, sessionId);
+            var reports = await GetReportsListFromManagedDashboard(data, sessionId, UserId, CompanyId);
 
-            return null;
+            return reports;
         }
-        private async Task<List<LogiReport>> GetReportsListFromManagedDashboard(LogiProjectDTO data, string sessionId)
+        private async Task<LogiAPIResponseDTO> GetReportsListFromManagedDashboard(LogiProjectDTO data, string sessionId, int UserId, int CompanyId)
         {
-            //Calling Logi /Project/{ProjectId} API to get Dashboard Root Folder guid.
-            var projectDetails = await _logiProjectService.GetProjectDetails(data, sessionId);
-
-            LogiFileSystemEntriesOptionsDto fileSystemEntriesOption = null;
-
-            if (projectDetails?.Result != null)
+            try
             {
-                //Building request for File Query API call
-                fileSystemEntriesOption = BuildFileSystemEntriesOptionDataFromProjectData(projectDetails.Result);
-            }
-            //Calling Logi /File/Query API to get list of Dashboards under Dashboard root folder.
-            var allReportFiles = await _logiFileService.QueryFilesFromManagedDashboard(fileSystemEntriesOption, sessionId);
+                //Calling Logi /Project/{ProjectId} API to get Dashboard Root Folder guid.
+                var projectDetails = await _logiProjectService.GetProjectDetails(data, sessionId);
 
-            List<LogiReport> logiReports = null;
-            if (allReportFiles?.Result != null)
+                LogiFileSystemEntriesOptionsDto fileSystemEntriesOption = null;
+
+                if (projectDetails?.Result != null)
+                {
+                    //Building request for File Query API call
+                    fileSystemEntriesOption = BuildFileSystemEntriesOptionDataFromProjectData(projectDetails.Result);
+                }
+                //Calling Logi /File/Query API to get list of Dashboards under Dashboard root folder.
+                var allReportFiles = await _logiFileService.QueryFilesFromManagedDashboard(fileSystemEntriesOption, sessionId);
+
+                List<LogiReport> logiReports = null;
+                if (allReportFiles?.Result != null)
+                {
+                    //Converting all report files to LogiReport.
+                    logiReports = BuildLogiReportFromManagedFileData(allReportFiles.Result, UserId, CompanyId);
+                }
+
+                //Adding the Logi retunred data in EM Database.
+                if (logiReports?.Count > 0)
+                {
+                    var result = _logiReportRepository.CreateorUpdateCustomReports(logiReports);
+                }
+                else
+                {
+                    return new LogiAPIResponseDTO()
+                    {
+                        StatusCode = System.Net.HttpStatusCode.InternalServerError,
+                        Errors = new List<LogiErrorResponseDto>() { new LogiErrorResponseDto() {
+                            ExceptionMessage = "No reports were returned from Logi Managed Dashboard" }},
+                    };
+                }
+
+                return new LogiAPIResponseDTO()
+                {
+                    IsSuccess = true,
+                    StatusCode = System.Net.HttpStatusCode.OK
+                };
+            }
+            catch (Exception ex)
             {
-                //Converting all report files to LogiReport.
-                logiReports = BuildLogiReportFromManagedFileData(allReportFiles.Result);
+                Log.Error($"Error {ex.Message}", ex);
+                return new LogiAPIResponseDTO()
+                {
+                    StatusCode = System.Net.HttpStatusCode.InternalServerError,
+                    Errors = new List<LogiErrorResponseDto>() { new LogiErrorResponseDto() {
+                            ExceptionMessage = ex.Message }},
+                };
             }
-
-            return logiReports;
         }
-
+        /// <summary>
+        /// Creating File Query Request object from Project API Data
+        /// </summary>
+        /// <param name="data"></param>
+        /// <returns></returns>
         private LogiFileSystemEntriesOptionsDto BuildFileSystemEntriesOptionDataFromProjectData(LogiProjectDataDto data)
         {
             FileSystemQueryFilterRuleData dashboardSearchFilter = new FileSystemQueryFilterRuleData()
@@ -198,20 +236,47 @@ namespace EM.BusinessLogic.Services.Logi
             return new LogiFileSystemEntriesOptionsDto(queryFileSystemEntriesOptions);
         }
 
-        private List<LogiReport> BuildLogiReportFromManagedFileData(LogiFileDataDto[] data)
+        /// <summary>
+        /// Creating Logi Report object from File Query API Data
+        /// </summary>
+        /// <param name="data"></param>
+        /// <returns></returns>
+        private List<LogiReport> BuildLogiReportFromManagedFileData(LogiFileDataDto[] data, int UserId, int CompanyId)
         {
             List<LogiReport> result = new List<LogiReport>();
             foreach (LogiFileDataDto file in data)
             {
-                LogiReport report = new LogiReport()
+                //Checking of Report belongs to "My Reports" folder which means it is a user modified report
+                if (file.FriendlyLocationElements?.FirstOrDefault(x => x.Equals("My Reports")) != null)
                 {
-                    LogiReportId = file.Id.ToString(),
-                    Name = file.Name,
-                    Description = file.Description,
-                    IsAdhocReport = false,
-                    CreatedBy = file.CreatedBy.DisplayName
-                };
-                result.Add(report);
+                    LogiReport report = new LogiReport()
+                    {
+                        LogiReportId = file.Id.ToString(),
+                        Name = file.Name,
+                        Description = file.Description,
+                        CreatedBy = file.CreatedBy.DisplayName,
+                        UserId = UserId,
+                        CompanyId = CompanyId,
+                        CompanySpecific = true,
+                        Category = "My Reports",
+                        CategoryId = 13,
+                        SubCategory = "My Reports",
+                        SubCategoryId = 106,
+                        IsSystemGenerated = false,
+                        IsAdhocReport = false,
+                    };
+                    result.Add(report);
+                }
+                else
+                {
+                    LogiReport report = new LogiReport()
+                    {
+                        Name = file.Name,
+                        LogiReportId = file.Id.ToString(),
+                        IsSystemGenerated = true
+                    };
+                    result.Add(report);
+                }
             }
             return result;
         }

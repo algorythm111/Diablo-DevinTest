@@ -50,6 +50,13 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         Task<IList<LogiRoleReportResult>> GetSystemGeneratedRoleReportsAsync();
 
         /// <summary>
+        /// Creates or Updates Custom Reports entry in EM
+        /// </summary>
+        /// <param name="logiReport"></param>
+        /// <returns></returns>
+        ISaveResult CreateorUpdateCustomReports(List<LogiReport> logiReports);
+
+        /// <summary>
         /// Creates or Updates Custom Report entry in EM
         /// </summary>
         /// <param name="logiReport"></param>
