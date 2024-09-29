@@ -58,11 +58,11 @@
 
         me.validationContext = {};
         me.validationContext.persistTabErrors = false;
-        me.validationContext.activeForm = "CreateSource";
-        me.validationContext.sourceForm = true;
+        me.validationContext.activeForm = "CreateReport";
+        me.validationContext.reportForm = true;
 
         me.validationContext.isValid = function () {
-            return me.validationContext.sourceForm;
+            return me.validationContext.reportForm;
         }
 
         var resetReport = function () {
@@ -1037,22 +1037,24 @@
             return getAllLogiReportPromise;
         };
 
-        me.getVddTrustedAccessToken = function () {
-            let getVddTrustedAccessTokenPromise = me.gateway.getVddTrustedAccessToken();
+        me.getLogiDataDiscoveryToken = function () {
+            let getLogiDataDiscoveryTokenPromise = me.gateway.getLogiDataDiscoveryToken();
 
-            getVddTrustedAccessTokenPromise.then(function (response) {
+            getLogiDataDiscoveryTokenPromise.then(function (response) {
+                //console.log(response);
             });
-            getVddTrustedAccessTokenPromise.catch(function (error) {
+            getLogiDataDiscoveryTokenPromise.catch(function (error) {
                 if (angular.isDefined(error)) {
                     uiAlertsService.danger(error);
                 }
             });
-            return getVddTrustedAccessTokenPromise;
+            return getLogiDataDiscoveryTokenPromise;
         };
 
         me.getLogiReportCatSubCat = function () {
             let getLogiReportCatSubCatPromise = me.gateway.getLogiReportCatSubCat();
             getLogiReportCatSubCatPromise.then(function (response) {
+                //console.log(response);
             });
             getLogiReportCatSubCatPromise.catch(function (error) {
                 if (angular.isDefined(error)) {

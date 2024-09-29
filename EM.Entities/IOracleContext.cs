@@ -98,6 +98,7 @@ namespace EM.Entities
         DbSet<BS__EMS_ROLE> BS__EMS_ROLES { get; set; }
         DbSet<BS__EMS_USER_ROLE> BS__EMS_USER_ROLES { get; set; }
         DbSet<BS__EMS_WEB_SITE_SESSION> BS__EMS_WEB_SITE_SESSIONS { get; set; }
+        DbSet<EMS_GLOBAL_CACHE> EMS_GLOBAL_CACHE { get; set; }
         DbSet<BS__EMS_USER_SECURITY_LEVEL> BS__EMS_USER_SECURITY_LEVELS { get; set; }
         DbSet<BS__EMS_CONTACT_INFO> BS__EMS_CONTACT_INFO { get; set; }
         DbSet<BS__EMS_WEB_SITE_SESSION_VAR> BS__EMS_WEB_SITE_SESSION_VARS { get; set; }

@@ -1,14 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Data.Entity;
-using System.IO;
-using System.Linq;
-using System.Linq.Expressions;
-using System.Text;
-using System.Threading;
-using System.Threading.Tasks;
-using EM.BusinessLogic.Awards;
+﻿using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Helpers;
 using EM.BusinessLogic.BackgroundJobs;
@@ -48,6 +38,16 @@ using Oracle.ManagedDataAccess.Client;
 using Syncfusion.DocIO.DLS;
 using Syncfusion.DocToPDFConverter;
 using Syncfusion.Pdf;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.Entity;
+using System.IO;
+using System.Linq;
+using System.Linq.Expressions;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 using static EM.Entities.DataAccess.GrantDal;
 
 namespace EM.Entities.Repositories
@@ -5635,8 +5635,9 @@ namespace EM.Entities.Repositories
             return await context.EMS_CONNECTOR_COMPANY_FILES
                 .Where(ncf => ncf.COMPANYID == companyId
                     && ncf.EMS_CONNECTOR_FILE.TRANSFERTYPEID == ImportTransferTypeId
-                    && ncf.EMS_CONNECTOR_FILE.NAME.Equals("Transaction")
+                    && ncf.EMS_CONNECTOR_FILE.NAME.Equals("Broker Transaction")
                     && ncf.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR.EMS_CONNECTOR_INTERFACE_TYPE.CONNECTORINTERFACETYPECODE.Equals(BDBI)
+                    && ncf.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR.EMS_CONNECTOR_COMPANY.Any(nc => nc.COMPANYID == companyId)
                     && ncf.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR.BS__EMS_COMPANY.CLIENTCOMPANYID.Equals("NEXTGEN111111"))
                 .AnyAsync(ct);
         }

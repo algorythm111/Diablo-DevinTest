@@ -1,15 +1,15 @@
-﻿using ILogi = EM.BusinessLogic.Interfaces.Logi;
+﻿using EM.BusinessLogic.Interfaces.Persistence;
 using EM.DTO.Logi;
 using EM.LogiServices.Account.Interfaces;
+using EM.LogiServices.Common;
+using EM.LogiServices.Group.Interfaces;
 using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
-using System.Threading.Tasks;
-using EM.LogiServices.Common;
-using EM.LogiServices.Group.Interfaces;
+using System.Configuration;
 using System.Linq;
-using EM.BusinessLogic.Interfaces.Persistence;
-using EM.Utilities.Extensions;
+using System.Threading.Tasks;
+using ILogi = EM.BusinessLogic.Interfaces.Logi;
 
 namespace EM.BusinessLogic.Services.Logi
 {
@@ -25,23 +25,27 @@ namespace EM.BusinessLogic.Services.Logi
         private readonly ILogiApiSessionService _sessionService;
         private readonly ILogiApiGroupService _groupService;
         private readonly ICompanyRepository _companyRepository;
+        private readonly ILogiAPIUserSessionManagement _logiAPIUserSessionManagement;
         private const string CREATE_ACCOUNT_MESSAGE = "Creating account in Logi Symphony";
         private const string UPDATE_USER_MAPPING_MESSAGE = "Update account in EM database";
         private const string CREATE_LOGI_LOGIN_TOKEN_MESSAGE = "Logging to Logi Symphony...";
         private const string CREATE_LOGI_USER_SESSION_MESSAGE = "Create Logi Symphony user session.";
+        private const string DEFAULT_PROJECT_SETUP_ERROR_MESSAGE = "Default Project not setup for this user.";
         private const string ROLE_GROUP_NAME_INITIAL = "Role_";
         public LogiAccountService(
             ILogi.ILogiUserRepository logiUserRepository,
             ILogiApiAccountService accountService,
             ILogiApiSessionService sessionService,
             ILogiApiGroupService groupService,
-            ICompanyRepository companyRepository)
+            ICompanyRepository companyRepository,
+            ILogiAPIUserSessionManagement logiAPIUserSessionManagement)
         {
             _logiUserRepository = logiUserRepository;
             _accountService = accountService;
             _sessionService = sessionService;
             _groupService = groupService;
             _companyRepository = companyRepository;
+            _logiAPIUserSessionManagement = logiAPIUserSessionManagement;
         }
 
         /// <summary>
@@ -93,20 +97,35 @@ namespace EM.BusinessLogic.Services.Logi
         /// <param name="account"></param>
         /// <returns>Session Token with response of LogiAPIResponseDTO</returns>
         [Transaction]
-        public async Task<LogiAPIResponseDTO<string>> AccountSessionToken(LogiAccountDto account)
+        public async Task<LogiAPIResponseDTO<IDictionary<string,string>>> AccountSessionToken(LogiAccountDto account, string logiSessionId = null)
         {
+            var result = new LogiAPIResponseDTO<IDictionary<string, string>>();
+            var sessionAndSessionToken = new Dictionary<string, string>();
             var errorAccountCreationMessage = LogiConstants.EXPECTED_ACCOUNT_CREATION_ERROR;
             var errorSessionTokenMessage = LogiConstants.EXPECTED_TOKEN_ERROR;
-            var sessionId = await AccountSession(account);
-            if (!sessionId.IsSuccess)
-                return GetError(errorAccountCreationMessage, new List<string>() { errorAccountCreationMessage });
-            // update the token expiration to 1 day 
-            var tokenLifetime = new TimeSpan(1, 0, 0, 0);
-            var sessionTokenOption = new LogiSessionTokenOptionsDto() { SessionId = sessionId.Result, TokenLifetime = tokenLifetime };
+            string sessionId = logiSessionId;
+            var isLogiSessionIDValid = new LogiAPIResponseDTO<bool>();
+            if (!string.IsNullOrWhiteSpace(sessionId)) {
+                isLogiSessionIDValid = await _logiAPIUserSessionManagement.IsValidSessionAsync(sessionId);
+            }
+            if (string.IsNullOrWhiteSpace(sessionId) || !isLogiSessionIDValid.Result) {
+                var session = await AccountSession(account);
+                if (!session.IsSuccess)
+                    return GetError<IDictionary<string, string>>(log, new List<string>() { errorAccountCreationMessage });
+                sessionAndSessionToken.Add(LogiConstants.LOGISESSIONID, session.Result);
+                sessionId = session.Result;
+            }
+            
+             // update the token expiration to 1 day 
+             var tokenLifetime = new TimeSpan(1, 0, 0, 0);
+            var sessionTokenOption = new LogiSessionTokenOptionsDto() { SessionId = sessionId, TokenLifetime = tokenLifetime };
             var sessionToken = await _sessionService.GetSessionToken(sessionTokenOption);
             if (!sessionToken.IsSuccess)
-                return GetError(errorSessionTokenMessage, new List<string>() { errorSessionTokenMessage });
-            return sessionToken;
+                return GetError<IDictionary<string, string>>(log, new List<string>() { errorSessionTokenMessage });
+            sessionAndSessionToken.Add(LogiConstants.LOGISESSIONTOKEN, sessionToken.Result);
+            result.Result = sessionAndSessionToken;
+            result.IsSuccess = true;
+            return result;
         }
 
         /// <summary>
@@ -137,7 +156,7 @@ namespace EM.BusinessLogic.Services.Logi
         /// <returns>LogiUserMappingDto with response of LogiAPIResponseDTO</returns>
         private async Task<LogiAPIResponseDTO<LogiUserMappingDto>> CreateUserInLogi(LogiUserDetailDTO userDetail)
         {
-            var adminSession = await _sessionService.GetAdminSession();
+            var adminSession = await _logiAPIUserSessionManagement.GetAdminSessionIdAsync();
             if (string.IsNullOrEmpty(adminSession))
             {
                 var errorMessage = LogiConstants.EXPECTED_ADMIN_SESSION_ERROR;
@@ -163,11 +182,11 @@ namespace EM.BusinessLogic.Services.Logi
                 {
                     return GetError<LogiUserMappingDto>(log, account.ValidationMessages);
                 }
-                SetLogiDetails(result, account.Result);
+                await SetLogiDetails(result, account.Result, adminSession);
             }
             else
             {
-                SetLogiDetails(result, existingLogiUser.Result);
+                await SetLogiDetails(result, existingLogiUser.Result, adminSession);
             }
             log.Information(UPDATE_USER_MAPPING_MESSAGE);
 
@@ -176,7 +195,37 @@ namespace EM.BusinessLogic.Services.Logi
             {
                 return GetError<LogiUserMappingDto>(log, new List<string>() { LogiConstants.EXPECTED_ACCOUNT_CREATION_ERROR });
             }
+            var isDefaultProjectSetup = await SetDefaultProjectToUser(result.DundasUserId);
+            if (!isDefaultProjectSetup.IsSuccess)
+            {
+                return GetError<LogiUserMappingDto>(log, new List<string>() { DEFAULT_PROJECT_SETUP_ERROR_MESSAGE });
+            }
+
             return new LogiAPIResponseDTO<LogiUserMappingDto>() { Result = result, IsSuccess = true };
+        }
+
+        private async Task<LogiAPIResponseDTO<bool>> SetDefaultProjectToUser(Guid userId)
+        {
+            var defaultProject = await GetDefaultProject();
+            //Set Default Project
+            if (defaultProject != null)
+            {
+                return await _accountService.SetDefaultProjectToUser(userId, defaultProject.Id);
+            }
+            return new LogiAPIResponseDTO<bool>() { Result = false, IsSuccess = false };
+        }
+
+        /// <summary>
+        /// Get Default Project
+        /// </summary>
+        /// <returns></returns>
+        public async Task<LogiProjectDataDto> GetDefaultProject()
+        {
+            var projects = await _accountService.GetAllProjects();
+            if (!projects.IsSuccess)
+                return null;
+            var defaultProject = projects.Result.FirstOrDefault(x => x.Name == ConfigurationManager.AppSettings[LogiConstants.LOGI_DEFAULT_PROJECT]);
+            return defaultProject;
         }
 
         /// <summary>
@@ -255,10 +304,17 @@ namespace EM.BusinessLogic.Services.Logi
             return new LogiAPIResponseDTO<string>() { Result = session.Result.SessionId, IsSuccess = true };
         }
 
-        private void SetLogiDetails(LogiUserMappingDto result, LogiAccountDataDTO accountResult)
+        private async Task SetLogiDetails(LogiUserMappingDto result, LogiAccountDataDTO accountResult, string adminToken)
         {
             result.DundasUserId = accountResult.Id;
             result.LogiUserName = accountResult.Name;
+            //Call method to set composer id in logi.
+            var res = await _accountService.GetLogiComposerByName(accountResult.Name, adminToken);
+            if (res != null && res.Result != null)
+            {
+                // Add composer Id in table
+                result.ComposerUserId = res.Result.Content.FirstOrDefault()?.Id;
+            }
         }
         private LogiAPIResponseDTO<string> GetError(string errorMessage, IList<string> errors)
         {

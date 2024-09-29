@@ -1,4 +1,5 @@
-﻿using System.Globalization;
+﻿using System;
+using System.Globalization;
 using System.Linq;
 using System.Security.Claims;
 using System.Security.Principal;
@@ -21,8 +22,7 @@ namespace EM.Identity.Claims
                     // suid & ip are always in the base claim collection, no need to set
                     string suid = idClaim.Value;
                     var sessionUser = context.BS__EMS_WEB_SITE_SESSIONS.Select(x=>new 
-                    {
-                        x.SUID,
+                    {   x.SUID,
                         USERID = x.USERID ?? 0,
                         x.SESSIONID,
                         ROLEID = x.ROLEID ?? 0,
@@ -32,8 +32,10 @@ namespace EM.Identity.Claims
                         SECURITYLEVEL = x.SECURITYLEVEL ?? 0,
                         x.BS__EMS_USER.LOGINID,
                         PARENTROLEID = x.BS__EMS_ROLE.PARENTROLEID ?? 0,
-                        SessionVars = x.BS__EMS_WEB_SITE_SESSION_VAR                        
+                        SessionVars = x.BS__EMS_WEB_SITE_SESSION_VAR,
+                        LOGISESSIONID = x.LOGISESSIONID != null ? x.LOGISESSIONID : Guid.Empty
                     }).FirstOrDefault(x => x.SUID == suid);
+                     
                     if (sessionUser == null) return identity;
 
                     // this should generally be already present, but derive from suid if not
@@ -92,6 +94,13 @@ namespace EM.Identity.Claims
                         identity.AddClaim(new Claim(CustomClaimTypes.ProxyCompanyID, proxyCompanySessionVar.VALUE));
                     }
 
+                    // Logi session Id
+                    if (sessionUser.LOGISESSIONID != null)
+                    {
+                        if (identity.HasClaim(x => x.Type == CustomClaimTypes.LogiSessionId))
+                            identity.RemoveClaim(identity.Claims.FirstOrDefault(x => x.Type == CustomClaimTypes.LogiSessionId));
+                        identity.AddClaim(new Claim(CustomClaimTypes.LogiSessionId, sessionUser.LOGISESSIONID == Guid.Empty ? "" : sessionUser.LOGISESSIONID.ToString()));
+                    }
                 }
             }
 
@@ -238,6 +247,15 @@ namespace EM.Identity.Claims
             if (enrich) claimsIdentity.Enrich();
             var proxyCompany = claimsIdentity.FindFirstValue(CustomClaimTypes.ParentRoleID) ?? "";
             return proxyCompany;
+        }
+
+        [Transaction]
+        public static string GetLogiSessionID(this IIdentity identity, bool enrich = true)
+        {
+            var claimsIdentity = identity as ClaimsIdentity;
+            if (enrich) claimsIdentity.Enrich();
+            var logiSessionId = claimsIdentity.FindFirstValue(CustomClaimTypes.LogiSessionId) ?? "";
+            return logiSessionId;
         }
     }
 }

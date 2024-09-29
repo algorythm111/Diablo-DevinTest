@@ -12,18 +12,14 @@ using EM.Services.Attributes;
 using EM.Services.Helpers;
 using EM.Utilities.Extensions;
 using NewRelic.Api.Agent;
-using System;
 using System.Collections.Generic;
 using System.Configuration;
-using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
-using System.Text;
 using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
-using System.Web.Script.Serialization;
 
 namespace EM.Services.Controllers
 {
@@ -40,9 +36,11 @@ namespace EM.Services.Controllers
         private readonly ILogiAccountService _logiAccountService;
 
         /// <summary>
-        /// ctor for DI
+        /// Constructor
         /// </summary>
         /// <param name="logiReportRepository"></param>
+        /// <param name="logiReportService"></param>
+        /// <param name="logiAccountService"></param>
         public LogiReportController(ILogiReportRepository logiReportRepository, ILogiReportService logiReportService, ILogiAccountService logiAccountService)
         {
             _logiReportRepository = logiReportRepository;
@@ -66,6 +64,9 @@ namespace EM.Services.Controllers
             response.SessionId = SessionVars.SUID;
             response.CompanyId = SessionVars.CompanyID;
             response.LogiBaseUrl = ConfigurationManager.AppSettings.Get("LogiBaseUrl");
+            response.LogiTokenTimeout = (!string.IsNullOrEmpty(ConfigurationManager.AppSettings.Get("LogiTokenTimeout")) ? 
+                      ConfigurationManager.AppSettings.Get("LogiTokenTimeout").ToInt() :
+                      300) * 1000;
             return Request.CreateResponse(response);
         }
 
@@ -88,26 +89,6 @@ namespace EM.Services.Controllers
             return response;
         }
 
-        ///<summary>
-        /// Get Trusted Access Token for Composer Embedding
-        /// </summary>
-        /// <returns></returns>
-        /// <response code="200">OK</response>
-        [HttpGet]
-        [Route("trustedAccessToken")]
-        [ResponseType(typeof(string))]
-        [SkipURLCheck]      
-        [Transaction(Web = true)]
-        public HttpResponseMessage GetVddTrustedAccessToken()
-        {
-            LogiVddTokenDTO response = GetLogiVddLogonToken();
-            response.SessionId = SessionVars.SUID;
-            response.CompanyId = SessionVars.CompanyID;
-            response.LogiVddUrl = ConfigurationManager.AppSettings.Get("LogiBaseUrl") + "/discovery/";
-
-            return Request.CreateResponse(response);
-        }
-
         /// <summary>
         /// Gets a list of all available Logi reports
         /// </summary>
@@ -118,7 +99,7 @@ namespace EM.Services.Controllers
         [Route("logiReportCategoySubCategory")]
         [ResponseType(typeof(MetaData<List<ReportCategoryDTO>>))]
         [Transaction(Web = true)]
-        [AllowAnonymous]
+        [SkipURLCheck]
         public HttpResponseMessage GetLogiReportCatSubCat()
         {
             var categories = _logiReportRepository.GetLogiReportCatSubCat();
@@ -136,7 +117,7 @@ namespace EM.Services.Controllers
         [Route("createOrUpdateCustomReport")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        [AllowAnonymous]
+        [SkipURLCheck]
         public HttpResponseMessage CreateorUpdateCustomReport(LogiReport report)
         {
             report.UserId = SessionVars.UserID;
@@ -156,70 +137,13 @@ namespace EM.Services.Controllers
         [Route("deleteCustomReport/{logiReportId}")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        [AllowAnonymous]
+        [SkipURLCheck]
         public HttpResponseMessage DeleteLogiReport(string logiReportId)
         {
             
             var result = _logiReportRepository.DeleteCustomReport(logiReportId);
             if (result.Successful) return Request.CreateResponse(result);
             return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
-        }
-
-        /// <summary>
-        /// This function calls Logi Visual Data Discovery API with credential to get Logon Token so that Composer can be loaded directly.
-        /// </summary>
-        /// <returns></returns>
-        private LogiVddTokenDTO GetLogiVddLogonToken()
-        {
-            var logOnOptions =
-                new
-                {
-                    // these are hard coded for short period of time since these will be actually coming from Logi VDD Trusted access token Api.
-                    username = "akhilketha",
-                    account = "Visual Data Discovery"
-                };
-            // Create the REST logon endpoint URI.
-            UriBuilder uriBuilder = new UriBuilder(ConfigurationManager.AppSettings.Get("LogiBaseUrl") + "/discovery/");
-            uriBuilder.Path = uriBuilder.Path.TrimEnd('/') + "/api/trusted-access/pull/tokens";
-            Uri logonEndpoint = uriBuilder.Uri;
-
-            // Create string used in request body.
-            JavaScriptSerializer javaScriptSerializer = new JavaScriptSerializer();
-            string logOnTokenOptionsAsString =
-                javaScriptSerializer.Serialize(logOnOptions);
-
-            // Create the HttpWebRequest.
-            HttpWebRequest request = (HttpWebRequest)WebRequest.Create(logonEndpoint);
-            byte[] bytes = Encoding.UTF8.GetBytes(ConfigurationManager.AppSettings.Get("LogiDiscoveryClientId") + ":" + ConfigurationManager.AppSettings.Get("LogiDiscoveryClientSecret"));
-            string encryptedCredentials = Convert.ToBase64String(bytes);
-            request.Method = "POST";
-            request.Headers.Add("Authorization", "Basic " + encryptedCredentials);
-            request.ContentType = "application/vnd.composer.v3+json";
-            request.ContentLength = logOnTokenOptionsAsString.Length;
-
-            // Write the request body to the stream.
-            using (StreamWriter requestWriter = new StreamWriter(request.GetRequestStream(), System.Text.Encoding.ASCII))
-            {
-                requestWriter.Write(logOnTokenOptionsAsString);
-            }
-
-            // Send the request and get the response.
-            string responseString;
-            using (WebResponse webResponse = request.GetResponse())
-            {
-                Stream webStream = webResponse.GetResponseStream();
-                using (StreamReader responseReader = new StreamReader(webStream))
-                {
-                    responseString = responseReader.ReadToEnd();
-                }
-            }
-
-            // Process the response.
-            Dictionary<string, object> responseData =
-                (Dictionary<string, object>)javaScriptSerializer.Deserialize(responseString, typeof(object));
-
-            return new LogiVddTokenDTO() { TrustedAccessToken = responseData["access_token"].ToString(), ExpiringIn = responseData["expires_in"].ToInt() };
-
         }
 
         /// <summary>
@@ -255,15 +179,10 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> GetAllReportsFromManagedDashboard()
         {
-            //Below account call needs to be removed once Gautam finish mapping Logi Session Id in SessionVars
-            LogiAccountDto account = new LogiAccountDto(SessionVars.LoginID, SessionVars.UserID, SessionVars.CompanyID,
-                                                                       SessionVars.RoleID, SessionVars.SecurityLevel, SessionVars.SUID);
-            var resultSession = await _logiAccountService.AccountSession(account);
-
-            //hard code project id, need to fetch it from Gourav's Logi API when created
-            Guid projectId = Guid.Parse("7d5bedbb-130b-4f03-855f-ea26b1a2b757");
-            LogiProjectDTO projectRequest = new LogiProjectDTO(projectId);
-            var result = await _logiReportService.GetAllReportsFromManagedDashboard(projectRequest, resultSession.Result, SessionVars.UserID, SessionVars.CompanyID);
+            //Getting Default Project (EquityManagement) Id.
+            LogiProjectDataDto projectData = await _logiAccountService.GetDefaultProject();
+            var result = await _logiReportService.GetAllReportsFromManagedDashboard(new LogiProjectDTO(projectData.Id), SessionVars.LogiSessionId, 
+                SessionVars.UserID, SessionVars.CompanyID);
 
             if (result != null && result.IsSuccess) return Request.CreateResponse(result);
             return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result?.Errors?.FirstOrDefault()?.ExceptionMessage));

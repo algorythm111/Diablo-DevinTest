@@ -33,11 +33,6 @@ namespace EM.BusinessLogic.Services.Logi
             _logiGroupRepo = logiGroupRepo;
         }
 
-        public Task<LogiAPIResponseDTO> AddGroupMembers(string GroupId, LogiModifyGroupOptionsDTO addOptions)
-        {
-            throw new System.NotImplementedException();
-        }
-
         public async Task<LogiAPIResponseDTO<LogiGroupDataPostDTO>> CreatGroup(LogiGroupDataPostDTO data)
         {
             return await this._logiGroupService.CreateGroup(data);
@@ -142,56 +137,71 @@ namespace EM.BusinessLogic.Services.Logi
         {
             var alreadyCreatedLogiGroups = allLogiGroups.Select(s => s.RoleId).Distinct();
             var logiGroupToCreateList = allActiveStandardRoles.Where(c => !alreadyCreatedLogiGroups.Contains(c.RoleId));
-
+            var allLogiGroupsFromDundas = await _logiGroupService.GetAllGroups(); // Get All logi groups
             foreach (var logiGroup in logiGroupToCreateList)
             {
                 //For each EM Role, we need to create two logi group (Read-Write, Readonly).
-                await CreateLogiGroupForReadWriteAccess(logiGroupToPersist, logiGroup);
-                await CreateLogiGroupForReadOnlyAccess(logiGroupToPersist, logiGroup);
+                await CreateLogiGroupForReadWriteAccess(logiGroupToPersist, logiGroup, allLogiGroupsFromDundas);
+                await CreateLogiGroupForReadOnlyAccess(logiGroupToPersist, logiGroup, allLogiGroupsFromDundas);
             }
             return logiGroupToPersist;
         }
 
         [Trace]
-        private async Task CreateLogiGroupForReadOnlyAccess(IList<LogiGroupDbOperation> logiGroupToPersist, EmRoleResult logiGroup)
+        private async Task CreateLogiGroupForReadOnlyAccess(IList<LogiGroupDbOperation> logiGroupToPersist, EmRoleResult logiGroup, LogiAPIResponseDTO<List<LogiGroupDataDto>> allDundasGroup)
         {
             var logiReadOnlyGroupCreateData = CreateDtoForLogiGroup(logiGroup.RoleName, true);
-            var createdReadonlyGroupResponse = await _logiGroupService.CreateGroup(logiReadOnlyGroupCreateData);
             var logiGroupDbOperation = new LogiGroupDbOperation
             {
                 RoleId = logiGroup.RoleId,
                 GroupName = logiReadOnlyGroupCreateData.Name,
                 SecurityLevel = (short)LegacySecurityLevel.Read
             };
-
-            if (createdReadonlyGroupResponse.IsSuccess)
+            if (allDundasGroup.IsSuccess && !allDundasGroup.Result.Any(x => x.Name == logiReadOnlyGroupCreateData.Name))
             {
-                logiGroupDbOperation.LogiGroupId = createdReadonlyGroupResponse.Result.Id;
+                // If group is not in dudas group list than create new group
+                var createdReadonlyGroupResponse = await _logiGroupService.CreateGroup(logiReadOnlyGroupCreateData);
+                if (createdReadonlyGroupResponse.IsSuccess)
+                {
+                    logiGroupDbOperation.LogiGroupId = createdReadonlyGroupResponse.Result.Id;
+                    logiGroupDbOperation.Status = true;
+                }
+            }
+            else if (allDundasGroup.IsSuccess)// Group is present in Dundas
+            {
+                logiGroupDbOperation.LogiGroupId = new Guid(allDundasGroup.Result.First(x => x.Name == logiReadOnlyGroupCreateData.Name).Id);
                 logiGroupDbOperation.Status = true;
             }
-
 
             logiGroupToPersist.Add(logiGroupDbOperation);
         }
 
         [Trace]
-        private async Task CreateLogiGroupForReadWriteAccess(IList<LogiGroupDbOperation> logiGroupToPersist, EmRoleResult logiGroup)
+        private async Task CreateLogiGroupForReadWriteAccess(IList<LogiGroupDbOperation> logiGroupToPersist, EmRoleResult logiGroup, LogiAPIResponseDTO<List<LogiGroupDataDto>> allDundasGroup)
         {
             var logiGroupCreateData = CreateDtoForLogiGroup(logiGroup.RoleName);
-            var createdGroupResponse = await _logiGroupService.CreateGroup(logiGroupCreateData);
             var logiGroupDbOperation = new LogiGroupDbOperation
             {
                 RoleId = logiGroup.RoleId,
                 GroupName = logiGroupCreateData.Name,
                 SecurityLevel = (short)LegacySecurityLevel.ReadWrite
             };
-            if (createdGroupResponse.IsSuccess)
+
+            if (allDundasGroup.IsSuccess && !allDundasGroup.Result.Any(x => x.Name == logiGroupCreateData.Name))
             {
-                logiGroupDbOperation.LogiGroupId = createdGroupResponse.Result.Id;
+                // If group is not in dudas group list than create new group
+                var createdGroupResponse = await _logiGroupService.CreateGroup(logiGroupCreateData);
+                if (createdGroupResponse.IsSuccess)
+                {
+                    logiGroupDbOperation.LogiGroupId = createdGroupResponse.Result.Id;
+                    logiGroupDbOperation.Status = true;
+                }
+            }
+            else if (allDundasGroup.IsSuccess) // Group is present in Dundas
+            {
+                logiGroupDbOperation.LogiGroupId = new Guid(allDundasGroup.Result.First(x => x.Name == logiGroupCreateData.Name).Id);
                 logiGroupDbOperation.Status = true;
             }
-
-
             logiGroupToPersist.Add(logiGroupDbOperation);
         }
 

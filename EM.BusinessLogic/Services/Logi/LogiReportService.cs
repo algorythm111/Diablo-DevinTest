@@ -45,7 +45,7 @@ namespace EM.BusinessLogic.Services.Logi
         /// Assign Role Privileges to MVP Report
         /// </summary>
         /// <returns>bool</returns>
-        public async Task<LogiAPIResponseDTO<bool>> AssignRolePrivileges()
+        public async Task<LogiAPIResponseDTO<bool>> AssignReportRolePrivileges()
         {
             var roleReports = await _logiReportRepository.GetSystemGeneratedRoleReportsAsync();
             return await AssignReportRolePrivileges(roleReports);
@@ -57,28 +57,27 @@ namespace EM.BusinessLogic.Services.Logi
             var privileges = await _logiApiReportService.GetPrivileges();
             foreach (var roleReport in roleReports)
             {
-                List<PrivilegeAssignmentData> privilegeAssignments = await GetPrivilegeAssignments(roleReport, privileges.Result);
+                List<LogiPrivilegeAssignmentDataDto> privilegeAssignments = await GetPrivilegeAssignments(roleReport, privileges.Result);
                 LogiSetPrivilegesOptionsDto privilegeOptions = SetLogiPrivilegeOptions(privilegeAssignments);
                 response = await _logiApiReportService.AssignRolePrivileges(privilegeOptions, roleReport.LogiReportId);
                 if (!response.IsSuccess)
                 {
-                    var errorMessages = $"{EXPECTED_ROLE_PRIVILEGE_ERROR_MESSAGE} {roleReport.LogiReportId}";
-                    log.Error("Error: {ErrorMessages}", errorMessages);
+                    log.Error("Error: {ErrorMessages}", $"{EXPECTED_ROLE_PRIVILEGE_ERROR_MESSAGE} {roleReport.LogiReportId}");
                     return new LogiAPIResponseDTO<bool>() { Errors = response.Errors, Result = false, IsSuccess = false };
                 }
             }
             return response;
         }
 
-        private async Task<List<PrivilegeAssignmentData>> GetPrivilegeAssignments(LogiRoleReportResult roleReport, IList<LogiPrivilegeDataDto> privileges)
+        private async Task<List<LogiPrivilegeAssignmentDataDto>> GetPrivilegeAssignments(LogiRoleReportResult roleReport, IList<LogiPrivilegeDataDto> privileges)
         {
-            List<PrivilegeAssignmentData> privilegeAssignments = new List<PrivilegeAssignmentData>();
+            List<LogiPrivilegeAssignmentDataDto> privilegeAssignments = new List<LogiPrivilegeAssignmentDataDto>();
             var existingReport = await _logiApiReportService.GetFilePrivileges(roleReport.LogiReportId);
             var existingReportPrivileges = existingReport.Result.Privileges;
 
             foreach (var roleId in roleReport.RoleIds)
             {
-                var privilegeAssignment = new PrivilegeAssignmentData();
+                var privilegeAssignment = new LogiPrivilegeAssignmentDataDto();
                 var roleGroups = await _logiGroupRepository.GetRoleLogiGroups(roleId);
                 foreach (var group in roleGroups)
                 {
@@ -101,9 +100,9 @@ namespace EM.BusinessLogic.Services.Logi
             return privilegeAssignments;
         }
 
-        private IEnumerable<PrivilegeAssignmentData> SetPowerUserSeatTypePrivileges(IList<LogiPrivilegeDataDto> privileges, Guid groupId)
+        private IEnumerable<LogiPrivilegeAssignmentDataDto> SetPowerUserSeatTypePrivileges(IList<LogiPrivilegeDataDto> privileges, Guid groupId)
         {
-            var powerUserSeatTypePrivileges = new List<PrivilegeAssignmentData>();
+            var powerUserSeatTypePrivileges = new List<LogiPrivilegeAssignmentDataDto>();
             foreach (var privilege in privileges)
             {
                 switch (privilege.DisplayName)
@@ -123,7 +122,7 @@ namespace EM.BusinessLogic.Services.Logi
             return powerUserSeatTypePrivileges;
         }
 
-        private LogiSetPrivilegesOptionsDto SetLogiPrivilegeOptions(List<PrivilegeAssignmentData> privilegeAssignments)
+        private LogiSetPrivilegesOptionsDto SetLogiPrivilegeOptions(List<LogiPrivilegeAssignmentDataDto> privilegeAssignments)
         {
             return new LogiSetPrivilegesOptionsDto()
             {
@@ -132,9 +131,9 @@ namespace EM.BusinessLogic.Services.Logi
                 PrivilegePropagationBehavior = LogiPrivilegePropagationBehavior.None
             };
         }
-        private PrivilegeAssignmentData SetPrivilegeAssignmentData(Guid privilegeId, Guid groupId, LogiPrivilegeAssignmentKind assignmentKind = LogiPrivilegeAssignmentKind.Grant)
+        private LogiPrivilegeAssignmentDataDto SetPrivilegeAssignmentData(Guid privilegeId, Guid groupId, LogiPrivilegeAssignmentKind assignmentKind = LogiPrivilegeAssignmentKind.Grant)
         {
-            return new PrivilegeAssignmentData()
+            return new LogiPrivilegeAssignmentDataDto()
             {
                 Assignee = new LogiGetMemberInfoDto() { Id = groupId },
                 AssigneeKind = LogiPrivilegeAssigneeKind.Group,
@@ -144,13 +143,13 @@ namespace EM.BusinessLogic.Services.Logi
 
         }
 
-        public async Task<LogiAPIResponseDTO> GetAllReportsFromManagedDashboard(LogiProjectDTO data, string sessionId, int UserId, int CompanyId)
+        public async Task<LogiAPIResponseDTO<string>> GetAllReportsFromManagedDashboard(LogiProjectDTO data, string sessionId, int UserId, int CompanyId)
         {
             var reports = await GetReportsListFromManagedDashboard(data, sessionId, UserId, CompanyId);
 
             return reports;
         }
-        private async Task<LogiAPIResponseDTO> GetReportsListFromManagedDashboard(LogiProjectDTO data, string sessionId, int UserId, int CompanyId)
+        private async Task<LogiAPIResponseDTO<string>> GetReportsListFromManagedDashboard(LogiProjectDTO data, string sessionId, int UserId, int CompanyId)
         {
             try
             {
@@ -181,15 +180,15 @@ namespace EM.BusinessLogic.Services.Logi
                 }
                 else
                 {
-                    return new LogiAPIResponseDTO()
+                    return new LogiAPIResponseDTO<string>()
                     {
                         StatusCode = System.Net.HttpStatusCode.InternalServerError,
-                        Errors = new List<LogiErrorResponseDto>() { new LogiErrorResponseDto() {
+                        Errors = new List<LogiAPIErrorResponseDto>() { new LogiAPIErrorResponseDto() {
                             ExceptionMessage = "No reports were returned from Logi Managed Dashboard" }},
                     };
                 }
 
-                return new LogiAPIResponseDTO()
+                return new LogiAPIResponseDTO<string>()
                 {
                     IsSuccess = true,
                     StatusCode = System.Net.HttpStatusCode.OK
@@ -198,10 +197,10 @@ namespace EM.BusinessLogic.Services.Logi
             catch (Exception ex)
             {
                 Log.Error($"Error {ex.Message}", ex);
-                return new LogiAPIResponseDTO()
+                return new LogiAPIResponseDTO<string>()
                 {
                     StatusCode = System.Net.HttpStatusCode.InternalServerError,
-                    Errors = new List<LogiErrorResponseDto>() { new LogiErrorResponseDto() {
+                    Errors = new List<LogiAPIErrorResponseDto>() { new LogiAPIErrorResponseDto() {
                             ExceptionMessage = ex.Message }},
                 };
             }
@@ -254,7 +253,6 @@ namespace EM.BusinessLogic.Services.Logi
                         LogiReportId = file.Id.ToString(),
                         Name = file.Name,
                         Description = file.Description,
-                        CreatedBy = file.CreatedBy.DisplayName,
                         UserId = UserId,
                         CompanyId = CompanyId,
                         CompanySpecific = true,

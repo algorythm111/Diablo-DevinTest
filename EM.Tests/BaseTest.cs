@@ -237,7 +237,7 @@ namespace EM.Tests
         public ILogiAPIUserSessionManagement LogiAPIUsersSessionManagement => _scope.ServiceProvider.GetService<ILogiAPIUserSessionManagement>();
         public ILogiReportService LogiReportService => _scope.ServiceProvider.GetService<ILogiReportService>();
         public ILogiApiReportService LogiApiReportService => _scope.ServiceProvider.GetService<ILogiApiReportService>();
-
+        public IEMSAppGlobalCacheRepository EMSAppGlobalCacheRepository => _scope.ServiceProvider.GetService<IEMSAppGlobalCacheRepository>();
         #endregion
 
         public SessionScaffolder SessionScaffolder { get; private set; }
@@ -274,7 +274,8 @@ namespace EM.Tests
             collection.AddSingleton<IDistributedLockProvider>(_ => NSubstitute.Substitute.For<IDistributedLockProvider>());
 
             //session providers
-            collection.AddScoped<ISessionProvider, SessionProvider>();
+            collection.AddScoped<ISessionProvider, SessionProvider>(); 
+            collection.AddScoped<IEMSAppGlobalCacheRepository, EMSAppGlobalCacheRepository>();
 
             // database mappings
             collection.AddScoped<IEquityHolderAttributeMappingRepository, EquityHolderAttributeMappingRepository>();

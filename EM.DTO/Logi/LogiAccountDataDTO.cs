@@ -30,6 +30,7 @@ namespace EM.DTO.Logi
     {
         public string Key { get; set; }
         public Value Value { get; set; }
+        public string UIClassName { get; set; }
     }
     public class Value
     {

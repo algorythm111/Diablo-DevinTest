@@ -178,7 +178,8 @@ namespace EM.Entities.Repositories
                                 LASTMODUSERID = logiReport.UserId,
                                 ISDELETED = "N",
                                 ISYSTEMGENERATED = logiReport.IsSystemGenerated ? "Y" : "N",
-                                ISADHOCREPORT = logiReport.IsAdhocReport ? "Y" : "N"
+                                ISADHOCREPORT = logiReport.IsAdhocReport ? "Y" : "N",
+                                CUSTOMIZABLE = "Y
                             };
 
                             context.LOGI_EMS_REPORT.Add(report);

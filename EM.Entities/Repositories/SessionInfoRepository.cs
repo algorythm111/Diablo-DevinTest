@@ -1,11 +1,21 @@
 ﻿using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Users;
 using NewRelic.Api.Agent;
+using Oracle.ManagedDataAccess.Client;
+using Serilog;
+using System.Collections.Generic;
+using System;
+using EM.BusinessLogic.Interfaces.Results;
+using System.Threading.Tasks;
+using EM.Entities.Results;
+using System.Data;
 
 namespace EM.Entities.Repositories
 {
     public class SessionInfoRepository : BaseRepository, ISessionInfoRepository
     {
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<SessionInfoRepository>();
+
         public SessionInfoRepository(IOracleContext dbContext) : base(dbContext)
         {
         }
@@ -14,6 +24,47 @@ namespace EM.Entities.Repositories
         public void SetSession(SessionValues sessionValues)
         {
             context.SetSession(sessionValues.SessionID, sessionValues.CompanyID, sessionValues.UserID, sessionValues.RoleID, sessionValues.IPAddress);
+        }
+
+        public async Task<ISaveResult> UpdateDbEMSessionObjectAttributes(IList<KeyValuePair<string, object>> attributes, int sessionId)
+        {
+            var result = new SaveResult();
+            try
+            {
+                using (var context = new OracleContext())
+                {
+                    var parameters = new List<OracleParameter>();
+                    var updateItems = new List<string>();
+                    foreach (var attr in attributes)
+                    {
+                        if (attr.Key == "LogiSessionId")
+                        {
+
+                            Guid guid = Guid.Parse(attr.Value.ToString());
+                            // Convert GUID to byte array
+                            byte[] guidBytes = guid.ToByteArray();
+                            parameters.Add(new OracleParameter(attr.Key, guidBytes));
+                        }
+                        else
+                        {
+                            parameters.Add(new OracleParameter(attr.Key, attr.Value));
+                        }
+
+                        updateItems.Add($"{attr.Key} = :{attr.Key}");
+                    }
+                    parameters.Add(new OracleParameter("SESSIONID", OracleDbType.Int64, sessionId, ParameterDirection.Input));
+                    var updateColumnsAndValues = string.Join(",", updateItems.ToArray());
+                    await context.Database.ExecuteSqlCommandAsync(
+                        $"UPDATE BS__EMS_WEB_SITE_SESSION SET {updateColumnsAndValues} WHERE SESSIONID = :SESSIONID",
+                        parameters.ToArray());
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Error updating session attributes");
+                result.Errors.Add("Error updating session attributes");
+            }
+            return result;
         }
     }
 }

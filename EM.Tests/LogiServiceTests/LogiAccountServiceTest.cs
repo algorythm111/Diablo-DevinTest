@@ -3,6 +3,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Services.Logi;
 using EM.DTO.Logi;
 using EM.LogiServices.Account.Interfaces;
+using EM.LogiServices.Common;
 using EM.LogiServices.Group.Interfaces;
 using EM.Tests.Fixtures;
 using NSubstitute;
@@ -21,6 +22,7 @@ namespace EM.Tests.LogiServiceTests
         private readonly ILogiApiSessionService _sessionService;
         private readonly ILogiApiGroupService _groupService;
         private readonly ICompanyRepository _companyRepository;
+        private readonly ILogiAPIUserSessionManagement _logiAPIUserSessionManagement;
         private readonly LogiAccountDto _accountDto;
         private const string LoginName = "Varun";
         private const int UserId = 1;
@@ -39,7 +41,6 @@ namespace EM.Tests.LogiServiceTests
             _sessionService = Substitute.For<ILogiApiSessionService>();
             _groupService = Substitute.For<ILogiApiGroupService>();
             _companyRepository = Substitute.For<ICompanyRepository>();
-
             _accountDto = new LogiAccountDto(
                 LoginName,
                 UserId,
@@ -96,27 +97,34 @@ namespace EM.Tests.LogiServiceTests
                 Result = "Group Members added successfully"
             });
             _logiApiAccountService.UpdateCustomAttribute(Arg.Any<Guid>(), CompanyId, UserId, showParamsOnReports).Returns(true);
+            _logiApiAccountService.GetAllProjects().Returns(new LogiAPIResponseDTO<List<LogiProjectDataDto>>
+            {
+                IsSuccess = true,
+                Result = new List<LogiProjectDataDto> { new LogiProjectDataDto() { Id=Guid.NewGuid(),Name="EquityManagement"
+                } }
+            });
+            _logiApiAccountService.SetDefaultProjectToUser(Arg.Any<Guid>(), Arg.Any<Guid>()).Returns(new LogiAPIResponseDTO<bool>() { Result = true, IsSuccess = true });
         }
 
         [Fact]
         public async Task GetAccountSessionSuccess()
         {
             // Arrange
-            var ctrl = CreateRepoInstance(_logiUserRepository, _logiApiAccountService, _sessionService, _groupService, _companyRepository);
+            var ctrl = CreateRepoInstance(_logiUserRepository, _logiApiAccountService, _sessionService, _groupService, _companyRepository, _logiAPIUserSessionManagement);
 
             // Act
-            var result = ctrl.AccountSession(_accountDto);
+            var result = await ctrl.AccountSession(_accountDto);
 
             // Assert
             Assert.NotNull(result);
-            Assert.True(result.Result.IsSuccess);
+            Assert.True(result.IsSuccess);
         }
 
         [Fact]
         public async Task AccountSessionTokenSuccess()
         {
             //Arrange
-            var ctrl = CreateRepoInstance(_logiUserRepository, _logiApiAccountService, _sessionService, _groupService, _companyRepository);
+            var ctrl = CreateRepoInstance(_logiUserRepository, _logiApiAccountService, _sessionService, _groupService, _companyRepository, _logiAPIUserSessionManagement);
             _sessionService.GetSessionToken(Arg.Any<LogiSessionTokenOptionsDto>())
                .Returns(new LogiAPIResponseDTO<string>
                {
@@ -136,7 +144,7 @@ namespace EM.Tests.LogiServiceTests
         public async Task DataDiscoveryTokenSuccess()
         {
             //Arrange
-            var ctrl = CreateRepoInstance(_logiUserRepository, _logiApiAccountService, _sessionService, _groupService, _companyRepository);
+            var ctrl = CreateRepoInstance(_logiUserRepository, _logiApiAccountService, _sessionService, _groupService, _companyRepository, _logiAPIUserSessionManagement);
             _sessionService.GetDataDiscoveryToken(Arg.Any<string>())
                 .Returns(new LogiAPIResponseDTO<string>
                 {
@@ -150,10 +158,23 @@ namespace EM.Tests.LogiServiceTests
             Assert.NotNull(result);
             Assert.True(result.IsSuccess);
         }
-        private static LogiAccountService CreateRepoInstance(ILogiUserRepository logiUserRepository, ILogiApiAccountService logiAccountService,
-           ILogiApiSessionService sessionService, ILogiApiGroupService groupService, ICompanyRepository companyRepository)
+        [Fact]
+        public async Task GetDefaultProjectSuccess()
         {
-            return new LogiAccountService(logiUserRepository, logiAccountService, sessionService, groupService, companyRepository);
+            // Arrange
+            var ctrl = CreateRepoInstance(_logiUserRepository, _logiApiAccountService, _sessionService, _groupService, _companyRepository, _logiAPIUserSessionManagement);
+
+            // Act
+            var result = await ctrl.GetDefaultProject();
+
+            // Assert
+            Assert.NotNull(result);
+
+        }
+        private static LogiAccountService CreateRepoInstance(ILogiUserRepository logiUserRepository, ILogiApiAccountService logiAccountService,
+           ILogiApiSessionService sessionService, ILogiApiGroupService groupService, ICompanyRepository companyRepository, ILogiAPIUserSessionManagement logiAPIUserSessionManagement)
+        {
+            return new LogiAccountService(logiUserRepository, logiAccountService, sessionService, groupService, companyRepository, logiAPIUserSessionManagement);
         }
     }
 }

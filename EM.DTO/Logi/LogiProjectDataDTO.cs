@@ -1,4 +1,5 @@
-﻿using System;
+﻿
+using System;
 
 namespace EM.DTO.Logi
 {
@@ -7,6 +8,9 @@ namespace EM.DTO.Logi
     /// </summary>
     public class LogiProjectDataDto : LogiFileDataDto
     {
+        public Guid Id { get; set; }
+
+        public string  Name { get; set; }
 
         public LogiFileDataDto DashboardsRootFolder { get; set; }
 
