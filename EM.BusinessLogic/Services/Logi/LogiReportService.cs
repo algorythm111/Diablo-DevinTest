@@ -1,9 +1,11 @@
 ﻿using EM.BusinessLogic.Interfaces.Logi;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Logi;
+using EM.BusinessLogic.Reports;
 using EM.BusinessLogic.Users.Enums;
 using EM.DTO.Logi;
 using EM.DTO.Logi.Enums;
+using EM.LogiServices.Project.Interfaces;
 using EM.LogiServices.Report.Interfaces;
 using System;
 using System.Collections.Generic;
@@ -18,6 +20,8 @@ namespace EM.BusinessLogic.Services.Logi
         private readonly ILogiApiReportService _logiApiReportService;
         private readonly ILogiReportRepository _logiReportRepository;
         private readonly ILogiGroupRepository _logiGroupRepository;
+        private readonly ILogiProjectService _logiProjectService;
+        private readonly ILogiFileService _logiFileService;
         private const string LOGI_FULL_CONTROL_PRIVILEGE = "Full Control";
         private const string LOGI_WRITE_PRIVILEGE = "Write";
         private const string LOGI_DELETE_PRIVILEGE = "Delete";
@@ -25,11 +29,14 @@ namespace EM.BusinessLogic.Services.Logi
         private const string EXPECTED_ROLE_PRIVILEGE_ERROR_MESSAGE = "Error in Assigning Role Privileges to MVP Reports for report ";
 
         public LogiReportService(ILogiApiReportService reportService, ILogiReportRepository reportRepository,
-                                   ILogiGroupRepository logiGroupRepository)
+            ILogiGroupRepository logiGroupRepository, ILogiProjectService logiProjectService, ILogiFileService logiFileService)
         {
             _logiApiReportService = reportService;
             _logiReportRepository = reportRepository;
             _logiGroupRepository = logiGroupRepository;
+            _logiGroupRepository = logiGroupRepository;
+            _logiProjectService = logiProjectService;
+            _logiFileService = logiFileService;
         }
 
         /// <summary>
@@ -133,6 +140,80 @@ namespace EM.BusinessLogic.Services.Logi
                 PrivilegeId = privilegeId
             };
 
+        }
+
+        public async Task<LogiAPIResponseDTO<string>> GetAllReportsFromManagedDashboard(LogiProjectDTO data, string sessionId)
+        {
+            var reports = await GetReportsListFromManagedDashboard(data, sessionId);
+
+            return null;
+        }
+        private async Task<List<LogiReport>> GetReportsListFromManagedDashboard(LogiProjectDTO data, string sessionId)
+        {
+            //Calling Logi /Project/{ProjectId} API to get Dashboard Root Folder guid.
+            var projectDetails = await _logiProjectService.GetProjectDetails(data, sessionId);
+
+            LogiFileSystemEntriesOptionsDto fileSystemEntriesOption = null;
+
+            if (projectDetails?.Result != null)
+            {
+                //Building request for File Query API call
+                fileSystemEntriesOption = BuildFileSystemEntriesOptionDataFromProjectData(projectDetails.Result);
+            }
+            //Calling Logi /File/Query API to get list of Dashboards under Dashboard root folder.
+            var allReportFiles = await _logiFileService.QueryFilesFromManagedDashboard(fileSystemEntriesOption, sessionId);
+
+            List<LogiReport> logiReports = null;
+            if (allReportFiles?.Result != null)
+            {
+                //Converting all report files to LogiReport.
+                logiReports = BuildLogiReportFromManagedFileData(allReportFiles.Result);
+            }
+
+            return logiReports;
+        }
+
+        private LogiFileSystemEntriesOptionsDto BuildFileSystemEntriesOptionDataFromProjectData(LogiProjectDataDto data)
+        {
+            FileSystemQueryFilterRuleData dashboardSearchFilter = new FileSystemQueryFilterRuleData()
+            {
+                Field = "ObjectType",
+                Operator = "Equals",
+                Options = "None",
+                Value = "Dashboard"
+            };
+
+            IList<FileSystemQueryFilterRuleData> filters = new List<FileSystemQueryFilterRuleData>();
+            filters.Add(dashboardSearchFilter);
+
+            Guid[] queryRootIds = new Guid[] { data.DashboardsRootFolder.Id };
+
+            QueryFileSystemEntriesOptions queryFileSystemEntriesOptions = new QueryFileSystemEntriesOptions
+            {
+                QueryRootIds = queryRootIds,
+                Filter = filters,
+                QueryOptions = "RecursiveQuery"
+            };
+
+            return new LogiFileSystemEntriesOptionsDto(queryFileSystemEntriesOptions);
+        }
+
+        private List<LogiReport> BuildLogiReportFromManagedFileData(LogiFileDataDto[] data)
+        {
+            List<LogiReport> result = new List<LogiReport>();
+            foreach (LogiFileDataDto file in data)
+            {
+                LogiReport report = new LogiReport()
+                {
+                    LogiReportId = file.Id.ToString(),
+                    Name = file.Name,
+                    Description = file.Description,
+                    IsAdhocReport = false,
+                    CreatedBy = file.CreatedBy.DisplayName
+                };
+                result.Add(report);
+            }
+            return result;
         }
     }
 }

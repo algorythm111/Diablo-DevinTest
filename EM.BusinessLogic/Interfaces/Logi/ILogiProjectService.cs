@@ -10,6 +10,6 @@ namespace EM.BusinessLogic.Interfaces.Logi
 {
     public interface ILogiProjectService
     {
-        Task<LogiAPIResponseDTO<string>> GetAllReportsFromManaged(LogiProjectDTO data, string sessionId);
+        Task<LogiAPIResponseDTO<LogiProjectDataDto>> GetProjectDetails(LogiProjectDTO data, string sessionId);
     }
 }

@@ -15,9 +15,9 @@ namespace EM.BusinessLogic.Services.Logi
             this._logiApiFileService = fileService;
         }
 
-        public async Task<LogiAPIResponseDTO<LogiFileDataDto[]>> GetAllDashboards(LogiFileSystemEntriesOptionsDto data, string sessionId)
+        public async Task<LogiAPIResponseDTO<LogiFileDataDto[]>> QueryFilesFromManagedDashboard(LogiFileSystemEntriesOptionsDto data, string sessionId)
         {
-            return await this._logiApiFileService.GetAllReportsFromManaged(data, sessionId);
+            return await this._logiApiFileService.QueryFilesFromManagedDashboard(data, sessionId);
         }
     }
 }

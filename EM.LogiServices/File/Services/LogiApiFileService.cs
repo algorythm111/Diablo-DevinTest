@@ -17,7 +17,7 @@ namespace EM.LogiServices.Project.Services
             this._logiAPICallHelper = logiAPICallHelper;
         }
 
-        public async Task<LogiAPIResponseDTO<LogiFileDataDto[]>> GetAllReportsFromManaged(LogiFileSystemEntriesOptionsDto data, string sessionId)
+        public async Task<LogiAPIResponseDTO<LogiFileDataDto[]>> QueryFilesFromManagedDashboard(LogiFileSystemEntriesOptionsDto data, string sessionId)
         {
             LogiAPIResponseDTO<LogiFileDataDto[]> response = new LogiAPIResponseDTO<LogiFileDataDto[]>();
             var headers = GetAuthHeader(sessionId);

@@ -590,7 +590,6 @@
     <Compile Include="Controllers\DocumentEditorController.cs" />
     <Compile Include="Controllers\FieldLevelRestrictionFilteringController.cs" />
     <Compile Include="Controllers\FieldLevelRestrictionMaskingController.cs" />
-    <Compile Include="Controllers\LogiApiControllers\LogiProjectController.cs" />
     <Compile Include="Controllers\LogiApiControllers\LogiAccountController.cs" />
     <Compile Include="Controllers\FileManagerController.cs" />
     <Compile Include="Controllers\CompanyContactController.cs" />

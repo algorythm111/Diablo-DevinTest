@@ -9,6 +9,6 @@ namespace EM.BusinessLogic.Interfaces.Logi
 {
     public interface ILogiFileService
     {
-        Task<LogiAPIResponseDTO<LogiFileDataDto[]>> GetAllDashboards(LogiFileSystemEntriesOptionsDto data, string sessionId);
+        Task<LogiAPIResponseDTO<LogiFileDataDto[]>> QueryFilesFromManagedDashboard(LogiFileSystemEntriesOptionsDto data, string sessionId);
     }
 }

@@ -6,10 +6,10 @@ namespace EM.LogiServices.Project.Interfaces
     public interface ILogiApiFileService
     {
         /// <summary>
-        /// Gets all the dashboard/reports from user project.
+        /// Gets all the files from Logi Managed Dashboard
         /// </summary>
         /// <param name="data"></param>
         /// <returns></returns>
-        Task<LogiAPIResponseDTO<LogiFileDataDto[]>> GetAllReportsFromManaged(LogiFileSystemEntriesOptionsDto data, string sessionId);
+        Task<LogiAPIResponseDTO<LogiFileDataDto[]>> QueryFilesFromManagedDashboard(LogiFileSystemEntriesOptionsDto data, string sessionId);
     }
 }

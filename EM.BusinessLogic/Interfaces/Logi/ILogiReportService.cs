@@ -10,5 +10,11 @@ namespace EM.BusinessLogic.Interfaces.Logi
         /// </summary>
         /// <returns>bool</returns>
         Task<LogiAPIResponseDTO<bool>> AssignRolePrivileges();
+
+        /// <summary>
+        /// Get All Reports from Logi Managed Dashboard.
+        /// </summary>
+        /// <returns>bool</returns>
+        Task<LogiAPIResponseDTO<string>> GetAllReportsFromManagedDashboard(LogiProjectDTO data, string sessionId);
     }
 }

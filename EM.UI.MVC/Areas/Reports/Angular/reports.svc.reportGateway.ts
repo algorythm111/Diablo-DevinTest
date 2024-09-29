@@ -163,7 +163,7 @@
         };
 
         me.getAllReportsFromManaged = function () {
-            let getAllReportsFromManagedResource = gatewaySvc.createResource("/EM/api/logi/project/allReportsFromManaged");
+            let getAllReportsFromManagedResource = gatewaySvc.createResource("/EM/api/reports/logi/allReportsFromManaged");
             return getAllReportsFromManagedResource.query().$promise;
         };
 
