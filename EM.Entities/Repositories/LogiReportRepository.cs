@@ -179,7 +179,7 @@ namespace EM.Entities.Repositories
                                 ISDELETED = "N",
                                 ISYSTEMGENERATED = logiReport.IsSystemGenerated ? "Y" : "N",
                                 ISADHOCREPORT = logiReport.IsAdhocReport ? "Y" : "N",
-                                CUSTOMIZABLE = "Y
+                                CUSTOMIZABLE = "Y"
                             };
 
                             context.LOGI_EMS_REPORT.Add(report);

@@ -57,7 +57,7 @@ namespace EM.Services.Providers
             if (saveResult.RecordsChanged > 0)
             {
                 var response = this._memoryCache.Set(ADMINTOKEN, Value, cacheEntryOptions);
-                return (response != null ? true : false);
+                return (response != null);
             }
             return false;
         }
@@ -65,7 +65,7 @@ namespace EM.Services.Providers
         public bool SetItemToCacheOnly<TItem>(string key, TItem Value, MemoryCacheEntryOptions cacheEntryOptions)
         {
             var response = this._memoryCache.Set(ADMINTOKEN, Value, cacheEntryOptions);
-            return (response != null ? true : false);
+            return (response != null);
         }
 
     }

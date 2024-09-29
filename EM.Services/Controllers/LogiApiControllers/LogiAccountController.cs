@@ -87,8 +87,8 @@ namespace EM.Services.Controllers.LogiApiControllers
             if (result.IsSuccess)
             {
                 // Saving them to Current httpContext so that later down at Logi service project we can fetch and use them
-                SetHttpContextItems(LogiConstants.LOGISESSIONID, result.Result.TryGetValue(LogiConstants.LOGISESSIONID, out sessionId) == true ? sessionId : "");
-                SetHttpContextItems(LogiConstants.LOGISESSIONTOKEN, result.Result.TryGetValue(LogiConstants.LOGISESSIONTOKEN, out token) == true ? token : "");
+                SetHttpContextItems(LogiConstants.LOGISESSIONID, result.Result.TryGetValue(LogiConstants.LOGISESSIONID, out sessionId) ? sessionId : "");
+                SetHttpContextItems(LogiConstants.LOGISESSIONTOKEN, result.Result.TryGetValue(LogiConstants.LOGISESSIONTOKEN, out token) ? token : "");
 
                 //Save logi session to oracle session
                 if (!string.IsNullOrWhiteSpace(sessionId))
@@ -98,7 +98,7 @@ namespace EM.Services.Controllers.LogiApiControllers
                 }
             }
             
-            return result.IsSuccess == true && !string.IsNullOrWhiteSpace(token) ? Request.CreateResponseMessage(token) :
+            return result.IsSuccess && !string.IsNullOrWhiteSpace(token) ? Request.CreateResponseMessage(token) :
                Request.CreateErrorResponse(System.Net.HttpStatusCode.BadRequest, result.ValidationMessages.FirstOrDefault());
         }
 
