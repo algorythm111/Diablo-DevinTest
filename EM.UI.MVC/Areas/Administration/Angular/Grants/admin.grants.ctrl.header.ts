@@ -1119,11 +1119,11 @@
                 }
                 
                 if (me.grantService.grantAttributes && me.grantService.grantAttributes.length > 0) {
-                    const modifiedAttr = validateGrantAttributes(me.grantService.grant.grantAttributes, me.grantService.grantAttributes);
+                    const modifiedAttr = validateGrantAttributes(me.grantService.orgGrantAttributes, me.grantService.grantAttributes);
                     me.grantService.grant.grantAttributes = modifiedAttr?.map(grantAttribute => {
                         return {
                             attributeId: grantAttribute.attributeId,
-                            value: grantAttribute.value
+                            value: grantAttribute.dataTypeId === me.grantService.grantAttributeDataType.Date && grantAttribute.value != null ? moment(grantAttribute.value).format('MM/DD/YYYY') :grantAttribute.value
                         };
                     });
                 }
@@ -1258,7 +1258,7 @@
                     }
                     else 
                     {
-                       return orgGrantAttribute.value?.trim() !== grantAttribute.value?.toString().trim();
+                        return orgGrantAttribute.value?.toString().trim() !== grantAttribute.value?.toString().trim();
                     }
                      
                 }
