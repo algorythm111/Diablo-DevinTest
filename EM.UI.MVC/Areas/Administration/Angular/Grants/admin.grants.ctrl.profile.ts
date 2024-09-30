@@ -34,6 +34,7 @@
         me.loadingREDate = false;
         me.loadingTaxationREDate = false;
         me.toggleAllText = "Collapse All";
+        me.AutoCompleteResult = [];
         me.toggleAll = function () {
             if (me.toggleAllText === "Collapse All") {
                 me.profileSection.open =
@@ -185,6 +186,32 @@
             return true;
 
         }
+
+        me.GetAutocompleteValues = function () {
+            if (!me.grantAttributeSection.open) {                
+                me.grantService.isInitialized.initialized = false;
+
+                const autocompletePromise = me.grantService.getGrantAttributesForAutocomplete();
+                autocompletePromise.then((gaMapping) => {
+                    me.grantService.isInitialized.initialized = true;
+                    me.AutoCompleteResult = gaMapping.data;
+                });                               
+            }
+        }
+
+        me.grantTypeAheadTextDataSource = function (name) {
+            return me.AutoCompleteResult?.find(x => x.name === name)?.attributeValues;
+        }
+        me.grantTypeAheadNumericDataSource = function (name) {
+            const attributeValues = me.AutoCompleteResult?.find(x => x.name === name)?.attributeValues;
+
+            if (attributeValues) {
+                return attributeValues.sort((a, b) => parseFloat(a) - parseFloat(b));
+            }
+
+            return [];
+        };
+
         me.calculateGrantPrice = function () {
             grantService.calculateGrantPrice(grantService.grant);
             setNoExchangeRateValidity(true);

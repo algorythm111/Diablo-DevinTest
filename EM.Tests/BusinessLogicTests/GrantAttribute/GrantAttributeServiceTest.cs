@@ -4,7 +4,6 @@ using EM.BusinessLogic.Services;
 using EM.DTO.GrantAttribute.Enums;
 using EM.Entities.Results;
 using EM.Tests.Fixtures;
-using EM.Tests.Helpers;
 using FluentAssertions;
 using NSubstitute;
 using System;
@@ -20,10 +19,10 @@ namespace EM.Tests.BusinessLogicTests.GrantAttribute
     public class GrantAttributeServiceTest : BaseTest
     {
         private const int COMPANY_ID = 106371; // ABCC Sample Company
+        private const int _userId = 1;
 
         private readonly IGrantAttributeRepository _grantAttributeRepo;
         private readonly GrantAttributeToCreate _gaToCreate;
-        private readonly int _userId;
         private readonly CancellationTokenSource _tokenSource = new CancellationTokenSource();
 
         public GrantAttributeServiceTest()
@@ -31,7 +30,6 @@ namespace EM.Tests.BusinessLogicTests.GrantAttribute
             AutomapperFixture.Initialize();
             _grantAttributeRepo = Substitute.For<IGrantAttributeRepository>();
             _gaToCreate = Substitute.For<GrantAttributeToCreate>();
-            _userId = SessionScaffolder.GetUserId("ENGR");
         }
 
         [Theory]

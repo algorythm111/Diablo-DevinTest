@@ -248,6 +248,15 @@
             return null;
         }
 
+        const getListOfValues = (grantAttribute) => {
+            if (grantAttribute.listValue && grantAttribute.value) {
+                return grantAttribute.listOfValues.find(item => item.value === grantAttribute.value)
+                    ? grantAttribute.listOfValues
+                    : [...grantAttribute.listOfValues, { id: 0, value: grantAttribute.value }]
+            }
+            return grantAttribute.listOfValues
+        }
+
         this.$q.all(dataPromises).then((results: any) => {
 
             // store grant
@@ -256,6 +265,7 @@
                 this.grantAttributes = results.grant.grantAttributes.map(grantAttribute => {
                     return {
                         ...grantAttribute,
+                        listOfValues: getListOfValues(grantAttribute),
                         value: grantAttribute.dataTypeId === this.grantAttributeDataType.Date &&
                             grantAttribute.value !== undefined ? new Date(grantAttribute.value) : grantAttribute.value,
                         isDirty: false
@@ -676,6 +686,10 @@
         const participantListPromise =
             this.grantGateway.getParticipantListPromise(pageSize, pageNum, asOfDate, filters, sort);
         return participantListPromise;
+    }
+
+    public getGrantAttributesForAutocomplete() {
+        return this.grantGateway.getGrantAttributesForAutocomplete();
     }
 
     public getResidenceAddressHistory(equityHolderId) {
