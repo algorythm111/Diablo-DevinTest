@@ -19,6 +19,10 @@ using NHibernate.Criterion;
 using EM.BusinessLogic.Services;
 using EM.BusinessLogic.FieldLevelRestriction.Validation;
 using FluentValidation;
+using System.Reflection;
+using NHibernate.Util;
+using System.Linq;
+using EM.DTO;
 
 namespace EM.Services.Controllers
 {
@@ -51,8 +55,14 @@ namespace EM.Services.Controllers
         public async Task<HttpResponseMessage> GetUsers()
         {
             var users = await _restrictionService.GetUserRestrictionsAsync(SessionVars.CompanyID);
-            var response = Mapper.Map<IList<UserRestrictionsToGet>, IList<UserRestrictionResponseDTO>>(users);
-            return Request.CreateResponseMessage(response);
+            var responses = Mapper.Map<IList<UserRestrictionsToGet>, IList<UserRestrictionResponseDTO>>(users) as List<UserRestrictionResponseDTO>;
+
+
+            MaskingHelper helper = new MaskingHelper();
+            helper.Mask<IList<UserRestrictionResponseDTO>>(responses);
+
+            var v = Request.CreateResponseMessage(responses);
+            return v;
         }
 
         /// <summary>
