@@ -13,7 +13,8 @@ namespace EM.LogiServices.Common
         public const string LOGISESSIONID = "LogiSessionId";
         public const string LOGISESSIONTOKEN = "LogiSessionToken";
         public const string APPLICATION_TYPE_JSON = "application/json";
-        public const string ADMINCREDS = "LogiAdCrds";
+        public const string LOGIADMINUSERNAME = "LogiAdmnUserName";
+        public const string LOGIADMINPWD = "LogiAdmnPwd";
         public const string DEFAULT_ACCOUNT_TYPE = "LocalUser";
         public const string CUSTOM_ATTRIBUTE_USER_ID = "UserId";
         public const string CUSTOM_ATTRIBUTE_COMPANY_ID = "CompanyID";
