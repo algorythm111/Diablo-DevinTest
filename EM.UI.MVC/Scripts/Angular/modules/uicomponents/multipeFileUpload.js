@@ -20,6 +20,7 @@
                         }
                     });
                     scope.$emit(scope.emitMessage, element[0].files);
+                    element.val(null);  // clear input
                 });
             }
         };
