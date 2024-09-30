@@ -127,7 +127,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 			bool sortBylastName = false; //ClientData.ClientConfigurationData.SortBylastName;
 			string sortName = entityName;
 			if (entityName == null)
-				sortName = firstName + " " + (middleName + " " ?? "") + lastName + (suffix == null ? "" : " " + suffix);
+				sortName = firstName + " " + (middleName + " ") + lastName + (suffix == null ? "" : " " + suffix);
 			/*
 			WHEN @sEntityName IS NULL AND @bSortBylastName = 0
 				THEN @sFirstName + ' ' + ISNULL(@sMiddleName + ' ', '') + @sLastName + CASE WHEN @sSuffix IS NULL THEN '' ELSE ' ' + @sSuffix END

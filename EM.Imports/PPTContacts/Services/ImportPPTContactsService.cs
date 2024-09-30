@@ -96,7 +96,7 @@ namespace EM.Imports.PPTContacts.Services
 
                     //TODO: Below logic was ported from the stored procedure pattern. 
                     //      Values updated can be computed from existing data.  We may want the UI to compute on page refresh instead of updated this way. 
-                    if (counter % 100 == 0) _importService.UpdateRunLog(runLogId, (stagingInfo?.CompletedCount ?? 0) + 1);
+                    if (counter % 100 == 0) _importService.UpdateRunLog(runLogId, (stagingInfo.CompletedCount) + 1);
                 }
                 stagingInfo = _importPPTContactsDal.GetStagingInfo(runLogId).FirstOrDefault();
                 counter++;
