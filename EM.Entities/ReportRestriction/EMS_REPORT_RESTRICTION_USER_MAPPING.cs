@@ -1,6 +1,5 @@
 ﻿namespace EM.Entities
 {
-    using EM.Entities.Users;
     using System;
     using System.ComponentModel.DataAnnotations.Schema;
 
@@ -19,5 +18,7 @@
         public long LASTMODUSERID { get; set; }
 
         public DateTime LASTMODDATETIME { get; set; }
+
+        public virtual EMS_REPORT_RESTRICTION_ENTITY EMS_REPORT_RESTRICTION_ENTITY { get; set; }
     }
 }
