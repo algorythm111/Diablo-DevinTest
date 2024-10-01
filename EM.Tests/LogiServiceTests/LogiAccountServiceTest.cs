@@ -20,7 +20,7 @@ namespace EM.Tests.LogiServiceTests
         private readonly ILogiApiAccountService _logiApiAccountService;
         private readonly ILogiUserRepository _logiUserRepository;
         private readonly ILogiApiSessionService _sessionService;
-        private readonly ILogiApiGroupService _groupService;
+        private readonly ILogiGroupService _groupService;
         private readonly ICompanyRepository _companyRepository;
         private readonly ILogiAPIUserSessionManagement _logiAPIUserSessionManagement;
         private readonly LogiAccountDto _accountDto;
@@ -39,7 +39,7 @@ namespace EM.Tests.LogiServiceTests
             _logiApiAccountService = Substitute.For<ILogiApiAccountService>();
             _logiUserRepository = Substitute.For<ILogiUserRepository>();
             _sessionService = Substitute.For<ILogiApiSessionService>();
-            _groupService = Substitute.For<ILogiApiGroupService>();
+            _groupService = Substitute.For<ILogiGroupService>();
             _companyRepository = Substitute.For<ICompanyRepository>();
             _accountDto = new LogiAccountDto(
                 LoginName,
@@ -172,7 +172,7 @@ namespace EM.Tests.LogiServiceTests
 
         }
         private static LogiAccountService CreateRepoInstance(ILogiUserRepository logiUserRepository, ILogiApiAccountService logiAccountService,
-           ILogiApiSessionService sessionService, ILogiApiGroupService groupService, ICompanyRepository companyRepository, ILogiAPIUserSessionManagement logiAPIUserSessionManagement)
+           ILogiApiSessionService sessionService, ILogiGroupService groupService, ICompanyRepository companyRepository, ILogiAPIUserSessionManagement logiAPIUserSessionManagement)
         {
             return new LogiAccountService(logiUserRepository, logiAccountService, sessionService, groupService, companyRepository, logiAPIUserSessionManagement);
         }

@@ -26,11 +26,13 @@ namespace EM.BusinessLogic.Services.Logi
 
         private readonly ILogiApiGroupService _logiGroupService;
         private readonly ILogiGroupRepository _logiGroupRepo;
+        private readonly ILogiReportService _logiReportService;
 
-        public LogiGroupService(ILogiApiGroupService groupService, ILogiGroupRepository logiGroupRepo)
+        public LogiGroupService(ILogiApiGroupService groupService, ILogiGroupRepository logiGroupRepo, ILogiReportService logiReportService)
         {
             this._logiGroupService = groupService;
             _logiGroupRepo = logiGroupRepo;
+            _logiReportService = logiReportService;
         }
 
         public async Task<LogiAPIResponseDTO<LogiGroupDataPostDTO>> CreatGroup(LogiGroupDataPostDTO data)
@@ -91,6 +93,24 @@ namespace EM.BusinessLogic.Services.Logi
         public async Task<LogiAPIResponseDTO<string>> RemoveMemberFromGroups(string id, LogiModifyGroupOptionsDTO groupDetails)
         {
             return await this._logiGroupService.RemoveMemberFromGroups(id, groupDetails);
+        }
+        /// <summary>
+        /// Gets the groups that the account/group is a member of.
+        /// </summary>
+        /// <param name="memberOfOptionsDto"></param>
+        /// <returns>LogiMemberOfDataDto</returns>
+        public async Task<LogiAPIResponseDTO<List<LogiMemberOfDataDto>>> GetMemberOf(LogiMemberOfOptionsDto memberOfOptions)
+        {
+            return await _logiGroupService.GetMemberOf(memberOfOptions);
+        }
+
+        /// <summary>
+        /// Assign Role Privileges to MVP Report
+        /// </summary>
+        /// <returns>bool</returns>
+        public async Task<LogiAPIResponseDTO<bool>> AssignReportRolePrivileges()
+        {
+            return await _logiReportService.AssignReportRolePrivileges();
         }
 
         /// <summary>
