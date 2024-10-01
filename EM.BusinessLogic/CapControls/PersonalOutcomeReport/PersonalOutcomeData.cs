@@ -1012,11 +1012,7 @@ namespace EM.BusinessLogic.CapControls
 											}
 											else
 											{
-												if (!e.ConvertsToCommon)
-													ed.Proceeds = dt.OustandingDebtValue;
-												else
-													ed.Proceeds = dt.OustandingDebtValue;
-												//                                                    ed.Proceeds = wiCalc.Exercises[e.Price].ConAvailableToConvert;
+												ed.Proceeds = dt.OustandingDebtValue;
 												ed.CostBasis = dt.Principal;
 												ed.ConDecision = "Debt to be Paid in Cash";
 											}
