@@ -80,7 +80,8 @@
                                         ng-change="ctrl.showConfirmation(ctrl.securitySvc.securityDetail.stockExchangeCurrency,'{{ctrl.securitySvc.securityDetail.stockExchangeCurrency}}')"
                                         class="form-control input-sm"
                                         element-modifier="inputValModifier"
-                                        ng-options="curr.id as curr.value for curr in ctrl.securitySvc.companyCurrencyList"></select>
+                                        ng-options="curr.id as curr.value for curr in ctrl.securitySvc.companyCurrencyList"
+                                        ng-disabled="!ctrl.securitySvc.isCreatingNewSecurity"></select>
                             </div>
                         </div>
                     </div>
