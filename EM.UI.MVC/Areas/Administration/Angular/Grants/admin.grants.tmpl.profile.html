@@ -1083,8 +1083,17 @@
                                     </label>
                                     <date-picker-input input-id="grantAttributeValue" input-name="grantAttributeValue" ng-if="grantAttribute.dataTypeId == ctrl.grantService.grantAttributeDataType.Date"
                                                        date-model="ctrl.grantService.grantAttributes[$index].value" date-change="ctrl.setDirty(ctrl.grantService.grantAttributes[$index])"></date-picker-input>
-                                    <input type="text" ng-if="grantAttribute.dataTypeId == ctrl.grantService.grantAttributeDataType.Number && !grantAttribute.listValue" input-id="grantAttributeValue" input-name="grantAttributeValue" uib-typeahead="group for group in ctrl.grantTypeAheadNumericDataSource(ctrl.grantService.grantAttributes[$index].name) | filter:$viewValue | orderBy:'attributeValues' | limitTo:10" class="form-control input-sm" ng-maxlength="ctrl.grantAttributeValueMaxLength"
-                                           ng-KeyPress="ctrl.limitTo($event)" ng-change="ctrl.setDirty(ctrl.grantService.grantAttributes[$index])" ng-model="ctrl.grantService.grantAttributes[$index].value" element-modifier="inputValModifier" format-numbers valueType="shares" />
+                                                                        
+                                    <input type="text" ng-pattern="/^-?\d+(\.\d+)?$/" pattern-err-type="numericOnly"
+                                           ng-if="grantAttribute.dataTypeId == ctrl.grantService.grantAttributeDataType.Number && !grantAttribute.listValue" input-id="grantAttributeValue" 
+                                           input-name="grantAttributeValue" 
+                                           uib-typeahead="group for group in ctrl.grantTypeAheadNumericDataSource(ctrl.grantService.grantAttributes[$index].name) | filter:$viewValue | orderBy:'attributeValues' | limitTo:10" 
+                                           class="form-control input-sm" ng-maxlength="ctrl.grantAttributeValueMaxLength"
+                                           ng-KeyPress="ctrl.limitTo($event)" 
+                                           ng-change="ctrl.setDirty(ctrl.grantService.grantAttributes[$index])" 
+                                           ng-model="ctrl.grantService.grantAttributes[$index].value" 
+                                           element-modifier="inputValModifier" />
+
                                     <input type="text" ng-if="grantAttribute.dataTypeId == ctrl.grantService.grantAttributeDataType.Text && !grantAttribute.listValue" input-id="grantAttributeValue" input-name="grantAttributeValue" uib-typeahead="group for group in ctrl.grantTypeAheadTextDataSource(ctrl.grantService.grantAttributes[$index].name) | filter:$viewValue | limitTo:10" class="form-control input-sm" ng-maxlength="ctrl.grantAttributeValueMaxLength"
                                            ng-KeyPress="ctrl.limitTo($event)" ng-change="ctrl.setDirty(ctrl.grantService.grantAttributes[$index])" ng-model="ctrl.grantService.grantAttributes[$index].value" element-modifier="inputValModifier" />
                 
