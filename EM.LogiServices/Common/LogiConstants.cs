@@ -7,13 +7,15 @@ namespace EM.LogiServices.Common
     /// </summary>
     public static class LogiConstants
     {
-        public const string LOGI_MAPNAGED_API_URL_KEY = "LogiManagedAPIURL";
-        public const string LOGI_COMPOSER_API_URL_KEY = "LogiComposerAPIURL";
+        public const string LOGI_BASE_URL_KEY = "LogiBaseUrl";
+        public const string LOGI_COMPOSER_ROUTE = "/discovery/api/";
+        public const string LOGI_DUNDAS_ROUTE = "/managed/api/"; 
         public const string SESSIONID = "sessionId";
         public const string LOGISESSIONID = "LogiSessionId";
         public const string LOGISESSIONTOKEN = "LogiSessionToken";
         public const string APPLICATION_TYPE_JSON = "application/json";
-        public const string ADMINCREDS = "LogiAdCrds";
+        public const string LOGIADMINUSERNAME = "LogiAdmnUserName";
+        public const string LOGIADMINPWD = "LogiAdmnPwd";
         public const string DEFAULT_ACCOUNT_TYPE = "LocalUser";
         public const string CUSTOM_ATTRIBUTE_USER_ID = "UserId";
         public const string CUSTOM_ATTRIBUTE_COMPANY_ID = "CompanyID";
