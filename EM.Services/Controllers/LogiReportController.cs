@@ -181,8 +181,8 @@ namespace EM.Services.Controllers
         {
             //Getting Default Project (EquityManagement) Id.
             LogiProjectDataDto projectData = await _logiAccountService.GetDefaultProject();
-            var result = await _logiReportService.GetAllReportsFromManagedDashboard(new LogiProjectDTO(projectData.Id), SessionVars.LogiSessionId, 
-                SessionVars.UserID, SessionVars.CompanyID);
+            var result = await _logiReportService.GetAllReportsFromManagedDashboard(new LogiProjectDTO(projectData.Id),
+                SessionVars.LogiSessionId, SessionVars.UserID, SessionVars.CompanyID, SessionVars.RoleID);
 
             if (result != null && result.IsSuccess) return Request.CreateResponse(result);
             return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result?.Errors?.FirstOrDefault()?.ExceptionMessage));

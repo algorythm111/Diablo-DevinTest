@@ -171,7 +171,7 @@ namespace EM.Entities.Repositories
                             var report = new LOGI_EMS_REPORT
                             {
                                 LOGIREPORTID = logiReport.LogiReportId,
-                                REPORTCODE = logiReport.Name,
+                                REPORTCODE = logiReport.LogiReportId,
                                 REPORTNAME = logiReport.Name,
                                 REPORTDESCRIPTION = logiReport.Description,
                                 LASTMODDATETIME = DateTime.Now,

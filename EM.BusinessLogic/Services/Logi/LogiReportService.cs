@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Interfaces.Logi;
+﻿using EM.BusinessLogic.Enums;
+using EM.BusinessLogic.Interfaces.Logi;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Logi;
@@ -143,13 +144,13 @@ namespace EM.BusinessLogic.Services.Logi
 
         }
 
-        public async Task<LogiAPIResponseDTO<string>> GetAllReportsFromManagedDashboard(LogiProjectDTO data, string sessionId, int UserId, int CompanyId)
+        public async Task<LogiAPIResponseDTO<string>> GetAllReportsFromManagedDashboard(LogiProjectDTO data, string sessionId, int UserId, int CompanyId, int RoleId)
         {
-            var reports = await GetReportsListFromManagedDashboard(data, sessionId, UserId, CompanyId);
+            var reports = await GetReportsListFromManagedDashboard(data, sessionId, UserId, CompanyId, RoleId);
 
             return reports;
         }
-        private async Task<LogiAPIResponseDTO<string>> GetReportsListFromManagedDashboard(LogiProjectDTO data, string sessionId, int UserId, int CompanyId)
+        private async Task<LogiAPIResponseDTO<string>> GetReportsListFromManagedDashboard(LogiProjectDTO data, string sessionId, int UserId, int CompanyId, int RoleId)
         {
             try
             {
@@ -170,7 +171,7 @@ namespace EM.BusinessLogic.Services.Logi
                 if (allReportFiles?.Result != null)
                 {
                     //Converting all report files to LogiReport.
-                    logiReports = BuildLogiReportFromManagedFileData(allReportFiles.Result, UserId, CompanyId);
+                    logiReports = BuildLogiReportFromManagedFileData(allReportFiles.Result, UserId, CompanyId, RoleId);
                 }
 
                 //Adding the Logi retunred data in EM Database.
@@ -240,7 +241,7 @@ namespace EM.BusinessLogic.Services.Logi
         /// </summary>
         /// <param name="data"></param>
         /// <returns></returns>
-        private List<LogiReport> BuildLogiReportFromManagedFileData(LogiFileDataDto[] data, int UserId, int CompanyId)
+        private List<LogiReport> BuildLogiReportFromManagedFileData(LogiFileDataDto[] data, int UserId, int CompanyId, int RoleId)
         {
             List<LogiReport> result = new List<LogiReport>();
             foreach (LogiFileDataDto file in data)
@@ -262,6 +263,7 @@ namespace EM.BusinessLogic.Services.Logi
                         SubCategoryId = 106,
                         IsSystemGenerated = false,
                         IsAdhocReport = false,
+                        Role = (RoleEnum)RoleId
                     };
                     result.Add(report);
                 }
