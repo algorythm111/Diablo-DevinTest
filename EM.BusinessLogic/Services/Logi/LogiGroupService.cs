@@ -155,14 +155,17 @@ namespace EM.BusinessLogic.Services.Logi
         [Trace]
         private async Task<IList<LogiGroupDbOperation>> CreateLogiGroupAsync(IList<EmRoleResult> allActiveStandardRoles, IList<LogiGroupResult> allLogiGroups, IList<LogiGroupDbOperation> logiGroupToPersist)
         {
-            var alreadyCreatedLogiGroups = allLogiGroups.Select(s => s.RoleId).Distinct();
-            var logiGroupToCreateList = allActiveStandardRoles.Where(c => !alreadyCreatedLogiGroups.Contains(c.RoleId));
+            var alreadyCreatedLogiGroups = allLogiGroups.Select(s => s.RoleId);
+            // Currently it will handle Readonly, Read-Write. If in future we will add any Security Level we need to handle in below condition.
+            var logiGroupToCreateList = allActiveStandardRoles.Where(c => !alreadyCreatedLogiGroups.Contains(c.RoleId) || alreadyCreatedLogiGroups.Count(x=> x == c.RoleId) < 2);
             var allLogiGroupsFromDundas = await _logiGroupService.GetAllGroups(); // Get All logi groups
             foreach (var logiGroup in logiGroupToCreateList)
             {
                 //For each EM Role, we need to create two logi group (Read-Write, Readonly).
-                await CreateLogiGroupForReadWriteAccess(logiGroupToPersist, logiGroup, allLogiGroupsFromDundas);
-                await CreateLogiGroupForReadOnlyAccess(logiGroupToPersist, logiGroup, allLogiGroupsFromDundas);
+                if(!allLogiGroups.Any(x => x.RoleId == logiGroup.RoleId) || allLogiGroups.Any(x => x.RoleId == logiGroup.RoleId && x.SecurityLevel != (int)LegacySecurityLevel.ReadWrite))
+                    await CreateLogiGroupForReadWriteAccess(logiGroupToPersist, logiGroup, allLogiGroupsFromDundas);
+                if (!allLogiGroups.Any(x => x.RoleId == logiGroup.RoleId) || allLogiGroups.Any(x=> x.RoleId == logiGroup.RoleId && x.SecurityLevel != (int)LegacySecurityLevel.Read))
+                    await CreateLogiGroupForReadOnlyAccess(logiGroupToPersist, logiGroup, allLogiGroupsFromDundas);
             }
             return logiGroupToPersist;
         }
