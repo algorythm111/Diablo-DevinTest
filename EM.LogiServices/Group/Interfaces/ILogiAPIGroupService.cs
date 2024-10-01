@@ -25,5 +25,11 @@ namespace EM.LogiServices.Group.Interfaces
         /// <param name="memberOfOptionsDto"></param>
         /// <returns>LogiMemberOfDataDto</returns>
         Task<LogiAPIResponseDTO<List<LogiMemberOfDataDto>>> GetMemberOf(LogiMemberOfOptionsDto memberOfOptionsDto);
+        /// <summary>
+        /// Gets all the group detail
+        /// </summary>
+        /// <param name="groupName"></param>
+        /// <returns>LogiGroupDataDto</returns>
+        Task<LogiAPIResponseDTO<List<LogiGroupDataDto>>> GetAllGroups();
     }
 }

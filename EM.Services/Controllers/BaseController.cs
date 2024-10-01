@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Web;
 using System.Web.Http;
 using System.Web.Http.Results;
 using AutoMapper;
@@ -26,6 +27,7 @@ namespace EM.Services.Controllers
     public abstract class BaseController : ApiController
     {
         private SessionValues _sessionValues = null;
+        private const string logiSessionID = "LogiSessionId";
 
         ///<summary>
         /// Do not put anything action specific in the ctor as it won't be found
@@ -41,6 +43,7 @@ namespace EM.Services.Controllers
         /// </summary>
         protected SessionValues SessionVars
         {
+
             get
             {
                 if (RequestContext.Principal != null)
@@ -51,12 +54,26 @@ namespace EM.Services.Controllers
                         if (string.IsNullOrEmpty(_sessionValues.SUID))
                         {
                             _sessionValues = RequestContext.Principal.Identity.IsAuthenticated ? RequestContext.Principal.Identity.CreateSessionValues() : new SessionValues();
-                            Request.Properties.Add("SessionVars",_sessionValues);
+                            Request.Properties.Add("SessionVars", _sessionValues);
                         }
                     }
+                    SetHttpContextItems(logiSessionID, _sessionValues.LogiSessionId);
+
                     return _sessionValues;
                 }
                 return new SessionValues();
+            }
+        }
+
+        public void SetHttpContextItems(string key,string value)
+        {
+            if (!HttpContext.Current.Items.Contains(key))
+            {
+                HttpContext.Current.Items.Add(key, value);
+            }
+            else
+            {
+                HttpContext.Current.Items[key] = value;
             }
         }
 
@@ -85,7 +102,7 @@ namespace EM.Services.Controllers
         [Trace]
         protected HttpResponseMessage GetResponse<TDto>(Func<IFuncClass> action)
         {
-            return Request.CreateResponse(Mapper.Map<TDto>(action()));            
+            return Request.CreateResponse(Mapper.Map<TDto>(action()));
         }
 
         /// <summary>
@@ -139,15 +156,15 @@ namespace EM.Services.Controllers
             totalRecords = totalRecords == 0 ? collection.Count : totalRecords;
             var returnedResults = collection.Count;
             var metadata = new MetaData<IEnumerable<T>>
-                           {
-                               Data = collection,
-                               Page = page,
-                               PageSize = pageSize,
-                               ReturnedResults = returnedResults,
-                               StatusCode = HttpStatusCode.OK,
-                               Timestamp = DateTime.UtcNow,
-                               TotalResults = totalRecords
-                           };
+            {
+                Data = collection,
+                Page = page,
+                PageSize = pageSize,
+                ReturnedResults = returnedResults,
+                StatusCode = HttpStatusCode.OK,
+                Timestamp = DateTime.UtcNow,
+                TotalResults = totalRecords
+            };
 
             return base.Ok(metadata);
         }

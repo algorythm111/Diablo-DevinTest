@@ -114,8 +114,6 @@
             private readonly gatewaySvc: GatewayService,
             private readonly uiAlertsService: uic.UiAlertsService,
         ) {
-            this.$scope.dropHandler = this.dropHandler.bind(this);
-            this.$scope.dragOverHandler = this.dragOverHandler.bind(this);
             this.$scope.$on('fileUploaded', this.fileUploaded);
 
             window.addEventListener('message', this.receiveMessage);
@@ -317,12 +315,7 @@
         };
 
         private dropHandler = (ev: DragEvent) => {
-            ev.preventDefault();
             if (!this.isLoading) this.fileUploaded(ev, ev.dataTransfer.files);
-        };
-
-        private dragOverHandler = (ev: MouseEvent) => {
-            ev.preventDefault();
         };
 
         private openDocumentEditorWindow = (data?: string, documentName?: string, documentId?, errors?: string[]) => {

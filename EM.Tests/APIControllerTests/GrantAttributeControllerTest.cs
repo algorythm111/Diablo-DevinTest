@@ -12,11 +12,13 @@ using Newtonsoft.Json;
 using NSubstitute;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Web;
 using Xunit;
 
 namespace EM.Tests.APIControllerTests
@@ -33,6 +35,10 @@ namespace EM.Tests.APIControllerTests
 
         public GrantAttributeControllerTest()
         {
+            HttpContext.Current = new HttpContext(
+            new HttpRequest("", "http://tempuri.org", ""),
+            new HttpResponse(new StringWriter())
+            );
             AutomapperFixture.Initialize();
             _grantAttributeService = Substitute.For<IGrantAttributeService>();
         }
