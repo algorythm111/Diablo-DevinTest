@@ -23,6 +23,14 @@
                             isValid = false;
                             validationKey = 'number';
                         }
+                        if (valueAfterDot) {
+                            let numberValueAfterDot = Number(valueAfterDot);
+                            if (isNaN(numberValueAfterDot)) {
+                                isValid = false;
+                                validationKey = 'number';
+                            }
+                        }
+
                         if (attrs['min'] && parseFloat(stringInputNoCommas) < parseFloat(attrs['min'])) {
                             isValid = false;
                             validationKey = 'min';
