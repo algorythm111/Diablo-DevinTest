@@ -14,7 +14,7 @@
 
     public grant = {} as admin.grants.IGrant;
     public grantAttributes = Array<admin.grants.GrantAttribute>;
-    public orgGrantAttributes = Array<admin.grants.GrantAttribute>;
+    public originalGrantAttributes = Array<admin.grants.GrantAttribute>;
     public grantAttributeDataType = settings.utilities.GrantAttributeDataTypeEnum;
     public grantId = 0;
     public isInitialized = {
@@ -262,7 +262,7 @@
 
             // store grant
             this.grant = results.grant;
-            this.orgGrantAttributes = angular.copy(results.grant.grantAttributes);
+            this.originalGrantAttributes = angular.copy(results.grant.grantAttributes);
             if (results.grant.grantAttributes) {
                 this.grantAttributes = results.grant.grantAttributes.map(grantAttribute => {
                     return {

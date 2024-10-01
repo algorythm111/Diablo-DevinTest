@@ -1119,7 +1119,7 @@
                 }
                 
                 if (me.grantService.grantAttributes && me.grantService.grantAttributes.length > 0) {
-                    const modifiedAttr = validateGrantAttributes(me.grantService.orgGrantAttributes, me.grantService.grantAttributes);
+                    const modifiedAttr = validateGrantAttributes(me.grantService.originalGrantAttributes, me.grantService.grantAttributes);
                     me.grantService.grant.grantAttributes = modifiedAttr?.map(grantAttribute => {
                         return {
                             attributeId: grantAttribute.attributeId,
