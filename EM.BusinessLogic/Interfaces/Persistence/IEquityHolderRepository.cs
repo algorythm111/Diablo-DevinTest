@@ -32,7 +32,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult DeleteEquityHolder(int id, int companyId);
         ISaveResult[] DeleteEquityHolders(int companyId, params int[] id);
         ISaveResult BulkUpdate(int companyID, int userId, int roleID, EquityHolderBulkUpdate bo, IEquityHolderValidationRepository equityHolderValidationRepo);
-        void SetStatusFlag(int equityHolderId, DateTime asOfDate, int userId, EquityHolderStatus status, string terminationType);
         List<DateSensitivePrimitive> GetCompensationSourcesHistory(int equityHolderId, int companyId);
         List<DateSensitivePrimitive> GetCitizenshipHistory(int equityHolderId, int companyId);
         List<DateSensitivePrimitive> GetExerciseTaxTreatmentHistory(int equityHolderId, int companyId);

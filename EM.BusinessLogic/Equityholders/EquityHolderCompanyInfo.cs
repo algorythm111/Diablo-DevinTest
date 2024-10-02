@@ -38,6 +38,7 @@ namespace EM.BusinessLogic.Equityholders
         public DateTime? TerminationDate { get; set; }
         public DateTime TerminationDateAsOf { get; set; }
         public string TerminationType { get; set; }
+        public int? TerminationTypeId { get; set; }
         public DateTime TerminationTypeAsOf { get; set; }
         public bool IsBlackoutInsider { get; set; }
         public DateTime IsBlackoutInsiderAsOf { get; set; }

@@ -91,7 +91,7 @@
 
         getPlanTerminationConfigsPromise(planId: number, isProposed?: boolean) {
             const planTerminationConfigsResource = this.gatewaySvc.createResourceWithParams(`/EM/api/plan/detail/${planId}/TerminationConfigurations`, { isProposed });
-            return planTerminationConfigsResource.query().$promise;
+            return planTerminationConfigsResource.query().$promise as Promise<any>;
         }
 
         getPlanExercisePaymentShareElectionsPromise(planId: number, isProposed?: boolean) {
@@ -144,7 +144,7 @@
             const resource = this.gatewaySvc.createResourceWithParams(`/EM/api/RetirementEligibility/rules/Plan/GetPlanRules`, { planId: planId });
             const deferredValue = this.$q.defer();
             const actualPromise = resource.query().$promise;
-            actualPromise.then((result) => {    
+            actualPromise.then((result) => {
                 deferredValue.resolve(result.data);
             });
             return deferredValue.promise;
@@ -157,6 +157,18 @@
         getSelectedCategoryValues = function (categoryid) {
             const getSelectedCategorValuesPromise = this.gatewaySvc.createResourceWithParams('/EM/api/EquityHolderAttributeMapping/:id/participantValues', { id: categoryid }, true);
             return getSelectedCategorValuesPromise.query({ id: categoryid }).$promise;
+        }
+
+        getOptions = () => {
+            const resource = this.gatewaySvc.createResource('/EM/api/equityholder/options');
+            const promise = resource.query().$promise as Promise<any>;
+
+            promise.then(x => {
+                x.terminationTypes = this.gatewaySvc.propToArray(x.terminationTypes);
+                return x;
+            });
+
+            return promise;
         }
     }
 

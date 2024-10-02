@@ -473,30 +473,6 @@
                 this.enablePiu = this.grant.enablePiu;
             }
 
-            // rearrange termination overrides 
-            if (this.grant.planProvisionOverride.terminationOverrides) {
-                const newTerms = [];
-                const voluntaryIndex = _.findIndex(this.grant.planProvisionOverride.terminationOverrides,
-                    { terminationType: 'Voluntary' });
-                const involuntaryIndex = _.findIndex(this.grant.planProvisionOverride.terminationOverrides,
-                    { terminationType: 'Involuntary' });
-                const causeIndex = _.findIndex(this.grant.planProvisionOverride.terminationOverrides,
-                    { terminationType: 'For Cause' });
-                const retirementIndex = _.findIndex(this.grant.planProvisionOverride.terminationOverrides,
-                    { terminationType: 'Retirement' });
-                const disabilityIndex = _.findIndex(this.grant.planProvisionOverride.terminationOverrides,
-                    { terminationType: 'Disability' });
-                const deathIndex = _.findIndex(this.grant.planProvisionOverride.terminationOverrides,
-                    { terminationType: 'Death' });
-                newTerms.push(this.grant.planProvisionOverride.terminationOverrides[voluntaryIndex]);
-                newTerms.push(this.grant.planProvisionOverride.terminationOverrides[involuntaryIndex]);
-                newTerms.push(this.grant.planProvisionOverride.terminationOverrides[causeIndex]);
-                newTerms.push(this.grant.planProvisionOverride.terminationOverrides[retirementIndex]);
-                newTerms.push(this.grant.planProvisionOverride.terminationOverrides[disabilityIndex]);
-                newTerms.push(this.grant.planProvisionOverride.terminationOverrides[deathIndex]);
-                this.grant.planProvisionOverride.terminationOverrides = newTerms;
-            }
-
             // store taxableEvent
             if (results.taxableEvents) {
                 this.grant.taxableEvents = results.taxableEvents.data;

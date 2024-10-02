@@ -148,7 +148,8 @@
     }
 
     export interface ITerminationConfiguration {
-        terminationType: string;
+        terminationTypeId: number;
+        terminationReason: string;
         terminationAction: string;
         terminationExercisePeriod: string;
         terminationExercisePeriodUnits: number;

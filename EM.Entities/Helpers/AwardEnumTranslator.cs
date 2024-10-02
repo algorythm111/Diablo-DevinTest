@@ -38,7 +38,7 @@ namespace EM.Entities.Helpers
         };
 
         [Transaction]
-        public Expression<Func<string, AwardType?>> GetAwardTypeTranslator()
+        public static Expression<Func<string, AwardType?>> GetAwardTypeTranslator()
         {
             return code => code.ToUpper().Trim() == "ALL" ? AwardType.ALL :
                 code.ToUpper().Trim() == "I" ? AwardType.ISO :

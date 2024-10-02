@@ -755,21 +755,21 @@
                     <div class="card-body">
                         <div ng-if="['ISO', 'NQSO', 'SSAR', 'CSAR', 'PNQ'].indexOf(ctrl.grantService.grant.awardType) >= 0">
 
-                            <div class="row" ng-repeat="terminationOverride in ctrl.grantService.grant.planProvisionOverride.terminationOverrides">
+                            <div class="row" ng-repeat="terminationOverride in ctrl.grantService.grant.planProvisionOverride.terminationOverrides | orderBy: 'terminationTypeId'">
                                 <!-- TERMINATION -->
                                 <div class="col-sm-3">
                                     <div class="form form-group">
-                                        <label class="control-label" for="termination{{::terminationOverride.terminationType}}">TERMINATION</label>
-                                        <input type="text" class="form-control input-sm" name="termination{{::terminationOverride.terminationType}}" id="termination{{::terminationOverride.terminationType}}"
-                                               element-modifier="inputValModifier" required ng-model="terminationOverride.terminationType" readonly />
+                                        <label class="control-label" for="termination-{{::terminationOverride.terminationTypeId}}">TERMINATION</label>
+                                        <input type="text" class="form-control input-sm" name="termination-{{::terminationOverride.terminationTypeId}}" id="termination-{{::terminationOverride.terminationTypeId}}"
+                                               element-modifier="inputValModifier" required ng-model="terminationOverride.terminationReason" readonly />
                                     </div>
                                 </div>
 
                                 <!-- TERMINATION ACTION -->
                                 <div class="col-sm-3">
                                     <div class="form form-group">
-                                        <label class="control-label" for="terminationAction{{::terminationOverride.terminationType}}">TERMINATION ACTION</label>
-                                        <select class="form-control input-sm" id="terminationAction{{::terminationOverride.terminationType}}" name="terminationAction{{::terminationOverride.terminationType}}"
+                                        <label class="control-label" for="terminationAction-{{::terminationOverride.terminationTypeId}}">TERMINATION ACTION</label>
+                                        <select class="form-control input-sm" id="terminationAction-{{::terminationOverride.terminationTypeId}}" name="terminationAction-{{::terminationOverride.terminationTypeId}}"
                                                 element-modifier="inputValModifier" required ng-options="item as item for item in ctrl.grantService.awardOptions.terminationActions" ng-model="terminationOverride.terminationAction">
                                         </select>
                                     </div>
@@ -777,9 +777,9 @@
 
                                 <!-- DAYS OR MONTHS -->
                                 <div class="col-sm-3">
-                                    <div class="form form-group" ng-if="terminationOverride.terminationAction !== 'Continue Vest'">
-                                        <label class="control-label" for="terminationPeriod{{::terminationOverride.terminationType}}">DAYS OR MONTHS</label>
-                                        <select class="form-control input-sm" id="terminationPeriod{{::terminationOverride.terminationType}}" name="terminationPeriod{{::terminationOverride.terminationType}}"
+                                    <div class="form form-group" ng-if="terminationOverride.terminationAction !== 'Continue Vest' && terminationOverride.terminationTypeId <= 459">
+                                        <label class="control-label" for="terminationPeriod-{{::terminationOverride.terminationTypeId}}">DAYS OR MONTHS</label>
+                                        <select class="form-control input-sm" id="terminationPeriod-{{::terminationOverride.terminationTypeId}}" name="terminationPeriod-{{::terminationOverride.terminationTypeId}}"
                                                 element-modifier="inputValModifier" required ng-model="terminationOverride.terminationExercisePeriod"
                                                 ng-options="item as item for item in ctrl.terminationExercisePeriodTypes">
                                         </select>
@@ -788,9 +788,9 @@
 
                                 <!-- UNITS -->
                                 <div class="col-sm-3">
-                                    <div class="form form-group" ng-if="terminationOverride.terminationAction !== 'Continue Vest'">
-                                        <label class="control-label" for="terminationUnit{{::terminationOverride.terminationType}}">UNITS</label>
-                                        <input type="number" class="form-control input-sm" id="terminationUnit{{::terminationOverride.terminationType}}" name="terminationUnit{{::terminationOverride.terminationType}}"
+                                    <div class="form form-group" ng-if="terminationOverride.terminationAction !== 'Continue Vest' && terminationOverride.terminationTypeId <= 459">
+                                        <label class="control-label" for="terminationUnit-{{::terminationOverride.terminationTypeId}}">UNITS</label>
+                                        <input type="number" class="form-control input-sm" id="terminationUnit-{{::terminationOverride.terminationTypeId}}" name="terminationUnit-{{::terminationOverride.terminationTypeId}}"
                                                element-modifier="inputValModifier" required ng-model="terminationOverride.terminationExercisePeriodUnits" />
                                     </div>
                                 </div>
@@ -805,17 +805,17 @@
                                         <!-- TERMINATION -->
                                         <div class="col-sm-6">
                                             <div class="form form-group">
-                                                <label class="control-label" for="termination{{::terminationOverride.terminationType}}">TERMINATION</label>
-                                                <input type="text" class="form-control input-sm" name="termination{{::terminationOverride.terminationType}}" id="termination{{::terminationOverride.terminationType}}"
-                                                       element-modifier="inputValModifier" required ng-model="terminationOverride.terminationType" readonly />
+                                                <label class="control-label" for="termination-{{::terminationOverride.terminationTypeId}}">TERMINATION</label>
+                                                <input type="text" class="form-control input-sm" name="termination-{{::terminationOverride.terminationTypeId}}" id="termination-{{::terminationOverride.terminationTypeId}}"
+                                                       element-modifier="inputValModifier" required ng-model="terminationOverride.terminationReason" readonly />
                                             </div>
                                         </div>
 
                                         <!-- TERMINATION ACTION -->
                                         <div class="col-sm-6">
                                             <div class="form form-group">
-                                                <label class="control-label" for="terminationAction{{::terminationOverride.terminationType}}">TERMINATION ACTION</label>
-                                                <select class="form-control input-sm" id="terminationAction{{::terminationOverride.terminationType}}" name="terminationAction{{::terminationOverride.terminationType}}"
+                                                <label class="control-label" for="terminationAction-{{::terminationOverride.terminationTypeId}}">TERMINATION ACTION</label>
+                                                <select class="form-control input-sm" id="terminationAction-{{::terminationOverride.terminationTypeId}}" name="terminationAction-{{::terminationOverride.terminationTypeId}}"
                                                         element-modifier="inputValModifier" required ng-model="terminationOverride.terminationAction" ng-change="prorateContinueVestAlert(terminationOverride.terminationAction)"
                                                         ng-options="item as item for item in ctrl.terminationActionTypes">
                                                 </select>
