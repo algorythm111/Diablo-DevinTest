@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Plans.Enums;
 using EM.Entities.Awards;
 using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Functions;
@@ -101,8 +102,8 @@ namespace EM.Entities.DataAccess
 
         public static Expression<Func<BS__EMS_OPTION_GRANT, decimal?>> GrantPriceInputSelector()
         {
-            return x => x.OPTIONTYPECODE == "SSAR" 
-                     || x.OPTIONTYPECODE == "CSAR" 
+            return x => x.OPTIONTYPECODE == "SSAR"
+                     || x.OPTIONTYPECODE == "CSAR"
                      || x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY == null
                 ? null
                 : x.GRANTPRICEINPUT.HasValue
@@ -117,6 +118,30 @@ namespace EM.Entities.DataAccess
                 : x.GRANTPRICEINPUTCURRENCY != null
                     ? x.GRANTPRICEINPUTCURRENCY.ToUpper()
                     : x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY.ToUpper();
+        }
+
+        public static Expression<Func<EMS_OPTION_TERM_ACTION, BS__EMS_OPTION_GRANT, TerminationExercisePeriod>> TerminationExercisePeriodSelector()
+        {
+            return (t, x) =>
+                t.TERMINATIONTYPELOOKUPID == (int)TerminationType.ForCause ? x.TERMCAUSEEXPDAYS > 0 ? TerminationExercisePeriod.Days : TerminationExercisePeriod.Months :
+                t.TERMINATIONTYPELOOKUPID == (int)TerminationType.Voluntary ? x.TERMVOLUNTARYEXPDAYS > 0 ? TerminationExercisePeriod.Days : TerminationExercisePeriod.Months :
+                t.TERMINATIONTYPELOOKUPID == (int)TerminationType.Involuntary ? x.TERMINVOLUNTARYEXPDAYS > 0 ? TerminationExercisePeriod.Days : TerminationExercisePeriod.Months :
+                t.TERMINATIONTYPELOOKUPID == (int)TerminationType.Death ? x.TERMDEATHEXPDAYS > 0 ? TerminationExercisePeriod.Days : TerminationExercisePeriod.Months :
+                t.TERMINATIONTYPELOOKUPID == (int)TerminationType.Disability ? x.TERMDISABILITYEXPDAYS > 0 ? TerminationExercisePeriod.Days : TerminationExercisePeriod.Months :
+                t.TERMINATIONTYPELOOKUPID == (int)TerminationType.Retirement ? x.TERMRETIREMENTEXPDAYS > 0 ? TerminationExercisePeriod.Days : TerminationExercisePeriod.Months :
+                default;
+        }
+
+        public static Expression<Func<EMS_OPTION_TERM_ACTION, BS__EMS_OPTION_GRANT, int>> TerminationExercisePeriodUnitSelector()
+        {
+            return (t, x) =>
+                t.TERMINATIONTYPELOOKUPID == (int)TerminationType.ForCause ? x.TERMCAUSEEXPDAYS > 0 ? (int)x.TERMCAUSEEXPDAYS : (int)x.TERMCAUSEEXPMOS :
+                t.TERMINATIONTYPELOOKUPID == (int)TerminationType.Voluntary ? x.TERMVOLUNTARYEXPDAYS > 0 ? (int)x.TERMVOLUNTARYEXPDAYS : (int)x.TERMVOLUNTARYEXPMOS :
+                t.TERMINATIONTYPELOOKUPID == (int)TerminationType.Involuntary ? x.TERMINVOLUNTARYEXPDAYS > 0 ? (int)x.TERMINVOLUNTARYEXPDAYS : (int)x.TERMINVOLUNTARYEXPMOS :
+                t.TERMINATIONTYPELOOKUPID == (int)TerminationType.Death ? x.TERMDEATHEXPDAYS > 0 ? (int)x.TERMDEATHEXPDAYS : (int)x.TERMDEATHEXPMOS :
+                t.TERMINATIONTYPELOOKUPID == (int)TerminationType.Disability ? x.TERMDISABILITYEXPDAYS > 0 ? (int)x.TERMDISABILITYEXPDAYS : (int)x.TERMDISABILITYEXPMOS :
+                t.TERMINATIONTYPELOOKUPID == (int)TerminationType.Retirement ? x.TERMRETIREMENTEXPDAYS > 0 ? (int)x.TERMRETIREMENTEXPDAYS : (int)x.TERMRETIREMENTEXPMOS :
+                default;
         }
     }
 }

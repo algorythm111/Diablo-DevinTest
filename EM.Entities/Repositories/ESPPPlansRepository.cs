@@ -502,6 +502,7 @@ namespace EM.Entities.Repositories
             {
                 Id = x.ESPPPLANID,
                 planName = x.ESPPPLANNAME,
+                x.ESPPCLIENTPLANNAME,
                 planNumber = x.ESPPPLANNUM,
                 effectiveDate = x.EFFECTIVEDATE,
                 expirationDate = x.EXPIRATIONDATE,
@@ -521,6 +522,7 @@ namespace EM.Entities.Repositories
                 p.PlanId = entity.Id.ToInt();
                 p.PlanNumber = entity.planNumber.ToInt();
                 p.PlanName = entity.planName;
+                p.ClientPlanName = entity.ESPPCLIENTPLANNAME;
                 p.EffectiveDate = entity.effectiveDate?.Date ?? new DateTime();
                 p.ExpirationDate = entity.expirationDate?.Date ?? new DateTime();
                 p.OfferingPeriodDurationMonths = entity.offeringDuration.ToInt();
@@ -556,6 +558,7 @@ namespace EM.Entities.Repositories
             {
                 ESPPPLANID = x.ESPPPLANID,
                 ESPPPLANNAME = x.ESPPPLANNAME,
+                x.ESPPCLIENTPLANNAME,
                 ESPPPLANNUM = x.ESPPPLANNUM,
                 CLIENTESPPPLANID = x.CLIENTESPPPLANID,
                 EFFECTIVEDATE = x.EFFECTIVEDATE,
@@ -631,6 +634,7 @@ namespace EM.Entities.Repositories
             plan.Id = entity.ESPPPLANID.ToInt();
             plan.PlanId = entity.ESPPPLANID.ToInt();
             plan.PlanName = entity.ESPPPLANNAME;
+            plan.ClientPlanName = entity.ESPPCLIENTPLANNAME;
             plan.PlanNumber = entity.ESPPPLANNUM.ToInt();
             plan.ClientPlanID = entity.CLIENTESPPPLANID;
             plan.EffectiveDate = entity.EFFECTIVEDATE;
@@ -905,6 +909,7 @@ namespace EM.Entities.Repositories
                 entity.LASTMODUSERID = userId;
 
                 entity.ESPPPLANNAME = plan.PlanName;
+                entity.ESPPCLIENTPLANNAME = plan.ClientPlanName;
                 entity.ESPPPLANNUM = plan.PlanNumber;
                 entity.CLIENTESPPPLANID = plan.ClientPlanID;
                 entity.EFFECTIVEDATE = plan.EffectiveDate;

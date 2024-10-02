@@ -1,204 +1,206 @@
 ﻿<div class="container" ng-form="lookupDetailForm">
-<div class="row title-bar no-margin">
-    <div class="col-sm-4 pull-left">
-        <h1>
-            <a ui-sref="LookupTables" ui-sref-opts="{ reload: true }" class="disabled-gray">LOOKUPS</a> <i class="fa fa-angle-right disabled-gray"></i>
-            <span ng-if="ctrl.lookupService.isNewLookup" class="ng-cloak">New Lookup</span>
-            <span ng-if="!ctrl.lookupService.isNewLookup" class="ng-cloak">{{ctrl.lookupService.lookupDetail.value}}</span>
-        </h1>
-    </div>
-    <div class="col-sm-2 pull-right text-right">
-        <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
-    </div>
-</div>
-
-<div class="row-spacer"></div>
-
-<div class="card card-default">
-        <div class="card-body">
-            <div class="row">
-                <div class="col-sm-4">
-                    <div class="form form-group">
-                        <label class="control-label" for="lookupcategory">
-                            LOOKUP CATEGORY
-                        </label>
-                        <select id="lookupcategory" name="lookupcategory" class="form-control input-sm"
-                                ng-model="ctrl.lookupService.lookupDetail.categorySelection"
-                                ng-options="type.id*1 as type.value for type in ctrl.lookupService.lookupOptions.categories | orderBy : 'value'"
-                                ng-disabled="!ctrl.lookupService.isNewLookup"
-                                ng-change="ctrl.onChangeOfCategory()"
-                                element-modifier="inputValModifier" required></select>
-                    </div>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-sm-4">
-                    <div class="form form-group">
-                        <label class="control-label" for="lookupValue">
-                            LOOKUP VALUE
-                        </label>
-                        <input type="text" class="form-control input-sm"
-                               ng-model="ctrl.lookupService.lookupDetail.value"
-                               ng-disabled="[6, 16, 21].indexOf(ctrl.lookupService.lookupDetail.categorySelection) >= 0  || ctrl.disableLookupValue || (ctrl.lookupService.lookupDetail.categorySelection == 1 && (ctrl.lookupService.lookupDetail.stateCountrySelection == undefined || ctrl.lookupService.lookupDetail.stateCountrySelection.value == 'United States'))"
-                               id="lookupValue" name="lookupValue" required element-modifier="inputValModifier" />
-                    </div>
-                </div>
-                <div class="col-sm-6 col-sm-offset-2" ng-if="ctrl.lookupService.lookupDetail.categorySelection != 21">
-                    <div class="form form-group">
-                        <label class="control-label" for="lookupdescription">
-                            LOOKUP DESCRIPTION
-                        </label>
-                        <input type="text" class="form-control input-sm" 
-                               ng-model="ctrl.lookupService.lookupDetail.description" 
-                               ng-disabled="[6, 16].indexOf(ctrl.lookupService.lookupDetail.categorySelection) >= 0  || (ctrl.lookupService.lookupDetail.categorySelection == 1 && (ctrl.lookupService.lookupDetail.stateCountrySelection == undefined || ctrl.lookupService.lookupDetail.stateCountrySelection.value == 'United States'))"
-                               id="lookupdescription" name="lookupdescription"  ng-required="ctrl.lookupService.lookupDetail.categorySelection == 1"
-                               element-modifier="inputValModifier" />
-                    </div>
-                </div>
-                <div class="col-sm-6 col-sm-offset-2" ng-if="ctrl.lookupService.lookupDetail.categorySelection == 21">
-                    <div class="form form-group">
-                        <label class="control-label" for="lookupdescriptionCountryCurrency">
-                            LOOKUP DESCRIPTION
-                        </label>
-                        <input type="text" class="form-control input-sm" 
-                               value="{{ctrl.lookupService.lookupDetail.countryCurrency.symbol}}|{{ctrl.lookupService.lookupDetail.countryCurrency.abbreviation}}|{{ctrl.lookupService.lookupDetail.countryCurrency.name}}"
-                               ng-disabled="true"
-                               id="lookupdescriptionCountryCurrency" name="lookupdescriptionCountryCurrency" />
-                    </div>
-                </div>
-            </div>
-            <div class="row" ng-if="ctrl.lookupService.lookupDetail.categorySelection == 6">
-                <div class="col-sm-4">
-                    <div class="form form-group">
-                        <label class="control-label" for="lookupCountries">
-                            COUNTRIES
-                        </label>
-                        <select id="lookupCountries" name="lookupCountries" class="form-control input-sm"
-                                ng-model="ctrl.lookupService.lookupDetail.countrySelection"
-                                ng-options="type.value for type in ctrl.lookupService.lookupOptions.countries | orderBy : 'value'"
-                                ng-disabled="[6].indexOf(ctrl.lookupService.lookupDetail.categorySelection) != 0 ||  ctrl.lookupService.lookupDetail.lookupValueId"
-                                ng-change="ctrl.getCountryLookupValue()"
-                                element-modifier="inputValModifier"></select>
-                    </div>
-                </div>
-                <div class="form form-group col-sm-2 pull-right">
-                    <label></label>
-                    <button type="button" class="form-control btn btn-primary" ng-click="ctrl.addAll()" ng-if="!ctrl.lookupService.lookupDetail.lookupValueId">Add All Countries</button>
-                </div>
-            </div>
-            <div class="row" ng-if="ctrl.lookupService.lookupDetail.categorySelection == 21">
-                <div class="col-sm-3">
-                    <div class="form form-group">
-                        <label class="control-label" for="lookupCountryCurrencyCountries">
-                            COUNTRIES
-                        </label>
-                        <input type="text" id="lookupCountries" name="lookupCountries"
-                               class="form-control input-sm"
-                               ng-model="ctrl.lookupService.lookupDetail.countryCurrency.countryDescription"
-                               disabled
-                               element-modifier="inputValModifier" required />
-                    </div>
-                </div>
-                <div class="col-sm-3">
-                    <div class="form form-group">
-                        <label class="control-label" for="lookupCountryCurrencySymbol">
-                            SYMBOL
-                        </label>
-                        <input type="text" id="lookupCountryCurrencySymbol" name="lookupCountryCurrencySymbol" 
-                               class="form-control input-sm"
-                               ng-model="ctrl.lookupService.lookupDetail.countryCurrency.symbol" 
-                               disabled
-                               element-modifier="inputValModifier" ng-minlength="1"
-                               maxlength="1" required title="1 character minimum"/>
-                    </div>
-                </div>
-                <div class="col-sm-3">
-                    <div class="form form-group">
-                        <label class="control-label" for="lookupCountryCurrencyAbbreviation">
-                            ABBREVIATION
-                        </label>
-                        <input type="text" id="lookupCountryCurrencyAbbreviation" name="lookupCountryCurrencyAbbreviation" 
-                               class="form-control input-sm"
-                               ng-model="ctrl.lookupService.lookupDetail.countryCurrency.abbreviation" 
-                               disabled
-                               element-modifier="inputValModifier"  ng-minlength="3"
-                               maxlength="3" required title="3 characters minimum"/>
-                    </div>
-                </div>
-                <div class="col-sm-3">
-                    <div class="form form-group">
-                        <label class="control-label" for="lookupCountryCurrencyName">
-                            CURRENCY NAME
-                        </label>
-                        <input type="text" id="lookupCountryCurrencyName" name="lookupCountryCurrencyName" 
-                               class="form-control input-sm" 
-                               ng-model="ctrl.lookupService.lookupDetail.countryCurrency.name"
-                               disabled
-                               element-modifier="inputValModifier" required/>
-                    </div>
-                </div>
-            </div>
-            <div class="row" ng-show="ctrl.lookupService.lookupDetail.categorySelection == 1">
-                <div class="col-sm-4">
-                    <div class="form form-group">
-                        <label class="control-label" for="lookupstateCountries">
-                            COUNTRIES
-                        </label>
-                        <select id="lookupstateCountries" name="lookupstateCountries" class="form-control input-sm"
-                                ng-model="ctrl.lookupService.lookupDetail.stateCountrySelection"
-                                ng-options="type.value for type in ctrl.lookupService.lookupOptions.stateCountries | orderBy : 'value'"
-                                ng-disabled="[1].indexOf(ctrl.lookupService.lookupDetail.categorySelection) != 0 ||  ctrl.lookupService.lookupDetail.lookupValueId"
-                                ng-change="ctrl.getStateCountryLookupValue()"
-                                element-modifier="inputValModifier"></select>
-                    </div>
-                </div>
-                <div class="col-sm-4 col-sm-offset-2">
-                    <div class="form form-group">
-                        <label class="control-label" for="lookupStates">
-                            STATES
-                        </label>
-                        <select id="lookupStates" name="lookupStates" class="form-control input-sm"
-                                ng-model="ctrl.lookupService.lookupDetail.stateSelection"
-                                ng-options="type.value for type in ctrl.lookupService.lookupOptions.states | orderBy : 'value'"
-                                ng-disabled="ctrl.lookupService.lookupDetail.lookupValueId || ctrl.lookupService.lookupDetail.stateCountrySelection.value != 'United States'"
-                                ng-change="ctrl.getStateLookupValue()" 
-                                element-modifier="inputValModifier"></select>
-                    </div>
-                </div>
-            </div>
-            <div class="row" ng-if="ctrl.lookupService.lookupDetail.categorySelection == 22">
-                <div class="col-sm-4">
-                    <div class="form form-group">
-                        <label class="control-label" for="lookupDistricts">
-                            COUNTRIES
-                        </label>
-                        <select id="lookupDistricts" name="lookupDistricts" class="form-control input-sm"
-                                ng-model="ctrl.lookupService.lookupDetail.districtSelection"
-                                ng-options="type.value for type in ctrl.lookupService.lookupOptions.districtStateCountries | orderBy : 'value'"
-                                ng-change="ctrl.getDistrictStateCountryValue()"
-                                element-modifier="inputValModifier" required></select>
-                    </div>
-                </div>
-            </div>
-            <div class="row" ng-if="ctrl.lookupService.lookupDetail.categorySelection == 16">
-                <div class="col-sm-4">
-                    <div class="form form-group">
-                        <label class="control-label" for="lookupStockExchanges">
-                            STOCK EXCHANGE
-                        </label>
-                        <select id="lookupStockExchanges" name="lookupStockExchanges" class="form-control input-sm"
-                                ng-model="ctrl.lookupService.lookupDetail.stockExchangeSelection"
-                                ng-options="type.value for type in ctrl.lookupService.lookupOptions.stockExchanges | orderBy : 'value'"
-                                ng-disabled="[16].indexOf(ctrl.lookupService.lookupDetail.categorySelection) != 0 ||  ctrl.lookupService.lookupDetail.lookupValueId"
-                                ng-change="ctrl.getStockExchangeValue()"
-                                element-modifier="inputValModifier" required></select>
-                    </div>
-                </div>
-                <div class="form form-group col-sm-2 pull-right">
-                    <label></label>
-                    <button type="button" class="form-control btn btn-primary" ng-click="ctrl.addAll()" ng-if="!ctrl.lookupService.lookupDetail.lookupValueId">Add All Exchanges</button>
-                </div>
-            </div>
+    <div class="row title-bar no-margin">
+        <div class="col-sm-4 pull-left">
+            <h1>
+                <a ui-sref="LookupTables" ui-sref-opts="{ reload: true }" class="disabled-gray">LOOKUPS</a> <i class="fa fa-angle-right disabled-gray"></i>
+                <span ng-if="ctrl.lookupService.isNewLookup" class="ng-cloak">New Lookup</span>
+                <span ng-if="!ctrl.lookupService.isNewLookup" class="ng-cloak">{{ctrl.lookupService.lookupDetail.value}}</span>
+            </h1>
         </div>
+        <div class="col-sm-2 pull-right text-right">
+            <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+        </div>
+    </div>
+
+    <div class="row-spacer"></div>
+
+    <div class="card card-default">
+        <treasure-overlay-spinner active="ctrl.isLoading">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-sm-4">
+                        <div class="form form-group">
+                            <label class="control-label" for="lookupcategory">
+                                LOOKUP CATEGORY
+                            </label>
+                            <select id="lookupcategory" name="lookupcategory" class="form-control input-sm"
+                                    ng-model="ctrl.lookupService.lookupDetail.categorySelection"
+                                    ng-options="type.id*1 as type.value for type in ctrl.lookupService.lookupOptions.categories | orderBy : 'value'"
+                                    ng-disabled="!ctrl.lookupService.isNewLookup"
+                                    ng-change="ctrl.onChangeOfCategory()"
+                                    element-modifier="inputValModifier" required></select>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-4">
+                        <div class="form form-group">
+                            <label class="control-label" for="lookupValue">
+                                LOOKUP VALUE
+                            </label>
+                            <input type="text" class="form-control input-sm"
+                                   ng-model="ctrl.lookupService.lookupDetail.value"
+                                   ng-disabled="[6, 16, 21].indexOf(ctrl.lookupService.lookupDetail.categorySelection) >= 0  || ctrl.disableLookupValue || (ctrl.lookupService.lookupDetail.categorySelection == 1 && (ctrl.lookupService.lookupDetail.stateCountrySelection == undefined || ctrl.lookupService.lookupDetail.stateCountrySelection.value == 'United States'))"
+                                   id="lookupValue" name="lookupValue" required element-modifier="inputValModifier" ng-maxlength="100" />
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-sm-offset-2" ng-if="ctrl.lookupService.lookupDetail.categorySelection != 21">
+                        <div class="form form-group">
+                            <label class="control-label" for="lookupdescription">
+                                LOOKUP DESCRIPTION
+                            </label>
+                            <input type="text" class="form-control input-sm"
+                                   ng-model="ctrl.lookupService.lookupDetail.description"
+                                   ng-disabled="[6, 16].indexOf(ctrl.lookupService.lookupDetail.categorySelection) >= 0  || (ctrl.lookupService.lookupDetail.categorySelection == 1 && (ctrl.lookupService.lookupDetail.stateCountrySelection == undefined || ctrl.lookupService.lookupDetail.stateCountrySelection.value == 'United States'))"
+                                   id="lookupdescription" name="lookupdescription" ng-required="ctrl.lookupService.lookupDetail.categorySelection == 1"
+                                   element-modifier="inputValModifier" ng-maxlength="100" />
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-sm-offset-2" ng-if="ctrl.lookupService.lookupDetail.categorySelection == 21">
+                        <div class="form form-group">
+                            <label class="control-label" for="lookupdescriptionCountryCurrency">
+                                LOOKUP DESCRIPTION
+                            </label>
+                            <input type="text" class="form-control input-sm"
+                                   value="{{ctrl.lookupService.lookupDetail.countryCurrency.symbol}}|{{ctrl.lookupService.lookupDetail.countryCurrency.abbreviation}}|{{ctrl.lookupService.lookupDetail.countryCurrency.name}}"
+                                   ng-disabled="true"
+                                   id="lookupdescriptionCountryCurrency" name="lookupdescriptionCountryCurrency" ng-maxlength="100" />
+                        </div>
+                    </div>
+                </div>
+                <div class="row" ng-if="ctrl.lookupService.lookupDetail.categorySelection == 6">
+                    <div class="col-sm-4">
+                        <div class="form form-group">
+                            <label class="control-label" for="lookupCountries">
+                                COUNTRIES
+                            </label>
+                            <select id="lookupCountries" name="lookupCountries" class="form-control input-sm"
+                                    ng-model="ctrl.lookupService.lookupDetail.countrySelection"
+                                    ng-options="type.value for type in ctrl.lookupService.lookupOptions.countries | orderBy : 'value'"
+                                    ng-disabled="[6].indexOf(ctrl.lookupService.lookupDetail.categorySelection) != 0 ||  ctrl.lookupService.lookupDetail.lookupValueId"
+                                    ng-change="ctrl.getCountryLookupValue()"
+                                    element-modifier="inputValModifier"></select>
+                        </div>
+                    </div>
+                    <div class="form form-group col-sm-2 pull-right">
+                        <label></label>
+                        <button type="button" class="form-control btn btn-primary" ng-click="ctrl.addAll()" ng-if="!ctrl.lookupService.lookupDetail.lookupValueId">Add All Countries</button>
+                    </div>
+                </div>
+                <div class="row" ng-if="ctrl.lookupService.lookupDetail.categorySelection == 21">
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="lookupCountryCurrencyCountries">
+                                COUNTRIES
+                            </label>
+                            <input type="text" id="lookupCountries" name="lookupCountries"
+                                   class="form-control input-sm"
+                                   ng-model="ctrl.lookupService.lookupDetail.countryCurrency.countryDescription"
+                                   disabled
+                                   element-modifier="inputValModifier" required />
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="lookupCountryCurrencySymbol">
+                                SYMBOL
+                            </label>
+                            <input type="text" id="lookupCountryCurrencySymbol" name="lookupCountryCurrencySymbol"
+                                   class="form-control input-sm"
+                                   ng-model="ctrl.lookupService.lookupDetail.countryCurrency.symbol"
+                                   disabled
+                                   element-modifier="inputValModifier" ng-minlength="1"
+                                   maxlength="1" required title="1 character minimum" />
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="lookupCountryCurrencyAbbreviation">
+                                ABBREVIATION
+                            </label>
+                            <input type="text" id="lookupCountryCurrencyAbbreviation" name="lookupCountryCurrencyAbbreviation"
+                                   class="form-control input-sm"
+                                   ng-model="ctrl.lookupService.lookupDetail.countryCurrency.abbreviation"
+                                   disabled
+                                   element-modifier="inputValModifier" ng-minlength="3"
+                                   maxlength="3" required title="3 characters minimum" />
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form form-group">
+                            <label class="control-label" for="lookupCountryCurrencyName">
+                                CURRENCY NAME
+                            </label>
+                            <input type="text" id="lookupCountryCurrencyName" name="lookupCountryCurrencyName"
+                                   class="form-control input-sm"
+                                   ng-model="ctrl.lookupService.lookupDetail.countryCurrency.name"
+                                   disabled
+                                   element-modifier="inputValModifier" required />
+                        </div>
+                    </div>
+                </div>
+                <div class="row" ng-show="ctrl.lookupService.lookupDetail.categorySelection == 1">
+                    <div class="col-sm-4">
+                        <div class="form form-group">
+                            <label class="control-label" for="lookupstateCountries">
+                                COUNTRIES
+                            </label>
+                            <select id="lookupstateCountries" name="lookupstateCountries" class="form-control input-sm"
+                                    ng-model="ctrl.lookupService.lookupDetail.stateCountrySelection"
+                                    ng-options="type.value for type in ctrl.lookupService.lookupOptions.stateCountries | orderBy : 'value'"
+                                    ng-disabled="[1].indexOf(ctrl.lookupService.lookupDetail.categorySelection) != 0 ||  ctrl.lookupService.lookupDetail.lookupValueId"
+                                    ng-change="ctrl.getStateCountryLookupValue()"
+                                    element-modifier="inputValModifier"></select>
+                        </div>
+                    </div>
+                    <div class="col-sm-4 col-sm-offset-2">
+                        <div class="form form-group">
+                            <label class="control-label" for="lookupStates">
+                                STATES
+                            </label>
+                            <select id="lookupStates" name="lookupStates" class="form-control input-sm"
+                                    ng-model="ctrl.lookupService.lookupDetail.stateSelection"
+                                    ng-options="type.value for type in ctrl.lookupService.lookupOptions.states | orderBy : 'value'"
+                                    ng-disabled="ctrl.lookupService.lookupDetail.lookupValueId || ctrl.lookupService.lookupDetail.stateCountrySelection.value != 'United States'"
+                                    ng-change="ctrl.getStateLookupValue()"
+                                    element-modifier="inputValModifier"></select>
+                        </div>
+                    </div>
+                </div>
+                <div class="row" ng-if="ctrl.lookupService.lookupDetail.categorySelection == 22">
+                    <div class="col-sm-4">
+                        <div class="form form-group">
+                            <label class="control-label" for="lookupDistricts">
+                                COUNTRIES
+                            </label>
+                            <select id="lookupDistricts" name="lookupDistricts" class="form-control input-sm"
+                                    ng-model="ctrl.lookupService.lookupDetail.districtSelection"
+                                    ng-options="type.value for type in ctrl.lookupService.lookupOptions.districtStateCountries | orderBy : 'value'"
+                                    ng-change="ctrl.getDistrictStateCountryValue()"
+                                    element-modifier="inputValModifier" required></select>
+                        </div>
+                    </div>
+                </div>
+                <div class="row" ng-if="ctrl.lookupService.lookupDetail.categorySelection == 16">
+                    <div class="col-sm-4">
+                        <div class="form form-group">
+                            <label class="control-label" for="lookupStockExchanges">
+                                STOCK EXCHANGE
+                            </label>
+                            <select id="lookupStockExchanges" name="lookupStockExchanges" class="form-control input-sm"
+                                    ng-model="ctrl.lookupService.lookupDetail.stockExchangeSelection"
+                                    ng-options="type.value for type in ctrl.lookupService.lookupOptions.stockExchanges | orderBy : 'value'"
+                                    ng-disabled="[16].indexOf(ctrl.lookupService.lookupDetail.categorySelection) != 0 ||  ctrl.lookupService.lookupDetail.lookupValueId"
+                                    ng-change="ctrl.getStockExchangeValue()"
+                                    element-modifier="inputValModifier" required></select>
+                        </div>
+                    </div>
+                    <div class="form form-group col-sm-2 pull-right">
+                        <label></label>
+                        <button type="button" class="form-control btn btn-primary" ng-click="ctrl.addAll()" ng-if="!ctrl.lookupService.lookupDetail.lookupValueId">Add All Exchanges</button>
+                    </div>
+                </div>
+            </div>
+        </treasure-overlay-spinner>
     </div>
 </div>

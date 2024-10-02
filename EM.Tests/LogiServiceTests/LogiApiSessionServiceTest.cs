@@ -6,6 +6,8 @@ using NSubstitute;
 using EM.DTO.Logi;
 using EM.LogiServices.Account.Services;
 using EM.LogiServices.Common;
+using System.IO;
+using System.Web;
 
 namespace EM.Tests.LogiServiceTests
 {
@@ -13,6 +15,7 @@ namespace EM.Tests.LogiServiceTests
     public class LogiApiSessionServiceTest
     {
         private readonly ILogiAPICallHelper _logiAPICallHelper;
+        private readonly ILogiAPIUserSessionManagement _logiAPIUserSessionManagement;
         private readonly LogiApiSessionService _service;
         private readonly string LOGI_GET_DATADISCOVERYTOKEN = "Session/DataDiscoveryToken/";
         private readonly string _testUserName = "TestUser";
@@ -21,7 +24,11 @@ namespace EM.Tests.LogiServiceTests
         public LogiApiSessionServiceTest()
         {
             _logiAPICallHelper = Substitute.For<ILogiAPICallHelper>();
-            _service = new LogiApiSessionService(_logiAPICallHelper);
+            _service = new LogiApiSessionService(_logiAPICallHelper, _logiAPIUserSessionManagement);
+            HttpContext.Current = new HttpContext(
+            new HttpRequest("", "http://tempuri.org", ""),
+            new HttpResponse(new StringWriter())
+            );
         }
 
         [Fact]

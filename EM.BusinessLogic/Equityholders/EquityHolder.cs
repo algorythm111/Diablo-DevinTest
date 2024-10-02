@@ -114,6 +114,7 @@ namespace EM.BusinessLogic.Equityholders
             {
                 EquityHolderCompanyInfo.TerminationDate = null;
                 EquityHolderCompanyInfo.TerminationType = null;
+                EquityHolderCompanyInfo.TerminationTypeId = null;
             }
 
             // see line 640 in equityholder_detail.aspx for where this came from
@@ -139,12 +140,6 @@ namespace EM.BusinessLogic.Equityholders
                         EquityHolderCompanyInfo.TerminationDateAsOf != EquityHolderCompanyInfo.StatusAsOf)
                     {
                         updateResult.Errors.Add("Termination type, date, and status As Of Dates must match.");
-                        return updateResult;
-                    }
-
-                    if (string.IsNullOrEmpty(EquityHolderCompanyInfo.TerminationType))
-                    {
-                        updateResult.Errors.Add("Termination reason required");
                         return updateResult;
                     }
 

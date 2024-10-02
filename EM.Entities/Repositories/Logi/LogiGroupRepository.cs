@@ -51,7 +51,8 @@ namespace EM.Entities.Repositories.Logi
                 {
                     RoleId = (long)s.RoleId,
                     LogiGroupId = s.LogiGroupId,
-                    GroupName = s.GroupName
+                    GroupName = s.GroupName,
+                    SecurityLevel = s.SecurityLevel
                 })
                 .ToListAsync();
 

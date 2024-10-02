@@ -60,6 +60,7 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
         {
             var badCompanyInfo = new EquityHolderCompanyInfo();
             badCompanyInfo.TerminationType = "Doesn't matter";
+            badCompanyInfo.TerminationTypeId = 1;
             badCompanyInfo.TerminationDate = null;
             badCompanyInfo.Status = EquityHolderStatus.Active;
             badCompanyInfo.HireDate = new DateTime(2000,1,1);
@@ -85,7 +86,7 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
             var result = validator.Validate(badCompanyInfo);
             Assert.False(result.IsValid);
             Assert.Contains(result.Errors, x => x.ErrorMessage == "'Termination Date' must not be empty.");
-            Assert.Contains(result.Errors, x => x.ErrorMessage == "'Termination Type' must not be empty.");
+            Assert.Contains(result.Errors, x => x.ErrorMessage == "'Termination Type Id' must not be empty.");
         }
 
         [Fact]
@@ -102,7 +103,7 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
             var result = validator.Validate(badCompanyInfo);
             Assert.False(result.IsValid);
             Assert.Contains(result.Errors, x => x.ErrorMessage == "'Status' must be equal to 'Terminated'.");
-            Assert.Contains(result.Errors, x => x.ErrorMessage == "'Termination Type' must not be empty.");
+            Assert.Contains(result.Errors, x => x.ErrorMessage == "'Termination Type Id' must not be empty.");
         }
 
         [Fact]

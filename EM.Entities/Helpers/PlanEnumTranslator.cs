@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq.Expressions;
 using EM.BusinessLogic.Plans.Enums;
 using NewRelic.Api.Agent;
 
@@ -412,6 +413,17 @@ namespace EM.Entities.Helpers
             }
 
             throw new ArgumentException("Unsupported value for " + code);
+        }
+
+        [Transaction]
+        public static Expression<Func<string, TerminationAction>> TranslateTerminationAction()
+        {
+            return t =>
+                t.ToUpper().Equals("A") ? TerminationAction.Accelerate :
+                t.ToUpper().Equals("V") ? TerminationAction.ContinueVest :
+                t.ToUpper().Equals("F") ? TerminationAction.Forfeit :
+                t.ToUpper().Equals("P") ? TerminationAction.ProrateWithContinueVest :
+                TerminationAction.Forfeit;
         }
 
         [Transaction]

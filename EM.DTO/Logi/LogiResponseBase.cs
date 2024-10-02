@@ -4,9 +4,9 @@ using System.Net;
 namespace EM.DTO.Logi
 {
     /// <summary>
-    /// Logi API response Base
+    /// Logi Service response Base
     /// </summary>
-    public abstract class LogiAPIResponseBase
+    public abstract class LogiResponseBase
     {
         public bool IsSuccess { get; set; }
 
@@ -14,8 +14,7 @@ namespace EM.DTO.Logi
 
         public IList<string> WarningMessages { get; set; } = new List<string>();
 
-        public HttpStatusCode StatusCode { get; set; }
+        public IList<string> InfoMessages { get; set; } = new List<string>();
 
-        public IList<LogiErrorResponseDto> Errors { get; set; } = new List<LogiErrorResponseDto>();
     }
 }

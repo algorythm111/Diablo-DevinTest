@@ -92,6 +92,11 @@
         return grantPromise;
     }
 
+    public getGrantAttributesForAutocomplete() {
+        const apiResource = this.gatewaySvc.createResourceWithParams('/em/api/GrantAttribute/Autocomplete');
+        return apiResource.query().$promise;
+    }
+
     public getPerformanceGrant(grantId) {
         const apiResource = this.gatewaySvc.createResourceWithParams('/em/api/award/perfoptions/:id', {id: grantId});
         const grantPromise = apiResource.query().$promise;

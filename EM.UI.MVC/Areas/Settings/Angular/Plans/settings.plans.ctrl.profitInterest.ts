@@ -33,8 +33,6 @@
 
         class ProfitInterestController implements ng.IController {
 
-            enableControls: boolean;
-            showWarning: boolean
             cards: CardCollection;
             expandAll: boolean;
             stockDistRoundingRule: RoundingRule;
@@ -51,6 +49,12 @@
                 }
             ];
 
+            private allowedSecurityTypes = [
+                "Common Stock",
+                "Preferred Stock - Convertible",
+                "Preferred Stock - Nonconvertible"
+            ];
+
             constructor(
                 private $scope: ProfitInterestControllerScope,
                 $window: ng.IWindowService,
@@ -58,8 +62,6 @@
                 private planSvc: PlanService,
                 validationService: any) {
 
-                this.enableControls = false;
-                this.showWarning = false;
                 this.expandAll = true;
 
                 this.cards = {
@@ -100,7 +102,7 @@
                     }
                 }
 
-                this.$scope.$watch((scope: ProfitInterestControllerScope) => scope.profitInterestForm.$valid, (value: boolean) => {
+                this.$scope.$watch((scope: ProfitInterestControllerScope) => scope.profitInterestForm?.$valid, (value: boolean) => {
                     if (!angular.isUndefined(value)) {
                         this.planSvc.validationContext.profitInterestForm = value;
                     }
@@ -116,27 +118,12 @@
                 });
             }
 
+            public get enableControls() {
+                const security = this.planSvc.securityList?.find(sec => sec.id === this.planSvc.planDetail?.security.id);
+                return !security || this.allowedSecurityTypes.indexOf(security.securityType) > -1;
+            }
 
             private setControllerState() {
-                // Find the security in the list of available securities
-                let security = _.filter(this.planSvc.securityList, sec => sec.id === this.planSvc.planDetail.security.id);
-
-                // Make sure it's a security type that allows profit interest functionality
-                if (security.length === 1) {
-                    let allowedSecurityTypes = [
-                        "Common Stock",
-                        "Preferred Stock - Convertible",
-                        "Preferred Stock - Nonconvertible"
-                    ];
-
-                    this.enableControls = _.contains(allowedSecurityTypes, security[0].securityType);
-                    this.showWarning = !this.enableControls;
-                } else {
-                    // This shouldn't happen
-                    this.enableControls = false;
-                    this.showWarning = true;
-                }
-
                 const stockDistRoundingRule = this.getStockDistRoundingRule();
                 this.stockDistRoundingRule = stockDistRoundingRule && stockDistRoundingRule.roundingRule;
                 this.updateStockDistRounding();

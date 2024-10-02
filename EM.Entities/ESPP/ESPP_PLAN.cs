@@ -28,6 +28,9 @@ namespace EM.Entities.ESPP
         [StringLength(150)]
         public string ESPPPLANNAME { get; set; }
 
+        [StringLength(150)]
+        public string ESPPCLIENTPLANNAME { get; set; }
+
         public decimal? ESPPPLANNUM { get; set; }
 
         public DateTime? EFFECTIVEDATE { get; set; }

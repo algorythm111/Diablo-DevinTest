@@ -105,16 +105,13 @@ namespace EM.Entities.Repositories.Validation
 
             var translator = new EquityHolderEnumTranslator();
 
-            var terminationType =
-                translator.TranslateTerminationType(equityHolder.EquityHolderCompanyInfo.TerminationType);
-
-            if (!terminationType.HasValue) return true;
+            if (!equityHolder.EquityHolderCompanyInfo.TerminationTypeId.HasValue) return true;
 
             var eventResult = context.EMS_RS_TAXABLE_EVENTS.Any(a =>
                 a.EMS_RS_AWARD.EQUITYHOLDERID == equityHolder.Id &&
                 a.EVENTSCHEDULEDDATE > equityHolder.EquityHolderCompanyInfo.TerminationDate &&
                 a.EMS_RS_AWARD.EMS_RS_AWARD_TERM_ACTION.Any(b =>
-                    b.TERMINATIONTYPELOOKUPID == (int)terminationType && b.TERMINATIONACTION != "V"));
+                    b.TERMINATIONTYPELOOKUPID == equityHolder.EquityHolderCompanyInfo.TerminationTypeId.Value && b.TERMINATIONACTION != "V"));
 
             if (eventResult) return false;
 

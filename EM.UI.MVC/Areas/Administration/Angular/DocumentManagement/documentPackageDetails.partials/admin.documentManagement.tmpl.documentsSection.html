@@ -13,8 +13,8 @@
                     <span>{{ctrl.allowMultipleFiles ? 'ADD DOCUMENTS' : 'ADD DOCUMENT'}}</span>
                 </label>
                 <!--on click value null is to make sure change event is triggered every time(when uploading same document two times in a row)-->
-                <input accept="{{ctrl.acceptFileTypes}}" ng-if="ctrl.allowMultipleFiles" id="documentUploadbtn" name="documentUploadbtn" type="file" ng-disabled="ctrl.isDocumentUploadButtonDisabled" onclick="this.value=null;" ng-file-model="ctrl.vm.package.documents" emit-message="docsUploaded" multiple />
-                <input accept="{{ctrl.acceptFileTypes}}" ng-if="!ctrl.allowMultipleFiles" id="documentUploadbtn" name="documentUploadbtn" type="file" ng-disabled="ctrl.isDocumentUploadButtonDisabled" onclick="this.value=null;" ng-file-model="ctrl.vm.package.documents" emit-message="docsUploaded" />
+                <input accept="{{ctrl.acceptFileTypes}}" ng-if="ctrl.allowMultipleFiles" id="documentUploadbtn" name="documentUploadbtn" type="file" ng-disabled="ctrl.isDocumentUploadButtonDisabled" ng-file-model="ctrl.vm.package.documents" emit-message="docsUploaded" multiple />
+                <input accept="{{ctrl.acceptFileTypes}}" ng-if="!ctrl.allowMultipleFiles" id="documentUploadbtn" name="documentUploadbtn" type="file" ng-disabled="ctrl.isDocumentUploadButtonDisabled" ng-file-model="ctrl.vm.package.documents" emit-message="docsUploaded" />
             </p>
         </div>
     </div>
@@ -35,11 +35,11 @@
                         </div>
                         <div class="col-sm-4">
                             <button class="glyphicon glyphicon-trash pull-right icon-btn"
-                                  name="documentDelete-{{::$index}}"
-                                  id="documentDelete-{{::$index}}"
-                                  ng-if="!ctrl.vm.isPackageReleased && ctrl.existingPackage.packageType !== 'StandAlone'"
-                                  ng-click="ctrl.actions.deleteDocument(document)"
-                                  disable-for-readonly></button>
+                                    name="documentDelete-{{::$index}}"
+                                    id="documentDelete-{{::$index}}"
+                                    ng-if="!ctrl.vm.isPackageReleased && ctrl.existingPackage.packageType !== 'StandAlone'"
+                                    ng-click="ctrl.actions.deleteDocument(document)"
+                                    disable-for-readonly></button>
                         </div>
                     </div>
                     <div class="row" ng-if="document.contentType === 'application/pdf'">
@@ -108,7 +108,7 @@
                 <span class="icon icon-lg icon-add-file"></span>
             </span>
         </label>
-        <input accept="{{ctrl.acceptFileTypes}}" ng-if="ctrl.allowMultipleFiles" id="documentUpload" name="documentUpload" type="file" onclick="this.value=null;" ng-file-model="ctrl.vm.package.documents" emit-message="docsUploaded" multiple />
-        <input accept="{{ctrl.acceptFileTypes}}" ng-if="!ctrl.allowMultipleFiles" id="documentUpload" name="documentUpload" type="file" onclick="this.value=null;" ng-file-model="ctrl.vm.package.documents" emit-message="docsUploaded" />
+        <input accept="{{ctrl.acceptFileTypes}}" ng-if="ctrl.allowMultipleFiles" id="documentUpload" name="documentUpload" type="file" ng-file-model="ctrl.vm.package.documents" emit-message="docsUploaded" multiple />
+        <input accept="{{ctrl.acceptFileTypes}}" ng-if="!ctrl.allowMultipleFiles" id="documentUpload" name="documentUpload" type="file" ng-file-model="ctrl.vm.package.documents" emit-message="docsUploaded" />
     </div>
 </uib-accordion-group>

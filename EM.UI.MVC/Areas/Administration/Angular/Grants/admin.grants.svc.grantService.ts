@@ -14,6 +14,7 @@
 
     public grant = {} as admin.grants.IGrant;
     public grantAttributes = Array<admin.grants.GrantAttribute>;
+    public originalGrantAttributes = Array<admin.grants.GrantAttribute>;
     public grantAttributeDataType = settings.utilities.GrantAttributeDataTypeEnum;
     public grantId = 0;
     public isInitialized = {
@@ -248,14 +249,25 @@
             return null;
         }
 
+        const getListOfValues = (grantAttribute) => {
+            if (grantAttribute.listValue && grantAttribute.value) {
+                return grantAttribute.listOfValues.find(item => item.value === grantAttribute.value)
+                    ? grantAttribute.listOfValues
+                    : [...grantAttribute.listOfValues, { id: 0, value: grantAttribute.value }]
+            }
+            return grantAttribute.listOfValues
+        }
+
         this.$q.all(dataPromises).then((results: any) => {
 
             // store grant
             this.grant = results.grant;
+            this.originalGrantAttributes = angular.copy(results.grant.grantAttributes);
             if (results.grant.grantAttributes) {
                 this.grantAttributes = results.grant.grantAttributes.map(grantAttribute => {
                     return {
                         ...grantAttribute,
+                        listOfValues: getListOfValues(grantAttribute),
                         value: grantAttribute.dataTypeId === this.grantAttributeDataType.Date &&
                             grantAttribute.value !== undefined ? new Date(grantAttribute.value) : grantAttribute.value,
                         isDirty: false
@@ -461,30 +473,6 @@
                 this.enablePiu = this.grant.enablePiu;
             }
 
-            // rearrange termination overrides 
-            if (this.grant.planProvisionOverride.terminationOverrides) {
-                const newTerms = [];
-                const voluntaryIndex = _.findIndex(this.grant.planProvisionOverride.terminationOverrides,
-                    { terminationType: 'Voluntary' });
-                const involuntaryIndex = _.findIndex(this.grant.planProvisionOverride.terminationOverrides,
-                    { terminationType: 'Involuntary' });
-                const causeIndex = _.findIndex(this.grant.planProvisionOverride.terminationOverrides,
-                    { terminationType: 'For Cause' });
-                const retirementIndex = _.findIndex(this.grant.planProvisionOverride.terminationOverrides,
-                    { terminationType: 'Retirement' });
-                const disabilityIndex = _.findIndex(this.grant.planProvisionOverride.terminationOverrides,
-                    { terminationType: 'Disability' });
-                const deathIndex = _.findIndex(this.grant.planProvisionOverride.terminationOverrides,
-                    { terminationType: 'Death' });
-                newTerms.push(this.grant.planProvisionOverride.terminationOverrides[voluntaryIndex]);
-                newTerms.push(this.grant.planProvisionOverride.terminationOverrides[involuntaryIndex]);
-                newTerms.push(this.grant.planProvisionOverride.terminationOverrides[causeIndex]);
-                newTerms.push(this.grant.planProvisionOverride.terminationOverrides[retirementIndex]);
-                newTerms.push(this.grant.planProvisionOverride.terminationOverrides[disabilityIndex]);
-                newTerms.push(this.grant.planProvisionOverride.terminationOverrides[deathIndex]);
-                this.grant.planProvisionOverride.terminationOverrides = newTerms;
-            }
-
             // store taxableEvent
             if (results.taxableEvents) {
                 this.grant.taxableEvents = results.taxableEvents.data;
@@ -676,6 +664,10 @@
         const participantListPromise =
             this.grantGateway.getParticipantListPromise(pageSize, pageNum, asOfDate, filters, sort);
         return participantListPromise;
+    }
+
+    public getGrantAttributesForAutocomplete() {
+        return this.grantGateway.getGrantAttributesForAutocomplete();
     }
 
     public getResidenceAddressHistory(equityHolderId) {

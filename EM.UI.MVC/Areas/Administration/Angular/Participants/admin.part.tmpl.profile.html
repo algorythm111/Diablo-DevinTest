@@ -389,8 +389,8 @@
                                 <label class="form-label" for="terminationType">TERMINATION REASON</label>
                                 <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="terminationTypeHistory" ng-click="ctrl.terminationTypeHistory()" title="View History"></span>
                                 <select name="terminationType" id="terminationType" class="form-control input-sm" element-modifier="inputValModifier"
-                                        ng-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.terminationType" ng-change="ctrl.ctSvc.register('terminationType')"
-                                        ng-options="item.value as item.value for item in ctrl.participantService.options.terminationTypes | orderBy: 'value'"
+                                        ng-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.terminationTypeId" ng-change="ctrl.ctSvc.register('terminationType')"
+                                        ng-options="+(item.id) as item.value for item in ctrl.participantService.options.terminationTypes | orderBy: 'value'"
                                         ng-required="ctrl.participantService.equityHolder.equityHolderCompanyInfo.status == 'Terminated'"
                                         ng-disabled="ctrl.participantService.equityHolder.equityHolderCompanyInfo.status != 'Terminated' || ctrl.particiantInfoDisabled || ctrl.participantService.hasTerminated || ctrl.hasTerminated" || ctrl.particiantInfoDisabled"></select>
 
