@@ -346,7 +346,7 @@ namespace EM.Entities.Repositories
                                                 && defaultReports.Contains(report.REPORTID));
 
             // Get report restriction entity if it exists.
-            var reportRestrictionEntity = context.EMS_REPORT_RESTRICTION_ENTITY
+            var userReportRestrictionEntity = context.EMS_REPORT_RESTRICTION_ENTITY
                 .FirstOrDefault(restrictionEntity =>
                     restrictionEntity.COMPANYID == companyId
                     && restrictionEntity.ISDELETED.Equals("N", StringComparison.OrdinalIgnoreCase)
@@ -356,7 +356,7 @@ namespace EM.Entities.Repositories
                             && mapping.RESTRICTIONID == restrictionEntity.RESTRICTIONID));
 
             // If no report restriction entity is found, return the current predicate.
-            if (reportRestrictionEntity == null)
+            if (userReportRestrictionEntity == null)
             {
                 return (Expression<Func<T, bool>>)(object)predicate;
             }
@@ -367,13 +367,13 @@ namespace EM.Entities.Repositories
             // Get allowed categories with subcategory inclusion and allowed subcategories with report inclusion.
             var categoryIdsWithSubcategories = context.EMS_REPORT_RESTRICTION_CATEGORY_VALUE
                 .Where(cv =>
-                    cv.RESTRICTIONID == reportRestrictionEntity.RESTRICTIONID
+                    cv.RESTRICTIONID == userReportRestrictionEntity.RESTRICTIONID
                     && cv.INCLUDEALLSUBCATEGORIES == "Y")
                 .Select(cv => cv.CATEGORYID);
 
             var subcategoryValues = context.EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE
                 .Where(scv =>
-                    scv.EMS_REPORT_RESTRICTION_CATEGORY_VALUE.RESTRICTIONID == reportRestrictionEntity.RESTRICTIONID
+                    scv.EMS_REPORT_RESTRICTION_CATEGORY_VALUE.RESTRICTIONID == userReportRestrictionEntity.RESTRICTIONID
                     && scv.INCLUDEALLREPORTS == "Y")
                 .Select(scv =>
                     new
@@ -394,7 +394,7 @@ namespace EM.Entities.Repositories
             // Add specific allowed report values.
             allowedReportCodes.UnionWith(context.EMS_REPORT_RESTRICTION_REPORT_VALUE
                 .Where(rv =>
-                    rv.RESTRICTIONID == reportRestrictionEntity.RESTRICTIONID)
+                    rv.RESTRICTIONID == userReportRestrictionEntity.RESTRICTIONID)
                 .Select(rv => rv.REPORTCODE));
 
             // Apply allowed report codes to the predicate if there are any.
