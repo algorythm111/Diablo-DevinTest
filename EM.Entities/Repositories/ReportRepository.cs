@@ -1156,7 +1156,8 @@ namespace EM.Entities.Repositories
                 KeyValue = x.KEYVALUE
             }).FirstOrDefaultAsync();
 
-            var fileName = $"{deploymentInfo.KeyValue}\\{ftpInfo.ClientCompanyId}\\";
+            var reportTypeFolder = ConfigurationManager.AppSettings["Batch_Report_Folder"];
+            var fileName = $"{deploymentInfo.KeyValue}\\{ftpInfo.ClientCompanyId}\\{reportTypeFolder}";
 
 #if DEBUG
             //fileName = "C:\\Temp\\LocalBRSOutput\\";
@@ -1797,6 +1798,7 @@ namespace EM.Entities.Repositories
             if (batchReport != null)
             {
                 var internalpath = ConfigurationManager.AppSettings["INT_REPORT_FOLDER"];
+
 
                 fileName = batchReport.Path.First().Replace(internalpath.TrimEnd('\\') + "\\", deploymentInfo.KeyValue + "\\") + "\\";
             }
@@ -3976,8 +3978,6 @@ namespace EM.Entities.Repositories
         public ISaveResult RunStandardReport(string sessionId, int roleId, int userId, int companyId,
             ReportType reportType, ReportFilterGraph filterGraph, string reportResponseFormat)
         {
-            // folder for temporary run standard reports
-            var reportTypeFolder = "_RunStandardTemp";
 
             var result = new ReportResult
             {
@@ -4035,6 +4035,8 @@ namespace EM.Entities.Repositories
 
             // create batch report ln 1148 ems_reports_launch_page
             var reportFolder = System.Configuration.ConfigurationManager.AppSettings["Int_Report_Folder"];
+            // folder for temporary run standard reports
+            var reportTypeFolder = System.Configuration.ConfigurationManager.AppSettings["Standard_Report_Folder"];
             var clientCompanyId =
                 context.BS__EMS_COMPANIES.FirstOrDefault(x => x.COMPANYID == companyId)?.CLIENTCOMPANYID;
 
@@ -4922,13 +4924,14 @@ namespace EM.Entities.Repositories
 
             // create batch report ln 1148 ems_reports_launch_page
             var reportFolder = System.Configuration.ConfigurationManager.AppSettings["Int_Report_Folder"];
+            var reportTypeFolder = ConfigurationManager.AppSettings["Batch_Report_Folder"];
             var clientCompanyId =
                 context.BS__EMS_COMPANIES.FirstOrDefault(x => x.COMPANYID == companyId)?.CLIENTCOMPANYID;
 
             var batch = new BatchReport
             {
                 CompanyId = companyId,
-                DestinationFolder = Path.Combine(reportFolder, clientCompanyId),
+                DestinationFolder = Path.Combine(reportFolder, clientCompanyId, reportTypeFolder),
                 UserId = userId,
                 RoleId = roleId,
                 RunBatchOnce = true,
