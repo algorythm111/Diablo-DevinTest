@@ -2,8 +2,8 @@
 
     angular.module('reports').controller('reportGenerateController', ctrlFn);
 
-    ctrlFn.$inject = ["reportSvc", "reportGatewaySvc", "$window", "profileState", "uiGridConstants", "$localStorage"];
-    function ctrlFn(reportSvc, reportGatewaySvc, $window, profileState, uiGridConstants, $localStorage) {
+    ctrlFn.$inject = ["reportSvc", "reportGatewaySvc", "$window", "profileState", "uiGridConstants", "uiAlertsService"];
+    function ctrlFn(reportSvc, reportGatewaySvc, $window, profileState, uiGridConstants, uiAlertsService) {
         let vm = this;
 
         currentContext.set("REPORTS");
@@ -14,6 +14,8 @@
         vm.actionList = [];
         vm.detailRelativeUrl = '';
         vm.roleId = profileState.storage.roleId;
+        vm.staticData = [];
+        vm.spinnerStatus = { active: false };
 
         vm.generateReportColumnDefs = [
             {
@@ -115,14 +117,38 @@
             }
         }
 
-        //Getting Logi Symphony Session Info
-        vm.reportService.getLogiLogonSession();
+        vm.getAllLogiReportsFromDB = function () {
+            vm.spinnerStatus.active = true;
+            vm.reportService.getLogiLogonSession()
+                .then(() => {
+                    return vm.reportService.getAllReportsFromManaged();
+                })
+                .then(() => {
+                    return vm.reportService.getAllLogiReports();
+                })
+                .then((response) => {
+                    vm.staticData = angular.copy(response.data);
+                })
+                .catch((error) => {
+                    if (angular.isDefined(error)) {
+                        uiAlertsService.danger(error);
+                    }
+                })
+                .finally(() => {
+                    vm.spinnerStatus.active = false;
+                });
+        }
 
-        //Getting Logi Symphony Session Info
-        vm.reportService.getAllReportsFromManaged();
-        // Data load
-        let dataPromise = vm.reportService.getAllLogiReports();
-        vm.datasourcePromise = dataPromise;
+        vm.getAllLogiReportsFromDB();
+
+        ////Getting Logi Symphony Session Info
+        //vm.reportService.getLogiLogonSession();
+
+        ////Getting Logi Symphony Session Info
+        //vm.reportService.getAllReportsFromManaged();
+        //// Data load
+        //let dataPromise = vm.reportService.getAllLogiReports();
+        //vm.datasourcePromise = dataPromise;
     }
 
 })();
