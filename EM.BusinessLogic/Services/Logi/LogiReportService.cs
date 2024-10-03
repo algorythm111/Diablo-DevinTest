@@ -74,8 +74,9 @@ namespace EM.BusinessLogic.Services.Logi
         {
             List<LogiPrivilegeAssignmentDataDto> privilegeAssignments = new List<LogiPrivilegeAssignmentDataDto>();
             var existingReport = await _logiApiReportService.GetFilePrivileges(roleReport.LogiReportId);
-            var existingReportPrivileges = existingReport.Result.Privileges;
-
+            var existingReportPrivileges = existingReport.Result.Privileges?.Where(x => !(x.Assignee != null && x.Assignee.Name != null && x.Assignee.Name.Contains("Role_")));
+            if (existingReportPrivileges != null && existingReportPrivileges.Count() > 0)
+                privilegeAssignments.AddRange(existingReportPrivileges);
             foreach (var roleId in roleReport.RoleIds)
             {
                 var privilegeAssignment = new LogiPrivilegeAssignmentDataDto();
@@ -96,8 +97,6 @@ namespace EM.BusinessLogic.Services.Logi
                     }
                 }
             }
-            if (existingReportPrivileges != null && existingReportPrivileges.Count() > 0)
-                privilegeAssignments.AddRange(existingReportPrivileges);
             return privilegeAssignments;
         }
 

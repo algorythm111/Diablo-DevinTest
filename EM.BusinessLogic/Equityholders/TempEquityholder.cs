@@ -41,6 +41,7 @@ namespace EM.BusinessLogic.Equityholders
         public DateTime? HireDate { get; set; }
         public DateTime? TerminationDate { get; set; }
         public string TerminationType { get; set; }
+        public int? TerminationTypeId { get; set; }
         public string Title { get; set; }
         public string Branch { get; set; }
         public string Section { get; set; }

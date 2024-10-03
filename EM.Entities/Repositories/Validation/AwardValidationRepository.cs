@@ -10,6 +10,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Plans;
+using EM.Entities.Enums;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using NewRelic.Api.Agent;
@@ -115,6 +116,18 @@ namespace EM.Entities.Repositories.Validation
             if (_equityHolder == null) throw new InvalidOperationException("Must load equityholder first");
             if (grantDate < _equityHolder.EquityHolderCompanyInfo.HireDate || _equityHolder.EquityHolderCompanyInfo.HireDate == null) return false;
             return true;
+        }
+
+        [Transaction]
+        public bool ValidateTermTypeIds(int companyId, params int[] terminationTypeIds)
+        {
+            var validIds = context.BS__LOOKUP_VALUES
+                .Where(x => x.LOOKUPCATEGORYID == (int)LookupCategory.TerminationReason
+                        && (x.COMPANYID == null || x.COMPANYID == companyId))
+                .Select(x => (int)x.LOOKUPID)
+                .ToList();
+
+            return !terminationTypeIds.Except(validIds).Any();
         }
 
         [Transaction]

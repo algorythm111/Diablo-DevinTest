@@ -5397,7 +5397,8 @@ namespace EM.Entities.Repositories
                             x.rsevents.Select(e => e.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN.CLIENTPLANNAME
                                 ?? e.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME).FirstOrDefault(),
 
-                        EsppPlanName = x.purchases.Select(e => e.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_PLAN.ESPPPLANNAME).FirstOrDefault(),
+                        EsppPlanName = x.purchases.Select(e => e.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_PLAN.ESPPCLIENTPLANNAME 
+                            ?? e.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_PLAN.ESPPPLANNAME).FirstOrDefault(),
 
                         // Stock option exercises. See proc "SP_EMS_RPT_ACT_OPT_DTR", report code "act_opt_dtr".
                         SharesExercised = (decimal?)x.exercises.Sum(

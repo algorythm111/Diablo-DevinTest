@@ -907,6 +907,7 @@
                     hireDate: null,
                     terminationDate: null,
                     terminationType: '',
+                    terminationTypeId: 0,
                     isBlackoutInsider: false,
                     isSection16Insider: false,
                     isOfficer: false,

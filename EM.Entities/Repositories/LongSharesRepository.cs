@@ -2523,7 +2523,7 @@ namespace EM.Entities.Repositories
             try
             {
                 IEnumerable<LotStatus> statusFilter = new[] { LotStatus.Queued, LotStatus.Pending, LotStatus.Active, LotStatus.InActive };
-                var statusValues = (statusFilter ?? Enumerable.Empty<LotStatus>())
+                var statusValues = (statusFilter)
                     .Distinct()
                     .Select(s => _lsEnumTranslator.TranslateLotStatus(s).ToUpper())
                     .ToList();

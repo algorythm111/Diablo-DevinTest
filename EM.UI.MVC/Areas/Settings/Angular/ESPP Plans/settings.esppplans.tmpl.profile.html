@@ -26,8 +26,8 @@
                             <div class="col-sm-2">
                                 <div class="form form-group">
                                     <label class="control-label" for="planId">PLAN NUMBER</label>
-                                    <input type="number" class="form-control input-sm" id="planNumber"  ng-model="ctrl.esppPlanService.esppPlanDetail.planNumber"
-                                           element-modifier="inputValModifier"  required />
+                                    <input type="number" class="form-control input-sm" id="planNumber" ng-model="ctrl.esppPlanService.esppPlanDetail.planNumber"
+                                           element-modifier="inputValModifier" required />
                                 </div>
                             </div>
                             <div class="col-sm-2">
@@ -39,25 +39,35 @@
                         </div>
 
                         <div class="row">
+                            <div class="col-sm-5">
+                                <div class="form form-group">
+                                    <label class="control-label" for="clientPlanName">ALTERNATIVE PLAN NAME</label>
+                                    <input type="text" class="form-control input-sm" name="clientPlanName" id="clientPlanName" element-modifier="inputValModifier"
+                                           ng-model="ctrl.esppPlanService.esppPlanDetail.clientPlanName" ng-maxlength="150" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
                             <div class="col-sm-2">
                                 <div class="form form-group">
                                     <label class="control-label" for="effectiveOn">EFFECTIVE ON</label>
                                     <date-picker-input input-id="effectiveOn" input-name="effectiveOn" is-required="true"
-                                                       date-model="ctrl.esppPlanService.esppPlanDetail.effectiveDate" ></date-picker-input>
+                                                       date-model="ctrl.esppPlanService.esppPlanDetail.effectiveDate"></date-picker-input>
                                 </div>
                             </div>
                             <div class="col-sm-2">
                                 <div class="form form-group">
                                     <label class="control-label" for="expYears">EXPIRES ON</label>
                                     <date-picker-input input-id="expiresOn" input-name="expiresOn" is-required="true"
-                                                       date-model="ctrl.esppPlanService.esppPlanDetail.expirationDate" ></date-picker-input>
+                                                       date-model="ctrl.esppPlanService.esppPlanDetail.expirationDate"></date-picker-input>
                                 </div>
                             </div>
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="esppSecurityList">SECURITY</label>
                                     <select name="name" ng-model="ctrl.esppPlanService.esppPlanDetail.security" class="form-control input-sm" element-modifier="inputValModifier"
-                                            ng-options="item as item.securityName for item in ctrl.esppPlanService.esppSecurityList | orderBy: 'securityName' track by item.id" id="esppSecurityList" ></select>
+                                            ng-options="item as item.securityName for item in ctrl.esppPlanService.esppSecurityList | orderBy: 'securityName' track by item.id" id="esppSecurityList"></select>
                                 </div>
                             </div>
                         </div>
@@ -66,7 +76,7 @@
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="qualified423Plan">QUALIFIED 423 PLAN</label>
-                                    <select class="form-control input-sm" id="qualified423Plan" element-modifier="inputValModifier" required 
+                                    <select class="form-control input-sm" id="qualified423Plan" element-modifier="inputValModifier" required
                                             ng-model="ctrl.esppPlanService.esppPlanDetail.qualified423Plan"
                                             ng-options="option.value as option.label for option in ctrl.qualified423PlanOptions">
                                     </select>
@@ -90,7 +100,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-sm-3" >
+                            <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label></label>
                                     <span id="restrictToSingleOfferingPeriodTip" title="Only 1 enrollment is allowed for overlapping offering periods" tooltip-bottom>
@@ -113,7 +123,7 @@
                                         </div>
                                     </span>
                                 </div>
-                            </div>                            
+                            </div>
                         </div>
                         <div class="row" ng-if="ctrl.esppPlanService.isMultiCurrencyEnabled()">
                             <div class="col-sm-3">
@@ -158,7 +168,7 @@
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="rollForwardEnrollments">ENROLLMENT</label>
-                                    <select class="form-control input-sm" id="rollForwardEnrollments" 
+                                    <select class="form-control input-sm" id="rollForwardEnrollments"
                                             ng-model="ctrl.esppPlanService.esppPlanDetail.enrollmentsRollForward"
                                             ng-options="option.value as option.label for option in ctrl.enrollmentOptions">
                                     </select>
@@ -193,7 +203,7 @@
                                     <label class="control-label" for="discountRate">DISCOUNT RATE (%)</label>
                                     <input type="text" class="form-control input-sm text-right" name="discountRate" id="discountRate" element-modifier="inputValModifier"
                                            ng-model="ctrl.esppPlanService.esppPlanDetail.discountRate" ng-change="ctrl.display718Warning()" required min="0" ng-max="{{ctrl.esppPlanService.esppPlanDetail.qualified423Plan === 'Y'? 15 : 99}}"
-                                           format-numbers/>
+                                           format-numbers />
                                 </div>
                             </div>
                             <div class="col-sm-3">
@@ -201,7 +211,7 @@
                                     <label class="control-label" for="ppDuration">PURCHASE PERIOD DURATION <span ng-if="ctrl.esppPlanService.esppPlanDetail.offeringPeriodUnits==='M'">(Months)</span><span ng-if="ctrl.esppPlanService.esppPlanDetail.offeringPeriodUnits==='D'">(Days)</span></label>
                                     <input type="number" class="form-control input-sm text-right" id="ppDuration" ng-model="ctrl.esppPlanService.esppPlanDetail.purchaseDurationMonths"
                                            element-modifier="inputValModifier" required ng-max="ctrl.esppPlanService.esppPlanDetail.offeringPeriodDurationMonths"
-                                           ng-blur="ctrl.roundToNearestWholeNumber()" step="0.00001"/>
+                                           ng-blur="ctrl.roundToNearestWholeNumber()" step="0.00001" />
                                 </div>
                             </div>
                         </div>
@@ -218,7 +228,7 @@
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="grantDateDefinitionList">GRANT DATE DEFINITION</label>
-                                    <select class="form-control input-sm" id="grantDateDefinitionList" 
+                                    <select class="form-control input-sm" id="grantDateDefinitionList"
                                             ng-model="ctrl.esppPlanService.esppPlanDetail.esppPlanGrantDateDefiniton"
                                             ng-options="option for option in ctrl.grantDateDefinitionOptionsFiltered">
                                     </select>
@@ -229,7 +239,7 @@
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="fractionalSharesList">FRACTIONAL SHARES</label>
-                                    <select class="form-control input-sm" id="fractionalSharesList" 
+                                    <select class="form-control input-sm" id="fractionalSharesList"
                                             ng-model="ctrl.esppPlanService.esppPlanDetail.fractionRefund"
                                             ng-options="option for option in ctrl.purchaseDetailsSharedOptions">
                                     </select>
@@ -256,7 +266,7 @@
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="overLimitAmountList">OVER-LIMIT AMOUNTS</label>
-                                    <select class="form-control input-sm" id="overLimitAmountList" 
+                                    <select class="form-control input-sm" id="overLimitAmountList"
                                             ng-model="ctrl.esppPlanService.esppPlanDetail.overlimitRefund"
                                             ng-options="option for option in ctrl.purchaseDetailsSharedOptions">
                                     </select>
@@ -274,115 +284,114 @@
                         </div>
                     </div>
                 </uib-accordion-group>
-            
 
-            <uib-accordion-group class="card card-default" is-open="ctrl.limitSection.open">
-                <uib-accordion-heading>
-                    <span class="card-heading  no-border no-border">Limits</span>
-                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.limitSection.open, 'glyphicon-chevron-right': !ctrl.limitSection.open}"></i>
-                </uib-accordion-heading>
-                <div class="card-body">
-                    
-                    <div class="row">
-                        <div class="col-sm-3">
-                            <div class="form form-group">
-                                <label class="control-label" for="offeringShareLimit">OFFERING SHARE LIMIT</label>
-                                <span id="offeringShareLimit" title="Limits the total number of shares any employee can purchase during an Offering Period" tooltip-bottom>
-                                    <input type="number" class="form-control input-sm text-right" name="discountRate" id="offeringShareLimit" element-modifier="inputValModifier"
-                                           ng-model="ctrl.esppPlanService.esppPlanDetail.offeringShareLimit" ng-blur="ctrl.roundToNearestWholeNumber()" step="0.00001" />
 
-                                </span>
-                            </div>
-                        </div>
-                        <div class="col-sm-3">
-                            <div class="form form-group">
-                                <label class="control-label" for="purchaseShareLimit">PURCHASE SHARE LIMIT</label>
-                                <span id="purchaseShareLimit" title="Limits the total number of shares any employee can purchase during an Purchase Period" tooltip-bottom>
-                                    <input type="number" class="form-control input-sm text-right" id="purchaseShareLimit" ng-model="ctrl.esppPlanService.esppPlanDetail.purchasesShareLimit"
-                                           ng-blur="ctrl.roundToNearestWholeNumber()" step="0.00001" />
-                                </span>
-                            </div>
-                        </div>
-                        <div class="col-sm-3">
-                            <div class="form form-group">
-                                <label class="control-label" for="annualShareLimit">ANNUAL SHARE LIMIT <span ng-if="ctrl.esppPlanService.esppPlanDetail.calendarFiscalYear==='C'">(per calendar year)</span><span ng-if="ctrl.esppPlanService.esppPlanDetail.calendarFiscalYear==='F'">(per fiscal year)</span></label>
-                                <span id="annualShareLimit" title="Limits the number of shares any employee can purchase during a fiscal year as specified by the annual limit start date" tooltip-bottom>
-                                    <input type="number" class="form-control input-sm text-right" id="annualShareLimit" ng-model="ctrl.esppPlanService.esppPlanDetail.annualSharesLimit"
-                                          ng-blur="ctrl.roundToNearestWholeNumber()" step="0.00001"/>
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-sm-3">
-                            <div class="form form-group">
-                                <label class="control-label" for="totalCashContribLimit">PURCHASE CONTRIBUTION LIMIT
-                                </label>
-                                <span id="totalCashContribLimit" title="Limits the total amount of contributions an employee may apply to any Single Purchase." tooltip-bottom ng-class="{'input-group': ctrl.showCurrencySuffixForLimits()}">
-                                    <input type="number" class="form-control input-sm text-right" name="totalCashContribLimit" id="totalCashContribLimit" element-modifier="inputValModifier"
-                                           ng-model="ctrl.esppPlanService.esppPlanDetail.totalCashContributionLimit" ng-blur="ctrl.roundToNearestWholeNumber()" step="0.00001" />
-                                    <span ng-if="ctrl.showCurrencySuffixForLimits()" class="input-group-addon border-left-0">{{ctrl.esppPlanService.esppPlanDetail.security.stockExchangeCurrency}}</span>
-                                </span>
-                             </div>
-                        </div>
-                        <div class="col-sm-3">
-                            <div class="form form-group">
-                                <label class="control-label" for="singleCashContribLimit">SINGLE CASH CONTRIBUTION LIMIT</label>
-                                <span id="singleCashContribLimit" title="Limits the single cash contribution amount, either from Payroll or Lumpsum." tooltip-bottom ng-class="{'input-group': ctrl.showCurrencySuffixForLimits()}">
-                                    <input type="number" class="form-control input-sm text-right" id="singleCashContribLimit" ng-model="ctrl.esppPlanService.esppPlanDetail.singleContributionLimit"
-                                           ng-blur="ctrl.roundToNearestWholeNumber()" step="0.00001" />
-                                    <span ng-if="ctrl.showCurrencySuffixForLimits()" class="input-group-addon border-left-0">{{ctrl.esppPlanService.esppPlanDetail.security.stockExchangeCurrency}}</span>
-                                </span>
-                            </div>
-                        </div>
-                        <div class="col-sm-3">
-                            <div class="form form-group">
-                                <label class="control-label" for="annualContribLimit">ANNUAL CONTRIBUTION LIMIT <span ng-if="ctrl.esppPlanService.esppPlanDetail.calendarFiscalYear==='C'">(per calendar year)</span><span ng-if="ctrl.esppPlanService.esppPlanDetail.calendarFiscalYear==='F'">(per fiscal year)</span></label>
-                                <span id="annualContribLimit" title="Limits the contribution amount used for purchase during a fiscal year as specified by the annual limit start date" tooltip-bottom ng-class="{'input-group': ctrl.showCurrencySuffixForLimits()}">
-                                    <input type="number" class="form-control input-sm text-right" id="annualContribLimit" ng-model="ctrl.esppPlanService.esppPlanDetail.annualCashContributionLimit"
-                                           ng-blur="ctrl.roundToNearestWholeNumber()" step="0.00001" />
-                                    <span ng-if="ctrl.showCurrencySuffixForLimits()" class="input-group-addon border-left-0">{{ctrl.esppPlanService.esppPlanDetail.security.stockExchangeCurrency}}</span>
-                                </span>
-                            </div>
-                        </div>
-                    </div>
+                <uib-accordion-group class="card card-default" is-open="ctrl.limitSection.open">
+                    <uib-accordion-heading>
+                        <span class="card-heading  no-border no-border">Limits</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.limitSection.open, 'glyphicon-chevron-right': !ctrl.limitSection.open}"></i>
+                    </uib-accordion-heading>
+                    <div class="card-body">
 
-                    <div class="row">
-                        <div class="col-sm-3">
-                            <div class="form form-group">
-                                <label class="control-label" for="offeringAggShareLimit">PURCHASE AGGREGATE SHARE LIMIT</label>
-                                <span id="offeringAggShareLimit" title="Limits the aggregate(all participants) number of shares that can be purchased for a single Purchase Period under an Offering Period." tooltip-bottom>
-                                    <input type="number" class="form-control input-sm text-right" id="offeringAggShareLimit" ng-model="ctrl.esppPlanService.esppPlanDetail.companyLimitPerPurchase"
-                                           ng-blur="ctrl.roundToNearestWholeNumber()" step="0.00001" />
-                                </span>
+                        <div class="row">
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="offeringShareLimit">OFFERING SHARE LIMIT</label>
+                                    <span id="offeringShareLimit" title="Limits the total number of shares any employee can purchase during an Offering Period" tooltip-bottom>
+                                        <input type="number" class="form-control input-sm text-right" name="discountRate" id="offeringShareLimit" element-modifier="inputValModifier"
+                                               ng-model="ctrl.esppPlanService.esppPlanDetail.offeringShareLimit" ng-blur="ctrl.roundToNearestWholeNumber()" step="0.00001" />
+
+                                    </span>
+                                </div>
                             </div>
-                        </div>
-                        <div class="col-sm-3">
-                            <div class="form form-group"  ng-if="ctrl.esppPlanService.esppPlanDetail.qualified423Plan == 'N'">
-                                <label></label>
-                                <div class="checkbox checkbox-primary">
-                                    <input type="checkbox" id="allow25KforNotApprovedPlan" ng-model="ctrl.esppPlanService.esppPlanDetail.allow25KforNotApprovedPlan">
-                                    <label class="control-label" for="allow25KforNotApprovedPlan">Apply Section 423 25K Limit</label>
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="purchaseShareLimit">PURCHASE SHARE LIMIT</label>
+                                    <span id="purchaseShareLimit" title="Limits the total number of shares any employee can purchase during an Purchase Period" tooltip-bottom>
+                                        <input type="number" class="form-control input-sm text-right" id="purchaseShareLimit" ng-model="ctrl.esppPlanService.esppPlanDetail.purchasesShareLimit"
+                                               ng-blur="ctrl.roundToNearestWholeNumber()" step="0.00001" />
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="annualShareLimit">ANNUAL SHARE LIMIT <span ng-if="ctrl.esppPlanService.esppPlanDetail.calendarFiscalYear==='C'">(per calendar year)</span><span ng-if="ctrl.esppPlanService.esppPlanDetail.calendarFiscalYear==='F'">(per fiscal year)</span></label>
+                                    <span id="annualShareLimit" title="Limits the number of shares any employee can purchase during a fiscal year as specified by the annual limit start date" tooltip-bottom>
+                                        <input type="number" class="form-control input-sm text-right" id="annualShareLimit" ng-model="ctrl.esppPlanService.esppPlanDetail.annualSharesLimit"
+                                               ng-blur="ctrl.roundToNearestWholeNumber()" step="0.00001" />
+                                    </span>
                                 </div>
                             </div>
                         </div>
-               
-                        <div class="col-sm-3">
-                            <label class="control-label" for="calendarYear">APPLY ANNUAL LIMITS ON</label>
-                            <div class="radio radio-primary">
-                                <input type="radio" id="calendarYear" name="calendarYear" ng-model="ctrl.esppPlanService.esppPlanDetail.calendarFiscalYear" value="C"/>
-                                       
-                                <label class="control-label" for="calendarYear">Calendar year</label>
+                        <div class="row">
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="totalCashContribLimit">PURCHASE CONTRIBUTION LIMIT</label>
+                                    <span id="totalCashContribLimit" title="Limits the total amount of contributions an employee may apply to any Single Purchase." tooltip-bottom ng-class="{'input-group': ctrl.showCurrencySuffixForLimits()}">
+                                        <input type="number" class="form-control input-sm text-right" name="totalCashContribLimit" id="totalCashContribLimit" element-modifier="inputValModifier"
+                                               ng-model="ctrl.esppPlanService.esppPlanDetail.totalCashContributionLimit" ng-blur="ctrl.roundToNearestWholeNumber()" step="0.00001" />
+                                        <span ng-if="ctrl.showCurrencySuffixForLimits()" class="input-group-addon border-left-0">{{ctrl.esppPlanService.esppPlanDetail.security.stockExchangeCurrency}}</span>
+                                    </span>
+                                </div>
                             </div>
-                            <div class="radio radio-primary">
-                                <input type="radio" id="fiscalYear" name="fiscalYear" ng-model="ctrl.esppPlanService.esppPlanDetail.calendarFiscalYear" value="F"/>
-                                       
-                                <label class="control-label" for="fiscalYear">Fiscal year</label>
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="singleCashContribLimit">SINGLE CASH CONTRIBUTION LIMIT</label>
+                                    <span id="singleCashContribLimit" title="Limits the single cash contribution amount, either from Payroll or Lumpsum." tooltip-bottom ng-class="{'input-group': ctrl.showCurrencySuffixForLimits()}">
+                                        <input type="number" class="form-control input-sm text-right" id="singleCashContribLimit" ng-model="ctrl.esppPlanService.esppPlanDetail.singleContributionLimit"
+                                               ng-blur="ctrl.roundToNearestWholeNumber()" step="0.00001" />
+                                        <span ng-if="ctrl.showCurrencySuffixForLimits()" class="input-group-addon border-left-0">{{ctrl.esppPlanService.esppPlanDetail.security.stockExchangeCurrency}}</span>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="annualContribLimit">ANNUAL CONTRIBUTION LIMIT <span ng-if="ctrl.esppPlanService.esppPlanDetail.calendarFiscalYear==='C'">(per calendar year)</span><span ng-if="ctrl.esppPlanService.esppPlanDetail.calendarFiscalYear==='F'">(per fiscal year)</span></label>
+                                    <span id="annualContribLimit" title="Limits the contribution amount used for purchase during a fiscal year as specified by the annual limit start date" tooltip-bottom ng-class="{'input-group': ctrl.showCurrencySuffixForLimits()}">
+                                        <input type="number" class="form-control input-sm text-right" id="annualContribLimit" ng-model="ctrl.esppPlanService.esppPlanDetail.annualCashContributionLimit"
+                                               ng-blur="ctrl.roundToNearestWholeNumber()" step="0.00001" />
+                                        <span ng-if="ctrl.showCurrencySuffixForLimits()" class="input-group-addon border-left-0">{{ctrl.esppPlanService.esppPlanDetail.security.stockExchangeCurrency}}</span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="offeringAggShareLimit">PURCHASE AGGREGATE SHARE LIMIT</label>
+                                    <span id="offeringAggShareLimit" title="Limits the aggregate(all participants) number of shares that can be purchased for a single Purchase Period under an Offering Period." tooltip-bottom>
+                                        <input type="number" class="form-control input-sm text-right" id="offeringAggShareLimit" ng-model="ctrl.esppPlanService.esppPlanDetail.companyLimitPerPurchase"
+                                               ng-blur="ctrl.roundToNearestWholeNumber()" step="0.00001" />
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form form-group" ng-if="ctrl.esppPlanService.esppPlanDetail.qualified423Plan == 'N'">
+                                    <label></label>
+                                    <div class="checkbox checkbox-primary">
+                                        <input type="checkbox" id="allow25KforNotApprovedPlan" ng-model="ctrl.esppPlanService.esppPlanDetail.allow25KforNotApprovedPlan">
+                                        <label class="control-label" for="allow25KforNotApprovedPlan">Apply Section 423 25K Limit</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-3">
+                                <label class="control-label" for="calendarYear">APPLY ANNUAL LIMITS ON</label>
+                                <div class="radio radio-primary">
+                                    <input type="radio" id="calendarYear" name="calendarYear" ng-model="ctrl.esppPlanService.esppPlanDetail.calendarFiscalYear" value="C" />
+
+                                    <label class="control-label" for="calendarYear">Calendar year</label>
+                                </div>
+                                <div class="radio radio-primary">
+                                    <input type="radio" id="fiscalYear" name="fiscalYear" ng-model="ctrl.esppPlanService.esppPlanDetail.calendarFiscalYear" value="F" />
+
+                                    <label class="control-label" for="fiscalYear">Fiscal year</label>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
-            </uib-accordion-group>
+                </uib-accordion-group>
             </uib-accordion>
 
         </div>

@@ -1,297 +1,259 @@
-﻿(function () {
-    angular.module("settings.util")
-    .controller("settingsLookupDetailsController", ctrlFn);
+﻿(() => {
+    class SettingsLookupDetailsController {
+        lookupValueId = this.$stateParams.id;
+        disableLookupValue = false;
+        isLoading = false;
 
-    //Injection notation needed for proper minification
-    ctrlFn.$inject = ["$stateParams", "lookupSvc", "uiAlertsService", "$state", "$scope", "validationService", "$confirm"];
-    function ctrlFn($stateParams, lookupSvc, uiAlertsService, $state, $scope, validationService, $confirm) {
-
-        var vm = this;
-
-        vm.lookupValueId = $stateParams.id;
-        vm.lookupService = lookupSvc;
-        vm.valSvc = validationService;
-        vm.disableLookupValue = false;
-
-        uiAlertsService.clearAlerts();
-
-
-        if (vm.lookupValueId === "") vm.lookupValueId = 0;
-
-        vm.saveLookup = function () {
-            vm.lookupService.utilitiesMainService.isInitialized.intialized = false;
-            uiAlertsService.clearAlerts();
-            uiAlertsService.createSavingAlert();
-            if (vm.lookupValueId === 0) {
-                vm.persistLookup(false, true);
-            } else {
-                vm.persistLookup(false, false);
-            };
-        };
-
-        vm.saveLookupAndExit = function () {
-            vm.lookupService.utilitiesMainService.isInitialized.intialized = false;
-            uiAlertsService.clearAlerts();
-            uiAlertsService.createSavingAlert();
-            vm.persistLookup(true, true);
-        };
-
-        vm.addAll = function () {
-            $confirm({ text: 'Saving all records in drop down. Depending on the number of lookups it may take a long time to save. Continue?' },
-                { size: 'sm' })
-                .then(function () {
-                    vm.lookupService.utilitiesMainService.isInitialized.intialized = false;
-
-                    uiAlertsService.clearAlerts();
-                    uiAlertsService.createSavingAlert();
-
-                    vm.lookupService.lookupDetail.id = vm.lookupService.lookupDetail.categorySelection;
-                    var promise = vm.lookupService.saveAllLookupChanges(vm.lookupService.lookupDetail);
-
-                    promise.then(function result() {
-                        vm.lookupService.lookupDetail = {};
-                        $state.go("LookupTables", null, { reload: true });
-                        vm.lookupService.isNewLookup = false;
-                        uiAlertsService.clearAlerts();
-                        uiAlertsService.createSavedAlert();
-                    });
-                    promise.catch(function (err) {
-                        uiAlertsService.clearAlerts();
-                        uiAlertsService.createErrorAlert(err);
-                    });
-                    promise.finally(function () {
-                        vm.lookupService.utilitiesMainService.isInitialized.intialized = true;
-                    });
-                });
-        };
-
-        vm.persistLookup = function (shouldExit, isNew) {
-            var isValid = vm.lookupService.validationContext.isValid();
-            const alert = {} as IAlert;
-            //variable to store alerts
-            if (isValid) {
-                vm.lookupService.lookupDetail.id = vm.lookupService.lookupDetail.categorySelection;
-
-                if (vm.lookupService.lookupDetail.categorySelection === 21) {
-                    //if ($scope.categorySelection === 21) {
-                    vm.lookupService.lookupDetail
-                        .description = vm.lookupService.lookupDetail.countryCurrency.symbol +
-                        '|' +
-                        vm.lookupService.lookupDetail.countryCurrency.abbreviation +
-                        '|' +
-                        vm.lookupService.lookupDetail.countryCurrency.name;
-                }
-
-                var promise = vm.lookupService.saveLookupChanges(vm.lookupService.lookupDetail);
-                promise.then(function result(resp) {
-
-                    if (shouldExit) {
-                        vm.lookupService.lookupDetail = {};
-                        $state.go("LookupTables", null, { reload: true });
-                    }
-                    if (isNew) {
-                        var category = vm.lookupService.lookupDetail.categorySelection;
-                        vm.lookupService.lookupDetail = {};
-                        vm.lookupService.isNewLookup = true;
-                        vm.lookupService.lookupDetail.categorySelection = category;
-                        uiAlertsService.clearAlerts();
-                        uiAlertsService.createSavedAlert();
-                        $scope.lookupDetailForm.$setPristine();
-                    } else {
-                        vm.lookupService.lookupDetail.lookupValueId = resp.createdIds[0];
-                        vm.lookupService.lookupValueId = resp.createdIds[0];
-                        vm.lookupService.isNewLookup = false;
-                        uiAlertsService.clearAlerts();
-                        uiAlertsService.createSavedAlert();
-                    }
-                });
-                promise.catch(function (err) {
-                    uiAlertsService.clearAlerts();
-                    uiAlertsService.createErrorAlert(err);
-                });
-                promise.finally(function () {
-                    vm.lookupService.utilitiesMainService.isInitialized.intialized = true;
-                });
-            } else {
-                uiAlertsService.clearAlerts();
-                alert.type = "danger";
-                alert.message = "There are a missing fields or fields that should be entered in a correct format before saving.";
-                uiAlertsService.addNewAlert(alert);
-                $scope.$broadcast("manualValidation", true);
-            }
-
-            vm.lookupService.utilitiesMainService.isInitialized.intialized = true;
-        };
-
-        vm.exit = function () {
-            $state.go("LookupTables", null, { reload: true });
-        };
-
-
-        vm.deleteLookup = function () {
-            uiAlertsService.clearAlerts();
-            $confirm({ text: 'Deleting this lookup cannot be reversed. Continue?' },
-                { size: 'sm' })
-                .then(function () {
-                    vm.lookupService.utilitiesMainService.isInitialized.intialized = true;
-                    var alert = {
-                        type: 'info',
-                        message: 'Deleting ...'
-                    };
-                    uiAlertsService.addNewAlert(alert);
-
-                    var promise = vm.lookupService.deleteLookupChanges(vm.lookupService.lookupDetail.lookupValueId);
-                    promise.then(function result() {
-                        vm.lookupService.lookupDetail = {};
-                        $state.go("LookupTables", null, { reload: true });
-                        uiAlertsService.clearAlerts();
-                        var alert = {
-                            type: 'success',
-                            message: 'Deleted ...'
-                        };
-                        uiAlertsService.addNewAlert(alert);
-                    });
-                    promise.catch(function (err) {
-                        uiAlertsService.clearAlerts();
-                        uiAlertsService.createErrorAlert(err);
-                    });
-                    promise.finally(function () {
-                        vm.lookupService.utilitiesMainService.isInitialized.intialized = true;
-                    });
-                });
-        };
-
-        vm.onChangeOfCategory = function () {
-            vm.lookupService.lookupDetail.value = "";
-            vm.lookupService.lookupDetail.description = "";
-            vm.lookupService.lookupDetail.parentLookupValueId = "";
-            vm.lookupService.lookupDetail.parentLookupValue = "";
-            if (!vm.lookupService.lookupDetail.lookupValueId) {
-                vm.lookupService.lookupDetail.countrySelection = undefined;
-                vm.lookupService.lookupDetail.countryCurrenySelection = undefined;
-                vm.lookupService.lookupDetail.stateSelection = undefined;
-                vm.lookupService.lookupDetail.stateCountrySelection = undefined;
-                vm.lookupService.lookupDetail.districtSelection = undefined;
-                vm.lookupService.lookupDetail.stockExchanges = undefined;
-            }
-        };
-
-        vm.getCountryLookupValue = function () {
-            vm.lookupService.lookupDetail.value = vm.lookupService.lookupDetail.countrySelection.id.toUpperCase();
-            vm.lookupService.lookupDetail.description = vm.lookupService.lookupDetail.countrySelection.value;
-        };
-
-        vm.getCountryLoogetCountryCurrencyLookupValuekupValue = function () {
-            vm.lookupService.lookupDetail.value = vm.lookupService.lookupDetail.countryCurrenySelection.id.toUpperCase();
-        };
-
-        vm.getStateCountryLookupValue = function () {
-
-            vm.lookupService.lookupDetail.value = "";
-            vm.lookupService.lookupDetail.description = "";
-
-            vm.lookupService.lookupDetail.stateSelection = undefined;
-
-            vm.lookupService.lookupDetail.parentLookupValueId = vm.lookupService.lookupDetail.stateCountrySelection.id;
-            vm.lookupService.lookupDetail.parentLookupValue = vm.lookupService.lookupDetail.stateCountrySelection.value;
-        };
-
-        vm.getStateLookupValue = function () {
-            vm.lookupService.lookupDetail.value = vm.lookupService.lookupDetail.stateSelection.id.toUpperCase();
-            vm.lookupService.lookupDetail.description = vm.lookupService.lookupDetail.stateSelection.value;
-        };
-
-        vm.getDistrictStateCountryValue = function () {
-            vm.lookupService.lookupDetail.parentLookupValueId = vm.lookupService.lookupDetail.districtSelection.id;
-            vm.lookupService.lookupDetail.parentLookupValue = vm.lookupService.lookupDetail.districtSelection.value;
-        };
-
-        vm.getStockExchangeValue = function () {
-            vm.lookupService.lookupDetail.value = vm.lookupService.lookupDetail.stockExchangeSelection.id.toUpperCase();
-            vm.lookupService.lookupDetail.description = vm.lookupService.lookupDetail.stockExchangeSelection.value;
-        };
-
-
-        vm.actionList = [
+        actionList = [
             {
                 displayName: "Save",
-                action: vm.saveLookup,
-                safeForReadOnly: false
+                action: () => this.saveLookup(),
+                safeForReadOnly: false,
+                disabled: () => this.isLoading || (this.lookupService.lookupDetail.categorySelection === 21
+                    && !this.lookupService.lookupDetail.lookupValueId),
             },
             {
                 displayName: "Save & Exit",
-                action: vm.saveLookupAndExit,
-                safeForReadOnly: false
+                action: () => this.saveLookupAndExit(),
+                safeForReadOnly: false,
+                disabled: () => this.isLoading || (this.lookupService.lookupDetail.categorySelection === 21
+                    && !this.lookupService.lookupDetail.lookupValueId),
             },
             {
                 displayName: "Exit without Saving",
-                action: vm.exit
+                action: () => this.exit()
             },
             {
                 displayName: "Delete Lookup",
-                action: vm.deleteLookup,
-                safeForReadOnly: false
+                action: () => this.deleteLookup(),
+                safeForReadOnly: false,
+                disabled: () => this.isLoading || !this.lookupService.lookupDetail?.lookupValueId,
             }
+        ] as uic.types.ICallbackAction[];
+
+        //Injection notation needed for proper minification
+        static readonly $inject = [
+            "$stateParams",
+            "lookupSvc",
+            "uiAlertsService",
+            "$state",
+            "$scope",
+            "validationService",
+            "$confirm"
         ];
 
-        vm.lookupService.initializeData(vm.lookupValueId);
+        constructor(
+            private readonly $stateParams,
+            private readonly lookupService: LookupSvc,
+            private readonly uiAlertsService: uic.UiAlertsService,
+            private readonly $state: ng.ui.IStateService,
+            private readonly $scope,
+            private readonly valSvc: ValidationService,
+            private readonly $confirm: IConfirmFactory,
+        ) {
+            this.uiAlertsService.clearAlerts();
+            if (this.lookupValueId === "") this.lookupValueId = 0;
 
-        //add watch for validation
-        $scope.$watch('lookupDetailForm.$valid', function (value) {
-            if (!angular.isUndefined(value)) {
-                vm.lookupService.validationContext.lookupDetailForm = value;
-            }
-        });
+            this.isLoading = true;
+            this.lookupService.initializeData(this.lookupValueId).finally(() => this.isLoading = false);
 
-        ////broadcast
-        $scope.$on("manualValidation", function () {
-            vm.valSvc.setFormDirty($scope.lookupDetailForm);
-        });
+            //add watch for validation
+            $scope.$watch('lookupDetailForm.$valid', (value) => {
+                if (!angular.isUndefined(value)) {
+                    this.lookupService.validationContext.lookupDetailForm = value;
+                }
+            });
 
-        $scope.$watch(function () {
-            return vm.lookupService.lookupDetail.categorySelection;
-        }, function () {
-            if ((vm.lookupService.lookupDetail.categorySelection === 1 || vm.lookupService.lookupDetail.categorySelection === 6 || vm.lookupService.lookupDetail.categorySelection === 16) &&
-                    vm.lookupService.lookupDetail.lookupValueId) {
-                vm.disableLookupValue = true;
-            } else if (vm.lookupService.lookupDetail.categorySelection === 21 && !vm.lookupService.lookupDetail.lookupValueId) {
-                vm.actionList.forEach(function (item) {
-                   if (item.displayName === 'SAVE' || item.displayName === 'SAVE & EXIT') {
-                       item.disabled = true;
-                   }
+            ////broadcast
+            $scope.$on("manualValidation", () => {
+                this.valSvc.setFormDirty($scope.lookupDetailForm);
+            });
 
-                   if (vm.lookupService.lookupDetail.categorySelection === 21) {
-                       if (item.displayName === 'DELETE LOOKUP') {
-                            item.disabled = true;
-                       }
-                   }
+            $scope.$watch(() => this.lookupService.lookupDetail.categorySelection, () => {
+                if ((this.lookupService.lookupDetail.categorySelection === 1 || this.lookupService.lookupDetail.categorySelection === 6 || this.lookupService.lookupDetail.categorySelection === 16) &&
+                    this.lookupService.lookupDetail.lookupValueId) {
+                    this.disableLookupValue = true;
+                }
+            });
+        }
 
+        saveLookup = () => {
+            this.uiAlertsService.clearAlerts();
+            this.uiAlertsService.createSavingAlert();
+            if (this.lookupValueId === 0) {
+                this.persistLookup(false, true);
+            } else {
+                this.persistLookup(false, false);
+            };
+        };
+
+        saveLookupAndExit = () => {
+            this.uiAlertsService.clearAlerts();
+            this.uiAlertsService.createSavingAlert();
+            this.persistLookup(true, true);
+        };
+
+        addAll = () => {
+            this.$confirm({
+                text: 'Saving all records in drop down. Depending on the number of lookups it may take a long time to save. Continue?'
+            }, { size: 'sm' }).then(() => {
+                this.isLoading = true;
+
+                this.uiAlertsService.clearAlerts();
+                this.uiAlertsService.createSavingAlert();
+
+                this.lookupService.lookupDetail.id = this.lookupService.lookupDetail.categorySelection;
+                var promise = this.lookupService.saveAllLookupChanges(this.lookupService.lookupDetail);
+
+                promise.then((result) => {
+                    this.lookupService.lookupDetail = {};
+                    this.$state.go("LookupTables", null, { reload: true });
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createSavedAlert();
+                });
+                promise.catch((err) => {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createErrorAlert(err);
+                });
+                promise.finally(() => {
+                    this.isLoading = false;
+                });
+            });
+        };
+
+        persistLookup = (shouldExit, isNew) => {
+            const isValid = this.lookupService.validationContext.isValid();
+            //variable to store alerts
+            if (isValid) {
+                this.lookupService.lookupDetail.id = this.lookupService.lookupDetail.categorySelection;
+
+                if (this.lookupService.lookupDetail.categorySelection === 21) {
+                    //if ($scope.categorySelection === 21) {
+                    this.lookupService.lookupDetail
+                        .description = this.lookupService.lookupDetail.countryCurrency.symbol +
+                        '|' +
+                        this.lookupService.lookupDetail.countryCurrency.abbreviation +
+                        '|' +
+                        this.lookupService.lookupDetail.countryCurrency.name;
+                }
+
+                this.isLoading = true;
+                var promise = this.lookupService.saveLookupChanges(this.lookupService.lookupDetail);
+                promise.then((resp) => {
+
+                    if (shouldExit) {
+                        this.lookupService.lookupDetail = {};
+                        this.$state.go("LookupTables", null, { reload: true });
+                    }
+                    if (isNew) {
+                        var category = this.lookupService.lookupDetail.categorySelection;
+                        this.lookupService.lookupDetail = {};
+                        this.lookupService.lookupDetail.categorySelection = category;
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.createSavedAlert();
+                        this.$scope.lookupDetailForm.$setPristine();
+                    } else {
+                        this.lookupService.lookupDetail.lookupValueId = resp.createdIds[0];
+                        this.lookupService.lookupValueId = resp.createdIds[0];
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.createSavedAlert();
+                    }
+                });
+                promise.catch((err) => {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createErrorAlert(err);
+                });
+                promise.finally(() => {
+                    this.isLoading = false;
                 });
             } else {
-                vm.actionList.forEach(function (item) {
-                    if (item.displayName === 'SAVE' || item.displayName === 'SAVE & EXIT' || item.displayName === 'DELETE LOOKUP') {
-                        item.disabled = false;
-                    }
-                });
+                this.uiAlertsService.danger("There are a missing fields or fields that should be entered in a correct format before saving.");
+                this.$scope.$broadcast("manualValidation", true);
             }
-        });
+        };
 
-        $scope.$watch(function() {
-            return vm.lookupService.lookupDetail.lookupValueId;
-        }, function() {
-            if (vm.lookupService.lookupDetail.lookupValueId) {
-                vm.actionList.forEach(function(item) {
-                    if (item.displayName === 'DELETE LOOKUP') {
-                        item.disabled = false;
-                    }
+        exit = () => {
+            this.$state.go("LookupTables", null, { reload: true });
+        };
+
+        deleteLookup = () => {
+            this.uiAlertsService.clearAlerts();
+            this.$confirm({
+                text: 'Deleting this lookup cannot be reversed. Continue?'
+            }, { size: 'sm' }).then(() => {
+                this.uiAlertsService.info('Deleting ...');
+
+                this.isLoading = true;
+                this.lookupService.deleteLookupChanges(this.lookupService.lookupDetail.lookupValueId).then(function result() {
+                    this.lookupService.lookupDetail = {};
+                    this.$state.go("LookupTables", null, { reload: true });
+                    this.uiAlertsService.clearAlerts();
+                    var alert = {
+                        type: 'success',
+                        message: 'Deleted ...'
+                    };
+                    this.uiAlertsService.addNewAlert(alert);
+                }).catch((err) => {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createErrorAlert(err);
+                }).finally(() => {
+                    this.isLoading = false;
                 });
-            } else {
-                vm.actionList.forEach(function (item) {
-                    if (item.displayName === 'DELETE LOOKUP') {
-                        item.disabled = true;
-                    }
-                });
+            });
+        };
+
+        onChangeOfCategory = () => {
+            this.lookupService.lookupDetail.value = "";
+            this.lookupService.lookupDetail.description = "";
+            this.lookupService.lookupDetail.parentLookupValueId = "";
+            this.lookupService.lookupDetail.parentLookupValue = "";
+            if (!this.lookupService.lookupDetail.lookupValueId) {
+                this.lookupService.lookupDetail.countrySelection = undefined;
+                this.lookupService.lookupDetail.countryCurrenySelection = undefined;
+                this.lookupService.lookupDetail.stateSelection = undefined;
+                this.lookupService.lookupDetail.stateCountrySelection = undefined;
+                this.lookupService.lookupDetail.districtSelection = undefined;
+                this.lookupService.lookupDetail.stockExchanges = undefined;
             }
-        });
+        };
+
+        getCountryLookupValue = () => {
+            this.lookupService.lookupDetail.value = this.lookupService.lookupDetail.countrySelection.id.toUpperCase();
+            this.lookupService.lookupDetail.description = this.lookupService.lookupDetail.countrySelection.value;
+        };
+
+        getCountryLoogetCountryCurrencyLookupValuekupValue = () => {
+            this.lookupService.lookupDetail.value = this.lookupService.lookupDetail.countryCurrenySelection.id.toUpperCase();
+        };
+
+        getStateCountryLookupValue = () => {
+
+            this.lookupService.lookupDetail.value = "";
+            this.lookupService.lookupDetail.description = "";
+
+            this.lookupService.lookupDetail.stateSelection = undefined;
+
+            this.lookupService.lookupDetail.parentLookupValueId = this.lookupService.lookupDetail.stateCountrySelection.id;
+            this.lookupService.lookupDetail.parentLookupValue = this.lookupService.lookupDetail.stateCountrySelection.value;
+        };
+
+        getStateLookupValue = function () {
+            this.lookupService.lookupDetail.value = this.lookupService.lookupDetail.stateSelection.id.toUpperCase();
+            this.lookupService.lookupDetail.description = this.lookupService.lookupDetail.stateSelection.value;
+        };
+
+        getDistrictStateCountryValue = function () {
+            this.lookupService.lookupDetail.parentLookupValueId = this.lookupService.lookupDetail.districtSelection.id;
+            this.lookupService.lookupDetail.parentLookupValue = this.lookupService.lookupDetail.districtSelection.value;
+        };
+
+        getStockExchangeValue = function () {
+            this.lookupService.lookupDetail.value = this.lookupService.lookupDetail.stockExchangeSelection.id.toUpperCase();
+            this.lookupService.lookupDetail.description = this.lookupService.lookupDetail.stockExchangeSelection.value;
+        };
+
     }
+
+    angular.module("settings.util").controller("settingsLookupDetailsController", SettingsLookupDetailsController);
+
 })();

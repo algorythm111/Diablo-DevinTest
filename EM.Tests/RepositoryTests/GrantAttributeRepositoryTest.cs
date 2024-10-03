@@ -3,7 +3,6 @@ using EM.DTO.GrantAttribute.Enums;
 using EM.Entities;
 using EM.Entities.GrantAttribute;
 using EM.Entities.Repositories;
-using EM.Tests.Helpers;
 using FluentAssertions;
 using NSubstitute;
 using System.Collections.Generic;
@@ -22,15 +21,14 @@ namespace EM.Tests
         private const string NameAlreadyExists = "Grant Attribute name already exists.";
 
         private const int COMPANY_ID = 106371; // ABCC Sample Company
+        private const int _userId = 1;
 
-        private readonly IOracleContext _dbContextMock;
-        private readonly int _userId;
+        private readonly IOracleContext _dbContextMock;                
         private readonly CancellationTokenSource _tokenSource = new CancellationTokenSource();
 
         public GrantAttributeRepositoryTest()
         {
             _dbContextMock = Substitute.For<IOracleContext>();
-            _userId = SessionScaffolder.GetUserId("ENGR");
         }
 
         [Fact]
