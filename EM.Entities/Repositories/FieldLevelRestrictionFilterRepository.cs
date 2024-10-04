@@ -68,7 +68,7 @@ namespace EM.Entities.Repositories
             var lstParticipantAttributeValue = context.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING
                 .Where(x => x.EQUITYHOLDERATTRIBUTEID == attributeId && x.COMPANYID == companyId)
                 .Distinct(x => x.EQUITYHOLDERATTRIBUTEVALUE)
-                .Select(x => new { x.EQUITYHOLDERATTRIBUTEID, x.EQUITYHOLDERATTRIBUTEVALUE, EquityHolderAttributeMappingId = x.ID })
+                .Select(x => new { x.EQUITYHOLDERATTRIBUTEID, x.EQUITYHOLDERATTRIBUTEVALUE })
                 .ToList();
 
             var futureData = (from future in context.EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA
@@ -78,8 +78,7 @@ namespace EM.Entities.Repositories
                               select new
                               {
                                   mapping.EQUITYHOLDERATTRIBUTEID,
-                                  future.EQUITYHOLDERATTRIBUTEVALUE,
-                                  EquityHolderAttributeMappingId = future.EQUITYHOLDERATTRIBUTEMAPPINGID
+                                  future.EQUITYHOLDERATTRIBUTEVALUE
                               }).ToList();
 
             var historyData = (from history in context.EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_HISTORY
@@ -89,22 +88,19 @@ namespace EM.Entities.Repositories
                                select new
                                {
                                    mapping.EQUITYHOLDERATTRIBUTEID,
-                                   history.EQUITYHOLDERATTRIBUTEVALUE,
-                                   EquityHolderAttributeMappingId = history.EQUITYHOLDERATTRIBUTEMAPPINGID
+                                   history.EQUITYHOLDERATTRIBUTEVALUE
                                }).ToList();
 
             var combinedData = lstParticipantAttributeValue
                 .Union(futureData.Select(f => new
                 {
                     f.EQUITYHOLDERATTRIBUTEID,
-                    f.EQUITYHOLDERATTRIBUTEVALUE,
-                    f.EquityHolderAttributeMappingId
+                    f.EQUITYHOLDERATTRIBUTEVALUE
                 }))
                 .Union(historyData.Select(h => new
                 {
                     h.EQUITYHOLDERATTRIBUTEID,
-                    h.EQUITYHOLDERATTRIBUTEVALUE,
-                    h.EquityHolderAttributeMappingId
+                    h.EQUITYHOLDERATTRIBUTEVALUE
                 }))
                 .GroupBy(x => x.EQUITYHOLDERATTRIBUTEVALUE)
                 .Select(g => g.First())
