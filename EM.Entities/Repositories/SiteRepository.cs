@@ -127,6 +127,7 @@ namespace EM.Entities.Repositories
             if (!isPeriodEndCLoseEnabled)
             {
                 paths.RemoveAll(p => p == "SETTINGS.ACCOUNTING.PERIODENDCLOSE");
+                paths.RemoveAll(p => p == "SETTINGS.ACCOUNTING.LOCKDOWN");
             }
 
             return paths;

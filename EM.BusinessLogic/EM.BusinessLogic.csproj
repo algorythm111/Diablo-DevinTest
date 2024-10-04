@@ -310,6 +310,7 @@
     <Compile Include="Accounting\RechargeDetails\ExerciseMarketValue.cs" />
     <Compile Include="Accounting\RechargeDetails\LegalEntity.cs" />
     <Compile Include="Accounting\Validations\AnalyticsPerformanceFactorValidator.cs" />
+    <Compile Include="Accounting\Validations\LockdownValidator.cs" />
     <Compile Include="Accounting\Validations\PeriodEndCloseValidator.cs" />
     <Compile Include="Accounting\Validations\LegalEntityValidator.cs" />
     <Compile Include="Accounting\Validations\DividendRateValidator.cs" />

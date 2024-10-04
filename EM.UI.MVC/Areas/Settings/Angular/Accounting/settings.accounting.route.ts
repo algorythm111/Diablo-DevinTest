@@ -100,6 +100,16 @@
             }
         });
 
+        $stateProvider.state("Lockdown", {
+            url: "/Lockdown",
+            templateUrl: "/EM/Areas/Settings/Angular/Accounting/Lockdown/settings.accounting.tmpl.lockdown.html",
+            controller: "lockdownController as ctrl",
+            onEnter: () => {
+                currentContext.set("SETTINGS.ACCOUNTING.LOCKDOWN");
+            }
+        });
+
+
 
         //$stateProvider.state('ExpectedLife', {
         //    url: '/ExpectedLife',

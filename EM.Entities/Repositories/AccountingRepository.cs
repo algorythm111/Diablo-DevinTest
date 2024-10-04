@@ -4073,6 +4073,68 @@ namespace EM.Entities.Repositories
             return list.Where(x => x.AsOfDate >= periodEndClose.StartDate).ToList();
         }
 
+        public List<LockDown> GetLockDownList(int companyId)
+        {
+            var dbLockdowns = context.LOCKDOWN_MASTERS.Where(x => x.COMPANYID == companyId).ToList();
+
+            return dbLockdowns.Select(x => new LockDown
+            {
+                Id = x.LOCKDOWNID,
+                AsOfDate = x.ASOFDATE,
+                Name = x.NAME,
+                CompanyId = x.COMPANYID,
+                CreatedBy = x.CREATEDBYUSER.LOGINID,
+            }).ToList();
+        }
+
+        public bool ExistsLockDownName(string name)
+        {
+            var dbLockdown = context.LOCKDOWN_MASTERS.FirstOrDefault(x => x.NAME == name);
+            if (dbLockdown is null)
+                return false;
+            return true;
+        }
+
+        public ISaveResult CreateLockdown(LockDown lockdown)
+        {
+            var user = context.BS__EMS_USERS.FirstOrDefault(x => x.LOGINID == lockdown.CreatedBy);
+            if(user is null)
+                throw new Exception($"User {lockdown.CreatedBy} does not exist");
+
+            var dbLockdown = new LOCKDOWN_MASTER
+            {
+                ASOFDATE = lockdown.AsOfDate,
+                NAME = lockdown.Name,
+                COMPANYID = lockdown.CompanyId,
+                CREATEDBYUSER = user,
+                CREATEDBYUSERID = user.USERID,
+                CREATEDDATETIME = DateTime.Now
+            };
+
+            context.LOCKDOWN_MASTERS.Add(dbLockdown);
+
+            var result = new SaveResult();
+            result.RecordsChanged += context.SaveChanges();
+            result.CreatedIds.Add(dbLockdown.LOCKDOWNID);
+            return result;
+        }
+
+
+        public ISaveResult DeleteLockDown(int id)
+        {
+            var result = new SaveResult();
+
+            var entity = context.LOCKDOWN_MASTERS.FirstOrDefault(x => x.LOCKDOWNID == id);
+            if (entity is null)
+                return result;
+
+            context.LOCKDOWN_MASTERS.Remove(entity);
+
+            result.RecordsChanged += context.SaveChanges();
+
+            return result;
+        }
+
         #endregion
 
     }
