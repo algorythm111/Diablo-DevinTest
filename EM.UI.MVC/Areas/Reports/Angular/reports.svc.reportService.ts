@@ -50,7 +50,7 @@
         me.responseAsByteArray = false;
         me.criteriaName = "";
         me.reportCode = "";
-        me.allLogiReport = []
+        me.allLogiReports = []
 
         // for form
         me.formFilterObj = initFormFilterObj();
@@ -1027,7 +1027,7 @@
             let getAllLogiReportPromise = me.gateway.getAllLogiReports();
             getAllLogiReportPromise.then(
                 function (response) {
-                    me.allLogiReport = response.data;
+                    me.allLogiReports = response.data;
                 }
             );
             getAllLogiReportPromise.catch(function (error) {
