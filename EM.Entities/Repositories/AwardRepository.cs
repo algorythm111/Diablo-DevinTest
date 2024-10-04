@@ -4633,6 +4633,7 @@ namespace EM.Entities.Repositories
 
                 var awardCode = awardTranslator.TranslateAwardType(model.AwardType, "EMS_RS_AWARD");
 
+                var hasRulesMappedToSelectedPlan = true;
                 EMS_RS_AWARD entity;
                 if (createNew)
                 {
@@ -4655,6 +4656,8 @@ namespace EM.Entities.Repositories
                     entity.PIUVESTINGTYPE = "U"; //default in DB. updated elsewhere in the funciton
                     entity.PIUREQ100PCTVESTING = "N"; //default in DB. updated elsewhere in the funciton
                     context.EMS_RS_AWARDS.Add(entity);
+                    hasRulesMappedToSelectedPlan = context.BS__EMS_PLAN_COMPANY_RULE
+                            .Any(a => a.STOCKOPTIONPLANID == model.PlanId);
                 }
                 else
                 {
@@ -4761,8 +4764,6 @@ namespace EM.Entities.Repositories
                 entity.VESTINGSTOPDATE = model.VestingStopDate?.Date;
                 entity.VESTINGTEMPLATEID = model.VestingTemplateId;
                 //entity.WITHHOLDSHARESFORTAXESFLAG = null; // not set in VB code for award creation
-                var hasRulesMappedToSelectedPlan = context.BS__EMS_PLAN_COMPANY_RULE
-                            .Any(a => a.STOCKOPTIONPLANID == model.PlanId);
                 entity.TAXATIONRETIREMENTELIGIBLE = model.TaxationRetirementEligible && hasRulesMappedToSelectedPlan ? "Y" : "N";
                 entity.RETELIGIBILITYDATE = model.RetirementEligibilityDate?.Date;
                 entity.RULEUID = model.RetirementEligibilityDate?.Date != null && model.RuleUid != 0 ? model.RuleUid : null;
