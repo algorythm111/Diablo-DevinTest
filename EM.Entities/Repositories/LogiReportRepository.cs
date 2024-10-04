@@ -149,7 +149,7 @@ namespace EM.Entities.Repositories
                 try
                 {
                     //Check if LOGI_EMS_REPORT table already has report with same name or same Logi reports id
-                    var existingReport = context.LOGI_EMS_REPORT.FirstOrDefault(x => x.REPORTNAME == logiReport.Name || x.LOGIREPORTID == logiReport.LogiReportId);
+                    var existingReport = context.LOGI_EMS_REPORT.SingleOrDefault(x => x.REPORTNAME == logiReport.Name || x.LOGIREPORTID == logiReport.LogiReportId);
 
                     if (existingReport != null)
                     {
@@ -231,8 +231,9 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error(ex, String.Format(ERROR_CREATEORUPDATECUSTOMREPORT, logiReport.Name, logiReport.LogiReportId));
-                    result.Errors.Add(String.Format(ERROR_CREATEORUPDATECUSTOMREPORT, logiReport.Name, logiReport.LogiReportId));
+                    string message = String.Format(ERROR_CREATEORUPDATECUSTOMREPORT, logiReport.Name, logiReport.LogiReportId);
+                    Log.Error(ex, message);
+                    result.Errors.Add(message);
                 }
             }
             else

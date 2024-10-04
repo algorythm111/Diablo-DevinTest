@@ -29,6 +29,8 @@
         var standardv1LaunchUrl = protocol + "://" + host + "/em/Reports/LauncherV1";
         var saveInteractivev1Url = protocol + "://" + host + "/em/api/Reports/interactivev1";
 
+        const LogiLogonSession = "LogiLogonSession";
+
         me.hideInteractive = profileStorage["hideInteractive"] === "Y";
         me.hideVersion1 = profileStorage["hideInteractiveV1"] === "Y";
 
@@ -1062,7 +1064,7 @@
             getLogiLogonSessionPromise.then(function (response) {
                 //Connected with Principal engineer to confirm to use session storgae for storing Logi Logon Session Token.
                 //This token is a intermdeiatory token that is used by Logi to generate session so it has minimal security risk.
-                $sessionStorage["LogiLogonSession"] = response.data;
+                $sessionStorage[LogiLogonSession] = response.data;
             });
             getLogiLogonSessionPromise.catch(function (error) {
                 uiAlertsService.danger(error);

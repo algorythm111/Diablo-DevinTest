@@ -34,7 +34,7 @@
                 dundasBIUrl: logiBaseUrl + "/managed",
                 controllerType: dundas.embed.ControllerType.DASHBOARD,
                 fileSystemId: logiReportId,
-                sessionToken: $sessionStorage["LogiLogonSession"],
+                sessionToken: $sessionStorage[ctrl.reportService.LogiLogonSession],
                 viewOptions: dundas.embed.ViewOptions.VIEW_ONLY,
                 otherUrlParameterOptions: [new dundas.embed.UrlParameterOption("e", "false"),
                 new dundas.embed.UrlParameterOption("vo", "viewonly")],
