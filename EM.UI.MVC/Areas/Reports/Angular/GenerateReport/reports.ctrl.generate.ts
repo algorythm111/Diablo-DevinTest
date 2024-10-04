@@ -2,8 +2,8 @@
 
     angular.module('reports').controller('reportGenerateController', ctrlFn);
 
-    ctrlFn.$inject = ["reportSvc", "reportGatewaySvc", "$window", "profileState", "uiGridConstants", "$localStorage"];
-    function ctrlFn(reportSvc, reportGatewaySvc, $window, profileState, uiGridConstants, $localStorage) {
+    ctrlFn.$inject = ["reportSvc", "reportGatewaySvc", "$window", "profileState", "uiGridConstants", "uiAlertsService", "$q"];
+    function ctrlFn(reportSvc, reportGatewaySvc, $window, profileState, uiGridConstants, uiAlertsService, $q) {
         let vm = this;
 
         currentContext.set("REPORTS");
@@ -14,6 +14,7 @@
         vm.actionList = [];
         vm.detailRelativeUrl = '';
         vm.roleId = profileState.storage.roleId;
+        vm.spinnerStatus = { active: false };
 
         vm.generateReportColumnDefs = [
             {
@@ -115,14 +116,33 @@
             }
         }
 
-        //Getting Logi Symphony Session Info
-        vm.reportService.getLogiLogonSession();
+        vm.getAllLogiReportsFromDB = function (): ng.IPromise<any>
+        {
+            const defer = $q.defer();
+            /*vm.spinnerStatus.active = true;*/
+            vm.reportService.getLogiLogonSession()
+                .then(() => {
+                    return vm.reportService.getAllReportsFromManaged();
+                })
+                .then(() => {
+                    return vm.reportService.getAllLogiReports();
+                })
+                .then((response) => {
+                    defer.resolve(response.data);
+                })
+                .catch((error) => {
+                    if (angular.isDefined(error)) {
+                        uiAlertsService.danger(error);
+                    }
+                    defer.reject(error);
+                })
+                .finally(() => {
+                    /*vm.spinnerStatus.active = false;*/
+                });
+            return defer.promise;
+        }
 
-        //Getting Logi Symphony Session Info
-        vm.reportService.getAllReportsFromManaged();
-        // Data load
-        let dataPromise = vm.reportService.getAllLogiReports();
-        vm.datasourcePromise = dataPromise;
+        vm.datasourcePromise = vm.getAllLogiReportsFromDB();
     }
 
 })();

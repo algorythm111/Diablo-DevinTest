@@ -48,8 +48,9 @@
         me.useLegacyReport = true;
         me.optionsLoaded = false;
         me.responseAsByteArray = false;
-        me.criteriaName = "",
+        me.criteriaName = "";
         me.reportCode = "";
+        me.allLogiReports = []
 
         // for form
         me.formFilterObj = initFormFilterObj();
@@ -191,12 +192,12 @@
                             $sessionStorage["equityHolderCode"] = null;
                             $sessionStorage["fromParticipantRecord"] = null;
                             $sessionStorage.$apply();
-                            if(reportTypeFilter.reportFilterItems.length == 0){
+                            if (reportTypeFilter.reportFilterItems.length == 0) {
                                 reportTypeFilter.reportFilterItems.push({ id: eqhid, value: eqhcode, isSelected: true });
                                 reportTypeFilter.selectedFilterItems.push({ id: eqhid, value: eqhcode, isSelected: true });
                             }
                         }
-                
+
                     }
                     if (results[1][0] == "D") {
                         uiAlertsService.clearAlerts();
@@ -716,7 +717,7 @@
             // }     
         };
 
-        me.createInteractivePopupWindow = function(data) {
+        me.createInteractivePopupWindow = function (data) {
             var windowWidth = screen.availWidth - 20;
             var windowHeight = screen.availHeight - 100;
             var windowOptions = "left=20,top=20,status=no,resizable=yes,scrollbars=yes,menubar=yes,toolbar=no,width=" + windowWidth + ",height=" + windowHeight;
@@ -1026,7 +1027,7 @@
             let getAllLogiReportPromise = me.gateway.getAllLogiReports();
             getAllLogiReportPromise.then(
                 function (response) {
-                    console.log(response);
+                    me.allLogiReports = response.data;
                 }
             );
             getAllLogiReportPromise.catch(function (error) {
