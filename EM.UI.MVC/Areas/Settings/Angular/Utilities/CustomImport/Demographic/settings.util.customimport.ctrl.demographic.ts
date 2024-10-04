@@ -4,7 +4,7 @@
         fileName: string;
         fields: string[];
         mappingFields: DemographicMappingField[];
-        tableRows: DemographicTableRow[];
+        tableRows: TableRow[];
 
         public static readonly $inject = [
             '$stateParams',
@@ -17,11 +17,11 @@
         ];
 
         constructor(
-            private $stateParams: DemographicStateParams,
+            private $stateParams: StateParams,
             private utilitiesMainSvc: utilities.MainUtilitiesService,
             private $state: ng.ui.IStateService,
             private $scope: ng.IScope,
-            private customImportDemographicSvc: ICustomImportDemographicService,
+            private customImportGateway: ISettingsUtilitiesCustomImportGateway,
             private $confirm: IConfirmFactory,
             private uiAlertsService: uic.UiAlertsService,
         ) {
@@ -29,7 +29,7 @@
             this.tableRows = this.fields.map(field => ({
                 fieldName: field,
                 selectedMappingField: ''
-            } as DemographicTableRow));
+            } as TableRow));
             this.fileName = this.$stateParams.fileName;
             this.init();
         }
@@ -60,7 +60,7 @@
             try {
                 this.utilitiesMainSvc.isInitialized.intialized = false;
 
-                let getMappingFieldsResponse = await this.customImportDemographicSvc.getMappingFields();
+                let getMappingFieldsResponse = await this.customImportGateway.getDemographicMappingFields();
                 this.mappingFields = [
                     ...getMappingFieldsResponse.demographicMappingFields
                 ];

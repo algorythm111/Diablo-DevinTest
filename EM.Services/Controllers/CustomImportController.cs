@@ -1,10 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Net;
 using System.Net.Http;
-using System.Threading;
 using System.Web.Http;
 using System.Web.Http.Description;
+using EM.BusinessLogic.CustomImport;
 using NewRelic.Api.Agent;
 
 namespace EM.Services.Controllers
@@ -24,11 +23,11 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]
         [Route("demographicMappingFields")]
-        [ResponseType(typeof(GetDemographicMappingFieldsResponse))]
+        [ResponseType(typeof(GetMappingFieldsResponse<DemographicMappingField>))]
         [Transaction(Web = true)]
         public HttpResponseMessage GetDemographicMappingFields()
         {
-            return Request.CreateResponse(HttpStatusCode.OK, new GetDemographicMappingFieldsResponse
+            return Request.CreateResponse(HttpStatusCode.OK, new GetMappingFieldsResponse<DemographicMappingField>
             {
                 DemographicMappingFields = new List<DemographicMappingField>
                 {
@@ -571,19 +570,5 @@ namespace EM.Services.Controllers
                 }
             });
         }
-    }
-
-    public class GetDemographicMappingFieldsResponse
-    {
-        public IEnumerable<DemographicMappingField> DemographicMappingFields { get; set; }
-    }
-
-    public class DemographicMappingField
-    {
-        public int Id { get; set; }
-        public string FieldName { get; set; }
-        public string Type { get; set; }
-        public bool IsRequired { get; set; }
-        public bool IsParticipantAttribute { get; set; }
     }
 }

@@ -517,8 +517,7 @@
     </Content>
     <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.nextgenimpbrokerinterface.errormodal.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.retirementEligibility.ts" />
-    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\CustomImport\Demographic\settings.util.customimport.svc.demographic.ts" />
-    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\CustomImport\Demographic\settings.util.customimport.svc.demographic.gateway.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\CustomImport\settings.util.customimport.svc.gateway.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\CustomImport\Demographic\settings.util.customimport.types.demographic.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\CustomImport\settings.util.customimport.types.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\CustomImport\settings.util.customimport.ctrl.ts" />

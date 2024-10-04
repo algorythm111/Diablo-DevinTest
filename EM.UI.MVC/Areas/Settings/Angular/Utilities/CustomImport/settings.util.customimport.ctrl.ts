@@ -62,12 +62,12 @@ namespace settings.utilities {
                     if (!fields) {
                         return;
                     }
+                    let params: StateParams = {
+                        fileName: this.fileName,
+                        fields: fields,
+                    };
                     switch (this.selectedFileType.type) {
                         case 'demographic':
-                            let params: DemographicStateParams = {
-                                fileName: this.fileName,
-                                fields: fields,
-                            };
                             this.$state.go('CustomImport.Demographic', params);
                             break;
                         default:

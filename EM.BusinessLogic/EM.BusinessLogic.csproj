@@ -332,6 +332,9 @@
     <Compile Include="Awards\CurrencyInput.cs" />
     <Compile Include="Awards\Validation\GrantPriceInputValidator.cs" />
     <Compile Include="Companies\Validation\CompanyRuleValidator.cs" />
+    <Compile Include="CustomImport\DemographicMappingField.cs" />
+    <Compile Include="CustomImport\MappingField.cs" />
+    <Compile Include="CustomImport\GetMappingFieldsResponse.cs" />
     <Compile Include="DomainServices\ErrorResultGeneric.cs" />
     <Compile Include="BackgroundJobs\ITaLetterBackgroundJobs.cs" />
     <Compile Include="BackgroundJobs\IDeltaFilesBackgroundJobs.cs" />

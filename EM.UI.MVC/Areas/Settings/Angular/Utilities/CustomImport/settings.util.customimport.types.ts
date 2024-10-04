@@ -5,6 +5,11 @@ namespace settings.utilities {
         ImportSkipError = 3,
     }
 
+    export enum InputFileType {
+        Binary = 0,
+        Text = 1,
+    }
+
     export interface FileType {
         type: string;
         fileName: string;
@@ -14,8 +19,24 @@ namespace settings.utilities {
         title: string;
     }
 
-    export enum InputFileType {
-        Binary = 0,
-        Text = 1,
+    export interface StateParams {
+        fileName: string;
+        fields: string[];
+    }
+
+    export interface MappingField {
+        id: number;
+        fieldName: string;
+        type: string;
+        isRequired: boolean;
+    }
+
+    export interface ISettingsUtilitiesCustomImportGateway {
+        getDemographicMappingFields: () => Promise<DemographicMappingFieldResponse>;
+    }
+
+    export interface TableRow {
+        fieldName: string;
+        selectedMappingField: string | object;
     }
 }
