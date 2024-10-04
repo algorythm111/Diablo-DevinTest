@@ -37,7 +37,6 @@ namespace EM.BusinessLogic.Services.Logi
             _logiApiReportService = reportService;
             _logiReportRepository = reportRepository;
             _logiGroupRepository = logiGroupRepository;
-            _logiGroupRepository = logiGroupRepository;
             _logiProjectService = logiProjectService;
             _logiFileService = logiFileService;
         }
