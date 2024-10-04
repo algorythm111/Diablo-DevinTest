@@ -10,6 +10,7 @@
         let pathArray = window.location.pathname.split("/");
         ctrl.logiReportId = pathArray.pop();
 
+        //Loading of Logi IFrame.
         reportSvc.isInitialized.initialized = false;
         let promise = reportSvc.getInfoForLogiReport();
         promise.then(function (response) {

@@ -80,7 +80,7 @@ namespace EM.Services.Controllers
         [Route("allLogiReports")]
         [ResponseType(typeof(MetaData<List<LogiReportDTO>>))]
         [Transaction(Web = true)]
-        [AllowAnonymous]
+        [SkipURLCheck]
         public HttpResponseMessage GetAllLogiReports()
         {
             var reports = _logiReportRepository.GetAllLogiReports(SessionVars.CompanyID,SessionVars.RoleID,SessionVars.UserID);
@@ -177,6 +177,7 @@ namespace EM.Services.Controllers
         [Route("allReportsFromManaged")]
         [ResponseType(typeof(string))]
         [Transaction(Web = true)]
+        [SkipURLCheck]
         public async Task<HttpResponseMessage> GetAllReportsFromManagedDashboard()
         {
             //Getting Default Project (EquityManagement) Id.
