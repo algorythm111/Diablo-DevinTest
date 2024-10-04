@@ -29,7 +29,7 @@ namespace EM.Services.Controllers
         {
             return Request.CreateResponse(HttpStatusCode.OK, new GetMappingFieldsResponse<DemographicMappingField>
             {
-                DemographicMappingFields = new List<DemographicMappingField>
+                MappingFields = new List<DemographicMappingField>
                 {
                     new DemographicMappingField
                     {

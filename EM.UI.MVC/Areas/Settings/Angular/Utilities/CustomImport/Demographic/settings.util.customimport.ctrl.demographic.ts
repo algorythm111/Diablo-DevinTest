@@ -62,7 +62,7 @@
 
                 let getMappingFieldsResponse = await this.customImportGateway.getDemographicMappingFields();
                 this.mappingFields = [
-                    ...getMappingFieldsResponse.demographicMappingFields
+                    ...getMappingFieldsResponse.mappingFields
                 ];
             } catch (e) {
                 this.uiAlertsService.createErrorAlert(e);

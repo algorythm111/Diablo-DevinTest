@@ -32,11 +32,19 @@ namespace settings.utilities {
     }
 
     export interface ISettingsUtilitiesCustomImportGateway {
-        getDemographicMappingFields: () => Promise<DemographicMappingFieldResponse>;
+        getDemographicMappingFields: () => Promise<GetMappingFieldResponse<DemographicMappingField>>;
     }
 
     export interface TableRow {
         fieldName: string;
         selectedMappingField: string | object;
+    }
+
+    export interface GetMappingFieldResponse<T extends MappingField> {
+        mappingFields: T[];
+    }
+    
+    export interface DemographicMappingField extends MappingField {
+        isParticipantAttribute: boolean;
     }
 }
