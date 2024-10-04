@@ -1,6 +1,7 @@
-﻿namespace EM.BusinessLogic.CustomImport;
-
-public sealed class DemographicMappingField : MappingField
+﻿namespace EM.BusinessLogic.CustomImport
 {
-    public bool IsParticipantAttribute { get; set; }
+    public sealed class DemographicMappingField : MappingField
+    {
+        public bool IsParticipantAttribute { get; set; }
+    }
 }

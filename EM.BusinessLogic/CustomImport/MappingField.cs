@@ -1,9 +1,10 @@
-﻿namespace EM.BusinessLogic.CustomImport;
-
-public class MappingField
+﻿namespace EM.BusinessLogic.CustomImport
 {
-    public int Id { get; set; }
-    public string FieldName { get; set; }
-    public string Type { get; set; }
-    public bool IsRequired { get; set; }
+    public class MappingField
+    {
+        public int Id { get; set; }
+        public string FieldName { get; set; }
+        public string Type { get; set; }
+        public bool IsRequired { get; set; }
+    }
 }
