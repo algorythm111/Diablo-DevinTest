@@ -31,6 +31,7 @@ using EM.Entities.Notifications;
 using EM.Entities.PartnerIntegration;
 using EM.Entities.Plans;
 using EM.Entities.Preclearance;
+using EM.Entities.ReportRestriction;
 using EM.Entities.Reports;
 using EM.Entities.Reports.Logi;
 using EM.Entities.SchemaProperties;
@@ -42,7 +43,6 @@ using EM.Entities.TransferAgent;
 using EM.Entities.Users;
 using EM.Entities.Views;
 using EM.Entities.Workflow;
-using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
 using System.Data.Entity.Infrastructure;
@@ -81,7 +81,7 @@ namespace EM.Entities
         DbSet<EMS_REPORT_RESTRICTION_USER_MAPPING> EMS_REPORT_RESTRICTION_USER_MAPPING { get; set; }
 
         DbSet<EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA> EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA { get; set; }
-        
+
         DbSet<EMS_GRANT_ATTRIBUTE> EMS_GRANT_ATTRIBUTE { get; set; }
         DbSet<EMS_GRANT_ATTRIBUTE_OPTION_GRANT> EMS_GRANT_ATTRIBUTE_OPTION_GRANT { get; set; }
         DbSet<EMS_GRANT_ATTRIBUTE_RS_AWARD> EMS_GRANT_ATTRIBUTE_RS_AWARD { get; set; }

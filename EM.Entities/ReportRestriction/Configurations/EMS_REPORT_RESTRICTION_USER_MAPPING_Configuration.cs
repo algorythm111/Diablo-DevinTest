@@ -7,7 +7,7 @@ namespace EM.Entities.ReportRestriction.Configurations
     /// Allows configuration to be performed on the <see cref="EMS_REPORT_RESTRICTION_USER_MAPPING"/> type.    
     /// </summary>
     /// <inheritdoc cref="EntityTypeConfiguration{TEntityType}" />
-    public class EmsReportRestrictionUserMappingConfiguration : EntityTypeConfiguration<EMS_REPORT_RESTRICTION_USER_MAPPING>
+    public class EMS_REPORT_RESTRICTION_USER_MAPPING_Configuration : EntityTypeConfiguration<EMS_REPORT_RESTRICTION_USER_MAPPING>
     {
         private const string DefaultTableName = "EMS_REPORT_RESTRICTION_USER_MAPPING";
         private const string Id = "ID";
@@ -17,7 +17,7 @@ namespace EM.Entities.ReportRestriction.Configurations
         private const string LastModUserId = "LASTMODUSERID";
         private const string LastModDateTime = "LASTMODDATETIME";
 
-        public EmsReportRestrictionUserMappingConfiguration(string tableName = DefaultTableName)
+        public EMS_REPORT_RESTRICTION_USER_MAPPING_Configuration(string tableName = DefaultTableName)
         {
             Property(e => e.ID)
                 .HasColumnName(Id)

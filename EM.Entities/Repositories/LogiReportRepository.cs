@@ -333,27 +333,27 @@ namespace EM.Entities.Repositories
                 throw new InvalidOperationException("The type parameter T must be LOGI_EMS_REPORT.");
             }
 
-            var predicate = PredicateBuilder.True<LOGI_EMS_REPORT>();
+            var predicate = PredicateBuilder.True<LOGI_EMS_REPORT>()
+                                            .And(report => report.ISDELETED == "N");
 
             // Get the list of report IDs that match the company, role, and user criteria.
             var defaultReports = context.LOGI_EMS_REPORT_COMPANY
-                .Where(x => x.ROLEID == roleId
-                            && (x.COMPANYID == 0 || x.COMPANYID == companyId)
-                            && (x.USERID == 0 || x.USERID == userId))
-                .Select(x => x.REPORTID);
+                                        .Where(x => x.ROLEID == roleId
+                                                    && (x.COMPANYID == 0 || x.COMPANYID == companyId)
+                                                    && (x.USERID == 0 || x.USERID == userId))
+                                        .Select(x => x.REPORTID);
 
-            predicate = predicate.And(report => report.ISDELETED == "N"
-                                                && defaultReports.Contains(report.REPORTID));
+            predicate = predicate.And(report => defaultReports.Contains(report.REPORTID));
 
             // Get report restriction entity if it exists.
             var userReportRestrictionEntity = context.EMS_REPORT_RESTRICTION_ENTITY
-                .FirstOrDefault(restrictionEntity =>
-                    restrictionEntity.COMPANYID == companyId
-                    && restrictionEntity.ISDELETED.Equals("N", StringComparison.OrdinalIgnoreCase)
-                    && restrictionEntity.EMS_REPORT_RESTRICTION_USER_MAPPING
-                        .Any(mapping =>
-                            mapping.USERID == userId
-                            && mapping.RESTRICTIONID == restrictionEntity.RESTRICTIONID));
+                                                  .FirstOrDefault(restrictionEntity =>
+                                                      restrictionEntity.COMPANYID == companyId
+                                                      && restrictionEntity.ISDELETED.Equals("N", StringComparison.OrdinalIgnoreCase)
+                                                      && restrictionEntity.EMS_REPORT_RESTRICTION_USER_MAPPING
+                                                          .Any(userMapping =>
+                                                              userMapping.USERID == userId
+                                                              && userMapping.RESTRICTIONID == restrictionEntity.RESTRICTIONID));
 
             // If no report restriction entity is found, return the current predicate.
             if (userReportRestrictionEntity == null)
@@ -362,49 +362,32 @@ namespace EM.Entities.Repositories
             }
 
             // Create a HashSet for allowed report codes.
-            var allowedReportCodes = new HashSet<string>();
-
-            // Get allowed categories with subcategory inclusion and allowed subcategories with report inclusion.
-            var categoryIdsWithSubcategories = context.EMS_REPORT_RESTRICTION_CATEGORY_VALUE
-                .Where(cv =>
-                    cv.RESTRICTIONID == userReportRestrictionEntity.RESTRICTIONID
-                    && cv.INCLUDEALLSUBCATEGORIES == "Y")
-                .Select(cv => cv.CATEGORYID);
-
-            var subcategoryValues = context.EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE
-                .Where(scv =>
-                    scv.EMS_REPORT_RESTRICTION_CATEGORY_VALUE.RESTRICTIONID == userReportRestrictionEntity.RESTRICTIONID
-                    && scv.INCLUDEALLREPORTS == "Y")
-                .Select(scv =>
-                    new
-                    {
-                        scv.SUBCATEGORYID,
-                        scv.EMS_REPORT_RESTRICTION_CATEGORY_VALUE.CATEGORYID
-                    });
+            var allowedReportCodes = new HashSet<decimal>();
 
             // Add report codes linked to allowed categories and subcategories.
             allowedReportCodes.UnionWith(context.LOGI_EMS_REPORT_CAT_SUBCAT_MAP
-                .Where(map =>
-                    categoryIdsWithSubcategories.Contains(map.CATEGORYID)
-                    || subcategoryValues.Any(scv =>
-                        scv.CATEGORYID == map.CATEGORYID
-                        && scv.SUBCATEGORYID == map.SUBCATEGORYID))
-                .Select(map => map.LOGI_EMS_REPORT.REPORTCODE));
-
-            // Add specific allowed report values.
-            allowedReportCodes.UnionWith(context.EMS_REPORT_RESTRICTION_REPORT_VALUE
-                .Where(rv =>
-                    rv.RESTRICTIONID == userReportRestrictionEntity.RESTRICTIONID)
-                .Select(rv => rv.REPORTCODE));
+                                         .Where(catSubcatMap =>
+                                             userReportRestrictionEntity.EMS_REPORT_RESTRICTION_CATEGORY_VALUE
+                                                 .Any(categoryValue =>
+                                                     (categoryValue.CATEGORYID == catSubcatMap.CATEGORYID
+                                                      && categoryValue.INCLUDEALLSUBCATEGORIES.Equals("Y", StringComparison.OrdinalIgnoreCase))
+                                                     || categoryValue.EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE
+                                                         .Any(subcategoryValue =>
+                                                             (subcategoryValue.SUBCATEGORYID == catSubcatMap.SUBCATEGORYID
+                                                              && subcategoryValue.INCLUDEALLREPORTS.Equals("Y", StringComparison.OrdinalIgnoreCase))
+                                                             || subcategoryValue.EMS_REPORT_RESTRICTION_REPORT_VALUE
+                                                                 .Any(x => x.REPORTCODE == catSubcatMap.LOGI_EMS_REPORT.REPORTCODE))))
+                                         .Select(map => map.REPORTID));
 
             // Apply allowed report codes to the predicate if there are any.
             if (allowedReportCodes.Any())
             {
-                predicate = predicate.And(report => allowedReportCodes.Contains(report.REPORTCODE));
+                predicate = predicate.And(report => allowedReportCodes.Contains(report.REPORTID));
             }
 
             return (Expression<Func<T, bool>>)(object)predicate;
         }
+
 
         /// <inheritdoc cref="ILogiReportRepository.GetSystemGeneratedRoleReportsAsync"/>
         [Transaction]

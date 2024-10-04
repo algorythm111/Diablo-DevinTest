@@ -1,11 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations.Schema;
-using System.Data.Entity.Core.Objects.DataClasses;
+﻿using System.ComponentModel.DataAnnotations.Schema;
 using System.Data.Entity.ModelConfiguration;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EM.Entities.ReportRestriction.Configurations
 {
@@ -13,7 +7,7 @@ namespace EM.Entities.ReportRestriction.Configurations
     /// Allows configuration to be performed on the <see cref="EMS_REPORT_RESTRICTION_CATEGORY_VALUE"/> type.    
     /// </summary>
     /// <inheritdoc cref="EntityTypeConfiguration{TEntityType}" />
-    public class EmsReportRestrictionCategoryValueConfiguration : EntityTypeConfiguration<EMS_REPORT_RESTRICTION_CATEGORY_VALUE>
+    public class EMS_REPORT_RESTRICTION_CATEGORY_VALUE_Configuration : EntityTypeConfiguration<EMS_REPORT_RESTRICTION_CATEGORY_VALUE>
     {
         private const string DefaultTableName = "EMS_REPORT_RESTRICTION_CATEGORY_VALUE";
         private const string Id = "ID";
@@ -21,7 +15,7 @@ namespace EM.Entities.ReportRestriction.Configurations
         private const string CategoryId = "CATEGORYID";
         private const string IncludeAllSubcategories = "INCLUDEALLSUBCATEGORIES";
         private const string LastModUserId = "LASTMODUSERID";
-        public EmsReportRestrictionCategoryValueConfiguration(string tableName = DefaultTableName)
+        public EMS_REPORT_RESTRICTION_CATEGORY_VALUE_Configuration(string tableName = DefaultTableName)
         {
             Property(e => e.ID)
                 .HasColumnName(Id)
@@ -29,7 +23,7 @@ namespace EM.Entities.ReportRestriction.Configurations
 
             Property(e => e.RESTRICTIONID)
                 .HasColumnName(RestrictionId);
-            
+
             Property(e => e.CATEGORYID)
                 .HasColumnName(CategoryId);
 
@@ -46,6 +40,13 @@ namespace EM.Entities.ReportRestriction.Configurations
                 .WithRequired(e => e.EMS_REPORT_RESTRICTION_CATEGORY_VALUE)
                 .HasForeignKey(e => e.REPORTRESTRICTIONCATEGORYVALUEID);
 
+            HasRequired(e => e.EMS_REPORT_RESTRICTION_ENTITY)
+                .WithMany(e => e.EMS_REPORT_RESTRICTION_CATEGORY_VALUE)
+                .HasForeignKey(e => e.RESTRICTIONID);
+
+            HasRequired(e => e.LOGI_EMS_REPORT_CATEGORY)
+                .WithMany(e => e.EMS_REPORT_RESTRICTION_CATEGORY_VALUE)
+                .HasForeignKey(e => e.CATEGORYID);
         }
     }
 }

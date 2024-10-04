@@ -2,13 +2,12 @@
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.ReportRestriction;
 using EM.Entities.Extensions;
-using EM.Entities.Reports;
+using EM.Entities.ReportRestriction;
 using EM.Entities.Reports.Logi;
 using EM.Entities.Results;
 using FluentValidation;
 using LinqKit;
 using NewRelic.Api.Agent;
-using Syncfusion.DocIO.DLS;
 using System;
 using System.Collections.Generic;
 using System.Data.Entity;
@@ -73,7 +72,7 @@ namespace EM.Entities.Repositories
                     throw new ValidationException(ErrorWhileUpdate);
 
                 var updateData = await context.EMS_REPORT_RESTRICTION_ENTITY.FindAsync(reportRestrictionToUpdate.RestrictionId);
-                if(updateData != null)
+                if (updateData != null)
                 {
                     updateData.RESTRICTIONNAME = reportRestrictionToUpdate.RestrictionName;
                     updateData.LASTMODDATETIME = DateTime.Now;
@@ -138,18 +137,17 @@ namespace EM.Entities.Repositories
                         };
                         context.EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE.Add(entity);
                         await context.SaveChangesAsync();
-                        var subCategoryValue = await context.EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE.Where(sv => sv.SUBCATEGORYID == subCategory.SubCategoryId && sv.REPORTRESTRICTIONCATEGORYVALUEID == catValueId).Select(x => new {Id = x.ID}).ToListAsync();
+                        var subCategoryValue = await context.EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE.Where(sv => sv.SUBCATEGORYID == subCategory.SubCategoryId && sv.REPORTRESTRICTIONCATEGORYVALUEID == catValueId).Select(x => new { Id = x.ID }).ToListAsync();
                         var subCategoryValueId = subCategoryValue.FirstOrDefault()?.Id;
                         if (subCategory.IncludeAllReports) continue;
-                        foreach(var report in reports)
+                        foreach (var report in reports)
                         {
                             var reportValue = new EMS_REPORT_RESTRICTION_REPORT_VALUE
                             {
-                                RESTRICTIONID = restrictionId,
                                 REPORTCODE = report.ReportCode,
                                 LASTMODDATETIME = date,
                                 LASTMODUSERID = userId,
-                                SUBCATEGORYVALUEID = subCategoryValueId.HasValue ? subCategoryValueId.Value : 0,
+                                SUBCATEGORYVALUEID = subCategoryValueId ?? 0,
                             };
                             context.EMS_REPORT_RESTRICTION_REPORT_VALUE.Add(reportValue);
                         }
@@ -197,8 +195,12 @@ namespace EM.Entities.Repositories
                 .Select(c => new
                 {
                     Category = c,
-                    IsSelected = context.EMS_REPORT_RESTRICTION_CATEGORY_VALUE.Any(cv => cv.CATEGORYID == c.CATEGORYID),
-                    IncludeAllSubCategories = context.EMS_REPORT_RESTRICTION_CATEGORY_VALUE.Any(cv => cv.RESTRICTIONID == restrictionId && cv.CATEGORYID == c.CATEGORYID && cv.INCLUDEALLSUBCATEGORIES == "Y") ? "Y" : "N",
+                    IsSelected = c.EMS_REPORT_RESTRICTION_CATEGORY_VALUE.Any(cv => cv.CATEGORYID == c.CATEGORYID),
+                    IncludeAllSubCategories = c.EMS_REPORT_RESTRICTION_CATEGORY_VALUE.Any(cv =>
+                        cv.RESTRICTIONID == restrictionId && cv.CATEGORYID == c.CATEGORYID &&
+                        cv.INCLUDEALLSUBCATEGORIES == "Y")
+                        ? "Y"
+                        : "N",
                     Subcategories = context.LOGI_EMS_REPORT_SUBCATEGORY
                         .Where(s => s.CATEGORYID == c.CATEGORYID)
                         .Select(s => new
@@ -206,7 +208,7 @@ namespace EM.Entities.Repositories
                             Subcategory = s,
                             IsSelected = context.EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE
                                 .Any(rs => rs.SUBCATEGORYID == s.SUBCATEGORYID && context.EMS_REPORT_RESTRICTION_CATEGORY_VALUE
-                                    .Any(rc => (rc.RESTRICTIONID == restrictionId && rs.REPORTRESTRICTIONCATEGORYVALUEID == rc.ID && s.CATEGORYID == rc.CATEGORYID)))
+                                    .Any(rc => rc.RESTRICTIONID == restrictionId && rs.REPORTRESTRICTIONCATEGORYVALUEID == rc.ID && s.CATEGORYID == rc.CATEGORYID))
                                     ? "Y" : "N",
                             IsReportSelected = context.EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE.Any(sv => sv.INCLUDEALLREPORTS == "Y" && sv.SUBCATEGORYID == s.SUBCATEGORYID
                                                 && context.EMS_REPORT_RESTRICTION_CATEGORY_VALUE.Any(cv => cv.ID == sv.REPORTRESTRICTIONCATEGORYVALUEID))
@@ -215,25 +217,34 @@ namespace EM.Entities.Repositories
                 })
                 .ToListAsync();
 
-            var reports = await context.LOGI_EMS_REPORT.Where(r => (r.LOGI_EMS_REPORT_COMPANY.Any(rc => rc.COMPANYID == 0 || rc.COMPANYID == companyId))).ToListAsync();
-            var reportValues = await context.EMS_REPORT_RESTRICTION_REPORT_VALUE.Where(rv => rv.RESTRICTIONID == restrictionId).ToListAsync() ;
+            var reports = await context.LOGI_EMS_REPORT
+                .Where(r =>
+                    r.LOGI_EMS_REPORT_COMPANY
+                    .Any(rc => rc.COMPANYID == 0
+                               || rc.COMPANYID == companyId))
+                .ToListAsync();
+            var reportValues = await context.EMS_REPORT_RESTRICTION_REPORT_VALUE
+                .Where(rv =>
+                    rv.EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE.EMS_REPORT_RESTRICTION_CATEGORY_VALUE.EMS_REPORT_RESTRICTION_ENTITY.RESTRICTIONID == restrictionId)
+                .ToListAsync();
 
-            var reportRestrictionCategories = categories.Select(c => new ReportRestrictionCategory
-            {
-                CategoryName = c.Category.CATEGORYNAME,
-                CategoryId = c.Category.CATEGORYID,
-                ParentId = -1,
-                SubCategories = c.Subcategories.Select(s => new ReportRestrictionCategory
+            var reportRestrictionCategories = categories
+                .Select(c => new ReportRestrictionCategory
                 {
-                    CategoryName = s.Subcategory.SUBCATEGORYNAME,
-                    CategoryId = s.Subcategory.SUBCATEGORYID,
-                    ParentId = c.Category.CATEGORYID,
-                    SubCategories = GetRespectiveReports(reports, reportValues, c.Category.CATEGORYID, s.Subcategory.SUBCATEGORYID, (s.IsReportSelected || c.IncludeAllSubCategories == "Y")),
-                    IsSelected = (s.IsSelected == "Y" || c.IncludeAllSubCategories == "Y") ? "Y" : "N"
-                })
+                    CategoryName = c.Category.CATEGORYNAME,
+                    CategoryId = c.Category.CATEGORYID,
+                    ParentId = -1,
+                    SubCategories = c.Subcategories.Select(s => new ReportRestrictionCategory
+                    {
+                        CategoryName = s.Subcategory.SUBCATEGORYNAME,
+                        CategoryId = s.Subcategory.SUBCATEGORYID,
+                        ParentId = c.Category.CATEGORYID,
+                        SubCategories = GetRespectiveReports(reports, reportValues, c.Category.CATEGORYID, s.Subcategory.SUBCATEGORYID, s.IsReportSelected || c.IncludeAllSubCategories == "Y"),
+                        IsSelected = (s.IsSelected == "Y" || c.IncludeAllSubCategories == "Y") ? "Y" : "N"
+                    })
                 .OrderBy(x => x.CategoryName)
                 .ToList()
-            })
+                })
                 .OrderBy(x => x.CategoryName)
                 .ToList();
 
@@ -289,7 +300,7 @@ namespace EM.Entities.Repositories
                 LASTMODDATETIME = DateTime.Now
             };
         }
-        
+
         [Trace]
         private IList<ReportRestrictionCategory> GetRespectiveReports(List<LOGI_EMS_REPORT> reports, List<EMS_REPORT_RESTRICTION_REPORT_VALUE> reportValues, decimal categoryId, decimal subCategoryId, bool includeAllReport)
         {
@@ -319,6 +330,6 @@ namespace EM.Entities.Repositories
 
             return result;
         }
-       
+
     }
 }

@@ -7,7 +7,7 @@ namespace EM.Entities.ReportRestriction.Configurations
     /// Allows configuration to be performed on the <see cref="EMS_REPORT_RESTRICTION_ENTITY"/> type.    
     /// </summary>
     /// <inheritdoc cref="EntityTypeConfiguration{TEntityType}" />
-    public class EmsReportRestrictionEntityConfiguration : EntityTypeConfiguration<EMS_REPORT_RESTRICTION_ENTITY>
+    public class EMS_REPORT_RESTRICTION_ENTITY_Configuration : EntityTypeConfiguration<EMS_REPORT_RESTRICTION_ENTITY>
     {
         private const string DefaultTableName = "EMS_REPORT_RESTRICTION_ENTITY";
         private const string RestrictionId = "RESTRICTIONID";
@@ -16,7 +16,7 @@ namespace EM.Entities.ReportRestriction.Configurations
         private const string IsDeleted = "ISDELETED";
         private const string LastModUserId = "LASTMODUSERID";
 
-        public EmsReportRestrictionEntityConfiguration(string tableName = DefaultTableName)
+        public EMS_REPORT_RESTRICTION_ENTITY_Configuration(string tableName = DefaultTableName)
         {
             // Table and key mappings
             ToTable(tableName)
@@ -48,6 +48,10 @@ namespace EM.Entities.ReportRestriction.Configurations
             HasMany(e => e.EMS_REPORT_RESTRICTION_USER_MAPPING)
                 .WithRequired(e => e.EMS_REPORT_RESTRICTION_ENTITY)
                 .HasForeignKey(k => k.RESTRICTIONID);
+
+            HasMany(e => e.EMS_REPORT_RESTRICTION_CATEGORY_VALUE)
+                .WithRequired(e => e.EMS_REPORT_RESTRICTION_ENTITY)
+                .HasForeignKey(e => e.RESTRICTIONID);
         }
     }
 }
