@@ -277,6 +277,7 @@
         taxationRuleUid: number;
         retirementEligibilityRuleName: string;
         taxationRetirementEligibilityRuleName: string;
+        HasRules: boolean;
     }
 
     export interface GrantAttribute {

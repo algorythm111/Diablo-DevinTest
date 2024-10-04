@@ -2231,7 +2231,9 @@ namespace EM.Entities.Repositories
                 {
                     Id = x.STOCKOPTIONPLANID,
                     Name = x.STOCKOPTIONPLANNAME,
-                    EnablePiu = x.ENABLEPIU
+                    EnablePiu = x.ENABLEPIU,
+                    HasRules = context.BS__EMS_PLAN_COMPANY_RULE
+                                .Any(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID)
                 }).ToList();
 
             var perfSchedules =
@@ -4759,7 +4761,9 @@ namespace EM.Entities.Repositories
                 entity.VESTINGSTOPDATE = model.VestingStopDate?.Date;
                 entity.VESTINGTEMPLATEID = model.VestingTemplateId;
                 //entity.WITHHOLDSHARESFORTAXESFLAG = null; // not set in VB code for award creation
-                entity.TAXATIONRETIREMENTELIGIBLE = model.TaxationRetirementEligible ? "Y" : "N";
+                var hasRulesMappedToSelectedPlan = context.BS__EMS_PLAN_COMPANY_RULE
+                            .Any(a => a.STOCKOPTIONPLANID == model.PlanId);
+                entity.TAXATIONRETIREMENTELIGIBLE = model.TaxationRetirementEligible && hasRulesMappedToSelectedPlan ? "Y" : "N";
                 entity.RETELIGIBILITYDATE = model.RetirementEligibilityDate?.Date;
                 entity.RULEUID = model.RetirementEligibilityDate?.Date != null && model.RuleUid != 0 ? model.RuleUid : null;
                 entity.TAXATIONREDATE = model.TaxationRetirementEligible ? model.TaxationREDate?.Date : null;
