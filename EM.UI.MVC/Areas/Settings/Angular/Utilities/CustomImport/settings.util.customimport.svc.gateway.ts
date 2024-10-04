@@ -18,6 +18,6 @@
     }
     (function () {
         angular.module('settings.util')
-            .service('customImportDemographicGatewaySvc', CustomImportemographicGatewayService);
+            .service('customImportGateway', CustomImportemographicGatewayService);
     })();
 }

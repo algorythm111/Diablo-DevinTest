@@ -11,7 +11,7 @@
             'utilitiesMainSvc',
             '$state',
             '$scope',
-            'customImportDemographicSvc',
+            'customImportGateway',
             '$confirm',
             'uiAlertsService',
         ];
