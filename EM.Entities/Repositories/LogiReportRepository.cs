@@ -153,21 +153,14 @@ namespace EM.Entities.Repositories
 
                     if (existingReport != null)
                     {
-                        if (existingReport.LOGIREPORTID != logiReport.LogiReportId)
+                        if (existingReport.LOGIREPORTID != logiReport.LogiReportId || existingReport.REPORTNAME != logiReport.Name)
                         {
                             existingReport.LOGIREPORTID = logiReport.LogiReportId;
-                            existingReport.LASTMODDATETIME = DateTime.Now;
-                            existingReport.LASTMODUSERID = existingReport.ISYSTEMGENERATED == YES ? existingReport.LASTMODUSERID : logiReport.UserId;
-                            result.RecordsChanged = context.SaveChanges();
-                        }
-                        else if (existingReport.REPORTNAME != logiReport.Name)
-                        {
                             existingReport.REPORTNAME = logiReport.Name;
                             existingReport.LASTMODDATETIME = DateTime.Now;
                             existingReport.LASTMODUSERID = existingReport.ISYSTEMGENERATED == YES ? existingReport.LASTMODUSERID : logiReport.UserId;
                             result.RecordsChanged = context.SaveChanges();
                         }
-                        else { result.RecordsChanged = 0; }
                     }
                     else
                     {

@@ -1011,115 +1011,96 @@
         }
 
         me.getInfoForLogiReport = function () {
-            let getInfoForLogiReport = me.gateway.getInfoForLogiReport();
-            getInfoForLogiReport.then(
+            const getInfoForLogiReportPromise = me.gateway.getInfoForLogiReport();
+            getInfoForLogiReportPromise.then(
                 function (response) { }
             );
-            getInfoForLogiReport.catch(function (error) {
-                if (angular.isDefined(error)) {
-                    uiAlertsService.danger(error);
-                }
+            getInfoForLogiReportPromise.catch(function (error) {
+                uiAlertsService.danger(error);
             });
-            return getInfoForLogiReport;
+            return getInfoForLogiReportPromise;
         };
 
         me.getAllLogiReports = function () {
-            let getAllLogiReportPromise = me.gateway.getAllLogiReports();
+            const getAllLogiReportPromise = me.gateway.getAllLogiReports();
             getAllLogiReportPromise.then(
                 function (response) {
                     me.allLogiReports = response.data;
                 }
             );
             getAllLogiReportPromise.catch(function (error) {
-                if (angular.isDefined(error)) {
-                    uiAlertsService.danger(error);
-                }
+                uiAlertsService.danger(error);
             });
             return getAllLogiReportPromise;
         };
 
         me.getLogiDataDiscoveryToken = function () {
-            let getLogiDataDiscoveryTokenPromise = me.gateway.getLogiDataDiscoveryToken();
+            const getLogiDataDiscoveryTokenPromise = me.gateway.getLogiDataDiscoveryToken();
 
             getLogiDataDiscoveryTokenPromise.then(function (response) {
                 //console.log(response);
             });
             getLogiDataDiscoveryTokenPromise.catch(function (error) {
-                if (angular.isDefined(error)) {
-                    uiAlertsService.danger(error);
-                }
+                uiAlertsService.danger(error);
             });
             return getLogiDataDiscoveryTokenPromise;
         };
 
         me.getLogiReportCatSubCat = function () {
-            let getLogiReportCatSubCatPromise = me.gateway.getLogiReportCatSubCat();
+            const getLogiReportCatSubCatPromise = me.gateway.getLogiReportCatSubCat();
             getLogiReportCatSubCatPromise.then(function (response) {
                 //console.log(response);
             });
             getLogiReportCatSubCatPromise.catch(function (error) {
-                if (angular.isDefined(error)) {
-                    uiAlertsService.danger(error);
-                }
+                uiAlertsService.danger(error);
             });
             return getLogiReportCatSubCatPromise;
         };
 
         me.getLogiLogonSession = function () {
-            let getLogiLogonSessionPromise = me.gateway.getLogiLogonSession();
+            const getLogiLogonSessionPromise = me.gateway.getLogiLogonSession();
             getLogiLogonSessionPromise.then(function (response) {
                 //Connected with Principal engineer to confirm to use session storgae for storing Logi Logon Session Token.
                 //This token is a intermdeiatory token that is used by Logi to generate session so it has minimal security risk.
                 $sessionStorage["LogiLogonSession"] = response.data;
             });
             getLogiLogonSessionPromise.catch(function (error) {
-                if (angular.isDefined(error)) {
-                    uiAlertsService.danger(error.statusText);
-                }
+                uiAlertsService.danger(error);
             });
             return getLogiLogonSessionPromise;
         };
 
         me.getAllReportsFromManaged = function () {
-            let getAllReportsFromManagedPromise = me.gateway.getAllReportsFromManaged();
+            const getAllReportsFromManagedPromise = me.gateway.getAllReportsFromManaged();
             getAllReportsFromManagedPromise.then(function (response) {
             });
             getAllReportsFromManagedPromise.catch(function (error) {
-                if (angular.isDefined(error)) {
-                    uiAlertsService.danger(error.statusText);
-                }
+                uiAlertsService.danger(error);
             });
             return getAllReportsFromManagedPromise;
         };
 
         me.createOrUpdateLogiReport = function (logiReport: LogiReport) {
-            let createOrUpdateLogiReportPromise = me.gateway.createOrUpdateLogiReport(logiReport);
+            const createOrUpdateLogiReportPromise = me.gateway.createOrUpdateLogiReport(logiReport);
             createOrUpdateLogiReportPromise.then(function (response) {
             });
             createOrUpdateLogiReportPromise.catch(function (error) {
-                if (angular.isDefined(error)) {
-                    uiAlertsService.danger(error.statusText);
-                }
+                uiAlertsService.danger(error.statusText);
             });
             return createOrUpdateLogiReportPromise;
         };
 
         me.deleteLogiReport = function (logiReportId) {
-            let deleteLogiReportPromise = me.gateway.deleteLogiReport(logiReportId);
+            const deleteLogiReportPromise = me.gateway.deleteLogiReport(logiReportId);
             deleteLogiReportPromise.then(function (response) {
             });
             deleteLogiReportPromise.catch(function (error) {
-                if (angular.isDefined(error)) {
-                    uiAlertsService.danger(error.statusText);
-                }
+                uiAlertsService.danger(error.statusText);
             });
             return deleteLogiReportPromise;
         };
         me.isNullOrEmptyOrUndefined = function (value) {
-            if (value == undefined || value == null || value.trim() == "")
-                return true;
-            else
-                return false;
+            return (!value || value.trim() == "");
         };
     }
 

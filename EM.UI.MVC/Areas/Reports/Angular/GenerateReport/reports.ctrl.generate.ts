@@ -116,8 +116,7 @@
             }
         }
 
-        vm.getAllLogiReportsFromDB = function (): ng.IPromise<any>
-        {
+        vm.getAllLogiReportsFromDB = function (): ng.IPromise<any> {
             const defer = $q.defer();
             /*vm.spinnerStatus.active = true;*/
             vm.reportService.getLogiLogonSession()
@@ -131,9 +130,7 @@
                     defer.resolve(response.data);
                 })
                 .catch((error) => {
-                    if (angular.isDefined(error)) {
-                        uiAlertsService.danger(error);
-                    }
+                    uiAlertsService.danger(error);
                     defer.reject(error);
                 })
                 .finally(() => {
