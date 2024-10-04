@@ -2,8 +2,8 @@
 
     angular.module('reports').controller('reportGenerateController', ctrlFn);
 
-    ctrlFn.$inject = ["reportSvc", "reportGatewaySvc", "$window", "profileState", "uiGridConstants", "uiAlertsService"];
-    function ctrlFn(reportSvc, reportGatewaySvc, $window, profileState, uiGridConstants, uiAlertsService) {
+    ctrlFn.$inject = ["reportSvc", "reportGatewaySvc", "$window", "profileState", "uiGridConstants", "uiAlertsService", "$q"];
+    function ctrlFn(reportSvc, reportGatewaySvc, $window, profileState, uiGridConstants, uiAlertsService, $q) {
         let vm = this;
 
         currentContext.set("REPORTS");
@@ -14,7 +14,6 @@
         vm.actionList = [];
         vm.detailRelativeUrl = '';
         vm.roleId = profileState.storage.roleId;
-        vm.staticData = [];
         vm.spinnerStatus = { active: false };
 
         vm.generateReportColumnDefs = [
@@ -117,8 +116,10 @@
             }
         }
 
-        vm.getAllLogiReportsFromDB = function () {
-            vm.spinnerStatus.active = true;
+        vm.getAllLogiReportsFromDB = function (): ng.IPromise<any>
+        {
+            const defer = $q.defer();
+            /*vm.spinnerStatus.active = true;*/
             vm.reportService.getLogiLogonSession()
                 .then(() => {
                     return vm.reportService.getAllReportsFromManaged();
@@ -127,28 +128,21 @@
                     return vm.reportService.getAllLogiReports();
                 })
                 .then((response) => {
-                    vm.staticData = angular.copy(response.data);
+                    defer.resolve(response.data);
                 })
                 .catch((error) => {
                     if (angular.isDefined(error)) {
                         uiAlertsService.danger(error);
                     }
+                    defer.reject(error);
                 })
                 .finally(() => {
-                    vm.spinnerStatus.active = false;
+                    /*vm.spinnerStatus.active = false;*/
                 });
+            return defer.promise;
         }
 
-        vm.getAllLogiReportsFromDB();
-
-        ////Getting Logi Symphony Session Info
-        //vm.reportService.getLogiLogonSession();
-
-        ////Getting Logi Symphony Session Info
-        //vm.reportService.getAllReportsFromManaged();
-        //// Data load
-        //let dataPromise = vm.reportService.getAllLogiReports();
-        //vm.datasourcePromise = dataPromise;
+        vm.datasourcePromise = vm.getAllLogiReportsFromDB();
     }
 
 })();

@@ -8,8 +8,7 @@
         @*onclickfunc="ctrl.onclickfunc"*@
         @*preventrowclick="true"*@
         <list-page name="{{ctrl.pageName}}"
-                   @*datasourcepromise="ctrl.datasourcePromise"*@
-                   staticdata ="ctrl.staticData"
+                   datasourcepromise="ctrl.datasourcePromise"
                    actionlist="ctrl.actionList"
                    columndefs="ctrl.generateReportColumnDefs"
                    preventrowclick="true"
@@ -17,7 +16,8 @@
                    prevent-row-selection="true"
                    appscopeprovider="ctrl.gridScopeObjects"
                    datatransformer="ctrl.reportService.dataTransformer"
-                   spinnerstatus ="ctrl.spinnerStatus">
+                   @*spinnerstatus ="ctrl.spinnerStatus"*@
+                   >
         </list-page>
 
     </div>
