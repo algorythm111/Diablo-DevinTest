@@ -34,6 +34,7 @@
 //                                                                                       ~~
 //
 #endregion
+using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Logi;
@@ -64,6 +65,22 @@ namespace EM.Entities.Repositories
 
 
         public LogiReportRepository(IOracleContext databaseContext) : base(databaseContext) { }
+
+
+        /// <summary>
+        /// This methods retuns information on the reports which exists in Logi Symphony and recorded in EM DB based on Logi Report Id.
+        /// </summary>
+        /// <param name="logiReportId"></param>
+        /// <param name="companyId"></param>
+        /// <param name="roleId"></param>
+        /// <param name="userId"></param>
+        /// <returns></returns>
+        [Transaction]
+        public LogiReport GetLogiReportDetails(string logiReportId, int companyId, int roleId, int userId)
+        {
+            var report = QueryReport(logiReportId, companyId, roleId, userId);
+            return report;
+        }
 
         /// <summary>
         /// Get all Logi migrated reports
@@ -273,6 +290,70 @@ namespace EM.Entities.Repositories
                 result.Errors.Add("Unable to delete the report as provided logiReportId is null");
             }
             return result;
+        }
+
+        [Trace]
+        private LogiReport QueryReport(string logiReportId, int companyId, int roleId, int userId)
+        {
+            var goodReportId = context.LOGI_EMS_REPORT_COMPANY.Where(x => x.ROLEID == roleId
+                                                                        && (x.COMPANYID == 0 || x.COMPANYID == companyId)
+                                                                        && (x.USERID == 0 || x.USERID == userId)).Select(x => x.REPORTID);
+
+            var predicate = PredicateBuilder.True<LOGI_EMS_REPORT>();
+            predicate = predicate.And(x => x.ISDELETED == NO);
+            predicate = predicate.And(x => goodReportId.Contains(x.REPORTID) && x.LOGIREPORTID == logiReportId);
+            var entity = context.LOGI_EMS_REPORT.AsExpandable().Where(predicate).Select(x => new
+            {
+                ReportId = x.REPORTID,
+                CompanyId = companyId,
+                LogiReportId = x.LOGIREPORTID,
+                ReportCode = x.REPORTCODE,
+                Name = x.REPORTNAME,
+                Description = x.REPORTDESCRIPTION,
+                StoredProc = x.STOREDPROCNAME,
+                TempTable = x.TEMPTBL,
+                Customizable = x.CUSTOMIZABLE,
+                IsSystemGeneratedReport = x.ISYSTEMGENERATED,
+                IsAdhocReport = x.ISADHOCREPORT,
+                LOGI_EMS_REPORT_CAT_SUBCAT_MAP = x.LOGI_EMS_REPORT_CAT_SUBCAT_MAP.Select(z => new
+                {
+                    CategoryId = z.CATEGORYID,
+                    SubCategoryId = z.SUBCATEGORYID,
+                    CategoryName = z.LOGI_EMS_REPORT_SUBCATEGORY.LOGI_EMS_REPORT_CATEGORY.CATEGORYNAME,
+                    SubCategoryName = z.LOGI_EMS_REPORT_SUBCATEGORY.SUBCATEGORYNAME,
+                }).FirstOrDefault(),
+            }).SingleOrDefault();
+
+            var logiReport = new LogiReport();
+            if (entity != null)
+            {
+                if (entity.CompanyId.ToInt() != 0)
+                {
+                    logiReport.CompanyId = entity.CompanyId.ToInt();
+                    logiReport.CompanySpecific = true;
+                }
+                else
+                {
+                    logiReport.CompanySpecific = false;
+                }
+                logiReport.ReportId = (int)entity.ReportId;
+                logiReport.LogiReportId = entity.LogiReportId;
+                logiReport.ReportCode = entity.ReportCode;
+                logiReport.CategoryId = (int?)entity.LOGI_EMS_REPORT_CAT_SUBCAT_MAP.CategoryId;
+                logiReport.Category = entity.LOGI_EMS_REPORT_CAT_SUBCAT_MAP.CategoryName;
+                logiReport.SubCategoryId = (int?)entity.LOGI_EMS_REPORT_CAT_SUBCAT_MAP.SubCategoryId;
+                logiReport.SubCategory = entity.LOGI_EMS_REPORT_CAT_SUBCAT_MAP.SubCategoryName;
+                logiReport.Description = entity.Description;
+                logiReport.Name = entity.Name;
+                logiReport.StoredProcedureName = entity.StoredProc ?? "";
+                logiReport.TempTable = entity.TempTable ?? "";
+                logiReport.IsCustomizable = true;
+                logiReport.LogiReportId = entity.LogiReportId;
+                logiReport.IsAdhocReport = entity.IsAdhocReport == YES;
+                logiReport.IsSystemGenerated = entity.IsSystemGeneratedReport == YES;
+                logiReport.Role = (RoleEnum)roleId;
+            }
+            return logiReport;
         }
 
         [Trace]

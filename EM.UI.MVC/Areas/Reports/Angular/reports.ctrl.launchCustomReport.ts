@@ -16,6 +16,8 @@
         let pathArray = window.location.pathname.split("/");
         let customReportId = pathArray.pop();
 
+        ctrl.reportName = customReportId;
+
         reportSvc.isInitialized.initialized = false
         url = $localStorage["LogiDiscoveryURL"];
         const getEmbedManagerPromise = window.initComposerEmbedManager({
@@ -148,10 +150,12 @@
         }
 
         function hideVisualizationMenu() {
-            var visualizationMenu = document.querySelector('[data-testid="add-visualization-menu"]') as HTMLElement;
-            visualizationMenu.style.display = "none";
-            var arrow = document.querySelector('.bp3-popover-arrow') as HTMLElement;
-            arrow.style.display = "none";
+            let visualizationMenu = document.querySelector('[data-testid="add-visualization-menu"]') as HTMLElement;
+            if (visualizationMenu != null)
+                visualizationMenu.style.display = "none";
+            let arrow = document.querySelector('.bp3-popover-arrow') as HTMLElement;
+            if (arrow != null)
+                arrow.style.display = "none";
         }
     }
 })();

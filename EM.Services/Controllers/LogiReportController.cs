@@ -54,17 +54,21 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         /// <response code="200">OK</response>
         [HttpGet]
-        [Route("infoForLogiReport/{logiReportId?}")]
+        [Route("infoForLogiReport/{logiReportId}")]
         [ResponseType(typeof(string))]
         [SkipURLCheck]
         [Transaction(Web = true)]
         public HttpResponseMessage GetInfoForLogiReport(string logiReportId)
         {
-            LogiReportDTO response = new LogiReportDTO();
+            LogiReport response = new LogiReport();
+            if (!string.IsNullOrEmpty(logiReportId) && logiReportId != "0")
+            {
+                response = _logiReportRepository.GetLogiReportDetails(logiReportId, SessionVars.CompanyID, SessionVars.RoleID, SessionVars.UserID);
+            }
             response.SessionId = SessionVars.SUID;
             response.CompanyId = SessionVars.CompanyID;
             response.LogiBaseUrl = ConfigurationManager.AppSettings.Get("LogiBaseUrl");
-            response.LogiTokenTimeout = (!string.IsNullOrEmpty(ConfigurationManager.AppSettings.Get("LogiTokenTimeout")) ? 
+            response.LogiTokenTimeout = (!string.IsNullOrEmpty(ConfigurationManager.AppSettings.Get("LogiTokenTimeout")) ?
                       ConfigurationManager.AppSettings.Get("LogiTokenTimeout").ToInt() :
                       300) * 1000;
             return Request.CreateResponse(response);
@@ -83,7 +87,7 @@ namespace EM.Services.Controllers
         [SkipURLCheck]
         public HttpResponseMessage GetAllLogiReports()
         {
-            var reports = _logiReportRepository.GetAllLogiReports(SessionVars.CompanyID,SessionVars.RoleID,SessionVars.UserID);
+            var reports = _logiReportRepository.GetAllLogiReports(SessionVars.CompanyID, SessionVars.RoleID, SessionVars.UserID);
             var dtos = Mapper.Map<List<LogiReportDTO>>(reports);
             var response = Request.CreateResponseMessage(dtos);
             return response;
@@ -140,7 +144,7 @@ namespace EM.Services.Controllers
         [SkipURLCheck]
         public HttpResponseMessage DeleteLogiReport(string logiReportId)
         {
-            
+
             var result = _logiReportRepository.DeleteCustomReport(logiReportId);
             if (result.Successful) return Request.CreateResponse(result);
             return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));

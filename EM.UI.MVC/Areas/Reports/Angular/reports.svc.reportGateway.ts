@@ -1,4 +1,4 @@
-﻿(function() {
+﻿(function () {
 
     angular.module("reports").service("reportGatewaySvc", gwFn);
 
@@ -8,12 +8,12 @@
         const logiReportApiUrl = "/EM/api/reports/logi";
         const logiAccountApiUrl = "/EM/api/Logi/account";
 
-        me.getAllAvailableReports = function() {
+        me.getAllAvailableReports = function () {
             var getAllAvailableReportsResource = gatewaySvc.createResource("/EM/api/reports");
             return getAllAvailableReportsResource.query().$promise;
         };
 
-        me.getReport = function(reportCode) {
+        me.getReport = function (reportCode) {
             var getReportResource = gatewaySvc
                 .createResourceWithParams("/EM/api/reports/:code/", { code: reportCode }, null, false);
             return getReportResource.query().$promise;
@@ -24,23 +24,23 @@
             return resource.query().$promise;
         }
 
-        me.getQuickLookUrl = function(reportCode) {
+        me.getQuickLookUrl = function (reportCode) {
             var getQLResource = gatewaySvc
                 .createResourceWithParams("/EM/api/reports/quicklook/:code/", { code: reportCode }, null, false);
             return getQLResource.query().$promise;
         };
 
-        me.getFavoriteReports = function() {
+        me.getFavoriteReports = function () {
             var getFavoriteReportsResource = gatewaySvc.createResource("/EM/api/reports/favorite");
             return getFavoriteReportsResource.query().$promise;
         };
 
-        me.getRecentReports = function() {
+        me.getRecentReports = function () {
             var getRecentReportsResource = gatewaySvc.createResource("/EM/api/reports/recent");
             return getRecentReportsResource.query().$promise;
         };
 
-        me.updateFavorite = function(report) {
+        me.updateFavorite = function (report) {
             var updateFavoriteReportsResource = gatewaySvc
                 .createResourceWithParams("/EM/api/reports/favorite", null, false);
             return updateFavoriteReportsResource.update(report).$promise;
@@ -51,36 +51,36 @@
             return updateHideFormulasInExcelResource.update(report).$promise;
         };
 
-        me.getFilters = function(reportCode) {
+        me.getFilters = function (reportCode) {
             var getFiltersResource = gatewaySvc
                 .createResourceWithParams("/EM/api/reports/filters/:code/", { code: reportCode }, null, false);
             return getFiltersResource.query().$promise;
         };
 
-        me.getFormReportFilters = function(reportCode) {
+        me.getFormReportFilters = function (reportCode) {
             var getPromise = gatewaySvc
                 .createResourceWithParams("/EM/api/reports/formreportfilters/:reportcode/", { reportcode: reportCode });
             return getPromise.query().$promise;
         }
 
-        me.getOptions = function() {
+        me.getOptions = function () {
             var getOptionsResource = gatewaySvc.createResource("/EM/api/reports/options");
             return getOptionsResource.query().$promise;
         };
 
-        me.updateOptions = function(reportCode, options) {
+        me.updateOptions = function (reportCode, options) {
             var updateFavoriteReportsResource = gatewaySvc
                 .createResourceWithParams("/EM/api/reports/options/:code/", { code: reportCode }, null, false);
             return updateFavoriteReportsResource.update(options).$promise;
         };
 
-        me.getAllCriteria = function(reportCode) {
+        me.getAllCriteria = function (reportCode) {
             var getAllCriteriaResource = gatewaySvc
                 .createResourceWithParams("/EM/api/reports/criteria/:code/", { code: reportCode }, null, false);
             return getAllCriteriaResource.query().$promise;
         };
 
-        me.getCriteria = function(reportCode, criteriaName) {
+        me.getCriteria = function (reportCode, criteriaName) {
             var getCriteriaResource = gatewaySvc
                 .createResourceWithParams("/EM/api/reports/criteria/:code/:criteria",
                     { code: reportCode, criteria: criteriaName },
@@ -89,7 +89,7 @@
             return getCriteriaResource.query().$promise;
         };
 
-        me.saveCriteria = function(reportCode, criteriaName, filterGraph) {
+        me.saveCriteria = function (reportCode, criteriaName, filterGraph) {
             var saveCriteriaResource = gatewaySvc
                 .createResourceWithParams("/EM/api/reports/criteria/:code/:criteria",
                     { code: reportCode, criteria: criteriaName },
@@ -98,7 +98,7 @@
             return saveCriteriaResource.update(filterGraph).$promise;
         };
 
-        me.runReport = function(reportType, filterGraph, responseAsByteArray) {
+        me.runReport = function (reportType, filterGraph, responseAsByteArray) {
             var runReport = gatewaySvc
                 .createResourceWithParams("/EM/api/reports/:type",
                     { type: reportType },
@@ -108,7 +108,7 @@
             return runReport.set(filterGraph).$promise;
         };
 
-        me.searchFilterItems = function(filterName, searchText) {
+        me.searchFilterItems = function (filterName, searchText) {
             var searchFilterItemsPromise = gatewaySvc
                 .createResourceWithParams("/EM/api/reports/search/:filter/:value",
                     { filter: filterName, value: searchText },
@@ -117,7 +117,7 @@
             return searchFilterItemsPromise.query().$promise;
         };
 
-        me.saveCustomReport = function(customInteractiveReport) {
+        me.saveCustomReport = function (customInteractiveReport) {
             var saveCustomReport = gatewaySvc.createResourceWithParams("/EM/api/reports/interactive", null, false);
             return saveCustomReport.update(customInteractiveReport).$promise;
         };
@@ -128,12 +128,14 @@
         };
 
         me.deleteReport = function (reportCode) {
-            var deleteReport = gatewaySvc.createResourceWithParams("/EM/api/reports/DeleteReport/:code", { code: reportCode },null, false);
+            var deleteReport = gatewaySvc.createResourceWithParams("/EM/api/reports/DeleteReport/:code", { code: reportCode }, null, false);
             return deleteReport.query().$promise;
         };
 
-        me.getInfoForLogiReport = function () {
-            const getInfoForLogiReport = gatewaySvc.createResource(logiReportApiUrl + "/infoForLogiReport");
+        me.getInfoForLogiReport = function (logiReportId: string) {
+            //let urlForInfoForLogiReport = logiReportId != null ? logiReportApiUrl + "/infoForLogiReport/" + logiReportId : logiReportApiUrl + "/infoForLogiReport";
+            let urlForInfoForLogiReport = logiReportApiUrl + `/infoForLogiReport/${logiReportId}`;
+            const getInfoForLogiReport = gatewaySvc.createResource(urlForInfoForLogiReport);
             return getInfoForLogiReport.query().$promise;
         };
 
@@ -146,13 +148,13 @@
             const updateLogiFavoriteReportsResource = gatewaySvc.createResourceWithParams(logiReportApiUrl + "/favorite", null, false);
             return updateLogiFavoriteReportsResource.update(report).$promise;
         };
-        
+
 
         me.getLogiLogonSession = function () {
             const getLogiLogonSessionResource = gatewaySvc.createResource(logiAccountApiUrl + "/sessionToken");
             return getLogiLogonSessionResource.set().$promise;
         };
-        
+
         me.getLogiDataDiscoveryToken = function () {
             const getLogiDataDiscoveryToken = gatewaySvc.createResource(logiAccountApiUrl + "/DataDiscoveryToken", null, false);
             return getLogiDataDiscoveryToken.set().$promise;
@@ -168,7 +170,7 @@
             return getAllReportsFromManagedResource.query().$promise;
         };
 
-        me.createOrUpdateLogiReport = function (logiReport: LogiReport): ng.IPromise<util.interfaces.ISaveResult>  {
+        me.createOrUpdateLogiReport = function (logiReport: LogiReport): ng.IPromise<util.interfaces.ISaveResult> {
             const createOrUpdateLogiReportResource = gatewaySvc.createResource(logiReportApiUrl + "/createOrUpdateCustomReport");
             return createOrUpdateLogiReportResource.set(logiReport).$promise;
         };

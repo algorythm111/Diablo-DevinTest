@@ -230,7 +230,7 @@ namespace EM.BusinessLogic.Services.Logi
         /// <returns></returns>
         private LogiFileSystemEntriesOptionsDto BuildFileSystemEntriesOptionDataFromProjectData(LogiProjectDataDto data)
         {
-            FileSystemQueryFilterRuleData dashboardSearchFilter = new FileSystemQueryFilterRuleData()
+            LogiFileSystemQueryFilterRuleDataDto dashboardSearchFilter = new LogiFileSystemQueryFilterRuleDataDto()
             {
                 Field = FILTER_FIELD_OBJECTTYPE,
                 Operator = FILTER_OPERATOR_EQUALS,
@@ -238,12 +238,12 @@ namespace EM.BusinessLogic.Services.Logi
                 Value = FILTER_VALUE_DASHBOARD
             };
 
-            IList<FileSystemQueryFilterRuleData> filters = new List<FileSystemQueryFilterRuleData>();
+            IList<LogiFileSystemQueryFilterRuleDataDto> filters = new List<LogiFileSystemQueryFilterRuleDataDto>();
             filters.Add(dashboardSearchFilter);
 
             Guid[] queryRootIds = new Guid[] { data.DashboardsRootFolder.Id };
 
-            QueryFileSystemEntriesOptions queryFileSystemEntriesOptions = new QueryFileSystemEntriesOptions
+            LogiQueryFileSystemEntriesOptionsDto queryFileSystemEntriesOptions = new LogiQueryFileSystemEntriesOptionsDto
             {
                 QueryRootIds = queryRootIds,
                 Filter = filters,

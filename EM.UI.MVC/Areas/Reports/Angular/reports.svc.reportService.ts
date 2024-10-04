@@ -1012,14 +1012,11 @@
             };
         }
 
-        me.getInfoForLogiReport = function () {
-            const getInfoForLogiReportPromise = me.gateway.getInfoForLogiReport();
+        me.getInfoForLogiReport = function (logiReportId: string) {
+            const getInfoForLogiReportPromise = me.gateway.getInfoForLogiReport(logiReportId);
             getInfoForLogiReportPromise.then(
-                function (response) { }
+                function () {}
             );
-            getInfoForLogiReportPromise.catch(function (error) {
-                uiAlertsService.danger(error);
-            });
             return getInfoForLogiReportPromise;
         };
 
@@ -1030,9 +1027,6 @@
                     me.allLogiReports = response.data;
                 }
             );
-            getAllLogiReportPromise.catch(function (error) {
-                uiAlertsService.danger(error);
-            });
             return getAllLogiReportPromise;
         };
 
@@ -1042,9 +1036,6 @@
             getLogiDataDiscoveryTokenPromise.then(function (response) {
                 //console.log(response);
             });
-            getLogiDataDiscoveryTokenPromise.catch(function (error) {
-                uiAlertsService.danger(error);
-            });
             return getLogiDataDiscoveryTokenPromise;
         };
 
@@ -1052,9 +1043,6 @@
             const getLogiReportCatSubCatPromise = me.gateway.getLogiReportCatSubCat();
             getLogiReportCatSubCatPromise.then(function (response) {
                 //console.log(response);
-            });
-            getLogiReportCatSubCatPromise.catch(function (error) {
-                uiAlertsService.danger(error);
             });
             return getLogiReportCatSubCatPromise;
         };
@@ -1066,18 +1054,12 @@
                 //This token is a intermdeiatory token that is used by Logi to generate session so it has minimal security risk.
                 $sessionStorage[LogiLogonSession] = response.data;
             });
-            getLogiLogonSessionPromise.catch(function (error) {
-                uiAlertsService.danger(error);
-            });
             return getLogiLogonSessionPromise;
         };
 
         me.getAllReportsFromManaged = function () {
             const getAllReportsFromManagedPromise = me.gateway.getAllReportsFromManaged();
             getAllReportsFromManagedPromise.then(function (response) {
-            });
-            getAllReportsFromManagedPromise.catch(function (error) {
-                uiAlertsService.danger(error);
             });
             return getAllReportsFromManagedPromise;
         };
@@ -1086,18 +1068,12 @@
             const createOrUpdateLogiReportPromise = me.gateway.createOrUpdateLogiReport(logiReport);
             createOrUpdateLogiReportPromise.then(function (response) {
             });
-            createOrUpdateLogiReportPromise.catch(function (error) {
-                uiAlertsService.danger(error.statusText);
-            });
             return createOrUpdateLogiReportPromise;
         };
 
         me.deleteLogiReport = function (logiReportId) {
             const deleteLogiReportPromise = me.gateway.deleteLogiReport(logiReportId);
             deleteLogiReportPromise.then(function (response) {
-            });
-            deleteLogiReportPromise.catch(function (error) {
-                uiAlertsService.danger(error.statusText);
             });
             return deleteLogiReportPromise;
         };

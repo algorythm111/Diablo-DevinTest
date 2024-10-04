@@ -118,7 +118,7 @@
 
         vm.getAllLogiReportsFromDB = function (): ng.IPromise<any> {
             const defer = $q.defer();
-            /*vm.spinnerStatus.active = true;*/
+            vm.spinnerStatus.active = true;
             vm.reportService.getLogiLogonSession()
                 .then(() => {
                     return vm.reportService.getAllReportsFromManaged();
@@ -130,16 +130,18 @@
                     defer.resolve(response.data);
                 })
                 .catch((error) => {
-                    uiAlertsService.danger(error);
                     defer.reject(error);
                 })
                 .finally(() => {
-                    /*vm.spinnerStatus.active = false;*/
+                    vm.spinnerStatus.active = false;
                 });
             return defer.promise;
         }
 
-        vm.datasourcePromise = vm.getAllLogiReportsFromDB();
+        vm.datasourcePromise = vm.getAllLogiReportsFromDB()
+            .catch((error: any) =>
+                uiAlertsService.danger(error)
+            );
     }
 
 })();

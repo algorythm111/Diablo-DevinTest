@@ -14,7 +14,7 @@
         $state.go('CreateReport');
 
         reportSvc.isInitialized.initialized = false;
-        let promise = reportSvc.getInfoForLogiReport();
+        let promise = reportSvc.getInfoForLogiReport("0");
         promise.then(function (response) {
             $localStorage["LogiTokenTimeout"] = response.logiTokenTimeout;
             $localStorage["LogiDiscoveryURL"] = response.logiBaseUrl + "/discovery";
