@@ -309,7 +309,6 @@
             return this.$q.all(promises).then(() => {
 
                 this.planId = -1;
-                this.securityList = [];
                 this.planDetail = {} as IStockIncentivePlan;
                 this.planDetail.linkedAwardTypes = [];
                 this.planDetail.companyPlanId = '';
