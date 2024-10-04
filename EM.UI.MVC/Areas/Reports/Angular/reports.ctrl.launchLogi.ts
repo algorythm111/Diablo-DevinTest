@@ -9,6 +9,7 @@
 
         let pathArray = window.location.pathname.split("/");
         ctrl.logiReportId = pathArray.pop();
+        const errorOccured = "Error occured. Please try again.";
 
         //Loading of Logi IFrame.
         reportSvc.isInitialized.initialized = false;
@@ -16,10 +17,10 @@
         promise.then(function (response) {
             reportSvc.isInitialized.initialized = true;
             if (!ctrl.reportService.isNullOrEmptyOrUndefined(ctrl.logiReportId) && !ctrl.reportService.isNullOrEmptyOrUndefined(response.logiBaseUrl) &&
-                !ctrl.reportService.isNullOrEmptyOrUndefined($sessionStorage["LogiLogonSession"].toString())) {
+                !ctrl.reportService.isNullOrEmptyOrUndefined($sessionStorage[ctrl.reportService.LogiLogonSession].toString())) {
                 ctrl.listenLogiReport(ctrl.logiReportId, response.logiBaseUrl);
             } else {
-                uiAlertsService.danger("Error occured. Please try again.");
+                uiAlertsService.danger(errorOccured);
             }
         });
         promise.catch(function (error) {
