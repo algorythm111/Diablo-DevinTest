@@ -38,23 +38,9 @@ namespace EM.DTO.Logi
 
         public int Subtype { get; set; }
 
-        public IList<DataWarningData> Warnings { get; set; }
+        public IList<LogiDataWarningDataDto> Warnings { get; set; }
 
         public string UIClassName { get; set; }
 
-    }
-
-    public class MemberInfoData
-    {
-        public string DisplayName { get; set; }
-        public string GroupKind { get; set; }
-        public Guid Id { get; set; }
-    }
-
-    public class DataWarningData
-    {
-        public string Code { get; set; }
-        public string Message { get; set; }
-        public string Source { get; set; }
     }
 }

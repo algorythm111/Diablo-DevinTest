@@ -6,7 +6,7 @@ namespace EM.LogiServices.Project.Interfaces
     public interface ILogiApiProjectService
     {
         /// <summary>
-        /// Gets all the details from user project.
+        /// Getting project details based on Logi project id.
         /// </summary>
         /// <param name="data"></param>
         /// <param name="sessionId"></param>

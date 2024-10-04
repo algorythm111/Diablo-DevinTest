@@ -16,30 +16,17 @@ namespace EM.LogiServices.Project.Services
         {
             this._logiAPICallHelper = logiAPICallHelper;
         }
-
+        /// <summary>
+        /// Getting project details based on Logi project id.
+        /// </summary>
+        /// <param name="data"></param>
+        /// <param name="sessionId"></param>
+        /// <returns></returns>
         public async Task<LogiAPIResponseDTO<LogiProjectDataDto>> GetProjectDetails(LogiProjectDTO data, string sessionId)
         {
-            LogiAPIResponseDTO<LogiProjectDataDto> response = new LogiAPIResponseDTO<LogiProjectDataDto>();
-            var headers = GetAuthHeader(sessionId);
-            if (headers == null)
-            {
-                return await Task.FromResult(response);
-            }
+            var headers = _logiAPICallHelper.GetAuthHeader(sessionId);
 
             return await _logiAPICallHelper.GetAsync<LogiProjectDataDto>(LOGI_GET_PROJECT_ROUTE + $"{data.ProjectId}/", headers);
-        }
-
-        /// <summary>
-        /// Short hand to get the auth header
-        /// </summary>
-        /// <param name="sessionId"></param>
-        /// <returns>Dictionary<string, IEnumerable<string>></returns>
-        public Dictionary<string, IEnumerable<string>> GetAuthHeader(string sessionId)
-        {
-            return new Dictionary<string, IEnumerable<string>>
-            {
-                { LogiConstants.AUTHORIZATION, new string[] { $"{LogiConstants.BEARER} {sessionId}" } }
-            };
         }
     }
 }

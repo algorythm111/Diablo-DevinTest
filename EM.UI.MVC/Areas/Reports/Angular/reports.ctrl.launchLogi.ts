@@ -15,9 +15,9 @@
         let promise = reportSvc.getInfoForLogiReport();
         promise.then(function (response) {
             reportSvc.isInitialized.initialized = true;
-            if (!isNullOrEmptyOrUndefined(ctrl.logiReportId) && !isNullOrEmptyOrUndefined(response.logiBaseUrl) &&
-                !isNullOrEmptyOrUndefined($sessionStorage["LogiLogonSession"].toString())) {
-                listenLogiReport(ctrl.logiReportId, response.logiBaseUrl);
+            if (!ctrl.reportService.isNullOrEmptyOrUndefined(ctrl.logiReportId) && !ctrl.reportService.isNullOrEmptyOrUndefined(response.logiBaseUrl) &&
+                !ctrl.reportService.isNullOrEmptyOrUndefined($sessionStorage["LogiLogonSession"].toString())) {
+                ctrl.listenLogiReport(ctrl.logiReportId, response.logiBaseUrl);
             } else {
                 uiAlertsService.danger("Error occured. Please try again.");
             }
@@ -29,7 +29,7 @@
         });
 
         document.addEventListener("DOMContentLoaded", function (event) { });
-        function listenLogiReport(logiReportId, logiBaseUrl) {
+        ctrl.listenLogiReport = function(logiReportId, logiBaseUrl) {
             let embedOptions = {
                 dundasBIUrl: logiBaseUrl + "/managed",
                 controllerType: dundas.embed.ControllerType.DASHBOARD,
@@ -42,18 +42,6 @@
 
             let dundasApp = dundas.embed.create(document.getElementById('GenerateBIReport'), embedOptions);
             dundasApp.load();
-        };
-        function isNullAndUndefined(value) {
-            if (value == undefined || value == null || value == "undefined")
-                return "Y";
-            else
-                return "N";
-        };
-        function isNullOrEmptyOrUndefined(value) {
-            if (value == undefined || value == null || value == "undefined" || value.trim() == "")
-                return true;
-            else
-                return false;
         };
     }
 })();

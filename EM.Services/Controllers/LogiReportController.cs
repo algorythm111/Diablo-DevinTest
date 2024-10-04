@@ -54,11 +54,11 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         /// <response code="200">OK</response>
         [HttpGet]
-        [Route("infoForLogiReport")]
+        [Route("infoForLogiReport/{logiReportId?}")]
         [ResponseType(typeof(string))]
         [SkipURLCheck]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetInfoForLogiReport()
+        public HttpResponseMessage GetInfoForLogiReport(string logiReportId)
         {
             LogiReportDTO response = new LogiReportDTO();
             response.SessionId = SessionVars.SUID;
@@ -167,7 +167,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// Creates a logi account if not exist. Returns session id.
+        /// Returns all reports from Logi Managed Dashboard by calling multiple Logi API's
         /// </summary>
         /// <returns>session id</returns>
         /// <response code="200">OK</response>

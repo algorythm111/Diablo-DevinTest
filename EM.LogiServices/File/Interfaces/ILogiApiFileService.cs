@@ -6,7 +6,7 @@ namespace EM.LogiServices.Project.Interfaces
     public interface ILogiApiFileService
     {
         /// <summary>
-        /// Gets all the files from Logi Managed Dashboard
+        /// Gets all the dashboard files from Logi Managed Dashboard
         /// </summary>
         /// <param name="data"></param>
         /// <returns></returns>

@@ -49,6 +49,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
 using System.Linq;
+using System.Text;
 using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
@@ -56,6 +57,11 @@ namespace EM.Entities.Repositories
     public class LogiReportRepository : SessionInfoRepository, ILogiReportRepository
     {
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<LogiReportRepository>();
+        private const string ERROR_CREATEORUPDATECUSTOMREPORT = "Error adding {0} report to EM with Logi Report Id: {1}.";
+        private const string ERROR_CREATEORUPDATECUSTOMREPORT_INVALIDDATA = "Unable to add the report to the EM system due to invalid data.";
+        private const string YES = "Y";
+        private const string NO = "N";
+
 
         public LogiReportRepository(IOracleContext databaseContext) : base(databaseContext) { }
 
@@ -151,14 +157,14 @@ namespace EM.Entities.Repositories
                         {
                             existingReport.LOGIREPORTID = logiReport.LogiReportId;
                             existingReport.LASTMODDATETIME = DateTime.Now;
-                            existingReport.LASTMODUSERID = existingReport.ISYSTEMGENERATED == "Y" ? existingReport.LASTMODUSERID : logiReport.UserId;
+                            existingReport.LASTMODUSERID = existingReport.ISYSTEMGENERATED == YES ? existingReport.LASTMODUSERID : logiReport.UserId;
                             result.RecordsChanged = context.SaveChanges();
                         }
                         else if (existingReport.REPORTNAME != logiReport.Name)
                         {
                             existingReport.REPORTNAME = logiReport.Name;
                             existingReport.LASTMODDATETIME = DateTime.Now;
-                            existingReport.LASTMODUSERID = existingReport.ISYSTEMGENERATED == "Y" ? existingReport.LASTMODUSERID : logiReport.UserId;
+                            existingReport.LASTMODUSERID = existingReport.ISYSTEMGENERATED == YES ? existingReport.LASTMODUSERID : logiReport.UserId;
                             result.RecordsChanged = context.SaveChanges();
                         }
                         else { result.RecordsChanged = 0; }
@@ -176,10 +182,10 @@ namespace EM.Entities.Repositories
                                 REPORTDESCRIPTION = logiReport.Description,
                                 LASTMODDATETIME = DateTime.Now,
                                 LASTMODUSERID = logiReport.UserId,
-                                ISDELETED = "N",
-                                ISYSTEMGENERATED = logiReport.IsSystemGenerated ? "Y" : "N",
-                                ISADHOCREPORT = logiReport.IsAdhocReport ? "Y" : "N",
-                                CUSTOMIZABLE = "Y"
+                                ISDELETED = NO,
+                                ISYSTEMGENERATED = logiReport.IsSystemGenerated ? YES : NO,
+                                ISADHOCREPORT = logiReport.IsAdhocReport ? YES : NO,
+                                CUSTOMIZABLE = YES
                             };
 
                             context.LOGI_EMS_REPORT.Add(report);
@@ -232,13 +238,13 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error(ex, "Error adding " + logiReport.Name + " report to EM with Logi Report Id: " + logiReport.LogiReportId);
-                    result.Errors.Add("Error adding " + logiReport.Name + " report to EM with Logi Report Id: " + logiReport.LogiReportId);
+                    Log.Error(ex, String.Format(ERROR_CREATEORUPDATECUSTOMREPORT, logiReport.Name, logiReport.LogiReportId));
+                    result.Errors.Add(String.Format(ERROR_CREATEORUPDATECUSTOMREPORT, logiReport.Name, logiReport.LogiReportId));
                 }
             }
             else
             {
-                result.Errors.Add("Unable to add the report to the EM system due to invalid data");
+                result.Errors.Add(ERROR_CREATEORUPDATECUSTOMREPORT_INVALIDDATA);
             }
             return result;
         }
@@ -258,7 +264,7 @@ namespace EM.Entities.Repositories
                     var report = context.LOGI_EMS_REPORT.Where(x => x.LOGIREPORTID == logiReportId).FirstOrDefault();
                     if (report != null)
                     {
-                        report.ISDELETED = "Y";
+                        report.ISDELETED = YES;
                         result.RecordsChanged = context.SaveChanges();
                     }
                 }
@@ -283,7 +289,7 @@ namespace EM.Entities.Repositories
                                                                         && (x.USERID == 0 || x.USERID == userId)).Select(x => x.REPORTID);
 
             var predicate = PredicateBuilder.True<LOGI_EMS_REPORT>();
-            predicate = predicate.And(x => x.ISDELETED == "N");
+            predicate = predicate.And(x => x.ISDELETED == NO);
             predicate = predicate.And(x => goodReportId.Contains(x.REPORTID));
             if (filterToFavorites)
             {
@@ -349,8 +355,8 @@ namespace EM.Entities.Repositories
                 logiReport.IsFavorite = entity.Favorite > 0;
                 logiReport.IsCustomizable = true;
                 logiReport.LogiReportId = entity.LogiReportId;
-                logiReport.IsAdhocReport = entity.IsAdhocReport == "Y";
-                logiReport.IsSystemGenerated = entity.IsSystemGeneratedReport == "Y";
+                logiReport.IsAdhocReport = entity.IsAdhocReport == YES;
+                logiReport.IsSystemGenerated = entity.IsSystemGeneratedReport == YES;
 
 
                 logiReports.Add(logiReport);
@@ -370,7 +376,7 @@ namespace EM.Entities.Repositories
                     REPORT = report
                 })
                 .Where(c => c.ROLE_REPORT.COMPANYID == 0 && c.ROLE_REPORT.USERID == 0
-                       && c.REPORT.ISYSTEMGENERATED == "Y")
+                       && c.REPORT.ISYSTEMGENERATED == YES)
                 .GroupBy(p => p.REPORT.LOGIREPORTID, p => p.ROLE_REPORT.ROLEID, (report, roles) =>
                 new LogiRoleReportResult { LogiReportId = report, RoleIds = roles.ToList() })
                 .ToListAsync();

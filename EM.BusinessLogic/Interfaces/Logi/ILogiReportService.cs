@@ -12,7 +12,7 @@ namespace EM.BusinessLogic.Interfaces.Logi
         Task<LogiAPIResponseDTO<bool>> AssignReportRolePrivileges();
 
         /// <summary>
-        /// Get All Reports from Logi Managed Dashboard.
+        /// Returns all reports from Logi Managed Dashboard by calling multiple Logi API's
         /// </summary>
         /// <returns>bool</returns>
         Task<LogiAPIResponseDTO<string>> GetAllReportsFromManagedDashboard(LogiProjectDTO data, string sessionId, int UserId, int CompanyId, int RoleId);

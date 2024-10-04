@@ -16,30 +16,17 @@ namespace EM.LogiServices.Project.Services
         {
             this._logiAPICallHelper = logiAPICallHelper;
         }
-
+        /// <summary>
+        /// Gets all the dashboard files from Logi Managed Dashboard
+        /// </summary>
+        /// <param name="data"></param>
+        /// <param name="sessionId"></param>
+        /// <returns></returns>
         public async Task<LogiAPIResponseDTO<LogiFileDataDto[]>> QueryFilesFromManagedDashboard(LogiFileSystemEntriesOptionsDto data, string sessionId)
         {
-            LogiAPIResponseDTO<LogiFileDataDto[]> response = new LogiAPIResponseDTO<LogiFileDataDto[]>();
-            var headers = GetAuthHeader(sessionId);
-            if (headers == null)
-            {
-                return await Task.FromResult(response);
-            }
+            var headers = _logiAPICallHelper.GetAuthHeader(sessionId);
 
             return await _logiAPICallHelper.PostAsync<LogiFileSystemEntriesOptionsDto, LogiFileDataDto[]>(data, LOGI_QUERY_ROUTE, headers);
-        }
-
-        /// <summary>
-        /// Short hand to get the auth header
-        /// </summary>
-        /// <param name="sessionId"></param>
-        /// <returns>Dictionary<string, IEnumerable<string>></returns>
-        public Dictionary<string, IEnumerable<string>> GetAuthHeader(string sessionId)
-        {
-            return new Dictionary<string, IEnumerable<string>>
-            {
-                { LogiConstants.AUTHORIZATION, new string[] { $"{LogiConstants.BEARER} {sessionId}" } }
-            };
         }
     }
 }

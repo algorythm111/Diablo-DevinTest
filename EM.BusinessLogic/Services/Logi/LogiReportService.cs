@@ -30,6 +30,16 @@ namespace EM.BusinessLogic.Services.Logi
         private const string LOGI_DELETE_PRIVILEGE = "Delete";
         private const string LOGI_READ_PRIVILEGE = "Read";
         private const string EXPECTED_ROLE_PRIVILEGE_ERROR_MESSAGE = "Error in Assigning Role Privileges to MVP Reports for report ";
+        private const string NO_REPORT_RETURNED_FROM_LOGI_MANAGED = "No reports were returned from Logi Managed Dashboard";
+        private const string FILTER_FIELD_OBJECTTYPE = "ObjectType";
+        private const string FILTER_OPERATOR_EQUALS = "Equals";
+        private const string FILTER_OPTIONS_NONE = "None";
+        private const string FILTER_VALUE_DASHBOARD = "Dashboard";
+        private const string QUERYOPTIONS_RECURSIVEQUERY = "RecursiveQuery";
+        private const int MYREPORTS_CATEGORYID = 13;
+        private const int MYREPORTS_SUBCATEGORYID = 106;
+        //Below const has been used for Logi Managed Dashboard folder check as well as Cat & Sub-Category
+        private const string MY_REPORTS = "My Reports";
 
         public LogiReportService(ILogiApiReportService reportService, ILogiReportRepository reportRepository,
             ILogiGroupRepository logiGroupRepository, ILogiProjectService logiProjectService, ILogiFileService logiFileService)
@@ -141,13 +151,22 @@ namespace EM.BusinessLogic.Services.Logi
             };
 
         }
-
+        /// <summary>
+        /// Returns all reports from Logi Managed Dashboard by calling multiple Logi API's
+        /// </summary>
+        /// <param name="data"></param>
+        /// <param name="sessionId"></param>
+        /// <param name="UserId"></param>
+        /// <param name="CompanyId"></param>
+        /// <param name="RoleId"></param>
+        /// <returns></returns>
         public async Task<LogiAPIResponseDTO<string>> GetAllReportsFromManagedDashboard(LogiProjectDTO data, string sessionId, int UserId, int CompanyId, int RoleId)
         {
             var reports = await GetReportsListFromManagedDashboard(data, sessionId, UserId, CompanyId, RoleId);
 
             return reports;
         }
+
         private async Task<LogiAPIResponseDTO<string>> GetReportsListFromManagedDashboard(LogiProjectDTO data, string sessionId, int UserId, int CompanyId, int RoleId)
         {
             try
@@ -183,7 +202,7 @@ namespace EM.BusinessLogic.Services.Logi
                     {
                         StatusCode = System.Net.HttpStatusCode.InternalServerError,
                         Errors = new List<LogiAPIErrorResponseDto>() { new LogiAPIErrorResponseDto() {
-                            ExceptionMessage = "No reports were returned from Logi Managed Dashboard" }},
+                            ExceptionMessage = NO_REPORT_RETURNED_FROM_LOGI_MANAGED }},
                     };
                 }
 
@@ -213,10 +232,10 @@ namespace EM.BusinessLogic.Services.Logi
         {
             FileSystemQueryFilterRuleData dashboardSearchFilter = new FileSystemQueryFilterRuleData()
             {
-                Field = "ObjectType",
-                Operator = "Equals",
-                Options = "None",
-                Value = "Dashboard"
+                Field = FILTER_FIELD_OBJECTTYPE,
+                Operator = FILTER_OPERATOR_EQUALS,
+                Options = FILTER_OPTIONS_NONE,
+                Value = FILTER_VALUE_DASHBOARD
             };
 
             IList<FileSystemQueryFilterRuleData> filters = new List<FileSystemQueryFilterRuleData>();
@@ -228,7 +247,7 @@ namespace EM.BusinessLogic.Services.Logi
             {
                 QueryRootIds = queryRootIds,
                 Filter = filters,
-                QueryOptions = "RecursiveQuery"
+                QueryOptions = QUERYOPTIONS_RECURSIVEQUERY
             };
 
             return new LogiFileSystemEntriesOptionsDto(queryFileSystemEntriesOptions);
@@ -245,7 +264,7 @@ namespace EM.BusinessLogic.Services.Logi
             foreach (LogiFileDataDto file in data)
             {
                 //Checking of Report belongs to "My Reports" folder which means it is a user modified report
-                if (file.FriendlyLocationElements?.FirstOrDefault(x => x.Equals("My Reports")) != null)
+                if (file.FriendlyLocationElements?.FirstOrDefault(x => x.Equals(MY_REPORTS)) != null)
                 {
                     LogiReport report = new LogiReport()
                     {
@@ -255,10 +274,10 @@ namespace EM.BusinessLogic.Services.Logi
                         UserId = UserId,
                         CompanyId = CompanyId,
                         CompanySpecific = true,
-                        Category = "My Reports",
-                        CategoryId = 13,
-                        SubCategory = "My Reports",
-                        SubCategoryId = 106,
+                        Category = MY_REPORTS,
+                        CategoryId = MYREPORTS_CATEGORYID,
+                        SubCategory = MY_REPORTS,
+                        SubCategoryId = MYREPORTS_SUBCATEGORYID,
                         IsSystemGenerated = false,
                         IsAdhocReport = false,
                         Role = (RoleEnum)RoleId

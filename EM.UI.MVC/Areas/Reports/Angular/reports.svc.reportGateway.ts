@@ -5,6 +5,8 @@
     gwFn.$inject = ["$resource", "gatewaySvc", "$q"];
     function gwFn($resource, gatewaySvc, $q) {
         var me = this;
+        const logiReportApiUrl = "/EM/api/reports/logi";
+        const logiAccountApiUrl = "/EM/api/Logi/account";
 
         me.getAllAvailableReports = function() {
             var getAllAvailableReportsResource = gatewaySvc.createResource("/EM/api/reports");
@@ -131,49 +133,48 @@
         };
 
         me.getInfoForLogiReport = function () {
-            let getInfoForLogiReport = gatewaySvc.createResource("/EM/api/reports/logi/infoForLogiReport");
+            const getInfoForLogiReport = gatewaySvc.createResource(logiReportApiUrl + "/infoForLogiReport");
             return getInfoForLogiReport.query().$promise;
         };
 
         me.getAllLogiReports = function () {
-            let getAllLogiReportsResource = gatewaySvc.createResource("/EM/api/reports/logi/allLogiReports");
+            const getAllLogiReportsResource = gatewaySvc.createResource(logiReportApiUrl + "/allLogiReports");
             return getAllLogiReportsResource.query().$promise;
         };
 
         me.updateLogiFavorite = function (report) {
-            var updateLogiFavoriteReportsResource = gatewaySvc
-                .createResourceWithParams("/EM/api/reports/logi/favorite", null, false);
+            const updateLogiFavoriteReportsResource = gatewaySvc.createResourceWithParams(logiReportApiUrl + "/favorite", null, false);
             return updateLogiFavoriteReportsResource.update(report).$promise;
         };
         
 
         me.getLogiLogonSession = function () {
-            let getLogiLogonSessionResource = gatewaySvc.createResource("/EM/api/Logi/account/sessionToken");
+            const getLogiLogonSessionResource = gatewaySvc.createResource(logiAccountApiUrl + "/sessionToken");
             return getLogiLogonSessionResource.set().$promise;
         };
         
         me.getLogiDataDiscoveryToken = function () {
-            let getLogiDataDiscoveryToken = gatewaySvc.createResource("/EM/api/Logi/account/DataDiscoveryToken", null, false);
+            const getLogiDataDiscoveryToken = gatewaySvc.createResource(logiAccountApiUrl + "/DataDiscoveryToken", null, false);
             return getLogiDataDiscoveryToken.set().$promise;
         };
 
         me.getLogiReportCatSubCat = function () {
-            let getLogiReportCatSubCatResource = gatewaySvc.createResource("/EM/api/reports/logi/logiReportCategoySubCategory");
+            const getLogiReportCatSubCatResource = gatewaySvc.createResource(logiReportApiUrl + "/logiReportCategoySubCategory");
             return getLogiReportCatSubCatResource.query().$promise;
         };
 
         me.getAllReportsFromManaged = function () {
-            let getAllReportsFromManagedResource = gatewaySvc.createResource("/EM/api/reports/logi/allReportsFromManaged");
+            const getAllReportsFromManagedResource = gatewaySvc.createResource(logiReportApiUrl + "/allReportsFromManaged");
             return getAllReportsFromManagedResource.query().$promise;
         };
 
         me.createOrUpdateLogiReport = function (logiReport: LogiReport): ng.IPromise<util.interfaces.ISaveResult>  {
-            let createOrUpdateLogiReportResource = gatewaySvc.createResource("/EM/api/reports/logi/createOrUpdateCustomReport");
+            const createOrUpdateLogiReportResource = gatewaySvc.createResource(logiReportApiUrl + "/createOrUpdateCustomReport");
             return createOrUpdateLogiReportResource.set(logiReport).$promise;
         };
 
         me.deleteLogiReport = function (reportId) {
-            let deleteLogiReportResource = gatewaySvc.createResourceWithParams("/EM/api/reports/logi/deleteCustomReport/:logiReportId", { logiReportId: reportId });
+            const deleteLogiReportResource = gatewaySvc.createResourceWithParams(logiReportApiUrl + "/deleteCustomReport/:logiReportId", { logiReportId: reportId });
             return deleteLogiReportResource.delete().$promise;
         };
     }

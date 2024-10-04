@@ -18,7 +18,12 @@ namespace EM.BusinessLogic.Services.Logi
         {
             this._logiApiProjectService = projectService;
         }
-
+        /// <summary>
+        /// Getting project details based on Logi project id.
+        /// </summary>
+        /// <param name="data"></param>
+        /// <param name="sessionId"></param>
+        /// <returns></returns>
         public async Task<LogiAPIResponseDTO<LogiProjectDataDto>> GetProjectDetails(LogiProjectDTO data, string sessionId)
         {
             var reports = await _logiApiProjectService.GetProjectDetails(data, sessionId);

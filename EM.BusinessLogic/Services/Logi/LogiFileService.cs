@@ -14,7 +14,12 @@ namespace EM.BusinessLogic.Services.Logi
         {
             this._logiApiFileService = fileService;
         }
-
+        /// <summary>
+        /// Gets all the dashboard files from Logi Managed Dashboard
+        /// </summary>
+        /// <param name="data"></param>
+        /// <param name="sessionId"></param>
+        /// <returns></returns>
         public async Task<LogiAPIResponseDTO<LogiFileDataDto[]>> QueryFilesFromManagedDashboard(LogiFileSystemEntriesOptionsDto data, string sessionId)
         {
             return await this._logiApiFileService.QueryFilesFromManagedDashboard(data, sessionId);
