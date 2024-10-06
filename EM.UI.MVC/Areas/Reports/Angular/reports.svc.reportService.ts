@@ -1012,7 +1012,7 @@
             };
         }
 
-        me.getInfoForLogiReport = function (logiReportId: string) {
+        me.getInfoForLogiReport = function (logiReportId: string = null) {
             const getInfoForLogiReportPromise = me.gateway.getInfoForLogiReport(logiReportId);
             getInfoForLogiReportPromise.then(
                 function () {}

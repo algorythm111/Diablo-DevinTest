@@ -132,9 +132,8 @@
             return deleteReport.query().$promise;
         };
 
-        me.getInfoForLogiReport = function (logiReportId: string) {
-            //let urlForInfoForLogiReport = logiReportId != null ? logiReportApiUrl + "/infoForLogiReport/" + logiReportId : logiReportApiUrl + "/infoForLogiReport";
-            let urlForInfoForLogiReport = logiReportApiUrl + `/infoForLogiReport/${logiReportId}`;
+        me.getInfoForLogiReport = function (logiReportId: string = null) {
+            let urlForInfoForLogiReport = logiReportId != null ? `${logiReportApiUrl}/infoForLogiReport/${logiReportId}` : `${logiReportApiUrl}/infoForLogiReport`;
             const getInfoForLogiReport = gatewaySvc.createResource(urlForInfoForLogiReport);
             return getInfoForLogiReport.query().$promise;
         };

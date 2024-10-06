@@ -34,6 +34,8 @@ namespace EM.Services.Controllers
         private readonly ILogiReportRepository _logiReportRepository;
         private readonly ILogiReportService _logiReportService;
         private readonly ILogiAccountService _logiAccountService;
+        private const string LOGI_BASE_URL = "LogiBaseUrl";
+        private const string LOGI_TOKEN_TIMEOUT = "LogiTokenTimeout";
 
         /// <summary>
         /// Constructor
@@ -54,6 +56,28 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         /// <response code="200">OK</response>
         [HttpGet]
+        [Route("infoForLogiReport")]
+        [ResponseType(typeof(string))]
+        [SkipURLCheck]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetInfoForLogiReport()
+        {
+            LogiReport response = new LogiReport();
+            response.SessionId = SessionVars.SUID;
+            response.CompanyId = SessionVars.CompanyID;
+            response.LogiBaseUrl = ConfigurationManager.AppSettings.Get(LOGI_BASE_URL);
+            response.LogiTokenTimeout = (!string.IsNullOrEmpty(ConfigurationManager.AppSettings.Get(LOGI_TOKEN_TIMEOUT)) ?
+                      ConfigurationManager.AppSettings.Get(LOGI_TOKEN_TIMEOUT).ToInt() :
+                      300) * 1000;
+            return Request.CreateResponse(response);
+        }
+
+        /// <summary>
+        /// Get details for Generate Logi report
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        [HttpGet]
         [Route("infoForLogiReport/{logiReportId}")]
         [ResponseType(typeof(string))]
         [SkipURLCheck]
@@ -61,15 +85,15 @@ namespace EM.Services.Controllers
         public HttpResponseMessage GetInfoForLogiReport(string logiReportId)
         {
             LogiReport response = new LogiReport();
-            if (!string.IsNullOrEmpty(logiReportId) && logiReportId != "0")
+            if (!string.IsNullOrEmpty(logiReportId))
             {
                 response = _logiReportRepository.GetLogiReportDetails(logiReportId, SessionVars.CompanyID, SessionVars.RoleID, SessionVars.UserID);
             }
             response.SessionId = SessionVars.SUID;
             response.CompanyId = SessionVars.CompanyID;
-            response.LogiBaseUrl = ConfigurationManager.AppSettings.Get("LogiBaseUrl");
-            response.LogiTokenTimeout = (!string.IsNullOrEmpty(ConfigurationManager.AppSettings.Get("LogiTokenTimeout")) ?
-                      ConfigurationManager.AppSettings.Get("LogiTokenTimeout").ToInt() :
+            response.LogiBaseUrl = ConfigurationManager.AppSettings.Get(LOGI_BASE_URL);
+            response.LogiTokenTimeout = (!string.IsNullOrEmpty(ConfigurationManager.AppSettings.Get(LOGI_TOKEN_TIMEOUT)) ?
+                      ConfigurationManager.AppSettings.Get(LOGI_TOKEN_TIMEOUT).ToInt() :
                       300) * 1000;
             return Request.CreateResponse(response);
         }
