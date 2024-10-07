@@ -1,11 +1,6 @@
-﻿using EM.BusinessLogic.Awards.Enums;
-using EM.Entities.Awards;
-using System;
-using System.Collections.Generic;
-using System.Linq;
+﻿using System;
 using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
+using EM.Entities.Awards;
 
 namespace EM.Entities.DataAccess.Interfaces
 {

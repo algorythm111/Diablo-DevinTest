@@ -414,6 +414,7 @@
     <Compile Include="Awards\EMS_RS_AWARD_CANCELLATION.cs" />
     <Compile Include="Awards\EMS_RS_AWARD_PARAMETER.cs" />
     <Compile Include="Awards\EMS_RS_AWARD_RELEASED.cs" />
+    <Compile Include="Awards\EMS_OPTION_TERM_PROVISION.cs" />
     <Compile Include="Awards\EMS_RS_AWARD_TERM_ACTION.cs" />
     <Compile Include="Awards\EMS_RS_DTA_BALANCE.cs" />
     <Compile Include="Awards\EMS_RS_EXP_OVR.cs" />
@@ -1274,6 +1275,7 @@
     <Compile Include="Plans\Configurations\EMS_PLAN_RESERVE_FACTOR_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_PLAN_TERM_ACTION_Configuration.cs" />
     <Compile Include="Plans\EMS_ANALYTICS_PERFORMANCE_FACTOR.cs" />
+    <Compile Include="Plans\EMS_PLAN_TERM_PROVISION.cs" />
     <Compile Include="Plans\Proposed\Configurations\EMS_PROPOSED_PLAN_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_PSU_PLAN_PARAMETERS_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_ROUNDING_Configuration.cs" />
