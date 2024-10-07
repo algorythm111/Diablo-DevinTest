@@ -27,6 +27,9 @@ namespace EM.Entities.Reports.Logi
         public decimal USERID { get; set; }
 
         public DateTime LASTMODDATETIME { get; set; }
+       
+        [StringLength(1)]
+        public string REPORTPRIVILEGESYNCHEDTOLOGI { get; set; }
 
         public decimal LASTMODUSERID { get; set; }
 

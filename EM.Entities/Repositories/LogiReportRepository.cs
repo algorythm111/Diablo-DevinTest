@@ -50,6 +50,7 @@ using System.Data;
 using System.Data.Entity;
 using System.Linq;
 using System.Threading.Tasks;
+using Z.EntityFramework.Plus;
 
 namespace EM.Entities.Repositories
 {
@@ -192,7 +193,7 @@ namespace EM.Entities.Repositories
                               }
                         };
 
-                            result.RecordsChanged =  context.SaveChanges();
+                            result.RecordsChanged = context.SaveChanges();
                         }
                     }
                 }
@@ -335,10 +336,11 @@ namespace EM.Entities.Repositories
                     ROLE_REPORT = role_report,
                     REPORT = report
                 })
-                .Where(c => c.ROLE_REPORT.COMPANYID == 0 && c.ROLE_REPORT.USERID == 0 
+                .Where(c => c.ROLE_REPORT.COMPANYID == 0 && c.ROLE_REPORT.USERID == 0
                        && c.REPORT.ISYSTEMGENERATED == "Y")
-                .GroupBy(p => p.REPORT.LOGIREPORTID, p => p.ROLE_REPORT.ROLEID, (report, roles) =>
-                new LogiRoleReportResult { LogiReportId = report, RoleIds = roles.ToList() })
+                .GroupBy(p => new { p.REPORT.LOGIREPORTID, p.REPORT.REPORTID }, p =>
+                new LogiRoleReportPrivilegeSyncResult { RoleId = p.ROLE_REPORT.ROLEID, IsLogiReportPrivilegeSync = p.ROLE_REPORT.REPORTPRIVILEGESYNCHEDTOLOGI == "N" ? false : true }, (report, rolePrivileges) =>
+                new LogiRoleReportResult { LogiReportId = report.LOGIREPORTID, ReportId = report.REPORTID, LogiRoleReportPrivileges = rolePrivileges.ToList() })
                 .ToListAsync();
 
             return roleReports;
@@ -387,6 +389,35 @@ namespace EM.Entities.Repositories
             }
             return result;
         }
+        /// <inheritdoc cref="ILogiReportRepository.UpdateSyncReportPrivilegeflag"/>
+        public ISaveResult UpdateSyncReportPrivilegeflag(decimal reportId, List<decimal> roles)
+        {
+            var result = new SaveResult();
+            try
+            {
+                var reportRoles = context.LOGI_EMS_REPORT_COMPANY.Where(x => x.COMPANYID == 0
+                && x.REPORTID == reportId && x.USERID == 0 && roles.Contains(x.ROLEID)).ToList();
 
+                foreach (var reportRole in reportRoles)
+                {
+                    reportRole.REPORTPRIVILEGESYNCHEDTOLOGI = "Y";
+                }
+
+                result.RecordsChanged = context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Failure updating sync flag on logi report company.");
+                result.AddError("Unable to update sync flag on logi report.");
+            }
+            return result;
+        }
+        /// <inheritdoc cref="ILogiReportRepository.CheckReportRoleSyncToLogi"/>
+        public bool CheckReportRoleSyncToLogi()
+        {
+            var isReportRoleSyncNeeded = context.LOGI_EMS_REPORT_COMPANY
+                .Any(c => c.REPORTPRIVILEGESYNCHEDTOLOGI == "N");
+            return isReportRoleSyncNeeded;
+        }
     }
 }

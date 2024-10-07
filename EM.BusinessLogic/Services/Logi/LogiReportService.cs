@@ -53,11 +53,21 @@ namespace EM.BusinessLogic.Services.Logi
                 response = await _logiApiReportService.AssignRolePrivileges(privilegeOptions, roleReport.LogiReportId);
                 if (!response.IsSuccess)
                 {
-                    log.Error("Error: {ErrorMessages}", $"{EXPECTED_ROLE_PRIVILEGE_ERROR_MESSAGE} {roleReport.LogiReportId}");
-                    return new LogiAPIResponseDTO<bool>() { Errors = response.Errors, Result = false, IsSuccess = false };
+                    return GetError(roleReport.LogiReportId, response);
+                }
+                //Update Sync check on EM side
+                var saveResult = _logiReportRepository.UpdateSyncReportPrivilegeflag(roleReport.ReportId, roleReport.LogiRoleReportPrivileges.Select(z => z.RoleId).ToList());
+                if (!saveResult.Successful)
+                {
+                    return GetError(roleReport.LogiReportId, response);
                 }
             }
             return response;
+        }
+        private LogiAPIResponseDTO<bool> GetError(string reportId, LogiAPIResponseDTO<bool> response)
+        {
+            log.Error("Error: {ErrorMessages}", $"{EXPECTED_ROLE_PRIVILEGE_ERROR_MESSAGE} {reportId}");
+            return new LogiAPIResponseDTO<bool>() { Errors = response.Errors, Result = false, IsSuccess = false };
         }
 
         private async Task<List<LogiPrivilegeAssignmentDataDto>> GetPrivilegeAssignments(LogiRoleReportResult roleReport, IList<LogiPrivilegeDataDto> privileges)
@@ -67,10 +77,11 @@ namespace EM.BusinessLogic.Services.Logi
             var existingReportPrivileges = existingReport.Result.Privileges?.Where(x => !(x.Assignee != null && x.Assignee.Name != null && x.Assignee.Name.Contains("Role_")));
             if (existingReportPrivileges != null && existingReportPrivileges.Count() > 0)
                 privilegeAssignments.AddRange(existingReportPrivileges);
-            foreach (var roleId in roleReport.RoleIds)
+            var nonSyncLogiRoleReportPrivileges = roleReport.LogiRoleReportPrivileges.Where(z => !z.IsLogiReportPrivilegeSync);
+            foreach (var logiRoleReportPrivilege in nonSyncLogiRoleReportPrivileges)
             {
                 var privilegeAssignment = new LogiPrivilegeAssignmentDataDto();
-                var roleGroups = await _logiGroupRepository.GetRoleLogiGroups(roleId);
+                var roleGroups = await _logiGroupRepository.GetRoleLogiGroups(logiRoleReportPrivilege.RoleId);
                 foreach (var group in roleGroups)
                 {
                     //Read only
@@ -131,6 +142,14 @@ namespace EM.BusinessLogic.Services.Logi
                 PrivilegeId = privilegeId
             };
 
+        }
+        /// <summary>
+        /// Check Report Role Sync Flag Exist
+        /// </summary>
+        /// <returns></returns>
+        public bool CheckReportRoleSyncToLogi()
+        {
+            return _logiReportRepository.CheckReportRoleSyncToLogi();
         }
     }
 }

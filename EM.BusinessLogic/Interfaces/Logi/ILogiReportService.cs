@@ -10,5 +10,10 @@ namespace EM.BusinessLogic.Interfaces.Logi
         /// </summary>
         /// <returns>bool</returns>
         Task<LogiAPIResponseDTO<bool>> AssignReportRolePrivileges();
+        /// <summary>
+        /// Check Report Role Sync to logi
+        /// </summary>
+        /// <returns></returns>
+        bool CheckReportRoleSyncToLogi();
     }
 }
