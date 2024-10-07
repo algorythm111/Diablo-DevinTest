@@ -65,10 +65,55 @@ namespace EM.Entities.Repositories
         {
 
 
-            var lstParticipantAttributeValue = context.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING.Where(x => x.EQUITYHOLDERATTRIBUTEID == attributeId && x.COMPANYID == companyId).Distinct(x => x.EQUITYHOLDERATTRIBUTEVALUE).Select(x => new { x.EQUITYHOLDERATTRIBUTEID, x.EQUITYHOLDERATTRIBUTEVALUE }).ToList();
-            var lstParticipantFieldAttributeValue = context.EMS_EQUITYHOLDER_FILTER_ATTRIBUTE_VALUES.Where(x => x.EQUITYHOLDERATTRIBUTEID == attributeId && x.FILTERID == filterId).Select(x => new { x.EQUITYHOLDERATTRIBUTEID, x.EQUITYHOLDERATTRIBUTEVALUE }).ToList();
+            var lstParticipantAttributeValue = context.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING
+                .Where(x => x.EQUITYHOLDERATTRIBUTEID == attributeId && x.COMPANYID == companyId)
+                .Distinct(x => x.EQUITYHOLDERATTRIBUTEVALUE)
+                .Select(x => new { x.EQUITYHOLDERATTRIBUTEID, x.EQUITYHOLDERATTRIBUTEVALUE })
+                .ToList();
 
-            var matchedItems = (from item1 in lstParticipantAttributeValue
+            var futureData = (from future in context.EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA
+                              join mapping in context.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING
+                              on future.EQUITYHOLDERATTRIBUTEMAPPINGID equals mapping.ID
+                              where mapping.EQUITYHOLDERATTRIBUTEID == attributeId && mapping.COMPANYID == companyId
+                              select new
+                              {
+                                  mapping.EQUITYHOLDERATTRIBUTEID,
+                                  future.EQUITYHOLDERATTRIBUTEVALUE
+                              }).ToList();
+
+            var historyData = (from history in context.EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_HISTORY
+                               join mapping in context.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING
+                               on history.EQUITYHOLDERATTRIBUTEMAPPINGID equals mapping.ID
+                               where mapping.EQUITYHOLDERATTRIBUTEID == attributeId && mapping.COMPANYID == companyId
+                               select new
+                               {
+                                   mapping.EQUITYHOLDERATTRIBUTEID,
+                                   history.EQUITYHOLDERATTRIBUTEVALUE
+                               }).ToList();
+
+            var combinedData = lstParticipantAttributeValue
+                .Union(futureData.Select(f => new
+                {
+                    f.EQUITYHOLDERATTRIBUTEID,
+                    f.EQUITYHOLDERATTRIBUTEVALUE
+                }))
+                .Union(historyData.Select(h => new
+                {
+                    h.EQUITYHOLDERATTRIBUTEID,
+                    h.EQUITYHOLDERATTRIBUTEVALUE
+                }))
+                .GroupBy(x => x.EQUITYHOLDERATTRIBUTEVALUE)
+                .Select(g => g.First())
+                .OrderBy(x => x.EQUITYHOLDERATTRIBUTEVALUE)
+                .ToList();
+
+
+            var lstParticipantFieldAttributeValue = context.EMS_EQUITYHOLDER_FILTER_ATTRIBUTE_VALUES
+                .Where(x => x.EQUITYHOLDERATTRIBUTEID == attributeId && x.FILTERID == filterId)
+                .Select(x => new { x.EQUITYHOLDERATTRIBUTEID, x.EQUITYHOLDERATTRIBUTEVALUE })
+                .ToList();
+
+            var matchedItems = (from item1 in combinedData
                                 join item2 in lstParticipantFieldAttributeValue on new { parid = item1.EQUITYHOLDERATTRIBUTEID, parval = item1.EQUITYHOLDERATTRIBUTEVALUE } equals new { parid = item2.EQUITYHOLDERATTRIBUTEID, parval = item2.EQUITYHOLDERATTRIBUTEVALUE } into matchingItems
                                 from matchingItem in matchingItems.DefaultIfEmpty()
                                 select new ParticipantAttributeValues
