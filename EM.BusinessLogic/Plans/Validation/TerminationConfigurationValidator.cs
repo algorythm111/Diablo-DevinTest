@@ -6,6 +6,7 @@ namespace EM.BusinessLogic.Plans.Validation
     {
         public TerminationConfigurationValidator()
         {
+            RuleFor(x => x.TerminationTypeId).GreaterThan(0);
             RuleFor(x => x.TerminationExercisePeriodUnits).GreaterThanOrEqualTo(0);
         }
     }

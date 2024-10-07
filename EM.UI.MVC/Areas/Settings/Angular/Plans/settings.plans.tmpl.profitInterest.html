@@ -1,6 +1,6 @@
 ﻿<div class="row">
     <div class="col-sm-12">
-        <div ng-if="ctrl.showWarning">
+        <div ng-if="!ctrl.enableControls">
             <div uib-alert class="warning"><i class="ri-error-warning-fill"></i> Profit Interest is only applicable for plans using Common or Preferred stock.</div>
         </div>
     </div>
@@ -254,11 +254,11 @@
 
                         <div class="row" ng-repeat="term in ctrl.piuTerminationConfigurations">
                             <div class="col-sm-1 top-buffer10"></div>
-                            <div class="col-sm-3 top-buffer10">{{term.terminationType}}</div>
+                            <div class="col-sm-3 top-buffer10">{{term.terminationReason}}</div>
                             <div class="col-sm-3 form-group">
-                                <select id="selPiuTerm{{ctrl.getControlId(term.terminationType)}}"
+                                <select id="selPiuTerm-{{term.terminationTypeId}}"
                                         class="form-control input-sm"
-                                        name="selPiuTerm{{ctrl.getControlId(term.terminationType)}}"
+                                        name="selPiuTerm-{{term.terminationTypeId}}"
                                         ng-model="term.terminationAction"
                                         ng-options="ta for ta in ctrl.terminationActionOptions"
                                         ng-disabled="!ctrl.enableControls">

@@ -44,6 +44,7 @@
                     me.planProvisionSection.open =
                     me.brokerSettings.open =
                     me.grantCodesSection.open =
+                    me.grantAttributeSection.open =
                     me.connectorKeyValuesSection.open = false;
                 me.toggleAllText = "Expand All";
             } else {
@@ -54,6 +55,7 @@
                     me.planProvisionSection.open =
                     me.brokerSettings.open =
                     me.grantCodesSection.open =
+                    me.grantAttributeSection.open =
                     me.connectorKeyValuesSection.open = true;
                 me.toggleAllText = "Collapse All";
             }

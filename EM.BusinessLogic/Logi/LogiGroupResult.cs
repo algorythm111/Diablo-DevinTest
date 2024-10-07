@@ -7,5 +7,6 @@ namespace EM.BusinessLogic.Logi
         public decimal RoleId { get; set; }
         public Guid LogiGroupId { get; set; }
         public string GroupName { get; set; }
+        public  int SecurityLevel { get; set; }
     }
 }

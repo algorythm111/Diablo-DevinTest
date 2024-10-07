@@ -144,11 +144,6 @@
             else if (this.planService.planId !== Number(planId)) {
                 planSvc.initializeData(Number(planId));
             }
-
-            if (this.isNewPlan) {
-                this.actionList.pop();
-                this.actionList = this.actionList.filter(x => x.displayName !== 'Save & Trigger');
-            }
         }
 
         closeAlert(index) {

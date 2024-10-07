@@ -504,6 +504,7 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.esppinterface.export.js
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.header.js
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.batchstatus.js
+/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.brokerinterface.enabledisablefileTransferMode.js
 
 
 

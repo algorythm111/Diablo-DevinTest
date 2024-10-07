@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Interfaces.Persistence;
+﻿using EM.BusinessLogic.Interfaces.Logi;
+using EM.BusinessLogic.Interfaces.Persistence;
 using EM.DTO.Logi;
 using EM.LogiServices.Account.Interfaces;
 using EM.LogiServices.Common;
@@ -23,7 +24,7 @@ namespace EM.BusinessLogic.Services.Logi
         private readonly ILogi.ILogiUserRepository _logiUserRepository;
         private readonly ILogiApiAccountService _accountService;
         private readonly ILogiApiSessionService _sessionService;
-        private readonly ILogiApiGroupService _groupService;
+        private readonly ILogiGroupService _groupService;
         private readonly ICompanyRepository _companyRepository;
         private readonly ILogiAPIUserSessionManagement _logiAPIUserSessionManagement;
         private const string CREATE_ACCOUNT_MESSAGE = "Creating account in Logi Symphony";
@@ -33,10 +34,10 @@ namespace EM.BusinessLogic.Services.Logi
         private const string DEFAULT_PROJECT_SETUP_ERROR_MESSAGE = "Default Project not setup for this user.";
         private const string ROLE_GROUP_NAME_INITIAL = "Role_";
         public LogiAccountService(
-            ILogi.ILogiUserRepository logiUserRepository,
+            ILogiUserRepository logiUserRepository,
             ILogiApiAccountService accountService,
             ILogiApiSessionService sessionService,
-            ILogiApiGroupService groupService,
+            ILogiGroupService groupService,
             ICompanyRepository companyRepository,
             ILogiAPIUserSessionManagement logiAPIUserSessionManagement)
         {
@@ -97,7 +98,7 @@ namespace EM.BusinessLogic.Services.Logi
         /// <param name="account"></param>
         /// <returns>Session Token with response of LogiAPIResponseDTO</returns>
         [Transaction]
-        public async Task<LogiAPIResponseDTO<IDictionary<string,string>>> AccountSessionToken(LogiAccountDto account, string logiSessionId = null)
+        public async Task<LogiAPIResponseDTO<IDictionary<string, string>>> AccountSessionToken(LogiAccountDto account, string logiSessionId = null)
         {
             var result = new LogiAPIResponseDTO<IDictionary<string, string>>();
             var sessionAndSessionToken = new Dictionary<string, string>();
@@ -105,19 +106,21 @@ namespace EM.BusinessLogic.Services.Logi
             var errorSessionTokenMessage = LogiConstants.EXPECTED_TOKEN_ERROR;
             string sessionId = logiSessionId;
             var isLogiSessionIDValid = new LogiAPIResponseDTO<bool>();
-            if (!string.IsNullOrWhiteSpace(sessionId)) {
+            if (!string.IsNullOrWhiteSpace(sessionId))
+            {
                 isLogiSessionIDValid = await _logiAPIUserSessionManagement.IsValidSessionAsync(sessionId);
             }
-            if (string.IsNullOrWhiteSpace(sessionId) || !isLogiSessionIDValid.Result) {
+            if (string.IsNullOrWhiteSpace(sessionId) || !isLogiSessionIDValid.Result)
+            {
                 var session = await AccountSession(account);
                 if (!session.IsSuccess)
                     return GetError<IDictionary<string, string>>(log, new List<string>() { errorAccountCreationMessage });
                 sessionAndSessionToken.Add(LogiConstants.LOGISESSIONID, session.Result);
                 sessionId = session.Result;
             }
-            
-             // update the token expiration to 1 day 
-             var tokenLifetime = new TimeSpan(1, 0, 0, 0);
+
+            // update the token expiration to 1 day 
+            var tokenLifetime = new TimeSpan(1, 0, 0, 0);
             var sessionTokenOption = new LogiSessionTokenOptionsDto() { SessionId = sessionId, TokenLifetime = tokenLifetime };
             var sessionToken = await _sessionService.GetSessionToken(sessionTokenOption);
             if (!sessionToken.IsSuccess)
@@ -241,7 +244,15 @@ namespace EM.BusinessLogic.Services.Logi
             //Get Logged in role group
             var loggedInRoleGroupId = await _logiUserRepository.GetLogiGroupId(account.RoleId, account.SecurityLevel);
             if (loggedInRoleGroupId == Guid.Empty)
-                return false;
+            {
+                var isRoleSynched = await _groupService.SyncRoleToGroupAsync(account.UserId);
+                //Sync Report Role privileges will move this to CI CD deployment
+                var isReportRolePrivilegesAssigned = await _groupService.AssignReportRolePrivileges();
+                if (isRoleSynched.Successful && isReportRolePrivilegesAssigned.IsSuccess)
+                    loggedInRoleGroupId = await _logiUserRepository.GetLogiGroupId(account.RoleId, account.SecurityLevel);
+                else
+                    return false;
+            }
             var groupOptions = userGroups.Result.Where(x => x.MemberInfo.DisplayName.Contains(ROLE_GROUP_NAME_INITIAL))
                                           .Select(x => x.Id).ToArray();
             var modifyGroupOptions = new LogiModifyGroupOptionsDTO()

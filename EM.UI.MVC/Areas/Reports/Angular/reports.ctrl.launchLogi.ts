@@ -2,19 +2,29 @@
 
     angular.module("reports").controller("launchLogiReportController", ctrlFn);
 
-    ctrlFn.$inject = ["reportSvc", "$scope", "uiAlertsService", "$localStorage"];
-    function ctrlFn(reportSvc, $scope, uiAlertsService, $localStorage) {
+    ctrlFn.$inject = ["reportSvc", "$scope", "uiAlertsService", "$sessionStorage"];
+    function ctrlFn(reportSvc, $scope, uiAlertsService, $sessionStorage) {
         let ctrl = this;
         ctrl.reportService = reportSvc;
+        const LogiLogonSession = "LogiLogonSession";
 
         let pathArray = window.location.pathname.split("/");
-        let logiReportId = pathArray.pop();
+        ctrl.logiReportId = pathArray.pop();
+        ctrl.reportName = ctrl.reportService.isNullOrEmptyOrUndefined(ctrl.reportName) ? ctrl.logiReportId : ctrl.reportName;
+        const errorOccured = "Error occured. Please try again.";
 
+        //Loading of Logi IFrame.
         reportSvc.isInitialized.initialized = false;
-        let promise = reportSvc.getInfoForLogiReport();
+        let promise = reportSvc.getInfoForLogiReport(ctrl.logiReportId);
         promise.then(function (response) {
             reportSvc.isInitialized.initialized = true;
-            listenLogiReport(logiReportId, response.logiBaseUrl);
+            ctrl.reportName = response.name;
+            if (!ctrl.reportService.isNullOrEmptyOrUndefined(ctrl.logiReportId) && !ctrl.reportService.isNullOrEmptyOrUndefined(response.logiBaseUrl) &&
+                !ctrl.reportService.isNullOrEmptyOrUndefined($sessionStorage[LogiLogonSession].toString())) {
+                ctrl.listenLogiReport(ctrl.logiReportId, response.logiBaseUrl);
+            } else {
+                uiAlertsService.danger(errorOccured);
+            }
         });
         promise.catch(function (error) {
             if (angular.isDefined(error.data)) {
@@ -23,12 +33,12 @@
         });
 
         document.addEventListener("DOMContentLoaded", function (event) { });
-        function listenLogiReport(logiReportId, logiBaseUrl) {
+        ctrl.listenLogiReport = function(logiReportId, logiBaseUrl) {
             let embedOptions = {
                 dundasBIUrl: logiBaseUrl + "/managed",
                 controllerType: dundas.embed.ControllerType.DASHBOARD,
                 fileSystemId: logiReportId,
-                sessionToken: $localStorage["LogiLogonSession"],
+                sessionToken: $sessionStorage[LogiLogonSession],
                 viewOptions: dundas.embed.ViewOptions.VIEW_ONLY,
                 otherUrlParameterOptions: [new dundas.embed.UrlParameterOption("e", "false"),
                 new dundas.embed.UrlParameterOption("vo", "viewonly")],
@@ -36,12 +46,6 @@
 
             let dundasApp = dundas.embed.create(document.getElementById('GenerateBIReport'), embedOptions);
             dundasApp.load();
-        };
-        function isNullAndUndefined(value) {
-            if (value == undefined || value == null || value == "undefined")
-                return "Y";
-            else
-                return "N";
         };
     }
 })();

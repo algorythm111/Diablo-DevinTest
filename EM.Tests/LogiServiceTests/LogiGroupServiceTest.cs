@@ -243,9 +243,9 @@ namespace EM.Tests.LogiSymphonyServiceTest
                 .Be(0);
         }
 
-        private static LogiGroupService CreateSubjectUnderTest(ILogiApiGroupService logiApiGroupService = null, ILogiGroupRepository logiGroupRepo = null)
+        private static LogiGroupService CreateSubjectUnderTest(ILogiApiGroupService logiApiGroupService = null, ILogiGroupRepository logiGroupRepo = null, ILogiReportService logiReportService = null)
         {
-            return new LogiGroupService(logiApiGroupService, logiGroupRepo);
+            return new LogiGroupService(logiApiGroupService, logiGroupRepo, logiReportService);
         }
     }
 }

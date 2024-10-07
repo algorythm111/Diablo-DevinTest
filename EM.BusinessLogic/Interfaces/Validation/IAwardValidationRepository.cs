@@ -14,6 +14,7 @@ namespace EM.BusinessLogic.Interfaces.Validation
         void LoadEquityHolder(int equityHolderId, int companyId, DateTime grantDate);
         bool IsEmployee();
         bool ValidateHireDate(DateTime grantDate);
+        bool ValidateTermTypeIds(int companyId, params int[] terminationTypeIds);
         bool ValidateTermDate(DateTime grantDate);
         bool Validate422dISO(int grantId);
         int ValidateNewVestingSchedule(int awardId, DateTime asOf);

@@ -14,13 +14,11 @@ namespace EM.Services.Controllers.LogiApiControllers
     public class LogiGroupController : BaseController
     {
         private readonly ILogiGroupService _logiGroupService;
-        private readonly ILogiReportService _logiReportService;
 
 
-        public LogiGroupController(ILogiGroupService logiGroupService, ILogiReportService logiReportService)
+        public LogiGroupController(ILogiGroupService logiGroupService)
         {
             _logiGroupService = logiGroupService;
-            _logiReportService = logiReportService;
         }
 
 
@@ -128,7 +126,7 @@ namespace EM.Services.Controllers.LogiApiControllers
         // POST: api/Logi/Report
         public async Task<HttpResponseMessage> AssignReportRolePrivileges()
         {
-            var result = await _logiReportService.AssignReportRolePrivileges();
+            var result = await _logiGroupService.AssignReportRolePrivileges();
             return Request.CreateResponse(result.StatusCode, result);
         }
     }

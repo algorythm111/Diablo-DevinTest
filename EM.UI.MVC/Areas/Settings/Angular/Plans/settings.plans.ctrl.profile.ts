@@ -196,7 +196,7 @@
         }
 
         isReserveShareCommentInvalid() {
-            return !this.$scope.profileForm.reserveShareComment.$valid;
+            return !this.$scope.profileForm?.reserveShareComment.$valid;
         }
 
         deleteReserveShareParameter(index) {

@@ -23,10 +23,22 @@ namespace EM.BusinessLogic.Interfaces.Logi
         Task<LogiAPIResponseDTO<string>> RemoveMemberFromGroups(string id, LogiModifyGroupOptionsDTO groupDetails);
 
         /// <summary>
+        /// Gets the groups that the account/group is a member of.
+        /// </summary>
+        /// <param name="memberOfOptionsDto"></param>
+        /// <returns>LogiMemberOfDataDto</returns>
+        Task<LogiAPIResponseDTO<List<LogiMemberOfDataDto>>> GetMemberOf(LogiMemberOfOptionsDto memberOfOptionsDto);
+
+        /// <summary>
         /// Sync EM Role(s) with Logi Group(s).
         /// </summary>
         /// <param name="userId"></param>
         /// <returns>ISaveResult</returns>
         Task<ISaveResult> SyncRoleToGroupAsync(int userId);
+        /// <summary>
+        /// Assign Role Privileges to MVP Report
+        /// </summary>
+        /// <returns>bool</returns>
+        Task<LogiAPIResponseDTO<bool>> AssignReportRolePrivileges();
     }
 }

@@ -28,23 +28,23 @@
 
                             <div class="row bottom-buffer">
                                 <div class="col-sm-2">
-                                    <label>{{config.terminationType}}</label>
+                                    <label>{{config.terminationReason}}</label>
                                 </div>
                                 <div class="col-sm-2">
                                     <div class="form form-group">
-                                        <select class="form-control input-sm" id="{{termConfig.awardType}}{{config.terminationType}}Action" 
+                                        <select class="form-control input-sm" id="{{termConfig.awardType}}{{config.terminationTypeId}}Action"
                                                 ng-model="config.terminationAction" ng-change="prorateContinueVestAlert(config.terminationAction)"
                                                 ng-options="option for option in ctrl.getTerminationActionOptions(termConfig)">
                                         </select>
                                     </div>
                                 </div>
-                                <div ng-if="['ISO', 'NQSO', 'CSAR', 'SSAR', 'PNQ'].indexOf(termConfig.awardType) > -1 && config.terminationAction !== 'Continue Vest'">
+                                <div ng-if="['ISO', 'NQSO', 'CSAR', 'SSAR', 'PNQ'].indexOf(termConfig.awardType) > -1 && config.terminationAction !== 'Continue Vest' && config.terminationTypeId <= 459">
                                     <div class="col-sm-1 no-padding-right">
-                                        <input type="number" class="form-control input-sm" id="{{termConfig.awardType}}{{config.terminationType}}PeriodNumber" ng-model="config.terminationExercisePeriodUnits"
-                                               name="{{termConfig.awardType}}{{config.terminationType}}PeriodNumber" min="0">
+                                        <input type="number" class="form-control input-sm" id="{{termConfig.awardType}}{{config.terminationTypeId}}PeriodNumber" ng-model="config.terminationExercisePeriodUnits"
+                                               name="{{termConfig.awardType}}{{config.terminationTypeId}}PeriodNumber" min="0">
                                     </div>
                                     <div class="col-sm-2">
-                                        <select class="form-control input-sm" id="{{termConfig.awardType}}{{config.terminationType}}PeriodType" 
+                                        <select class="form-control input-sm" id="{{termConfig.awardType}}{{config.terminationTypeId}}PeriodType"
                                                 ng-model="config.terminationExercisePeriod"
                                                 ng-options="option for option in ctrl.terminationExercisePeriodOptions">
                                         </select>
@@ -70,7 +70,7 @@
 
                             <div class="col-sm-3">
                                 <div class="input-group input-group-sm">
-                                    <div class="form form-group">
+                                    <div class="form form-group input-group">
                                         <span class="input-group-addon">add</span>
                                         <input type="number" class="form-control input-sm z-index-default" id="accelerateVestingCalendarYears" ng-model="ctrl.planService.planDetail.terminationAccelerationYears"
                                                ng-required="ctrl.planService.planDetail.terminationShouldAccelerateVesting" min="1" />
