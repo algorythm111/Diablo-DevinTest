@@ -1,9 +1,11 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Enums;
+using EM.BusinessLogic.Interfaces.Logi;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Reports;
 using EM.DTO;
+using EM.DTO.Logi;
 using EM.DTO.Reports;
 using EM.Entities.Results;
 using EM.Services.Attributes;
@@ -12,8 +14,10 @@ using EM.Utilities.Extensions;
 using NewRelic.Api.Agent;
 using System.Collections.Generic;
 using System.Configuration;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
 
@@ -28,14 +32,22 @@ namespace EM.Services.Controllers
         private static readonly Serilog.ILogger log = Serilog.Log.ForContext<LogiReportController>();
 
         private readonly ILogiReportRepository _logiReportRepository;
-        
+        private readonly ILogiReportService _logiReportService;
+        private readonly ILogiAccountService _logiAccountService;
+        private const string LOGI_BASE_URL = "LogiBaseUrl";
+        private const string LOGI_TOKEN_TIMEOUT = "LogiTokenTimeout";
+
         /// <summary>
-        /// ctor for DI
+        /// Constructor
         /// </summary>
         /// <param name="logiReportRepository"></param>
-        public LogiReportController(ILogiReportRepository logiReportRepository)
+        /// <param name="logiReportService"></param>
+        /// <param name="logiAccountService"></param>
+        public LogiReportController(ILogiReportRepository logiReportRepository, ILogiReportService logiReportService, ILogiAccountService logiAccountService)
         {
             _logiReportRepository = logiReportRepository;
+            _logiReportService = logiReportService;
+            _logiAccountService = logiAccountService;
         }
 
         /// <summary>
@@ -50,12 +62,38 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage GetInfoForLogiReport()
         {
-            LogiReportDTO response = new LogiReportDTO();
+            LogiReport response = new LogiReport();
             response.SessionId = SessionVars.SUID;
             response.CompanyId = SessionVars.CompanyID;
-            response.LogiBaseUrl = ConfigurationManager.AppSettings.Get("LogiBaseUrl");
-            response.LogiTokenTimeout = (!string.IsNullOrEmpty(ConfigurationManager.AppSettings.Get("LogiTokenTimeout")) ? 
-                      ConfigurationManager.AppSettings.Get("LogiTokenTimeout").ToInt() :
+            response.LogiBaseUrl = ConfigurationManager.AppSettings.Get(LOGI_BASE_URL);
+            response.LogiTokenTimeout = (!string.IsNullOrEmpty(ConfigurationManager.AppSettings.Get(LOGI_TOKEN_TIMEOUT)) ?
+                      ConfigurationManager.AppSettings.Get(LOGI_TOKEN_TIMEOUT).ToInt() :
+                      300) * 1000;
+            return Request.CreateResponse(response);
+        }
+
+        /// <summary>
+        /// Get details for Generate Logi report
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        [HttpGet]
+        [Route("infoForLogiReport/{logiReportId}")]
+        [ResponseType(typeof(string))]
+        [SkipURLCheck]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetInfoForLogiReport(string logiReportId)
+        {
+            LogiReport response = new LogiReport();
+            if (!string.IsNullOrEmpty(logiReportId))
+            {
+                response = _logiReportRepository.GetLogiReportDetails(logiReportId, SessionVars.CompanyID, SessionVars.RoleID, SessionVars.UserID);
+            }
+            response.SessionId = SessionVars.SUID;
+            response.CompanyId = SessionVars.CompanyID;
+            response.LogiBaseUrl = ConfigurationManager.AppSettings.Get(LOGI_BASE_URL);
+            response.LogiTokenTimeout = (!string.IsNullOrEmpty(ConfigurationManager.AppSettings.Get(LOGI_TOKEN_TIMEOUT)) ?
+                      ConfigurationManager.AppSettings.Get(LOGI_TOKEN_TIMEOUT).ToInt() :
                       300) * 1000;
             return Request.CreateResponse(response);
         }
@@ -70,10 +108,10 @@ namespace EM.Services.Controllers
         [Route("allLogiReports")]
         [ResponseType(typeof(MetaData<List<LogiReportDTO>>))]
         [Transaction(Web = true)]
-        [AllowAnonymous]
+        [SkipURLCheck]
         public HttpResponseMessage GetAllLogiReports()
         {
-            var reports = _logiReportRepository.GetAllLogiReports(SessionVars.CompanyID,SessionVars.RoleID,SessionVars.UserID);
+            var reports = _logiReportRepository.GetAllLogiReports(SessionVars.CompanyID, SessionVars.RoleID, SessionVars.UserID);
             var dtos = Mapper.Map<List<LogiReportDTO>>(reports);
             var response = Request.CreateResponseMessage(dtos);
             return response;
@@ -130,7 +168,7 @@ namespace EM.Services.Controllers
         [SkipURLCheck]
         public HttpResponseMessage DeleteLogiReport(string logiReportId)
         {
-            
+
             var result = _logiReportRepository.DeleteCustomReport(logiReportId);
             if (result.Successful) return Request.CreateResponse(result);
             return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
@@ -154,6 +192,29 @@ namespace EM.Services.Controllers
                 SessionVars.UserID, bo.ReportId, bo.IsFavorite);
             if (result.Successful) return Request.CreateResponse(result);
             return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Returns all reports from Logi Managed Dashboard by calling multiple Logi API's
+        /// </summary>
+        /// <returns>session id</returns>
+        /// <response code="200">OK</response>
+        /// <response code="400">Errors encountered when creating the account.</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("allReportsFromManaged")]
+        [ResponseType(typeof(string))]
+        [Transaction(Web = true)]
+        [SkipURLCheck]
+        public async Task<HttpResponseMessage> GetAllReportsFromManagedDashboard()
+        {
+            //Getting Default Project (EquityManagement) Id.
+            LogiProjectDataDto projectData = await _logiAccountService.GetDefaultProject();
+            var result = await _logiReportService.GetAllReportsFromManagedDashboard(new LogiProjectDTO(projectData.Id),
+                SessionVars.LogiSessionId, SessionVars.UserID, SessionVars.CompanyID, SessionVars.RoleID);
+
+            if (result != null && result.IsSuccess) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result?.Errors?.FirstOrDefault()?.ExceptionMessage));
         }
     }
 }

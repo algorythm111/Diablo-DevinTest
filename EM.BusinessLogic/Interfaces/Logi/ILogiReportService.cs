@@ -15,5 +15,11 @@ namespace EM.BusinessLogic.Interfaces.Logi
         /// </summary>
         /// <returns></returns>
         bool CheckReportRoleSyncToLogi();
+
+        /// <summary>
+        /// Returns all reports from Logi Managed Dashboard by calling multiple Logi API's
+        /// </summary>
+        /// <returns>bool</returns>
+        Task<LogiAPIResponseDTO<string>> GetAllReportsFromManagedDashboard(LogiProjectDTO data, string sessionId, int UserId, int CompanyId, int RoleId);
     }
 }

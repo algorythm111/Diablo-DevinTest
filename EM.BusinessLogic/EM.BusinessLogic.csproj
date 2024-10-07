@@ -332,6 +332,9 @@
     <Compile Include="Awards\CurrencyInput.cs" />
     <Compile Include="Awards\Validation\GrantPriceInputValidator.cs" />
     <Compile Include="Companies\Validation\CompanyRuleValidator.cs" />
+    <Compile Include="CustomImport\DemographicMappingField.cs" />
+    <Compile Include="CustomImport\MappingField.cs" />
+    <Compile Include="CustomImport\GetMappingFieldsResponse.cs" />
     <Compile Include="DomainServices\ErrorResultGeneric.cs" />
     <Compile Include="BackgroundJobs\ITaLetterBackgroundJobs.cs" />
     <Compile Include="BackgroundJobs\IDeltaFilesBackgroundJobs.cs" />
@@ -395,7 +398,9 @@
     <Compile Include="Companies\Enums\ExchangeRateBasis.cs" />
     <Compile Include="Companies\Validation\CurrencySettingsValidator.cs" />
     <Compile Include="Interfaces\Logi\IEMSAppGlobalCacheRepository.cs" />
+    <Compile Include="Interfaces\Logi\ILogiFileService.cs" />
     <Compile Include="Interfaces\Logi\ILogiReportService.cs" />
+    <Compile Include="Interfaces\Logi\ILogiProjectService.cs" />
     <Compile Include="Interfaces\Persistence\IFieldLevelRestrictionFilter.cs" />
     <Compile Include="Interfaces\Persistence\ILogiReportRepository.cs" />
     <Compile Include="Interfaces\Logi\ILogiGroupRepository.cs" />
@@ -460,6 +465,8 @@
     <Compile Include="Services\EquityHolderAttributeMappingService.cs" />
     <Compile Include="Services\EquityHolderAttributeService.cs" />
     <Compile Include="Services\Logi\LogiAccountService.cs" />
+    <Compile Include="Services\Logi\LogiFileService.cs" />
+    <Compile Include="Services\Logi\LogiProjectService.cs" />
     <Compile Include="Services\Logi\LogiReportService.cs" />
     <Compile Include="Services\Logi\LogiGroupService.cs" />
     <Compile Include="Services\GrantAttributeService.cs" />

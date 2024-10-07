@@ -18,6 +18,16 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<LogiReport> GetAllLogiReports(int companyId, int roleId, int userId);
 
         /// <summary>
+        /// This methods retuns information on the reports which exists in Logi Symphony and recorded in EM DB based on Logi Report Id.
+        /// </summary>
+        /// <param name="logiReportId"></param>
+        /// <param name="companyId"></param>
+        /// <param name="roleId"></param>
+        /// <param name="userId"></param>
+        /// <returns></returns>
+        LogiReport GetLogiReportDetails(string logiReportId, int companyId, int roleId, int userId);
+
+        /// <summary>
         ///  Get the list of Favorite Logi Reports.
         /// </summary>
         /// <param name="companyId"></param>
@@ -48,6 +58,13 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// </summary>
         /// <returns>IList<LogiRoleResultResult></returns>
         Task<IList<LogiRoleReportResult>> GetSystemGeneratedRoleReportsAsync();
+
+        /// <summary>
+        /// Creates or Updates Custom Reports entry in EM
+        /// </summary>
+        /// <param name="logiReport"></param>
+        /// <returns></returns>
+        ISaveResult CreateorUpdateCustomReports(List<LogiReport> logiReports);
 
         /// <summary>
         /// Creates or Updates Custom Report entry in EM
