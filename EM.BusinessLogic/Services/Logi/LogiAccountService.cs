@@ -252,7 +252,7 @@ namespace EM.BusinessLogic.Services.Logi
                     return false;
             }
             //Sync Report Role privileges
-            var allReportRolePrivilegesSync = await _groupService.AssignReportRolePrivileges();
+            var allReportRolePrivilegesSync = await _groupService.AssignReportRolePrivileges(account.UserId);
             if (!allReportRolePrivilegesSync.IsSuccess)
                 return false;
             var groupOptions = userGroups.Result.Where(x => x.MemberInfo.DisplayName.Contains(ROLE_GROUP_NAME_INITIAL))

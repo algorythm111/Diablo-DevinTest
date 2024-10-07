@@ -452,7 +452,7 @@ namespace EM.Entities.Repositories
                     REPORT = report
                 })
                 .Where(c => c.ROLE_REPORT.COMPANYID == 0 && c.ROLE_REPORT.USERID == 0
-                       && c.REPORT.ISYSTEMGENERATED == "Y")
+                       && c.REPORT.ISYSTEMGENERATED == YES)
                 .GroupBy(p => new { p.REPORT.LOGIREPORTID, p.REPORT.REPORTID }, p =>
                 new LogiRoleReportPrivilegeSyncResult { RoleId = p.ROLE_REPORT.ROLEID, IsLogiReportPrivilegeSync = p.ROLE_REPORT.REPORTPRIVILEGESYNCHEDTOLOGI == "N" ? false : true }, (report, rolePrivileges) =>
                 new LogiRoleReportResult { LogiReportId = report.LOGIREPORTID, ReportId = report.REPORTID, LogiRoleReportPrivileges = rolePrivileges.ToList() })
@@ -505,17 +505,18 @@ namespace EM.Entities.Repositories
             return result;
         }
         /// <inheritdoc cref="ILogiReportRepository.UpdateSyncReportPrivilegeflag"/>
-        public ISaveResult UpdateSyncReportPrivilegeflag(decimal reportId, List<decimal> roles)
+        public async Task<ISaveResult> UpdateSyncReportPrivilegeflag(decimal reportId, List<decimal> roles, decimal userId)
         {
             var result = new SaveResult();
             try
             {
-                var reportRoles = context.LOGI_EMS_REPORT_COMPANY.Where(x => x.COMPANYID == 0
-                && x.REPORTID == reportId && x.USERID == 0 && roles.Contains(x.ROLEID)).ToList();
-
+                var reportRoles = await context.LOGI_EMS_REPORT_COMPANY.Where(x => x.COMPANYID == 0
+                && x.REPORTID == reportId && x.USERID == 0 && roles.Contains(x.ROLEID)).ToListAsync();
                 foreach (var reportRole in reportRoles)
                 {
-                    reportRole.REPORTPRIVILEGESYNCHEDTOLOGI = "Y";
+                    reportRole.REPORTPRIVILEGESYNCHEDTOLOGI = YES;
+                    reportRole.LASTMODDATETIME = DateTime.Now;
+                    reportRole.LASTMODUSERID = userId;
                 }
 
                 result.RecordsChanged = context.SaveChanges();
@@ -527,11 +528,12 @@ namespace EM.Entities.Repositories
             }
             return result;
         }
-        /// <inheritdoc cref="ILogiReportRepository.CheckReportRoleSyncToLogi"/>
-        public bool CheckReportRoleSyncToLogi()
+        /// <inheritdoc cref="ILogiReportRepository.CheckSystemGeneratedReportRoleSyncToLogi"/>
+        public bool CheckSystemGeneratedReportRoleSyncToLogi()
         {
             var isReportRoleSyncNeeded = context.LOGI_EMS_REPORT_COMPANY
-                .Any(c => c.REPORTPRIVILEGESYNCHEDTOLOGI == "N");
+                .Any(c => c.REPORTPRIVILEGESYNCHEDTOLOGI == NO && c.COMPANYID == 0
+                 && c.USERID == 0);
             return isReportRoleSyncNeeded;
         }
     }

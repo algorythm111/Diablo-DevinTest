@@ -85,11 +85,11 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="reportId"></param>
         /// <param name="roles"></param>
         /// <returns></returns>
-        ISaveResult UpdateSyncReportPrivilegeflag(decimal reportId, List<decimal> roles);
+        Task<ISaveResult> UpdateSyncReportPrivilegeflag(decimal reportId, List<decimal> roles, decimal userId);
         /// <summary>
-        /// Check Report Role Sync to Logi Flag Exist
+        /// Check System generated Report Role Sync to Logi Flag Exist
         /// </summary>
         /// <returns></returns>
-        bool CheckReportRoleSyncToLogi();
+        bool CheckSystemGeneratedReportRoleSyncToLogi();
     }
 }

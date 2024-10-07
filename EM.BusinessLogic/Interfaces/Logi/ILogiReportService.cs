@@ -9,12 +9,12 @@ namespace EM.BusinessLogic.Interfaces.Logi
         /// Assign Role Privileges to MVP Report
         /// </summary>
         /// <returns>bool</returns>
-        Task<LogiAPIResponseDTO<bool>> AssignReportRolePrivileges();
+        Task<LogiAPIResponseDTO<bool>> AssignReportRolePrivileges(decimal userId);
         /// <summary>
-        /// Check Report Role Sync to logi
+        /// Check System Generated Report Role Sync to logi
         /// </summary>
         /// <returns></returns>
-        bool CheckReportRoleSyncToLogi();
+        bool CheckSystemGeneratedReportRoleSyncToLogi();
 
         /// <summary>
         /// Returns all reports from Logi Managed Dashboard by calling multiple Logi API's
