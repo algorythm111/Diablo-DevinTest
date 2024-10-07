@@ -256,10 +256,10 @@
                     ? grantAttribute.listOfValues
                     : [...grantAttribute.listOfValues, { id: 0, value: grantAttribute.value }];
             }
-            if (grantAttribute.listValue && grantAttribute.dataTypeId === this.grantAttributeDataType.Number && listOfValues) {
+            if (grantAttribute.listValue && grantAttribute.dataTypeId === this.grantAttributeDataType.Number) {
 
                 return listOfValues.sort((a, b) => parseFloat(a.value) - parseFloat(b.value))
-            }
+            }       
             return listOfValues;
         }
 
