@@ -1,10 +1,4 @@
 ﻿(() => {
-    interface IScope extends ng.IScope {
-        [key: string]: any;
-        dropHandler: (ev: DragEvent) => void,
-        dragOverHandler: (ev: MouseEvent) => void,
-    }
-
     class AdminTransactionsTaLetterSetupController implements ng.IController {
 
         public readonly templatesForm: IFormController;
@@ -13,13 +7,13 @@
                 displayName: 'Save',
                 action: () => this.save(),
                 safeForReadOnly: false,
-                disabled: () => !this.templates?.length || this.isLoading,
+                disabled: () => this.isLoading || !this.templates?.some(x => !+x.id || x.isDirty),
             },
             {
                 displayName: 'Save & Exit',
                 action: () => this.save(true),
                 safeForReadOnly: false,
-                disabled: () => !this.templates?.length || this.isLoading,
+                disabled: () => this.isLoading || !this.templates?.some(x => !+x.id || x.isDirty),
             },
             {
                 displayName: 'Exit Without Saving',
@@ -91,27 +85,29 @@
 
         static readonly $inject = [
             '$confirm',
-            '$window',
-            '$state',
+            '$q',
             '$scope',
+            '$state',
             '$uibModal',
+            '$window',
             'downloadFileSvc',
+            'gatewaySvc',
             'profileState',
             'taLetterService',
-            'gatewaySvc',
             'uiAlertsService',
         ];
 
         constructor(
             private readonly $confirm: IConfirmFactory,
-            private readonly $window: ng.IWindowService,
+            private readonly $q: ng.IQService,
+            private readonly $scope: ng.IScope,
             private readonly $state: ng.ui.IStateService,
-            private readonly $scope: IScope,
             private readonly $uibModal: ng.ui.bootstrap.IModalService,
+            private readonly $window: ng.IWindowService,
             private readonly downloadFileSvc: util.interfaces.IDownloadService,
+            private readonly gatewaySvc: GatewayService,
             private readonly profileState: ProfileState,
             private readonly taLetterService: TaLetterService,
-            private readonly gatewaySvc: GatewayService,
             private readonly uiAlertsService: uic.UiAlertsService,
         ) {
             this.$scope.$on('fileUploaded', this.fileUploaded);
@@ -124,7 +120,7 @@
 
             this.isLoading = true;
             this.uiAlertsService.clearAlerts();
-            Promise.all([
+            this.$q.all([
                 this.taLetterService.getTaLetters(),
                 this.profileState.getUserSession(),
                 this.taLetterService.hasTransactionImport(),
@@ -142,8 +138,6 @@
             }).catch(e => {
                 this.serverErrorHandler(e);
                 this.isLoading = true; // let it spin
-            }).finally(() => {
-                this.$scope.$apply();
             });
         }
 
@@ -315,7 +309,7 @@
         };
 
         private dropHandler = (ev: DragEvent) => {
-            if (!this.isLoading) this.fileUploaded(ev, ev.dataTransfer.files);
+            if (!this.isLoading && ev.dataTransfer.files?.length) this.fileUploaded(ev, ev.dataTransfer.files);
         };
 
         private openDocumentEditorWindow = (data?: string, documentName?: string, documentId?, errors?: string[]) => {
@@ -428,7 +422,7 @@
 
             this.isLoading = true;
             this.uiAlertsService.clearAndSaving();
-            Promise.all<ng.IHttpPromise<ISaveResult>>(promises.map(x => x?.catch(e => e)))
+            this.$q.all<ng.IHttpResponse<ISaveResult>>(promises.map(x => x?.catch(e => e)))
                 .then((results) => {
                     this.uiAlertsService.clearAlerts();
                     const fulfilled = results.filter(x => x?.data?.successful);
@@ -477,7 +471,6 @@
             this.isLoading = false;
             this.uiAlertsService.clearAlerts();
             this.uiAlertsService.createErrorAlert(e);
-            this.$scope.$apply();
         }
     }
 

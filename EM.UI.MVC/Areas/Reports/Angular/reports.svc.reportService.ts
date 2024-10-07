@@ -29,6 +29,8 @@
         var standardv1LaunchUrl = protocol + "://" + host + "/em/Reports/LauncherV1";
         var saveInteractivev1Url = protocol + "://" + host + "/em/api/Reports/interactivev1";
 
+        const LogiLogonSession = "LogiLogonSession";
+
         me.hideInteractive = profileStorage["hideInteractive"] === "Y";
         me.hideVersion1 = profileStorage["hideInteractiveV1"] === "Y";
 
@@ -48,8 +50,9 @@
         me.useLegacyReport = true;
         me.optionsLoaded = false;
         me.responseAsByteArray = false;
-        me.criteriaName = "",
+        me.criteriaName = "";
         me.reportCode = "";
+        me.allLogiReports = []
 
         // for form
         me.formFilterObj = initFormFilterObj();
@@ -191,12 +194,12 @@
                             $sessionStorage["equityHolderCode"] = null;
                             $sessionStorage["fromParticipantRecord"] = null;
                             $sessionStorage.$apply();
-                            if(reportTypeFilter.reportFilterItems.length == 0){
+                            if (reportTypeFilter.reportFilterItems.length == 0) {
                                 reportTypeFilter.reportFilterItems.push({ id: eqhid, value: eqhcode, isSelected: true });
                                 reportTypeFilter.selectedFilterItems.push({ id: eqhid, value: eqhcode, isSelected: true });
                             }
                         }
-                
+
                     }
                     if (results[1][0] == "D") {
                         uiAlertsService.clearAlerts();
@@ -716,7 +719,7 @@
             // }     
         };
 
-        me.createInteractivePopupWindow = function(data) {
+        me.createInteractivePopupWindow = function (data) {
             var windowWidth = screen.availWidth - 20;
             var windowHeight = screen.availHeight - 100;
             var windowOptions = "left=20,top=20,status=no,resizable=yes,scrollbars=yes,menubar=yes,toolbar=no,width=" + windowWidth + ",height=" + windowHeight;
@@ -1009,36 +1012,35 @@
             };
         }
 
-        me.getInfoForLogiReport = function () {
-            let getInfoForLogiReport = me.gateway.getInfoForLogiReport();
-            getInfoForLogiReport.then(
-                function (response) { }
+        me.getInfoForLogiReport = function (logiReportId: string = null) {
+            const getInfoForLogiReportPromise = me.gateway.getInfoForLogiReport(logiReportId);
+            getInfoForLogiReportPromise.then(
+                function () {}
             );
-            return getInfoForLogiReport;
+            return getInfoForLogiReportPromise;
         };
 
         me.getAllLogiReports = function () {
-            let getAllLogiReportPromise = me.gateway.getAllLogiReports();
+            const getAllLogiReportPromise = me.gateway.getAllLogiReports();
             getAllLogiReportPromise.then(
                 function (response) {
-                    console.log(response);
+                    me.allLogiReports = response.data;
                 }
             );
             return getAllLogiReportPromise;
         };
 
         me.getLogiDataDiscoveryToken = function () {
-            let getLogiDataDiscoveryTokenPromise = me.gateway.getLogiDataDiscoveryToken();
+            const getLogiDataDiscoveryTokenPromise = me.gateway.getLogiDataDiscoveryToken();
 
-            getLogiDataDiscoveryTokenPromise.then(
-                function (response) {
-                }
-            );
+            getLogiDataDiscoveryTokenPromise.then(function (response) {
+                //console.log(response);
+            });
             return getLogiDataDiscoveryTokenPromise;
         };
 
         me.getLogiReportCatSubCat = function () {
-            let getLogiReportCatSubCatPromise = me.gateway.getLogiReportCatSubCat();
+            const getLogiReportCatSubCatPromise = me.gateway.getLogiReportCatSubCat();
             getLogiReportCatSubCatPromise.then(function (response) {
                 //console.log(response);
             });
@@ -1046,28 +1048,37 @@
         };
 
         me.getLogiLogonSession = function () {
-            let getLogiLogonSessionPromise = me.gateway.getLogiLogonSession();
+            const getLogiLogonSessionPromise = me.gateway.getLogiLogonSession();
             getLogiLogonSessionPromise.then(function (response) {
-                //console.log(response);
-                $localStorage["LogiLogonSession"] = response.data;
+                //Connected with Principal engineer to confirm to use session storgae for storing Logi Logon Session Token.
+                //This token is a intermdeiatory token that is used by Logi to generate session so it has minimal security risk.
+                $sessionStorage[LogiLogonSession] = response.data;
             });
             return getLogiLogonSessionPromise;
         };
 
+        me.getAllReportsFromManaged = function () {
+            const getAllReportsFromManagedPromise = me.gateway.getAllReportsFromManaged();
+            getAllReportsFromManagedPromise.then(function (response) {
+            });
+            return getAllReportsFromManagedPromise;
+        };
+
         me.createOrUpdateLogiReport = function (logiReport: LogiReport) {
-            let createOrUpdateLogiReportPromise = me.gateway.createOrUpdateLogiReport(logiReport);
+            const createOrUpdateLogiReportPromise = me.gateway.createOrUpdateLogiReport(logiReport);
             createOrUpdateLogiReportPromise.then(function (response) {
-                //console.log(response);
             });
             return createOrUpdateLogiReportPromise;
         };
 
         me.deleteLogiReport = function (logiReportId) {
-            let deleteLogiReportPromise = me.gateway.deleteLogiReport(logiReportId);
+            const deleteLogiReportPromise = me.gateway.deleteLogiReport(logiReportId);
             deleteLogiReportPromise.then(function (response) {
-                //console.log(response);
             });
             return deleteLogiReportPromise;
+        };
+        me.isNullOrEmptyOrUndefined = function (value) {
+            return (!value || value.trim() == "");
         };
     }
 
