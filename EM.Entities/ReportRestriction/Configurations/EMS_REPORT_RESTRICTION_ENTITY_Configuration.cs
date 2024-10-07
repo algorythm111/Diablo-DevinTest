@@ -51,7 +51,8 @@ namespace EM.Entities.ReportRestriction.Configurations
 
             HasMany(e => e.EMS_REPORT_RESTRICTION_CATEGORY_VALUE)
                 .WithRequired(e => e.EMS_REPORT_RESTRICTION_ENTITY)
-                .HasForeignKey(e => e.RESTRICTIONID);
+                .HasForeignKey(e => e.RESTRICTIONID)
+                .WillCascadeOnDelete();
         }
     }
 }
