@@ -246,15 +246,20 @@
             this.createDefaultGrant();
             this.isInitialized.initialized = true;
             return null;
-        }
+        }       
 
         const getListOfValues = (grantAttribute) => {
+            let listOfValues = grantAttribute.listOfValues;
             if (grantAttribute.listValue && grantAttribute.value) {
-                return grantAttribute.listOfValues.find(item => item.value === grantAttribute.value)
+                listOfValues = grantAttribute.listOfValues.find(item => item.value === grantAttribute.value)
                     ? grantAttribute.listOfValues
-                    : [...grantAttribute.listOfValues, { id: 0, value: grantAttribute.value }]
+                    : [...grantAttribute.listOfValues, { id: 0, value: grantAttribute.value }];
             }
-            return grantAttribute.listOfValues
+            if (grantAttribute.listValue && grantAttribute.dataTypeId === this.grantAttributeDataType.Number && listOfValues) {
+
+                return listOfValues.sort((a, b) => parseFloat(a.value) - parseFloat(b.value))
+            }
+            return listOfValues;
         }
 
         this.$q.all(dataPromises).then((results: any) => {
