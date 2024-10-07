@@ -259,7 +259,11 @@
             if (grantAttribute.listValue && grantAttribute.dataTypeId === this.grantAttributeDataType.Number) {
 
                 return listOfValues.sort((a, b) => parseFloat(a.value) - parseFloat(b.value))
-            }       
+            }
+            if (grantAttribute.listValue && grantAttribute.dataTypeId === this.grantAttributeDataType.Text) {
+
+                return listOfValues.sort();
+            }   
             return listOfValues;
         }
 
