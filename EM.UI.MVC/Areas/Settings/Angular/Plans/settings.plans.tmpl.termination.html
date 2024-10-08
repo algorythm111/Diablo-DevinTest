@@ -38,10 +38,10 @@
                                         </select>
                                     </div>
                                 </div>
-                                <div ng-if="['ISO', 'NQSO', 'CSAR', 'SSAR', 'PNQ'].indexOf(termConfig.awardType) > -1 && config.terminationAction !== 'Continue Vest' && config.terminationTypeId <= 459">
-                                    <div class="col-sm-1 no-padding-right">
+                                <div ng-if="['ISO', 'NQSO', 'CSAR', 'SSAR', 'PNQ'].indexOf(termConfig.awardType) > -1 && config.terminationAction !== 'Continue Vest'">
+                                    <div class="col-sm-1 no-padding-right form form-group">
                                         <input type="number" class="form-control input-sm" id="{{termConfig.awardType}}{{config.terminationTypeId}}PeriodNumber" ng-model="config.terminationExercisePeriodUnits"
-                                               name="{{termConfig.awardType}}{{config.terminationTypeId}}PeriodNumber" min="0">
+                                               name="{{termConfig.awardType}}{{config.terminationTypeId}}PeriodNumber" min="0" ng-max="99999999" element-modifier="inputValModifier">
                                     </div>
                                     <div class="col-sm-2">
                                         <select class="form-control input-sm" id="{{termConfig.awardType}}{{config.terminationTypeId}}PeriodType"
@@ -73,7 +73,7 @@
                                     <div class="form form-group input-group">
                                         <span class="input-group-addon">add</span>
                                         <input type="number" class="form-control input-sm z-index-default" id="accelerateVestingCalendarYears" ng-model="ctrl.planService.planDetail.terminationAccelerationYears"
-                                               ng-required="ctrl.planService.planDetail.terminationShouldAccelerateVesting" min="1" />
+                                               ng-min="ctrl.planService.planDetail.terminationShouldAccelerateVesting ? 1 : 0" element-modifier="inputValModifier"/>
                                         <span class="input-group-addon">years</span>
                                     </div>
                                 </div>

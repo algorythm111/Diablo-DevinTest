@@ -91,7 +91,11 @@
 
         public loadDefaultGrantAction() {
 
-            this.grantService.grant.HasRules = this.grantService.grant.planId && this.grantService.awardOptions.basePlans.filter(plan => plan.id == this.grantService.grant.planId)[0].hasRules;
+            if (this.grantService.grant.planId) {
+                this.grantService.grant.HasRules =this.grantService.awardOptions.basePlans.filter(plan => plan.id == this.grantService.grant.planId)[0].hasRules;
+                if (!this.grantService.grant.HasRules && this.grantService.grant.taxationRetirementEligible)
+                    this.grantService.grant.taxationRetirementEligible = false;
+            }
             const index = this.grantService.awardOptions.grantTypes.findIndex(item => item === 'PIU');
             if (this.grantService.grant.planId && this.grantService.awardOptions.basePlans.filter(plan => plan.id == this.grantService.grant.planId)[0].enablePiu == 'N') {
                 if (index >= 0)
