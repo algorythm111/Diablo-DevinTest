@@ -181,7 +181,7 @@ namespace EM.Entities.Repositories
                         }
                         //Below logic is added to handle a scenario where LOGI_EMS_REPORT associated table doesn't have a record inserted. We can insert here.
                         //We saw a issue where LOGI_EMS_REPORT_CAT_SUBCAT_MAP data record was missing due to which issues was happening.
-                        if (existingReport.LOGI_EMS_REPORT_CAT_SUBCAT_MAP.Count == 0 && logiReport.CategoryId != 0 && logiReport.SubCategoryId != 0 && 
+                        if (existingReport.LOGI_EMS_REPORT_CAT_SUBCAT_MAP.Count == 0 && logiReport.CategoryId != 0 && logiReport.SubCategoryId != 0 &&
                             !logiReport.IsSystemGenerated)
                         {
                             existingReport.LOGI_EMS_REPORT_CAT_SUBCAT_MAP = new List<LOGI_EMS_REPORT_CAT_SUBCAT_MAP>()
@@ -506,10 +506,9 @@ namespace EM.Entities.Repositories
                     REPORT = report
                 })
                 .Where(c => c.ROLE_REPORT.COMPANYID == 0 && c.ROLE_REPORT.USERID == 0
-                       && c.REPORT.ISYSTEMGENERATED == YES)
-                .GroupBy(p => new { p.REPORT.LOGIREPORTID, p.REPORT.REPORTID }, p =>
-                new LogiRoleReportPrivilegeSyncResult { RoleId = p.ROLE_REPORT.ROLEID, IsLogiReportPrivilegeSync = p.ROLE_REPORT.REPORTPRIVILEGESYNCHEDTOLOGI == "N" ? false : true }, (report, rolePrivileges) =>
-                new LogiRoleReportResult { LogiReportId = report.LOGIREPORTID, ReportId = report.REPORTID, LogiRoleReportPrivileges = rolePrivileges.ToList() })
+                       && c.REPORT.ISYSTEMGENERATED == YES && c.ROLE_REPORT.REPORTPRIVILEGESYNCHEDTOLOGI == NO)
+                .GroupBy(p => new { p.REPORT.LOGIREPORTID, p.REPORT.REPORTID }, p => p.ROLE_REPORT.ROLEID, (report, rolePrivileges) =>
+                new LogiRoleReportResult { LogiReportId = report.LOGIREPORTID, ReportId = report.REPORTID, RoleIds = rolePrivileges.ToList() })
                 .ToListAsync();
 
             return roleReports;
