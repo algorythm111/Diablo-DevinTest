@@ -15,7 +15,7 @@ namespace EM.BusinessLogic.Interfaces.Logi
         /// Check System Generated Report Role Sync to logi
         /// </summary>
         /// <returns></returns>
-        bool CheckSystemGeneratedReportRoleSyncToLogi();
+        bool IsReportToRolePrivilegeAllocationSyncedToLogi();
 
         /// <summary>
         /// Returns all reports from Logi Managed Dashboard by calling multiple Logi API's

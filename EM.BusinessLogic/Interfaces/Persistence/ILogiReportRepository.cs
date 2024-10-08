@@ -91,6 +91,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// Check System generated Report Role Sync to Logi Flag Exist
         /// </summary>
         /// <returns></returns>
-        bool CheckSystemGeneratedReportRoleSyncToLogi();
+        bool IsReportToRolePrivilegeSyncToLogiNeeded();
     }
 }

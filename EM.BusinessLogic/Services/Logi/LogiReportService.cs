@@ -330,9 +330,9 @@ namespace EM.BusinessLogic.Services.Logi
         /// Check System Generated Report Role Sync Flag Exist
         /// </summary>
         /// <returns></returns>
-        public bool CheckSystemGeneratedReportRoleSyncToLogi()
+        public bool IsReportToRolePrivilegeAllocationSyncedToLogi()
         {
-            return _logiReportRepository.CheckSystemGeneratedReportRoleSyncToLogi();
+            return _logiReportRepository.IsReportToRolePrivilegeSyncToLogiNeeded();
         }
     }
 }

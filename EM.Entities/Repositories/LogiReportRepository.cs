@@ -61,6 +61,7 @@ namespace EM.Entities.Repositories
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<LogiReportRepository>();
         private const string ERROR_CREATEORUPDATECUSTOMREPORT = "Error adding {0} report to EM with Logi Report Id: {1}.";
         private const string ERROR_CREATEORUPDATECUSTOMREPORT_INVALIDDATA = "Unable to add the report to the EM system due to invalid data.";
+        private const string ERROR_SYNC_TO_LOGI = "Unable to update sync flag on report.";
         private const string YES = "Y";
         private const string NO = "N";
 
@@ -519,22 +520,21 @@ namespace EM.Entities.Repositories
                     reportRole.LASTMODUSERID = userId;
                 }
 
-                result.RecordsChanged = context.SaveChanges();
+                result.RecordsChanged = await context.SaveChangesAsync();
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "Failure updating sync flag on logi report company.");
-                result.AddError("Unable to update sync flag on logi report.");
+                Log.Error(ex, ERROR_SYNC_TO_LOGI);
+                result.AddError(ERROR_SYNC_TO_LOGI);
             }
             return result;
         }
-        /// <inheritdoc cref="ILogiReportRepository.CheckSystemGeneratedReportRoleSyncToLogi"/>
-        public bool CheckSystemGeneratedReportRoleSyncToLogi()
+        /// <inheritdoc cref="ILogiReportRepository.IsReportToRolePrivilegeSyncToLogiNeeded"/>
+        public bool IsReportToRolePrivilegeSyncToLogiNeeded()
         {
-            var isReportRoleSyncNeeded = context.LOGI_EMS_REPORT_COMPANY
+            return context.LOGI_EMS_REPORT_COMPANY
                 .Any(c => c.REPORTPRIVILEGESYNCHEDTOLOGI == NO && c.COMPANYID == 0
                  && c.USERID == 0);
-            return isReportRoleSyncNeeded;
         }
     }
 }

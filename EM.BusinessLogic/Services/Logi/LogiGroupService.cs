@@ -111,7 +111,7 @@ namespace EM.BusinessLogic.Services.Logi
         /// <returns></returns>
         public async Task<LogiAPIResponseDTO<bool>> AssignReportRolePrivileges(decimal userId)
         {
-            var isReportRoleSyncNeeded = _logiReportService.CheckSystemGeneratedReportRoleSyncToLogi();
+            var isReportRoleSyncNeeded = _logiReportService.IsReportToRolePrivilegeAllocationSyncedToLogi();
             var response = new LogiAPIResponseDTO<bool>() { IsSuccess = true, Result = true };
             if (isReportRoleSyncNeeded)
                 response = await _logiReportService.AssignReportRolePrivileges(userId);
