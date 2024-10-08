@@ -10,7 +10,6 @@ using EM.Utilities.Extensions;
 using LinqKit;
 using NewRelic.Api.Agent;
 using Oracle.ManagedDataAccess.Client;
-using Oracle.ManagedDataAccess.Types;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -36,7 +35,7 @@ namespace EM.Entities.Repositories
 
         public string GetRuleId(long RuleUid)
         {
-            return context.BS__EMS_COMPANY_RULE.FirstOrDefault(y => y.RULEUID == RuleUid).RULEID;
+            return context.BS__EMS_COMPANY_RULE.FirstOrDefault(y => y.RULEUID == RuleUid)?.RULEID;
         }
         public List<CompanyRuleDTO> GetRules(int companyID)
         {
@@ -326,7 +325,7 @@ namespace EM.Entities.Repositories
         public async Task<ISaveResult> UpdateRule(CompanyRuleDTO CompanyRuleDTO, int userId)
         {
             var result = new SaveResult();
-            if (CompanyRuleDTO != null && CompanyRuleDTO.RuleUID != null)
+            if (CompanyRuleDTO != null)
             {
                 List<PlanRuleDTO> impactedPlanRulesDTOS = new List<PlanRuleDTO>();
                 using (var trans = context.Database.BeginTransaction())
@@ -343,7 +342,7 @@ namespace EM.Entities.Repositories
                         }
 
                         MapRulesToEntity(CompanyRuleDTO, userId, CompanyRuleDTOdb);
-                        result.RecordsChanged = context.SaveChanges();
+                        result.RecordsChanged = await context.SaveChangesAsync();
 
                         //delete existing grant types and re-add
                         var typesmapped =
@@ -423,29 +422,7 @@ namespace EM.Entities.Repositories
                     {
                         var planRulesForPlan = planRules.Where(pr => pr.STOCKOPTIONPLANID == planId);
                         var planRulesForPlanToupdate = planRules.Where(pr => pr.STOCKOPTIONPLANID == planId && ruleUids.Contains(pr.RULEUID));
-
-                        if (planRulesForPlanToupdate.Any())
-                        {
-                            // Find the least priority number for the current plan and then ger ids greater or equal
-                            var leastPriorityNumber = planRulesForPlanToupdate.Min(x => x.PRIORITYOFRULE);
-                            var ruleuids = planRulesForPlan
-                                .Where(x => x.PRIORITYOFRULE >= leastPriorityNumber).Select(x => x.RULEUID).ToList();
-
-                            foreach (var ruleidinplan in ruleuids)
-                            {
-                                var p1 = new OracleParameter("ruleuid", OracleDbType.Decimal, ruleidinplan, ParameterDirection.Input);
-                                var p2 = new OracleParameter("companyId", companyId);
-                                var parameters = new object[] { p1, p2 };
-                                await context.Database.ExecuteSqlCommandAsync("UPDATE BS__EMS_OPTION_GRANT SET RETELIGIBILITYDATE = NULL, RULEUID = NULL WHERE RULEUID = :ruleuid and COMPANYID=:companyId", parameters);
-                                await context.Database.ExecuteSqlCommandAsync("UPDATE EMS_RS_AWARD SET RETELIGIBILITYDATE = NULL, RULEUID = NULL WHERE RULEUID = :ruleuid and COMPANYID=:companyId", parameters);
-                                await context.Database.ExecuteSqlCommandAsync("UPDATE EMS_RS_AWARD SET TAXATIONREDATE = NULL, TAXATIONRULEUID = NULL  WHERE TAXATIONRULEUID = :ruleuid and COMPANYID=:companyId", parameters);
-                            }
-
-                            if (ruleuids.Count > 0)
-                            {
-                                await InitiateRuleEngine((int)planId, companyId, userId);
-                            }
-                        }
+                        await PlanRulesUpdate(companyId, userId, planId, planRulesForPlan, planRulesForPlanToupdate);
                     }
 
                 }
@@ -458,6 +435,32 @@ namespace EM.Entities.Repositories
             }
 
             return result;
+        }
+
+        private async Task PlanRulesUpdate(int companyId, int userId, decimal planId, IEnumerable<BS__EMS_PLAN_COMPANY_RULE> planRulesForPlan, IEnumerable<BS__EMS_PLAN_COMPANY_RULE> planRulesForPlanToupdate)
+        {
+            if (planRulesForPlanToupdate.Any())
+            {
+                // Find the least priority number for the current plan and then ger ids greater or equal
+                var leastPriorityNumber = planRulesForPlanToupdate.Min(x => x.PRIORITYOFRULE);
+                var ruleuids = planRulesForPlan
+                    .Where(x => x.PRIORITYOFRULE >= leastPriorityNumber).Select(x => x.RULEUID).ToList();
+
+                foreach (var ruleidinplan in ruleuids)
+                {
+                    var p1 = new OracleParameter("ruleuid", OracleDbType.Decimal, ruleidinplan, ParameterDirection.Input);
+                    var p2 = new OracleParameter("companyId", companyId);
+                    var parameters = new object[] { p1, p2 };
+                    await context.Database.ExecuteSqlCommandAsync("UPDATE BS__EMS_OPTION_GRANT SET RETELIGIBILITYDATE = NULL, RULEUID = NULL WHERE RULEUID = :ruleuid and COMPANYID=:companyId", parameters);
+                    await context.Database.ExecuteSqlCommandAsync("UPDATE EMS_RS_AWARD SET RETELIGIBILITYDATE = NULL, RULEUID = NULL WHERE RULEUID = :ruleuid and COMPANYID=:companyId", parameters);
+                    await context.Database.ExecuteSqlCommandAsync("UPDATE EMS_RS_AWARD SET TAXATIONREDATE = NULL, TAXATIONRULEUID = NULL  WHERE TAXATIONRULEUID = :ruleuid and COMPANYID=:companyId", parameters);
+                }
+
+                if (ruleuids.Count > 0)
+                {
+                    await InitiateRuleEngine((int)planId, companyId, userId);
+                }
+            }
         }
 
         public List<CompanyRuleGrantTypeMappingDTO> GetGrantTypes()
@@ -696,28 +699,28 @@ namespace EM.Entities.Repositories
 
             return planRuleDTOs;
         }
-        public async Task<ISaveResult> AddRule(List<PlanRuleDTO> planRuleDTOs, int userId)
+        public async Task<ISaveResult> AddRule(List<PlanRuleDTO> newRules, int userId)
         {
             var result = new SaveResult();
             try
             {
-                foreach (var planRuleDTO in planRuleDTOs)
+                foreach (var newRule in newRules)
                 {
                     var planRuleDb = context.BS__EMS_PLAN_COMPANY_RULE
-                        .FirstOrDefault(x => x.RULEUID == planRuleDTO.RuleUId && x.STOCKOPTIONPLANID == planRuleDTO.StockOptionPlanId);
+                        .FirstOrDefault(x => x.RULEUID == newRule.RuleUId && x.STOCKOPTIONPLANID == newRule.StockOptionPlanId);
 
                     if (planRuleDb != null)
                     {
-                        planRuleDb.PRIORITYOFRULE = planRuleDTO.Priority;
+                        planRuleDb.PRIORITYOFRULE = newRule.Priority;
                         planRuleDb.LASTMODUSERID = userId;
                     }
                     else
                     {
                         planRuleDb = new BS__EMS_PLAN_COMPANY_RULE
                         {
-                            RULEUID = planRuleDTO.RuleUId,
-                            STOCKOPTIONPLANID = planRuleDTO.StockOptionPlanId,
-                            PRIORITYOFRULE = planRuleDTO.Priority,
+                            RULEUID = newRule.RuleUId,
+                            STOCKOPTIONPLANID = newRule.StockOptionPlanId,
+                            PRIORITYOFRULE = newRule.Priority,
                             CREATEDBYUSERID = userId,
                             LASTMODUSERID = userId
                         };
@@ -725,7 +728,7 @@ namespace EM.Entities.Repositories
                     }
                 }
 
-                context.SaveChanges();
+                await context.SaveChangesAsync();
             }
             catch (Exception ex)
             {
@@ -745,7 +748,7 @@ namespace EM.Entities.Repositories
                     List<PlanRuleDTO> getRulesIds;
                     if (isUpdate)
                     {
-                        var leastPriorityNumber = planDtos.OrderBy(x => x.Priority).FirstOrDefault().Priority;
+                        var leastPriorityNumber = planDtos.OrderBy(x => x.Priority).FirstOrDefault()?.Priority;
                         getRulesIds = planDtos.Where(x => x.Priority >= leastPriorityNumber).ToList();
                     }
                     else
@@ -755,32 +758,7 @@ namespace EM.Entities.Repositories
 
                     var rulesToUpdate = new List<BS__EMS_PLAN_COMPANY_RULE>();
                     var rulesToRemove = new List<BS__EMS_PLAN_COMPANY_RULE>();
-
-                    foreach (var ruleDto in getRulesIds)
-                    {
-                        var rule = context.BS__EMS_PLAN_COMPANY_RULE
-                            .FirstOrDefault(x => x.RULEUID == ruleDto.RuleUId && x.STOCKOPTIONPLANID == ruleDto.StockOptionPlanId);
-
-                        if (rule != null)
-                        {
-                            if (isUpdate)
-                            {
-                                rule.PRIORITYOFRULE = ruleDto.Priority;
-                                rule.LASTMODUSERID = userId;
-                                context.Entry(rule).State = EntityState.Modified;
-                                rulesToUpdate.Add(rule);
-                            }
-                            else
-                            {
-                                context.Entry(rule).State = EntityState.Deleted;
-                                rulesToRemove.Add(rule);
-                            }
-                        }
-                        else
-                        {
-                            result.Errors.Add($"Rule with RuleUID {ruleDto.RuleUId} and StockOptionPlanId {ruleDto.StockOptionPlanId} not found.");
-                        }
-                    }
+                    UpdateGrantRulePrivate(userId, isUpdate, result, getRulesIds, rulesToUpdate, rulesToRemove);
 
                     await context.SaveChangesAsync();
 
@@ -798,6 +776,35 @@ namespace EM.Entities.Repositories
             }
 
             return result;
+        }
+
+        private void UpdateGrantRulePrivate(int userId, bool isUpdate, SaveResult result, List<PlanRuleDTO> getRulesIds, List<BS__EMS_PLAN_COMPANY_RULE> rulesToUpdate, List<BS__EMS_PLAN_COMPANY_RULE> rulesToRemove)
+        {
+            foreach (var ruleDto in getRulesIds)
+            {
+                var rule = context.BS__EMS_PLAN_COMPANY_RULE
+                    .FirstOrDefault(x => x.RULEUID == ruleDto.RuleUId && x.STOCKOPTIONPLANID == ruleDto.StockOptionPlanId);
+
+                if (rule != null)
+                {
+                    if (isUpdate)
+                    {
+                        rule.PRIORITYOFRULE = ruleDto.Priority;
+                        rule.LASTMODUSERID = userId;
+                        context.Entry(rule).State = EntityState.Modified;
+                        rulesToUpdate.Add(rule);
+                    }
+                    else
+                    {
+                        context.Entry(rule).State = EntityState.Deleted;
+                        rulesToRemove.Add(rule);
+                    }
+                }
+                else
+                {
+                    result.Errors.Add($"Rule with RuleUID {ruleDto.RuleUId} and StockOptionPlanId {ruleDto.StockOptionPlanId} not found.");
+                }
+            }
         }
 
         public async Task ReCalculateAll(int companyId, int stockOptionPlanId)
@@ -1095,7 +1102,7 @@ namespace EM.Entities.Repositories
                     if (updateRules.Any())
                     {
                         var updateResult = await UpdateGrantRule(updateRules, companyId, userId, true);
-                        isSuccess = isSuccess && updateResult.Errors.Count == 0;
+                        isSuccess = updateResult.Errors.Count == 0;
                         if (updateResult.Errors.Count > 0) errors.Append(updateResult.Errors);
                     }
 
