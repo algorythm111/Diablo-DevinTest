@@ -56,17 +56,5 @@ namespace EM.Entities.Repositories.Validation
                                         .Max(x => x);
             return _maxGrantNumber??0;
         }
-
-        [Transaction]
-        public bool ValidateTermTypeIds(int companyId, params int[] terminationTypeIds)
-        {
-            var validIds = context.BS__LOOKUP_VALUES
-                .Where(x => x.LOOKUPCATEGORYID == (int)LookupCategory.TerminationReason
-                        && (x.COMPANYID == null || x.COMPANYID == companyId))
-                .Select(x => (int)x.LOOKUPID)
-                .ToList();
-
-            return !terminationTypeIds.Except(validIds).Any();
-        }
     }
 }

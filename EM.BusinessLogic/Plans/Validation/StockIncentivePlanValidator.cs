@@ -46,9 +46,7 @@ namespace EM.BusinessLogic.Plans.Validation
             RuleForEach(x => x.TaxPaymentConfigurations).SetValidator(new TaxPaymentConfigurationValidator());
             RuleForEach(x => x.DividendEquivalentConfigurations).SetValidator(new DividendEquivalentConfigurationValidator());
             RuleForEach(x => x.TerminationConfigurations).SetValidator(new AwardTerminationConfigurationValidator());
-            RuleFor(x => x.TerminationConfigurations)
-                .NotNull()
-                .Must((p, x) => repo.ValidateTermTypeIds(p.CompanyId, x.SelectMany(c => c.TerminationConfigurations.Select(t => t.TerminationTypeId)).ToArray())).WithMessage("Invalid TerminationTypeId.")
+            RuleFor(x => x.TerminationConfigurations).NotNull()
                 .Must(x => !x.GroupBy(c => c.AwardType).Any(g => g.Count() > 1)).WithMessage("Duplicate AwardType in AwardTerminationConfiguration.");
             RuleForEach(x => x.ExercisePaymentShareElections).SetValidator(new ExercisePaymentShareElectionConfigurationValidator());
 

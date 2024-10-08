@@ -4307,8 +4307,9 @@ namespace EM.Entities.Repositories
                 }
 
                 // update termination configs
-                UpdateTerminationActions(entity, model.PlanProvisionOverride.TerminationOverrides);
-                UpdateTerminationExerciseExpiration(entity, model.PlanProvisionOverride.TerminationOverrides);
+                var termConfigs = FilterTerminationConfigs(companyId, model.PlanProvisionOverride.TerminationOverrides);
+                UpdateTerminationActions(entity, termConfigs);
+                UpdateTerminationExerciseExpiration(entity, termConfigs);
 
                 entity.ALLOWEARLYEXERCISE = model.PlanProvisionOverride.AllowEarlyExercise ? "Y" : "N";
                 entity.REQUIREEXERCISEAPPROVAL = model.PlanProvisionOverride.RequireExerciseApproval ? "Y" : "N";
@@ -4685,8 +4686,10 @@ namespace EM.Entities.Repositories
                 }
                 else
                 {
-                    entity =
-                        context.EMS_RS_AWARDS.FirstOrDefault(x => x.RSAWARDID == model.Id && x.COMPANYID == companyId);
+                    entity = context.EMS_RS_AWARDS
+                        .Include(x => x.EMS_RS_AWARD_TERM_ACTION)
+                        .FirstOrDefault(x => x.RSAWARDID == model.Id && x.COMPANYID == companyId);
+
                     if (entity == null)
                     {
                         result.Errors.Add("Cannot locate award");
@@ -4854,6 +4857,9 @@ namespace EM.Entities.Repositories
                     entity.DIVEQUIV = "N"; // default to N/A
                 }
 
+                // update termination configs. 
+                var termConfigs = FilterTerminationConfigs(companyId, model.PlanProvisionOverride.TerminationOverrides);
+                UpdateTerminationActions(entity, termConfigs);
 
                 // persist what we have so far to get an id
                 result.RecordsChanged += context.SaveChanges();
@@ -5084,19 +5090,7 @@ namespace EM.Entities.Repositories
                         }
                     }
                 }
-                // update termination configs. 
-                var torched = context.EMS_RS_AWARD_TERM_ACTIONS.Where(x => x.RSAWARDID == model.Id);
-                context.EMS_RS_AWARD_TERM_ACTIONS.RemoveRange(torched);
-                foreach (var termConfig in model.PlanProvisionOverride.TerminationOverrides)
-                {
-                    var termEntity = new EMS_RS_AWARD_TERM_ACTION
-                    {
-                        RSAWARDID = model.Id,
-                        TERMINATIONTYPELOOKUPID = termConfig.TerminationTypeId,
-                        TERMINATIONACTION = planTranslator.TranslateTerminationAction(termConfig.TerminationAction)
-                    };
-                    context.EMS_RS_AWARD_TERM_ACTIONS.Add(termEntity);
-                }
+
                 if (!createNew)
                 {
                     result = (SaveResult)_grantAttributeMappingRepository.UpdateAwardAttributeMapping(model, userId, companyId);
@@ -8185,6 +8179,30 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
+        private void UpdateTerminationActions(EMS_RS_AWARD entity, List<TerminationConfiguration> termConfigs)
+        {
+            var planTranslator = new PlanEnumTranslator();
+
+            foreach (var termConfig in termConfigs)
+            {
+                var termActionEntity = entity.EMS_RS_AWARD_TERM_ACTION
+                    .FirstOrDefault(x => x.TERMINATIONTYPELOOKUPID == termConfig.TerminationTypeId);
+
+                if (termActionEntity == null)
+                {
+                    termActionEntity = new EMS_RS_AWARD_TERM_ACTION
+                    {
+                        RSAWARDID = entity.RSAWARDID,
+                        TERMINATIONTYPELOOKUPID = termConfig.TerminationTypeId,
+                    };
+                    context.EMS_RS_AWARD_TERM_ACTIONS.Add(termActionEntity);
+                }
+
+                termActionEntity.TERMINATIONACTION = planTranslator.TranslateTerminationAction(termConfig.TerminationAction);
+            }
+        }
+
+        [Trace]
         private void UpdateTerminationActions(BS__EMS_OPTION_GRANT entity, List<TerminationConfiguration> termConfigs)
         {
             var planTranslator = new PlanEnumTranslator();
@@ -8206,6 +8224,17 @@ namespace EM.Entities.Repositories
 
                 termActionEntity.TERMINATIONACTION = planTranslator.TranslateTerminationAction(termConfig.TerminationAction);
             }
+        }
+
+        [Trace]
+        private List<TerminationConfiguration> FilterTerminationConfigs(int companyId, List<TerminationConfiguration> termConfigs)
+        {
+            var validTermTypeIds = context.BS__LOOKUP_VALUES
+                .Where(x => (x.COMPANYID == null || x.COMPANYID == companyId) && x.LOOKUPCATEGORYID == (int)LookupCategory.TerminationReason)
+                .Select(x => x.LOOKUPID)
+                .ToList();
+
+            return termConfigs.Where(x => validTermTypeIds.Contains(x.TerminationTypeId)).ToList();
         }
 
         [Trace]

@@ -11,7 +11,6 @@ $(document).ready(function () {
             }
             var handleProviderChange = function (providerId) {
                 if (providerId == dundas.constants.STANDARD_EXCEL_EXPORT_PROVIDER_ID) {
-
                     var element = $('#parameterValuesLocationSetting')[0]; // Get the DOM element
                     element.style.display = 'block';
                     $('#' + dundas.constants.EXCEL_INCLUDE_PARAMETERS_ID.toUpperCase()).prop("checked", true);
@@ -22,17 +21,56 @@ $(document).ready(function () {
             $(viewService).bind(viewService.constants.DialogShownEventName, function () {
                 // Bind to export dialog opening
                 if (this.currentDialogShown.contents[0].id == dundas.controls.ExportDialogConstants.dialogId) {
-                    //Note the Key value hard coded here will be modified to a generic field and not hard coded based on LOGIDEVNG in next migration.
-                    var showReportParameters = dundas.context.currentSession.customAttributes.find(({ key }) => key === "b41a3ee0-d7bf-4729-a225-8783bcf4ed04").value._singleValue == '1';
-                    var providerSelect = $(this.currentDialogShown.contents).find(dundas.controls.ExportDialogConstants.providerListId);
-                    $(this.currentDialogShown).bind(dundas.controls.ExportDialogConstants.providerReadyEventName, function () {
-                        if (showReportParameters) {
-                            console.log(showReportParameters);
-                            handleProviderChange(providerSelect.val());
-                        }
-                    });
+                    //Note the Key value hard coded here remain as is for now since Dundas team confirmed this id value will not change with migration.
+                    //We need to find a way to avoid this hard coding of guid for later.
+                    if (dundas.context.currentSession.customAttributes.find(({ key }) => key === "b41a3ee0-d7bf-4729-a225-8783bcf4ed04") != undefined) {
+                        var showReportParameters = dundas.context.currentSession.customAttributes.find(({ key }) => key === "b41a3ee0-d7bf-4729-a225-8783bcf4ed04").value._singleValue == '1';
+                        var providerSelect = $(this.currentDialogShown.contents).find(dundas.controls.ExportDialogConstants.providerListId);
+                        $(this.currentDialogShown).bind(dundas.controls.ExportDialogConstants.providerReadyEventName, function () {
+                            if (showReportParameters) {
+                                console.log(showReportParameters);
+                                handleProviderChange(providerSelect.val());
+                            }
+                        });
+                    }
                 }
             });
+
+            //Diego's code changes to hide check-in button on My Project of power user.
+            try {
+                var parentProjectID = window.dundas.context.baseViewService.currentView.control.projectId;
+            } catch (error) {
+                console.error("Error accessing baseViewService or currentView:", error);
+            }
+            try {
+                var fileSystemService = window.dundas.context.getService("FileSystemService");
+                fileSystemService = new dundas.filesystem.FileSystemService();
+            } catch (error) {
+                console.error("Error accessing FileSystemService:", error);
+            }
+            try {
+                var projectId = parentProjectID;
+
+                fileSystemService.getEntryById(projectId)
+                    .then(function (entry) {
+                        try {
+                            if (entry.friendlyName == "My Project") {
+                                const toolbar = dundas.context.getService("ViewService").toolbar;
+                                const checkinItem = toolbar.toolbarItems.find(toolbarItem => toolbarItem.command.caption == "Check In");
+                                toolbar.removeToolbarItem(checkinItem);
+                                toolbar.resetPosition();
+                            }
+                        } catch (error) {
+                            console.error("Error modifying toolbar:", error);
+                        }
+                    })
+                    .catch(function (error) {
+                        console.error("Error fetching entry by ID:", error);
+                    });
+            } catch (error) {
+                console.error("General error in FileSystemService or project handling:", error);
+            }
+
         });
     });
 });
