@@ -1095,10 +1095,10 @@
                                            element-modifier="inputValModifier" />
 
                                     <input type="text" ng-if="grantAttribute.dataTypeId == ctrl.grantService.grantAttributeDataType.Text && !grantAttribute.listValue" input-id="grantAttributeValue" input-name="grantAttributeValue" uib-typeahead="group for group in ctrl.grantTypeAheadTextDataSource(ctrl.grantService.grantAttributes[$index].name) | filter:$viewValue | limitTo:10" class="form-control input-sm" ng-maxlength="ctrl.grantAttributeValueMaxLength"
-                                           ng-KeyPress="ctrl.limitTo($event)" ng-change="ctrl.setDirty(ctrl.grantService.grantAttributes[$index])" ng-model="ctrl.grantService.grantAttributes[$index].value" element-modifier="inputValModifier" />
-                
+                                           ng-KeyPress="ctrl.limitTo($event)" ng-change="ctrl.setDirty(ctrl.grantService.grantAttributes[$index])" ng-model="ctrl.grantService.grantAttributes[$index].value" element-modifier="inputValModifier" />                                   
+
                                     <select name="grantAttributeValue" ng-if="grantAttribute.dataTypeId != ctrl.grantService.grantAttributeDataType.Date && grantAttribute.listValue" ng-model="ctrl.grantService.grantAttributes[$index].value" class="form-control input-sm" element-modifier="inputValModifier"
-                                            ng-options="item.value as item.value for item in grantAttribute.listOfValues | orderBy: 'value'" id="grantAttributeValue" ng-change="ctrl.setDirty(ctrl.grantService.grantAttributes[$index])">
+                                            ng-options="item.value as item.value for item in grantAttribute.listOfValues" id="grantAttributeValue" ng-change="ctrl.setDirty(ctrl.grantService.grantAttributes[$index])">
                                         <option></option>
                                     </select>
                                 </div>

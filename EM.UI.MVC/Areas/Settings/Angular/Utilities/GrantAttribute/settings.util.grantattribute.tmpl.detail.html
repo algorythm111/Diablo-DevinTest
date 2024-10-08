@@ -68,13 +68,13 @@
                 <div class="col-sm-4" ng-if="ctrl.grantAttribute.dataTypeId == ctrl.grantAttributeDataTypeEnum.Text">
                     <div class="form form-group">
                         <label for="taxyear">VALUE</label>
-                        <input type="text" id="value" name="value" class="input-sm form-control" maxlength="100" ng-model="ctrl.value" element-modifier="inputValModifier" />
+                        <input type="text" id="value" name="value" class="input-sm form-control" maxlength="100" ng-model="ctrl.value" element-modifier="inputValModifier" autocomplete="off"/>
                     </div>
                 </div>
                 <div class="col-sm-4" ng-if="ctrl.grantAttribute.dataTypeId == ctrl.grantAttributeDataTypeEnum.Number">
                     <div class="form form-group">
                         <label for="taxyear">VALUE</label>
-                        <input type="text" id="value" name="value" class="input-sm form-control" maxlength="100" ng-model="ctrl.value" element-modifier="inputValModifier" format-numbers />
+                        <input type="text" ng-pattern="/^-?\d+(\.\d+)?$/" pattern-err-type="numericOnly" maxlength="100" id="value" name="value" class="input-sm form-control" ng-model="ctrl.value" element-modifier="inputValModifier" autocomplete="off"/>
                     </div>
                 </div>
                 <div class="col-sm-6 margin-top1" ng-if="ctrl.isBtnAddVisible">
