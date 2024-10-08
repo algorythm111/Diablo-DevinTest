@@ -84,6 +84,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// </summary>
         /// <param name="reportId"></param>
         /// <param name="roles"></param>
+        /// <param name="userId"></param>
         /// <returns></returns>
         Task<ISaveResult> UpdateSyncReportPrivilegeflag(decimal reportId, List<decimal> roles, decimal userId);
         /// <summary>
