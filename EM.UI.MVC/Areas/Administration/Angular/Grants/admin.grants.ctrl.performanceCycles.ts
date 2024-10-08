@@ -169,13 +169,16 @@
                 if (!this.grantService.grant.planId) {
                     return true;
                 }
-                var cycleEndDate = new Date(segment.cycleBeginDate);
-                for (var i = 0; i < cycle.performanceCycleSegments.length; i++) {
-                    cycleEndDate = this.getCycleEndDate(cycleEndDate, cycle.performanceCycleSegments[i].unit, cycle.performanceCycleSegments[i].time);
-                }
-                return ((cycleEndDate.getTime() - segment.vestDate.getTime()) <= 0) && (Object.keys(cycle.stockOptionPlans).indexOf(this.grantService.grant.planId.toString()) > -1);
-            }
+                if (cycle.applyToHybridModel) {
+                    var cycleEndDate = new Date(segment.cycleBeginDate);
+                    for (var i = 0; i < cycle.performanceCycleSegments.length; i++) {
+                        cycleEndDate = this.getCycleEndDate(cycleEndDate, cycle.performanceCycleSegments[i].unit, cycle.performanceCycleSegments[i].time);
+                    }
+                    return ((cycleEndDate.getTime() - segment.vestDate.getTime()) <= 0) && (Object.keys(cycle.stockOptionPlans).indexOf(this.grantService.grant.planId.toString()) > -1);
 
+                }
+                return false;
+            }
         }
 
         public onPerformanceScheduleChange(segment: any) {

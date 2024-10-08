@@ -18,6 +18,8 @@ namespace EM.BusinessLogic.Awards.Validation
             RuleFor(x => x).Must(x => repo.IsDuplicateScheduleName(x.CycleScheduleName, companyId)).When(x => x.Id == 0).WithMessage("Duplicate Schedule Name");
 
             RuleFor(x => x.PerformanceCycleSegments.Sum(y => y.PercentSharesGranted) == 100);
+            RuleFor(x => x.PerformanceCycleSegments).Must(x=>x.Count == 1).When(x => x.ApplyToHybridModel);
+            RuleFor(x => x).Must(x=>x.ApplyToHybridModel).When(x => x.IsHybridModel);
             RuleForEach(x => x.PerformanceCycleSegments).SetValidator(new PerformanceCycleSegmentValidator());
 
         }

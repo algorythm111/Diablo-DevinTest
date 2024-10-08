@@ -50,6 +50,9 @@ namespace EM.Entities.Accounting
         [StringLength(1)]
         public string HYBRIDMODEL { get; set; }
 
+        [StringLength(1)]
+        public string APPLYTOHYBRIDMODEL { get; set; }
+
         public decimal? VESTINGTEMPLATEID { get; set; }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }

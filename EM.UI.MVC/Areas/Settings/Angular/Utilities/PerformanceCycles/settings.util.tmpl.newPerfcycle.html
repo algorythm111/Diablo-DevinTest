@@ -54,53 +54,53 @@
 
                                 <!-- Performance Model -->
                                 <div class="col-sm-4">
-                                    <div class="form form-group"  ng-if="!ctrl.applyToHybrid">
+                                    <div class="form form-group" ng-if="!ctrl.applyToHybridModel">
                                         <label class="control-label" for="performanceModel">PERFORMANCE MODEL</label>
                                         <input type="text" id="performanceModel" name="performanceModel" class="form-control input-sm" value="Banking without Carry-Forward" readonly required element-modifier="inputValModifier" />
                                     </div>
                                 </div>
                             </div>
                             <div class="row" ng-form="parameterForm">
-                                    <!-- Set Cycle Measurement Start Date to the Grant Date -->
-                                    <div class="col-sm-4">
-                                        <div class="form form-group">
-                                            <label></label>
-                                            <div class="radio radio-primary">
-                                                <input type="radio" id="cycleMeasurement" name="cycleMeasurement" ng-model="ctrl.newCycle.useGrantDateForCycleStartFlag" value="Y" ng-change="ctrl.resetStartDate()" />
-                                                <label class="control-label" for="cycleMeasurement">Set Cycle Measurement Start Date to the Grant Date</label>
-                                            </div>
+                                <!-- Set Cycle Measurement Start Date to the Grant Date -->
+                                <div class="col-sm-4">
+                                    <div class="form form-group">
+                                        <label></label>
+                                        <div class="radio radio-primary">
+                                            <input type="radio" id="cycleMeasurement" name="cycleMeasurement" ng-model="ctrl.newCycle.useGrantDateForCycleStartFlag" value="Y" ng-change="ctrl.resetStartDate()" />
+                                            <label class="control-label" for="cycleMeasurement">Set Cycle Measurement Start Date to the Grant Date</label>
                                         </div>
                                     </div>
+                                </div>
 
-                                    <!-- Performance Cycle Start Date radio -->
-                                    <div class="col-sm-4">
-                                        <div class="form form-group">
-                                            <label></label>
-                                            <div class="radio radio-primary">
-                                                <input type="radio" id="perfcycleStartDate" name="perfcycleStartDate" ng-model="ctrl.newCycle.useGrantDateForCycleStartFlag" value="N" />
-                                                <label class="control-label" for="perfcycleStartDate">Performance Cycle Start Date</label>
-                                            </div>
+                                <!-- Performance Cycle Start Date radio -->
+                                <div class="col-sm-4">
+                                    <div class="form form-group">
+                                        <label></label>
+                                        <div class="radio radio-primary">
+                                            <input type="radio" id="perfcycleStartDate" name="perfcycleStartDate" ng-model="ctrl.newCycle.useGrantDateForCycleStartFlag" value="N" />
+                                            <label class="control-label" for="perfcycleStartDate">Performance Cycle Start Date</label>
                                         </div>
                                     </div>
+                                </div>
 
-                                    <!-- Performance Cycle Start Date input -->
-                                    <div class="col-sm-4">
-                                        <div class="form form-group">
-                                            <label class="control-label" for="perfcycleStartDateInput"></label>
-                                            <date-picker-input input-id="perfcycleStartDateInput" input-name="perfcycleStartDateInput" date-model="ctrl.newCycle.cycleStartDate" is-disabled="ctrl.newCycle.useGrantDateForCycleStartFlag != 'N'" is-required="ctrl.newCycle.useGrantDateForCycleStartFlag == 'N'" />
-                                        </div>
+                                <!-- Performance Cycle Start Date input -->
+                                <div class="col-sm-4">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="perfcycleStartDateInput"></label>
+                                        <date-picker-input input-id="perfcycleStartDateInput" input-name="perfcycleStartDateInput" date-model="ctrl.newCycle.cycleStartDate" is-disabled="ctrl.newCycle.useGrantDateForCycleStartFlag != 'N'" is-required="ctrl.newCycle.useGrantDateForCycleStartFlag == 'N'" />
                                     </div>
+                                </div>
 
-
-                                    <div class="col-sm-4">
-                                        <div class="checkbox checkbox-primary">
-                                            <input type="checkbox" id="applyToHybrid"
-                                                   class="form-control" ng-model="ctrl.applyToHybrid" element-modifier="inputValModifier" />
-                                            <label for="applyToHybrid" class="form-label">Apply to Hybrid model</label>
-                                        </div>
+                                <!-- Performance Cycle Apply to Hybrid Model -->
+                                <div class="col-sm-4">
+                                    <div class="checkbox checkbox-primary">
+                                        <input type="checkbox" id="applyToHybridModel"
+                                               class="form-control" ng-model="ctrl.applyToHybridModel" ng-change="ctrl.resetCycles()" element-modifier="inputValModifier" />
+                                        <label for="applyToHybridModel" class="form-label">Apply to Hybrid model</label>
                                     </div>
+                                </div>
 
-                                </div> <!-- end of row -->
+                            </div> <!-- end of row -->
                         </div>
                     </uib-accordion-group>
 
@@ -135,11 +135,11 @@
                                 <!-- Percentage of Granted Shares -->
                                 <div class="form-group col-sm-2">
                                     <label class="form-label" for="cyclePercentage">PERCENTAGE OF GRANTED SHARES</label>
-                                    <input type="number" id="cyclePercentage" name="cyclePercentage" class="form-control input-sm" ng-model="ctrl.performanceCycleSegment.percentSharesGranted" required element-modifier="inputValModifier" />
+                                    <input type="number" id="cyclePercentage" name="cyclePercentage" class="form-control input-sm"  ng-disabled="ctrl.applyToHybridModel" ng-model="ctrl.performanceCycleSegment.percentSharesGranted" required element-modifier="inputValModifier" />
                                 </div>
 
                                 <!-- add button-->
-                                <div class="form-group col-sm-2">
+                                <div class="form-group col-sm-2" ng-if="!ctrl.applyToHybridModel || (ctrl.performanceCycles.length < 1 && ctrl.applyToHybridModel)">
                                     <label class="form-label"></label>
                                     <button type="button" class="form-control btn btn-primary" ng-click="ctrl.addCycles()">Add New</button>
                                 </div>
@@ -182,7 +182,7 @@
                                     </div>
                                     <!-- Percentage of Granted Shares -->
                                     <div class="form-group col-sm-1">
-                                        <input type="number" name="percentage{{::$index}}" class="form-control input-sm" ng-model="perfcycle.percentSharesGranted" ng-change="ctrl.recalculateCycleTotal()" required element-modifier="inputValModifier" />
+                                        <input type="number" name="percentage{{::$index}}" class="form-control input-sm" ng-disabled="ctrl.applyToHybridModel" ng-model="perfcycle.percentSharesGranted" ng-change="ctrl.recalculateCycleTotal()" required element-modifier="inputValModifier" />
                                     </div>
 
                                     <!-- Delete Button-->
@@ -236,7 +236,7 @@
                                 </div>
 
                                 <!-- PERFORMANCE TREATMENT TYPE -->
-                                <div class="form form-group col-sm-2" ng-if="ctrl.applyToHybrid">
+                                <div class="form form-group col-sm-2" ng-if="ctrl.applyToHybridModel">
                                     <label class="form-label" for="cyclePercentage">PERFORMANCE TREATMENT TYPE</label>
                                     <select id="performanceTreatmentType" class="form-control input-sm" name="performanceTreatmentType" element-modifier="inputValModifier" required
                                             ng-model="ctrl.performanceMetricSegment.performanceTreatmentType"
@@ -275,7 +275,7 @@
                                 <div class="form-group col-sm-2">
                                     <label class="form-label">PERCENTAGE OF CYCLE SHARES</label>
                                 </div>
-                                <div class="form-group col-sm-2" ng-if="ctrl.applyToHybrid">
+                                <div class="form-group col-sm-2" ng-if="ctrl.applyToHybridModel">
                                     <label class="form-label">PERFORMANCE TREATMENT TYPE</label>
                                 </div>
                                 <div class="form-group col-sm-2">
@@ -286,63 +286,63 @@
                                 </div>
                             </div>
 
-                                <div ng-form="perfmetricForm">
+                            <div ng-form="perfmetricForm">
 
-                                    <div class="row" ng-repeat="perfmetric in ctrl.performanceMetrics track by $index">
+                                <div class="row" ng-repeat="perfmetric in ctrl.performanceMetrics track by $index">
 
-                                        <!-- Metric -->
-                                        <div class="form-group col-sm-1">
-                                            <input type="number" name="metric{{::$index}}" class="form-control input-sm" ng-model="perfmetric.metricNumber" readonly />
-                                        </div>
-
-                                        <!-- Metric Name -->
-                                        <div class="form-group col-sm-2">
-                                            <input type="text" name="metricName{{::$index}}" class="form-control input-sm" ng-model="perfmetric.metricName" required element-modifier="inputValModifier" />
-                                        </div>
-
-                                        <!-- Percentage -->
-                                        <div class="form-group col-sm-2">
-                                            <input type="number" name="metricPercentage{{::$index}}" class="form-control input-sm" ng-change="ctrl.recalculateMetricCycleTotal()" ng-model="perfmetric.percentOfCycleSegmentShares" required element-modifier="inputValModifier" />
-                                        </div>
-                                        
-                                        <!-- PERFORMANCE TREATMENT TYPE -->
-                                        <div class="form form-group col-sm-2" ng-if="ctrl.applyToHybrid">
-                                            <select id="performanceTreatmentType" class="form-control input-sm" name="performanceTreatmentType" element-modifier="inputValModifier" required
-                                                    ng-model="perfmetric.performanceTreatmentType"
-                                                    ng-options="item as item + ' based' for item in ctrl.performanceTreatmentTypes">
-                                            </select>
-                                        </div>
-
-                                        <!-- Min Factor -->
-                                        <div class="form-group col-sm-2">
-                                            <input type="number" name="minFactor{{::$index}}" class="form-control input-sm" ng-model="perfmetric.minimumPerformanceFactor" required element-modifier="inputValModifier" />
-                                        </div>
-
-                                        <!-- Max Factor -->
-                                        <div class="form-group col-sm-2">
-                                            <input type="number" name="maxFactor{{::$index}}" class="form-control input-sm" ng-model="perfmetric.maximumPerformanceFactor" required element-modifier="inputValModifier" />
-                                        </div>
-
-                                        <!-- Delete Button-->
-                                        <div class="form-group col-sm-1">
-                                            <button type="button" class="form-control btn btn-destructive" ng-click="ctrl.deleteMetric($index)">Delete</button>
-                                        </div>
-
+                                    <!-- Metric -->
+                                    <div class="form-group col-sm-1">
+                                        <input type="number" name="metric{{::$index}}" class="form-control input-sm" ng-model="perfmetric.metricNumber" readonly />
                                     </div>
-                                </div>
 
-                                <!-- Performance Metric Total Percentage -->
-                                <div ng-if="ctrl.performanceMetrics.length">
-                                    <div class="row">
-                                        <div class="col-sm-2 col-sm-offset-4">
-                                            <div class="form form-group">
-                                                <label class="control-label" for="totalMetricPercent">TOTAL (%)</label>
-                                                <input type="number" id="totalMetricPercent" name="totalMetricPercent" class="form-control input-sm" ng-model="ctrl.perfmetricTotalPercent" readonly />
-                                            </div>
+                                    <!-- Metric Name -->
+                                    <div class="form-group col-sm-2">
+                                        <input type="text" name="metricName{{::$index}}" class="form-control input-sm" ng-model="perfmetric.metricName" required element-modifier="inputValModifier" />
+                                    </div>
+
+                                    <!-- Percentage -->
+                                    <div class="form-group col-sm-2">
+                                        <input type="number" name="metricPercentage{{::$index}}" class="form-control input-sm" ng-change="ctrl.recalculateMetricCycleTotal()" ng-model="perfmetric.percentOfCycleSegmentShares" required element-modifier="inputValModifier" />
+                                    </div>
+
+                                    <!-- PERFORMANCE TREATMENT TYPE -->
+                                    <div class="form form-group col-sm-2" ng-if="ctrl.applyToHybridModel">
+                                        <select id="performanceTreatmentType" class="form-control input-sm" name="performanceTreatmentType" element-modifier="inputValModifier" required
+                                                ng-model="perfmetric.performanceTreatmentType"
+                                                ng-options="item as item + ' based' for item in ctrl.performanceTreatmentTypes">
+                                        </select>
+                                    </div>
+
+                                    <!-- Min Factor -->
+                                    <div class="form-group col-sm-2">
+                                        <input type="number" name="minFactor{{::$index}}" class="form-control input-sm" ng-model="perfmetric.minimumPerformanceFactor" required element-modifier="inputValModifier" />
+                                    </div>
+
+                                    <!-- Max Factor -->
+                                    <div class="form-group col-sm-2">
+                                        <input type="number" name="maxFactor{{::$index}}" class="form-control input-sm" ng-model="perfmetric.maximumPerformanceFactor" required element-modifier="inputValModifier" />
+                                    </div>
+
+                                    <!-- Delete Button-->
+                                    <div class="form-group col-sm-1">
+                                        <button type="button" class="form-control btn btn-destructive" ng-click="ctrl.deleteMetric($index)">Delete</button>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <!-- Performance Metric Total Percentage -->
+                            <div ng-if="ctrl.performanceMetrics.length">
+                                <div class="row">
+                                    <div class="col-sm-2 col-sm-offset-4">
+                                        <div class="form form-group">
+                                            <label class="control-label" for="totalMetricPercent">TOTAL (%)</label>
+                                            <input type="number" id="totalMetricPercent" name="totalMetricPercent" class="form-control input-sm" ng-model="ctrl.perfmetricTotalPercent" readonly />
                                         </div>
                                     </div>
                                 </div>
                             </div>
+                        </div>
                     </uib-accordion-group>
 
                 </uib-accordion>
