@@ -169,6 +169,7 @@
 
                 // constrct object
                 vm.newCycle.stockOptionPlans = {};
+                vm.newCycle.applyToHybridModel = vm.applyToHybridModel;
                 vm.selectedPlans.forEach(function (plan) {
                     if (angular.isObject(plan)) {
                         vm.newCycle.stockOptionPlans[plan.id] = plan.value;
@@ -177,9 +178,6 @@
 
                 vm.newCycle.performanceCycleSegments = vm.performanceCycles;
                 for (var i = 0, j = vm.performanceCycles.length; i < j; i++) {
-                    for (var a = 0; a < vm.performanceMetrics.length; a++) {
-                        vm.performanceMetrics[a].performanceTreatmentType = vm.performanceCycles[i].performanceTreatmentType;
-                    }
                     vm.newCycle.performanceCycleSegments[i].performanceMetricSegments = angular.copy(vm.performanceMetrics);
                 }
                 vm.newCycle.performanceAwardType = "Banking";
@@ -310,6 +308,10 @@
             vm.performanceCycleSegment.cycleNumber -= 1;
 
             vm.performanceCycles.splice(rowIndex, 1);
+
+            if (vm.applyToHybridModel) {
+                vm.performanceCycleSegment.percentSharesGranted = 100;
+            }
         }
 
         // add Metric
@@ -368,6 +370,18 @@
         // reset start date 
         vm.resetStartDate = function() {
             vm.newCycle.cycleStartDate = null;
+        }
+
+        // reset Cycles
+        vm.resetCycles = function () {
+            if (vm.applyToHybridModel) {
+                vm.performanceCycles = [];
+                vm.performanceCycleSegment.cycleNumber = 1;
+                vm.performanceCycleSegment.percentSharesGranted = 100;
+            }
+            else {
+                vm.performanceCycleSegment.percentSharesGranted = 0;
+            }
         }
 
         //validation

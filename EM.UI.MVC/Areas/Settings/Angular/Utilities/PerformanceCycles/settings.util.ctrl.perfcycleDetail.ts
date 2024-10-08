@@ -61,6 +61,9 @@
                 vm.perfcycle.cycleStartDate = new Date(vm.perfcycle.cycleStartDate);
                 vm.perfcycle.model = "Banking without Carry-Forward";
                 vm.perfcycle.cycleScheduleName = result.cycleScheduleName;
+                vm.perfcycle.applyToHybridModel = result.applyToHybridModel;
+                vm.perfcycle.isAssignedToGrant = result.isAssignedToGrant;
+                
                 vm.perfcycle.appliesToPlans = [];
                 for (var prop in result.stockOptionPlans) {
                     if (result.stockOptionPlans.hasOwnProperty(prop)) {
