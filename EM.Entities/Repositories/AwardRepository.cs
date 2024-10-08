@@ -4229,7 +4229,6 @@ namespace EM.Entities.Repositories
                 {
                     entity = context.BS__EMS_OPTION_GRANTS
                         .Include(x => x.EMS_OPTION_TERM_PROVISION)
-                        .Include(x => x.EMS_OPTION_TERM_ACTION)
                         .FirstOrDefault(x => x.GRANTID == model.Id && x.COMPANYID == companyId);
 
                     if (entity == null)
@@ -4306,11 +4305,6 @@ namespace EM.Entities.Repositories
                     entity.STATUS = awardTranslator.TranslateGrantStatus(model.GrantStatus);
                 }
 
-                // update termination configs
-                var termConfigs = FilterTerminationConfigs(companyId, model.PlanProvisionOverride.TerminationOverrides);
-                UpdateTerminationActions(entity, termConfigs);
-                UpdateTerminationExerciseExpiration(entity, termConfigs);
-
                 entity.ALLOWEARLYEXERCISE = model.PlanProvisionOverride.AllowEarlyExercise ? "Y" : "N";
                 entity.REQUIREEXERCISEAPPROVAL = model.PlanProvisionOverride.RequireExerciseApproval ? "Y" : "N";
                 entity.ACCOUNTINGMETHODCODE =
@@ -4372,6 +4366,11 @@ namespace EM.Entities.Repositories
                 result.RecordsChanged += context.SaveChanges();
                 result.CreatedIds.Add(entity.GRANTID.ToInt());
                 model.Id = result.CreatedIds.First();
+
+                // update termination configs
+                var termConfigs = FilterTerminationConfigs(companyId, model.PlanProvisionOverride.TerminationOverrides);
+                UpdateTerminationActions(entity, termConfigs);
+                UpdateTerminationExerciseExpiration(entity, termConfigs);
 
                 bool retirementEligibilityRuleEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnableRetirementEligibilityRule, companyId).Enabled;
                 if (retirementEligibilityRuleEnabled)
@@ -4678,8 +4677,8 @@ namespace EM.Entities.Repositories
                     entity.CURRENTTAXELECTION = "C"; // default to cash. can be changed in participant portal.
                     entity.PAYTAXESWITHPROCEEDS = "N"; // default. updated elsewhere
                     entity.PARTICIPATEINEARNINGS = planOverride != null ? planOverride.PARTICIPATEINEARNINGS : "N";
-                    entity.PIUVESTINGTYPE = "U"; //default in DB. updated elsewhere in the funciton
-                    entity.PIUREQ100PCTVESTING = "N"; //default in DB. updated elsewhere in the funciton
+                    entity.PIUVESTINGTYPE = "U"; //default in DB. updated elsewhere in the function
+                    entity.PIUREQ100PCTVESTING = "N"; //default in DB. updated elsewhere in the function
                     context.EMS_RS_AWARDS.Add(entity);
                     hasRulesMappedToSelectedPlan = context.BS__EMS_PLAN_COMPANY_RULE
                             .Any(a => a.STOCKOPTIONPLANID == model.PlanId);
@@ -4687,7 +4686,6 @@ namespace EM.Entities.Repositories
                 else
                 {
                     entity = context.EMS_RS_AWARDS
-                        .Include(x => x.EMS_RS_AWARD_TERM_ACTION)
                         .FirstOrDefault(x => x.RSAWARDID == model.Id && x.COMPANYID == companyId);
 
                     if (entity == null)
@@ -4857,14 +4855,14 @@ namespace EM.Entities.Repositories
                     entity.DIVEQUIV = "N"; // default to N/A
                 }
 
-                // update termination configs. 
-                var termConfigs = FilterTerminationConfigs(companyId, model.PlanProvisionOverride.TerminationOverrides);
-                UpdateTerminationActions(entity, termConfigs);
-
                 // persist what we have so far to get an id
                 result.RecordsChanged += context.SaveChanges();
                 result.CreatedIds.Add(entity.RSAWARDID.ToInt());
                 model.Id = result.CreatedIds.First();
+
+                // update termination configs. 
+                var termConfigs = FilterTerminationConfigs(companyId, model.PlanProvisionOverride.TerminationOverrides);
+                UpdateTerminationActions(entity, termConfigs);
 
                 bool retirementEligibilityRuleEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnableRetirementEligibilityRule, companyId).Enabled;
                 if (retirementEligibilityRuleEnabled)
@@ -8181,11 +8179,19 @@ namespace EM.Entities.Repositories
         [Trace]
         private void UpdateTerminationActions(EMS_RS_AWARD entity, List<TerminationConfiguration> termConfigs)
         {
+            var ids = termConfigs.Select(x => (decimal)x.TerminationTypeId).ToList();
+
+            // Refresh term actions from the Database. This is needed because there is T_AI_EMS_RS_AWARD trigger
+            // in EMS_RS_AWARD table that inserts records into EMS_RS_AWARD_TERM_ACTION table.
+            var termActionEntities = context.EMS_RS_AWARD_TERM_ACTIONS
+                .Where(x => x.RSAWARDID == entity.RSAWARDID && ids.Contains(x.TERMINATIONTYPELOOKUPID))
+                .ToList();
+
             var planTranslator = new PlanEnumTranslator();
 
             foreach (var termConfig in termConfigs)
             {
-                var termActionEntity = entity.EMS_RS_AWARD_TERM_ACTION
+                var termActionEntity = termActionEntities
                     .FirstOrDefault(x => x.TERMINATIONTYPELOOKUPID == termConfig.TerminationTypeId);
 
                 if (termActionEntity == null)
@@ -8205,11 +8211,19 @@ namespace EM.Entities.Repositories
         [Trace]
         private void UpdateTerminationActions(BS__EMS_OPTION_GRANT entity, List<TerminationConfiguration> termConfigs)
         {
+            var ids = termConfigs.Select(x => (decimal)x.TerminationTypeId).ToList();
+
+            // Refresh term actions from the Database. This is needed because there is T_AI_EMS_OPTION_GRANT trigger
+            // in BS__EMS_OPTION_GRANT table that inserts records into EMS_OPTION_TERM_ACTION table.
+            var termActionEntities = context.EMS_OPTION_TERM_ACTIONS
+                .Where(x => x.GRANTID == entity.GRANTID && ids.Contains(x.TERMINATIONTYPELOOKUPID))
+                .ToList();
+
             var planTranslator = new PlanEnumTranslator();
 
             foreach (var termConfig in termConfigs)
             {
-                var termActionEntity = entity.EMS_OPTION_TERM_ACTION
+                var termActionEntity = termActionEntities
                     .FirstOrDefault(x => x.TERMINATIONTYPELOOKUPID == termConfig.TerminationTypeId);
 
                 if (termActionEntity == null)
