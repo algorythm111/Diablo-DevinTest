@@ -9,11 +9,11 @@ using EM.BusinessLogic.Interfaces.Validation;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
-    public interface IEquityHolderRepository
+    public interface IEquityHolderRepository : IFieldLevelRestrictionFilter
     {
         int CountEquityholders(int companyID, DateTime asOfDate, Dictionary<string, List<string>> filters = null);
         ICollection<EquityHolder> GetEquityholders(int companyID, int pageSize, int page, DateTime asOfDate, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false);
-        Tuple<int, List<EquityHolder>> GetEquityholdersWithSprocNew(int companyId, int pageSize, int page, DateTime asOfDate, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false);
+        Tuple<int, List<EquityHolder>> GetEquityholdersWithSprocNew(int userId, int companyId, int pageSize, int page, DateTime asOfDate, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false);
 
         List<EquityHolder> GetEsppParticipantsForDisposition(int companyID, DateTime asOfDate, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false);
         List<EquityHolder> GetEsppParticipantsForPurchases(int companyId, int purchasePeriodId);
@@ -32,7 +32,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult DeleteEquityHolder(int id, int companyId);
         ISaveResult[] DeleteEquityHolders(int companyId, params int[] id);
         ISaveResult BulkUpdate(int companyID, int userId, int roleID, EquityHolderBulkUpdate bo, IEquityHolderValidationRepository equityHolderValidationRepo);
-        void SetStatusFlag(int equityHolderId, DateTime asOfDate, int userId, EquityHolderStatus status, string terminationType);
         List<DateSensitivePrimitive> GetCompensationSourcesHistory(int equityHolderId, int companyId);
         List<DateSensitivePrimitive> GetCitizenshipHistory(int equityHolderId, int companyId);
         List<DateSensitivePrimitive> GetExerciseTaxTreatmentHistory(int equityHolderId, int companyId);

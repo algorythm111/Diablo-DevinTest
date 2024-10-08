@@ -40,6 +40,7 @@ using EM.BusinessLogic.Communications;
 using EM.BusinessLogic.CompanyContacts;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Enums;
+using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Reports;
@@ -428,7 +429,7 @@ namespace EM.Entities.Repositories
         [Trace]
         private List<BatchReport> QueryBatchReports(int companyId, int? roleId = null, int? batchReportId = null)
         {
-            var reportFolder = ConfigurationManager.AppSettings["Int_Report_Folder"];
+            var reportFolder = ConfigurationManager.AppSettings["Int_Report_Folder"].TrimEnd('\\');
             var predicate = PredicateBuilder.True<EMS_REPORT_BATCH>();
             predicate = predicate.And(x => x.RUNONCEBATCHFLAG == "N");
             predicate = predicate.And(x => x.COMPANYID == companyId);
@@ -441,7 +442,7 @@ namespace EM.Entities.Repositories
             {
                 ReportBatchId = b.REPORTBATCHID,
                 BatchName = b.BATCHNAME,
-                DestinationFolder = b.DESTINATIONFOLDER.Replace(reportFolder, "~\\"),
+                DestinationFolder = b.DESTINATIONFOLDER.Replace(reportFolder + "\\", "~\\"),
                 CompanyName = b.BS__EMS_COMPANY.COMPANYNAME,
                 CompanyId = b.COMPANYID,
                 AppendJobNum = b.APPENDJOBNBRFLAG == "Y",
@@ -1212,7 +1213,7 @@ namespace EM.Entities.Repositories
                 batchEntry.IncludeCsvZip = e.IncludeCsvZip == "Y";
                 batchEntry.IncludeCcsvZip = e.IncludeCcsvZip == "Y";
                 batchEntry.IncludeTSVZip = e.IncludeTsvZip == "Y";
-                batchEntry.DestinationFolder = e.DestinationFolder.Replace(reportFolder, "~\\");
+                batchEntry.DestinationFolder = e.DestinationFolder.Replace(reportFolder.TrimEnd('\\') + "\\", "~\\");
                 batchEntry.TotalRunTime = e.JobQueueLogDates.ToString();
                 //Added as part of CEM-28833 - View on Run time and Number of Records (1020) to get the records processed count .
                 batchEntry.RecordsProcessed = e.RecordsProcessed.ToString();
@@ -1797,7 +1798,7 @@ namespace EM.Entities.Repositories
             {
                 var internalpath = ConfigurationManager.AppSettings["INT_REPORT_FOLDER"];
 
-                fileName = batchReport.Path.First().Replace(internalpath, deploymentInfo.KeyValue + "\\") + "\\";
+                fileName = batchReport.Path.First().Replace(internalpath.TrimEnd('\\') + "\\", deploymentInfo.KeyValue + "\\") + "\\";
             }
 
 #if DEBUG
@@ -2592,6 +2593,8 @@ namespace EM.Entities.Repositories
                         filter.GridHeader = "NAME (PARTICIPANT ID)";
                     else if (filter.FilterName.ToLower().Contains("award"))
                         filter.GridHeader = "GRANT NUMBER (PARTICIPANT ID)";
+                    else if (filter.FilterName.ToLower().Contains("employee"))
+                        filter.GridHeader = "EMPLOYEE ATTRIBUTE (ID)";
                     filter.LoadFilterItemsFromSQLWithSearch(filter.FilterName, companyId, this);
                 }
                 else if (!string.IsNullOrEmpty(lookupFunc))
@@ -3155,14 +3158,18 @@ namespace EM.Entities.Repositories
                 Customizable = x.CUSTOMIZABLE,
                 CapAnalyticsRelativeFlag = x.CAPANALYTICSRELATIVEFLAG,
                 EnableCSVFlag = x.ENABLECSVFLAG,
-                EnableTXTFlag = x.ENABLETXTFLAG
+                EnableTXTFlag = x.ENABLETXTFLAG,
             });
-
+            bool? retirementEligibilityRuleEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnableRetirementEligibilityRule, companyId)?.Enabled;
             var reports = new List<Report>();
             var reportTranslator = new ReportEnumTranslator();
             var awardTranslator = new AwardEnumTranslator();
             foreach (var entity in entities)
             {
+                if (retirementEligibilityRuleEnabled.HasValue && retirementEligibilityRuleEnabled.Value == false && entity.ReportCode == "GRANTRERULE")
+                {
+                    continue;
+                }
                 var report = new Report();
                 if (entity.CompanyId.ToInt() != 0)
                 {
@@ -3195,6 +3202,7 @@ namespace EM.Entities.Repositories
                 report.CategoryId = (int?)entity.CategoryId;
                 report.SubCategoryId = (int?)entity.SubCategoryId;
                 report.CapAnalyticsRelativeFlag = entity.CapAnalyticsRelativeFlag.ToUpper() == "Y";
+
                 if (!string.IsNullOrEmpty(entity.AwardTypes))
                 {
                     string[] awards = entity.AwardTypes.Split(',');
@@ -3971,7 +3979,7 @@ namespace EM.Entities.Repositories
             ReportType reportType, ReportFilterGraph filterGraph, string reportResponseFormat)
         {
             // folder for temporary run standard reports
-            var reportTypeFolder = "\\_RunStandardTemp";
+            var reportTypeFolder = "_RunStandardTemp";
 
             var result = new ReportResult
             {
@@ -4035,7 +4043,7 @@ namespace EM.Entities.Repositories
             var batch = new BatchReport
             {
                 CompanyId = companyId,
-                DestinationFolder = $"{reportFolder}{clientCompanyId}{reportTypeFolder}",
+                DestinationFolder = Path.Combine(reportFolder, clientCompanyId, reportTypeFolder),
                 UserId = userId,
                 RoleId = roleId,
                 RunBatchOnce = true,
@@ -4728,7 +4736,7 @@ namespace EM.Entities.Repositories
             #endregion
             //Generate Default ColumnOrderIndex 
             int order = 0;
-            result.ColumnInformation.Select(c => { c.ColumnOrder = order; order++; return c; }).ToList();
+            result.ColumnInformation = result.ColumnInformation.Select(c => { c.ColumnOrder = order; order++; return c; }).ToList();
 
             result.ReportDataSet = GetReportData(emsReport.STOREDPROCNAME, companyId, result, reportSql, roleId, out reportErrors);
             result.StringData = JsonConvert.SerializeObject(result.ReportDataSet, Formatting.Indented);
@@ -4922,7 +4930,7 @@ namespace EM.Entities.Repositories
             var batch = new BatchReport
             {
                 CompanyId = companyId,
-                DestinationFolder = $"{reportFolder}{clientCompanyId}",
+                DestinationFolder = Path.Combine(reportFolder, clientCompanyId),
                 UserId = userId,
                 RoleId = roleId,
                 RunBatchOnce = true,
@@ -5293,15 +5301,14 @@ namespace EM.Entities.Repositories
         }
 
         /// <summary>
-        /// 
+        ///
         /// </summary>
         /// <param name="filterName"></param>
         /// <param name="companyId"></param>
         /// <param name="value"></param>
         /// <returns></returns>
         [Transaction]
-        public Dictionary<string, string> LoadFilterItemsFromSQLWithSearch(string filterName, int companyId,
-            string value = null)
+        public Dictionary<string, string> LoadFilterItemsFromSQLWithSearch(string filterName, int companyId, string value = null)
         {
             switch (filterName)
             {
@@ -5320,6 +5327,9 @@ namespace EM.Entities.Repositories
                 case "P":
                 case "Participant Name":
                     return SearchGrantee(companyId, value);
+                case "E":
+                case "Employee Group":
+                    return SearchEmployeeGroup(companyId, value);
                 case "C":
                 case "Country":
                     return SearchCountry(companyId, value);
@@ -5421,6 +5431,47 @@ namespace EM.Entities.Repositories
                 x => x.Id,
                 x => x.Value,
                 x => !String.IsNullOrEmpty(x.Value));
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="value"></param>
+        /// <returns></returns>
+        [Trace]
+        private Dictionary<string, string> SearchEmployeeGroup(int companyId, string value)
+        {
+            // Retrieve the equity holder attributes filtered by company ID and the search value.
+            var attributeValuesQuery = context.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING
+                .AsNoTracking()
+                .AsExpandable()
+                .Where(a => a.COMPANYID == companyId
+                            && a.DISABLE == "N");
+
+            if (!string.IsNullOrEmpty(value))
+            {
+                // Apply search filtering on the equity holder attributes.
+                attributeValuesQuery = attributeValuesQuery.Where(a => a.EQUITYHOLDERATTRIBUTEVALUE.ToLower().Contains(value.ToLower()));
+            }
+
+            // Select distinct attribute values and order them.
+            var attributeValues = attributeValuesQuery
+                .Select(x => new
+                {
+                    AttributeValue = x.EQUITYHOLDERATTRIBUTEVALUE
+                })
+                .Distinct()
+                .OrderBy(x => x.AttributeValue)
+                .ToList();
+
+            // Convert the result to a dictionary where the key is the attribute value and the value is the display string.
+            var result = attributeValues.ToSafeDictionary(
+                x => x.AttributeValue,
+                x => x.AttributeValue,
+                x => !string.IsNullOrEmpty(x.AttributeValue));
+
+            return result;
         }
 
         /// <summary>

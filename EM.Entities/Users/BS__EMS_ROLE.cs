@@ -27,6 +27,7 @@ namespace EM.Entities.Users
             BS__EMS_USER_ROLE = new HashSet<BS__EMS_USER_ROLE>();
             //BS__EMS_ROLE_MENU_ITEM = new HashSet<BS__EMS_ROLE_MENU_ITEM>();
             EMS_EMPLOYEE_FORM = new HashSet<EMS_EMPLOYEE_FORM>();
+            LOGI_EMS_ROLE_GROUP_MAPPING = new HashSet<LOGI_EMS_ROLE_GROUP_MAPPING>();
         }
 
         [Key]
@@ -85,6 +86,8 @@ namespace EM.Entities.Users
         //public virtual ICollection<BS__EMS_ROLE_MENU_ITEM> BS__EMS_ROLE_MENU_ITEM { get; set; }
 
         public virtual ICollection<EMS_EMPLOYEE_FORM> EMS_EMPLOYEE_FORM { get; set; }
+
+        public virtual ICollection<LOGI_EMS_ROLE_GROUP_MAPPING> LOGI_EMS_ROLE_GROUP_MAPPING { get; set; }
 
         public virtual ESPP_NOTIFICATION_PREFERENCE ESPP_NOTIFICATION_PREFERENCE { get; set; }
     }

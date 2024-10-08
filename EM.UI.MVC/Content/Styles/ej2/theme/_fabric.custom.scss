@@ -5,6 +5,33 @@
 // For general theme customization, modify the variables in the corresponding *.vars.scss files.
 // Editing this file is primarily for bug fixes.
 
+//fix cursor blinking
+.e-de-cursor-animation {
+    animation-name: FadeInFadeOut2;
+}
+
+@keyframes FadeInFadeOut2 {
+    from {
+        opacity: 1;
+    }
+
+    49% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0;
+    }
+
+    99% {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
 // fix tab-bars in document editor options pane
 .e-de-op .e-tab .e-tab-header .e-toolbar-item .e-tab-wrap {
     border: 1px solid $tbar-default-bg !important;
@@ -62,4 +89,59 @@ li.e-de-floating-menuitem.e-de-floating-bullet-menuitem-md.e-de-list-items.e-de-
 // fix active input style for: DocumentEditor > Search > Search for
 .e-input-group:has(> input:focus) {
     border: 1px solid $input-active-border-color !important;
+}
+
+// polish file manager upload dialog
+#filemanager_upload_dialog_dialog-content {
+    padding-bottom: 25px;
+    border-bottom-left-radius: $dialog-border-radius;
+    border-bottom-right-radius: $dialog-border-radius;
+
+    .e-upload {
+        border: none;
+        outline: $list-bottom-border;
+
+        .e-upload-files {
+            border-top: none;
+
+            .e-upload-file-list:last-of-type {
+                border-bottom: none;
+            }
+        }
+    }
+}
+
+#filemanager_toolbar.e-toolbar .e-toolbar-item .e-tbar-btn {
+    &:hover, &:focus, &:active {
+        border-radius: 0;
+    }
+}
+
+
+// toasts
+.e-toast-container {
+    .e-toast {
+        border-left-width: 5px;
+        border-left-style: solid;
+
+        &.e-toast-info {
+            border-left-color: $toast-info-color;
+        }
+
+        &.e-toast-success {
+            border-left-color: $toast-success-color;
+        }
+
+        &.e-toast-warning {
+            border-left-color: $toast-warning-color;
+        }
+
+        &.e-toast-danger {
+            border-left-color: $toast-danger-color;
+        }
+
+        .e-toast-message {
+            width: initial;
+        }
+    }
 }

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using EM.DTO.Equityholders;
+using EM.DTO.GrantAttribute;
 
 namespace EM.DTO.Awards
 {
@@ -77,6 +78,7 @@ namespace EM.DTO.Awards
         public long? TaxationRuleUid { get; set; }
         public string RetirementEligibilityRuleName { get; set; }
         public string TaxationRetirementEligibilityRuleName { get; set; }
+        public IList<GrantAttributeMappingDto> GrantAttributes { get; set; }
 
         public BaseAwardDTO()
         {
@@ -86,6 +88,7 @@ namespace EM.DTO.Awards
             ForfeitureRateOverrides = new List<ForfeitureRateOverrideDTO>();
             ServicePeriodOverrides = new List<ServicePeriodOverrideDTO>();
             VestingSchedules = new List<VestingScheduleDTO>();
+            GrantAttributes = new List<GrantAttributeMappingDto>();
         }
     }
 }

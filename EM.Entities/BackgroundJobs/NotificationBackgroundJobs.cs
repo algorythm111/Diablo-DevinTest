@@ -1,12 +1,12 @@
-﻿using EM.BusinessLogic.BackgroundJobs;
+﻿using System;
+using System.Linq;
+using EM.BusinessLogic.BackgroundJobs;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.LongShares;
 using EM.BusinessLogic.Notifications.Enums;
 using Microsoft.Extensions.Logging;
 using NewRelic.Api.Agent;
-using System;
-using System.Linq;
 
 namespace EM.Entities.BackgroundJobs
 {

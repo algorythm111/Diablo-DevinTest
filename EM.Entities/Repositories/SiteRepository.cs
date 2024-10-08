@@ -74,6 +74,8 @@ namespace EM.Entities.Repositories
             var isOnboardingEnabled = features.Contains(FeatureCode.Onboarding);
             var isLongSharesEnabled = features.Contains(FeatureCode.LongShares);
             var isDocumentManagementEnabled = features.Contains(FeatureCode.DocumentManagement);
+            var IsLogiReportingEnabled = features.Contains(FeatureCode.EnableLogiReporting);
+            var isPeriodEndCLoseEnabled = features.Contains(FeatureCode.ENABLE_PERIOD_END_CLOSE);
 
             if (!enableAuditUI)
             {
@@ -114,6 +116,18 @@ namespace EM.Entities.Repositories
             {
                 paths.RemoveAll(p => p == "ADMINISTRATION.COMMUNICATION.NOTIFICATIONCENTER.NOTIFICATIONSTATUS"
                                   || p == "ADMINISTRATION.COMMUNICATION.NOTIFICATIONCENTER.AUTOMATEDNOTIFICATIONS");
+            }
+
+            // We are hididng existing Run Reports & Report Builder when Logi reporting is enabled. We are also hiding Batch Reporting for now.
+            if (IsLogiReportingEnabled)
+            {
+                paths.RemoveAll(p => p == "REPORTS.RUNREPORTS" || p == "REPORTS.REPORTBUILDER" || p == "REPORTS.BATCHREPORTING" || p == "REPORTS.AUDITLOGS");
+            }
+
+            if (!isPeriodEndCLoseEnabled)
+            {
+                paths.RemoveAll(p => p == "SETTINGS.ACCOUNTING.PERIODENDCLOSE");
+                paths.RemoveAll(p => p == "SETTINGS.ACCOUNTING.LOCKDOWN");
             }
 
             return paths;
@@ -798,6 +812,7 @@ namespace EM.Entities.Repositories
             return message;
         }
 
+        [Obsolete]
         [Transaction]
         public string GetVersionInfo()
         {

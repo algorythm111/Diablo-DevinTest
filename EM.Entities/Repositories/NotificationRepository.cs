@@ -1,8 +1,16 @@
-﻿using EM.BusinessLogic.Communications;
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.Data.Entity;
+using System.Linq;
+using System.Linq.Expressions;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Web.UI.WebControls;
+using EM.BusinessLogic.Communications;
 using EM.BusinessLogic.ESPP.Enums;
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Features.Interface;
-using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Notifications;
@@ -23,20 +31,11 @@ using EM.Entities.Notifications;
 using EM.Entities.Preclearance;
 using EM.Entities.Results;
 using EM.Entities.Securities;
-using EM.Utilities;
 using EM.Utilities.Extensions;
 using EM.Utilities.Interfaces;
 using LinqKit;
 using Microsoft.Extensions.Logging;
 using NewRelic.Api.Agent;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.Data.Entity;
-using System.Linq;
-using System.Linq.Expressions;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
@@ -48,7 +47,6 @@ namespace EM.Entities.Repositories
         private readonly INotificationDal _notificationDal;
         private readonly INotificationQualifierRepository _notificationQualifierRepository;
         private readonly IPartnerIntegrationRepository _partnerIntegrationRepository;
-        private readonly ISendgrid _sendgrid;
         private readonly ITokenStoreRepository _tokenStore;
         private readonly NotificationEnumTranslator _notificationEnumTranslator;
         private Lazy<Dictionary<NotificationQueueState, decimal>> _notificationQueueStateIds;
@@ -59,7 +57,6 @@ namespace EM.Entities.Repositories
         public NotificationRepository(
             IOracleContext databaseContext,
             INotificationDal notificationDal,
-            ISendgrid sendgrid,
             ITokenStoreRepository tokenStore,
             IEquityHolderRepository equityHolderRepository,
             ICompanyRepository companyRepository,
@@ -78,7 +75,6 @@ namespace EM.Entities.Repositories
             _notificationDal = notificationDal;
             _notificationQualifierRepository = notificationQualifierRepository;
             _partnerIntegrationRepository = partnerIntegrationRepository;
-            _sendgrid = sendgrid;
             _tokenStore = tokenStore;
             _notificationEnumTranslator = notificationEnumTranslator;
             _notificationQueueStateIds = new Lazy<Dictionary<NotificationQueueState, decimal>>(() =>
@@ -486,61 +482,53 @@ namespace EM.Entities.Repositories
 
             _logger.LogDebug("Notification {NotificationQueueId} queued (Type Template ID: {NotificationTypeTemplateId}, State: {NotificationQueueState}, Type: {NotificationQueueType}, Entity ID: {EntityId}, Manual: {IsManual}, Send After: {SendAfter})",
                 entity.QUEUEID, typeTemplateId, queueState, notificationQueueType, entityId, isManual, sendAfter);
-            
+
             return entity.QUEUEID;
         }
 
         [Transaction]
-        public Dictionary<string, string> GetCertentTrackingIdForOutboundEmail(decimal queueId)
+        public bool GetCertentTrackingIdForOutboundEmail(decimal queueId, out string id)
         {
             string guid = Guid.NewGuid().ToString();
 
-            NOTIFICATION_QUEUE entity = context.NOTIFICATION_QUEUE.FirstOrDefault(n => n.QUEUEID == queueId);
-
-            entity.NOTIFICATIONID = guid;
-            entity.LASTMODDATETIME = DateTime.Now;
-            context.SaveChanges();
-
-            return new Dictionary<string, string>()
+            try
             {
-                { ConstantProvider.SendGridCustomArgNotificiationId, guid },
-                { ConstantProvider.SendGridCustomArgOrigin, _emConfiguration.Environment }
-            };
-        }
+                NOTIFICATION_QUEUE entity = context.NOTIFICATION_QUEUE.FirstOrDefault(n => n.QUEUEID == queueId);
 
-        [Transaction]
-        public string GetSendgridWebhookKey()
-        {
-            string sendgridWebhookKey = context.EMS_SCHEMA_PROPERTIES.FirstOrDefault(a => a.NAME.ToUpper() == "SENDGRID_WEBHOOK_KEY")?.VALUE;
-
-            if (string.IsNullOrWhiteSpace(sendgridWebhookKey))
-            {
-                _logger.LogError("Schema properties not configured correctly for processing sendgrid webhooks");
+                entity.NOTIFICATIONID = guid;
+                entity.LASTMODDATETIME = DateTime.Now;
+                context.SaveChanges();
             }
-            return sendgridWebhookKey;
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting Certent tracking ID for outbound email while processing Queue ID {queueId}", queueId);
+
+                id = null;
+                return false;
+            }
+
+            id = guid;
+            return true;
         }
 
         [Transaction]
-        public IEnumerable<string> GetRecipients(EntityData entity)
+        public List<string> GetRecipients(EntityData entity)
         {
-            IEnumerable<string> recipients = Enumerable.Empty<string>();
             if (entity.PreclearanceId.HasValue)
             {
-                recipients = context.BS__EMS_USERS.AsNoTracking()
+                return context.BS__EMS_USERS.AsNoTracking()
                     .Join(context.BS__EMS_COMPANY_ROLE_USERS.Where(cru => cru.COMPANYID == entity.CompanyId && cru.ROLEID == 22),
                         beu => beu.USERID,
                         cru => cru.USERID,
                         (beu, cru) => beu.BS__EMS_CONTACT_INFO.EMAILADDRESS)
                     .Where(e => e != null)
                     .Distinct()
-                    .ToArray();
+                    .ToList();
             }
             else
             {
-                recipients = new[] { entity.EmailAddress };
+                return new List<string>() { entity.EmailAddress };
             }
-
-            return recipients;
         }
 
         [Transaction]
@@ -569,38 +557,6 @@ namespace EM.Entities.Repositories
         public List<decimal> GetTypeTemplateFeatureIds(decimal typeTemplateId)
         {
             return _notificationDal.GetTypeTemplateFeatureIds(typeTemplateId).ToList();
-        }
-
-        [Transaction]
-        public async Task<bool> SendEmailAsync(
-            decimal queueId,
-            bool inSandboxMode,
-            IEnumerable<string> recipients,
-            RenderedEmail renderedEmail,
-            Configuration config,
-            string sendgridApiKey
-            )
-        {
-            Dictionary<string, string> certentIdentifierDictionary = GetCertentTrackingIdForOutboundEmail(queueId);
-
-            if (inSandboxMode)
-            {
-                //DEVNOTE: Adding the email details to log if sandbox mode is set to true. No reference to EM.Entites in EM.Business Logic
-                //This beats the separation of concerns but limited due to existing design.
-                LogSandBoxEmail(string.Join("; ", recipients), renderedEmail.Subject, renderedEmail.Body, config.SenderEmail, config.BccEmail);
-            }
-
-            bool result = await _sendgrid.SendEmail(
-                    recipients,
-                    renderedEmail,
-                    certentIdentifierDictionary,
-                    sendgridApiKey,
-                    config.SenderEmail,
-                    config.SenderName,
-                    config.BccEmail,
-                    config.Headers).ConfigureAwait(false);
-
-            return result;
         }
 
         [Trace]
@@ -1293,28 +1249,6 @@ namespace EM.Entities.Repositories
             var code = _notificationEnumTranslator.TranslateNotificationTypeCode(notificationTypeCode);
             return _notificationDal.GetNotificationEntityTokens(entityId, notificationQueueType,
                 _notificationDal.GetEntityAssociatedNotificationTypIds(code, entityId, notificationQueueType).ToArray()).ToArray();
-        }
-
-        [Trace]
-        private void LogSandBoxEmail(string email, string RenderedEmailSubject, string RenderedEmailBody, string emailSenderFromAddress, string emailSenderBccAddress)
-        {
-            try
-            {
-                var entity = new NOTIFICATION_EMAILSANDBOX();
-                entity.EMAILID = context.GetSequence("seq_notification_emailsandbox").GetNextVal();
-                entity.SENTAT = DateTime.Now;
-                entity.SENTFROM = emailSenderFromAddress;
-                entity.SENTTO = email;
-                entity.EMAILBCC = emailSenderBccAddress;
-                entity.EMAILSUBJECT = RenderedEmailSubject;
-                entity.EMAILBODY = RenderedEmailBody;
-                context.NOTIFICATION_EMAILSANDBOX.Add(entity);
-                context.SaveChanges();
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Unable to log sandbox email");
-            }
         }
 
         [Transaction]

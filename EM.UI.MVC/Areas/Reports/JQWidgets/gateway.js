@@ -18,11 +18,10 @@
     };
 
     var defaultHeaderAuth = function (token) {
-        return { "Authorization": defaultHeaderAuthStr(token), "Content-type":"application/json;charset=UTF-8"};
-    };
-
-    var defaultHeaderAuthStr = function (token) {
-        return "Bearer " + token;
+        return {
+            "csrf-token": token,
+            "Content-type": "application/json;charset=UTF-8"
+        };
     };
 
     var _createResource = function (endpointUrl, token) {

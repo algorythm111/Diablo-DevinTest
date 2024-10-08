@@ -18,7 +18,7 @@
         attributes: IParticipantAttributes[];
         validationContext: any = {};
         actionList: Readonly<uic.types.ICallbackAction[]>;
-        selectedGrantDateType: IType = this.grantDateTypes[0];
+        selectedGrantDateType: IType;
         grantDate: Date;
         getYearMonthDays(key): IType[] {
             let yearMonthDays = [{ key: "Y", value: "YEARS", placeholder: "Years" }, { key: "M", value: "MONTHS", placeholder: "Months" },
@@ -204,6 +204,13 @@
             });
         }
 
+        updateToValue = function (fromField, toField) {
+            let rule = this.rule;
+            if (rule && rule[fromField] && !rule[toField]) {
+                rule[toField] = 999;  // Set default 'To' value to 999 if 'From' value is entered and 'To' is empty
+            }
+        };
+      
         validateDisabled = (fromVal) => {
             let result = !(fromVal != null && fromVal >= 0);
             return result;
@@ -301,11 +308,12 @@
             this.rule.applyToFRRE = this.applyToFR;
             this.rule.applyToTaxationRE = this.applyToTaxation;
             this.rule.participantAttributes = this.retirementEligibilitySvc.participantAttributeDetails;
-            if (this.grantDate)
+            if (this.grantDate && this.selectedGrantDateType)
                 this.rule.grantDateSelectionType = this.selectedGrantDateType.key;
             else {
                 this.rule.grantDateSelectionType = null;
                 this.selectedGrantDateType = null;
+                this.grantDate = null;
             }
             this.rule.grantDate = this.grantDate;
             if (this.isCreatingNew)

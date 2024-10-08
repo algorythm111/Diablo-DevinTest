@@ -23,16 +23,9 @@ namespace EM.BusinessLogic.Accounting.ValuationAssumptions
         [Transaction]
         public ISaveResult Save(IAccountingRepository accountingRepository)
         {
-            if (IsValid)
-            {
-                return accountingRepository.SaveForfeiturePercentage(this, Id == 0);
-            }
             var result = Validate();
             if (IsValid)
-            {
-                var saveResult = Save(accountingRepository);
-                return saveResult;
-            }
+                return accountingRepository.SaveForfeiturePercentage(this, Id == 0);
 
             throw new Exception("Unable to save due to validation errors: " + string.Join(",", result.Errors.Select(x => x.ErrorMessage).ToList()));
         }

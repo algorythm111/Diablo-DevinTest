@@ -65,35 +65,6 @@ a.navbar-item {
     padding-bottom: $navbar-item-icon-padding !important;
 }
 
-/*
-  {
-
-    &:hover,
-    &:focus {
-      color: $navbar-default-link-hover-color;
-      background-color: $navbar-default-link-hover-bg;
-    }
-  }
-  &.active {
-    &,
-    &:hover,
-    &:focus {
-      color: $navbar-default-link-active-color;
-      background-color: $navbar-default-link-active-bg;
-    }
-  }
-  &.disabled{
-    &,
-    &:hover,
-    &:focus {
-      color: $navbar-default-link-disabled-color;
-      background-color: $navbar-default-link-disabled-bg;
-    }
-  }
-  */
-
-
-
 .dropdown-menu-custom {
     > li {
         width: 100%;
@@ -144,21 +115,6 @@ ul.dropdown-menu-custom {
     color: #455A64;
     white-space: nowrap;
 }
-
-// The arrow's shadow... commented out for now
-/*
-.dropdown-menu-offset:before {
-  position: absolute;
-  top: -6px;
-  right: 11px;
-  display: inline-block;
-  border-right: 7px solid transparent;
-  border-bottom: 7px solid #ccc;
-  border-left: 7px solid transparent;
-  border-bottom-color: rgba(0, 0, 0, 0.2);
-  content: '';
-}
-*/
 
 .dropdown-menu-arrow {
     position: absolute;
@@ -394,22 +350,10 @@ ul.dropdown-menu-custom {
             flex-basis: 100%;
             height: 0;
         }
-        // &:hover {
-        //     background-color: lighten( $certent-primary, 30% );
-        //     cursor: pointer;
-        // }
     }
 
     &.modal-footer {
         border-top-width: 0;
-    }
-}
-
-.non-prod {
-    .help-modal {
-        .help-header-box {
-            // background-color: $certent-primary;
-        }
     }
 }
 

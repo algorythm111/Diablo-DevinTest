@@ -13,18 +13,8 @@ label.dbl_height_label {
     display: table-cell;
 }
 
-.checkbox label, .radio label {
-    margin-bottom: 0;
-    padding-left: 2px;
-    margin-top: 3px;
-}
-
 .form-group button {
     margin-top: 5px;
-}
-
-.checkbox label::after, .checkbox label::before, .radio label::after, .radio label::before {
-    margin-top: -3px;
 }
 
 //TODO move to ui-grid styles

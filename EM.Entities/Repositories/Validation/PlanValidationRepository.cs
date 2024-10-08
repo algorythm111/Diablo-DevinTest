@@ -6,6 +6,7 @@ using EM.BusinessLogic.Plans;
 using NewRelic.Api.Agent;
 using System.Linq;
 using EM.Entities.Functions;
+using EM.Entities.Enums;
 
 namespace EM.Entities.Repositories.Validation
 {
@@ -56,5 +57,16 @@ namespace EM.Entities.Repositories.Validation
             return _maxGrantNumber??0;
         }
 
+        [Transaction]
+        public bool ValidateTermTypeIds(int companyId, params int[] terminationTypeIds)
+        {
+            var validIds = context.BS__LOOKUP_VALUES
+                .Where(x => x.LOOKUPCATEGORYID == (int)LookupCategory.TerminationReason
+                        && (x.COMPANYID == null || x.COMPANYID == companyId))
+                .Select(x => (int)x.LOOKUPID)
+                .ToList();
+
+            return !terminationTypeIds.Except(validIds).Any();
+        }
     }
 }

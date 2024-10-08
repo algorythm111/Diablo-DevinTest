@@ -1,0 +1,108 @@
+﻿<div class="card card-default">
+
+    <!-- card header -->
+    <div class="card-heading">
+        Lockdown Management
+    </div>
+
+    <!-- card body -->
+    <div class="card-body">
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="card-body" ng-controller="lockdownController as ctrl">
+                    <treasure-overlay-spinner active="!ctrl.isInitialized">
+                       <div>
+                            <div ng-form="forms.lockdownForm">
+
+                                <div class="row">
+                                    <div class="col-lg-12">
+                                        <div class="row" ng-if="true">
+
+                                            <div class="row">
+
+                                                <div class="col-lg-2 col-lg-offset-4">
+                                                    <div class="form form-group">
+                                                        <label class="control-label" for="lockdown">NAME</label>
+                                                        <input ng-model="ctrl.newLockdown.name" class="form-control input-sm" id="lockdown" name="lockdown"
+                                                               ng-disabled="false"
+                                                               ng-required="true"
+                                                               element-modifier="inputValModifier" />
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-sm-3">
+                                                    <div class="form form-group">
+                                                        <label class="control-label" for="asOfDate">AS OF DATE -  (UTC Time)</label>
+                                                        <div class="row">
+                                                            <div class="col-sm-4" style="padding-right: 0;">
+                                                                <date-picker-input date-model="ctrl.newLockdown.asOfDate"
+                                                                                   input-id="asOfDate" input-name="asOfDate"
+                                                                                   is-required="false"
+                                                                                   focus-out="ctrl.onChangeAsOfDate()"
+                                                                                   date-format="MM/dd/yyyy HH:mm"
+                                                                                   element-modifier="inputValModifier"></date-picker-input>
+
+                                                            </div>
+                                                            <div class="col-sm-3" style="padding-left: 0;">
+                                                                <input ng-model="ctrl.newLockdown.time" class="form-control input-sm" id="time" name="time"
+                                                                       ng-pattern="/^$|^([01]\d|2[0-3]):([0-5]\d)$/"
+                                                                       ng-change="ctrl.onChangeTime()"
+                                                                       ng-disabled="false"
+                                                                       element-modifier="inputValModifier" />
+
+                                                            </div>
+                                                        </div>
+                                                           
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-lg-2">
+                                                    <div class="form form-group">
+                                                        <label></label>
+                                                        <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.createLockdown()">ADD NEW</button>
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-lg-2">
+                                                    <div class="form form-group">
+                                                        <label></label>
+                                                        <button type="button" class="form-control input-sm btn btn-destructive" ng-disabled="ctrl.gridSelectedItems.length === 0" ng-click="ctrl.deleteSelected()">
+                                                            DELETE SELECTED
+                                                        </button>
+                                                    </div>
+                                                </div>
+
+
+                                            </div>
+                                                
+                                            
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <!--Table-->
+                            <div class="row">
+                                <div class="col-sm-12">
+                                    <accounting-list options="ctrl.gridLockdownOptions" selected="ctrl.gridSelectedItems" savechanges="ctrl.saveChangesFn"></accounting-list>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </treasure-overlay-spinner>
+                </div>
+
+            </div>
+        </div>
+
+
+    </div>
+</div>
+
+
+
+
+
+

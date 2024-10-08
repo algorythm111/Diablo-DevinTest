@@ -58,11 +58,11 @@ namespace EM.Tests.RepositoryTests
         [Trait("TestCategory", "IntegrationTest")]
         public void GetCertentTrackingIdForOutboundEmailReturnsDictionary()
         {
-            //Act
-            Dictionary<string, string> certentIdentifierDictionary = NotificationRepository.GetCertentTrackingIdForOutboundEmail(1);
+            // Act
+            bool result = NotificationRepository.GetCertentTrackingIdForOutboundEmail(1, out string id);
 
-            //Assert
-            Assert.Contains("certentNotificationId", certentIdentifierDictionary.Keys);
+            // Assert
+            Assert.True(result);
         }
 
         [Fact]

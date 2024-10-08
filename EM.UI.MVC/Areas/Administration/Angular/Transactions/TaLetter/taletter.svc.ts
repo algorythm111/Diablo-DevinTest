@@ -76,7 +76,7 @@
         fd.append('model', angular.toJson(model));
         if (model.$$file) fd.append('file', model.$$file);
         const cfg = {
-            headers: angular.extend({ 'Content-Type': void 0 }, this.gatewaySvc.defaultHeaderAuth()),
+            headers: { 'Content-Type': void 0 },
             withCredentials: true,
         }
         return +model.id ? this.$http.put<ISaveResult>(url, fd, cfg) : this.$http.post<ISaveResult>(url, fd, cfg);
@@ -88,9 +88,8 @@
      * @returns
      */
     updateTaLetter = (model: TaLetterTemplate) => {
-        const url = '/EM/api/transaction/taletter/:id';
-        const resource = this.gatewaySvc.createResourceWithParams(url, { id: model.id });
-        return resource.update(model).$promise as Promise<ISaveResult>;
+        const url = `/EM/api/transaction/taletter/${model.id}`;
+        return this.$http.put<ISaveResult>(url, model);
     };
 
     /**
@@ -114,9 +113,9 @@
             method: 'GET',
             url: `/EM/api/transaction/taletter/${id}/file`,
             responseType: 'arraybuffer',
-            headers: angular.extend(this.gatewaySvc.defaultHeaderAuth(), {
+            headers: {
                 'Accept': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-            }),
+            },
         }).then(r => {
             const filename = r.headers('content-disposition').split("; ").find(x => x.startsWith('filename='))?.substring(9);
             const contentType = r.headers('content-type');

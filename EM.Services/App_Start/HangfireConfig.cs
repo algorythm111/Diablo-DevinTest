@@ -110,6 +110,8 @@ namespace EM.Services
             catch (Exception e)
             {
                 Logger.Error(e, "Hangfire setup exception: {Message}", e.Message);
+
+                if (hangfireProcessing) throw;
             }
 
             return app;

@@ -21,9 +21,7 @@
         vm.eqhCodeBuffer = "";
         vm.taxIdBuffer = "";
         vm.particiantInfoDisabled = false; // this is to disable all the regular fields for the participant info
-        uiAlertsService.clearAlerts();
         vm.datasourcepromise;
-        uiAlertsService.clearAlerts();
         vm.AutoCompleteResult;
 
         if (!vm.participantService.isnewppt && $localStorage.userProfileLocal.hideEqhCode === 'Y' &&
@@ -299,39 +297,42 @@
             });
         };
         vm.onRetirementEligibilityDateChange = function (itemType) {
-            $timeout(function () {
-                var msg = '';
-                var showDialog = false;
-                if (itemType === 'RetirementDate') {
-                    msg = `Do you want to apply RETIREMENT ELIGIBILITY DATE to participant's grant without Retirement Eligibility date?`;
-                    vm.participantService.equityHolder?.retirementEligibilityDate !== null ? showDialog = true : vm.participantService.applyRetirementDatetoAllGrants = false;
-                }
-                else {
-                    msg = `Do you want to apply TAXATION RETIREMENT ELIGIBILITY DATE to participant's grant without Taxation Retirement Eligibility date?`;
-                   vm.participantService.equityHolder?.taxationREDate !== null ? showDialog = true : vm.participantService.applyTaxRetirementDatetoAllGrants = false;
-                }
-                if (showDialog) {
-                    $confirm({
-                        text: msg, ok: 'Yes', cancel: 'No'
-                    },{
-                        size: 'sm'
-                    }).then(() => {
-                        if (itemType === 'RetirementDate') {
-                            vm.participantService.applyRetirementDatetoAllGrants = true;
-                        }
-                        else {
-                            vm.participantService.applyTaxRetirementDatetoAllGrants = true;
-                        }
-                    }).catch(() => {
-                        if (itemType === 'RetirementDate') {
-                            vm.participantService.applyRetirementDatetoAllGrants = false;
-                        }
-                        else {
-                            vm.participantService.applyTaxRetirementDatetoAllGrants = false;
-                        }
-                    });
-                }
-            }, 0);            
+            if ($localStorage.userProfileLocal != null && $localStorage.userProfileLocal.enableRetirementEligibilityRule) {
+                $timeout(function () {
+                    var msg = '';
+                    var showDialog = false;
+                    if (itemType === 'RetirementDate') {
+                        msg = `Do you want to apply this RETIREMENT ELIGIBILITY DATE to participant's grants without Retirement Eligibility date?`;
+                        vm.participantService.equityHolder?.retirementEligibilityDate !== null ? showDialog = true : vm.participantService.applyRetirementDatetoAllGrants = false;
+                    }
+                    else {
+                        msg = `Do you want to apply this TAXATION RETIREMENT ELIGIBILITY DATE to participant's grants without Taxation Retirement Eligibility date?`;
+                        vm.participantService.equityHolder?.taxationREDate !== null ? showDialog = true : vm.participantService.applyTaxRetirementDatetoAllGrants = false;
+                    }
+                    if (showDialog) {
+                        $confirm({
+                            text: msg, ok: 'Yes', cancel: 'No'
+                        }, {
+                            size: 'sm'
+                        }).then(() => {
+                            if (itemType === 'RetirementDate') {
+                                vm.participantService.applyRetirementDatetoAllGrants = true;
+                            }
+                            else {
+                                vm.participantService.applyTaxRetirementDatetoAllGrants = true;
+                            }
+                        }).catch(() => {
+                            if (itemType === 'RetirementDate') {
+                                vm.participantService.applyRetirementDatetoAllGrants = false;
+                            }
+                            else {
+                                vm.participantService.applyTaxRetirementDatetoAllGrants = false;
+                            }
+                        });
+                    }
+                }, 0);
+            }
+
         };
         vm.terminationDateHistory = function () {
             var modalInstance = $uibModal.open({
@@ -631,13 +632,11 @@
             });
 
             modalInstance.result.then(function (result) {
-                const deferred = $q.defer();
-                const promises = [];
-                // process deleted items first
-
                 let mappingId;
                 let historyIds = [];
                 let historyToUpdates = { "histories": [] };
+
+                // Process deleted items first
                 result.deletedItems.forEach(function (item) {
                     mappingId = item.mappingId;
                     historyIds.push({
@@ -645,10 +644,8 @@
                         valueType: item.valueType
                     });
                 });
-                if (_.some(result.deletedItems)) {
-                    promises.push(vm.participantGateway.deletePAHistory(mappingId, historyIds));
-                }
-                // process updates in chronological order (sorted on the modal)
+
+                // Process updates in chronological order (sorted on the modal)
                 result.changedItems.forEach(function (item) {
                     historyToUpdates.histories.push({
                         id: item.id,
@@ -658,15 +655,47 @@
                     });
                 });
 
-                if (_.some(result.changedItems)) {
-                    promises.push(vm.participantGateway.updatePAHistory(historyToUpdates));
-                }
-
-                $q.all(promises).then(function () {
-                    deferred.resolve();
+                const handleResultWarnings = (res: any) => {
+                    if (res && res.successfulWithWarnings && res.warnings && res.warnings.length > 0) {
+                        // Display warnings to the user 
+                        uiAlertsService.createWarningAlerts(res.warnings);
+                    }
                     vm.participantService.reloadAndReinitializeData();
                     vm.participantService.isInitialized.initialized = false;
-                });
+                };
+
+                const updateAndDeleteHistories = () => {
+                    vm.participantGateway.updatePAHistory(historyToUpdates).then((updateResult) => {
+                        handleResultWarnings(updateResult);
+                        return vm.participantGateway.deletePAHistory(mappingId, historyIds);
+                    }).then((deleteResult) => {
+                        handleResultWarnings(deleteResult);
+                    });
+                };
+
+                const updateHistories = () => {
+                    vm.participantGateway.updatePAHistory(historyToUpdates).then((updateResult) => {
+                        handleResultWarnings(updateResult);
+                    });
+                };
+
+                const deleteHistories = () => {
+                    vm.participantGateway.deletePAHistory(mappingId, historyIds).then((deleteResult) => {
+                        handleResultWarnings(deleteResult);
+                    });
+                };
+
+                if (_.some(result.changedItems) && _.some(result.deletedItems)) {
+                    updateAndDeleteHistories();
+                }
+                else {
+                    if (_.some(result.changedItems)) {
+                        updateHistories();
+                    }
+                    if (_.some(result.deletedItems)) {
+                        deleteHistories();
+                    }
+                }
             });
         };
 
@@ -970,5 +999,8 @@
             if (event.target.value.length === vm.participantValueMaxLength)
                 event.preventDefault();
         };
+        vm.isTaxationDateApplicablePart = () => {
+            return $localStorage.userProfileLocal.enableRetirementEligibilityRule;
+        }
     }
 })();

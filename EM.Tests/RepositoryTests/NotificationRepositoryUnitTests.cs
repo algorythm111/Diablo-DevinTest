@@ -29,7 +29,7 @@ namespace EM.Tests.RepositoryTests
         private readonly INotificationQualifierRepository _notificationQualifierRepository = Substitute.For<INotificationQualifierRepository>();
         private readonly IOracleContext _oracleContext = Substitute.For<IOracleContext>();
         private readonly IPartnerIntegrationRepository _partnerIntegrationRepository = Substitute.For<IPartnerIntegrationRepository>();
-        private readonly ISendgrid _sendgrid = Substitute.For<ISendgrid>();
+        private readonly IEmailService _emailService = Substitute.For<IEmailService>();
         private readonly ITokenStoreRepository _tokenStoreRepository = Substitute.For<ITokenStoreRepository>();
 
         [Fact]
@@ -44,7 +44,7 @@ namespace EM.Tests.RepositoryTests
             _featureRepository.IsNotificationAutomationEnabled(companyId)
                 .Returns(false);
 
-            var notificationRepository = new NotificationRepository(_oracleContext, _notificationDal, _sendgrid, _tokenStoreRepository, _equityHolderRepository, _companyRepository, _featureRepository, _partnerIntegrationRepository, _notificationQualifierRepository, _notificationEnumTranslator, _logger, _featureService, _emConfiguration);
+            var notificationRepository = new NotificationRepository(_oracleContext, _notificationDal, _tokenStoreRepository, _equityHolderRepository, _companyRepository, _featureRepository, _partnerIntegrationRepository, _notificationQualifierRepository, _notificationEnumTranslator, _logger, _featureService, _emConfiguration);
 
             // Act
             notificationRepository.QueueItemsForProcessing();
@@ -66,7 +66,7 @@ namespace EM.Tests.RepositoryTests
             _featureRepository.IsNotificationAutomationEnabled(companyId)
                 .Returns(true);
 
-            var notificationRepository = new NotificationRepository(_oracleContext, _notificationDal, _sendgrid, _tokenStoreRepository, _equityHolderRepository, _companyRepository, _featureRepository, _partnerIntegrationRepository, _notificationQualifierRepository, _notificationEnumTranslator, _logger, _featureService, _emConfiguration);
+            var notificationRepository = new NotificationRepository(_oracleContext, _notificationDal, _tokenStoreRepository, _equityHolderRepository, _companyRepository, _featureRepository, _partnerIntegrationRepository, _notificationQualifierRepository, _notificationEnumTranslator, _logger, _featureService, _emConfiguration);
 
             // Act
             notificationRepository.QueueItemsForProcessing();

@@ -42,6 +42,7 @@
         me.contactOptions.workAddressDistricts = [];
         me.contactOptions.workAddressCountries = [];
         me.participantAtributes = [];
+        me.oldEquityHolderAttributes = [];
         // shared validation context
         me.validationContext = {};
         me.validationContext.activeForm = "Profile"; // which form are we looking at?
@@ -75,6 +76,8 @@
 
         // termination review / closing statment button text. Default is TERMINATION PREVIEW, used for create.
         me.statusReportButtonLabel = "TERMINATION PREVIEW";
+
+        me.maskingRestrictions = $localStorage.userProfileLocal.maskingRestrictions;
 
 
         // api calls
@@ -212,14 +215,40 @@
             $rootScope.$broadcast('compensationCurrency', me.compensationCurrency);
         }
 
+        me.isComponentMasked = (componentName) => {
+            return me.maskingRestrictions.includes(componentName);
+        }
+
+        function hasNoId() {
+            let currentPathArray = window.location.pathname.split('/');
+            let pathId = Number(currentPathArray.pop());
+            if (isNaN(pathId)) {
+                return true;
+            } else if (pathId > 0) {
+                return false;
+            }
+            return true;
+        }
+
         // data initialization
         var initializeEquityHolder = function () {
             var asOfDate = new Date();
-            var getEquityHolderPromise = me.getParticipant(me.equityHolderId, asOfDate);
+            var getEquityHolderPromise = me.getParticipant(me.equityHolderId, asOfDate)
+                .catch((error) => {
+                    if (error.status === 401) {
+                        console.log(error.status);
+                        if (hasNoId()) {
+                            window.location.href = './Index';
+                        } else {
+                            window.location.href = '../Index';
+                        }
+                    }
+                });
             getEquityHolderPromise.then(function (result) {
 
                 me.equityHolder = angular.copy(result);
 
+                me.oldEquityHolderAttributes = me.equityHolder.equityHolderAttributes;
                 if (!me.equityHolder.equityHolderInfo) {
                     me.equityHolder.equityHolderInfo = {};
                 }
@@ -261,7 +290,7 @@
                 }
 
                 if (angular.isDefined(result.dateOfBirth) && result.dateOfBirth !== null) {
-                    me.equityHolder.dateOfBirth = new Date(result.dateOfBirth);                  
+                    me.equityHolder.dateOfBirth = new Date(result.dateOfBirth);
                 }
                 if (angular.isDefined(result.retirementEligibilityDate) && result.retirementEligibilityDate !== null) {
                     me.equityHolder.retirementEligibilityDate = new Date(result.retirementEligibilityDate);
@@ -276,13 +305,13 @@
                     me.equityHolder.equityHolderCompanyInfo.hireDate = new Date(result.equityHolderCompanyInfo.hireDate);
                     me.equityHolder.equityHolderCompanyInfo.hireDateAsOf = new Date(result.equityHolderCompanyInfo.hireDate);
                 }
-                if (angular.isDefined(result.equityHolderCompanyInfo.terminationDate) && result.equityHolderCompanyInfo.terminationDate !== null) {                   
+                if (angular.isDefined(result.equityHolderCompanyInfo.terminationDate) && result.equityHolderCompanyInfo.terminationDate !== null) {
                     me.equityHolder.equityHolderCompanyInfo.terminationDate = new Date(result.equityHolderCompanyInfo.terminationDate);
                 }
                 if (angular.isDefined(result.equityHolderCompanyInfo.relationshipAsOf) && result.equityHolderCompanyInfo.relationshipAsOf !== null) {
                     me.equityHolder.equityHolderCompanyInfo.relationshipAsOf = new Date(result.equityHolderCompanyInfo.relationshipAsOf);
-                }                               
-              
+                }
+
                 if (me.equityHolder.equityHolderCompanyInfo.status === "Transferred" || me.equityHolder.equityHolderCompanyInfo.status === "Leave of Absence") {
                     me.equityHolder.equityHolderCompanyInfo.status = "Active";
                 }
@@ -878,6 +907,7 @@
                     hireDate: null,
                     terminationDate: null,
                     terminationType: '',
+                    terminationTypeId: 0,
                     isBlackoutInsider: false,
                     isSection16Insider: false,
                     isOfficer: false,

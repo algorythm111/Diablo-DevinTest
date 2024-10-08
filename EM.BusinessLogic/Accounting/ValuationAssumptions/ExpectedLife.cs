@@ -22,16 +22,10 @@ namespace EM.BusinessLogic.Accounting.ValuationAssumptions
         [Transaction]
         public ISaveResult Save(IAccountingRepository accountingRepository, int userID)
         {
-            if (IsValid)
-            {
-                return accountingRepository.SavePricingTermExpectedLife(this, userID);
-            }
             var result = Validate();
             if (IsValid)
-            {
-                var saveResult = Save(accountingRepository, userID);
-                return saveResult;
-            }
+                return accountingRepository.SavePricingTermExpectedLife(this, userID);
+
             var errFac = new ResultErrorFactory();
             return errFac.GetErrorResult(result);
         }

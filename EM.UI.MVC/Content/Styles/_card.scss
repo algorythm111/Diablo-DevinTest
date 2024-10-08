@@ -1,5 +1,6 @@
 @import 'bootstrap/type';
 @import 'bootstrapvariables';
+@import '../node_modules/bootstrap-sass/assets/stylesheets/bootstrap/mixins/vendor-prefixes';
 
 $card-padding: 1rem;
 
@@ -10,8 +11,7 @@ $card-padding: 1rem;
     border-width: 1px;
     border-radius: 5px;
     margin-bottom: 3rem;
-    -webkit-box-shadow: 0 4px 8px rgb(0 0 0 / 8%);
-    box-shadow: 0 4px 8px rgb(0 0 0 / 8%);
+    @include box-shadow(0 4px 8px rgb(0 0 0 / 8%));
 }
 
 .card-header, .card-heading {

@@ -1,0 +1,13 @@
+﻿<div class="tabbedList">
+    <div ui-view="main">
+        <list-page name="{{ctrl.pageName}}"
+                   datasourcepromise="ctrl.datasourcepromise"
+                   actionlist="ctrl.actionList"
+                   columndefs="ctrl.columnDefs"
+                   selectedrows="ctrl.selectedGrantAttributes"
+                   onclickfunc="ctrl.viewDetail"
+                   refreshafterdelfn="ctrl.setRefreshAfterDelFn(theDirFn)"
+                   enableDraggableRows="true">
+        </list-page>
+    </div>
+</div>

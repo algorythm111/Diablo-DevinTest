@@ -32,7 +32,7 @@
 
                 window.constructObj = {
                     data: data,
-                    token: tokenSvc.getToken(),
+                    token: gatewaySvc.defaultCsrfAuth()['csrf-token'],
                     url: '/em/api/Reports/Interactive',
                     computedColumnUrl: '/em/api/Reports/computedcolumn',
                     deleteCustomColumnUrl: '/em/api/Reports/deletecomputedcolumn',

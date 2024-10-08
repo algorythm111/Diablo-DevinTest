@@ -15,9 +15,9 @@
         me.deliverTo = "K";
         me.includePrevious = false;
         me.loadcomplete = false;
-
+        me.includeConfigurablesOnly = false;
         me.loadData = function () {
-            var getConnectorFilesPromise = me.statusGateway.getConnectorFiles(me.profile.connectorId, "X");
+            var getConnectorFilesPromise = me.statusGateway.getConnectorFiles(me.profile.connectorId, "X", me.includeConfigurablesOnly);
             var getEsppPlansPromise = me.statusGateway.getEsppPlans();
             var getOfferingPeriodsPromise = me.statusGateway.getEsppOfferingPeriods();
             var getPurchasePeriodsPromise = me.statusGateway.getEsppPurchasePeriods();

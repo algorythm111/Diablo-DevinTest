@@ -12,6 +12,18 @@ namespace EM.BusinessLogic.Transactions
     public class TaLetter : BaseEntity
     {
         private static readonly Regex mergeTagRegex = new Regex("\\[\\[([a-zA-Z0-9:]+)\\]\\]"); // e.g. [[Date]]
+        private static readonly string[] caseSensitiveTagStarts = new[]
+        {
+            "Image:",
+            "TableStart:Plan",
+            "TableEnd:Plan",
+            "BeginGroup:Plan",
+            "EndGroup:Plan",
+            "TableStart:EsppPlan",
+            "TableEnd:EsppPlan",
+            "BeginGroup:EsppPlan",
+            "EndGroup:EsppPlan",
+        };
 
         public string LetterName { get; set; }
         public string Schedule { get; set; }
@@ -78,8 +90,15 @@ namespace EM.BusinessLogic.Transactions
                 var textRange = textSelection.GetAsOneRange();
                 if (textRange == null) continue; // happens when it is already replaced
 
-                var fieldName = GetFieldName(textRange.Text.TrimStart('[').TrimEnd(']'));
+                string field = textRange.Text.TrimStart('[').TrimEnd(']');
 
+                int index = Array.FindIndex(caseSensitiveTagStarts, x => field.StartsWith(x, StringComparison.OrdinalIgnoreCase));
+                if (index > -1)
+                {
+                    field = caseSensitiveTagStarts[index] + field.Substring(caseSensitiveTagStarts[index].Length);
+                }
+
+                string fieldName = GetFieldName(field);
                 var paragraph = new WParagraph(document);
                 paragraph.AppendField(fieldName, FieldType.FieldMergeField);
                 ApplyParagraphFormat(paragraph.ParagraphFormat, textRange.OwnerParagraph.ParagraphFormat);
@@ -96,7 +115,7 @@ namespace EM.BusinessLogic.Transactions
 
         /// <summary>
         /// "ControlNumber" --> { MERGEFIELD ControlNumber \* MERGEFORMAT }
-        /// "Date" --> { MERGEFIELD Date \@ MM/dd/yyyy \* MERGEFORMAT }
+        /// "DATE" --> { MERGEFIELD DATE \@ MM/dd/yyyy \* MERGEFORMAT }
         /// "SharesExercised" --> { MERGEFIELD SharesExercised \# #,0 \* MERGEFORMAT }
         /// </summary>
         /// <param name="fieldName"></param>
@@ -105,11 +124,11 @@ namespace EM.BusinessLogic.Transactions
         {
             var fieldOptions = "";
 
-            if (fieldName.Contains("Date"))
+            if (fieldName.IndexOf("Date", StringComparison.OrdinalIgnoreCase) > -1)
             {
                 fieldOptions = " \\@ MM/dd/yyyy";
             }
-            else if (fieldName.Contains("Shares"))
+            else if (fieldName.IndexOf("Shares", StringComparison.OrdinalIgnoreCase) > -1)
             {
                 fieldOptions = " \\# #,0";
             }

@@ -102,7 +102,7 @@ namespace EM.Imports.UploadDocuments.Services
                     var record = _uploadDocumentsDal.GetRecord(runLogId, stagingInfo.FirstUnprocessedFileRecordNumber.Value, DateFormatOracle).FirstOrDefault();
                     if (record == null)
                     {
-                        _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)UploadDocumentsErrorCode.RowLevelError, errorMessage: "Staged record not found.");
+                        _validateService.InsertErrorLog(runLogId, 0, ImportErrorType.CustomErrorMessage, (int)UploadDocumentsErrorCode.RowLevelError, errorMessage: "Staged record not found.");
                         continue;
                     }
                     if (IsValid(record, clientCompanyId, out decimal categoryId, out string mimeType, out RecipientDynamicType recipientDynamicType))
@@ -113,7 +113,7 @@ namespace EM.Imports.UploadDocuments.Services
 
                     //TODO: Below logic was ported from the stored procedure pattern. 
                     //      Values updated can be computed from existing data.  We may want the UI to compute on page refresh instead of updated this way. 
-                    if (counter % 100 == 0) _importService.UpdateRunLog(runLogId, (stagingInfo?.CompletedCount ?? 0) + 1);
+                    if (counter % 100 == 0) _importService.UpdateRunLog(runLogId, (stagingInfo.CompletedCount) + 1);
                 }
                 stagingInfo = _uploadDocumentsDal.GetStagingInfo(runLogId).FirstOrDefault();
                 counter++;

@@ -1,10 +1,11 @@
-﻿
-@model IEnumerable<string>
+﻿@model IEnumerable<string>
 @{
     ViewBag.Title = "Communications";
     Layout = "~/Areas/Administration/Views/Shared/_AdminLayout.cshtml";
 }
-
+@section AddHeadScripts {
+    @Scripts.Render("~/bundles/js/tinymce")
+}
 <div id="admin.comms">
     <div ng-controller="commsHeaderController as headerCtrl">
 

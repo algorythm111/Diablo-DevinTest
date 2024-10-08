@@ -1,0 +1,220 @@
+﻿using AutoMapper;
+using EM.BusinessLogic.Enums;
+using EM.BusinessLogic.Interfaces.Logi;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Reports;
+using EM.DTO;
+using EM.DTO.Logi;
+using EM.DTO.Reports;
+using EM.Entities.Results;
+using EM.Services.Attributes;
+using EM.Services.Helpers;
+using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
+using System.Collections.Generic;
+using System.Configuration;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Threading.Tasks;
+using System.Web.Http;
+using System.Web.Http.Description;
+
+namespace EM.Services.Controllers
+{
+    /// <summary>
+    /// This controller is used for Logi Symphony Report Generation
+    /// </summary>
+    [RoutePrefix("reports/logi")]
+    public class LogiReportController : BaseController
+    {
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<LogiReportController>();
+
+        private readonly ILogiReportRepository _logiReportRepository;
+        private readonly ILogiReportService _logiReportService;
+        private readonly ILogiAccountService _logiAccountService;
+        private const string LOGI_BASE_URL = "LogiBaseUrl";
+        private const string LOGI_TOKEN_TIMEOUT = "LogiTokenTimeout";
+
+        /// <summary>
+        /// Constructor
+        /// </summary>
+        /// <param name="logiReportRepository"></param>
+        /// <param name="logiReportService"></param>
+        /// <param name="logiAccountService"></param>
+        public LogiReportController(ILogiReportRepository logiReportRepository, ILogiReportService logiReportService, ILogiAccountService logiAccountService)
+        {
+            _logiReportRepository = logiReportRepository;
+            _logiReportService = logiReportService;
+            _logiAccountService = logiAccountService;
+        }
+
+        /// <summary>
+        /// Get details for Generate Logi report
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        [HttpGet]
+        [Route("infoForLogiReport")]
+        [ResponseType(typeof(string))]
+        [SkipURLCheck]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetInfoForLogiReport()
+        {
+            LogiReport response = new LogiReport();
+            response.SessionId = SessionVars.SUID;
+            response.CompanyId = SessionVars.CompanyID;
+            response.LogiBaseUrl = ConfigurationManager.AppSettings.Get(LOGI_BASE_URL);
+            response.LogiTokenTimeout = (!string.IsNullOrEmpty(ConfigurationManager.AppSettings.Get(LOGI_TOKEN_TIMEOUT)) ?
+                      ConfigurationManager.AppSettings.Get(LOGI_TOKEN_TIMEOUT).ToInt() :
+                      300) * 1000;
+            return Request.CreateResponse(response);
+        }
+
+        /// <summary>
+        /// Get details for Generate Logi report
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        [HttpGet]
+        [Route("infoForLogiReport/{logiReportId}")]
+        [ResponseType(typeof(string))]
+        [SkipURLCheck]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetInfoForLogiReport(string logiReportId)
+        {
+            LogiReport response = new LogiReport();
+            if (!string.IsNullOrEmpty(logiReportId))
+            {
+                response = _logiReportRepository.GetLogiReportDetails(logiReportId, SessionVars.CompanyID, SessionVars.RoleID, SessionVars.UserID);
+            }
+            response.SessionId = SessionVars.SUID;
+            response.CompanyId = SessionVars.CompanyID;
+            response.LogiBaseUrl = ConfigurationManager.AppSettings.Get(LOGI_BASE_URL);
+            response.LogiTokenTimeout = (!string.IsNullOrEmpty(ConfigurationManager.AppSettings.Get(LOGI_TOKEN_TIMEOUT)) ?
+                      ConfigurationManager.AppSettings.Get(LOGI_TOKEN_TIMEOUT).ToInt() :
+                      300) * 1000;
+            return Request.CreateResponse(response);
+        }
+
+        /// <summary>
+        /// Gets a list of all available Logi reports
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("allLogiReports")]
+        [ResponseType(typeof(MetaData<List<LogiReportDTO>>))]
+        [Transaction(Web = true)]
+        [SkipURLCheck]
+        public HttpResponseMessage GetAllLogiReports()
+        {
+            var reports = _logiReportRepository.GetAllLogiReports(SessionVars.CompanyID, SessionVars.RoleID, SessionVars.UserID);
+            var dtos = Mapper.Map<List<LogiReportDTO>>(reports);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Gets a list of all available Logi reports
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("logiReportCategoySubCategory")]
+        [ResponseType(typeof(MetaData<List<ReportCategoryDTO>>))]
+        [Transaction(Web = true)]
+        [SkipURLCheck]
+        public HttpResponseMessage GetLogiReportCatSubCat()
+        {
+            var categories = _logiReportRepository.GetLogiReportCatSubCat();
+            var dtos = Mapper.Map<List<ReportCategoryDTO>>(categories);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Creates or Updates Custom Report entry in EM
+        /// </summary>
+        /// <param name="report"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("createOrUpdateCustomReport")]
+        [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
+        [SkipURLCheck]
+        public HttpResponseMessage CreateorUpdateCustomReport(LogiReport report)
+        {
+            report.UserId = SessionVars.UserID;
+            report.CompanyId = SessionVars.CompanyID;
+            report.Role = (RoleEnum)SessionVars.RoleID;
+            var result = _logiReportRepository.CreateorUpdateCustomReport(report);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Deletes Custom Report entry in EM
+        /// </summary>
+        /// <param name="logiReportId"></param>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("deleteCustomReport/{logiReportId}")]
+        [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
+        [SkipURLCheck]
+        public HttpResponseMessage DeleteLogiReport(string logiReportId)
+        {
+
+            var result = _logiReportRepository.DeleteCustomReport(logiReportId);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Updates a report's favorite status
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("favorite")]
+        [ResponseType(typeof(SaveResult))]
+        [SkipReadOnlyCheck]
+        [Transaction(Web = true)]
+        public HttpResponseMessage UpdateFavoriteReport(LogiReportDTO report)
+        {
+            var bo = Mapper.Map<LogiReport>(report);
+            var result = _logiReportRepository.UpdateFavoriteReport(SessionVars.CompanyID, SessionVars.RoleID,
+                SessionVars.UserID, bo.ReportId, bo.IsFavorite);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Returns all reports from Logi Managed Dashboard by calling multiple Logi API's
+        /// </summary>
+        /// <returns>session id</returns>
+        /// <response code="200">OK</response>
+        /// <response code="400">Errors encountered when creating the account.</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("allReportsFromManaged")]
+        [ResponseType(typeof(string))]
+        [Transaction(Web = true)]
+        [SkipURLCheck]
+        public async Task<HttpResponseMessage> GetAllReportsFromManagedDashboard()
+        {
+            //Getting Default Project (EquityManagement) Id.
+            LogiProjectDataDto projectData = await _logiAccountService.GetDefaultProject();
+            var result = await _logiReportService.GetAllReportsFromManagedDashboard(new LogiProjectDTO(projectData.Id),
+                SessionVars.LogiSessionId, SessionVars.UserID, SessionVars.CompanyID, SessionVars.RoleID);
+
+            if (result != null && result.IsSuccess) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result?.Errors?.FirstOrDefault()?.ExceptionMessage));
+        }
+    }
+}

@@ -1380,7 +1380,7 @@ namespace EM.Entities.Repositories
                 entity.REQUIRESAMEPAYMENTMETHOD = companyBrokerSettings.RequireSamePaymentMethod ? "Y" : "N";
 
                 var brokercompanyfeeEntity = context.EMS_COMPANY_BROKER_FEES.Where(t => t.COMPANYBROKERID == entity.COMPANYBROKERID).ToList();
-                if (brokercompanyfeeEntity != null)
+                if (brokercompanyfeeEntity.Any())
                 {
                     foreach (var record in brokercompanyfeeEntity)
                     {
@@ -1398,7 +1398,7 @@ namespace EM.Entities.Repositories
                         }
                     }
                 }
-                else if (brokercompanyfeeEntity == null && companyBrokerSettings.BrokerFees.Any())
+                else if (companyBrokerSettings.BrokerFees.Any())
                 {
                     var key = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_COBRKR_FEES_ID.NEXTVAL FROM DUAL").First();
                     foreach (var brokerFee in companyBrokerSettings.BrokerFees)
@@ -2542,6 +2542,10 @@ namespace EM.Entities.Repositories
             entity.PPT_PCW_PIU_UNVESTED = npo.PCWPiuUnvested ? "Y" : "N";
             entity.PPT_PCW_PIU_REPURCHASED = npo.PCWPiuRepurchased ? "Y" : "N";
 
+            entity.PPT_SHOWESTIMATEDPRICEVALUE = npo.ShowEstimatedPriceValue ? "Y" : "N";
+            entity.PPT_ESTIMATEDPRICEVALUE1 = npo.EstimatedPriceValue1;
+            entity.PPT_ESTIMATEDPRICEVALUE2 = npo.EstimatedPriceValue2;
+
             // Other Settings
             var os = company.ParticipantPortalConfiguration.OtherSettings;
             entity.PPT_RSTAX_ELECT_WIZ = os.ShowRSTaxElectionWizard ? "Y" : "N";
@@ -2875,9 +2879,10 @@ namespace EM.Entities.Repositories
                 PCWPiuGranted = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_PIU_GRANTED, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PCWPiuVested = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_PIU_VESTED, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PCWPiuUnvested = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_PIU_UNVESTED, "Y", StringComparison.InvariantCultureIgnoreCase),
-                PCWPiuRepurchased = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_PIU_REPURCHASED, "Y", StringComparison.InvariantCultureIgnoreCase)
-                //ShowTerminationDetailsOnGrantDetails = String.Equals(entity.N_ShowTerminationDetailsOnGrantDetails, "Y", StringComparison.InvariantCultureIgnoreCase)
-
+                PCWPiuRepurchased = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_PIU_REPURCHASED, "Y", StringComparison.InvariantCultureIgnoreCase),
+                ShowEstimatedPriceValue = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_SHOWESTIMATEDPRICEVALUE, "Y", StringComparison.InvariantCultureIgnoreCase),
+                EstimatedPriceValue1 = entity.EMS_COMPANY_EXTENDED.PPT_ESTIMATEDPRICEVALUE1,
+                EstimatedPriceValue2 = entity.EMS_COMPANY_EXTENDED.PPT_ESTIMATEDPRICEVALUE2
             };
         }
 

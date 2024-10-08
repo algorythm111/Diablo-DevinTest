@@ -33,11 +33,17 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="Certent.EM.Correlation.Abstractions, Version=23.3.3.9, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Correlation.Abstractions.23.3.3.9\lib\netstandard2.0\Certent.EM.Correlation.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.Correlation.Abstractions, Version=24.4.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Correlation.Abstractions.24.4.0.5\lib\netstandard2.0\Certent.EM.Correlation.Abstractions.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Logging.Abstractions, Version=23.3.3.9, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Logging.Abstractions.23.3.3.9\lib\net471\Certent.EM.Logging.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.Logging.Abstractions, Version=24.4.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Logging.Abstractions.24.4.0.5\lib\net471\Certent.EM.Logging.Abstractions.dll</HintPath>
+    </Reference>
+    <Reference Include="DistributedLock.Core, Version=1.0.0.0, Culture=neutral, PublicKeyToken=12bc08512096ade0, processorArchitecture=MSIL">
+      <HintPath>..\packages\DistributedLock.Core.1.0.7\lib\net462\DistributedLock.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="DistributedLock.Oracle, Version=1.0.0.0, Culture=neutral, PublicKeyToken=12bc08512096ade0, processorArchitecture=MSIL">
+      <HintPath>..\packages\DistributedLock.Oracle.1.0.3\lib\net462\DistributedLock.Oracle.dll</HintPath>
     </Reference>
     <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
       <HintPath>..\packages\EntityFramework.6.2.0\lib\net45\EntityFramework.dll</HintPath>
@@ -48,11 +54,11 @@
     <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
       <HintPath>..\packages\EntityFramework.6.2.0\lib\net45\EntityFramework.SqlServer.dll</HintPath>
     </Reference>
-    <Reference Include="FluentValidation, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7de548da2fbae0f0, processorArchitecture=MSIL">
-      <HintPath>..\packages\FluentValidation.9.3.0\lib\net461\FluentValidation.dll</HintPath>
+    <Reference Include="FluentValidation, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7de548da2fbae0f0, processorArchitecture=MSIL">
+      <HintPath>..\packages\FluentValidation.11.10.0\lib\netstandard2.0\FluentValidation.dll</HintPath>
     </Reference>
-    <Reference Include="Hangfire.Core, Version=1.7.37.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Hangfire.Core.1.7.37\lib\net46\Hangfire.Core.dll</HintPath>
+    <Reference Include="Hangfire.Core, Version=1.8.14.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Hangfire.Core.1.8.14\lib\net46\Hangfire.Core.dll</HintPath>
     </Reference>
     <Reference Include="HtmlAgilityPack, Version=1.11.46.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a, processorArchitecture=MSIL">
       <HintPath>..\packages\HtmlAgilityPack.1.11.46\lib\Net45\HtmlAgilityPack.dll</HintPath>
@@ -75,8 +81,8 @@
     <Reference Include="Microsoft.AspNet.Identity.EntityFramework, Version=2.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.AspNet.Identity.EntityFramework.2.2.1\lib\net45\Microsoft.AspNet.Identity.EntityFramework.dll</HintPath>
     </Reference>
-    <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=7.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <HintPath>..\packages\Microsoft.Bcl.AsyncInterfaces.7.0.0\lib\net462\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
+    <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=8.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Bcl.AsyncInterfaces.8.0.0\lib\net462\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.DotNet.PlatformAbstractions, Version=2.1.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.DotNet.PlatformAbstractions.2.1.0\lib\net45\Microsoft.DotNet.PlatformAbstractions.dll</HintPath>
@@ -125,7 +131,7 @@
       <HintPath>..\packages\Newtonsoft.Json.13.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
     <Reference Include="Oracle.ManagedDataAccess, Version=4.122.21.1, Culture=neutral, PublicKeyToken=89b483f429c47342, processorArchitecture=MSIL">
-      <HintPath>..\packages\Oracle.ManagedDataAccess.21.10.0\lib\net462\Oracle.ManagedDataAccess.dll</HintPath>
+      <HintPath>..\packages\Oracle.ManagedDataAccess.21.15.0\lib\net462\Oracle.ManagedDataAccess.dll</HintPath>
     </Reference>
     <Reference Include="Oracle.ManagedDataAccess.EntityFramework, Version=6.122.21.1, Culture=neutral, PublicKeyToken=89b483f429c47342, processorArchitecture=MSIL">
       <HintPath>..\packages\Oracle.ManagedDataAccess.EntityFramework.21.9.0\lib\net462\Oracle.ManagedDataAccess.EntityFramework.dll</HintPath>
@@ -197,6 +203,9 @@
       <HintPath>..\packages\System.Diagnostics.DiagnosticSource.7.0.1\lib\net462\System.Diagnostics.DiagnosticSource.dll</HintPath>
     </Reference>
     <Reference Include="System.Drawing" />
+    <Reference Include="System.Formats.Asn1, Version=8.0.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Formats.Asn1.8.0.1\lib\net462\System.Formats.Asn1.dll</HintPath>
+    </Reference>
     <Reference Include="System.IO, Version=4.1.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.IO.4.3.0\lib\net462\System.IO.dll</HintPath>
       <Private>False</Private>
@@ -244,11 +253,11 @@
       <HintPath>..\packages\System.Security.Cryptography.X509Certificates.4.3.2\lib\net461\System.Security.Cryptography.X509Certificates.dll</HintPath>
       <Private>False</Private>
     </Reference>
-    <Reference Include="System.Text.Encodings.Web, Version=7.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <HintPath>..\packages\System.Text.Encodings.Web.7.0.0\lib\net462\System.Text.Encodings.Web.dll</HintPath>
+    <Reference Include="System.Text.Encodings.Web, Version=8.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Text.Encodings.Web.8.0.0\lib\net462\System.Text.Encodings.Web.dll</HintPath>
     </Reference>
-    <Reference Include="System.Text.Json, Version=7.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <HintPath>..\packages\System.Text.Json.7.0.0\lib\net462\System.Text.Json.dll</HintPath>
+    <Reference Include="System.Text.Json, Version=8.0.0.4, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Text.Json.8.0.4\lib\net462\System.Text.Json.dll</HintPath>
     </Reference>
     <Reference Include="System.Text.RegularExpressions, Version=4.1.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Text.RegularExpressions.4.3.1\lib\net463\System.Text.RegularExpressions.dll</HintPath>
@@ -267,8 +276,14 @@
     <Reference Include="Microsoft.CSharp" />
     <Reference Include="System.Data" />
     <Reference Include="System.Xml" />
-    <Reference Include="Z.EntityFramework.Plus.EF6, Version=1.6.4.0, Culture=neutral, PublicKeyToken=59b66d028979105b, processorArchitecture=MSIL">
-      <HintPath>..\packages\Z.EntityFramework.Plus.EF6.1.6.4\lib\net45\Z.EntityFramework.Plus.EF6.dll</HintPath>
+    <Reference Include="Z.EntityFramework.Extensions, Version=8.103.3.0, Culture=neutral, PublicKeyToken=59b66d028979105b, processorArchitecture=MSIL">
+      <HintPath>..\packages\Z.EntityFramework.Extensions.8.103.3\lib\net45\Z.EntityFramework.Extensions.dll</HintPath>
+    </Reference>
+    <Reference Include="Z.EntityFramework.Plus.EF6, Version=8.103.3.0, Culture=neutral, PublicKeyToken=59b66d028979105b, processorArchitecture=MSIL">
+      <HintPath>..\packages\Z.EntityFramework.Plus.EF6.8.103.3\lib\net45\Z.EntityFramework.Plus.EF6.dll</HintPath>
+    </Reference>
+    <Reference Include="Z.Expressions.Eval, Version=6.1.10.0, Culture=neutral, PublicKeyToken=59b66d028979105b, processorArchitecture=MSIL">
+      <HintPath>..\packages\Z.Expressions.Eval.6.1.10\lib\net45\Z.Expressions.Eval.dll</HintPath>
     </Reference>
   </ItemGroup>
   <ItemGroup>
@@ -282,6 +297,7 @@
     <Compile Include="Accounting\Configurations\BS__EMS_VESTING_TEMPLATE_Configurations.cs" />
     <Compile Include="Accounting\Configurations\BS__EMS_VESTING_TMPLT_SEGMENT_Configurations.cs" />
     <Compile Include="Accounting\Configurations\BS__EMS_VOLATILITY_Configuration.cs" />
+    <Compile Include="Accounting\Configurations\LOCKDOWN_MASTER_Configuration.cs" />
     <Compile Include="Accounting\Configurations\EMS_CE_PERFORMANCE_configuration.cs" />
     <Compile Include="Accounting\Configurations\EMS_FISCAL_PERIOD_Configuration.cs" />
     <Compile Include="Accounting\Configurations\EMS_OPTIONS_EXPECTED_LIFE.configuration.cs" />
@@ -318,6 +334,7 @@
     <Compile Include="Accounting\EMS_RECHARGE_EXER_MARKET_VAL.cs" />
     <Compile Include="Accounting\EMS_RECHARGE_ENTITY.cs" />
     <Compile Include="Accounting\EMS_VOLATILITY_RATE.cs" />
+    <Compile Include="Accounting\LOCKDOWN_MASTER.cs" />
     <Compile Include="Analytics\Configurations\EMS_CARVE_OUT_ALLOCATION_Configuration.cs" />
     <Compile Include="Analytics\Configurations\EMS_CARVE_OUT_Configuration.cs" />
     <Compile Include="Analytics\Configurations\EMS_CARVE_OUT_VALUE_DETAIL_Configuration.cs" />
@@ -399,6 +416,7 @@
     <Compile Include="Awards\EMS_RS_AWARD_CANCELLATION.cs" />
     <Compile Include="Awards\EMS_RS_AWARD_PARAMETER.cs" />
     <Compile Include="Awards\EMS_RS_AWARD_RELEASED.cs" />
+    <Compile Include="Awards\EMS_OPTION_TERM_PROVISION.cs" />
     <Compile Include="Awards\EMS_RS_AWARD_TERM_ACTION.cs" />
     <Compile Include="Awards\EMS_RS_DTA_BALANCE.cs" />
     <Compile Include="Awards\EMS_RS_EXP_OVR.cs" />
@@ -763,6 +781,16 @@
     <Compile Include="FxRates\EMS_FXRATE_OVERRIDE.cs" />
     <Compile Include="FxRates\EMS_FXRATE.cs" />
     <Compile Include="FxRates\EMS_CURRENCY.cs" />
+    <Compile Include="GrantAttribute\Configuration\EmsGrantAttributeListValueConfiguration.cs" />
+    <Compile Include="GrantAttribute\Configuration\EmsGrantAttributeDataTypeConfiguration.cs" />
+    <Compile Include="GrantAttribute\Configuration\EmsGrantAttributeRSAwardMappingConfiguration.cs" />
+    <Compile Include="GrantAttribute\Configuration\EmsGrantAttributeConfiguration.cs" />
+    <Compile Include="GrantAttribute\Configuration\EmsGrantAttributeOptionMappingConfiguration.cs" />
+    <Compile Include="GrantAttribute\EMS_GRANT_ATTRIBUTE_LIST_VALUE.cs" />
+    <Compile Include="GrantAttribute\EMS_GRANT_ATTRIBUTE_DATATYPE.cs" />
+    <Compile Include="GrantAttribute\EMS_GRANT_ATTRIBUTE.cs" />
+    <Compile Include="GrantAttribute\EMS_GRANT_ATTRIBUTE_RS_AWARD.cs" />
+    <Compile Include="GrantAttribute\EMS_GRANT_ATTRIBUTE_OPTION_GRANT.cs" />
     <Compile Include="Helpers\AnalyticsEnumTranslator.cs" />
     <Compile Include="Helpers\BlackoutPeriodElectionTranslator.cs" />
     <Compile Include="Helpers\CompanyTypeEnumTranslator.cs" />
@@ -1249,6 +1277,7 @@
     <Compile Include="Plans\Configurations\EMS_PLAN_RESERVE_FACTOR_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_PLAN_TERM_ACTION_Configuration.cs" />
     <Compile Include="Plans\EMS_ANALYTICS_PERFORMANCE_FACTOR.cs" />
+    <Compile Include="Plans\EMS_PLAN_TERM_PROVISION.cs" />
     <Compile Include="Plans\Proposed\Configurations\EMS_PROPOSED_PLAN_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_PSU_PLAN_PARAMETERS_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_ROUNDING_Configuration.cs" />
@@ -1315,13 +1344,33 @@
     <Compile Include="Reports\EMS_REPORT_COMPANY.cs" />
     <Compile Include="Reports\EMS_REPORT_ERROR_LOG.cs" />
     <Compile Include="Reports\EMS_REPORT_JSON_DATA.cs" />
+    <Compile Include="Repositories\Logi\EMSAppGlobalCacheRepository.cs" />
+    <Compile Include="Users\Configurations\EMS_GLOBAL_CACHE_Configuration.cs" />
+    <Compile Include="Reports\Logi\Configuration\LOGI_EMS_REPORT_SUBCATEGORY_Configuration.cs" />
+    <Compile Include="Reports\Logi\Configuration\LOGI_EMS_REPORT_CATEGORY_Configuration.cs" />
+    <Compile Include="Reports\Logi\Configuration\LOGI_EMS_USER_PREFERENCE_Configuration.cs" />
+    <Compile Include="Reports\Logi\Configuration\LOGI_EMS_REPORT_COMPANY_Configuration.cs" />
+    <Compile Include="Reports\Logi\Configuration\LOGI_EMS_REPORT_COMPANY_MAP_Configuration.cs" />
+    <Compile Include="Reports\Logi\Configuration\LOGI_EMS_REPORT_CAT_SUBCAT_MAP_Configuration.cs" />
+    <Compile Include="Reports\Logi\Configuration\LOGI_EMS_REPORT_Configuration.cs" />
+    <Compile Include="Users\EMS_GLOBAL_CACHE.cs" />
+    <Compile Include="Reports\Logi\LOGI_EMS_REPORT_CATEGORY.cs" />
+    <Compile Include="Reports\Logi\LOGI_EMS_REPORT_SUBCATEGORY.cs" />
+    <Compile Include="Reports\Logi\LOGI_EMS_REPORT_COMPANY_MAP.cs" />
+    <Compile Include="Reports\Logi\LOGI_EMS_REPORT_CAT_SUBCAT_MAP.cs" />
+    <Compile Include="Reports\Logi\LOGI_EMS_USER_PREFERENCE.cs" />
+    <Compile Include="Reports\Logi\LOGI_EMS_REPORT.cs" />
+    <Compile Include="Reports\Logi\LOGI_EMS_REPORT_COMPANY.cs" />
     <Compile Include="Repositories\AnalyticsRepository.cs" />
     <Compile Include="Repositories\AuditTableRepository.cs" />
     <Compile Include="Repositories\BatchJobStatusRepository.cs" />
     <Compile Include="Repositories\CompanyPlanRuleRepository.cs" />
     <Compile Include="Repositories\EquityHolderAttributeMappingRepository.cs" />
     <Compile Include="Repositories\EquityHolderAttributeRepository.cs" />
+    <Compile Include="Repositories\GrantAttributeMappingRepository.cs" />
+    <Compile Include="Repositories\GrantAttributeRepository.cs" />
     <Compile Include="Repositories\DeltaFilesRepository.cs" />
+    <Compile Include="Repositories\FeatureCacheRepository.cs" />
     <Compile Include="Repositories\FieldLevelRestrictionFilterRepository.cs" />
     <Compile Include="Repositories\FieldLevelRestrictionMaskingRepository.cs" />
     <Compile Include="Repositories\FileManagerRepository.cs" />
@@ -1338,10 +1387,14 @@
     <Compile Include="Repositories\Infrastructure\LongSharesLotUpdateManager.cs" />
     <Compile Include="Repositories\Infrastructure\LongSharesLotUpdateManagerFactory.cs" />
     <Compile Include="Repositories\InvestorFirmsRepository.cs" />
+    <Compile Include="Repositories\Logi\LogiGroupRepository.cs" />
     <Compile Include="Repositories\NotificationEventRepository.cs" />
     <Compile Include="Repositories\PreclearanceRepository.cs" />
+    <Compile Include="Repositories\LogiReportRepository.cs" />
     <Compile Include="Repositories\ReportRestrictionRepository.cs" />
     <Compile Include="Repositories\RestrictionRepository.cs" />
+    <Compile Include="Repositories\SandboxEmailRepository.cs" />
+    <Compile Include="Repositories\Logi\LogiUserRepository.cs" />
     <Compile Include="Repositories\Validation\AnalyticsValidationRepository.cs" />
     <Compile Include="Repositories\Validation\ConnectorValidationRepository.cs" />
     <Compile Include="Repositories\Validation\MaskEntitiesValidationRepository.cs" />
@@ -1448,6 +1501,10 @@
     <Compile Include="TokenStore\TOKEN_VALIDITY.cs" />
     <Compile Include="TokenStore\TOKEN_STORE.cs" />
     <Compile Include="Users\BS__EMS_USER_PASSWORDS.cs" />
+    <Compile Include="Users\Configurations\LOGI_EMS_ROLE_GROUP_MAPPING_Configuration.cs" />
+    <Compile Include="Users\Configurations\LOGI_EMS_USER_MAPPING_Configuration.cs" />
+    <Compile Include="Users\LOGI_EMS_ROLE_GROUP_MAPPING.cs" />
+    <Compile Include="Users\LOGI_EMS_USER_MAPPING.cs" />
     <Compile Include="Users\Configurations\BS__EMS_USER_PASSWORDS_Configuration.cs" />
     <Compile Include="Users\Configurations\EMS_CERTENT_INTERNAL_USER_Configuration.cs" />
     <Compile Include="Users\Configurations\EMS_SSO_FEDERATIONID_MAP_Configuration.cs" />

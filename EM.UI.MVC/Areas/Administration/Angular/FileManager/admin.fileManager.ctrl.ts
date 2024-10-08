@@ -3,6 +3,9 @@
 
         class AdminFileManagerController {
 
+            private filemanagerInstance: any;
+            private resizeTimeout: number;
+
             static $inject = [
                 "$location",
                 "admin.fileManager.fileManagerService",
@@ -26,7 +29,7 @@
                 let vm = this;
 
                 // initialize File Manager component
-                const filemanagerInstance = new ej.filemanager.FileManager({
+                this.filemanagerInstance = new ej.filemanager.FileManager({
                     ajaxSettings: {
                         url: this.hostUrl + 'FileOperations',
                         uploadUrl: this.hostUrl + 'Upload',
@@ -35,6 +38,13 @@
                     uploadSettings: { minFilesize: 0, maxFileSize: 1e+8 },
                     view: 'Details',
                     showThumbnail: false,
+                    created: (args) => {
+                        window.addEventListener("resize", this.resizeHandler);
+                    },
+                    destroyed: (args) => {
+                        window.clearTimeout(this.resizeTimeout);
+                        window.removeEventListener("resize", this.resizeHandler);
+                    },
                     beforeSend: (args) => {
                         args.ajaxSettings.beforeSend = (args) => {
                             args.httpRequest.setRequestHeader('csrf-token', this.authTokenHandler());
@@ -53,28 +63,39 @@
                                     vm.$localStorage["hideUploadFileWarning"] = !result.value;
 
                                     if (result.value) {
-                                        vm.openUploadConfirmationModal(filemanagerInstance);
+                                        vm.openUploadConfirmationModal();
                                     }
                                     else {
-                                        filemanagerInstance.uploadFiles();
+                                        vm.filemanagerInstance.uploadFiles();
                                     }
                                 });
                             }
                             else if (!vm.$localStorage["hideUploadFileWarning"]) {
-                                vm.openUploadConfirmationModal(filemanagerInstance);
+                                vm.openUploadConfirmationModal();
                             }
                             else {
-                                filemanagerInstance.uploadFiles();
+                                vm.filemanagerInstance.uploadFiles();
                             }
                         }
                     },
                     cssClass: 'isw-filemanager',
-                    height: '500px'
                 });
+                this.resizeFileManagerComponent();
 
                 // render initialized File Manager
-                filemanagerInstance.appendTo('#filemanager');
+                this.filemanagerInstance.appendTo('#filemanager');
             }
+
+            private resizeFileManagerComponent = () => {
+                if (!this.filemanagerInstance) return;
+                this.filemanagerInstance.height = Math.max(250,
+                    Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0) - 208);
+            };
+
+            private resizeHandler = (event) => {
+                window.clearTimeout(this.resizeTimeout);
+                this.resizeTimeout = window.setTimeout(this.resizeFileManagerComponent, 200);
+            };
 
             private authTokenHandler(): string {
                 return this.fileManagerSvc.getCsrfToken();
@@ -85,7 +106,7 @@
                     .then(d => this.downloadFileSvc.downloadFile(d.data, d.headers["content-disposition"].split("=").splice(-1)[0], d.headers["content-type"]));
             }
 
-            private openUploadConfirmationModal(filemanagerInstance) {
+            private openUploadConfirmationModal() {
                 this.$uibModal.open({
                     templateUrl: this.confirmUploadModal,
                     controller: 'uploadFileConfirmation',
@@ -95,7 +116,7 @@
                     {
                     }
                 }).result.then(() => {
-                    filemanagerInstance.uploadFiles();
+                    this.filemanagerInstance.uploadFiles();
                 });
             }
         }

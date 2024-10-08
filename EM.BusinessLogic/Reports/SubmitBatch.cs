@@ -5,6 +5,7 @@ using EM.BusinessLogic.Reports.Validation;
 using System.Collections.Generic;
 using NewRelic.Api.Agent;
 using System.Configuration;
+using System.IO;
 
 namespace EM.BusinessLogic.Reports
 {
@@ -24,7 +25,7 @@ namespace EM.BusinessLogic.Reports
         {
             var reportFolder = ConfigurationManager.AppSettings["Int_Report_Folder"];
             var clientCompanyId = companyRepository.GetCompanyClientId(companyId);
-            this.DestinationFolder = $"{reportFolder}{clientCompanyId}";
+            this.DestinationFolder = Path.Combine(reportFolder, clientCompanyId);
 
             var validator = new SubmitBatchValidator();
             var validation = validator.Validate(this);

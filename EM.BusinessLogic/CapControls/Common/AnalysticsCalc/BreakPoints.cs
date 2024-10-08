@@ -11,6 +11,7 @@ using EM.BusinessLogic.CapControls.DataProcedures;
 using EM.BusinessLogic.CapControls.Enum;
 using EM.BusinessLogic.Interfaces.Persistence;
 using NewRelic.Api.Agent;
+using EM.Utilities.Extensions;
 
 namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
 {
@@ -205,7 +206,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
             IsAPFApplied = isAPFApplied;
             IsVestMultipleApplied = isVestMultipleApplied;
             // PER CHARLES AND DANNY, if the breakpoint is pro-rata and the EV is $1 force it to $0
-            if (bpType == BreakPointTypes.ProRata && (double)EV == rndDiff)
+            if (bpType == BreakPointTypes.ProRata && ((double)EV).CompareDouble(rndDiff))
                 EV = 0;
 
             Proceeds = new Dictionary<string, decimal>();
@@ -928,7 +929,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
                 }
 
                 // we are done, found it to a dollar (per CEB)
-                if ((double)(max - min) == RndDiff)
+                if (((double)(max - min)).CompareDouble(RndDiff))
                     break;
             }
 
@@ -995,7 +996,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
                 }
 
                 // we are done, found it to a dollar (per CEB)
-                if ((double)(max - min) == RndDiff)
+                if (((double)(max - min)).CompareDouble(RndDiff))
                     break;
             }
 

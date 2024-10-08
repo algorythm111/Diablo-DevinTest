@@ -18,14 +18,13 @@ namespace EM.Tests.RepositoryTests
     public class EquityHolderAttributeMappingRepositoryTest : BaseTest
     {
         private const int COMPANY_ID = 106371; // ABCC Sample Company
+        private const int USER_ID = 1;
 
         private readonly IOracleContext _dbContextMock;
-        private readonly int _userId;
 
         public EquityHolderAttributeMappingRepositoryTest()
         {
             _dbContextMock = Substitute.For<IOracleContext>();
-            _userId = SessionScaffolder.GetUserId("ENGR");
         }
 
         [Fact]
@@ -108,7 +107,7 @@ namespace EM.Tests.RepositoryTests
             _dbContextMock.WithMockData(x => x.EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA, new EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA());
 
             //Act
-            sut.UpdateEquityHolderAttribute(equityHolder, _userId, COMPANY_ID);
+            sut.UpdateEquityHolderAttribute(equityHolder, USER_ID, COMPANY_ID);
 
             //Assert.
             var mockData = _dbContextMock.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING.First();
@@ -159,7 +158,7 @@ namespace EM.Tests.RepositoryTests
             _dbContextMock.WithMockData(x => x.EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA, new EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA());
 
             //Act
-            sut.UpdateEquityHolderAttribute(equityHolder, _userId, COMPANY_ID);
+            sut.UpdateEquityHolderAttribute(equityHolder, USER_ID, COMPANY_ID);
 
             //Assert.
             var mockMappingData = _dbContextMock.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING.First();
@@ -212,7 +211,7 @@ namespace EM.Tests.RepositoryTests
             _dbContextMock.WithMockData(x => x.EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA, new EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA());
 
             //Act
-            sut.UpdateEquityHolderAttribute(equityHolder, _userId, COMPANY_ID);
+            sut.UpdateEquityHolderAttribute(equityHolder, USER_ID, COMPANY_ID);
 
             //Assert.
             var mockMappingData = _dbContextMock.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING.First();
@@ -270,7 +269,7 @@ namespace EM.Tests.RepositoryTests
             _dbContextMock.WithMockData(x => x.EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA, new EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA());
 
             //Act
-            sut.UpdateEquityHolderAttribute(equityHolder, _userId, COMPANY_ID);
+            sut.UpdateEquityHolderAttribute(equityHolder, USER_ID, COMPANY_ID);
 
             //Assert.
             var mockEquityHolderData = _dbContextMock.EMS_EQUITYHOLDERS.First();
@@ -325,7 +324,7 @@ namespace EM.Tests.RepositoryTests
             _dbContextMock.WithMockData(x => x.EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA, new EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA());
 
             //Act
-            sut.UpdateEquityHolderAttribute(equityHolder, _userId, COMPANY_ID);
+            sut.UpdateEquityHolderAttribute(equityHolder, USER_ID, COMPANY_ID);
 
             //Assert.
             var mockMappingData = _dbContextMock.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING.First();
@@ -394,7 +393,7 @@ namespace EM.Tests.RepositoryTests
             });
 
             //Act
-            sut.UpdateEquityHolderAttribute(equityHolder, _userId, COMPANY_ID);
+            sut.UpdateEquityHolderAttribute(equityHolder, USER_ID, COMPANY_ID);
 
             //Assert.
             var mockMappingData = _dbContextMock.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING.First();
@@ -473,7 +472,7 @@ namespace EM.Tests.RepositoryTests
             });
 
             //Act
-            sut.UpdateEquityHolderAttribute(equityHolder, _userId, COMPANY_ID);
+            sut.UpdateEquityHolderAttribute(equityHolder, USER_ID, COMPANY_ID);
 
             //Assert.
             var mockMappingData = _dbContextMock.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING.First();
@@ -643,7 +642,7 @@ namespace EM.Tests.RepositoryTests
             var sut = CreateSubjectUnderTest(_dbContextMock);
 
             //Act
-            var result = await sut.UpdateEquityHolderAttributeMappingHistoricalDataAsync(_userId, historyToUpdate, COMPANY_ID);
+            var result = await sut.UpdateEquityHolderAttributeMappingHistoricalDataAsync(USER_ID, historyToUpdate, COMPANY_ID);
 
             //Assert.
             result

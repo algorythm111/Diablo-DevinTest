@@ -1,14 +1,14 @@
 ﻿namespace settings.plans {
 
     // reference data
-    const terminationAwardTypes = ['ISO', 'NQSO', 'CSAR', 'SSAR', 'RSA', 'RSP', 'RSU', 'PSU', 'PSS', 'PNQ', 'CRSU', 'CPSU', 'PIU'];
+    const terminationAwardTypes = ['ISO', 'NQSO', 'CSAR', 'SSAR', 'PNQ', 'RSA', 'RSP', 'RSU', 'PSU', 'PSS', 'CRSU', 'CPSU', 'PIU'];
     let namingRuleAwardTypes = ['ISO', 'NQSO', 'CSAR', 'SSAR', 'PNQ', 'RSA', 'RSP', 'RSU', 'PSU', 'PSS', 'CPSU', 'CRSU', 'PIU'];
     const optionPlanProvisions = ['ISO', 'NQSO', 'CSAR', 'SSAR', 'PNQ'];
     const grantTypes = { A: "After", B: "Before" };
 
     export class PlanService {
-        private grantNumberIncrMax = 0xFFFFFFFF;// 32-bit integer max
-        public planLevelNextGrantNumberMax = this.grantNumberIncrMax;
+        private static readonly grantNumberIncrMax = 0xFFFFFFFF; // 32-bit integer max
+        public planLevelNextGrantNumberMax = PlanService.grantNumberIncrMax;
 
         // we track which plan ID we are on
         planId = 0;
@@ -18,6 +18,7 @@
         isInitialized = { initialized: false };
         securityList = [];
         vestingTemplateList = [] as IVestingTemplateSlice[];
+        terminationTypes = [];
         planDetail = {} as IStockIncentivePlan;
         planReserveShareParameters = [];
         planReserveShares = [];
@@ -27,7 +28,7 @@
         planRoundingRules = [];
         planTaxPaymentConfigs = [];
         planDEUConfigs = [];
-        planTerminationConfigs = [];
+        planTerminationConfigs = [] as IAwardTerminationConfiguration[];
         planExercisePaymentShareElections = [];
         planExercisePackageList = [];
 
@@ -57,8 +58,10 @@
             roundingForm: true,
             transactionsForm: true,
             accountingForm: true,
+            termForm: true,
             profitInterestForm: true,
             rightsForm: true,
+            deuForm: true,
 
             isValid: () => {
                 return this.validationContext.profileForm
@@ -67,6 +70,8 @@
                     && this.validationContext.transactionsForm
                     && this.validationContext.accountingForm
                     && (this.validationContext.profitInterestForm || !this.planDetail.enablePiu)
+                    && this.validationContext.termForm
+                    && this.validationContext.deuForm
                     && this.validationContext.rightsForm;
             }
         }
@@ -101,15 +106,16 @@
         static readonly $inject = [
             'planGatewaySvc',
             '$q',
-            '$localStorage'
+            '$localStorage',
+            '$timeout',
         ];
 
         constructor(
-            private planGatewaySvc: PlanGetawayService,
-            private $q: ng.IQService,
-            private $localStorage: LocalStorageService
-        )
-        {
+            private readonly planGatewaySvc: PlanGetawayService,
+            private readonly $q: ng.IQService,
+            private readonly $localStorage: LocalStorageService,
+            private readonly $timeout: ng.ITimeoutService,
+        ) {
 
         }
 
@@ -233,7 +239,7 @@
         convertProposedPlan(plan: IStockIncentivePlan): ng.IPromise<ISaveResult> {
             this.loadDefaults();
             this.planRoundingRules.forEach((planRoundingRule) => {
-                let roundingParams = planRoundingRule.displayName.split(' ');
+                const roundingParams = planRoundingRule.displayName.split(' ');
                 let roundingTreatment = roundingParams[3];
                 if (planRoundingRule.displayName.indexOf('Pay Out') > -1) roundingTreatment = 'Pay Out';
                 else if (planRoundingRule.displayName.indexOf('Place in Taxes') > -1) roundingTreatment = 'Place in Taxes';
@@ -258,9 +264,9 @@
         }
 
         // initialization entry point
-        initializeData(planId) {
+        initializeData(planId: number) {
             if (this.isInitialized.initialized === true) {
-                return true;
+                return Promise.resolve();
             }
 
             this.planId = planId;
@@ -284,170 +290,167 @@
             this.planExercisePaymentShareElections = [];
 
             if (planId === 0) {
-                this.loadDefaults();
-                return true;
+                return this.loadDefaults();
             } else {
-                const promise = this._initializeData();
-                return promise;
+                return this._initializeData();
             }
         }
 
         /** load default data for new plans */
-        loadDefaults() {
+        loadDefaults = () => {
             if (this.isInitialized.initialized === true) {
-                return;
+                return Promise.resolve();
             }
-            this.initializeSecurityList();
-            this.initializeVestingTemplateList();
-            this.initializeCompanyRules();
-
-            this.planId = -1;
-            this.securityList = [];
-            this.planDetail = {} as IStockIncentivePlan;
-            this.planDetail.linkedAwardTypes = [];
-            this.planDetail.companyPlanId = '';
-            this.planDetail.pricingModel = 'Black Scholes Model';
-            this.planDetail.effectiveDate = new Date();
-            this.planDetail.preAdoptionExpenseAllocation = 'Straight-Line';
-            this.planDetail.postAdoptionExpenseAllocationPerformanceAwards = 'Straight-Line';
-            this.planDetail.postAdoptionExpenseAllocationNonPerformanceAwards = 'Straight-Line';
-            this.planDetail.grantLifeModel = 'Single Life';
-            this.planDetail.straightLineExpensingMethod = 'Greater Of Pure Or ModifiedSL';
-            this.planDetail.grantNumberLevel = 'Plan Level';
-            this.planDetail.grantNumberPrefixLevel = 'Plan Level';
-            this.planDetail.grantNumberSuffixLevel = 'Plan Level';
-            this.planDetail.planLevelNextGrantNumber = null;
-            this.planDetail.planLevelGrantPrefix = '';
-            this.planDetail.planLevelGrantSuffix = '';
-            this.planDetail.computeFairValueForPerformanceAwardsAsOf = 'Grant Date';
-            this.planDetail.amortizeExpenseAsOf = 'Grant Date';
-            this.planDetail.grantDateMarketPriceType = 'Prior Day Market Price';
-            this.planDetail.defaultGrantActionSetup = 'None';
-            this.planDetail.whenToApplyDefaultRSTaxPaymentMethod = 'Time Of Grant';
-            this.planDetail.exercisePackage = '';
-            this.planDetail.sharePrecision = 0;
-            this.planDetail.releaseTerm = {} as IReleaseTerm;
-            this.planDetail.releaseTerm.releaseTermType = 'On Termination';
-            this.planDetail.releaseTerm.releaseDate = new Date();
-            this.planDetail.taxElectionText = {} as ITaxElectionText;
-            this.planDetail.taxElectionText.initialTaxElectionText = 'Please select methods for payment of taxes on vesting/release dates and for distribution of shares. These elections will apply to this Restricted Award unless and until they are 1) updated by you or 2) your company determines it must change the elections to comply with statutory requirements or plan provisions.';
-            this.planDetail.taxElectionText.changeTaxElectionText = 'Your current elections for payment of taxes on vesting/release dates and for distribution of shares from this Restricted Award are shown below.';
-            this.planDetail.taxElectionText.submitTaxElectionText = 'By selecting Submit Elections, I agree that the company may process tax payments for my restricted awards as shown below.';
-            this.planDetail.piuVestingType = PiuVestingType.TimeBased;
-            this.planDetail.piuDistributionMethod = PiuDistributionMethod.Unspecified;
-            this.planDetail.piuWithholdDistributionAtPayout = false;
-            this.planDetail.piuReq100PctVesting = false;
-            this.planDetail.piuCashDistAccountingType = PiuDistributionAccountingType.BlackScholesModel;
-            this.planDetail.piuCashDistAccountingMethod = PiuDistributionAccountingMethod.Variable;
-            this.planDetail.piuStockDistAccountingType = PiuDistributionAccountingType.BlackScholesModel;
-            this.planDetail.piuStockDistAccountingMethod = PiuDistributionAccountingMethod.Variable;
-            this.planRules = [];
-            
-
-            this.planProvisions = [
-                { awardType: 'ISO', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
-                { awardType: 'NQSO', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
-                { awardType: 'CSAR', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
-                { awardType: 'SSAR', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
-                { awardType: 'PNQ', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false }
+            const promises = [
+                this.initializeSecurityList(),
+                this.initializeVestingTemplateList(),
+                this.initializeOptions(),
             ];
+            if (this.$localStorage.userProfileLocal.enableRetirementEligibilityRule) {
+                promises.push(this.initializeCompanyRules());
+            }
+
+            return this.$q.all(promises).then(() => {
+
+                this.planId = -1;
+                this.planDetail = {} as IStockIncentivePlan;
+                this.planDetail.linkedAwardTypes = [];
+                this.planDetail.companyPlanId = '';
+                this.planDetail.pricingModel = 'Black Scholes Model';
+                this.planDetail.effectiveDate = new Date();
+                this.planDetail.preAdoptionExpenseAllocation = 'Straight-Line';
+                this.planDetail.postAdoptionExpenseAllocationPerformanceAwards = 'Straight-Line';
+                this.planDetail.postAdoptionExpenseAllocationNonPerformanceAwards = 'Straight-Line';
+                this.planDetail.grantLifeModel = 'Single Life';
+                this.planDetail.straightLineExpensingMethod = 'Greater Of Pure Or ModifiedSL';
+                this.planDetail.grantNumberLevel = 'Plan Level';
+                this.planDetail.grantNumberPrefixLevel = 'Plan Level';
+                this.planDetail.grantNumberSuffixLevel = 'Plan Level';
+                this.planDetail.planLevelNextGrantNumber = null;
+                this.planDetail.planLevelGrantPrefix = '';
+                this.planDetail.planLevelGrantSuffix = '';
+                this.planDetail.computeFairValueForPerformanceAwardsAsOf = 'Grant Date';
+                this.planDetail.amortizeExpenseAsOf = 'Grant Date';
+                this.planDetail.grantDateMarketPriceType = 'Prior Day Market Price';
+                this.planDetail.defaultGrantActionSetup = 'None';
+                this.planDetail.whenToApplyDefaultRSTaxPaymentMethod = 'Time Of Grant';
+                this.planDetail.exercisePackage = '';
+                this.planDetail.sharePrecision = 0;
+                this.planDetail.releaseTerm = {} as IReleaseTerm;
+                this.planDetail.releaseTerm.releaseTermType = 'On Termination';
+                this.planDetail.releaseTerm.releaseDate = new Date();
+                this.planDetail.taxElectionText = {} as ITaxElectionText;
+                this.planDetail.taxElectionText.initialTaxElectionText = 'Please select methods for payment of taxes on vesting/release dates and for distribution of shares. These elections will apply to this Restricted Award unless and until they are 1) updated by you or 2) your company determines it must change the elections to comply with statutory requirements or plan provisions.';
+                this.planDetail.taxElectionText.changeTaxElectionText = 'Your current elections for payment of taxes on vesting/release dates and for distribution of shares from this Restricted Award are shown below.';
+                this.planDetail.taxElectionText.submitTaxElectionText = 'By selecting Submit Elections, I agree that the company may process tax payments for my restricted awards as shown below.';
+                this.planDetail.piuVestingType = PiuVestingType.TimeBased;
+                this.planDetail.piuDistributionMethod = PiuDistributionMethod.Unspecified;
+                this.planDetail.piuWithholdDistributionAtPayout = false;
+                this.planDetail.piuReq100PctVesting = false;
+                this.planDetail.piuCashDistAccountingType = PiuDistributionAccountingType.BlackScholesModel;
+                this.planDetail.piuCashDistAccountingMethod = PiuDistributionAccountingMethod.Variable;
+                this.planDetail.piuStockDistAccountingType = PiuDistributionAccountingType.BlackScholesModel;
+                this.planDetail.piuStockDistAccountingMethod = PiuDistributionAccountingMethod.Variable;
+                this.planRules = [];
 
 
-            this.planReserveShareParameters = [];
-
-            this.planGrantNamingRules = [];
-            namingRuleAwardTypes.forEach((awardType) => {
-                if (this.showPIU || awardType != 'PIU') {
-                    const rule = this.generateGrantNamingRule(awardType);
-                    this.planGrantNamingRules.push(rule);
-                }
-            });
-
-            let planFMVDefinitions: IFairMarketValueDefinition[] = [
-                { fairMarketValueType: { valueType: 'Grant Price', fairMarketValueCategory: FmvCategory.Options }, basis: FmvBasis.Average, priceDay: PriceDay.PriorDay, exchangeClosedRule: ExchangeCloseRule.FirstBusinessDayPrior },
-                { fairMarketValueType: { valueType: 'Payment Shares for Withhold to Cover and Stock Swap', fairMarketValueCategory: FmvCategory.Options }, basis: FmvBasis.Average, priceDay: PriceDay.PriorDay, exchangeClosedRule: ExchangeCloseRule.FirstBusinessDayPrior },
-                { fairMarketValueType: { valueType: 'SAR Appreciation', fairMarketValueCategory: FmvCategory.Options }, basis: FmvBasis.Average, priceDay: PriceDay.PriorDay, exchangeClosedRule: ExchangeCloseRule.FirstBusinessDayPrior },
-                { fairMarketValueType: { valueType: 'Taxable Compensation', fairMarketValueCategory: FmvCategory.Options }, basis: FmvBasis.Average, priceDay: PriceDay.PriorDay, exchangeClosedRule: ExchangeCloseRule.FirstBusinessDayPrior },
-                { fairMarketValueType: { valueType: 'Grant Date FMV', fairMarketValueCategory: FmvCategory.RestrictedStock }, basis: FmvBasis.Average, priceDay: PriceDay.PriorDay, exchangeClosedRule: ExchangeCloseRule.FirstBusinessDayPrior },
-                { fairMarketValueType: { valueType: 'Tax Payment Shares', fairMarketValueCategory: FmvCategory.RestrictedStock }, basis: FmvBasis.Average, priceDay: PriceDay.PriorDay, exchangeClosedRule: ExchangeCloseRule.FirstBusinessDayPrior },
-                { fairMarketValueType: { valueType: 'Taxable Compensation', fairMarketValueCategory: FmvCategory.RestrictedStock }, basis: FmvBasis.Average, priceDay: PriceDay.PriorDay, exchangeClosedRule: ExchangeCloseRule.FirstBusinessDayPrior },
-                { fairMarketValueType: { valueType: 'CRSU Gross Cash Value', fairMarketValueCategory: FmvCategory.RestrictedStock }, basis: FmvBasis.Average, priceDay: PriceDay.PriorDay, exchangeClosedRule: ExchangeCloseRule.FirstBusinessDayPrior },
-                { fairMarketValueType: { valueType: 'CPSU Gross Cash Value', fairMarketValueCategory: FmvCategory.RestrictedStock }, basis: FmvBasis.Average, priceDay: PriceDay.PriorDay, exchangeClosedRule: ExchangeCloseRule.FirstBusinessDayPrior },
-                { fairMarketValueType: { valueType: 'Executive Compensation Disclosure Transaction Gain Price', fairMarketValueCategory: FmvCategory.Proxy }, basis: FmvBasis.Average, priceDay: PriceDay.PriorDay, exchangeClosedRule: ExchangeCloseRule.FirstBusinessDayPrior }
-            ];
-
-            planFMVDefinitions.push(...this.getDefaultPiuFmvDefinitions());
-
-            this.planFMVDefinitions = planFMVDefinitions;
-
-            let planRoundingRules: IRoundingRuleDefinition[] = [
-                { roundingPurpose: 'Vesting', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.ShareCalculation, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '' },
-                { roundingPurpose: 'Performance - Cancelled Shares', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.ShareCalculation, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '' },
-                { roundingPurpose: 'Performance - Incremental Shares', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.ShareCalculation, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '' },
-                { roundingPurpose: 'Performance Banking Model w/out Carry Forward', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.ShareCalculation, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '' },
-                { roundingPurpose: 'Dividend Equivalent Shares', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.ShareCalculation, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '' },
-                { roundingPurpose: 'SAR Appreciation Shares', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.ShareCalculation, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '' },
-                { roundingPurpose: 'Taxable Events with Fractional Shares/Units/DEUs', roundingRule: RoundingRule.Standard54, roundingCategory: RoundingCategory.ShareCalculation, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '' },
-                { roundingPurpose: 'PIU Stock Distribution', roundingRule: RoundingRule.Standard54, roundingCategory: RoundingCategory.ShareCalculation, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '' },
-                { roundingPurpose: 'Option Grant Price Payment:  Withhold to Cover', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.SharePayment, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '' },
-                { roundingPurpose: 'Option/SARs Tax Payment: Withhold to Cover', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.SharePayment, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '' },
-                { roundingPurpose: 'Option Grant Price Payment: Stock Swap', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.SharePayment, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '' },
-                { roundingPurpose: 'Option Tax Payment:  Stock Swap', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.SharePayment, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '' },
-                { roundingPurpose: 'Handling of DOWN Exercise Residual Amounts', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.SharePayment, roundingResidualTreatment: RoundingResidualTreatment.Collect, displayName: 'Round Down and Collect' },
-                { roundingPurpose: 'Handling of UP Exercise Residual Amounts', roundingRule: RoundingRule.Up, roundingCategory: RoundingCategory.SharePayment, roundingResidualTreatment: RoundingResidualTreatment.PayOut, displayName: 'Round Up and Pay Out' },
-                { roundingPurpose: 'Restricted Awards Tax Payment: Withhold to Cover', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.SharePayment, roundingResidualTreatment: RoundingResidualTreatment.Collect, displayName: 'Round Down and Collect' }
-            ];
-
-            this.planRoundingRules = planRoundingRules;
-
-            this.planTerminationConfigs = [];
-            terminationAwardTypes.forEach((awardType) => {
-                const termConfig = this.generateTermConfig(awardType);
-                this.planTerminationConfigs.push(termConfig);
-            });
+                this.planProvisions = [
+                    { awardType: 'ISO', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
+                    { awardType: 'NQSO', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
+                    { awardType: 'CSAR', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
+                    { awardType: 'SSAR', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
+                    { awardType: 'PNQ', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false }
+                ];
 
 
-            this.planDEUConfigs = [
-                { awardType: 'RSU', dividendEquivalentType: 'N/A', dividendEquivalentVestingMethod: 'Entire Schedule' },
-                { awardType: 'CRSU', dividendEquivalentType: 'N/A', dividendEquivalentVestingMethod: 'Entire Schedule' },
-                { awardType: 'PSU', dividendEquivalentType: 'N/A', dividendEquivalentVestingMethod: 'Entire Schedule' },
-                { awardType: 'CPSU', dividendEquivalentType: 'N/A', dividendEquivalentVestingMethod: 'Entire Schedule' }
-            ];
+                this.planReserveShareParameters = [];
 
-            let planTaxPaymentConfigs: ITaxPaymentConfiguration[] = [
-                { awardType: 'RSA', taxEvent: TaxEventType.RSAPSSRSP83bElection, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: '', defaultTaxPaymentMethodDuringBlackout: '', participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.Unused },
-                { awardType: 'PSS', taxEvent: TaxEventType.RSAPSSRSP83bElection, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: '', defaultTaxPaymentMethodDuringBlackout: '', participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.Unused },
-                { awardType: 'CPSU', taxEvent: TaxEventType.CPSUNormalVestingWithPayout, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: '', defaultTaxPaymentMethodDuringBlackout: '', participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.Unused },
-                { awardType: 'CRSU', taxEvent: TaxEventType.CRSUNormalVestingWithPayout, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: '', defaultTaxPaymentMethodDuringBlackout: '', participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.Unused },
-                { awardType: 'RSA', taxEvent: TaxEventType.NormalVestingWithRelease, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: '', defaultTaxPaymentMethodDuringBlackout: '', participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.Unused },
-                { awardType: 'RSP', taxEvent: TaxEventType.NormalVestingWithRelease, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: '', defaultTaxPaymentMethodDuringBlackout: '', participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.Unused },
-                { awardType: 'PSS', taxEvent: TaxEventType.NormalVestingWithRelease, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: '', defaultTaxPaymentMethodDuringBlackout: '', participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.Unused },
-                { awardType: 'PSU', taxEvent: TaxEventType.NormalVestingWithRelease, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: '', defaultTaxPaymentMethodDuringBlackout: '', participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.Unused },
-                { awardType: 'RSU', taxEvent: TaxEventType.NormalVestingWithRelease, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: '', defaultTaxPaymentMethodDuringBlackout: '', participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.Unused },
-                { awardType: 'PSU', taxEvent: TaxEventType.VestingWithDeferral, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: '', defaultTaxPaymentMethodDuringBlackout: '', participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.Unused },
-                { awardType: 'RSU', taxEvent: TaxEventType.VestingWithDeferral, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: '', defaultTaxPaymentMethodDuringBlackout: '', participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.Unused },
-                { awardType: 'PSU', taxEvent: TaxEventType.DeferredRelease, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: '', defaultTaxPaymentMethodDuringBlackout: '', participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.Unused },
-                { awardType: 'RSU', taxEvent: TaxEventType.DeferredRelease, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: '', defaultTaxPaymentMethodDuringBlackout: '', participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.Unused },
-                { awardType: 'RSU', taxEvent: TaxEventType.RSUDSURetirementEligibilityDate, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: '', defaultTaxPaymentMethodDuringBlackout: '', participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.Unused },
-                { awardType: 'RSU', taxEvent: TaxEventType.RSUDSUVestWithDeferralAfterRetirementEligibilityDate, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: '', defaultTaxPaymentMethodDuringBlackout: '', participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.Unused },
-                { awardType: 'RSU', taxEvent: TaxEventType.RSUDSUVestWithReleaseAfterRetirementEligibilityDate, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: '', defaultTaxPaymentMethodDuringBlackout: '', participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.Unused }
-            ];
+                this.planGrantNamingRules = [];
+                namingRuleAwardTypes.forEach((awardType) => {
+                    if (this.showPIU || awardType != 'PIU') {
+                        const rule = this.generateGrantNamingRule(awardType);
+                        this.planGrantNamingRules.push(rule);
+                    }
+                });
 
-            planTaxPaymentConfigs.push(...this.getDefaultPiuTaxConfigurations());
+                const planFMVDefinitions: IFairMarketValueDefinition[] = [
+                    { fairMarketValueType: { valueType: 'Grant Price', fairMarketValueCategory: FmvCategory.Options }, basis: FmvBasis.Average, priceDay: PriceDay.PriorDay, exchangeClosedRule: ExchangeCloseRule.FirstBusinessDayPrior },
+                    { fairMarketValueType: { valueType: 'Payment Shares for Withhold to Cover and Stock Swap', fairMarketValueCategory: FmvCategory.Options }, basis: FmvBasis.Average, priceDay: PriceDay.PriorDay, exchangeClosedRule: ExchangeCloseRule.FirstBusinessDayPrior },
+                    { fairMarketValueType: { valueType: 'SAR Appreciation', fairMarketValueCategory: FmvCategory.Options }, basis: FmvBasis.Average, priceDay: PriceDay.PriorDay, exchangeClosedRule: ExchangeCloseRule.FirstBusinessDayPrior },
+                    { fairMarketValueType: { valueType: 'Taxable Compensation', fairMarketValueCategory: FmvCategory.Options }, basis: FmvBasis.Average, priceDay: PriceDay.PriorDay, exchangeClosedRule: ExchangeCloseRule.FirstBusinessDayPrior },
+                    { fairMarketValueType: { valueType: 'Grant Date FMV', fairMarketValueCategory: FmvCategory.RestrictedStock }, basis: FmvBasis.Average, priceDay: PriceDay.PriorDay, exchangeClosedRule: ExchangeCloseRule.FirstBusinessDayPrior },
+                    { fairMarketValueType: { valueType: 'Tax Payment Shares', fairMarketValueCategory: FmvCategory.RestrictedStock }, basis: FmvBasis.Average, priceDay: PriceDay.PriorDay, exchangeClosedRule: ExchangeCloseRule.FirstBusinessDayPrior },
+                    { fairMarketValueType: { valueType: 'Taxable Compensation', fairMarketValueCategory: FmvCategory.RestrictedStock }, basis: FmvBasis.Average, priceDay: PriceDay.PriorDay, exchangeClosedRule: ExchangeCloseRule.FirstBusinessDayPrior },
+                    { fairMarketValueType: { valueType: 'CRSU Gross Cash Value', fairMarketValueCategory: FmvCategory.RestrictedStock }, basis: FmvBasis.Average, priceDay: PriceDay.PriorDay, exchangeClosedRule: ExchangeCloseRule.FirstBusinessDayPrior },
+                    { fairMarketValueType: { valueType: 'CPSU Gross Cash Value', fairMarketValueCategory: FmvCategory.RestrictedStock }, basis: FmvBasis.Average, priceDay: PriceDay.PriorDay, exchangeClosedRule: ExchangeCloseRule.FirstBusinessDayPrior },
+                    { fairMarketValueType: { valueType: 'Executive Compensation Disclosure Transaction Gain Price', fairMarketValueCategory: FmvCategory.Proxy }, basis: FmvBasis.Average, priceDay: PriceDay.PriorDay, exchangeClosedRule: ExchangeCloseRule.FirstBusinessDayPrior }
+                ];
 
-            this.planTaxPaymentConfigs = planTaxPaymentConfigs;
+                planFMVDefinitions.push(...this.getDefaultPiuFmvDefinitions());
 
-            this.planExercisePaymentShareElections = [
-                { awardType: 'ISO', allowedGrantPaymentMethods: [], allowedTaxPaymentMethods: [], allowedShareElectionMethods: [] },
-                { awardType: 'NQSO', allowedGrantPaymentMethods: [], allowedTaxPaymentMethods: [], allowedShareElectionMethods: [] },
-                { awardType: 'CSAR', allowedGrantPaymentMethods: [], allowedTaxPaymentMethods: [], allowedShareElectionMethods: [] },
-                { awardType: 'SSAR', allowedGrantPaymentMethods: [], allowedTaxPaymentMethods: [], allowedShareElectionMethods: [] },
-                { awardType: 'PNQ', allowedGrantPaymentMethods: [], allowedTaxPaymentMethods: [], allowedShareElectionMethods: [] }
-            ];
+                this.planFMVDefinitions = planFMVDefinitions;
 
-            this.clearUIFlags();
-            this.setAwardGroupings();
-            this.isInitialized.initialized = true;
+                const planRoundingRules: IRoundingRuleDefinition[] = [
+                    { roundingPurpose: 'Vesting', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.ShareCalculation, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '' },
+                    { roundingPurpose: 'Performance - Cancelled Shares', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.ShareCalculation, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '' },
+                    { roundingPurpose: 'Performance - Incremental Shares', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.ShareCalculation, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '' },
+                    { roundingPurpose: 'Performance Banking Model w/out Carry Forward', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.ShareCalculation, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '' },
+                    { roundingPurpose: 'Dividend Equivalent Shares', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.ShareCalculation, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '' },
+                    { roundingPurpose: 'SAR Appreciation Shares', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.ShareCalculation, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '' },
+                    { roundingPurpose: 'Taxable Events with Fractional Shares/Units/DEUs', roundingRule: RoundingRule.Standard54, roundingCategory: RoundingCategory.ShareCalculation, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '' },
+                    { roundingPurpose: 'PIU Stock Distribution', roundingRule: RoundingRule.Standard54, roundingCategory: RoundingCategory.ShareCalculation, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '' },
+                    { roundingPurpose: 'Option Grant Price Payment:  Withhold to Cover', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.SharePayment, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '' },
+                    { roundingPurpose: 'Option/SARs Tax Payment: Withhold to Cover', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.SharePayment, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '' },
+                    { roundingPurpose: 'Option Grant Price Payment: Stock Swap', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.SharePayment, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '' },
+                    { roundingPurpose: 'Option Tax Payment:  Stock Swap', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.SharePayment, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '' },
+                    { roundingPurpose: 'Handling of DOWN Exercise Residual Amounts', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.SharePayment, roundingResidualTreatment: RoundingResidualTreatment.Collect, displayName: 'Round Down and Collect' },
+                    { roundingPurpose: 'Handling of UP Exercise Residual Amounts', roundingRule: RoundingRule.Up, roundingCategory: RoundingCategory.SharePayment, roundingResidualTreatment: RoundingResidualTreatment.PayOut, displayName: 'Round Up and Pay Out' },
+                    { roundingPurpose: 'Restricted Awards Tax Payment: Withhold to Cover', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.SharePayment, roundingResidualTreatment: RoundingResidualTreatment.Collect, displayName: 'Round Down and Collect' }
+                ];
+
+                this.planRoundingRules = planRoundingRules;
+
+                this.planDEUConfigs = [
+                    { awardType: 'RSU', dividendEquivalentType: 'N/A', dividendEquivalentVestingMethod: 'Entire Schedule' },
+                    { awardType: 'CRSU', dividendEquivalentType: 'N/A', dividendEquivalentVestingMethod: 'Entire Schedule' },
+                    { awardType: 'PSU', dividendEquivalentType: 'N/A', dividendEquivalentVestingMethod: 'Entire Schedule' },
+                    { awardType: 'CPSU', dividendEquivalentType: 'N/A', dividendEquivalentVestingMethod: 'Entire Schedule' }
+                ];
+
+                const planTaxPaymentConfigs: ITaxPaymentConfiguration[] = [
+                    { awardType: 'RSA', taxEvent: TaxEventType.RSAPSSRSP83bElection, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: '', defaultTaxPaymentMethodDuringBlackout: '', participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.Unused },
+                    { awardType: 'PSS', taxEvent: TaxEventType.RSAPSSRSP83bElection, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: '', defaultTaxPaymentMethodDuringBlackout: '', participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.Unused },
+                    { awardType: 'CPSU', taxEvent: TaxEventType.CPSUNormalVestingWithPayout, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: '', defaultTaxPaymentMethodDuringBlackout: '', participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.Unused },
+                    { awardType: 'CRSU', taxEvent: TaxEventType.CRSUNormalVestingWithPayout, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: '', defaultTaxPaymentMethodDuringBlackout: '', participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.Unused },
+                    { awardType: 'RSA', taxEvent: TaxEventType.NormalVestingWithRelease, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: '', defaultTaxPaymentMethodDuringBlackout: '', participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.Unused },
+                    { awardType: 'RSP', taxEvent: TaxEventType.NormalVestingWithRelease, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: '', defaultTaxPaymentMethodDuringBlackout: '', participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.Unused },
+                    { awardType: 'PSS', taxEvent: TaxEventType.NormalVestingWithRelease, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: '', defaultTaxPaymentMethodDuringBlackout: '', participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.Unused },
+                    { awardType: 'PSU', taxEvent: TaxEventType.NormalVestingWithRelease, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: '', defaultTaxPaymentMethodDuringBlackout: '', participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.Unused },
+                    { awardType: 'RSU', taxEvent: TaxEventType.NormalVestingWithRelease, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: '', defaultTaxPaymentMethodDuringBlackout: '', participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.Unused },
+                    { awardType: 'PSU', taxEvent: TaxEventType.VestingWithDeferral, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: '', defaultTaxPaymentMethodDuringBlackout: '', participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.Unused },
+                    { awardType: 'RSU', taxEvent: TaxEventType.VestingWithDeferral, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: '', defaultTaxPaymentMethodDuringBlackout: '', participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.Unused },
+                    { awardType: 'PSU', taxEvent: TaxEventType.DeferredRelease, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: '', defaultTaxPaymentMethodDuringBlackout: '', participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.Unused },
+                    { awardType: 'RSU', taxEvent: TaxEventType.DeferredRelease, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: '', defaultTaxPaymentMethodDuringBlackout: '', participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.Unused },
+                    { awardType: 'RSU', taxEvent: TaxEventType.RSUDSURetirementEligibilityDate, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: '', defaultTaxPaymentMethodDuringBlackout: '', participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.Unused },
+                    { awardType: 'RSU', taxEvent: TaxEventType.RSUDSUVestWithDeferralAfterRetirementEligibilityDate, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: '', defaultTaxPaymentMethodDuringBlackout: '', participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.Unused },
+                    { awardType: 'RSU', taxEvent: TaxEventType.RSUDSUVestWithReleaseAfterRetirementEligibilityDate, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: '', defaultTaxPaymentMethodDuringBlackout: '', participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.Unused }
+                ];
+
+                planTaxPaymentConfigs.push(...this.getDefaultPiuTaxConfigurations());
+
+                this.planTaxPaymentConfigs = planTaxPaymentConfigs;
+
+                this.planExercisePaymentShareElections = [
+                    { awardType: 'ISO', allowedGrantPaymentMethods: [], allowedTaxPaymentMethods: [], allowedShareElectionMethods: [] },
+                    { awardType: 'NQSO', allowedGrantPaymentMethods: [], allowedTaxPaymentMethods: [], allowedShareElectionMethods: [] },
+                    { awardType: 'CSAR', allowedGrantPaymentMethods: [], allowedTaxPaymentMethods: [], allowedShareElectionMethods: [] },
+                    { awardType: 'SSAR', allowedGrantPaymentMethods: [], allowedTaxPaymentMethods: [], allowedShareElectionMethods: [] },
+                    { awardType: 'PNQ', allowedGrantPaymentMethods: [], allowedTaxPaymentMethods: [], allowedShareElectionMethods: [] }
+                ];
+
+                this.clearUIFlags();
+                this.setAwardGroupings();
+            }).finally(() => this.isInitialized.initialized = true);
         }
 
         // data initialization
@@ -463,12 +466,20 @@
             return promise;
         }
 
+        private initializeOptions = () => {
+            return this.planGatewaySvc.getOptions().then(x => {
+                this.terminationTypes = x.terminationTypes;
+                this.planTerminationConfigs = terminationAwardTypes
+                    .map(awardType => this.generateTermConfig(awardType));
+            });
+        }
+
         private initializePlanDetail() {
             const promise = this.getPlanDetail(this.planId);
             promise.then((result) => {
                 this.planDetail = result;
                 this.isProposed = result.isProposed;
-                this.planLevelNextGrantNumberMax = Math.min((result.planLevelNextGrantNumber || 0) + this.grantNumberIncrMax, Number.MAX_SAFE_INTEGER);
+                this.planLevelNextGrantNumberMax = Math.min((result.planLevelNextGrantNumber || 0) + PlanService.grantNumberIncrMax, Number.MAX_SAFE_INTEGER);
                 this.planDetail.effectiveDate = new Date(result.effectiveDate);
                 if (!this.planDetail.releaseTerm) {
                     this.planDetail.releaseTerm = {} as IReleaseTerm;
@@ -557,7 +568,7 @@
 
                 // Ensure there are PIU-related FMV configs in this list
                 for (let defaultFmvConfig of this.getDefaultPiuFmvDefinitions()) {
-                    let found = _.filter(result.data, fc =>
+                    const found = _.filter(result.data, fc =>
                         fc.fairMarketValueType.valueType === defaultFmvConfig.fairMarketValueType.valueType);
 
                     if (found.length === 0) {
@@ -574,7 +585,7 @@
             return promise.then((result) => {
 
                 // Ensure a PIU Stock Distribution Rounding Rule exists
-                let found = _.filter(result.data, rule => rule.roundingPurpose === 'PIU Stock Distribution');
+                const found = _.filter(result.data, rule => rule.roundingPurpose === 'PIU Stock Distribution');
 
                 if (found.length === 0) {
                     result.data.push({
@@ -596,7 +607,7 @@
 
                 // Ensure there are PIU-related tax configs in this list
                 for (let defaultTaxConfig of this.getDefaultPiuTaxConfigurations()) {
-                    let found = _.filter(result.data, tc =>
+                    const found = _.filter(result.data, tc =>
                         tc.awardType === defaultTaxConfig.awardType &&
                         tc.taxEvent === defaultTaxConfig.taxEvent &&
                         tc.piuVestingType === defaultTaxConfig.piuVestingType);
@@ -628,46 +639,21 @@
             return promise;
         }
 
-        private initializePlanTerminationConfigs() {
-            const promise = this.getPlanTerminationConfigs(this.planId);
-            promise.then((result) => {
-                this.planTerminationConfigs = result.data;
-                if (!this.planTerminationConfigs) {
-                    this.planTerminationConfigs = [];
+        private initializePlanTerminationConfigs = () => {
+            return this.$q.all([
+                this.getPlanTerminationConfigs(this.planId),
+                this.initializeOptions(),
+            ]).then(x => {
+                for (let atc of (x[0].data || []) as IAwardTerminationConfiguration[]) {
+                    const atcidx = this.planTerminationConfigs.findIndex(t => t.awardType === atc.awardType);
+                    if (atcidx > -1) {
+                        for (let tc of atc.terminationConfigurations) {
+                            const tcidx = this.planTerminationConfigs[atcidx].terminationConfigurations.findIndex(t => t.terminationTypeId === tc.terminationTypeId);
+                            if (tcidx > -1) this.planTerminationConfigs[atcidx].terminationConfigurations[tcidx] = tc;
+                        }
+                    }
                 }
-
-                // strip out bad award types from legacy crap data
-                const goodConfigs = [];
-                this.planTerminationConfigs.forEach((termConfig) => {
-                    let found = false;
-                    terminationAwardTypes.forEach((awardType) => {
-                        if (termConfig.awardType === awardType) {
-                            found = true;
-                        }
-                    });
-                    if (found) {
-                        goodConfigs.push(termConfig);
-                    }
-                });
-                this.planTerminationConfigs = goodConfigs;
-
-
-                terminationAwardTypes.forEach((awardType) => {
-                    let found = false;
-                    for (let i = 0; i < this.planTerminationConfigs.length; i++) {
-                        if (this.planTerminationConfigs[i].awardType === awardType) {
-                            found = true;
-                            break;
-                        }
-                    }
-                    if (!found) {
-                        const termConfig = this.generateTermConfig(awardType);
-                        this.planTerminationConfigs.push(termConfig);
-                    }
-
-                });
             });
-            return promise;
         }
 
         private initializePlanExercisePaymentShareElections() {
@@ -689,11 +675,11 @@
         }
 
         private initializeCompanyRules() {
-            const promise = this.getCompanyPlans();            
+            const promise = this.getCompanyPlans();
             promise.then((result: any[]) => {
-                let res = [];
+                const res = [];
                 for (let rule of result) {
-                    let grantDetail = ((!rule.grantDateSelectionType) ? '' : grantTypes[rule.grantDateSelectionType]) + ' ' + ((!rule.grantDate) ? '' : rule?.grantDate);
+                    const grantDetail = ((!rule.grantDateSelectionType) ? '' : grantTypes[rule.grantDateSelectionType]) + ' ' + ((!rule.grantDate) ? '' : rule?.grantDate);
                     res.push({
                         ruleUID: rule.ruleUID,
                         ruleId: rule.ruleId,
@@ -717,29 +703,29 @@
 
         public initializePlanRules() {
             const promise = this.getPlanRules();
-            this.planRules = [];            
+            this.planRules = [];
             promise.then((result: any[]) => {
-                let res = [];
+                const res = [];
                 result.forEach((rule, index) => {
-                    let grantDetail = ((!rule.companyRuleDTO?.grantDateSelectionType) ? '' : grantTypes[rule.companyRuleDTO?.grantDateSelectionType]) + ' ' + ((!rule.companyRuleDTO?.grantDate) ? '' : rule.companyRuleDTO?.grantDate);
+                    const grantDetail = ((!rule.companyRuleDTO?.grantDateSelectionType) ? '' : grantTypes[rule.companyRuleDTO?.grantDateSelectionType]) + ' ' + ((!rule.companyRuleDTO?.grantDate) ? '' : rule.companyRuleDTO?.grantDate);
                     let apiresponse = 0;
-                    let attributes = rule.companyRuleDTO?.participantAttributes;
+                    const attributes = rule.companyRuleDTO?.participantAttributes;
                     if (attributes?.length > 0) {
                         attributes?.forEach(
                             (each) => {
-                                let paDropdownValues = this.getSelectedCategoryValues(each.participantAttributeId);
+                                const paDropdownValues = this.getSelectedCategoryValues(each.participantAttributeId);
                                 paDropdownValues.then(result1 => {
                                     apiresponse++;
-                                    let allDropdownValuesFromAPI = [];
-                                    let unavailableSelectedValues = [];
-                                    let selectedValuesfromAPI = [];
+                                    const allDropdownValuesFromAPI = [];
+                                    const unavailableSelectedValues = [];
+                                    const selectedValuesfromAPI = [];
                                     result1.forEach(each => {
                                         allDropdownValuesFromAPI.push({
                                             equityHolderAttributeValue: each.equityHolderAttributeValue,
                                             disabled: false
                                         })
                                     });
-                                    let unavailableValues = each.participantAttributeValues.filter(selectedValue =>
+                                    const unavailableValues = each.participantAttributeValues.filter(selectedValue =>
                                         !allDropdownValuesFromAPI.some(val =>
                                             val.equityHolderAttributeValue === selectedValue));
                                     unavailableValues.forEach(eachDelVal => {
@@ -750,7 +736,7 @@
                                     });
                                     each.participantAttributeDropdownValues = [...allDropdownValuesFromAPI, ...unavailableSelectedValues];
                                     each.participantAttributeValues.filter(selectedValue => {
-                                        let valueAvailable = allDropdownValuesFromAPI.find(val => val.equityHolderAttributeValue === selectedValue);
+                                        const valueAvailable = allDropdownValuesFromAPI.find(val => val.equityHolderAttributeValue === selectedValue);
                                         if (valueAvailable) {
                                             selectedValuesfromAPI.push({
                                                 equityHolderAttributeValue: valueAvailable.equityHolderAttributeValue,
@@ -787,7 +773,7 @@
                         applicableGrantTypes: (!rule.companyRuleDTO?.companyRuleGrantTypeMappings) ? '' : rule.companyRuleDTO?.companyRuleGrantTypeMappings.map(y => y.awardTypeName).sort().join(', '),
                         ageDerivation: (!rule.companyRuleDTO?.ageRangeDerivation) ? '' : rule.companyRuleDTO?.ageRangeDerivation + (rule.companyRuleDTO?.ageRangeTypeDerivation == 'Y' ? ' Years' : (rule.companyRuleDTO?.ageRangeTypeDerivation == 'M' ? ' Months' : ' Days')),
                         yearsOfServiceDerivation: (rule.companyRuleDTO?.yearsOfServiceDerivation === undefined || rule.companyRuleDTO?.yearsOfServiceDerivation === null) ? '' : rule.companyRuleDTO?.yearsOfServiceDerivation + (rule.companyRuleDTO?.yearsOfServiceTypeDerivation == 'Y' ? ' Years' : (rule.companyRuleDTO?.yearsOfServiceTypeDerivation == 'M' ? ' Months' : ' Days')),
-                        grantHoldingPeriodDerivation: (rule.companyRuleDTO?.ageRangeFrom === undefined || rule.companyRuleDTO?.ageRangeFrom === null) ? '' : rule.companyRuleDTO?.grantHoldingPeriodDerivation + (rule.companyRuleDTO?.grantHoldingPeriodTypeDerivation == 'Y' ? ' Years' : (rule.companyRuleDTO?.grantHoldingPeriodTypeDerivation == 'M' ? ' Months' : ' Days')),
+                        grantHoldingPeriodDerivation: (rule.companyRuleDTO?.grantHoldingPeriodDerivation === undefined || rule.companyRuleDTO?.grantHoldingPeriodDerivation === null) ? '' : rule.companyRuleDTO?.grantHoldingPeriodDerivation + (rule.companyRuleDTO?.grantHoldingPeriodTypeDerivation == 'Y' ? ' Years' : (rule.companyRuleDTO?.grantHoldingPeriodTypeDerivation == 'M' ? ' Months' : ' Days')),
                         participantAttributes: attributes,
                         grantDetails: grantDetail
                     });
@@ -820,9 +806,7 @@
         }
 
         // synchronizer that will wait for all async promises to resolve
-        private _initializeData() {
-            const deferredValue = this.$q.defer();
-
+        private _initializeData = () => {
             const promises = [];
             promises.push(this.initializePlanDetail());
             promises.push(this.initializePlanReserveShareParameters());
@@ -841,17 +825,15 @@
             promises.push(this.initializeSecurityList());
             promises.push(this.initializePlanReserveShares());
             promises.push(this.initializePlanExercisePackages());
-            promises.push(this.initializeCompanyRules());
-            promises.push(this.initializePlanRules());
+            if (this.$localStorage.userProfileLocal.enableRetirementEligibilityRule) {
+                promises.push(this.initializeCompanyRules());
+                promises.push(this.initializePlanRules());
+            }
 
             // everything in here will run after all data loads have finished
-            this.$q.all(promises).then(() => {
-                // done!
-                this.isInitialized.initialized = true;
-                deferredValue.resolve();
-            });
-
-            return deferredValue.promise;
+            return this.$q.all(promises)
+                .then(x => x)
+                .finally(() => this.isInitialized.initialized = true);
         }
 
         private setAwardGroupings() {
@@ -934,22 +916,20 @@
             }
         }
 
-        private generateTermConfig(awardType): IAwardTerminationConfiguration {
-            const termConfig: IAwardTerminationConfiguration = {
+        private generateTermConfig(awardType: string) {
+            return {
                 awardType: awardType,
-                terminationConfigurations: [
-                    { terminationAction: 'Forfeit', terminationExercisePeriod: 'Days', terminationExercisePeriodUnits: 0, terminationType: 'For Cause' },
-                    { terminationAction: 'Forfeit', terminationExercisePeriod: 'Days', terminationExercisePeriodUnits: 0, terminationType: 'Voluntary' },
-                    { terminationAction: 'Forfeit', terminationExercisePeriod: 'Days', terminationExercisePeriodUnits: 0, terminationType: 'Involuntary' },
-                    { terminationAction: 'Forfeit', terminationExercisePeriod: 'Days', terminationExercisePeriodUnits: 0, terminationType: 'Death' },
-                    { terminationAction: 'Forfeit', terminationExercisePeriod: 'Days', terminationExercisePeriodUnits: 0, terminationType: 'Disability' },
-                    { terminationAction: 'Forfeit', terminationExercisePeriod: 'Days', terminationExercisePeriodUnits: 0, terminationType: 'Retirement' }
-                ]
-            };
-            return termConfig;
+                terminationConfigurations: this.terminationTypes.map(x => ({
+                    terminationAction: 'Forfeit',
+                    terminationExercisePeriod: 'Days',
+                    terminationExercisePeriodUnits: 0,
+                    terminationTypeId: +x.id,
+                    terminationReason: x.value,
+                })),
+            } as IAwardTerminationConfiguration;
         }
 
-        private generateGrantNamingRule(awardType) {
+        private generateGrantNamingRule(awardType: string) {
             const rule = {
                 awardType: awardType,
                 nextNumber: null,
@@ -981,14 +961,13 @@
         }
 
         public getSelectedCategoryValues(categoryid) {
-            let getSelectedCategorValuesPromise = this.planGatewaySvc.getSelectedCategoryValues(categoryid);
+            const getSelectedCategorValuesPromise = this.planGatewaySvc.getSelectedCategoryValues(categoryid);
             return getSelectedCategorValuesPromise;
         }
 
     }
 
-    (function () {
-        angular.module('settings.plans')
-            .service('planSvc', PlanService);
+    (() => {
+        angular.module('settings.plans').service('planSvc', PlanService);
     })();
 }

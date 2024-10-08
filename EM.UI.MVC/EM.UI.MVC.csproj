@@ -53,23 +53,23 @@
     <Reference Include="AutoMapper, Version=4.1.1.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005, processorArchitecture=MSIL">
       <HintPath>..\packages\AutoMapper.4.1.1\lib\net45\AutoMapper.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Correlation.Abstractions, Version=24.2.0.8, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Correlation.Abstractions.24.2.0.8\lib\netstandard2.0\Certent.EM.Correlation.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.Correlation.Abstractions, Version=24.4.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Correlation.Abstractions.24.4.0.5\lib\netstandard2.0\Certent.EM.Correlation.Abstractions.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Correlation.NewRelic, Version=24.2.0.8, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Correlation.NewRelic.24.2.0.8\lib\net471\Certent.EM.Correlation.NewRelic.dll</HintPath>
+    <Reference Include="Certent.EM.Correlation.NewRelic, Version=24.4.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Correlation.NewRelic.24.4.0.5\lib\net471\Certent.EM.Correlation.NewRelic.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Logging.Abstractions, Version=24.2.0.8, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Logging.Abstractions.24.2.0.8\lib\net471\Certent.EM.Logging.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.Logging.Abstractions, Version=24.4.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Logging.Abstractions.24.4.0.5\lib\net471\Certent.EM.Logging.Abstractions.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Logging.NewRelic, Version=24.2.0.8, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Logging.NewRelic.24.2.0.8\lib\net471\Certent.EM.Logging.NewRelic.dll</HintPath>
+    <Reference Include="Certent.EM.Logging.NewRelic, Version=24.4.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Logging.NewRelic.24.4.0.5\lib\net471\Certent.EM.Logging.NewRelic.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Logging.Oracle, Version=24.2.0.8, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Logging.Oracle.24.2.0.8\lib\net471\Certent.EM.Logging.Oracle.dll</HintPath>
+    <Reference Include="Certent.EM.Logging.Oracle, Version=24.4.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Logging.Oracle.24.4.0.5\lib\net471\Certent.EM.Logging.Oracle.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Logging.Standard, Version=24.2.0.8, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Logging.Standard.24.2.0.8\lib\net471\Certent.EM.Logging.Standard.dll</HintPath>
+    <Reference Include="Certent.EM.Logging.Standard, Version=24.4.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Logging.Standard.24.4.0.5\lib\net471\Certent.EM.Logging.Standard.dll</HintPath>
     </Reference>
     <Reference Include="ComponentSpace.SAML2">
       <HintPath>..\EM.BusinessLogic\Libs\ComponentSpace.SAML2.dll</HintPath>
@@ -96,8 +96,8 @@
     <Reference Include="Microsoft.AspNet.Identity.Owin, Version=2.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.AspNet.Identity.Owin.2.2.4\lib\net45\Microsoft.AspNet.Identity.Owin.dll</HintPath>
     </Reference>
-    <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=7.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <HintPath>..\packages\Microsoft.Bcl.AsyncInterfaces.7.0.0\lib\net462\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
+    <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=8.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Bcl.AsyncInterfaces.8.0.0\lib\net462\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.CSharp" />
     <Reference Include="Microsoft.Extensions.Caching.Abstractions, Version=3.1.32.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
@@ -224,7 +224,7 @@
       <HintPath>$(SolutionDir)\packages\OctoPack.3.0.71\tools\OctoPack.Tasks.dll</HintPath>
     </Reference>
     <Reference Include="Oracle.ManagedDataAccess, Version=4.122.21.1, Culture=neutral, PublicKeyToken=89b483f429c47342, processorArchitecture=MSIL">
-      <HintPath>..\packages\Oracle.ManagedDataAccess.21.10.0\lib\net462\Oracle.ManagedDataAccess.dll</HintPath>
+      <HintPath>..\packages\Oracle.ManagedDataAccess.21.15.0\lib\net462\Oracle.ManagedDataAccess.dll</HintPath>
     </Reference>
     <Reference Include="Oracle.ManagedDataAccess.EntityFramework, Version=6.122.21.1, Culture=neutral, PublicKeyToken=89b483f429c47342, processorArchitecture=MSIL">
       <HintPath>..\packages\Oracle.ManagedDataAccess.EntityFramework.21.9.0\lib\net462\Oracle.ManagedDataAccess.EntityFramework.dll</HintPath>
@@ -293,6 +293,9 @@
     <Reference Include="System.Diagnostics.EventLog, Version=4.0.2.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Diagnostics.EventLog.4.7.0\lib\net461\System.Diagnostics.EventLog.dll</HintPath>
     </Reference>
+    <Reference Include="System.Formats.Asn1, Version=8.0.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Formats.Asn1.8.0.1\lib\net462\System.Formats.Asn1.dll</HintPath>
+    </Reference>
     <Reference Include="System.IO" />
     <Reference Include="System.Memory, Version=4.0.1.2, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Memory.4.5.5\lib\net461\System.Memory.dll</HintPath>
@@ -343,11 +346,11 @@
     <Reference Include="System.Security.Principal.Windows, Version=4.1.3.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Security.Principal.Windows.4.7.0\lib\net461\System.Security.Principal.Windows.dll</HintPath>
     </Reference>
-    <Reference Include="System.Text.Encodings.Web, Version=7.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <HintPath>..\packages\System.Text.Encodings.Web.7.0.0\lib\net462\System.Text.Encodings.Web.dll</HintPath>
+    <Reference Include="System.Text.Encodings.Web, Version=8.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Text.Encodings.Web.8.0.0\lib\net462\System.Text.Encodings.Web.dll</HintPath>
     </Reference>
-    <Reference Include="System.Text.Json, Version=7.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <HintPath>..\packages\System.Text.Json.7.0.0\lib\net462\System.Text.Json.dll</HintPath>
+    <Reference Include="System.Text.Json, Version=8.0.0.4, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Text.Json.8.0.4\lib\net462\System.Text.Json.dll</HintPath>
     </Reference>
     <Reference Include="System.Text.RegularExpressions, Version=4.1.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Text.RegularExpressions.4.3.1\lib\net463\System.Text.RegularExpressions.dll</HintPath>
@@ -430,12 +433,22 @@
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\Grants\admin.comms.tmpl.grantsList.html" />
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.tmpl.seedCapitalList.html" />
     <Content Include="Areas\Administration\Angular\Communications\PreclearanceAttestation\admin.comms.tmpl.preclearanceAttestation.main.html" />
+    <Content Include="Areas\Administration\Angular\Status\admin.status.modal.enabledisablefiletransferMode.html" />
+    <Content Include="Areas\Administration\Angular\Status\admin.status.modalImportExportOption.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.hybridPerformanceCycles.edit.html" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.tmpl.batchstatus.html" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.modal.nextgenexpbrokererrordetail.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.PerformanceCycles.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\mergeFieldHelp.modal.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\runOptions.modal.tmpl.html" />
+    <TypeScriptCompile Include="Areas\Reports\Angular\reports.ctrl.launchCustomReport.ts" />
+    <TypeScriptCompile Include="Areas\Reports\Angular\reports.types.ts" />
+    <TypeScriptCompile Include="Areas\Reports\Angular\LogiReportBuilder\reports.logi.builder.ctrl.ts" />
+    <TypeScriptCompile Include="Areas\Reports\Angular\LogiReportBuilder\reports.logi.CreateReport.ctrl.ts" />
+    <TypeScriptCompile Include="Areas\Reports\Angular\LogiReportBuilder\reports.logi.routes.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.brokerinterface.enabledisablefileTransferMode.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\Lockdown\settings.accounting.ctrl.lockdown.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\PeriodEndClose\settings.accounting.ctrl.periodendclose.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.hybridPerformanceCycles.edit.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\ApplyRestrictions\settings.restrictions.ctrl.apply-restrictions.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\Filtering\settings.restrictions.ctrl.filtering.ts" />
@@ -444,6 +457,10 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\Masking\settings.restrictions.ctrl.masking.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\Masking\settings.restrictions.svc.maskingGateway.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\Masking\settings.restrictions.svc.maskingService.ts" />
+    <Content Include="Areas\Reports\Angular\LogiReportBuilder\reports.logi.CreateReport.html" />
+    <Content Include="Areas\Reports\Angular\LogiReportBuilder\reports.logi.CreateSource.html" />
+    <Content Include="Areas\Settings\Angular\Accounting\Lockdown\settings.accounting.tmpl.lockdown.html" />
+    <Content Include="Areas\Settings\Angular\Accounting\PeriodEndClose\settings.accounting.tmpl.periodendclose.html" />
     <Content Include="Areas\Settings\Angular\Restrictions\ApplyRestrictions\settings.restrictions.tmpl.apply-restrictions.html" />
     <Content Include="Areas\Settings\Angular\Restrictions\ReportRestriction\settings.restrictions.tmpl.reportRestriction.html" />
     <Content Include="Areas\Settings\Angular\Restrictions\Filtering\settings.restrictions.tmpl.filtering.html" />
@@ -454,12 +471,20 @@
       <DependentUpon>styles.scss</DependentUpon>
     </Content>
     <Content Include="Areas\SessionProfile\Content\styles.css" />
+    <Content Include="Areas\Settings\Content\_demographic.scss" />
+    <Content Include="Areas\Reports\Views\Reports\LaunchCustomReport.cshtml" />
+    <Content Include="Areas\Settings\Content\grantAttribute.scss" />
     <None Include="Areas\Settings\Content\retirementEligibility.scss" />
+    <Content Include="Areas\Settings\Angular\Utilities\CustomImport\settings.util.customimport.tmpl.html" />
+    <Content Include="Areas\Settings\Angular\Utilities\GrantAttribute\settings.util.grantattribute.tmpl.detail.html" />
+    <Content Include="Areas\Settings\Angular\Utilities\GrantAttribute\settings.util.grantattribute.tmpl.list.html" />
+    <Content Include="Areas\Settings\Angular\Utilities\CustomImport\Demographic\settings.util.customimport.tmpl.demographic.html" />
     <Content Include="Areas\Settings\Content\styles.css">
       <DependentUpon>styles.scss</DependentUpon>
     </Content>
     <Content Include="Areas\Administration\Content\_esppOfferingPeriods.scss" />
     <None Include="Areas\Reports\Content\styles.scss" />
+    <Content Include="Areas\Reports\Views\Reports\LaunchLogiReport.cshtml" />
     <None Include="Areas\Settings\Content\styles.scss" />
     <Content Include="Areas\Settings\Content\_accounting.scss" />
     <None Include="Areas\Settings\Content\_company.scss" />
@@ -485,6 +510,11 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.svc.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.setup.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.list.ctrl.ts" />
+    <Content Include="Scripts\Logi\LogiManaged-JSOverride.js" />
+    <Content Include="Views\Angular\Index.cshtml" />
+    <Content Include="Views\Angular\_Layout.cshtml" />
+    <TypeScriptCompile Include="Areas\Reports\Angular\GenerateReport\reports.ctrl.generate.ts" />
+    <TypeScriptCompile Include="Areas\Reports\Angular\LogiReportBuilder\reports.logi.CreateSource.ctrl.ts" />
     <Content Include="Content\Styles\angular-ui-grid\index.css">
       <DependentUpon>index.less</DependentUpon>
     </Content>
@@ -492,20 +522,12 @@
       <DependentUpon>index.less</DependentUpon>
     </Content>
     <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.nextgenimpbrokerinterface.errormodal.ts" />
-    <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.ctrl.header.ts" />
-    <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.dir.widget.announcement.ts" />
-    <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.dir.widget.batchReports.ts" />
-    <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.dir.widget.esppMilestones.ts" />
-    <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.dir.widget.esppUploadStatus.ts" />
-    <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.dir.widget.pricechart.ts" />
-    <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.dir.widget.shareBalance.ts" />
-    <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.dir.widget.text.ts" />
-    <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.dir.widget.upcoming.ts" />
-    <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.filter.trustedHtml.ts" />
-    <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.module.ts" />
-    <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.svc.dashboardGateway.ts" />
-    <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.svc.dashboardService.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.retirementEligibility.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\CustomImport\settings.util.customimport.svc.gateway.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\CustomImport\Demographic\settings.util.customimport.types.demographic.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\CustomImport\settings.util.customimport.types.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\CustomImport\settings.util.customimport.ctrl.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\CustomImport\Demographic\settings.util.customimport.ctrl.demographic.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.ctrl.ruleDetail.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.svc.Service.ts" />
@@ -522,12 +544,19 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\settings.restrictions.types.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.participantattributemapping.svc.Gateway.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.participantattributemapping.svc.Service.ts" />
-    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.ctrl.detail.ts" />
-    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.ctrl.list.ts" />
-    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.svc.Gateway.ts" />
-    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.svc.Service.ts" />
-    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\EquityHolderAttribute\settings.util.equityholderattribute.ctrl.detail.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\EquityHolderAttribute\settings.util.equityholderattribute.ctrl.list.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\EquityHolderAttribute\settings.util.equityholderattribute.svc.Gateway.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\EquityHolderAttribute\settings.util.equityholderattribute.svc.Service.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\EquityHolderAttribute\settings.util.equityholderattribute.ts" />
     <Content Include="Views\Shared\_AntiForgeryToken.cshtml" />
+    <TypeScriptCompile Include="Areas\Reports\Angular\reports.ctrl.launchLogi.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\GrantAttribute\settings.util.grantattribute.ctrl.detail.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\GrantAttribute\settings.util.grantattribute.ctrl.list.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\GrantAttribute\settings.util.grantattribute.svc.Gateway.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\GrantAttribute\settings.util.grantattribute.svc.Service.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\GrantAttribute\settings.util.grantattribute.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\dropHandler.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\integer.ts" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.tmpl.retirementEligibility.html" />
     <Content Include="Areas\Settings\Angular\Utilities\RetirementEligibility\ruledetails.partials\settings.util.retirementeligibility.tmpl.qualification.html" />
@@ -538,11 +567,13 @@
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.setup.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.list.tmpl.html" />
     <Content Include="Areas\Settings\Angular\Restrictions\Masking\settings.restrictions.tmpl.masking.html" />
-    <Content Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.tmpl.detail.html" />
-    <Content Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.tmpl.list.html" />
+    <Content Include="Areas\Settings\Angular\Utilities\EquityHolderAttribute\settings.util.equityholderattribute.tmpl.detail.html" />
+    <Content Include="Areas\Settings\Angular\Utilities\EquityHolderAttribute\settings.util.equityholderattribute.tmpl.list.html" />
     <Content Include="Scripts\Angular\modules\uicomponents\participantAttributeData.html" />
     <Content Include="Scripts\Angular\modules\uicomponents\participantAttributePopUp.html" />
     <Content Include="Scripts\Angular\modules\uicomponents\treeView.template.html" />
+    <Content Include="Scripts\Embed\dundas.embed.min.js" />
+    <Content Include="Scripts\Embed\dundas.embedded.min.js" />
     <Content Include="Views\Account\ResetPassword.cshtml" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Communications\admin.comms.ctrl.header.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Communications\admin.comms.ctrl.notificationcenter.ts" />
@@ -846,17 +877,6 @@
     <Content Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.release.list.html" />
     <Content Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.email.modal.html" />
     <Content Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.email.list.html" />
-    <Content Include="Areas\Settings\Angular\ESPP Plans\settings.espplans.ctrl.list.js" />
-    <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.ctrl.accounting.js" />
-    <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.ctrl.electionsettings.js" />
-    <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.ctrl.fmv.js" />
-    <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.ctrl.header.js" />
-    <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.ctrl.profile.js" />
-    <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.ctrl.reserveshares.js" />
-    <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.module.js" />
-    <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.plansGateway.js" />
-    <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.plansService.js" />
-    <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.routes.js" />
     <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.tmpl.accounting.html" />
     <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.tmpl.electionsettings.html" />
     <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.tmpl.fmv.html" />
@@ -879,21 +899,11 @@
     <None Include="Areas\Administration\Content\_fileManager.scss" />
     <Content Include="Content\.npmrc" />
     <Content Include="Content\Fonts\NeueHaasDisplayLight.ttf" />
-    <None Include="Content\Styles\siebert.scss" />
-    <Content Include="Areas\Settings\Angular\ESPP Plans\settings.espplans.ctrl.list.js.map" />
-    <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.ctrl.accounting.js.map" />
-    <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.ctrl.electionsettings.js.map" />
-    <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.ctrl.fmv.js.map" />
-    <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.ctrl.header.js.map" />
-    <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.ctrl.profile.js.map" />
-    <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.ctrl.reserveshares.js.map" />
-    <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.module.js.map" />
-    <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.plansGateway.js.map" />
-    <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.plansService.js.map" />
-    <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.routes.js.map" />
+    <Content Include="Areas\Reports\Views\CustomReportBuilder\Index.cshtml" />
     <Content Include="Areas\Edit\Views\Document\Index.cshtml" />
     <Content Include="Areas\Edit\Views\web.config" />
     <Content Include="Areas\Edit\Content\styles.css" />
+    <Content Include="Areas\Reports\Views\GenerateReport\Index.cshtml" />
     <None Include="Areas\Administration\Content\styles.scss" />
     <None Include="Content\Styles\angular-material\_variables.scss" />
     <None Include="Content\Styles\angular-material\index.scss" />
@@ -914,11 +924,8 @@
     <None Include="Content\Styles\Brand\_baml.scss" />
     <None Include="Content\Styles\Brand\_certent.scss" />
     <None Include="Content\Styles\Brand\_easi.scss" />
-    <None Include="Content\Styles\Brand\_siebert.scss" />
-    <None Include="Content\Styles\ej2\siebert.scss" />
     <None Include="Content\Styles\ej2\baml.scss" />
     <None Include="Content\Styles\ej2\theme\_fabric.scss" />
-    <None Include="Content\Styles\ej2\_siebert.vars.scss" />
     <None Include="Content\Styles\ej2\_certent.vars.scss" />
     <None Include="Content\Styles\ej2\certent.scss" />
     <None Include="Content\Styles\ej2\_baml.vars.scss" />
@@ -934,12 +941,6 @@
     </Content>
     <Content Include="Content\Styles\ej2\certent.min.css">
       <DependentUpon>certent.css</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\ej2\siebert.css">
-      <DependentUpon>siebert.scss</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\ej2\siebert.min.css">
-      <DependentUpon>siebert.css</DependentUpon>
     </Content>
     <Content Include="Areas\Settings\Views\Restrictions\Index.cshtml" />
     <None Include="compilerconfig.json.bindings">
@@ -974,6 +975,7 @@
     <Content Include="Scripts\jquery-csp-fix.js" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\participantAttributeData.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\participantAttributePopup.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\subgrid.dir.list.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\ui-grid-customizations\ui-grid.exporter.custom.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\wizard.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\index.d.ts" />
@@ -2306,7 +2308,6 @@
     <Content Include="Scripts\Angular\modules\uicomponents\actionsdropdown.template.html" />
     <Content Include="Scripts\Angular\modules\uicomponents\customcolumns.controller.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\customcolumns.template.html" />
-    <Content Include="Scripts\Angular\modules\uicomponents\customFilterDorpDown.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\datePickerInput.template.html" />
     <Content Include="Scripts\Angular\modules\uicomponents\dateRange.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\dateRange.template.html" />
@@ -2387,9 +2388,6 @@
     <Content Include="Scripts\Angular\modules\util\util.polyfills.js" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\uicomponents.types.ts" />
     <TypeScriptCompile Include="Scripts\currentContext.ts" />
-    <Content Include="App.config">
-      <SubType>Designer</SubType>
-    </Content>
     <Content Include="Areas\Administration\Content\_uploadStatus.scss" />
     <Content Include="Areas\Settings\Views\DashboardEditor\Index.cshtml" />
     <Content Include="Areas\Reports\Views\Reports\InteractiveReport.cshtml" />
@@ -2581,7 +2579,7 @@
     <Content Include="Content\LegacyStyles\Areas\login-legacy.css.map">
       <DependentUpon>login-legacy.css</DependentUpon>
     </Content>
-    <Content Include="database.config">
+    <Content Include="database.Debug.config">
       <SubType>Designer</SubType>
     </Content>
     <Content Include="Scripts\Angular\modules\util\util.drtv.autofocus.js" />
@@ -2686,6 +2684,7 @@
     <Compile Include="Controllers\DocumentResultController.cs" />
     <Compile Include="Controllers\HeaderController.cs" />
     <Compile Include="Controllers\HelpController.cs" />
+    <Compile Include="Helpers\DatabaseHelper.cs" />
     <Compile Include="Helpers\BrandingHelper.cs" />
     <Compile Include="Filters\CorsFilter.cs" />
     <Compile Include="Helpers\CorsHelper.cs" />
@@ -2737,7 +2736,6 @@
     <Compile Include="Helpers\DatePickerHelper.cs" />
     <Compile Include="Helpers\HttpContextExtensions.cs" />
     <Compile Include="Helpers\UserCache.cs" />
-    <Compile Include="Helpers\VersionHelper.cs" />
     <Compile Include="Mappings\AutoMapperConfiguration.cs" />
     <Compile Include="Models\Common\AddressViewModel.cs" />
     <Compile Include="Areas\Home\Models\HomePageViewModel.cs" />
@@ -2851,17 +2849,6 @@
   <ItemGroup>
     <TypeScriptCompile Include="Areas\Reports\Angular\reports.routes.ts" />
   </ItemGroup>
-  <PropertyGroup>
-    <SpaRoot>Angular\</SpaRoot>
-    <SpaDist>Content\Angular\dist\</SpaDist>
-    <DefaultItemExcludes>$(DefaultItemExcludes);$(SpaRoot)node_modules\**</DefaultItemExcludes>
-  </PropertyGroup>
-  <ItemGroup>
-    <Content Include="$(SpaRoot)**" />
-    <Content Remove="$(SpaRoot).angular\cache\**" />
-    <Content Remove="$(SpaRoot)node_modules\**" />
-    <Content Remove="$(SpaRoot)dist\**" />
-  </ItemGroup>
   <ProjectExtensions>
     <VisualStudio>
       <FlavorProperties GUID="{349c5851-65df-11da-9384-00065b846f21}">
@@ -2880,13 +2867,6 @@
       </FlavorProperties>
     </VisualStudio>
   </ProjectExtensions>
-  <Target Name="MvcBuildViews" AfterTargets="AfterBuild" Condition="'$(MvcBuildViews)'=='true'">
-    <!-- "<Exec Command="attrib..." to fix build process for MVC with angular folder included -->
-    <!-- https://stackoverflow.com/a/68342912 -->
-    <Exec WorkingDirectory="Angular" Command="attrib +H node_modules" />
-    <AspNetCompiler VirtualPath="temp" PhysicalPath="$(WebProjectOutputDir)" />
-    <Exec WorkingDirectory="Angular" Command="attrib -H node_modules" />
-  </Target>
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
 	   Other similar extension points exist, see Microsoft.Common.targets.
   <Target Name="BeforeBuild">
@@ -2929,20 +2909,6 @@
     <WriteLinesToFile File="$(Ej2LicenseScript)" Lines="$([System.IO.File]::ReadAllText($(Ej2LicenseScript)).Replace('./node_modules/@syncfusion/ej2-base/dist/ej2-base.umd.min.js','./node_modules/@syncfusion/ej2-base/dist/global/ej2-base.min.js'))" Overwrite="true" />
     <Message Text="Running command: $(ExecCommand)" Importance="high" />
     <Exec Command="$(ExecCommand)" WorkingDirectory="Content" />
-  </Target>
-  <PropertyGroup>
-    <NpmInstallAngularStampFile>Angular/node_modules/.install-stamp</NpmInstallAngularStampFile>
-  </PropertyGroup>
-  <Target Name="AngularAppNpmInstall" BeforeTargets="BeforeBuild" Inputs="Angular/package.json" Outputs="$(NpmInstallAngularStampFile)">
-    <Exec Command="npm install" WorkingDirectory="Angular" />
-    <Touch Files="$(NpmInstallAngularStampFile)" AlwaysCreate="true" />
-  </Target>
-  <Target Name="AngularAppBuild" BeforeTargets="BeforeBuild" Inputs="Angular/package.json" Outputs="$(SpaDist)">
-    <ItemGroup>
-      <AngularDistFiles Include="Content/Angular/dist/**/*" />
-    </ItemGroup>
-    <Exec Command="npm run build-all-production" WorkingDirectory="Angular" Condition="'$(Configuration)'!='Debug'" />
-    <Exec Command="npm run build-all" WorkingDirectory="Angular" Condition="'$(Configuration)'=='Debug' And '@(AngularDistFiles)' == ''" />
   </Target>
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
     <PropertyGroup>

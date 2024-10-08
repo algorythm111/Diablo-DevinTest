@@ -83,7 +83,8 @@ namespace EM.Services.Helpers
                 ProxyCompanyID = sessionValues.ProxyCompanyID,
                 IPAddress = "",
                 ClientIPAddress = "",
-                AccessiblePaths = new List<string>(sessionValues.AccessiblePaths)
+                AccessiblePaths = new List<string>(sessionValues.AccessiblePaths),
+                LogiSessionId = sessionValues.LogiSessionId,
             };
         }
 
@@ -121,7 +122,8 @@ namespace EM.Services.Helpers
                 ProxyEquityHolderID = enrichedId.GetProxyEquityHolderID(false).ToInt(),
                 ProxyCompanyID = enrichedId.GetProxyCompanyID(false).ToInt(),
                 BrokerCompanyID = enrichedId.GetBrokerCompanyID(false).ToInt(),
-                ParentRoleID = enrichedId.GetParentRoleID(false).ToInt()
+                ParentRoleID = enrichedId.GetParentRoleID(false).ToInt(),
+                LogiSessionId = enrichedId.GetLogiSessionID(false)
             };
 
             // Adjust session company ID value if current role is the "New Advisor" role

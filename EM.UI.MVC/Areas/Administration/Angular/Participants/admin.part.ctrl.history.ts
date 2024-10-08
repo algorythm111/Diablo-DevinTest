@@ -233,7 +233,7 @@
 
             for (let i = 0; i < arr.length; i++) {
                 // Check if the current object's key value is the same as the previous object's key value
-                if (i > 0 && arr[i][key] === arr[i - 1][key]) {
+                if (i > 0 && arr[i][key].toString().toUpperCase() === arr[i - 1][key].toString().toUpperCase()) {
                     // Skip the next object
                     vm.deletedItems.push(arr[i]);
                     continue;

@@ -1,12 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net.Http;
-using System.Web.Http;
-using System.Web.Http.Dependencies;
-using System.Web.Http.Dispatcher;
-using System.Web.Mvc;
-using Certent.EM.AppMonitoring;
+﻿using Certent.EM.AppMonitoring;
 using Certent.EM.AppMonitoring.Enrichment;
 using Certent.EM.AppMonitoring.Enrichment.Interfaces;
 using Certent.EM.AppMonitoring.NewRelic;
@@ -32,6 +24,7 @@ using EM.BusinessLogic.Features.Interface;
 using EM.BusinessLogic.FileManager;
 using EM.BusinessLogic.FileManager.Base;
 using EM.BusinessLogic.Interfaces;
+using EM.BusinessLogic.Interfaces.Logi;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Interfaces.Translators;
@@ -39,6 +32,8 @@ using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Merge;
 using EM.BusinessLogic.Services;
 using EM.BusinessLogic.Services.Interfaces;
+using EM.BusinessLogic.Services.Logi;
+using EM.DTO.GlobalCacheContracts;
 using EM.Entities;
 using EM.Entities.BackgroundJobs;
 using EM.Entities.DataAccess;
@@ -46,6 +41,7 @@ using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Helpers;
 using EM.Entities.Repositories;
 using EM.Entities.Repositories.Infrastructure;
+using EM.Entities.Repositories.Logi;
 using EM.Entities.Repositories.Validation;
 using EM.Identity;
 using EM.Imports.Common.DataAccess;
@@ -66,6 +62,15 @@ using EM.Imports.UploadDocuments.DataAccess;
 using EM.Imports.UploadDocuments.DataAccess.Interfaces;
 using EM.Imports.UploadDocuments.Services;
 using EM.Imports.UploadDocuments.Services.Interfaces;
+using EM.LogiServices.Account.Interfaces;
+using EM.LogiServices.Account.Services;
+using EM.LogiServices.Common;
+using EM.LogiServices.Group.Interfaces;
+using EM.LogiServices.Group.Services;
+using EM.LogiServices.Report.Interfaces;
+using EM.LogiServices.Report.Services;
+using EM.LogiServices.Project.Interfaces;
+using EM.LogiServices.Project.Services;
 using EM.Services.Adatpers;
 using EM.Services.Background;
 using EM.Services.Mappings;
@@ -78,6 +83,8 @@ using EM.Utilities.Extensions;
 using EM.Utilities.Interfaces;
 using EM.Utilities.Middleware;
 using Hangfire;
+using Medallion.Threading;
+using Medallion.Threading.Oracle;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -91,8 +98,16 @@ using Newtonsoft.Json.Converters;
 using Owin;
 using Polly;
 using Serilog;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net.Http;
 using System.Security.Claims;
 using System.Web.Helpers;
+using System.Web.Http;
+using System.Web.Http.Dependencies;
+using System.Web.Http.Dispatcher;
+using System.Web.Mvc;
 using ConfigurationManager = System.Configuration.ConfigurationManager;
 
 [assembly: OwinStartup("SECURE", typeof(EM.Services.Startup))]
@@ -153,18 +168,7 @@ namespace EM.Services
             //app.UseCors(CorsOptions.AllowAll);
 
 
-            string sendgridSandboxMode = "";
-            // pre-heat EF
-            using (var context = new OracleContext())
-            {
-                _logger.Information("Entity Framework is initializing from OWIN...");
-                context.Database.Initialize(false);
-                _logger.Information("Entity Framework initialized from OWIN");
-
-                sendgridSandboxMode = context.EMS_SCHEMA_PROPERTIES.FirstOrDefault(a => a.NAME.ToUpper() == "SENDGRID_SANDBOXMODE")?.VALUE;
-            }
-
-            // wire up automapper 
+            // wire up AutoMapper 
             AutoMapperConfiguration.Configure();
 
             // anti-forgery config
@@ -174,7 +178,7 @@ namespace EM.Services
             HttpConfiguration config = new HttpConfiguration();
 
             // wire up IOC
-            var serviceProvider = this.GetServiceProvider(config, sendgridSandboxMode);
+            var serviceProvider = this.GetServiceProvider(config);
             WebApiConfig.Register(config, new DependencyResolver(serviceProvider));
 
             app.RegisterHangfire(serviceProvider);
@@ -214,7 +218,7 @@ namespace EM.Services
         }
 
         [Trace]
-        private ServiceProvider GetServiceProvider(HttpConfiguration config, string sendgridSandboxMode)
+        private ServiceProvider GetServiceProvider(HttpConfiguration config)
         {
             _logger.Information("Registering IoC...");
             var collection = new ServiceCollection();
@@ -235,16 +239,27 @@ namespace EM.Services
             });
 
             // connection
+            string connectionString = ConfigurationManager.ConnectionStrings["OracleContext"].ConnectionString;
             collection.AddScoped<IOracleContext, OracleContext>();
             collection.AddSingleton<IOracleFunctions, OracleFunctionsProxy>();
+            collection.AddSingleton<IDistributedLockProvider>(_ => new OracleDistributedSynchronizationProvider(connectionString));
 
             //session providers
             collection.AddScoped<ISessionProvider, SessionProvider>();
+            collection.AddScoped<IEMSAppGlobalCacheRepository, EMSAppGlobalCacheRepository>();
 
+            // EMS Global Cache Service Provider
+            collection.AddScoped<IEMSGlobalCache, EMSGlobalCacheProvider>();
             // database mappings
             collection.AddScoped<IEquityHolderAttributeMappingRepository, EquityHolderAttributeMappingRepository>();
             collection.AddScoped<IEquityHolderAttributeRepository, EquityHolderAttributeRepository>();
             collection.AddScoped<IReportRestrictionRepository, ReportRestrictionRepository>();
+
+            collection.AddScoped<IGrantAttributeRepository, GrantAttributeRepository>();
+            collection.AddScoped<IGrantAttributeMappingRepository, GrantAttributeMappingRepository>();
+
+
+
             collection.AddScoped<ISessionInfoRepository, SessionInfoRepository>();
             collection.AddScoped<IUserRepository, UserRepository>();
             collection.AddScoped<IUserValidationRepository, UserValidationRepository>();
@@ -317,6 +332,7 @@ namespace EM.Services
             collection.AddScoped<ISeedCapitalRepository, SeedCapitalRepository>();
             collection.AddScoped<ISeedCapitalPaymentsRepository, SeedCapitalPaymentsRepository>();
             collection.AddScoped<ISeedCapitalTransactionRepository, SeedCapitalTransactionRepository>();
+            collection.AddScoped<ISandboxEmailRepository, SandboxEmailRepository>();
             collection.AddScoped<INotificationRepository, NotificationRepository>();
             collection.AddScoped<INotificationService, NotificationService>();
             collection.AddScoped<INotificationDal, NotificationDal>();
@@ -326,6 +342,7 @@ namespace EM.Services
             collection.AddScoped<ITokenStoreRepository, TokenStoreRepository>();
             collection.AddScoped<IPartnerIntegrationRepository, PartnerIntegrationRepository>();
             collection.AddScoped<IFeatureRepository, FeatureRepository>();
+            collection.AddSingleton<FeatureCacheRepository>();
             collection.AddScoped<ILongSharesRepository, LongSharesRepository>();
             collection.AddScoped<ILongSharesLotRepository, LongSharesLotRepository>();
             collection.AddScoped<IPreclearanceRepository, PreclearanceRepository>();
@@ -357,7 +374,9 @@ namespace EM.Services
             collection.AddScoped<IFeature, SecurityAdminRestrictionFeature>();
             collection.AddScoped<IFeature, ParticipantUserGroupingFeature>();
             collection.AddScoped<IFeature, NotificationFeature>();
-            collection.AddScoped<IFeature, AdvancedReportingFeature>();
+            collection.AddScoped<IFeature, EnableRetirementEligibilityRule>();
+            collection.AddScoped<IFeature, CustomImportFeature>();
+            collection.AddScoped<IFeature, LogiFeature>();
             collection.AddScoped<IFeatureFilterRepository, FeatureFilterRepository>();
             collection.AddScoped<IFeatureDal, FeatureDal>();
             collection.AddScoped<ICompanyContactService, CompanyContactService>();
@@ -389,11 +408,14 @@ namespace EM.Services
             collection.AddScoped<DocumentEditorService, DocumentEditorService>();
             collection.AddScoped<IEquityHolderAttributeService, EquityHolderAttributeService>();
             collection.AddScoped<IEquityHolderAttributeMappingService, EquityHolderAttributeMappingService>();
+            collection.AddScoped<IGrantAttributeService, GrantAttributeService>();
 
             collection.AddScoped<IReportRestrictionService, ReportRestrictionService>();
             collection.AddScoped<IRestrictionService, RestrictionService>();
             collection.AddScoped<IFieldLevelRestrictionMaskingService, FieldLevelRestrictionMaskingService>();
             collection.AddScoped<IFieldLevelRestrictionFilterService, FieldLevelRestrictionFilterService>();
+            collection.AddScoped<ILogiUserRepository, LogiUserRepository>();
+            collection.AddScoped<ILogiGroupRepository, LogiGroupRepository>();
             // Register Partner API client and factory
             collection.AddSingleton<PartnerApiHttpClient>();
             collection.AddSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
@@ -503,17 +525,7 @@ namespace EM.Services
             collection.AddHttpClient("general-client");
             collection.AddScoped<IDocMgmtEnvelopeService, EnvelopeService>();
             collection.AddScoped<IPhoneNumberUtil, PhoneNumberUtilProxy>();
-
-            //conditional registration
-            if (string.IsNullOrWhiteSpace(sendgridSandboxMode) || sendgridSandboxMode.ToUpper() == "ON")
-            {
-                _logger.Information("Sendgrid sandboxmode registered");
-                collection.AddScoped<ISendgrid, SendgridSandbox>();
-            }
-            else
-            {
-                collection.AddScoped<ISendgrid, Sendgrid>();
-            }
+            collection.AddScoped<IEmailService, SendGridEmailService>();
 
             // non-db dependency injection
             collection.AddScoped<IPathProvider, ServerPathProvider>();
@@ -554,8 +566,8 @@ namespace EM.Services
             #endregion
 
             collection.AddScoped<IDocumentManagementNotificationRepository, DocumentManagementNotificationRepository>();
-            collection.AddScoped<ICorrelationProvider>(x => new NewRelicCorrelationProvider(ConfigurationManager.ConnectionStrings["OracleContext"].ConnectionString, 3000));
-            collection.AddScoped<ICorrelationStorage>(x => new OracleStore(ConfigurationManager.ConnectionStrings["OracleContext"].ConnectionString));
+            collection.AddScoped<ICorrelationProvider>(x => new NewRelicCorrelationProvider(connectionString, 3000));
+            collection.AddScoped<ICorrelationStorage>(x => new OracleStore(connectionString));
             collection.AddScoped<ICorrelationService, CorrelationService>();
 
             #region Investor View
@@ -576,6 +588,22 @@ namespace EM.Services
             collection.AddScoped<ICompanyPlanRuleRepository, CompanyPlanRuleRepository>();
             collection.AddScoped<ICompanyPlanRuleService, CompanyPlanRuleService>();
             collection.AddScoped<ICompanyRuleValidationRepository, CompanyRuleValidationRepository>();
+            #endregion
+            #region Logi Symphony
+            collection.AddHttpClient<ILogiAPICallHelper, LogiAPICallHelper>();
+            collection.AddScoped<ILogiApiAccountService, LogiApiAccountService>();
+            collection.AddScoped<ILogiAccountService, LogiAccountService>();
+            collection.AddScoped<ILogiApiSessionService, LogiApiSessionService>();
+            collection.AddScoped<ILogiApiGroupService, LogiApiGroupService>();
+            collection.AddScoped<ILogiGroupService, LogiGroupService>();
+            collection.AddScoped<ILogiReportRepository, LogiReportRepository>();
+            collection.AddScoped<ILogiReportService, LogiReportService>();
+            collection.AddScoped<ILogiApiReportService, LogiApiReportService>();
+            collection.AddScoped<ILogiAPIUserSessionManagement, LogiAPIUserSessionManagement>();
+            collection.AddScoped<ILogiApiProjectService, LogiApiProjectService>();
+            collection.AddScoped<ILogiProjectService, LogiProjectService>();
+            collection.AddScoped<ILogiApiFileService, LogiApiFileService>();
+            collection.AddScoped<ILogiFileService, LogiFileService>();
             #endregion
 
             var serviceProvider = collection.BuildServiceProvider(true);
@@ -623,7 +651,7 @@ namespace EM.Services
     }
 
     /// <summary>
-    /// Override for integrating SimpleInjectorScope with hangfire
+    /// Override for integrating SimpleInjectorScope with Hangfire
     /// </summary>
     internal class ScopeResolver : JobActivatorScope
     {

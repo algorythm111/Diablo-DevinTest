@@ -63,6 +63,10 @@ namespace EM.Entities.Users.Configurations
             HasOptional(e => e.ESPP_NOTIFICATION_PREFERENCE)
                 .WithRequired(e => e.BS__EMS_ROLE)
                 .WillCascadeOnDelete();
+
+            HasMany(e => e.LOGI_EMS_ROLE_GROUP_MAPPING)
+            .WithRequired(r => r.BS__EMS_ROLE)
+            .HasForeignKey(k => k.RoleId);
         }
     }
 }

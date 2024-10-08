@@ -19,6 +19,7 @@ using EM.BusinessLogic.DomainServices.XIgnite;
 using EM.BusinessLogic.Features;
 using EM.BusinessLogic.Features.Interface;
 using EM.BusinessLogic.Interfaces;
+using EM.BusinessLogic.Interfaces.Logi;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Interfaces.Translators;
@@ -26,6 +27,7 @@ using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Merge;
 using EM.BusinessLogic.Services;
 using EM.BusinessLogic.Services.Interfaces;
+using EM.BusinessLogic.Services.Logi;
 using EM.Entities;
 using EM.Entities.BackgroundJobs;
 using EM.Entities.DataAccess;
@@ -33,6 +35,7 @@ using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Helpers;
 using EM.Entities.Repositories;
 using EM.Entities.Repositories.Infrastructure;
+using EM.Entities.Repositories.Logi;
 using EM.Entities.Repositories.Validation;
 using EM.Imports.Common.DataAccess;
 using EM.Imports.Common.DataAccess.Interfaces;
@@ -52,6 +55,12 @@ using EM.Imports.UploadDocuments.DataAccess;
 using EM.Imports.UploadDocuments.DataAccess.Interfaces;
 using EM.Imports.UploadDocuments.Services;
 using EM.Imports.UploadDocuments.Services.Interfaces;
+using EM.LogiServices.Account.Interfaces;
+using EM.LogiServices.Account.Services;
+using EM.LogiServices.Common;
+using EM.LogiServices.Group.Interfaces;
+using EM.LogiServices.Group.Services;
+using EM.LogiServices.Report.Interfaces;
 using EM.Services.Adatpers;
 using EM.Services.Background;
 using EM.Services.Controllers;
@@ -61,6 +70,7 @@ using EM.Services.Services;
 using EM.Tests.Helpers;
 using EM.Utilities;
 using EM.Utilities.Interfaces;
+using Medallion.Threading;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -93,12 +103,16 @@ namespace EM.Tests
         public IFxRateRepository FxRateRepository => _scope.ServiceProvider.GetService<IFxRateRepository>();
         public IEquityHolderAttributeRepository EquityHolderAttributeRepository => _scope.ServiceProvider.GetService<IEquityHolderAttributeRepository>();
         public IEquityHolderAttributeMappingRepository EquityHolderAttributeMappingRepository => _scope.ServiceProvider.GetService<IEquityHolderAttributeMappingRepository>();
+        public IFieldLevelRestrictionMaskingRepository FieldLevelRestrictionMaskingRepository => _scope.ServiceProvider.GetService<IFieldLevelRestrictionMaskingRepository>();
+        public IFieldLevelRestrictionFilterRepository FieldLevelRestrictionFilterRepository => _scope.ServiceProvider.GetService<IFieldLevelRestrictionFilterRepository>();
         public IEquityHolderAttributeService EquityHolderAttributeService => _scope.ServiceProvider.GetService<IEquityHolderAttributeService>();
         public IEquityHolderAttributeMappingService EquityHolderAttributeMappingService => _scope.ServiceProvider.GetService<IEquityHolderAttributeMappingService>();
         public IReportRestrictionService ReportRestrictionService => _scope.ServiceProvider.GetService<IReportRestrictionService>();
         public IReportRestrictionRepository ReportRestrictionRepository => _scope.ServiceProvider.GetService<IReportRestrictionRepository>();
         public IRestrictionService RestrictionService => _scope.ServiceProvider.GetService<IRestrictionService>();
         public IRestrictionRepository RestrictionRepository => _scope.ServiceProvider.GetService<IRestrictionRepository>();
+        public IGrantAttributeService GrantAttributeService => _scope.ServiceProvider.GetService<IGrantAttributeService>();
+        public IGrantAttributeMappingRepository GrantAttributeMappingRepository => _scope.ServiceProvider.GetService<IGrantAttributeMappingRepository>();
 
         public ICurrencyRatesProvider CurrencyRatesProvider => _scope.ServiceProvider.GetService<ICurrencyRatesProvider>();
         public ILegacyRepository LegacyRepository => _scope.ServiceProvider.GetService<ILegacyRepository>();
@@ -163,7 +177,7 @@ namespace EM.Tests
         public INotificationDal NotificationDal => _scope.ServiceProvider.GetService<INotificationDal>();
         public INotificationQualifierRepository NotificationQualifierRepository => _scope.ServiceProvider.GetService<INotificationQualifierRepository>();
         public INotificationQualifierDal NotificationQualifierDal => _scope.ServiceProvider.GetService<INotificationQualifierDal>();
-        public ISendgrid Sendgrid => _scope.ServiceProvider.GetService<ISendgrid>();
+        public IEmailService EmailService => _scope.ServiceProvider.GetService<IEmailService>();
         public ITokenStoreRepository TokenStoreRepository => _scope.ServiceProvider.GetService<ITokenStoreRepository>();
         public IPartnerIntegrationRepository PartnerIntegrationRepository => _scope.ServiceProvider.GetService<IPartnerIntegrationRepository>();
         public IFeatureRepository FeatureRepository => _scope.ServiceProvider.GetService<IFeatureRepository>();
@@ -213,6 +227,18 @@ namespace EM.Tests
         public IMergeService MergeService => _scope.ServiceProvider.GetService<IMergeService>();
         public INotificationService NotificationService => _scope.ServiceProvider.GetService<INotificationService>();
         public INotificationBackgroundJobs NotificationBackgroundJobs => _scope.ServiceProvider.GetService<INotificationBackgroundJobs>();
+        #region Logi Symphony
+        public ILogiGroupService LogiGroupService => _scope.ServiceProvider.GetService<ILogiGroupService>();
+        public ILogiApiGroupService LogiGroupPostService => _scope.ServiceProvider.GetService<ILogiApiGroupService>();
+        public ILogiAPICallHelper LogiAPICallHelper => _scope.ServiceProvider.GetService<ILogiAPICallHelper>();
+        public ILogiAccountService LogiAccountService => _scope.ServiceProvider.GetService<ILogiAccountService>();
+        public ILogiUserRepository LogiUserRepository => _scope.ServiceProvider.GetService<ILogiUserRepository>();
+        public ILogiApiSessionService LogiApiSessionService => _scope.ServiceProvider.GetService<ILogiApiSessionService>();
+        public ILogiAPIUserSessionManagement LogiAPIUsersSessionManagement => _scope.ServiceProvider.GetService<ILogiAPIUserSessionManagement>();
+        public ILogiReportService LogiReportService => _scope.ServiceProvider.GetService<ILogiReportService>();
+        public ILogiApiReportService LogiApiReportService => _scope.ServiceProvider.GetService<ILogiApiReportService>();
+        public IEMSAppGlobalCacheRepository EMSAppGlobalCacheRepository => _scope.ServiceProvider.GetService<IEMSAppGlobalCacheRepository>();
+        #endregion
 
         public SessionScaffolder SessionScaffolder { get; private set; }
 
@@ -245,15 +271,21 @@ namespace EM.Tests
             // replace line above with nsub registration to decouple tests from live db connection and have pure unit tests
             //container.Register(() => NSubstitute.Substitute.For<IOracleContext>(), );
 
+            collection.AddSingleton<IDistributedLockProvider>(_ => NSubstitute.Substitute.For<IDistributedLockProvider>());
+
             //session providers
-            collection.AddScoped<ISessionProvider, SessionProvider>();
+            collection.AddScoped<ISessionProvider, SessionProvider>(); 
+            collection.AddScoped<IEMSAppGlobalCacheRepository, EMSAppGlobalCacheRepository>();
 
             // database mappings
             collection.AddScoped<IEquityHolderAttributeMappingRepository, EquityHolderAttributeMappingRepository>();
             collection.AddScoped<IEquityHolderAttributeRepository, EquityHolderAttributeRepository>();
             collection.AddScoped<IEquityHolderAttributeMappingRepository, EquityHolderAttributeMappingRepository>();
+            collection.AddScoped<IFieldLevelRestrictionMaskingRepository, FieldLevelRestrictionMaskingRepository>();
+            collection.AddScoped<IFieldLevelRestrictionFilterRepository, FieldLevelRestrictionFilterRepository>();
             collection.AddScoped<IReportRestrictionRepository, ReportRestrictionRepository>();
             collection.AddScoped<IRestrictionRepository, RestrictionRepository>();
+            collection.AddScoped<IGrantAttributeRepository, GrantAttributeRepository>();
             collection.AddScoped<IMergeService, MergeService>();
             collection.AddScoped<INotificationService, NotificationService>();
             collection.AddScoped<ISessionInfoRepository, SessionInfoRepository>();
@@ -321,14 +353,16 @@ namespace EM.Tests
             collection.AddScoped<ICapControlsRepository, CapControlsRepository>();
             collection.AddScoped<ISeedCapitalRepository, SeedCapitalRepository>();
             collection.AddScoped<ISeedCapitalCalculatorService, SeedCapitalCalculatorService>();
+            collection.AddScoped<ISandboxEmailRepository, SandboxEmailRepository>();
             collection.AddScoped<INotificationRepository, NotificationRepository>();
             collection.AddScoped<INotificationDal, NotificationDal>();
             collection.AddScoped<INotificationQualifierRepository, NotificationQualifierRepository>();
             collection.AddScoped<INotificationQualifierDal, NotificationQualifierDal>();
-            collection.AddScoped<ISendgrid, Sendgrid>();
+            collection.AddScoped<IEmailService, SendGridEmailService>();
             collection.AddScoped<ITokenStoreRepository, TokenStoreRepository>();
             collection.AddScoped<IPartnerIntegrationRepository, PartnerIntegrationRepository>();
             collection.AddScoped<IFeatureRepository, FeatureRepository>();
+            collection.AddSingleton<FeatureCacheRepository>();
             collection.AddScoped<ILongSharesRepository, LongSharesRepository>();
             collection.AddScoped<ILongSharesLotRepository, LongSharesLotRepository>();
             collection.AddScoped<AwardEnumTranslator>();
@@ -382,6 +416,7 @@ namespace EM.Tests
             collection.AddSingleton<IFileService, FileService>();
             collection.AddScoped<IEquityHolderQueryFactory, EquityHolderQueryFactory>();
             collection.AddScoped<IFeature, InvestorLinkingFeature>();
+            collection.AddScoped<IFeature, EnableRetirementEligibilityRule>();
             // Register Partner API client and factory
             collection.AddSingleton<PartnerApiHttpClient>();
             collection.AddSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
@@ -457,6 +492,8 @@ namespace EM.Tests
             collection.AddScoped<IEquityHolderAttributeMappingService, EquityHolderAttributeMappingService>();
             collection.AddScoped<IReportRestrictionService, ReportRestrictionService>();
             collection.AddScoped<IRestrictionService, RestrictionService>();
+            collection.AddScoped<IGrantAttributeService, GrantAttributeService>();
+            collection.AddScoped<IGrantAttributeMappingRepository, GrantAttributeMappingRepository>();
 
             // Xignite
             collection.AddScoped<IXignite, Xignite>();
@@ -476,6 +513,16 @@ namespace EM.Tests
             collection.AddScoped<IImportLsSalesDal, ImportLsSalesDal>();
             collection.AddScoped<IImportPPTContactsDal, ImportPPTContactsDal>();
             collection.AddScoped<IImportPPTContactsService, ImportPPTContactsService>();
+            #endregion
+
+            #region Logi Symphony
+            collection.AddScoped<ILogiGroupService, LogiGroupService>();
+            collection.AddScoped<ILogiApiGroupService, LogiApiGroupService>();
+            collection.AddHttpClient<ILogiAPICallHelper, LogiAPICallHelper>();
+            collection.AddScoped<ILogiAccountService, LogiAccountService>();
+            collection.AddScoped<ILogiUserRepository, LogiUserRepository>();
+            collection.AddScoped<ILogiApiSessionService, LogiApiSessionService>();
+            collection.AddScoped<ILogiAPIUserSessionManagement, LogiAPIUserSessionManagement>();
             #endregion
 
             //Add .Net Core Style Configuration

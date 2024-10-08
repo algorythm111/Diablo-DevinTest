@@ -1,70 +1,78 @@
-﻿(function() {
-    angular.module("settings.plans")
-        .controller("settingsPlansTerminationController", ctrlFn);
+﻿(() => {
+    interface IScope extends ng.IScope {
+        termForm: ng.IFormController,
+        prorateContinueVestAlert: (value: string) => void,
+    }
 
-    //Injection notation needed for proper minification
-    ctrlFn.$inject = ["planSvc", "$scope", "validationService", "uiAlertsService", "$uibModal"];
-    function ctrlFn(planSvc, $scope, validationService, uiAlertsService, $uibModal) {
-        var me = this;
-        me.valSvc = validationService;
-        me.planService = planSvc;
-        me.planService.validationContext.activeForm = 'Termination';
+    class SettingsPlansTerminationController {
 
-        var pathArray = window.location.pathname.split('/');
-        var planId = pathArray.pop();
+        terminationExercisePeriodOptions = ["Days", "Months"];
 
-        if (planId === "Detail") {
-            planSvc.loadDefaults();
-        } else if (me.planService.planId !== planId) {
-            planSvc.initializeData(planId);
+        // Injection notation needed for proper minification
+        static readonly $inject = [
+            "planSvc",
+            "$scope",
+            "validationService",
+            "uiAlertsService",
+            "$uibModal",
+        ];
+
+        constructor(
+            private readonly planService: settings.plans.PlanService,
+            private readonly $scope: IScope,
+            private readonly valSvc: ValidationService,
+            private readonly uiAlertsService: uic.UiAlertsService,
+            private readonly $uibModal: ng.ui.bootstrap.IModalService,
+        ) {
+            this.planService.validationContext.activeForm = 'Termination';
+
+            this.$scope.prorateContinueVestAlert = (value: string) => {
+                this.uiAlertsService.clearAlerts();
+                if (value === "Prorate with Continue Vest")
+                    // new custom notification pop up
+                    this.$uibModal.open({
+                        templateUrl: '/em/Areas/Settings/Angular/Plans/settings.plans.modal.prorateContinueVestConfirm.html',
+                        controller: 'settingsplansprorateContinueVestConfirmController',
+                        controllerAs: 'ctrl',
+                        size: 'sm'
+                    });
+            };
+
+            // validation
+            this.$scope.$watch('termForm.$valid', (value) => {
+                if (!angular.isUndefined(value) && this.planService.isInitialized.initialized) {
+                    this.planService.validationContext.termForm = !!value;
+
+                    //Force the field validation
+                    if (this.planService.validationContext.persistTabErrors) {
+                        this.valSvc.setFormDirty(this.$scope.termForm);
+                    }
+                }
+            });
+
+            this.$scope.$on("manualValidation", (event, data) => {
+                this.valSvc.setFormDirty(this.$scope.termForm);
+            });
         }
 
-        this.terminationExercisePeriodOptions = ["Days", "Months"];
+        getTerminationActionOptions = (terminationConfig) => {
+            const ngOptions = ["Forfeit", "Accelerate", "Continue Vest"];
 
-        this.getTerminationActionOptions = function(terminationConfig) {
-            var ngOptions = ["Forfeit", "Accelerate", "Continue Vest"];
-
-            if (!!terminationConfig && terminationConfig.awardType === "PSU") {
+            if (terminationConfig?.awardType === "PSU") {
                 ngOptions.push("Prorate with Continue Vest");
             }
 
             return ngOptions;
         };
 
-        $scope.prorateContinueVestAlert = function(value) {
-            uiAlertsService.clearAlerts();
-            if (value === "Prorate with Continue Vest")
-                // new custom notification pop up
-                $uibModal.open({
-                    templateUrl: '/em/Areas/Settings/Angular/Plans/settings.plans.modal.prorateContinueVestConfirm.html',
-                    controller: 'settingsplansprorateContinueVestConfirmController',
-                    controllerAs: 'ctrl',
-                    size: 'sm'
-                });
-        };
-
-        me.filterPiusFromTermSettings = function() {
-            var filtered = me.planService.planTerminationConfigs.filter(function(item) {
+        filterPiusFromTermSettings = () => {
+            const filtered = this.planService.planTerminationConfigs.filter((item) => {
                 return item.awardType !== 'PIU';
             });
             return filtered;
         };
-
-        // validation
-        $scope.$watch('termForm.$valid', function(value) {
-            if (!angular.isUndefined(value)) {
-                me.planService.validationContext.termForm = value;
-
-                //Force the field validation
-                if (me.planService.validationContext.persistTabErrors) {
-                    me.valSvc.setFormDirty($scope.termForm);
-                }
-            }
-        });
-
-        $scope.$on("manualValidation", function(event, data) {
-            me.valSvc.setFormDirty($scope.termForm);
-        });
-
     }
+
+    angular.module("settings.plans").controller("settingsPlansTerminationController", SettingsPlansTerminationController);
+
 })();

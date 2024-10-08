@@ -22,15 +22,9 @@ namespace EM.BusinessLogic.Accounting.ValuationAssumptions
         [Transaction]
         public ICalculationResult Calculate(IAccountingRepository accountingRepository)
         {
-            if (IsValid)
-            {
-                return accountingRepository.CalculateStatisticalVolatilityRate(this);
-            }
             var result = Validate();
             if (IsValid)
-            {
-                return Calculate(accountingRepository);
-            }
+                return accountingRepository.CalculateStatisticalVolatilityRate(this);
 
             throw new Exception("Unable to save due to validation errors: " + string.Join(",", result.Errors.Select(x => x.ErrorMessage).ToList()));
         }

@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.Entities;
 using EM.Entities.Companies;
+using EM.Entities.Connectors;
 using EM.Entities.Equityholders;
 using EM.Entities.ESPP;
 using EM.Entities.Repositories;
@@ -111,7 +112,7 @@ namespace EM.Tests.RepositoryTests
             }
         }
     }
-);
+).WithMockData(context => context.EMS_CONNECTOR_KEYS, new List<EMS_CONNECTOR_KEY>());
         }
     }
 }

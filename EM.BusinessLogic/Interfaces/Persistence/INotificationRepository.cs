@@ -20,10 +20,9 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         IEnumerable<(decimal entityId, decimal? queueid, bool successful)> QueueNotification(decimal companyId, IEnumerable<(NotificationTypeCode notificationTypeCode, NotificationQueueType notificationQueueType, decimal entityId)> entities, bool useDefaultIfAutomationNotFound);
         ISaveResult QuickSendNotification(int equityHolderId, int typeTemplateId, bool isManual, DateTime? sendAfter);
         decimal QueueNewNotification(decimal typeTemplateId, NotificationQueueType notificationQueueType, decimal entityId, NotificationQueueState queueState, bool isManual, DateTime? sendAfter);
-        Dictionary<string, string> GetCertentTrackingIdForOutboundEmail(decimal queueId);
+        bool GetCertentTrackingIdForOutboundEmail(decimal queueId, out string id);
         void LogEmailProviderAcceptance(decimal queueId);
         void LogQueueItemProcessingFailure(decimal queueId);
-        string GetSendgridWebhookKey();
         void ChangeQueueStatusOfItemsReadyToBeProcessed();
         void QueueItemsForProcessing();
         AutomatedNotificationConfiguration GetAutomatedNotificationsConfiguration(int companyId);
@@ -48,11 +47,10 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool TryGetCompanyTypeTemplateIdAndNextScheduledRunTime(decimal companyId, NotificationTypeCode notificationTypeCode, bool useDefaultIfAutomationNotFound, out decimal? typeTemplateId, out DateTime? nextRunTime);
         decimal GetNotificationQueueStateId(NotificationQueueState ready);
         EntityData GetEntityData(decimal queueId);
-        IEnumerable<string> GetRecipients(EntityData entity);
+        List<string> GetRecipients(EntityData entity);
         bool IsFeatureEnabled(decimal companyId, decimal? featureId, Partner partner, decimal? dedicatedFixBrokerId);
         Notifications.Configuration GetNotificationConfiguration(decimal companyId, decimal? partnerId, Dictionary<string, string> partnerDictionary);
         List<decimal> GetTypeTemplateFeatureIds(decimal typeTemplateId);
-        Task<bool> SendEmailAsync(decimal queueId, bool inSandboxMode, IEnumerable<string> recipients, RenderedEmail renderedEmail, Notifications.Configuration config, string sendgridApiKey);
         Task<NotificationEmailSandbox> GetNotficationEmailSandbox(int id, CancellationToken cancellationToken = default);
         Task<(int count, List<NotificationEmailSandbox> data)> GetNotficationEmailSandboxList(
                 int pageSize,

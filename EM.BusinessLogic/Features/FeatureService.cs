@@ -25,15 +25,15 @@ namespace EM.BusinessLogic.Features
         }
 
         [Transaction]
-        public List<string> FilterAccessibleMenus(int companyId, List<string> accessibleMenus, List<FeatureCode> feaCodes)
+        public List<string> FilterAccessibleMenus(int id, List<string> accessibleMenus, List<FeatureCode> feaCodes)
         {
-            return this.Filter(accessibleMenus, (f, d) => f.FilterAccessibleMenus(companyId, d, feaCodes)).ToList();
+            return this.Filter(accessibleMenus, (f, d) => f.FilterAccessibleMenus(id, d, feaCodes)).ToList();
         }
 
         [Transaction]
-        public IList<LookupCategoryDomain> FilterLookupTableCategories(int companyId, IList<LookupCategoryDomain> categories)
+        public IList<LookupCategoryDomain> FilterLookupTableCategories(int companyID, IList<LookupCategoryDomain> categories)
         {
-            return this.Filter(categories, (f, d) => f.FilterLookupTableCategories(companyId, d)).ToList();
+            return this.Filter(categories, (f, d) => f.FilterLookupTableCategories(companyID, d)).ToList();
         }
 
         [Transaction]

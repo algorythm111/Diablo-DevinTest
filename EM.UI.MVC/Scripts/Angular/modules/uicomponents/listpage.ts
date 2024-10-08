@@ -404,7 +404,12 @@
             vm.gridOptions.onRegisterApi = (gridApi: UiGridApi): void => {
                 $scope.gridApi = gridApi;
                 gridApi.draggableRows.on.rowDropped($scope, (info, dropTarget) =>
-                {                    
+                {
+                    // enabled save button as row change
+                    let saveButton = _.find(vm.actions, { displayName: "SAVE" });
+                    if (angular.isDefined(saveButton)) {
+                        saveButton.disabled = false;
+                    }
                     $scope.data[info.toIndex].displayOrder = info.toIndex + 1;
                     $scope.data[info.toIndex].isDirty = true;
                     if (info.fromIndex < info.toIndex) {                      

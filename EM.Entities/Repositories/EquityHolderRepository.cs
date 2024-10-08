@@ -38,7 +38,10 @@ using System.Globalization;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Text;
+using System.Threading.Tasks;
 using Z.EntityFramework.Plus;
+using EM.Utilities;
+using System.Web.UI.WebControls;
 
 namespace EM.Entities.Repositories
 {
@@ -49,6 +52,7 @@ namespace EM.Entities.Repositories
         private readonly IFeatureRepository _featureRepo;
         private readonly IUserManagementRepository _userManagementRepository;
         private readonly ILongSharesQueryFactory _longSharesQuery;
+        private readonly IFieldLevelRestrictionFilterRepository _fieldLevelRestrictionFilterRepository;
         private readonly IEquityHolderAttributeMappingRepository _paMappingRepo;
 
         public EquityHolderRepository(IOracleContext databaseContext,
@@ -56,6 +60,7 @@ namespace EM.Entities.Repositories
             IFeatureRepository featureRepo,
             IUserManagementRepository userManagementRepository,
             ILongSharesQueryFactory longSharesQuery,
+            IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository = null,
             IEquityHolderAttributeMappingRepository paMappingRepo = null)
             : base(databaseContext)
         {
@@ -63,6 +68,7 @@ namespace EM.Entities.Repositories
             _featureRepo = featureRepo;
             _userManagementRepository = userManagementRepository;
             _longSharesQuery = longSharesQuery;
+            _fieldLevelRestrictionFilterRepository = fieldLevelRestrictionFilterRepository;
             _paMappingRepo = paMappingRepo;
         }
 
@@ -245,9 +251,25 @@ namespace EM.Entities.Repositories
             return equityHolders;
         }
 
+        [Transaction]
+        public async Task<bool> ValidateFilter(int id, int userId, int companyId)
+        {
+            var filterPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
+
+            var equityHolderPredicate = PredicateBuilder.True<EMS_EQUITYHOLDER>();
+            equityHolderPredicate = equityHolderPredicate.And(x => x.EQUITYHOLDERID == id && x.COMPANYID == companyId);
+            equityHolderPredicate = equityHolderPredicate.And(filterPredicate);
+            var equityHolderExists = context.EMS_EQUITYHOLDERS.AsExpandable().AnyAsync(equityHolderPredicate);
+
+            await Task.WhenAll(equityHolderExists);
+
+            return equityHolderExists.Result;
+        }
+
         /// <summary>
         /// Get Equityholders with procedure
         /// </summary>
+        /// <param name="userId"></param>
         /// <param name="companyId"></param>
         /// <param name="pageSize"></param>
         /// <param name="page"></param>
@@ -257,7 +279,7 @@ namespace EM.Entities.Repositories
         /// <param name="sortDescending"></param>
         /// <returns></returns>
         [Transaction]
-        public Tuple<int, List<EquityHolder>> GetEquityholdersWithSprocNew(int companyId, int pageSize, int page, DateTime asOfDate, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false)
+        public Tuple<int, List<EquityHolder>> GetEquityholdersWithSprocNew(int userId, int companyId, int pageSize, int page, DateTime asOfDate, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false)
         {
             var count = 0;
             var equityholders = new List<EquityHolder>();
@@ -265,7 +287,7 @@ namespace EM.Entities.Repositories
             using (var ctx = context.Database.Connection)
             {
                 ctx.Open();
-                BuildFilterPredicateForProc(filters, asOfDate, companyId);
+                BuildFilterPredicateForProc(filters, asOfDate, companyId, userId);
                 count = GetEquityholderCountUsingProc(companyId, asOfDate);
 
                 var sort = ParseEqhSortColumn(sortColumn);
@@ -555,7 +577,7 @@ namespace EM.Entities.Repositories
                 Sections = RetrieveLookupAsFuture(LookupCategory.Section, companyId),
                 SecurityHolderCategories = RetrieveLookupAsFuture(LookupCategory.SecurityHolderCategory, companyId),
                 Subsidiaries = RetrieveLookupAsFuture(LookupCategory.SubsidiaryCode, companyId),
-                TerminationTypes = RetrieveLookupAsFuture(LookupCategory.TerminationReason),
+                TerminationTypes = RetrieveTerminationReasonsAsFuture(companyId),
                 Titles = RetrieveLookupAsFuture(LookupCategory.JobTitle, companyId),
             };
 
@@ -818,6 +840,7 @@ namespace EM.Entities.Repositories
                     {
                         updatedEqh.EquityHolderCompanyInfo.TerminationDate = null;
                         updatedEqh.EquityHolderCompanyInfo.TerminationType = null;
+                        updatedEqh.EquityHolderCompanyInfo.TerminationTypeId = null;
                     }
 
                     var valResult = updatedEqh.Validate(equityHolderValidationRepo);
@@ -3081,7 +3104,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public void SetStatusFlag(int equityHolderId, DateTime asOfDate, int userId, EquityHolderStatus status, string terminationType)
+        private void SetStatusFlag(int equityHolderId, DateTime asOfDate, int userId, EquityHolderStatus status, int? termId)
         {
 
             var data = new EMS_EQUITYHOLDER_DATA();
@@ -3093,9 +3116,8 @@ namespace EM.Entities.Repositories
 
             var translator = new EquityHolderEnumTranslator();
             var statusCode = translator.TranslateEquityHolderStatus(status);
-            var terminationTypeEnum = string.IsNullOrEmpty(terminationType) ? null : translator.TranslateTerminationType(terminationType);
 
-            if (data != null && !string.IsNullOrEmpty(terminationType) && statusCode == "T" && data.STATUSCODE == "T" && data.TERMINATIONTYPELOOKUPID == (int)terminationTypeEnum) return;
+            if (data != null && termId.HasValue && statusCode == "T" && data.STATUSCODE == "T" && data.TERMINATIONTYPELOOKUPID == termId) return;
 
             var userParams = new[]
             {
@@ -3111,10 +3133,8 @@ namespace EM.Entities.Repositories
             };
             context.Database.ExecuteSqlCommand("BEGIN PKG_EMS_EQUITYHOLDER.SP_EMS_SET_VALUE(IN_TABLE_CODE => :IN_TABLE_CODE,IN_COLUMN_NAME => :IN_COLUMN_NAME,IN_EQUITYHOLDER_ID => :IN_EQUITYHOLDER_ID,IN_ASOFDATE => :IN_ASOFDATE,IN_LOCATION_TYPE_CODE => :IN_LOCATION_TYPE_CODE,IN_CATEGORY_ID => :IN_CATEGORY_ID,IN_VALUE => :IN_VALUE,IN_FORFEITUNVESTED => :IN_FORFEITUNVESTED,IN_USERID => :IN_USERID); END;", userParams);
 
-            if (terminationTypeEnum != null)
+            if (termId.HasValue)
             {
-                int termId = (int)terminationTypeEnum;
-
                 userParams = new[]
                 {
                     new OracleParameter("IN_TABLE_CODE", OracleDbType.Varchar2).Value = "D",
@@ -3129,7 +3149,6 @@ namespace EM.Entities.Repositories
                 };
                 context.Database.ExecuteSqlCommand("BEGIN PKG_EMS_EQUITYHOLDER.SP_EMS_SET_VALUE(IN_TABLE_CODE => :IN_TABLE_CODE,IN_COLUMN_NAME => :IN_COLUMN_NAME,IN_EQUITYHOLDER_ID => :IN_EQUITYHOLDER_ID,IN_ASOFDATE => :IN_ASOFDATE,IN_LOCATION_TYPE_CODE => :IN_LOCATION_TYPE_CODE,IN_CATEGORY_ID => :IN_CATEGORY_ID,IN_VALUE => :IN_VALUE,IN_FORFEITUNVESTED => :IN_FORFEITUNVESTED,IN_USERID => :IN_USERID); END;", userParams);
             }
-
         }
 
         [Trace]
@@ -3253,10 +3272,16 @@ namespace EM.Entities.Repositories
 
                 // update beneficiaries
                 PersistEquityHolderBeneficiaries(entity, equityHolder, userId, companyId);
-                if (applyRetirementDatetoAllGrants && equityHolder.RetirementEligibilityDate.HasValue)
+                bool retirementEligibilityRuleEnabled = _featureRepo.IsFeatureEnabled(FeatureCode.EnableRetirementEligibilityRule, companyId).Enabled;
+
+                if (retirementEligibilityRuleEnabled && applyRetirementDatetoAllGrants && equityHolder.RetirementEligibilityDate.HasValue)
+                {
                     UpdateRetirementEligibilityDatetoAllGrants(equityHolderId, companyId, equityHolder.RetirementEligibilityDate.Value);
-                if (applyTaxRetirementDatetoAllGrants && equityHolder.TaxationREDate.HasValue)
+                }
+                if (retirementEligibilityRuleEnabled && applyTaxRetirementDatetoAllGrants && equityHolder.TaxationREDate.HasValue)
+                {
                     UpdateTaxationREdatetoAwards(equityHolderId, companyId, equityHolder.TaxationREDate.Value);
+                }
                 // update date sensitive things
                 UpdateEquityHolderLookups(equityHolder, userId, companyId);
 
@@ -3265,7 +3290,7 @@ namespace EM.Entities.Repositories
                 // termination status
                 SetStatusFlag(equityHolderId, equityHolder.EquityHolderCompanyInfo.StatusAsOf.Date, userId,
                     equityHolder.EquityHolderCompanyInfo.Status,
-                    equityHolder.EquityHolderCompanyInfo.TerminationType);
+                    equityHolder.EquityHolderCompanyInfo.TerminationTypeId);
 
                 //update as of dates
                 UpdateEquityHolderData(equityHolder, userId, companyId, hireDateChanges);
@@ -3286,42 +3311,34 @@ namespace EM.Entities.Repositories
                     UpdateCompensationHistory(comp, companyId, equityHolderId);
                 }
 
-                
+
 
                 try
                 {
-                    result.RecordsChanged += context.SaveChanges();
-
-                    if (!createNew)
+                    if (retirementEligibilityRuleEnabled)
                     {
-                        updatedPAM = _paMappingRepo.GetAllEquityHolderAttributesLabels(companyId, equityHolderId);
+                        result.RecordsChanged += context.SaveChanges();
 
-                        isPAValueChanged = originalPAM.Join(updatedPAM,
-                               Ori => Ori.AttributeId,
-                               mod => mod.AttributeId,
-                               (Ori, mod) => new
-                               {
-                                   originalValue = Ori.Value,
-                                   updatedValue = mod.Value
-                               }).Any(PAM => PAM.originalValue != PAM.updatedValue);
-
-                        if (isDOBChanged || hireDateChanges || isPAValueChanged)
+                        if (!createNew)
                         {
-                            string failedGrants = GrantUpdateRETaxREDate(equityHolderId, companyId);
-                            if (!string.IsNullOrWhiteSpace(failedGrants))
+                            updatedPAM = _paMappingRepo.GetAllEquityHolderAttributesLabels(companyId, equityHolderId);
+
+                            isPAValueChanged = originalPAM.Join(updatedPAM,
+                                   Ori => Ori.AttributeId,
+                                   mod => mod.AttributeId,
+                                   (Ori, mod) => new
+                                   {
+                                       originalValue = Ori.Value,
+                                       updatedValue = mod.Value
+                                   }).Any(PAM => PAM.originalValue != PAM.updatedValue);
+
+                            if (isDOBChanged || hireDateChanges || isPAValueChanged)
                             {
-                                var failedGrantsArr = failedGrants.Split(',').Distinct().ToArray();
-                                if (failedGrantsArr.Length > 2)
-                                {
-                                    result.Warnings.Add("Blank Retirement Eligibility Date for grants : " + failedGrantsArr[0] + ", " + failedGrantsArr[1] + "...");
-                                }
-                                else
-                                {
-                                    result.Warnings.Add("Blank Retirement Eligibility Date for grant : " + string.Join(", ", failedGrantsArr));
-                                }
+                                CheckRetirementEligibilityWarnings(companyId, result, equityHolderId);
                             }
                         }
                     }
+
                     result.RecordsChanged += context.SaveChanges();
                     trans.Commit();
 
@@ -3403,36 +3420,23 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        private string GrantUpdateRETaxREDate(int equityHolderId, int companyId)
+        private void CheckRetirementEligibilityWarnings(int companyId, SaveEquityHolderResult result, int equityHolderId)
         {
-            var result = new SaveResult();
-            var oracleParams = new[]
+            string failedGrants = _paMappingRepo.GrantUpdateRETaxREDate(equityHolderId, companyId);
+            if (!string.IsNullOrWhiteSpace(failedGrants))
             {
-                new OracleParameter("InEquityHolderId", OracleDbType.Decimal) { Value = equityHolderId },
-                new OracleParameter("InCompanyId", OracleDbType.Decimal) { Value = companyId },
-                new OracleParameter("OutMessage", OracleDbType.Varchar2, ParameterDirection.Output){ Size = 300 }
-            };
-
-            try
-            {
-                context.Database.ExecuteSqlCommand("BEGIN " + "PKG_RETIREMENT_ELIGIBILITY_RULEENGINE_PROCESS.CALCULATE_RE_TAXRE_DATE_AND_UPDATE_GRANTS_BY_PARTICIPANT(" +
-                                                                    "InEquityHolderId => :InEquityHolderId," +
-                                                                    "InCompanyId => :InCompanyId," +
-                                                                    "OutMessage => :OutMessage);" +
-                                                                    "END;", oracleParams);
-
-                if (!((Oracle.ManagedDataAccess.Types.OracleString)oracleParams[2].Value).IsNull)
+                var failedGrantsArr = failedGrants.Split(',').Distinct().ToArray();
+                if (failedGrantsArr.Length > 2)
                 {
-                    return oracleParams[2].Value.ToString();
+                    string warning = string.Format(ConstantProvider.BlankMultipleReDates, failedGrantsArr[0], failedGrantsArr[1]);
+                    result.Warnings.Add(warning);
                 }
-                result.RecordsChanged = context.SaveChanges();
+                else
+                {
+                    string warning = string.Format(ConstantProvider.BlankReDate, string.Join(", ", failedGrantsArr));
+                    result.Warnings.Add(warning);
+                }
             }
-            catch (Exception ex)
-            {
-                Log.Warning(ex, "Unable to Update Grant Retirement Eligibility or Taxation Retirement Eligibility date.");
-                result.Warnings.Add("Unable to Update Grant Retirement Eligibility or Taxation Retirement Eligibilitydate.");
-            }
-            return string.Empty;
         }
 
         [Trace]
@@ -3846,8 +3850,7 @@ namespace EM.Entities.Repositories
                             }
                             else
                             {
-                                int? terminationTypeCode = ReverseGeneralLookup(equityHolder.EquityHolderCompanyInfo.TerminationType, LookupCategory.TerminationReason, true, companyId).Select(x => (int)x.LOOKUPID).FirstOrDefault();
-                                existingEntity.TERMINATIONTYPELOOKUPID = terminationTypeCode == 0 ? null : terminationTypeCode;
+                                existingEntity.TERMINATIONTYPELOOKUPID = equityHolder.EquityHolderCompanyInfo.TerminationTypeId;
                             }
                         }
                     }
@@ -3864,8 +3867,7 @@ namespace EM.Entities.Repositories
                         }
                         else
                         {
-                            int? terminationTypeCode = ReverseGeneralLookup(equityHolder.EquityHolderCompanyInfo.TerminationType, LookupCategory.TerminationReason, true, companyId).Select(x => (int)x.LOOKUPID).FirstOrDefault();
-                            existingEntity.TERMINATIONTYPELOOKUPID = terminationTypeCode == 0 ? null : terminationTypeCode;
+                            existingEntity.TERMINATIONTYPELOOKUPID = equityHolder.EquityHolderCompanyInfo.TerminationTypeId;
                         }
                     }
                 }
@@ -5804,6 +5806,7 @@ namespace EM.Entities.Repositories
                                 TerminationDate = OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE(e.EQUITYHOLDERID, comparisonDate),
                                 TerminationType = context.BS__LOOKUP_VALUES.Where(x => x.LOOKUPID == OracleFunctions.F_WRAP_PKG_EQH_TERM_TYPE(e.EQUITYHOLDERID, comparisonDate))
                                          .Select(x => x.VALUE).FirstOrDefault() ?? "",
+                                TerminationTypeId = (int?)OracleFunctions.F_WRAP_PKG_EQH_TERM_TYPE(e.EQUITYHOLDERID, comparisonDate),
                                 // 7 is a magic number for Job Title
                                 Title = context.EMS_EQUITYHOLDER_LOOKUP_CATEG.Where(x =>
                                         x.ASOFDATE ==
@@ -5959,6 +5962,7 @@ namespace EM.Entities.Repositories
                 eqh.EquityHolderCompanyInfo.TerminationDateAsOf = comparisonDate;
                 eqh.EquityHolderCompanyInfo.TerminationType = entity.TerminationType ?? "";
                 eqh.EquityHolderCompanyInfo.TerminationTypeAsOf = comparisonDate;
+                eqh.EquityHolderCompanyInfo.TerminationTypeId = entity.TerminationTypeId ?? 0;
                 eqh.EquityHolderCompanyInfo.SuspendAwardVestUponTerm = entity.SuspendVestOnTerm == "Y";
 
                 eqh.EquityHolderInfo = new EquityHolderInfo();
@@ -6906,6 +6910,17 @@ namespace EM.Entities.Repositories
             return q.Future();
         }
 
+        [Trace]
+        private QueryFutureEnumerable<BS__LOOKUP_VALUE> RetrieveTerminationReasonsAsFuture(int companyId)
+        {
+            var q = context.BS__LOOKUP_VALUES
+                .Where(a => a.LOOKUPCATEGORYID == (int)LookupCategory.TerminationReason
+                        && (a.COMPANYID == companyId || !a.COMPANYID.HasValue))
+                .OrderBy(x => x.VALUE);
+
+            return q.Future();
+        }
+
         public class Dict
         {
             public int Id { get; set; }
@@ -7068,6 +7083,7 @@ namespace EM.Entities.Repositories
                 eqh.EquityHolderCompanyInfo.TerminationDateAsOf = comparisonDate;
                 eqh.EquityHolderCompanyInfo.TerminationType = entity.TerminationType ?? "";
                 eqh.EquityHolderCompanyInfo.TerminationTypeAsOf = comparisonDate;
+                eqh.EquityHolderCompanyInfo.TerminationTypeId = entity.TerminationTypeId;
                 eqh.EquityHolderCompanyInfo.SuspendAwardVestUponTerm = entity.SuspendVestOnTerm == "Y";
 
                 eqh.EquityHolderInfo = new EquityHolderInfo();
@@ -7311,13 +7327,157 @@ namespace EM.Entities.Repositories
         /// <param name="filters"></param>
         /// <param name="asOfDate"></param>
         /// <param name="companyId"></param>
+        /// <param name="userId"></param>
         [Trace]
-        private void BuildFilterPredicateForProc(Dictionary<string, List<string>> filters, DateTime asOfDate, int companyId)
+        private void BuildFilterPredicateForProc(Dictionary<string, List<string>> filters, DateTime asOfDate, int companyId, int userId)
         {
             var filterGraph = new ReportFilterGraph
             {
                 Filters = new List<ReportFilter>()
             };
+
+            var restrictionFilter = context.EMS_EQUITYHOLDER_FILTERS
+               .Include(x => x.EMS_EQUITYHOLDER_FILTER_ATTRIBUTE_VALUES)
+               .Include(x => x.EMS_EQUITYHOLDER_FILTER_FIELD_VALUES)
+               .FirstOrDefault(x =>
+                   x.COMPANYID == companyId &&
+                   x.ISDELETED.ToUpper().Equals("N") &&
+                   x.EMS_EQUITYHOLDER_FILTER_USER_MAPPINGS.Any(y => y.USERID == userId)
+                   );
+
+
+            if (restrictionFilter != null && restrictionFilter.EMS_EQUITYHOLDER_FILTER_FIELD_VALUES != null && restrictionFilter.EMS_EQUITYHOLDER_FILTER_FIELD_VALUES.Count > 0)
+            {
+                var staticFields = context.EMS_EQUITYHOLDER_FILTER_FIELDS
+                    .Where(x => x.ISDELETED == "N")
+                    .Select(x => new { ID = x.ID, FIELDTYPE = x.FIELDTYPE, FIELDSOURCEID = x.FIELDSOURCEID, FIELDNAME = x.FIELDNAME }).ToList();
+
+                var staticFieldValues = restrictionFilter.EMS_EQUITYHOLDER_FILTER_FIELD_VALUES
+                    .GroupBy(x => x.FIELDID)
+                    .Select(g => new
+                    {
+                        Key = g.Key,
+                        Value = g.Select(v => v.FIELDVALUEID).ToList(),
+                        Field = staticFields.First(x => x.ID == g.Key)
+                    });
+
+                var countries = context.BS__LOOKUP_VALUES.Where(a => a.LOOKUPCATEGORYID == 6 && a.COMPANYID == companyId)
+                    .Select(a => new { Key = (long)a.LOOKUPID, Value = a.VALUE, Description = a.DESCRIPTION }).ToList();
+
+                foreach (var fieldValue in staticFieldValues)
+                {
+                    var field = staticFields.FirstOrDefault(x => x.ID == fieldValue.Key && x.FIELDSOURCEID == 6);
+                    if (field is null)
+                    {
+                        var filterName = fieldValue.Field.FIELDNAME.ToUpper();
+                        if (filterName == "BRANCH/LOCATION")
+                        {
+                            filterName = "BRANCH";
+                        }
+                        else if (filterName == "EXPERIENCE GROUP")
+                        {
+                            filterName = "EXPERIENCEGROUP";
+                        }
+                        else if (filterName == "TAX ENTITY CODE")
+                        {
+                            filterName = "TAXENTITYID";
+                        }
+
+                        switch (fieldValue.Field.FIELDTYPE)
+                        {
+                            case "LKU":
+                                var categories = context.BS__LOOKUP_VALUES.Where(a => a.COMPANYID == companyId && a.LOOKUPCATEGORYID == fieldValue.Field.FIELDSOURCEID && fieldValue.Value.Any(z => z == a.LOOKUPID))
+                                    .Select(a => new { Key = (long)a.LOOKUPID, Value = a.VALUE }).ToList();
+
+                                categories.ForEach(category =>
+                                {
+                                    filterGraph.Filters.Add(new ReportFilter
+                                    {
+                                        FilterName = filterName,
+                                        FilterType = FilterType.Text,
+                                        ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = category.Value } }
+                                    });
+                                });
+                                break;
+                            case "TCE":
+                                var taxEntityCodes = context.EMS_EQUITYHOLDER_TAX_ENTITIES.Where(a => fieldValue.Value.Any(z => z == a.TAXENTITYID))
+                                    .Select(a => new { Value = a.TAXENTITYID }).ToList();
+
+                                taxEntityCodes.ForEach(taxEntityCode =>
+                                {
+                                    filterGraph.Filters.Add(new ReportFilter
+                                    {
+                                        FilterName = filterName,
+                                        FilterType = FilterType.Text,
+                                        ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = taxEntityCode.Value.ToString() } }
+                                    });
+                                });
+                                break;
+                        }
+                    }
+                    else
+                    {
+                        var selectCountries = countries.Where(c => fieldValue.Value.Exists(v => v == c.Key)).Select(x => new { x.Description, x.Value }).ToList();
+                        var countryCodes = selectCountries.Select(c => c.Value).ToList();
+
+                        switch (field.FIELDNAME)
+                        {
+                            case "Home Country":
+                                selectCountries.ForEach(country =>
+                                {
+                                    filterGraph.Filters.Add(new ReportFilter
+                                    {
+                                        FilterName = "HOMECOUNTRYLOOKUPID",
+                                        FilterType = FilterType.Text,
+                                        ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = country.Description } }
+                                    });
+                                });
+                                break;
+                            case "Host Country":
+                                selectCountries.ForEach(country =>
+                                {
+                                    filterGraph.Filters.Add(new ReportFilter
+                                    {
+                                        FilterName = "HOSTCOUNTRYLOOKUPID",
+                                        FilterType = FilterType.Text,
+                                        ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = country.Description } }
+                                    });
+                                });
+                                break;
+                            case "Work":
+                                var locations = context.EMS_EQUITYHOLDER_LOCATIONS.Where(a => a.EMS_EQUITYHOLDER.COMPANYID == companyId && countryCodes.Contains(a.COUNTRYCODE) && a.LOCATIONTYPECODE == "W")
+                                    .Select(a => a.COUNTRYCODE).ToList();
+                                selectCountries = countries.Where(c => locations.Exists(v => v == c.Value)).Select(x => new { x.Description, x.Value }).ToList();
+
+                                selectCountries.ForEach(country =>
+                                {
+                                    filterGraph.Filters.Add(new ReportFilter
+                                    {
+                                        FilterName = "WORK",
+                                        FilterType = FilterType.Text,
+                                        ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = country.Description } }
+                                    });
+                                });
+                                break;
+                            case "Residence":
+                                locations = context.EMS_EQUITYHOLDER_LOCATIONS.Where(a => a.EMS_EQUITYHOLDER.COMPANYID == companyId && countryCodes.Contains(a.COUNTRYCODE) && a.LOCATIONTYPECODE == "R")
+                                    .Select(a => a.COUNTRYCODE).ToList();
+                                selectCountries = countries.Where(c => locations.Exists(v => v == c.Value)).Select(x => new { x.Description, x.Value }).ToList();
+
+                                selectCountries.ForEach(country =>
+                                {
+                                    filterGraph.Filters.Add(new ReportFilter
+                                    {
+                                        FilterName = "RESIDENCE",
+                                        FilterType = FilterType.Text,
+                                        ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = country.Description } }
+                                    });
+                                });
+                                break;
+                        }
+                    }
+                }
+            }
 
             // status 
             if (filters.ContainsKey("status"))

@@ -104,13 +104,6 @@ namespace EM.BusinessLogic.CapControls
 					// We have an exercise to something
 					if (BP.SeriesShares.ContainsKey(sbp.SeriesKey))
 					{
-						decimal price = 0;
-
-						if (sbp.SeriesKey.IndexOf('|') > 0)
-						{
-							price = Convert.ToDecimal(sbp.SeriesKey.Substring(sbp.SeriesKey.IndexOf('|') + 1));
-						}
-
 						if (sbp.IssueType == SecurityIssueTypes.OptionPlan)
 							desc = "Options convert into common stock";
 						else if (sbp.IssueType == SecurityIssueTypes.Warrant)

@@ -70,12 +70,12 @@ $bootstrap-sass-asset-helper: false !default;
 //
 //## Gray and brand colors for use across Bootstrap.
 
-$gray-base:              #000 !default;
-$gray-darker:            lighten($gray-base, 13.5%) !default; // #222
-$gray-dark:              $certent-contrast !default;   // #333
-$gray:                   lighten($gray-base, 33.5%) !default; // #555
-$gray-light:             $isw-tertiary !default;
-$gray-lighter:           lighten($gray-base, 93.5%) !default; // #eee
+$gray-base:              #000 !default;                       // Bootstrap original: #000
+$gray-darker:            lighten($gray-base, 13.5%) !default; // Bootstrap original: #222
+$gray-dark:              $isw-primary !default;               // Bootstrap original: #333
+$gray:                   $isw-secondary !default;             // Bootstrap original: #555
+$gray-light:             $isw-tertiary !default;              // Bootstrap original: #777
+$gray-lighter:           $isw-background-gray !default;       // Bootstrap original: #eee
 
 $brand-primary:         $isw-brand-green !default;
 $brand-success:         $isw-success-green !default;
@@ -89,7 +89,7 @@ $brand-danger:          $isw-error-red !default;
 //## Settings for some of the most global styles.
 
 //** Background color for `<body>`.
-$body-bg:               $certent-background !default;
+$body-bg:               $isw-background-light-gray !default;
 //** Global text color on `<body>`.
 $text-color:            $gray-dark !default;
 
@@ -106,7 +106,7 @@ $link-hover-decoration: underline !default;
 //## Font, line-height, and color for body text, headings, and more.
 
 $font-family-sans-serif:  'Inter', sans-serif !default;
-$font-family-serif:       'Inter', sans-serif !default;
+$font-family-serif:       Georgia, "Times New Roman", Times, serif !default;
 //** Default monospace fonts for `<code>`, `<kbd>`, and `<pre>`.
 $font-family-monospace:   Menlo, Monaco, Consolas, "Courier New", monospace !default;
 $font-family-base:        $font-family-sans-serif !default;
@@ -311,7 +311,7 @@ $dropdown-fallback-border:       #ccc !default;
 $dropdown-divider-bg:            $isw-line-gray !default;
 
 //** Dropdown link text color.
-$dropdown-link-color:            $isw-primary !default;
+$dropdown-link-color:            $gray-dark !default;
 //** Hover color for dropdown links.
 $dropdown-link-hover-color:      darken($dropdown-link-color, 5%) !default;
 //** Hover background for dropdown links.
@@ -669,7 +669,7 @@ $modal-title-line-height:     $line-height-base !default;
 //** Background color of modal content area
 $modal-content-bg:                             #fff !default;
 //** Modal content border color
-$modal-content-border-color:                   rgba(0,0,0,.2) !default;
+$modal-content-border-color:                   rgba(0, 0, 0, .2) !default;
 //** Modal content border color **for IE8**
 $modal-content-fallback-border-color:          #999 !default;
 
@@ -764,7 +764,7 @@ $list-group-disabled-bg:         $gray-lighter !default;
 //** Text color for content within disabled list items
 $list-group-disabled-text-color: $list-group-disabled-color !default;
 
-$list-group-link-color:         #555 !default;
+$list-group-link-color:         $isw-secondary !default;
 $list-group-link-hover-color:   $list-group-link-color !default;
 $list-group-link-heading-color: #333 !default;
 

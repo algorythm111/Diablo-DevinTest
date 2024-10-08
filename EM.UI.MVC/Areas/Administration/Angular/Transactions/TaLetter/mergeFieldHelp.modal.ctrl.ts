@@ -13,10 +13,11 @@
     ) {
         this.items = this.mergeFields.reduce((r, a) => {
             const cat = r.find(x => x.category === a.category);
+            const text = '[[' + a.field + ']]';
             if (cat) {
-                cat.fields.push(a.field);
+                cat.fields.push(text);
             } else {
-                r.push({ category: a.category, fields: [a.field] });
+                r.push({ category: a.category, fields: [text] });
             }
             return r;
         }, []);

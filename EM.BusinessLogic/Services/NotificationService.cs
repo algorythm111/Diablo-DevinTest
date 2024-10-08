@@ -1,4 +1,10 @@
-﻿using EM.BusinessLogic.Interfaces.Persistence;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Certent.EM.Logging;
+using EM.BusinessLogic.Interfaces;
+using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Merge;
@@ -9,11 +15,6 @@ using EM.BusinessLogic.PartnerIntegration;
 using Hangfire;
 using Microsoft.Extensions.Logging;
 using NewRelic.Api.Agent;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Certent.EM.Logging;
 
 namespace EM.BusinessLogic.Services
 {
@@ -24,13 +25,15 @@ namespace EM.BusinessLogic.Services
         private readonly INotificationRepository notificationRepository;
         private readonly IPartnerIntegrationRepository partnerIntegrationRepository;
         private readonly IMergeService mergeService;
+        private readonly IEmailService _emailService;
 
         public NotificationService(
             ILogger<NotificationService> logger,
             INotificationRepository notificationRepository,
             ISchemaPropertiesRepository schemaPropertiesRepository,
             IPartnerIntegrationRepository partnerIntegrationRepository,
-            IMergeService mergeService
+            IMergeService mergeService,
+            IEmailService emailService
             )
         {
             this.logger = logger;
@@ -38,6 +41,7 @@ namespace EM.BusinessLogic.Services
             this.notificationRepository = notificationRepository;
             this.partnerIntegrationRepository = partnerIntegrationRepository;
             this.mergeService = mergeService;
+            _emailService = emailService;
         }
 
         [Transaction]
@@ -56,34 +60,22 @@ namespace EM.BusinessLogic.Services
             ProcessNotificationQueueItemsAsync(queueIds).Wait();
         }
 
-
         [Transaction]
         public async Task ProcessNotificationQueueItemsAsync(List<int> queueIds)
         {
-            //Retrieve schema properties
-            var inSandboxMode = schemaPropertiesRepository.GetSchemaPropertyValueByName("SENDGRID_SANDBOXMODE").ToUpper() == "ON";
-            var sendgridApiKey = schemaPropertiesRepository.GetSchemaPropertyValueByName("SENDGRID_APIKEY");
-
-            if (string.IsNullOrWhiteSpace(sendgridApiKey))
-            {
-                logger.LogError("Schema properties not configured correctly for processing notification queue record");
-            }
-
             var cache = new Dictionary<
                 (decimal companyId, decimal typeTemplateId),
                 (Configuration config, bool featureEnabled, Dictionary<string, string> partnerDictionary)>();
 
             foreach (var id in queueIds)
             {
-                await ProcessNotificationQueueItemAsync(id, sendgridApiKey, inSandboxMode, cache);
+                await ProcessNotificationQueueItemAsync(id, cache);
             }
         }
 
         [Trace]
         private async Task ProcessNotificationQueueItemAsync(
             decimal queueId,
-            string sendgridApiKey,
-            bool inSandboxMode,
             Dictionary<
                 (decimal companyId, decimal typeTemplateId),
                 (Configuration config, bool featureEnabled, Dictionary<string, string> partnerDictionary)> cache)
@@ -92,8 +84,8 @@ namespace EM.BusinessLogic.Services
             {
                 try
                 {
-                    logger.LogDebug("Processing notification {NotificationQueueId}{SandboxModeString:l}", queueId, inSandboxMode ? " in sandbox mode" : "");
-                    
+                    logger.LogDebug("Processing notification {NotificationQueueId}", queueId);
+
                     var entity = notificationRepository.GetEntityData(queueId);
 
                     if (entity == null)
@@ -147,6 +139,12 @@ namespace EM.BusinessLogic.Services
                         notificationRepository.LogQueueItemProcessingFailure(queueId);
                     }
 
+                    if (!notificationRepository.GetCertentTrackingIdForOutboundEmail(queueId, out string id))
+                    {
+                        notificationRepository.LogQueueItemProcessingFailure(queueId);
+                        return;
+                    }
+
                     var mergeContext = mergeService.CreateMergeContext()
                         .WithCompanyContactId((int?)entity.CompanyContactId)
                         .WithCompanyId((int?)entity.CompanyId)
@@ -181,15 +179,20 @@ namespace EM.BusinessLogic.Services
                         }
                     }
 
+                    var recipients = notificationRepository.GetRecipients(entity);
+
                     var renderedEmail = new RenderedEmail()
                     {
                         Subject = merge.Text(entity.Subject),
                         Body = merge.Email(entity.Body, out IList<EmailAttachment> attachments),
                         Attachments = attachments,
-                    };
+                        Tos = recipients.Select(x => new MailAddress(x)).ToList(),
+                    }
+                    .AddBccAddress(config.BccEmail)
+                    .WithFromAddress(config.SenderEmail, config.SenderName)
+                    .WithId(id);
 
-                    var recipients = notificationRepository.GetRecipients(entity);
-                    var sendResult = await notificationRepository.SendEmailAsync(queueId, inSandboxMode, recipients, renderedEmail, config, sendgridApiKey);
+                    var sendResult = await _emailService.SendEmailAsync(renderedEmail);
                     if (!sendResult)
                     {
                         logger.LogError("Vendor send mail method returned a failure response (Queue ID: {QueueId}).", queueId);

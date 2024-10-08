@@ -1,14 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Data.Entity;
-using System.IO;
-using System.Linq;
-using System.Linq.Expressions;
-using System.Text;
-using System.Threading;
-using System.Threading.Tasks;
-using EM.BusinessLogic.Awards;
+﻿using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Helpers;
 using EM.BusinessLogic.BackgroundJobs;
@@ -42,11 +32,22 @@ using EM.Entities.Workflow;
 using EM.Utilities.Extensions;
 using Hangfire;
 using LinqKit;
+using Medallion.Threading;
 using NewRelic.Api.Agent;
 using Oracle.ManagedDataAccess.Client;
 using Syncfusion.DocIO.DLS;
 using Syncfusion.DocToPDFConverter;
 using Syncfusion.Pdf;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.Entity;
+using System.IO;
+using System.Linq;
+using System.Linq.Expressions;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 using static EM.Entities.DataAccess.GrantDal;
 
 namespace EM.Entities.Repositories
@@ -67,6 +68,7 @@ namespace EM.Entities.Repositories
         private readonly IPlanRepository _planRepository;
         private readonly IDocumentManagementRepository _documentManagementRepository;
         private readonly IOracleFunctions _oracleFunctions;
+        private readonly IDistributedLockProvider _synchronizationProvider;
 
         public TransactionRepository(
             IOracleContext databaseContext,
@@ -81,7 +83,8 @@ namespace EM.Entities.Repositories
             ILongSharesLotRepository longSharesLotRepository,
             IPlanRepository planRepository,
             IDocumentManagementRepository documentManagementRepository,
-            IOracleFunctions oracleFunctions
+            IOracleFunctions oracleFunctions,
+            IDistributedLockProvider synchronizationProvider
             ) : base(databaseContext)
         {
             _awardRepo = awardRepo;
@@ -96,6 +99,7 @@ namespace EM.Entities.Repositories
             _planRepository = planRepository;
             _documentManagementRepository = documentManagementRepository;
             _oracleFunctions = oracleFunctions;
+            _synchronizationProvider = synchronizationProvider;
         }
 
         /// <summary>
@@ -3793,6 +3797,11 @@ namespace EM.Entities.Repositories
             }
             entity.COMMENTS = warrant.Comment;
             entity.EXERCISEDATE = warrant.ExerciseDate?.Date;
+            if(!string.IsNullOrEmpty(entity.EXERCISEDATE.ToString()))
+            {
+                warrant.WarrantStatus = WarrantStatus.Exercised;
+                entity.STATUS = transactionTranslator.TranslateWarrantStatus(warrant.WarrantStatus);
+            }
             if (warrant.WarrantStatus != WarrantStatus.Inactive && warrant.WarrantStatus != WarrantStatus.Exercised)
             {
                 entity.STATUS = transactionTranslator.TranslateWarrantStatus(warrant.WarrantStatus);
@@ -5211,7 +5220,7 @@ namespace EM.Entities.Repositories
             var entity = await context.TA_LETTERS
                 .FirstOrDefaultAsync(x => x.TA_LETTER_TEMPLATE.COMPANYID == companyID && x.LETTERID == model.Id, ct);
 
-            if (entity == null) return ResultErrorFactory.GetErrorResult("Entity was not found");
+            if (entity == null) return ResultErrorFactory.GetErrorResult("TA letter not found. Please try again or contact support for assistance.");
 
             entity.SCHEDULE = model.Schedule;
             entity.LETTERNAME = model.LetterName;
@@ -5238,7 +5247,7 @@ namespace EM.Entities.Repositories
                 var entity = await context.TA_LETTERS
                     .FirstOrDefaultAsync(x => x.TA_LETTER_TEMPLATE.COMPANYID == companyID && x.LETTERID == model.Id, ct);
 
-                if (entity == null) return ResultErrorFactory.GetErrorResult("Entity was not found.");
+                if (entity == null) return ResultErrorFactory.GetErrorResult("TA letter not found. Please try again or contact support for assistance.");
 
                 if (await context.TA_LETTER_LOG.AnyAsync(x => x.LETTERID == model.Id && x.COMPANYID == companyID && x.CONTROLNUMBER == model.ControlNumber, ct))
                 {
@@ -5277,6 +5286,7 @@ namespace EM.Entities.Repositories
 
         public async Task<ISaveResult> DeleteTaLetter(int companyId, long id, CancellationToken ct = default)
         {
+            using (await _synchronizationProvider.AcquireLockAsync($"TALETTER-{id}", null, ct))
             using (var tr = context.BeginTransaction())
             {
                 var query = context.TA_LETTERS
@@ -5319,6 +5329,7 @@ namespace EM.Entities.Repositories
                             .ForContext("IsManual", isManual)
                             .ForContext("Date", currentDate);
 
+            using (await _synchronizationProvider.AcquireLockAsync($"TALETTER-{id}", null, ct))
             using (var tr = context.BeginTransaction())
             {
                 if (!isManual && await context.TA_LETTER_LOG.AnyAsync(
@@ -5336,6 +5347,9 @@ namespace EM.Entities.Repositories
                     .FirstOrDefaultAsync(x => x.TA_LETTER_TEMPLATE.COMPANYID == companyId && x.LETTERID == id, ct);
 
                 if (letter == null) return ResultErrorFactory.GetErrorResult("Entity was not found.");
+
+                var templateData = letter.TA_LETTER_TEMPLATE?.TA_LETTER_TEMPLATE_DATA?.DATA;
+                if (templateData == null || templateData.Length == 0) return ResultErrorFactory.GetErrorResult("TA letter template data is empty.");
 
                 // control number
                 var controlNumber = letter.CONTROLNUMBER;
@@ -5359,7 +5373,7 @@ namespace EM.Entities.Repositories
                             .Where(e => e.STATUS == "T" || e.STATUS == "S"), // Transacted, Settled
                         rsevents = x.EMS_RS_AWARD
                             .SelectMany(t => t.EMS_RS_TAXABLE_EVENT)
-                            .Where(t => DbFunctions.TruncateTime(t.EVENTDATE) == currentDate),
+                            .Where(t => DbFunctions.TruncateTime(t.SYSENTRYDATE) == currentDate), // was t.EVENTDATE
                         purchases = context.ESPP_EMPLOYEE_TRANSACTIONS
                             .Where(t => t.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.COMPANYID == companyId)
                             .Where(t => t.TRANSACTIONTYPECODE == "PURCHASE")
@@ -5383,7 +5397,8 @@ namespace EM.Entities.Repositories
                             x.rsevents.Select(e => e.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN.CLIENTPLANNAME
                                 ?? e.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME).FirstOrDefault(),
 
-                        EsppPlanName = x.purchases.Select(e => e.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_PLAN.ESPPPLANNAME).FirstOrDefault(),
+                        EsppPlanName = x.purchases.Select(e => e.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_PLAN.ESPPCLIENTPLANNAME 
+                            ?? e.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_PLAN.ESPPPLANNAME).FirstOrDefault(),
 
                         // Stock option exercises. See proc "SP_EMS_RPT_ACT_OPT_DTR", report code "act_opt_dtr".
                         SharesExercised = (decimal?)x.exercises.Sum(
@@ -5488,7 +5503,7 @@ namespace EM.Entities.Repositories
 
                 // process merge
                 byte[] mergedDoc;
-                using (MemoryStream docStream = new MemoryStream(letter.TA_LETTER_TEMPLATE.TA_LETTER_TEMPLATE_DATA.DATA))
+                using (MemoryStream docStream = new MemoryStream(templateData))
                 {
                     // open doc template
                     var doc = new WordDocument(docStream);
@@ -5621,8 +5636,9 @@ namespace EM.Entities.Repositories
             return await context.EMS_CONNECTOR_COMPANY_FILES
                 .Where(ncf => ncf.COMPANYID == companyId
                     && ncf.EMS_CONNECTOR_FILE.TRANSFERTYPEID == ImportTransferTypeId
-                    && ncf.EMS_CONNECTOR_FILE.NAME.Equals("Transaction")
+                    && ncf.EMS_CONNECTOR_FILE.NAME.Equals("Broker Transaction")
                     && ncf.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR.EMS_CONNECTOR_INTERFACE_TYPE.CONNECTORINTERFACETYPECODE.Equals(BDBI)
+                    && ncf.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR.EMS_CONNECTOR_COMPANY.Any(nc => nc.COMPANYID == companyId)
                     && ncf.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR.BS__EMS_COMPANY.CLIENTCOMPANYID.Equals("NEXTGEN111111"))
                 .AnyAsync(ct);
         }

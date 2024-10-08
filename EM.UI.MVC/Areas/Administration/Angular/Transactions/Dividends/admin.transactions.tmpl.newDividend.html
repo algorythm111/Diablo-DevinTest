@@ -308,22 +308,22 @@
                             <label class="form-label">PAYMENT METHOD</label>
                             <div class="radio radio-primary">
                                 <input type="radio" id="deuStockPaymentMethod" name="paymentMethod" value="Stock" ng-model="ctrl.dividend.paymentMethod" ng-click="ctrl.showWarningForPSU()"
-                                       ng-change="ctrl.updateVisibility()" requried element-modifier="inputValModifier" />
+                                       ng-change="ctrl.updateVisibility()" required element-modifier="inputValModifier" />
                                 <label for="deuStockPaymentMethod" class="form-label">STOCK</label>
                             </div>
                             <div class="radio radio-primary" ng-if="ctrl.isCashDeuFeatureEnabled">
                                 <input type="radio" id="deuCashAccruedMethod" name="paymentMethod" value="Cash Accrued" ng-model="ctrl.dividend.paymentMethod"
-                                       ng-change="ctrl.updateVisibility()" requried element-modifier="inputValModifier" />
+                                       ng-change="ctrl.updateVisibility()" required element-modifier="inputValModifier" />
                                 <label for="deuCashAccruedMethod" class="form-label">CASH ACCRUED</label>
                             </div>
                             <div class="radio radio-primary" ng-if="ctrl.isCashDeuFeatureEnabled">
                                 <input type="radio" id="deuCashPaymentMethod" name="paymentMethod" value="Cash Payout" ng-model="ctrl.dividend.paymentMethod"
-                                       ng-change="ctrl.updateVisibility()" requried element-modifier="inputValModifier" />
+                                       ng-change="ctrl.updateVisibility()" required element-modifier="inputValModifier" />
                                 <label for="deuCashPaymentMethod" class="form-label">CASH PAYOUT</label>
                             </div>
                             <div class="radio radio-primary" ng-if="!ctrl.isCashDeuFeatureEnabled">
                                 <input type="radio" id="deuCashPaymentMethod" name="paymentMethod" value="Cash" ng-model="ctrl.dividend.paymentMethod"
-                                       ng-change="ctrl.updateVisibility()" requried element-modifier="inputValModifier" />
+                                       ng-change="ctrl.updateVisibility()" required element-modifier="inputValModifier" />
                                 <label for="deuCashPaymentMethod" class="form-label">CASH</label>
                             </div>
                         </div>

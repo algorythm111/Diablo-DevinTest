@@ -220,7 +220,7 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 		{
 			return CheckValidation(null);
 		}
-		public bool CheckValidation(AllClientData clientData = null)
+		public bool CheckValidation(AllClientData clientData)
 		{
 			InvalidCloseDate = false;
 
@@ -230,38 +230,33 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 				(EVIncrement == null))
 				return false;
 
-			if (ScenarioList.Count > 0)
+			InvalidCloseDate = false;
+
+			foreach (MultiScenarioData ms in ScenarioList)
 			{
-				InvalidCloseDate = false;
+				OutcomeScenarioForReports os = null;
 
-				foreach (MultiScenarioData ms in ScenarioList)
+				if (ms.ScenarioID >= 0)
 				{
-					OutcomeScenarioForReports os = null;
-
-					if (ms.ScenarioID >= 0)
+					if (ms.ScenarioID == 0)
 					{
-						if (ms.ScenarioID == 0)
-						{
-							// Use the GUID
-							//os = new OutcomeScenarioForReports((int)ClientID, ms.ScenarioGUID, false, clientData);
-						}
-						else
-						{
-							os = new OutcomeScenarioForReports((int)ClientID, ms.ScenarioID, false, clientData);
-						}
-
-						if (os.IsInvalidScenario)
-							return false;
+						// Use the GUID
+						//os = new OutcomeScenarioForReports((int)ClientID, ms.ScenarioGUID, false, clientData);
 					}
-				}
-				if (ReportMode.GetValueOrDefault(ReportModes.Normal) == ReportModes.CompanyAtVC)
-				{
-					ReportHelper.ValidateVCCompany((ICapReportParams)this, _clientId.Value, UserID.Value);
-					return SelectedClientId.HasValue;
-				}
-				return true;
-			}
+					else
+					{
+						os = new OutcomeScenarioForReports((int)ClientID, ms.ScenarioID, false, clientData);
+					}
 
+					if (os.IsInvalidScenario)
+						return false;
+				}
+			}
+			if (ReportMode.GetValueOrDefault(ReportModes.Normal) == ReportModes.CompanyAtVC)
+			{
+				ReportHelper.ValidateVCCompany((ICapReportParams)this, _clientId.Value, UserID.Value);
+				return SelectedClientId.HasValue;
+			}
 			return true;
 		}
 		public int Height

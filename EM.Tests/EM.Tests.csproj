@@ -39,26 +39,32 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="AutoFixture, Version=4.18.0.0, Culture=neutral, PublicKeyToken=b24654c590009d4f, processorArchitecture=MSIL">
+      <HintPath>..\packages\AutoFixture.4.18.1\lib\net452\AutoFixture.dll</HintPath>
+    </Reference>
     <Reference Include="AutoMapper, Version=4.1.1.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005, processorArchitecture=MSIL">
       <HintPath>..\packages\AutoMapper.4.1.1\lib\net45\AutoMapper.dll</HintPath>
     </Reference>
     <Reference Include="Castle.Core, Version=5.0.0.0, Culture=neutral, PublicKeyToken=407dd0808d44fbdc, processorArchitecture=MSIL">
       <HintPath>..\packages\Castle.Core.5.1.1\lib\net462\Castle.Core.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.AppMonitoring, Version=23.3.3.9, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.AppMonitoring.23.3.3.9\lib\net471\Certent.EM.AppMonitoring.dll</HintPath>
+    <Reference Include="Certent.EM.AppMonitoring, Version=24.4.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.AppMonitoring.24.4.0.5\lib\net471\Certent.EM.AppMonitoring.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.DocumentManagement.Abstractions, Version=23.3.3.9, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.DocumentManagement.Abstractions.23.3.3.9\lib\netstandard2.0\Certent.EM.DocumentManagement.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.DocumentManagement.Abstractions, Version=24.4.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.DocumentManagement.Abstractions.24.4.0.5\lib\netstandard2.0\Certent.EM.DocumentManagement.Abstractions.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.DocumentManagement.ESignGenie, Version=23.3.3.9, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.DocumentManagement.ESignGenie.23.3.3.9\lib\netstandard2.0\Certent.EM.DocumentManagement.ESignGenie.dll</HintPath>
+    <Reference Include="Certent.EM.DocumentManagement.ESignGenie, Version=24.4.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.DocumentManagement.ESignGenie.24.4.0.5\lib\netstandard2.0\Certent.EM.DocumentManagement.ESignGenie.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Hangfire.Abstractions, Version=23.3.3.9, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Hangfire.Abstractions.23.3.3.9\lib\netstandard2.0\Certent.EM.Hangfire.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.Hangfire.Abstractions, Version=24.4.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Hangfire.Abstractions.24.4.0.5\lib\netstandard2.0\Certent.EM.Hangfire.Abstractions.dll</HintPath>
     </Reference>
     <Reference Include="ComponentSpace.SAML2">
       <HintPath>..\EM.BusinessLogic\Libs\ComponentSpace.SAML2.dll</HintPath>
+    </Reference>
+    <Reference Include="DistributedLock.Core, Version=1.0.0.0, Culture=neutral, PublicKeyToken=12bc08512096ade0, processorArchitecture=MSIL">
+      <HintPath>..\packages\DistributedLock.Core.1.0.7\lib\net462\DistributedLock.Core.dll</HintPath>
     </Reference>
     <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
       <HintPath>..\packages\EntityFramework.6.2.0\lib\net45\EntityFramework.dll</HintPath>
@@ -66,11 +72,14 @@
     <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
       <HintPath>..\packages\EntityFramework.6.2.0\lib\net45\EntityFramework.SqlServer.dll</HintPath>
     </Reference>
+    <Reference Include="Fare, Version=2.1.0.0, Culture=neutral, PublicKeyToken=ea68d375bf33a7c8, processorArchitecture=MSIL">
+      <HintPath>..\packages\Fare.2.1.1\lib\net35\Fare.dll</HintPath>
+    </Reference>
     <Reference Include="FluentAssertions, Version=6.10.0.0, Culture=neutral, PublicKeyToken=33f2691a05b67b6a, processorArchitecture=MSIL">
       <HintPath>..\packages\FluentAssertions.6.10.0\lib\net47\FluentAssertions.dll</HintPath>
     </Reference>
-    <Reference Include="FluentValidation, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7de548da2fbae0f0, processorArchitecture=MSIL">
-      <HintPath>..\packages\FluentValidation.9.3.0\lib\net461\FluentValidation.dll</HintPath>
+    <Reference Include="FluentValidation, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7de548da2fbae0f0, processorArchitecture=MSIL">
+      <HintPath>..\packages\FluentValidation.11.10.0\lib\netstandard2.0\FluentValidation.dll</HintPath>
     </Reference>
     <Reference Include="LinqKit, Version=1.1.3.1, Culture=neutral, PublicKeyToken=bc217f8844052a91, processorArchitecture=MSIL" />
     <Reference Include="Microsoft.AspNet.Identity.Core, Version=2.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
@@ -82,8 +91,8 @@
     <Reference Include="Microsoft.AspNet.Identity.Owin, Version=2.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.AspNet.Identity.Owin.2.2.4\lib\net45\Microsoft.AspNet.Identity.Owin.dll</HintPath>
     </Reference>
-    <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=7.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <HintPath>..\packages\Microsoft.Bcl.AsyncInterfaces.7.0.0\lib\net462\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
+    <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=8.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Bcl.AsyncInterfaces.8.0.0\lib\net462\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.Extensions.Caching.Abstractions, Version=3.1.32.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.Extensions.Caching.Abstractions.3.1.32\lib\netstandard2.0\Microsoft.Extensions.Caching.Abstractions.dll</HintPath>
@@ -185,7 +194,7 @@
       <HintPath>..\packages\NSubstitute.5.0.0\lib\net462\NSubstitute.dll</HintPath>
     </Reference>
     <Reference Include="Oracle.ManagedDataAccess, Version=4.122.21.1, Culture=neutral, PublicKeyToken=89b483f429c47342, processorArchitecture=MSIL">
-      <HintPath>..\packages\Oracle.ManagedDataAccess.21.10.0\lib\net462\Oracle.ManagedDataAccess.dll</HintPath>
+      <HintPath>..\packages\Oracle.ManagedDataAccess.21.15.0\lib\net462\Oracle.ManagedDataAccess.dll</HintPath>
     </Reference>
     <Reference Include="Oracle.ManagedDataAccess.EntityFramework, Version=6.122.21.1, Culture=neutral, PublicKeyToken=89b483f429c47342, processorArchitecture=MSIL">
       <HintPath>..\packages\Oracle.ManagedDataAccess.EntityFramework.21.9.0\lib\net462\Oracle.ManagedDataAccess.EntityFramework.dll</HintPath>
@@ -245,6 +254,9 @@
     <Reference Include="System.Diagnostics.Tracing, Version=4.1.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Diagnostics.Tracing.4.3.0\lib\net462\System.Diagnostics.Tracing.dll</HintPath>
       <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Formats.Asn1, Version=8.0.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Formats.Asn1.8.0.1\lib\net462\System.Formats.Asn1.dll</HintPath>
     </Reference>
     <Reference Include="System.Globalization.Calendars, Version=4.0.2.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Globalization.Calendars.4.3.0\lib\net46\System.Globalization.Calendars.dll</HintPath>
@@ -337,11 +349,11 @@
     </Reference>
     <Reference Include="System.ServiceModel" />
     <Reference Include="System.ServiceModel.Channels" />
-    <Reference Include="System.Text.Encodings.Web, Version=7.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <HintPath>..\packages\System.Text.Encodings.Web.7.0.0\lib\net462\System.Text.Encodings.Web.dll</HintPath>
+    <Reference Include="System.Text.Encodings.Web, Version=8.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Text.Encodings.Web.8.0.0\lib\net462\System.Text.Encodings.Web.dll</HintPath>
     </Reference>
-    <Reference Include="System.Text.Json, Version=7.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <HintPath>..\packages\System.Text.Json.7.0.0\lib\net462\System.Text.Json.dll</HintPath>
+    <Reference Include="System.Text.Json, Version=8.0.0.4, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Text.Json.8.0.4\lib\net462\System.Text.Json.dll</HintPath>
     </Reference>
     <Reference Include="System.Text.RegularExpressions, Version=4.1.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Text.RegularExpressions.4.3.1\lib\net463\System.Text.RegularExpressions.dll</HintPath>
@@ -411,12 +423,13 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="APIControllerTests\BatchJobStatusControllerTests.cs" />
+    <Compile Include="APIControllerTests\CompanyControllerTests.cs" />
     <Compile Include="APIControllerTests\CompanyPlanRuleControllerTests.cs" />
+    <Compile Include="APIControllerTests\ConnectorControllerTests.cs" />
     <Compile Include="APIControllerTests\CurrencyControllerTests.cs" />
     <Compile Include="APIControllerTests\AccountControllerTests.cs" />
     <Compile Include="APIControllerTests\AnalyticsControllerTests.cs" />
     <Compile Include="APIControllerTests\AwardControllerTests.cs" />
-    <Compile Include="APIControllerTests\CompanyControllerTests.cs" />
     <Compile Include="APIControllerTests\CapControlsControllerTests.cs" />
     <Compile Include="BackgroundJobsTests\TaLetterBackgroundJobsTests.cs" />
     <Compile Include="APIControllerTests\EquityHolderAttributeControllerTest.cs" />
@@ -424,7 +437,9 @@
     <Compile Include="APIControllerTests\FieldLevelRestrictionMaskingControllerTest.cs" />
     <Compile Include="APIControllerTests\ReportRestrictionControllerTests.cs" />
     <Compile Include="APIControllerTests\RestrictionControllerTests.cs" />
+    <Compile Include="APIControllerTests\GrantAttributeControllerTest.cs" />
     <Compile Include="BackgroundJobsTests\LongSharesBackgroundJobsTests.cs" />
+    <Compile Include="BusinessLogicTests\Companies\Validation\DashboardSettingsValidatorTests.cs" />
     <Compile Include="BusinessLogicTests\DocPackages\Validation\PackageValidationTests.cs" />
     <Compile Include="BusinessLogicTests\DocPackages\Validation\SeedCapitalAcceptancePackageUpdateValidatorTests.cs" />
     <Compile Include="BusinessLogicTests\DocPackages\Validation\SeedCapitalAcceptancePackageCreateValidatorTests.cs" />
@@ -435,6 +450,9 @@
     <Compile Include="BusinessLogicTests\Documents\Envelopes\Validation\EnvelopeEventValidatorTests.cs" />
     <Compile Include="BusinessLogicTests\Features\DocumentManagementFeatureTests.cs" />
     <Compile Include="BusinessLogicTests\Features\FeatureServiceTests.cs" />
+    <Compile Include="BusinessLogicTests\GrantAttribute\GrantAttributeServiceTest.cs" />
+    <Compile Include="BusinessLogicTests\GrantAttribute\Validation\GrantAttributeCreateValidatorTest.cs" />
+    <Compile Include="BusinessLogicTests\GrantAttribute\Validation\GrantAttributeUpdateValidatorTest.cs" />
     <Compile Include="BusinessLogicTests\Imports\ImportsIntegrationTests.cs" />
     <Compile Include="BusinessLogicTests\Imports\LsSalesImportTests.cs" />
     <Compile Include="BusinessLogicTests\Imports\UploadDocumentsTests.cs" />
@@ -448,9 +466,12 @@
     <Compile Include="BusinessLogicTests\EquityHolderAttribute\Validation\EquityHolderAttributeMappingValidatorTest.cs" />
     <Compile Include="BusinessLogicTests\ReportRestriction\ReportRestrictionServiceTests.cs" />
     <Compile Include="BusinessLogicTests\Services\FieldLevelRestrictionMaskingServiceTest.cs" />
-	<Compile Include="BusinessLogicTests\Services\CompanyPlanRuleServiceTests.cs" />
+    <Compile Include="BusinessLogicTests\Services\CompanyPlanRuleServiceTests.cs" />
     <Compile Include="BusinessLogicTests\Services\FileManagerServiceTests.cs" />
     <Compile Include="BusinessObjectTests\Securities\IsinValidatorTests.cs" />
+    <Compile Include="RepositoryTests\GrantAttributeMappingRepositoryTests.cs" />
+    <Compile Include="RepositoryTests\GrantAttributeRepositoryTest.cs" />
+    <Compile Include="Fixtures\AutoFixtureHelper.cs" />
     <Compile Include="HelperTests\MathHelperTests.cs" />
     <Compile Include="BusinessLogicTests\Services\FileServiceTests.cs" />
     <Compile Include="BusinessObjectTests\Securities\ConversionCalculatorTests.cs" />
@@ -534,6 +555,7 @@
     <Compile Include="DataGeneration\WarrantGenerator.cs" />
     <Compile Include="DomainServiceTests\PartnerAPIClientIntegrationTests.cs" />
     <Compile Include="DomainServiceTests\PartnerAPIClientUnitTests.cs" />
+    <Compile Include="DomainServiceTests\SendGridIntegrationTests.cs" />
     <Compile Include="EntityTests\DataAccess\DocumentManagementDalTests.cs" />
     <Compile Include="EntityTests\EntityFrameworkTests.cs" />
     <Compile Include="EntityTests\Extensions\ExpressionExtensionsTests.cs" />
@@ -564,6 +586,15 @@
     <Compile Include="Helpers\TestPathProvider.cs" />
     <Compile Include="Helpers\TokenGenerator.cs" />
     <Compile Include="HelperTests\ReflectionHelperTests.cs" />
+    <Compile Include="LogiAPICallHelperTests\LogiAPICallHelperTests.cs" />
+    <Compile Include="LogiAPIControllerTests\LogiAccountControllerTest.cs" />
+    <Compile Include="LogiAPICallHelperTests\LogiAPIUserSessionManagementTests.cs" />
+    <Compile Include="LogiAPIControllerTests\LogiGroupControllerTest.cs" />
+    <Compile Include="LogiServiceTests\LogiAccountServiceTest.cs" />
+    <Compile Include="LogiServiceTests\LogiApiAccountServiceTest.cs" />
+    <Compile Include="LogiServiceTests\LogiApiSessionServiceTest.cs" />
+    <Compile Include="LogiServiceTests\LogiApiGroupServiceTest.cs" />
+    <Compile Include="LogiServiceTests\LogiGroupServiceTest.cs" />
     <Compile Include="MappingTests\DocumentManagementMapperTests.cs" />
     <Compile Include="MappingTests\ESPPNotificationMapperTests.cs" />
     <Compile Include="MappingTests\LookupMapperTests.cs" />
@@ -575,16 +606,19 @@
     <Compile Include="RepositoryTests\BatchJobStatusRepositoryTests.cs" />
     <Compile Include="RepositoryTests\CompanyPlanRuleRepositoryTests.cs" />
     <Compile Include="RepositoryTests\DocumentManagementRepositoryTests.cs" />
+    <Compile Include="RepositoryTests\EMSAppGlobalCacheRepositoryTests.cs" />
     <Compile Include="RepositoryTests\EquityHolderAttributeMappingRepositoryTest.cs" />
     <Compile Include="RepositoryTests\EquityHolderAttributeRepositoryTest.cs" />
     <Compile Include="RepositoryTests\ESPPTransactionsMoneyAmountRepositoryUnitTests.cs" />
     <Compile Include="RepositoryTests\ESPPValidationRepositoryUnitTests.cs" />
+    <Compile Include="RepositoryTests\FieldLevelRestrictionFilterRepositoryTests.cs" />
     <Compile Include="RepositoryTests\FieldLevelRestrictionRepositoryTest.cs" />
     <Compile Include="RepositoryTests\FileManagerRepositoryTests.cs" />
     <Compile Include="RepositoryTests\EquityHolderGroupRepositoryIntegrationTests.cs" />
     <Compile Include="RepositoryTests\EquityHolderGroupRepositoryTests.cs" />
     <Compile Include="RepositoryTests\FeatureRepositoryUnitTests.cs" />
     <Compile Include="RepositoryTests\FxRateRepositoryTests.cs" />
+    <Compile Include="RepositoryTests\Logi\LogiGroupRepositoryTests.cs" />
     <Compile Include="RepositoryTests\NotificationRepositoryUnitTests.cs" />
     <Compile Include="RepositoryTests\PersistenceHelperTests.cs" />
     <Compile Include="RepositoryTests\EquityHolderRepositoryUnitTests.cs" />
@@ -727,6 +761,10 @@
     <ProjectReference Include="..\EM.LegacyBridge\EM.LegacyBridge.csproj">
       <Project>{bde5db09-ae24-4e60-a61e-8229b1103f30}</Project>
       <Name>EM.LegacyBridge</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\EM.LogiServices\EM.LogiServices.csproj">
+      <Project>{D1D10E47-FB23-440C-AF73-1A3ECC53358A}</Project>
+      <Name>EM.LogiServices</Name>
     </ProjectReference>
     <ProjectReference Include="..\EM.Services.Mappings\EM.Services.Mappings.csproj">
       <Project>{E62A90D9-5636-4475-AA05-C61FCB2F0E1D}</Project>

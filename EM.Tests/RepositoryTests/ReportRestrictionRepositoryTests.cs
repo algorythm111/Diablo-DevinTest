@@ -1,6 +1,7 @@
 ﻿using EM.BusinessLogic.ReportRestriction;
 using EM.Entities;
 using EM.Entities.Reports;
+using EM.Entities.Reports.Logi;
 using EM.Entities.Repositories;
 using FluentAssertions;
 using NSubstitute;
@@ -106,12 +107,12 @@ namespace EM.Tests.RepositoryTests
                 CATEGORYID = 2,
                 ID = 1
             });
-            _dbContextMock.WithMockData(x => x.EMS_REPORT_CATEGORIES, new EMS_REPORT_CATEGORY
+            _dbContextMock.WithMockData(x => x.LOGI_EMS_REPORT_CATEGORY, new LOGI_EMS_REPORT_CATEGORY
             {
                 CATEGORYID = 2,
                 CATEGORYNAME = "Test_Category"
             });
-            _dbContextMock.WithMockData(x => x.EMS_REPORT_SUBCATEGORIES, new EMS_REPORT_SUBCATEGORY
+            _dbContextMock.WithMockData(x => x.LOGI_EMS_REPORT_SUBCATEGORY, new LOGI_EMS_REPORT_SUBCATEGORY
             {
                 CATEGORYID = 2,
                 SUBCATEGORYID = 1,

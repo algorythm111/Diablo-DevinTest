@@ -278,17 +278,21 @@ namespace EM.Tests.APIControllerTests
         }
 
         private EquityHolderAttributeMappingController GenerateParticipantAttributeMappingController(
-           IEquityHolderAttributeMappingService participantAttributeMappingService = null)
+           IEquityHolderAttributeMappingService equityHolderAttributeMappingService = null)
         {
-            var sUId = SessionScaffolder.DirectSessionGeneration(DefaultUser);
-            SessionScaffolder.Setup(sUId, ROLE_ID, COMPANY_ID);
+            string sUId = string.Empty;
+            if (equityHolderAttributeMappingService == null)
+            {
+                sUId = SessionScaffolder.DirectSessionGeneration(DefaultUser);
+                SessionScaffolder.Setup(sUId, ROLE_ID, COMPANY_ID);
+            }
             var controllerContextGenerator = new ContextGenerator();
             var context = string.IsNullOrEmpty(sUId)
                 ? controllerContextGenerator.GenerateEmptyControllerContext()
                 : controllerContextGenerator.GenerateControllerContext(sUId);
 
             var controller =
-                new EquityHolderAttributeMappingController(participantAttributeMappingService ?? EquityHolderAttributeMappingService)
+                new EquityHolderAttributeMappingController(equityHolderAttributeMappingService ?? EquityHolderAttributeMappingService)
                 {
                     ControllerContext = context
                 };

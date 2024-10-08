@@ -1,0 +1,16 @@
+﻿using AutoMapper;
+using EM.BusinessLogic.GrantAttribute;
+using EM.DTO.GrantAttribute;
+using NewRelic.Api.Agent;
+
+namespace EM.Services.Mappings.ToDTO.GrantAttribute
+{
+    public class ToGrantAttributeGetDtoProfile : Profile
+    {
+        [Trace]
+        protected override void Configure()
+        {
+            Mapper.CreateMap<GrantAttributeResult, GrantAttributeGetDto>();
+        }
+    }
+}

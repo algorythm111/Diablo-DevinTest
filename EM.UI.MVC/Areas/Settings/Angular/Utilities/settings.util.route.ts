@@ -253,6 +253,31 @@
                 }
             });
 
+        $stateProvider.state("CustomImport",
+            {
+                url: "/CustomImport",
+                templateUrl:
+                    "/EM/Areas/Settings/Angular/Utilities/CustomImport/settings.util.customimport.tmpl.html",
+                controller: "SettingsUtilitiesCustomImportController as ctrl",
+                onEnter: function () {
+                    currentContext.set('SETTINGS.UTILITIES.CUSTOMIMPORT');
+                }
+            });
+
+        $stateProvider.state("CustomImport.Demographic", {
+            url: "/Demographic",
+            params: {
+                fields: [],
+                fileName: ''
+            },
+            views: {
+                "main@CustomImport": {
+                    templateUrl: "/EM/Areas/Settings/Angular/Utilities/CustomImport/Demographic/settings.util.customimport.tmpl.demographic.html",
+                    controller: "settingsUtilitiesCustomImportDemographicController as ctrl",
+                },
+            },
+        });
+
         $stateProvider.state("UserGroups",
             {
                 url: "/UserGroups",
@@ -290,8 +315,8 @@
 
         $stateProvider.state('ParticipantAttribute', {
             url: '/ParticipantAttribute',
-            templateUrl: '/EM/Areas/Settings/Angular/Utilities/ParticipantAttribute/settings.util.participantattribute.tmpl.list.html',
-            controller: 'utilParticipantAttributeListController as ctrl',
+            templateUrl: '/EM/Areas/Settings/Angular/Utilities/EquityHolderAttribute/settings.util.equityholderattribute.tmpl.list.html',
+            controller: 'utilEquityHolderAttributeListController as ctrl',
             onEnter: function () {
                 currentContext.set('SETTINGS.UTILITIES.PARTICIPANTATTRIBUTE');
             }
@@ -302,8 +327,8 @@
                 url: '/Details/:id',
                 views: {
                     "main@ParticipantAttribute": {
-                        templateUrl: '/EM/Areas/Settings/Angular/Utilities/ParticipantAttribute/settings.util.participantattribute.tmpl.detail.html',
-                        controller: 'settingsUtilParticipantAttributeDetailController as ctrl'
+                        templateUrl: '/EM/Areas/Settings/Angular/Utilities/EquityHolderAttribute/settings.util.equityholderattribute.tmpl.detail.html',
+                        controller: 'settingsUtilEquityHolderAttributeDetailController as ctrl'
                     }
                 },
                 onEnter: function () {
@@ -311,6 +336,28 @@
                 }
             });
 
+        $stateProvider.state('GrantAttribute', {
+            url: '/GrantAttribute',
+            templateUrl: '/EM/Areas/Settings/Angular/Utilities/GrantAttribute/settings.util.grantattribute.tmpl.list.html',
+            controller: 'utilGrantAttributeListController as ctrl',
+            onEnter: function () {
+                currentContext.set('SETTINGS.UTILITIES.GRANTATTRIBUTE');
+            }
+        });
+
+        $stateProvider.state('GrantAttribute.Details',
+            {
+                url: '/Details/:id',
+                views: {
+                    "main@GrantAttribute": {
+                        templateUrl: '/EM/Areas/Settings/Angular/Utilities/GrantAttribute/settings.util.grantattribute.tmpl.detail.html',
+                        controller: 'settingsUtilGrantAttributeDetailController as ctrl'
+                    }
+                },
+                onEnter: function () {
+                    currentContext.set('SETTINGS.UTILITIES.GRANTATTRIBUTE');
+                }
+            });
     }
 
 })();

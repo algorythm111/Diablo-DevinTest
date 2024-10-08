@@ -33,16 +33,9 @@ namespace EM.BusinessLogic.Accounting.ValuationAssumptions
         [Transaction]
         public ISaveResult Save(IAccountingRepository accountingRepository, bool createNew)
         {
-            if (IsValid)
-            {
-                return accountingRepository.SaveDividendRate(this, createNew);
-            }
             var result = Validate();
             if (IsValid)
-            {
-                var saveResult = Save(accountingRepository, createNew);
-                return saveResult;
-            }
+                return accountingRepository.SaveDividendRate(this, createNew);
 
             var errFac = new ResultErrorFactory();
             return errFac.GetErrorResult(result);

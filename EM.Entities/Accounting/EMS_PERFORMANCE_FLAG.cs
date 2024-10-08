@@ -2,6 +2,8 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
+namespace EM.Entities.Accounting
+{ 
 [Table("EMS_PERFORMANCE_FLAG")]
 public partial class EMS_PERFORMANCE_FLAG
 {
@@ -33,4 +35,5 @@ public partial class EMS_PERFORMANCE_FLAG
     public DateTime? LASTMODDATETIME { get; set; }
 
     public decimal? LASTMODUSERID { get; set; }
+}
 }

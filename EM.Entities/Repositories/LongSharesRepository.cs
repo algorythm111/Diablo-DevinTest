@@ -2073,12 +2073,6 @@ namespace EM.Entities.Repositories
                         .Select(a => a.ROLEID)
                         .FirstOrDefault();
 
-                    if (!exerciseCreatedByRole.HasValue)
-                    {
-                        result.Errors.Add($"Exercise {sourceId} not found for {companyId}");
-                        return result;
-                    }
-
                     // don't create lot if exercise was not created by employee, broker csr, or advisors
                     if (!TransactionRepository.RolesAllowedForLotCreation.Contains((RoleEnum)exerciseCreatedByRole.GetValueOrDefault()))
                     {
@@ -2529,7 +2523,7 @@ namespace EM.Entities.Repositories
             try
             {
                 IEnumerable<LotStatus> statusFilter = new[] { LotStatus.Queued, LotStatus.Pending, LotStatus.Active, LotStatus.InActive };
-                var statusValues = (statusFilter ?? Enumerable.Empty<LotStatus>())
+                var statusValues = (statusFilter)
                     .Distinct()
                     .Select(s => _lsEnumTranslator.TranslateLotStatus(s).ToUpper())
                     .ToList();
@@ -5131,11 +5125,7 @@ namespace EM.Entities.Repositories
                     // TotalGrantPrice is the same as the ExerciseCost
                     // The formula in the User Story 46742 for Total Cost = Exercise Cost + Taxes;
                     // Exercise Cost and Taxes are only applicable if corresponding payment methods are FromAccount
-                    decimal? totalCost = null;
-                    if (qualifiedGrantPaymentMethods.Contains(exercise.GrantPaymentMethod))
-                    {
-                        totalCost = totalCost.HasValue ? totalCost + exercise.TotalGrantPrice.GetValueOrDefault() : exercise.TotalGrantPrice;
-                    }
+                    decimal? totalCost = qualifiedGrantPaymentMethods.Contains(exercise.GrantPaymentMethod) ? exercise.TotalGrantPrice : null;
                     if (qualifiedTaxPaymentMethods.Contains(exercise.TaxPaymentMethod))
                     {
                         totalCost = totalCost.HasValue ? totalCost + exercise.TotalTaxesDue.GetValueOrDefault() : exercise.TotalTaxesDue;

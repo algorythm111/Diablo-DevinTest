@@ -26,7 +26,6 @@ namespace EM.Entities.Repositories.Validation
         public bool IsGrantExpired(int awardId, DateTime exerciseDate)
         {
             var expDate = context.BS__EMS_OPTION_GRANTS.FirstOrDefault(x => x.GRANTID == awardId)?.EXPIRATIONDATE ?? DateTime.Now.Date;
-            if (expDate == null) throw new NullReferenceException("Cannot locate grant");
             return expDate < exerciseDate;
         }
 

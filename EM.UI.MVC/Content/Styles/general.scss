@@ -167,11 +167,7 @@ input.no-border-input {
             border-right: solid 1px $certent-card;
             max-height: 500px;
             min-height: 500px;
-            overflow: hidden;
-
-            &:hover {
-                overflow: scroll;
-            }
+            overflow: scroll;
 
             & .master-item {
                 padding: 15px;
@@ -358,6 +354,18 @@ div.form.vertical-align-checkbox {
     font-size: 16px; // for modal section title
 }
 
+.margin-top1{
+    margin-top: 1%;
+}
+
+.margin-top15 {
+    margin-top: 1.5%;
+}
+
+.medium-header {
+    color: black;
+    font-size: medium;
+}
 .padding-right20 {
     text-align: right;
     padding-right: 20px;
@@ -527,21 +535,13 @@ input[type="number"]::-webkit-inner-spin-button {
     display: none;
 }
 
-// Change for library awesome-bootstrap-checkbox.scss
-.checkbox {
-    label {
-        &::after {
-            padding-top: 3px;
-        }
-    }
-}
-
 // Changes for library bootstrap-sass/_grid.scss
 body {
     -ms-overflow-style: scrollbar;
 }
 
 // audit history
+// TODO move to Areas/Reports/Content
 div[id="reports.audit"] {
     .static-second-row div:first-of-type {
         display: flex;
@@ -692,6 +692,7 @@ div[id="reports.audit"] {
     }
 }
 
+// not used? remove?
 #auditColumnChooser {
     .list-group.bounded-height {
         max-height: calc(100vh - 330px);
@@ -925,6 +926,7 @@ div[id="reports.audit"] {
 .custom-columns {
     height: calc(100vh - 192px);
     overflow: scroll;
+    padding-bottom: 0;
 }
 
 /* column chooser */
@@ -934,53 +936,30 @@ div[id="reports.audit"] {
             &.list-group {
                 max-width: 98%; // prevent right-most border on li items from overflowing parent container
                 padding-bottom: 1px; // prevent vertical scroll bar on last item hover & drag-n-drop
+                max-height: calc(100vh - 278px);
+                overflow-y: scroll;
             }
         }
 
         li {
             text-transform: capitalize;
-
-            &:active,
-            &:focus,
-            &:hover {
-                border-color: $isw-primary-blue;
-                color: $isw-primary-blue;
-            }
-
-            &:active,
-            &:focus {
-                background-color: $isw-state-blue-light;
-            }
-
-            &:hover {
-                background-color: $isw-state-blue-lighter;
-            }
+            user-select: none;
         }
 
         .list-group-item {
-            z-index: 0 !important;
+            outline: none;
 
-            &.active,
-            &:focus,
-            &:hover {
-                background-color: $isw-state-blue-lighter;
-                border-color: $isw-primary-blue;
-                color: $isw-primary-blue;
-                z-index: 100 !important;
+            &:hover:not(.active) { // Hover state
+                background-color: $list-group-hover-bg;
             }
 
-            &.active {
-
-                &:focus,
-                &:hover {
-                    background-color: $isw-state-blue-light;
-                }
+            &.ui-sortable-helper {
+                z-index: 100 !important;
             }
 
             &.ui-sortable-handle {
                 &:active {
                     cursor: grabbing;
-                    z-index: 101 !important;
                 }
 
                 i {
@@ -1088,19 +1067,6 @@ div[id="reports.audit"] {
     }
 }
 
-.h-10 {
-    height: 10px;
-}
-
-.overflow-scroll {
-    overflow: scroll;
-}
-
-.actuate-container-border {
-    border-width: 1px;
-    border-style: solid;
-}
-
 .font-grey-1-2 {
     color: #37474F;
     font-size: 1.2em;
@@ -1111,4 +1077,8 @@ div[id="reports.audit"] {
     background-color: $isw-primary-green;
     color: #fff;
     border-radius: 2px;
+}
+
+.blur-field {
+    filter: blur(3px);
 }

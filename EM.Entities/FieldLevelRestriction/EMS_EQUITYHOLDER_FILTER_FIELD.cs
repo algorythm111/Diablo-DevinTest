@@ -17,7 +17,7 @@ namespace EM.Entities.FieldLevelRestriction
         public string FIELDNAME { get; set; }
         public string FIELDTYPE { get; set; }
         public long FIELDSOURCEID { get; set; }
-        public long ISDELETED { get; set; }
+        public string ISDELETED { get; set; }
         public DateTime CREATIONDATE { get; set; }
         public long CREATEDBYUSERID { get; set; }
         public DateTime LASTMODDATETIME { get; set; }

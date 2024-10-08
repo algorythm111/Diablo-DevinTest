@@ -12,7 +12,7 @@ namespace EM.BusinessLogic.DomainServices
     /// This class allows you to use the Event Webhook feature. Read the docs for
     /// more details: https://sendgrid.com/docs/for-developers/tracking-events/event
     /// </summary>
-    public static class SendgridRequestValidator
+    public static class SendGridRequestValidator
     {
         /// <summary>
         /// Signature verification HTTP header name for the signature being sent.

@@ -32,15 +32,9 @@ namespace EM.BusinessLogic.Securities
         public ISaveResult Save(
             ISecuritiesRepository securityRepository, IFeatureRepository featureRepository, int companyId, int securityId, int userId)
         {
-            if (IsValid)
-            {
-                return securityRepository.SaveBlackoutPeriod(this, securityId, userId);
-            }
             var result = Validate(featureRepository, companyId);
             if (IsValid)
-            {
-                return Save(securityRepository, featureRepository, companyId, securityId, userId);
-            }
+                return securityRepository.SaveBlackoutPeriod(this, securityId, userId);
 
             var errFac = new ResultErrorFactory();
             return errFac.GetErrorResult(result);

@@ -74,12 +74,12 @@ namespace EM.Imports.PPTContacts.Services
                 if (result.Successful && result.RecordsChanged > 0) //Only process the record if the status was actually updated
                 {
                     var record = _importPPTContactsDal.GetRecord(runLogId, stagingInfo.FirstUnprocessedFileRecordNumber.Value, DateFormatOracle).FirstOrDefault();
-                    var keyValue = (record.FileRecNum - 2).ToString();
                     if (record == null)
                     {
-                        _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)PPTContactsErrorCode.RowLevelError, errorMessage: "Staged record not found.");
+                        _validateService.InsertErrorLog(runLogId, 0, ImportErrorType.CustomErrorMessage, (int)PPTContactsErrorCode.RowLevelError, errorMessage: "Staged record not found.");
                         continue;
                     }
+                    var keyValue = (record.FileRecNum - 2).ToString();
 
                     var company = _companyRepository.GetCompanyByClientCompanyID(clientCompanyId);
                     if (company.Id == 0)
@@ -96,7 +96,7 @@ namespace EM.Imports.PPTContacts.Services
 
                     //TODO: Below logic was ported from the stored procedure pattern. 
                     //      Values updated can be computed from existing data.  We may want the UI to compute on page refresh instead of updated this way. 
-                    if (counter % 100 == 0) _importService.UpdateRunLog(runLogId, (stagingInfo?.CompletedCount ?? 0) + 1);
+                    if (counter % 100 == 0) _importService.UpdateRunLog(runLogId, (stagingInfo.CompletedCount) + 1);
                 }
                 stagingInfo = _importPPTContactsDal.GetStagingInfo(runLogId).FirstOrDefault();
                 counter++;

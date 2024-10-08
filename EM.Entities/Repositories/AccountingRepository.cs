@@ -13,6 +13,7 @@ using System.Linq;
 using System.Text;
 using EM.BusinessLogic.Accounting;
 using EM.BusinessLogic.Accounting.Enums;
+using EM.BusinessLogic.Accounting.PeriodsEndClose;
 using EM.BusinessLogic.Accounting.RechargeDetails;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.DomainServices.XIgnite.Models;
@@ -28,6 +29,13 @@ using Oracle.ManagedDataAccess.Client;
 using EM.BusinessLogic.Taxes;
 using NewRelic.Api.Agent;
 using EM.BusinessLogic.Users;
+using EM.DTO.Accounting.PeriodsEndClose;
+using Superpower.Model;
+using System.Runtime.Remoting.Contexts;
+using EM.BusinessLogic.com.netsuite.webservices;
+using EM.BusinessLogic.Enums;
+using Syncfusion.DocIO.DLS;
+using EM.BusinessLogic.Accounting.LockDowns;
 
 namespace EM.Entities.Repositories
 {
@@ -1182,11 +1190,11 @@ namespace EM.Entities.Repositories
 
                 var tickerExchanges = GetTickerExchanges(tickerSymbol, securityName, marketName);
 
-                foreach (var tickx in tickerExchanges)
+                if (tickerExchanges != null && tickerExchanges.Count > 0)
                 {
+                    var tickx = tickerExchanges[0];
                     tickerSymbol = System.Convert.ToString(tickx.TickerSymbol);
                     xiExchangeID = System.Convert.ToString(tickx.XIExchangeID);
-                    break;
                 }
 
                 var sql = @"select peergrouptickerid, tickersymbol
@@ -3855,5 +3863,279 @@ namespace EM.Entities.Repositories
 
 
         #endregion
+
+        #region Period End Close (Snapshot)
+        [Transaction]
+        public List<PeriodEndClose> GetPeriodEndCloseList(int companyId)
+        {
+            /*var entities = context.EMS_FISCAL_PERIOD.Where(x => x.COMPANYID == companyId).AsExpandable().Select(
+                x => new
+                {
+                    Id = x.FISCALPERIODID,
+                    CompanyId = x.COMPANYID,
+                    StartDate = x.FISCALPERIODSTART,
+                    EndDate = x.FISCALPERIODEND,
+                    Code = x.FISCALPERIODCODE,
+                    Frequency = x.MONTHQUARTERFLAG
+                }
+            ).ToList();*/
+
+            //TODO: Query DB to get all PeriodEndClose and Include PredecessorName and LockdownName
+            var entities = new List<PeriodEndClose>()
+            {
+                new PeriodEndClose() { Id = 1, Name = "2022Y_FAS_08092024_1546_Name-1", AccountingStandard = "F", StartDate = new DateTime(2022, 1, 1),
+                    EndDate = new DateTime(2022, 4, 30), PredecessorId = null, Active = true, FiscalPeriodId = 10, FutureProjection = false, Reported = true,
+                    RunTimeEnd = DateTime.Now, RunTimeStart = DateTime.Now, CreatedBy = "JHON SOMETHING", LockDownId = 1, LockDownName = "LockDown-1"
+                },
+                new PeriodEndClose() { Id = 2, Name = "2023Y_IFRS_08092024_1546_Name-2", AccountingStandard = "I", StartDate = new DateTime(2023, 1, 1),
+                    EndDate = new DateTime(2023, 4, 30), PredecessorId = 1, PredecessorName = "2022Y_FAS_08092024_1546_Name", Active = true, FiscalPeriodId = 50, FutureProjection = true, Reported = false,
+                    RunTimeEnd = DateTime.Now, RunTimeStart = DateTime.Now, CreatedBy = "DAVID SOMETHING", LockDownId = 2, LockDownName = "LockDown-old"
+                },
+                new PeriodEndClose() { Id = 3, Name = "2023Y_IFRS_08092024_1546_Name-3", AccountingStandard = "I", StartDate = new DateTime(2023, 1, 1),
+                    EndDate = new DateTime(2023, 4, 30), PredecessorId = 1, PredecessorName = "2022Y_FAS_08092024_1546_Name", Active = false, FiscalPeriodId = 50, FutureProjection = true, Reported = false,
+                    RunTimeEnd = DateTime.Now, RunTimeStart = DateTime.Now, CreatedBy = "DAVID SOMETHING", LockDownId = 2, LockDownName = "LockDown-old"}
+            };
+
+            var periodEndClose = new List<PeriodEndClose>();
+            foreach (var entity in entities)
+            {
+                var bo = new PeriodEndClose
+                {
+                    Id = entity.Id,
+                    Name = entity.Name,
+                    StartDate = entity.StartDate.ToDateTime(),
+                    EndDate = entity.EndDate.ToDateTime(),
+                    PredecessorId = entity.PredecessorId,
+                    PredecessorName = entity.PredecessorName,
+                    AccountingStandard = entity.AccountingStandard,
+                    Active = entity.Active,
+                    FiscalPeriodId = entity.FiscalPeriodId,
+                    FutureProjection = entity.FutureProjection,
+                    Reported = entity.Reported,
+                    RunTimeEnd = entity.RunTimeEnd,
+                    RunTimeStart = entity.RunTimeStart,
+                    CreatedBy = entity.CreatedBy,
+                    LockDownId = entity.LockDownId,
+                    LockDownName = entity.LockDownName
+                };
+                periodEndClose.Add(bo);
+            }
+            return periodEndClose;
+        }
+
+        [Transaction]
+        public PeriodEndClose GetPeriodEndCloseOrDefault(int id)
+        {
+            /*var entities = context.EMS_FISCAL_PERIOD.Where(x => x.COMPANYID == companyId).AsExpandable().Select(
+                x => new
+                {
+                    Id = x.FISCALPERIODID,
+                    CompanyId = x.COMPANYID,
+                    StartDate = x.FISCALPERIODSTART,
+                    EndDate = x.FISCALPERIODEND,
+                    Code = x.FISCALPERIODCODE,
+                    Frequency = x.MONTHQUARTERFLAG
+                }
+            ).ToList();*/
+
+            //TODO: Query DB to get PeriodEndClose Include PredecessorName and LockdownName
+            var entity = new PeriodEndClose()
+            {
+                Id = id, Name = "Name-1", AccountingStandard = "F", StartDate = new DateTime(2022, 1, 1),
+                EndDate = new DateTime(2022, 4, 30), PredecessorId = null, Active = true, FiscalPeriodId = 5, FutureProjection = false, Reported = true,
+                RunTimeEnd = DateTime.Now, RunTimeStart = DateTime.Now, CreatedBy = "ENGR"
+            };
+
+            return new PeriodEndClose
+            {
+                Id = entity.Id,
+                Name = entity.Name,
+                StartDate = entity.StartDate.ToDateTime(),
+                EndDate = entity.EndDate.ToDateTime(),
+                PredecessorId = entity.PredecessorId,
+                PredecessorName = entity.PredecessorName,
+                AccountingStandard = entity.AccountingStandard,
+                Active = entity.Active,
+                FiscalPeriodId = entity.FiscalPeriodId,
+                FutureProjection = entity.FutureProjection,
+                Reported = entity.Reported,
+                RunTimeEnd = entity.RunTimeEnd,
+                RunTimeStart = entity.RunTimeStart,
+                CreatedBy = entity.CreatedBy,
+                LockDownId = 1,
+                LockDownName = "LockDown-1"
+            };
+        }
+
+        public List<PeriodEndClose> GetPrevPeriodEndCloseList(int fiscalPeriodId, int companyId)
+        {
+            var fiscalPeriod = context.EMS_FISCAL_PERIOD.FirstOrDefault(x => x.FISCALPERIODID == fiscalPeriodId);
+
+            if (fiscalPeriod == null)
+                throw new Exception($"Fiscal Period {fiscalPeriodId} does not exist");
+
+            var yearOfThePrevious = fiscalPeriod.FISCALPERIODSTART.GetValueOrDefault().AddMonths(-1).Year;
+
+            var query = context.EMS_FISCAL_PERIOD.Where(x => x.COMPANYID == companyId && x.MONTHQUARTERFLAG == fiscalPeriod.MONTHQUARTERFLAG);
+
+            switch (new AccountingEnumTranslator().TranslateFiscalPeriodFrequency(fiscalPeriod.MONTHQUARTERFLAG))
+            {
+                case FiscalPeriodFrequency.Yearly:
+                    query = query.Where(x => x.FISCALPERIODEND.Value.Year == fiscalPeriod.FISCALPERIODSTART.Value.Year - 1);
+                    break;
+                case FiscalPeriodFrequency.Quarterly:
+                case FiscalPeriodFrequency.Monthly:
+                {
+                    query = query.Where(x => x.FISCALPERIODEND.Value.Month == fiscalPeriod.FISCALPERIODSTART.Value.Month - 1
+                                             && x.FISCALPERIODEND.Value.Year == yearOfThePrevious);
+                } break;
+            }
+
+           var prevFiscalPeriod = query.AsExpandable().Select(
+                x => new
+                {
+                    Id = x.FISCALPERIODID,
+                    CompanyId = x.COMPANYID,
+                    StartDate = x.FISCALPERIODSTART,
+                    EndDate = x.FISCALPERIODEND,
+                    Code = x.FISCALPERIODCODE,
+                    Frequency = x.MONTHQUARTERFLAG
+                }
+            ).ToList().OrderByDescending(x => x.EndDate).FirstOrDefault();
+
+            //TODO: Search on PeriodEndClose table where uses the prevFiscalPeriod (Only Reported=YES can be used as Prev-PeriodEndClose)
+            return new List<PeriodEndClose>()
+            {
+                new PeriodEndClose()
+                {
+                    Id = 1,
+                    Name = "Name-1",
+                    AccountingStandard = "F",
+                    StartDate =new DateTime(2022, 1, 1),
+                    EndDate = new DateTime(2022, 4, 30),
+                    PredecessorId = null,
+                    Active = true,
+                    FiscalPeriodId = 5,
+                    FutureProjection = false,
+                    Reported = true,
+                    RunTimeEnd = DateTime.Now,
+                    RunTimeStart = DateTime.Now,
+                    CreatedBy = "ENGR"
+                }
+            };
+        }
+
+
+
+        public ISaveResult CreatePeriodEndClose(PeriodEndClose periodEndClose)
+        {
+            //TODO Save periodEndClose
+            var result = new SaveResult();
+            //result.RecordsChanged += context.SaveChanges();
+            result.CreatedIds.Add(1);
+            return result;
+        }
+
+        public ISaveResult UpdatePeriodEndClose(PeriodEndClose periodEndClose)
+        {
+            //TODO Update periodEndClose
+            var result = new SaveResult();
+            result.RecordsChanged += 1;
+            return result;
+        }
+
+
+        #endregion
+
+        #region LOCKDOWN
+
+        public List<LockDown> GetLockDownList(int periodEndCloseId, int companyId)
+        {
+            var list = new List<LockDown>
+            {
+                new LockDown { Id = 1, AsOfDate = DateTime.Now, Name = "LockDown-1"},
+                new LockDown { Id = 2, AsOfDate = DateTime.Now.AddYears(-10), Name = "LockDown-old" },
+            };
+
+            if (periodEndCloseId <= 0)
+            {
+                return list;//TODO: search LockDown table and return all lockdowns of the companyId
+            }
+
+            var periodEndClose = GetPeriodEndCloseOrDefault(periodEndCloseId);
+            if (periodEndClose == null)
+            {
+                throw new Exception($"PeriodEndClose {periodEndCloseId} does not exist");
+
+            }
+
+            //TODO: return Lockdowns with AsofDate >= than the selected PRIOR PERIOD END CLOSE's Lockdown
+            return list.Where(x => x.AsOfDate >= periodEndClose.StartDate).ToList();
+        }
+
+        public List<LockDown> GetLockDownList(int companyId)
+        {
+            var dbLockdowns = context.LOCKDOWN_MASTERS.Where(x => x.COMPANYID == companyId).ToList();
+
+            return dbLockdowns.Select(x => new LockDown
+            {
+                Id = x.LOCKDOWNID,
+                AsOfDate = x.ASOFDATE,
+                Name = x.NAME,
+                CompanyId = x.COMPANYID,
+                CreatedBy = x.CREATEDBYUSER.LOGINID,
+            }).ToList();
+        }
+
+        public bool ExistsLockDownName(string name)
+        {
+            var dbLockdown = context.LOCKDOWN_MASTERS.FirstOrDefault(x => x.NAME == name);
+            if (dbLockdown is null)
+                return false;
+            return true;
+        }
+
+        public ISaveResult CreateLockdown(LockDown lockdown)
+        {
+            var user = context.BS__EMS_USERS.FirstOrDefault(x => x.LOGINID == lockdown.CreatedBy);
+            if(user is null)
+                throw new Exception($"User {lockdown.CreatedBy} does not exist");
+
+            var dbLockdown = new LOCKDOWN_MASTER
+            {
+                ASOFDATE = lockdown.AsOfDate,
+                NAME = lockdown.Name,
+                COMPANYID = lockdown.CompanyId,
+                CREATEDBYUSER = user,
+                CREATEDBYUSERID = user.USERID,
+                CREATEDDATETIME = DateTime.Now
+            };
+
+            context.LOCKDOWN_MASTERS.Add(dbLockdown);
+
+            var result = new SaveResult();
+            result.RecordsChanged += context.SaveChanges();
+            result.CreatedIds.Add(dbLockdown.LOCKDOWNID);
+            return result;
+        }
+
+
+        public ISaveResult DeleteLockDown(int id)
+        {
+            var result = new SaveResult();
+
+            var entity = context.LOCKDOWN_MASTERS.FirstOrDefault(x => x.LOCKDOWNID == id);
+            if (entity is null)
+                return result;
+
+            context.LOCKDOWN_MASTERS.Remove(entity);
+
+            result.RecordsChanged += context.SaveChanges();
+
+            return result;
+        }
+
+        #endregion
+
     }
 }

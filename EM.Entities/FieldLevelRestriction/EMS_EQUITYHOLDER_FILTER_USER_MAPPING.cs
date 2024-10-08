@@ -20,5 +20,8 @@ namespace EM.Entities.FieldLevelRestriction
         public long CREATEDBYUSERID { get; set; }
         public DateTime LASTMODDATETIME { get; set; }
         public long LASTMODUSERID { get; set; }
+
+        [ForeignKey("FILTERID")]
+        public virtual EMS_EQUITYHOLDER_FILTERS EMS_EQUITYHOLDER_FILTERS { get; set; }
     }
 }

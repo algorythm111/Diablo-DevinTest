@@ -4,7 +4,6 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Services;
 using EM.Entities.Results;
 using EM.Tests.Fixtures;
-using EM.Tests.Helpers;
 using FluentAssertions;
 using NSubstitute;
 using System;
@@ -18,15 +17,14 @@ namespace EM.Tests.BusinessLogicTests.EquityHolderAttribute
     public class EquityHolderAttributeMappingServiceTest : BaseTest
     {
         private const int COMPANY_ID = 106371; // ABCC Sample Company
+        private const int USER_ID = 1;
 
         private readonly IEquityHolderAttributeMappingRepository _equityHolderAttributeMappingRepo;
-        private readonly int _userId;
 
         public EquityHolderAttributeMappingServiceTest()
         {
             AutomapperFixture.Initialize();
             _equityHolderAttributeMappingRepo = Substitute.For<IEquityHolderAttributeMappingRepository>();
-            _userId = SessionScaffolder.GetUserId("ENGR");
         }
 
         [Fact]
@@ -88,7 +86,7 @@ namespace EM.Tests.BusinessLogicTests.EquityHolderAttribute
                 .Returns(new SaveResult());
 
             //Act
-            var result = await sut.UpdateEquityHolderAttributeMappingHistoricalDataAsync(COMPANY_ID, _userId, historyToUpdate);
+            var result = await sut.UpdateEquityHolderAttributeMappingHistoricalDataAsync(COMPANY_ID, USER_ID, historyToUpdate);
 
             //Assert
             result
@@ -121,7 +119,7 @@ namespace EM.Tests.BusinessLogicTests.EquityHolderAttribute
                 .Returns(new SaveResult());
 
             //Act
-            var result = await sut.DeleteEquityHolderAttributeMappingHistoryAsync(mappingId, historyIdsFromRoute, _userId, COMPANY_ID);
+            var result = await sut.DeleteEquityHolderAttributeMappingHistoryAsync(mappingId, historyIdsFromRoute, USER_ID, COMPANY_ID);
 
             //Assert
             result

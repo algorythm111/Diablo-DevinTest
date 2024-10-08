@@ -16,6 +16,7 @@ using EM.Entities.Exercises;
 using EM.Entities.Features;
 using EM.Entities.FieldLevelRestriction;
 using EM.Entities.FxRates;
+using EM.Entities.GrantAttribute;
 using EM.Entities.Home;
 using EM.Entities.Importer;
 using EM.Entities.Integrations;
@@ -31,6 +32,7 @@ using EM.Entities.PartnerIntegration;
 using EM.Entities.Plans;
 using EM.Entities.Preclearance;
 using EM.Entities.Reports;
+using EM.Entities.Reports.Logi;
 using EM.Entities.SchemaProperties;
 using EM.Entities.Section16;
 using EM.Entities.Securities;
@@ -79,6 +81,13 @@ namespace EM.Entities
         DbSet<EMS_REPORT_RESTRICTION_USER_MAPPING> EMS_REPORT_RESTRICTION_USER_MAPPING { get; set; }
 
         DbSet<EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA> EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA { get; set; }
+        
+        DbSet<EMS_GRANT_ATTRIBUTE> EMS_GRANT_ATTRIBUTE { get; set; }
+        DbSet<EMS_GRANT_ATTRIBUTE_OPTION_GRANT> EMS_GRANT_ATTRIBUTE_OPTION_GRANT { get; set; }
+        DbSet<EMS_GRANT_ATTRIBUTE_RS_AWARD> EMS_GRANT_ATTRIBUTE_RS_AWARD { get; set; }
+        DbSet<EMS_GRANT_ATTRIBUTE_DATATYPE> EMS_GRANT_ATTRIBUTE_DATATYPE { get; set; }
+        DbSet<EMS_GRANT_ATTRIBUTE_LIST_VALUE> EMS_GRANT_ATTRIBUTE_LIST_VALUE { get; set; }
+
 
         #region Common
         DbSet<EMS_FISCAL_PERIOD> EMS_FISCAL_PERIOD { get; set; }
@@ -89,6 +98,7 @@ namespace EM.Entities
         DbSet<BS__EMS_ROLE> BS__EMS_ROLES { get; set; }
         DbSet<BS__EMS_USER_ROLE> BS__EMS_USER_ROLES { get; set; }
         DbSet<BS__EMS_WEB_SITE_SESSION> BS__EMS_WEB_SITE_SESSIONS { get; set; }
+        DbSet<EMS_GLOBAL_CACHE> EMS_GLOBAL_CACHE { get; set; }
         DbSet<BS__EMS_USER_SECURITY_LEVEL> BS__EMS_USER_SECURITY_LEVELS { get; set; }
         DbSet<BS__EMS_CONTACT_INFO> BS__EMS_CONTACT_INFO { get; set; }
         DbSet<BS__EMS_WEB_SITE_SESSION_VAR> BS__EMS_WEB_SITE_SESSION_VARS { get; set; }
@@ -576,6 +586,8 @@ namespace EM.Entities
         DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS { get; set; }
         DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT { get; set; }
         DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_FAILURE_RECORDS> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_FAILURE_RECORDS { get; set; }
+        DbSet<LOGI_EMS_USER_MAPPING> LOGI_EMS_USER_MAPPING { get; set; }
+        DbSet<LOGI_EMS_ROLE_GROUP_MAPPING> LOGI_EMS_ROLE_GROUP_MAPPING { get; set; }
 
         #endregion
 
@@ -634,6 +646,18 @@ namespace EM.Entities
         DbSet<IMP_LSSALES_STAGING> IMP_LSSALES_STAGINGS { get; set; }
         DbSet<IMP_PPT_CONTACTS_STAGING> IMP_PPT_CONTACTS_STAGINGS { get; set; }
         #endregion
+
+        #region Logi
+        DbSet<LOGI_EMS_REPORT> LOGI_EMS_REPORT { get; set; }
+        DbSet<LOGI_EMS_REPORT_COMPANY_MAP> LOGI_EMS_REPORT_COMPANY_MAP { get; set; }
+        DbSet<LOGI_EMS_REPORT_CAT_SUBCAT_MAP> LOGI_EMS_REPORT_CAT_SUBCAT_MAP { get; set; }
+        DbSet<LOGI_EMS_REPORT_COMPANY> LOGI_EMS_REPORT_COMPANY { get; set; }
+        DbSet<LOGI_REPORT_EMS_USER_PREFERENCE> LOGI_REPORT_EMS_USER_PREFERENCE { get; set; }
+        DbSet<LOGI_EMS_REPORT_CATEGORY> LOGI_EMS_REPORT_CATEGORY { get; set; }
+        DbSet<LOGI_EMS_REPORT_SUBCATEGORY> LOGI_EMS_REPORT_SUBCATEGORY { get; set; }
+        #endregion
+
+        DbSet<LOCKDOWN_MASTER> LOCKDOWN_MASTERS { get; set; }
 
         // brought over from IdentityDbContext
         int SaveChanges();

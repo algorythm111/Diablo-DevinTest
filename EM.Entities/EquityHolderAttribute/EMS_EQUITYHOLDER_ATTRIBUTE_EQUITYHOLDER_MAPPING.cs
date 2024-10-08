@@ -3,6 +3,7 @@ using EM.Entities.Equityholders;
 using EM.Entities.Users;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EM.Entities.EquityHolderAttribute
 {
@@ -32,6 +33,9 @@ namespace EM.Entities.EquityHolderAttribute
         public virtual EMS_EQUITYHOLDER EMS_EQUITYHOLDER { get; set; }
         public virtual EMS_EQUITYHOLDER_ATTRIBUTE EMS_EQUITYHOLDER_ATTRIBUTE { get; set; }
         public virtual BS__EMS_USER BS__EMS_USER { get; set; }
+
+        [ForeignKey("EQUITYHOLDERID")]
+        public virtual EMS_EQUITYHOLDER EMS_EQUITYHOLDERS { get; set; }
         public virtual ICollection<EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_HISTORY> EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_HISTORIES { get; set; }
         public virtual ICollection<EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA> EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA { get; set; }
     }

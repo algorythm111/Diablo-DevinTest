@@ -9,7 +9,6 @@ using System.Linq.Expressions;
 using System.Text.RegularExpressions;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
-using EM.BusinessLogic.Users;
 using EM.BusinessLogic.Workflow;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
@@ -40,7 +39,9 @@ namespace EM.Entities.Repositories
                     join mi in context.IMP_MASTERINPUTS on se.MASTERINPUTID equals mi.MASTERINPUTID
                     select new { se.ROLEID, mi.FILETYPE })
                 .Where(x => x.ROLEID == roleId)
-                .SelectMany(x => context.IMP_RUNLOG.Where(y => y.COMPANYID == companyId && y.FILENAME.ToLower().StartsWith((x.FILETYPE + "_").ToLower())));
+                .SelectMany(x => context.IMP_RUNLOG.Where(y => y.COMPANYID == companyId && 
+                                                               y.FILENAME.ToLower().StartsWith((x.FILETYPE + "_").ToLower()) &&
+                                                               y.HIDDENFLAG == "N"));
             totalCount = runLogs.Count();
 
             var page = runLogs

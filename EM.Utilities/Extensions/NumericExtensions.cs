@@ -29,5 +29,18 @@ namespace EM.Utilities.Extensions
             if (output < 0) output = 0;
             return output;
         }
+
+        /// <summary>
+        /// Compare doubles with a precision (epsilon)
+        /// </summary>
+        /// <param name="value1"></param>
+        /// <param name="value2"></param>
+        /// <param name="epsilon"></param>
+        /// <returns></returns>
+        [Transaction]
+        public static bool CompareDouble(this double value1, double value2, double epsilon = 0.0001d)
+        {
+            return System.Math.Abs(value2 - value1) < epsilon;
+        }
     }
 }

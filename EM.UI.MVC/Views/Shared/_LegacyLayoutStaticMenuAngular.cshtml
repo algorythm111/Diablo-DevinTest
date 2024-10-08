@@ -11,12 +11,13 @@
     @RenderSection("AddStyles", required: false)
 }
 @section AddHeadScripts {
-    @* Angular reference in the HEAD to avoid 
-    issues with angular elements not rendering nicely before Angular is loaded*@
+    @* Angular reference in the HEAD to avoid
+        issues with angular elements not rendering nicely before Angular is loaded*@
     @Scripts.Render("~/bundles/angular")
     @RenderSection("AddHeadScripts", required: false)
 }
 @section AddScripts {
+    @Scripts.Render("~/bundles/angularLibrariesCommon")
     @Scripts.Render("~/bundles/angularLibraries")
     @RenderSection("AddScripts", required: false)
 }
