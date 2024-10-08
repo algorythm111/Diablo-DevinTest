@@ -14,12 +14,10 @@ namespace EM.Tests.LogiAPIControllerTests
     {
         private const string GROUP_ID = "51332f60-bbf8-4783-abbb-4d18fdc10c90"; //Group Name: ESPP Employee 
 
-        private readonly ILogiReportService _logiReportService;
         private readonly ILogiGroupService _logiGroupService;
         public LogiGroupControllerTest()
         {
             _logiGroupService = Substitute.For<ILogiGroupService>();
-            _logiReportService = Substitute.For<ILogiReportService>();
         }
         [Trait("TestCategory", "IntegrationTest")]
         [Fact(Skip = "Used for testing api only.")]
@@ -158,8 +156,8 @@ namespace EM.Tests.LogiAPIControllerTests
         public async Task AssignRolePrivileges_Success()
         {
             //Arrange.
-            var ctrl = GenerateLogiGroupController(_logiGroupService, _logiReportService);
-            _logiReportService.AssignReportRolePrivileges().Returns(new LogiAPIResponseDTO<bool>()
+            var ctrl = GenerateLogiGroupController(_logiGroupService);
+            _logiGroupService.AssignReportRolePrivileges().Returns(new LogiAPIResponseDTO<bool>()
             {
                 IsSuccess = true,
                 Result = true
@@ -172,7 +170,7 @@ namespace EM.Tests.LogiAPIControllerTests
         }
 
         private LogiGroupController GenerateLogiGroupController(
-           ILogiGroupService logiGroupService = null, ILogiReportService logiReportService = null)
+           ILogiGroupService logiGroupService = null)
         {
             string sUId = string.Empty;
 
@@ -182,7 +180,7 @@ namespace EM.Tests.LogiAPIControllerTests
                 : controllerContextGenerator.GenerateControllerContext(sUId);
 
             var controller =
-                new LogiGroupController(logiGroupService ?? LogiGroupService,logiReportService ?? LogiReportService)
+                new LogiGroupController(logiGroupService ?? LogiGroupService)
                 {
                     Request = new System.Net.Http.HttpRequestMessage(),
                     Configuration = new HttpConfiguration()

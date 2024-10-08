@@ -43,7 +43,7 @@ namespace settings.utilities {
         safeForReadOnly: boolean;
         gridOptions = {
             columnDefs: [
-                { field: 'value', displayName: 'VALUES', enableColumnMenu: true, enableCellEdit: false }
+                { field: 'value', displayName: 'VALUES', enableColumnMenu: false, enableCellEdit: false }
             ],
             data: []
         }
@@ -63,7 +63,8 @@ namespace settings.utilities {
             "uiAlertsService",
             "$state",
             "$confirm",
-            "$localStorage"
+            "$localStorage",
+            "customModalTemplateProvider"
         ];
         constructor(
             private $scope: ng.IScope,
@@ -74,7 +75,8 @@ namespace settings.utilities {
             private uiAlertsService: uic.UiAlertsService,
             private $state: ng.ui.IStateService,
             private $confirm: IConfirmFactory,
-            private localStorage: LocalStorageService
+            private localStorage: LocalStorageService,
+            private customModalTemplateProvider: util.interfaces.ICustomModalTemplateProvider
         ) {
             this.$localStorage = this.localStorage;
             this.grantAttributeId = this.stateParams?.id;
@@ -144,6 +146,7 @@ namespace settings.utilities {
 
 
         changeDatatype = () => {
+            this.value = "";
             if (this.grantAttribute.listOfValues.length > 0 || this.deleteListOfValues.length > 0) {
                 this.grantAttribute.dataTypeId = this.previousDataTypeId;
                 this.uiAlertsService.danger("Can not change Data type. Please clear list of values to change Data type.");
@@ -171,10 +174,16 @@ namespace settings.utilities {
                 if (result.successful) {
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createSavedAlert();
+
                     if (this.isCreatingNew) {
                         this.grantAttributeId = result.createdIds[0];
                         this.isCreatingNew = false;
+                        this.grantAttribute.listOfValues = [];
                     }
+                    // Clear all list of values
+                    
+                    this.modifiedListOfValues = [];
+                    this.deleteListOfValues = [];
                     this.$state.go("GrantAttribute.Details", { id: this.grantAttributeId });
                     if (exitAfterSaving) {
                         this.$state.go("GrantAttribute", {}, { reload: true });
@@ -210,8 +219,6 @@ namespace settings.utilities {
             }
             return savePromise;
         }
-
-
 
         public exitWithoutSaving = () => {
             this.$state.go("GrantAttribute", {}, { reload: true });
@@ -252,9 +259,9 @@ namespace settings.utilities {
         addValueForListValue = (data) => {
             if (this.checkDuplicateData(data))
                 return;
-            this.grantAttribute.listOfValues.unshift({ id: 0, value: data });
+            this.grantAttribute.listOfValues.unshift({ id: 0, value: data, isValueUsed: false });
             if (!this.isCreatingNew)
-                this.modifiedListOfValues.unshift({ id: 0, value: data });
+                this.modifiedListOfValues.unshift({ id: 0, value: data, isValueUsed: false });
             this.gridOptions.data = this.grantAttribute.listOfValues;
             this.clearValueBox();
         };
@@ -281,13 +288,26 @@ namespace settings.utilities {
             if (this.checkDuplicateData(data))
                 return;
             const item = this.grantAttribute.listOfValues.find(item => item.value === this.oldValue);
+            if (item.isValueUsed) {
+                this.$confirm({
+                    text: "The grant attribute list value contains grant data. Do you still want to update it? <br><br>" +
+                    "[Existing Grant Attribute Data will persist, but updated list value won't be available for future selection]", ok: 'Yes', cancel: 'No'
+                }, { size: 'sm', template: this.customModalTemplateProvider.template }).then(() => {
+                    this.updateListOfValue(item, data);
+                });
+            }
+            else
+                this.updateListOfValue(item, data);
+        };
+
+        private updateListOfValue(item, data) {
             item.value = data;
             if (!this.isCreatingNew) {
                 this.updateListValue(item, data);
             }
             this.toggleBtnFlag();
             this.clearValueBox();
-        };
+        }
 
         private updateListValue(item: IGrantAttributeListOfValues, data) {
             const modifyData = this.modifiedListOfValues.find(item =>
@@ -302,10 +322,26 @@ namespace settings.utilities {
 
         deleteValueForListValue = (data) => {
             const index = this.grantAttribute.listOfValues.findIndex(item => item.value === data);
+            const isValueUsed = this.grantAttribute.listOfValues[index].isValueUsed;
+
             if (index === -1) {
                 this.uiAlertsService.danger(`Value '${data}' doesn't exist.`);
                 return;
             }
+
+            if (isValueUsed) {
+                this.$confirm({
+                    text: "The grant attribute list value contains grant data. Do you still want to delete it? <br><br>"+
+                           "[Existing Grant Attribute Data will persist, but deleted list value won't be available for future selection]", ok: 'Yes', cancel: 'No'
+                }, { size: 'sm', template: this.customModalTemplateProvider.template }).then(() => {
+                    this.deleteListOfValue(index, data);
+                });
+            }
+            else
+                this.deleteListOfValue(index, data);
+        }
+
+        private deleteListOfValue(index, data) {
             if (!this.isCreatingNew) {
                 this.removeValueForUpdate(data);
             }

@@ -251,6 +251,8 @@ namespace EM.Entities.Plans
         public virtual ICollection<EMS_PLAN_FMV_DEFINITION> EMS_PLAN_FMV_DEFINITION { get; set; }
 
         public virtual ICollection<EMS_PLAN_TERM_ACTION> EMS_PLAN_TERM_ACTION { get; set; }
+        
+        public virtual ICollection<EMS_PLAN_TERM_PROVISION> EMS_PLAN_TERM_PROVISION { get; set; }
 
         public virtual ICollection<EMS_PERF_SCHEDULE_2_PLAN> EMS_PERF_SCHEDULE_2_PLAN { get; set; }
 

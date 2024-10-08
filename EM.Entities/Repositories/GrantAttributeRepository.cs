@@ -237,27 +237,33 @@ namespace EM.Entities.Repositories
                 .AsNoTracking()
                 .AsExpandable()
                 .Where(a => a.Id == Id && a.CompanyId == companyId)
-                .FirstOrDefaultAsync();
-
-            var grantAttributeResult = new GrantAttributeResult
-            {
-                Id = grantAttribute.Id,
-                CompanyId = grantAttribute.CompanyId,
-                Name = grantAttribute.AttributeName,
-                Description = grantAttribute.Description,
-                DataTypeId = (GrantAttributeDataType)grantAttribute.GrantAttributeDataTypeId,
-                DisplayOrder = grantAttribute.DisplayOrder,
-                Disable = grantAttribute.Disable.ToUpper().Equals("Y"),
-                LastModDateTime = grantAttribute.LastModDateTime,
-                ListValue = grantAttribute.ListValue.ToUpper().Equals("Y"),
-                ListOfValues = grantAttribute.EMS_GRANT_ATTRIBUTE_LIST_VALUE.Select(x => new GrantAttributeListValueResult
+                .Select(x => new GrantAttributeResult
                 {
                     Id = x.Id,
-                    Value = x.Value
-                }).OrderBy(x => x.Value).ToList()
-            };
+                    CompanyId = x.CompanyId,
+                    Name = x.AttributeName,
+                    Description = x.Description,
+                    DataTypeId = (GrantAttributeDataType)x.GrantAttributeDataTypeId,
+                    DisplayOrder = x.DisplayOrder,
+                    Disable = x.Disable.ToUpper().Equals("Y"),
+                    LastModDateTime = x.LastModDateTime,
+                    ListValue = x.ListValue.ToUpper().Equals("Y"),
+                    ListOfValues = x.EMS_GRANT_ATTRIBUTE_LIST_VALUE
+                    .Select(val => new GrantAttributeListValueResult
+                    {
+                        Id = val.Id,
+                        Value = val.Value,
+                        IsValueUsed = x.EMS_GRANT_ATTRIBUTE_OPTION_GRANT
+                       .Any(y => y.EMS_GRANT_ATTRIBUTE.Disable.Equals("N") && y.GrantAttributeValue == val.Value)
+                        || x.EMS_GRANT_ATTRIBUTE_RS_AWARD
+                       .Any(y => y.EMS_GRANT_ATTRIBUTE.Disable.Equals("N") && y.GrantAttributeValue == val.Value)
+                    })
+                    .OrderBy(y => y.Value)
+                    .ToList()
+                })
+                .FirstOrDefaultAsync();
 
-            return grantAttributeResult;
+            return grantAttribute;
         }
 
         /// <inheritdoc cref="IGrantAttributeRepository.GetGrantAttributeListValueAsync"/>
@@ -314,7 +320,7 @@ namespace EM.Entities.Repositories
         public async Task<IList<GrantAttributeAutoCompleteResult>> GetGrantAttributeForAutocomplete(int companyId)
         {
             var res = await context.EMS_GRANT_ATTRIBUTE_OPTION_GRANT
-                     .Where(x => x.CompanyId == companyId && x.EMS_GRANT_ATTRIBUTE.Disable.ToUpper() == "N" 
+                     .Where(x => x.CompanyId == companyId && x.EMS_GRANT_ATTRIBUTE.Disable.ToUpper().Equals("N") 
                      && x.EMS_GRANT_ATTRIBUTE.GrantAttributeDataTypeId != (byte)GrantAttributeDataType.Date)
                      .Select(x => new
                      {
@@ -322,7 +328,7 @@ namespace EM.Entities.Repositories
                          AttributeName = x.EMS_GRANT_ATTRIBUTE.AttributeName,
                          AttributeValue = x.GrantAttributeValue,
                      }).Union(context.EMS_GRANT_ATTRIBUTE_RS_AWARD
-                     .Where(x => x.CompanyId == companyId && x.EMS_GRANT_ATTRIBUTE.Disable.ToUpper() == "N" 
+                     .Where(x => x.CompanyId == companyId && x.EMS_GRANT_ATTRIBUTE.Disable.ToUpper().Equals("N")
                      && x.EMS_GRANT_ATTRIBUTE.GrantAttributeDataTypeId != (byte)GrantAttributeDataType.Date)
                      .Select(x => new
                      {
@@ -330,6 +336,7 @@ namespace EM.Entities.Repositories
                          AttributeName = x.EMS_GRANT_ATTRIBUTE.AttributeName,
                          AttributeValue = x.GrantAttributeValue,
                      }))
+                     .OrderBy(x => x.AttributeValue)
                      .ToListAsync();
 
             var result = res.GroupBy(p => p.AttributeName).Select(grp => new GrantAttributeAutoCompleteResult
@@ -338,6 +345,7 @@ namespace EM.Entities.Repositories
                 AttributeId = grp.Select(x => x.AttributeId).FirstOrDefault(),
                 AttributeValues = grp.Select(x => x.AttributeValue)
                                      .Distinct()
+                                     .OrderBy(x => x)
                                      .ToList()
             }).ToList();
 

@@ -1,16 +1,20 @@
-﻿using EM.BusinessLogic.Awards.Enums;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Linq.Expressions;
+using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Plans.Enums;
 using EM.Entities.Awards;
 using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Functions;
 using LinqKit;
-using System;
-using System.Linq;
-using System.Linq.Expressions;
 
 namespace EM.Entities.DataAccess
 {
     public class GrantDal : IGrantDal
     {
+        private static readonly List<decimal> StandardTermIds = Enum.GetValues(typeof(TerminationType)).Cast<int>().Select(x => Convert.ToDecimal(x)).ToList();
+
         private readonly IOracleContext _context;
 
         public GrantDal(IOracleContext context)
@@ -101,8 +105,8 @@ namespace EM.Entities.DataAccess
 
         public static Expression<Func<BS__EMS_OPTION_GRANT, decimal?>> GrantPriceInputSelector()
         {
-            return x => x.OPTIONTYPECODE == "SSAR" 
-                     || x.OPTIONTYPECODE == "CSAR" 
+            return x => x.OPTIONTYPECODE == "SSAR"
+                     || x.OPTIONTYPECODE == "CSAR"
                      || x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY == null
                 ? null
                 : x.GRANTPRICEINPUT.HasValue
@@ -117,6 +121,66 @@ namespace EM.Entities.DataAccess
                 : x.GRANTPRICEINPUTCURRENCY != null
                     ? x.GRANTPRICEINPUTCURRENCY.ToUpper()
                     : x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY.ToUpper();
+        }
+
+        public static Expression<Func<int, BS__EMS_OPTION_GRANT, TerminationExercisePeriod>> TerminationExercisePeriodSelector()
+        {
+            var periodSelector = TermExercisePeriodSelector();
+            var stdPeriodSelector = LegacyTermExercisePeriodSelector();
+
+            return (termId, optionGrant) => StandardTermIds.Contains(termId)
+                ? stdPeriodSelector.Invoke(termId, optionGrant)
+                : periodSelector.Invoke(termId, optionGrant);
+        }
+
+        public static Expression<Func<int, BS__EMS_OPTION_GRANT, int>> TerminationExercisePeriodUnitsSelector()
+        {
+            var unitsSelector = TermExercisePeriodUnitsSelector();
+            var stdUnitsSelector = LegacyTermExercisePeriodUnitsSelector();
+
+            return (termId, optionGrant) => StandardTermIds.Contains(termId)
+                ? stdUnitsSelector.Invoke(termId, optionGrant)
+                : unitsSelector.Invoke(termId, optionGrant);
+        }
+
+        private static Expression<Func<int, BS__EMS_OPTION_GRANT, TerminationExercisePeriod>> TermExercisePeriodSelector()
+        {
+            return (termId, optionGrant) => optionGrant.EMS_OPTION_TERM_PROVISION
+                .Where(p => p.TERMINATIONTYPELOOKUPID == termId)
+                .Select(p => (TerminationExercisePeriod?)(p.TERMEXPDAYS > 0 ? TerminationExercisePeriod.Days : TerminationExercisePeriod.Months))
+                .FirstOrDefault() ?? default;
+        }
+
+        private static Expression<Func<int, BS__EMS_OPTION_GRANT, int>> TermExercisePeriodUnitsSelector()
+        {
+            return (termId, optionGrant) => optionGrant.EMS_OPTION_TERM_PROVISION
+                .Where(p => p.TERMINATIONTYPELOOKUPID == termId)
+                .Select(p => (int?)(p.TERMEXPDAYS > 0 ? p.TERMEXPDAYS : p.TERMEXPMOS))
+                .FirstOrDefault() ?? default;
+        }
+
+        private static Expression<Func<int, BS__EMS_OPTION_GRANT, TerminationExercisePeriod>> LegacyTermExercisePeriodSelector()
+        {
+            return (termId, optionGrant) =>
+                termId == (int)TerminationType.ForCause ? optionGrant.TERMCAUSEEXPDAYS > 0 ? TerminationExercisePeriod.Days : TerminationExercisePeriod.Months :
+                termId == (int)TerminationType.Voluntary ? optionGrant.TERMVOLUNTARYEXPDAYS > 0 ? TerminationExercisePeriod.Days : TerminationExercisePeriod.Months :
+                termId == (int)TerminationType.Involuntary ? optionGrant.TERMINVOLUNTARYEXPDAYS > 0 ? TerminationExercisePeriod.Days : TerminationExercisePeriod.Months :
+                termId == (int)TerminationType.Death ? optionGrant.TERMDEATHEXPDAYS > 0 ? TerminationExercisePeriod.Days : TerminationExercisePeriod.Months :
+                termId == (int)TerminationType.Disability ? optionGrant.TERMDISABILITYEXPDAYS > 0 ? TerminationExercisePeriod.Days : TerminationExercisePeriod.Months :
+                termId == (int)TerminationType.Retirement ? optionGrant.TERMRETIREMENTEXPDAYS > 0 ? TerminationExercisePeriod.Days : TerminationExercisePeriod.Months :
+                default;
+        }
+
+        private static Expression<Func<int, BS__EMS_OPTION_GRANT, int>> LegacyTermExercisePeriodUnitsSelector()
+        {
+            return (termId, optionGrant) =>
+                termId == (int)TerminationType.ForCause ? optionGrant.TERMCAUSEEXPDAYS > 0 ? (int)optionGrant.TERMCAUSEEXPDAYS : (int)optionGrant.TERMCAUSEEXPMOS :
+                termId == (int)TerminationType.Voluntary ? optionGrant.TERMVOLUNTARYEXPDAYS > 0 ? (int)optionGrant.TERMVOLUNTARYEXPDAYS : (int)optionGrant.TERMVOLUNTARYEXPMOS :
+                termId == (int)TerminationType.Involuntary ? optionGrant.TERMINVOLUNTARYEXPDAYS > 0 ? (int)optionGrant.TERMINVOLUNTARYEXPDAYS : (int)optionGrant.TERMINVOLUNTARYEXPMOS :
+                termId == (int)TerminationType.Death ? optionGrant.TERMDEATHEXPDAYS > 0 ? (int)optionGrant.TERMDEATHEXPDAYS : (int)optionGrant.TERMDEATHEXPMOS :
+                termId == (int)TerminationType.Disability ? optionGrant.TERMDISABILITYEXPDAYS > 0 ? (int)optionGrant.TERMDISABILITYEXPDAYS : (int)optionGrant.TERMDISABILITYEXPMOS :
+                termId == (int)TerminationType.Retirement ? optionGrant.TERMRETIREMENTEXPDAYS > 0 ? (int)optionGrant.TERMRETIREMENTEXPDAYS : (int)optionGrant.TERMRETIREMENTEXPMOS :
+                default;
         }
     }
 }

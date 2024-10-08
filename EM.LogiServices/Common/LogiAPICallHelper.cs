@@ -29,9 +29,9 @@ namespace EM.LogiServices.Common
         {
             string logiBaseUrl = string.Empty;
             if (serviceType == LogiServiceTypeEnum.Dundas)
-                logiBaseUrl = ConfigurationManager.AppSettings[LogiConstants.LOGI_MAPNAGED_API_URL_KEY];
+                logiBaseUrl = ConfigurationManager.AppSettings[LogiConstants.LOGI_BASE_URL_KEY] + LogiConstants.LOGI_DUNDAS_ROUTE;
             else if(serviceType == LogiServiceTypeEnum.Composer)
-                logiBaseUrl = ConfigurationManager.AppSettings[LogiConstants.LOGI_COMPOSER_API_URL_KEY];
+                logiBaseUrl = ConfigurationManager.AppSettings[LogiConstants.LOGI_BASE_URL_KEY] + LogiConstants.LOGI_COMPOSER_ROUTE;
             return logiBaseUrl;
         }
         /// <summary>
@@ -41,13 +41,12 @@ namespace EM.LogiServices.Common
         public (string userName, string password) GetLogiAdminCreds()
         {
             var result = ("", "");
-            var admin = ConfigurationManager.AppSettings[LogiConstants.ADMINCREDS];
-            var bytes = Convert.FromBase64String(admin);
-            var stringValue = Encoding.UTF8.GetString(bytes);
-            var userNamePwd = !String.IsNullOrWhiteSpace(stringValue) ? stringValue.Split(',') : null;
-            if (userNamePwd != null)
+            var adminUserName = ConfigurationManager.AppSettings[LogiConstants.LOGIADMINUSERNAME];
+            var adminPwd = ConfigurationManager.AppSettings[LogiConstants.LOGIADMINPWD];
+
+            if (!string.IsNullOrWhiteSpace(adminUserName) && !string.IsNullOrWhiteSpace(adminPwd))
             {
-                result = (userNamePwd[0], userNamePwd[1]);
+                result = (adminUserName, adminPwd);
             }
             return result;
 

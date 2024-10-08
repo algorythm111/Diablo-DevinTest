@@ -443,31 +443,6 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 				bool hasCon = (wiCalc.ExercisesDebt.Count != 0);
 				bool hasRestricted = (wiCalc.OutcomesObj.HasRestricted);
 
-				// Build total dollars
-				if (!wiCalc.Liquidation)
-				{
-					//                    Other.Add(new TAEVItem(prms.ClientID, "Common (Before any conversions)", wiCalc.PricePerCommonShare * wiCalc.CommonShares, wiCalc.CommonShares, ReportHelper.NextColor(j, out j), "",  GetOtherGUID (OtherTypes.Common), 0));
-					//                    if (hasRestricted)
-					//                        Other.Add(new TAEVItem(prms.ClientID, "Restricted Common", wiCalc.PricePerCommonShare * wiCalc.RestrictedCommon, wiCalc.RestrictedCommon, ReportHelper.NextColor(j, out j), "", GetOtherGUID(OtherTypes.Restricted),0));
-				}
-				else
-				{
-					//                    Other.Add(new TAEVItem(prms.ClientID, "Common (Before any conversions)", 0, wiCalc.CommonShares, ReportHelper.NextColor(j, out j), "", GetOtherGUID(OtherTypes.Common),0));
-					//                    if (hasRestricted)
-					//                        Other.Add(new TAEVItem(prms.ClientID, "Restricted Common", 0, wiCalc.RestrictedCommon, ReportHelper.NextColor(j, out j), "", GetOtherGUID(OtherTypes.Restricted),0));
-				}
-				//                if (hasOption)
-				//                    Other.Add(new TAEVItem(prms.ClientID, "Options", (wiCalc.PricePerCommonShare * wiCalc.ExercisesObj.TotalSharesFromOpt) - wiCalc.ExercisesObj.TotalProceedsFromOptInclude, wiCalc.ExercisesObj.TotalSharesFromOpt, ReportHelper.NextColor(j, out j), "", GetOtherGUID(OtherTypes.Options),0));
-
-				//                if (hasWarrant)
-				//                    Other.Add(new TAEVItem(prms.ClientID, "Warrants", (wiCalc.PricePerCommonShare * wiCalc.ExercisesObj.TotalSharesFromWar) - wiCalc.ExercisesObj.TotalProceedsFromWarInclude, wiCalc.ExercisesObj.TotalSharesFromWar, ReportHelper.NextColor(j, out j), "", GetOtherGUID(OtherTypes.Warrants),0));
-
-				//                if (hasCon)
-				//                    Other.Add(new TAEVItem(prms.ClientID, "Convertible Debt", (wiCalc.PricePerCommonShare * wiCalc.ExercisesObj.TotalSharesFromCon) + wiCalc.ExercisesObj.TotalConDebtToPay, wiCalc.ExercisesObj.TotalSharesFromCon, ReportHelper.NextColor(j, out j), "", GetOtherGUID(OtherTypes.ConDebt),0));
-
-				//                if (hasSAR)
-				//                    Other.Add(new TAEVItem(prms.ClientID, "Appreciation Rights", wiCalc.ExercisesObj.TotalSarsPayoutInclude, (decimal?)null, ReportHelper.NextColor(j, out j), "", GetOtherGUID(OtherTypes.Sars),0));
-
 				OutcomesOverEVItem ov = new OutcomesOverEVItem();
 				ov.Outcomes = Outcomes;
 				ov.Other = Other;

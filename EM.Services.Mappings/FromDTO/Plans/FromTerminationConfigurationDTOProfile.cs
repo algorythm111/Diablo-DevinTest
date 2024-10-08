@@ -17,7 +17,6 @@ namespace EM.Services.Mappings.FromDTO.Plans
         protected override void Configure()
         {
             Mapper.CreateMap<TerminationConfigurationDTO, TerminationConfiguration>()
-                .ForMember(dest => dest.TerminationType, src => src.ResolveUsing(x => ReversePlanEnumMapping.MapTerminationType(x.TerminationType)))
                 .ForMember(dest => dest.TerminationAction, src => src.ResolveUsing(x => ReversePlanEnumMapping.MapTerminationAction(x.TerminationAction)))
                 .ForMember(dest => dest.TerminationExercisePeriod, src => src.ResolveUsing(x => ReversePlanEnumMapping.MapTerminationExercisePeriod(x.TerminationExercisePeriod)));
         }

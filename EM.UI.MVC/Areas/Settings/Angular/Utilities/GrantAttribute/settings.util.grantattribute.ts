@@ -21,7 +21,8 @@ namespace settings.utilities {
 
     export interface IGrantAttributeListOfValues {
         id: number,
-        value: string
+        value: string,
+        isValueUsed: boolean
     }
 
     export interface IGrantAttributeDataType {

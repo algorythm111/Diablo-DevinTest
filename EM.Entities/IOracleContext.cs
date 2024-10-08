@@ -656,6 +656,8 @@ namespace EM.Entities
         DbSet<LOGI_EMS_REPORT_SUBCATEGORY> LOGI_EMS_REPORT_SUBCATEGORY { get; set; }
         #endregion
 
+        DbSet<LOCKDOWN_MASTER> LOCKDOWN_MASTERS { get; set; }
+
         // brought over from IdentityDbContext
         int SaveChanges();
         Task<int> SaveChangesAsync();

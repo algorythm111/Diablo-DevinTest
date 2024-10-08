@@ -24,8 +24,8 @@ namespace EM.Entities.Extensions
             }
 
             string propName = me.Member.Name.FormatCamelCase();
-            bool sortBy = propName == sortDTO?.SortColumn;
-            return sortDTO?.SortDescending ?? false ?
+            bool sortBy = propName == sortDTO.SortColumn;
+            return sortDTO.SortDescending?
                 query.ThenByDescending(x => sortBy ? selector.Invoke(x) : default) :
                 query.ThenBy(x => sortBy ? selector.Invoke(x) : default);
         }
@@ -47,8 +47,8 @@ namespace EM.Entities.Extensions
             string propName = me.Member.Name.FormatCamelCase();
             // TODO simplify to:
             //return query.Sort(propName, valueSelector, sortDTO);
-            bool sortBy = propName == sortDTO?.SortColumn;
-            return sortDTO?.SortDescending ?? false ?
+            bool sortBy = propName == sortDTO.SortColumn;
+            return sortDTO.SortDescending?
                 query.ThenByDescending(x => sortBy ? valueSelector.Invoke(x) : default) :
                 query.ThenBy(x => sortBy ? valueSelector.Invoke(x) : default);
         }

@@ -26,11 +26,13 @@ namespace EM.BusinessLogic.Services.Logi
 
         private readonly ILogiApiGroupService _logiGroupService;
         private readonly ILogiGroupRepository _logiGroupRepo;
+        private readonly ILogiReportService _logiReportService;
 
-        public LogiGroupService(ILogiApiGroupService groupService, ILogiGroupRepository logiGroupRepo)
+        public LogiGroupService(ILogiApiGroupService groupService, ILogiGroupRepository logiGroupRepo, ILogiReportService logiReportService)
         {
             this._logiGroupService = groupService;
             _logiGroupRepo = logiGroupRepo;
+            _logiReportService = logiReportService;
         }
 
         public async Task<LogiAPIResponseDTO<LogiGroupDataPostDTO>> CreatGroup(LogiGroupDataPostDTO data)
@@ -92,6 +94,24 @@ namespace EM.BusinessLogic.Services.Logi
         {
             return await this._logiGroupService.RemoveMemberFromGroups(id, groupDetails);
         }
+        /// <summary>
+        /// Gets the groups that the account/group is a member of.
+        /// </summary>
+        /// <param name="memberOfOptionsDto"></param>
+        /// <returns>LogiMemberOfDataDto</returns>
+        public async Task<LogiAPIResponseDTO<List<LogiMemberOfDataDto>>> GetMemberOf(LogiMemberOfOptionsDto memberOfOptions)
+        {
+            return await _logiGroupService.GetMemberOf(memberOfOptions);
+        }
+
+        /// <summary>
+        /// Assign Role Privileges to MVP Report
+        /// </summary>
+        /// <returns>bool</returns>
+        public async Task<LogiAPIResponseDTO<bool>> AssignReportRolePrivileges()
+        {
+            return await _logiReportService.AssignReportRolePrivileges();
+        }
 
         /// <summary>
         /// Delete group(s) from LOGI when role is deleted from EM
@@ -135,14 +155,17 @@ namespace EM.BusinessLogic.Services.Logi
         [Trace]
         private async Task<IList<LogiGroupDbOperation>> CreateLogiGroupAsync(IList<EmRoleResult> allActiveStandardRoles, IList<LogiGroupResult> allLogiGroups, IList<LogiGroupDbOperation> logiGroupToPersist)
         {
-            var alreadyCreatedLogiGroups = allLogiGroups.Select(s => s.RoleId).Distinct();
-            var logiGroupToCreateList = allActiveStandardRoles.Where(c => !alreadyCreatedLogiGroups.Contains(c.RoleId));
+            var alreadyCreatedLogiGroups = allLogiGroups.Select(s => s.RoleId);
+            // Currently it will handle Readonly, Read-Write. If in future we will add any Security Level we need to handle in below condition.
+            var logiGroupToCreateList = allActiveStandardRoles.Where(c => !alreadyCreatedLogiGroups.Contains(c.RoleId) || alreadyCreatedLogiGroups.Count(x=> x == c.RoleId) < 2);
             var allLogiGroupsFromDundas = await _logiGroupService.GetAllGroups(); // Get All logi groups
             foreach (var logiGroup in logiGroupToCreateList)
             {
                 //For each EM Role, we need to create two logi group (Read-Write, Readonly).
-                await CreateLogiGroupForReadWriteAccess(logiGroupToPersist, logiGroup, allLogiGroupsFromDundas);
-                await CreateLogiGroupForReadOnlyAccess(logiGroupToPersist, logiGroup, allLogiGroupsFromDundas);
+                if(!allLogiGroups.Any(x => x.RoleId == logiGroup.RoleId) || allLogiGroups.Any(x => x.RoleId == logiGroup.RoleId && x.SecurityLevel != (int)LegacySecurityLevel.ReadWrite))
+                    await CreateLogiGroupForReadWriteAccess(logiGroupToPersist, logiGroup, allLogiGroupsFromDundas);
+                if (!allLogiGroups.Any(x => x.RoleId == logiGroup.RoleId) || allLogiGroups.Any(x=> x.RoleId == logiGroup.RoleId && x.SecurityLevel != (int)LegacySecurityLevel.Read))
+                    await CreateLogiGroupForReadOnlyAccess(logiGroupToPersist, logiGroup, allLogiGroupsFromDundas);
             }
             return logiGroupToPersist;
         }

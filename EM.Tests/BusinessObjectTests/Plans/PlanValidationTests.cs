@@ -2,9 +2,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using EM.BusinessLogic.Awards.Enums;
-using EM.BusinessLogic.Features;
-using EM.BusinessLogic.Features.Enums;
-using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Plans;
 using EM.BusinessLogic.Plans.Enums;
@@ -30,7 +27,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
 
             // assert
             Assert.True(validation.IsValid);
-            Assert.Equal(0, validation.Errors.Count);
+            Assert.Empty(validation.Errors);
         }
 
         [Fact]
@@ -73,13 +70,14 @@ namespace EM.Tests.BusinessObjectTests.Plans
 
             IPlanValidationRepository planValidationRepository = Substitute.For<IPlanValidationRepository>();
             planValidationRepository.ValidateEnablePiuFlag(Arg.Any<int>(), plan.EnablePiu).Returns(true);
+            planValidationRepository.ValidateTermTypeIds(Arg.Any<int>(), Arg.Any<int[]>()).Returns(true);
 
             // test
             var validation = plan.Validate(planValidationRepository);
 
             // assert
             Assert.False(validation.IsValid);
-            Assert.Equal(1, validation.Errors.Count);
+            Assert.Single(validation.Errors);
             Assert.Contains(validation.Errors, x => x.ErrorMessage == "Distribution method under the Profit Interest tab can not be blank");
         }
 
@@ -93,13 +91,14 @@ namespace EM.Tests.BusinessObjectTests.Plans
 
             IPlanValidationRepository planValidationRepository = Substitute.For<IPlanValidationRepository>();
             planValidationRepository.ValidatePiuDistributionMethod(plan).Returns(true);
+            planValidationRepository.ValidateTermTypeIds(Arg.Any<int>(), Arg.Any<int[]>()).Returns(true);
 
             // test
             var validation = plan.Validate(planValidationRepository);
 
             // assert
             Assert.False(validation.IsValid);
-            Assert.Equal(1, validation.Errors.Count);
+            Assert.Single(validation.Errors);
             Assert.Contains(validation.Errors, x => x.ErrorMessage == "Please delete PIU’s associated with this plan before unchecking the Enable PIU flag.");
         }
 
