@@ -18,7 +18,7 @@
         let promise = reportSvc.getInfoForLogiReport(ctrl.logiReportId);
         promise.then(function (response) {
             reportSvc.isInitialized.initialized = true;
-            ctrl.reportName = response.name;
+            ctrl.reportName = ctrl.reportService.isNullOrEmptyOrUndefined(response.name) ? ctrl.logiReportId : response.name;
             if (!ctrl.reportService.isNullOrEmptyOrUndefined(ctrl.logiReportId) && !ctrl.reportService.isNullOrEmptyOrUndefined(response.logiBaseUrl) &&
                 !ctrl.reportService.isNullOrEmptyOrUndefined($sessionStorage[LogiLogonSession].toString())) {
                 ctrl.listenLogiReport(ctrl.logiReportId, response.logiBaseUrl);
