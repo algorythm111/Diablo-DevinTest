@@ -78,6 +78,7 @@
     public enableDocumentManagement = false;
     public setFMVWithDBJob = false;
     public enableRetirementEligibilityRule = false;
+    public enabledHybridModel = false;
     public maskingRestrictions = [];
 
     private userSession = {} as UserSession;
@@ -178,6 +179,7 @@
         this.enableDocumentManagement = false;
         this.setFMVWithDBJob = false;
         this.enableRetirementEligibilityRule = false;
+        this.enabledHybridModel = false;
         this.maskingRestrictions = [];
     }
 
@@ -282,6 +284,7 @@
                 this.setFMVWithDBJob = result.setFMVWithDBJob;
                 this.enableRetirementEligibilityRule = result.enableRetirementEligibilityRule;
                 this.maskingRestrictions = result.maskingRestrictions;
+                this.enabledHybridModel = result.enabledHybridModel;
 
                 this.saveToCache();
                 this.initializing = false;
@@ -362,6 +365,7 @@
         this.enableDocumentManagement = this.storage["enableDocumentManagement"];
         this.setFMVWithDBJob = this.storage["setFMVWithDBJob"];
         this.enableRetirementEligibilityRule = this.storage["enableRetirementEligibilityRule"];
+        this.enabledHybridModel = this.storage["enabledHybridModel"];
     }
 
     public saveToCache() {
@@ -436,6 +440,7 @@
         this.storage["setFMVWithDBJob"] = this.setFMVWithDBJob;
         this.storage["enableRetirementEligibilityRule"] = this.enableRetirementEligibilityRule;
         this.storage["maskingRestrictions"] = this.maskingRestrictions;
+        this.storage["enabledHybridModel"] = this.enabledHybridModel;
     }
 
     public getUserSession() {

@@ -4,8 +4,8 @@
 
     angular.module("settings.util").controller("settingsNewPerformanceCycleController", ctrlFn);
 
-    ctrlFn.$inject = ["$scope", "perfcyclesSvc", "uiGridConstants", "$state", "uiAlertsService", "validationService"];
-    function ctrlFn($scope, perfcyclesSvc, uiGridConstants, $state, uiAlertsService, validationService) {
+    ctrlFn.$inject = ["$scope", "perfcyclesSvc", "uiGridConstants", "$state", "uiAlertsService", "validationService", "$localStorage"];
+    function ctrlFn($scope, perfcyclesSvc, uiGridConstants, $state, uiAlertsService, validationService, $localStorage) {
 
         uiAlertsService.clearAlerts();
 
@@ -382,6 +382,10 @@
             else {
                 vm.performanceCycleSegment.percentSharesGranted = 0;
             }
+        }
+
+        vm.enabledHybridModelFeature = function () {
+            return $localStorage.userProfileLocal.enabledHybridModel;
         }
 
         //validation

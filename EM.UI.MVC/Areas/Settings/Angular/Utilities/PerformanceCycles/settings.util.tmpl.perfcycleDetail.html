@@ -48,7 +48,7 @@
                         </div>
                         <div class="row">
                             <!-- Performance Cycle Apply to Hybrid Model -->
-                            <div class="col-sm-4">
+                            <div class="col-sm-4" ng-if="ctrl.enabledHybridModelFeature()">
                                 <div class="checkbox checkbox-primary">
                                     <input type="checkbox" id="applyToHybridModel"
                                            class="form-control" ng-model="ctrl.perfcycle.applyToHybridModel" ng-disabled="ctrl.perfcycle.isAssignedToGrant" element-modifier="inputValModifier" />

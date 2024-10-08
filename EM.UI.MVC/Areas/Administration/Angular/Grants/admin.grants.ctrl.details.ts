@@ -27,6 +27,10 @@
             private readonly grantGateway,
             private readonly $localStorage: LocalStorageService,
         ) {
+            if (!$localStorage.userProfileLocal.enabledHybridModel) {
+                grantService.awardOptions.performanceAwardTypes = ["Multiplier", "Banking"];
+            }
+
             // validation
             this.$scope.$watch('newGrantDetailsForm.$valid', (value) => {
 

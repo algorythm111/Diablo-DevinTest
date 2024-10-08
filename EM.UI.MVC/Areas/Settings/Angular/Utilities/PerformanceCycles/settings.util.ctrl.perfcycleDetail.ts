@@ -4,8 +4,8 @@
 
     angular.module("settings.util").controller("settingsPerfcycleDetailController", ctrlFn);
 
-    ctrlFn.$inject = ["$scope", "perfcyclesSvc", "$state", "$stateParams", "utilitiesMainSvc", "gatewaySvc", "uiAlertsService", "$confirm", "validationService"];
-    function ctrlFn($scope, perfcyclesSvc, $state, $stateParams, utilitiesMainSvc, gatewaySvc, uiAlertsService, $confirm, validationService) {
+    ctrlFn.$inject = ["$scope", "perfcyclesSvc", "$state", "$stateParams", "utilitiesMainSvc", "gatewaySvc", "uiAlertsService", "$confirm", "validationService", "$localStorage"];
+    function ctrlFn($scope, perfcyclesSvc, $state, $stateParams, utilitiesMainSvc, gatewaySvc, uiAlertsService, $confirm, validationService, $localStorage) {
 
         uiAlertsService.clearAlerts();
 
@@ -171,6 +171,9 @@
                 cycles[i].performanceTreatmentType = cycles[0].performanceTreatmentType;
             }
 
+        }
+        vm.enabledHybridModelFeature = function () {
+            return $localStorage.userProfileLocal.enabledHybridModel;
         }
         function checkForMinAndMaxFactors(segments) {
 

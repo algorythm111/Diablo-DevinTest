@@ -92,7 +92,7 @@
                                 </div>
 
                                 <!-- Performance Cycle Apply to Hybrid Model -->
-                                <div class="col-sm-4">
+                                <div class="col-sm-4" ng-if="ctrl.enabledHybridModelFeature()">
                                     <div class="checkbox checkbox-primary">
                                         <input type="checkbox" id="applyToHybridModel"
                                                class="form-control" ng-model="ctrl.applyToHybridModel" ng-change="ctrl.resetCycles()" element-modifier="inputValModifier" />
