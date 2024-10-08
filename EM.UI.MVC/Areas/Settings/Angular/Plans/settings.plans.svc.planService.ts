@@ -7,8 +7,8 @@
     const grantTypes = { A: "After", B: "Before" };
 
     export class PlanService {
-        private grantNumberIncrMax = 0xFFFFFFFF; // 32-bit integer max
-        public planLevelNextGrantNumberMax = this.grantNumberIncrMax;
+        private static readonly grantNumberIncrMax = 0xFFFFFFFF; // 32-bit integer max
+        public planLevelNextGrantNumberMax = PlanService.grantNumberIncrMax;
 
         // we track which plan ID we are on
         planId = 0;
@@ -58,8 +58,10 @@
             roundingForm: true,
             transactionsForm: true,
             accountingForm: true,
+            termForm: true,
             profitInterestForm: true,
             rightsForm: true,
+            deuForm: true,
 
             isValid: () => {
                 return this.validationContext.profileForm
@@ -68,6 +70,8 @@
                     && this.validationContext.transactionsForm
                     && this.validationContext.accountingForm
                     && (this.validationContext.profitInterestForm || !this.planDetail.enablePiu)
+                    && this.validationContext.termForm
+                    && this.validationContext.deuForm
                     && this.validationContext.rightsForm;
             }
         }
@@ -235,7 +239,7 @@
         convertProposedPlan(plan: IStockIncentivePlan): ng.IPromise<ISaveResult> {
             this.loadDefaults();
             this.planRoundingRules.forEach((planRoundingRule) => {
-                let roundingParams = planRoundingRule.displayName.split(' ');
+                const roundingParams = planRoundingRule.displayName.split(' ');
                 let roundingTreatment = roundingParams[3];
                 if (planRoundingRule.displayName.indexOf('Pay Out') > -1) roundingTreatment = 'Pay Out';
                 else if (planRoundingRule.displayName.indexOf('Place in Taxes') > -1) roundingTreatment = 'Place in Taxes';
@@ -369,7 +373,7 @@
                     }
                 });
 
-                let planFMVDefinitions: IFairMarketValueDefinition[] = [
+                const planFMVDefinitions: IFairMarketValueDefinition[] = [
                     { fairMarketValueType: { valueType: 'Grant Price', fairMarketValueCategory: FmvCategory.Options }, basis: FmvBasis.Average, priceDay: PriceDay.PriorDay, exchangeClosedRule: ExchangeCloseRule.FirstBusinessDayPrior },
                     { fairMarketValueType: { valueType: 'Payment Shares for Withhold to Cover and Stock Swap', fairMarketValueCategory: FmvCategory.Options }, basis: FmvBasis.Average, priceDay: PriceDay.PriorDay, exchangeClosedRule: ExchangeCloseRule.FirstBusinessDayPrior },
                     { fairMarketValueType: { valueType: 'SAR Appreciation', fairMarketValueCategory: FmvCategory.Options }, basis: FmvBasis.Average, priceDay: PriceDay.PriorDay, exchangeClosedRule: ExchangeCloseRule.FirstBusinessDayPrior },
@@ -386,7 +390,7 @@
 
                 this.planFMVDefinitions = planFMVDefinitions;
 
-                let planRoundingRules: IRoundingRuleDefinition[] = [
+                const planRoundingRules: IRoundingRuleDefinition[] = [
                     { roundingPurpose: 'Vesting', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.ShareCalculation, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '' },
                     { roundingPurpose: 'Performance - Cancelled Shares', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.ShareCalculation, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '' },
                     { roundingPurpose: 'Performance - Incremental Shares', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.ShareCalculation, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '' },
@@ -413,7 +417,7 @@
                     { awardType: 'CPSU', dividendEquivalentType: 'N/A', dividendEquivalentVestingMethod: 'Entire Schedule' }
                 ];
 
-                let planTaxPaymentConfigs: ITaxPaymentConfiguration[] = [
+                const planTaxPaymentConfigs: ITaxPaymentConfiguration[] = [
                     { awardType: 'RSA', taxEvent: TaxEventType.RSAPSSRSP83bElection, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: '', defaultTaxPaymentMethodDuringBlackout: '', participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.Unused },
                     { awardType: 'PSS', taxEvent: TaxEventType.RSAPSSRSP83bElection, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: '', defaultTaxPaymentMethodDuringBlackout: '', participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.Unused },
                     { awardType: 'CPSU', taxEvent: TaxEventType.CPSUNormalVestingWithPayout, openElectionDaysBeforeTaxEvent: 1, closeElectionDaysBeforeTaxEvent: 1, defaultTaxPaymentMethod: '', defaultTaxPaymentMethodDuringBlackout: '', participantTaxPaymentElectionPermitted: false, piuVestingType: PiuVestingType.Unused },
@@ -475,7 +479,7 @@
             promise.then((result) => {
                 this.planDetail = result;
                 this.isProposed = result.isProposed;
-                this.planLevelNextGrantNumberMax = Math.min((result.planLevelNextGrantNumber || 0) + this.grantNumberIncrMax, Number.MAX_SAFE_INTEGER);
+                this.planLevelNextGrantNumberMax = Math.min((result.planLevelNextGrantNumber || 0) + PlanService.grantNumberIncrMax, Number.MAX_SAFE_INTEGER);
                 this.planDetail.effectiveDate = new Date(result.effectiveDate);
                 if (!this.planDetail.releaseTerm) {
                     this.planDetail.releaseTerm = {} as IReleaseTerm;
@@ -564,7 +568,7 @@
 
                 // Ensure there are PIU-related FMV configs in this list
                 for (let defaultFmvConfig of this.getDefaultPiuFmvDefinitions()) {
-                    let found = _.filter(result.data, fc =>
+                    const found = _.filter(result.data, fc =>
                         fc.fairMarketValueType.valueType === defaultFmvConfig.fairMarketValueType.valueType);
 
                     if (found.length === 0) {
@@ -581,7 +585,7 @@
             return promise.then((result) => {
 
                 // Ensure a PIU Stock Distribution Rounding Rule exists
-                let found = _.filter(result.data, rule => rule.roundingPurpose === 'PIU Stock Distribution');
+                const found = _.filter(result.data, rule => rule.roundingPurpose === 'PIU Stock Distribution');
 
                 if (found.length === 0) {
                     result.data.push({
@@ -603,7 +607,7 @@
 
                 // Ensure there are PIU-related tax configs in this list
                 for (let defaultTaxConfig of this.getDefaultPiuTaxConfigurations()) {
-                    let found = _.filter(result.data, tc =>
+                    const found = _.filter(result.data, tc =>
                         tc.awardType === defaultTaxConfig.awardType &&
                         tc.taxEvent === defaultTaxConfig.taxEvent &&
                         tc.piuVestingType === defaultTaxConfig.piuVestingType);
@@ -673,9 +677,9 @@
         private initializeCompanyRules() {
             const promise = this.getCompanyPlans();
             promise.then((result: any[]) => {
-                let res = [];
+                const res = [];
                 for (let rule of result) {
-                    let grantDetail = ((!rule.grantDateSelectionType) ? '' : grantTypes[rule.grantDateSelectionType]) + ' ' + ((!rule.grantDate) ? '' : rule?.grantDate);
+                    const grantDetail = ((!rule.grantDateSelectionType) ? '' : grantTypes[rule.grantDateSelectionType]) + ' ' + ((!rule.grantDate) ? '' : rule?.grantDate);
                     res.push({
                         ruleUID: rule.ruleUID,
                         ruleId: rule.ruleId,
@@ -701,27 +705,27 @@
             const promise = this.getPlanRules();
             this.planRules = [];
             promise.then((result: any[]) => {
-                let res = [];
+                const res = [];
                 result.forEach((rule, index) => {
-                    let grantDetail = ((!rule.companyRuleDTO?.grantDateSelectionType) ? '' : grantTypes[rule.companyRuleDTO?.grantDateSelectionType]) + ' ' + ((!rule.companyRuleDTO?.grantDate) ? '' : rule.companyRuleDTO?.grantDate);
+                    const grantDetail = ((!rule.companyRuleDTO?.grantDateSelectionType) ? '' : grantTypes[rule.companyRuleDTO?.grantDateSelectionType]) + ' ' + ((!rule.companyRuleDTO?.grantDate) ? '' : rule.companyRuleDTO?.grantDate);
                     let apiresponse = 0;
-                    let attributes = rule.companyRuleDTO?.participantAttributes;
+                    const attributes = rule.companyRuleDTO?.participantAttributes;
                     if (attributes?.length > 0) {
                         attributes?.forEach(
                             (each) => {
-                                let paDropdownValues = this.getSelectedCategoryValues(each.participantAttributeId);
+                                const paDropdownValues = this.getSelectedCategoryValues(each.participantAttributeId);
                                 paDropdownValues.then(result1 => {
                                     apiresponse++;
-                                    let allDropdownValuesFromAPI = [];
-                                    let unavailableSelectedValues = [];
-                                    let selectedValuesfromAPI = [];
+                                    const allDropdownValuesFromAPI = [];
+                                    const unavailableSelectedValues = [];
+                                    const selectedValuesfromAPI = [];
                                     result1.forEach(each => {
                                         allDropdownValuesFromAPI.push({
                                             equityHolderAttributeValue: each.equityHolderAttributeValue,
                                             disabled: false
                                         })
                                     });
-                                    let unavailableValues = each.participantAttributeValues.filter(selectedValue =>
+                                    const unavailableValues = each.participantAttributeValues.filter(selectedValue =>
                                         !allDropdownValuesFromAPI.some(val =>
                                             val.equityHolderAttributeValue === selectedValue));
                                     unavailableValues.forEach(eachDelVal => {
@@ -732,7 +736,7 @@
                                     });
                                     each.participantAttributeDropdownValues = [...allDropdownValuesFromAPI, ...unavailableSelectedValues];
                                     each.participantAttributeValues.filter(selectedValue => {
-                                        let valueAvailable = allDropdownValuesFromAPI.find(val => val.equityHolderAttributeValue === selectedValue);
+                                        const valueAvailable = allDropdownValuesFromAPI.find(val => val.equityHolderAttributeValue === selectedValue);
                                         if (valueAvailable) {
                                             selectedValuesfromAPI.push({
                                                 equityHolderAttributeValue: valueAvailable.equityHolderAttributeValue,
@@ -912,7 +916,7 @@
             }
         }
 
-        private generateTermConfig(awardType) {
+        private generateTermConfig(awardType: string) {
             return {
                 awardType: awardType,
                 terminationConfigurations: this.terminationTypes.map(x => ({
@@ -925,7 +929,7 @@
             } as IAwardTerminationConfiguration;
         }
 
-        private generateGrantNamingRule(awardType) {
+        private generateGrantNamingRule(awardType: string) {
             const rule = {
                 awardType: awardType,
                 nextNumber: null,
@@ -957,14 +961,13 @@
         }
 
         public getSelectedCategoryValues(categoryid) {
-            let getSelectedCategorValuesPromise = this.planGatewaySvc.getSelectedCategoryValues(categoryid);
+            const getSelectedCategorValuesPromise = this.planGatewaySvc.getSelectedCategoryValues(categoryid);
             return getSelectedCategorValuesPromise;
         }
 
     }
 
-    (function () {
-        angular.module('settings.plans')
-            .service('planSvc', PlanService);
+    (() => {
+        angular.module('settings.plans').service('planSvc', PlanService);
     })();
 }

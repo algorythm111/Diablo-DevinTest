@@ -23,10 +23,12 @@ using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Description;
+using EM.BusinessLogic.Accounting.LockDowns;
 using EM.DTO.Accounting.LockDowns;
 
 namespace EM.Services.Controllers
@@ -2220,6 +2222,73 @@ namespace EM.Services.Controllers
             var dtos = Mapper.Map<List<LockDownDto>>(boList);
             var response = Request.CreateResponseMessage(dtos);
             return response;
+        }
+
+        [HttpGet]
+        [Route("LockDown")]
+        [ResponseType(typeof(MetaData<List<LockDownDto>>))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetLockDownList()
+        {
+            var boList = _accountingRepository.GetLockDownList(SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<LockDownDto>>(boList);
+            var response = Request.CreateResponseMessage(dtos.OrderBy(x => x.Id));
+            return response;
+        }
+
+        [HttpPost]
+        [Route("LockDown")]
+        [ResponseType(typeof(int))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage CreateLockDown(LockDownDto lockdownDto)
+        {
+            LockDown lockDown;
+            try
+            {
+                lockDown = Mapper.Map<LockDown>(lockdownDto);
+            }
+            catch (Exception ex)
+            {
+                log.Error(ex, "Unable to map to LockDown from dto");
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Unexpected error while trying to save LockDown.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+
+            lockDown.CompanyId = SessionVars.CompanyID;
+            lockDown.CreatedBy = SessionVars.LoginID;
+
+            var result = lockDown.Save(_accountingRepository);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+
+            return Request.CreateResponse(HttpStatusCode.OK, result);
+        }
+
+        [HttpDelete]
+        [Route("LockDown/{lockdownId}")]
+        [ResponseType(typeof(int))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage DeleteLockDown(int lockdownId)
+        {
+            ISaveResult result = new SaveResult();
+            try
+            {
+                result = _accountingRepository.DeleteLockDown(lockdownId);
+            }
+            catch (Exception ex)
+            {
+                log.Error(ex, "Unable to delete LockDown");
+                result.Errors.Add("Unable to delete LockDown");
+            }
+
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            return Request.CreateResponse(HttpStatusCode.OK, result);
         }
 
         #endregion

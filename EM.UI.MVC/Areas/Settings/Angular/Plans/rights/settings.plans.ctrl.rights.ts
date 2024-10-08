@@ -1,48 +1,51 @@
-namespace settings.plans {
+(() => {
 
-  class SettingsPlansRightsController implements ng.IController {
-
-    public static $inject: string[] = [
-      "planSvc",
-      "$scope",
-      "validationService"
-    ];
-
-    public readonly yesNoOptions = [
-      { value: true, label: 'Yes' },
-      { value: false, label: 'No' }
-    ];
-
-    get showAccelerationPercent() {
-      return this.planService.planDetail.vestingAccelerates;
+    interface IScope extends ng.IScope {
+        rightsForm: ng.IFormController;
     }
 
-    constructor(public planService,
-                private $scope: ng.IScope,
-                private validationService: ValidationService) {
-      planService.validationContext.activeForm = 'Rights';
+    class SettingsPlansRightsController implements ng.IController {
 
-      $scope.$watch('rightsForm.$valid', function (value) {
-        if (!angular.isUndefined(value)) {
-          planService.validationContext.rightsForm = value;
+        public readonly yesNoOptions = [
+            { value: true, label: 'Yes' },
+            { value: false, label: 'No' }
+        ];
 
-          //Force the field validation
-          if (planService.validationContext.persistTabErrors) {
-            validationService.setFormDirty(($scope as any).rightsForm);
-          }
+        static readonly $inject = [
+            "planSvc",
+            "$scope",
+            "validationService",
+        ];
+
+        constructor(
+            public readonly planService: settings.plans.PlanService, // planService is referenced in html template 
+            private readonly $scope: IScope,
+            private readonly validationService: ValidationService,
+        ) {
+            this.planService.validationContext.activeForm = 'Rights';
+
+            this.$scope.$watch('rightsForm.$valid', (value) => {
+                if (!angular.isUndefined(value)) {
+                    this.planService.validationContext.rightsForm = !!value;
+
+                    //Force the field validation
+                    if (this.planService.validationContext.persistTabErrors) {
+                        this.validationService.setFormDirty($scope.rightsForm);
+                    }
+                }
+            });
+
+            $scope.$on("manualValidation", (event, data) => {
+                this.validationService.setFormDirty($scope.rightsForm);
+            });
         }
-      });
 
-      $scope.$on("manualValidation", function(event, data) {
-        validationService.setFormDirty(($scope as any).rightsForm);
-      });
+        get showAccelerationPercent() {
+            return this.planService.planDetail.vestingAccelerates;
+        }
     }
-  }
 
-
-  (function () {
     angular.module("settings.plans")
-      .controller("settingsPlansRightsController", SettingsPlansRightsController);
-  })();
+        .controller("settingsPlansRightsController", SettingsPlansRightsController);
+})();
 
-}

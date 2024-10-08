@@ -1,65 +1,66 @@
-﻿(function() {
-    angular.module("settings.plans")
-        .controller("settingsPlansAccountingController", ctrlFn);
+﻿(() => {
 
-    //Injection notation needed for proper minification
-    ctrlFn.$inject = ["planSvc", "$scope", "validationService"];
-    function ctrlFn(planSvc, $scope, validationService) {
-        var me = this;
-        me.valSvc = validationService;
-        me.planService = planSvc;
-        me.planService.validationContext.activeForm = 'Accounting';
+    interface IScope extends ng.IScope {
+        accountingForm: ng.IFormController,
+    }
 
-        var pathArray = window.location.pathname.split('/');
-        var planId = pathArray.pop();
+    class SettingsPlansAccountingController {
 
-        //#region ng-options arrays
-
-        this.expenseAllocationOptions = ["Straight-Line", "Graded"];
-        this.grantLifeModelOptions = ["Single Life", "Multiple Life"];
-        this.pricingModelOptions = ["Black Scholes Model","FASB Minimum Value Model"];
-        this.straightLineExpensingMethodOptions = [
-            "Greater Of Pure Or ModifiedSL", 
-            "ISO/NQ Split Awards Use ModifiedSL", 
+        expenseAllocationOptions = ["Straight-Line", "Graded"];
+        grantLifeModelOptions = ["Single Life", "Multiple Life"];
+        pricingModelOptions = ["Black Scholes Model", "FASB Minimum Value Model"];
+        straightLineExpensingMethodOptions = [
+            "Greater Of Pure Or ModifiedSL",
+            "ISO/NQ Split Awards Use ModifiedSL",
             "All Awards Use Modified Straight Line"
         ];
 
-        //#endregion
+        // Injection notation needed for proper minification
+        static readonly $inject = [
+            "planSvc",
+            "$scope",
+            "validationService",
+        ];
 
-        if (planId === "Detail") {
-            planSvc.loadDefaults();
-        } else if (me.planService.planId !== planId) {
-            planSvc.initializeData(planId);
-        }
+        constructor(
+            private readonly planService: settings.plans.PlanService,
+            private readonly $scope: IScope,
+            private readonly valSvc: ValidationService,
+        ) {
 
-        // validation
-        $scope.$watch('accountingForm.$valid', function(value) {
-            if (!angular.isUndefined(value)) {
-                me.planService.validationContext.accountingForm = value;
+            this.planService.validationContext.activeForm = 'Accounting';
 
-                //Force the field validation
-                if (me.planService.validationContext.persistTabErrors) {
-                    me.valSvc.setFormDirty($scope.accountingForm);
-                }
-            }
-        });
+            // validation
+            this.$scope.$watch('accountingForm.$valid', (value) => {
+                if (!angular.isUndefined(value) && this.planService.isInitialized.initialized) {
+                    this.planService.validationContext.accountingForm = !!value;
 
-        $scope.$on("manualValidation", function(event, data) {
-            me.valSvc.setFormDirty($scope.accountingForm);
-        });
-
-        $scope.$watch(function() {
-            return me.planService.planDetail.calculateVolatilityDynamically;
-        },
-            function(newVal, oldVal) {
-                if (newVal !== oldVal) {
-                    if (!newVal) {
-                        me.planService.planDetail.volatilityLookbackYears = null;
-                    } else {
-                        me.valSvc.setFormDirty($scope.accountingForm.dynamicVolatilityLookbackYears);
+                    //Force the field validation
+                    if (this.planService.validationContext.persistTabErrors) {
+                        this.valSvc.setFormDirty(this.$scope.accountingForm);
                     }
                 }
             });
 
+            this.$scope.$on("manualValidation", (event, data) => {
+                this.valSvc.setFormDirty(this.$scope.accountingForm);
+            });
+
+            this.$scope.$watch(
+                () => this.planService.planDetail.calculateVolatilityDynamically,
+                (newVal, oldVal) => {
+                    if (newVal !== oldVal) {
+                        if (!newVal) {
+                            this.planService.planDetail.volatilityLookbackYears = null;
+                        } else {
+                            this.valSvc.setFormDirty(this.$scope.accountingForm.dynamicVolatilityLookbackYears);
+                        }
+                    }
+                });
+        }
     }
+
+    angular.module("settings.plans")
+        .controller("settingsPlansAccountingController", SettingsPlansAccountingController);
+
 })();

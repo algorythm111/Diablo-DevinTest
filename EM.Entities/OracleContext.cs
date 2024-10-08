@@ -950,6 +950,10 @@ namespace EM.Entities
         public DbSet<BS__EMS_RULE_EQUITYHOLDER_ATTRIBUTE_MAPPING> BS__EMS_RULE_EQUITYHOLDER_ATTRIBUTE_MAPPING { get; set; }
 
         #endregion
+
+
+        public DbSet<LOCKDOWN_MASTER> LOCKDOWN_MASTERS { get; set; }
+
         /// <summary>
         /// All entity wiring happens here. Convention will be to create a separate configuration file that contains the entity
         /// mappings in the appropriate project subfolder, then add that configuration here. This will keep the size down.
@@ -1773,6 +1777,8 @@ namespace EM.Entities
             #endregion
 
             modelBuilder.Conventions.Add(new FunctionConvention(typeof(OracleFunctions)));
+
+            modelBuilder.Configurations.Add(new LOCKDOWN_MASTER_Configuration());
         }
 
         [Transaction]
