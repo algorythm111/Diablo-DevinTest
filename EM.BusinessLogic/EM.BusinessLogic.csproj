@@ -332,6 +332,7 @@
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRatePricingDetails.cs" />
     <Compile Include="Awards\CurrencyInput.cs" />
     <Compile Include="Awards\Validation\GrantPriceInputValidator.cs" />
+    <Compile Include="Awards\Validation\PlanProvisionOverrideValidator.cs" />
     <Compile Include="Companies\Validation\CompanyRuleValidator.cs" />
     <Compile Include="CustomImport\DemographicMappingField.cs" />
     <Compile Include="CustomImport\MappingField.cs" />

@@ -1620,6 +1620,10 @@ namespace EM.Entities.Repositories
         [Trace]
         private void UpdatePlanProvisionAndTermination(BS__EMS_STOCK_OPTION_PLAN entity, StockIncentivePlan plan)
         {
+            var validTermTypeIds = context.BS__LOOKUP_VALUES
+                .Where(x => (x.COMPANYID == null || x.COMPANYID == plan.CompanyId) && x.LOOKUPCATEGORYID == (int)LookupCategory.TerminationReason)
+                .Select(x => x.LOOKUPID).ToList();
+
             var translator = new AwardEnumTranslator();
             var planTranslator = new PlanEnumTranslator();
 
@@ -1657,7 +1661,7 @@ namespace EM.Entities.Repositories
                 provisionEntity.EXPIRATIONMONTHS = provItem.ExpirationMonths;
                 provisionEntity.EXPIRATIONYEARS = provItem.ExpirationYears;
 
-                foreach (var tc in termItem.TerminationConfigurations)
+                foreach (var tc in termItem.TerminationConfigurations.Where(x => validTermTypeIds.Contains(x.TerminationTypeId)))
                 {
                     SetPlanTerminationAction(entity, tc, optionCode);
 
