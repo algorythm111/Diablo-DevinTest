@@ -38,6 +38,7 @@ namespace EM.BusinessLogic.Interfaces.Logi
         /// <summary>
         /// Assign Role Privileges to MVP Report
         /// </summary>
+        /// <param name="userId"></param>
         /// <returns>bool</returns>
         Task<LogiAPIResponseDTO<bool>> AssignReportRolePrivileges(decimal userId);
     }

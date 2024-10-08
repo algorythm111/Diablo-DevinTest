@@ -107,7 +107,8 @@ namespace EM.BusinessLogic.Services.Logi
         /// <summary>
         /// Assign Role Privileges to MVP Report
         /// </summary>
-        /// <returns>bool</returns>
+        /// <param name="userId"></param>
+        /// <returns></returns>
         public async Task<LogiAPIResponseDTO<bool>> AssignReportRolePrivileges(decimal userId)
         {
             var isReportRoleSyncNeeded = _logiReportService.CheckSystemGeneratedReportRoleSyncToLogi();
