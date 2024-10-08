@@ -52,12 +52,10 @@ namespace EM.Entities.Reports.Logi.Configurations
             .IsUnicode(false);
 
             HasMany(e => e.LOGI_EMS_REPORT_COMPANY)
-                .WithRequired(e => e.LOGI_EMS_REPORT)
-                .WillCascadeOnDelete(true);
+                .WithRequired(e => e.LOGI_EMS_REPORT);
 
             HasMany(e => e.LOGI_EMS_REPORT_CAT_SUBCAT_MAP)
-                .WithRequired(e => e.LOGI_EMS_REPORT)
-                .WillCascadeOnDelete(true);
+                .WithRequired(e => e.LOGI_EMS_REPORT);
 
         }
     }
