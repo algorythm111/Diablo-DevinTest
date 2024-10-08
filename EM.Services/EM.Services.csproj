@@ -628,6 +628,7 @@
     <Compile Include="Controllers\CompanyPlanRuleController.cs" />
     <Compile Include="Controllers\TaxController.cs" />
     <Compile Include="Controllers\TransactionController.cs" />
+    <Compile Include="Controllers\CustomImportController.cs" />
     <Compile Include="Controllers\UserAccountController.cs" />
     <Compile Include="Controllers\UserManagementController.cs" />
     <Compile Include="Controllers\WorkflowController.cs" />

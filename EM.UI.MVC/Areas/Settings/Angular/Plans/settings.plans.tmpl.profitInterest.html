@@ -216,9 +216,9 @@
                             <div class="col-sm-1 top-buffer10"><label>PIU</label></div>
                             <div class="col-sm-3 top-buffer10" ng-bind="ctrl.getTaxEventDescription(taxPmtConfig)"></div>
                             <div class="col-sm-3 form-group">
-                                <select id="selPiuTax{{ctrl.getControlId(taxPmtConfig.taxEvent)}}"
+                                <select id="selPiuTax{{ctrl.getControlId(taxPmtConfig.taxEvent + taxPmtConfig.piuVestingType)}}"
                                         class="form-control input-sm"
-                                        name="selPiuTax{{ctrl.getControlId(taxPmtConfig.taxEvent)}}"
+                                        name="selPiuTax{{ctrl.getControlId(taxPmtConfig.taxEvent + taxPmtConfig.piuVestingType)}}"
                                         ng-model="taxPmtConfig.defaultTaxPaymentMethod"
                                         ng-options="tpm.value as tpm.description for tpm in ctrl.getTaxPayoutMethods(taxPmtConfig)"
                                         ng-disabled="!ctrl.enableControls">

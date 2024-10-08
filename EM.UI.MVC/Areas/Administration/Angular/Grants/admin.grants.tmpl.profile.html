@@ -761,7 +761,7 @@
                                     <div class="form form-group">
                                         <label class="control-label" for="termination-{{::terminationOverride.terminationTypeId}}">TERMINATION</label>
                                         <input type="text" class="form-control input-sm" name="termination-{{::terminationOverride.terminationTypeId}}" id="termination-{{::terminationOverride.terminationTypeId}}"
-                                               element-modifier="inputValModifier" required ng-model="terminationOverride.terminationReason" readonly />
+                                               element-modifier="inputValModifier" ng-model="terminationOverride.terminationReason" readonly />
                                     </div>
                                 </div>
 
@@ -777,7 +777,7 @@
 
                                 <!-- DAYS OR MONTHS -->
                                 <div class="col-sm-3">
-                                    <div class="form form-group" ng-if="terminationOverride.terminationAction !== 'Continue Vest' && terminationOverride.terminationTypeId <= 459">
+                                    <div class="form form-group" ng-if="terminationOverride.terminationAction !== 'Continue Vest'">
                                         <label class="control-label" for="terminationPeriod-{{::terminationOverride.terminationTypeId}}">DAYS OR MONTHS</label>
                                         <select class="form-control input-sm" id="terminationPeriod-{{::terminationOverride.terminationTypeId}}" name="terminationPeriod-{{::terminationOverride.terminationTypeId}}"
                                                 element-modifier="inputValModifier" required ng-model="terminationOverride.terminationExercisePeriod"
@@ -788,7 +788,7 @@
 
                                 <!-- UNITS -->
                                 <div class="col-sm-3">
-                                    <div class="form form-group" ng-if="terminationOverride.terminationAction !== 'Continue Vest' && terminationOverride.terminationTypeId <= 459">
+                                    <div class="form form-group" ng-if="terminationOverride.terminationAction !== 'Continue Vest'">
                                         <label class="control-label" for="terminationUnit-{{::terminationOverride.terminationTypeId}}">UNITS</label>
                                         <input type="number" class="form-control input-sm" id="terminationUnit-{{::terminationOverride.terminationTypeId}}" name="terminationUnit-{{::terminationOverride.terminationTypeId}}"
                                                element-modifier="inputValModifier" required ng-model="terminationOverride.terminationExercisePeriodUnits" />
@@ -807,7 +807,7 @@
                                             <div class="form form-group">
                                                 <label class="control-label" for="termination-{{::terminationOverride.terminationTypeId}}">TERMINATION</label>
                                                 <input type="text" class="form-control input-sm" name="termination-{{::terminationOverride.terminationTypeId}}" id="termination-{{::terminationOverride.terminationTypeId}}"
-                                                       element-modifier="inputValModifier" required ng-model="terminationOverride.terminationReason" readonly />
+                                                       element-modifier="inputValModifier" ng-model="terminationOverride.terminationReason" readonly />
                                             </div>
                                         </div>
 
@@ -1095,10 +1095,10 @@
                                            element-modifier="inputValModifier" />
 
                                     <input type="text" ng-if="grantAttribute.dataTypeId == ctrl.grantService.grantAttributeDataType.Text && !grantAttribute.listValue" input-id="grantAttributeValue" input-name="grantAttributeValue" uib-typeahead="group for group in ctrl.grantTypeAheadTextDataSource(ctrl.grantService.grantAttributes[$index].name) | filter:$viewValue | limitTo:10" class="form-control input-sm" ng-maxlength="ctrl.grantAttributeValueMaxLength"
-                                           ng-KeyPress="ctrl.limitTo($event)" ng-change="ctrl.setDirty(ctrl.grantService.grantAttributes[$index])" ng-model="ctrl.grantService.grantAttributes[$index].value" element-modifier="inputValModifier" />
-                
+                                           ng-KeyPress="ctrl.limitTo($event)" ng-change="ctrl.setDirty(ctrl.grantService.grantAttributes[$index])" ng-model="ctrl.grantService.grantAttributes[$index].value" element-modifier="inputValModifier" />                                   
+
                                     <select name="grantAttributeValue" ng-if="grantAttribute.dataTypeId != ctrl.grantService.grantAttributeDataType.Date && grantAttribute.listValue" ng-model="ctrl.grantService.grantAttributes[$index].value" class="form-control input-sm" element-modifier="inputValModifier"
-                                            ng-options="item.value as item.value for item in grantAttribute.listOfValues | orderBy: 'value'" id="grantAttributeValue" ng-change="ctrl.setDirty(ctrl.grantService.grantAttributes[$index])">
+                                            ng-options="item.value as item.value for item in grantAttribute.listOfValues" id="grantAttributeValue" ng-change="ctrl.setDirty(ctrl.grantService.grantAttributes[$index])">
                                         <option></option>
                                     </select>
                                 </div>

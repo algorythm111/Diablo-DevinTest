@@ -1,6 +1,4 @@
-﻿(function () {
-
-    'use strict';
+﻿(() => {
 
     angular.module('settings.plans').controller('settingsplansprorateContinueVestConfirmController', controllerFn);
 

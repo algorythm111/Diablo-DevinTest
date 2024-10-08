@@ -26,6 +26,7 @@ namespace EM.Entities.Awards
             EMS_TRANCHE_ACCELERATION = new HashSet<EMS_TRANCHE_ACCELERATION>();
             EMS_GRANT_DOCUMENT = new HashSet<EMS_GRANT_DOCUMENT>();
             EMS_OPTION_TERM_ACTION = new HashSet<EMS_OPTION_TERM_ACTION>();
+            EMS_OPTION_TERM_PROVISION = new HashSet<EMS_OPTION_TERM_PROVISION>();
             EMS_RS_AWARD_BANKING = new HashSet<EMS_RS_AWARD_BANKING>();
             EMS_OPTION_DTA_BALANCE = new HashSet<EMS_OPTION_DTA_BALANCE>();
         }
@@ -277,6 +278,8 @@ namespace EM.Entities.Awards
         public virtual ICollection<EMS_GRANT_DOCUMENT> EMS_GRANT_DOCUMENT { get; set; }
 
         public virtual ICollection<EMS_OPTION_TERM_ACTION> EMS_OPTION_TERM_ACTION { get; set; }
+
+        public virtual ICollection<EMS_OPTION_TERM_PROVISION> EMS_OPTION_TERM_PROVISION { get; set; }
 
         public virtual ICollection<EMS_RS_AWARD_BANKING> EMS_RS_AWARD_BANKING { get; set; }
 

@@ -297,6 +297,7 @@
     <Compile Include="Accounting\Configurations\BS__EMS_VESTING_TEMPLATE_Configurations.cs" />
     <Compile Include="Accounting\Configurations\BS__EMS_VESTING_TMPLT_SEGMENT_Configurations.cs" />
     <Compile Include="Accounting\Configurations\BS__EMS_VOLATILITY_Configuration.cs" />
+    <Compile Include="Accounting\Configurations\LOCKDOWN_MASTER_Configuration.cs" />
     <Compile Include="Accounting\Configurations\EMS_CE_PERFORMANCE_configuration.cs" />
     <Compile Include="Accounting\Configurations\EMS_FISCAL_PERIOD_Configuration.cs" />
     <Compile Include="Accounting\Configurations\EMS_OPTIONS_EXPECTED_LIFE.configuration.cs" />
@@ -331,6 +332,7 @@
     <Compile Include="Accounting\EMS_RECHARGE_EXER_MARKET_VAL.cs" />
     <Compile Include="Accounting\EMS_RECHARGE_ENTITY.cs" />
     <Compile Include="Accounting\EMS_VOLATILITY_RATE.cs" />
+    <Compile Include="Accounting\LOCKDOWN_MASTER.cs" />
     <Compile Include="Analytics\Configurations\EMS_CARVE_OUT_ALLOCATION_Configuration.cs" />
     <Compile Include="Analytics\Configurations\EMS_CARVE_OUT_Configuration.cs" />
     <Compile Include="Analytics\Configurations\EMS_CARVE_OUT_VALUE_DETAIL_Configuration.cs" />
@@ -412,6 +414,7 @@
     <Compile Include="Awards\EMS_RS_AWARD_CANCELLATION.cs" />
     <Compile Include="Awards\EMS_RS_AWARD_PARAMETER.cs" />
     <Compile Include="Awards\EMS_RS_AWARD_RELEASED.cs" />
+    <Compile Include="Awards\EMS_OPTION_TERM_PROVISION.cs" />
     <Compile Include="Awards\EMS_RS_AWARD_TERM_ACTION.cs" />
     <Compile Include="Awards\EMS_RS_DTA_BALANCE.cs" />
     <Compile Include="Awards\EMS_RS_EXP_OVR.cs" />
@@ -1272,6 +1275,7 @@
     <Compile Include="Plans\Configurations\EMS_PLAN_RESERVE_FACTOR_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_PLAN_TERM_ACTION_Configuration.cs" />
     <Compile Include="Plans\EMS_ANALYTICS_PERFORMANCE_FACTOR.cs" />
+    <Compile Include="Plans\EMS_PLAN_TERM_PROVISION.cs" />
     <Compile Include="Plans\Proposed\Configurations\EMS_PROPOSED_PLAN_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_PSU_PLAN_PARAMETERS_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_ROUNDING_Configuration.cs" />

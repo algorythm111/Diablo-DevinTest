@@ -13,18 +13,20 @@
             {
                 displayName: 'Save',
                 action: () => this.savePlan(),
-                safeForReadOnly: false
+                disabled: () => !this.planService.isInitialized.initialized,
+                safeForReadOnly: false,
             },
             {
                 displayName: 'Save & Exit',
                 action: () => this.savePlanAndExit(),
-                safeForReadOnly: false
+                disabled: () => !this.planService.isInitialized.initialized,
+                safeForReadOnly: false,
             },
             {
                 displayName: 'Exit without Saving',
-                action: () => this.exit()
+                action: () => this.exit(),
             }
-        ]
+        ];
 
         get planService() {
             return this.planSvc;
@@ -98,7 +100,7 @@
         }
 
         get terminationTabVisible() {
-            return this.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.TERMINATION') > -1
+            return this.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.TERMINATION') > -1;
         }
 
         get profitInterestTabVisible() {
@@ -116,7 +118,7 @@
             '$localStorage',
             '$state',
             'profileState',
-            'roleEnum'
+            'roleEnum',
         ];
 
         constructor(
@@ -126,7 +128,7 @@
             private $localStorage: LocalStorageService,
             private $state: ng.ui.IStateService,
             private profileState,
-            private roleEnum: RoleEnum
+            private roleEnum: RoleEnum,
         ) {
             uiAlertsService.clearAlerts();
 
@@ -209,7 +211,7 @@
                     this.planService.removedRules = [];
                 });
             }
-            
+
         }
 
         persistPlan(shouldExit) {
@@ -429,7 +431,7 @@
         }
     }
 
-    (function () {
+    (() => {
         angular.module('settings.plans')
             .controller('settingsPlansHeaderController', SettingsPlansHeaderController);
 
