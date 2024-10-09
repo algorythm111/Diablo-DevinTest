@@ -21,7 +21,7 @@ namespace EM.Entities.Reports.Logi.Configurations
             .HasPrecision(38, 0);
 
             HasMany(e => e.EMS_REPORT_RESTRICTION_CATEGORY_VALUE)
-                .WithRequired(e => e.LOGI_EMS_REPORT_CATEGORY)
+                .WithRequired()
                 .HasForeignKey(e => e.CATEGORYID);
         }
     }

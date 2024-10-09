@@ -22,10 +22,10 @@ namespace EM.Entities.ReportRestriction.Configurations
             Property(e => e.LASTMODUSERID)
                 .HasColumnName(LastModUserId);
 
-            HasRequired(e => e.EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE)
-                .WithMany(e => e.EMS_REPORT_RESTRICTION_REPORT_VALUE)
-                .HasForeignKey(e => e.SUBCATEGORYVALUEID)
-                .WillCascadeOnDelete();
+            //HasRequired(e => e.EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE)
+            //    .WithMany(e => e.EMS_REPORT_RESTRICTION_REPORT_VALUE)
+            //    .HasForeignKey(e => e.SUBCATEGORYVALUEID)
+            //    .WillCascadeOnDelete();
         }
     }
 }

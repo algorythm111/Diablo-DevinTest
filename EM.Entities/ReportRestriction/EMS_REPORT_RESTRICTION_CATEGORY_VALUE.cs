@@ -1,5 +1,4 @@
-﻿using EM.Entities.Reports.Logi;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -30,8 +29,7 @@ namespace EM.Entities.ReportRestriction
 
         public DateTime LASTMODDATETIME { get; set; }
 
-        public virtual LOGI_EMS_REPORT_CATEGORY LOGI_EMS_REPORT_CATEGORY { get; set; }
-        public virtual EMS_REPORT_RESTRICTION_ENTITY EMS_REPORT_RESTRICTION_ENTITY { get; set; }
+        //public virtual LOGI_EMS_REPORT_CATEGORY LOGI_EMS_REPORT_CATEGORY { get; set; }
 
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE> EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE { get; set; }

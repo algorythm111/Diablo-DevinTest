@@ -43,9 +43,10 @@ namespace EM.Entities.ReportRestriction.Configurations
                 .HasColumnName(LastModDateTime)
                 .IsRequired();
 
-            HasRequired(e => e.EMS_REPORT_RESTRICTION_ENTITY)
-                .WithMany(e => e.EMS_REPORT_RESTRICTION_USER_MAPPING)
-                .HasForeignKey(k => k.RESTRICTIONID);
+            //HasOptional(e => e.EMS_REPORT_RESTRICTION_ENTITY)
+            //    .WithMany(e => e.EMS_REPORT_RESTRICTION_USER_MAPPING)
+            //    .HasForeignKey(k => k.RESTRICTIONID)
+            //    .WillCascadeOnDelete(true);
         }
     }
 }

@@ -37,18 +37,13 @@ namespace EM.Entities.ReportRestriction.Configurations
                 .HasColumnName(LastModUserId);
 
             HasMany(e => e.EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE)
-                .WithRequired(e => e.EMS_REPORT_RESTRICTION_CATEGORY_VALUE)
+                .WithRequired()
                 .HasForeignKey(e => e.REPORTRESTRICTIONCATEGORYVALUEID)
-                .WillCascadeOnDelete();
+                .WillCascadeOnDelete(true);
 
-            HasRequired(e => e.EMS_REPORT_RESTRICTION_ENTITY)
-                .WithMany(e => e.EMS_REPORT_RESTRICTION_CATEGORY_VALUE)
-                .HasForeignKey(e => e.RESTRICTIONID)
-                .WillCascadeOnDelete();
-
-            HasRequired(e => e.LOGI_EMS_REPORT_CATEGORY)
-                .WithMany(e => e.EMS_REPORT_RESTRICTION_CATEGORY_VALUE)
-                .HasForeignKey(e => e.CATEGORYID);
+            //HasRequired(e => e.LOGI_EMS_REPORT_CATEGORY)
+            //    .WithMany(e => e.EMS_REPORT_RESTRICTION_CATEGORY_VALUE)
+            //    .HasForeignKey(e => e.CATEGORYID);
         }
     }
 }

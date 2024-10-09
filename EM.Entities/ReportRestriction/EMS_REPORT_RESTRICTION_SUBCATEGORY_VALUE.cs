@@ -23,7 +23,7 @@ namespace EM.Entities.ReportRestriction
 
         public DateTime LASTMODDATETIME { get; set; }
 
-        public virtual EMS_REPORT_RESTRICTION_CATEGORY_VALUE EMS_REPORT_RESTRICTION_CATEGORY_VALUE { get; set; }
+        //public virtual EMS_REPORT_RESTRICTION_CATEGORY_VALUE EMS_REPORT_RESTRICTION_CATEGORY_VALUE { get; set; }
         public virtual ICollection<EMS_REPORT_RESTRICTION_REPORT_VALUE> EMS_REPORT_RESTRICTION_REPORT_VALUE { get; set; }
     }
 }
