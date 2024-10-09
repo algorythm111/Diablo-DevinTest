@@ -497,25 +497,34 @@ namespace EM.Entities.Repositories
             var translateAwardType = AwardEnumTranslator.GetAwardTypeTranslator();
             var translateTerminationAction = PlanEnumTranslator.TranslateTerminationAction();
 
+            var termReasonsQuery = context.BS__LOOKUP_VALUES.Where(
+                lpv => (lpv.COMPANYID == null || lpv.COMPANYID == companyId)
+                     && lpv.LOOKUPCATEGORYID == (int)LookupCategory.TerminationReason);
+
             IQueryable<AwardTerminationConfiguration> query;
             if (!isProposed)
             {
                 var periodSelector = PlanDal.TerminationExercisePeriodSelector();
                 var unitsSelector = PlanDal.TerminationExercisePeriodUnitsSelector();
 
-                query = context.EMS_PLAN_TERM_ACTIONS.AsExpandable()
-                    .Where(x => x.STOCKOPTIONPLANID == planId && x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId)
-                    .GroupBy(x => x.EMSAWARDTYPECODE)
-                    .Select(x => new AwardTerminationConfiguration()
+                var termActionsQuery = context.EMS_PLAN_TERM_ACTIONS.Where(
+                    pta => pta.STOCKOPTIONPLANID == planId
+                        && pta.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId);
+
+                query = termReasonsQuery
+                    .Join(termActionsQuery, lpv => lpv.LOOKUPID, pta => pta.TERMINATIONTYPELOOKUPID, (lpv, pta) => new { pta, lpv })
+                    .GroupBy(x => x.pta.EMSAWARDTYPECODE)
+                    .AsExpandable()
+                    .Select(g => new AwardTerminationConfiguration()
                     {
-                        AwardType = translateAwardType.Invoke(x.Key).Value,
-                        TerminationConfigurations = x.Select(a => new TerminationConfiguration()
+                        AwardType = translateAwardType.Invoke(g.Key).Value,
+                        TerminationConfigurations = g.Select(x => new TerminationConfiguration()
                         {
-                            TerminationTypeId = (int)a.TERMINATIONTYPELOOKUPID,
-                            TerminationReason = context.BS__LOOKUP_VALUES.Where(v => v.LOOKUPID == a.TERMINATIONTYPELOOKUPID).Select(v => v.VALUE).FirstOrDefault(),
-                            TerminationAction = translateTerminationAction.Invoke(a.TERMINATIONACTION),
-                            TerminationExercisePeriod = periodSelector.Invoke(a, x.Key),
-                            TerminationExercisePeriodUnits = unitsSelector.Invoke(a, x.Key),
+                            TerminationTypeId = (int)x.pta.TERMINATIONTYPELOOKUPID,
+                            TerminationReason = x.lpv.VALUE,
+                            TerminationAction = translateTerminationAction.Invoke(x.pta.TERMINATIONACTION),
+                            TerminationExercisePeriod = periodSelector.Invoke(x.pta, g.Key),
+                            TerminationExercisePeriodUnits = unitsSelector.Invoke(x.pta, g.Key),
                         }).OrderBy(t => t.TerminationTypeId).ToList(),
                     });
             }
@@ -524,26 +533,30 @@ namespace EM.Entities.Repositories
                 var periodSelector = PlanDal.LegacyTermExercisePeriodSelectorForProposedPlan();
                 var unitsSelector = PlanDal.LegacyTermExercisePeriodUnitsSelectorForProposedPlan();
 
-                query = context.EMS_PROP_PLAN_TERM_ACTIONS.AsExpandable()
-                    .Where(x => x.PROPOSEDPLANID == planId && x.EMS_PROPOSED_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId)
-                    .GroupBy(x => x.EMSAWARDTYPECODE)
-                    .Select(x => new AwardTerminationConfiguration()
+                var termActionsQuery = context.EMS_PROP_PLAN_TERM_ACTIONS.Where(
+                    pta => pta.PROPOSEDPLANID == planId
+                        && pta.EMS_PROPOSED_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId);
+
+                query = termReasonsQuery
+                    .Join(termActionsQuery, lpv => lpv.LOOKUPID, pta => pta.TERMINATIONTYPELOOKUPID, (lpv, pta) => new { pta, lpv })
+                    .GroupBy(x => x.pta.EMSAWARDTYPECODE)
+                    .AsExpandable()
+                    .Select(g => new AwardTerminationConfiguration()
                     {
-                        AwardType = translateAwardType.Invoke(x.Key).Value,
-                        TerminationConfigurations = x.Select(a => new TerminationConfiguration()
+                        AwardType = translateAwardType.Invoke(g.Key).Value,
+                        TerminationConfigurations = g.Select(x => new TerminationConfiguration()
                         {
-                            TerminationTypeId = (int)a.TERMINATIONTYPELOOKUPID,
-                            TerminationReason = context.BS__LOOKUP_VALUES.Where(v => v.LOOKUPID == a.TERMINATIONTYPELOOKUPID).Select(v => v.VALUE).FirstOrDefault(),
-                            TerminationAction = translateTerminationAction.Invoke(a.TERMINATIONACTION),
-                            TerminationExercisePeriod = periodSelector.Invoke(a, x.Key),
-                            TerminationExercisePeriodUnits = unitsSelector.Invoke(a, x.Key),
+                            TerminationTypeId = (int)x.pta.TERMINATIONTYPELOOKUPID,
+                            TerminationReason = x.lpv.VALUE,
+                            TerminationAction = translateTerminationAction.Invoke(x.pta.TERMINATIONACTION),
+                            TerminationExercisePeriod = periodSelector.Invoke(x.pta, g.Key),
+                            TerminationExercisePeriodUnits = unitsSelector.Invoke(x.pta, g.Key),
                         }).OrderBy(t => t.TerminationTypeId).ToList(),
                     });
             }
 
-            var defs = query.ToList();
-
-            return defs;
+            var awardTermConfigs = query.ToList();
+            return awardTermConfigs;
         }
 
         [Transaction]
