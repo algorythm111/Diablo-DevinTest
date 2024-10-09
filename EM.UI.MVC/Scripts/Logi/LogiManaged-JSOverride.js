@@ -43,40 +43,37 @@ $(document).ready(function () {
             });
 
             //Diego's code changes to hide check-in button on My Project of power user.
-            try {
-                var parentProjectID = window.dundas.context.baseViewService.currentView.control.projectId;
-            } catch (error) {
-                console.error("Error accessing baseViewService or currentView:", error);
+            var parentProjectID;
+            if (window.dundas.context.baseViewService && window.dundas.context.baseViewService.currentView && window.dundas.context.baseViewService.currentView.control) {
+                parentProjectID = window.dundas.context.baseViewService.currentView.control.projectId;
             }
-            try {
-                var fileSystemService = window.dundas.context.getService("FileSystemService");
-                fileSystemService = new dundas.filesystem.FileSystemService();
-            } catch (error) {
-                console.error("Error accessing FileSystemService:", error);
+            var fileSystemService;
+            if (window.dundas && window.dundas.context && typeof window.dundas.context.getService === "function") {
+                fileSystemService = window.dundas.context.getService("FileSystemService");
+                if (fileSystemService) {
+                    fileSystemService = new dundas.filesystem.FileSystemService();
+                }
             }
-            try {
+            if (parentProjectID !== undefined && fileSystemService !== undefined) {
                 var projectId = parentProjectID;
 
-                fileSystemService.getEntryById(projectId)
-                    .then(function (entry) {
-                        try {
-                            if (entry.friendlyName == "My Project") {
+                if (fileSystemService.getEntryById !== undefined) {
+                    fileSystemService.getEntryById(projectId)
+                        .then(function (entry) {
+                            if (entry && entry.friendlyName === "My Project") {
                                 const toolbar = dundas.context.getService("ViewService").toolbar;
-                                const checkinItem = toolbar.toolbarItems.find(toolbarItem => toolbarItem.command.caption == "Check In");
-                                toolbar.removeToolbarItem(checkinItem);
-                                toolbar.resetPosition();
+                                const checkinItem = toolbar.toolbarItems.find(toolbarItem => toolbarItem.command.caption === "Check In");
+                                if (checkinItem !== undefined) {
+                                    toolbar.removeToolbarItem(checkinItem);
+                                    toolbar.resetPosition();
+                                }
                             }
-                        } catch (error) {
-                            console.error("Error modifying toolbar:", error);
-                        }
-                    })
-                    .catch(function (error) {
-                        console.error("Error fetching entry by ID:", error);
-                    });
-            } catch (error) {
-                console.error("General error in FileSystemService or project handling:", error);
+                        })
+                        .catch(function () {
+                            // Silently catch the error
+                        });
+                }
             }
-
         });
     });
 });
