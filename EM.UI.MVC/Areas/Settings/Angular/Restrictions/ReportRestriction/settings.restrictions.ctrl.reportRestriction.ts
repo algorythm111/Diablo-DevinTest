@@ -223,7 +223,7 @@
                 isSubCategory: node.isSubCategory,
                 isCategorySelected: node.isCategory && (node.isSelected || node.isSelected == null),
                 isSubCategorySelected: node.isSubCategory && (node.isSelected == null || node.isSelected),
-                categoryId: node.isCategory ? node.id : node.parentId,
+                categoryId: node.isCategory || node.isSubCategory ? (node.isCategory ? node.id : node.parentId) : node.parent.parentId,
                 subCategoryId: node.isSubCategory ? node.id : node.parentId,
                 parentId: node.parentId,
                 isDirty: node.isDirty,
