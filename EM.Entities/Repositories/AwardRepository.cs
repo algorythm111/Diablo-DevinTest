@@ -49,6 +49,7 @@ namespace EM.Entities.Repositories
         private readonly AwardEnumTranslator _awardEnumTranslator;
         private readonly IFieldLevelRestrictionFilterRepository _fieldLevelRestrictionFilterRepository;
         private static readonly string truths = "Y|N|true|false";
+        private Expression<Func<EMS_EQUITYHOLDER, bool>> restrictionPredicate;
 
         public AwardRepository(IOracleContext databaseContext, IEquityHolderRepository equityHolderRepository, IFeatureRepository featureRepository, AwardEnumTranslator awardEnumTranslator, ICompanyPlanRuleRepository companyPlanRuleRepository, IGrantAttributeMappingRepository grantAttributeMappingRepository, IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository) : base(databaseContext)
         {
@@ -416,6 +417,11 @@ namespace EM.Entities.Repositories
 
             var sort = ParseOptionSortColumn(sortColumn);
 
+            if (restrictionPredicate != null)
+            {
+                predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_EQUITYHOLDER));
+            }
+
             if (filters != null)
             {
                 var filterPredicate = BuildOptionFilterPredicate(filters, companyId);
@@ -438,6 +444,11 @@ namespace EM.Entities.Repositories
             var predicate = PredicateBuilder.True<BS__EMS_OPTION_GRANT>();
             predicate = predicate.And(x => x.COMPANYID == companyId);
             predicate = predicate.And(x => x.OPTIONTYPECODE == "PNQ"); // perf only
+
+            if (restrictionPredicate != null)
+            {
+                predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_EQUITYHOLDER));
+            }
 
             if (filters != null)
             {
@@ -6929,6 +6940,15 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
+        public void SetRestrictionPredicate(int userId, int companyId)
+        {
+            if (restrictionPredicate == null)
+            {
+                restrictionPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
+            }
+        }
+
+        [Transaction]
         public async Task<bool> ValidateFilter(int id, int userId, int companyId)
         {
             var filterPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
@@ -9195,9 +9215,17 @@ namespace EM.Entities.Repositories
         [Transaction]
         public List<ProcessedBankingEvent> GetProcessedBankingCycles(int companyId)
         {
+            var awardPredicate = PredicateBuilder.True<EMS_RS_AWARD>();
+            var optionPredicate = PredicateBuilder.True<BS__EMS_OPTION_GRANT>();
+
+            if (restrictionPredicate != null)
+            {
+                awardPredicate = awardPredicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_EQUITYHOLDER));
+                optionPredicate = optionPredicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_EQUITYHOLDER));
+            }
 
             var maxBankingEventForAwards = from banking in context.EMS_RS_AWARD_BANKING
-                                           join award in context.EMS_RS_AWARDS on banking.RSAWARDID equals award.RSAWARDID
+                                           join award in context.EMS_RS_AWARDS.AsExpandable().Where(awardPredicate) on banking.RSAWARDID equals award.RSAWARDID
                                            where award.COMPANYID == companyId && banking.DATEPROCESSED != null
                                            group banking by banking.RSAWARDID
                 into grp
@@ -9207,7 +9235,7 @@ namespace EM.Entities.Repositories
                                                CYCLEENDDATE = grp.Max(a => a.CYCLEENDDATE)
                                            };
 
-            var bankingCycleForAwards = from award in context.EMS_RS_AWARDS
+            var bankingCycleForAwards = from award in context.EMS_RS_AWARDS.AsExpandable().Where(awardPredicate)
                                         join schedule in context.EMS_PERF_SCHEDULES on award.PERFSCHEDULEID equals schedule.PERFSCHEDULEID
                                         join banking in context.EMS_RS_AWARD_BANKING on award.RSAWARDID equals banking.RSAWARDID
                                         join equityholder in context.EMS_EQUITYHOLDERS on award.EQUITYHOLDERID equals
@@ -9325,7 +9353,7 @@ namespace EM.Entities.Repositories
             });
 
             var maxBankingEventForOptions = from banking in context.EMS_RS_AWARD_BANKING
-                                            join grant in context.BS__EMS_OPTION_GRANTS on banking.GRANTID equals grant.GRANTID
+                                            join grant in context.BS__EMS_OPTION_GRANTS.AsExpandable().Where(optionPredicate) on banking.GRANTID equals grant.GRANTID
                                             where grant.COMPANYID == companyId && banking.DATEPROCESSED != null
                                             group banking by banking.GRANTID
                                             into grp
@@ -9340,7 +9368,7 @@ namespace EM.Entities.Repositories
                                            ASOFDATE = grp.Max(a => a.ASOFDATE)
                                        };
 
-            var bankingCycleForOptions = from grant in context.BS__EMS_OPTION_GRANTS
+            var bankingCycleForOptions = from grant in context.BS__EMS_OPTION_GRANTS.AsExpandable().Where(optionPredicate)
                                          join banking in context.EMS_RS_AWARD_BANKING on grant.GRANTID equals banking.GRANTID
                                          join equityholder in context.EMS_EQUITYHOLDERS on grant.EQUITYHOLDERID equals
                                              equityholder.EQUITYHOLDERID
@@ -9663,9 +9691,15 @@ namespace EM.Entities.Repositories
         [Transaction]
         public List<ProcessedPerformanceTrueUpEvent> GetProcessedTrueUpEvents(int companyId)
         {
+            var predicate = PredicateBuilder.True<EMS_EQUITYHOLDER>();
+            if (restrictionPredicate != null)
+            {
+                predicate = predicate.And(restrictionPredicate);
+            }
+
             var bankingTrueUpEvents = from award in context.EMS_RS_AWARDS
                                       join schedule in context.EMS_PERF_SCHEDULES on award.PERFSCHEDULEID equals schedule.PERFSCHEDULEID
-                                      join equityholder in context.EMS_EQUITYHOLDERS on award.EQUITYHOLDERID equals equityholder.EQUITYHOLDERID
+                                      join equityholder in context.EMS_EQUITYHOLDERS.AsExpandable().Where(predicate) on award.EQUITYHOLDERID equals equityholder.EQUITYHOLDERID
                                       join segment in context.BS__EMS_VESTING_SCHED_SEGMENTS on award.VESTINGSCHEDULEID equals segment.VESTINGSCHEDULEID
                                       join repurchase in context.EMS_STOCK_REPURCHASES on new { A = award.RSAWARDID, B = segment.VESTDATE } equals new { A = repurchase.RSAWARDID, B = repurchase.VESTDATE } into repurchaseJoin
                                       from r in repurchaseJoin.DefaultIfEmpty()
