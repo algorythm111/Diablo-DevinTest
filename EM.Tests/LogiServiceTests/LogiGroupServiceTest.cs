@@ -250,6 +250,7 @@ namespace EM.Tests.LogiSymphonyServiceTest
             // Arrange
             _logiReportService.IsReportToRolePrivilegeAllocationSyncedToLogi().Returns(true);
             _logiReportService.AssignReportRolePrivileges(Arg.Any<decimal>()).Returns(new LogiAPIResponseDTO<bool>() { IsSuccess = true, Result = true });
+
             // Act
             var subjectUnderTest = CreateSubjectUnderTest(_logiApiGroupService, _logiGroupRepo, _logiReportService);
             var result = await subjectUnderTest.AssignReportRolePrivileges(USER_ID);
@@ -265,6 +266,7 @@ namespace EM.Tests.LogiSymphonyServiceTest
             // Arrange
             _logiReportService.IsReportToRolePrivilegeAllocationSyncedToLogi().Returns(true);
             _logiReportService.AssignReportRolePrivileges(Arg.Any<decimal>()).Returns(new LogiAPIResponseDTO<bool>() { IsSuccess = false, Result = false });
+
             // Act
             var subjectUnderTest = CreateSubjectUnderTest(_logiApiGroupService, _logiGroupRepo, _logiReportService);
             var result = await subjectUnderTest.AssignReportRolePrivileges(USER_ID);

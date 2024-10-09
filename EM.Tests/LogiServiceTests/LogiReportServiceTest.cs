@@ -53,6 +53,7 @@ namespace EM.Tests.LogiServiceTests
             saveResults.Successful.Returns(true);
             _logiReportRepository.UpdateSyncReportPrivilegeflag(Arg.Any<decimal>(), Arg.Any<List<decimal>>(), Arg.Any<decimal>()).
                 Returns(saveResults);
+
             // Act
             var result = await _logiReportService.AssignReportRolePrivileges(USER_ID);
 
