@@ -1,13 +1,11 @@
 ﻿using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Interfaces.Logi;
 using EM.BusinessLogic.Interfaces.Persistence;
-using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Logi;
 using EM.BusinessLogic.Reports;
 using EM.BusinessLogic.Users.Enums;
 using EM.DTO.Logi;
 using EM.DTO.Logi.Enums;
-using EM.LogiServices.Project.Interfaces;
 using EM.LogiServices.Report.Interfaces;
 using Serilog;
 using System;
