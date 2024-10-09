@@ -13,45 +13,39 @@ namespace EM.DTO
 
     public enum MaskableProperty
     {
-        FirstName = 0, LastName = 1
-    }
-
-    public class MaskingHelper
-    {
-        public object Mask<T>(T value)
-        {
-            //if (value is IList)
-            //{
-            //    MaskList<T>(value);
-            //}
-            //else
-            //{
-            //    MaskObject(value);
-            //}
-
-            MaskObject(value);
-            return value;
-        }
-
-        private void MaskObject<T>(T value)
-        {
-            PropertyInfo[] properties = value.GetType().GetProperties();
-            
-            foreach (var propertyInfo in properties)
-            {
-                object[] attribute = propertyInfo.GetCustomAttributes(typeof(MaskAttribute), true);
-                if (attribute.Length > 0)
-                {
-                    MaskAttribute myAttribute = (MaskAttribute)attribute[0];
-                    int propertyValue = (int)myAttribute.PropertyName;
-
-                    //checked if masked
-
-                    // mask if masking is set.
-                    var target = propertyInfo.GetValue(value).ToString();
-                    propertyInfo.SetValue(value, target.Substring(1, 2));
-                }
-            }
-        }
+        FirstName, LastName,
+        MiddleName,
+        ParticipantId,
+        OwnerName,
+        NickName,
+        TaxID,
+        ReferenceField,
+        BirthDate,
+        RetirementEligibilityDate,
+        TransferAgentAccountNumber,
+        SecurityOwnerCategory,
+        SecurityOwnerGroup,
+        CompensationSource,
+        CompensationSourceAsOfDate,
+        Citizenship,
+        CitizenshipAsOfDate,
+        ExerciseTaxTreatment,
+        ExerciseTaxTreatmentAsOfDate,
+        Status,
+        StatusAsOfDate,
+        TerminationReason,
+        Relationship,
+        RelationshipAsOfDate,
+        HomeCountry,
+        HomeCountryAsOfDate,
+        Is10b51,
+        Is10b51AsOfDate,
+        ExpatriateTaxStatus,
+        ExpatriateTaxStatusAsOfDate,
+        HostCountry,
+        HostCountryAsOfDate,
+        AnnualSalary,
+        AnnualSalaryAsOfDate,
+        Comments
     }
 }

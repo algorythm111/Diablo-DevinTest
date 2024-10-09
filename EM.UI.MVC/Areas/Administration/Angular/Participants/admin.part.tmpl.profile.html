@@ -3,7 +3,7 @@
         <div class="col-sm-12">
 
             <!-- personal info-->
-            <div class="card card-default">
+            <div class="card card-default" ng-if="!ctrl.participantService.isComponentMasked('g_Personal Info')">
                 <div class="card-heading">
                     Personal Info
                     <!--<div class="col-sm-3 pull-right text-right">
@@ -17,9 +17,10 @@
                             <div class="form form-group">
                                 <label class="form-label" for="firstName">FIRST NAME</label>
                                 <input type="text" class="form-control input-sm" name="firstName" id="firstName" element-modifier="inputValModifier"
-                                       ng-disabled="ctrl.particiantInfoDisabled"
+                                       ng-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_FIRST NAME')"
                                        ng-model="ctrl.participantService.equityHolder.firstName"
-                                       ng-required="!ctrl.participantService.equityHolder.ownerName" />
+                                       ng-required="!ctrl.participantService.equityHolder.ownerName"
+                                       ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_FIRST NAME')}" />
                                 <!--<form-input model="ctrl.participantService.equityHolder.firstName" labeltext="FIRST NAME" name="firstName" type="text" isrequired="ctrl.participantService.equityHolder.ownerName === ''"></form-input>-->
                             </div>
                         </div>
@@ -27,17 +28,19 @@
                             <div class="form form-group">
                                 <label class="form-label" for="firstName">MIDDLE NAME</label>
                                 <input type="text" class="form-control input-sm" name="middleName" id="middleName" element-modifier="inputValModifier"
-                                       ng-disabled="ctrl.particiantInfoDisabled"
-                                       ng-model="ctrl.participantService.equityHolder.middleName" />
+                                       ng-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_MIDDLE NAME')"
+                                       ng-model="ctrl.participantService.equityHolder.middleName"
+                                       ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_MIDDLE NAME')}" />
                             </div>
                         </div>
                         <div class="col-sm-3">
                             <div class="form form-group">
                                 <label class="form-label" for="lastName">LAST NAME</label>
                                 <input type="text" class="form-control input-sm" name="lastName" id="lastName" element-modifier="inputValModifier"
-                                       ng-disabled="ctrl.particiantInfoDisabled"
+                                       ng-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_LAST NAME')"
                                        ng-model="ctrl.participantService.equityHolder.lastName"
-                                       ng-required="!ctrl.participantService.equityHolder.ownerName" />
+                                       ng-required="!ctrl.participantService.equityHolder.ownerName"
+                                       ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_LAST NAME')}"/>
                                 <!--<form-input model="ctrl.participantService.equityHolder.lastName" labeltext="LAST NAME" name="lastName" type="text" isrequired="ctrl.participantService.equityHolder.ownerName === ''"></form-input>-->
                             </div>
                         </div>
@@ -48,9 +51,10 @@
                             <div class="form form-group">
                                 <label class="form-label" for="ownerName">OWNER NAME (Enter Owner Name only for non-individual entities)</label>
                                 <input type="text" class="form-control input-sm" name="ownerName" id="ownerName" element-modifier="inputValModifier"
-                                       ng-disabled="ctrl.particiantInfoDisabled"
+                                       ng-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_OWNER NAME')"
                                        ng-model="ctrl.participantService.equityHolder.ownerName"
-                                       ng-required="!ctrl.participantService.equityHolder.firstName || !ctrl.participantService.equityHolder.lastName" />
+                                       ng-required="!ctrl.participantService.equityHolder.firstName || !ctrl.participantService.equityHolder.lastName"
+                                       ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_OWNER NAME')}"/>
                                 <!--<form-input model="ctrl.participantService.equityHolder.ownerName" labeltext="OWNER NAME (Enter Owner Name only for non-individual entities)" name="ownerName" type="text"></form-input>-->
                             </div>
                         </div>
@@ -60,9 +64,9 @@
                         <div class="col-sm-3">
                             <div class="form form-group">
                                 <label class="form-label">PARTICIPANT ID</label>
-                                <div class="input-group part-participantid-input-group">
+                                <div class="input-group part-participantid-input-group" ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_PARTICIPANT ID')}">
                                     <input id="participantId" type="text" class="input-sm form-control z-index-default" element-modifier="inputValModifier"
-                                           ng-model="ctrl.latestEqhCodeBuffer" ng-trim="false" ng-required="true" ng-keyup="ctrl.concealEqhCode()" ng-disabled="!ctrl.eqhCodeVisible || ctrl.particiantInfoDisabled" />
+                                           ng-model="ctrl.latestEqhCodeBuffer" ng-trim="false" ng-required="true" ng-keyup="ctrl.concealEqhCode()" ng-disabled="!ctrl.eqhCodeVisible || ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_PARTICIPANT ID')" />
                                     <span class="input-group-addon input-sm" ng-class="ctrl.latestEqhCodeBuffer.length > 25 ? 'part-participantid-input' : ''">{{ctrl.latestEqhCodeBuffer.length}}/25</span>
                                     <div class="input-group-addon background-color-white no-border" ng-click="ctrl.revealEqhCode()" ng-if="ctrl.showIcon">
                                         <span ng-class="{'glyphicon glyphicon-eye-open': ctrl.eqhCodeVisible, 'glyphicon glyphicon-eye-close': !ctrl.eqhCodeVisible}"
@@ -75,15 +79,15 @@
                         <div class="col-sm-3">
                             <div class="form form-group">
                                 <label class="form-label" for="birthDate">BIRTH DATE</label>
-                                <date-picker-input input-id="birthDate" input-name="birthDate" is-required="false" is-disabled="ctrl.particiantInfoDisabled"
-                                                   date-model="ctrl.participantService.equityHolder.dateOfBirth"></date-picker-input>
+                                <date-picker-input input-id="birthDate" input-name="birthDate" is-required="false" is-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_BIRTH DATE')"
+                                                   date-model="ctrl.participantService.equityHolder.dateOfBirth" ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_BIRTH DATE')}"></date-picker-input>
                             </div>
                         </div>
                         <div class="col-sm-3">
                             <div class="form form-group">
                                 <label class="form-label" for="retirementDate">RETIREMENT ELIGIBILITY DATE</label>
-                                <date-picker-input input-id="retirementDate" input-name="retirementDate" is-required="false" is-disabled="ctrl.particiantInfoDisabled"
-                                                   date-change="ctrl.onRetirementEligibilityDateChange('RetirementDate')" date-model="ctrl.participantService.equityHolder.retirementEligibilityDate"></date-picker-input>
+                                <date-picker-input input-id="retirementDate" input-name="retirementDate" is-required="false" is-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_RETIREMENT ELIGIBILITY DATE')"
+                                                   date-change="ctrl.onRetirementEligibilityDateChange('RetirementDate')" date-model="ctrl.participantService.equityHolder.retirementEligibilityDate" ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_RETIREMENT ELIGIBILITY DATE')}"></date-picker-input>
                             </div>
                         </div>
                         <div class="col-sm-3">
@@ -97,8 +101,9 @@
                             <div class="form form-group">
                                 <label class="form-label" for="firstName">NICKNAME</label>
                                 <input type="text" class="form-control input-sm" name="nickName" id="nickName" element-modifier="inputValModifier"
-                                       ng-disabled="ctrl.particiantInfoDisabled"
-                                       ng-model="ctrl.participantService.equityHolder.nickName" />
+                                       ng-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_NICKNAME')"
+                                       ng-model="ctrl.participantService.equityHolder.nickName"
+                                       ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_NICKNAME')}"/>
                             </div>
                         </div>
                     </div>
@@ -108,9 +113,9 @@
                         <div class="col-sm-3">
                             <div class="form form-group">
                                 <label class="form-label">TAX ID</label>
-                                <div class="input-group">
+                                <div class="input-group" ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_TAX ID')}">
                                     <input id="taxID" type="text" class="input-sm form-control z-index-default"
-                                           ng-model="ctrl.latestTaxIdBuffer" ng-keyup="ctrl.concealPassword()" ng-disabled="ctrl.taxIdVisible || ctrl.particiantInfoDisabled" />
+                                           ng-model="ctrl.latestTaxIdBuffer" ng-keyup="ctrl.concealPassword()" ng-disabled="ctrl.taxIdVisible || ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_TAX ID')" />
                                     <div class="input-group-addon background-color-white no-border" ng-click="ctrl.revealPassword()">
                                         <span ng-class="{'glyphicon glyphicon-eye-open': !ctrl.taxIdVisible, 'glyphicon glyphicon-eye-close': ctrl.taxIdVisible}"
                                               aria-hidden="true"></span>
@@ -122,16 +127,18 @@
                             <div class="form form-group">
                                 <label class="form-label" for="firstName">TRANSFER AGENT ACCOUNT #</label>
                                 <input type="text" class="form-control input-sm" name="transferAgentAccountNumber" id="transferAgentAccountNumber" element-modifier="inputValModifier"
-                                       ng-disabled="ctrl.particiantInfoDisabled"
-                                       ng-model="ctrl.participantService.equityHolder.transferAgentAccountNumber" />
+                                       ng-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_TRANSFER AGENT ACCOUNT #')"
+                                       ng-model="ctrl.participantService.equityHolder.transferAgentAccountNumber"
+                                       ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_TRANSFER AGENT ACCOUNT #')}"/>
                             </div>
                         </div>
                         <div class="col-sm-3">
                             <div class="form form-group">
                                 <label class="form-label" for="securityHolderCategory">SECURITY OWNER CATEGORY</label>
                                 <select name="securityHolderCategory" id="securityHolderCategory" class="form-control input-sm" element-modifier="inputValModifier"
-                                        ng-disabled="ctrl.particiantInfoDisabled"
+                                        ng-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_SECURITY OWNER CATEGORY')"
                                         ng-model="ctrl.participantService.equityHolder.equityHolderInfo.securityHolderCategory"
+                                        ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_SECURITY OWNER CATEGORY')}"
                                         ng-options="item.value as item.value for item in ctrl.participantService.options.securityHolderCategories | orderBy: 'value'"></select>
                             </div>
                         </div>
@@ -140,7 +147,8 @@
                                 <div class="form form-group">
                                     <label class="form-label" for="firstName">SECURITY OWNER GROUP</label>
                                     <input type="text" class="form-control input-sm" name="securityHolderGroup" id="securityHolderGroup" element-modifier="inputValModifier"
-                                           ng-disabled="ctrl.particiantInfoDisabled"
+                                           ng-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_SECURITY OWNER GROUP')"
+                                           ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_SECURITY OWNER GROUP')}"
                                            ng-model="ctrl.participantService.equityHolder.equityHolderInfo.securityHolderGroup" />
                                 </div>
                             </div>
@@ -149,8 +157,9 @@
                             <div class="form form-group">
                                 <label class="form-label" for="referenceField">REFERENCE FIELD</label>
                                 <input type="text" class="form-control input-sm" name="referenceField" id="referenceField" element-modifier="inputValModifier"
-                                       ng-disabled="ctrl.particiantInfoDisabled"
-                                       ng-model="ctrl.participantService.equityHolder.referenceField" />
+                                       ng-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_REFERENCE FIELD')"
+                                       ng-model="ctrl.participantService.equityHolder.referenceField" 
+                                       ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_REFERENCE FIELD')}"/>
                                 <!--<form-input model="ctrl.participantService.equityHolder.firstName" labeltext="FIRST NAME" name="firstName" type="text" isrequired="ctrl.participantService.equityHolder.ownerName === ''"></form-input>-->
                             </div>
                         </div>
@@ -283,7 +292,7 @@
             </div>
 
             <!-- employment status card -->
-            <div class="card card-default">
+            <div class="card card-default" ng-if="!ctrl.participantService.isComponentMasked('g_Status')">
                 <div class="card-heading">
                     Status
                     <div class="col-sm-3 pull-right text-right" ng-if="!ctrl.participantService.isnewppt">
@@ -300,8 +309,9 @@
                             <div class="form form-group">
                                 <label class="form-label" for="compensationSource">COMPENSATION SOURCE</label>
                                 <select name="compensationSource" id="compensationSource" class="form-control input-sm" element-modifier="inputValModifier"
-                                        ng-disabled="ctrl.particiantInfoDisabled"
+                                        ng-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_COMPENSATION SOURCE')"
                                         ng-required="ctrl.participantService.equityHolder.equityHolderInfo.compensationSourceAsOf"
+                                        ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_COMPENSATION SOURCE')}"
                                         ng-model="ctrl.participantService.equityHolder.equityHolderInfo.compensationSource" ng-change="ctrl.ctSvc.register('compensationSource'); ctrl.changeCompensationCurrency(ctrl.participantService.equityHolder.equityHolderInfo.compensationSource, '{{ctrl.participantService.equityHolder.equityHolderInfo.compensationSource}}')"
                                         ng-options="item.value as item.value for item in ctrl.participantService.options.compensationSources | orderBy: 'value'"></select>
                             </div>
@@ -309,9 +319,10 @@
                         <div class="col-sm-3">
                             <div class="form form-group" ng-if="!ctrl.participantService.isnewppt">
                                 <label class="form-label" for="compensationSourceAsOf">SAVE AS OF</label>
-                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="compensationSourceHistory" ng-click="ctrl.compensationSourceHistory()" title="View History"></span>
+                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="compensationSourceHistory" ng-if="!ctrl.participantService.isComponentMasked('f_COMPENSATION SOURCE')" ng-click="ctrl.compensationSourceHistory()" title="View History"></span>
                                 <date-picker-input input-id="compensationSourceAsOf" input-name="compensationSourceAsOf" is-required="ctrl.participantService.equityHolder.equityHolderInfo.compensationSource"
-                                                   is-disabled="ctrl.particiantInfoDisabled"
+                                                   is-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_COMPENSATION SOURCE')"
+                                                   ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_COMPENSATION SOURCE')}"
                                                    date-model="ctrl.participantService.equityHolder.equityHolderInfo.compensationSourceAsOf"></date-picker-input>
                             </div>
                         </div>
@@ -321,8 +332,9 @@
                             <div class="form form-group">
                                 <label class="form-label" for="status">STATUS</label>
                                 <select name="status" id="status" class="form-control input-sm" element-modifier="inputValModifier" ng-change="ctrl.updateTermDates();ctrl.ctSvc.register('status')"
-                                        ng-disabled="ctrl.particiantInfoDisabled"
+                                        ng-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_STATUS')"
                                         ng-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.status"
+                                        ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_STATUS')}"
                                         ng-options="item.value as item.value for item in ctrl.participantService.options.statuses | orderBy: 'value'"></select>
 
                             </div>
@@ -368,7 +380,8 @@
                             <div class="form form-group">
                                 <label class="form-label" for="citizenship">CITIZENSHIP</label>
                                 <select name="citizenship" id="citizenship" class="form-control input-sm" element-modifier="inputValModifier"
-                                        ng-disabled="ctrl.particiantInfoDisabled"
+                                        ng-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_CITIZENSHIP')"
+                                        ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_CITIZENSHIP')}"
                                         ng-required="ctrl.participantService.equityHolder.equityHolderInfo.citizenshipAsOf"
                                         ng-model="ctrl.participantService.equityHolder.equityHolderInfo.citizenship" ng-change="ctrl.ctSvc.register('citizenship')"
                                         ng-options="item.value as item.value for item in ctrl.participantService.options.citizenship | orderBy: 'value'"></select>
@@ -377,9 +390,9 @@
                         <div class="col-sm-3">
                             <div class="form form-group" ng-if="!ctrl.participantService.isnewppt">
                                 <label class="form-label" for="citizenshipAsOf">SAVE AS OF</label>
-                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="citizenshipHistory" ng-click="ctrl.citizenshipHistory()" title="View History"></span>
-                                <date-picker-input input-id="citizenshipAsOf" input-name="citizenshipAsOf" is-required="ctrl.participantService.equityHolder.equityHolderInfo.citizenship"
-                                                   is-disabled="ctrl.particiantInfoDisabled"
+                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " ng-if="!ctrl.participantService.isComponentMasked('f_CITIZENSHIP')" id="citizenshipHistory" ng-click="ctrl.citizenshipHistory()" title="View History"></span>
+                                <date-picker-input ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_CITIZENSHIP')}" input-id="citizenshipAsOf" input-name="citizenshipAsOf" is-required="ctrl.participantService.equityHolder.equityHolderInfo.citizenship"
+                                                   is-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_CITIZENSHIP')"
                                                    date-model="ctrl.participantService.equityHolder.equityHolderInfo.citizenshipAsOf"></date-picker-input>
                             </div>
                         </div>
@@ -387,12 +400,13 @@
                         <div class="col-sm-3">
                             <div class="form form-group" ng-if="!ctrl.participantService.isnewppt">
                                 <label class="form-label" for="terminationType">TERMINATION REASON</label>
-                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="terminationTypeHistory" ng-click="ctrl.terminationTypeHistory()" title="View History"></span>
+                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " ng-if="!ctrl.participantService.isComponentMasked('f_TERMINATION REASON')" id="terminationTypeHistory" ng-click="ctrl.terminationTypeHistory()" title="View History"></span>
                                 <select name="terminationType" id="terminationType" class="form-control input-sm" element-modifier="inputValModifier"
                                         ng-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.terminationType" ng-change="ctrl.ctSvc.register('terminationType')"
                                         ng-options="item.value as item.value for item in ctrl.participantService.options.terminationTypes | orderBy: 'value'"
                                         ng-required="ctrl.participantService.equityHolder.equityHolderCompanyInfo.status == 'Terminated'"
-                                        ng-disabled="ctrl.participantService.equityHolder.equityHolderCompanyInfo.status != 'Terminated' || ctrl.particiantInfoDisabled || ctrl.participantService.hasTerminated || ctrl.hasTerminated" || ctrl.particiantInfoDisabled"></select>
+                                        ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_TERMINATION REASON')}"
+                                        ng-disabled="ctrl.participantService.isComponentMasked('f_TERMINATION REASON') || ctrl.participantService.equityHolder.equityHolderCompanyInfo.status != 'Terminated' || ctrl.particiantInfoDisabled || ctrl.participantService.hasTerminated || ctrl.hasTerminated" || ctrl.particiantInfoDisabled"></select>
 
                             </div>
                         </div>
@@ -407,16 +421,18 @@
                                 <select name="exerciseTaxTreatment" id="exerciseTaxTreatment" class="form-control input-sm" element-modifier="inputValModifier"
                                         ng-required="true"
                                         ng-model="ctrl.participantService.equityHolder.equityHolderInfo.exerciseTaxTreatment" ng-change="ctrl.ctSvc.register('exerciseTaxTreatment')"
-                                        ng-disabled="ctrl.particiantInfoDisabled"
+                                        ng-disabled="ctrl.participantService.isComponentMasked('f_EXERCISE TAX TREATMENT') || ctrl.particiantInfoDisabled"
+                                        ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_EXERCISE TAX TREATMENT')}"
                                         ng-options="item.value as item.value for item in ctrl.participantService.options.exerciseTaxTreatments | orderBy: 'value'"></select>
                             </div>
                         </div>
                         <div class="col-sm-3">
                             <div class="form form-group" ng-if="!ctrl.participantService.isnewppt">
                                 <label class="form-label" for="exerciseTaxTreatmentAsOf">SAVE AS OF</label>
-                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="exerciseTaxTreatmentHistory" ng-click="ctrl.exerciseTaxTreatmentHistory()" title="View History"></span>
+                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="exerciseTaxTreatmentHistory" ng-click="ctrl.exerciseTaxTreatmentHistory()" title="View History" ng-if="!ctrl.participantService.isComponentMasked('f_EXERCISE TAX TREATMENT')"></span>
                                 <date-picker-input input-id="exerciseTaxTreatmentAsOf" input-name="exerciseTaxTreatmentAsOf" is-required="ctrl.ctSvc.exerciseTaxTreatmentChanged"
-                                                   is-disabled="ctrl.particiantInfoDisabled"
+                                                   is-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_EXERCISE TAX TREATMENT')"
+                                                   ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_EXERCISE TAX TREATMENT')}"
                                                    date-model="ctrl.participantService.equityHolder.equityHolderInfo.exerciseTaxTreatmentAsOf"></date-picker-input>
                             </div>
                         </div>
@@ -425,7 +441,8 @@
                             <div class="form form-group">
                                 <label class="form-label" for="relationship">RELATIONSHIP</label>
                                 <select name="relationship" id="relationship" class="form-control input-sm" element-modifier="inputValModifier"
-                                        ng-disabled="ctrl.particiantInfoDisabled"
+                                        ng-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_RELATIONSHIP') "
+                                        ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_RELATIONSHIP')}"
                                         ng-required="ctrl.participantService.equityHolder.equityHolderCompanyInfo.relationshipAsOf"
                                         ng-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.relationship" ng-change="ctrl.ctSvc.register('relationship')"
                                         ng-options="item.value as item.value for item in ctrl.participantService.options.relationships | orderBy: 'value'"></select>
@@ -435,9 +452,10 @@
                         <div class="col-sm-3">
                             <div class="form form-group" ng-if="!ctrl.participantService.isnewppt">
                                 <label class="form-label" for="relationshipAsOf">SAVE AS OF</label>
-                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="relationshipHistory" ng-click="ctrl.relationshipHistory()" title="View History"></span>
+                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="relationshipHistory" ng-click="ctrl.relationshipHistory()" title="View History" ng-if="!ctrl.participantService.isComponentMasked('f_RELATIONSHIP')"></span>
                                 <date-picker-input input-id="relationshipAsOf" input-name="relationshipAsOf" is-required="ctrl.participantService.equityHolder.equityHolderCompanyInfo.relationship"
-                                                   is-disabled="ctrl.particiantInfoDisabled"
+                                                   is-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_RELATIONSHIP')"
+                                                   ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_RELATIONSHIP')}"
                                                    date-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.relationshipAsOf"></date-picker-input>
                             </div>
                         </div>
@@ -450,7 +468,8 @@
                             <div class="form form-group">
                                 <label class="form-label" for="homeCountry">HOME COUNTRY</label>
                                 <select name="homeCountry" id="homeCountry" class="form-control input-sm" element-modifier="inputValModifier"
-                                        ng-disabled="ctrl.particiantInfoDisabled"
+                                        ng-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_HOME COUNTRY')"
+                                        ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_HOME COUNTRY')}"
                                         ng-required="ctrl.participantService.equityHolder.equityHolderInfo.homeCountryAsOf"
                                         ng-model="ctrl.participantService.equityHolder.equityHolderInfo.homeCountry" ng-change="ctrl.ctSvc.register('homeCountry')"
                                         ng-options="item.value as item.value for item in ctrl.participantService.options.homeCountries | orderBy: 'value'"></select>
@@ -459,9 +478,10 @@
                         <div class="col-sm-3">
                             <div class="form form-group" ng-if="!ctrl.participantService.isnewppt">
                                 <label class="form-label" for="homeCountryAsOf">SAVE AS OF</label>
-                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="homeCountryHistory" ng-click="ctrl.homeCountryHistory()" title="View History"></span>
+                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " ng-if="!ctrl.participantService.isComponentMasked('f_HOME COUNTRY')" id="homeCountryHistory" ng-click="ctrl.homeCountryHistory()" title="View History"></span>
                                 <date-picker-input input-id="homeCountryAsOf" input-name="homeCountryAsOf" is-required="ctrl.participantService.equityHolder.equityHolderInfo.homeCountry"
-                                                   is-disabled="ctrl.particiantInfoDisabled"
+                                                   is-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_HOME COUNTRY')"
+                                                   ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_HOME COUNTRY')}"
                                                    date-model="ctrl.participantService.equityHolder.equityHolderInfo.homeCountryAsOf"></date-picker-input>
                             </div>
                         </div>
@@ -471,7 +491,8 @@
                                 <div class="checkbox checkbox-primary">
                                     <input type="checkbox" id="is10b51"
                                            ng-model="ctrl.participantService.equityHolder.equityHolderInfo.is10b51"
-                                           ng-disabled="ctrl.particiantInfoDisabled" ng-change="ctrl.ctSvc.register('is10b51')">
+                                           ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_10b5-1')}"
+                                           ng-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_10b5-1')" ng-change="ctrl.ctSvc.register('is10b51')">
                                     <label class="form-label" for="is10b51">10b5-1</label>
                                 </div>
                             </div>
@@ -480,7 +501,8 @@
                             <div class="form form-group" ng-if="!ctrl.participantService.isnewppt">
                                 <label class="form-label" for="is10b51AsOf">SAVE AS OF</label>
                                 <date-picker-input input-id="is10b51AsOf" input-name="is10b51AsOf"
-                                                   is-required="ctrl.ctSvc.is10b51Changed" is-disabled="ctrl.particiantInfoDisabled"
+                                                   ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_10b5-1')}"
+                                                   is-required="ctrl.ctSvc.is10b51Changed" is-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_10b5-1')"
                                                    date-model="ctrl.participantService.equityHolder.equityHolderInfo.is10b51AsOf">
                                 </date-picker-input>
                             </div>
@@ -493,7 +515,8 @@
                             <div class="form form-group">
                                 <label class="form-label" for="hostCountry">HOST COUNTRY</label>
                                 <select name="hostCountry" id="hostCountry" class="form-control input-sm" element-modifier="inputValModifier"
-                                        ng-disabled="ctrl.particiantInfoDisabled"
+                                        ng-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_HOST COUNTRY')"
+                                        ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_HOST COUNTRY')}"
                                         ng-required="ctrl.participantService.equityHolder.equityHolderInfo.hostCountryAsOf"
                                         ng-model="ctrl.participantService.equityHolder.equityHolderInfo.hostCountry" ng-change="ctrl.ctSvc.register('hostCountry')"
                                         ng-options="item.value as item.value for item in ctrl.participantService.options.hostCountries | orderBy: 'value'"></select>
@@ -502,9 +525,10 @@
                         <div class="col-sm-3">
                             <div class="form form-group" ng-if="!ctrl.participantService.isnewppt">
                                 <label class="form-label" for="hostCountryAsOf">SAVE AS OF</label>
-                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="hostCountryHistory" ng-click="ctrl.hostCountryHistory()" title="View History"></span>
+                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="hostCountryHistory" ng-click="ctrl.hostCountryHistory()" title="View History" ng-if="!ctrl.participantService.isComponentMasked('f_HOST COUNTRY')"></span>
                                 <date-picker-input input-id="hostCountryAsOf" input-name="hostCountryAsOf" is-required="ctrl.participantService.equityHolder.equityHolderInfo.hostCountry"
-                                                   is-disabled="ctrl.particiantInfoDisabled"
+                                                   is-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_HOST COUNTRY')"
+                                                   ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_HOST COUNTRY')}"
                                                    date-model="ctrl.participantService.equityHolder.equityHolderInfo.hostCountryAsOf"></date-picker-input>
                             </div>
                         </div>
@@ -516,7 +540,8 @@
                             <div class="form form-group">
                                 <label class="form-label" for="expatriateTaxStatus">EXPATRIATE TAX STATUS</label>
                                 <select name="expatriateTaxStatus" id="expatriateTaxStatus" class="form-control input-sm" element-modifier="inputValModifier"
-                                        ng-disabled="ctrl.particiantInfoDisabled"
+                                        ng-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_EXPATRIATE TAX STATUS')"
+                                        ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_EXPATRIATE TAX STATUS')}"
                                         ng-required="ctrl.participantService.equityHolder.equityHolderInfo.expatriateTaxStatusAsOf"
                                         ng-model="ctrl.participantService.equityHolder.equityHolderInfo.expatriateTaxStatus" ng-change="ctrl.ctSvc.register('expatriateTaxStatus')"
                                         ng-options="item.value as item.value for item in ctrl.participantService.options.expatriateTaxStatuses | orderBy: 'value'"></select>
@@ -525,9 +550,10 @@
                         <div class="col-sm-3">
                             <div class="form form-group" ng-if="!ctrl.participantService.isnewppt">
                                 <label class="form-label" for="expatriateTaxStatusAsOf">SAVE AS OF</label>
-                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="expatriateTaxStatusHistory" ng-click="ctrl.expatriateTaxStatusHistory()" title="View History"></span>
+                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " ng-if="!ctrl.participantService.isComponentMasked('f_EXPATRIATE TAX STATUS')" id="expatriateTaxStatusHistory" ng-click="ctrl.expatriateTaxStatusHistory()" title="View History"></span>
                                 <date-picker-input input-id="expatriateTaxStatusAsOf" input-name="expatriateTaxStatusAsOf" is-required="ctrl.participantService.equityHolder.equityHolderInfo.expatriateTaxStatus"
-                                                   is-disabled="ctrl.particiantInfoDisabled"
+                                                   is-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_EXPATRIATE TAX STATUS')"
+                                                   ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_EXPATRIATE TAX STATUS')}"
                                                    date-model="ctrl.participantService.equityHolder.equityHolderInfo.expatriateTaxStatusAsOf"></date-picker-input>
                             </div>
                         </div>
@@ -539,7 +565,8 @@
                             <div class="form form-group">
                                 <label class="form-label" for="annualSalaryAsOf">ANNUAL SALARY</label>
                                 <input type="text" class="form-control input-sm" name="annualSalary" element-modifier="inputValModifier" ng-change="ctrl.ctSvc.register('annualSalary')"
-                                       ng-disabled="ctrl.particiantInfoDisabled"
+                                       ng-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_ANNUAL SALARY')"
+                                       ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_ANNUAL SALARY')}"
                                        ng-required="ctrl.participantService.equityHolder.equityHolderInfo.annualSalaryAsOf"
                                        ng-model="ctrl.participantService.equityHolder.equityHolderInfo.annualSalary" id="annualSalary" format-numbers />
                             </div>
@@ -547,9 +574,10 @@
                         <div class="col-sm-3">
                             <div class="form form-group" ng-if="!ctrl.participantService.isnewppt">
                                 <label class="form-label" for="annualSalaryAsOf">SAVE AS OF</label>
-                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="annualSalaryHistory" ng-click="ctrl.annualSalaryHistory()" title="View History"></span>
+                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " ng-if="!ctrl.participantService.isComponentMasked('f_ANNUAL SALARY')" id="annualSalaryHistory" ng-click="ctrl.annualSalaryHistory()" title="View History"></span>
                                 <date-picker-input input-id="annualSalaryAsOf" input-name="annualSalaryAsOf" is-required="ctrl.participantService.equityHolder.equityHolderInfo.annualSalary"
-                                                   is-disabled="ctrl.particiantInfoDisabled"
+                                                   is-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_ANNUAL SALARY')"
+                                                   ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_ANNUAL SALARY')}"
                                                    date-model="ctrl.participantService.equityHolder.equityHolderInfo.annualSalaryAsOf"></date-picker-input>
                             </div>
                         </div>
@@ -569,14 +597,15 @@
                             <div class="form form-group">
                                 <label class="form-label" for="comments">COMMENTS</label>
                                 <textarea class="form-control" id="comments" ng-model="ctrl.participantService.equityHolder.comments" rows="10"
-                                          ng-disabled="ctrl.particiantInfoDisabled"></textarea>
+                                          ng-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_COMMENTS')"
+                                          ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_COMMENTS')}"></textarea>
                             </div>
                         </div>
                     </div>
 
                 </div>
             </div>
-            <div class="card card-default" ng-if="ctrl.participantService.equityHolder.equityHolderBrokerData && ctrl.participantService.equityHolder.equityHolderBrokerData.userCodes.length > 0">
+            <div class="card card-default" ng-if="ctrl.participantService.equityHolder.equityHolderBrokerData && ctrl.participantService.equityHolder.equityHolderBrokerData.userCodes.length > 0 && !ctrl.participantService.isComponentMasked('g_Participant Level User Defined Fields')">
                 <div class="card-heading">
                     Participant Level User Defined Fields
                 </div>
@@ -588,13 +617,13 @@
                                 <div class="form form-group" ng-if="userCode.controlType === 'text'">
                                     <label class="form-label" for="userCode.objectKey-{{$index}}">{{userCode.objectValue}}</label>
                                     <input class="form-control input-sm" type="text" id="userCode.objectKey-{{$index}}" maxlength="250" ng-model="userCode.valueFromCode" ng-required="userCode.isRequired" element-modifier="inputValModifier"
-                                           ng-disabled="ctrl.particiantInfoDisabled">
+                                           ng-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_USERCODE'+($index+1))" ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_USERCODE'+($index+1))}">
                                 </div>
                                 <div class="form form-group" ng-if="userCode.controlType === 'checkbox'">
                                     <label>&nbsp;</label>
                                     <div class="checkbox checkbox-primary">
                                         <input type="checkbox" id="userCode.objectKey-{{$index}}" ng-model="userCode.checkboxValueFromCode"
-                                               ng-disabled="ctrl.particiantInfoDisabled">
+                                               ng-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_USERCODE'+($index+1))" ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_USERCODE'+($index+1))}">
                                         <label class="form-label" for="userCode.objectKey-{{$index}}">{{userCode.objectValue}}</label>
                                     </div>
                                 </div>
@@ -633,7 +662,7 @@
             </div>
 
             <!-- Participant Attribute -->
-            <div class="row" ng-if="ctrl.participantService.equityHolderAttributes && ctrl.participantService.equityHolderAttributes.length > 0">
+            <div class="row" ng-if="ctrl.participantService.equityHolderAttributes && ctrl.participantService.equityHolderAttributes.length > 0 && !ctrl.participantService.isComponentMasked('g_Participant Attribute')">
                 <div class="col-sm-12">
                     <uib-accordion close-others="false">
                         <uib-accordion-group class="card card-default card-section participant-accordion-header-row" is-open="ctrl.participantAttributeSection.open">

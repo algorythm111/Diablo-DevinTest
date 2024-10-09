@@ -357,6 +357,7 @@
     <Compile Include="FieldLevelRestriction\FieldLevelRestrictionFilterFiledValues.cs" />
     <Compile Include="FieldLevelRestriction\FieldLevelRestrictionFilterParticipantAttributes.cs" />
     <Compile Include="FieldLevelRestriction\ParentAttributeCategory.cs" />
+    <Compile Include="FieldLevelRestriction\Helpers\MaskingHelper.cs" />
     <Compile Include="FieldLevelRestriction\UserRestrictionsToSave.cs" />
     <Compile Include="FieldLevelRestriction\UserRestrictionsToGet.cs" />
     <Compile Include="FieldLevelRestriction\Validation\FieldLevelRestrictionBase.cs" />

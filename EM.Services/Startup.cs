@@ -21,6 +21,7 @@ using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.DomainServices.XIgnite;
 using EM.BusinessLogic.Features;
 using EM.BusinessLogic.Features.Interface;
+using EM.BusinessLogic.FieldLevelRestriction.Processors;
 using EM.BusinessLogic.FileManager;
 using EM.BusinessLogic.FileManager.Base;
 using EM.BusinessLogic.Interfaces;
@@ -412,6 +413,7 @@ namespace EM.Services
             collection.AddScoped<IRestrictionService, RestrictionService>();
             collection.AddScoped<IFieldLevelRestrictionMaskingService, FieldLevelRestrictionMaskingService>();
             collection.AddScoped<IFieldLevelRestrictionFilterService, FieldLevelRestrictionFilterService>();
+            collection.AddScoped<MaskingHelper>();
             collection.AddScoped<ILogiUserRepository, LogiUserRepository>();
             collection.AddScoped<ILogiGroupRepository, LogiGroupRepository>();
             // Register Partner API client and factory

@@ -58,8 +58,8 @@ namespace EM.Services.Controllers
             var responses = Mapper.Map<IList<UserRestrictionsToGet>, IList<UserRestrictionResponseDTO>>(users) as List<UserRestrictionResponseDTO>;
 
 
-            MaskingHelper helper = new MaskingHelper();
-            helper.Mask<IList<UserRestrictionResponseDTO>>(responses);
+            //MaskingHelper helper = new MaskingHelper();
+            //helper.Mask<IList<UserRestrictionResponseDTO>>(responses);
 
             var v = Request.CreateResponseMessage(responses);
             return v;

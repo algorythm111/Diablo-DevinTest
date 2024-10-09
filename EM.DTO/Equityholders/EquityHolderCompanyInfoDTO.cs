@@ -4,9 +4,13 @@ namespace EM.DTO.Equityholders
 {
     public class EquityHolderCompanyInfoDTO
     {
+        [MaskAttribute(PropertyName = MaskableProperty.Relationship)]
         public string Relationship { get; set; } // enum
+        [MaskAttribute(PropertyName = MaskableProperty.RelationshipAsOfDate)]
         public DateTime RelationshipAsOf { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.Status)]
         public string Status { get; set; } // enum
+        [MaskAttribute(PropertyName = MaskableProperty.StatusAsOfDate)]
         public DateTime StatusAsOf { get; set; }
         public string Title { get; set; }
         public DateTime? TitleAsOf { get; set; }
@@ -26,6 +30,7 @@ namespace EM.DTO.Equityholders
         public DateTime HireDateAsOf { get; set; }
         public DateTime? TerminationDate { get; set; }
         public DateTime TerminationDateAsOf { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.TerminationReason)]
         public string TerminationType { get; set; }
         public DateTime TerminationTypeAsOf { get; set; }
         public bool IsBlackoutInsider { get; set; }
