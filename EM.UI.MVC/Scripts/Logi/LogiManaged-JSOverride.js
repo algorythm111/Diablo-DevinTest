@@ -8,6 +8,12 @@ $(document).ready(function () {
                 element.style.display = 'none';
                 //$("#rightDockbarContainer div.dockable-area-expanded-area div.dockable-content-container div.fileExplorer div.explorer div.childList div.node:contains('Dashboards')").hide();
                 $("#rightDockbarContainer div.dockable-area-expanded-area div.dockable-content-container div.fileExplorer div.explorer div.childList div.node:contains('Reports')").hide();
+                //Hiding the "Take me home" and 3 dots button for power user and when current page is error page.
+                if (window.dundas.context._currentPage == 'Error/') {
+                    $("#fatalError-container div.buttonContainer").hide();
+                    //Below code can be update to reframe the error message on the screen.
+                    //$("#fatalError-container .fatalError-messageTitle")[0].innerHTML = "Error occured, please retry. <br/><br/>" + $("#fatalError-container .fatalError-messageTitle")[0].innerHTML;
+                }
             }
             var handleProviderChange = function (providerId) {
                 if (providerId == dundas.constants.STANDARD_EXCEL_EXPORT_PROVIDER_ID) {
