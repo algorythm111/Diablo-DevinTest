@@ -75,6 +75,7 @@ namespace EM.Tests.LogiServiceTests
                 Result = new LogiAccountDataDTO { Id = Id, Name = LoginName }
             });
             _logiUserRepository.GetLogiGroupId(RoleId, SecurityLevel).Returns(Id);
+            _groupService.AssignReportRolePrivileges(Arg.Any<decimal>()).Returns(new LogiAPIResponseDTO<bool>() { IsSuccess = true, Result = true });
             _groupService.GetMemberOf(Arg.Any<LogiMemberOfOptionsDto>()).Returns(new LogiAPIResponseDTO<List<LogiMemberOfDataDto>>
             {
                 IsSuccess = true,

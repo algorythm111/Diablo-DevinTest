@@ -126,7 +126,7 @@ namespace EM.Services.Controllers.LogiApiControllers
         // POST: api/Logi/Report
         public async Task<HttpResponseMessage> AssignReportRolePrivileges()
         {
-            var result = await _logiGroupService.AssignReportRolePrivileges();
+            var result = await _logiGroupService.AssignReportRolePrivileges(SessionVars.UserID);
             return Request.CreateResponse(result.StatusCode, result);
         }
     }

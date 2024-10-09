@@ -79,5 +79,18 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="logiReportId"></param>
         /// <returns></returns>
         ISaveResult DeleteCustomReport(string logiReportId);
+        /// <summary>
+        /// Update Report Privilege Synched to Logi Symphony Flag on EM for all roles for a report
+        /// </summary>
+        /// <param name="reportId"></param>
+        /// <param name="roles"></param>
+        /// <param name="userId"></param>
+        /// <returns></returns>
+        Task<ISaveResult> UpdateSyncReportPrivilegeflag(decimal reportId, List<decimal> roles, decimal userId);
+        /// <summary>
+        /// Check System generated Report Role Sync to Logi Flag Exist
+        /// </summary>
+        /// <returns></returns>
+        bool IsReportToRolePrivilegeSyncToLogiNeeded();
     }
 }
