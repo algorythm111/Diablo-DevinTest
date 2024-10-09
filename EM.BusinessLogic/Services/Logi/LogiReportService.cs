@@ -54,59 +54,81 @@ namespace EM.BusinessLogic.Services.Logi
         /// <summary>
         /// Assign Role Privileges to MVP Report
         /// </summary>
+        /// <param name="userId"></param>
         /// <returns>bool</returns>
-        public async Task<LogiAPIResponseDTO<bool>> AssignReportRolePrivileges()
+        public async Task<LogiAPIResponseDTO<bool>> AssignReportRolePrivileges(decimal userId)
         {
             var roleReports = await _logiReportRepository.GetSystemGeneratedRoleReportsAsync();
-            return await AssignReportRolePrivileges(roleReports);
+            return await AssignReportRolePrivileges(roleReports, userId);
         }
 
-        private async Task<LogiAPIResponseDTO<bool>> AssignReportRolePrivileges(IList<LogiRoleReportResult> roleReports)
+        private async Task<LogiAPIResponseDTO<bool>> AssignReportRolePrivileges(IList<LogiRoleReportResult> roleReports, decimal userId)
         {
             var response = new LogiAPIResponseDTO<bool>();
             var privileges = await _logiApiReportService.GetPrivileges();
             foreach (var roleReport in roleReports)
             {
                 List<LogiPrivilegeAssignmentDataDto> privilegeAssignments = await GetPrivilegeAssignments(roleReport, privileges.Result);
-                LogiSetPrivilegesOptionsDto privilegeOptions = SetLogiPrivilegeOptions(privilegeAssignments);
-                response = await _logiApiReportService.AssignRolePrivileges(privilegeOptions, roleReport.LogiReportId);
-                if (!response.IsSuccess)
+                if (privilegeAssignments.Count > 0)
                 {
-                    log.Error("Error: {ErrorMessages}", $"{EXPECTED_ROLE_PRIVILEGE_ERROR_MESSAGE} {roleReport.LogiReportId}");
-                    return new LogiAPIResponseDTO<bool>() { Errors = response.Errors, Result = false, IsSuccess = false };
+                    LogiSetPrivilegesOptionsDto privilegeOptions = SetLogiPrivilegeOptions(privilegeAssignments);
+                    response = await _logiApiReportService.AssignRolePrivileges(privilegeOptions, roleReport.LogiReportId);
+                    if (!response.IsSuccess)
+                    {
+                        return GetError(roleReport.LogiReportId, response);
+                    }
+                    //Update Sync check on EM side
+                    var saveResult = await _logiReportRepository.UpdateSyncReportPrivilegeflag(roleReport.ReportId, roleReport.RoleIds, userId);
+                    if (!saveResult.Successful)
+                    {
+                        return GetError(roleReport.LogiReportId, response);
+                    }
                 }
             }
             return response;
+        }
+        private LogiAPIResponseDTO<bool> GetError(string reportId, LogiAPIResponseDTO<bool> response)
+        {
+            log.Error("Error: {ErrorMessages}", $"{EXPECTED_ROLE_PRIVILEGE_ERROR_MESSAGE} {reportId}");
+            return new LogiAPIResponseDTO<bool>() { Errors = response.Errors, Result = false, IsSuccess = false };
         }
 
         private async Task<List<LogiPrivilegeAssignmentDataDto>> GetPrivilegeAssignments(LogiRoleReportResult roleReport, IList<LogiPrivilegeDataDto> privileges)
         {
             List<LogiPrivilegeAssignmentDataDto> privilegeAssignments = new List<LogiPrivilegeAssignmentDataDto>();
             var existingReport = await _logiApiReportService.GetFilePrivileges(roleReport.LogiReportId);
-            var existingReportPrivileges = existingReport.Result.Privileges?.Where(x => !(x.Assignee != null && x.Assignee.Name != null && x.Assignee.Name.Contains("Role_")));
-            if (existingReportPrivileges != null && existingReportPrivileges.Count() > 0)
-                privilegeAssignments.AddRange(existingReportPrivileges);
-            foreach (var roleId in roleReport.RoleIds)
+            if (existingReport.IsSuccess && roleReport.RoleIds.Count > 0)
             {
-                var privilegeAssignment = new LogiPrivilegeAssignmentDataDto();
-                var roleGroups = await _logiGroupRepository.GetRoleLogiGroups(roleId);
-                foreach (var group in roleGroups)
+                var existingReportPrivileges = existingReport.Result.Privileges?.Where(x => !(x.Assignee != null && x.Assignee.Name != null && x.Assignee.Name.Contains("Role_")));
+                if (existingReportPrivileges != null && existingReportPrivileges.Count() > 0)
+                    privilegeAssignments.AddRange(existingReportPrivileges);
+                foreach (var roleId in roleReport.RoleIds)
                 {
-                    //Read only
-                    if (group.SecurityLevel == (short)LegacySecurityLevel.Read)
-                    {
-                        var readOnlyPrivilege = privileges.Where(x => x.DisplayName == LOGI_READ_PRIVILEGE).Select(x => x.Id).FirstOrDefault();
-                        privilegeAssignments.Add(SetPrivilegeAssignmentData(readOnlyPrivilege, group.LogiGroupId));
-                    }
-                    //Read and Write
-                    else if (group.SecurityLevel == (short)LegacySecurityLevel.ReadWrite)
-                    {
-                        //Set Power User Privileges
-                        privilegeAssignments.AddRange(SetPowerUserSeatTypePrivileges(privileges, group.LogiGroupId));
-                    }
+                    var privilegeAssignment = new LogiPrivilegeAssignmentDataDto();
+                    var roleGroups = await _logiGroupRepository.GetRoleLogiGroups(roleId);
+                    AddPrivilegeAssignments(roleGroups, privilegeAssignments, privileges);
                 }
             }
             return privilegeAssignments;
+        }
+
+        private void AddPrivilegeAssignments(IList<LogiRoleGroupResult> roleGroups, List<LogiPrivilegeAssignmentDataDto> privilegeAssignments, IList<LogiPrivilegeDataDto> privileges)
+        {
+            foreach (var group in roleGroups)
+            {
+                //Read only
+                if (group.SecurityLevel == (short)LegacySecurityLevel.Read)
+                {
+                    var readOnlyPrivilege = privileges.Where(x => x.DisplayName == LOGI_READ_PRIVILEGE).Select(x => x.Id).FirstOrDefault();
+                    privilegeAssignments.Add(SetPrivilegeAssignmentData(readOnlyPrivilege, group.LogiGroupId));
+                }
+                //Read and Write
+                else if (group.SecurityLevel == (short)LegacySecurityLevel.ReadWrite)
+                {
+                    //Set Power User Privileges
+                    privilegeAssignments.AddRange(SetPowerUserSeatTypePrivileges(privileges, group.LogiGroupId));
+                }
+            }
         }
 
         private IEnumerable<LogiPrivilegeAssignmentDataDto> SetPowerUserSeatTypePrivileges(IList<LogiPrivilegeDataDto> privileges, Guid groupId)
@@ -296,6 +318,14 @@ namespace EM.BusinessLogic.Services.Logi
                 }
             }
             return result;
+        }
+        /// <summary>
+        /// Check System Generated Report Role Sync Flag Exist
+        /// </summary>
+        /// <returns></returns>
+        public bool IsReportToRolePrivilegeAllocationSyncedToLogi()
+        {
+            return _logiReportRepository.IsReportToRolePrivilegeSyncToLogiNeeded();
         }
     }
 }
