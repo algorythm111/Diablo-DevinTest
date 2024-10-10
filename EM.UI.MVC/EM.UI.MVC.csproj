@@ -445,6 +445,7 @@
     <TypeScriptCompile Include="Areas\Reports\Angular\LogiReportBuilder\reports.logi.CreateReport.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\LogiReportBuilder\reports.logi.routes.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.brokerinterface.enabledisablefileTransferMode.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\Lockdown\settings.accounting.ctrl.lockdown.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\PeriodEndClose\settings.accounting.ctrl.periodendclose.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\ApplyRestrictions\settings.restrictions.ctrl.apply-restrictions.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\Filtering\settings.restrictions.ctrl.filtering.ts" />
@@ -455,6 +456,7 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\Masking\settings.restrictions.svc.maskingService.ts" />
     <Content Include="Areas\Reports\Angular\LogiReportBuilder\reports.logi.CreateReport.html" />
     <Content Include="Areas\Reports\Angular\LogiReportBuilder\reports.logi.CreateSource.html" />
+    <Content Include="Areas\Settings\Angular\Accounting\Lockdown\settings.accounting.tmpl.lockdown.html" />
     <Content Include="Areas\Settings\Angular\Accounting\PeriodEndClose\settings.accounting.tmpl.periodendclose.html" />
     <Content Include="Areas\Settings\Angular\Restrictions\ApplyRestrictions\settings.restrictions.tmpl.apply-restrictions.html" />
     <Content Include="Areas\Settings\Angular\Restrictions\ReportRestriction\settings.restrictions.tmpl.reportRestriction.html" />

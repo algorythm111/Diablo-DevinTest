@@ -155,7 +155,7 @@
                 id: 'InsertEditField',
                 disabled: isReadOnly,
                 visible: !!mergeFields,
-                width: 78,
+                width: 80,
             },
             {
                 prefixIcon: 'e-conditional-formatting',
@@ -164,7 +164,7 @@
                 id: 'InsertEditField',
                 disabled: isReadOnly,
                 visible: false,
-                width: 78,
+                width: 80,
             },
             'Image',
             'Table',

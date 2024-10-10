@@ -146,6 +146,7 @@ namespace settings.utilities {
 
 
         changeDatatype = () => {
+            this.value = "";
             if (this.grantAttribute.listOfValues.length > 0 || this.deleteListOfValues.length > 0) {
                 this.grantAttribute.dataTypeId = this.previousDataTypeId;
                 this.uiAlertsService.danger("Can not change Data type. Please clear list of values to change Data type.");
@@ -173,10 +174,16 @@ namespace settings.utilities {
                 if (result.successful) {
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createSavedAlert();
+
                     if (this.isCreatingNew) {
                         this.grantAttributeId = result.createdIds[0];
                         this.isCreatingNew = false;
+                        this.grantAttribute.listOfValues = [];
                     }
+                    // Clear all list of values
+                    
+                    this.modifiedListOfValues = [];
+                    this.deleteListOfValues = [];
                     this.$state.go("GrantAttribute.Details", { id: this.grantAttributeId });
                     if (exitAfterSaving) {
                         this.$state.go("GrantAttribute", {}, { reload: true });
@@ -212,8 +219,6 @@ namespace settings.utilities {
             }
             return savePromise;
         }
-
-
 
         public exitWithoutSaving = () => {
             this.$state.go("GrantAttribute", {}, { reload: true });
