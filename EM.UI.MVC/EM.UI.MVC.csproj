@@ -468,7 +468,7 @@
       <DependentUpon>styles.scss</DependentUpon>
     </Content>
     <Content Include="Areas\SessionProfile\Content\styles.css" />
-    <Content Include="Areas\Settings\Content\_demographic.scss" />
+    <None Include="Areas\Settings\Content\_demographic.scss" />
     <Content Include="Areas\Reports\Views\Reports\LaunchCustomReport.cshtml" />
     <Content Include="Areas\Settings\Content\grantAttribute.scss" />
     <None Include="Areas\Settings\Content\retirementEligibility.scss" />
