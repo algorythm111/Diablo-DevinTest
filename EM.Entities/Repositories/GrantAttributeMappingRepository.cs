@@ -35,21 +35,24 @@ namespace EM.Entities.Repositories
                 .AsEnumerable()
                 .Select(am => new GrantAttributeMappingResult
                 {
-                AttributeId = (long)am.Attribute.Id,
-                Name = am.Attribute.AttributeName,
-                Description = am.Attribute.Description,
-                DisplayOrder = (int)am.Attribute.DisplayOrder,
-                DataTypeId = (GrantAttributeDataType)am.Attribute.GrantAttributeDataTypeId,
-                Value = am.AwardGrant?.GrantAttributeValue,
-                ListValue = am.Attribute.ListValue.ToUpper().Equals("Y"),
-                ListOfValues = am.Attribute.ListValue.ToUpper().Equals("Y")
+                    AttributeId = (long)am.Attribute.Id,
+                    Name = am.Attribute.AttributeName,
+                    Description = am.Attribute.Description,
+                    DisplayOrder = (int)am.Attribute.DisplayOrder,
+                    DataTypeId = (GrantAttributeDataType)am.Attribute.GrantAttributeDataTypeId,
+                    Value = am.AwardGrant?.GrantAttributeValue,
+                    ListValue = am.Attribute.ListValue.ToUpper().Equals("Y"),
+                    ListOfValues = am.Attribute.ListValue.ToUpper().Equals("Y")
                     ? am.Attribute.EMS_GRANT_ATTRIBUTE_LIST_VALUE
                         .Where(x => x.GrantAttributeId == am.Attribute.Id)
                         .Select(x => new GrantAttributeListValueResult
                         {
                             Id = x.Id,
                             Value = x.Value
-                        }).ToList()
+                        })
+                        .OrderBy(y => y.Value.ToUpper())
+                        .ThenBy(y => y.Value)
+                        .ToList()
                     : new List<GrantAttributeListValueResult>()
                 })
                 .OrderBy(o => o.DisplayOrder)
@@ -69,7 +72,7 @@ namespace EM.Entities.Repositories
                         Attribute = a,
                         OptionGrant = m
                     })
-                .AsEnumerable() 
+                .AsEnumerable()
                 .Select(am => new GrantAttributeMappingResult
                 {
                     AttributeId = (long)am.Attribute.Id,
@@ -87,6 +90,8 @@ namespace EM.Entities.Repositories
                                 Id = x.Id,
                                 Value = x.Value
                             })
+                            .OrderBy(y => y.Value.ToUpper())
+                            .ThenBy(y => y.Value)
                             .ToList()
                         : new List<GrantAttributeListValueResult>()
                 })
