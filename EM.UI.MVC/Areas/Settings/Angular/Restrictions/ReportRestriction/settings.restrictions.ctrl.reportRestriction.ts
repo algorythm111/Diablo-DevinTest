@@ -227,7 +227,7 @@
                 subCategoryId: node.isSubCategory ? node.id : node.parentId,
                 parentId: node.parentId,
                 isDirty: node.isDirty,
-                reportCode: node.reportCode,
+                reportId: node.reportId,
                 isReportSelected: !node.isCategory && !node.isSubCategory && (node.isSelected || node.isSelected == null),
                 includeAllSubCategories: node.isCategory && node.isSelected,
                 includeAllReports: node.isSubCategory && node.isSelected
@@ -282,7 +282,7 @@
                             if (s.subCategories) {
                                 for (let r of s.subCategories) {
                                     reports.push({
-                                        id: r.reportCode, reportCode: r.reportCode, name: r.categoryName, isSelected: r.isSelected == "Y" ? true : false, parent: subcategory, parentId: r.parentId, isDirty: false, nodes: []
+                                        id: r.reportId, reportId: r.reportId, name: r.categoryName, isSelected: r.isSelected == "Y" ? true : false, parent: subcategory, parentId: r.parentId, isDirty: false, nodes: []
                                     });
                                 }
                             }

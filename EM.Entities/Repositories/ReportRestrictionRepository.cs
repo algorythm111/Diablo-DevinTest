@@ -170,7 +170,7 @@ namespace EM.Entities.Repositories
                             {
                                 SUBCATEGORYVALUEID = subcategoryValue.ID,
                                 //EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE = subcategoryValue,
-                                REPORTCODE = report.ReportCode,
+                                REPORTID = report.ReportId,
                                 LASTMODUSERID = userId,
                                 LASTMODDATETIME = date
                             };
@@ -251,18 +251,25 @@ namespace EM.Entities.Repositories
                                || rc.COMPANYID == companyId))
                 .ToListAsync();
             //var reportValues = await context.EMS_REPORT_RESTRICTION_REPORT_VALUE
-              //  .Where(rv =>
-                //    rv.EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE
-                // .EMS_REPORT_RESTRICTION_CATEGORY_VALUE
-                // .EMS_REPORT_RESTRICTION_ENTITY.RESTRICTIONID == restrictionId)
-            var reportValues = await context
-                .EMS_REPORT_RESTRICTION_ENTITY
-                .Where(x => x.RESTRICTIONID == restrictionId
-                && x.COMPANYID == companyId)
-                .SelectMany(x => x.EMS_REPORT_RESTRICTION_CATEGORY_VALUE)
-                .SelectMany(x => x.EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE)
-                .SelectMany(x => x.EMS_REPORT_RESTRICTION_REPORT_VALUE)
-                .ToListAsync();
+            //  .Where(rv =>
+            //    rv.EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE
+            // .EMS_REPORT_RESTRICTION_CATEGORY_VALUE
+            // .EMS_REPORT_RESTRICTION_ENTITY.RESTRICTIONID == restrictionId)
+            var reportValues = new List<EMS_REPORT_RESTRICTION_REPORT_VALUE>();
+            try
+            {
+                reportValues = await context
+                    .EMS_REPORT_RESTRICTION_ENTITY
+                    .Where(x => x.RESTRICTIONID == restrictionId
+                    && x.COMPANYID == companyId)
+                    .SelectMany(x => x.EMS_REPORT_RESTRICTION_CATEGORY_VALUE)
+                    .SelectMany(x => x.EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE)
+                    .SelectMany(x => x.EMS_REPORT_RESTRICTION_REPORT_VALUE)
+                    .ToListAsync();
+            }
+            catch (Exception ex)
+            {
+            }
 
             var reportRestrictionCategories = categories
                 .Select(c => new ReportRestrictionCategory
@@ -357,8 +364,8 @@ namespace EM.Entities.Repositories
                     {
                         CategoryId = categoryId,
                         CategoryName = r.REPORTNAME,
-                        ReportCode = r.REPORTCODE,
-                        IsSelected = (includeAllReport || reportValues.Any(rv => rv.REPORTCODE == r.REPORTCODE)) ? "Y" : "N",
+                        ReportId = r.REPORTID,
+                        IsSelected = (includeAllReport || reportValues.Any(rv => rv.REPORTID == r.REPORTID)) ? "Y" : "N",
                         ParentId = subCategoryId
                     }
                 );

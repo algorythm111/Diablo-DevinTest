@@ -1,4 +1,5 @@
-﻿using System;
+﻿using EM.Entities.Reports.Logi;
+using System;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EM.Entities.ReportRestriction
@@ -9,9 +10,10 @@ namespace EM.Entities.ReportRestriction
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public long ID { get; set; }
         public long SUBCATEGORYVALUEID { get; set; }
-        public string REPORTCODE { get; set; }
+        public decimal REPORTID { get; set; }
         public long LASTMODUSERID { get; set; }
         public DateTime LASTMODDATETIME { get; set; }
         //public virtual EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE { get; set; }
+        public virtual LOGI_EMS_REPORT LOGI_EMS_REPORT { get; set; }
     }
 }

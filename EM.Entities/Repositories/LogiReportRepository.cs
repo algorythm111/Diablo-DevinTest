@@ -551,7 +551,7 @@ namespace EM.Entities.Repositories
                                                              (subcategoryValue.SUBCATEGORYID == catSubcatMap.SUBCATEGORYID
                                                               && subcategoryValue.INCLUDEALLREPORTS.Equals("Y", StringComparison.OrdinalIgnoreCase))
                                                              || subcategoryValue.EMS_REPORT_RESTRICTION_REPORT_VALUE
-                                                                 .Any(x => x.REPORTCODE == catSubcatMap.LOGI_EMS_REPORT.REPORTCODE))))
+                                                                 .Any(x => x.REPORTID == catSubcatMap.LOGI_EMS_REPORT.REPORTID))))
                                          .Select(map => map.REPORTID));
 
             // Apply allowed report codes to the predicate if there are any.

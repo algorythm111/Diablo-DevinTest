@@ -26,6 +26,11 @@ namespace EM.Entities.ReportRestriction.Configurations
             //    .WithMany(e => e.EMS_REPORT_RESTRICTION_REPORT_VALUE)
             //    .HasForeignKey(e => e.SUBCATEGORYVALUEID)
             //    .WillCascadeOnDelete();
+
+            HasRequired(e => e.LOGI_EMS_REPORT)
+                .WithMany()
+                .HasForeignKey(e => e.REPORTID)
+                .WillCascadeOnDelete(true);
         }
     }
 }
