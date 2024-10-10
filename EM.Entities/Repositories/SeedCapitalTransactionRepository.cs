@@ -41,6 +41,8 @@ namespace EM.Entities.Repositories
         private readonly ISeedCapitalCalculatorService _calculatorService;
         private static readonly EquityHolderEnumTranslator _equityHolderTranslator;
         private static readonly List<string> _seedCapitalTransactionEntityTypeProperties;
+        private readonly IFieldLevelRestrictionFilterRepository _fieldLevelRestrictionFilterRepository;
+        private Expression<Func<EMS_EQUITYHOLDER, bool>> restrictionPredicate;
 
         static SeedCapitalTransactionRepository()
         {
@@ -53,9 +55,11 @@ namespace EM.Entities.Repositories
         }
 
         public SeedCapitalTransactionRepository(IOracleContext context,
-            ISeedCapitalCalculatorService calculatorService) : base(context)
+            ISeedCapitalCalculatorService calculatorService,
+            IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository) : base(context)
         {
             _calculatorService = calculatorService;
+            _fieldLevelRestrictionFilterRepository = fieldLevelRestrictionFilterRepository;
         }
 
         #region public methods
@@ -78,7 +82,17 @@ namespace EM.Entities.Repositories
         [Transaction]
         public Task<int> CountAsync(int companyId, CancellationToken token)
         {
+            var seedCapitalTransactionPredicate = PredicateBuilder.True<EMS_SEEDCAPITAL_SECURITY_ISSUE>();
+
+            if (restrictionPredicate != null)
+            {
+                seedCapitalTransactionPredicate = seedCapitalTransactionPredicate
+                    .And(x => x.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_EQUITYHOLDER));
+            }
+
             return Context.EMS_SEEDCAPITAL_SEC_ISSUE.AsNoTracking()
+                .AsExpandable()
+                .Where(seedCapitalTransactionPredicate)
                 .Where(i => i.COMPANYID == companyId)
                 .CountAsync(token);
         }
@@ -164,6 +178,12 @@ namespace EM.Entities.Repositories
             var seedCapitalTransactionPredicate = PredicateBuilder.True<EMS_SEEDCAPITAL_SECURITY_ISSUE>();
             seedCapitalTransactionPredicate = seedCapitalTransactionPredicate.And(x => x.COMPANYID == companyId);
 
+            if (restrictionPredicate != null)
+            {
+                seedCapitalTransactionPredicate = seedCapitalTransactionPredicate
+                    .And(x => x.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_EQUITYHOLDER));
+            }
+
             if (filters != null)
             {
                 var seedCapitalTransactionFilterPredicate = BuildSeedCapitalTransactionFilterPredicate(filters, companyId);
@@ -229,6 +249,15 @@ namespace EM.Entities.Repositories
         }
 
         #endregion
+
+        [Transaction]
+        public void SetRestrictionPredicate(int userId, int companyId)
+        {
+            if (restrictionPredicate == null)
+            {
+                restrictionPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
+            }
+        }
 
         #region private methods
 
