@@ -123,7 +123,7 @@ namespace settings.utilities {
                 this.previousDataTypeId = result.dataTypeId;
                 this.gridOptions.data = this.grantAttribute.listOfValues;
                 if (result.dataTypeId === GrantAttributeDataTypeEnum.Number)
-                    this.gridOptions.data = this.grantAttribute.listOfValues.sort((a, b) => parseInt(a.value) - parseInt(b.value));
+                    this.gridOptions.data = this.grantAttribute.listOfValues.sort((a, b) => parseFloat(a.value) - parseFloat(b.value));
             });
             getGrantAttributePromise.catch((err) => {
                 this.uiAlertsService.danger(err);

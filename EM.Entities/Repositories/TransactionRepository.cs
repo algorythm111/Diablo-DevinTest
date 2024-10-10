@@ -20,6 +20,7 @@ using EM.DTO.Common;
 using EM.DTO.Documents.Enums;
 using EM.Entities.Awards;
 using EM.Entities.DataAccess.Interfaces;
+using EM.Entities.Equityholders;
 using EM.Entities.Exercises;
 using EM.Entities.Extensions;
 using EM.Entities.Functions;
@@ -69,6 +70,8 @@ namespace EM.Entities.Repositories
         private readonly IDocumentManagementRepository _documentManagementRepository;
         private readonly IOracleFunctions _oracleFunctions;
         private readonly IDistributedLockProvider _synchronizationProvider;
+        private readonly IFieldLevelRestrictionFilterRepository _fieldLevelRestrictionFilterRepository;
+        private Expression<Func<EMS_EQUITYHOLDER, bool>> restrictionPredicate;
 
         public TransactionRepository(
             IOracleContext databaseContext,
@@ -84,7 +87,8 @@ namespace EM.Entities.Repositories
             IPlanRepository planRepository,
             IDocumentManagementRepository documentManagementRepository,
             IOracleFunctions oracleFunctions,
-            IDistributedLockProvider synchronizationProvider
+            IDistributedLockProvider synchronizationProvider,
+            IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository
             ) : base(databaseContext)
         {
             _awardRepo = awardRepo;
@@ -100,6 +104,7 @@ namespace EM.Entities.Repositories
             _documentManagementRepository = documentManagementRepository;
             _oracleFunctions = oracleFunctions;
             _synchronizationProvider = synchronizationProvider;
+            _fieldLevelRestrictionFilterRepository = fieldLevelRestrictionFilterRepository;
         }
 
         /// <summary>
@@ -231,6 +236,12 @@ namespace EM.Entities.Repositories
             var taxPaymentMethodTranslator = TaxEnumTranslator.GetTaxPaymentMethodTranslator();
             var predicate = PredicateBuilder.True<EMS_RS_TAXABLE_EVENT>();
             predicate = predicate.And(x => x.EMS_RS_AWARD.COMPANYID == companyId);
+
+            if (restrictionPredicate != null)
+            {
+                predicate = predicate.And(x => x.EMS_RS_AWARD.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_RS_AWARD.EMS_EQUITYHOLDER));
+            }
+
             if (filters != null)
             {
                 var filterPredicate = BuildRSEventFilterPredicate(filters);
@@ -293,6 +304,12 @@ namespace EM.Entities.Repositories
             var grantPriceInputSelector = GrantPriceInputSelector();
             var grantPriceInputCurrencySelector = GrantPriceInputCurrencySelector();
             predicate = predicate.And(x => x.BS__EMS_OPTION_GRANT.COMPANYID == companyId);
+
+            if (restrictionPredicate != null)
+            {
+                predicate = predicate.And(x => x.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER));
+            }
+
             if (filters != null)
             {
                 var filterPredicate = BuildExerciseFilterPredicate(filters);
@@ -352,6 +369,12 @@ namespace EM.Entities.Repositories
         {
             var predicate = PredicateBuilder.True<EMS_STOCK_REPURCHASE>();
             predicate = predicate.And(x => x.EMS_RS_AWARD.COMPANYID == companyId);
+
+            if (restrictionPredicate != null)
+            {
+                predicate = predicate.And(x => x.EMS_RS_AWARD.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_RS_AWARD.EMS_EQUITYHOLDER));
+            }
+
             if (filters != null)
             {
                 var filterPredicate = BuildPiuRepurchaseEventFilterPredicate(filters);
@@ -709,6 +732,11 @@ namespace EM.Entities.Repositories
         {
             var predicate = PredicateBuilder.True<BS__EMS_STOCK_OPTION_EXERCISE>();
             predicate = predicate.And(x => x.BS__EMS_OPTION_GRANT.COMPANYID == companyId);
+
+            if (restrictionPredicate != null)
+            {
+                predicate = predicate.And(x => x.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER));
+            }
 
             if (filters != null)
             {
@@ -1241,6 +1269,12 @@ namespace EM.Entities.Repositories
             var sort = ParseSecurityTransactionSortColumn(sortColumn);
             var predicate = PredicateBuilder.True<BS__EMS_SECURITY_ISSUE>();
             predicate = predicate.And(x => x.COMPANYID == companyId);
+
+            if (restrictionPredicate != null)
+            {
+                predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_EQUITYHOLDER));
+            }
+
             if (filters != null)
             {
                 var filterPredicate = BuildSecurityTransFilterPredicate(filters, companyId);
@@ -1271,6 +1305,12 @@ namespace EM.Entities.Repositories
         {
             var predicate = PredicateBuilder.True<BS__EMS_SECURITY_ISSUE>();
             predicate = predicate.And(x => x.COMPANYID == companyId);
+
+            if (restrictionPredicate != null)
+            {
+                predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_EQUITYHOLDER));
+            }
+
             var count = context.BS__EMS_SECURITY_ISSUES.AsExpandable().Where(predicate).Count();
             return count;
         }
@@ -1738,6 +1778,12 @@ namespace EM.Entities.Repositories
         {
             var predicate = PredicateBuilder.True<EMS_RS_TAXABLE_EVENT>();
             predicate = predicate.And(x => x.EMS_RS_AWARD.COMPANYID == companyId);
+
+            if (restrictionPredicate != null)
+            {
+                predicate = predicate.And(x => x.EMS_RS_AWARD.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_RS_AWARD.EMS_EQUITYHOLDER));
+            }
+
             if (filters != null)
             {
                 var filterPredicate = BuildRSEventFilterPredicate(filters);
@@ -1968,6 +2014,12 @@ namespace EM.Entities.Repositories
         {
             var predicate = PredicateBuilder.True<EMS_STOCK_REPURCHASE>();
             predicate = predicate.And(x => x.EMS_RS_AWARD.COMPANYID == companyId);
+
+            if (restrictionPredicate != null)
+            {
+                predicate = predicate.And(x => x.EMS_RS_AWARD.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_RS_AWARD.EMS_EQUITYHOLDER));
+            }
+
             if (filters != null)
             {
                 var filterPredicate = BuildPiuRepurchaseEventFilterPredicate(filters);
@@ -3797,7 +3849,7 @@ namespace EM.Entities.Repositories
             }
             entity.COMMENTS = warrant.Comment;
             entity.EXERCISEDATE = warrant.ExerciseDate?.Date;
-            if(!string.IsNullOrEmpty(entity.EXERCISEDATE.ToString()))
+            if (!string.IsNullOrEmpty(entity.EXERCISEDATE.ToString()))
             {
                 warrant.WarrantStatus = WarrantStatus.Exercised;
                 entity.STATUS = transactionTranslator.TranslateWarrantStatus(warrant.WarrantStatus);
@@ -5397,7 +5449,7 @@ namespace EM.Entities.Repositories
                             x.rsevents.Select(e => e.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN.CLIENTPLANNAME
                                 ?? e.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME).FirstOrDefault(),
 
-                        EsppPlanName = x.purchases.Select(e => e.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_PLAN.ESPPCLIENTPLANNAME 
+                        EsppPlanName = x.purchases.Select(e => e.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_PLAN.ESPPCLIENTPLANNAME
                             ?? e.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_PLAN.ESPPPLANNAME).FirstOrDefault(),
 
                         // Stock option exercises. See proc "SP_EMS_RPT_ACT_OPT_DTR", report code "act_opt_dtr".
@@ -5641,6 +5693,15 @@ namespace EM.Entities.Repositories
                     && ncf.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR.EMS_CONNECTOR_COMPANY.Any(nc => nc.COMPANYID == companyId)
                     && ncf.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR.BS__EMS_COMPANY.CLIENTCOMPANYID.Equals("NEXTGEN111111"))
                 .AnyAsync(ct);
+        }
+
+        [Transaction]
+        public void SetRestrictionPredicate(int userId, int companyId)
+        {
+            if (restrictionPredicate == null)
+            {
+                restrictionPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
+            }
         }
     }
 }

@@ -40,6 +40,11 @@ namespace EM.Tests.BusinessObjectTests.Securities.Mocks
             throw new NotImplementedException();
         }
 
+        public void SetRestrictionPredicate(int userId, int companyId)
+        {
+            throw new NotImplementedException();
+        }
+
         public int Count(int companyId)
         {
             return CountAsync(companyId, CancellationToken.None).Result;

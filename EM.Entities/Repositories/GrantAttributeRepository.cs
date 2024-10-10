@@ -258,7 +258,7 @@ namespace EM.Entities.Repositories
                         || x.EMS_GRANT_ATTRIBUTE_RS_AWARD
                        .Any(y => y.EMS_GRANT_ATTRIBUTE.Disable.Equals("N") && y.GrantAttributeValue == val.Value)
                     })
-                    .OrderBy(y => y.Value)
+                    .OrderBy(y => y.Value.ToUpper()).ThenBy(o => o.Value)
                     .ToList()
                 })
                 .FirstOrDefaultAsync();
@@ -336,7 +336,7 @@ namespace EM.Entities.Repositories
                          AttributeName = x.EMS_GRANT_ATTRIBUTE.AttributeName,
                          AttributeValue = x.GrantAttributeValue,
                      }))
-                     .OrderBy(x => x.AttributeValue)
+                     .OrderBy(x => x.AttributeValue.ToUpper()).ThenBy(x => x.AttributeValue)
                      .ToListAsync();
 
             var result = res.GroupBy(p => p.AttributeName).Select(grp => new GrantAttributeAutoCompleteResult

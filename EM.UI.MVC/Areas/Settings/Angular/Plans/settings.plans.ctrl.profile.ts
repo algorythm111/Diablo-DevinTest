@@ -62,9 +62,12 @@
             this.planService.validationContext.activeForm = 'Profile';
 
             // validation
-            this.$scope.$watch('profileForm.$valid', (value) => {
-                if (!angular.isUndefined(value) && this.planService.isInitialized.initialized) {
-                    this.planService.validationContext.profileForm = !!value;
+            this.$scope.$watchGroup([
+                () => this.$scope.profileForm.$valid,
+                () => this.planService.isInitialized.initialized
+            ], (values: boolean[]) => {
+                if (angular.isDefined(values[0]) && values[1]) {
+                    this.planService.validationContext.profileForm = values[0];
 
                     //Force the field validation
                     if (this.planService.validationContext.persistTabErrors) {
