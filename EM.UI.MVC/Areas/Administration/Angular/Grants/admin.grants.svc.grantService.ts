@@ -132,6 +132,10 @@
             this.awardOptions.grantTypes.push("PIU");
         }
 
+        if (!$localStorage.userProfileLocal.enabledHybridModel) {
+            this.awardOptions.performanceAwardTypes = ["Multiplier", "Banking"];
+        }
+
         // entry point init
         this.createDefaultGrant();
     }
@@ -566,7 +570,7 @@
             // set up data for vesting templates 
             if (this.grant.performanceAwardType) {
 
-                if (this.grant.performanceAwardType === 'Banking' || this.grant.awardType === 'PNQ') {
+                if (this.grant.performanceAwardType === 'Banking' && !this.grant.isHybridModel || this.grant.awardType === 'PNQ') {
                     this.awardOptions.vestingTemplates =
                         angular.copy(this.awardOptions.singleSegmentVestingTemplates);
                 } else if (this.grant.performanceAwardType === 'Multiplier') {

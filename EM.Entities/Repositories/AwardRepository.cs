@@ -2719,11 +2719,13 @@ namespace EM.Entities.Repositories
                     }
 
                     var awardTranslator = new AwardEnumTranslator();
+                    var isPerformanceHybridModel = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;
 
                     performanceCycleParameter.PerformanceCycleSegments.ForEach(
                         performanceCycleSegment => 
                         {
-                            if(performanceCycleParameter.IsHybridModel){
+                            if(performanceCycleParameter.IsHybridModel && isPerformanceHybridModel)
+                            {
 
                                 var perfHybridSchedule = new EMS_RS_PERFHYBRID_SCHEDULE();
                                 perfHybridSchedule.PERFSCHEDULEID = key;

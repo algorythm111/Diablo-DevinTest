@@ -373,11 +373,15 @@
         }
 
         // reset Cycles
-        vm.resetCycles = function () {
+        vm.changeApllyToHybridModel = function () {
             if (vm.applyToHybridModel) {
                 vm.performanceCycles = [];
                 vm.performanceCycleSegment.cycleNumber = 1;
                 vm.performanceCycleSegment.percentSharesGranted = 100;
+                vm.performanceCycleSegment.time = 1;
+                vm.performanceCycleSegment.unit = 'Year(s)';
+                this.addCycles();
+
             }
             else {
                 vm.performanceCycleSegment.percentSharesGranted = 0;
