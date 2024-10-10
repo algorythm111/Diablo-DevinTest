@@ -24,7 +24,6 @@
                     }
                 </button>
             }
-
             <div class="float-left">
                 <a class="navbar-brand header-branding-logo" href="">
                     @if (isTdaEnv)
@@ -44,6 +43,7 @@
                 @if (colorScheme.ToLower().Contains("non-prod"))
                 {
                     <div class="nav-env-label-sm"><i class="ri-database-2-fill"></i> @environment.ToUpper()</div>
+                    <div ng-cloak class="refresh-label-sm">Last Refresh: {{ctrl.refreshTimestamp}}</div>
                 }
             </div>
         </div>
@@ -122,6 +122,7 @@
             @if (colorScheme.ToLower().Contains("non-prod"))
             {
                 <div class="nav-env-label"><i class="ri-database-2-fill"></i> @environment.ToUpper()</div>
+                <div ng-cloak class="refresh-label">Last Refresh: {{ctrl.refreshTimestamp}}</div>  
             }
 
         </div>
