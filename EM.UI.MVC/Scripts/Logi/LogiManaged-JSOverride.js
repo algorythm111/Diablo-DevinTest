@@ -15,23 +15,23 @@ $(document).ready(function () {
                     //$("#fatalError-container .fatalError-messageTitle")[0].innerHTML = "Error occured, please retry. <br/><br/>" + $("#fatalError-container .fatalError-messageTitle")[0].innerHTML;
                 }
             }
-            var handleProviderChange = function (providerId) {
+            let handleProviderChange = function (providerId) {
                 if (providerId == dundas.constants.STANDARD_EXCEL_EXPORT_PROVIDER_ID) {
-                    var element = $('#parameterValuesLocationSetting')[0]; // Get the DOM element
+                    let element = $('#parameterValuesLocationSetting')[0]; // Get the DOM element
                     element.style.display = 'block';
                     $('#' + dundas.constants.EXCEL_INCLUDE_PARAMETERS_ID.toUpperCase()).prop("checked", true);
                 }
             }
 
-            var viewService = dundas.context.getService("ViewService");
+            let viewService = dundas.context.getService("ViewService");
             $(viewService).bind(viewService.constants.DialogShownEventName, function () {
                 // Bind to export dialog opening
                 if (this.currentDialogShown.contents[0].id == dundas.controls.ExportDialogConstants.dialogId) {
                     //Note the Key value hard coded here remain as is for now since Dundas team confirmed this id value will not change with migration.
                     //We need to find a way to avoid this hard coding of guid for later.
                     if (dundas.context.currentSession.customAttributes.find(({ key }) => key === "b41a3ee0-d7bf-4729-a225-8783bcf4ed04") != undefined) {
-                        var showReportParameters = dundas.context.currentSession.customAttributes.find(({ key }) => key === "b41a3ee0-d7bf-4729-a225-8783bcf4ed04").value._singleValue == '1';
-                        var providerSelect = $(this.currentDialogShown.contents).find(dundas.controls.ExportDialogConstants.providerListId);
+                        let showReportParameters = dundas.context.currentSession.customAttributes.find(({ key }) => key === "b41a3ee0-d7bf-4729-a225-8783bcf4ed04").value._singleValue == '1';
+                        let providerSelect = $(this.currentDialogShown.contents).find(dundas.controls.ExportDialogConstants.providerListId);
                         $(this.currentDialogShown).bind(dundas.controls.ExportDialogConstants.providerReadyEventName, function () {
                             if (showReportParameters) {
                                 console.log(showReportParameters);
@@ -43,40 +43,33 @@ $(document).ready(function () {
             });
 
             //Diego's code changes to hide check-in button on My Project of power user.
-            try {
-                var parentProjectID = window.dundas.context.baseViewService.currentView.control.projectId;
-            } catch (error) {
-                console.error("Error accessing baseViewService or currentView:", error);
+            let parentProjectID;
+            if (window.dundas.context.baseViewService && window.dundas.context.baseViewService.currentView && window.dundas.context.baseViewService.currentView.control) {
+                parentProjectID = window.dundas.context.baseViewService.currentView.control.projectId;
             }
-            try {
-                var fileSystemService = window.dundas.context.getService("FileSystemService");
-                fileSystemService = new dundas.filesystem.FileSystemService();
-            } catch (error) {
-                console.error("Error accessing FileSystemService:", error);
+            let fileSystemService;
+            if (window.dundas && window.dundas.context && typeof window.dundas.context.getService === "function") {
+                fileSystemService = window.dundas.context.getService("FileSystemService");
+                if (fileSystemService) {
+                    fileSystemService = new dundas.filesystem.FileSystemService();
+                }
             }
-            try {
-                var projectId = parentProjectID;
-
-                fileSystemService.getEntryById(projectId)
-                    .then(function (entry) {
-                        try {
-                            if (entry.friendlyName == "My Project") {
+            if (parentProjectID !== undefined && fileSystemService !== undefined) {
+                let projectId = parentProjectID;
+                if (fileSystemService.getEntryById !== undefined) {
+                    fileSystemService.getEntryById(projectId)
+                        .then(function (entry) {
+                            if (entry && entry.friendlyName === "My Project") {
                                 const toolbar = dundas.context.getService("ViewService").toolbar;
-                                const checkinItem = toolbar.toolbarItems.find(toolbarItem => toolbarItem.command.caption == "Check In");
-                                toolbar.removeToolbarItem(checkinItem);
-                                toolbar.resetPosition();
+                                const checkinItem = toolbar.toolbarItems.find(toolbarItem => toolbarItem.command.caption === "Check In");
+                                if (checkinItem !== undefined) {
+                                    toolbar.removeToolbarItem(checkinItem);
+                                    toolbar.resetPosition();
+                                }
                             }
-                        } catch (error) {
-                            console.error("Error modifying toolbar:", error);
-                        }
-                    })
-                    .catch(function (error) {
-                        console.error("Error fetching entry by ID:", error);
-                    });
-            } catch (error) {
-                console.error("General error in FileSystemService or project handling:", error);
+                        });
+                }
             }
-
         });
     });
 });
