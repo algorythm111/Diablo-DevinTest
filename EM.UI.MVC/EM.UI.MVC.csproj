@@ -435,7 +435,6 @@
     <Content Include="Areas\Administration\Angular\Communications\PreclearanceAttestation\admin.comms.tmpl.preclearanceAttestation.main.html" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.modal.enabledisablefiletransferMode.html" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.modalImportExportOption.html" />
-    <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.hybridPerformanceCycles.edit.html" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.tmpl.batchstatus.html" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.modal.nextgenexpbrokererrordetail.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.PerformanceCycles.html" />
@@ -449,7 +448,6 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.brokerinterface.enabledisablefileTransferMode.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\Lockdown\settings.accounting.ctrl.lockdown.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\PeriodEndClose\settings.accounting.ctrl.periodendclose.ts" />
-    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.hybridPerformanceCycles.edit.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\ApplyRestrictions\settings.restrictions.ctrl.apply-restrictions.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\Filtering\settings.restrictions.ctrl.filtering.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\Filtering\settings.restrictions.svc.filteringGateway.ts" />
