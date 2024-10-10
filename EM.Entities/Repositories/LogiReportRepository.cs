@@ -556,7 +556,18 @@ namespace EM.Entities.Repositories
 
             // Apply Predicate for Allowed Report Codes
             if (allowedReportCodesQuery.Any())
-                predicate = predicate.And(report => allowedReportCodesQuery.Contains(report.REPORTID));
+            {
+                //TODO: For now, display all the reports created by the user under the "My Reports" category.
+                var userCreatedReports = context.LOGI_EMS_REPORT_COMPANY
+                    .Where(x => x.ROLEID == roleId
+                                && (x.COMPANYID == 0 || x.COMPANYID == companyId)
+                                && (x.USERID == userId))
+                    .Select(x => x.REPORTID);
+
+                predicate = predicate.And(report => allowedReportCodesQuery.Contains(report.REPORTID)
+                || userCreatedReports.Any(x => x == report.REPORTID
+                && report.LOGI_EMS_REPORT_CAT_SUBCAT_MAP.Any(map => map.CATEGORYID == 13)));
+            }
 
             return predicate;
         }
