@@ -1,7 +1,6 @@
 ﻿using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.ReportRestriction;
-using EM.Entities.Extensions;
 using EM.Entities.ReportRestriction;
 using EM.Entities.Reports.Logi;
 using EM.Entities.Results;
@@ -251,10 +250,10 @@ namespace EM.Entities.Repositories
                                || rc.COMPANYID == companyId))
                 .ToListAsync();
             //var reportValues = await context.EMS_REPORT_RESTRICTION_REPORT_VALUE
-              //  .Where(rv =>
-                //    rv.EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE
-                // .EMS_REPORT_RESTRICTION_CATEGORY_VALUE
-                // .EMS_REPORT_RESTRICTION_ENTITY.RESTRICTIONID == restrictionId)
+            //  .Where(rv =>
+            //    rv.EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE
+            // .EMS_REPORT_RESTRICTION_CATEGORY_VALUE
+            // .EMS_REPORT_RESTRICTION_ENTITY.RESTRICTIONID == restrictionId)
             var reportValues = await context
                 .EMS_REPORT_RESTRICTION_ENTITY
                 .Where(x => x.RESTRICTIONID == restrictionId
