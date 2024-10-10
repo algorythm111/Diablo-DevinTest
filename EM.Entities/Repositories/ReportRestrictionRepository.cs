@@ -1,7 +1,6 @@
 ﻿using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.ReportRestriction;
-using EM.Entities.Extensions;
 using EM.Entities.ReportRestriction;
 using EM.Entities.Reports.Logi;
 using EM.Entities.Results;
@@ -255,21 +254,14 @@ namespace EM.Entities.Repositories
             //    rv.EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE
             // .EMS_REPORT_RESTRICTION_CATEGORY_VALUE
             // .EMS_REPORT_RESTRICTION_ENTITY.RESTRICTIONID == restrictionId)
-            var reportValues = new List<EMS_REPORT_RESTRICTION_REPORT_VALUE>();
-            try
-            {
-                reportValues = await context
-                    .EMS_REPORT_RESTRICTION_ENTITY
-                    .Where(x => x.RESTRICTIONID == restrictionId
-                    && x.COMPANYID == companyId)
-                    .SelectMany(x => x.EMS_REPORT_RESTRICTION_CATEGORY_VALUE)
-                    .SelectMany(x => x.EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE)
-                    .SelectMany(x => x.EMS_REPORT_RESTRICTION_REPORT_VALUE)
-                    .ToListAsync();
-            }
-            catch (Exception ex)
-            {
-            }
+            var reportValues = await context
+                .EMS_REPORT_RESTRICTION_ENTITY
+                .Where(x => x.RESTRICTIONID == restrictionId
+                && x.COMPANYID == companyId)
+                .SelectMany(x => x.EMS_REPORT_RESTRICTION_CATEGORY_VALUE)
+                .SelectMany(x => x.EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE)
+                .SelectMany(x => x.EMS_REPORT_RESTRICTION_REPORT_VALUE)
+                .ToListAsync();
 
             var reportRestrictionCategories = categories
                 .Select(c => new ReportRestrictionCategory
