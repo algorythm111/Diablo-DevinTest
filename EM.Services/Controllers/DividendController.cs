@@ -78,6 +78,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage GetTransactions(int pageSize, int page)
         {
+            _dividendRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var transactions = _dividendRepository.GetDivTransactions(SessionVars.CompanyID, pageSize, page);
             var count = _dividendRepository.GetDividendTransactionsCount(SessionVars.CompanyID);
             var dtos = Mapper.Map<List<DividendTransactionDTO>>(transactions);

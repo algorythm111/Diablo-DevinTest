@@ -46,7 +46,7 @@ namespace EM.Entities.DataAccess
             return (a, c) => a.BS__EMS_STOCK_OPTION_PLAN.EMS_PLAN_TERM_PROVISION
                 .Where(p => p.AWARDTYPECODE == c && p.TERMINATIONTYPELOOKUPID == a.TERMINATIONTYPELOOKUPID)
                 .Select(p => (TerminationExercisePeriod?)(p.TERMEXPDAYS > 0 ? TerminationExercisePeriod.Days : TerminationExercisePeriod.Months))
-                .FirstOrDefault() ?? default;
+                .FirstOrDefault() ?? TerminationExercisePeriod.Months;
         }
 
         private static Expression<Func<EMS_PLAN_TERM_ACTION, string, int>> TermExercisePeriodUnitsSelector()
@@ -66,7 +66,7 @@ namespace EM.Entities.DataAccess
                 a.TERMINATIONTYPELOOKUPID == (int)TerminationType.Death ? a.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_STK_OPT_PLAN_PROVISION.Where(p => p.OPTIONTYPECODE == c).Any(p => a.TERMINATIONTYPELOOKUPID == (int)TerminationType.Death && p.TERMDEATHEXPDAYS.Value > 0) ? TerminationExercisePeriod.Days : TerminationExercisePeriod.Months :
                 a.TERMINATIONTYPELOOKUPID == (int)TerminationType.Disability ? a.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_STK_OPT_PLAN_PROVISION.Where(p => p.OPTIONTYPECODE == c).Any(p => a.TERMINATIONTYPELOOKUPID == (int)TerminationType.Disability && p.TERMDISABILITYEXPDAYS.Value > 0) ? TerminationExercisePeriod.Days : TerminationExercisePeriod.Months :
                 a.TERMINATIONTYPELOOKUPID == (int)TerminationType.Retirement ? a.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_STK_OPT_PLAN_PROVISION.Where(p => p.OPTIONTYPECODE == c).Any(p => a.TERMINATIONTYPELOOKUPID == (int)TerminationType.Retirement && p.TERMRETIREMENTEXPDAYS.Value > 0) ? TerminationExercisePeriod.Days : TerminationExercisePeriod.Months :
-                default;
+                TerminationExercisePeriod.Months;
         }
 
         private static Expression<Func<EMS_PLAN_TERM_ACTION, string, int>> LegacyTermExercisePeriodUnitsSelector()
@@ -90,7 +90,7 @@ namespace EM.Entities.DataAccess
                 a.TERMINATIONTYPELOOKUPID == (int)TerminationType.Death ? a.EMS_PROPOSED_PLAN.EMS_PROP_PLAN_PROVISION.Where(p => p.OPTIONTYPECODE == c).Any(p => a.TERMINATIONTYPELOOKUPID == (int)TerminationType.Death && p.TERMDEATHEXPDAYS.Value > 0) ? TerminationExercisePeriod.Days : TerminationExercisePeriod.Months :
                 a.TERMINATIONTYPELOOKUPID == (int)TerminationType.Disability ? a.EMS_PROPOSED_PLAN.EMS_PROP_PLAN_PROVISION.Where(p => p.OPTIONTYPECODE == c).Any(p => a.TERMINATIONTYPELOOKUPID == (int)TerminationType.Disability && p.TERMDISABILITYEXPDAYS.Value > 0) ? TerminationExercisePeriod.Days : TerminationExercisePeriod.Months :
                 a.TERMINATIONTYPELOOKUPID == (int)TerminationType.Retirement ? a.EMS_PROPOSED_PLAN.EMS_PROP_PLAN_PROVISION.Where(p => p.OPTIONTYPECODE == c).Any(p => a.TERMINATIONTYPELOOKUPID == (int)TerminationType.Retirement && p.TERMRETIREMENTEXPDAYS.Value > 0) ? TerminationExercisePeriod.Days : TerminationExercisePeriod.Months :
-                default;
+                TerminationExercisePeriod.Months;
         }
 
         public static Expression<Func<EMS_PROP_PLAN_TERM_ACTION, string, int>> LegacyTermExercisePeriodUnitsSelectorForProposedPlan()
