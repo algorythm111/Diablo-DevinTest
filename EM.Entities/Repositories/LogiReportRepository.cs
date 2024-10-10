@@ -52,6 +52,7 @@ using System.Data.Entity;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Z.EntityFramework.Plus;
 
 namespace EM.Entities.Repositories
 {
@@ -60,6 +61,7 @@ namespace EM.Entities.Repositories
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<LogiReportRepository>();
         private const string ERROR_CREATEORUPDATECUSTOMREPORT = "Error adding {0} report to EM with Logi Report Id: {1}.";
         private const string ERROR_CREATEORUPDATECUSTOMREPORT_INVALIDDATA = "Unable to add the report to the EM system due to invalid data.";
+        private const string ERROR_SYNC_TO_LOGI = "Unable to update sync flag on report.";
         private const string YES = "Y";
         private const string NO = "N";
 
@@ -179,7 +181,7 @@ namespace EM.Entities.Repositories
                         }
                         //Below logic is added to handle a scenario where LOGI_EMS_REPORT associated table doesn't have a record inserted. We can insert here.
                         //We saw a issue where LOGI_EMS_REPORT_CAT_SUBCAT_MAP data record was missing due to which issues was happening.
-                        if (existingReport.LOGI_EMS_REPORT_CAT_SUBCAT_MAP.Count == 0 && logiReport.CategoryId != 0 && logiReport.SubCategoryId != 0 && 
+                        if (existingReport.LOGI_EMS_REPORT_CAT_SUBCAT_MAP.Count == 0 && logiReport.CategoryId != 0 && logiReport.SubCategoryId != 0 &&
                             !logiReport.IsSystemGenerated)
                         {
                             existingReport.LOGI_EMS_REPORT_CAT_SUBCAT_MAP = new List<LOGI_EMS_REPORT_CAT_SUBCAT_MAP>()
@@ -504,9 +506,9 @@ namespace EM.Entities.Repositories
                     REPORT = report
                 })
                 .Where(c => c.ROLE_REPORT.COMPANYID == 0 && c.ROLE_REPORT.USERID == 0
-                       && c.REPORT.ISYSTEMGENERATED == YES)
-                .GroupBy(p => p.REPORT.LOGIREPORTID, p => p.ROLE_REPORT.ROLEID, (report, roles) =>
-                new LogiRoleReportResult { LogiReportId = report, RoleIds = roles.ToList() })
+                       && c.REPORT.ISYSTEMGENERATED == YES && c.ROLE_REPORT.REPORTPRIVILEGESYNCHEDTOLOGI == NO)
+                .GroupBy(p => new { p.REPORT.LOGIREPORTID, p.REPORT.REPORTID }, p => p.ROLE_REPORT.ROLEID, (report, rolePrivileges) =>
+                new LogiRoleReportResult { LogiReportId = report.LOGIREPORTID, ReportId = report.REPORTID, RoleIds = rolePrivileges.ToList() })
                 .ToListAsync();
 
             return roleReports;
@@ -555,6 +557,36 @@ namespace EM.Entities.Repositories
             }
             return result;
         }
+        /// <inheritdoc cref="ILogiReportRepository.UpdateSyncReportPrivilegeflag"/>
+        public async Task<ISaveResult> UpdateSyncReportPrivilegeflag(decimal reportId, List<decimal> roles, decimal userId)
+        {
+            var result = new SaveResult();
+            try
+            {
+                var reportRoles = await context.LOGI_EMS_REPORT_COMPANY.Where(x => x.COMPANYID == 0
+                && x.REPORTID == reportId && x.USERID == 0 && roles.Contains(x.ROLEID)).ToListAsync();
+                foreach (var reportRole in reportRoles)
+                {
+                    reportRole.REPORTPRIVILEGESYNCHEDTOLOGI = YES;
+                    reportRole.LASTMODDATETIME = DateTime.Now;
+                    reportRole.LASTMODUSERID = userId;
+                }
 
+                result.RecordsChanged = await context.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, ERROR_SYNC_TO_LOGI);
+                result.AddError(ERROR_SYNC_TO_LOGI);
+            }
+            return result;
+        }
+        /// <inheritdoc cref="ILogiReportRepository.IsReportToRolePrivilegeSyncToLogiNeeded"/>
+        public bool IsReportToRolePrivilegeSyncToLogiNeeded()
+        {
+            return context.LOGI_EMS_REPORT_COMPANY
+                .Any(c => c.REPORTPRIVILEGESYNCHEDTOLOGI == NO && c.COMPANYID == 0
+                 && c.USERID == 0);
+        }
     }
 }

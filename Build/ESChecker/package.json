@@ -11,5 +11,8 @@
   "license": "ISC",
   "dependencies": {
     "es-check": "^7.2.1"
+  },
+  "overrides": {
+    "micromatch": "^4.0.8"
   }
 }

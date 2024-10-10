@@ -148,7 +148,7 @@ namespace EM.Entities.DataAccess
             return (termId, optionGrant) => optionGrant.EMS_OPTION_TERM_PROVISION
                 .Where(p => p.TERMINATIONTYPELOOKUPID == termId)
                 .Select(p => (TerminationExercisePeriod?)(p.TERMEXPDAYS > 0 ? TerminationExercisePeriod.Days : TerminationExercisePeriod.Months))
-                .FirstOrDefault() ?? default;
+                .FirstOrDefault() ?? TerminationExercisePeriod.Months;
         }
 
         private static Expression<Func<int, BS__EMS_OPTION_GRANT, int>> TermExercisePeriodUnitsSelector()
@@ -168,7 +168,7 @@ namespace EM.Entities.DataAccess
                 termId == (int)TerminationType.Death ? optionGrant.TERMDEATHEXPDAYS > 0 ? TerminationExercisePeriod.Days : TerminationExercisePeriod.Months :
                 termId == (int)TerminationType.Disability ? optionGrant.TERMDISABILITYEXPDAYS > 0 ? TerminationExercisePeriod.Days : TerminationExercisePeriod.Months :
                 termId == (int)TerminationType.Retirement ? optionGrant.TERMRETIREMENTEXPDAYS > 0 ? TerminationExercisePeriod.Days : TerminationExercisePeriod.Months :
-                default;
+                TerminationExercisePeriod.Months;
         }
 
         private static Expression<Func<int, BS__EMS_OPTION_GRANT, int>> LegacyTermExercisePeriodUnitsSelector()

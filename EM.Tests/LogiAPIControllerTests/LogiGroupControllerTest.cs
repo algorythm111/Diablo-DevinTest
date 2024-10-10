@@ -157,7 +157,7 @@ namespace EM.Tests.LogiAPIControllerTests
         {
             //Arrange.
             var ctrl = GenerateLogiGroupController(_logiGroupService);
-            _logiGroupService.AssignReportRolePrivileges().Returns(new LogiAPIResponseDTO<bool>()
+            _logiGroupService.AssignReportRolePrivileges(Arg.Any<decimal>()).Returns(new LogiAPIResponseDTO<bool>()
             {
                 IsSuccess = true,
                 Result = true

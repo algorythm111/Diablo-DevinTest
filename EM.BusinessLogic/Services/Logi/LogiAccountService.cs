@@ -246,13 +246,15 @@ namespace EM.BusinessLogic.Services.Logi
             if (loggedInRoleGroupId == Guid.Empty)
             {
                 var isRoleSynched = await _groupService.SyncRoleToGroupAsync(account.UserId);
-                //Sync Report Role privileges will move this to CI CD deployment
-                var isReportRolePrivilegesAssigned = await _groupService.AssignReportRolePrivileges();
-                if (isRoleSynched.Successful && isReportRolePrivilegesAssigned.IsSuccess)
+                if (isRoleSynched.Successful)
                     loggedInRoleGroupId = await _logiUserRepository.GetLogiGroupId(account.RoleId, account.SecurityLevel);
                 else
                     return false;
             }
+            //Sync Report Role privileges
+            var allReportRolePrivilegesSync = await _groupService.AssignReportRolePrivileges(account.UserId);
+            if (!allReportRolePrivilegesSync.IsSuccess)
+                return false;
             var groupOptions = userGroups.Result.Where(x => x.MemberInfo.DisplayName.Contains(ROLE_GROUP_NAME_INITIAL))
                                           .Select(x => x.Id).ToArray();
             var modifyGroupOptions = new LogiModifyGroupOptionsDTO()

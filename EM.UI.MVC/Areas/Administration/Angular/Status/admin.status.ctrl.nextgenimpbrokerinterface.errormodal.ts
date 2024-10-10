@@ -101,6 +101,7 @@ namespace admin.status {
                 case 'Grant Acceptance Info':
                     return 'Grant Number';
                 case 'Participant Information Data - OS':
+                case 'Disposition':
                     return 'Participant Id';
                 default:
                     return 'Unique Id';

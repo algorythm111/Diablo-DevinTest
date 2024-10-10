@@ -741,6 +741,7 @@ namespace EM.Services.Controllers
                 ? new Dictionary<string, List<object>>()
                 : JsonConvert.DeserializeObject<Dictionary<string, List<object>>>(filters);
 
+            _seedCapitalTransactionRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var issuances = await _seedCapitalTransactionRepository.Get(SessionVars.CompanyID, pageSize,
                 page, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending, token);
             var totalRecords = await _seedCapitalTransactionRepository.CountAsync(SessionVars.CompanyID, token);

@@ -18,6 +18,11 @@ namespace EM.Entities.Reports.Logi.Configurations
 
             Property(e => e.USERID)
             .HasPrecision(38, 0);
+           
+            Property(e => e.REPORTPRIVILEGESYNCHEDTOLOGI)
+           .HasMaxLength(1)
+           .IsFixedLength()
+           .IsUnicode(false);
 
             Property(e => e.LASTMODUSERID)
             .HasPrecision(38, 0);

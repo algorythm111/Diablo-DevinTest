@@ -469,6 +469,7 @@
     <Compile Include="BusinessLogicTests\Services\CompanyPlanRuleServiceTests.cs" />
     <Compile Include="BusinessLogicTests\Services\FileManagerServiceTests.cs" />
     <Compile Include="BusinessObjectTests\Securities\IsinValidatorTests.cs" />
+    <Compile Include="LogiServiceTests\LogiReportServiceTest.cs" />
     <Compile Include="RepositoryTests\GrantAttributeMappingRepositoryTests.cs" />
     <Compile Include="RepositoryTests\GrantAttributeRepositoryTest.cs" />
     <Compile Include="Fixtures\AutoFixtureHelper.cs" />
