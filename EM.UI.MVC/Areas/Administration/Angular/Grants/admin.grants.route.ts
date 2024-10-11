@@ -89,6 +89,16 @@
                 }
             });
 
+        $stateProvider.state("PerformanceCycles",
+            {
+                url: "/PerformanceCycles",
+                templateUrl: "/EM/Areas/Administration/Angular/Grants/admin.grants.tmpl.PerformanceCycles.html",
+                controller: "adminGrantsPerformanceCyclesController as ctrl",
+                onEnter: () => {
+                    currentContext.set("ADMINISTRATION.GRANTS.GRANTDETAILS.PERFORMANCECYCLES");
+                }
+            });
+
         $stateProvider.state("Confirm",
             {
                 url: "/Confirm",

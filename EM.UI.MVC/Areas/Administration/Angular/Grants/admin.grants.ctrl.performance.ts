@@ -24,9 +24,13 @@
 
         // grid options
         vm.cycleGridOptionsWithDEU = {};
+        vm.cycleGridOptionsWithDEUHybrid = {};
         vm.cycleGridOptionsWithoutDEU = {};
+        vm.cycleGridOptionsWithoutDEUHybrid = {};
         vm.metricGridOptionsWithDEU = {};
+        vm.metricGridOptionsWithDEUHybrid = {};
         vm.metricGridOptionsWithoutDEU = {};
+        vm.metricGridOptionsWithoutDEUHybrid = {};
 
         // for cycle
         vm.cycleGridOptionsWithDEU.columnDefs = [
@@ -89,6 +93,58 @@
             }
         ];
 
+        // for cycle
+        vm.cycleGridOptionsWithDEUHybrid.columnDefs = [
+            {
+                field: "cycleNumber", displayName: "Cycle Number", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-center', minWidth: 100
+            },
+            {
+                field: "vestDate", displayName: "Vesting Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", filterCellFiltered: true, enableCellEdit: false, type: "date", cellClass: 'grid-align-center', minWidth: 100
+            },
+            {
+                field: "percentSharesGranted", displayName: "% of Granted Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100, cellFilter: vm.grantService.formatShareNumber()
+            },
+            {
+                field: "cycleTargetShares", displayName: "Cycle Target Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: vm.grantService.formatShareNumber()
+            },
+            {
+                field: "manualCancelledShares", displayName: "Manually Cancelled Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: vm.grantService.formatShareNumber()
+            },
+            {
+                field: "adjustedTargetShares", displayName: "Adjusted Cycle Target Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: vm.grantService.formatShareNumber()
+            },
+            {
+                field: "cycleSharesCancelled", displayName: "Cycle Shares Cancelled", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: vm.grantService.formatShareNumber()
+            },
+            {
+                field: "cycleIncrementalShares", displayName: "Cycle Incremental Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: vm.grantService.formatShareNumber()
+            },
+            {
+                field: "bankedSharesForCycle", displayName: "Banked Shares For Cycle", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: vm.grantService.formatShareNumber()
+            },
+            {
+                field: "deuCycleTargetShares", displayName: "Cycle Target DEUs", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: formatNumber()
+            },
+            {
+                field: "deuManualCancelledShares", displayName: "Manually Cancelled DEUs", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: vm.grantService.formatShareNumber()
+            },
+            {
+                field: "deuAdjustedTargetShares", displayName: "Adjusted Cycle Target DEUs", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: vm.grantService.formatShareNumber()
+            },
+            {
+                field: "deuCycleSharesCancelled", displayName: "Cycle DEUs Cancelled", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: formatNumber()
+            },
+            {
+                field: "deuCycleIncrementalShares", displayName: "Cycle Incremental DEUs", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: formatNumber()
+            },
+            {
+                field: "deuBankedSharesForCycle", displayName: "Banked DEUs for Cycle", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: formatNumber()
+            },
+            {
+                field: "accountingEffectiveDate", displayName: "Accounting Effective Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", filterCellFiltered: true, enableCellEdit: false, type: "date", cellClass: 'grid-align-center', minWidth: 100
+            }
+        ];
+
         vm.cycleGridOptionsWithoutDEU.columnDefs = [
             {
                 field: "cycleNumber", displayName: "Cycle Number", enableColumnMenu: false, enableCellEdit: false, cellClass: 'grid-align-center', type: "number", minWidth: 100
@@ -131,6 +187,39 @@
             }
         ];
 
+        vm.cycleGridOptionsWithoutDEUHybrid.columnDefs = [
+            {
+                field: "cycleNumber", displayName: "Cycle Number", enableColumnMenu: false, enableCellEdit: false, cellClass: 'grid-align-center', type: "number", minWidth: 100
+            },
+            {
+                field: "vestDate", displayName: "Vesting Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", filterCellFiltered: true, enableCellEdit: false, type: "date", cellClass: 'grid-align-center', minWidth: 100
+            },
+            {
+                field: "percentSharesGranted", displayName: "% of Granted Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
+            },
+            {
+                field: "cycleTargetShares", displayName: "Cycle Target Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: vm.grantService.formatShareNumber()
+            },
+            {
+                field: "manualCancelledShares", displayName: "Manually Cancelled Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: vm.grantService.formatShareNumber()
+            },
+            {
+                field: "adjustedTargetShares", displayName: "Adjusted Cycle Target Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: vm.grantService.formatShareNumber()
+            },
+            {
+                field: "cycleSharesCancelled", displayName: "Cycle Shares Cancelled", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: vm.grantService.formatShareNumber()
+            },
+            {
+                field: "cycleIncrementalShares", displayName: "Cycle Incremental Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: vm.grantService.formatShareNumber()
+            },
+            {
+                field: "bankedSharesForCycle", displayName: "Banked Shares For Cycle", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: vm.grantService.formatShareNumber()
+            },
+            {
+                field: "accountingEffectiveDate", displayName: "Accounting Effective Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", filterCellFiltered: true, enableCellEdit: false, type: "date", cellClass: 'grid-align-center', minWidth: 100
+            }
+        ];
+        
         // For Metric
         vm.metricGridOptionsWithDEU.columnDefs = [
             {
@@ -145,6 +234,67 @@
             {
                 field: "percentOfCycleSegmentShares", displayName: "% of Cycles Segment Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
             },
+            {
+                field: "minimumPerformanceFactor", displayName: "Min. Perf. Factor", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
+            },
+            {
+                field: "maximumPerformanceFactor", displayName: "Max. Perf. Factor", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
+            },
+            {
+                field: "metricTargetShares", displayName: "Metric Target Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: vm.grantService.formatShareNumber()
+            },
+            {
+                field: "metricManualCancelledShares", displayName: "Metric Manually Cancelled Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 117, cellFilter: vm.grantService.formatShareNumber()
+            },
+            {
+                field: "metricAdjustedTargetShares", displayName: "Metric Adjusted Target Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: vm.grantService.formatShareNumber()
+            },
+            {
+                field: "metricCancelledShares", displayName: "Metric Cancelled Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: vm.grantService.formatShareNumber()
+            },
+            {
+                field: "metricIncrementalShares", displayName: "Metric Incremental Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: vm.grantService.formatShareNumber()
+            },
+            {
+                field: "actualPerformanceFactor", displayName: "Actual Perf. Factor", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
+            },
+            {
+                field: "deuMetricTargetShares", displayName: "Metric Target DEUs", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: formatNumber()
+            },
+            {
+                field: "deuMetricManualCancelledShares", displayName: "Metric Manually Cancelled DEUs", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 110, cellFilter: formatNumber()
+            },
+            {
+                field: "deuMetricAdjustedTargetShares", displayName: "Metric Adjusted Target DEUs", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: formatNumber()
+            },
+            {
+                field: "deuMetricCancelledShares", displayName: "Metric Cancelled DEUs", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: formatNumber()
+            },
+            {
+                field: "deuMetricIncrementalShares", displayName: "Metric Incremental DEUs", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: formatNumber()
+            },
+            {
+                field: "processedDate", displayName: "Date Processed (blank = not processed)", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", filterCellFiltered: true, enableCellEdit: false, type: "date", cellClass: 'grid-align-center', minWidth: 150
+            }
+        ];
+
+        // For Metric
+        vm.metricGridOptionsWithDEUHybrid.columnDefs = [
+            {
+                field: "cycleNumber", displayName: "Cycle Number", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-center', minWidth: 100
+            },
+            {
+                field: "metricNumber", displayName: "Metric Number", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
+            },
+            {
+                field: "metricName", displayName: "Metric Name", enableColumnMenu: false, enableCellEdit: false, type: "text", minWidth: 150
+            },
+            {
+                field: "percentOfCycleSegmentShares", displayName: "% of Cycles Segment Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
+            },
+            {
+                field: "performanceTreatmentType", displayName: "Performance Treatment Type", enableColumnMenu: false, enableCellEdit: false, type: "text", minWidth: 100
+            },            
             {
                 field: "minimumPerformanceFactor", displayName: "Min. Perf. Factor", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
             },
@@ -231,6 +381,50 @@
             }
         ];
 
+        vm.metricGridOptionsWithoutDEUHybrid.columnDefs = [
+            {
+                field: "cycleNumber", displayName: "Cycle Number", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-center', minWidth: 100
+            },
+            {
+                field: "metricNumber", displayName: "Metric Number", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
+            },
+            {
+                field: "metricName", displayName: "Metric Name", enableColumnMenu: false, enableCellEdit: false, type: "text", minWidth: 150
+            },
+            {
+                field: "percentOfCycleSegmentShares", displayName: "% of Cycles Segment Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
+            },
+            {
+                field: "performanceTreatmentType", displayName: "Performance Treatment Type", enableColumnMenu: false, enableCellEdit: false, type: "text", minWidth: 100
+            },
+            {
+                field: "minimumPerformanceFactor", displayName: "Min. Perf. Factor", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
+            },
+            {
+                field: "maximumPerformanceFactor", displayName: "Max. Perf. Factor", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
+            },
+            {
+                field: "metricTargetShares", displayName: "Metric Target Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: vm.grantService.formatShareNumber()
+            },
+            {
+                field: "metricManualCancelledShares", displayName: "Metric Manually Cancelled Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 117, cellFilter: vm.grantService.formatShareNumber()
+            },
+            {
+                field: "metricAdjustedTargetShares", displayName: "Metric Adjusted Target Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: vm.grantService.formatShareNumber()
+            },
+            {
+                field: "metricCancelledShares", displayName: "Metric Cancelled Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: vm.grantService.formatShareNumber()
+            },
+            {
+                field: "metricIncrementalShares", displayName: "Metric Incremental Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: vm.grantService.formatShareNumber()
+            },
+            {
+                field: "actualPerformanceFactor", displayName: "Actual Perf. Factor", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
+            },
+            {
+                field: "processedDate", displayName: "Date Processed (blank = not processed)", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", filterCellFiltered: true, enableCellEdit: false, type: "date", cellClass: 'grid-align-center', minWidth: 150
+            }
+        ];
         vm.expandBody = function () {
             if (vm.performanceSection.open) {
                 vm.toggleAllText = "Collapse All";
@@ -276,7 +470,6 @@
                             cycleSegment.cycleLength = cycleSegment.time + ' ' + cycleSegment.unit;
                         }
                         cycleSegment.vestingStartDate = vestingStartDate;
-
                         cycleSegment.performanceMetricSegments.forEach(function (metricSegment) {
                             var tempMetricSegment = metricSegment;
                             tempMetricSegment.cycleNumber = cycleSegment.cycleNumber;
@@ -284,10 +477,14 @@
                         });
                     });
                     vm.cycleGridOptionsWithDEU.data = cycleSegments;
+                    vm.cycleGridOptionsWithDEUHybrid.data = cycleSegments;
                     vm.cycleGridOptionsWithoutDEU.data = cycleSegments;
+                    vm.cycleGridOptionsWithoutDEUHybrid.data = cycleSegments;
 
                     vm.metricGridOptionsWithDEU.data = metricSegments;
                     vm.metricGridOptionsWithoutDEU.data = metricSegments;
+                    vm.metricGridOptionsWithDEUHybrid.data = metricSegments;
+                    vm.metricGridOptionsWithoutDEUHybrid.data = metricSegments;
                 }
             }
         }
@@ -406,6 +603,7 @@
                     vm.grantService.enablePiu = 'Y';
                 }
             });
+
     }
 
 })();

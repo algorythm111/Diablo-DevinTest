@@ -80,6 +80,7 @@ interface UserProfileDTO {
     setFMVWithDBJob: boolean;
     enabledFeatures: UserProfileFeatures[];
     enableRetirementEligibilityRule: boolean;
+    enabledHybridModel: boolean;
     maskingRestrictions: string[];
 }
 

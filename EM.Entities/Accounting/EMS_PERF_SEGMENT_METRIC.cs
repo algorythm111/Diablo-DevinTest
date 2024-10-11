@@ -47,6 +47,8 @@ namespace EM.Entities.Accounting
 
         public decimal PERCENTOFCYCLESHARES { get; set; }
 
+        public decimal? PERFTREATMENTTYPEID { get; set; }
+
         public DateTime LASTMODDATETIME { get; set; }
 
         public decimal LASTMODUSERID { get; set; }
