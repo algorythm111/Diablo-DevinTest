@@ -24,7 +24,7 @@ namespace EM.BusinessLogic.Reports
         public ISaveResult Submit(IReportRepository reportRepository, ICompanyRepository companyRepository, int roleId, int userId, int companyId)
         {
             var reportFolder = ConfigurationManager.AppSettings["Int_Report_Folder"];
-            var reportTypeFolder = ConfigurationManager.AppSettings["Batch_Report_Folder"];
+            var reportTypeFolder = ConfigurationManager.AppSettings["Batch_Report_SubFolder"].Trim();
             var clientCompanyId = companyRepository.GetCompanyClientId(companyId);
             this.DestinationFolder = Path.Combine(reportFolder, clientCompanyId,reportTypeFolder);
 

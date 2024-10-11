@@ -1156,7 +1156,7 @@ namespace EM.Entities.Repositories
                 KeyValue = x.KEYVALUE
             }).FirstOrDefaultAsync();
 
-            var reportTypeFolder = ConfigurationManager.AppSettings["Batch_Report_Folder"];
+            var reportTypeFolder = ConfigurationManager.AppSettings["Batch_Report_SubFolder"].Trim();
             var fileName = $"{deploymentInfo.KeyValue}\\{ftpInfo.ClientCompanyId}\\{reportTypeFolder}";
 
 #if DEBUG
@@ -4037,8 +4037,8 @@ namespace EM.Entities.Repositories
 
             // create batch report ln 1148 ems_reports_launch_page
             var reportFolder = System.Configuration.ConfigurationManager.AppSettings["Int_Report_Folder"];
-            // folder for temporary run standard reports
-            var reportTypeFolder = System.Configuration.ConfigurationManager.AppSettings["Standard_Report_Folder"];
+            // Sub folder for standard reports
+            var reportTypeFolder = System.Configuration.ConfigurationManager.AppSettings["Standard_Report_SubFolder"];
             var clientCompanyId =
                 context.BS__EMS_COMPANIES.FirstOrDefault(x => x.COMPANYID == companyId)?.CLIENTCOMPANYID;
 
@@ -4926,7 +4926,7 @@ namespace EM.Entities.Repositories
 
             // create batch report ln 1148 ems_reports_launch_page
             var reportFolder = System.Configuration.ConfigurationManager.AppSettings["Int_Report_Folder"];
-            var reportTypeFolder = ConfigurationManager.AppSettings["Batch_Report_Folder"];
+            var reportTypeFolder = ConfigurationManager.AppSettings["Batch_Report_SubFolder"].Trim();
             var clientCompanyId =
                 context.BS__EMS_COMPANIES.FirstOrDefault(x => x.COMPANYID == companyId)?.CLIENTCOMPANYID;
 

@@ -67,7 +67,7 @@ namespace EM.BusinessLogic.Reports
                 this.RoleId = roleId;
 
             var reportFolder = ConfigurationManager.AppSettings["Int_Report_Folder"];
-            var reportTypeFolder = ConfigurationManager.AppSettings["Batch_Report_Folder"];
+            var reportTypeFolder = ConfigurationManager.AppSettings["Batch_Report_SubFolder"].Trim();
             var clientCompanyId = companyRepository.GetCompanyClientId(companyId);
             this.DestinationFolder = Path.Combine(reportFolder, clientCompanyId,reportTypeFolder);
 
