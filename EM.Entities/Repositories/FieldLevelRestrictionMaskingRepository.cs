@@ -11,6 +11,7 @@ using System;
 using EM.DTO.FieldLevelRestriction;
 using EM.Entities.Results;
 using EM.Entities.Helpers;
+using System.Text.RegularExpressions;
 
 namespace EM.Entities.Repositories
 {
@@ -351,6 +352,17 @@ namespace EM.Entities.Repositories
                 .Select(x=>x.EMS_EQUITYHOLDER_MASK_ENTITY.MASKNAME)
                 .ToListAsync();
             return maskNamesResult;
+        }
+
+        [Transaction]
+        public async Task<IList<string>> GetMaskingConfiguration(int companyId, int userId)
+        {
+            var result = await context.Database
+                .SqlQuery<string>("SELECT REGEXP_REPLACE(UPPER(MF.DISPLAYNAME), '[[:space:]]', '') || '-' || UPPER(MF.TABLENAME) || '-' || MF.GROUPID  " +
+                "FROM EMS_EQUITYHOLDER_MASK_USER_MAPPING MUM JOIN EMS_EQUITYHOLDER_MASK_FIELD_VALUE MFV ON MFV.MASKID = MUM.MASKID " +
+                "JOIN EMS_EQUITYHOLDER_MASK_FIELD MF ON MFV.FIELDID = MF.FIELDID JOIN EMS_EQUITYHOLDER_MASK_ENTITY EM ON EM.MASKID = MFV.MASKID " +
+                "WHERE MUM.USERID = "+userId+" AND EM.COMPANYID = "+companyId).ToListAsync();
+            return result;
         }
 
         [Trace]
