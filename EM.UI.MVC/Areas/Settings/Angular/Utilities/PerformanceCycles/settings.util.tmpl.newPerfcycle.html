@@ -111,9 +111,9 @@
                             <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.cycleSegmentSection.open, 'glyphicon-chevron-right': !ctrl.cycleSegmentSection.open}"></i>
                         </uib-accordion-heading>
                         <div class="card-body">
+                            <div ng-if="!ctrl.applyToHybridModel">
+                                <div class="row" ng-form="addPerfcycleForm">
 
-                            <div class="row" ng-form="addPerfcycleForm">
-                                <div ng-if="!ctrl.applyToHybridModel">
                                     <!-- Cycle -->
                                     <div class="form-group col-sm-2">
                                         <label class="form-label" for="cycles">CYCLE</label>
@@ -146,7 +146,7 @@
                                 </div>
                                 <hr />
                             </div>
-                           
+
 
                             <!-- cycle header area -->
                             <div class="row">
