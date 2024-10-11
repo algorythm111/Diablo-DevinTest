@@ -7345,6 +7345,12 @@ namespace EM.Entities.Repositories
                    x.EMS_EQUITYHOLDER_FILTER_USER_MAPPINGS.Any(y => y.USERID == userId)
                    );
 
+            filterGraph.Filters.Add(new ReportFilter
+            {
+                FilterName = "USERID",
+                FilterType = FilterType.Text,
+                ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = userId.ToString() } }
+            });
 
             if (restrictionFilter != null && restrictionFilter.EMS_EQUITYHOLDER_FILTER_FIELD_VALUES != null && restrictionFilter.EMS_EQUITYHOLDER_FILTER_FIELD_VALUES.Count > 0)
             {

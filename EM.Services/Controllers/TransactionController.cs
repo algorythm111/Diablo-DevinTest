@@ -92,6 +92,9 @@ namespace EM.Services.Controllers
 
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
               new Dictionary<string, List<string>>();
+
+            _transactionRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
+            _transactionRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var count = _transactionRepository.GetExerciseCount(SessionVars.CompanyID, deserializedFilters);
             count += _transactionRepository.GetRestrictedStockEventCount(SessionVars.CompanyID, deserializedFilters);
             count += _transactionRepository.GetPiuRepurchaseEventCount(SessionVars.CompanyID, deserializedFilters);
@@ -491,6 +494,8 @@ namespace EM.Services.Controllers
 
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
                           new Dictionary<string, List<string>>();
+
+            _transactionRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var bos = _transactionRepository.GetSecurityTransactions(SessionVars.CompanyID, pageSize, page, deserializedFilters, sortDto?.SortColumn, sortDto?.SortDescending ?? false);
             var dtos = Mapper.Map<List<SecurityTransactionDTO>>(bos);
             var count = _transactionRepository.GetSecurityTransactionsCount(SessionVars.CompanyID);

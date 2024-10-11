@@ -676,5 +676,10 @@ namespace EM.Tests.BusinessObjectTests.Securities.Mocks
         {
             throw new NotImplementedException();
         }
+
+        public void SetRestrictionPredicate(int userId, int companyId)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

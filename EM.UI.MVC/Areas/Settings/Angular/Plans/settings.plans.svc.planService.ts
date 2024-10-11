@@ -353,6 +353,9 @@
                 this.planDetail.piuStockDistAccountingMethod = PiuDistributionAccountingMethod.Variable;
                 this.planRules = [];
 
+                if (!this.planDetail.security && this.securityList && this.securityList[0]) {
+                    this.planDetail.security = this.securityList[0];
+                }
 
                 this.planProvisions = [
                     { awardType: 'ISO', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
@@ -457,11 +460,7 @@
         private initializeSecurityList() {
             const promise = this.getSecurityList();
             promise.then((result: any[]) => {
-                const sortedResults = _.sortBy(result, 'securityName');
-                this.securityList = sortedResults;
-                if (!this.planDetail.security) {
-                    this.planDetail.security = this.securityList[0];
-                }
+                this.securityList = _.sortBy(result, 'securityName');
             });
             return promise;
         }
