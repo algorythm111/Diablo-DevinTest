@@ -588,7 +588,7 @@ namespace EM.Entities.Repositories
         private Expression<Func<LOGI_EMS_REPORT, bool>> GetUserReportRestrictions(int companyId, int roleId, int userId)
         {
             var predicate = PredicateBuilder.True<LOGI_EMS_REPORT>()
-                .And(report => report.ISDELETED == NO);
+                .And(report => report.ISDELETED.Equals(NO, StringComparison.OrdinalIgnoreCase));
 
             // Build the company, role, and user report restriction criteria
             var defaultReportsQuery = context.LOGI_EMS_REPORT_COMPANY
@@ -640,7 +640,7 @@ namespace EM.Entities.Repositories
             // Apply Predicate for Allowed Report Codes
             if (allowedReportCodesQuery.Any())
             {
-                //TODO: For now, display all the reports created by the user under the "My Reports" category.
+                //TODO: For now, display all the reports created by the user under the "My Reports" category (Category ID 13).
                 var userCreatedReports = context.LOGI_EMS_REPORT_COMPANY
                     .Where(x => x.ROLEID == roleId
                                 && (x.COMPANYID == 0 || x.COMPANYID == companyId)
@@ -649,7 +649,7 @@ namespace EM.Entities.Repositories
 
                 predicate = predicate.And(report => allowedReportCodesQuery.Contains(report.REPORTID)
                                                     || userCreatedReports.Any(x => x == report.REPORTID
-                                                        && report.LOGI_EMS_REPORT_CAT_SUBCAT_MAP.Any(map => map.CATEGORYID == 13)));
+                                                        && report.LOGI_EMS_REPORT_CAT_SUBCAT_MAP.Any(map => map.CATEGORYID == 13)));//"My Reports" category (ID 13)
             }
 
             return predicate;

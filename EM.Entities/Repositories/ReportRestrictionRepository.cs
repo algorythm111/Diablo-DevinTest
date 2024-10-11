@@ -247,11 +247,7 @@ namespace EM.Entities.Repositories
                     .Any(rc => rc.COMPANYID == 0
                                || rc.COMPANYID == companyId))
                 .ToListAsync();
-            //var reportValues = await context.EMS_REPORT_RESTRICTION_REPORT_VALUE
-            //  .Where(rv =>
-            //    rv.EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE
-            // .EMS_REPORT_RESTRICTION_CATEGORY_VALUE
-            // .EMS_REPORT_RESTRICTION_ENTITY.RESTRICTIONID == restrictionId)
+
             var reportValues = await context
                 .EMS_REPORT_RESTRICTION_ENTITY
                 .Where(x => x.RESTRICTIONID == restrictionId
