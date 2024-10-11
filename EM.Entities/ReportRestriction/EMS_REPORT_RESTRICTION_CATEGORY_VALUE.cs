@@ -25,7 +25,7 @@ namespace EM.Entities.ReportRestriction
         [StringLength(1)]
         public string INCLUDEALLSUBCATEGORIES { get; set; }
 
-        public long LASTMODUSERID { get; set; }
+        public long? LASTMODUSERID { get; set; }
 
         public DateTime LASTMODDATETIME { get; set; }
 

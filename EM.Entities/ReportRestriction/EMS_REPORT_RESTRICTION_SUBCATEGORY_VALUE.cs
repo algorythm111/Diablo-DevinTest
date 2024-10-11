@@ -19,7 +19,7 @@ namespace EM.Entities.ReportRestriction
 
         public string INCLUDEALLREPORTS { get; set; }
 
-        public long LASTMODUSERID { get; set; }
+        public long? LASTMODUSERID { get; set; }
 
         public DateTime LASTMODDATETIME { get; set; }
         public virtual ICollection<EMS_REPORT_RESTRICTION_REPORT_VALUE> EMS_REPORT_RESTRICTION_REPORT_VALUE { get; set; }

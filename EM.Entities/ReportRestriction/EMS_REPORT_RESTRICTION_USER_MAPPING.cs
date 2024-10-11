@@ -14,7 +14,7 @@ namespace EM.Entities.ReportRestriction
 
         public long? USERROLEID { get; set; }
 
-        public long LASTMODUSERID { get; set; }
+        public long? LASTMODUSERID { get; set; }
 
         public DateTime LASTMODDATETIME { get; set; }
     }
