@@ -101,7 +101,7 @@
             <label class="control-label">SECURITY ISSUES LINKED</label><i ng-click="ctrl.clearLinks('security')" class="pull-right glyphicon glyphicon-trash"></i>
             <div class="link-block">
                 <!--<div ng-repeat="link in ctrl.docLibSvc.document.links | filter:filterSecurities:true">-->
-                <div ng-repeat="link in ctrl.docLibSvc.document.links | filter:'security':true">
+                <div ng-repeat="link in ctrl.docLibSvc.document.links | filter:{'type':'securityissuecertificate'}">
                     <p class="block bg-primary">{{link.name}}<i class="glyphicon glyphicon-remove pull-right" ng-click="ctrl.deleteLink(link.type, link.id)">&nbsp;</i>
                     </p>
                 </div>
@@ -120,7 +120,7 @@
         <div class="col-sm-4">
             <div class="form form-group vertical-align-checkbox">
                 <div class="checkbox checkbox-primary">
-                    <input type="checkbox" id="securityIssueCertificate" ng-model="ctrl.docLibSvc.document.securityIssueCertificate" />
+                    <input type="checkbox" id="securityIssueCertificate" ng-checked="(ctrl.docLibSvc.document.links | filter:{'type':'securityissuecertificate'}).length > 0">
                     <label class="control-label" for="securityIssueCertificate">This document is a representation of a stock certificate.</label>
                 </div>
             </div>
