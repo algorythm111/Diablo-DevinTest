@@ -2,13 +2,14 @@
 
     angular.module("reports").controller("launchCustomReportController", ctrlFn);
 
-    ctrlFn.$inject = ["reportSvc", "$localStorage","$window"];
+    ctrlFn.$inject = ["reportSvc", "$localStorage","$window", "uiAlertsService"];
 
-    function ctrlFn(reportSvc, $localStorage, $window) {
+    function ctrlFn(reportSvc, $window, uiAlertsService) {
 
         let ctrl = this;
         var url = null;
         let addVisualobserver = null;
+        let visualTypeobserver = null;
         let initialLoad = true;
 
         ctrl.reportService = reportSvc;
@@ -17,16 +18,29 @@
         let customReportId = pathArray.pop();
 
         ctrl.reportName = customReportId;
+        let tokenTimeout = 0;
 
         reportSvc.isInitialized.initialized = false
-        url = $localStorage["LogiDiscoveryURL"];
+        let promise = reportSvc.getInfoForLogiReport(customReportId);
+        promise.then(function (response) {
+            reportSvc.isInitialized.initialized = true;
+            ctrl.reportName = response.name;
+            url = response.logiBaseUrl + "/discovery";
+            tokenTimeout = response.logiTokenTimeout != null ? response.logiTokenTimeout : 300000;
+        });
+        promise.catch(function (error) {
+            if (angular.isDefined(error.data)) {
+                uiAlertsService.danger(error);
+            }
+        });
+
         const getEmbedManagerPromise = window.initComposerEmbedManager({
             getToken: function () {
                 // transform for the embed syntax
                 return reportSvc.getLogiDataDiscoveryToken().then((result) => { 
                     return {
                         access_token: result.data,
-                        expires_in: $localStorage["LogiTokenTimeout"],
+                        expires_in: tokenTimeout,
                     };
                 });
             },
@@ -65,6 +79,23 @@
             }).catch(error => {
                 console.error('Error creating or rendering component:', error);
             });
+        });
+
+        // Loading subcategories for category My Reports 
+        reportSvc.getLogiReportCatSubCat(13).then(function (response) {
+
+            let categories: KeyValuePair<number, string>[] = response.data.map(item => ({
+                key: item.categoryId,
+                value: item.categoryName
+            }));
+
+            ctrl.categoryDataSource = categories;
+            ctrl.selectedCategory = categories[0];
+            ctrl.subCategoryDataSource = response.data[0].reportSubcategories;
+            ctrl.selectedSubCategory = null;
+        }).catch(function (error) {
+            // Handle errors if needed
+            console.error('Error in controller:', error);
         });
 
         function reportReady() {
@@ -112,9 +143,38 @@
             }
         }
 
+        // Callback function to handle Add Button DOM changes
+        function onVisualTypesDOMChange(mutations) {
+            for (let mutation of mutations) {
+                if (mutation.addedNodes.length) {
+                    const dialog = document.querySelector('.bp3-dialog');
+                    // Check if the options list or the popup is present
+                    var header = dialog.querySelector('h4');
+                    var visualTypesList = document.querySelectorAll('.bp3-menu li');
+                    if (header && header.textContent.includes('Select Visual Type') && visualTypesList.length > 0) {
+                        // Stop observing after options are found
+                        visualTypeobserver.disconnect();
+                        editVisualTypes();
+                        return;
+                    }
+                }
+            }
+        }
+
         function createDashboardFromExistingVisual() {
             var addExistingVisual = document.querySelector('[data-testid="add-visualization-menu-item"]') as HTMLElement;
             addExistingVisual.click();
+            visualTypeobserver = observeDOMChanges(onVisualTypesDOMChange);
+        }
+
+        function editVisualTypes() {
+            var visualTypesList = document.querySelectorAll('.bp3-menu li');
+
+            visualTypesList.forEach(item => {
+                if (item.textContent != 'Table') {
+                    item.remove();
+                }
+            });
         }
 
         function saveReport(report) {
@@ -122,10 +182,10 @@
                 reportId: null,
                 reportCode: null,
                 logiReportId: report.id,
-                category: null,
-                categoryId: null,
-                subCategory: null,
-                subCategoryId: null,
+                category: ctrl.selectedCategory.value,
+                categoryId: ctrl.selectedCategory.key,
+                subCategory: ctrl.selectedSubCategory.name,
+                subCategoryId: ctrl.selectedSubCategory.id,
                 name: report.name,
                 description: report.description,
                 storedProcedureName: null,
