@@ -21,8 +21,8 @@
       <dependency id="Certent.EM.DocumentManagement.Abstractions" version="23.2.3.12" />
       <dependency id="Certent.EM.Logging.Abstractions" version="23.2.4.3" />
       <dependency id="EntityFramework" version="6.2.0" />
-      <dependency id="FluentValidation" version="9.3.0" />
-      <dependency id="Hangfire.Core" version="1.5.3" />
+      <dependency id="FluentValidation" version="11.1.0" />
+      <dependency id="Hangfire.Core" version="1.8.14" />
       <dependency id="Microsoft.AspNet.WebApi.Client" version="5.2.9" />
       <dependency id="Microsoft.Extensions.Http" version="3.1.5" />
       <dependency id="Microsoft.Extensions.Logging.Abstractions" version="7.0.0" />

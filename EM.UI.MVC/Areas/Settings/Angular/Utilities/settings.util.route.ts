@@ -264,6 +264,20 @@
                 }
             });
 
+        $stateProvider.state("CustomImport.Demographic", {
+            url: "/Demographic",
+            params: {
+                fields: [],
+                fileName: ''
+            },
+            views: {
+                "main@CustomImport": {
+                    templateUrl: "/EM/Areas/Settings/Angular/Utilities/CustomImport/Demographic/settings.util.customimport.tmpl.demographic.html",
+                    controller: "settingsUtilitiesCustomImportDemographicController as ctrl",
+                },
+            },
+        });
+
         $stateProvider.state("UserGroups",
             {
                 url: "/UserGroups",
@@ -322,6 +336,28 @@
                 }
             });
 
+        $stateProvider.state('GrantAttribute', {
+            url: '/GrantAttribute',
+            templateUrl: '/EM/Areas/Settings/Angular/Utilities/GrantAttribute/settings.util.grantattribute.tmpl.list.html',
+            controller: 'utilGrantAttributeListController as ctrl',
+            onEnter: function () {
+                currentContext.set('SETTINGS.UTILITIES.GRANTATTRIBUTE');
+            }
+        });
+
+        $stateProvider.state('GrantAttribute.Details',
+            {
+                url: '/Details/:id',
+                views: {
+                    "main@GrantAttribute": {
+                        templateUrl: '/EM/Areas/Settings/Angular/Utilities/GrantAttribute/settings.util.grantattribute.tmpl.detail.html',
+                        controller: 'settingsUtilGrantAttributeDetailController as ctrl'
+                    }
+                },
+                onEnter: function () {
+                    currentContext.set('SETTINGS.UTILITIES.GRANTATTRIBUTE');
+                }
+            });
     }
 
 })();

@@ -1527,7 +1527,7 @@ namespace EM.Entities.Repositories
                             return result;
                         }
                     }
-                    if (entity.LOOKUPCATEGORYID == (int)LookupCategory.Country)
+                    else if (entity.LOOKUPCATEGORYID == (int)LookupCategory.Country)
                     {
                         var currency =
                             context.BS__LOOKUP_VALUES.FirstOrDefault(
@@ -1546,6 +1546,19 @@ namespace EM.Entities.Repositories
                             }
                             context.BS__LOOKUP_VALUES.Remove(currency);
                         }
+                    }
+                    else if (entity.LOOKUPCATEGORYID == (int)LookupCategory.TerminationReason)
+                    {
+                        // no foreign keys in these tables, thus deleting manually
+                        var q0 = context.EMS_RS_AWARD_TERM_ACTIONS.Where(x => x.TERMINATIONTYPELOOKUPID == entity.LOOKUPID);
+                        var q1 = context.EMS_OPTION_TERM_ACTIONS.Where(x => x.TERMINATIONTYPELOOKUPID == entity.LOOKUPID);
+                        var q2 = context.EMS_PLAN_TERM_ACTIONS.Where(x => x.TERMINATIONTYPELOOKUPID == entity.LOOKUPID);
+                        var q3 = context.EMS_PROP_PLAN_TERM_ACTIONS.Where(x => x.TERMINATIONTYPELOOKUPID == entity.LOOKUPID);
+
+                        context.EMS_RS_AWARD_TERM_ACTIONS.RemoveRange(q0);
+                        context.EMS_OPTION_TERM_ACTIONS.RemoveRange(q1);
+                        context.EMS_PLAN_TERM_ACTIONS.RemoveRange(q2);
+                        context.EMS_PROP_PLAN_TERM_ACTIONS.RemoveRange(q3);
                     }
 
                     context.BS__LOOKUP_VALUES.Remove(entity);
@@ -1617,7 +1630,7 @@ namespace EM.Entities.Repositories
                     return $"Currency {value} is in Multicurrency list [Setting>Company>General Settings>Multicurrency]";
                 }
             }
-            
+
             return string.Empty;
         }
 

@@ -68,11 +68,11 @@
     <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
       <HintPath>..\packages\EntityFramework.6.2.0\lib\net45\EntityFramework.SqlServer.dll</HintPath>
     </Reference>
-    <Reference Include="FluentValidation, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7de548da2fbae0f0, processorArchitecture=MSIL">
-      <HintPath>..\packages\FluentValidation.9.3.0\lib\net461\FluentValidation.dll</HintPath>
+    <Reference Include="FluentValidation, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7de548da2fbae0f0, processorArchitecture=MSIL">
+      <HintPath>..\packages\FluentValidation.11.10.0\lib\netstandard2.0\FluentValidation.dll</HintPath>
     </Reference>
-    <Reference Include="Hangfire.Core, Version=1.7.37.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Hangfire.Core.1.7.37\lib\net46\Hangfire.Core.dll</HintPath>
+    <Reference Include="Hangfire.Core, Version=1.8.14.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Hangfire.Core.1.8.14\lib\net46\Hangfire.Core.dll</HintPath>
     </Reference>
     <Reference Include="Humanizer, Version=2.8.0.0, Culture=neutral, PublicKeyToken=979442b78dfc278e, processorArchitecture=MSIL">
       <HintPath>..\packages\Humanizer.Core.2.8.26\lib\netstandard2.0\Humanizer.dll</HintPath>
@@ -310,6 +310,7 @@
     <Compile Include="Accounting\RechargeDetails\ExerciseMarketValue.cs" />
     <Compile Include="Accounting\RechargeDetails\LegalEntity.cs" />
     <Compile Include="Accounting\Validations\AnalyticsPerformanceFactorValidator.cs" />
+    <Compile Include="Accounting\Validations\LockdownValidator.cs" />
     <Compile Include="Accounting\Validations\PeriodEndCloseValidator.cs" />
     <Compile Include="Accounting\Validations\LegalEntityValidator.cs" />
     <Compile Include="Accounting\Validations\DividendRateValidator.cs" />
@@ -331,7 +332,11 @@
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRatePricingDetails.cs" />
     <Compile Include="Awards\CurrencyInput.cs" />
     <Compile Include="Awards\Validation\GrantPriceInputValidator.cs" />
+    <Compile Include="Awards\Validation\PlanProvisionOverrideValidator.cs" />
     <Compile Include="Companies\Validation\CompanyRuleValidator.cs" />
+    <Compile Include="CustomImport\DemographicMappingField.cs" />
+    <Compile Include="CustomImport\MappingField.cs" />
+    <Compile Include="CustomImport\GetMappingFieldsResponse.cs" />
     <Compile Include="DomainServices\ErrorResultGeneric.cs" />
     <Compile Include="BackgroundJobs\ITaLetterBackgroundJobs.cs" />
     <Compile Include="BackgroundJobs\IDeltaFilesBackgroundJobs.cs" />
@@ -373,12 +378,31 @@
     <Compile Include="FxRates\Validation\FxRateToUpdateValidator.cs" />
     <Compile Include="FxRates\Enums\FxRateProvider.cs" />
     <Compile Include="FxRates\Validation\FxRateValidator.cs" />
+    <Compile Include="GrantAttribute\GrantAttributeAutoCompleteResult.cs" />
+    <Compile Include="GrantAttribute\GrantAttributeBase.cs" />
+    <Compile Include="GrantAttribute\GrantAttributeDataTypeResult.cs" />
+    <Compile Include="GrantAttribute\GrantAttributeListValueResult.cs" />
+    <Compile Include="GrantAttribute\GrantAttributeDisplayOrderToUpdate.cs" />
+    <Compile Include="GrantAttribute\GrantAttributeMappingResult.cs" />
+    <Compile Include="GrantAttribute\GrantAttributeResult.cs" />
+    <Compile Include="GrantAttribute\GrantAttributeToCreate.cs" />
+    <Compile Include="GrantAttribute\GrantAttributeToUpdate.cs" />
+    <Compile Include="GrantAttribute\Validation\GrantAttributeUpdateValidator.cs" />
+    <Compile Include="GrantAttribute\Validation\GrantAttributeCreateValidator.cs" />
+    <Compile Include="GrantAttribute\Validation\GrantAttributeValidator.cs" />
+    <Compile Include="Interfaces\IGrantAttributeMappingRepository.cs" />
+    <Compile Include="Interfaces\IGrantAttributeRepository.cs" />
+    <Compile Include="Interfaces\IGrantAttributeService.cs" />
     <Compile Include="Interfaces\IDeltaFilesRepository.cs" />
     <Compile Include="Interfaces\IXigniteClient.cs" />
     <Compile Include="Companies\CurrencySettings.cs" />
     <Compile Include="Companies\CurrencyInfo.cs" />
     <Compile Include="Companies\Enums\ExchangeRateBasis.cs" />
     <Compile Include="Companies\Validation\CurrencySettingsValidator.cs" />
+    <Compile Include="Interfaces\Logi\IEMSAppGlobalCacheRepository.cs" />
+    <Compile Include="Interfaces\Logi\ILogiFileService.cs" />
+    <Compile Include="Interfaces\Logi\ILogiReportService.cs" />
+    <Compile Include="Interfaces\Logi\ILogiProjectService.cs" />
     <Compile Include="Interfaces\Persistence\IFieldLevelRestrictionFilter.cs" />
     <Compile Include="Interfaces\Persistence\ILogiReportRepository.cs" />
     <Compile Include="Interfaces\Logi\ILogiGroupRepository.cs" />
@@ -424,6 +448,8 @@
     <Compile Include="EquityHolderAttribute\Validation\EquityHolderAttributeValidator.cs" />
     <Compile Include="EquityHolderAttribute\Validation\EquityHolderAttributeCreateValidator.cs" />
     <Compile Include="Logi\EmRoleResult.cs" />
+    <Compile Include="Logi\LogiRoleGroupResult.cs" />
+    <Compile Include="Logi\LogiRoleReportResult.cs" />
     <Compile Include="Logi\LogiGroupResult.cs" />
     <Compile Include="Logi\LogiGroupDbOperation.cs" />
     <Compile Include="ReportRestriction\ReportRestrictionCategoriesToUpdate.cs" />
@@ -440,7 +466,11 @@
     <Compile Include="Services\EquityHolderAttributeMappingService.cs" />
     <Compile Include="Services\EquityHolderAttributeService.cs" />
     <Compile Include="Services\Logi\LogiAccountService.cs" />
+    <Compile Include="Services\Logi\LogiFileService.cs" />
+    <Compile Include="Services\Logi\LogiProjectService.cs" />
+    <Compile Include="Services\Logi\LogiReportService.cs" />
     <Compile Include="Services\Logi\LogiGroupService.cs" />
+    <Compile Include="Services\GrantAttributeService.cs" />
     <Compile Include="Transactions\TaLetterLog.cs" />
     <Compile Include="Transactions\TaLetter.cs" />
     <Compile Include="Transactions\Validation\TaLetterFieldsValidator.cs" />

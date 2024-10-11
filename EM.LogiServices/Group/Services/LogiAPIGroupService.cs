@@ -1,5 +1,6 @@
 ﻿
 using EM.DTO.Logi;
+using EM.DTO.Logi.Enums;
 using EM.LogiServices.Common;
 using EM.LogiServices.Group.Interfaces;
 using System;
@@ -17,14 +18,17 @@ namespace EM.LogiServices.Group.Services
         private const string LOGI_FETCH_GROUPMEMBERS = "Group/GetMembers/";
         private const string LOGI_FETCH_GROUPMEMBEROF = "Group/GetMemberOf/";
         private const string LOGI_REMOVE_MEMBER_FROM_GROUPS = "Group/RemoveMemberFromGroups/";
+        private const string LOGI_GET_GROUP_QUERY = "Group/Query/";
         private const string LOGI_GROUP_REMOVE_GROUP_MEMBERS_SUCCESS = "Group Members deleted successfully";
         private const string LOGI_REMOVE_MEMBER_FROM_ALL_GROUP_SUCCESS = "Member deleted successfully from all the given groups";
         private const string LOGI_GROUP_ADD_GROUP_MEMBERS_SUCCESS = "Group Members added successfully";
         private readonly ILogiAPICallHelper _logiAPICallHelper;
+        private readonly ILogiAPIUserSessionManagement _logiAPIUserSessionManagement;
 
-        public LogiApiGroupService(ILogiAPICallHelper logiAPICallHelper)
+        public LogiApiGroupService(ILogiAPICallHelper logiAPICallHelper, ILogiAPIUserSessionManagement logiAPIUserSessionManagement)
         {
             this._logiAPICallHelper = logiAPICallHelper;
+            this._logiAPIUserSessionManagement = logiAPIUserSessionManagement;
         }
 
         public async Task<LogiAPIResponseDTO<LogiGroupDataPostDTO>> CreateGroup(LogiGroupDataPostDTO groupData)
@@ -135,16 +139,35 @@ namespace EM.LogiServices.Group.Services
             return response;
         }
 
+        /// <summary>
+        /// Gets the group by name
+        /// </summary>
+        /// <param name="groupName"></param>
+        /// <returns>LogiGroupDataDto</returns>
+        public async Task<LogiAPIResponseDTO<List<LogiGroupDataDto>>> GetAllGroups()
+        {
+            var response = new LogiAPIResponseDTO<List<LogiGroupDataDto>>();
+            var input = new LogiGetGroupsOptionsDto
+            {
+                QueryGroupsOptions = new QueryGroupsOptions
+                {
+                    PageNumber = 1,
+                    PageSize = 500
+                }
+            };
+            var headers = await GenerateHeader();
+            if (headers != null)
+            {
+                response = await _logiAPICallHelper.PostAsync<LogiGetGroupsOptionsDto, List<LogiGroupDataDto>>(input, LOGI_GET_GROUP_QUERY, headers);
+            }
+            return response;
+        }
+
         private async Task<Dictionary<string, IEnumerable<string>>> GenerateHeader()
         {
-            var adminCreds = _logiAPICallHelper.GetLogiAdminCreds();
-            if (!string.IsNullOrWhiteSpace(adminCreds.userName) && !string.IsNullOrWhiteSpace(adminCreds.password))
-            {
-                var token = await _logiAPICallHelper.GetAdminLoginToken(adminCreds.userName, adminCreds.password);
-                var headers = _logiAPICallHelper.GetAuthHeader(token);
-                return headers;
-            }
-            return null;
+            var token = await _logiAPIUserSessionManagement.GetAdminSessionIdAsync();
+            var headers = _logiAPICallHelper.GetAuthHeader(token);
+            return headers;
         }
 
     }

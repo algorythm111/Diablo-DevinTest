@@ -18,7 +18,7 @@
     </div>
 </div>
 
-<div class="container static-tabless-header-view-container" ondrop="angular.element(this).scope().dropHandler(event)" ondragover="angular.element(this).scope().dragOverHandler(event)">
+<div class="container static-tabless-header-view-container" drop-handler="ctrl.dropHandler(event)">
     <treasure-overlay-spinner active="ctrl.isLoading">
         <div class="card card-default card-section">
             <div class="card-heading">
@@ -84,7 +84,7 @@
                             <div class="top-buffer25 bottom-buffer-lg">
                                 <label for="addNewBtn" class="btn btn-primary btn-big px-3rem py-1rem" ng-disabled="ctrl.maxFiles">
                                     Upload Template
-                                    <input class="hidden" accept="{{ctrl.acceptAttr}}" id="addNewBtn" name="addNewBtn" type="file" onclick="this.value=null;" ng-file-model="ctrl.newFiles" emit-message="fileUploaded" multiple ng-disabled="ctrl.maxFiles" />
+                                    <input class="hidden" accept="{{ctrl.acceptAttr}}" id="addNewBtn" name="addNewBtn" type="file" ng-file-model="ctrl.newFiles" emit-message="fileUploaded" multiple ng-disabled="ctrl.maxFiles" />
                                 </label>
                                 <button class="btn btn-secondary btn-big left-buffer-lg" ng-click="ctrl.createTemplate()" ng-disabled="ctrl.maxFiles">Create Template</button>
                             </div>

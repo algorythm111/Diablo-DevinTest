@@ -63,7 +63,14 @@ namespace EM.BusinessLogic.CapControls.Common
                 }
                 else
                 {
-                    startDate = (DateTime)comDate;
+                    if (comDate != null)
+                    {
+                        startDate = (DateTime)comDate;
+                    }
+                    else 
+                    { 
+                        startDate = DateTime.MinValue;
+                    }
                     if (sd.StartMonth > 1)
                         startDate = DebtSchedule[DebtSchedule.Count - 1].EndDate.AddDays(1);
 

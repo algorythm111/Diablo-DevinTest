@@ -1953,8 +1953,6 @@ namespace EM.Entities.Repositories
         {
             var result = new SaveResult();
 
-            var categories = context.EMS_BLACKOUT_PERIOD_CATEGORIES.Where(x => x.BLACKOUTPERIODID == periodId);
-            var elections = context.EMS_BLACKOUT_PERIOD_ELECTIONS.Where(x => x.BLACKOUTPERIODID == periodId);
             var entity = context.EMS_BLACKOUT_PERIODS.FirstOrDefault(x => x.SECURITYID == securityId && x.BLACKOUTPERIODID == periodId);
             if (entity == null)
             {
@@ -1963,10 +1961,14 @@ namespace EM.Entities.Repositories
             }
             try
             {
-                context.EMS_BLACKOUT_PERIOD_CATEGORIES.RemoveRange(categories);
-                context.EMS_BLACKOUT_PERIOD_ELECTIONS.RemoveRange(elections);
-                context.EMS_BLACKOUT_PERIODS.Remove(entity);
-                result.RecordsChanged = context.SaveChanges();
+                var blackoutPeriodParams = new[]
+                {
+                    new OracleParameter("in_blackoutperiodid", OracleDbType.Decimal).Value = periodId
+                };
+                context.Database.ExecuteSqlCommand(
+                    "BEGIN SP_EMS_BLACKOUT_PERIOD_DELETE(in_blackoutperiodid => :in_blackoutperiodid); END;",
+                    blackoutPeriodParams);
+                result.RecordsChanged++;
             }
             catch (Exception ex)
             {

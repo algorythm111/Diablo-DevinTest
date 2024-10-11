@@ -54,11 +54,11 @@
     <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
       <HintPath>..\packages\EntityFramework.6.2.0\lib\net45\EntityFramework.SqlServer.dll</HintPath>
     </Reference>
-    <Reference Include="FluentValidation, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7de548da2fbae0f0, processorArchitecture=MSIL">
-      <HintPath>..\packages\FluentValidation.9.3.0\lib\net461\FluentValidation.dll</HintPath>
+    <Reference Include="FluentValidation, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7de548da2fbae0f0, processorArchitecture=MSIL">
+      <HintPath>..\packages\FluentValidation.11.10.0\lib\netstandard2.0\FluentValidation.dll</HintPath>
     </Reference>
-    <Reference Include="Hangfire.Core, Version=1.7.37.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Hangfire.Core.1.7.37\lib\net46\Hangfire.Core.dll</HintPath>
+    <Reference Include="Hangfire.Core, Version=1.8.14.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Hangfire.Core.1.8.14\lib\net46\Hangfire.Core.dll</HintPath>
     </Reference>
     <Reference Include="HtmlAgilityPack, Version=1.11.46.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a, processorArchitecture=MSIL">
       <HintPath>..\packages\HtmlAgilityPack.1.11.46\lib\Net45\HtmlAgilityPack.dll</HintPath>
@@ -276,8 +276,14 @@
     <Reference Include="Microsoft.CSharp" />
     <Reference Include="System.Data" />
     <Reference Include="System.Xml" />
-    <Reference Include="Z.EntityFramework.Plus.EF6, Version=1.6.4.0, Culture=neutral, PublicKeyToken=59b66d028979105b, processorArchitecture=MSIL">
-      <HintPath>..\packages\Z.EntityFramework.Plus.EF6.1.6.4\lib\net45\Z.EntityFramework.Plus.EF6.dll</HintPath>
+    <Reference Include="Z.EntityFramework.Extensions, Version=8.103.3.0, Culture=neutral, PublicKeyToken=59b66d028979105b, processorArchitecture=MSIL">
+      <HintPath>..\packages\Z.EntityFramework.Extensions.8.103.3\lib\net45\Z.EntityFramework.Extensions.dll</HintPath>
+    </Reference>
+    <Reference Include="Z.EntityFramework.Plus.EF6, Version=8.103.3.0, Culture=neutral, PublicKeyToken=59b66d028979105b, processorArchitecture=MSIL">
+      <HintPath>..\packages\Z.EntityFramework.Plus.EF6.8.103.3\lib\net45\Z.EntityFramework.Plus.EF6.dll</HintPath>
+    </Reference>
+    <Reference Include="Z.Expressions.Eval, Version=6.1.10.0, Culture=neutral, PublicKeyToken=59b66d028979105b, processorArchitecture=MSIL">
+      <HintPath>..\packages\Z.Expressions.Eval.6.1.10\lib\net45\Z.Expressions.Eval.dll</HintPath>
     </Reference>
   </ItemGroup>
   <ItemGroup>
@@ -291,6 +297,7 @@
     <Compile Include="Accounting\Configurations\BS__EMS_VESTING_TEMPLATE_Configurations.cs" />
     <Compile Include="Accounting\Configurations\BS__EMS_VESTING_TMPLT_SEGMENT_Configurations.cs" />
     <Compile Include="Accounting\Configurations\BS__EMS_VOLATILITY_Configuration.cs" />
+    <Compile Include="Accounting\Configurations\LOCKDOWN_MASTER_Configuration.cs" />
     <Compile Include="Accounting\Configurations\EMS_CE_PERFORMANCE_configuration.cs" />
     <Compile Include="Accounting\Configurations\EMS_FISCAL_PERIOD_Configuration.cs" />
     <Compile Include="Accounting\Configurations\EMS_OPTIONS_EXPECTED_LIFE.configuration.cs" />
@@ -325,6 +332,7 @@
     <Compile Include="Accounting\EMS_RECHARGE_EXER_MARKET_VAL.cs" />
     <Compile Include="Accounting\EMS_RECHARGE_ENTITY.cs" />
     <Compile Include="Accounting\EMS_VOLATILITY_RATE.cs" />
+    <Compile Include="Accounting\LOCKDOWN_MASTER.cs" />
     <Compile Include="Analytics\Configurations\EMS_CARVE_OUT_ALLOCATION_Configuration.cs" />
     <Compile Include="Analytics\Configurations\EMS_CARVE_OUT_Configuration.cs" />
     <Compile Include="Analytics\Configurations\EMS_CARVE_OUT_VALUE_DETAIL_Configuration.cs" />
@@ -406,6 +414,7 @@
     <Compile Include="Awards\EMS_RS_AWARD_CANCELLATION.cs" />
     <Compile Include="Awards\EMS_RS_AWARD_PARAMETER.cs" />
     <Compile Include="Awards\EMS_RS_AWARD_RELEASED.cs" />
+    <Compile Include="Awards\EMS_OPTION_TERM_PROVISION.cs" />
     <Compile Include="Awards\EMS_RS_AWARD_TERM_ACTION.cs" />
     <Compile Include="Awards\EMS_RS_DTA_BALANCE.cs" />
     <Compile Include="Awards\EMS_RS_EXP_OVR.cs" />
@@ -770,6 +779,16 @@
     <Compile Include="FxRates\EMS_FXRATE_OVERRIDE.cs" />
     <Compile Include="FxRates\EMS_FXRATE.cs" />
     <Compile Include="FxRates\EMS_CURRENCY.cs" />
+    <Compile Include="GrantAttribute\Configuration\EmsGrantAttributeListValueConfiguration.cs" />
+    <Compile Include="GrantAttribute\Configuration\EmsGrantAttributeDataTypeConfiguration.cs" />
+    <Compile Include="GrantAttribute\Configuration\EmsGrantAttributeRSAwardMappingConfiguration.cs" />
+    <Compile Include="GrantAttribute\Configuration\EmsGrantAttributeConfiguration.cs" />
+    <Compile Include="GrantAttribute\Configuration\EmsGrantAttributeOptionMappingConfiguration.cs" />
+    <Compile Include="GrantAttribute\EMS_GRANT_ATTRIBUTE_LIST_VALUE.cs" />
+    <Compile Include="GrantAttribute\EMS_GRANT_ATTRIBUTE_DATATYPE.cs" />
+    <Compile Include="GrantAttribute\EMS_GRANT_ATTRIBUTE.cs" />
+    <Compile Include="GrantAttribute\EMS_GRANT_ATTRIBUTE_RS_AWARD.cs" />
+    <Compile Include="GrantAttribute\EMS_GRANT_ATTRIBUTE_OPTION_GRANT.cs" />
     <Compile Include="Helpers\AnalyticsEnumTranslator.cs" />
     <Compile Include="Helpers\BlackoutPeriodElectionTranslator.cs" />
     <Compile Include="Helpers\CompanyTypeEnumTranslator.cs" />
@@ -1256,6 +1275,7 @@
     <Compile Include="Plans\Configurations\EMS_PLAN_RESERVE_FACTOR_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_PLAN_TERM_ACTION_Configuration.cs" />
     <Compile Include="Plans\EMS_ANALYTICS_PERFORMANCE_FACTOR.cs" />
+    <Compile Include="Plans\EMS_PLAN_TERM_PROVISION.cs" />
     <Compile Include="Plans\Proposed\Configurations\EMS_PROPOSED_PLAN_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_PSU_PLAN_PARAMETERS_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_ROUNDING_Configuration.cs" />
@@ -1322,6 +1342,8 @@
     <Compile Include="Reports\EMS_REPORT_COMPANY.cs" />
     <Compile Include="Reports\EMS_REPORT_ERROR_LOG.cs" />
     <Compile Include="Reports\EMS_REPORT_JSON_DATA.cs" />
+    <Compile Include="Repositories\Logi\EMSAppGlobalCacheRepository.cs" />
+    <Compile Include="Users\Configurations\EMS_GLOBAL_CACHE_Configuration.cs" />
     <Compile Include="Reports\Logi\Configuration\LOGI_EMS_REPORT_SUBCATEGORY_Configuration.cs" />
     <Compile Include="Reports\Logi\Configuration\LOGI_EMS_REPORT_CATEGORY_Configuration.cs" />
     <Compile Include="Reports\Logi\Configuration\LOGI_EMS_USER_PREFERENCE_Configuration.cs" />
@@ -1329,6 +1351,7 @@
     <Compile Include="Reports\Logi\Configuration\LOGI_EMS_REPORT_COMPANY_MAP_Configuration.cs" />
     <Compile Include="Reports\Logi\Configuration\LOGI_EMS_REPORT_CAT_SUBCAT_MAP_Configuration.cs" />
     <Compile Include="Reports\Logi\Configuration\LOGI_EMS_REPORT_Configuration.cs" />
+    <Compile Include="Users\EMS_GLOBAL_CACHE.cs" />
     <Compile Include="Reports\Logi\LOGI_EMS_REPORT_CATEGORY.cs" />
     <Compile Include="Reports\Logi\LOGI_EMS_REPORT_SUBCATEGORY.cs" />
     <Compile Include="Reports\Logi\LOGI_EMS_REPORT_COMPANY_MAP.cs" />
@@ -1342,6 +1365,8 @@
     <Compile Include="Repositories\CompanyPlanRuleRepository.cs" />
     <Compile Include="Repositories\EquityHolderAttributeMappingRepository.cs" />
     <Compile Include="Repositories\EquityHolderAttributeRepository.cs" />
+    <Compile Include="Repositories\GrantAttributeMappingRepository.cs" />
+    <Compile Include="Repositories\GrantAttributeRepository.cs" />
     <Compile Include="Repositories\DeltaFilesRepository.cs" />
     <Compile Include="Repositories\FeatureCacheRepository.cs" />
     <Compile Include="Repositories\FieldLevelRestrictionFilterRepository.cs" />

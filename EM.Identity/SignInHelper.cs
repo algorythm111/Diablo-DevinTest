@@ -40,15 +40,10 @@ namespace EM.Identity
         [Transaction]
         public async Task<SignInStatusExtended> PasswordSignin(string userName, string password)
         {
-
-            EMUser user;
-            try
+            EMUser user = await UserManager.FindByNameAsync(userName);
+            if (user == null)
             {
-                user = UserManager.FindByNameAsync(userName).Result;
-            }
-            catch (Exception ex)
-            {
-                log.Error(ex, "User cannot be found: {UserName}", userName);
+                log.Debug("User cannot be found: {UserName}", userName);
                 return SignInStatusExtended.Failure;
             }
             User = user;
@@ -57,7 +52,7 @@ namespace EM.Identity
             if (lockedOut) return SignInStatusExtended.LockedOut;
 
             bool permanentDisabled = IsPermamentDisable(user.Id);
-            if (permanentDisabled) 
+            if (permanentDisabled)
                 return SignInStatusExtended.PermanentDisabled;
 
 
@@ -74,13 +69,13 @@ namespace EM.Identity
                 var passwordMustChange = DoesPasswordRequireChange(user.Id);
                 return passwordMustChange ? SignInStatusExtended.PasswordMustChange : SignInStatusExtended.Success;
             }
-            
+
             // bad password, incremenet failure count and let the caller know sign in failed
             var result = await UserManager.AccessFailedAsync(user.Id);
-            log.Debug("User manager bad password notes: {IdentityResult}", string.Join("|", result.Errors));    
+            log.Debug("User manager bad password notes: {IdentityResult}", string.Join("|", result.Errors));
             return SignInStatusExtended.Failure;
-            
-            
+
+
         }
 
         /// <summary>
@@ -156,7 +151,7 @@ namespace EM.Identity
                 }
                 catch (Exception)
                 {
-                    return; 
+                    return;
                 }
             }
         }

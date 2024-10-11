@@ -247,13 +247,19 @@
             }).$promise;
         };
 
-        me.getConnectorFiles = function(connectorId, fileType) {
-            var connectorResource = gatewaySvc.createResourceWithParams('/em/api/connector/:connectorId/files/:fileType', { connectorId: connectorId, fileType: fileType });
+        me.getConnectorFiles = function (connectorId, fileType, includeConfigurablesOnly) {
+            var connectorResource = gatewaySvc.createResourceWithParams('/em/api/connector/:connectorId/files/:fileType/:includeConfigurablesOnly',
+                { connectorId: connectorId, fileType: fileType, includeConfigurablesOnly: includeConfigurablesOnly });
             return connectorResource.query().$promise;
         };
 
-        me.enableDisableFiles = function(connectorId, fileIds) {
+        me.enableDisableFiles = function(connectorId, enabledFiles) {
             var connectorResource = gatewaySvc.createResourceWithParams('/em/api/connector/:connectorId/enableDisableFiles', { connectorId: connectorId });
+            return connectorResource.set(angular.toJson(enabledFiles)).$promise;
+        };
+
+        me.enableDisableFilesTransferMode = function (connectorId, fileIds) {
+            var connectorResource = gatewaySvc.createResourceWithParams('/em/api/connector/:connectorId/enableDisableFilesTransferMode', { connectorId: connectorId });
             return connectorResource.set(angular.toJson(fileIds)).$promise;
         };
 

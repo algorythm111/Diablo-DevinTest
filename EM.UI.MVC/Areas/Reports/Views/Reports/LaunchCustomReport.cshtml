@@ -1,0 +1,41 @@
+﻿@{
+    ViewBag.Title = "Launch Report";
+    Layout = "~/Areas/Reports/Views/Shared/_ReportLayout.cshtml";
+}
+<style>
+    .height-customizeReport {
+        height: 1000px;
+        width: 97.5%
+    }
+
+    .margin-top-15 {
+        margin-top: 15px;
+    }
+
+    .margin-left-20 {
+        margin-left: 20px;
+    }
+
+    .margin-15 {
+        margin: 15px 15px 0 15px;
+    }
+
+    .margin-bottom-15 {
+        margin-bottom: 15px
+    }
+</style>
+<script data-name="composer-embed-manager" src="@ViewBag.LogiVddEmbedScript"></script>
+<div id="reports">
+    <div class="row" ng-controller="launchCustomReportController as ctrl">
+        <div class="col-sm-12 margin-15">
+            <h1 class="margin-bottom-15">
+                <a class="disabled-gray" href="/em/Reports/GenerateReport">GenerateReport </a>
+                <i class="fa fa-angle-right disabled-gray"></i>
+                <span>{{ctrl.reportName}}</span>
+            </h1>
+
+            <div id="CustomBIReport" class="height-customizeReport margin-top-15 col-sm-11">
+            </div>
+        </div>
+    </div>
+</div>

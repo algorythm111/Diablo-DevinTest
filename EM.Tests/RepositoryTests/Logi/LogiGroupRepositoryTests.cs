@@ -124,7 +124,7 @@ namespace EM.Tests.RepositoryTests.Logi
                 new LogiGroupDbOperation
                 {
                     RoleId = 1,
-                    GroupId = Guid.NewGuid(),
+                    LogiGroupId = Guid.NewGuid(),
                     GroupName = "Role_Stock_Option_Admin",
                     SecurityLevel = (short) LegacySecurityLevel.ReadWrite,
                     Type = LogiGroupOperationType.Create
@@ -132,7 +132,7 @@ namespace EM.Tests.RepositoryTests.Logi
                  new LogiGroupDbOperation
                 {
                     RoleId = 1,
-                    GroupId = Guid.NewGuid(),
+                    LogiGroupId = Guid.NewGuid(),
                     GroupName = "Role_Stock_Option_Admin_Readonly",
                     SecurityLevel = (short) LegacySecurityLevel.Read,
                     Type = LogiGroupOperationType.Create
@@ -140,7 +140,7 @@ namespace EM.Tests.RepositoryTests.Logi
                  new LogiGroupDbOperation
                 {
                     RoleId = 2,
-                    GroupId = Guid.NewGuid(),
+                    LogiGroupId = Guid.NewGuid(),
                     GroupName = "Role_HR_Admin",
                     SecurityLevel = (short) LegacySecurityLevel.ReadWrite,
                     Type = LogiGroupOperationType.Delete
@@ -148,7 +148,7 @@ namespace EM.Tests.RepositoryTests.Logi
                  new LogiGroupDbOperation
                 {
                     RoleId = 2,
-                    GroupId = Guid.NewGuid(),
+                    LogiGroupId = Guid.NewGuid(),
                     GroupName = "Role_HR_Admin_Readonly",
                     SecurityLevel = (short) LegacySecurityLevel.Read,
                     Type = LogiGroupOperationType.Delete

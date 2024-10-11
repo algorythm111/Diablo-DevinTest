@@ -6,6 +6,7 @@ using EM.BusinessLogic.Plans;
 using NewRelic.Api.Agent;
 using System.Linq;
 using EM.Entities.Functions;
+using EM.Entities.Enums;
 
 namespace EM.Entities.Repositories.Validation
 {
@@ -55,6 +56,5 @@ namespace EM.Entities.Repositories.Validation
                                         .Max(x => x);
             return _maxGrantNumber??0;
         }
-
     }
 }

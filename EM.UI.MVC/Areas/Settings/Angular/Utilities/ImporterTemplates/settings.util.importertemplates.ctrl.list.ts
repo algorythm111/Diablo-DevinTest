@@ -483,6 +483,20 @@
                 abstract: "Used to add/update value(s) for participant attribute label(s)."
 
             },
+            {
+                type: "Grant Attribute",
+                templateName: "Define Grant Attribute",
+                fileName: "definegrantattribute.txt",
+                abstract: "Used to define grant attribute label(s)."
+
+            },
+            {
+                type: "Grant Attribute",
+                templateName: "Grant Attribute Value",
+                fileName: "grantattributes.txt",
+                abstract: "Used to add/update value(s) for grant attribute label(s)."
+
+            }
         ];
 
         //Validate the multicurrency flag.

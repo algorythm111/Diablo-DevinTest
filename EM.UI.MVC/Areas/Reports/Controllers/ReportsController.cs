@@ -578,6 +578,13 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
             return View();
         }
 
+        [Route("LaunchCustomReport/{reportCode}")]
+        [Transaction(Web = true)]
+        public ActionResult LaunchCustomReport()
+        {
+            ViewBag.LogiVddEmbedScript = ConfigurationManager.AppSettings.Get("LogiBaseUrl") + "/discovery/embed/embed.js";
+            return View();
+        }
         #endregion
     }
 }

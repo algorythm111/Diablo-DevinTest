@@ -5,12 +5,12 @@ namespace EM.DTO.Logi
     /// <summary>
     /// Logi Error Response
     /// </summary>
-    public class LogiErrorResponseDto
+    public class LogiAPIErrorResponseDto
     {
         public string ExceptionMessage { get; set; }
         public string ExceptionType { get; set; }
         public string StackTrace { get; set; }
-        public LogiErrorResponseDto InnerException { get; set; } = null;
+        public LogiAPIErrorResponseDto InnerException { get; set; } = null;
         public IList<string> Errors { get; set; } = new List<string>();
     }
 

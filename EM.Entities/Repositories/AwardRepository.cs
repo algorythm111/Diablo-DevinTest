@@ -1,13 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Data.Entity;
-using System.Linq;
-using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
-using System.Web.UI.WebControls.WebParts;
-using EM.BusinessLogic.Awards;
+﻿using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Helpers;
 using EM.BusinessLogic.Awards.Overrides;
@@ -15,6 +6,7 @@ using EM.BusinessLogic.Common.Enums;
 using EM.BusinessLogic.Companies.Enums;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Features.Enums;
+using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Plans;
@@ -25,6 +17,7 @@ using EM.Entities.Accounting;
 using EM.Entities.Awards;
 using EM.Entities.Connectors;
 using EM.Entities.DataAccess;
+using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Enums;
 using EM.Entities.Equityholders;
 using EM.Entities.Functions;
@@ -36,7 +29,14 @@ using EM.Utilities.Extensions;
 using LinqKit;
 using NewRelic.Api.Agent;
 using Oracle.ManagedDataAccess.Client;
-using static FluentValidation.Validators.PredicateValidator;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.Entity;
+using System.Linq;
+using System.Linq.Expressions;
+using System.Text;
+using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
@@ -46,16 +46,21 @@ namespace EM.Entities.Repositories
         private readonly IEquityHolderRepository _equityHolderRepository;
         private readonly IFeatureRepository _featureRepository;
         private readonly ICompanyPlanRuleRepository _companyPlanRuleRepository;
+        private readonly IGrantAttributeMappingRepository _grantAttributeMappingRepository;
         private readonly AwardEnumTranslator _awardEnumTranslator;
+        private readonly IGrantDal _grantDal;
         private readonly IFieldLevelRestrictionFilterRepository _fieldLevelRestrictionFilterRepository;
         private static readonly string truths = "Y|N|true|false";
+        private Expression<Func<EMS_EQUITYHOLDER, bool>> restrictionPredicate;
 
-        public AwardRepository(IOracleContext databaseContext, IEquityHolderRepository equityHolderRepository, IFeatureRepository featureRepository, AwardEnumTranslator awardEnumTranslator, ICompanyPlanRuleRepository companyPlanRuleRepository, IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository) : base(databaseContext)
+        public AwardRepository(IOracleContext databaseContext, IGrantDal grantDal, IEquityHolderRepository equityHolderRepository, IFeatureRepository featureRepository, AwardEnumTranslator awardEnumTranslator, ICompanyPlanRuleRepository companyPlanRuleRepository, IGrantAttributeMappingRepository grantAttributeMappingRepository, IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository) : base(databaseContext)
         {
             _equityHolderRepository = equityHolderRepository;
+            _grantDal = grantDal;
             _featureRepository = featureRepository;
             _awardEnumTranslator = awardEnumTranslator;
             _companyPlanRuleRepository = companyPlanRuleRepository;
+            _grantAttributeMappingRepository = grantAttributeMappingRepository;
             _fieldLevelRestrictionFilterRepository = fieldLevelRestrictionFilterRepository;
         }
 
@@ -177,15 +182,22 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public int CountAllOptions(int companyId, Dictionary<string, List<string>> filters)
+        public int CountAllOptions(int userId, int companyId, Dictionary<string, List<string>> filters)
         {
             var predicate = PredicateBuilder.True<BS__EMS_OPTION_GRANT>();
             predicate = predicate.And(x => x.COMPANYID == companyId);
+
+            var restrictionPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
 
             if (filters != null)
             {
                 var filterPredicate = BuildOptionFilterPredicate(filters, companyId);
                 predicate = predicate.And(filterPredicate);
+            }
+
+            if (restrictionPredicate != null)
+            {
+                predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_EQUITYHOLDER));
             }
 
             var count = context.BS__EMS_OPTION_GRANTS.AsExpandable().Where(predicate).Count();
@@ -211,15 +223,22 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public int CountAllRestrictedAwards(int companyId, Dictionary<string, List<string>> filters)
+        public int CountAllRestrictedAwards(int userId, int companyId, Dictionary<string, List<string>> filters)
         {
             var predicate = PredicateBuilder.True<EMS_RS_AWARD>();
             predicate = predicate.And(x => x.COMPANYID == companyId);
+
+            var restrictionPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
 
             if (filters != null)
             {
                 var filterPredicate = BuildAwardFilterPredicate(filters, companyId);
                 predicate = predicate.And(filterPredicate);
+            }
+
+            if (restrictionPredicate != null)
+            {
+                predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_EQUITYHOLDER));
             }
 
             var count = context.EMS_RS_AWARDS.AsExpandable().Where(predicate).Count();
@@ -401,6 +420,11 @@ namespace EM.Entities.Repositories
 
             var sort = ParseOptionSortColumn(sortColumn);
 
+            if (restrictionPredicate != null)
+            {
+                predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_EQUITYHOLDER));
+            }
+
             if (filters != null)
             {
                 var filterPredicate = BuildOptionFilterPredicate(filters, companyId);
@@ -423,6 +447,11 @@ namespace EM.Entities.Repositories
             var predicate = PredicateBuilder.True<BS__EMS_OPTION_GRANT>();
             predicate = predicate.And(x => x.COMPANYID == companyId);
             predicate = predicate.And(x => x.OPTIONTYPECODE == "PNQ"); // perf only
+
+            if (restrictionPredicate != null)
+            {
+                predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_EQUITYHOLDER));
+            }
 
             if (filters != null)
             {
@@ -2216,7 +2245,9 @@ namespace EM.Entities.Repositories
                 {
                     Id = x.STOCKOPTIONPLANID,
                     Name = x.STOCKOPTIONPLANNAME,
-                    EnablePiu = x.ENABLEPIU
+                    EnablePiu = x.ENABLEPIU,
+                    HasRules = context.BS__EMS_PLAN_COMPANY_RULE
+                                .Any(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID)
                 }).ToList();
 
             var perfSchedules =
@@ -2767,9 +2798,29 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISaveResult ActivatePendingGrant(int awardId, int companyId, int userId)
+        public ISaveResult ActivatePendingGrant(int awardId, int companyId, int userId, bool validationRequired = false)
         {
             var result = new SaveResult();
+
+            if (validationRequired)
+            {
+                var predicate = PredicateBuilder.True<BS__EMS_OPTION_GRANT>();
+                var restrictionFilterPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
+                predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionFilterPredicate.Invoke(x.EMS_EQUITYHOLDER));
+
+                var valid =
+                    context.BS__EMS_OPTION_GRANTS
+                    .AsExpandable()
+                    .Where(predicate)
+                    .Any(x => x.COMPANYID == companyId && x.STATUS == "P" && x.GRANTID == awardId);
+
+                if (!valid)
+                {
+                    result.AddError("Unable to activate grant");
+                    return result;
+                }
+            }
+
             try
             {
                 var p1 = new OracleParameter("in_companyid", companyId);
@@ -2794,22 +2845,46 @@ namespace EM.Entities.Repositories
         public ISaveResult ActivateAllPendingGrant(int companyId, int userId)
         {
             var result = new SaveResult();
+            var predicate = PredicateBuilder.True<BS__EMS_OPTION_GRANT>();
+            var restrictionFilterPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
+            predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionFilterPredicate.Invoke(x.EMS_EQUITYHOLDER));
+
             var ids =
-                context.BS__EMS_OPTION_GRANTS.Where(x => x.COMPANYID == companyId && x.STATUS == "P")
+                context.BS__EMS_OPTION_GRANTS.AsExpandable().Where(predicate).Where(x => x.COMPANYID == companyId && x.STATUS == "P")
                     .Select(x => x.GRANTID)
                     .ToList();
             foreach (var id in ids)
             {
-                var res = ActivatePendingGrant(id.ToInt(), companyId, userId);
+                var res = ActivatePendingGrant(id.ToInt(), companyId, userId, false);
                 result.MergeResults(res);
             }
             return result;
         }
 
         [Transaction]
-        public ISaveResult ActivatePendingRS(int awardId, int companyId, int userId)
+        public ISaveResult ActivatePendingRS(int awardId, int companyId, int userId, bool validationRequired = false)
         {
             var result = new SaveResult();
+
+            if (validationRequired)
+            {
+                var predicate = PredicateBuilder.True<EMS_RS_AWARD>();
+                var restrictionFilterPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
+                predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionFilterPredicate.Invoke(x.EMS_EQUITYHOLDER));
+
+                var valid =
+                    context.EMS_RS_AWARDS
+                    .AsExpandable()
+                    .Where(predicate)
+                    .Any(x => x.COMPANYID == companyId && x.STATUS == "P" && x.RSAWARDID == awardId);
+
+                if (!valid)
+                {
+                    result.AddError("Unable to activate award");
+                    return result;
+                }
+            }
+
             try
             {
                 var p1 = new OracleParameter("in_companyid", companyId);
@@ -2832,20 +2907,32 @@ namespace EM.Entities.Repositories
 
         public ISaveResult[] ActivatePendingRsAwards(IEnumerable<int> awardIds, int companyId, int userId)
         {
-            return awardIds.Select(x => ActivatePendingRS(x, companyId, userId)).ToArray();
+            var predicate = PredicateBuilder.True<EMS_RS_AWARD>();
+            var restrictionFilterPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
+            predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionFilterPredicate.Invoke(x.EMS_EQUITYHOLDER));
+
+            var ids =
+                context.EMS_RS_AWARDS.AsExpandable().Where(predicate).Where(x => x.COMPANYID == companyId && x.STATUS == "P" &&
+                awardIds.Any(y => y == x.RSAWARDID))
+                    .Select(x => (int)x.RSAWARDID)
+                    .ToList();
+            return ids.Select(x => ActivatePendingRS(x, companyId, userId, false)).ToArray();
         }
 
         [Transaction]
         public ISaveResult ActivateAllPendingRS(int companyId, int userId)
         {
             var result = new SaveResult();
+            var predicate = PredicateBuilder.True<EMS_RS_AWARD>();
+            var restrictionFilterPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
+            predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionFilterPredicate.Invoke(x.EMS_EQUITYHOLDER));
             var ids =
-                context.EMS_RS_AWARDS.Where(x => x.COMPANYID == companyId && x.STATUS == "P")
+                context.EMS_RS_AWARDS.AsExpandable().Where(predicate)
                     .Select(x => x.RSAWARDID)
                     .ToList();
             foreach (var id in ids)
             {
-                var res = ActivatePendingRS(id.ToInt(), companyId, userId);
+                var res = ActivatePendingRS(id.ToInt(), companyId, userId, false);
                 result.MergeResults(res);
             }
 
@@ -4151,9 +4238,10 @@ namespace EM.Entities.Repositories
                 }
                 else
                 {
-                    entity =
-                        context.BS__EMS_OPTION_GRANTS.FirstOrDefault(
-                            x => x.GRANTID == model.Id && x.COMPANYID == companyId);
+                    entity = context.BS__EMS_OPTION_GRANTS
+                        .Include(x => x.EMS_OPTION_TERM_PROVISION)
+                        .FirstOrDefault(x => x.GRANTID == model.Id && x.COMPANYID == companyId);
+
                     if (entity == null)
                     {
                         result.Errors.Add("Cannot locate award");
@@ -4228,56 +4316,6 @@ namespace EM.Entities.Repositories
                     entity.STATUS = awardTranslator.TranslateGrantStatus(model.GrantStatus);
                 }
 
-                entity.TERMCAUSEEXPDAYS = model.PlanProvisionOverride.TerminationOverrides.FirstOrDefault(x =>
-                                                  x.TerminationType == TerminationType.ForCause &&
-                                                  x.TerminationExercisePeriod == TerminationExercisePeriod.Days)?
-                                              .TerminationExercisePeriodUnits ?? 0;
-                entity.TERMVOLUNTARYEXPDAYS = model.PlanProvisionOverride.TerminationOverrides.FirstOrDefault(x =>
-                                                      x.TerminationType == TerminationType.Voluntary &&
-                                                      x.TerminationExercisePeriod == TerminationExercisePeriod.Days)?
-                                                  .TerminationExercisePeriodUnits ?? 0;
-                entity.TERMINVOLUNTARYEXPDAYS = model.PlanProvisionOverride.TerminationOverrides.FirstOrDefault(x =>
-                                                        x.TerminationType == TerminationType.Involuntary &&
-                                                        x.TerminationExercisePeriod == TerminationExercisePeriod.Days)?
-                                                    .TerminationExercisePeriodUnits ?? 0;
-                entity.TERMDEATHEXPDAYS = model.PlanProvisionOverride.TerminationOverrides.FirstOrDefault(x =>
-                                                  x.TerminationType == TerminationType.Death &&
-                                                  x.TerminationExercisePeriod == TerminationExercisePeriod.Days)?
-                                              .TerminationExercisePeriodUnits ?? 0;
-                entity.TERMDISABILITYEXPDAYS = model.PlanProvisionOverride.TerminationOverrides.FirstOrDefault(x =>
-                                                       x.TerminationType == TerminationType.Disability &&
-                                                       x.TerminationExercisePeriod == TerminationExercisePeriod.Days)?
-                                                   .TerminationExercisePeriodUnits ?? 0;
-                entity.TERMRETIREMENTEXPDAYS = model.PlanProvisionOverride.TerminationOverrides.FirstOrDefault(x =>
-                                                       x.TerminationType == TerminationType.Retirement &&
-                                                       x.TerminationExercisePeriod == TerminationExercisePeriod.Days)?
-                                                   .TerminationExercisePeriodUnits ?? 0;
-
-                entity.TERMCAUSEEXPMOS = model.PlanProvisionOverride.TerminationOverrides.FirstOrDefault(x =>
-                                                 x.TerminationType == TerminationType.ForCause &&
-                                                 x.TerminationExercisePeriod == TerminationExercisePeriod.Months)?
-                                             .TerminationExercisePeriodUnits ?? 0;
-                entity.TERMVOLUNTARYEXPMOS = model.PlanProvisionOverride.TerminationOverrides.FirstOrDefault(x =>
-                                                     x.TerminationType == TerminationType.Voluntary &&
-                                                     x.TerminationExercisePeriod == TerminationExercisePeriod.Months)?
-                                                 .TerminationExercisePeriodUnits ?? 0;
-                entity.TERMINVOLUNTARYEXPMOS = model.PlanProvisionOverride.TerminationOverrides.FirstOrDefault(x =>
-                                                       x.TerminationType == TerminationType.Involuntary &&
-                                                       x.TerminationExercisePeriod == TerminationExercisePeriod.Months)?
-                                                   .TerminationExercisePeriodUnits ?? 0;
-                entity.TERMDEATHEXPMOS = model.PlanProvisionOverride.TerminationOverrides.FirstOrDefault(x =>
-                                                 x.TerminationType == TerminationType.Death &&
-                                                 x.TerminationExercisePeriod == TerminationExercisePeriod.Months)?
-                                             .TerminationExercisePeriodUnits ?? 0;
-                entity.TERMDISABILITYEXPMOS = model.PlanProvisionOverride.TerminationOverrides.FirstOrDefault(x =>
-                                                      x.TerminationType == TerminationType.Disability &&
-                                                      x.TerminationExercisePeriod == TerminationExercisePeriod.Months)?
-                                                  .TerminationExercisePeriodUnits ?? 0;
-                entity.TERMRETIREMENTEXPMOS = model.PlanProvisionOverride.TerminationOverrides.FirstOrDefault(x =>
-                                                      x.TerminationType == TerminationType.Retirement &&
-                                                      x.TerminationExercisePeriod == TerminationExercisePeriod.Months)?
-                                                  .TerminationExercisePeriodUnits ?? 0;
-
                 entity.ALLOWEARLYEXERCISE = model.PlanProvisionOverride.AllowEarlyExercise ? "Y" : "N";
                 entity.REQUIREEXERCISEAPPROVAL = model.PlanProvisionOverride.RequireExerciseApproval ? "Y" : "N";
                 entity.ACCOUNTINGMETHODCODE =
@@ -4340,6 +4378,11 @@ namespace EM.Entities.Repositories
                 result.CreatedIds.Add(entity.GRANTID.ToInt());
                 model.Id = result.CreatedIds.First();
 
+                // update termination configs
+                var termConfigs = FilterTerminationConfigs(companyId, model.PlanProvisionOverride.TerminationOverrides);
+                UpdateTerminationActions(entity, termConfigs);
+                UpdateTerminationExerciseExpiration(entity, termConfigs);
+
                 bool retirementEligibilityRuleEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnableRetirementEligibilityRule, companyId).Enabled;
                 if (retirementEligibilityRuleEnabled)
                 {
@@ -4393,6 +4436,15 @@ namespace EM.Entities.Repositories
                     context.EMS_AWARD_LABELS.Add(newLabel);
                 }
 
+                if (!createNew)
+                {
+                    result = (SaveResult)_grantAttributeMappingRepository.UpdateGrantAttributeMapping(model, userId, companyId);
+                    if (result != null && !result.Successful)
+                    {
+                        trans.Rollback();
+                        return result;
+                    }
+                }
 
                 // save overrides
                 if (!createNew)
@@ -4475,12 +4527,7 @@ namespace EM.Entities.Repositories
                         return result;
                     }
                     UpdateGrantCodes(model, userId, companyId);
-
-                    // update termination configs
-                    UpdateTerminationActions(model.Id, model.PlanProvisionOverride.TerminationOverrides);
                 }
-
-
 
                 // cancel/replace grant specific. Link the modified grant
                 if (model.GrantIdModified > 0)
@@ -4519,6 +4566,76 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
+        private void UpdateTerminationExerciseExpiration(BS__EMS_OPTION_GRANT entity, List<TerminationConfiguration> termConfigs)
+        {
+            foreach (var termConfig in termConfigs)
+            {
+                if (Enum.IsDefined(typeof(TerminationType), termConfig.TerminationTypeId))
+                {
+                    UpdateLegacyExerciseExpiration(entity, termConfig);
+                }
+                else
+                {
+                    UpdateExerciseExpiration(entity, termConfig);
+                }
+            }
+        }
+
+        [Trace]
+        private void UpdateExerciseExpiration(BS__EMS_OPTION_GRANT entity, TerminationConfiguration termConfig)
+        {
+            var provisionEntity = entity.EMS_OPTION_TERM_PROVISION
+                .FirstOrDefault(x => x.TERMINATIONTYPELOOKUPID == termConfig.TerminationTypeId);
+
+            if (provisionEntity == null)
+            {
+                provisionEntity = new EMS_OPTION_TERM_PROVISION()
+                {
+                    GRANTID = entity.GRANTID,
+                    TERMINATIONTYPELOOKUPID = termConfig.TerminationTypeId,
+                };
+                entity.EMS_OPTION_TERM_PROVISION.Add(provisionEntity);
+            }
+
+            provisionEntity.TERMEXPDAYS = termConfig.TerminationExercisePeriod == TerminationExercisePeriod.Days ? termConfig.TerminationExercisePeriodUnits : 0;
+            provisionEntity.TERMEXPMOS = termConfig.TerminationExercisePeriod == TerminationExercisePeriod.Months ? termConfig.TerminationExercisePeriodUnits : 0;
+        }
+
+        [Trace]
+        private void UpdateLegacyExerciseExpiration(BS__EMS_OPTION_GRANT entity, TerminationConfiguration termConfig)
+        {
+            switch (termConfig.TerminationTypeId)
+            {
+                case (int)TerminationType.ForCause:
+                    entity.TERMCAUSEEXPDAYS = termConfig.TerminationExercisePeriod == TerminationExercisePeriod.Days ? termConfig.TerminationExercisePeriodUnits : 0;
+                    entity.TERMCAUSEEXPMOS = termConfig.TerminationExercisePeriod == TerminationExercisePeriod.Months ? termConfig.TerminationExercisePeriodUnits : 0;
+                    break;
+                case (int)TerminationType.Voluntary:
+                    entity.TERMVOLUNTARYEXPDAYS = termConfig.TerminationExercisePeriod == TerminationExercisePeriod.Days ? termConfig.TerminationExercisePeriodUnits : 0;
+                    entity.TERMVOLUNTARYEXPMOS = termConfig.TerminationExercisePeriod == TerminationExercisePeriod.Months ? termConfig.TerminationExercisePeriodUnits : 0;
+                    break;
+                case (int)TerminationType.Involuntary:
+                    entity.TERMINVOLUNTARYEXPDAYS = termConfig.TerminationExercisePeriod == TerminationExercisePeriod.Days ? termConfig.TerminationExercisePeriodUnits : 0;
+                    entity.TERMINVOLUNTARYEXPMOS = termConfig.TerminationExercisePeriod == TerminationExercisePeriod.Months ? termConfig.TerminationExercisePeriodUnits : 0;
+                    break;
+                case (int)TerminationType.Death:
+                    entity.TERMDEATHEXPDAYS = termConfig.TerminationExercisePeriod == TerminationExercisePeriod.Days ? termConfig.TerminationExercisePeriodUnits : 0;
+                    entity.TERMDEATHEXPMOS = termConfig.TerminationExercisePeriod == TerminationExercisePeriod.Months ? termConfig.TerminationExercisePeriodUnits : 0;
+                    break;
+                case (int)TerminationType.Disability:
+                    entity.TERMDISABILITYEXPDAYS = termConfig.TerminationExercisePeriod == TerminationExercisePeriod.Days ? termConfig.TerminationExercisePeriodUnits : 0;
+                    entity.TERMDISABILITYEXPMOS = termConfig.TerminationExercisePeriod == TerminationExercisePeriod.Months ? termConfig.TerminationExercisePeriodUnits : 0;
+                    break;
+                case (int)TerminationType.Retirement:
+                    entity.TERMRETIREMENTEXPDAYS = termConfig.TerminationExercisePeriod == TerminationExercisePeriod.Days ? termConfig.TerminationExercisePeriodUnits : 0;
+                    entity.TERMRETIREMENTEXPMOS = termConfig.TerminationExercisePeriod == TerminationExercisePeriod.Months ? termConfig.TerminationExercisePeriodUnits : 0;
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        [Trace]
         private DateTime GetGrantExpirationDate(DateTime grantDate, AwardType awardType, int planId)
         {
             var baseDate = grantDate.Date;
@@ -4551,6 +4668,7 @@ namespace EM.Entities.Repositories
 
                 var awardCode = awardTranslator.TranslateAwardType(model.AwardType, "EMS_RS_AWARD");
 
+                var hasRulesMappedToSelectedPlan = true;
                 EMS_RS_AWARD entity;
                 if (createNew)
                 {
@@ -4570,14 +4688,17 @@ namespace EM.Entities.Repositories
                     entity.CURRENTTAXELECTION = "C"; // default to cash. can be changed in participant portal.
                     entity.PAYTAXESWITHPROCEEDS = "N"; // default. updated elsewhere
                     entity.PARTICIPATEINEARNINGS = planOverride != null ? planOverride.PARTICIPATEINEARNINGS : "N";
-                    entity.PIUVESTINGTYPE = "U"; //default in DB. updated elsewhere in the funciton
-                    entity.PIUREQ100PCTVESTING = "N"; //default in DB. updated elsewhere in the funciton
+                    entity.PIUVESTINGTYPE = "U"; //default in DB. updated elsewhere in the function
+                    entity.PIUREQ100PCTVESTING = "N"; //default in DB. updated elsewhere in the function
                     context.EMS_RS_AWARDS.Add(entity);
+                    hasRulesMappedToSelectedPlan = context.BS__EMS_PLAN_COMPANY_RULE
+                            .Any(a => a.STOCKOPTIONPLANID == model.PlanId);
                 }
                 else
                 {
-                    entity =
-                        context.EMS_RS_AWARDS.FirstOrDefault(x => x.RSAWARDID == model.Id && x.COMPANYID == companyId);
+                    entity = context.EMS_RS_AWARDS
+                        .FirstOrDefault(x => x.RSAWARDID == model.Id && x.COMPANYID == companyId);
+
                     if (entity == null)
                     {
                         result.Errors.Add("Cannot locate award");
@@ -4679,7 +4800,7 @@ namespace EM.Entities.Repositories
                 entity.VESTINGSTOPDATE = model.VestingStopDate?.Date;
                 entity.VESTINGTEMPLATEID = model.VestingTemplateId;
                 //entity.WITHHOLDSHARESFORTAXESFLAG = null; // not set in VB code for award creation
-                entity.TAXATIONRETIREMENTELIGIBLE = model.TaxationRetirementEligible ? "Y" : "N";
+                entity.TAXATIONRETIREMENTELIGIBLE = model.TaxationRetirementEligible && hasRulesMappedToSelectedPlan ? "Y" : "N";
                 entity.RETELIGIBILITYDATE = model.RetirementEligibilityDate?.Date;
                 entity.RULEUID = model.RetirementEligibilityDate?.Date != null && model.RuleUid != 0 ? model.RuleUid : null;
                 entity.TAXATIONREDATE = model.TaxationRetirementEligible ? model.TaxationREDate?.Date : null;
@@ -4745,11 +4866,14 @@ namespace EM.Entities.Repositories
                     entity.DIVEQUIV = "N"; // default to N/A
                 }
 
-
                 // persist what we have so far to get an id
                 result.RecordsChanged += context.SaveChanges();
                 result.CreatedIds.Add(entity.RSAWARDID.ToInt());
                 model.Id = result.CreatedIds.First();
+
+                // update termination configs. 
+                var termConfigs = FilterTerminationConfigs(companyId, model.PlanProvisionOverride.TerminationOverrides);
+                UpdateTerminationActions(entity, termConfigs);
 
                 bool retirementEligibilityRuleEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnableRetirementEligibilityRule, companyId).Enabled;
                 if (retirementEligibilityRuleEnabled)
@@ -4975,19 +5099,17 @@ namespace EM.Entities.Repositories
                         }
                     }
                 }
-                // update termination configs. 
-                var torched = context.EMS_RS_AWARD_TERM_ACTIONS.Where(x => x.RSAWARDID == model.Id);
-                context.EMS_RS_AWARD_TERM_ACTIONS.RemoveRange(torched);
-                foreach (var termConfig in model.PlanProvisionOverride.TerminationOverrides)
+
+                if (!createNew)
                 {
-                    var termEntity = new EMS_RS_AWARD_TERM_ACTION();
-                    termEntity.RSAWARDID = model.Id;
-                    termEntity.TERMINATIONTYPELOOKUPID =
-                        planTranslator.TranslateTerminationType(termConfig.TerminationType);
-                    termEntity.TERMINATIONACTION =
-                        planTranslator.TranslateTerminationAction(termConfig.TerminationAction);
-                    context.EMS_RS_AWARD_TERM_ACTIONS.Add(termEntity);
+                    result = (SaveResult)_grantAttributeMappingRepository.UpdateAwardAttributeMapping(model, userId, companyId);
+                    if (result != null && !result.Successful)
+                    {
+                        trans.Rollback();
+                        return result;
+                    }
                 }
+
                 context.SaveChanges();
 
                 if (createNew)
@@ -5152,6 +5274,8 @@ namespace EM.Entities.Repositories
 
             var isMulticurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
 
+            Log.Debug("Building StockOptions query...");
+
             var entities = context.BS__EMS_OPTION_GRANTS.AsExpandable().Where(predicate).Select(x => new
             {
                 Id = x.GRANTID,
@@ -5212,30 +5336,6 @@ namespace EM.Entities.Repositories
                 CancelledShares = OracleFunctions.F_WRAP_OPTION_SHARES_CANCELLED(x.GRANTID, asOfDate, "ALL"),
                 LinkedCancelledGrantId = x.CANCELLEDAWARDID,
                 LinkedRegrantId = x.REGRANTAWARDID,
-                x.TERMCAUSEEXPDAYS,
-                x.TERMVOLUNTARYEXPDAYS,
-                x.TERMINVOLUNTARYEXPDAYS,
-                x.TERMDEATHEXPDAYS,
-                x.TERMDISABILITYEXPDAYS,
-                x.TERMRETIREMENTEXPDAYS,
-                x.TERMCAUSEEXPMOS,
-                x.TERMVOLUNTARYEXPMOS,
-                x.TERMINVOLUNTARYEXPMOS,
-                x.TERMDEATHEXPMOS,
-                x.TERMDISABILITYEXPMOS,
-                x.TERMRETIREMENTEXPMOS,
-                ForCauseActionCode =
-                x.EMS_OPTION_TERM_ACTION.Where(y => y.TERMINATIONTYPELOOKUPID == 1).Max(y => y.TERMINATIONACTION),
-                VoluntaryActionCode =
-                x.EMS_OPTION_TERM_ACTION.Where(y => y.TERMINATIONTYPELOOKUPID == 2).Max(y => y.TERMINATIONACTION),
-                InvoluntaryActionCode =
-                x.EMS_OPTION_TERM_ACTION.Where(y => y.TERMINATIONTYPELOOKUPID == 3).Max(y => y.TERMINATIONACTION),
-                DeathActionCode =
-                x.EMS_OPTION_TERM_ACTION.Where(y => y.TERMINATIONTYPELOOKUPID == 4).Max(y => y.TERMINATIONACTION),
-                DisabilityActionCode =
-                x.EMS_OPTION_TERM_ACTION.Where(y => y.TERMINATIONTYPELOOKUPID == 5).Max(y => y.TERMINATIONACTION),
-                RetirementActionCode =
-                x.EMS_OPTION_TERM_ACTION.Where(y => y.TERMINATIONTYPELOOKUPID == 459).Max(y => y.TERMINATIONACTION),
                 EquityHolder = new
                 {
                     x.EMS_EQUITYHOLDER.EQUITYHOLDERID,
@@ -5295,9 +5395,14 @@ namespace EM.Entities.Repositories
                 //this properties is only for pnq and is used only for pnq vesting tab under administration -> transaction -> pnq vesting events
                 VestDate = loadVestDateForPnq ? context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(a => a.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID && a.DATEPERFORMANCEFACTORAPPLIED.HasValue && a.ASOFDATE == context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(b => b.VESTINGSCHEDULEID == a.VESTINGSCHEDULEID).Max(b => b.ASOFDATE)).Max(a => a.VESTDATE) : null
             }).Sort(sortColumn, sortDescending);
+
+            Log.Debug("Executing StockOptions query...");
+
             var materializedEntities = loadAll
                 ? entities.ToList()
                 : entities.Skip(pageSize * (page - 1)).Take(pageSize).ToList();
+
+            Log.Debug("StockOptions query executed");
 
             var awards = new List<T>();
             var awardTranslator = new AwardEnumTranslator();
@@ -5680,89 +5785,7 @@ namespace EM.Entities.Repositories
                     award.ServicePeriodOverrides = GetOptionServicePeriodOverrides(awardId.Value);
                     award.Cancellations = GetStockOptionCancellationDetails(companyId, awardId.Value);
 
-                    #region termination config creation
-
-                    if (entity.TERMCAUSEEXPDAYS.HasValue && entity.TERMCAUSEEXPDAYS.Value > 0)
-                    {
-                        award.PlanProvisionOverride.TerminationOverrides.Add(BuildTermConfig(entity.ForCauseActionCode,
-                            TerminationType.ForCause, TerminationExercisePeriod.Days, entity.TERMCAUSEEXPDAYS.ToInt()));
-                    }
-                    else
-                    {
-                        award.PlanProvisionOverride.TerminationOverrides.Add(BuildTermConfig(entity.ForCauseActionCode,
-                            TerminationType.ForCause, TerminationExercisePeriod.Months, entity.TERMCAUSEEXPMOS.ToInt()));
-                    }
-
-                    if (entity.TERMDEATHEXPDAYS.HasValue && entity.TERMDEATHEXPDAYS.Value > 0)
-                    {
-                        award.PlanProvisionOverride.TerminationOverrides.Add(BuildTermConfig(entity.DeathActionCode,
-                            TerminationType.Death, TerminationExercisePeriod.Days, entity.TERMDEATHEXPDAYS.ToInt()));
-                    }
-                    else
-                    {
-                        award.PlanProvisionOverride.TerminationOverrides.Add(BuildTermConfig(entity.DeathActionCode,
-                            TerminationType.Death, TerminationExercisePeriod.Months, entity.TERMDEATHEXPMOS.ToInt()));
-                    }
-
-                    if (entity.TERMDISABILITYEXPDAYS.HasValue && entity.TERMDISABILITYEXPDAYS.Value > 0)
-                    {
-                        award.PlanProvisionOverride.TerminationOverrides.Add(BuildTermConfig(
-                            entity.DisabilityActionCode,
-                            TerminationType.Disability, TerminationExercisePeriod.Days,
-                            entity.TERMDISABILITYEXPDAYS.ToInt()));
-                    }
-                    else
-                    {
-                        award.PlanProvisionOverride.TerminationOverrides.Add(BuildTermConfig(
-                            entity.DisabilityActionCode,
-                            TerminationType.Disability, TerminationExercisePeriod.Months,
-                            entity.TERMDISABILITYEXPMOS.ToInt()));
-                    }
-
-                    if (entity.TERMINVOLUNTARYEXPDAYS.HasValue && entity.TERMINVOLUNTARYEXPDAYS.Value > 0)
-                    {
-                        award.PlanProvisionOverride.TerminationOverrides.Add(
-                            BuildTermConfig(entity.InvoluntaryActionCode,
-                                TerminationType.Involuntary, TerminationExercisePeriod.Days,
-                                entity.TERMINVOLUNTARYEXPDAYS.ToInt()));
-                    }
-                    else
-                    {
-                        award.PlanProvisionOverride.TerminationOverrides.Add(
-                            BuildTermConfig(entity.InvoluntaryActionCode,
-                                TerminationType.Involuntary, TerminationExercisePeriod.Months,
-                                entity.TERMINVOLUNTARYEXPMOS.ToInt()));
-                    }
-
-                    if (entity.TERMRETIREMENTEXPDAYS.HasValue && entity.TERMRETIREMENTEXPDAYS.Value > 0)
-                    {
-                        award.PlanProvisionOverride.TerminationOverrides.Add(BuildTermConfig(
-                            entity.RetirementActionCode,
-                            TerminationType.Retirement, TerminationExercisePeriod.Days,
-                            entity.TERMRETIREMENTEXPDAYS.ToInt()));
-                    }
-                    else
-                    {
-                        award.PlanProvisionOverride.TerminationOverrides.Add(BuildTermConfig(
-                            entity.RetirementActionCode,
-                            TerminationType.Retirement, TerminationExercisePeriod.Months,
-                            entity.TERMRETIREMENTEXPMOS.ToInt()));
-                    }
-
-                    if (entity.TERMVOLUNTARYEXPDAYS.HasValue && entity.TERMVOLUNTARYEXPDAYS.Value > 0)
-                    {
-                        award.PlanProvisionOverride.TerminationOverrides.Add(BuildTermConfig(entity.VoluntaryActionCode,
-                            TerminationType.Voluntary, TerminationExercisePeriod.Days,
-                            entity.TERMVOLUNTARYEXPDAYS.ToInt()));
-                    }
-                    else
-                    {
-                        award.PlanProvisionOverride.TerminationOverrides.Add(BuildTermConfig(entity.VoluntaryActionCode,
-                            TerminationType.Voluntary, TerminationExercisePeriod.Months,
-                            entity.TERMVOLUNTARYEXPMOS.ToInt()));
-                    }
-
-                    #endregion
+                    award.PlanProvisionOverride.TerminationOverrides = GetStockOptionTermConfigs(awardId.Value, award.PlanId, companyId, entity.AwardType);
 
                     var stockOption = award as IPerformanceStockOption;
                     if (stockOption != null)
@@ -6840,7 +6863,7 @@ namespace EM.Entities.Repositories
                     award.ExpenseOverrides = GetRSExpenseOverrides(awardId.ToInt());
                     award.ServicePeriodOverrides = GetRSServicePeriodOverrides(awardId.ToInt());
                     award.AwardProcessingDefaults = GetAwardProcessingDefaults(awardId.ToInt(), entity.PerfAwardTypeCode.ToInt());
-                    award.PlanProvisionOverride.TerminationOverrides = GetAwardTerminationSettings(awardId.ToInt(), entity.PlanId.ToInt(), award.AwardType);
+                    award.PlanProvisionOverride.TerminationOverrides = GetAwardTerminationSettings(awardId.ToInt(), entity.PlanId.ToInt(), award.AwardType, companyId);
                     award.Cancellations = GetRestrictedAwardCancellationDetails(companyId, awardId.Value);
                     award.Repurchases = GetRestrictedAwardRepurchases(companyId, awardId.Value);
                     //adding DEU cancelled to the total shares cancelled if the cancellation date <= asofdate.
@@ -6917,6 +6940,15 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
+        public void SetRestrictionPredicate(int userId, int companyId)
+        {
+            if (restrictionPredicate == null)
+            {
+                restrictionPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
+            }
+        }
+
+        [Transaction]
         public async Task<bool> ValidateFilter(int id, int userId, int companyId)
         {
             var filterPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
@@ -6952,7 +6984,7 @@ namespace EM.Entities.Repositories
 
             var awardsPredicate = PredicateBuilder.True<EMS_RS_AWARD>();
             awardsPredicate = awardsPredicate.And(x => x.COMPANYID == companyId);
-            
+
             if (string.IsNullOrEmpty(sortColumn))
             {
                 sortColumn = "grantDate";
@@ -8012,6 +8044,67 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
+        private List<TerminationConfiguration> GetStockOptionTermConfigs(int awardId, int planId, int companyId, string awardTypeCode)
+        {
+            // Get default term configs
+            var defaultTermConfigs = context.BS__LOOKUP_VALUES
+                .Where(lva => lva.LOOKUPCATEGORYID == (int)LookupCategory.TerminationReason)
+                .Where(lva => lva.COMPANYID == null || lva.COMPANYID == companyId)
+                .Select(lva => new TerminationConfiguration()
+                {
+                    TerminationTypeId = (int)lva.LOOKUPID,
+                    TerminationReason = lva.VALUE,
+                })
+                .ToList();
+
+            var translateTerminationAction = PlanEnumTranslator.TranslateTerminationAction();
+
+            // Get plan term configs
+            var planPeriodSelector = PlanDal.TerminationExercisePeriodSelector();
+            var planUnitsSelector = PlanDal.TerminationExercisePeriodUnitsSelector();
+            var planTermConfigs = context.EMS_PLAN_TERM_ACTIONS.AsExpandable()
+                .Where(pta => pta.STOCKOPTIONPLANID == planId && pta.EMSAWARDTYPECODE == awardTypeCode && pta.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId)
+                .Select(pta => new TerminationConfiguration()
+                {
+                    TerminationTypeId = (int)pta.TERMINATIONTYPELOOKUPID,
+                    TerminationAction = translateTerminationAction.Invoke(pta.TERMINATIONACTION),
+                    TerminationExercisePeriod = planPeriodSelector.Invoke(pta, awardTypeCode),
+                    TerminationExercisePeriodUnits = planUnitsSelector.Invoke(pta, awardTypeCode),
+                }).ToList();
+
+            // Get StockOption's term config
+            var grantPeriodSelector = GrantDal.TerminationExercisePeriodSelector();
+            var grantUnitsSelector = GrantDal.TerminationExercisePeriodUnitsSelector();
+            var awardTermConfigs = context.EMS_OPTION_TERM_ACTIONS.AsExpandable()
+                .Where(ota => ota.GRANTID == awardId && ota.BS__EMS_OPTION_GRANT.COMPANYID == companyId)
+                .Select(ota => new TerminationConfiguration()
+                {
+                    TerminationTypeId = (int)ota.TERMINATIONTYPELOOKUPID,
+                    TerminationAction = translateTerminationAction.Invoke(ota.TERMINATIONACTION),
+                    TerminationExercisePeriod = grantPeriodSelector.Invoke((int)ota.TERMINATIONTYPELOOKUPID, ota.BS__EMS_OPTION_GRANT),
+                    TerminationExercisePeriodUnits = grantUnitsSelector.Invoke((int)ota.TERMINATIONTYPELOOKUPID, ota.BS__EMS_OPTION_GRANT),
+                }).ToList();
+
+            TerminationConfiguration resultSelector(TerminationConfiguration a, TerminationConfiguration b) =>
+                b == default ? a : new TerminationConfiguration()
+                {
+                    TerminationAction = b.TerminationAction,
+                    TerminationExercisePeriod = b.TerminationExercisePeriod,
+                    TerminationExercisePeriodUnits = b.TerminationExercisePeriodUnits,
+                    TerminationReason = a.TerminationReason,
+                    TerminationTypeId = a.TerminationTypeId,
+                };
+
+            // defaults <-- plan <-- award
+            var termConfigs = defaultTermConfigs
+                .SelectMany(o => planTermConfigs.Where(i => i.TerminationTypeId == o.TerminationTypeId).DefaultIfEmpty(), resultSelector)
+                .SelectMany(o => awardTermConfigs.Where(i => i.TerminationTypeId == o.TerminationTypeId).DefaultIfEmpty(), resultSelector)
+                .OrderBy(t => t.TerminationTypeId).ToList();
+
+            return termConfigs;
+        }
+
+        [Trace]
         private List<ServicePeriodOverride> GetOptionServicePeriodOverrides(int awardId)
         {
             var overrides = new List<ServicePeriodOverride>();
@@ -8072,211 +8165,110 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private List<TerminationConfiguration> GetAwardTerminationSettings(int awardId, int planId, AwardType awardType)
+        private List<TerminationConfiguration> GetAwardTerminationSettings(int awardId, int planId, AwardType awardType, int companyId)
         {
-            Dictionary<TerminationType, TerminationAction> terms = new Dictionary<TerminationType, TerminationAction>();
-            terms.Add(TerminationType.ForCause, TerminationAction.Forfeit);
-            terms.Add(TerminationType.Voluntary, TerminationAction.Forfeit);
-            terms.Add(TerminationType.Involuntary, TerminationAction.Forfeit);
-            terms.Add(TerminationType.Death, TerminationAction.Forfeit);
-            terms.Add(TerminationType.Disability, TerminationAction.Forfeit);
-            terms.Add(TerminationType.Retirement, TerminationAction.Forfeit);
+            var awardTypeCode = new AwardEnumTranslator().TranslateAwardType(awardType, "EMS_PLAN_TERM_ACTION");
+            var TranslateTerminationAction = PlanEnumTranslator.TranslateTerminationAction();
 
-            var planTranslator = new PlanEnumTranslator();
-            var awardTranslator = new AwardEnumTranslator();
-            var awardTypeCode = awardTranslator.TranslateAwardType(awardType, "EMS_PLAN_TERM_ACTION");
-            var entities = context.EMS_RS_AWARD_TERM_ACTIONS.Where(x => x.RSAWARDID == awardId).Select(x => new
-            {
-                TermType = x.TERMINATIONTYPELOOKUPID,
-                TermAction = x.TERMINATIONACTION
-            }).ToList();
+            // fall back to plan level settings, or to defaults
+            // Same logic is in the F_EMS_GET_TERMINATION_ACTION function in the Database
+            var query = context.BS__LOOKUP_VALUES.AsExpandable()
+                .Where(x => x.LOOKUPCATEGORYID == (int)LookupCategory.TerminationReason && (x.COMPANYID == null || x.COMPANYID == companyId))
+                .SelectMany(
+                    o => context.EMS_PLAN_TERM_ACTIONS.Where(x => x.STOCKOPTIONPLANID == planId && x.EMSAWARDTYPECODE == awardTypeCode && x.TERMINATIONTYPELOOKUPID == o.LOOKUPID).DefaultIfEmpty(),
+                    (a, b) => new TerminationConfiguration()
+                    {
+                        TerminationTypeId = (int)a.LOOKUPID,
+                        TerminationReason = a.VALUE,
+                        TerminationAction = TranslateTerminationAction.Invoke(b.TERMINATIONACTION),
+                    })
+                .SelectMany(
+                    o => context.EMS_RS_AWARD_TERM_ACTIONS.Where(x => x.RSAWARDID == awardId && x.TERMINATIONTYPELOOKUPID == o.TerminationTypeId).DefaultIfEmpty(),
+                    (a, b) => b == default ? a : new TerminationConfiguration()
+                    {
+                        TerminationTypeId = a.TerminationTypeId,
+                        TerminationReason = a.TerminationReason,
+                        TerminationAction = TranslateTerminationAction.Invoke(b.TERMINATIONACTION),
+                    })
+                .OrderBy(t => t.TerminationTypeId);
 
-            if (entities.Count == 0) // fall back to plan level settings
-            {
-
-                entities =
-                    context.EMS_PLAN_TERM_ACTIONS.Where(
-                        x => x.STOCKOPTIONPLANID == planId && x.EMSAWARDTYPECODE == awardTypeCode).Select(x => new
-                        {
-                            TermType = x.TERMINATIONTYPELOOKUPID,
-                            TermAction = x.TERMINATIONACTION
-                        }).ToList();
-            }
-            foreach (var entity in entities)
-            {
-                var termType = planTranslator.TranslateTerminationType(entity.TermType.ToInt());
-                terms[termType] = planTranslator.TranslateTerminationAction(entity.TermAction);
-            }
-
-            var configs = new List<TerminationConfiguration>();
-            foreach (var term in terms)
-            {
-                var config = new TerminationConfiguration();
-                config.TerminationType = term.Key;
-                config.TerminationAction = term.Value;
-                config.TerminationExercisePeriod = TerminationExercisePeriod.Days;
-                config.TerminationExercisePeriodUnits = 0;
-                configs.Add(config);
-            }
-
-            return configs;
+            var result = query.ToList();
+            return result;
         }
 
         [Trace]
-        private TerminationConfiguration BuildTermConfig(string actionCode, TerminationType terminationType,
-            TerminationExercisePeriod terminationExercisePeriod, int units)
+        private void UpdateTerminationActions(EMS_RS_AWARD entity, List<TerminationConfiguration> termConfigs)
         {
+            var ids = termConfigs.Select(x => (decimal)x.TerminationTypeId).ToList();
+
+            // Refresh term actions from the Database. This is needed because there is T_AI_EMS_RS_AWARD trigger
+            // in EMS_RS_AWARD table that inserts records into EMS_RS_AWARD_TERM_ACTION table.
+            var termActionEntities = context.EMS_RS_AWARD_TERM_ACTIONS
+                .Where(x => x.RSAWARDID == entity.RSAWARDID && ids.Contains(x.TERMINATIONTYPELOOKUPID))
+                .ToList();
+
             var planTranslator = new PlanEnumTranslator();
-            var termConfig = new TerminationConfiguration
+
+            foreach (var termConfig in termConfigs)
             {
-                TerminationAction = planTranslator.TranslateTerminationAction(actionCode ?? "F"),
-                TerminationType = terminationType,
-                TerminationExercisePeriod = terminationExercisePeriod,
-                TerminationExercisePeriodUnits = units
-            };
-            return termConfig;
+                var termActionEntity = termActionEntities
+                    .FirstOrDefault(x => x.TERMINATIONTYPELOOKUPID == termConfig.TerminationTypeId);
+
+                if (termActionEntity == null)
+                {
+                    termActionEntity = new EMS_RS_AWARD_TERM_ACTION
+                    {
+                        RSAWARDID = entity.RSAWARDID,
+                        TERMINATIONTYPELOOKUPID = termConfig.TerminationTypeId,
+                    };
+                    context.EMS_RS_AWARD_TERM_ACTIONS.Add(termActionEntity);
+                }
+
+                termActionEntity.TERMINATIONACTION = planTranslator.TranslateTerminationAction(termConfig.TerminationAction);
+            }
         }
 
         [Trace]
-        private void UpdateTerminationActions(int awardId, List<TerminationConfiguration> termConfigs)
+        private void UpdateTerminationActions(BS__EMS_OPTION_GRANT entity, List<TerminationConfiguration> termConfigs)
         {
+            var ids = termConfigs.Select(x => (decimal)x.TerminationTypeId).ToList();
+
+            // Refresh term actions from the Database. This is needed because there is T_AI_EMS_OPTION_GRANT trigger
+            // in BS__EMS_OPTION_GRANT table that inserts records into EMS_OPTION_TERM_ACTION table.
+            var termActionEntities = context.EMS_OPTION_TERM_ACTIONS
+                .Where(x => x.GRANTID == entity.GRANTID && ids.Contains(x.TERMINATIONTYPELOOKUPID))
+                .ToList();
+
             var planTranslator = new PlanEnumTranslator();
 
-            // for cause term
-            var action = termConfigs.Where(x => x.TerminationType == TerminationType.ForCause)
-                .Select(x => x.TerminationAction)
-                .FirstOrDefault();
-            var entity =
-                context.EMS_OPTION_TERM_ACTIONS.FirstOrDefault(
-                    x => x.GRANTID == awardId && x.TERMINATIONTYPELOOKUPID == 1);
-            if (entity == null)
+            foreach (var termConfig in termConfigs)
             {
-                entity = new EMS_OPTION_TERM_ACTION();
-                entity.GRANTID = awardId;
-                entity.TERMINATIONTYPELOOKUPID = 1;
-                entity.TERMINATIONACTION = planTranslator.TranslateTerminationAction(action);
-                context.EMS_OPTION_TERM_ACTIONS.Add(entity);
+                var termActionEntity = termActionEntities
+                    .FirstOrDefault(x => x.TERMINATIONTYPELOOKUPID == termConfig.TerminationTypeId);
+
+                if (termActionEntity == null)
+                {
+                    termActionEntity = new EMS_OPTION_TERM_ACTION
+                    {
+                        GRANTID = entity.GRANTID,
+                        TERMINATIONTYPELOOKUPID = termConfig.TerminationTypeId,
+                    };
+                    context.EMS_OPTION_TERM_ACTIONS.Add(termActionEntity);
+                }
+
+                termActionEntity.TERMINATIONACTION = planTranslator.TranslateTerminationAction(termConfig.TerminationAction);
             }
-            else
-            {
-                entity.TERMINATIONACTION = planTranslator.TranslateTerminationAction(action);
-            }
+        }
 
-            context.SaveChanges();
+        [Trace]
+        private List<TerminationConfiguration> FilterTerminationConfigs(int companyId, List<TerminationConfiguration> termConfigs)
+        {
+            var validTermTypeIds = context.BS__LOOKUP_VALUES
+                .Where(x => (x.COMPANYID == null || x.COMPANYID == companyId) && x.LOOKUPCATEGORYID == (int)LookupCategory.TerminationReason)
+                .Select(x => x.LOOKUPID)
+                .ToList();
 
-            // voluntary term
-            action = termConfigs.Where(x => x.TerminationType == TerminationType.Voluntary)
-                .Select(x => x.TerminationAction)
-                .FirstOrDefault();
-            entity =
-                context.EMS_OPTION_TERM_ACTIONS.FirstOrDefault(
-                    x => x.GRANTID == awardId && x.TERMINATIONTYPELOOKUPID == 2);
-            if (entity == null)
-            {
-                entity = new EMS_OPTION_TERM_ACTION();
-                entity.GRANTID = awardId;
-                entity.TERMINATIONTYPELOOKUPID = 2;
-                entity.TERMINATIONACTION = planTranslator.TranslateTerminationAction(action);
-                context.EMS_OPTION_TERM_ACTIONS.Add(entity);
-            }
-            else
-            {
-                entity.TERMINATIONACTION = planTranslator.TranslateTerminationAction(action);
-            }
-
-            context.SaveChanges();
-
-
-            // involuntary term
-            action = termConfigs.Where(x => x.TerminationType == TerminationType.Involuntary)
-                .Select(x => x.TerminationAction)
-                .FirstOrDefault();
-            entity =
-                context.EMS_OPTION_TERM_ACTIONS.FirstOrDefault(
-                    x => x.GRANTID == awardId && x.TERMINATIONTYPELOOKUPID == 3);
-            if (entity == null)
-            {
-                entity = new EMS_OPTION_TERM_ACTION();
-                entity.GRANTID = awardId;
-                entity.TERMINATIONTYPELOOKUPID = 3;
-                entity.TERMINATIONACTION = planTranslator.TranslateTerminationAction(action);
-                context.EMS_OPTION_TERM_ACTIONS.Add(entity);
-            }
-            else
-            {
-                entity.TERMINATIONACTION = planTranslator.TranslateTerminationAction(action);
-            }
-
-            context.SaveChanges();
-
-            // death term
-            action = termConfigs.Where(x => x.TerminationType == TerminationType.Death)
-                .Select(x => x.TerminationAction)
-                .FirstOrDefault();
-            entity =
-                context.EMS_OPTION_TERM_ACTIONS.FirstOrDefault(
-                    x => x.GRANTID == awardId && x.TERMINATIONTYPELOOKUPID == 4);
-            if (entity == null)
-            {
-                entity = new EMS_OPTION_TERM_ACTION();
-                entity.GRANTID = awardId;
-                entity.TERMINATIONTYPELOOKUPID = 4;
-                entity.TERMINATIONACTION = planTranslator.TranslateTerminationAction(action);
-                context.EMS_OPTION_TERM_ACTIONS.Add(entity);
-            }
-            else
-            {
-                entity.TERMINATIONACTION = planTranslator.TranslateTerminationAction(action);
-            }
-
-            context.SaveChanges();
-
-            // disability term
-            action = termConfigs.Where(x => x.TerminationType == TerminationType.Disability)
-                .Select(x => x.TerminationAction)
-                .FirstOrDefault();
-            entity =
-                context.EMS_OPTION_TERM_ACTIONS.FirstOrDefault(
-                    x => x.GRANTID == awardId && x.TERMINATIONTYPELOOKUPID == 5);
-            if (entity == null)
-            {
-                entity = new EMS_OPTION_TERM_ACTION();
-                entity.GRANTID = awardId;
-                entity.TERMINATIONTYPELOOKUPID = 5;
-                entity.TERMINATIONACTION = planTranslator.TranslateTerminationAction(action);
-                context.EMS_OPTION_TERM_ACTIONS.Add(entity);
-            }
-            else
-            {
-                entity.TERMINATIONACTION = planTranslator.TranslateTerminationAction(action);
-            }
-
-            context.SaveChanges();
-
-
-            // retirement term
-            action = termConfigs.Where(x => x.TerminationType == TerminationType.Retirement)
-                .Select(x => x.TerminationAction)
-                .FirstOrDefault();
-            entity =
-                context.EMS_OPTION_TERM_ACTIONS.FirstOrDefault(
-                    x => x.GRANTID == awardId && x.TERMINATIONTYPELOOKUPID == 459);
-            if (entity == null)
-            {
-                entity = new EMS_OPTION_TERM_ACTION();
-                entity.GRANTID = awardId;
-                entity.TERMINATIONTYPELOOKUPID = 459;
-                entity.TERMINATIONACTION = planTranslator.TranslateTerminationAction(action);
-                context.EMS_OPTION_TERM_ACTIONS.Add(entity);
-            }
-            else
-            {
-                entity.TERMINATIONACTION = planTranslator.TranslateTerminationAction(action);
-            }
-
-            context.SaveChanges();
-
-
+            return termConfigs.Where(x => validTermTypeIds.Contains(x.TerminationTypeId)).ToList();
         }
 
         [Trace]
@@ -9329,9 +9321,17 @@ namespace EM.Entities.Repositories
         [Transaction]
         public List<ProcessedBankingEvent> GetProcessedBankingCycles(int companyId)
         {
+            var awardPredicate = PredicateBuilder.True<EMS_RS_AWARD>();
+            var optionPredicate = PredicateBuilder.True<BS__EMS_OPTION_GRANT>();
+
+            if (restrictionPredicate != null)
+            {
+                awardPredicate = awardPredicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_EQUITYHOLDER));
+                optionPredicate = optionPredicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_EQUITYHOLDER));
+            }
 
             var maxBankingEventForAwards = from banking in context.EMS_RS_AWARD_BANKING
-                                           join award in context.EMS_RS_AWARDS on banking.RSAWARDID equals award.RSAWARDID
+                                           join award in context.EMS_RS_AWARDS.AsExpandable().Where(awardPredicate) on banking.RSAWARDID equals award.RSAWARDID
                                            where award.COMPANYID == companyId && banking.DATEPROCESSED != null
                                            group banking by banking.RSAWARDID
                 into grp
@@ -9341,7 +9341,7 @@ namespace EM.Entities.Repositories
                                                CYCLEENDDATE = grp.Max(a => a.CYCLEENDDATE)
                                            };
 
-            var bankingCycleForAwards = from award in context.EMS_RS_AWARDS
+            var bankingCycleForAwards = from award in context.EMS_RS_AWARDS.AsExpandable().Where(awardPredicate)
                                         join schedule in context.EMS_PERF_SCHEDULES on award.PERFSCHEDULEID equals schedule.PERFSCHEDULEID
                                         join banking in context.EMS_RS_AWARD_BANKING on award.RSAWARDID equals banking.RSAWARDID
                                         join equityholder in context.EMS_EQUITYHOLDERS on award.EQUITYHOLDERID equals
@@ -9459,7 +9459,7 @@ namespace EM.Entities.Repositories
             });
 
             var maxBankingEventForOptions = from banking in context.EMS_RS_AWARD_BANKING
-                                            join grant in context.BS__EMS_OPTION_GRANTS on banking.GRANTID equals grant.GRANTID
+                                            join grant in context.BS__EMS_OPTION_GRANTS.AsExpandable().Where(optionPredicate) on banking.GRANTID equals grant.GRANTID
                                             where grant.COMPANYID == companyId && banking.DATEPROCESSED != null
                                             group banking by banking.GRANTID
                                             into grp
@@ -9474,7 +9474,7 @@ namespace EM.Entities.Repositories
                                            ASOFDATE = grp.Max(a => a.ASOFDATE)
                                        };
 
-            var bankingCycleForOptions = from grant in context.BS__EMS_OPTION_GRANTS
+            var bankingCycleForOptions = from grant in context.BS__EMS_OPTION_GRANTS.AsExpandable().Where(optionPredicate)
                                          join banking in context.EMS_RS_AWARD_BANKING on grant.GRANTID equals banking.GRANTID
                                          join equityholder in context.EMS_EQUITYHOLDERS on grant.EQUITYHOLDERID equals
                                              equityholder.EQUITYHOLDERID
@@ -9797,9 +9797,15 @@ namespace EM.Entities.Repositories
         [Transaction]
         public List<ProcessedPerformanceTrueUpEvent> GetProcessedTrueUpEvents(int companyId)
         {
+            var predicate = PredicateBuilder.True<EMS_EQUITYHOLDER>();
+            if (restrictionPredicate != null)
+            {
+                predicate = predicate.And(restrictionPredicate);
+            }
+
             var bankingTrueUpEvents = from award in context.EMS_RS_AWARDS
                                       join schedule in context.EMS_PERF_SCHEDULES on award.PERFSCHEDULEID equals schedule.PERFSCHEDULEID
-                                      join equityholder in context.EMS_EQUITYHOLDERS on award.EQUITYHOLDERID equals equityholder.EQUITYHOLDERID
+                                      join equityholder in context.EMS_EQUITYHOLDERS.AsExpandable().Where(predicate) on award.EQUITYHOLDERID equals equityholder.EQUITYHOLDERID
                                       join segment in context.BS__EMS_VESTING_SCHED_SEGMENTS on award.VESTINGSCHEDULEID equals segment.VESTINGSCHEDULEID
                                       join repurchase in context.EMS_STOCK_REPURCHASES on new { A = award.RSAWARDID, B = segment.VESTDATE } equals new { A = repurchase.RSAWARDID, B = repurchase.VESTDATE } into repurchaseJoin
                                       from r in repurchaseJoin.DefaultIfEmpty()

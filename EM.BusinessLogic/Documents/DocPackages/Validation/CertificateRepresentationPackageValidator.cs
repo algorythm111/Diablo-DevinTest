@@ -58,7 +58,7 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
         }
 
         [Trace]
-        private void ValidateSecurityTransactions(CertificateRepresentationPackage package, CustomContext context)
+        private void ValidateSecurityTransactions(CertificateRepresentationPackage package, ValidationContext<CertificateRepresentationPackage> context) 
         {
             var securityIssueIds = package.Recipients
                 .OfType<DynamicRecipient>()

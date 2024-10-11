@@ -151,7 +151,7 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
                         vr.IsValid.Should().BeFalse();
                         vr.Errors.Select(e => e.ErrorMessage).Should().Contain(new string[]
                         {
-                            "'Id. Value' must be equal to '0'."
+                            "'Id Value' must be equal to '0'."
                         });
                     }
                 };

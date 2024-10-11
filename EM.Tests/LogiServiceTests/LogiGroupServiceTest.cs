@@ -19,6 +19,7 @@ namespace EM.Tests.LogiSymphonyServiceTest
     {
         private const int USER_ID = 1;
         private readonly ILogiGroupRepository _logiGroupRepo;
+        private readonly ILogiReportService _logiReportService;
         private readonly ILogiApiGroupService _logiApiGroupService;
         private const string GROUP_ID = "a63d43b6-efc2-40c0-bb18-4d443ca8560e";
 
@@ -27,6 +28,7 @@ namespace EM.Tests.LogiSymphonyServiceTest
             AutomapperFixture.Initialize();
             _logiApiGroupService = Substitute.For<ILogiApiGroupService>();
             _logiGroupRepo = Substitute.For<ILogiGroupRepository>();
+            _logiReportService = Substitute.For<ILogiReportService>();
         }
 
         [Fact]
@@ -195,13 +197,13 @@ namespace EM.Tests.LogiSymphonyServiceTest
                     new LogiGroupResult
                     {
                         RoleId = 2,
-                        GroupId = Guid.NewGuid(),
+                        LogiGroupId = Guid.NewGuid(),
                         GroupName = "Role_Mock_Role"
                     },
                     new LogiGroupResult
                     {
                         RoleId = 2,
-                        GroupId = Guid.NewGuid(),
+                        LogiGroupId = Guid.NewGuid(),
                         GroupName = "Role_Mock_Role_Readonly"
                     }
                 });
@@ -224,8 +226,13 @@ namespace EM.Tests.LogiSymphonyServiceTest
             _logiGroupRepo.SaveLogiGroupsAsync(Arg.Any<IEnumerable<LogiGroupDbOperation>>(), Arg.Any<int>())
                 .Returns(new SaveResult());
 
+            _logiApiGroupService.GetAllGroups().Returns(new LogiAPIResponseDTO<List<LogiGroupDataDto>>
+            {
+                IsSuccess = false
+            });
+
             // Act
-            var subjectUnderTest = CreateSubjectUnderTest(_logiApiGroupService, _logiGroupRepo);
+            var subjectUnderTest = CreateSubjectUnderTest(_logiApiGroupService, _logiGroupRepo, _logiReportService);
             var result = await subjectUnderTest.SyncRoleToGroupAsync(USER_ID);
 
             //Assert.
@@ -237,10 +244,41 @@ namespace EM.Tests.LogiSymphonyServiceTest
                 .Should()
                 .Be(0);
         }
-
-        private static LogiGroupService CreateSubjectUnderTest(ILogiApiGroupService logiApiGroupService = null, ILogiGroupRepository logiGroupRepo = null)
+        [Fact]
+        public async Task AssignReportRolePrivileges_ShouldReturnSuccessResponse()
         {
-            return new LogiGroupService(logiApiGroupService, logiGroupRepo);
+            // Arrange
+            _logiReportService.IsReportToRolePrivilegeAllocationSyncedToLogi().Returns(true);
+            _logiReportService.AssignReportRolePrivileges(Arg.Any<decimal>()).Returns(new LogiAPIResponseDTO<bool>() { IsSuccess = true, Result = true });
+
+            // Act
+            var subjectUnderTest = CreateSubjectUnderTest(_logiApiGroupService, _logiGroupRepo, _logiReportService);
+            var result = await subjectUnderTest.AssignReportRolePrivileges(USER_ID);
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.True(result.IsSuccess);
+        }
+
+        [Fact]
+        public async Task AssignReportRolePrivileges_ShouldNotReturnSuccessResponse()
+        {
+            // Arrange
+            _logiReportService.IsReportToRolePrivilegeAllocationSyncedToLogi().Returns(true);
+            _logiReportService.AssignReportRolePrivileges(Arg.Any<decimal>()).Returns(new LogiAPIResponseDTO<bool>() { IsSuccess = false, Result = false });
+
+            // Act
+            var subjectUnderTest = CreateSubjectUnderTest(_logiApiGroupService, _logiGroupRepo, _logiReportService);
+            var result = await subjectUnderTest.AssignReportRolePrivileges(USER_ID);
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.False(result.IsSuccess);
+        }
+
+        private static LogiGroupService CreateSubjectUnderTest(ILogiApiGroupService logiApiGroupService = null, ILogiGroupRepository logiGroupRepo = null, ILogiReportService logiReportService = null)
+        {
+            return new LogiGroupService(logiApiGroupService, logiGroupRepo, logiReportService);
         }
     }
 }

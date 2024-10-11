@@ -8,7 +8,7 @@
         public string TemplateFileName { get; set; }
         public string Optional { get; set; }
         public string CacheTableName { get; set; }
-        public string Included { get; set; }
+        public bool Included { get; set; }
         public int ConnectorCompanyFileId { get; set; }
     }
 }

@@ -4,6 +4,7 @@ using System.Linq;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Overrides;
 using EM.BusinessLogic.Equityholders;
+using EM.BusinessLogic.GrantAttribute;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
@@ -83,6 +84,7 @@ namespace EM.BusinessLogic.Awards
         public long? TaxationRuleUid { get; set; }
         public string RetirementEligibilityRuleName { get; set; }
         public string TaxationRetirementEligibilityRuleName { get; set; }
+        public IList<GrantAttributeMappingResult> GrantAttributes { get; set; }
 
         public abstract void Forfeit();
         public abstract void Transfer();
@@ -98,6 +100,7 @@ namespace EM.BusinessLogic.Awards
             ForfeitureRateOverrides = new List<ForfeitureRateOverride>();
             ServicePeriodOverrides = new List<ServicePeriodOverride>();
             VestingSchedules = new List<VestingSchedule>();
+            GrantAttributes = new List<GrantAttributeMappingResult>();
         }
 
 

@@ -33,6 +33,8 @@ using EM.Entities.FieldLevelRestriction.Configuration;
 using EM.Entities.Functions;
 using EM.Entities.FxRates;
 using EM.Entities.FxRates.Configurations;
+using EM.Entities.GrantAttribute;
+using EM.Entities.GrantAttribute.Configuration;
 using EM.Entities.Home;
 using EM.Entities.Home.Configurations;
 using EM.Entities.Identity;
@@ -95,6 +97,7 @@ using System.Runtime.CompilerServices;
 using EM.Entities.BatchStatus;
 using EM.Entities.BatchStatus.Configurations;
 using EM.Entities.Reports.Logi;
+using EM.Entities.Reports.Logi.Configurations;
 
 [assembly: InternalsVisibleTo("EM.Tests")]
 [assembly: InternalsVisibleTo("Newtonsoft.Json")]
@@ -229,6 +232,12 @@ namespace EM.Entities
         public DbSet<EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_HISTORY> EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_HISTORY { get; set; }
         public DbSet<EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA> EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA { get; set; }
 
+        public DbSet<EMS_GRANT_ATTRIBUTE> EMS_GRANT_ATTRIBUTE { get; set; }
+        public DbSet<EMS_GRANT_ATTRIBUTE_OPTION_GRANT> EMS_GRANT_ATTRIBUTE_OPTION_GRANT { get; set; }
+        public DbSet<EMS_GRANT_ATTRIBUTE_RS_AWARD> EMS_GRANT_ATTRIBUTE_RS_AWARD { get; set; }
+        public DbSet<EMS_GRANT_ATTRIBUTE_DATATYPE> EMS_GRANT_ATTRIBUTE_DATATYPE { get; set; }
+        public DbSet<EMS_GRANT_ATTRIBUTE_LIST_VALUE> EMS_GRANT_ATTRIBUTE_LIST_VALUE { get; set; }
+
         public DbSet<EMS_FISCAL_PERIOD> EMS_FISCAL_PERIOD { get; set; }
         public DbSet<EMS_VOLATILITY_RATE> EMS_VOLATILITY_RATES { get; set; }
         public DbSet<BS__EMS_VOLATILITY> BS__EMS_VOLATILITY { get; set; }
@@ -276,6 +285,7 @@ namespace EM.Entities
         public DbSet<EMS_VIEW_ROUTE_SECURITY> EMS_VIEW_ROUTE_SECURITY { get; set; }
         public DbSet<LOGI_EMS_USER_MAPPING> LOGI_EMS_USER_MAPPING { get; set; }
         public DbSet<LOGI_EMS_ROLE_GROUP_MAPPING> LOGI_EMS_ROLE_GROUP_MAPPING { get; set; }
+        public DbSet<EMS_GLOBAL_CACHE> EMS_GLOBAL_CACHE { get; set; }
 
         #endregion
 
@@ -940,6 +950,10 @@ namespace EM.Entities
         public DbSet<BS__EMS_RULE_EQUITYHOLDER_ATTRIBUTE_MAPPING> BS__EMS_RULE_EQUITYHOLDER_ATTRIBUTE_MAPPING { get; set; }
 
         #endregion
+
+
+        public DbSet<LOCKDOWN_MASTER> LOCKDOWN_MASTERS { get; set; }
+
         /// <summary>
         /// All entity wiring happens here. Convention will be to create a separate configuration file that contains the entity
         /// mappings in the appropriate project subfolder, then add that configuration here. This will keep the size down.
@@ -955,6 +969,12 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EmsEquityHolderAttributeHistoryConfiguration());
             modelBuilder.Configurations.Add(new EmsEquityHolderAttributeFutureDataConfiguration());
             modelBuilder.Configurations.Add(new EMS_RE_BATCH_RPT_Configuration());
+
+            modelBuilder.Configurations.Add(new EmsGrantAttributeConfiguration());
+            modelBuilder.Configurations.Add(new EmsGrantAttributeOptionMappingConfiguration());
+            modelBuilder.Configurations.Add(new EmsGrantAttributeRSAwardMappingConfiguration());
+            modelBuilder.Configurations.Add(new EmsGrantAttributeDataTypeConfiguration());
+            modelBuilder.Configurations.Add(new EmsGrantAttributeListValueConfiguration());
 
             // Wrapper functions
             #region Wrapper functions
@@ -1108,7 +1128,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_EMPLOYEE_FORM_TO_ROLE_Configuration());
             modelBuilder.Configurations.Add(new LOGI_EMS_USER_MAPPING_Configuration());
             modelBuilder.Configurations.Add(new LOGI_EMS_ROLE_GROUP_MAPPING_Configuration());
-
+            modelBuilder.Configurations.Add(new EMS_GLOBAL_CACHE_Configuration());
             #endregion
 
             // menus
@@ -1745,7 +1765,20 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new IMP_PPT_CONTACTS_STAGING_Configuration());
             #endregion
 
+            // Logi
+            #region Logi
+            modelBuilder.Configurations.Add(new LOGI_EMS_REPORT_Configuration());
+            modelBuilder.Configurations.Add(new LOGI_EMS_REPORT_COMPANY_Configuration());
+            modelBuilder.Configurations.Add(new LOGI_EMS_REPORT_COMPANY_MAP_Configuration());
+            modelBuilder.Configurations.Add(new LOGI_EMS_REPORT_CATEGORY_Configuration());
+            modelBuilder.Configurations.Add(new LOGI_EMS_REPORT_CAT_SUBCAT_MAP_Configuration());
+            modelBuilder.Configurations.Add(new LOGI_EMS_REPORT_SUBCATEGORY_Configuration()); 
+            modelBuilder.Configurations.Add(new LOGI_REPORT_EMS_USER_PREFERENCE_Configuration());
+            #endregion
+
             modelBuilder.Conventions.Add(new FunctionConvention(typeof(OracleFunctions)));
+
+            modelBuilder.Configurations.Add(new LOCKDOWN_MASTER_Configuration());
         }
 
         [Transaction]

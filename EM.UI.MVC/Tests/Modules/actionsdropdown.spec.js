@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
     describe('actions dropdown directive spec', function () {
         var compile;
         var scope;

@@ -7,18 +7,19 @@ using Syncfusion.DocIO.DLS;
 
 namespace EM.BusinessLogic.Transactions.Validation
 {
-    public class WordDocumentValidator : PropertyValidator
+    public class WordDocumentValidator<T> : PropertyValidator<T, byte[]>
     {
-        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<WordDocumentValidator>();
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<WordDocumentValidator<T>>();
 
-        protected override string GetDefaultMessageTemplate()
+        public override string Name => "WordDocumentValidator";
+
+        protected override string GetDefaultMessageTemplate(string errorCode)
         {
             return "'{PropertyName}' is not a valid Word Document.";
         }
 
-        protected override bool IsValid(PropertyValidatorContext context)
+        public override bool IsValid(ValidationContext<T> context, byte[] value)
         {
-            byte[] value = context.PropertyValue as byte[];
 
             // Optional values are always valid.
             if (value == null)
@@ -50,12 +51,11 @@ namespace EM.BusinessLogic.Transactions.Validation
         /// and fails otherwise.
         /// </summary>
         /// <typeparam name="T">Type of object being validated</typeparam>
-        /// <typeparam name="TProperty">Type of property being validated</typeparam>
         /// <param name="ruleBuilder">The rule builder on which the validator should be defined</param>
         /// <returns></returns>
-        public static IRuleBuilderOptions<T, TProperty> WordDocument<T, TProperty>(this IRuleBuilder<T, TProperty> ruleBuilder)
+        public static IRuleBuilderOptions<T, byte[]> WordDocument<T>(this IRuleBuilder<T, byte[]> ruleBuilder)
         {
-            return ruleBuilder.SetValidator(new WordDocumentValidator());
+            return ruleBuilder.SetValidator(new WordDocumentValidator<T>());
         }
     }
 }

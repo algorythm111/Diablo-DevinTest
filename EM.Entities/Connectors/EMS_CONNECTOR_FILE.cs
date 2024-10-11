@@ -63,6 +63,10 @@ namespace EM.Entities.Connectors
         [StringLength(1)]
         public string ENABLED { get; set; }
 
+        [Required]
+        [StringLength(1)]
+        public string ISTRANSFERMODECONFIGURABLE { get; set; } = "N";
+
         public virtual EMS_CONNECTOR_FILE_TYPE EMS_CONNECTOR_FILE_TYPE { get; set; }
 
         public virtual ICollection<EMS_CONNECTOR_COMPANY_FILE> EMS_CONNECTOR_COMPANY_FILE { get; set; }

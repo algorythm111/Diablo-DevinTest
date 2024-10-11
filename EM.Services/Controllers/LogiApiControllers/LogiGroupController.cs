@@ -112,5 +112,22 @@ namespace EM.Services.Controllers.LogiApiControllers
             var result = await _logiGroupService.SyncRoleToGroupAsync(SessionVars.UserID);
             return CreateResponseFromResult(result);
         }
+        /// <summary>
+        /// Assign Role Privileges to MVP Reports
+        /// </summary>
+        /// <returns>bool</returns>
+        /// <response code="200">OK</response>
+        /// <response code="400">Error(s) while assign Role Privilege(s) to MVP Report(s). See validation results.</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        /// <response code="500">Unhandled exception occurred.</response>
+        [HttpPost]
+        [Route("reports/privileges")]
+        [Transaction(Web = true)]
+        // POST: api/Logi/Report
+        public async Task<HttpResponseMessage> AssignReportRolePrivileges()
+        {
+            var result = await _logiGroupService.AssignReportRolePrivileges(SessionVars.UserID);
+            return Request.CreateResponse(result.StatusCode, result);
+        }
     }
 }

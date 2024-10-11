@@ -18,7 +18,7 @@
                         var valueAfterDot = numberParts[1];
                         var numberValue = Number(valueBeforeDot);
                         var isValid = true;
-                        var validationKey = '';
+                        var validationKey = '';                         
                         if (isNaN(numberValue) || isNaN(parseFloat(stringInputNoCommas))) {
                             isValid = false;
                             validationKey = 'number';
@@ -49,7 +49,10 @@
                         modelCtrl.$render();
                         return numberValue;
                     }
-                    else {
+                    else { 
+                        if (formattedInput.toString() === '') {
+                            modelCtrl.$setValidity('number', true);
+                        }
                         return formattedInput;
                     }
                 });
