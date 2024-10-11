@@ -2596,7 +2596,7 @@ namespace EM.Entities.Repositories
                     else if (filter.FilterName.ToLower().Contains("award"))
                         filter.GridHeader = "GRANT NUMBER (PARTICIPANT ID)";
                     else if (filter.FilterName.ToLower().Contains("employee"))
-                        filter.GridHeader = "PARTICIPANT VALUE (ID)";
+                        filter.GridHeader = "NAME";
                     filter.LoadFilterItemsFromSQLWithSearch(filter.FilterName, companyId, this);
                 }
                 else if (!string.IsNullOrEmpty(lookupFunc))
@@ -5445,37 +5445,26 @@ namespace EM.Entities.Repositories
         [Trace]
         private Dictionary<string, string> SearchEmployeeGroup(int companyId, string value)
         {
-            // Retrieve the equity holder attributes filtered by company ID and the search value.
-            var attributeValuesQuery = context.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING
+            // Retrieve the equity holder attributes filtered by company ID.
+            var attributes = context.EMS_EQUITYHOLDER_ATTRIBUTE
                 .AsNoTracking()
                 .AsExpandable()
-                .Where(a => a.COMPANYID == companyId
-                            && a.DISABLE == "N");
-
-            if (!string.IsNullOrEmpty(value))
-            {
-                // Apply search filtering on the equity holder attributes.
-                attributeValuesQuery = attributeValuesQuery.Where(a => a.EQUITYHOLDERATTRIBUTEVALUE.ToLower().Contains(value.ToLower()));
-            }
-
-            // Select distinct attribute values and order them.
-            var attributeValues = attributeValuesQuery
+                .Where(a => a.COMPANYID == companyId && a.DISABLE == "N")
+                .OrderBy(x => x.DISPLAYORDER)
                 .Select(x => new
                 {
-                    AttributeValue = x.EQUITYHOLDERATTRIBUTEVALUE
+                    Id = x.ID,
+                    Name = x.ATTRIBUTENAME
                 })
-                .Distinct()
-                .OrderBy(x => x.AttributeValue)
                 .ToList();
 
-            // Convert the result to a dictionary where the key is the attribute value and the value is the display string.
-            var result = attributeValues.ToSafeDictionary(
-                x => x.AttributeValue,
-                x => x.AttributeValue,
-                x => !string.IsNullOrEmpty(x.AttributeValue));
-
-            return result;
+            // Convert the result to a dictionary where the key is the attribute name and the value is the name.
+            return attributes.ToSafeDictionary(
+                x => x.Name,
+                x => x.Name,
+                x => !string.IsNullOrEmpty(x.Name));
         }
+
 
         /// <summary>
         /// 
