@@ -143,7 +143,6 @@ namespace EM.Entities.Repositories
                         var subcategoryValue = new EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE
                         {
                             REPORTRESTRICTIONCATEGORYVALUEID = categoryValue.ID,
-                            //EMS_REPORT_RESTRICTION_CATEGORY_VALUE = categoryValue,
                             SUBCATEGORYID = subCategory.SubCategoryId,
                             INCLUDEALLREPORTS = subCategory.IncludeAllReports ? "Y" : "N",
                             LASTMODUSERID = userId,
@@ -168,7 +167,6 @@ namespace EM.Entities.Repositories
                             var reportValue = new EMS_REPORT_RESTRICTION_REPORT_VALUE
                             {
                                 SUBCATEGORYVALUEID = subcategoryValue.ID,
-                                //EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE = subcategoryValue,
                                 REPORTID = report.ReportId,
                                 LASTMODUSERID = userId,
                                 LASTMODDATETIME = date
