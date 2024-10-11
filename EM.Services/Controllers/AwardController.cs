@@ -3303,6 +3303,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage GetProcessedBankingEvents()
         {
+            _awardRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var bankingEvents = _awardRepository.GetProcessedBankingCycles(SessionVars.CompanyID);
             var dtos = Mapper.Map<List<ProcessedBankingEventDTO>>(bankingEvents);
             return Request.CreateResponseMessage(dtos);
@@ -3348,6 +3349,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage GetProcessedTrueUpEvents()
         {
+            _awardRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var processedTrueUpEvents = _awardRepository.GetProcessedTrueUpEvents(SessionVars.CompanyID);
             var dtos = Mapper.Map<List<ProcessedPerformanceTrueUpEventDTO>>(processedTrueUpEvents);
             return Request.CreateResponseMessage(dtos);
@@ -3389,6 +3391,7 @@ namespace EM.Services.Controllers
 
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
 
+            _awardRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var pnqEvents = _awardRepository.GetPerformanceStockOptionVestedEvents(SessionVars.CompanyID, pageSize, page, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
             var count = _awardRepository.CountPerformanceStockOptionVestedEvents(SessionVars.CompanyID, deserializedFilters);
 

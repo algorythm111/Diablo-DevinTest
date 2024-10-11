@@ -59,6 +59,7 @@ namespace EM.Entities.Repositories
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<LogiReportRepository>();
         private const string ERROR_CREATEORUPDATECUSTOMREPORT = "Error adding {0} report to EM with Logi Report Id: {1}.";
         private const string ERROR_CREATEORUPDATECUSTOMREPORT_INVALIDDATA = "Unable to add the report to the EM system due to invalid data.";
+        private const string ERROR_SYNC_TO_LOGI = "Unable to update sync flag on report.";
         private const string YES = "Y";
         private const string NO = "N";
 
@@ -165,26 +166,20 @@ namespace EM.Entities.Repositories
                 try
                 {
                     //Check if LOGI_EMS_REPORT table already has report with same name or same Logi reports id
-                    var existingReport = context.LOGI_EMS_REPORT.SingleOrDefault(x =>
-                        x.REPORTNAME == logiReport.Name || x.LOGIREPORTID == logiReport.LogiReportId);
+                    var existingReport = context.LOGI_EMS_REPORT.SingleOrDefault(x => x.REPORTNAME == logiReport.Name || x.LOGIREPORTID == logiReport.LogiReportId);
 
                     if (existingReport != null)
                     {
-                        if (existingReport.LOGIREPORTID != logiReport.LogiReportId ||
-                            existingReport.REPORTNAME != logiReport.Name)
+                        if (existingReport.LOGIREPORTID != logiReport.LogiReportId || existingReport.REPORTNAME != logiReport.Name)
                         {
                             existingReport.LOGIREPORTID = logiReport.LogiReportId;
                             existingReport.REPORTNAME = logiReport.Name;
                             existingReport.LASTMODDATETIME = DateTime.Now;
-                            existingReport.LASTMODUSERID = existingReport.ISYSTEMGENERATED == YES
-                                ? existingReport.LASTMODUSERID
-                                : logiReport.UserId;
+                            existingReport.LASTMODUSERID = existingReport.ISYSTEMGENERATED == YES ? existingReport.LASTMODUSERID : logiReport.UserId;
                         }
-
                         //Below logic is added to handle a scenario where LOGI_EMS_REPORT associated table doesn't have a record inserted. We can insert here.
                         //We saw a issue where LOGI_EMS_REPORT_CAT_SUBCAT_MAP data record was missing due to which issues was happening.
-                        if (existingReport.LOGI_EMS_REPORT_CAT_SUBCAT_MAP.Count == 0 && logiReport.CategoryId != 0 &&
-                            logiReport.SubCategoryId != 0 &&
+                        if (existingReport.LOGI_EMS_REPORT_CAT_SUBCAT_MAP.Count == 0 && logiReport.CategoryId != 0 && logiReport.SubCategoryId != 0 &&
                             !logiReport.IsSystemGenerated)
                         {
                             existingReport.LOGI_EMS_REPORT_CAT_SUBCAT_MAP = new List<LOGI_EMS_REPORT_CAT_SUBCAT_MAP>()
@@ -199,7 +194,6 @@ namespace EM.Entities.Repositories
                                 }
                             };
                         }
-
                         if (existingReport.LOGI_EMS_REPORT_COMPANY.Count == 0 && !logiReport.IsSystemGenerated)
                         {
                             existingReport.LOGI_EMS_REPORT_COMPANY = new List<LOGI_EMS_REPORT_COMPANY>()
@@ -211,11 +205,10 @@ namespace EM.Entities.Repositories
                                     ROLEID = (int)logiReport.Role,
                                     USERID = logiReport.UserId,
                                     LASTMODDATETIME = DateTime.Now,
-                                    LASTMODUSERID = logiReport.UserId
+                                    LASTMODUSERID= logiReport.UserId
                                 }
                             };
                         }
-
                         if (existingReport.LOGI_EMS_REPORT_COMPANY_MAP.Count == 0 && !logiReport.IsSystemGenerated)
                         {
                             existingReport.LOGI_EMS_REPORT_COMPANY = new List<LOGI_EMS_REPORT_COMPANY>()
@@ -227,7 +220,7 @@ namespace EM.Entities.Repositories
                                     ROLEID = (int)logiReport.Role,
                                     USERID = logiReport.UserId,
                                     LASTMODDATETIME = DateTime.Now,
-                                    LASTMODUSERID = logiReport.UserId
+                                    LASTMODUSERID= logiReport.UserId
                                 }
                             };
                         }
@@ -266,7 +259,7 @@ namespace EM.Entities.Repositories
                                         ROLEID = (int)logiReport.Role,
                                         USERID = logiReport.UserId,
                                         LASTMODDATETIME = DateTime.Now,
-                                        LASTMODUSERID = logiReport.UserId
+                                        LASTMODUSERID= logiReport.UserId
                                     }
                                 };
 
@@ -287,13 +280,13 @@ namespace EM.Entities.Repositories
 
                                 report.LOGI_EMS_REPORT_COMPANY_MAP = new List<LOGI_EMS_REPORT_COMPANY_MAP>()
                                 {
-                                    new LOGI_EMS_REPORT_COMPANY_MAP
-                                    {
-                                        REPORTID = report.REPORTID,
-                                        COMPANYID = logiReport.CompanyId.Value,
-                                        LASTMODDATETIME = DateTime.Now,
-                                        LASTMODUSERID = logiReport.UserId
-                                    }
+                                      new LOGI_EMS_REPORT_COMPANY_MAP
+                                      {
+                                          REPORTID = report.REPORTID,
+                                          COMPANYID = logiReport.CompanyId.Value,
+                                          LASTMODDATETIME = DateTime.Now,
+                                          LASTMODUSERID = logiReport.UserId
+                                      }
                                 };
 
                                 result.RecordsChanged = context.SaveChanges();
@@ -303,8 +296,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    string message = String.Format(ERROR_CREATEORUPDATECUSTOMREPORT, logiReport.Name,
-                        logiReport.LogiReportId);
+                    string message = String.Format(ERROR_CREATEORUPDATECUSTOMREPORT, logiReport.Name, logiReport.LogiReportId);
                     Log.Error(ex, message);
                     result.Errors.Add(message);
                 }
@@ -351,7 +343,6 @@ namespace EM.Entities.Repositories
         [Trace]
         private LogiReport QueryReport(string logiReportId, int companyId, int roleId, int userId)
         {
-
             var predicate = PredicateBuilder.True<LOGI_EMS_REPORT>();
             var userReportRestrictions = GetUserReportRestrictions(companyId, roleId, userId);
             if (userReportRestrictions != null)
@@ -414,10 +405,9 @@ namespace EM.Entities.Repositories
         private List<LogiReport> QueryReports(int companyId, int roleId, int userId, bool filterToFavorites = false)
         {
             var predicate = PredicateBuilder.True<LOGI_EMS_REPORT>();
-
-            var reportRestrictions = GetUserReportRestrictions(companyId, roleId, userId);
-            if (reportRestrictions != null)
-                predicate = predicate.And(report => reportRestrictions.Invoke(report));
+            var userReportRestrictions = GetUserReportRestrictions(companyId, roleId, userId);
+            if (userReportRestrictions != null)
+                predicate = predicate.And(report => userReportRestrictions.Invoke(report));
             if (filterToFavorites)
             {
                 predicate =
@@ -501,66 +491,6 @@ namespace EM.Entities.Repositories
                 .ToList();
         }
 
-        [Trace]
-        private Expression<Func<LOGI_EMS_REPORT, bool>> GetUserReportRestrictions(int companyId, int roleId, int userId)
-        {
-            var predicate = PredicateBuilder.True<LOGI_EMS_REPORT>()
-                .And(report => report.ISDELETED == "N");
-
-            // Build the company, role, and user report restriction criteria
-            var defaultReportsQuery = context.LOGI_EMS_REPORT_COMPANY
-                .Where(x => x.ROLEID == roleId
-                            && (x.COMPANYID == 0 || x.COMPANYID == companyId)
-                            && (x.USERID == 0 || x.USERID == userId))
-                .Select(x => x.REPORTID);
-
-            if (!defaultReportsQuery.Any())
-                return predicate;
-
-            predicate = predicate.And(report => defaultReportsQuery.Contains(report.REPORTID));
-
-            // Check if any report restrictions exist for the user
-            // Get User Mapping for Report Restrictions
-
-            var userMappingsQuery = context.EMS_REPORT_RESTRICTION_USER_MAPPING
-                .Where(userMapping => userMapping.USERID == userId)
-                .Select(userMapping => userMapping.RESTRICTIONID);
-
-            // Get the Report Restriction Entities for the Company
-            var userReportRestrictionEntityQuery = context.EMS_REPORT_RESTRICTION_ENTITY
-                .Where(restrictionEntity =>
-                    restrictionEntity.COMPANYID == companyId
-                    && restrictionEntity.ISDELETED.Equals("N", StringComparison.OrdinalIgnoreCase)
-                    && userMappingsQuery.Contains(restrictionEntity.RESTRICTIONID));
-
-            // Early return if no restriction exists
-            if (!userReportRestrictionEntityQuery.Any())
-                return predicate;
-
-            // Construct allowed report codes from restrictions
-            var allowedReportCodesQuery = context.LOGI_EMS_REPORT_CAT_SUBCAT_MAP
-                .Where(map => userReportRestrictionEntityQuery
-                    .Any(entity => entity.EMS_REPORT_RESTRICTION_CATEGORY_VALUE
-                        .Any(categoryValue =>
-                            (categoryValue.CATEGORYID == map.CATEGORYID
-                             && categoryValue.INCLUDEALLSUBCATEGORIES.Equals("Y", StringComparison.OrdinalIgnoreCase))
-                            || categoryValue.EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE
-                                .Any(subcategoryValue =>
-                                    (subcategoryValue.SUBCATEGORYID == map.SUBCATEGORYID
-                                     && categoryValue.CATEGORYID == map.CATEGORYID
-                                     && subcategoryValue.INCLUDEALLREPORTS.Equals("Y", StringComparison.OrdinalIgnoreCase))
-                                    || subcategoryValue.EMS_REPORT_RESTRICTION_REPORT_VALUE
-                                        .Any(reportValue =>
-                                        reportValue.REPORTID == map.LOGI_EMS_REPORT.REPORTID)))))
-                .Select(x => x.REPORTID);
-
-            // Apply Predicate for Allowed Report Codes
-            if (allowedReportCodesQuery.Any())
-                predicate = predicate.And(report => allowedReportCodesQuery.Contains(report.REPORTID));
-
-            return predicate;
-        }
-
         /// <inheritdoc cref="ILogiReportRepository.GetSystemGeneratedRoleReportsAsync"/>
         [Transaction]
         public async Task<IList<LogiRoleReportResult>> GetSystemGeneratedRoleReportsAsync()
@@ -572,9 +502,9 @@ namespace EM.Entities.Repositories
                     REPORT = report
                 })
                 .Where(c => c.ROLE_REPORT.COMPANYID == 0 && c.ROLE_REPORT.USERID == 0
-                       && c.REPORT.ISYSTEMGENERATED == "Y")
-                .GroupBy(p => p.REPORT.LOGIREPORTID, p => p.ROLE_REPORT.ROLEID, (report, roles) =>
-                new LogiRoleReportResult { LogiReportId = report, RoleIds = roles.ToList() })
+                       && c.REPORT.ISYSTEMGENERATED == YES && c.ROLE_REPORT.REPORTPRIVILEGESYNCHEDTOLOGI == NO)
+                .GroupBy(p => new { p.REPORT.LOGIREPORTID, p.REPORT.REPORTID }, p => p.ROLE_REPORT.ROLEID, (report, rolePrivileges) =>
+                new LogiRoleReportResult { LogiReportId = report.LOGIREPORTID, ReportId = report.REPORTID, RoleIds = rolePrivileges.ToList() })
                 .ToListAsync();
 
             return roleReports;
@@ -623,6 +553,106 @@ namespace EM.Entities.Repositories
             }
             return result;
         }
+        /// <inheritdoc cref="ILogiReportRepository.UpdateSyncReportPrivilegeflag"/>
+        public async Task<ISaveResult> UpdateSyncReportPrivilegeflag(decimal reportId, List<decimal> roles, decimal userId)
+        {
+            var result = new SaveResult();
+            try
+            {
+                var reportRoles = await context.LOGI_EMS_REPORT_COMPANY.Where(x => x.COMPANYID == 0
+                && x.REPORTID == reportId && x.USERID == 0 && roles.Contains(x.ROLEID)).ToListAsync();
+                foreach (var reportRole in reportRoles)
+                {
+                    reportRole.REPORTPRIVILEGESYNCHEDTOLOGI = YES;
+                    reportRole.LASTMODDATETIME = DateTime.Now;
+                    reportRole.LASTMODUSERID = userId;
+                }
 
+                result.RecordsChanged = await context.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, ERROR_SYNC_TO_LOGI);
+                result.AddError(ERROR_SYNC_TO_LOGI);
+            }
+            return result;
+        }
+        /// <inheritdoc cref="ILogiReportRepository.IsReportToRolePrivilegeSyncToLogiNeeded"/>
+        public bool IsReportToRolePrivilegeSyncToLogiNeeded()
+        {
+            return context.LOGI_EMS_REPORT_COMPANY
+                .Any(c => c.REPORTPRIVILEGESYNCHEDTOLOGI == NO && c.COMPANYID == 0
+                 && c.USERID == 0);
+        }
+        [Trace]
+        private Expression<Func<LOGI_EMS_REPORT, bool>> GetUserReportRestrictions(int companyId, int roleId, int userId)
+        {
+            var predicate = PredicateBuilder.True<LOGI_EMS_REPORT>()
+                .And(report => report.ISDELETED == NO);
+
+            // Build the company, role, and user report restriction criteria
+            var defaultReportsQuery = context.LOGI_EMS_REPORT_COMPANY
+                .Where(x => x.ROLEID == roleId
+                            && (x.COMPANYID == 0 || x.COMPANYID == companyId)
+                            && (x.USERID == 0 || x.USERID == userId))
+                .Select(x => x.REPORTID);
+
+            if (!defaultReportsQuery.Any())
+                return predicate;
+
+            predicate = predicate.And(report => defaultReportsQuery.Contains(report.REPORTID));
+
+            // Check if any report restrictions exist for the user
+            // Get User Mapping for Report Restrictions
+
+            var userMappingsQuery = context.EMS_REPORT_RESTRICTION_USER_MAPPING
+                .Where(userMapping => userMapping.USERID == userId)
+                .Select(userMapping => userMapping.RESTRICTIONID);
+
+            // Get the Report Restriction Entities for the Company
+            var userReportRestrictionEntityQuery = context.EMS_REPORT_RESTRICTION_ENTITY
+                .Where(restrictionEntity =>
+                    restrictionEntity.COMPANYID == companyId
+                    && restrictionEntity.ISDELETED.Equals(NO, StringComparison.OrdinalIgnoreCase)
+                    && userMappingsQuery.Contains(restrictionEntity.RESTRICTIONID));
+
+            // Early return if no restriction exists
+            if (!userReportRestrictionEntityQuery.Any())
+                return predicate;
+
+            // Construct allowed report codes from restrictions
+            var allowedReportCodesQuery = context.LOGI_EMS_REPORT_CAT_SUBCAT_MAP
+                .Where(map => userReportRestrictionEntityQuery
+                    .Any(entity => entity.EMS_REPORT_RESTRICTION_CATEGORY_VALUE
+                        .Any(categoryValue =>
+                            (categoryValue.CATEGORYID == map.CATEGORYID
+                             && categoryValue.INCLUDEALLSUBCATEGORIES.Equals(YES, StringComparison.OrdinalIgnoreCase))
+                            || categoryValue.EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE
+                                .Any(subcategoryValue =>
+                                    (subcategoryValue.SUBCATEGORYID == map.SUBCATEGORYID
+                                     && categoryValue.CATEGORYID == map.CATEGORYID
+                                     && subcategoryValue.INCLUDEALLREPORTS.Equals(YES, StringComparison.OrdinalIgnoreCase))
+                                    || subcategoryValue.EMS_REPORT_RESTRICTION_REPORT_VALUE
+                                        .Any(reportValue =>
+                                        reportValue.REPORTID == map.REPORTID)))))
+                .Select(x => x.REPORTID);
+
+            // Apply Predicate for Allowed Report Codes
+            if (allowedReportCodesQuery.Any())
+            {
+                //TODO: For now, display all the reports created by the user under the "My Reports" category.
+                var userCreatedReports = context.LOGI_EMS_REPORT_COMPANY
+                    .Where(x => x.ROLEID == roleId
+                                && (x.COMPANYID == 0 || x.COMPANYID == companyId)
+                                && (x.USERID == userId))
+                    .Select(x => x.REPORTID);
+
+                predicate = predicate.And(report => allowedReportCodesQuery.Contains(report.REPORTID)
+                                                    || userCreatedReports.Any(x => x == report.REPORTID
+                                                        && report.LOGI_EMS_REPORT_CAT_SUBCAT_MAP.Any(map => map.CATEGORYID == 13)));
+            }
+
+            return predicate;
+        }
     }
 }

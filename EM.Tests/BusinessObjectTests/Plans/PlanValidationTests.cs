@@ -70,7 +70,6 @@ namespace EM.Tests.BusinessObjectTests.Plans
 
             IPlanValidationRepository planValidationRepository = Substitute.For<IPlanValidationRepository>();
             planValidationRepository.ValidateEnablePiuFlag(Arg.Any<int>(), plan.EnablePiu).Returns(true);
-            planValidationRepository.ValidateTermTypeIds(Arg.Any<int>(), Arg.Any<int[]>()).Returns(true);
 
             // test
             var validation = plan.Validate(planValidationRepository);
@@ -91,7 +90,6 @@ namespace EM.Tests.BusinessObjectTests.Plans
 
             IPlanValidationRepository planValidationRepository = Substitute.For<IPlanValidationRepository>();
             planValidationRepository.ValidatePiuDistributionMethod(plan).Returns(true);
-            planValidationRepository.ValidateTermTypeIds(Arg.Any<int>(), Arg.Any<int[]>()).Returns(true);
 
             // test
             var validation = plan.Validate(planValidationRepository);

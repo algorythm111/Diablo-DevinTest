@@ -107,10 +107,16 @@ namespace EM.BusinessLogic.Services.Logi
         /// <summary>
         /// Assign Role Privileges to MVP Report
         /// </summary>
-        /// <returns>bool</returns>
-        public async Task<LogiAPIResponseDTO<bool>> AssignReportRolePrivileges()
+        /// <param name="userId"></param>
+        /// <returns></returns>
+        public async Task<LogiAPIResponseDTO<bool>> AssignReportRolePrivileges(decimal userId)
         {
-            return await _logiReportService.AssignReportRolePrivileges();
+            var isReportRoleSyncNeeded = _logiReportService.IsReportToRolePrivilegeAllocationSyncedToLogi();
+            var response = new LogiAPIResponseDTO<bool>() { IsSuccess = true, Result = true };
+            if (isReportRoleSyncNeeded)
+                response = await _logiReportService.AssignReportRolePrivileges(userId);
+            return response;
+
         }
 
         /// <summary>
@@ -157,14 +163,14 @@ namespace EM.BusinessLogic.Services.Logi
         {
             var alreadyCreatedLogiGroups = allLogiGroups.Select(s => s.RoleId);
             // Currently it will handle Readonly, Read-Write. If in future we will add any Security Level we need to handle in below condition.
-            var logiGroupToCreateList = allActiveStandardRoles.Where(c => !alreadyCreatedLogiGroups.Contains(c.RoleId) || alreadyCreatedLogiGroups.Count(x=> x == c.RoleId) < 2);
+            var logiGroupToCreateList = allActiveStandardRoles.Where(c => !alreadyCreatedLogiGroups.Contains(c.RoleId) || alreadyCreatedLogiGroups.Count(x => x == c.RoleId) < 2);
             var allLogiGroupsFromDundas = await _logiGroupService.GetAllGroups(); // Get All logi groups
             foreach (var logiGroup in logiGroupToCreateList)
             {
                 //For each EM Role, we need to create two logi group (Read-Write, Readonly).
-                if(!allLogiGroups.Any(x => x.RoleId == logiGroup.RoleId) || allLogiGroups.Any(x => x.RoleId == logiGroup.RoleId && x.SecurityLevel != (int)LegacySecurityLevel.ReadWrite))
+                if (!allLogiGroups.Any(x => x.RoleId == logiGroup.RoleId) || allLogiGroups.Any(x => x.RoleId == logiGroup.RoleId && x.SecurityLevel != (int)LegacySecurityLevel.ReadWrite))
                     await CreateLogiGroupForReadWriteAccess(logiGroupToPersist, logiGroup, allLogiGroupsFromDundas);
-                if (!allLogiGroups.Any(x => x.RoleId == logiGroup.RoleId) || allLogiGroups.Any(x=> x.RoleId == logiGroup.RoleId && x.SecurityLevel != (int)LegacySecurityLevel.Read))
+                if (!allLogiGroups.Any(x => x.RoleId == logiGroup.RoleId) || allLogiGroups.Any(x => x.RoleId == logiGroup.RoleId && x.SecurityLevel != (int)LegacySecurityLevel.Read))
                     await CreateLogiGroupForReadOnlyAccess(logiGroupToPersist, logiGroup, allLogiGroupsFromDundas);
             }
             return logiGroupToPersist;

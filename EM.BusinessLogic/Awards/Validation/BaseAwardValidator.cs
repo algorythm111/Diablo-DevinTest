@@ -1,10 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using EM.BusinessLogic.Awards.Enums;
+﻿using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Interfaces.Validation;
-using EM.BusinessLogic.Plans;
-using EM.BusinessLogic.Plans.Enums;
 using FluentValidation;
 using NewRelic.Api.Agent;
 
@@ -21,13 +16,11 @@ namespace EM.BusinessLogic.Awards.Validation
             When(x => x.Id == 0, () =>
             {
                 RuleFor(x => x.GrantStatus).Must(x => x == GrantStatus.Pending).WithMessage("New grants must initialize to a pending status");
+                RuleFor(x => x.VestingTemplateId).NotEmpty().WithMessage("Vesting template is required");
             }).Otherwise(() =>
             {
                 RuleFor(x => x.AwardNumber).NotEmpty();
-                //RuleFor(x => x.VestingStopDate).NotEmpty();            
-                RuleFor(x => x.PlanProvisionOverride.TerminationOverrides).Must(ContainStandardTerminationTypeIds);
-                RuleFor(x => x.PlanProvisionOverride.TerminationOverrides).Must(ValidateTermTypeIds);
-                RuleFor(x => x.VestingTemplateId).NotEmpty().WithMessage("Vesting template is required");
+                //RuleFor(x => x.VestingStopDate).NotEmpty();
                 RuleFor(x => x).Must(IsUniqueGrantNumber).WithMessage("Grant Number already in use. Please enter a different grant number");
             });
 
@@ -42,6 +35,7 @@ namespace EM.BusinessLogic.Awards.Validation
             RuleFor(x => x).Must(ValidateTermDate).WithMessage("Grant date cannot be after termination date");
             RuleForEach(x => x.ForfeitureRateOverrides).SetValidator(new ForfeitureRateOverrideValidator());
             RuleForEach(x => x.ExpenseOverrides).SetValidator(new ExpenseOverrideValidator());
+            RuleFor(x => x.PlanProvisionOverride).SetValidator(new PlanProvisionOverrideValidator());
         }
 
         [Trace]
@@ -63,20 +57,6 @@ namespace EM.BusinessLogic.Awards.Validation
         {
             _repo.LoadEquityHolder(option.EquityHolder.Id, option.CompanyId, option.GrantDate);
             return _repo.ValidateHireDate(option.GrantDate);
-        }
-
-        [Trace]
-        private bool ContainStandardTerminationTypeIds(IEnumerable<TerminationConfiguration> termConfigs)
-        {
-            return !Enum.GetValues(typeof(TerminationType)).Cast<int>()
-                .Except(termConfigs.Select(x => x.TerminationTypeId)).Any();
-        }
-
-        [Trace]
-        private bool ValidateTermTypeIds(BaseAward option, List<TerminationConfiguration> termConfigs)
-        {
-            var ids = termConfigs.Select(x => x.TerminationTypeId).ToArray();
-            return _repo.ValidateTermTypeIds(option.CompanyId, ids);
         }
 
         [Trace]

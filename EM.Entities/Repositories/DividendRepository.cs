@@ -6,6 +6,7 @@ using EM.BusinessLogic.Helpers;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Plans.Enums;
+using EM.Entities.Equityholders;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
 using EM.Entities.Plans;
@@ -30,12 +31,16 @@ namespace EM.Entities.Repositories
 
         private IAwardRepository _awardRepository;
         private readonly IFeatureRepository _featureRepository;
+        private readonly IFieldLevelRestrictionFilterRepository _fieldLevelRestrictionFilterRepository;
+        private Expression<Func<EMS_EQUITYHOLDER, bool>> restrictionPredicate;
 
-        public DividendRepository(IOracleContext databaseContext, IAwardRepository awardRepository, IFeatureRepository featureRepository)
+        public DividendRepository(IOracleContext databaseContext, IAwardRepository awardRepository, IFeatureRepository featureRepository,
+            IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository)
             : base(databaseContext)
         {
             _awardRepository = awardRepository;
             _featureRepository = featureRepository;
+            _fieldLevelRestrictionFilterRepository = fieldLevelRestrictionFilterRepository;
         }
 
         [Transaction]
@@ -106,7 +111,14 @@ namespace EM.Entities.Repositories
         [Transaction]
         public int GetDividendTransactionsCount(int companyId)
         {
-            return context.EMS_DIVIDEND_TRANSACTS.Count(x => x.BS__EMS_SECURITIES.COMPANYID == companyId);
+            var predicate = PredicateBuilder.True<EMS_DIVIDEND_TRANSACT>();
+
+            if (restrictionPredicate != null)
+            {
+                predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_EQUITYHOLDER));
+            }
+
+            return context.EMS_DIVIDEND_TRANSACTS.AsExpandable().Where(predicate).Count(x => x.BS__EMS_SECURITIES.COMPANYID == companyId);
         }
 
         [Transaction]
@@ -2265,9 +2277,16 @@ namespace EM.Entities.Repositories
         [Trace]
         private List<DividendTransaction> GetDividendTransactions(int companyId, int pageSize, int page)
         {
+            var predicate = PredicateBuilder.True<EMS_DIVIDEND_TRANSACT>();
+
+            if (restrictionPredicate != null)
+            {
+                predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_EQUITYHOLDER));
+            }
+
             var transactions = new List<DividendTransaction>();
             var multicurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
-            var entities = context.EMS_DIVIDEND_TRANSACTS.Where(x => x.BS__EMS_SECURITIES.COMPANYID == companyId).Select(x => new
+            var entities = context.EMS_DIVIDEND_TRANSACTS.AsExpandable().Where(predicate).Where(x => x.BS__EMS_SECURITIES.COMPANYID == companyId).Select(x => new
             {
                 equityHolderId = x.EMS_EQUITYHOLDER.EQUITYHOLDERID,
                 equityHolderCode = x.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
@@ -2390,6 +2409,15 @@ namespace EM.Entities.Repositories
                 });
             transactions = entities.ToList();
             return transactions;
+        }
+
+        [Transaction]
+        public void SetRestrictionPredicate(int userId, int companyId)
+        {
+            if (restrictionPredicate == null)
+            {
+                restrictionPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
+            }
         }
 
         [Trace]

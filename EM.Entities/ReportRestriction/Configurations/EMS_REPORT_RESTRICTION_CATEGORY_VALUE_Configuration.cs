@@ -40,10 +40,6 @@ namespace EM.Entities.ReportRestriction.Configurations
                 .WithRequired()
                 .HasForeignKey(e => e.REPORTRESTRICTIONCATEGORYVALUEID)
                 .WillCascadeOnDelete(true);
-
-            //HasRequired(e => e.LOGI_EMS_REPORT_CATEGORY)
-            //    .WithMany(e => e.EMS_REPORT_RESTRICTION_CATEGORY_VALUE)
-            //    .HasForeignKey(e => e.CATEGORYID);
         }
     }
 }

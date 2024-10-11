@@ -28,11 +28,6 @@ namespace EM.Entities.ReportRestriction.Configurations
             Property(e => e.LASTMODUSERID)
                 .HasColumnName(LastModUserId);
 
-            //HasRequired(e => e.EMS_REPORT_RESTRICTION_CATEGORY_VALUE)
-            //    .WithMany(e => e.EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE)
-            //    .HasForeignKey(e => e.REPORTRESTRICTIONCATEGORYVALUEID)
-            //    .WillCascadeOnDelete();
-
             HasMany(e => e.EMS_REPORT_RESTRICTION_REPORT_VALUE)
                 .WithRequired()
                 .HasForeignKey(e => e.SUBCATEGORYVALUEID)
