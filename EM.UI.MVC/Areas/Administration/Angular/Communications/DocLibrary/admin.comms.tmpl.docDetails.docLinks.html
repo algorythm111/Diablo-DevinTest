@@ -103,7 +103,7 @@
                 <!--<div ng-repeat="link in ctrl.docLibSvc.document.links | filter:filterSecurities:true">-->
                 <div ng-repeat="link in ctrl.docLibSvc.document.links | filter:{'type':'securityissuecertificate'}">
                     <p class="block bg-primary">{{link.name}}<i class="glyphicon glyphicon-remove pull-right" ng-click="ctrl.deleteLink(link.type, link.id)">&nbsp;</i>
-                    </p>
+                    </p> 
                 </div>
             </div>
         </div>
