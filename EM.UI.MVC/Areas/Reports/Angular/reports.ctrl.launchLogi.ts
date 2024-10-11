@@ -7,18 +7,20 @@
         let ctrl = this;
         ctrl.reportService = reportSvc;
         const LogiLogonSession = "LogiLogonSession";
+        ctrl.allowCatSubcatUpdate = false;
 
         let pathArray = window.location.pathname.split("/");
         ctrl.logiReportId = pathArray.pop();
         ctrl.reportName = ctrl.reportService.isNullOrEmptyOrUndefined(ctrl.reportName) ? ctrl.logiReportId : ctrl.reportName;
         const errorOccured = "Error occured. Please try again.";
-
+        ctrl.updateCatSubcat = updateCatSubcat;
         //Loading of Logi IFrame.
         reportSvc.isInitialized.initialized = false;
         let promise = reportSvc.getInfoForLogiReport(ctrl.logiReportId);
         promise.then(function (response) {
             reportSvc.isInitialized.initialized = true;
             ctrl.reportName = ctrl.reportService.isNullOrEmptyOrUndefined(response.name) ? ctrl.logiReportId : response.name;
+            ctrl.allowCatSubcatUpdate = !response.isSystemGenerated;
             if (!ctrl.reportService.isNullOrEmptyOrUndefined(ctrl.logiReportId) && !ctrl.reportService.isNullOrEmptyOrUndefined(response.logiBaseUrl) &&
                 !ctrl.reportService.isNullOrEmptyOrUndefined($sessionStorage[LogiLogonSession].toString())) {
                 ctrl.listenLogiReport(ctrl.logiReportId, response.logiBaseUrl);
@@ -30,6 +32,23 @@
             if (angular.isDefined(error.data)) {
                 uiAlertsService.danger(error);
             }
+        });
+
+        // Loading subcategories for category My Reports 
+        reportSvc.getLogiReportCatSubCat(13).then(function (response) {
+
+            let categories: KeyValuePair<number, string>[] = response.data.map(item => ({
+                key: item.categoryId,
+                value: item.categoryName
+            }));
+
+            ctrl.categoryDataSource = categories;
+            ctrl.selectedCategory = categories[0];
+            ctrl.subCategoryDataSource = response.data[0].reportSubcategories;
+            ctrl.selectedSubCategory = null;
+        }).catch(function (error) {
+            // Handle errors if needed
+            console.error('Error in controller:', error);
         });
 
         document.addEventListener("DOMContentLoaded", function (event) { });
@@ -47,5 +66,38 @@
             let dundasApp = dundas.embed.create(document.getElementById('GenerateBIReport'), embedOptions);
             dundasApp.load();
         };
+
+        function updateCatSubcat() {
+            var logireport = <LogiReport>{
+                reportId: null,
+                reportCode: null,
+                logiReportId: ctrl.logiReportId,
+                category: ctrl.selectedCategory.value,
+                categoryId: ctrl.selectedCategory.key,
+                subCategory: ctrl.selectedSubCategory.name,
+                subCategoryId: ctrl.selectedSubCategory.id,
+                name: ctrl.reportName,
+                description: null,
+                storedProcedureName: null,
+                tempTable: null,
+                companySpecific: null,
+                companyId: 0,
+                isFavorite: null,
+                isDeleted: null,
+                isSystemGenerated: false,
+                isAdhocReport: false,
+                isCustomizable: true,
+
+                role: null,
+                userId: null,
+            }
+            reportSvc.updateCustomReportCatSubcat(logireport).then(function (response) {
+                uiAlertsService.success("Category, subcategory updated successfully.");
+            }).catch(function (error) {
+                if (angular.isDefined(error.data)) {
+                    uiAlertsService.danger(error);
+                }
+            });
+        }
     }
 })();

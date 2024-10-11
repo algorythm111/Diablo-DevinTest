@@ -9,19 +9,32 @@ namespace EM.DTO.Equityholders
     public class EquityHolderDTO
     {
         public int Id { get; set; }
+
+        [MaskAttribute(PropertyName = MaskableProperty.FirstName)]
         public string FirstName { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.MiddleName)]
         public string MiddleName { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.LastName)]
         public string LastName { get; set; }
         public string DisplayName { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.ParticipantId)]
         public string EquityHolderCode { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.OwnerName)]
         public string OwnerName { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.NickName)]
         public string NickName { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.TaxID)]
         public string TaxID { get; set; }
         public string EmailAddress { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.ReferenceField)]
         public string ReferenceField { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.BirthDate)]
         public DateTime? DateOfBirth { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.RetirementEligibilityDate)]
         public DateTime? RetirementEligibilityDate { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.TransferAgentAccountNumber)]
         public string TransferAgentAccountNumber { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.Comments)]
         public string Comments { get; set; }
         public int UserId { get; set; }
         public int CompanyId { get; set; }
@@ -52,6 +65,7 @@ namespace EM.DTO.Equityholders
         public string PayrollSiteId { get; set; }
         public string PayrollLocation { get; set; }
         public string AccActivationSetting { get; set; }
+
         public string CompensationSourceCurrency { get; set; }
         public DateTime? TaxationREDate { get; set; }
 

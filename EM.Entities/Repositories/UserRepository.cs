@@ -377,7 +377,7 @@ namespace EM.Entities.Repositories
                             x => x.mum.MASKID,
                             fv => fv.MASKID,
                             (x, fv) => new { x.mum, x.me, fv })
-                        .Join(context.EMS_EQUITYHOLDER_MASK_FIELD,
+                        .Join(context.EMS_EQUITYHOLDER_MASK_FIELD.Where(x => x.GROUPID == 11 || x.GROUPID == 12 || x.GROUPID == 13 || x.GROUPID == 14),
                             x => x.fv.FIELDID,
                             f => f.FIELDID,
                             (x, f) => "f_" + f.DISPLAYNAME)

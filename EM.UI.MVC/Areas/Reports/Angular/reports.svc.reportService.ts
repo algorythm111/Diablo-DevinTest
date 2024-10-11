@@ -1039,8 +1039,8 @@
             return getLogiDataDiscoveryTokenPromise;
         };
 
-        me.getLogiReportCatSubCat = function () {
-            const getLogiReportCatSubCatPromise = me.gateway.getLogiReportCatSubCat();
+        me.getLogiReportCatSubCat = function (categoryId: number) {
+            const getLogiReportCatSubCatPromise = me.gateway.getLogiReportCatSubCat(categoryId);
             getLogiReportCatSubCatPromise.then(function (response) {
                 //console.log(response);
             });
@@ -1069,6 +1069,13 @@
             createOrUpdateLogiReportPromise.then(function (response) {
             });
             return createOrUpdateLogiReportPromise;
+        }; 
+
+        me.updateCustomReportCatSubcat = function (logiReport: LogiReport) {
+            const updateCustomReportCatSubcatPromise = me.gateway.updateCustomReportCatSubcat(logiReport);
+            updateCustomReportCatSubcatPromise.then(function (response) {
+            });
+            return updateCustomReportCatSubcatPromise;
         };
 
         me.deleteLogiReport = function (logiReportId) {

@@ -23,6 +23,7 @@ namespace EM.DTO.Awards
         public decimal DEUCycleSharesCancelled { get; set; }
         public decimal DEUCycleIncrementalShares { get; set; }
         public decimal DEUBankedSharesForCycle { get; set; }
+        public decimal PerformanceScheduleId { get; set; }
         public List<PerformanceMetricSegmentDTO> PerformanceMetricSegments { get; set; }
         public string Unit { get; set; }
         public int Time { get; set; }

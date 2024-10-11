@@ -35,6 +35,8 @@ using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Description;
 using EM.Services.Security;
+using System.Linq.Expressions;
+using EM.BusinessLogic.FieldLevelRestriction.Processors;
 
 namespace EM.Services.Controllers
 {
@@ -55,6 +57,7 @@ namespace EM.Services.Controllers
         private readonly ILogger<EquityHolderController> _logger;
         private readonly ILongSharesRepository _lsRepo;
         private readonly IEquityHolderAttributeMappingRepository _equityHolderAttributeMappingRepo;
+        private readonly MaskingHelper _maskingHelper;
 
         /// <summary>
         /// Default ctor with DI 
@@ -73,7 +76,7 @@ namespace EM.Services.Controllers
         public EquityHolderController(IEquityHolderRepository equityHolderRepository, IAwardRepository awardRepository, ITaxRepository taxRespository,
             IEquityHolderValidationRepository eqhValidationRepository, IPartnerIntegrationRepository partnerIntegrationRepository, IUserRepository userRepository,
             IEquityHolderGroupRepository equityHolderGroupRepository, IFeatureRepository featureRepository, ILogger<EquityHolderController> logger,
-            ILongSharesRepository lsRepo, IEquityHolderAttributeMappingRepository equityHolderAttributeMappingRepo)
+            ILongSharesRepository lsRepo, IEquityHolderAttributeMappingRepository equityHolderAttributeMappingRepo, MaskingHelper maskingHelper)
         {
             _equityHolderRepository = equityHolderRepository;
             _awardRepository = awardRepository;
@@ -86,6 +89,7 @@ namespace EM.Services.Controllers
             _logger = logger;
             _lsRepo = lsRepo;
             _equityHolderAttributeMappingRepo = equityHolderAttributeMappingRepo;
+            _maskingHelper = maskingHelper;
         }
 
 
@@ -232,6 +236,12 @@ namespace EM.Services.Controllers
             var participantAttributes = _equityHolderAttributeMappingRepo.GetAllEquityHolderAttributesLabels(SessionVars.CompanyID, id);
             var participantAttributesDto = Mapper.Map<IList<EquityHolderAttributeMappingDto>>(participantAttributes);
             dto.EquityHolderAttributes = participantAttributesDto;
+
+            // Performing Masking
+            _maskingHelper.Mask<EquityHolderDTO>(dto, SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+            _maskingHelper.Mask<EquityHolderInfoDTO>(dto.EquityHolderInfo, SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+            _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(dto.EquityHolderCompanyInfo, SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+
             var response = Request.CreateResponse(dto);
             return response;
         }

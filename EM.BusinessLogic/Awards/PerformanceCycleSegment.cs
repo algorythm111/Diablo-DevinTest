@@ -27,6 +27,7 @@ namespace EM.BusinessLogic.Awards
         public decimal DEUCycleSharesCancelled { get; set; }
         public decimal DEUCycleIncrementalShares { get; set; }
         public decimal DEUBankedSharesForCycle { get; set; }
+        public decimal PerformanceScheduleId { get; set; }
         public string Unit { get; set; }
         public decimal Time { get; set; }
         public DateTime? AccountingEffectiveDate { get; set; }

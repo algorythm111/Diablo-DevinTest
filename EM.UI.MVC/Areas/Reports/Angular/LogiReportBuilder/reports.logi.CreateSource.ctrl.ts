@@ -10,7 +10,10 @@
         ctrl.reportService = reportSvc;
         let addEntityobserver = null;
         let selectConnectionobserver = null;
+        let selectFolderobserver = null;
+        let entityDropdownobserver = null;
         let initialLoad = true;
+        let callFromAddEntity = false;
 
         reportSvc.isInitialized.initialized = false;
         url = $localStorage["LogiDiscoveryURL"];
@@ -107,7 +110,7 @@
                 selectConnectionobserver = observeDOMChanges(onConnectionDOMChange);
                 connectionDropdown.removeAttribute('disabled'); 
                 connectionDropdown.click();
-                
+
             }
         }
 
@@ -116,8 +119,41 @@
             if (managedConnection) {
                 managedConnection.click();
                 var connectionDropdown = document.querySelector('[data-testid="connection-select"]') as HTMLElement;
-                connectionDropdown.setAttribute('disabled', 'true'); 
+                connectionDropdown.setAttribute('disabled', 'true');
+                var selectFolder = document.querySelector('.zdView-Input .zd-input') as HTMLElement;
+                if (selectFolder) {
+                    selectFolder.addEventListener("click", (e) => {
+                        selectFolderobserver = observeDOMChanges(onSelectFolderDOMChange);
+                    });
+                    callFromAddEntity = true;
+                    setTimeout(() => { selectFolder.click(); }, 800);
+                    
+                }
             }
+        }
+
+        function loadSelectFolderPopup() {
+            var folderList = document.querySelectorAll('.bp3-tree-root li');
+            folderList.forEach(item => {
+                if (item.textContent.includes('Data Connectors')) {
+                    item.remove();
+                }
+            });
+
+            if (callFromAddEntity) {
+                const dataCubeFolder = folderList[0] as HTMLElement;
+                const caret = dataCubeFolder.querySelector('.bp3-tree-node-caret') as HTMLElement;
+                caret.click();
+                const labels = document.querySelectorAll('.bp3-tree-node-label');
+
+                // Find the one that contains the text "Custom Data Sources"
+                const customDataSourceElement = Array.from(labels).find(label => label.textContent.trim() === 'Custom Data Sources') as HTMLElement;
+                customDataSourceElement.click();
+                const apply = document.querySelector('[data-testid="folder-select-select-button"]') as HTMLElement;
+                apply.click();
+                callFromAddEntity = false;
+            }
+            
         }
 
         // Function to observe DOM changes
@@ -158,5 +194,22 @@
                 }
             }
         }
+
+        // Callback function to handle select folder click DOM changes
+        function onSelectFolderDOMChange(mutations) {
+            for (let mutation of mutations) {
+                if (mutation.addedNodes.length) {
+                    // Check if the options list or the popup is present
+                    var optionsList = document.querySelector('.bp3-tree-root');
+                    if (optionsList) {
+                        // Stop observing after options are found
+                        selectFolderobserver.disconnect();
+                        loadSelectFolderPopup();
+                        return;
+                    }
+                }
+            }
+        }
+
     }
 })();
