@@ -23,6 +23,11 @@
     .margin-bottom-15 {
         margin-bottom: 15px
     }
+
+    .logi-btn {
+        height: 38px;
+        width: 90px;
+    }
 </style>
 <script data-name="composer-embed-manager" src="@ViewBag.LogiVddEmbedScript"></script>
 <div id="reports">
@@ -33,7 +38,30 @@
                 <i class="fa fa-angle-right disabled-gray"></i>
                 <span>{{ctrl.reportName}}</span>
             </h1>
-
+                <div class="col-sm-2">
+                    <div class="form form-group">
+                        <label class="control-label">CATEGORY</label>
+                        <multiselect class="multiselect" ng-model="ctrl.selectedCategory"
+                                     options="item as item.value for item in ctrl.categoryDataSource"
+                                     enable-filter="true" selected-header="options selected" multiple="false" complex-models="true" ng-disabled="true">
+                        </multiselect>
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="form form-group">
+                        <label class="control-label">SUB CATEGORY</label>
+                        <multiselect class="multiselect" ng-model="ctrl.selectedSubCategory"
+                                     options="item as item.name for item in ctrl.subCategoryDataSource"
+                                     enable-filter="true" selected-header="options selected" multiple="false" complex-models="true">
+                        </multiselect>
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="form ">
+                        <label>&nbsp;</label><br />
+                        <button class="btn btn-primary logi-btn" ng-click="ctrl.updateCatSubcat()">Update</button>
+                    </div>
+                </div>
             <div id="CustomBIReport" class="height-customizeReport margin-top-15 col-sm-11">
             </div>
         </div>

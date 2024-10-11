@@ -62,6 +62,7 @@ namespace EM.Entities.Repositories
         private const string ERROR_CREATEORUPDATECUSTOMREPORT = "Error adding {0} report to EM with Logi Report Id: {1}.";
         private const string ERROR_CREATEORUPDATECUSTOMREPORT_INVALIDDATA = "Unable to add the report to the EM system due to invalid data.";
         private const string ERROR_SYNC_TO_LOGI = "Unable to update sync flag on report.";
+        private const string ERROR_UPDATECUSTOMREPORTCATEGORYSUBCATEGORY_INVALIDDATA = "Unable to update the report category, subcategory due to invalid data.";
         private const string YES = "Y";
         private const string NO = "N";
 
@@ -115,9 +116,10 @@ namespace EM.Entities.Repositories
         /// <summary>
         /// Gets the List of Catagory and subcatagories
         /// </summary>
+        /// <param name="categoryId"></param>
         /// <returns></returns>
         [Transaction]
-        public List<ReportCategory> GetLogiReportCatSubCat()
+        public List<ReportCategory> GetLogiReportCatSubCat(int? categoryId)
         {
             var categories = new List<ReportCategory>();
             categories = context.LOGI_EMS_REPORT_CATEGORY
@@ -135,6 +137,7 @@ namespace EM.Entities.Repositories
                     .ToList()
                 })
                 .ToList();
+            if (categoryId != null) { return categories.Where(cat => cat.CategoryId == categoryId).ToList(); }
             return categories;
         }
 
@@ -338,6 +341,53 @@ namespace EM.Entities.Repositories
             else
             {
                 result.Errors.Add("Unable to delete the report as provided logiReportId is null");
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// Updates Custom report Category and Subcategory in EM
+        /// </summary>
+        /// <param name="logiReport"></param>
+        /// <returns></returns>
+        [Transaction]
+        public ISaveResult UpdateCustomReportCatSubcat(LogiReport logiReport)
+        {
+            var result = new SaveResult();
+            if (logiReport != null && logiReport.LogiReportId != null && logiReport.Name != null)
+            {
+                try
+                {
+                    //Fetch report from LOGI_EMS_REPORT table
+                    var existingReport = context.LOGI_EMS_REPORT.SingleOrDefault(x => x.LOGIREPORTID == logiReport.LogiReportId);
+
+                    if (existingReport != null)
+                    {
+                        foreach (var report in existingReport.LOGI_EMS_REPORT_CAT_SUBCAT_MAP)
+                        {
+                            report.CATEGORYID = logiReport.CategoryId.Value;
+                            report.SUBCATEGORYID = logiReport.SubCategoryId.Value;
+                            report.LASTMODDATETIME = DateTime.Now;
+                            report.LASTMODUSERID = logiReport.UserId;
+                        }
+
+                        result.RecordsChanged = context.SaveChanges();
+                    }
+                    else
+                    {
+                        result.Errors.Add(ERROR_UPDATECUSTOMREPORTCATEGORYSUBCATEGORY_INVALIDDATA);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    string message = String.Format(ERROR_CREATEORUPDATECUSTOMREPORT, logiReport.Name, logiReport.LogiReportId);
+                    Log.Error(ex, message);
+                    result.Errors.Add(message);
+                }
+            }
+            else
+            {
+                result.Errors.Add(ERROR_CREATEORUPDATECUSTOMREPORT_INVALIDDATA);
             }
             return result;
         }
