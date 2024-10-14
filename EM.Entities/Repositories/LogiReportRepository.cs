@@ -397,6 +397,7 @@ namespace EM.Entities.Repositories
             var userReportRestrictions = GetUserReportRestrictions(companyId, roleId, userId);
             if (userReportRestrictions != null)
                 predicate = predicate.And(report => userReportRestrictions.Invoke(report));
+            predicate = predicate.And(x => x.LOGIREPORTID.Equals(logiReportId, StringComparison.OrdinalIgnoreCase));
             var entity = context.LOGI_EMS_REPORT.AsExpandable().Where(predicate).Select(x => new
             {
                 ReportId = x.REPORTID,
