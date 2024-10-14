@@ -1,10 +1,6 @@
 ﻿using EM.BusinessLogic.Interfaces.Results;
-using EM.BusinessLogic.EquityHolderAttribute;
 using EM.BusinessLogic.ReportRestriction;
-using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
@@ -12,7 +8,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
     /// <summary>
     /// Expose the contract for working with report restriction business operation.
     /// </summary>
-    
+
     public interface IReportRestrictionRepository
     {
         /// <summary>
@@ -49,6 +45,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// Returns the categories and subcategories of the selected report restrictions.
         /// </summary>
         /// <param name="restrictionId"></param>
+        /// <param name="companyId"></param>
         /// <returns></returns>
         Task<IList<ReportRestrictionCategory>> GetReportRestrictionCategoriesAsync(decimal restrictionId, int companyId);
 

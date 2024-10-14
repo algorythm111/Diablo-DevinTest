@@ -1,27 +1,24 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Serilog;
-using NewRelic.Api.Agent;
+﻿using EM.BusinessLogic.FieldLevelRestriction;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.FieldLevelRestriction.Enums;
 using EM.Entities.FieldLevelRestriction;
-using EM.BusinessLogic.Interfaces.Persistence;
-using EM.DTO.FieldLevelRestriction;
-using EM.BusinessLogic.Interfaces.Results;
-using EM.Entities.Results;
-using EM.Entities.Companies;
-using System.Data.Entity;
-using EM.BusinessLogic.Users;
-using EM.BusinessLogic.FieldLevelRestriction;
-using Microsoft.AspNet.Identity.EntityFramework;
 using EM.Entities.Functions;
+using EM.Entities.ReportRestriction;
+using EM.Entities.Results;
+using NewRelic.Api.Agent;
+using Serilog;
+using System;
+using System.Collections.Generic;
+using System.Data.Entity;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
     public class RestrictionRepository : SessionInfoRepository, IRestrictionRepository
     {
-        const string errorMessage = "Error while saving the restrictions.";
+        private const string errorMessage = "Error while saving the restrictions.";
         public RestrictionRepository(IOracleContext databaseContext) : base(databaseContext) { }
 
         [Transaction]

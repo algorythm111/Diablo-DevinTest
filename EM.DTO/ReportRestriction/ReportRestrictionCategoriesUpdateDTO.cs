@@ -19,7 +19,7 @@ namespace EM.DTO.ReportRestriction
         public decimal CategoryId { get; set; }
         public decimal SubCategoryId { get; set; }
 
-        public string ReportCode { get; set; }
+        public decimal ReportId { get; set; }
         public bool IsReportSelected { get; set; }
     }
 }
