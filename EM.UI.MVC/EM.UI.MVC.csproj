@@ -468,6 +468,7 @@
       <DependentUpon>styles.scss</DependentUpon>
     </Content>
     <Content Include="Areas\SessionProfile\Content\styles.css" />
+    <None Include="Areas\Settings\Content\_customimport.scss" />
     <None Include="Areas\Settings\Content\_demographic.scss" />
     <Content Include="Areas\Reports\Views\Reports\LaunchCustomReport.cshtml" />
     <Content Include="Areas\Settings\Content\grantAttribute.scss" />

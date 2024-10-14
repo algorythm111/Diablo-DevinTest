@@ -1,5 +1,5 @@
 ﻿<div ui-view="main">
-    <div class="card col-xs-12 col-sm-6 col-lg-3" style="min-width: 375px;" ng-form>
+    <div class="card col-xs-12 col-sm-6 col-lg-3 custom-import" ng-form>
         <form class="form" ng-submit="ctrl.continue()">
             <div class="card-body">
                 <div class="row form-inline form-group">
@@ -20,7 +20,7 @@
                         <h6 class="form-label" for="fileType">File Type</h6>
                     </div>
                     <div class="col-sm-8">
-                        <select class="form-control input-sm" style="width: 100%; font-size:12px" name="fileType" id="fileType"
+                        <select class="form-control input-sm selected-fily-type" name="fileType" id="fileType"
                                 ng-model="ctrl.selectedFileType"
                                 ng-options="item.fileName for item in ctrl.fileTypes">
                         </select>
@@ -60,7 +60,7 @@
                     </div>
                 </div>
                 <div class="row-spacer"></div>
-                <div class="comms-file-upload" style="overflow: hidden;white-space: nowrap;text-overflow: ellipsis;">
+                <div class="comms-file-upload">
                     <label class="control-label btn btn-secondary btn-file">
                         Choose File
                         <input class="hide" type="file" accept=".xls,.xlsx,.csv,.psv,.txt" id="file-upload" />

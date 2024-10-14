@@ -109,7 +109,7 @@ namespace EM.UI.MVC
 
             // xlsx lib is big! Keeping it in its own bundle and render on the required pages only.
             bundles.Add(new Bundle("~/bundles/xlsx")
-                .Include("~/Scripts/xlsx.full.min.js")
+                .Include("~/Content/node_modules/@e965/xlsx/dist/xlsx.full.min.js")
             );
 
              bundles.Add(new ScriptBundle("~/bundles/appCommon")
