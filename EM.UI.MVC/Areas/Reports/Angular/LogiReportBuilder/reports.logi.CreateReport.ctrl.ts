@@ -9,11 +9,10 @@
         let ctrl = this;
         var url = null;
         var reportRendered = false;
-        var dataSource = [];
         let addVisualobserver = null;
+        let visualTypeobserver = null;
         let initialLoad = true;
         
-        ctrl.DropdownSelected = DropdownSelected;
         ctrl.reportService = reportSvc;
 
         reportSvc.isInitialized.initialized = false
@@ -58,33 +57,22 @@
             });
         });
 
-        // Data load
-        reportSvc.getLogiReportCatSubCat().then(function (response) {
+        // Loading subcategories for category My Reports 
+        reportSvc.getLogiReportCatSubCat(13).then(function (response) {
 
             let categories : KeyValuePair<number, string>[] = response.data.map(item => ({
                 key: item.categoryId,
                 value: item.categoryName
             }));
 
-            dataSource = response.data;
-
             ctrl.categoryDataSource = categories;
-            ctrl.selectedCategory = null;
+            ctrl.selectedCategory = categories[0];
+            ctrl.subCategoryDataSource = response.data[0].reportSubcategories;
+            ctrl.selectedSubCategory = null;
         }).catch(function (error) {
             // Handle errors if needed
             console.error('Error in controller:', error);
         });
-
-        function DropdownSelected(dropdown) {
-            if (dropdown == 'category') {
-                dataSource.forEach(item => {
-                    if (item.categoryId == ctrl.selectedCategory.key) {
-                        ctrl.subCategoryDataSource = item.reportSubcategories;
-                        ctrl.selectedSubCategory = null;
-                    }
-                });
-            }
-        }
 
         function reportReady() {
             if (initialLoad) {
@@ -139,10 +127,40 @@
             }
         }
 
+        // Callback function to handle Add Button DOM changes
+        function onVisualTypesDOMChange(mutations) {
+            for (let mutation of mutations) {
+                if (mutation.addedNodes.length) {
+                    const dialog = document.querySelector('.bp3-dialog');
+                    // Check if the options list or the popup is present
+                    var header = dialog.querySelector('h4');
+                    var visualTypesList = document.querySelectorAll('.bp3-menu li');
+                    if (header && header.textContent.includes('Select Visual Type') && visualTypesList.length > 0) {
+                        // Stop observing after options are found
+                        visualTypeobserver.disconnect();
+                        editVisualTypes();
+                        return;
+                    }
+                }
+            }
+        }
+
         function createDashboardFromExistingVisual() {
             var addExistingVisual = document.querySelector('[data-testid="add-visualization-menu-item"]') as HTMLElement;
             addExistingVisual.click();
+            visualTypeobserver = observeDOMChanges(onVisualTypesDOMChange);
         }
+
+        function editVisualTypes() {
+            var visualTypesList = document.querySelectorAll('.bp3-menu li');
+
+            visualTypesList.forEach(item => {
+                if (item.textContent != 'Table') {
+                    item.remove();
+                }
+            });
+        }
+
         function saveReport(report) {
             var logireport = <LogiReport>{
                 reportId: null,

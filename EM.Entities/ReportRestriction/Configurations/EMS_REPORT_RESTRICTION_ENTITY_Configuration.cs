@@ -1,10 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations.Schema;
+﻿using System.ComponentModel.DataAnnotations.Schema;
 using System.Data.Entity.ModelConfiguration;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EM.Entities.ReportRestriction.Configurations
 {
@@ -12,7 +7,7 @@ namespace EM.Entities.ReportRestriction.Configurations
     /// Allows configuration to be performed on the <see cref="EMS_REPORT_RESTRICTION_ENTITY"/> type.    
     /// </summary>
     /// <inheritdoc cref="EntityTypeConfiguration{TEntityType}" />
-    public class EmsReportRestrictionEntityConfiguration : EntityTypeConfiguration<EMS_REPORT_RESTRICTION_ENTITY>
+    public class EMS_REPORT_RESTRICTION_ENTITY_Configuration : EntityTypeConfiguration<EMS_REPORT_RESTRICTION_ENTITY>
     {
         private const string DefaultTableName = "EMS_REPORT_RESTRICTION_ENTITY";
         private const string RestrictionId = "RESTRICTIONID";
@@ -21,7 +16,7 @@ namespace EM.Entities.ReportRestriction.Configurations
         private const string IsDeleted = "ISDELETED";
         private const string LastModUserId = "LASTMODUSERID";
 
-        public EmsReportRestrictionEntityConfiguration(string tableName = DefaultTableName)
+        public EMS_REPORT_RESTRICTION_ENTITY_Configuration(string tableName = DefaultTableName)
         {
             // Table and key mappings
             ToTable(tableName)
@@ -49,6 +44,16 @@ namespace EM.Entities.ReportRestriction.Configurations
 
             Property(e => e.LASTMODUSERID)
                 .HasColumnName(LastModUserId);
+
+            HasMany(e => e.EMS_REPORT_RESTRICTION_USER_MAPPING)
+                .WithRequired()
+                .HasForeignKey(k => k.RESTRICTIONID)
+                .WillCascadeOnDelete(true);
+
+            HasMany(e => e.EMS_REPORT_RESTRICTION_CATEGORY_VALUE)
+                .WithRequired()
+                .HasForeignKey(e => e.RESTRICTIONID)
+                .WillCascadeOnDelete(true);
         }
     }
 }

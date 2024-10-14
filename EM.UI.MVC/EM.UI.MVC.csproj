@@ -437,6 +437,7 @@
     <Content Include="Areas\Administration\Angular\Status\admin.status.modalImportExportOption.html" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.tmpl.batchstatus.html" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.modal.nextgenexpbrokererrordetail.html" />
+    <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.PerformanceCycles.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\mergeFieldHelp.modal.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\runOptions.modal.tmpl.html" />
     <TypeScriptCompile Include="Areas\Reports\Angular\reports.ctrl.launchCustomReport.ts" />
@@ -499,6 +500,7 @@
       <DependentUpon>primary.css</DependentUpon>
     </Content>
     <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.nextgenexpbrokerinterface.errormodal.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.performanceCycles.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\mergeFieldHelp.modal.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\runOptions.modal.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.batchstatus.ts" />

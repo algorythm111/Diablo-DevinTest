@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data.Entity.ModelConfiguration;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.Data.Entity.ModelConfiguration;
 
 namespace EM.Entities.ReportRestriction.Configurations
 {
@@ -11,7 +6,7 @@ namespace EM.Entities.ReportRestriction.Configurations
     /// Allows configuration to be performed on the <see cref="EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE"/> type.    
     /// </summary>
     /// <inheritdoc cref="EntityTypeConfiguration{TEntityType}" />
-    public class EmsReportRestrictionSubcategoryValueConfiguration : EntityTypeConfiguration<EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE>
+    public class EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE_Configuration : EntityTypeConfiguration<EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE>
     {
         private const string DefaultTableName = "EMS_REPORT_RESTRICTION_CATEGORY_VALUE";
         private const string Id = "ID";
@@ -19,7 +14,7 @@ namespace EM.Entities.ReportRestriction.Configurations
         private const string SubcategoryId = "SUBCATEGORYID";
         private const string LastModUserId = "LASTMODUSERID";
 
-        public EmsReportRestrictionSubcategoryValueConfiguration(string tableName = DefaultTableName)
+        public EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE_Configuration(string tableName = DefaultTableName)
         {
             Property(e => e.ID)
                 .HasColumnName(Id);
@@ -33,7 +28,10 @@ namespace EM.Entities.ReportRestriction.Configurations
             Property(e => e.LASTMODUSERID)
                 .HasColumnName(LastModUserId);
 
-
+            HasMany(e => e.EMS_REPORT_RESTRICTION_REPORT_VALUE)
+                .WithRequired()
+                .HasForeignKey(e => e.SUBCATEGORYVALUEID)
+                .WillCascadeOnDelete(true);
         }
     }
 }

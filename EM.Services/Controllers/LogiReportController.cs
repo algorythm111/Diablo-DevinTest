@@ -120,17 +120,18 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Gets a list of all available Logi reports
         /// </summary>
+        /// <param name="categoryId"></param>
         /// <returns></returns>
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
-        [HttpGet]
-        [Route("logiReportCategoySubCategory")]
+        [HttpPost]
+        [Route("logiReportCategoySubCategory/{categoryId:int?}")]
         [ResponseType(typeof(MetaData<List<ReportCategoryDTO>>))]
         [Transaction(Web = true)]
         [SkipURLCheck]
-        public HttpResponseMessage GetLogiReportCatSubCat()
+        public HttpResponseMessage GetLogiReportCatSubCat(int? categoryId = null)
         {
-            var categories = _logiReportRepository.GetLogiReportCatSubCat();
+            var categories = _logiReportRepository.GetLogiReportCatSubCat( categoryId);
             var dtos = Mapper.Map<List<ReportCategoryDTO>>(categories);
             var response = Request.CreateResponseMessage(dtos);
             return response;
@@ -152,6 +153,26 @@ namespace EM.Services.Controllers
             report.CompanyId = SessionVars.CompanyID;
             report.Role = (RoleEnum)SessionVars.RoleID;
             var result = _logiReportRepository.CreateorUpdateCustomReport(report);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
+        /// Updates Custom Report category and subcategory
+        /// </summary>
+        /// <param name="report"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("updateCustomReportCatSubcat")]
+        [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
+        [SkipURLCheck]
+        public HttpResponseMessage UpdateCustomReportCatSubcat(LogiReport report)
+        {
+            report.UserId = SessionVars.UserID;
+            report.CompanyId = SessionVars.CompanyID;
+            report.Role = (RoleEnum)SessionVars.RoleID;
+            var result = _logiReportRepository.UpdateCustomReportCatSubcat(report);
             if (result.Successful) return Request.CreateResponse(result);
             return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
         }

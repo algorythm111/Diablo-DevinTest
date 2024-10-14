@@ -44,7 +44,7 @@
 
                 <!-- Vesting Template -->
                 <div class="col-sm-4" ng-if="!ctrl.grantService.grant.awardType || ctrl.grantService.grant.awardType !== 'PNQ' &&
-                 (!ctrl.grantService.grant.performanceAwardType || ctrl.grantService.grant.performanceAwardType === 'Multiplier')">
+                 (!ctrl.grantService.grant.performanceAwardType || ctrl.grantService.grant.performanceAwardType === 'Multiplier') || ctrl.grantService.grant.isHybridModel">
                     <div class="form form-group">
                         <label class="control-label" for="vestingTemplate">VESTING TEMPLATE</label>
                         <select id="vestingTemplate" class="form-control input-sm" name="vestingTemplate" element-modifier="inputValModifier" required ng-change="ctrl.performanceCycleSelector()"
@@ -55,7 +55,7 @@
                 </div>
 
                 <!--VESTING Template-->
-                <div class="col-sm-4" ng-if="ctrl.grantService.grant.awardType === 'PNQ' || ctrl.grantService.grant.performanceAwardType === 'Banking'">
+                <div class="col-sm-4" ng-if="ctrl.grantService.grant.awardType === 'PNQ' || (ctrl.grantService.grant.performanceAwardType === 'Banking' && !ctrl.grantService.grant.isHybridModel)">
                     <div class="form form-group">
                         <label class="control-label" for="vestingTemplate">VESTING TEMPLATE</label>
                         <select name="vestingTemplate" ng-model="ctrl.grantService.grant.vestingTemplateId" class="form-control input-sm" required element-modifier="inputValModifier"
@@ -141,7 +141,7 @@
                     <div class="col-sm-4" ng-class="{ 'no-padding-left': ctrl.grantService.useMulticurrencyLayout }" >
                         <div class="form form-group">
                             <label class="control-label" for="sharesGranted">SHARES GRANTED</label>
-                            <input type="text" class="form-control input-sm text-right" id="sharesGranted" name="sharesGranted" ng-model="ctrl.grantService.grant.sharesGranted" element-modifier="inputValModifier" valuetype="shares" format-numbers required />
+                            <input type="text" class="form-control input-sm text-right" id="sharesGranted" name="sharesGranted" ng-model="ctrl.grantService.grant.sharesGranted" ng-change="ctrl.resetHybridPerfCycles()" element-modifier="inputValModifier" valuetype="shares" format-numbers required />
                         </div>
                     </div>
                 </div>
@@ -265,16 +265,6 @@
 
                 <div ng-if="ctrl.grantService.grant.awardType === 'PNQ' || ctrl.grantService.grant.awardType === 'PSS' || ctrl.grantService.grant.awardType === 'PSU' || ctrl.grantService.grant.awardType === 'CPSU' || (ctrl.grantService.grant.awardType === 'PIU' && ctrl.grantService.grant.piuVestingType === 'Performance Based')">
 
-                    <!-- Performance Treatment Types -->
-                    <div class="col-sm-4">
-                        <div class="form form-group">
-                            <label class="control-label" for="performanceTreatmentType">PERFORMANCE TREATMENT TYPE</label>
-                            <select id="performanceTreatmentType" class="form-control input-sm" name="performanceTreatmentType" element-modifier="inputValModifier" required
-                                    ng-model="ctrl.grantService.grant.performanceTreatmentType"
-                                    ng-options="item as item + ' based' for item in ctrl.grantService.awardOptions.performanceTreatmentTypes"></select>
-                        </div>
-                    </div>
-
                     <!-- Performance Award Types -->
                     <div class="col-sm-4" ng-if="ctrl.grantService.grant.awardType !== 'PNQ'">
                         <div class="form form-group">
@@ -282,6 +272,16 @@
                             <select id="performanceAwardType" class="form-control input-sm" name="performanceAwardType" element-modifier="inputValModifier" required
                                     ng-model="ctrl.grantService.grant.performanceAwardType" ng-change="ctrl.performanceCycleSelector()"
                                     ng-options="item as item for item in ctrl.grantService.awardOptions.performanceAwardTypes"></select>
+                        </div>
+                    </div>
+
+                    <!-- Performance Treatment Types -->
+                    <div class="col-sm-4" ng-if="!ctrl.grantService.grant.isHybridModel">
+                        <div class="form form-group">
+                            <label class="control-label" for="performanceTreatmentType">PERFORMANCE TREATMENT TYPE</label>
+                            <select id="performanceTreatmentType" class="form-control input-sm" name="performanceTreatmentType" element-modifier="inputValModifier" required
+                                    ng-model="ctrl.grantService.grant.performanceTreatmentType"
+                                    ng-options="item as item + ' based' for item in ctrl.grantService.awardOptions.performanceTreatmentTypes"></select>
                         </div>
                     </div>
 
@@ -298,7 +298,7 @@
                     </div>
 
                     <!-- Performance Cycle For Banking -->
-                    <div class="col-sm-4" ng-if="ctrl.grantService.grant.performanceAwardType === 'Banking' || !ctrl.grantService.grant.performanceAwardType">
+                    <div class="col-sm-4" ng-if="(ctrl.grantService.grant.performanceAwardType === 'Banking' || !ctrl.grantService.grant.performanceAwardType) && !ctrl.grantService.grant.isHybridModel">
                         <div class="form form-group">
                             <label class="control-label" for="performanceCycleForBanking">PERFORMANCE CYCLE</label>
                             <select id="performanceCycleForBanking" class="form-control input-sm" name="performanceCycleForBanking" element-modifier="inputValModifier" required

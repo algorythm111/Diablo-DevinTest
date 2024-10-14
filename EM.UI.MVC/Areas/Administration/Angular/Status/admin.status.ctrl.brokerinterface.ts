@@ -232,7 +232,7 @@
             if (!row.hasErrors) {
                 return;
             }
-            var fileTypes = ['Broker Transaction', 'Participant Information Data - OS', 'Grant Acceptance Info'];
+            var fileTypes = ['Broker Transaction', 'Participant Information Data - OS', 'Grant Acceptance Info', 'Disposition'];
             if (me.brokerProfile.connectorCompanyName == 'NextGen') {
                 if (fileTypes.includes(row.fileType)) {
                     var modalInstance = $uibModal.open({

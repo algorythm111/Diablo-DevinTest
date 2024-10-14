@@ -82,6 +82,7 @@ namespace EM.BusinessLogic.Awards
 
         public decimal NetSharesIssued => Math.Max(ActualSharesEarned - SharesWithheldForTaxes, 0);
         public string MetricName { get; set; }
+        public bool IsHybridModel { get; set; }
         public List<PerformanceCycleSegment> PerformanceCycleSegments { get; set; }
 
         public bool LockPerformanceSchedule => PerformanceCycleSegments.Any(a => a.PerformanceMetricSegments.Any(b => b.ProcessedDate.HasValue));
@@ -114,6 +115,18 @@ namespace EM.BusinessLogic.Awards
 
                     // load the default termination overrides from the plan for a new grant
                     LoadPlanTerminationSettings(planRepo);
+
+                    if (IsHybridModel)
+                    {
+                        var performanceCycleParameter = new PerformanceCycleParameter();
+                        performanceCycleParameter.PerformanceCycleSegments = PerformanceCycleSegments;
+                        performanceCycleParameter.CycleScheduleName = "Hybrid Cycle";
+                        performanceCycleParameter.PerformanceAwardType = this.PerformanceAwardType;
+                        performanceCycleParameter.UseGrantDateForCycleStartFlag = "Y";
+                        performanceCycleParameter.IsHybridModel = true;
+                        var resultPSP = repo.SavePerformanceCycleParameter(performanceCycleParameter, companyId, userId, true);
+                        PerformanceScheduleId = resultPSP.CreatedIds.FirstOrDefault();
+                    }
 
                     var saveResult = repo.CreateRestrictedAward(companyId, userId, this);
                     if (saveResult.Successful)
