@@ -105,7 +105,7 @@
                 userId: null,
             }
             reportSvc.updateCustomReportCatSubcat(logireport).then(function (response) {
-                uiAlertsService.success("Category, subcategory updated successfully.");
+                uiAlertsService.success("Updated successfully.");
                 currentCategoryId = logireport.categoryId;
                 currentSubcategoryId = logireport.subCategoryId;
             }).catch(function (error) {

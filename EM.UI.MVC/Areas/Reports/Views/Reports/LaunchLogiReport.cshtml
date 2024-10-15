@@ -25,7 +25,11 @@
     }
 
     .alert-margin-right {
-        margin-right: -50px;
+        margin-right: -48px;
+    }
+
+    .z-index-990{
+        z-index: 990;
     }
 </style>
 <script src="~/Scripts/Embed/dundas.embed.min.js" type="text/javascript"></script>
@@ -38,7 +42,7 @@
                 <span>{{ctrl.reportName}}</span>
             </h1>
             <div id="updateCatsubCat" ng-show="ctrl.allowCatSubcatUpdate" class="dropdown-margin-15 margin-top-15">
-                <div class="col-sm-2 ">
+                <div class="col-sm-2 z-index-990">
                     <div class="form form-group">
                         <label class="control-label">CATEGORY</label>
                         <multiselect class="multiselect" ng-model="ctrl.selectedCategory"
@@ -47,7 +51,7 @@
                         </multiselect>
                     </div>
                 </div>
-                <div class="col-sm-2">
+                <div class="col-sm-2 z-index-990">
                     <div class="form form-group">
                         <label class="control-label">SUB CATEGORY</label>
                         <multiselect class="multiselect" ng-model="ctrl.selectedSubCategory"
@@ -63,7 +67,7 @@
                     </div>
                 </div>
                 <div class="container-fluid alert-margin-right ">
-                    <div class="col-sm-3 col-sm-offset-3">
+                    <div class="col-sm-3 col-sm-offset-4">
                         <form-alert></form-alert>
                     </div>
                 </div>
