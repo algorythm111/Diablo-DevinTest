@@ -9,11 +9,9 @@ namespace EM.Entities.Functions
             public void Apply(EdmModel item, DbModel model)
             {
                 item.CreateAndAddFunction(nameof(OracleFunctions.F_EMS_GET_LAST_REFRESH_TIMESTAMP),
+                    null,
                     new[] { 
-                        FunctionParameter.Create("first", model.GetStorePrimitiveType(PrimitiveTypeKind.String), ParameterMode.In),
-                     },
-                    new[] { 
-                        FunctionParameter.Create("result", model.GetStorePrimitiveType(PrimitiveTypeKind.String), ParameterMode.ReturnValue)
+                        FunctionParameter.Create("result", model.GetStorePrimitiveType(PrimitiveTypeKind.DateTime), ParameterMode.ReturnValue)
                         });
             }
         }
