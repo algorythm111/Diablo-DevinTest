@@ -1,5 +1,5 @@
 ﻿using EM.BusinessLogic.CapControls.Enum;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.CapControls.Common
 {
@@ -147,7 +147,7 @@ namespace EM.BusinessLogic.CapControls.Common
         //        return s;
         //    }
 
-        [Transaction]
+        [Trace]
         public static string ToDisplayText(this DividendPaysInStockTypes stockType)
         {
             switch (stockType)
@@ -164,7 +164,7 @@ namespace EM.BusinessLogic.CapControls.Common
 
         }
 
-        [Transaction]
+        [Trace]
         public static string ToDisplayText(this DividendPaysInTypes paysType)
         {
             switch (paysType)
@@ -178,7 +178,7 @@ namespace EM.BusinessLogic.CapControls.Common
             }
         }
 
-        [Transaction]
+        [Trace]
         public static string ToDisplayText(this OptionGrantType grantType)
         {
             switch (grantType)
@@ -192,7 +192,7 @@ namespace EM.BusinessLogic.CapControls.Common
             }
         }
 
-        [Transaction]
+        [Trace]
         public static string GetFrequencyDescription(byte curFrequency)
         {
             Frequency freq = (Frequency)curFrequency;

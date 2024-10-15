@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using EM.BusinessLogic.Interfaces.Persistence;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using EM.DTO.BatchStatus;
 using Oracle.ManagedDataAccess.Client;
 using System.Text;
@@ -22,7 +22,7 @@ namespace EM.Entities.Repositories
         {
         }
 
-        [Transaction]
+        [Trace]
         public List<BatchStatusLogsDTO> GetBatchStatusLogs(int companyId, int pageSize, int pageNum, out int totalCount)
         {
 
@@ -69,7 +69,7 @@ namespace EM.Entities.Repositories
             return batchStatusLogsDTOs;
         }
 
-        [Transaction]
+        [Trace]
         public string GetBatchReportStringData(decimal batchNo, int companyID)
         {
             List<RetirementEligibilityBatchReportData > reportDataList = new List<RetirementEligibilityBatchReportData>();           

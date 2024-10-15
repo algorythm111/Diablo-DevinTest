@@ -1,4 +1,4 @@
-﻿using NewRelic.Api.Agent;
+﻿using Datadog.Trace.Annotations;
 using Serilog;
 using System.Web.Optimization;
 
@@ -8,7 +8,7 @@ namespace EM.UI.MVC
     {
         private static readonly ILogger Log = Serilog.Log.Logger.ForContext<BundleConfig>();
 
-        [Transaction]
+        [Trace]
         public static void RegisterBundles(BundleCollection bundles, string companyName)
         {
             Log.Information("Registering bundles for {CompanyName} brand...", companyName);
@@ -98,7 +98,6 @@ namespace EM.UI.MVC
                 .Include("~/Content/node_modules/checklist-model/checklist-model.js")
                 .Include("~/Content/node_modules/d3-mitch-tree/dist/js/d3-mitch-tree.js")
                 .Include("~/Content/node_modules/bluebird/js/browser/bluebird.js")
-                .Include("~/Content/node_modules/xlsx/xlsx.js")
             );
 
             // Phone validation lib is big! Keeping it in its own bundle and render on the required pages only.
@@ -106,6 +105,11 @@ namespace EM.UI.MVC
                 .Include("~/Content/node_modules/jquery-migrate/dist/jquery-migrate.js")
                 .Include("~/Content/node_modules/intl-tel-input/lib/libphonenumber/build/utils.js")
                 .Include("~/Content/node_modules/intl-tel-input/build/js/intlTelInput.js")
+            );
+
+            // xlsx lib is big! Keeping it in its own bundle and render on the required pages only.
+            bundles.Add(new Bundle("~/bundles/xlsx")
+                .Include("~/Content/node_modules/@e965/xlsx/dist/xlsx.full.min.js")
             );
 
              bundles.Add(new ScriptBundle("~/bundles/appCommon")

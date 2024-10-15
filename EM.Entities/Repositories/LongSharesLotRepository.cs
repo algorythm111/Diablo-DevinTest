@@ -9,7 +9,7 @@ using EM.Entities.Results;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Repositories
 {
@@ -31,7 +31,7 @@ namespace EM.Entities.Repositories
             this.featureRepository = featureRepository;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult RecalculateLotSharesForRSEvent(int rsEventId, int companyId)
         {
             if (!this.featureRepository.IsFeatureEnabled(FeatureCode.LongShares, companyId).Enabled)
@@ -57,7 +57,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public virtual RsLotRecalcData GetRsLotInformation(decimal rsEventId)
         {
             string createdLotStatus = this.lsEnumTranslator.TranslateLotStatus(LotStatus.Created);
@@ -79,7 +79,7 @@ namespace EM.Entities.Repositories
                 .FirstOrDefault();
         }
 
-        [Transaction]
+        [Trace]
         public void UpdateLotStatus(decimal lotId, LotStatus lotStatus)
         {
             var lot = this.dbContext.EMS_LONG_SHARES_LOTS.Find(lotId);

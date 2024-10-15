@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Web.Http;
 using System.Web.Http.Controllers;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Helpers
 {
@@ -22,7 +22,7 @@ namespace EM.Services.Helpers
         /// </summary>
         /// <param name="controllerContext"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public override HttpActionDescriptor SelectAction(HttpControllerContext controllerContext)
         {
             HttpActionDescriptor decriptor = null;

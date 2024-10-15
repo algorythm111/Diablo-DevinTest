@@ -1,7 +1,7 @@
 ﻿using System;
 using EM.BusinessLogic.ESPP.Enums;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Mappings.FromDTO.ESPP
 {
@@ -15,7 +15,7 @@ namespace EM.Services.Mappings.FromDTO.ESPP
         /// </summary>
         /// <param name="esppEnrollmentStatus"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static ESPPEnrollmentStatus MapESPPEnrollmentStatus(string esppEnrollmentStatus)
         {
             return esppEnrollmentStatus.GetValueFromDescription<ESPPEnrollmentStatus>();
@@ -26,7 +26,7 @@ namespace EM.Services.Mappings.FromDTO.ESPP
         /// </summary>
         /// <param name="esppPlanAccounting"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static ESPPPlanAccounting MapEsppPlanAccounting(string esppPlanAccounting)
         {
             return esppPlanAccounting.GetValueFromDescription<ESPPPlanAccounting>();
@@ -37,7 +37,7 @@ namespace EM.Services.Mappings.FromDTO.ESPP
         /// </summary>
         /// <param name="bsCalcType"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static ESPPPlanBlackScholesCalcType MapEsppBlackScholesCalcType(string bsCalcType)
         {
             return bsCalcType.GetValueFromDescription<ESPPPlanBlackScholesCalcType>();
@@ -48,7 +48,7 @@ namespace EM.Services.Mappings.FromDTO.ESPP
         /// </summary>
         /// <param name="fmvClosedMarketRule"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static ESPPPlanFMVClosedMarketRule MapEsppPlanFmvClosedMarketRule(string fmvClosedMarketRule)
         {
             return fmvClosedMarketRule.GetValueFromDescription<ESPPPlanFMVClosedMarketRule>();
@@ -59,7 +59,7 @@ namespace EM.Services.Mappings.FromDTO.ESPP
         /// </summary>
         /// <param name="fmvDayRule"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static ESPPPlanFMVDayRule MapEsppPlanFmvDayRule(string fmvDayRule)
         {
             return fmvDayRule.GetValueFromDescription<ESPPPlanFMVDayRule>();
@@ -70,7 +70,7 @@ namespace EM.Services.Mappings.FromDTO.ESPP
         /// </summary>
         /// <param name="payPeriodFrequency"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static ESPPEquityholderPayPeriod MapEsppPayPeriodFrequency(string payPeriodFrequency)
         {
             return payPeriodFrequency.GetValueFromDescription<ESPPEquityholderPayPeriod>();
@@ -82,7 +82,7 @@ namespace EM.Services.Mappings.FromDTO.ESPP
         /// </summary>
         /// <param name="fmvType"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static ESPPPlanFMVDef MapESPPFMVType(string fmvType)
         {
             return fmvType.GetValueFromDescription<ESPPPlanFMVDef>();
@@ -94,7 +94,7 @@ namespace EM.Services.Mappings.FromDTO.ESPP
         /// </summary>
         /// <param name="esppGrantDateDefinition"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static ESPPPlanGrantDateDefinition MapEsppPlanGrantDateDefinition(string esppGrantDateDefinition)
         {
             return esppGrantDateDefinition.GetValueFromDescription<ESPPPlanGrantDateDefinition>();
@@ -104,7 +104,7 @@ namespace EM.Services.Mappings.FromDTO.ESPP
         /// </summary>
         /// <param name="esppPlanMidcycleDecrease"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static ESPPPlanMidCycleDecrease MapEsppPlanMidCycleDecrease(string esppPlanMidcycleDecrease)
         {
             return esppPlanMidcycleDecrease.GetValueFromDescription<ESPPPlanMidCycleDecrease>();
@@ -115,7 +115,7 @@ namespace EM.Services.Mappings.FromDTO.ESPP
         /// </summary>
         /// <param name="esppPlanMidcycleIncrease"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static ESPPPlanMidCycleIncrease MapEsppPlanMidCycleIncrease(string esppPlanMidcycleIncrease)
         {
             return esppPlanMidcycleIncrease.GetValueFromDescription<ESPPPlanMidCycleIncrease>();
@@ -126,7 +126,7 @@ namespace EM.Services.Mappings.FromDTO.ESPP
         /// </summary>
         /// <param name="esppMidCycleChange"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static ESPPMidCycleChange MapESPPMidCycleChange(string esppMidCycleChange)
         {
             return esppMidCycleChange.GetValueFromDescription<ESPPMidCycleChange>();
@@ -138,7 +138,7 @@ namespace EM.Services.Mappings.FromDTO.ESPP
         /// </summary>
         /// <param name="esppResidualHandling"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static ESPPPlanPostPurchaseResidualHandling MapEsppPlanPostPurchaseResidualHandling(string esppResidualHandling)
         {
             return esppResidualHandling.GetValueFromDescription<ESPPPlanPostPurchaseResidualHandling>();
@@ -148,7 +148,7 @@ namespace EM.Services.Mappings.FromDTO.ESPP
         /// </summary>
         /// <param name="esppPurchasePriceBasis"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static ESPPPurchasePriceBasis MapEsppPurchasePriceBasis(string esppPurchasePriceBasis)
         {
             return esppPurchasePriceBasis.GetValueFromDescription<ESPPPurchasePriceBasis>();
@@ -159,7 +159,7 @@ namespace EM.Services.Mappings.FromDTO.ESPP
         /// </summary>
         /// <param name="terminationContributionTreatment"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static TerminationContributionTreatment MapTerminationContributionTreatment(
             string terminationContributionTreatment)
         {
@@ -171,7 +171,7 @@ namespace EM.Services.Mappings.FromDTO.ESPP
         /// </summary>
         /// <param name="esppOfferingPeriodStatus"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static ESPPOfferingPeriodStatus MapEsppOfferingPeriodStatus(string esppOfferingPeriodStatus)
         {
             return esppOfferingPeriodStatus.GetValueFromDescription<ESPPOfferingPeriodStatus>();
@@ -183,7 +183,7 @@ namespace EM.Services.Mappings.FromDTO.ESPP
         /// </summary>
         /// <param name="esppDispositionType"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static ESPPDispositionType MapEsppDispositionType(string esppDispositionType)
         {
             return esppDispositionType.GetValueFromDescription<ESPPDispositionType>();
@@ -194,7 +194,7 @@ namespace EM.Services.Mappings.FromDTO.ESPP
         /// </summary>
         /// <param name="contributionType"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static ESPPContributionType MapESPPContributionType(string contributionType)
         {
             return contributionType.GetValueFromDescription<ESPPContributionType>();
@@ -205,7 +205,7 @@ namespace EM.Services.Mappings.FromDTO.ESPP
         /// </summary>
         /// <param name="transactionType"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static ESPPEmployeeTransactionType MapESPPEmployeeTransactionType(string transactionType)
         {
             return transactionType.GetValueFromDescription<ESPPEmployeeTransactionType>();
@@ -216,7 +216,7 @@ namespace EM.Services.Mappings.FromDTO.ESPP
         /// </summary>
         /// <param name="eligibilityStatus"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static ESPPEligibilityStatus MapESPPEligibilityStatus(string eligibilityStatus)
         {
             return eligibilityStatus.GetValueFromDescription<ESPPEligibilityStatus>();
@@ -226,7 +226,7 @@ namespace EM.Services.Mappings.FromDTO.ESPP
         /// </summary>
         /// <param name="eligibilityRelationship"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static ESPPEligibilityRelationshiptoCompany MapESPPEligibilityRelationshiptoCompany(string eligibilityRelationship)
         {
             return eligibilityRelationship.GetValueFromDescription<ESPPEligibilityRelationshiptoCompany>();
@@ -237,7 +237,7 @@ namespace EM.Services.Mappings.FromDTO.ESPP
         /// </summary>
         /// <param name="eligibilityExerciseTaxTreatment"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static ESPPEligibilityExerciseTaxTreatment MapESPPEligibilityExerciseTax(string eligibilityExerciseTaxTreatment)
         {
             return eligibilityExerciseTaxTreatment.GetValueFromDescription<ESPPEligibilityExerciseTaxTreatment>();
@@ -247,7 +247,7 @@ namespace EM.Services.Mappings.FromDTO.ESPP
         /// </summary>
         /// <param name="electionStatus"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static ESPPElectionStatus MapESPPElectionStatus(string electionStatus)
         {
             ESPPElectionStatus enumValue = ESPPElectionStatus.None;

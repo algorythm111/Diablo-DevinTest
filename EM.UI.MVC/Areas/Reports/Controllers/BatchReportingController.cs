@@ -3,7 +3,7 @@ using System.Web.Mvc;
 using EM.UI.MVC.Helpers;
 using EM.UI.MVC.Models.Common;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.UI.MVC.Areas.Reports.Controllers
 {
@@ -12,7 +12,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
     public class BatchReportingController : Controller
     {
         [Route("Index")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult Index()
         {
             //Admin

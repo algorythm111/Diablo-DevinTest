@@ -13,7 +13,7 @@ using EM.Utilities.Helpers;
 using Microsoft.AspNet.Identity.Owin;
 using Microsoft.Owin.Security;
 using Microsoft.Owin.Security.OAuth;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -51,7 +51,7 @@ namespace EM.Services.Providers
         /// </summary>
         /// <param name="context"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public override async Task GrantResourceOwnerCredentials(OAuthGrantResourceOwnerCredentialsContext context)
         {
             Log.Debug("Received login request from {UserName}", context.UserName);
@@ -260,7 +260,7 @@ namespace EM.Services.Providers
         /// </summary>
         /// <param name="context"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public override Task TokenEndpoint(OAuthTokenEndpointContext context)
         {
             foreach (KeyValuePair<string, string> property in context.Properties.Dictionary)
@@ -276,7 +276,7 @@ namespace EM.Services.Providers
         /// </summary>
         /// <param name="context"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public override Task ValidateClientAuthentication(OAuthValidateClientAuthenticationContext context)
         {
             // Resource owner password credentials does not provide a client ID.
@@ -293,7 +293,7 @@ namespace EM.Services.Providers
         /// </summary>
         /// <param name="context"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public override Task ValidateClientRedirectUri(OAuthValidateClientRedirectUriContext context)
         {
             if (context.ClientId == _publicClientId)
@@ -317,7 +317,7 @@ namespace EM.Services.Providers
         /// <param name="ipAddress"></param>
         /// <param name="clientIpAddress"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static AuthenticationProperties CreateProperties(string userName, string suid, string ipAddress, string clientIpAddress)
         {
             IDictionary<string, string> data = new Dictionary<string, string>

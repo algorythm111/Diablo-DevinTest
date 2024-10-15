@@ -13,7 +13,7 @@ using System.Data;
 using System.Data.Entity;
 using System.Linq;
 using System.Linq.Expressions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Repositories
 {
@@ -23,7 +23,7 @@ namespace EM.Entities.Repositories
 
         public ESPPEmployeeTransactionRepository(IOracleContext databaseContext) : base(databaseContext) { }
 
-        [Transaction]
+        [Trace]
         public List<ESPPContribution> GetESPPContributionsByEquityHolderId(int companyId, int equityHolderId)
         {
             if (companyId <= 0)
@@ -40,7 +40,7 @@ namespace EM.Entities.Repositories
             return QueryESPPContributions(predicate);
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPEmployeeTransactionShallow> GetESPPEmployeeTransactions(int companyId, int equityHolderId)
         {
             var begin = DateTime.Now;
@@ -89,7 +89,7 @@ namespace EM.Entities.Repositories
             return employeeTransactions;
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPPurchase> GetESPPPurchasesByEquityHolderId(int companyId, int equityHolderId)
         {
             if (companyId <= 0)

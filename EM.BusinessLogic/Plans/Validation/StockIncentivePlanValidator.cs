@@ -4,7 +4,7 @@ using EM.BusinessLogic.Awards.Validation;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Taxes.Validation;
 using FluentValidation;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Plans.Validation
 {
@@ -60,7 +60,7 @@ namespace EM.BusinessLogic.Plans.Validation
 
     internal class ReserveShareComparer : IEqualityComparer<ReserveShares>
     {
-        [Transaction]
+        [Trace]
         public bool Equals(ReserveShares x, ReserveShares y)
         {
             if (x == null ^ y == null)
@@ -72,7 +72,7 @@ namespace EM.BusinessLogic.Plans.Validation
             return x.AsOfDate == y.AsOfDate;
         }
 
-        [Transaction]
+        [Trace]
         public int GetHashCode(ReserveShares obj)
         {
             return obj.AsOfDate.GetHashCode() + 37 * obj.AsOfDate.GetHashCode();
@@ -81,7 +81,7 @@ namespace EM.BusinessLogic.Plans.Validation
 
     internal class ReserveShareParameterComparer : IEqualityComparer<ReserveSharesParameter>
     {
-        [Transaction]
+        [Trace]
         public bool Equals(ReserveSharesParameter x, ReserveSharesParameter y)
         {
             if (x == null ^ y == null)
@@ -94,7 +94,7 @@ namespace EM.BusinessLogic.Plans.Validation
                 && x.AwardType == y.AwardType;
         }
 
-        [Transaction]
+        [Trace]
         public int GetHashCode(ReserveSharesParameter obj)
         {
             return obj.AsOfDate.GetHashCode() + 37 * obj.AwardType.GetHashCode();

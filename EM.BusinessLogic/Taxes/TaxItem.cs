@@ -9,7 +9,7 @@ using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Taxes.Validation;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Taxes
 {
@@ -40,7 +40,7 @@ namespace EM.BusinessLogic.Taxes
             TaxItemRates = new List<TaxItemRate>();
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult Save(ITaxRepository taxRepository, ITaxValidationRepository validationRepository, int userId)
         {
             var result = Validate(validationRepository);
@@ -53,7 +53,7 @@ namespace EM.BusinessLogic.Taxes
             return errResult.GetErrorResult(result);
         }
 
-        [Transaction]
+        [Trace]
         public ValidationResult Validate(ITaxValidationRepository validationRepository)
         {
             var validator = new TaxItemValidator(validationRepository);

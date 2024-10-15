@@ -4,7 +4,7 @@ using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Securities.Enums;
 using EM.BusinessLogic.Securities.Validation;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Securities
 {
@@ -28,7 +28,7 @@ namespace EM.BusinessLogic.Securities
         public DateTime? ProcessingEndDate { get; set; }
         public SplitType? SplitType { get; set; }
 
-        [Transaction]
+        [Trace]
         public ValidationResult Validate()
         {
             var validator = new StockSplitValidator();

@@ -2,7 +2,7 @@
 using EM.BusinessLogic.PartnerIntegration;
 using EM.DTO.PartnerIntegration;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Mappings.ToDTO.PartnerIntegration
 {

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.PerformanceMonitor;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Repositories
 {
@@ -14,7 +14,7 @@ namespace EM.Entities.Repositories
 
         }
         
-        [Transaction]
+        [Trace]
         public List<BdbiCacheLoads> getCacheLoads(int pageNum, DateTime? start, DateTime? end)
         {
             var bdbiCacheLoads = new List<BdbiCacheLoads>();
@@ -62,7 +62,7 @@ namespace EM.Entities.Repositories
             }
             return bdbiCacheLoads.ToList();
         }
-        [Transaction]
+        [Trace]
         public List<BdbiDailyDetail> getDailyDetail(int pageNum, DateTime? start, DateTime? end)
         {
 
@@ -147,7 +147,7 @@ namespace EM.Entities.Repositories
 
         }
 
-        [Transaction]
+        [Trace]
         public List<String> getBrokerNames()
         {
 
@@ -161,7 +161,7 @@ namespace EM.Entities.Repositories
 
         }
 
-        [Transaction]
+        [Trace]
         public List<BdbiBrokerActivityDailyDetail> getBrokerActivityDailyDetail(int pageNum, IEnumerable<String> selectedbrokerNames, IEnumerable<DateTime?> selectedDays)
         {
             var bdbiBrokerActivityDailyDetail = new List<BdbiBrokerActivityDailyDetail>();
@@ -197,7 +197,7 @@ namespace EM.Entities.Repositories
 
         }
 
-        [Transaction]
+        [Trace]
         public List<BdbiHrpcActivity> getHrpcActivity(int pageNum, DateTime? start, DateTime? end)
         {
             var bdbiHrpcActivity = new List<BdbiHrpcActivity>();
@@ -232,7 +232,7 @@ namespace EM.Entities.Repositories
 
         }
 
-        [Transaction]
+        [Trace]
         public List<BdbiDailySummary> getDailySummary(int pageNum)
         {
             var bdbiDailySummary = new List<BdbiDailySummary>();
@@ -263,7 +263,7 @@ namespace EM.Entities.Repositories
             return bdbiDailySummary;
         }
 
-        [Transaction]
+        [Trace]
         public List<BdbiFileTransfers> getFileTransfers(int pageNum)
         {
             var bdbiFileTransfers = new List<BdbiFileTransfers>();
@@ -322,7 +322,7 @@ namespace EM.Entities.Repositories
             return bdbiFileTransfers;
         }
 
-        [Transaction]
+        [Trace]
         public List<String> getCompanyNames(int connectorTypeId)
         {
             var entities = (from n in context.EMS_CONNECTORS
@@ -333,7 +333,7 @@ namespace EM.Entities.Repositories
             return entities;
         }
 
-        [Transaction]
+        [Trace]
         public List<BdbiDailyDetailForCompanies> getDailyDetailForCompaniesOnSelectedDays(int pageNum, int timeFrom, int timeTo, IEnumerable<String> selectedCompanyNames, IEnumerable<DateTime?> selectedDays, DateTime? endDay)
         {
             var bdbiDailyDetailForCompanies = new List<BdbiDailyDetailForCompanies>();

@@ -5,7 +5,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Connectors
 {
@@ -51,7 +51,7 @@ namespace EM.BusinessLogic.Connectors
         {
         }
 
-        [Transaction]
+        [Trace]
         public ValidationResult Validate(IConnectorValidationRepository connectorValidationRepository, int companyId)
         {
             var validator = new ConnectorCompanyProfileValidator(connectorValidationRepository, companyId);
@@ -60,7 +60,7 @@ namespace EM.BusinessLogic.Connectors
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult Save(
             IConnectorRepository repository,
             IConnectorValidationRepository connectorValidationRepository,

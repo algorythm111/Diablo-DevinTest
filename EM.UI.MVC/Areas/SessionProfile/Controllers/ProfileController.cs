@@ -12,7 +12,7 @@ using EM.UI.MVC.Controllers;
 using EM.UI.MVC.Enums;
 using EM.UI.MVC.Helpers;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Serilog;
 
 namespace EM.UI.MVC.Areas.SessionProfile.Controllers
@@ -27,7 +27,7 @@ namespace EM.UI.MVC.Areas.SessionProfile.Controllers
 
         [Route("ProfileSetup")]
         [HttpGet]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<ActionResult> LegacyProfileSetup(CancellationToken cancelToken)
         {
             CancellationToken disconnectedToken = Response.ClientDisconnectedToken;

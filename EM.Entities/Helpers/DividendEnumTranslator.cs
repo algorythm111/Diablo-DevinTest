@@ -1,12 +1,12 @@
 ﻿using System;
 using EM.BusinessLogic.Dividends.Enums;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Helpers
 {
     public class DividendEnumTranslator
     {
-        [Transaction]
+        [Trace]
         public string TranslateDividendOrDividendEquivalent(DividendOrDividendEquivalent code)
         {
             if (code == DividendOrDividendEquivalent.Dividend) return "Div";
@@ -14,7 +14,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a Dividend enum");
         }
 
-        [Transaction]
+        [Trace]
         public DividendOrDividendEquivalent TranslateDividendOrDividendEquivalent(string code)
         {
             if (code == "Div") return DividendOrDividendEquivalent.Dividend;
@@ -22,7 +22,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a Dividend enum");
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateCalculationPrice(CalculationPrice code)
         {
             if (code == CalculationPrice.UnderlyingSharesPurchasePrice) return "1";
@@ -30,7 +30,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a Calculation Price.");
         }
 
-        [Transaction]
+        [Trace]
         public CalculationPrice TranslateCalculationPrice(string code)
         {
             if (code == "1") return CalculationPrice.UnderlyingSharesPurchasePrice;
@@ -38,7 +38,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a Calculation Price.");
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateCalculationMethod(CalculationMethod code)
         {
             if (code == CalculationMethod.CashPerShare) return "1";
@@ -46,7 +46,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a Calculation Price");
         }
 
-        [Transaction]
+        [Trace]
         public CalculationMethod TranslateCalculationMethod(string code)
         {
             if (code == "1") return CalculationMethod.CashPerShare;
@@ -54,7 +54,7 @@ namespace EM.Entities.Helpers
             throw  new ArgumentException("Cannot translate " + code + " to a calculation method");
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateDividendAppliesTo(DividendAppliesTo code)
         {
             if (code == DividendAppliesTo.Grant) return "A";
@@ -62,7 +62,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a Dividend applies to.");
         }
 
-        [Transaction]
+        [Trace]
         public DividendAppliesTo TranslateDividendAppliesTo(string code)
         {
             if (code == "A") return DividendAppliesTo.Grant;

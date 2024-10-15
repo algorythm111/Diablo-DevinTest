@@ -1,6 +1,6 @@
 ﻿using Certent.EM.Hangfire.Abstractions;
 using EM.Imports.Common.Factories.Interfaces;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Background
 {
@@ -12,7 +12,7 @@ namespace EM.Services.Background
             _importFactory = importFactory;
         }
 
-        [Transaction]
+        [Trace]
         public void Import(int runLogId, string clientCompanyId, int importType)
         {
             _importFactory.Import(runLogId, clientCompanyId, importType);

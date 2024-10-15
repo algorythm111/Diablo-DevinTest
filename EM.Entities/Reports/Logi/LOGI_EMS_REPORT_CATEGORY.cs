@@ -1,8 +1,8 @@
-﻿using System;
+﻿using EM.Entities.ReportRestriction;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using EM.Entities.Users;
 
 namespace EM.Entities.Reports.Logi
 {
@@ -12,6 +12,7 @@ namespace EM.Entities.Reports.Logi
         public LOGI_EMS_REPORT_CATEGORY()
         {
             LOGI_EMS_REPORT_SUBCATEGORY = new HashSet<LOGI_EMS_REPORT_SUBCATEGORY>();
+            EMS_REPORT_RESTRICTION_CATEGORY_VALUE = new HashSet<EMS_REPORT_RESTRICTION_CATEGORY_VALUE>();
         }
 
         [Key]
@@ -26,5 +27,6 @@ namespace EM.Entities.Reports.Logi
         public decimal? LASTMODUSERID { get; set; }
 
         public virtual ICollection<LOGI_EMS_REPORT_SUBCATEGORY> LOGI_EMS_REPORT_SUBCATEGORY { get; set; }
+        public virtual ICollection<EMS_REPORT_RESTRICTION_CATEGORY_VALUE> EMS_REPORT_RESTRICTION_CATEGORY_VALUE { get; set; }
     }
 }

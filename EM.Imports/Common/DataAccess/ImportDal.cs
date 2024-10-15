@@ -2,7 +2,7 @@
 using EM.Entities.Importer;
 using EM.Imports.Common.DataAccess.Interfaces;
 using EM.Imports.Common.DataAccess.Models;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System.Linq;
 
 namespace EM.Imports.Common.DataAccess
@@ -16,7 +16,7 @@ namespace EM.Imports.Common.DataAccess
             _context = context;
         }
 
-        [Transaction]
+        [Trace]
         public IQueryable<ErrorLogInfo> GetErrorLogInfo(decimal runLogId)
         {
             return _context.IMP_ERRORLOG
@@ -30,13 +30,13 @@ namespace EM.Imports.Common.DataAccess
                 });
         }
 
-        [Transaction]
+        [Trace]
         public IQueryable<IMP_RUNLOG> GetRunLog(decimal runLogId)
         {
             return _context.IMP_RUNLOG.Where(x => x.RUNLOGID == runLogId);
         }
 
-        [Transaction]
+        [Trace]
         public void InsertErrorLog(IMP_ERRORLOG errorLog)
         {
             errorLog.ERRORLOGID = _context.GetSequence("seq_imp_errorlog").GetNextVal();
@@ -44,7 +44,7 @@ namespace EM.Imports.Common.DataAccess
             _context.SaveChanges();
         }
 
-        [Transaction]
+        [Trace]
         public int SaveChanges()
         {
             return _context.SaveChanges();

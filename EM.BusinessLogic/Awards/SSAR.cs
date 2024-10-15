@@ -3,7 +3,7 @@ using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Validation;
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Awards
 {
@@ -14,7 +14,7 @@ namespace EM.BusinessLogic.Awards
     {
         public override AwardType AwardType => AwardType.SSAR;
 
-        [Transaction]
+        [Trace]
         public override ValidationResult Validate(IAwardValidationRepository repo)
         {
             var validator = new SSARValidator(repo);
@@ -23,7 +23,7 @@ namespace EM.BusinessLogic.Awards
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public override void Exercise()
         {
             // TODO exercise the CSAR
@@ -31,19 +31,19 @@ namespace EM.BusinessLogic.Awards
             // TODO settle this guy with stock
         }
 
-        [Transaction]
+        [Trace]
         public override void Forfeit()
         {
             throw new NotImplementedException();
         }
 
-        [Transaction]
+        [Trace]
         public override void Transfer()
         {
             throw new NotImplementedException();
         }
 
-        [Transaction]
+        [Trace]
         public override void Reprice()
         {
             // TODO reprice the SSAR 

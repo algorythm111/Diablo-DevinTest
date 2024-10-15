@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
 using EM.DTO.FieldLevelRestriction;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO;
 using EM.Entities.Results;
@@ -50,7 +50,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [ResponseType(typeof(MetaData<List<MaskEntitiesDTO>>))]
         [Route("")]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage CreateMaskEntity(MaskEntitiesDTO MaskEntitiesDTO)
         {
             try
@@ -77,7 +77,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [ResponseType(typeof(MetaData<MaskEntitiesDTO>))]
         [Route("")]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage UpdateMaskEntity([FromBody] MaskEntitiesDTO maskEntitiesDTO)
         {
             try
@@ -108,7 +108,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("")]
         [ResponseType(typeof(IList<MaskEntitiesDTO>))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> GetMaskEntitiesAsync()
         {
             try
@@ -134,7 +134,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("members")]
         [ResponseType(typeof(IList<MaskMemberDTO>))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> GetMaskMembers([FromUri]decimal maskId)
         {
             try
@@ -159,7 +159,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("members")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> SaveMasking(SaveMaskingDTO masking)
         {
             try

@@ -1,5 +1,5 @@
 ﻿using System;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.NCalc
 {
@@ -16,7 +16,7 @@ namespace EM.NCalc
             return s;
         }
 
-        [Transaction]
+        [Trace]
         public static object Add(object a, object b)
         {
             a = ConvertIfString(a);
@@ -245,7 +245,7 @@ namespace EM.NCalc
             return null;
         }
 
-        [Transaction]
+        [Trace]
         public static object Soustract(object a, object b)
         {
             a = ConvertIfString(a);
@@ -463,7 +463,7 @@ namespace EM.NCalc
             return null;
         }
         
-        [Transaction]
+        [Trace]
         public static object Multiply(object a, object b)
         {
             a = ConvertIfString(a);
@@ -664,7 +664,7 @@ namespace EM.NCalc
             return null;
         }
 
-        [Transaction]
+        [Trace]
         public static object Divide(object a, object b)
         {
             a = ConvertIfString(a);
@@ -865,7 +865,7 @@ namespace EM.NCalc
             return null;
         }
 
-        [Transaction]
+        [Trace]
         public static object Modulo(object a, object b)
         {
             a = ConvertIfString(a);
@@ -1066,7 +1066,7 @@ namespace EM.NCalc
             return null;
         }
         
-        [Transaction]
+        [Trace]
         public static object Max(object a, object b)
         {
             a = ConvertIfString(a);
@@ -1118,7 +1118,7 @@ namespace EM.NCalc
             return null;
         }
         
-        [Transaction]
+        [Trace]
         public static object Min(object a, object b)
         {
             a = ConvertIfString(a);

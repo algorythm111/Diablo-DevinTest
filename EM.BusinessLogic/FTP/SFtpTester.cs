@@ -1,7 +1,7 @@
 ﻿using System;
 using EM.BusinessLogic.FTP.Enums;
 using Rebex.Net;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.FTP
 {
@@ -10,7 +10,7 @@ namespace EM.BusinessLogic.FTP
         public Sftp sftpClient;
         public Ftp ftpClient;
 
-        [Transaction]
+        [Trace]
         public ConnectionResult Test(String ftpHost, String userName, String password)
         {
             sftpClient = new Sftp();

@@ -6,6 +6,8 @@ using EM.Entities.Audits;
 using EM.Entities.Audits.Configurations;
 using EM.Entities.Awards;
 using EM.Entities.Awards.Configurations;
+using EM.Entities.BatchStatus;
+using EM.Entities.BatchStatus.Configurations;
 using EM.Entities.Brokers;
 using EM.Entities.Brokers.Configurations;
 using EM.Entities.Communications;
@@ -64,9 +66,12 @@ using EM.Entities.Plans;
 using EM.Entities.Plans.Configurations;
 using EM.Entities.Preclearance;
 using EM.Entities.Preclearance.Configurations;
+using EM.Entities.ReportRestriction;
 using EM.Entities.ReportRestriction.Configurations;
 using EM.Entities.Reports;
 using EM.Entities.Reports.Configurations;
+using EM.Entities.Reports.Logi;
+using EM.Entities.Reports.Logi.Configurations;
 using EM.Entities.SchemaProperties;
 using EM.Entities.SchemaProperties.Configurations;
 using EM.Entities.Section16;
@@ -86,7 +91,7 @@ using EM.Entities.Workflow;
 using EM.Entities.Workflow.Configurations;
 using EntityFramework.Functions;
 using Microsoft.AspNet.Identity.EntityFramework;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Oracle.ManagedDataAccess.Client;
 using System.Configuration;
 using System.Data;
@@ -94,10 +99,6 @@ using System.Data.Common;
 using System.Data.Entity;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
-using EM.Entities.BatchStatus;
-using EM.Entities.BatchStatus.Configurations;
-using EM.Entities.Reports.Logi;
-using EM.Entities.Reports.Logi.Configurations;
 
 [assembly: InternalsVisibleTo("EM.Tests")]
 [assembly: InternalsVisibleTo("Newtonsoft.Json")]
@@ -199,7 +200,7 @@ namespace EM.Entities
         /// Used by OWIN as part of ASP Identity to generate a new context. Doesn't need to be used outside of OWIN generally.
         /// </summary>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static OracleContext Create()
         {
             return new OracleContext();
@@ -213,7 +214,7 @@ namespace EM.Entities
         /// <param name="userId"></param>
         /// <param name="roleId"></param>
         /// <param name="ipAddress"></param>
-        [Transaction]
+        [Trace]
         public void SetSession(int sessionId, int companyId, int userId, int roleId, string ipAddress)
         {
             _sessionId = sessionId;
@@ -1535,10 +1536,10 @@ namespace EM.Entities
 
             // Report Restriction
             #region Report Restriction
-            modelBuilder.Configurations.Add(new EmsReportRestrictionEntityConfiguration());
-            modelBuilder.Configurations.Add(new EmsReportRestrictionCategoryValueConfiguration());
-            modelBuilder.Configurations.Add(new EmsReportRestrictionSubcategoryValueConfiguration());
-            modelBuilder.Configurations.Add(new EmsReportRestrictionUserMappingConfiguration());
+            modelBuilder.Configurations.Add(new EMS_REPORT_RESTRICTION_ENTITY_Configuration());
+            modelBuilder.Configurations.Add(new EMS_REPORT_RESTRICTION_CATEGORY_VALUE_Configuration());
+            modelBuilder.Configurations.Add(new EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE_Configuration());
+            modelBuilder.Configurations.Add(new EMS_REPORT_RESTRICTION_USER_MAPPING_Configuration());
 
             #endregion
 
@@ -1775,7 +1776,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new LOGI_EMS_REPORT_COMPANY_MAP_Configuration());
             modelBuilder.Configurations.Add(new LOGI_EMS_REPORT_CATEGORY_Configuration());
             modelBuilder.Configurations.Add(new LOGI_EMS_REPORT_CAT_SUBCAT_MAP_Configuration());
-            modelBuilder.Configurations.Add(new LOGI_EMS_REPORT_SUBCATEGORY_Configuration()); 
+            modelBuilder.Configurations.Add(new LOGI_EMS_REPORT_SUBCATEGORY_Configuration());
             modelBuilder.Configurations.Add(new LOGI_REPORT_EMS_USER_PREFERENCE_Configuration());
             #endregion
 
@@ -1784,19 +1785,19 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new LOCKDOWN_MASTER_Configuration());
         }
 
-        [Transaction]
+        [Trace]
         public ISequence GetSequence(string sequenceName)
         {
             return new Sequence(this, sequenceName);
         }
 
-        [Transaction]
+        [Trace]
         public IDbTransaction BeginTransaction()
         {
             return new OracleTransaction(this, IsolationLevel.Unspecified);
         }
 
-        [Transaction]
+        [Trace]
         public IDbTransaction BeginTransaction(IsolationLevel isolationLevel)
         {
             return new OracleTransaction(this, isolationLevel);

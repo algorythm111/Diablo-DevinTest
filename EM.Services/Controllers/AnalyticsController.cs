@@ -12,7 +12,7 @@ using EM.DTO.Analytics;
 using EM.DTO.CapControls;
 using EM.Entities.Results;
 using EM.Services.Helpers;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -77,7 +77,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("outcomeScenario")]
         [ResponseType(typeof(MetaData<List<OutcomeScenarioDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetOutcomeScenarioList()
         {
             var scenarios = analyticsRepository.GetOutcomeScenarioList(CompanyId);
@@ -96,7 +96,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("outcomeScenario/{scenarioId:decimal}")]
         [ResponseType(typeof(OutcomeScenarioDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetOutcomeScenario(int scenarioId)
         {
             var scenario = analyticsRepository.GetOutcomeScenario(scenarioId, CompanyId);
@@ -116,7 +116,7 @@ namespace EM.Services.Controllers
         [Route("outcomeScenario")]
         [ResponseType(typeof(ISaveResult))]
         [SkipReadOnlyCheck]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage CreateOutcomeScenario(OutcomeScenarioDTO model)
         {
             if (SessionVars.SecurityLevel == 1 && SessionVars.RoleID != (int)RoleEnum.Stock_Option_Admin)
@@ -150,7 +150,7 @@ namespace EM.Services.Controllers
         [Route("outcomeScenario/{scenarioId:decimal}")]
         [ResponseType(typeof(ISaveResult))]
         [SkipReadOnlyCheck]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage UpdateOutcomeScenario(OutcomeScenarioDTO model, decimal scenarioId)
         {
             if (SessionVars.SecurityLevel == 1 && SessionVars.RoleID != (int)RoleEnum.Stock_Option_Admin)
@@ -183,7 +183,7 @@ namespace EM.Services.Controllers
         [Route("outcomeScenario")]
         [ResponseType(typeof(SaveResult))]
         [SkipReadOnlyCheck]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage DeleteOutcomeScenarios([FromBody] decimal[] id)
         {
             if (SessionVars.SecurityLevel == 1 && SessionVars.RoleID != (int)RoleEnum.Stock_Option_Admin)
@@ -211,7 +211,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("outcomescenario/options")]
         [ResponseType(typeof(OutcomeScenarioOptionsDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetOutcomeScenarioOptions()
         {
             var options = analyticsRepository.GetOutcomeScenarioOptions(CompanyId);
@@ -231,7 +231,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("carveouts")]
         [ResponseType(typeof(MetaData<List<ManagementCarveOutDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetManagementCarveOutList()
         {
             var accountingOptions = analyticsRepository.GetManagementCarveOutList(CompanyId);
@@ -249,7 +249,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("carveout/{carveOutId:int}")]
         [ResponseType(typeof(ManagementCarveOutDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetManagementCarveOut(int carveOutId)
         {
             var security = analyticsRepository.GetManagementCarveOut(carveOutId);
@@ -268,7 +268,7 @@ namespace EM.Services.Controllers
         [Route("carveout")]
         [ResponseType(typeof(ISaveResult))]
         [SkipReadOnlyCheck]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage CreateManagementCarveOut(ManagementCarveOutDTO model)
         {
             if (SessionVars.SecurityLevel == 1 && SessionVars.RoleID != (int)RoleEnum.Stock_Option_Admin)
@@ -305,7 +305,7 @@ namespace EM.Services.Controllers
         [Route("carveout/{id:decimal}")]
         [ResponseType(typeof(ISaveResult))]
         [SkipReadOnlyCheck]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage UpdateManagementCarveOut(decimal id, ManagementCarveOutDTO model)
         {
             if (SessionVars.SecurityLevel == 1 && SessionVars.RoleID != (int)RoleEnum.Stock_Option_Admin)
@@ -339,7 +339,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("carveout/{id}")]
         [ResponseType(typeof(SaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage DeleteManagementCarveOut(int id)
         {
             var result = analyticsRepository.DeleteManagementCarveOut(id, CompanyId);
@@ -363,7 +363,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("carveoutallocations/hasCarveOutManagement")]
         [ResponseType(typeof(MetaData<List<ManagementCarveOutDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage HasCarveOutManagement()
         {
             var hasCarveOutManagement = analyticsRepository.HasCarveOutManagement(CompanyId);
@@ -379,7 +379,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("carveoutallocations/carveouts")]
         [ResponseType(typeof(MetaData<List<ManagementCarveOutDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetCarveOutsForAllocationList()
         {
             var accountingOptions = analyticsRepository.GetCarveOutsForAllocationList(CompanyId);
@@ -397,7 +397,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("carveoutallocations")]
         [ResponseType(typeof(MetaData<List<CarveOutAllocationDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetCarveOutAllocationList()
         {
             var carveOutAllocations = analyticsRepository.GetCarveOutAllocationList(CompanyId);
@@ -415,7 +415,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("carveoutallocations/{id:decimal}")]
         [ResponseType(typeof(MetaData<CarveOutAllocationDTO>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetCarveOutAllocationById(decimal id)
         {
             var carveOutAllocation = analyticsRepository.GetCarveOutAllocationById(id, CompanyId);
@@ -435,7 +435,7 @@ namespace EM.Services.Controllers
         [Route("carveoutallocations")]
         [ResponseType(typeof(ISaveResult))]
         [SkipReadOnlyCheck]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage CreateCarveOutAllocations(CarveOutAllocationDTO[] allocations)
         {
             if (SessionVars.SecurityLevel == 1 && SessionVars.RoleID != (int)RoleEnum.Stock_Option_Admin)
@@ -472,7 +472,7 @@ namespace EM.Services.Controllers
         [Route("carveoutallocations/{id}")]
         [ResponseType(typeof(ISaveResult))]
         [SkipReadOnlyCheck]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage UpdateCarveOutAllocations(decimal id, CarveOutAllocationDTO allocation)
         {
             if (SessionVars.SecurityLevel == 1 && SessionVars.RoleID != (int)RoleEnum.Stock_Option_Admin)
@@ -504,7 +504,7 @@ namespace EM.Services.Controllers
         [Route("carveoutallocations/validate")]
         [ResponseType(typeof(FluentValidation.Results.ValidationResult))]
         [SkipReadOnlyCheck]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage ValidateCarveOutAllocations(CarveOutAllocationDTO[] allocations)
         {
             if (SessionVars.SecurityLevel == 1 && SessionVars.RoleID != (int)RoleEnum.Stock_Option_Admin)
@@ -541,7 +541,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("carveoutallocations")]
         [ResponseType(typeof(SaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage DeleteCarveOutAllocations([FromBody] decimal[] id)
         {
             try
@@ -568,7 +568,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("waterfallanalysisoptions")]
         [ResponseType(typeof(WaterfallAnalysisOptionsDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetWaterfallAnalysisOptions()
         {
             var waterfallAnalysisOptions = analyticsRepository.GetWaterfallAnalysisOptions(SessionVars.CompanyID);

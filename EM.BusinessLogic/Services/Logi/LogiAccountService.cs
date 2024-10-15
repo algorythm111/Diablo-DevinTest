@@ -4,7 +4,7 @@ using EM.DTO.Logi;
 using EM.LogiServices.Account.Interfaces;
 using EM.LogiServices.Common;
 using EM.LogiServices.Group.Interfaces;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -54,7 +54,7 @@ namespace EM.BusinessLogic.Services.Logi
         /// </summary>
         /// <param name="account"></param>
         /// <returns>Session Id with response of LogiAPIResponseDTO</returns>
-        [Transaction]
+        [Trace]
         public async Task<LogiAPIResponseDTO<string>> AccountSession(LogiAccountDto account)
         {
             //Check user exist
@@ -97,7 +97,7 @@ namespace EM.BusinessLogic.Services.Logi
         /// </summary>
         /// <param name="account"></param>
         /// <returns>Session Token with response of LogiAPIResponseDTO</returns>
-        [Transaction]
+        [Trace]
         public async Task<LogiAPIResponseDTO<IDictionary<string, string>>> AccountSessionToken(LogiAccountDto account, string logiSessionId = null)
         {
             var result = new LogiAPIResponseDTO<IDictionary<string, string>>();
@@ -136,7 +136,7 @@ namespace EM.BusinessLogic.Services.Logi
         /// </summary>
         /// <param name="account"></param>
         /// <returns>Data Discovey Token with response of LogiAPIResponseDTO</returns>
-        [Transaction]
+        [Trace]
         public async Task<LogiAPIResponseDTO<string>> DataDiscoveryToken(LogiAccountDto account)
         {
             var errorAccountCreationMessage = LogiConstants.EXPECTED_ACCOUNT_CREATION_ERROR;

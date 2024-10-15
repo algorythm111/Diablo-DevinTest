@@ -7,7 +7,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.SchemaProperties;
 using EM.DTO.Common;
 using EM.Services.Helpers;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Controllers
 {
@@ -35,7 +35,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("schemaproperties")]
         [ResponseType(typeof(List<SchemaProperty>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetSchemaProperties(string schemaName)
         {
             var schemaProperties = _schemaPropertiesRepository.GetSchemaProperties(schemaName);
@@ -50,7 +50,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("schemapropertyvalue")]
         [ResponseType(typeof(PrimitiveDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetSchemaPropertyValueByName(string name, string defaultValue = null)
         {
             var value = _schemaPropertiesRepository.GetSchemaPropertyValueByName(name, defaultValue);

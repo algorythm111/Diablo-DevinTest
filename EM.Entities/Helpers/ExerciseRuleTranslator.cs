@@ -1,12 +1,12 @@
 ﻿using System;
 using EM.BusinessLogic.Companies.Enums;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Helpers
 {
     public class ExerciseRuleTranslator
     {
-        [Transaction]
+        [Trace]
         public static ExerciseRule TranslateExerciseRule(string code, bool useOracleCode = true)
         {
             if (useOracleCode)
@@ -25,7 +25,7 @@ namespace EM.Entities.Helpers
             }
         }
 
-        [Transaction]
+        [Trace]
         public static string TranslateExerciseRule(ExerciseRule code, bool useOracleCode = true)
         {
             if (useOracleCode)

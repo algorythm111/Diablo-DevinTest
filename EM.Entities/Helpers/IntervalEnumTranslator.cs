@@ -1,12 +1,12 @@
 ﻿using EM.BusinessLogic.Reports.Enums;
 using System;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Helpers
 {
     public static class IntervalEnumTranslator
     {
-        [Transaction]
+        [Trace]
         public static Interval TranslateInterval(string inInterval)
         {
             var interval = inInterval;
@@ -15,7 +15,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + interval);
         }
 
-        [Transaction]
+        [Trace]
         public static string TranslateInterval(Interval inInterval)
         {
             var interval = inInterval;

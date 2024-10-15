@@ -15,7 +15,7 @@ using EM.Utilities.Extensions;
 using LinqKit;
 using EM.Entities.Functions;
 using Oracle.ManagedDataAccess.Client;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Repositories
 {
@@ -28,7 +28,7 @@ namespace EM.Entities.Repositories
             this.featureRepository = featureRepository;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteEsppDisposition(int esppDispositionId)
         {
             var result = new SaveResult();
@@ -53,7 +53,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteEsppDispositionPurchaseLots(int dispositionId)
         {
             var result = new SaveResult();
@@ -78,7 +78,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ESPPDisposition GetEsppDisposition(int companyId, int dispositionId)
         {
             var predicate = PredicateBuilder.True<ESPP_DISPOSITIONS>();
@@ -87,7 +87,7 @@ namespace EM.Entities.Repositories
             return QueryEsppDispositions_1(predicate, IsMultiCurrencyEnabled(companyId)).FirstOrDefault();
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPDisposition> GetEsppDispositions(int companyId)
         {
             var predicate = PredicateBuilder.True<ESPP_DISPOSITIONS>();
@@ -95,7 +95,7 @@ namespace EM.Entities.Repositories
             return QueryEsppDispositions(predicate, IsMultiCurrencyEnabled(companyId));
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPDisposition> GetEsppDispositionsByEquityHolderId(int companyId, int equityHolderId)
         {
             var predicate = PredicateBuilder.True<ESPP_DISPOSITIONS>();
@@ -104,7 +104,7 @@ namespace EM.Entities.Repositories
             return QueryEsppDispositions_1(predicate, IsMultiCurrencyEnabled(companyId));
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPDispositionShallow> GetEsppDispositionsByEquityHolderIdShallow(int companyId, int equityHolderId)
         {
             var begin = DateTime.Now;
@@ -240,7 +240,7 @@ namespace EM.Entities.Repositories
             return predicate;
         }
 
-        [Transaction]
+        [Trace]
         public int CountEsppDispositions(int companyId, Dictionary<string, List<string>> filters = null)
         {
             var predicate = PredicateBuilder.True<ESPP_DISPOSITIONS>();
@@ -256,7 +256,7 @@ namespace EM.Entities.Repositories
 
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPDisposition> GetEsppDispositionsWithPaging(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false)
         {
             var dispositions = new List<ESPPDisposition>();
@@ -451,7 +451,7 @@ namespace EM.Entities.Repositories
             return dispositions;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult SaveEsppDisposition(int userId, ESPPDisposition disposition)
         {
             ISaveResult result = new SaveResult();
@@ -470,13 +470,13 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult SaveEsppDispositionNoTransaction(int userId, ESPPDisposition disposition)
         {
             return PersistDispositionNoTransaction(userId, disposition, disposition.Id == 0);
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult PersistDispositionNoTransaction(int userId, ESPPDisposition disp, bool createNew)
         {
             var result = new SaveResult();
@@ -551,13 +551,13 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateDispositionPurchaseLot(int userId, ESPPDispositionPurchaseLot dispPurchLot)
         {
             return PersistEmployeeTransaction(userId, dispPurchLot, dispPurchLot.EmployeeTransactionid == 0);
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult PersistEmployeeTransaction(int userId, ESPPDispositionPurchaseLot dispPurchLot, bool createNew)
         {
             var result = new SaveResult();
@@ -686,7 +686,7 @@ namespace EM.Entities.Repositories
 
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPDispositionPurchaseLot> GetPurchaseLots(int companyId, decimal eqhId, DateTime dispositionDt, int? dispositionId)
         {
             var isMultiCurrencyEnabled = IsMultiCurrencyEnabled(companyId);

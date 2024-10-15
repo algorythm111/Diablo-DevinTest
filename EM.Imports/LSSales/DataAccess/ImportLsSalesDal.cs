@@ -9,7 +9,7 @@ using EM.Imports.Common.DataAccess.Models;
 using EM.Imports.LSSales.DataAccess.Interfaces;
 using EM.Imports.LSSales.DataAccess.Models;
 using Microsoft.Extensions.Logging;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -29,13 +29,13 @@ namespace EM.Imports.LSSales.DataAccess
             _logger = logger;
         }
 
-        [Transaction]
+        [Trace]
         public IDbContextTransactionProxy BeginTransaction()
         {
             return new DbContextTransactionProxy(_context);
         }
 
-        [Transaction]
+        [Trace]
         public IQueryable<StagingInfo> GetStagingInfo(decimal runLogId)
         {
             return _context.IMP_LSSALES_STAGINGS
@@ -48,7 +48,7 @@ namespace EM.Imports.LSSales.DataAccess
                 });
         }
 
-        [Transaction]
+        [Trace]
         public IQueryable<LsSaleRecord> GetRecord(decimal runLogId, decimal fileRecNum, string dateFormat)
         {
             return _context.IMP_LSSALES_STAGINGS
@@ -77,7 +77,7 @@ namespace EM.Imports.LSSales.DataAccess
                 .Where(l => l.LOTID == lotId && l.COMPANYID == companyId && l.EMS_EQUITYHOLDER.EQUITYHOLDERCODE == equityHolderCode).FirstOrDefault();
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateRecordStatus(decimal runLogId, decimal fileRecNum, RecordStatus? status)
         {
             var result = new SaveResult();

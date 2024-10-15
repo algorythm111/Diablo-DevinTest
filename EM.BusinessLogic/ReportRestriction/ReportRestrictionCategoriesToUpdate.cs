@@ -2,7 +2,7 @@
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -22,7 +22,7 @@ namespace EM.BusinessLogic.ReportRestriction
         public bool IsSubCategorySelected { get; set; }
         public decimal CategoryId { get; set; }
         public decimal SubCategoryId { get; set; }
-        public string ReportCode { get; set; }
+        public decimal ReportId { get; set; }
         public bool IsReportSelected { get; set; }
 
     }

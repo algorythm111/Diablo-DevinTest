@@ -3,7 +3,7 @@ using EM.DTO.Dividend;
 using EM.Services.Mappings.FromDTO.Awards;
 using EM.Services.Mappings.FromDTO.Plans;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Mappings.FromDTO.Dividend
 {

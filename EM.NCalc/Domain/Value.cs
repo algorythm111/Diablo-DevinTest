@@ -1,5 +1,5 @@
 using System;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.NCalc.Domain
 {
@@ -84,7 +84,7 @@ namespace EM.NCalc.Domain
         public object Value { get; set; }
         public ValueType Type { get; set; }
 
-        [Transaction]
+        [Trace]
         public override void Accept(LogicalExpressionVisitor visitor)
         {
             visitor.Visit(this);

@@ -2,7 +2,7 @@
 using EM.BusinessLogic.Users.Enums;
 using EM.DTO.Users;
 using FluentValidation;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System.Linq;
 
 namespace EM.BusinessLogic.Users.Validation

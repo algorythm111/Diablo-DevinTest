@@ -1,5 +1,5 @@
 ﻿using System.Web.Mvc;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.UI.MVC.Areas.Administration.Controllers
 {
@@ -8,7 +8,7 @@ namespace EM.UI.MVC.Areas.Administration.Controllers
     public class FileManagerController : Controller
     {
         [Route("Index")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult Index()
         {
             return View();

@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using EM.BusinessLogic.Transactions.Enums;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.LongShares
 {
@@ -29,7 +29,7 @@ namespace EM.BusinessLogic.LongShares
             get => OrderStatus == OrderStatus.Cancelled ? 0 : RequestedShares - SharesFilled;
         }
 
-        [Transaction]
+        [Trace]
         public string GetOrderStatusForDisplay()
         {
             return this.OrderStatus == OrderStatus.Cancelled && this.SharesFilled > 0 ?
@@ -37,13 +37,13 @@ namespace EM.BusinessLogic.LongShares
                 this.OrderStatus.ToString("G").ToUpper();
         }
 
-        [Transaction]
+        [Trace]
         public string GetOrderTypeForDisplay()
         {
             return OrderType.ToString("G").ToUpper();
         }
 
-        [Transaction]
+        [Trace]
         public override string ToString()
         {
             return OrderId.ToString();

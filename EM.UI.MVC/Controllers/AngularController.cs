@@ -1,6 +1,6 @@
 ﻿using System.Web.Mvc;
 using Serilog;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.UI.MVC.Controllers
 {
@@ -12,7 +12,7 @@ namespace EM.UI.MVC.Controllers
 
         [HttpGet]
         [AllowAnonymous]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult Index()
         {
             return View();

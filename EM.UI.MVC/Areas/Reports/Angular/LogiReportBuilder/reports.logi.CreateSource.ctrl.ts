@@ -126,12 +126,13 @@
                         selectFolderobserver = observeDOMChanges(onSelectFolderDOMChange);
                     });
                     callFromAddEntity = true;
-                    setTimeout(() => { selectFolder.click(); }, 800);
+                    setTimeout(() => { selectFolder.click(); }, 1200);
                     
                 }
             }
         }
 
+        // This Handles selecting the Custom Data sources by defualt when user enter the entity creation page.
         function loadSelectFolderPopup() {
             var folderList = document.querySelectorAll('.bp3-tree-root li');
             folderList.forEach(item => {

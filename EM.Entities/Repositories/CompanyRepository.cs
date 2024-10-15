@@ -65,7 +65,7 @@ using EM.Entities.Users;
 using EM.Utilities.Extensions;
 using Isopoh.Cryptography.Argon2;
 using LinqKit;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Oracle.ManagedDataAccess.Client;
 
 namespace EM.Entities.Repositories
@@ -85,7 +85,7 @@ namespace EM.Entities.Repositories
             _featureRepository = featureRepository;
         }
 
-        [Transaction]
+        [Trace]
         public Company GetCompanyById(int companyId)
         {
             var company = QueryCompanies(companyId).FirstOrDefault() ?? new Company();
@@ -100,7 +100,7 @@ namespace EM.Entities.Repositories
             return company;
         }
 
-        [Transaction]
+        [Trace]
         public Company GetBasicCompanyById(int companyId)
         {
             var capControlsOn = _schemaPropertiesRepository.GetSchemaPropertyValueByName("ENABLE_CAPS_CONTROL", "ON")
@@ -194,13 +194,13 @@ namespace EM.Entities.Repositories
             };
         }
 
-        [Transaction]
+        [Trace]
         public List<Company> GetCompanies()
         {
             return QueryCompanies(null) ?? new List<Company>();
         }
 
-        [Transaction]
+        [Trace]
         public CompanyExtendedShallow GetCompanyExtendedById(int companyId)
         {
             var begin = DateTime.Now;
@@ -565,7 +565,7 @@ namespace EM.Entities.Repositories
         }
 
 
-        [Transaction]
+        [Trace]
         public int GetCompanyIdByURL(string vanityUrl)
         {
             int companyId = 0;
@@ -574,7 +574,7 @@ namespace EM.Entities.Repositories
             return companyId;
         }
 
-        [Transaction]
+        [Trace]
         public Company GetCompanyByClientCompanyID(string clientCompanyId)
         {
             Company company = new Company();
@@ -591,7 +591,7 @@ namespace EM.Entities.Repositories
 
         }
 
-        [Transaction]
+        [Trace]
         public string GetCompanyStatus(int id)
         {
             var entity = context.BS__EMS_COMPANIES.FirstOrDefault(x => x.COMPANYID == id);
@@ -600,7 +600,7 @@ namespace EM.Entities.Repositories
             return "A";
         }
 
-        [Transaction]
+        [Trace]
         public string GetCompanyClientId(int companyId)
         {
             return context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId)
@@ -608,7 +608,7 @@ namespace EM.Entities.Repositories
                     .FirstOrDefault();
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult Create(Company company, int userId, int roleId)
         {
             var result = new SaveResult();
@@ -626,7 +626,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult Update(Company company, int userId, int roleId)
         {
             var result = new SaveResult();
@@ -644,7 +644,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult Delete(int companyId)
         {
             var result = new SaveResult();
@@ -680,7 +680,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UploadLogo(int companyId, int userId, string fileName, byte[] imageAsByteArray)
         {
             var result = new SaveResult();
@@ -729,7 +729,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteLogo(int companyId, int userID)
         {
             var result = new SaveResult();
@@ -761,7 +761,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public CompanyOptions GetCompanyOptions(int companyId, bool hasSeedCapitalSetup, int? brokerId)
         {
             var options = new CompanyOptions();
@@ -788,7 +788,7 @@ namespace EM.Entities.Repositories
             return options;
         }
 
-        [Transaction]
+        [Trace]
         public int UpdateCompanyDefaultLongShareSecurity(decimal securityId, bool isDefaultSecurity)
         {
             var companyExtended = context.BS__EMS_SECURITIES
@@ -830,14 +830,14 @@ namespace EM.Entities.Repositories
             return data;
         }
 
-        [Transaction]
+        [Trace]
         public bool IsPublicCompany(int companyId)
         {
             var ispublic = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId).Select(x => x.PUBLICLYTRADED).FirstOrDefault();
             return ispublic?.ToUpper() == "Y";
         }
 
-        [Transaction]
+        [Trace]
         public bool IsExerciseAgreementTypeChanged(int companyId, string newExerciseAgreementType)
         {
             var currentExerciseAgreementType = context.EMS_COMPANY_EXTENDED.Where(x => x.COMPANYID == companyId).Select(x => x.EXERCISEAGREEMENTTYPE).FirstOrDefault();
@@ -857,7 +857,7 @@ namespace EM.Entities.Repositories
             return false;
         }
 
-        [Transaction]
+        [Trace]
         public bool IsSeedCapitalEnabled(int companyId, bool hasSeedCapitalSetup)
         {
             var schemaValue = _schemaPropertiesRepository.GetSchemaPropertyValueByName("ENABLE_SEED_CAPITAL", "ON");
@@ -869,21 +869,21 @@ namespace EM.Entities.Repositories
             return false;
         }
 
-        [Transaction]
+        [Trace]
         public int GetAccessCount(int userId)
         {
             var count = context.BS__EMS_COMPANY_ROLE_USERS.Where(x => x.USERID == userId).Select(x => x.COMPANYID).Distinct().Count();
             return count;
         }
 
-        [Transaction]
+        [Trace]
         public bool IsAuditUIEnabled(int companyId)
         {
             var enableAuditUI = context.EMS_COMPANY_EXTENDED.Where(x => x.COMPANYID == companyId).Select(x => x.ENABLEAUDITUI).FirstOrDefault();
             return enableAuditUI?.ToUpper() == "Y";
         }
 
-        [Transaction]
+        [Trace]
         public bool IsPIUEnabled(int companyId)
         {
             var showPiu = _featureRepository.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, companyId);
@@ -891,28 +891,28 @@ namespace EM.Entities.Repositories
             return showPiu.Enabled && checkSchemaProperty?.ToUpper() == "ON";
         }
 
-        [Transaction]
+        [Trace]
         public bool IsSetFMVWithDBJobEnabled(int companyid)
         {
             return context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyid)
                 .Select(x => x.SETFMVWITHDBJOB).FirstOrDefault()?.ToUpper() == "Y";
         }
 
-        [Transaction]
+        [Trace]
         public bool IsForeignExchangeRateEnable(int companyId)
         {
             var foreignExchangeRateFeature = _featureRepository.IsFeatureEnabled(FeatureCode.EnableForeignExchangeRate, companyId);
             return foreignExchangeRateFeature.Enabled;
         }
 
-        [Transaction]
+        [Trace]
         public bool IsCapTableAnalyticsEnabled(int companyId)
         {
             var feature = _featureRepository.IsFeatureEnabled(FeatureCode.EnableCapTableAnalytics, companyId);
             return feature.Enabled;
         }
 
-        [Transaction]
+        [Trace]
         public BrokerPartner GetBrokerPartnerByCompanyId(int companyId)
         {
             return context.PARTINT_ISSUERS
@@ -936,7 +936,7 @@ namespace EM.Entities.Repositories
         /// <param name="roleId">An <see cref="int"/> value representing the ID of the role of the user who initiated the request.</param>
         /// <returns>An <see cref="ISaveResult"/> instance representing the result of the update operation.</returns>
         /// <remarks>This method should be called for updating company settings/properties accessible to the Advisor role only.</remarks>
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateCompanyAndBrokerSettings(Company company, int userId, int roleId)
         {
             if (roleId != (int)RoleEnum.NewAdvisor)
@@ -992,14 +992,14 @@ namespace EM.Entities.Repositories
             return CombineSaveResults(brokerSettingsSaveResult, companyExtendedSaveResult);
         }
 
-        [Transaction]
+        [Trace]
         public string GetTickerSymbol(int companyId)
         {
             var lkp = this.GetTickerSymbols(companyId);
             return lkp.TryGetValue(companyId, out string tickerSymbol) ? tickerSymbol : null;
         }
 
-        [Transaction]
+        [Trace]
         public IDictionary<decimal, string> GetTickerSymbols(params decimal[] companyId)
         {
             return context.BS__EMS_COMPANIES
@@ -1007,7 +1007,7 @@ namespace EM.Entities.Repositories
                 .ToDictionary(c => c.COMPANYID, c => c.TICKERSYMBOL);
         }
 
-        [Transaction]
+        [Trace]
         public bool IsCompanyCurrency(int companyId, string isoCurrencySymbol)
         {
             return context.BS__EMS_COMPANIES.Any(
@@ -1015,7 +1015,7 @@ namespace EM.Entities.Repositories
                     && x.EMS_COMPANY_CURRENCIES.Any(c => c.ISOCURRENCYSYMBOL == isoCurrencySymbol));
         }
 
-        [Transaction]
+        [Trace]
         public bool IsMulticurrencyEnabled(int companyId)
         {
             return _featureRepository.IsMulticurrencyEnabled(companyId);
@@ -1784,7 +1784,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISet<string> GetCurrencySymbolsInUse(int companyId)
         {
             var companyQuery = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId);
@@ -1805,7 +1805,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public string CanDeselectMultiCurrency(int companyId, string isoSymbol = "")
         {
             var errorMessage = string.Empty;

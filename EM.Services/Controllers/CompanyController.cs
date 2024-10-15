@@ -20,7 +20,7 @@ using EM.Entities.Results;
 using EM.Services.Helpers;
 using EM.Services.Providers.CurrencyRates;
 using EM.Utilities.Helpers;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Controllers
 {
@@ -66,7 +66,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{companyId:int}")]
         [ResponseType(typeof(CompanyDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetCompany(int companyId)
         {
             if (SessionVars.CompanyID != companyId)
@@ -83,7 +83,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{companyId:int}/options")]
         [ResponseType(typeof(CompanyOptionsDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetCompanyOptions(int companyId)
         {
             if (SessionVars.CompanyID != companyId)
@@ -108,7 +108,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("")]
         [ResponseType(typeof(SaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage CreateCompany(CompanyDTO companyDTO)
         {
             Company company;
@@ -150,7 +150,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("")]
         [ResponseType(typeof(SaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage UpdateCompany(CompanyDTO companyDTO)
         {
             if (SessionVars.CompanyID != companyDTO.Id)
@@ -191,7 +191,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("ftptest")]
         [ResponseType(typeof(SaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage TestFtpSettings(FtpProfileDTO ftpProfile)
         {
             SaveResult response = new SaveResult();
@@ -226,7 +226,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("{companyId:int}/upload")]
         [ResponseType(typeof(SaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> UploadLogo(int companyId)
         {
             var result = new SaveResult();
@@ -260,7 +260,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("{companyId:int}/logo")]
         [ResponseType(typeof(SaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage DeleteLogo(int companyId)
         {
             if (companyId != SessionVars.CompanyID)
@@ -282,7 +282,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [ResponseType(typeof(SaveResult))]
         [Route("{companyId:int}")]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage DeleteCompany(int companyId)
         {
             //if (SessionVars.CompanyID != companyId)

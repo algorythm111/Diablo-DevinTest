@@ -1,6 +1,6 @@
 ﻿using EM.BusinessLogic.CapControls.DataProcedures;
 using EM.BusinessLogic.CapControls.Enum;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -89,7 +89,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			LoadProposedSeries();			
 		}
 
-		[Transaction]
+		[Trace]
 		public decimal GetCarveoutTotalAmount()
 		{
 			decimal val = 0;
@@ -101,7 +101,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			return val;
 		}		
 
-		[Transaction]
+		[Trace]
 		public void LoadScenario()
 		{
 			var cos = new CapControls.DataProcedures.WfaProcData(ClientID, ClientData, 0)
@@ -120,7 +120,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			}
 		}
 
-		[Transaction]
+		[Trace]
 		public void LoadCarveOut(bool wizardMode)
 		{
 			bool isRefresh = (CarveOuts.Count > 0);
@@ -177,7 +177,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			});
 		}
 
-		[Transaction]
+		[Trace]
 		public OutcomeScenarioCarveOut GetCarveOutBySecuritySeriesID(string securitySeriesID)
 		{
 			OutcomeScenarioCarveOut ret = null;
@@ -194,7 +194,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			return ret;
 		}       
 
-        [Transaction]
+        [Trace]
         public void LoadProposedSeries()
         {
             // If we have items in the grid, we just want to "refresh"
@@ -255,7 +255,7 @@ namespace EM.BusinessLogic.CapControls.Common
             }
         }
 		
-        [Transaction]
+        [Trace]
         public List<ProposedSeries> GetProposedSeriesDisplayList()
         {
             List<ProposedSeries> displayList = new List<ProposedSeries>();

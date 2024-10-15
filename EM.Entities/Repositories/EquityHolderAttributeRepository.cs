@@ -6,7 +6,7 @@ using EM.Entities.EquityHolderAttribute;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using LinqKit;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Data.Entity;
@@ -44,7 +44,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="IEquityHolderAttributeRepository.CreateEquityHolderAttributeAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> CreateEquityHolderAttributeAsync(int userId, int companyId,
             EquityHolderAttributeToCreate newEquityHolderAttribute)
         {
@@ -86,7 +86,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> UpdateEquityHolderAttributeAsync(int userId, int companyId,
            EquityHolderAttributeToUpdate newEquityHolderAttribute)
         {
@@ -158,7 +158,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="IEquityHolderAttributeRepository.UpdateEquityHolderAttributeDisplayOrderAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> UpdateEquityHolderAttributeDisplayOrderAsync(IList<EquityHolderAttributeDisplayOrderToUpdate> newEquityHolderAttributeDisplayOrders, int companyId, int userId)
         {
             var result = new SaveResult();
@@ -180,7 +180,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="IEquityHolderAttributeRepository.GetAllEquityHolderAttributesAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<IList<EquityHolderAttributeResult>> GetAllEquityHolderAttributesAsync(int companyId)
         {
             var attributes = await context.EMS_EQUITYHOLDER_ATTRIBUTE
@@ -212,7 +212,7 @@ namespace EM.Entities.Repositories
                .Where(a => a.COMPANYID == companyId);
         }
 
-        [Transaction]
+        [Trace]
         public async Task<EquityHolderAttributeResult> GetEquityHolderAttributeByIdAsync(decimal id, decimal companyId)
         {
             var attributes = await context.EMS_EQUITYHOLDER_ATTRIBUTE
@@ -235,7 +235,7 @@ namespace EM.Entities.Repositories
             return attributes;
         }
 
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> DeleteEquityHolderAttributeAsync(decimal id, decimal companyId)
         {
             var result = new SaveResult();
@@ -277,7 +277,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        [Transaction]
+        [Trace]
         public async Task<IList<EquityHolderAttributeNameResult>> GetParticipantAttributeNamesAsync(decimal companyId)
         {
             var attributes = await context.EMS_EQUITYHOLDER_ATTRIBUTE

@@ -8,7 +8,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.ESPP
 {
@@ -44,7 +44,7 @@ namespace EM.BusinessLogic.ESPP
         public string EnrollmentCurrency { get; set; }
 
 
-        [Transaction]
+        [Trace]
         public ISaveResult AddMidCycleElection(int companyId, int offeringPeriodId, int enrollmentId, int userId, int sessionId,
             IESPPOfferingPeriodsRepository repo, IESPPValidationRepository validationRepo, bool isDateChanged, string type)
         {

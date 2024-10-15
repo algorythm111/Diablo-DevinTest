@@ -9,7 +9,7 @@ using EM.Entities.Results;
 using EM.Entities.Views;
 using FluentValidation;
 using LinqKit;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Data.Entity;
@@ -47,7 +47,7 @@ namespace EM.Entities.Repositories
         /// <param name="filters"></param>
         /// <param name="sort"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public async Task<(IList<FxRateViewResult>, int)> GetExchangeRates(int companyId,
             IEnumerable<string> currencies, int pageSize,
             int page, Dictionary<string, List<string>> filters, SortDTO sort)
@@ -122,7 +122,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="newFxRate"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> CreateOverrideRateAsync(int userId, int roleId, int companyId,
             FxRateToCreate newFxRate)
         {
@@ -162,7 +162,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="updatedCurrencyRate"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> UpdateOverrideRateAsync(int userId, int roleId, int companyId,
             FxRateToUpdate updatedCurrencyRate)
         {
@@ -213,7 +213,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="rateIds"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> DeleteOverrideRatesAsync(int companyId, decimal[] rateIds)
         {
             var result = new SaveResult();
@@ -288,7 +288,7 @@ namespace EM.Entities.Repositories
 
         #endregion
 
-        [Transaction]
+        [Trace]
         public async Task<decimal?> GetLastKnownRate(string fromCurrency, string toCurrency, DateTime date, int companyId, CancellationToken cancellationToken = default)
         {
             fromCurrency = fromCurrency.ToUpperInvariant();

@@ -9,7 +9,7 @@ using EM.Imports.Common.DataAccess.Models;
 using EM.Imports.UploadDocuments.DataAccess.Interfaces;
 using EM.Imports.UploadDocuments.DataAccess.Models;
 using Microsoft.Extensions.Logging;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Linq;
 
@@ -26,13 +26,13 @@ namespace EM.Imports.UploadDocuments.DataAccess
             _logger = logger;
         }
 
-        [Transaction]
+        [Trace]
         public IDbContextTransactionProxy BeginTransaction()
         {
             return new DbContextTransactionProxy(_context);
         }
 
-        [Transaction]
+        [Trace]
         public IQueryable<DocumentCategory> GetDocumentCategories()
         {
             return _context.EMS_PARTICIPANT_DOCUMENT_CAT
@@ -43,7 +43,7 @@ namespace EM.Imports.UploadDocuments.DataAccess
                 });
         }
 
-        [Transaction]
+        [Trace]
         public decimal GetMinimumErrorLogRowNumber(decimal runLogId)
         {
             return _context.IMP_ERRORLOG
@@ -53,7 +53,7 @@ namespace EM.Imports.UploadDocuments.DataAccess
                 .FirstOrDefault();
         }
 
-        [Transaction]
+        [Trace]
         public IQueryable<UploadDocument> GetRecord(decimal runLogId, decimal fileRecNum, string dateFormat)
         {
             return _context.IMP_UPLOAD_DOCUMENTS_STAGINGS
@@ -105,7 +105,7 @@ namespace EM.Imports.UploadDocuments.DataAccess
                     });
         }
 
-        [Transaction]
+        [Trace]
         public IQueryable<StagingInfo> GetStagingInfo(decimal runLogId)
         {
             return _context.IMP_UPLOAD_DOCUMENTS_STAGINGS
@@ -118,7 +118,7 @@ namespace EM.Imports.UploadDocuments.DataAccess
                 });
         }
 
-        [Transaction]
+        [Trace]
         public IQueryable<UnassociatedUploadDocument> GetUnassociatedAttachments(decimal runLogId)
         {
             return _context.IMP_ATTACHMENTS_STAGINGS
@@ -137,7 +137,7 @@ namespace EM.Imports.UploadDocuments.DataAccess
                 });
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateRecordStatus(decimal runLogId, decimal fileRecNum, RecordStatus? status)
         {
             var result = new SaveResult();

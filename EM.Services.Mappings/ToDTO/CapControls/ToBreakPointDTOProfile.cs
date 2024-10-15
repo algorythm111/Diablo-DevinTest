@@ -2,7 +2,7 @@
 using EM.BusinessLogic.CapControls;
 using EM.DTO.CapControls;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 /// <summary>
 /// Cap Control Break point analysis Value DTO Profile

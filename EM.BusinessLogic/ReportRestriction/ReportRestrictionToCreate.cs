@@ -4,7 +4,7 @@ using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.EquityHolderAttribute.Validation;
 using EM.BusinessLogic.ReportRestriction.Validation;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -21,7 +21,7 @@ namespace EM.BusinessLogic.ReportRestriction
         public decimal LastModUserId { get; set; }
         public DateTime LastModDateTime { get; set; }
 
-        [Transaction]
+        [Trace]
         public virtual async Task<ISaveResult> CreateAsync(IReportRestrictionService service, int companyId, int userId)
         {
             var validationResult = Validate();

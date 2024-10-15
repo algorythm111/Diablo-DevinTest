@@ -14,7 +14,7 @@ using EM.BusinessLogic.Notifications.Enums;
 using EM.BusinessLogic.PartnerIntegration;
 using Hangfire;
 using Microsoft.Extensions.Logging;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Services
 {
@@ -44,7 +44,7 @@ namespace EM.BusinessLogic.Services
             _emailService = emailService;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult QuickSendNotification(int equityHolderId, int typeTemplateId, bool isManual, DateTime? sendAfter)
         {
             var result = notificationRepository.QuickSendNotification(equityHolderId, typeTemplateId, isManual, sendAfter);
@@ -54,13 +54,13 @@ namespace EM.BusinessLogic.Services
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public void ProcessNotificationQueueItems(List<int> queueIds)
         {
             ProcessNotificationQueueItemsAsync(queueIds).Wait();
         }
 
-        [Transaction]
+        [Trace]
         public async Task ProcessNotificationQueueItemsAsync(List<int> queueIds)
         {
             var cache = new Dictionary<

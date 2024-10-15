@@ -1,12 +1,12 @@
 ﻿using System;
 using EM.BusinessLogic.Companies.Enums;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Helpers
 {
     public static class EstimatedValueMethodTranslator
     {
-        [Transaction]
+        [Trace]
         public static EstimatedValueMethod TranslateEstimatedValueMethod(string estimatedMethod)
         {
             if (estimatedMethod.ToUpper().Trim() == "S") return EstimatedValueMethod.Spread;
@@ -14,7 +14,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + estimatedMethod + " to a MarketPrice enum");
         }
 
-        [Transaction]
+        [Trace]
         public static string TranslateEstimatedValueMethod(EstimatedValueMethod estimatedMethod)
         {
             if (estimatedMethod == EstimatedValueMethod.Spread) return "S";

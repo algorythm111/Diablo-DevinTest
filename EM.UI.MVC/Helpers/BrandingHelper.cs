@@ -1,4 +1,4 @@
-﻿using NewRelic.Api.Agent;
+﻿using Datadog.Trace.Annotations;
 using Serilog;
 using System;
 using System.Configuration;
@@ -30,7 +30,7 @@ namespace EM.UI.MVC.Helpers
         private static readonly object LockUrlObj = new object();
         private static readonly object LockNextGenObj = new object();
 
-        [Transaction]
+        [Trace]
         public static string GetBrandClass(string companyName)
         {
             return IsTdaBrand() ? TDA_BRAND_CLASS :
@@ -38,7 +38,7 @@ namespace EM.UI.MVC.Helpers
                    companyName;
         }
 
-        [Transaction]
+        [Trace]
         private static bool IsSiteBrandedBy(string urlsSectionForAppSettings, string brandingUrlsKey)
         {
             var isSiteBranded = false;

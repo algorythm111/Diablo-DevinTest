@@ -1,35 +1,35 @@
 ﻿using System.Collections.Generic;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.CapControls
 {
     public static class TransferDataResultExtensions
     {
-        [Transaction]
+        [Trace]
         public static void AddErrors(this TransferDataResult tdr, List<string> errors)
         {
             tdr.Errors.AddRange(errors);
         }
 
-        [Transaction]
+        [Trace]
         public static void AddError(this TransferDataResult tdr, string error)
         {
             tdr.Errors.Add(error);
         }
 
-        [Transaction]
+        [Trace]
         public static void AddSharesNotSent(this TransferDataResult tdr, List<SharesNotSent> sharesNotSent)
         {
             tdr.SharesNotSent.AddRange(sharesNotSent);
         }
 
-        [Transaction]
+        [Trace]
         public static void AddShare(this TransferDataResult tdr, SharesNotSent share)
         {
             tdr.SharesNotSent.Add(share);
         }
 
-        [Transaction]
+        [Trace]
         public static void SetIsUserSA(this TransferDataResult tdr, bool isUserSA)
         {
             tdr.IsUserSA = isUserSA;

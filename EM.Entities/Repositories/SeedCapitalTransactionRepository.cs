@@ -25,7 +25,7 @@ using EM.Entities.Results;
 using EM.Entities.Securities;
 using EM.Utilities.Extensions;
 using LinqKit;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Repositories
 {
@@ -65,21 +65,21 @@ namespace EM.Entities.Repositories
         #region public methods
 
         /// <inheritdoc cref="ISeedCapitalTransactionRepository.ActivatePending(int, int, int, int, CancellationToken)"/>
-        [Transaction]
+        [Trace]
         public Task<ISaveResult> ActivatePending(int id, int companyId, int userId, int roleId, CancellationToken token)
         {
             return ActivePendingSeedCapitalIssuanceAsync(id, companyId, userId, roleId, token);
         }
 
         /// <inheritdoc cref="ISeedCapitalTransactionRepository.Count(int)"/>
-        [Transaction]
+        [Trace]
         public int Count(int companyId)
         {
             return CountAsync(companyId, CancellationToken.None).Result;
         }
 
         /// <inheritdoc cref="ISeedCapitalTransactionRepository.CountAsync(int, CancellationToken)"/>
-        [Transaction]
+        [Trace]
         public Task<int> CountAsync(int companyId, CancellationToken token)
         {
             var seedCapitalTransactionPredicate = PredicateBuilder.True<EMS_SEEDCAPITAL_SECURITY_ISSUE>();
@@ -98,14 +98,14 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="ISeedCapitalTransactionRepository.Create(SeedCapitalIssuance, int, int, CancellationToken)"/>
-        [Transaction]
+        [Trace]
         public Task<ISaveResult> Create(SeedCapitalIssuance issuance, int userId, int roleId, CancellationToken token)
         {
             return CreateSeedCapitalIssuanceEntityAsync(issuance, userId, roleId, token);
         }
 
         /// <inheritdoc cref="ISeedCapitalTransactionRepository.CreateOrUpdate(SeedCapitalIssuance, int, int, CancellationToken)"/>
-        [Transaction]
+        [Trace]
         public Task<ISaveResult> CreateOrUpdate(SeedCapitalIssuance issuance, int userId, int roleId,
             CancellationToken token)
         {
@@ -121,7 +121,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="ISeedCapitalTransactionRepository.Delete(int, int, CancellationToken)"/>
-        [Transaction]
+        [Trace]
         public Task<ISaveResult> Delete(int id, int companyId, CancellationToken token)
         {
             return DeleteSeedCapitalIssuanceAsync(id, companyId, token);
@@ -137,7 +137,7 @@ namespace EM.Entities.Repositories
         /// names on the <see cref="EMS_SEEDCAPITAL_SECURITY_ISSUE"/> entity type to include in the query in
         /// orer to eagerly load.</param>
         /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
-        [Transaction]
+        [Trace]
         public async Task<SeedCapitalIssuance> Get(int id, int companyId, CancellationToken token,
             string[] includeProperties = null)
         {
@@ -162,7 +162,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="ISeedCapitalTransactionRepository.Get(int, int, int, IDictionary{string, List{object}}, string, bool, CancellationToken)"/>
-        [Transaction]
+        [Trace]
         public async Task<List<SeedCapitalIssuance>> Get(int companyId, int pageSize, int page,
             IDictionary<string, List<object>> filters = null, string sortColumn = null, bool sortDescending = false,
             CancellationToken token = default(CancellationToken))
@@ -238,7 +238,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="ISeedCapitalTransactionRepository.Update(SeedCapitalIssuance, int, int, CancellationToken)"/>
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> Update(SeedCapitalIssuance issuance, int userId, int roleId, CancellationToken token)
         {
             var entity = await Context.EMS_SEEDCAPITAL_SEC_ISSUE
@@ -250,7 +250,7 @@ namespace EM.Entities.Repositories
 
         #endregion
 
-        [Transaction]
+        [Trace]
         public void SetRestrictionPredicate(int userId, int companyId)
         {
             if (restrictionPredicate == null)
@@ -417,7 +417,7 @@ namespace EM.Entities.Repositories
                 : startingIdNumber.ToString();
         }
 
-        [Transaction]
+        [Trace]
         internal Task<EMS_SEEDCAPITAL_SECURITY_ISSUE> Get(int id, int companyId, string[] includeProperties,
             CancellationToken token)
         {

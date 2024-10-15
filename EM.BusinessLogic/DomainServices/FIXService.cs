@@ -4,7 +4,7 @@ using EM.BusinessLogic.Interfaces;
 using System;
 using System.ServiceModel;
 using System.ServiceModel.Channels;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Serilog;
 
 namespace EM.BusinessLogic.DomainServices
@@ -17,7 +17,7 @@ namespace EM.BusinessLogic.DomainServices
         public FIXService()
         { }
 
-        [Transaction]
+        [Trace]
         public (int fixOrderId, string errorMessage) CreateFIXOrder(
             string webserviceHost,
             string SUID,
@@ -72,7 +72,7 @@ namespace EM.BusinessLogic.DomainServices
             return (fixOrderId, errorMessage);
         }
 
-        [Transaction]
+        [Trace]
         public (int fixOrderId, string errorMessage, FIXEngineReturnCode returnCode) CancelReplaceOrder(
             string webserviceHost,
             string SUID,
