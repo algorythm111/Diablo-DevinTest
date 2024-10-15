@@ -2125,14 +2125,14 @@ namespace EM.Services.Controllers
         }
 
         [HttpGet]
-        [Route("PrevPeriodEndClose/{fiscalPeriodId}")]
-        [ResponseType(typeof(MetaData<List<PeriodEndCloseDto>>))]
+        [Route("PrevPeriodEndClose/{periodEndCloseId}")]
+        [ResponseType(typeof(MetaData<List<FiscalPeriodDTO>>))]
         [Trace]
-        public HttpResponseMessage GetPrevPeriodEndCloseList(int fiscalPeriodId)
+        public HttpResponseMessage GeNextFiscalPeriod(int periodEndCloseId)
         {
-            var boList = _accountingRepository.GetPrevPeriodEndCloseList(fiscalPeriodId, SessionVars.CompanyID);
-            var dtos = Mapper.Map<List<PeriodEndCloseDto>>(boList);
-            var response = Request.CreateResponseMessage(dtos);
+            var bo = _accountingRepository.GetNextFiscalPeriod(periodEndCloseId, SessionVars.CompanyID);
+            var dto = Mapper.Map<List<FiscalPeriodDTO>>(bo);
+            var response = Request.CreateResponseMessage(dto);
             return response;
         }
 

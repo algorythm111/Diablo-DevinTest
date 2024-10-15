@@ -658,6 +658,7 @@ namespace EM.Entities
         #endregion
 
         DbSet<LOCKDOWN_MASTER> LOCKDOWN_MASTERS { get; set; }
+        DbSet<PEC_MASTER> PEC_MASTERS { get; set; }
 
         // brought over from IdentityDbContext
         int SaveChanges();

@@ -955,6 +955,7 @@ namespace EM.Entities
 
 
         public DbSet<LOCKDOWN_MASTER> LOCKDOWN_MASTERS { get; set; }
+        public DbSet<PEC_MASTER> PEC_MASTERS { get; set; }
 
         /// <summary>
         /// All entity wiring happens here. Convention will be to create a separate configuration file that contains the entity
@@ -1782,6 +1783,7 @@ namespace EM.Entities
             modelBuilder.Conventions.Add(new FunctionConvention(typeof(OracleFunctions)));
 
             modelBuilder.Configurations.Add(new LOCKDOWN_MASTER_Configuration());
+            modelBuilder.Configurations.Add(new PEC_MASTER_Configuration());
         }
 
         [Trace]
