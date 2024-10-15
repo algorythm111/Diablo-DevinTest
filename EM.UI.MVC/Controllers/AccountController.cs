@@ -17,7 +17,7 @@ using EM.Utilities.Extensions;
 using Serilog;
 using Newtonsoft.Json;
 using Certent.EM.Logging;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.UI.MVC.Controllers
 {
@@ -29,7 +29,7 @@ namespace EM.UI.MVC.Controllers
 
         [AllowAnonymous]
         [HttpGet]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<ViewResult> Login(string community, CancellationToken mvcCancellationToken)
         {
             try
@@ -104,7 +104,7 @@ namespace EM.UI.MVC.Controllers
         [AllowAnonymous]
         [ValidateAntiForgeryToken]
         [MultipleButton(Name = "LoginSubmit", Argument = "Login")]
-        [Transaction(Web = true)]
+        [Trace]
         [AsyncTimeout(300000)] // Allow EM.Services to start
         public async Task<ActionResult> Login(LoginUserViewModel model, string returnUrl, CancellationToken mvcCancellationToken)
         {
@@ -201,7 +201,7 @@ namespace EM.UI.MVC.Controllers
         }
 
         [HttpGet]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<ActionResult> Logout()
         {
             var result = string.Empty;
@@ -225,7 +225,7 @@ namespace EM.UI.MVC.Controllers
         [HttpPost]
         [AllowAnonymous]
         [MultipleButton(Name = "LoginSubmit", Argument = "Change")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult ChangePassword(LoginUserViewModel loginModel)
         {
             var model = new ChangePasswordViewModel();
@@ -241,7 +241,7 @@ namespace EM.UI.MVC.Controllers
 
         [HttpGet]
         [AllowAnonymous]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult ChangePassword()
         {
             var model = new ChangePasswordViewModel();
@@ -250,7 +250,7 @@ namespace EM.UI.MVC.Controllers
 
         [HttpGet]
         [AllowAnonymous]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult ResetPassword()
         {
             return View();
@@ -258,7 +258,7 @@ namespace EM.UI.MVC.Controllers
 
         [HttpPost]
         [AllowAnonymous]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult ChangePasswordSubmit(ChangePasswordViewModel model)
         {
 
@@ -289,7 +289,7 @@ namespace EM.UI.MVC.Controllers
         [HttpPost]
         [AllowAnonymous]
         [MultipleButton(Name = "LoginSubmit", Argument = "Forgot")]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<ViewResult> ForgotPassword(LoginUserViewModel model)
         {
             LoginUserViewModel newModel = new LoginUserViewModel();
@@ -338,14 +338,14 @@ namespace EM.UI.MVC.Controllers
         }
 
         [HttpGet]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult SignInProfile()
         {
             return View("SignInProfile");
         }
 
         [HttpGet]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<ActionResult> SignInEmProfile(bool noRedirect = false)
         {
             _logger.Debug("Starting POST of login and selecting profile");
@@ -373,7 +373,7 @@ namespace EM.UI.MVC.Controllers
 
 
         [HttpGet]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<ActionResult> SignInSection16Portal()
         {
             var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
@@ -390,7 +390,7 @@ namespace EM.UI.MVC.Controllers
         }
 
         [HttpGet]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<ActionResult> SignInInvestorView()
         {
             var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
@@ -408,7 +408,7 @@ namespace EM.UI.MVC.Controllers
 
 
         [HttpGet]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult SessionTimeout()
         {
             var isSsoEnabled = UserSession.IsSsoEnabled;
@@ -417,7 +417,7 @@ namespace EM.UI.MVC.Controllers
 
 
         [HttpGet]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult LoggedOff()
         {
             return View("LoggedOff");

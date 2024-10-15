@@ -1,12 +1,12 @@
 ﻿using System;
 using EM.BusinessLogic.InvestorView;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Helpers
 {
     public class LinkStatusTypeTranslator
     {
-        [Transaction]
+        [Trace]
         public string TranslateLinkStatus(LinkStatusType status)
         {
             switch (status) {
@@ -29,7 +29,7 @@ namespace EM.Entities.Helpers
             }
         }
 
-        [Transaction]
+        [Trace]
         public LinkStatusType TranslateLinkStatus(string status)
         {
             if (string.IsNullOrWhiteSpace(status)) {

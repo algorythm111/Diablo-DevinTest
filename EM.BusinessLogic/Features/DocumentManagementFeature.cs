@@ -4,7 +4,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Lookup;
 using EM.BusinessLogic.Notifications;
 using EM.DTO.Users;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -34,7 +34,7 @@ namespace EM.BusinessLogic.Features
             _documentManagementNotificationRepository = documentManagementNotificationRepository;
         }
 
-        [Transaction]
+        [Trace]
         public override IEnumerable<LookupCategoryDomain> FilterLookupTableCategories(int companyId, IEnumerable<LookupCategoryDomain> categories)
         {
             if (this.IsFeatureEnabled(companyId).enabled)
@@ -44,7 +44,7 @@ namespace EM.BusinessLogic.Features
             return base.FilterLookupTableCategories(FeatureFilterKey.DocumentManagementLookupTable, categories);
         }
 
-        [Transaction]
+        [Trace]
         public override IEnumerable<string> FilterAccessibleMenus(int companyId, IEnumerable<string> accessibleMenus, List<FeatureCode> feaCodes)
         {
             if (this.IsFeatureEnabled(feaCodes))
@@ -54,7 +54,7 @@ namespace EM.BusinessLogic.Features
             return base.FilterAccessibleMenus(FeatureFilterKey.DocumentManagementAccessibleMenus, accessibleMenus);
         }
 
-        [Transaction]
+        [Trace]
         public override IEnumerable<NotificationConfiguration> FilterNotifications(decimal companyId, IEnumerable<NotificationConfiguration> notificationConfigurations)
         {
             var (enabled, result) = this.IsFeatureEnabled(companyId);
@@ -67,7 +67,7 @@ namespace EM.BusinessLogic.Features
             return base.FilterNotifications(companyId, notificationConfigurations);
         }
 
-        [Transaction]
+        [Trace]
         public override IEnumerable<UserProfileFeatures> FilterUserProfileFeatures(decimal companyId, IEnumerable<UserProfileFeatures> features, List<FeatureCode> feaCodes)
         {
             if (!this.IsFeatureEnabled(feaCodes))
@@ -78,7 +78,7 @@ namespace EM.BusinessLogic.Features
             return base.FilterUserProfileFeatures(companyId, features, feaCodes);
         }
 
-        [Transaction]
+        [Trace]
         public override void HandleNotificationWebhook(INotificationWebHookBodyReader bodyReader)
         {
             _documentManagementNotificationRepository.HandleNotificationWebhook(bodyReader);

@@ -1,4 +1,4 @@
-﻿using NewRelic.Api.Agent;
+﻿using Datadog.Trace.Annotations;
 using System;
 using System.Web.Mvc;
 
@@ -11,7 +11,7 @@ namespace EM.UI.MVC.Controllers
         // authorized. Same applies to DocumentDecline, DocumentLater, DocumentError actions below. 
         [AllowAnonymous]
         [HttpGet]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult DocumentSuccess()
         {
             ViewBag.Url = HttpContext.Request.Url.GetLeftPart(UriPartial.Authority);
@@ -20,7 +20,7 @@ namespace EM.UI.MVC.Controllers
 
         [AllowAnonymous]
         [HttpGet]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult DocumentDecline()
         {
             ViewBag.Url = HttpContext.Request.Url.GetLeftPart(UriPartial.Authority);
@@ -29,7 +29,7 @@ namespace EM.UI.MVC.Controllers
 
         [AllowAnonymous]
         [HttpGet]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult DocumentLater()
         {
             ViewBag.Url = HttpContext.Request.Url.GetLeftPart(UriPartial.Authority);
@@ -38,7 +38,7 @@ namespace EM.UI.MVC.Controllers
 
         [AllowAnonymous]
         [HttpGet]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult DocumentError()
         {
             ViewBag.Url = HttpContext.Request.Url.GetLeftPart(UriPartial.Authority);

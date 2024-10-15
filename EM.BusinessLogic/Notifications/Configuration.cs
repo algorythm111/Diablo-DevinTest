@@ -1,4 +1,4 @@
-﻿using NewRelic.Api.Agent;
+﻿using Datadog.Trace.Annotations;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -29,7 +29,7 @@ namespace EM.BusinessLogic.Notifications
             HexadecimalTokenTimeToLiveMinutes = 43200; //Default
         }
 
-        [Transaction]
+        [Trace]
         public bool SetBccEmail(string bccEmail)
         {
             if (string.IsNullOrWhiteSpace(bccEmail)) return true;
@@ -39,7 +39,7 @@ namespace EM.BusinessLogic.Notifications
             return true;
         }
 
-        [Transaction]
+        [Trace]
         public void SetHeaders(string jsonDictionary, out List<string> warnings)
         {
             warnings = new List<string>();
@@ -83,7 +83,7 @@ namespace EM.BusinessLogic.Notifications
             return;
         }
 
-        [Transaction]
+        [Trace]
         public bool SetDigitTokenTimeToLiveMinutes(string digitTokenTimeToLiveMinutes)
         {
             if (string.IsNullOrWhiteSpace(digitTokenTimeToLiveMinutes)) return true;
@@ -92,7 +92,7 @@ namespace EM.BusinessLogic.Notifications
             return true;
         }
 
-        [Transaction]
+        [Trace]
         public bool SetHexadecimalTokenTimeToLiveMinutes(string hexadecimalTokenTimeToLiveMinutes)
         {
             if (string.IsNullOrWhiteSpace(hexadecimalTokenTimeToLiveMinutes)) return true;

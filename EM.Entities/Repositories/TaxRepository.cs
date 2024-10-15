@@ -18,7 +18,7 @@ using EM.Entities.Results;
 using EM.Entities.Taxes;
 using EM.Utilities.Extensions;
 using LinqKit;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Repositories
 {
@@ -33,19 +33,19 @@ namespace EM.Entities.Repositories
             this.featureRepository = featureRepository;
         }
 
-        [Transaction]
+        [Trace]
         public List<TaxItem> GetTaxItems(int companyId)
         {
             return QueryTaxItems(companyId, null);
         }
 
-        [Transaction]
+        [Trace]
         public TaxItem GetTaxItem(int companyId, int taxItemId)
         {
             return QueryTaxItems(companyId, taxItemId).FirstOrDefault();
         }
 
-        [Transaction]
+        [Trace]
         public Dictionary<string, string> GetTaxItemTransactionTypes()
         {
             var entities = context.EMS_TRANSACTION_TYPES.Select(x => new
@@ -57,7 +57,7 @@ namespace EM.Entities.Repositories
             return entities.ToDictionary(x => x.transactionTypeCode, x => x.description);
         }
 
-        [Transaction]
+        [Trace]
         public List<TaxItemTransaction> GetTaxItemTransactions(int companyId)
         {
             var taxItemTransactions = new List<TaxItemTransaction>();
@@ -97,7 +97,7 @@ namespace EM.Entities.Repositories
             return taxItemTransactions;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult SaveTaxItemTransactions(List<TaxItemTransaction> taxItemTransactions, int companyId, int userId)
         {
             var result = new SaveResult();
@@ -134,7 +134,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult SaveTaxItem(TaxItem taxItem, int companyId, int userId)
         {
             var result = new SaveResult();
@@ -242,7 +242,7 @@ namespace EM.Entities.Repositories
 
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteTaxItem(int taxItemId, int companyId, int userId)
         {
             var result = new SaveResult();
@@ -280,7 +280,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public List<ExerciseTaxItem> GetTaxItemsForExercise(int companyId, int transactionId, decimal taxableGain)
         {
             var entities = context.EMS_TRANSACTION_TAX_LISTS
@@ -319,7 +319,7 @@ namespace EM.Entities.Repositories
             return taxItems;
         }
 
-        [Transaction]
+        [Trace]
         public List<TaxWithholding> GetTaxWithholdings(int equityHolderId, int companyId)
         {
             bool isMulticurrencyEnabled = featureRepository.IsMulticurrencyEnabled(companyId);
@@ -354,7 +354,7 @@ namespace EM.Entities.Repositories
             return withholdings;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult SetTaxWithholding(int companyId, TaxWithholding taxWithholding, int equityHolderId, int userId, string columnField, string oldValue)
         {
             int taxyear = 0 ; int taxItemId = 0;
@@ -412,7 +412,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteTaxWithholding(int withholdingId, int companyId, int equityHolderId, int taxYear, decimal ytdAmount)
         {
             var result = new SaveResult();
@@ -433,7 +433,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public List<TaxableEvent> GetTaxEventsByAward(int companyId, int awardId)
         {
             var lotsQry = lsQuery.GetHasLsLotsQry(LotSource.RSRelease);

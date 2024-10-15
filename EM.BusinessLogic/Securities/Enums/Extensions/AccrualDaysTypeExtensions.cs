@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Securities.Enums.Extensions
 {
@@ -25,7 +25,7 @@ namespace EM.BusinessLogic.Securities.Enums.Extensions
         /// <param name="value">A <see cref="string"/> to convert.</param>
         /// <returns>One of the <see cref="AccrualDaysType"/> values representing the specified
         /// <paramref name="value"/>.</returns>
-        [Transaction]
+        [Trace]
         public static AccrualDaysType ToAccrualDaysType(this string value)
         {
             if (string.IsNullOrWhiteSpace(value)) {
@@ -49,7 +49,7 @@ namespace EM.BusinessLogic.Securities.Enums.Extensions
         /// <see cref="AccrualDaysType"/> enumeration value specified by <paramref name="value"/>.</returns>
         /// <exception cref="ArgumentException">The specified <paramref name="value"/> is equal to
         /// <see cref="AccrualDaysType.Unknown"/> which can't be converted.</exception>
-        [Transaction]
+        [Trace]
         public static int ToDaysInYear(this AccrualDaysType value)
         {
             switch (value) {
@@ -67,7 +67,7 @@ namespace EM.BusinessLogic.Securities.Enums.Extensions
         /// </summary>
         /// <param name="value">One of the <see cref="AccrualDaysType"/> values to convert.</param>
         /// <returns>A <see cref="string"/> representing the specified <paramref name="value"/>.</returns>
-        [Transaction]
+        [Trace]
         public static string ToDbString(this AccrualDaysType value)
         {
             return _accrualDaysMappings.ContainsKey(value)

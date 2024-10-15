@@ -2,7 +2,7 @@
 using EM.BusinessLogic.Taxes.Enums;
 using FluentValidation;
 using System.Linq;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Taxes.Validation
 {
@@ -19,7 +19,7 @@ namespace EM.BusinessLogic.Taxes.Validation
                 .WithMessage("Amount tax type is not allowed for FICA Medicare tax items");
         }
 
-        [Transaction]
+        [Trace]
         public bool IsNameUnique(ITaxValidationRepository repo, string name, int companyId)
         {
             return !repo.IsDuplicateName(name, companyId);

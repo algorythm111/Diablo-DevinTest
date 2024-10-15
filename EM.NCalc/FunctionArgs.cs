@@ -1,5 +1,5 @@
 ﻿using System;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.NCalc
 {
@@ -27,7 +27,7 @@ namespace EM.NCalc
             set { _parameters = value; }
         }
 
-        [Transaction]
+        [Trace]
         public object[] EvaluateParameters()
         {
             var values = new object[_parameters.Length];

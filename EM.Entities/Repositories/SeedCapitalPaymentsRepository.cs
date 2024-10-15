@@ -12,7 +12,7 @@ using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Entities.Securities;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Repositories
 {
@@ -59,7 +59,7 @@ namespace EM.Entities.Repositories
         #region public methods
 
         /// <inheritdoc cref="ISeedCapitalPaymentsRepository.Count"/>
-        [Transaction]
+        [Trace]
         public Task<int> Count(int companyId, CancellationToken token)
         {
             return Context.SeedCapitalPayments.AsNoTracking()
@@ -68,7 +68,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="ISeedCapitalPaymentsRepository.Create"/>
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> Create(NewSeedCapitalPayments payments, int roleId, int userId,
             CancellationToken token)
         {
@@ -151,7 +151,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="ISeedCapitalPaymentsRepository.Delete"/>
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> Delete(int[] ids, int companyId, CancellationToken token)
         {
             var metaResult = new SaveResult();
@@ -174,7 +174,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="ISeedCapitalPaymentsRepository.Get(int,int,CancellationToken)"/>
-        [Transaction]
+        [Trace]
         public Task<SeedCapitalPayment> Get(int id, int companyId, CancellationToken token)
         {
             return Context.SeedCapitalPayments.AsNoTracking()
@@ -186,7 +186,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="ISeedCapitalPaymentsRepository.Get(int,CancellationToken)"/>
-        [Transaction]
+        [Trace]
         public Task<List<SeedCapitalPayment>> Get(int issuanceId, CancellationToken token)
         {
             return Context.SeedCapitalPayments.AsNoTracking()
@@ -198,7 +198,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="ISeedCapitalPaymentsRepository.Get(int,int,int,IDictionary{string,List{object}},string,bool,CancellationToken)"/>
-        [Transaction]
+        [Trace]
         public Task<List<SeedCapitalPayment>> Get(int companyId, int pageSize, int page,
             IDictionary<string, List<object>> filters = null, string sortColumn = null,
             bool sortDescending = true, CancellationToken token = default(CancellationToken))
@@ -220,7 +220,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="ISeedCapitalPaymentsRepository.Update"/>
-        [Transaction]
+        [Trace]
         public Task<ISaveResult> Update(SeedCapitalPayment payment, CancellationToken token)
         {
             throw new NotImplementedException(nameof(Update));

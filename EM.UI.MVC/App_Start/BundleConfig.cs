@@ -1,4 +1,4 @@
-﻿using NewRelic.Api.Agent;
+﻿using Datadog.Trace.Annotations;
 using Serilog;
 using System.Web.Optimization;
 
@@ -8,7 +8,7 @@ namespace EM.UI.MVC
     {
         private static readonly ILogger Log = Serilog.Log.Logger.ForContext<BundleConfig>();
 
-        [Transaction]
+        [Trace]
         public static void RegisterBundles(BundleCollection bundles, string companyName)
         {
             Log.Information("Registering bundles for {CompanyName} brand...", companyName);

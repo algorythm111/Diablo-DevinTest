@@ -84,7 +84,7 @@ using EM.Services.Mappings.ToDTO.Transasctions.Enums;
 using EM.Services.Mappings.ToDTO.Users;
 using EM.Services.Mappings.ToDTO.Workflow;
 using EM.Services.Mappings.ToDTO.Workflow.Enums;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Mappings
 {
@@ -98,7 +98,7 @@ namespace EM.Services.Mappings
         /// <summary>
         /// Call this on app start
         /// </summary>
-        [Transaction]
+        [Trace]
         public static void Configure()
         {
             log.Information("AutoMapper is initializing...");

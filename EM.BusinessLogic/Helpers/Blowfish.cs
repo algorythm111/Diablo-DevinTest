@@ -29,7 +29,7 @@
 using System;
 using System.Globalization;
 using System.Text;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Helpers
 {
@@ -327,7 +327,7 @@ namespace EM.BusinessLogic.Helpers
         /// </summary>
         /// <param name="data">The array to encrypt.</param>
         /// <param name="length">The amount to encrypt.</param>
-        [Transaction]
+        [Trace]
         public string Encipher(string ASCIIStringToEncrypt)
         {
 
@@ -412,7 +412,7 @@ namespace EM.BusinessLogic.Helpers
         /// </summary>
         /// <param name="data">The array to decrypt.</param>
         /// <param name="length">The amount to decrypt.</param>
-        [Transaction]
+        [Trace]
         public string Decipher(string encryptedHexString)
         {
             byte[] data = HexStringToBytes(encryptedHexString);

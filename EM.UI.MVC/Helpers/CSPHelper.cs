@@ -1,4 +1,4 @@
-﻿using NewRelic.Api.Agent;
+﻿using Datadog.Trace.Annotations;
 using System;
 using System.Configuration;
 using System.Security.Cryptography;
@@ -36,7 +36,7 @@ namespace EM.UI.MVC.Helpers
         ///Get Content Security Policy for BAML only, string empty for other branding name.
         ///</summary>
         /// <returns>String of Content Security Policy depending on branding</returns>
-        [Transaction]
+        [Trace]
         public string GetCSP(bool allowUnsafeAttributesInCsp)
         {
             if (Active)
@@ -48,7 +48,7 @@ namespace EM.UI.MVC.Helpers
         ///Get Content Security Policy Report Only for BAML, string empty for other branding name.
         ///</summary>
         /// <returns>String of Content Security Policy Report Only depending on branding</returns>
-        [Transaction]
+        [Trace]
         public string GetCSPRO(bool allowUnsafeAttributesInCsp)
         {
             if (Active)
@@ -59,7 +59,7 @@ namespace EM.UI.MVC.Helpers
         /// <summary>
         /// Generates a random nonce
         /// </summary>
-        /// [Transaction]
+        /// [Trace]
         private string GenerateNonce()
         {
             string nonce = null;
@@ -76,7 +76,7 @@ namespace EM.UI.MVC.Helpers
         /// <summary>
         /// Generates a random nonce
         /// </summary>
-        /// [Transaction]
+        /// [Trace]
         private string GetCSPWithNonce(bool allowUnsafeAttributesInCsp)
         {
             string LogiBaseUrl = "";

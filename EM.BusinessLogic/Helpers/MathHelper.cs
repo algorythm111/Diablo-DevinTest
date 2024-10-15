@@ -1,5 +1,5 @@
 ﻿using EM.BusinessLogic.Plans.Enums;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,7 +8,7 @@ namespace EM.BusinessLogic.Helpers
 {
     public static class MathHelper
     {
-        [Transaction]
+        [Trace]
         public static decimal Round(decimal value, RoundingRule rule)
         {
             switch (rule)
@@ -20,7 +20,7 @@ namespace EM.BusinessLogic.Helpers
             }
         }
 
-        [Transaction]
+        [Trace]
         public static decimal Round(decimal value, RoundingRule rule, int precision)
         {
             if (rule == RoundingRule.Standard54) return Math.Round(value, precision);
@@ -29,7 +29,7 @@ namespace EM.BusinessLogic.Helpers
             return Round(value * pow, rule) / pow;
         }
 
-        [Transaction]
+        [Trace]
         public static IList<decimal> RoundTranches(IList<decimal> input, decimal total, RoundingRule roundingRule, int precision = 0)
         {
             decimal sum = 0;

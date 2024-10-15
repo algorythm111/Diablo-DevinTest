@@ -6,7 +6,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.Entities.Companies;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Repositories
 {
@@ -18,7 +18,7 @@ namespace EM.Entities.Repositories
         {
         }
 
-        [Transaction]
+        [Trace]
         public ESPPParticipantPortalConfig GetEsppParticipantPortalConfig(int companyId)
         {
             ESPPParticipantPortalConfig pp = new ESPPParticipantPortalConfig();
@@ -38,7 +38,7 @@ namespace EM.Entities.Repositories
             return pp;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult SaveEsppParticipantPortalConfig(int companyId, int userId,ESPPParticipantPortalConfig participantPortal)
         {
             var result = new SaveResult();

@@ -1,7 +1,7 @@
 ﻿using EM.BusinessLogic.GrantAttribute;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -25,14 +25,14 @@ namespace EM.BusinessLogic.Services
         }
 
         /// <inheritdoc cref="IGrantAttributeService.CreateGrantAttributeAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> CreateGrantAttributeAsync(GrantAttributeToCreate newGrantAttribute, int companyId, int userId)
         {
             return await _grantAttributeRepo.CreateGrantAttributeAsync(userId, companyId, newGrantAttribute);
         }
 
         /// <inheritdoc cref="IGrantAttributeService.UpdateGrantAttributeAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> UpdateGrantAttributeAsync(GrantAttributeToUpdate grantAttributeToUpdate, int companyId, int userId)
         {
             var result = await _grantAttributeRepo.UpdateGrantAttributeAsync(userId, companyId, grantAttributeToUpdate);
@@ -40,14 +40,14 @@ namespace EM.BusinessLogic.Services
         }
 
         /// <inheritdoc cref="IGrantAttributeService.DeleteGrantAttributeAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> DeleteGrantAttributeAsync(decimal Id, int companyId)
         {
             return await _grantAttributeRepo.DeleteGrantAttributeAsync(Id, companyId);
         }
 
         /// <inheritdoc cref="IGrantAttributeService.GetGrantAttributesAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<GrantAttributeResult> GetGrantAttributeByIdAsync(decimal Id, int companyId)
         {
             var grantAttribute = await _grantAttributeRepo.GetGrantAttributeByIdAsync(Id, companyId);
@@ -55,7 +55,7 @@ namespace EM.BusinessLogic.Services
         }
 
         /// <inheritdoc cref="IGrantAttributeService.GetGrantAttributesAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<IList<GrantAttributeResult>> GetGrantAttributesAsync(int companyId, CancellationToken ct)
         {
             var attributes = await _grantAttributeRepo.GetAllGrantAttributesAsync(companyId, ct);
@@ -63,7 +63,7 @@ namespace EM.BusinessLogic.Services
         }
 
         /// <inheritdoc cref="IGrantAttributeService.GetGrantAttributeListValueAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<IList<GrantAttributeListValueResult>> GetGrantAttributeListValueAsync(decimal attributeId, int companyId, CancellationToken ct)
         {
             var listValue = await _grantAttributeRepo.GetGrantAttributeListValueAsync(attributeId, companyId, ct);
@@ -71,7 +71,7 @@ namespace EM.BusinessLogic.Services
         }
 
         /// <inheritdoc cref="IGrantAttributeService.UpdateAttributeDisplayOrderAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> UpdateAttributeDisplayOrderAsync(IList<GrantAttributeDisplayOrderToUpdate> newGrantAttributeDisplayOrders, int companyId, int userId, CancellationToken ct)
         {
             var result = await _grantAttributeRepo.UpdateAttributeDisplayOrderAsync(newGrantAttributeDisplayOrders, companyId, userId, ct);
@@ -79,7 +79,7 @@ namespace EM.BusinessLogic.Services
         }
 
         /// <inheritdoc cref="IGrantAttributeService.GetGrantAttributeForAutocomplete"/>
-        [Transaction]
+        [Trace]
         public async Task<IList<GrantAttributeAutoCompleteResult>> GetGrantAttributeForAutocomplete(int companyId)
         {
             var result = await _grantAttributeRepo.GetGrantAttributeForAutocomplete(companyId);

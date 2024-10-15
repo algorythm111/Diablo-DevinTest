@@ -6,7 +6,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Awards
 {
@@ -17,7 +17,7 @@ namespace EM.BusinessLogic.Awards
         public DateTime? DatePerformanceFactorApplied { get; set; }
         public DateTime AsOfDate { get; set; }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateDatePerformanceFactorApplied(IAwardRepository awardRepository, IAwardValidationRepository validationRepository, int userId)
         {
             var validationResult = Validate();
@@ -30,7 +30,7 @@ namespace EM.BusinessLogic.Awards
             return errFac.GetErrorResult(validationResult);
         }
 
-        [Transaction]
+        [Trace]
         public ValidationResult Validate()
         {
             var validator = new BasicVestingSegmentValidator();

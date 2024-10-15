@@ -7,7 +7,7 @@ using EM.BusinessLogic.Interfaces.Services;
 using EM.DTO.EquityHolderAttribute;
 using EM.Services.Helpers;
 using FluentValidation;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -46,7 +46,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> CreateEquityHolderAttributeAsync(EquityHolderAttributeCreateDTO createDto)
         {
             if (createDto is null)
@@ -73,7 +73,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> UpdateEquityHolderAttributeAsync(EquityHolderAttributeUpdateDTO updateDto)
         {
             if (updateDto is null)
@@ -100,7 +100,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("displayorder")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> UpdateEquityHolderDisplayOrderAsync(IList<EquityHolderAttributeDisplayOrderUpdateDTO> updateOrderDto)
         {
             var newEquityHolderAttributeOrders = Mapper.Map<IList<EquityHolderAttributeDisplayOrderToUpdate>>(updateOrderDto);
@@ -119,7 +119,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("{id:int}")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> DeleteEquityHolderAttributesAsync(decimal id)
         {
             var result = await _equityHolderAttributeService.DeleteEquityHolderAttributeAsync(id, SessionVars.CompanyID);
@@ -136,7 +136,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("")]
         [ResponseType(typeof(IList<EquityHolderAttributeGetDto>))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> GetEquityHolderAttributesAsync()
         {
             var attributes = await _equityHolderAttributeService.GetEquityHolderAttributesAsync(SessionVars.CompanyID);
@@ -154,7 +154,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{id:int}")]
         [ResponseType(typeof(EquityHolderAttributeGetDto))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> GetEquityHolderAttributeByIdAsync(decimal id)
         {
             var attributes = await _equityHolderAttributeService.GetEquityHolderAttributeByIdAsync(id, SessionVars.CompanyID);
@@ -172,7 +172,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("names")]
         [ResponseType(typeof(IList<EquityHolderAttributeNameGetDto>))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> GetParticipantAttributeNamesAsync()
         {
             var attributes = await _equityHolderAttributeService.GetParticipantAttributeNamesAsync(SessionVars.CompanyID);

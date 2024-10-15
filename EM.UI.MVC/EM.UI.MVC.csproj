@@ -74,6 +74,9 @@
     <Reference Include="ComponentSpace.SAML2">
       <HintPath>..\EM.BusinessLogic\Libs\ComponentSpace.SAML2.dll</HintPath>
     </Reference>
+    <Reference Include="Datadog.Trace.Annotations, Version=1.0.0.0, Culture=neutral, PublicKeyToken=def86d061d0d2eeb, processorArchitecture=MSIL">
+      <HintPath>..\packages\Datadog.Trace.Annotations.1.0.0\lib\net461\Datadog.Trace.Annotations.dll</HintPath>
+    </Reference>
     <Reference Include="Elasticsearch.Net, Version=7.0.0.0, Culture=neutral, PublicKeyToken=96c599bbe3e70f5d, processorArchitecture=MSIL">
       <HintPath>..\packages\Elasticsearch.Net.7.17.5\lib\net461\Elasticsearch.Net.dll</HintPath>
       <Private>True</Private>
@@ -948,6 +951,7 @@
     <None Include="Content\Styles\font-awesome\index.scss" />
     <None Include="Content\Styles\material-icons\index.scss" />
     <None Include="Content\Styles\remixicon\index.less" />
+    <Content Include="datadog.json" />
     <None Include="Scripts\jquery-3.6.0.intellisense.js" />
     <Content Include="Content\legacy.css">
       <DependentUpon>legacy.scss</DependentUpon>

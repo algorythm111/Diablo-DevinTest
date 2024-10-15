@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using EM.BusinessLogic.CapControls.Enum;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.CapControls.DataProcedures
 {
@@ -13,7 +13,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 		public ScheduleProcData(int clientId, int capTableVersionId) : this(clientId, null, capTableVersionId) { }
 		public ScheduleProcData(int clientId, AllClientData clientData, int capTableVersionId) : base(clientId, clientData, capTableVersionId) { }
 
-		[Transaction]
+		[Trace]
 		public List<ScheduleInfo> spGetSchedule(string securitySeriesId = null)
 		{
 			ClientData.PullData(ProcedureNames.spGetSchedule);
@@ -47,7 +47,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 			return data;
 		}
 
-		[Transaction]
+		[Trace]
 		public List<ScheduleDetail> spGetScheduleDetail(string scheduleId = null, Guid? scheduleGuid = null)
 		{
 			ClientData.PullData(ProcedureNames.spGetScheduleDetail);
@@ -91,7 +91,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 		public bool IsAssigned { get; set; }    // 6
 		public bool IsAssignedGrants { get; set; }  // 7
 
-		[Transaction]
+		[Trace]
 		public override string ToString()
 		{
 			//	Build format string
@@ -111,7 +111,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 		public bool IsAssigned { get; set; }    // 5
 		public bool IsAssignedGrants { get; set; }  // 6
 
-		[Transaction]
+		[Trace]
 		public override string ToString()
 		{
 			//	Build format string

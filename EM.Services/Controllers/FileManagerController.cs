@@ -1,6 +1,6 @@
 ﻿using EM.BusinessLogic.FileManager.Base;
 using EM.BusinessLogic.Interfaces.Services;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Net;
 using System.Net.Http;
@@ -36,7 +36,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("FileOperations")]
         [ResponseType(typeof(FileManagerResponse))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage FileOperations([FromBody] FileManagerDirectoryContent args)
         {
             try
@@ -59,7 +59,7 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpPost]
         [Route("Upload")]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage Upload()
         {
             try
@@ -89,7 +89,7 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpPost]
         [Route("Download")]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage Download([FromBody] FileManagerDirectoryContent request)
         {
             try

@@ -5,7 +5,7 @@ using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Linq;
 
@@ -34,7 +34,7 @@ namespace EM.BusinessLogic.Accounting.PeriodsEndClose
         public int CompanyId { get; set; }
 
 
-        [Transaction]
+        [Trace]
         public ISaveResult Save(IAccountingRepository accountingRepository, int fiscalPeriodId)
         {
             var fiscalPeriod = accountingRepository.GetFiscalPeriod(CompanyId, fiscalPeriodId);
@@ -68,7 +68,7 @@ namespace EM.BusinessLogic.Accounting.PeriodsEndClose
             }
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult SetAsReported(IAccountingRepository accountingRepository)
         {
             //Only one record can be marked as ‘reported - Yes’ for each reporting period per Accounting Methodology
@@ -93,7 +93,7 @@ namespace EM.BusinessLogic.Accounting.PeriodsEndClose
             return accountingRepository.UpdatePeriodEndClose(this);
         }
 
-        [Transaction]
+        [Trace]
         private ValidationResult Validate(IAccountingRepository accountingRepository)
         {
             var validator = new PeriodEndCloseValidator(accountingRepository);

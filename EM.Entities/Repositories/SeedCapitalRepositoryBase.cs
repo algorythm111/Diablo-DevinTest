@@ -7,7 +7,7 @@ using EM.BusinessLogic.Transactions.SeedCapital;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Entities.Securities;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Repositories
 {
@@ -54,7 +54,7 @@ namespace EM.Entities.Repositories
         protected static SecurityEnumTranslator SecurityTranslator { get; }
 
         /// <inheritdoc cref="IDisposable.Dispose"/>
-        [Transaction]
+        [Trace]
         public void Dispose()
         {
             Dispose(true);

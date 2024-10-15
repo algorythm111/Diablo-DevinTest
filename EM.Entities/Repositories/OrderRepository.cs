@@ -17,7 +17,7 @@ using EM.BusinessLogic.FIXServiceReference;
 using EM.Utilities.Extensions;
 using EM.DTO.Orders;
 using EM.BusinessLogic.LongShares;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Repositories
 {
@@ -36,7 +36,7 @@ namespace EM.Entities.Repositories
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<OrderRepository>();
         private readonly IFIXService fixService;
 
-        [Transaction]
+        [Trace]
         public CancelOrderResult CancelOrder(
             decimal orderId, decimal companyId, decimal equityHolderId, RoleEnum role, ExerciseCancellationReason reason)
         {
@@ -101,7 +101,7 @@ namespace EM.Entities.Repositories
                 cancelFixResult.ActingUserId, cancelFixResult.FixOrderId);
         }
 
-        [Transaction]
+        [Trace]
         public ChangeLimitOrderResult ChangeLimitOrder(
             string webserviceHost, string SUID, decimal orderId, decimal companyId, decimal equityHolderId, RoleEnum role, decimal newLimitPrice)
         {
@@ -169,7 +169,7 @@ namespace EM.Entities.Repositories
             return ChangeLimitOrderResult.CreateSuccessResult();
         }
 
-        [Transaction]
+        [Trace]
         public (decimal? orderId, IEnumerable<string> errors) CreateOrder(
             string webserviceHost,
             decimal securityId,
@@ -281,7 +281,7 @@ namespace EM.Entities.Repositories
             return (newOrder.ORDERID, Enumerable.Empty<string>());
         }
 
-        [Transaction]
+        [Trace]
         public bool SetActionsOnLsSaleOrders(List<LongShareOrder> lsOrders, CompanyBroker brokerSettings, RoleEnum role, decimal companyId, decimal brokerId)
         {
             if (lsOrders == null || !lsOrders.Any())
@@ -316,7 +316,7 @@ namespace EM.Entities.Repositories
             return true;
         }
 
-        [Transaction]
+        [Trace]
         public string ValidateNewOrderRequest(
             decimal? limitPrice, OrderActionType orderActionType, decimal companyId, decimal brokerId, decimal requestedShares, double? fmv)
         {
@@ -341,7 +341,7 @@ namespace EM.Entities.Repositories
         /// <param name="secondsUntilExchangeClose"></param>
         /// <param name="role"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public virtual string CheckIfOrderCanBeCancelled(Order order, DateTime exchangeNextOpenDate, RoleEnum role)
         {
             if (order == null)
@@ -381,7 +381,7 @@ namespace EM.Entities.Repositories
             return null;
         }
         
-        [Transaction]
+        [Trace]
         public virtual string GetLimitPriceValidation(Order order, CompanyBroker brokerSetup, decimal newLimitPrice)
         {
             if (newLimitPrice == order.REQUESTEDLIMITPRICE)
@@ -391,7 +391,7 @@ namespace EM.Entities.Repositories
             return GetLimitPriceValidation(brokerSetup, newLimitPrice);
         }
 
-        [Transaction]
+        [Trace]
         public string GetLimitPriceValidation(CompanyBroker brokerSetup, decimal newLimitPrice)
         {
             if (newLimitPrice <= 0)
@@ -410,7 +410,7 @@ namespace EM.Entities.Repositories
             return null;
         }
 
-        [Transaction]
+        [Trace]
         public virtual string CheckIfLimitPriceCanBeChanged(Order order, CompanyBroker brokerSetup, DateTime exchangeNextOpenDate, RoleEnum role)
         {
             if (order == null)
@@ -467,7 +467,7 @@ namespace EM.Entities.Repositories
             return null;
         }
 
-        [Transaction]
+        [Trace]
         public virtual bool ValidateNewFixOrderRequirements(
             string webserviceHost,
             decimal securityId,
@@ -524,7 +524,7 @@ namespace EM.Entities.Repositories
             return hasError;
         }
 
-        [Transaction]
+        [Trace]
         public virtual CancelOrderResult CancelFixOrder(FixOrder existingFixOrder, bool suppressFixMessage)
         {
             var messages = new List<string>();
@@ -632,7 +632,7 @@ namespace EM.Entities.Repositories
                 OrderServiceConstProvider.SystemCancelUserId, fixOrderId);
         }
 
-        [Transaction]
+        [Trace]
         public string ValidateNewOrderRequest(decimal? limitPrice, OrderActionType orderActionType, CompanyBroker brokerSetup)
         {
             switch (orderActionType)
@@ -663,7 +663,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        [Transaction]
+        [Trace]
         public virtual string ValidateMaxTransactionLimitForNewOrders(CompanyBroker broker, decimal requestedShares, decimal? limitPrice, double? fmv)
         {
             if (broker == null)
@@ -690,7 +690,7 @@ namespace EM.Entities.Repositories
             return null;
         }
 
-        [Transaction]
+        [Trace]
         public virtual string ValidateMaxTransactionLimitForExistingOrders(CompanyBroker broker, decimal requestedShares, decimal? limitPrice)
         {
             decimal maxTrxAmount = broker?.MaxTransactionAmount ?? 0;
@@ -713,7 +713,7 @@ namespace EM.Entities.Repositories
         private readonly TransactionEnumTranslator transactionEnumTranslator;
         private readonly ExerciseEnumTranslator exerciseEnumTranslator;
 
-        [Transaction]
+        [Trace]
         public virtual Order GetOrderByIdForEquityHolder(decimal orderId, decimal companyId, decimal equityHolderId)
         {
             var entity = dbContext.EMS_ORDERS
@@ -733,7 +733,7 @@ namespace EM.Entities.Repositories
         }
 
         #region Map EF entities to Business Objects
-        [Transaction]
+        [Trace]
         public virtual Order MapOrderModel(EMS_ORDER entity)
         {
             if (entity == null) { return null; }
@@ -771,7 +771,7 @@ namespace EM.Entities.Repositories
             };
         }
 
-        [Transaction]
+        [Trace]
         public virtual CompanyBroker MapCompanyBrokerModel(EMS_COMPANY_BROKER entity)
         {
             if (entity == null) { return null; }
@@ -799,7 +799,7 @@ namespace EM.Entities.Repositories
         #endregion
 
         #region Map Business Models to EF entities
-        [Transaction]
+        [Trace]
         public virtual FixOrder MapFixOrderModel(EMS_FIX_ORDER entity)
         {
             if (entity == null) { return null; }
@@ -834,7 +834,7 @@ namespace EM.Entities.Repositories
             };
         }
 
-        [Transaction]
+        [Trace]
         public virtual EMS_FIX_ORDER MapFixOrderModelToEntity(FixOrder model)
         {
             if (model == null) { return null; }
@@ -867,7 +867,7 @@ namespace EM.Entities.Repositories
             };
         }
 
-        [Transaction]
+        [Trace]
         public virtual EMS_FIX_ORDER_LOG MapFixOrderModelToEntity(FixOrderLog model)
         {
             if (model == null) { return null; }
@@ -900,7 +900,7 @@ namespace EM.Entities.Repositories
         }
         #endregion
 
-        [Transaction]
+        [Trace]
         public virtual void UpdateOrderFromModel(Order model)
         {
             EMS_ORDER entity = dbContext.EMS_ORDERS
@@ -922,7 +922,7 @@ namespace EM.Entities.Repositories
             entity.FIXORDERID = model.FIXORDERID;
         }
 
-        [Transaction]
+        [Trace]
         public virtual decimal CreateOrderFromModel(Order model, decimal userId)
         {
             // get order id
@@ -977,7 +977,7 @@ namespace EM.Entities.Repositories
             return orderId;
         }
 
-        [Transaction]
+        [Trace]
         public virtual void UpdateFixOrderFromModel(FixOrder model)
         {
             EMS_FIX_ORDER entity = dbContext.EMS_FIX_ORDERS
@@ -1007,7 +1007,7 @@ namespace EM.Entities.Repositories
             entity.TRANSACTIONTYPEID = model.TRANSACTIONTYPEID;
         }
 
-        [Transaction]
+        [Trace]
         public virtual CompanyBroker GetBrokerSetupForOrders(decimal companyId, decimal brokerId)
         {
             EMS_COMPANY_BROKER companyBroker =  dbContext.EMS_COMPANY_BROKERS.AsNoTracking()
@@ -1017,7 +1017,7 @@ namespace EM.Entities.Repositories
             return MapCompanyBrokerModel(companyBroker);
         }
 
-        [Transaction]
+        [Trace]
         public virtual bool BrokerHasFixSession(decimal? fixBrokerId)
         {
             if (!fixBrokerId.HasValue) { return false; }
@@ -1026,7 +1026,7 @@ namespace EM.Entities.Repositories
                 .Any(x => x.BROKERID == fixBrokerId.Value && x.SESSIONID != null);
         }
 
-        [Transaction]
+        [Trace]
         public virtual DateTime GetNextExchangeOpenDateTime(StockExchange stockExchange)
         {
             DateTime nextOpenDateTime = dbContext.Database.SqlQuery<DateTime>(
@@ -1036,7 +1036,7 @@ namespace EM.Entities.Repositories
             return nextOpenDateTime;
         }
 
-        [Transaction]
+        [Trace]
         public virtual decimal CreateNewFixOrder(FixOrder fixOrderModel)
         {
             var entity = MapFixOrderModelToEntity(fixOrderModel);
@@ -1049,7 +1049,7 @@ namespace EM.Entities.Repositories
             return newId;
         }
 
-        [Transaction]
+        [Trace]
         public virtual void CreateNewFixOrderLogMessage(FixOrderLog newFixLog, decimal fixOrderId)
         {
             EMS_FIX_ORDER_LOG entity = MapFixOrderModelToEntity(newFixLog);

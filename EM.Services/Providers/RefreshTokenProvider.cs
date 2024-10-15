@@ -11,7 +11,7 @@ using EM.Services.Security;
 using EM.Utilities.Extensions;
 using Microsoft.Owin.Security;
 using Microsoft.Owin.Security.Infrastructure;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Providers
 {
@@ -28,7 +28,7 @@ namespace EM.Services.Providers
         /// <param name="context"></param>
         /// <returns></returns>
 #pragma warning disable 1998
-        [Transaction]
+        [Trace]
         public async Task CreateAsync(AuthenticationTokenCreateContext context)
 #pragma warning restore 1998
         {
@@ -88,7 +88,7 @@ namespace EM.Services.Providers
         /// <param name="context"></param>
         /// <returns></returns>
 #pragma warning disable 1998
-        [Transaction]
+        [Trace]
         public async Task ReceiveAsync(AuthenticationTokenReceiveContext context)
 #pragma warning restore 1998
         {
@@ -153,7 +153,7 @@ namespace EM.Services.Providers
         /// 
         /// </summary>
         /// <param name="context"></param>
-        [Transaction]
+        [Trace]
         public async void Create(AuthenticationTokenCreateContext context)
         {
             await CreateAsync(context);
@@ -163,7 +163,7 @@ namespace EM.Services.Providers
         /// 
         /// </summary>
         /// <param name="context"></param>
-        [Transaction]
+        [Trace]
         public async void Receive(AuthenticationTokenReceiveContext context)
         {
             await ReceiveAsync(context);

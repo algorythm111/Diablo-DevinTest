@@ -7,7 +7,7 @@ using EM.Utilities.Extensions;
 using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Repositories
 {
@@ -24,7 +24,7 @@ namespace EM.Entities.Repositories
             _brokerRepository = brokerRepository;
         }
 
-        [Transaction]
+        [Trace]
         public IEnumerable<Partner> GetAllPartners()
         {
             var translator = new CompanyTypeEnumTranslator();
@@ -47,7 +47,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        [Transaction]
+        [Trace]
         public IList<int> GetCompanyPartnerIds(int companyId)
         {
             var query = context.PARTINT_ISSUERS
@@ -58,19 +58,19 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public Partner GetPartnerByUserId(int userId)
         {
             return Map(context.PARTINT_PARTNERS.FirstOrDefault(x => x.USERID == userId));
         }
 
-        [Transaction]
+        [Trace]
         public decimal? GetPartnerIdByCompanyId(decimal companyId)
         {
             return context.PARTINT_PARTNERS.FirstOrDefault(x => x.COMPANYID == companyId)?.PARTNERID;
         }
 
-        [Transaction]
+        [Trace]
         public Dictionary<string, string> GetPartnerDictionary(int partnerId)
         {
             var dictionary = new Dictionary<string, string>();
@@ -88,7 +88,7 @@ namespace EM.Entities.Repositories
             return dictionary;
         }
 
-        [Transaction]
+        [Trace]
         public int? GetPartnerIdByUserId(int userId)
         {
             var entity = context.PARTINT_PARTNERS.FirstOrDefault(x => x.USERID == userId);
@@ -99,13 +99,13 @@ namespace EM.Entities.Repositories
             return null;
         }
 
-        [Transaction]
+        [Trace]
         public bool HasPartnerRelationShip(int companyId, int partnerId)
         {
             return context.PARTINT_ISSUERS.Any(x => x.COMPANYID == companyId && x.PARTNERID == partnerId);
         }
 
-        [Transaction]
+        [Trace]
         public bool TryGetNotificationPartnerId(decimal typetemplateid, out Partner partner)
         {
             partner = null;
@@ -120,7 +120,7 @@ namespace EM.Entities.Repositories
             return true;
         }
 
-        [Transaction]
+        [Trace]
         public bool ValidatePartnership(int userId, int companyId, out IList<string> errorMessages)
         {
             errorMessages = new List<string>();

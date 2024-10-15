@@ -6,7 +6,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation.Results;
 using System;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Equityholders
 {
@@ -35,7 +35,7 @@ namespace EM.BusinessLogic.Equityholders
             AccountTypeCode = "X";
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult Save(IEquityHolderRepository equityHolderRepo, IEquityHolderValidationRepository valRepo, int userId, int companyId)
         {
             if (IsValid)
@@ -59,7 +59,7 @@ namespace EM.BusinessLogic.Equityholders
             return errFac.GetErrorResult(result);
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult SaveAdvisor(IEquityHolderRepository equityHolderRepo, IEquityHolderValidationRepository valRepo, int userId, int companyId)
         {
             if (IsValid)
@@ -83,7 +83,7 @@ namespace EM.BusinessLogic.Equityholders
             return errFac.GetErrorResult(result);
         }
 
-        [Transaction]
+        [Trace]
         public ValidationResult Validate(IEquityHolderValidationRepository validationRepo, int companyId)
         {
             var validator = new ParticipantAdvisorValidator(validationRepo, companyId);

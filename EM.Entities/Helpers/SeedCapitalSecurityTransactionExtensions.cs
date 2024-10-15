@@ -3,13 +3,13 @@ using EM.BusinessLogic.Securities.Enums;
 using EM.BusinessLogic.Transactions;
 using EM.Entities.Repositories.Infrastructure;
 using System;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Helpers
 {
     public static class SeedCapitalSecurityTransactionExtensions
     {
-        [Transaction]
+        [Trace]
         public static void CalculateInterestAccruedAndConversionAmount(this SeedCapitalSecurityTransaction issue,
             SeedCapital seedCap, SeedCapitalConversion seedCapConversion)
         {
@@ -59,7 +59,7 @@ namespace EM.Entities.Helpers
             }
         }
 
-        [Transaction]
+        [Trace]
         public static void CalculateIssuanceConversionShares(this SeedCapitalSecurityTransaction issue,
             decimal conversionPrice, decimal discountPercentage)
         {

@@ -2,7 +2,7 @@
 using EM.BusinessLogic.Awards;
 using EM.DTO.Awards;
 using EM.Services.Mappings.FromDTO.Transactions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Mappings.FromDTO.Awards
 {

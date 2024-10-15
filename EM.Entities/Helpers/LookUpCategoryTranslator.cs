@@ -1,12 +1,12 @@
 ﻿using System;
 using EM.Entities.Enums;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Helpers
 {
     public class LookUpCategoryTranslator
     {
-        [Transaction]
+        [Trace]
         public int translateLookUpCategory(LookupCategory lookupCategory)
         {
             if (lookupCategory == LookupCategory.State) { return 1; }

@@ -3,7 +3,7 @@ using System.Linq;
 using EM.BusinessLogic.BackgroundJobs;
 using EM.BusinessLogic.Interfaces;
 using Microsoft.Extensions.Logging;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.BackgroundJobs
 {
@@ -18,7 +18,7 @@ namespace EM.Entities.BackgroundJobs
             _logger = logger;
         }
 
-        [Transaction]
+        [Trace]
         public void DeleteRedundantDeltaHistoryRecords()
         {
             try

@@ -91,7 +91,7 @@ using EM.Entities.Workflow;
 using EM.Entities.Workflow.Configurations;
 using EntityFramework.Functions;
 using Microsoft.AspNet.Identity.EntityFramework;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Oracle.ManagedDataAccess.Client;
 using System.Configuration;
 using System.Data;
@@ -200,7 +200,7 @@ namespace EM.Entities
         /// Used by OWIN as part of ASP Identity to generate a new context. Doesn't need to be used outside of OWIN generally.
         /// </summary>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static OracleContext Create()
         {
             return new OracleContext();
@@ -214,7 +214,7 @@ namespace EM.Entities
         /// <param name="userId"></param>
         /// <param name="roleId"></param>
         /// <param name="ipAddress"></param>
-        [Transaction]
+        [Trace]
         public void SetSession(int sessionId, int companyId, int userId, int roleId, string ipAddress)
         {
             _sessionId = sessionId;
@@ -1784,19 +1784,19 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new LOCKDOWN_MASTER_Configuration());
         }
 
-        [Transaction]
+        [Trace]
         public ISequence GetSequence(string sequenceName)
         {
             return new Sequence(this, sequenceName);
         }
 
-        [Transaction]
+        [Trace]
         public IDbTransaction BeginTransaction()
         {
             return new OracleTransaction(this, IsolationLevel.Unspecified);
         }
 
-        [Transaction]
+        [Trace]
         public IDbTransaction BeginTransaction(IsolationLevel isolationLevel)
         {
             return new OracleTransaction(this, isolationLevel);

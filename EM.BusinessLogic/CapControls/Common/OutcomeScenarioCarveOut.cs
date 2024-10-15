@@ -4,7 +4,7 @@ using System.Linq;
 using EM.BusinessLogic.CapControls.ClientData;
 using EM.BusinessLogic.CapControls.DataProcedures;
 using EM.BusinessLogic.CapControls.Enum;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.CapControls.Common
 {
@@ -173,7 +173,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			return val;
 		}
 
-		[Transaction]
+		[Trace]
 		public void Save()
 		{
 			DataAccess da = new DataAccess();
@@ -186,7 +186,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			da.ExecuteQuery("spEditOutcomeScenarioCarveOut", paramList, false);
 		}
 
-		[Transaction]
+		[Trace]
 		public void Delete()
 		{
 			DataAccess da = new DataAccess();

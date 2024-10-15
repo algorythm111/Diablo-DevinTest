@@ -4,7 +4,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Taxes.Validation;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Taxes
 {
@@ -16,7 +16,7 @@ namespace EM.BusinessLogic.Taxes
         public bool CorporateDefault { get; set; }
         public int LastModUserId { get; set; }
 
-        [Transaction]
+        [Trace]
         public ISaveResult Save(IAccountingRepository accountingRepository)
         {
             if (IsValid)

@@ -16,7 +16,7 @@ using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using LinqKit;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Newtonsoft.Json;
 using Oracle.ManagedDataAccess.Client;
 using System;
@@ -40,7 +40,7 @@ namespace EM.Entities.Repositories
         {
         }
 
-        [Transaction]
+        [Trace]
         public List<ConnectorRelationship> GetConnectorRelationships()
         {
             return
@@ -53,13 +53,13 @@ namespace EM.Entities.Repositories
                  }).ToList();
         }
 
-        [Transaction]
+        [Trace]
         public List<TransferJob> GetTransferJobs(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType, int pageSize, int page)
         {
             return GetTransferJobsByRole(companyId, connectorType, connectorInterfaceType, pageSize, page, 0);
         }
 
-        [Transaction]
+        [Trace]
         public List<TransferJob> GetTransferJobsByRole(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType, int pageSize, int page, int roleId)
         {
             var transfers = new List<TransferJob>();
@@ -117,7 +117,7 @@ namespace EM.Entities.Repositories
             return transfers;
         }
 
-        [Transaction]
+        [Trace]
         public int GetTransferJobCount(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType)
         {
             int count = 0;
@@ -131,7 +131,7 @@ namespace EM.Entities.Repositories
             return count;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult ExportData(int companyId, ExportType exportType, int connectorId, int brokerId, int userId, DateTime asOfDate, bool includePrevious, DateTime? startDate = null, DateTime? endDate = null, bool isDelta = false, bool includeFilters = true)
         {
             const int exportRestrictTime = 30;
@@ -209,7 +209,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult ExportDataByFileIds(List<int> fileIds, int companyId, ExportType exportType, int connectorId, int brokerId, int userId, DateTime asOfDate, bool includePrevious, DateTime? startDate = null, DateTime? endDate = null)
         {
             var trans = new ConnectorEnumTranslator();
@@ -265,7 +265,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ConnectorCompanyProfile GetConnectorCompanyProfile(int companyId, ConnectorType connectorType)
         {
             //gets the connector for the specified company / broker pairing
@@ -460,7 +460,7 @@ namespace EM.Entities.Repositories
             return profile;
         }
 
-        [Transaction]
+        [Trace]
         public ConnectorCompanyProfile GetConnectorCompanyProfile(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType)
         {
             //gets the connector for the specified company / broker pairing
@@ -649,7 +649,7 @@ namespace EM.Entities.Repositories
             return profile;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateConnectorCompanyProfile(int companyId, int userId, ConnectorType connectorType, ConnectorCompanyProfile profile)
         {
             var result = new SaveResult();
@@ -784,7 +784,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult SetTransferApproval(int companyId, int userId, int connectorId, bool isApproved)
         {
             var affectedFiles =
@@ -837,7 +837,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public Dictionary<int, string> GetImportFileTypes(int companyId, int connectorId)
         {
             var predicate = PredicateBuilder.True<EMS_CONNECTOR_COMPANY_FILE>();
@@ -856,7 +856,7 @@ namespace EM.Entities.Repositories
             return results;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult ImportFile(int companyId, int userId, ConnectorCompanyProfile connector, int fileTypeId, byte[] file)
         {
             var result = new SaveResult();
@@ -1021,7 +1021,7 @@ namespace EM.Entities.Repositories
             return hash.ToString();
         }
 
-        [Transaction]
+        [Trace]
         public List<TransferJobError> GetTransferErrors(int companyId, int transferId, int connectorFileId, ConnectorType connectorType)
         {
             if (connectorType == ConnectorType.Issuer)
@@ -1113,7 +1113,7 @@ namespace EM.Entities.Repositories
             return context.EMS_BROKER_VALIDATION_KEYNAME.ToList();
         }
 
-        [Transaction]
+        [Trace]
         public List<ConnectorFile> GetConnectorFiles(int connectorId, int companyId, string transferTypeCode)
         {
             var files =
@@ -1145,7 +1145,7 @@ namespace EM.Entities.Repositories
             }).ToList();
         }
 
-        [Transaction]
+        [Trace]
         public List<ConnectorCompanyFile> GetConnectorCompanyFiles(int connectorId, int companyId, bool includeConfigurablesOnly)
         {
             List<ConnectorCompanyFile> connectorCompanyFiles = new List<ConnectorCompanyFile>();
@@ -1206,7 +1206,7 @@ namespace EM.Entities.Repositories
             return connectorCompanyFiles;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult EnableDisableCompanyFiles(int connectorId, int companyId, string transferTypeCode, int userId, int[] enabledFiles)
         {
             var result = new SaveResult();
@@ -1250,7 +1250,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateConnectorFilesTransferMode(int connectorId, int companyId, int userId, CompanyFileTransferModeDTO enabledFileIds)
         {
             var result = new SaveResult();
@@ -1293,14 +1293,14 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public int GetActiveExportFileCount(int companyId, int connectorId)
         {
             int activeCount = context.Database.SqlQuery<int>("select pkg_ems_connector_interface.F_GET_COUNT_ACTIVE_ITEMS(:connectorId, :companyId) from dual", connectorId, companyId).FirstOrDefault();
             return activeCount;
         }
 
-        [Transaction]
+        [Trace]
         public List<FilterConfigurationDefinition> GetCompanyFileFiltersForExport(int companyId, int connectorId)
         {
             var result = new SaveResult();
@@ -1357,13 +1357,13 @@ namespace EM.Entities.Repositories
             return fileFilters;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult CancelPendingTransfers(int companyId)
         {
             throw new NotImplementedException();
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteFilterConfiguration(int companyId, int connectorId, NameValueCollection filterRemovalCollection)
         {
             var result = new SaveResult();
@@ -1403,7 +1403,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult CreateUpdateFilterConfiguration(int companyId, int userId, ConnectorCompanyProfile connector, FilterConfigurationDefinition filterConfiguration)
         {
             var result = new SaveResult();
@@ -1545,7 +1545,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public List<FilterConfigurationDefinition> GetFilterConfigurations(int companyId, ConnectorCompanyProfile connector)
         {
             List<FilterConfigurationDefinition> filterList = new List<FilterConfigurationDefinition>();
@@ -1650,7 +1650,7 @@ namespace EM.Entities.Repositories
             return filterList;
         }
 
-        [Transaction]
+        [Trace]
         public Connector GetConnectorById(int connectorId)
         {
             throw new NotImplementedException();
@@ -2243,7 +2243,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public string GetConnectorCompanies(ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType)
         {
             var entities =
@@ -2262,7 +2262,7 @@ namespace EM.Entities.Repositories
             return entities.ToJsonString();
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPTransferFile> GetConnectorCompanyTransferFiles(ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType, int? companyId, DateTime? fromDate, DateTime? toDate)
         {
             var transferFiles = new List<ESPPTransferFile>();
@@ -2345,7 +2345,7 @@ namespace EM.Entities.Repositories
             return transferFiles;
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPTransferStatusEvent> GetConnectorCompanyTransferStatus(ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType, int? companyId, int? fileId, DateTime? fromDate, DateTime? toDate)
         {
             var transferStatuses = new List<ESPPTransferStatusEvent>();
@@ -2427,7 +2427,7 @@ namespace EM.Entities.Repositories
             return transferStatuses;
         }
 
-        [Transaction]
+        [Trace]
         public Document DownloadFile(int companyId, int transferQueueId)
         {
             Document document = null;

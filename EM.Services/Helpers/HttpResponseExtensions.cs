@@ -4,7 +4,7 @@ using System.Net;
 using System.Net.Http;
 using System.Text;
 using EM.DTO;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Helpers
 {
@@ -28,7 +28,7 @@ namespace EM.Services.Helpers
         /// If the page # and page size are not supplied, they will be calculated.
         /// </remarks>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static HttpResponseMessage CreateResponseMessage<T>(this HttpRequestMessage req, T data,
             int totalRecords = 0,
             HttpStatusCode responseCode = HttpStatusCode.OK,
@@ -63,7 +63,7 @@ namespace EM.Services.Helpers
             return req.CreateResponse(responseCode, metaData);
         }
 
-        [Transaction]
+        [Trace]
         public static HttpResponseMessage CreateJsonResponse(this HttpRequestMessage req, string json)
         {
             HttpResponseMessage response = req.CreateResponse();

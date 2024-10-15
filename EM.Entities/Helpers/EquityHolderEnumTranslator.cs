@@ -2,13 +2,13 @@
 using EM.BusinessLogic.Equityholders.Enums;
 using EM.BusinessLogic.Interfaces.Translators;
 using EM.BusinessLogic.Plans.Enums;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Helpers
 {
     public class EquityHolderEnumTranslator : IEquityHolderEnumTranslator
     {
-        [Transaction]
+        [Trace]
         public EquityHolderStatus TranslateEquityHolderStatus(string code)
         {
             if (string.IsNullOrEmpty(code) || code.ToUpper().Trim() == "A") return EquityHolderStatus.Active;
@@ -18,7 +18,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a EquityHolderStatus enum");
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateEquityHolderStatus(EquityHolderStatus code)
         {
             if (code == EquityHolderStatus.Transferred) return "R";
@@ -28,7 +28,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
-        [Transaction]
+        [Trace]
         public EquityHolderRelationship TranslateEquityHolderRelationship(string code)
         {
             if (code == null) return EquityHolderRelationship.Unknown;
@@ -49,7 +49,7 @@ namespace EM.Entities.Helpers
             }
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateEquityHolderRelationship(EquityHolderRelationship code)
         {
             if (code == EquityHolderRelationship.Employee) return "E";
@@ -58,7 +58,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
-        [Transaction]
+        [Trace]
         public TerminationType? TranslateTerminationType(string code)
         {
             if (string.IsNullOrEmpty(code)) return null;

@@ -11,7 +11,7 @@ using System.Globalization;
 using System.Linq;
 //using System.Runtime.Caching;
 using System.Text;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.CapControls
 {
@@ -215,7 +215,7 @@ namespace EM.BusinessLogic.CapControls
         //		set { MemoryCache.Default[nameof(MemoryCacheCheckPoint)] = value; }
         //	}
 
-        [Transaction]
+        [Trace]
         public DataTable ReturnRecordset(string procName, Dictionary<string, object> paramList, Dictionary<string, object> outParams = null)
         {
             DataTable dataTable = null;
@@ -247,7 +247,7 @@ namespace EM.BusinessLogic.CapControls
 
         }
 
-        [Transaction]
+        [Trace]
         public DataSet ReturnDataset(string procName, Dictionary<string, object> paramList, Dictionary<string, object> outParams = null)
         {
             //if (_logDatabaseAccess)
@@ -276,7 +276,7 @@ namespace EM.BusinessLogic.CapControls
             return results;
         }
 
-        [Transaction]
+        [Trace]
         public DataSet BulkCopyData(DataTable tableToBulkCopy, string destinationTable, bool isDestinationTempTable, Dictionary<string, string> columnMappings,
             string procName, Dictionary<string, object> paramList, Dictionary<string, object> outParams = null, int bcpTimeoutSeconds = 120)
         {
@@ -430,7 +430,7 @@ namespace EM.BusinessLogic.CapControls
         //		return tableDict.Values.ToList();
         //	}
 
-        [Transaction]
+        [Trace]
         public int ExecuteQuery(string procName, Dictionary<string, object> paramList, bool hasReturn, Dictionary<string, object> outParams = null)
         {
             //if (_logDatabaseAccess)
@@ -492,19 +492,19 @@ namespace EM.BusinessLogic.CapControls
             return columnType;
         }
 
-        [Transaction]
+        [Trace]
         public static T IfDbNull<T>(object value)
         {
             return IfDbNull<T>(value, default(T));
         }
 
-        [Transaction]
+        [Trace]
         public static T IfDbNull<T>(object value, T defaultValue)
         {
             return value != DBNull.Value ? (T)Convert.ChangeType(value, Nullable.GetUnderlyingType(typeof(T)) ?? typeof(T) /*typeof(T)*/) : defaultValue;
         }
 
-        [Transaction]
+        [Trace]
         public static bool IsColumnAvailable(DataRow row, string columnName, bool checkNullValue)
         {
             return (row.Table.Columns.Contains(columnName) && (!checkNullValue || !row.IsNull(columnName)));

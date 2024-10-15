@@ -1,5 +1,5 @@
 ﻿using EM.Utilities.Interfaces;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using PhoneNumbers;
 using System;
 
@@ -16,7 +16,7 @@ namespace EM.Utilities
             _phoneNumberUtil = PhoneNumberUtil.GetInstance();
         }
 
-        [Transaction]
+        [Trace]
         public (int countryCode, ulong nationalNumber) GetCountryCodeAndNationalNumber(string e164PhoneNumber)
         {
             if (string.IsNullOrWhiteSpace(e164PhoneNumber)) throw new ArgumentException("Argument is null or whitespace.", nameof(e164PhoneNumber));
@@ -25,7 +25,7 @@ namespace EM.Utilities
             return (number.CountryCode, number.NationalNumber);
         }
 
-        [Transaction]
+        [Trace]
         public bool TryFormatNumber(string number, out string formattedNumber, string defaultRegion = null)
         {
             if (TryParse(number, out PhoneNumber phoneNumber, defaultRegion))
@@ -38,7 +38,7 @@ namespace EM.Utilities
             return false;
         }
 
-        [Transaction]
+        [Trace]
         public bool IsValidNumber(string e164PhoneNumber)
         {
             if (TryParse(e164PhoneNumber, out PhoneNumber phoneNumber))

@@ -1,12 +1,12 @@
 ﻿using System;
 using EM.BusinessLogic.Workflow.Enums;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Helpers
 {
     public class WorkflowEnumTranslator
     {
-        [Transaction]
+        [Trace]
         public JobPriority TranslateJobPriority(string code)
         {
             if (code.Trim() == "Run immediately") return JobPriority.Immediate;
@@ -18,7 +18,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a JobPriority enum");
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateJobPriority(JobPriority code)
         {
             if (code == JobPriority.Immediate) return "Run immediately";
@@ -30,7 +30,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
-        [Transaction]
+        [Trace]
         public ImportErrorType TranslateImportErrorType(string code)
         {
             if (code.Trim() == "M") return ImportErrorType.MissingMandatoryValue;
@@ -42,7 +42,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a ImportErrorType enum");
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateImportErrorType(ImportErrorType code)
         {
             if (code == ImportErrorType.MissingMandatoryValue) return "M";
@@ -54,7 +54,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
-        [Transaction]
+        [Trace]
         public bool TryTranslateWorkFlowItemCode(WorkFlowItemCode code, out string itemCode)
         {
             itemCode = null;

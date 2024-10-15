@@ -5,7 +5,7 @@ using EM.BusinessLogic.LongShares;
 using EM.DTO.Logi.Enums;
 using EM.Entities.Results;
 using LinqKit;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Data.Entity;
@@ -24,7 +24,7 @@ namespace EM.Entities.Repositories.Logi
         }
 
         /// <inheritdoc cref="ILogiGroupRepository.GetAllActiveStandardRoleAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<IList<EmRoleResult>> GetAllActiveStandardRoleAsync()
         {
             var allActiveStandardRoles = await context.BS__EMS_ROLES
@@ -42,7 +42,7 @@ namespace EM.Entities.Repositories.Logi
         }
 
         /// <inheritdoc cref="ILogiGroupRepository.GetAllLogiGroupAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<IList<LogiGroupResult>> GetAllLogiGroupAsync()
         {
             var allLogiGroups = await context.LOGI_EMS_ROLE_GROUP_MAPPING
@@ -60,7 +60,7 @@ namespace EM.Entities.Repositories.Logi
         }
 
         /// <inheritdoc cref="ILogiGroupRepository.SaveLogiGroupsAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> SaveLogiGroupsAsync(IEnumerable<LogiGroupDbOperation> logiGroups, int userId)
         {
             var logiGroupToCreate = logiGroups.Where(c => c.Type == LogiGroupOperationType.Create && c.Status)

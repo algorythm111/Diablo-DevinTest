@@ -8,7 +8,7 @@
 
 using System.Collections.Generic;
 using Antlr.Runtime;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Stack = System.Collections.Generic.Stack<object>;
 using List = System.Collections.IList;
 using ArrayList = System.Collections.Generic.List<object>;
@@ -2376,7 +2376,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 	}
 	// $ANTLR end "WS"
 
-	[Transaction]
+	[Trace]
 	public override void mTokens()
 	{
 		// C:\\Users\\sebros\\My Projects\\NCalc\\Grammar\\NCalc.g:1:8: ( T__19 | T__20 | T__21 | T__22 | T__23 | T__24 | T__25 | T__26 | T__27 | T__28 | T__29 | T__30 | T__31 | T__32 | T__33 | T__34 | T__35 | T__36 | T__37 | T__38 | T__39 | T__40 | T__41 | T__42 | T__43 | T__44 | T__45 | T__46 | T__47 | T__48 | TRUE | FALSE | ID | INTEGER | FLOAT | STRING | DATETIME | NAME | E | WS )
@@ -2827,7 +2827,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 		public override string Description { get { return "252:1: FLOAT : ( ( DIGIT )* '.' ( DIGIT )+ ( E )? | ( DIGIT )+ E );"; } }
 
-		[Transaction]
+		[Trace]
 		public override void Error(NoViableAltException nvae)
 		{
 			DebugRecognitionException(nvae);
@@ -2972,7 +2972,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 		public override string Description { get { return "1:1: Tokens : ( T__19 | T__20 | T__21 | T__22 | T__23 | T__24 | T__25 | T__26 | T__27 | T__28 | T__29 | T__30 | T__31 | T__32 | T__33 | T__34 | T__35 | T__36 | T__37 | T__38 | T__39 | T__40 | T__41 | T__42 | T__43 | T__44 | T__45 | T__46 | T__47 | T__48 | TRUE | FALSE | ID | INTEGER | FLOAT | STRING | DATETIME | NAME | E | WS );"; } }
 
-		[Transaction]
+		[Trace]
 		public override void Error(NoViableAltException nvae)
 		{
 			DebugRecognitionException(nvae);

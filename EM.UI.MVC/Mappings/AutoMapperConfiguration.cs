@@ -1,6 +1,6 @@
 ﻿using System.Reflection;
 using AutoMapper;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Serilog;
 
 namespace EM.UI.MVC.Mappings
@@ -13,7 +13,7 @@ namespace EM.UI.MVC.Mappings
         /// <summary>
         /// Call this on app start
         /// </summary>
-        [Transaction]
+        [Trace]
         public static void Configure(ILogger logger)
         {
             logger.Debug("Automapper is initializing");

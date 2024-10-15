@@ -6,7 +6,7 @@ using EM.Entities.Companies;
 using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Features;
 using EM.Entities.Helpers;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.DataAccess
 {
@@ -21,7 +21,7 @@ namespace EM.Entities.DataAccess
             _oracleContext = oracleContext;
         }
 
-        [Transaction]
+        [Trace]
         public IQueryable<EMS_FEATURE> GetFeature(FeatureCode featureCode)
         {
             string docManagementFeatureName = _featureCodeEnumTranslator.TranslateFeatureCode(featureCode);
@@ -29,7 +29,7 @@ namespace EM.Entities.DataAccess
             return docManagementFeature;
         }
 
-        [Transaction]
+        [Trace]
         public static Expression<Func<BS__EMS_COMPANY, bool>> IsCompanyFeatureEnabledSelector(FeatureCode featureCode)
         {
             string featureCodeInUppercase = new FeatureCodeEnumTranslator().TranslateFeatureCode(featureCode).ToUpper();

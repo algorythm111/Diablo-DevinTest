@@ -2,7 +2,7 @@
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Repositories.Validation
 {
@@ -16,7 +16,7 @@ namespace EM.Entities.Repositories.Validation
             _dividendRepository = dividendRepository;
         }
 
-        [Transaction]
+        [Trace]
         public bool HasTaxEventBeenProcessed(DEUVestingScheduleDetails deuVestingScheduleDetails) 
         {
             //get latest vesting segments to prevent a tax event is processed in another page or screen while de vesting schedule modal is open in another

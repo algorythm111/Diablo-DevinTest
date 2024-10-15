@@ -1,7 +1,7 @@
 ﻿using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.DTO.Documents.Enums;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Web;
 
@@ -12,14 +12,14 @@ namespace EM.BusinessLogic.Documents.DocPackages
         public DateTimeOffset? EffectiveDate { get; set; }
         public override PackageType Type { get { return PackageType.CertificateRepresentation; } }
 
-        [Transaction]
+        [Trace]
         public override ISaveResult Create(IDocumentManagementService documentManagementService, int userId, int companyId, HttpFileCollection files = null)
         {
             documentManagementService.AttachPackageFiles(Documents, files);
             return documentManagementService.CreatePackage(this, userId, companyId);
         }
 
-        [Transaction]
+        [Trace]
         public override ISaveResult Update(IDocumentManagementService documentManagementService, int userId, int companyId, HttpFileCollection files = null)
         {
             documentManagementService.AttachPackageFiles(Documents, files);

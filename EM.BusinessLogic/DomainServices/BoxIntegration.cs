@@ -2,13 +2,13 @@
 using Newtonsoft.Json;
 using RestSharp;
 using System;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.DomainServices
 {
     public static class BoxIntegration
     {
-        [Transaction]
+        [Trace]
         public static BoxFileUploadResponse ExecuteRequest(string serviceEndPointUrl, string apikey, byte[] fileData)
         {
             var client = new RestClient();

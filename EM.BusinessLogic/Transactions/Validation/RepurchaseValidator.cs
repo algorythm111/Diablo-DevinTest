@@ -1,7 +1,7 @@
 ﻿using System;
 using EM.BusinessLogic.Interfaces.Persistence;
 using FluentValidation;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Transactions.Validation
 {

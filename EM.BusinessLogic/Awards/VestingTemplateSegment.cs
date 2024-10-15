@@ -2,7 +2,7 @@
 using EM.BusinessLogic.Awards.Validation;
 using EM.BusinessLogic.Common.Enums;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Awards
 {
@@ -16,7 +16,7 @@ namespace EM.BusinessLogic.Awards
 
         public bool IsValid { get; set; }
 
-        [Transaction]
+        [Trace]
         public ValidationResult Validate()
         {
             var validator = new VestingTemplateSegmentValidator();

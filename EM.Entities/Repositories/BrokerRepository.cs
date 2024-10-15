@@ -14,7 +14,7 @@ using System.Linq;
 using System.Data;
 using System.Data.Entity;
 using Oracle.ManagedDataAccess.Client;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Repositories
 {
@@ -27,19 +27,19 @@ namespace EM.Entities.Repositories
         {
         }
 
-        [Transaction]
+        [Trace]
         public List<Broker> GetBrokers()
         {
             return QueryBrokers();
         }
 
-        [Transaction]
+        [Trace]
         public List<CompanyBrokerSettings> GetAvailableBrokerSettings(int companyId, int? brokerId)
         {
             return QueryCompanyBrokers(brokerId, companyId);
         }
 
-        [Transaction]
+        [Trace]
         public Advisor GetAdvisorById(int advisorId)
         {
             var entity = context.BS__EMS_USERS.Where(x => x.USERID == advisorId).Select(x => new
@@ -63,7 +63,7 @@ namespace EM.Entities.Repositories
             return advisor;
         }
 
-        [Transaction]
+        [Trace]
         public CompanyBrokerSettings GetCompanyBrokerSettings(int brokerId, int? companyId = null, bool? forceLoad = false)
         {
             var companyBroker = QueryCompanyBrokers(brokerId, companyId).FirstOrDefault();
@@ -86,13 +86,13 @@ namespace EM.Entities.Repositories
             return new CompanyBrokerSettings();
         }
 
-        [Transaction]
+        [Trace]
         public Broker GetBrokerById(int brokerId)
         {
             return QueryBrokers(brokerId).FirstOrDefault() ?? new Broker();
         }
 
-        [Transaction]
+        [Trace]
         public BrokerRelation GetBrokerRelation(int companyId) //Attempt to isolate a broker ID
         {
             var relation = new BrokerRelation();
@@ -213,7 +213,7 @@ namespace EM.Entities.Repositories
             return relation;
         }
 
-        [Transaction]
+        [Trace]
         public EquityHolderAccountAndAdvisorId GetAccountNumberAndAdvisorId(int brokerId, decimal equityHolderId)
         {
             // Get AccountNumber and advisorid from ems_participant_advisor
@@ -232,7 +232,7 @@ namespace EM.Entities.Repositories
             return account ?? new EquityHolderAccountAndAdvisorId();
         }
 
-        [Transaction]
+        [Trace]
         public int GetBrokerId(int companyId)
         {
             var brokerRelation = this.GetBrokerRelation(companyId);

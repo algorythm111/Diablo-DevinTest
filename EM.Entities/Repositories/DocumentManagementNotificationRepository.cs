@@ -7,7 +7,7 @@ using EM.DTO.Documents.Enums;
 using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Notifications;
 using EM.Utilities;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -37,7 +37,7 @@ namespace EM.Entities.Repositories
             _logger = logger;
         }
 
-        [Transaction]
+        [Trace]
         public void HandleNotificationWebhook(INotificationWebHookBodyReader bodyReader)
         {
             foreach (INotificationWebHookEventReader @event in bodyReader.GetNotificationWebHookEventReaders())

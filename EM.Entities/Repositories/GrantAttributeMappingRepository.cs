@@ -6,7 +6,7 @@ using EM.DTO.GrantAttribute.Enums;
 using EM.Entities.GrantAttribute;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -21,7 +21,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="IGrantAttributeMappingRepository.GetAllGrantAttributeLabels"/>
-        [Transaction]
+        [Trace]
         public IList<GrantAttributeMappingResult> GetAllAwardGrantAttributeLabels(int companyId, int grantId)
         {
             var attributes = context.EMS_GRANT_ATTRIBUTE
@@ -102,7 +102,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="IGrantAttributeMappingRepository.UpdateGrantAttributeMapping"/>
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateGrantAttributeMapping(IStockOption model, int userId, int companyId)
         {
             var grantId = model.Id;
@@ -151,7 +151,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="IGrantAttributeMappingRepository.UpdateAwardAttributeMapping"/>
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateAwardAttributeMapping(IRestrictedAward model, int userId, int companyId)
         {
             var grantId = model.Id;

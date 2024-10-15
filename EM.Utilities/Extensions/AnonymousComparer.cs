@@ -9,7 +9,7 @@
 *--------------------------------------------------------------------------*/
 
 using System.Collections.Generic;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace System.Linq
 {
@@ -18,7 +18,7 @@ namespace System.Linq
         #region IComparer<T>
 
         /// <summary>Example:AnonymousComparer.Create&lt;int&gt;((x, y) => y - x)</summary>
-        [Transaction]
+        [Trace]
         public static IComparer<T> Create<T>(Func<T, T, int> compare)
         {
             if (compare == null) throw new ArgumentNullException("compare");
@@ -46,7 +46,7 @@ namespace System.Linq
         #region IEqualityComparer<T>
 
         /// <summary>Example:AnonymousComparer.Create((MyClass mc) => mc.MyProperty)</summary>
-        [Transaction]
+        [Trace]
         public static IEqualityComparer<T> Create<T, TKey>(Func<T, TKey> compareKeySelector)
         {
             if (compareKeySelector == null) throw new ArgumentNullException("compareKeySelector");
@@ -65,7 +65,7 @@ namespace System.Linq
                 });
         }
 
-        [Transaction]
+        [Trace]
         public static IEqualityComparer<T> Create<T>(Func<T, T, bool> equals, Func<T, int> getHashCode)
         {
             if (equals == null) throw new ArgumentNullException("equals");
@@ -101,104 +101,104 @@ namespace System.Linq
         #region Extensions for LINQ Standard Query Operators
 
         // IComparer<T>
-        [Transaction]
+        [Trace]
         public static IOrderedEnumerable<TSource> OrderBy<TSource, TKey>(this IEnumerable<TSource> source, Func<TSource, TKey> keySelector, Func<TKey, TKey, int> compare)
         {
             return source.OrderBy(keySelector, AnonymousComparer.Create(compare));
         }
 
-        [Transaction]
+        [Trace]
         public static IOrderedEnumerable<TSource> OrderByDescending<TSource, TKey>(this IEnumerable<TSource> source, Func<TSource, TKey> keySelector, Func<TKey, TKey, int> compare)
         {
             return source.OrderByDescending(keySelector, AnonymousComparer.Create(compare));
         }
 
-        [Transaction]
+        [Trace]
         public static IOrderedEnumerable<TSource> ThenBy<TSource, TKey>(this IOrderedEnumerable<TSource> source, Func<TSource, TKey> keySelector, Func<TKey, TKey, int> compare)
         {
             return source.ThenBy(keySelector, AnonymousComparer.Create(compare));
         }
 
-        [Transaction]
+        [Trace]
         public static IOrderedEnumerable<TSource> ThenByDescending<TSource, TKey>(this IOrderedEnumerable<TSource> source, Func<TSource, TKey> keySelector, Func<TKey, TKey, int> compare)
         {
             return source.ThenByDescending(keySelector, AnonymousComparer.Create(compare));
         }
 
         // IEqualityComparer<T>
-        [Transaction]
+        [Trace]
         public static bool Contains<TSource, TCompareKey>(this IEnumerable<TSource> source, TSource value, Func<TSource, TCompareKey> compareKeySelector)
         {
             return source.Contains(value, AnonymousComparer.Create(compareKeySelector));
         }
 
-        [Transaction]
+        [Trace]
         public static IEnumerable<TSource> Distinct<TSource, TCompareKey>(this IEnumerable<TSource> source, Func<TSource, TCompareKey> compareKeySelector)
         {
             return source.Distinct(AnonymousComparer.Create(compareKeySelector));
         }
 
-        [Transaction]
+        [Trace]
         public static IEnumerable<TSource> Except<TSource, TCompareKey>(this IEnumerable<TSource> first, IEnumerable<TSource> second, Func<TSource, TCompareKey> compareKeySelector)
         {
             return first.Except(second, AnonymousComparer.Create(compareKeySelector));
         }
 
-        [Transaction]
+        [Trace]
         public static IEnumerable<TResult> GroupBy<TSource, TKey, TResult, TCompareKey>(this IEnumerable<TSource> source, Func<TSource, TKey> keySelector, Func<TKey, IEnumerable<TSource>, TResult> resultSelector, Func<TKey, TCompareKey> compareKeySelector)
         {
             return source.GroupBy(keySelector, resultSelector, AnonymousComparer.Create(compareKeySelector));
         }
 
-        [Transaction]
+        [Trace]
         public static IEnumerable<IGrouping<TKey, TElement>> GroupBy<TSource, TKey, TElement, TCompareKey>(this IEnumerable<TSource> source, Func<TSource, TKey> keySelector, Func<TSource, TElement> elementSelector, Func<TKey, TCompareKey> compareKeySelector)
         {
             return source.GroupBy(keySelector, elementSelector, AnonymousComparer.Create(compareKeySelector));
         }
 
-        [Transaction]
+        [Trace]
         public static IEnumerable<TResult> GroupBy<TSource, TKey, TElement, TResult, TCompareKey>(this IEnumerable<TSource> source, Func<TSource, TKey> keySelector, Func<TSource, TElement> elementSelector, Func<TKey, IEnumerable<TElement>, TResult> resultSelector, Func<TKey, TCompareKey> compareKeySelector)
         {
             return source.GroupBy(keySelector, elementSelector, resultSelector, AnonymousComparer.Create(compareKeySelector));
         }
 
-        [Transaction]
+        [Trace]
         public static IEnumerable<TResult> GroupJoin<TOuter, TInner, TKey, TResult, TCompareKey>(this IEnumerable<TOuter> outer, IEnumerable<TInner> inner, Func<TOuter, TKey> outerKeySelector, Func<TInner, TKey> innerKeySelector, Func<TOuter, IEnumerable<TInner>, TResult> resultSelector, Func<TKey, TCompareKey> compareKeySelector)
         {
             return outer.GroupJoin(inner, outerKeySelector, innerKeySelector, resultSelector, AnonymousComparer.Create(compareKeySelector));
         }
 
-        [Transaction]
+        [Trace]
         public static IEnumerable<TSource> Intersect<TSource, TCompareKey>(this IEnumerable<TSource> first, IEnumerable<TSource> second, Func<TSource, TCompareKey> compareKeySelector)
         {
             return first.Intersect(second, AnonymousComparer.Create(compareKeySelector));
         }
 
-        [Transaction]
+        [Trace]
         public static IEnumerable<TResult> Join<TOuter, TInner, TKey, TResult, TCompareKey>(this IEnumerable<TOuter> outer, IEnumerable<TInner> inner, Func<TOuter, TKey> outerKeySelector, Func<TInner, TKey> innerKeySelector, Func<TOuter, TInner, TResult> resultSelector, Func<TKey, TCompareKey> compareKeySelector)
         {
             return outer.Join(inner, outerKeySelector, innerKeySelector, resultSelector, AnonymousComparer.Create(compareKeySelector));
         }
 
-        [Transaction]
+        [Trace]
         public static bool SequenceEqual<TSource, TCompareKey>(this IEnumerable<TSource> first, IEnumerable<TSource> second, Func<TSource, TCompareKey> compareKeySelector)
         {
             return first.SequenceEqual(second, AnonymousComparer.Create(compareKeySelector));
         }
 
-        [Transaction]
+        [Trace]
         public static Dictionary<TKey, TElement> ToDictionary<TSource, TKey, TElement, TCompareKey>(this IEnumerable<TSource> source, Func<TSource, TKey> keySelector, Func<TSource, TElement> elementSelector, Func<TKey, TCompareKey> compareKeySelector)
         {
             return source.ToDictionary(keySelector, elementSelector, AnonymousComparer.Create(compareKeySelector));
         }
 
-        [Transaction]
+        [Trace]
         public static ILookup<TKey, TElement> ToLookup<TSource, TKey, TElement, TCompareKey>(this IEnumerable<TSource> source, Func<TSource, TKey> keySelector, Func<TSource, TElement> elementSelector, Func<TKey, TCompareKey> compareKeySelector)
         {
             return source.ToLookup(keySelector, elementSelector, AnonymousComparer.Create(compareKeySelector));
         }
 
-        [Transaction]
+        [Trace]
         public static IEnumerable<TSource> Union<TSource, TCompareKey>(this IEnumerable<TSource> first, IEnumerable<TSource> second, Func<TSource, TCompareKey> compareKeySelector)
         {
             return first.Union(second, AnonymousComparer.Create(compareKeySelector));

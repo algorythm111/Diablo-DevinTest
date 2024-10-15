@@ -1,5 +1,5 @@
 ﻿using EM.UI.MVC.Controllers;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System.Web.Mvc;
 
 namespace EM.UI.MVC.Areas.Settings.Controllers
@@ -9,7 +9,7 @@ namespace EM.UI.MVC.Areas.Settings.Controllers
     public class RestrictionsController : BaseController
     {
         [Route("Index")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult Index()
         {
             return View();

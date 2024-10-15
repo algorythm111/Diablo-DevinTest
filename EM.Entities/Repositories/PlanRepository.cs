@@ -21,7 +21,7 @@ using EM.Entities.Plans;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using LinqKit;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Oracle.ManagedDataAccess.Client;
 
 namespace EM.Entities.Repositories
@@ -48,7 +48,7 @@ namespace EM.Entities.Repositories
             _companyRepo = companyRepository;
         }
 
-        [Transaction]
+        [Trace]
         public int PlansWithoutFMVRecords(int companyId)
         {
             //TODO - EF this up
@@ -60,7 +60,7 @@ namespace EM.Entities.Repositories
             return count;
         }
 
-        [Transaction]
+        [Trace]
         public int PlansWithoutexercisePaymentRounding(int companyId)
         {
             //TODO - EF this up
@@ -73,7 +73,7 @@ namespace EM.Entities.Repositories
 
         }
 
-        [Transaction]
+        [Trace]
         public List<StockIncentivePlan> GetPlans(int companyId, bool includeProposed = false)
         {
             var plans = QueryPlans(companyId, null) ?? new List<StockIncentivePlan>();
@@ -87,7 +87,7 @@ namespace EM.Entities.Repositories
 
         }
 
-        [Transaction]
+        [Trace]
         public StockIncentivePlan GetPlan(int planId, int companyId, bool isProposed)
         {
             var plan = isProposed
@@ -96,7 +96,7 @@ namespace EM.Entities.Repositories
             return plan;
         }
 
-        [Transaction]
+        [Trace]
         public string GetPlanSecurityCurrency(int planId, int companyId)
         {
             // Do we need to union this with proposed plans?
@@ -106,7 +106,7 @@ namespace EM.Entities.Repositories
                     && x.STOCKOPTIONPLANID == planId)?.BS__EMS_SECURITIES?.STOCKEXCHANGECURRENCY;
         }
 
-        [Transaction]
+        [Trace]
         public List<GrantNamingRule> GetPlanOptionGrantNamingRules(int planId, int companyId, bool isProposed)
         {
             if (isProposed)
@@ -162,7 +162,7 @@ namespace EM.Entities.Repositories
             return namingRules;
         }
 
-        [Transaction]
+        [Trace]
         public List<PlanProvision> GetPlanProvisions(int planId, int companyId, bool isProposed)
         {
             var qry = isProposed
@@ -223,7 +223,7 @@ namespace EM.Entities.Repositories
                                                     .Where(x => !optionCodesFilter.Contains(x.OPTIONTYPECODE));
         }
 
-        [Transaction]
+        [Trace]
         public List<FairMarketValueDefinition> GetFairMarketValueDefinitions(int planId, int companyId)
         {
             var entities =
@@ -261,7 +261,7 @@ namespace EM.Entities.Repositories
             return defs;
         }
 
-        [Transaction]
+        [Trace]
         public List<RoundingRuleDefinition> GetRoundingRuleDefinitions(int companyId, int? planId = null)
         {
             var query = context.EMS_ROUNDINGS.Where(x => x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId);
@@ -325,7 +325,7 @@ namespace EM.Entities.Repositories
             return defs;
         }
 
-        [Transaction]
+        [Trace]
         public List<TaxPaymentConfiguration> GetPlanTaxPaymentConfigurations(int planId, int companyId, bool isProposed)
         {
             if (isProposed)
@@ -461,7 +461,7 @@ namespace EM.Entities.Repositories
             return defs;
         }
 
-        [Transaction]
+        [Trace]
         public List<DividendEquivalentConfiguration> GetPlanDividendEquivalentConfigurations(int planId, int companyId)
         {
 
@@ -491,7 +491,7 @@ namespace EM.Entities.Repositories
             return defs;
         }
 
-        [Transaction]
+        [Trace]
         public List<AwardTerminationConfiguration> GetPlanTerminationConfigurations(int planId, int companyId, bool isProposed = false)
         {
             var translateAwardType = AwardEnumTranslator.GetAwardTypeTranslator();
@@ -559,7 +559,7 @@ namespace EM.Entities.Repositories
             return awardTermConfigs;
         }
 
-        [Transaction]
+        [Trace]
         public List<ExercisePaymentShareElectionConfiguration> GetPlanExercisePaymentShareElectionConfigurations(int planId, int companyId, bool isProposed)
         {
             var entities = isProposed
@@ -686,7 +686,7 @@ namespace EM.Entities.Repositories
             return defs;
         }
 
-        [Transaction]
+        [Trace]
         public List<ReserveSharesParameter> GetPlanReserveShareParameters(int planId, int companyId, bool isProposed)
         {
             var entities = isProposed
@@ -735,7 +735,7 @@ namespace EM.Entities.Repositories
             return parameters;
         }
 
-        [Transaction]
+        [Trace]
         public List<ReserveShares> GetPlanReserveShares(int planId, int companyId, bool isProposed)
         {
             var entities = isProposed
@@ -768,7 +768,7 @@ namespace EM.Entities.Repositories
             return reserveShares;
         }
 
-        [Transaction]
+        [Trace]
         public ISavePlanResult UpdatePlan(StockIncentivePlan plan, int companyId, int userId)
         {
             var result = new SavePlanResult();
@@ -793,7 +793,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISavePlanResult UpdatePlanRights(StockIncentivePlan plan, int companyId, int userId)
         {
             var result = new SavePlanResult();
@@ -814,7 +814,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISavePlanResult CreatePlan(StockIncentivePlan plan, int companyId, int userId)
         {
             var result = new SavePlanResult();
@@ -838,13 +838,13 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeletePlan(int planId, int companyId, int userId, bool isProposed = false)
         {
             return isProposed ? DeleteProposedPlan(planId, companyId, userId) : DeleteRegularPlan(planId, companyId, userId);
         }
 
-        [Transaction]
+        [Trace]
         private ISaveResult DeleteRegularPlan(int planId, int companyId, int userId)
         {
             var result = new SaveResult();
@@ -898,7 +898,7 @@ namespace EM.Entities.Repositories
         }
 
 
-        [Transaction]
+        [Trace]
         public List<string> GetPlanNames(int companyId)
         {
             var names =
@@ -908,7 +908,7 @@ namespace EM.Entities.Repositories
             return names;
         }
 
-        [Transaction]
+        [Trace]
         public List<string> GetExercisePackages(int companyId)
         {
             var packages =
@@ -919,7 +919,7 @@ namespace EM.Entities.Repositories
             return packages;
         }
 
-        [Transaction]
+        [Trace]
         public int GetFactoredShares(DateTime grantDate, int planId, decimal sharesGranted, AwardType optionType)
         {
             var trans = new AwardEnumTranslator();
@@ -964,7 +964,7 @@ namespace EM.Entities.Repositories
             return 0;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult ConvertProposed(StockIncentivePlan planWithRoundingRules, int companyId, int userId)
         {
             var plan = GetPlan(planWithRoundingRules.Id, companyId, true);

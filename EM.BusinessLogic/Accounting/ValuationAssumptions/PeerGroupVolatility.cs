@@ -8,7 +8,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.Utilities.Extensions;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Accounting.ValuationAssumptions
 {
@@ -27,7 +27,7 @@ namespace EM.BusinessLogic.Accounting.ValuationAssumptions
             PeerGroupTickers = new List<PeerGroupCalcTicker>();
         }
 
-        [Transaction]
+        [Trace]
         public decimal CalculateWeightedAverageVolatility()
         {
             var averageVolatility = new decimal();
@@ -39,7 +39,7 @@ namespace EM.BusinessLogic.Accounting.ValuationAssumptions
             return averageVolatility;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult Save(IAccountingRepository accountingRepository, int userId, int sessionId)
         {
             if (IsValid)

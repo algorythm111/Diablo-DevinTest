@@ -1,7 +1,7 @@
 ﻿using EM.Utilities;
 using EM.Utilities.Extensions;
 using EM.Utilities.Interfaces;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
@@ -23,7 +23,7 @@ namespace EM.BusinessLogic.Notifications
             _emConfiguration = emConfiguration;
         }
 
-        [Transaction]
+        [Trace]
         public List<INotificationWebHookEventReader> GetNotificationWebHookEventReaders()
         {
             return _bodyReader.Value.Where(x => x.GetOrigin() == _emConfiguration.Environment).ToList();
@@ -38,13 +38,13 @@ namespace EM.BusinessLogic.Notifications
                 _body = body;
             }
 
-            [Transaction]
+            [Trace]
             public string GetEmail()
             {
                 return _body["email"].ToString();
             }
 
-            [Transaction]
+            [Trace]
             public NotificationWebhookEventType? GetEventType()
             {
                 switch (this.GetRawEventType()?.ToLower())
@@ -66,31 +66,31 @@ namespace EM.BusinessLogic.Notifications
                 }
             }
 
-            [Transaction]
+            [Trace]
             public string GetOrigin()
             {
                 return _body[ConstantProvider.SendGridCustomArgOrigin]?.ToString();
             }
 
-            [Transaction]
+            [Trace]
             public string GetNotificationId()
             {
                 return _body[ConstantProvider.SendGridCustomArgNotificiationId]?.ToString();
             }
 
-            [Transaction]
+            [Trace]
             public string GetRaw()
             {
                 return _body.ToString();
             }
 
-            [Transaction]
+            [Trace]
             public string GetRawEventType()
             {
                 return _body["event"]?.ToString();
             }
 
-            [Transaction]
+            [Trace]
             public DateTimeOffset GetEventTimestamp()
             {
                 double eventTimestamp = _body["timestamp"]?.ToDouble() ?? 0;
