@@ -245,7 +245,7 @@
                 this.legacyHRPC = result.company.legacyHRPC;
                 this.showBrokerJurisdiction = result.company.showBrokerJurisdiction;
                 this.showClassicExperienceSwitcher = result.showClassicExperienceSwitcher;
-                this.refreshTimestamp = result.refreshTimestamp;
+                this.refreshTimestamp = !!result.refreshTimestamp ? new Date(Date.parse($localStorage.userProfileLocal.refreshTimestamp)).toLocaleDateString() : '';
                 this.showChangePasswordLink = result.showChangePasswordLink;
                 this.readOnlyMenusPerRole = result.readonlyMenusForRole;
                 this.deuPrecision = result.company.deuPrecision;

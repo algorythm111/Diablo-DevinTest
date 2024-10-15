@@ -29,7 +29,7 @@
             vm.multiples.hasMultipleRoles = vm.profileState.roleCount > 1;
             vm.companyName = $localStorage.userProfileLocal.companyName;
             vm.showClassicExperienceSwitcher = $localStorage.userProfileLocal.showClassicExperienceSwitcher;
-            vm.refreshTimestamp = !!$localStorage.userProfileLocal.refreshTimestamp ? new Date(Date.parse($localStorage.userProfileLocal.refreshTimestamp)).toLocaleDateString() : "";
+            vm.refreshTimestamp = $localStorage.userProfileLocal.refreshTimestamp;
             vm.showChangePasswordLink = $localStorage.userProfileLocal.showChangePasswordLink;
             vm.preclearanceEnabled = $localStorage.userProfileLocal.preClearanceEnabled;
             vm.isSOARole = $localStorage.userProfileLocal.roleId === 22;
