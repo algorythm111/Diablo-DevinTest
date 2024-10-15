@@ -344,6 +344,7 @@
     <Compile Include="Awards\Validation\PlanProvisionOverrideValidator.cs" />
     <Compile Include="Companies\Validation\CompanyRuleValidator.cs" />
     <Compile Include="CustomImport\DemographicMappingField.cs" />
+    <Compile Include="CustomImport\FileType.cs" />
     <Compile Include="CustomImport\MappingField.cs" />
     <Compile Include="CustomImport\GetMappingFieldsResponse.cs" />
     <Compile Include="DomainServices\ErrorResultGeneric.cs" />
@@ -414,6 +415,7 @@
     <Compile Include="Interfaces\Logi\ILogiFileService.cs" />
     <Compile Include="Interfaces\Logi\ILogiReportService.cs" />
     <Compile Include="Interfaces\Logi\ILogiProjectService.cs" />
+    <Compile Include="Interfaces\Persistence\ICustomImportsRepository.cs" />
     <Compile Include="Interfaces\Persistence\IFieldLevelRestrictionFilter.cs" />
     <Compile Include="Interfaces\Persistence\ILogiReportRepository.cs" />
     <Compile Include="Interfaces\Logi\ILogiGroupRepository.cs" />

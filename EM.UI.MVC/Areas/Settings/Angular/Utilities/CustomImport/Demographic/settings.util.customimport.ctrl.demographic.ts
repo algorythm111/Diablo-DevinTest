@@ -1,9 +1,9 @@
 ﻿namespace settings.utilities {
     class SettingsUtilitiesCustomImportDemographicController implements ng.IController {
 
-        fileName: string;
+        fileType: FileType;
         fields: string[];
-        mappingFields: DemographicMappingField[];
+        mappingFields: MappingField[];
         tableRows: TableRow[];
 
         public static readonly $inject = [
@@ -30,7 +30,7 @@
                 fieldName: field,
                 selectedMappingField: ''
             } as TableRow));
-            this.fileName = this.$stateParams.fileName;
+            this.fileType = this.$stateParams.fileType;
             this.init();
         }
 
@@ -59,11 +59,9 @@
         private async init(): Promise<void> {
             try {
                 this.utilitiesMainSvc.isInitialized.intialized = false;
+                let getMappingFieldsResponse = await this.customImportGateway.getMappingFields(this.fileType.id);
+                this.mappingFields = getMappingFieldsResponse.value;
 
-                let getMappingFieldsResponse = await this.customImportGateway.getDemographicMappingFields();
-                this.mappingFields = [
-                    ...getMappingFieldsResponse.mappingFields
-                ];
             } catch (e) {
                 this.uiAlertsService.createErrorAlert(e);
             } finally {

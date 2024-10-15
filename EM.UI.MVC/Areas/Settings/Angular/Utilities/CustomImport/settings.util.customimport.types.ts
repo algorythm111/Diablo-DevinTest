@@ -11,6 +11,7 @@ namespace settings.utilities {
     }
 
     export interface FileType {
+        id: number;
         type: string;
         fileName: string;
     }
@@ -20,7 +21,7 @@ namespace settings.utilities {
     }
 
     export interface StateParams {
-        fileName: string;
+        fileType: FileType;
         fields: string[];
     }
 
@@ -32,7 +33,8 @@ namespace settings.utilities {
     }
 
     export interface ISettingsUtilitiesCustomImportGateway {
-        getDemographicMappingFields: () => Promise<GetMappingFieldResponse<DemographicMappingField>>;
+        getFileTypes: () => Promise<Primitive<FileType[]>>;
+        getMappingFields: (fileTypeId: number) => Promise<Primitive<MappingField[]>>;
     }
 
     export interface TableRow {

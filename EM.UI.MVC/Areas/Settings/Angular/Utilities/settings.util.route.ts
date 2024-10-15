@@ -268,7 +268,7 @@
             url: "/Demographic",
             params: {
                 fields: [],
-                fileName: ''
+                fileType: null
             },
             views: {
                 "main@CustomImport": {

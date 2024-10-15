@@ -1,0 +1,22 @@
+﻿using System.Data.Entity.ModelConfiguration;
+
+namespace EM.Entities.CustomImports.Configurations
+{
+    public class EMS_CIMP_FILE_TYPE_Configuration : EntityTypeConfiguration<EMS_CIMP_FILE_TYPE>
+    {
+        public EMS_CIMP_FILE_TYPE_Configuration()
+        {
+            ToTable("EMS_CIMP_FILE_TYPE");
+
+            HasKey(e => e.CIMPFILETYPEID);
+
+            Property(e => e.CODE)
+                .IsRequired()
+                .HasMaxLength(100);
+
+            Property(e => e.DISPLAYNAME)
+                .IsRequired()
+                .HasMaxLength(100);
+        }
+    }
+}
