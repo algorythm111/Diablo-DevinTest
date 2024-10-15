@@ -7,13 +7,13 @@
     function ctrlFn(reportSvc, $localStorage, $window) {
 
         let ctrl = this;
-        var url = null;
-        var reportRendered = false;
+        let url = null;
         let addVisualobserver = null;
         let visualTypeobserver = null;
         let contextMenuVisualObserver = null;
         let observingContextMenu = false;
         let initialLoad = true;
+        const myReportsCategoryId = 13;
         
         ctrl.reportService = reportSvc;
 
@@ -42,7 +42,7 @@
 
                 // Render the component into the selected HTML element with specified dimensions
                 component.render(htmlElement, { width: '100%', height: '100%' });
-                reportRendered = true;
+                
                 component.addEventListener("composer-dashboard-ready", (e) => {
                     reportReady();
                 });
@@ -60,7 +60,7 @@
         });
 
         // Loading subcategories for category My Reports 
-        reportSvc.getLogiReportCatSubCat(13).then(function (response) {
+        reportSvc.getLogiReportCatSubCat(myReportsCategoryId).then(function (response) {
 
             let categories : KeyValuePair<number, string>[] = response.data.map(item => ({
                 key: item.categoryId,

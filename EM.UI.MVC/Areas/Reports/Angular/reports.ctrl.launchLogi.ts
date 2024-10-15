@@ -13,6 +13,7 @@
         let currentSubcategoryId = 0;
         ctrl.onDropdownChange = onDropdownChange;
         ctrl.changed = true;
+        const myReportsCategoryId = 13;
 
         let pathArray = window.location.pathname.split("/");
         ctrl.logiReportId = pathArray.pop();
@@ -29,7 +30,7 @@
             currentCategoryId = response.categoryId;
             currentSubcategoryId = response.subCategoryId;
             // Loading subcategories for category My Reports 
-            reportSvc.getLogiReportCatSubCat(13).then(function (response) {
+            reportSvc.getLogiReportCatSubCat(myReportsCategoryId).then(function (response) {
 
                 let categories: KeyValuePair<number, string>[] = response.data.map(item => ({
                     key: item.categoryId,

@@ -7,7 +7,7 @@
     function ctrlFn(reportSvc, $window, uiAlertsService) {
 
         let ctrl = this;
-        var url = null;
+        let url = null;
         let addVisualobserver = null;
         let visualTypeobserver = null;
         let contextMenuVisualObserver = null;
@@ -15,6 +15,7 @@
         let initialLoad = true;
         let currentCategoryId = 0;
         let currentSubcategoryId = 0;
+        const myReportsCategoryId = 13;
 
         ctrl.reportService = reportSvc;
         ctrl.onDropdownChange = onDropdownChange;
@@ -35,7 +36,7 @@
             currentCategoryId = response.categoryId;
             currentSubcategoryId = response.subCategoryId;
             // Loading subcategories for category My Reports 
-            reportSvc.getLogiReportCatSubCat(13).then(function (response) {
+            reportSvc.getLogiReportCatSubCat(myReportsCategoryId).then(function (response) {
 
                 let categories: KeyValuePair<number, string>[] = response.data.map(item => ({
                     key: item.categoryId,
