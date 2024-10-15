@@ -11,6 +11,8 @@
         var reportRendered = false;
         let addVisualobserver = null;
         let visualTypeobserver = null;
+        let contextMenuVisualObserver = null;
+        let observingContextMenu = false;
         let initialLoad = true;
         
         ctrl.reportService = reportSvc;
@@ -85,6 +87,15 @@
                             addVisual();
                         });
                     }
+                    const report = document.querySelector('[data-testid="dashboard"]');
+                    if (report) {
+                        report.addEventListener('contextmenu', (e) => {
+                            if (!observingContextMenu) {
+                                contextMenuVisualObserver = observeDOMChanges(onContextMenuVisualTypesDOMChange);
+                                observingContextMenu = true;
+                            }
+                        });
+                    }
                 }, 40);
                 initialLoad = false;
             } 
@@ -138,6 +149,24 @@
                     if (header && header.textContent.includes('Select Visual Type') && visualTypesList.length > 0) {
                         // Stop observing after options are found
                         visualTypeobserver.disconnect();
+                        editVisualTypes();
+                        return;
+                    }
+                }
+            }
+        }
+
+        // Callback function to handle Context Menu Visual Types DOM changes
+        // This will handle observing dom changes to eliminate visual types other than table when revisualizing report using context menu.
+        function onContextMenuVisualTypesDOMChange(mutations) {
+            for (let mutation of mutations) {
+                if (mutation.addedNodes.length) {
+                    const dialog = document.querySelector('[data-testid="vis-type-menu-item-RAW_DATA_TABLE"]');
+                    // Check if the options list or the popup is present
+                    if (dialog) {
+                        // Stop observing after options are found
+                        contextMenuVisualObserver.disconnect();
+                        observingContextMenu = false;
                         editVisualTypes();
                         return;
                     }

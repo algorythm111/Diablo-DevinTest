@@ -126,7 +126,7 @@
                         selectFolderobserver = observeDOMChanges(onSelectFolderDOMChange);
                     });
                     callFromAddEntity = true;
-                    setTimeout(() => { selectFolder.click(); }, 800);
+                    setTimeout(() => { selectFolder.click(); }, 1200);
                     
                 }
             }
