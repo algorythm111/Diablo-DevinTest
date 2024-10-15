@@ -1,4 +1,4 @@
-﻿using NewRelic.Api.Agent;
+﻿using Datadog.Trace.Annotations;
 using System;
 using System.Web.Mvc;
 using System.Web.Optimization;
@@ -9,7 +9,7 @@ namespace EM.UI.MVC.Areas.DeveloperOperations
     {
         public override string AreaName => "DeveloperOperations";
 
-        [Transaction]
+        [Trace]
         public override void RegisterArea(AreaRegistrationContext context)
         {
             RegisterBundles(BundleTable.Bundles);

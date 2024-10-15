@@ -3,7 +3,7 @@ using EM.BusinessLogic.Accounting.ValuationAssumptions;
 using EM.DTO.Accounting.ValuationAssumptions;
 using EM.Services.Mappings.FromDTO.Awards;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Mappings.FromDTO.Accounting
 {

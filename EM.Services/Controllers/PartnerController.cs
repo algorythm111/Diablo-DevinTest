@@ -5,7 +5,7 @@ using System.Net;
 using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Description;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Controllers
 {
@@ -34,7 +34,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("")]
         [ResponseType(typeof(PartnerDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetPartner()
         {
             var partner = _partnerIntegrationRepository.GetPartnerByUserId(SessionVars.UserID);

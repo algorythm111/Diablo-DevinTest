@@ -2,7 +2,7 @@
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.Utilities.Extensions;
 using FluentValidation;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.ESPP.Validation
 {
@@ -18,7 +18,7 @@ namespace EM.BusinessLogic.ESPP.Validation
         }
 
 
-        [Transaction]
+        [Trace]
         public bool IsPayrollDataUnique(int equityholderId, DateTime asOfDate, IESPPValidationRepository repo)
         {
             return repo.IsPayrollDataUnique(equityholderId, asOfDate);

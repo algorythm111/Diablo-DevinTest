@@ -1,6 +1,6 @@
 ﻿using AutoMapper;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using static EM.BusinessLogic.CapControls.OutcomeAnalysis.OutcomeScenarioReportResult;
 using static EM.DTO.CapControls.OutcomeScenarioReportResultDTO;
 

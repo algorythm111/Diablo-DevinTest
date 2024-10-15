@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Web;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.LegacyBridge
 {
@@ -10,7 +10,7 @@ namespace EM.LegacyBridge
         /// Returns a cookie represented as a string that represents your TripleDES SUID cookie
         /// </summary>
         /// <returns>string that is really a cookie</returns>
-        [Transaction]
+        [Trace]
         public HttpCookie CreateEncryptedSUIDCookie(string suid, string host)
         {
             string key = GetEncryptedSUIDCookieName();
@@ -29,7 +29,7 @@ namespace EM.LegacyBridge
             return cookie;
         }
 
-        [Transaction]
+        [Trace]
         public static string ReadEncryptedSUIDCookie(HttpRequestBase request)
         {
             string key = GetEncryptedSUIDCookieName();
@@ -47,7 +47,7 @@ namespace EM.LegacyBridge
         }
 
 
-        [Transaction]
+        [Trace]
         public static string ReadEncryptedSUIDCookie(string cookieValue)
         {
             string value = cookieValue;
@@ -56,7 +56,7 @@ namespace EM.LegacyBridge
             return value;
         }
 
-        [Transaction]
+        [Trace]
         public static string GetEncryptedSUIDCookieName()
         {
             return HttpUtility.UrlEncode(LegacyCryptoHelper.Encrypt("SUID"));
@@ -75,7 +75,7 @@ namespace EM.LegacyBridge
             }
         }
 
-        [Transaction]
+        [Trace]
         public void Dispose()
         {
             Dispose(true);

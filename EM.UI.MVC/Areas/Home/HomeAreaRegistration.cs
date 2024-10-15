@@ -1,4 +1,4 @@
-﻿using NewRelic.Api.Agent;
+﻿using Datadog.Trace.Annotations;
 using System;
 using System.Web.Mvc;
 using System.Web.Optimization;
@@ -15,7 +15,7 @@ namespace EM.UI.MVC.Areas.Home
             }
         }
 
-        [Transaction]
+        [Trace]
         public override void RegisterArea(AreaRegistrationContext context) 
         {
             RegisterRoutes(context);

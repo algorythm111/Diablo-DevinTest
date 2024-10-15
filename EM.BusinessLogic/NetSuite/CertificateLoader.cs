@@ -1,4 +1,4 @@
-﻿using NewRelic.Api.Agent;
+﻿using Datadog.Trace.Annotations;
 using Serilog;
 using System;
 using System.Security.Cryptography.X509Certificates;
@@ -10,7 +10,7 @@ namespace EM.BusinessLogic.NetSuite
         private static ILogger _logger = Log.Logger.ForContext(typeof(CertificateLoader));
         private const string SAML_CERT_PREFIX_FOR_LOGGER = "[SAMLSSO][CERT]";
 
-        [Transaction]
+        [Trace]
         public static X509Certificate2 LoadCertificate(string thumbprint)
         {
             var store = new X509Store(StoreLocation.LocalMachine);

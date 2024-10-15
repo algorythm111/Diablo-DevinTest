@@ -7,7 +7,7 @@ using System.Net.Mail;
 using System.Text;
 using System.Web;
 using System.Xml;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.CapControls.Common
 {
@@ -18,7 +18,7 @@ namespace EM.BusinessLogic.CapControls.Common
         /// Used by web pages to determine the configured number of unit decimals
         /// </summary>
         /// <returns>The number of decimals to allow for units</returns>
-        [Transaction]
+        [Trace]
         public static byte GetUnitDecimal()
         {
             ClientSettings cs = (ClientSettings)HttpContext.Current.Session["ClientSettings"];
@@ -42,7 +42,7 @@ namespace EM.BusinessLogic.CapControls.Common
         /// Used by web pages to get the string format for unit values
         /// </summary>
         /// <returns>The format string for unit values</returns>
-        [Transaction]
+        [Trace]
         public static string GetUnitDecimalFormat(bool farpoint)
         {
             int unitDecimals = GetUnitDecimal();
@@ -128,14 +128,14 @@ namespace EM.BusinessLogic.CapControls.Common
         //{
         //	SendExceptionEmail(ex);
         //}
-        [Transaction]
+        [Trace]
         public static void SendExceptionEmail(Exception ex)
         {
             SiteExceptionDetail detail = new SiteExceptionDetail(HttpContext.Current);
             SendExceptionEmail(ex, detail);
         } //SendExceptionEmail
 
-        [Transaction]
+        [Trace]
         public static void SendExceptionEmail(Exception ex, SiteExceptionDetail exceptionDetail)
         {
             if (exceptionDetail == null)
@@ -345,7 +345,7 @@ namespace EM.BusinessLogic.CapControls.Common
         /// Converts a list of simple types (int, string, guid, etc) to an XML list
         /// </summary>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static string ListToXml<T>(IEnumerable<T> items, string rootNode, string elementName, string attributeName)
         {
             if (items == null)
@@ -441,7 +441,7 @@ namespace EM.BusinessLogic.CapControls.Common
         //	} //using
         //} //ListToXml
 
-        [Transaction]
+        [Trace]
         public static bool IsAdminClient(int clientId)
         {
             return Convert.ToInt32(HttpContext.Current.Application["AdminClientID"]) == clientId;
@@ -689,7 +689,7 @@ namespace EM.BusinessLogic.CapControls.Common
         //	}
         //}
 
-        [Transaction]
+        [Trace]
         public static string BuildDelimitedList(List<string> values, string delimiter = ";")
         {
             StringBuilder valueString = new StringBuilder();

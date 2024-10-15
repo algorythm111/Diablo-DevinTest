@@ -6,7 +6,7 @@ using EM.Entities.FieldLevelRestriction;
 using EM.Entities.Functions;
 using EM.Entities.ReportRestriction;
 using EM.Entities.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Serilog;
 using System;
 using System.Collections.Generic;
@@ -21,7 +21,7 @@ namespace EM.Entities.Repositories
         private const string errorMessage = "Error while saving the restrictions.";
         public RestrictionRepository(IOracleContext databaseContext) : base(databaseContext) { }
 
-        [Transaction]
+        [Trace]
         public async Task<List<UserRestrictionsToGet>> GetUsers(int companyId)
         {
             var users = from user in context.BS__EMS_USERS
@@ -52,7 +52,7 @@ namespace EM.Entities.Repositories
             return await users.Distinct().OrderBy(x => x.Name).ToListAsync();
         }
 
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> SaveRestrictions(UserRestrictionsToSave request, int currentUserId)
         {
             var result = new SaveResult();

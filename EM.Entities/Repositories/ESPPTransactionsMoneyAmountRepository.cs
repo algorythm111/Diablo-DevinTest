@@ -11,7 +11,7 @@ using EM.Entities.ESPP;
 using EM.Entities.Helpers;
 using EM.Utilities.Extensions;
 using LinqKit;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Repositories
 {
@@ -59,7 +59,7 @@ namespace EM.Entities.Repositories
             return (payrollLocationPropId, payrollSiteIdPropId);
         }
 
-        [Transaction]
+        [Trace]
         public int CountTransactions(int companyId, Dictionary<string, List<string>> filters = null)
         {
             var translator = new ESPPEnumTranslator();
@@ -94,7 +94,7 @@ namespace EM.Entities.Repositories
 
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPTransactionsMoneyAmount> GetTransactionsAmounts(int companyId, int pageSize, int page,
             Dictionary<string, List<string>> filters = null, string sortColumn = null, bool sortDescending = true)
         {

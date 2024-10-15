@@ -8,7 +8,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.ESPP.Validation;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.ESPP
 {
@@ -31,7 +31,7 @@ namespace EM.BusinessLogic.ESPP
 
         public string PayFrequency { get; set; }
 
-        [Transaction]
+        [Trace]
         public ISaveResult Save(int companyId, int userId, IESPPValidationRepository validationRepo, IESPPEquityholderPayrollDataRepository repo, bool createnew)
         {
             var validationResult = Validate(validationRepo, companyId);
@@ -59,7 +59,7 @@ namespace EM.BusinessLogic.ESPP
             return errFac.GetErrorResult(validationResult);
         }
 
-        [Transaction]
+        [Trace]
         public ValidationResult Validate( IESPPValidationRepository repo, int companyId)
         {
             var validator = new ESPPEquityholderPayrollDataValidator(repo);

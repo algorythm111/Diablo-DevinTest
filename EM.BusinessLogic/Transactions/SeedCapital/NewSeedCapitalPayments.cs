@@ -7,7 +7,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Transactions.SeedCapital.Validation;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Transactions.SeedCapital
 {
@@ -26,7 +26,7 @@ namespace EM.BusinessLogic.Transactions.SeedCapital
         public DateTime   PaymentDate                     { get; set; }
         public bool       PayPartialInterestAccrued       { get; set; }
 
-        [Transaction]
+        [Trace]
         public ISaveResult Save(int roleId, int userId,ISeedCapitalPaymentsRepository repository)
         {
             var result = SaveAsync(repository, roleId, userId, CancellationToken.None)
@@ -36,7 +36,7 @@ namespace EM.BusinessLogic.Transactions.SeedCapital
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> SaveAsync(ISeedCapitalPaymentsRepository repository, int roleId,
             int userId, CancellationToken token)
         {
@@ -47,7 +47,7 @@ namespace EM.BusinessLogic.Transactions.SeedCapital
                 : new ResultErrorFactory().GetErrorResult(validationResult);
         }
 
-        [Transaction]
+        [Trace]
         public ValidationResult Validate()
         {
             return new NewSeedCapitalPaymentsValidator().Validate(this);

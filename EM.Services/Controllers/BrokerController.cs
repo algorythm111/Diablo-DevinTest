@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Description;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Controllers
 {
@@ -38,7 +38,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("")]
         [ResponseType(typeof(MetaData<List<CompanyBrokerSettingsDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetBrokers()
         {
             var brokers = _brokerRepository.GetBrokers();
@@ -54,7 +54,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{brokerId:int}")]
         [ResponseType(typeof(BrokerDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetBroker(int brokerId)
         {
             var broker = _brokerRepository.GetBrokerById(brokerId);
@@ -70,7 +70,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("advisor/{advisorId:int}")]
         [ResponseType(typeof(AdvisorDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetAdvisor(int advisorId)
         {
             var broker = _brokerRepository.GetAdvisorById(advisorId);
@@ -89,7 +89,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("companybroker/{brokerId:int}")]
         [ResponseType(typeof(CompanyBrokerSettingsDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetCompanyBroker(int brokerId)
         {
             var companyBroker = _brokerRepository.GetCompanyBrokerSettings(brokerId, SessionVars.CompanyID, true);

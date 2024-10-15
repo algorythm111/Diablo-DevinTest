@@ -1,7 +1,7 @@
 ﻿using System;
 using EM.BusinessLogic.Securities.Validation;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Securities
 {
@@ -12,7 +12,7 @@ namespace EM.BusinessLogic.Securities
         public decimal Shares { get; set; }
         public string Comment { get; set; }
 
-        [Transaction]
+        [Trace]
         public ValidationResult validate()
         {
             var validator = new AuthorizedSharesValidator();

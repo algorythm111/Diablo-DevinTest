@@ -19,7 +19,7 @@ using EM.Entities.Users;
 using EM.Utilities.Extensions;
 using EM.Utilities.Helpers;
 using LinqKit;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Oracle.ManagedDataAccess.Client;
 using System;
 using System.Collections.Generic;
@@ -70,7 +70,7 @@ namespace EM.Entities.Repositories
             _workflowRepository = workflowRepository;
         }
 
-        [Transaction]
+        [Trace]
         public RouteSecurity GetRoleAccessLevel(string incomingRoute, int roleId)
         {
             var entity =
@@ -91,7 +91,7 @@ namespace EM.Entities.Repositories
             return routeSecurity;
         }
 
-        [Transaction]
+        [Trace]
         public void ClearSessionEntries(string suid)
         {
             var currentSession = context.BS__EMS_WEB_SITE_SESSIONS.FirstOrDefault(x => x.SUID == suid);
@@ -105,7 +105,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        [Transaction]
+        [Trace]
         public Role GetRoleById(int roleId)
         {
             // get the data about the role that should be passed back
@@ -113,7 +113,7 @@ namespace EM.Entities.Repositories
             return MapFromEntity(entity);
         }
 
-        [Transaction]
+        [Trace]
         public Role GetRoleBySUID(string suid)
         {
             var websiteSession = context.BS__EMS_WEB_SITE_SESSIONS.FirstOrDefault(x => x.SUID == suid);
@@ -126,7 +126,7 @@ namespace EM.Entities.Repositories
             return role;
         }
 
-        [Transaction]
+        [Trace]
         public Role GetParentRoleBySUID(string suid)
         {
             var websiteSession = context.BS__EMS_WEB_SITE_SESSIONS.FirstOrDefault(x => x.SUID == suid);
@@ -136,7 +136,7 @@ namespace EM.Entities.Repositories
             return role;
         }
 
-        [Transaction]
+        [Trace]
         public Company GetCompanyBySUID(string suid)
         {
             var websiteSession = context.BS__EMS_WEB_SITE_SESSIONS.FirstOrDefault(x => x.SUID == suid);
@@ -147,7 +147,7 @@ namespace EM.Entities.Repositories
             return company;
         }
 
-        [Transaction]
+        [Trace]
         public Company GetProxyCompanyBySUID(string suid)
         {
             var proxyCompanyId = _legacyRepository.ReadSessionVar(suid, "PROXY_COMPANYID").ToInt();
@@ -161,7 +161,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="suid"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public EquityHolder GetProxyEquityHolderBySUID(string suid)
         {
             var proxyEquityHolderId = _legacyRepository.ReadSessionVar(suid, "PROXY_EQUITYHOLDERID").ToInt();
@@ -179,7 +179,7 @@ namespace EM.Entities.Repositories
             return equityHolder;
         }
 
-        [Transaction]
+        [Trace]
         public ICollection<Role> GetAvailableRoles(int userId)
         {
             var companyRoles =
@@ -215,7 +215,7 @@ namespace EM.Entities.Repositories
         /// <remarks>
         /// Unlike <see cref="GetAvailableRoles"/>, this method does not include company-specific roles with no companies associated
         /// </remarks>
-        [Transaction]
+        [Trace]
         public ICollection<Role> GetAvailableRolesForSignIn(int userId)
         {
             var userRolesWithCompany = context.BS__EMS_COMPANY_ROLE_USERS
@@ -230,7 +230,7 @@ namespace EM.Entities.Repositories
             return GetRolesByIds(roleIds);
         }
 
-        [Transaction]
+        [Trace]
         public ICollection<Role> GetAvailableRolesByLogin(string loginId)
         {
             var roles = new List<Role>();
@@ -267,7 +267,7 @@ namespace EM.Entities.Repositories
             return roles;
         }
 
-        [Transaction]
+        [Trace]
         public bool IsRoleAvailable(int userId, int roleId)
         {
             var companyRolesAny = context.BS__EMS_COMPANY_ROLE_USERS.Any(x => x.USERID == userId && x.ROLEID == roleId);
@@ -407,7 +407,7 @@ namespace EM.Entities.Repositories
             return dto;
         }
 
-        [Transaction]
+        [Trace]
         public int GetRoleCount(int userId)
         {
             var userRolesWithCompany =
@@ -426,13 +426,13 @@ namespace EM.Entities.Repositories
             return roleCount;
         }
 
-        [Transaction]
+        [Trace]
         public string GetUserEmail(int userId)
         {
             return context.BS__EMS_USERS.FirstOrDefault(x => x.USERID == userId)?.BS__EMS_CONTACT_INFO?.EMAILADDRESS;
         }
 
-        [Transaction]
+        [Trace]
         public int GetWebsiteSessionTimeout(string suid)
         {
             int timeout = ConfigurationManager.AppSettings["DefaultTimeout"].ToInt();
@@ -447,7 +447,7 @@ namespace EM.Entities.Repositories
 
         }
 
-        [Transaction]
+        [Trace]
         public bool SaveRefreshToken(string tokenId, byte[] authTicket, DateTime issued, DateTime expires)
         {
             // does this token already exist?
@@ -480,7 +480,7 @@ namespace EM.Entities.Repositories
             return true;
         }
 
-        [Transaction]
+        [Trace]
         public byte[] RetrieveRefreshToken(string tokenId)
         {
             var authTicket = context.EMS_OAUTH_REFRESH_TOKENS.FirstOrDefault(x => x.TOKENID == tokenId);
@@ -494,7 +494,7 @@ namespace EM.Entities.Repositories
             return null;
         }
 
-        [Transaction]
+        [Trace]
         public bool ResetUserRole(string suid)
         {
             // get the session we need to modify
@@ -512,7 +512,7 @@ namespace EM.Entities.Repositories
             return true;
         }
 
-        [Transaction]
+        [Trace]
         public bool AssignRoleToUser(string suid, int roleId)
         {
             // get the session we need to modify
@@ -549,7 +549,7 @@ namespace EM.Entities.Repositories
             return true;
         }
 
-        [Transaction]
+        [Trace]
         public UserSession FindUserSessionDetailBySUID(string suid)
         {
             UserSession session = new UserSession(this, _companyRepository, _legacyRepository, suid);
@@ -574,7 +574,7 @@ namespace EM.Entities.Repositories
             return session;
         }
 
-        [Transaction]
+        [Trace]
         public async Task<UserSessionDTO> GetUserSession(string suid, CancellationToken ct = default)
         {
             var query = context.BS__EMS_WEB_SITE_SESSIONS.AsExpandable()
@@ -629,7 +629,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public UserSessionUIDetailDTO GetAccountUI(string suid, int roleId, int companyId)
         {
             var query = context.BS__EMS_WEB_SITE_SESSIONS
@@ -700,7 +700,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult LogLogin(SessionValues session, string url, string browserinfo, string reportCode)
         {
             var sessionInfo = context.BS__EMS_WEB_SITE_SESSIONS.FirstOrDefault(a => a.SESSIONID == session.SessionID);
@@ -719,7 +719,7 @@ namespace EM.Entities.Repositories
             return new SaveResult(rc);
         }
 
-        [Transaction]
+        [Trace]
         public ICollection<int> GetAvailableProxyEquityHolderIds(int proxyCompanyId)
         {
             var proxyEquityHolderIds = new List<int>();
@@ -734,7 +734,7 @@ namespace EM.Entities.Repositories
             return proxyEquityHolderIds;
         }
 
-        [Transaction]
+        [Trace]
         public ICollection<int> GetAvailableProxyEquityHolderIdsByBroker(int companyId, int proxyCompanyId, int userId)
         {
             var availableIds = new List<int>();
@@ -794,7 +794,7 @@ namespace EM.Entities.Repositories
             return availableIds;
         }
 
-        [Transaction]
+        [Trace]
         public bool AssignCompanyToUser(string suid, int companyId)
         {
             // get the session we need to modify
@@ -810,7 +810,7 @@ namespace EM.Entities.Repositories
             return true;
         }
 
-        [Transaction]
+        [Trace]
         public ICollection<EquityHolder> GetAvailableProxyEquityHolders(List<int> idCollection, string searchTerm,
             int limit)
         {
@@ -865,7 +865,7 @@ namespace EM.Entities.Repositories
 
         }
 
-        [Transaction]
+        [Trace]
         public SSOProvider GetSSOProvider(int companyId)
         {
             var provider = new SSOProvider();
@@ -879,7 +879,7 @@ namespace EM.Entities.Repositories
             return provider;
         }
 
-        [Transaction]
+        [Trace]
         public SSOProvider GetSSOProvider(string liveSUID)
         {
             var provider = new SSOProvider();
@@ -896,7 +896,7 @@ namespace EM.Entities.Repositories
             return provider;
         }
 
-        [Transaction]
+        [Trace]
         public int GetSSOCompanyID(string issuer)
         {
             int companyId = 0;
@@ -905,7 +905,7 @@ namespace EM.Entities.Repositories
             return companyId;
         }
 
-        [Transaction]
+        [Trace]
         public bool CheckSSO(string loginId)
         {
             decimal ssoCount =
@@ -915,7 +915,7 @@ namespace EM.Entities.Repositories
             return true;
         }
 
-        [Transaction]
+        [Trace]
         public bool CheckEmployeeOnlyRole(decimal userId)
         {
             var companies = context.BS__EMS_COMPANY_ROLE_USERS.Where(x => x.USERID == userId).Select(x => new
@@ -938,7 +938,7 @@ namespace EM.Entities.Repositories
             return false;
         }
 
-        [Transaction]
+        [Trace]
         public bool ShouldUseLegacyPortal(decimal userId, int companyId)
         {
             if (companyId == 0)
@@ -971,7 +971,7 @@ namespace EM.Entities.Repositories
             return true;
         }
 
-        [Transaction]
+        [Trace]
         public int GetParticipantCompanyId(string loginId)
         {
             var userId = context.BS__EMS_USERS.Where(x => x.LOGINID == loginId).Select(x => x.USERID).FirstOrDefault();
@@ -983,7 +983,7 @@ namespace EM.Entities.Repositories
             return uniqueCompanies.Count == 1 ? (int)uniqueCompanies.First() : 0;
         }
 
-        [Transaction]
+        [Trace]
         public SSOCertificate GetPrivateCertificate(int privateCertID)
         {
             var cert = new SSOCertificate();
@@ -1004,14 +1004,14 @@ namespace EM.Entities.Repositories
             return cert;
         }
 
-        [Transaction]
+        [Trace]
         public bool HasSAMLTokenBeenUsed(string tokenString)
         {
             var count = context.EMS_SSO_TOKEN_TRACKING.Count(x => x.UNIQUETOKEN == tokenString);
             return count > 0;
         }
 
-        [Transaction]
+        [Trace]
         public void SaveSAMLToken(string tokenString)
         {
             var newToken = new EMS_SSO_TOKEN_TRACKING();
@@ -1020,7 +1020,7 @@ namespace EM.Entities.Repositories
             context.SaveChanges();
         }
 
-        [Transaction]
+        [Trace]
         public string GetLoginIdByAccount(string accountNumber, int companyId)
         {
             var p1 = new OracleParameter("ACCOUNTNUMBER", accountNumber);
@@ -1035,7 +1035,7 @@ namespace EM.Entities.Repositories
             return loginId;
         }
 
-        [Transaction]
+        [Trace]
         public string LookupFederatedLoginId(string federationUserId, string providerUniqueId)
         {
             var p1 = new OracleParameter("in_provideruniqueid", providerUniqueId);
@@ -1053,7 +1053,7 @@ namespace EM.Entities.Repositories
             return p3.Value != null ? p3.Value.ToString() : "";
         }
 
-        [Transaction]
+        [Trace]
         public int MapFederatedCompanyId(string federationCompany)
         {
             var entity = context.BS__EMS_COMPANIES.FirstOrDefault(x => x.CLIENTCOMPANYID == federationCompany);
@@ -1064,7 +1064,7 @@ namespace EM.Entities.Repositories
             return 0;
         }
 
-        [Transaction]
+        [Trace]
         public string MapFederatedLoginId(int companyId, string federationUser)
         {
             var entity =
@@ -1073,7 +1073,7 @@ namespace EM.Entities.Repositories
             return entity != null ? entity.BS__EMS_USER.LOGINID : "";
         }
 
-        [Transaction]
+        [Trace]
         public string MapFederatedLoginInByBroker(int companyId, string accountNumber)
         {
             var p1 = new OracleParameter("ACCOUNTNUMBER", accountNumber);
@@ -1086,7 +1086,7 @@ namespace EM.Entities.Repositories
             return loginId;
         }
 
-        [Transaction]
+        [Trace]
         public bool VerifySSOCompanyRelation(int ssoCompanyId, int companyId)
         {
             var p1 = new OracleParameter("PROVCOMP", ssoCompanyId);
@@ -1100,7 +1100,7 @@ namespace EM.Entities.Repositories
             return count > 0;
         }
 
-        [Transaction]
+        [Trace]
         public bool VerifySSOUserRelation(string loginId, int providerId)
         {
             var p1 = new OracleParameter("LOGINID", loginId);
@@ -1114,7 +1114,7 @@ namespace EM.Entities.Repositories
             return count > 0;
         }
 
-        [Transaction]
+        [Trace]
         public string GetPassword(string loginId)
         {
             var password =
@@ -1127,7 +1127,7 @@ namespace EM.Entities.Repositories
             return password;
         }
 
-        [Transaction]
+        [Trace]
         public SSOUserCompanyRelations GetSsoUserCompanyRelations(string loginId, string issuer)
         {
 
@@ -1165,7 +1165,7 @@ namespace EM.Entities.Repositories
         /// <param name="issuer"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public int RegisterSSOSession(string suid, string issuer, int companyId)
         {
             var regularSession = context.BS__EMS_WEB_SITE_SESSIONS.FirstOrDefault(x => x.SUID == suid);
@@ -1197,7 +1197,7 @@ namespace EM.Entities.Repositories
             return regularSession.SESSIONID.ToInt();
         }
 
-        [Transaction]
+        [Trace]
         public string RegisterManualSession(string loginId, int maxLogins, int passwordExpireDays, string ipAddress)
         {
             var userObj = context.BS__EMS_USERS.FirstOrDefault(x => x.LOGINID.ToUpper() == loginId.ToUpper());
@@ -1246,7 +1246,7 @@ namespace EM.Entities.Repositories
             return suid;
         }
 
-        [Transaction]
+        [Trace]
         public void UpdateFailedManualSession(string loginId, int maxLogins)
         {
             loginId = loginId.ToUpper();
@@ -1265,7 +1265,7 @@ namespace EM.Entities.Repositories
             context.SaveChanges();
         }
 
-        [Transaction]
+        [Trace]
         public void LogoutStaleSSOSessions(string suid)
         {
             var session = context.BS__EMS_WEB_SITE_SESSIONS.FirstOrDefault(x => x.SUID == suid);
@@ -1277,7 +1277,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        [Transaction]
+        [Trace]
         public string GetCommunityEncryptionKey()
         {
             var entity = context.EMS_APP_DEPLOYMENTS.FirstOrDefault(x => x.KEYNAME == "COMMUNITY_ENCRYPT_KEY");
@@ -1291,7 +1291,7 @@ namespace EM.Entities.Repositories
         /// <param name="userId"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public int RegisterCommunityUser(int userId, int companyId)
         {
             var existingUser = context.EMS_SSO_COMMUNITY_USERS.FirstOrDefault(x => x.USERID == userId);
@@ -1308,7 +1308,7 @@ namespace EM.Entities.Repositories
             return existingUser.COMPANYID.ToInt();
         }
 
-        [Transaction]
+        [Trace]
         public NetSuiteMapping GetNetSuiteMapping(int userId, int roleId, int companyId)
         {
             var entity = (from u in context.BS__EMS_USERS
@@ -1332,7 +1332,7 @@ namespace EM.Entities.Repositories
             return mapping;
         }
 
-        [Transaction]
+        [Trace]
         public void SetNetSuiteMapping(int userId, int roleId, int companyId, string email, string netSuiteRole)
         {
             // do we already have a mapping?
@@ -1364,7 +1364,7 @@ namespace EM.Entities.Repositories
             context.SaveChanges();
         }
 
-        [Transaction]
+        [Trace]
         public List<UserMessage> GetUserMessages(int userId, int roleId, int companyId)
         {
             // using raw ADO due to ODP parameter binding problem that affects EF
@@ -1404,7 +1404,7 @@ namespace EM.Entities.Repositories
             return messages;
         }
 
-        [Transaction]
+        [Trace]
         public void MakeUserMessageAsRead(int emailId, int userId)
         {
             var workflowItem =
@@ -1418,7 +1418,7 @@ namespace EM.Entities.Repositories
 
         }
 
-        [Transaction]
+        [Trace]
         public void SetSecurityLevel(string suid, int securityLevel)
         {
             var session = context.BS__EMS_WEB_SITE_SESSIONS.FirstOrDefault(x => x.SUID == suid);
@@ -1431,7 +1431,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        [Transaction]
+        [Trace]
         public LegacySecurityLevel GetSecurityLevel(int userId, int roleId, int companyId)
         {
             var entity =
@@ -1446,7 +1446,7 @@ namespace EM.Entities.Repositories
             return LegacySecurityLevel.None;
         }
 
-        [Transaction]
+        [Trace]
         public string ForgotPassword(string loginId, string currentUrl)
         {
             string outMessage;
@@ -1507,13 +1507,13 @@ namespace EM.Entities.Repositories
             return ResetPasswordSuccessMessage;
         }
 
-        [Transaction]
+        [Trace]
         public bool IsUserExist(string loginId)
         {
             return GetUserByLoginId(loginId).Any();
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult ChangePassword(string loginId, string newPassword)
         {
             loginId = loginId.ToUpper();
@@ -1525,7 +1525,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public bool PasswordMustChange(string loginId)
         {
             loginId = loginId.ToUpper();
@@ -1534,7 +1534,7 @@ namespace EM.Entities.Repositories
             return user.PASSWORDMUSTCHANGE == "Y";
         }
 
-        [Transaction]
+        [Trace]
         public List<string> AllowableIPAddresses(int roleId, int companyId)
         {
             var validIPs =
@@ -1544,7 +1544,7 @@ namespace EM.Entities.Repositories
             return validIPs;
         }
 
-        [Transaction]
+        [Trace]
         public bool IsSessionExpired(string suid)
         {
             var session = context.BS__EMS_WEB_SITE_SESSIONS.FirstOrDefault(x => x.SUID == suid);
@@ -1555,7 +1555,7 @@ namespace EM.Entities.Repositories
             return true;
         }
 
-        [Transaction]
+        [Trace]
         public bool IsUXFlagSet(string suid)
         {
             var websiteSession = context.BS__EMS_WEB_SITE_SESSIONS.Where(x => x.SUID == suid).Select(x => new
@@ -1585,7 +1585,7 @@ namespace EM.Entities.Repositories
             return false;
         }
 
-        [Transaction]
+        [Trace]
         public void LogoutOtherSessions(string suid, string loginId)
         {
             try
@@ -1606,7 +1606,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        [Transaction]
+        [Trace]
         public bool UpdateSessionTimestamp(string suid)
         {
             if (suid == null) throw new ArgumentNullException(nameof(suid));
@@ -1625,7 +1625,7 @@ namespace EM.Entities.Repositories
             return recordsChanged > 0; // recordsChanged is 0 when session expired or not found
         }
 
-        [Transaction]
+        [Trace]
         public ICollection<Company> GetAvailableCompanies(int userId, int roleId)
         {
             var companies = new List<Company>();
@@ -1663,14 +1663,14 @@ namespace EM.Entities.Repositories
             return companies;
         }
 
-        [Transaction]
+        [Trace]
         public int GetCompanyCount(int userId, int roleId)
         {
             var count = context.BS__EMS_COMPANY_ROLE_USERS.Count(x => x.ROLEID == roleId && x.USERID == userId);
             return count;
         }
 
-        [Transaction]
+        [Trace]
         public bool IsCompanyAvailable(int userId, int roleId, int companyId)
         {
             var matchedAny =
@@ -1690,7 +1690,7 @@ namespace EM.Entities.Repositories
             return matchedAny;
         }
 
-        [Transaction]
+        [Trace]
         public CompanyAccessResult GetCompanyAccess(int userId, int roleId, string tickerSymbol, out int companyId)
         {
             if (string.IsNullOrWhiteSpace(tickerSymbol))
@@ -1706,7 +1706,7 @@ namespace EM.Entities.Repositories
             return IsCompanyAvailable(userId, roleId, companyId) ? CompanyAccessResult.Authorized : CompanyAccessResult.Forbidden;
         }
 
-        [Transaction]
+        [Trace]
         public CompanyAccessResult GetCompanyAccess(int userId, int roleId, int equityHolderId, out int? companyId)
         {
             companyId = context.EMS_EQUITYHOLDERS.Where(x => x.EQUITYHOLDERID == equityHolderId).Select(x => x.COMPANYID).FirstOrDefault()?.ToInt();
@@ -1714,7 +1714,7 @@ namespace EM.Entities.Repositories
             return IsCompanyAvailable(userId, roleId, companyId.Value) ? CompanyAccessResult.Authorized : CompanyAccessResult.Forbidden;
         }
 
-        [Transaction]
+        [Trace]
         public ICollection<Company> GetAvailableProxyCompaniesBySUID(string suid, int roleId)
         {
             var proxyCompanies = new List<Company>();
@@ -1812,7 +1812,7 @@ namespace EM.Entities.Repositories
 
         #region User account Details
 
-        [Transaction]
+        [Trace]
         public int CountAllUserAccounts(int companyId, Dictionary<string, List<string>> filters)
         {
             var predicate = PredicateBuilder.True<BS__EMS_COMPANY_ROLE_USER>();
@@ -1861,7 +1861,7 @@ namespace EM.Entities.Repositories
         /// <param name="sortColumn"></param>
         /// <param name="sortDescending"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public List<UserAccount> GetUserAccounts(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "UserId", bool sortDescending = false)
         {
             var predicate = PredicateBuilder.True<BS__EMS_COMPANY_ROLE_USER>();
@@ -1883,7 +1883,7 @@ namespace EM.Entities.Repositories
         /// Gets full name. First checks equity holder table then if no record is found it checks contact info table.
         /// </summary>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public string GetFullUserName(string loginId, int companyId)
         {
             string fullName = "";
@@ -1920,7 +1920,7 @@ namespace EM.Entities.Repositories
         /// Gets name from userId. First checks equity holder table then if no record is found it checks contact info table.
         /// </summary>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public string GetFullUserName(int userId, int companyId)
         {
             var equityHolder = _equityHolderRepository.FindByUserId(userId.ToInt(), companyId, DateTime.Now);
@@ -2287,7 +2287,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="lastModifiedUserId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateUserAccounts(List<SimpleUserAccount> userAccounts, int companyId, int lastModifiedUserId)
         {
             //initizlise save result object
@@ -2343,7 +2343,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="comapnyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public UserAccountOptions GetUserAccountOptions(int comapnyId)
         {
             //get options for user accounts
@@ -2362,7 +2362,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="userId"></param>
         /// <returns>True if Salesforce SSO enable or false if NetSuite SSO enable.</returns>
-        [Transaction]
+        [Trace]
         public bool IsSalesforceSamlSSOEnabled(int userId)
         {
             return context.BS__EMS_USERS.FirstOrDefault(x => x.USERID == userId)?.SUPPORTCASEPROVIDER == "S";
@@ -2379,7 +2379,7 @@ namespace EM.Entities.Repositories
         /// <param name="emailBody"></param>
         /// <param name="targetGroup"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ISaveResult SendNotification(
             List<int> filterUserIds,
             int companyId,
@@ -2488,7 +2488,7 @@ namespace EM.Entities.Repositories
         /// <param name="searchTerm"></param>
         /// <param name="limit"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public List<EquityHolder> GetAvailableProxyEquityHoldersByBroker(int companyId, int proxyCompanyId, int userId, string searchTerm, int limit)
         {
 
@@ -2562,7 +2562,7 @@ namespace EM.Entities.Repositories
         /// <param name="searchTerm"></param>
         /// <param name="limit"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public List<EquityHolder> GetAvailableProxyEquityHoldersByCompany(int proxyCompanyId, string searchTerm, int limit)
         {
             var searchText = searchTerm.ToLower();
@@ -2765,7 +2765,7 @@ namespace EM.Entities.Repositories
                 };
         }
 
-        [Transaction]
+        [Trace]
         public bool IsUserSA(int userId)
         {
             bool isUserSA = false;
@@ -2781,14 +2781,14 @@ namespace EM.Entities.Repositories
             return isUserSA;
         }
 
-        [Transaction]
+        [Trace]
         public bool IsCapTableAnalyticsEnabled(int userId)
         {
             return context.BS__EMS_USERS.Where(o => o.USERID == userId)
                 .Select(o => o.ENABLECAPTABLEANALYTICS == "Y").FirstOrDefault();
         }
 
-        [Transaction]
+        [Trace]
         public static string LogSsoParamName(System.Reflection.MethodInfo method, int index)
         {
             string retVal = string.Empty;
@@ -2797,7 +2797,7 @@ namespace EM.Entities.Repositories
             return retVal;
         }
 
-        [Transaction]
+        [Trace]
         public void LogSsoUpdate(
                        int ID,
                        String Provider = "",
@@ -2887,7 +2887,7 @@ namespace EM.Entities.Repositories
             //context.Database.ExecuteSqlCommand(sql, parameters);
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult ResetPassword(string loginId, string resetPasswordToken, string newPassword)
         {
             var result = new SaveResult();

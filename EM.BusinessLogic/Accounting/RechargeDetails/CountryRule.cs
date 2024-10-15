@@ -3,7 +3,7 @@ using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Accounting.RechargeDetails
 {
@@ -16,7 +16,7 @@ namespace EM.BusinessLogic.Accounting.RechargeDetails
         public decimal AllocId { get; set; }
         public decimal RuleId { get; set; }
 
-        [Transaction]
+        [Trace]
         public ISaveResult Save(int companyId, IAccountingRepository repo)
         {
             var validationResult = Validate();
@@ -28,7 +28,7 @@ namespace EM.BusinessLogic.Accounting.RechargeDetails
             return errFac.GetErrorResult(validationResult);
         }
 
-        [Transaction]
+        [Trace]
         public ValidationResult Validate()
         {
             var validator = new CountryRuleValidator();

@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Data;
 using EM.BusinessLogic.CapControls.Common.AnalyticsCalc;
 using EM.BusinessLogic.CapControls.Enum;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 //	This file contains types that are returned by stored procedures or for
 //	internal types that can't be anonymous for one reason or another
@@ -142,7 +142,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
         public decimal ConvFactor { get; set; } // 39
         public decimal? RedeemableShares { get; set; }  // 40
 
-        [Transaction]
+        [Trace]
         public override string ToString()
         {
 
@@ -184,7 +184,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
         public decimal? UnitsExercised { get; set; }
         public decimal TotalUnits { get; set; }
 
-        [Transaction]
+        [Trace]
         public override string ToString()
         {
             string d12 = Utility.DecimalFormat(12);
@@ -215,7 +215,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
         public short Ordinal { get; set; }
         public decimal UnitsVested { get; set; }
 
-        [Transaction]
+        [Trace]
         public override string ToString()
         {
             string d12 = Utility.DecimalFormat(12);
@@ -241,7 +241,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
         public int? AffiliateID { get; set; }
         public string SecuritySeriesID { get; set; }
 
-        [Transaction]
+        [Trace]
         public override string ToString()
         {
             string d12 = Utility.DecimalFormat(12);
@@ -285,7 +285,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
         public DebtDaysYears DaysInYear { get; set; }
         public string DebtType { get; set; }
 
-        [Transaction]
+        [Trace]
         public override string ToString()
         {
             string d12 = Utility.DecimalFormat(12);
@@ -324,7 +324,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
         public decimal ExPrevious { get; set; }
         public bool IsAPFApplied { get; set; }
 
-        [Transaction]
+        [Trace]
         public override string ToString()
         {
             string d12 = Utility.DecimalFormat(12);
@@ -374,7 +374,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
         public decimal ConvFactor { get; set; }
         public decimal PricePerUnit { get; set; }
 
-        [Transaction]
+        [Trace]
         public override string ToString()
         {
             string d12 = Utility.DecimalFormat(12);
@@ -425,7 +425,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
         public decimal ConvFactor { get; set; } // 32
         public decimal PricePerUnit { get; set; }   // 33
 
-        [Transaction]
+        [Trace]
         public override string ToString()
         {
             string d1 = Utility.DecimalFormat(1);
@@ -459,20 +459,20 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
         private DateTime? _terminationDate;
         private List<VestedUnitsIssueLevel> _cache;
 
-        [Transaction]
+        [Trace]
         public bool IsCached(string issueID, int? affiliateID, DateTime? calcDate, int? scenarioID, DateTime? terminationDate)
         {
             return _cache != null && issueID == _issueID && affiliateID == _affiliateID &&
                 calcDate == _calcDate && scenarioID == _scenarioID && terminationDate == _terminationDate;
         }
 
-        [Transaction]
+        [Trace]
         public List<VestedUnitsIssueLevel> GetCache(string issueID, int? affiliateID, DateTime? calcDate, int? scenarioID, DateTime? terminationDate)
         {
             return IsCached(issueID, affiliateID, calcDate, scenarioID, terminationDate) ? _cache : null;
         }
 
-        [Transaction]
+        [Trace]
         public void SetCache(string issueID, int? affiliateID, DateTime? calcDate, int? scenarioID, DateTime? terminationDate, List<VestedUnitsIssueLevel> data)
         {
             _issueID = issueID;

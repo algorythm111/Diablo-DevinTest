@@ -8,7 +8,7 @@ using EM.DTO.Awards;
 using EM.DTO.Companies;
 using EM.DTO.Plans;
 using FluentValidation;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Serilog;
 using System;
 using System.Collections.Generic;
@@ -69,7 +69,7 @@ namespace EM.BusinessLogic.Services
         }
 
         /// <inheritdoc cref="ICompanyPlanRuleService.DeleteCompanyLevelPlanRuleAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> DeleteCompanyLevelPlanRuleAsync(int companyId, int userId, long ruleId)
         {
             var errResult = new ResultErrorFactory();
@@ -167,13 +167,13 @@ namespace EM.BusinessLogic.Services
             return isSuccess;
         }
 
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> SetGrantRetirementEligibilityAsync(List<int> grantIds, int planId, bool isAward, int companyId, int userId)
         {
             return await _companyPlanRuleRepository.SetGrantRetirementEligibilityAsync(grantIds, planId, isAward, companyId, userId);
         }
 
-        [Transaction]
+        [Trace]
         public GrantRetirementEligibilityRecalRuleMappingDTO GetCalculatedGrantREDate(int planId, int grantOrAwardId, bool isAward, bool isTaxRe)
         {
             if (planId > 0 && grantOrAwardId > 0)

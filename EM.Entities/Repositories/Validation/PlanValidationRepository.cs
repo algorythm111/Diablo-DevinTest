@@ -3,7 +3,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Plans;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System.Linq;
 using EM.Entities.Functions;
 using EM.Entities.Enums;
@@ -19,7 +19,7 @@ namespace EM.Entities.Repositories.Validation
             _featureRepository = featureRepository;
         }
 
-        [Transaction]
+        [Trace]
         public bool ValidatePiuDistributionMethod(StockIncentivePlan plan)
         {
             if (_featureRepository.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, plan.CompanyId).Enabled && plan.EnablePiu)
@@ -27,7 +27,7 @@ namespace EM.Entities.Repositories.Validation
             return true;
         }
 
-        [Transaction]
+        [Trace]
         public bool ValidateEnablePiuFlag(int planId, bool enablePiu)
         {
             if (!enablePiu)
@@ -35,7 +35,7 @@ namespace EM.Entities.Repositories.Validation
             return true;
         }
 
-        [Transaction]
+        [Trace]
         public bool IsDuplicateGrantNumber(string grantNumber, int planId)
         {
             if (string.IsNullOrEmpty(grantNumber) || planId == 0)
@@ -47,7 +47,7 @@ namespace EM.Entities.Repositories.Validation
                                         .Any(x => x == grantNumber);
         }
 
-        [Transaction]
+        [Trace]
         public decimal GetMaxGrantNumberForPlan(int planId)
         {
             if(_maxGrantNumber.HasValue && _maxGrantNumber.Value > 0) return _maxGrantNumber.Value;

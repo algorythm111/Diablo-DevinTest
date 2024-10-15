@@ -2,7 +2,7 @@
 using EM.BusinessLogic.LongShares;
 using EM.DTO.LongShares;
 using EM.Entities.Helpers;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Mappings.ToDTO.LongShares
 {

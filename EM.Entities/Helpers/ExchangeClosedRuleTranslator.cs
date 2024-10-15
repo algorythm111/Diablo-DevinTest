@@ -1,12 +1,12 @@
 ﻿using System;
 using EM.BusinessLogic.Plans.Enums;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Helpers
 {
     public static class ExchangeClosedRuleTranslator
     {
-        [Transaction]
+        [Trace]
         public static ExchangeClosedRule TranslateExchangeClosedRule(string exRule, bool useOracleCode = true)
         {
             if (useOracleCode)
@@ -23,7 +23,7 @@ namespace EM.Entities.Helpers
             }
         }
 
-        [Transaction]
+        [Trace]
         public static string TranslateExchangeClosedRule(ExchangeClosedRule? exRule, bool useOracleCode = true)
         {
             if (useOracleCode)

@@ -6,7 +6,7 @@ using System.Linq;
 using System.Xml.Serialization;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Utilities.Extensions
 {
@@ -17,7 +17,7 @@ namespace EM.Utilities.Extensions
         /// </summary>
         /// <param name="source"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static decimal ToDecimal(this object source)
         {
             decimal output = 0;
@@ -28,7 +28,7 @@ namespace EM.Utilities.Extensions
             return output;
         }
 
-        [Transaction]
+        [Trace]
         public static long ToLong(this object source)
         {
             long output = 0;
@@ -39,7 +39,7 @@ namespace EM.Utilities.Extensions
             return output;
         }
 
-        [Transaction]
+        [Trace]
         public static double ToDouble(this object source)
         {
             double output = 0;
@@ -50,7 +50,7 @@ namespace EM.Utilities.Extensions
             return output;
         }
 
-        [Transaction]
+        [Trace]
         public static int ToInt(this object source)
         {
             int output = 0;
@@ -61,7 +61,7 @@ namespace EM.Utilities.Extensions
             return output;
         }
 
-        [Transaction]
+        [Trace]
         public static Int64 ToInt64(this object source)
         {
             Int64 output = 0;
@@ -72,7 +72,7 @@ namespace EM.Utilities.Extensions
             return output;
         }
 
-        [Transaction]
+        [Trace]
         public static DateTime ToDateTime(this object source)
         {
             DateTime output = new DateTime();
@@ -83,7 +83,7 @@ namespace EM.Utilities.Extensions
             return output;
         }
 
-        [Transaction]
+        [Trace]
         public static DateTimeOffset ToDateTimeOffset(this object source)
         {
             DateTimeOffset output = new DateTimeOffset();
@@ -94,7 +94,7 @@ namespace EM.Utilities.Extensions
             return output;
         }
 
-        [Transaction]
+        [Trace]
         public static bool ToBool(this object source)
         {
             bool output = false;
@@ -105,14 +105,14 @@ namespace EM.Utilities.Extensions
             return output;
         }
 
-        [Transaction]
+        [Trace]
         public static Int64 ToUnixEpochTimeSeconds(this DateTime source)
         {
             TimeSpan unixTime = source.ToUniversalTime() - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
             return Convert.ToInt64(unixTime.TotalSeconds);
         }
 
-        [Transaction]
+        [Trace]
         public static Int64 ToUnixEpochTimeMilliSeconds(this DateTime source)
         {
             var truncatedSource = source.AddTicks(-(source.Ticks % TimeSpan.TicksPerSecond));
@@ -120,7 +120,7 @@ namespace EM.Utilities.Extensions
             return unixTime.TotalMilliseconds.ToInt64();
         }
 
-        [Transaction]
+        [Trace]
         public static NameValueCollection ToNameValueCollection<TKey, TValue>(this IDictionary<TKey, TValue> dict)
         {
             var nameValueCollection = new NameValueCollection();
@@ -146,7 +146,7 @@ namespace EM.Utilities.Extensions
         /// <param name="elementSelector"></param>
         /// <param name="predicate"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static Dictionary<TKey, TValue> ToSafeDictionary<TSource, TKey, TValue>(this IEnumerable<TSource> source, Func<TSource, TKey> keySelector, Func<TSource, TValue> elementSelector, Func<TSource, bool>  predicate )
         {
             Dictionary<TKey, TValue> dict = new Dictionary<TKey, TValue>();
@@ -169,7 +169,7 @@ namespace EM.Utilities.Extensions
         /// <typeparam name="T"></typeparam>
         /// <param name="input"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static string ToXml<T>(this T input)
         {
             if (input == null) return null;
@@ -182,20 +182,20 @@ namespace EM.Utilities.Extensions
             }
         }
 
-        [Transaction]
+        [Trace]
         public static string ToJsonString<T>(this T input)
         {
             return JsonConvert.SerializeObject(input);
         }
 
-        [Transaction]
+        [Trace]
         public static string ToCamelCaseJsonString<T>(this T input)
         {
             var jsonSettings = new JsonSerializerSettings { ContractResolver = new CamelCasePropertyNamesContractResolver() };
             return JsonConvert.SerializeObject(input, jsonSettings);
         }
 
-        [Transaction]
+        [Trace]
         public static T FromJson<T>(this string input)
         {
             return JsonConvert.DeserializeObject<T>(input);
@@ -207,7 +207,7 @@ namespace EM.Utilities.Extensions
         /// <typeparam name="T"></typeparam>
         /// <param name="input"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static T FromXml<T>(this string input)
         {
             if (string.IsNullOrEmpty(input)) return  default(T);
@@ -218,7 +218,7 @@ namespace EM.Utilities.Extensions
             }
         }
 
-        [Transaction]
+        [Trace]
         public static string ToDateString(this decimal date)
         {
             var intVal = date.ToInt();
@@ -227,7 +227,7 @@ namespace EM.Utilities.Extensions
             return intMonth.ToString("00") + "/" + intDay.ToString("00");
         }
 
-        [Transaction]
+        [Trace]
         public static decimal ToDateDecimal(this string date)
         {
             return date.Replace("/", "").ToDecimal();

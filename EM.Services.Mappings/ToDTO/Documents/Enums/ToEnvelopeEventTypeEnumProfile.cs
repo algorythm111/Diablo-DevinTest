@@ -1,6 +1,6 @@
 ﻿using AutoMapper;
 using EM.DTO.Documents.Enums;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 
 namespace EM.Services.Mappings.ToDTO.Documents.Enums

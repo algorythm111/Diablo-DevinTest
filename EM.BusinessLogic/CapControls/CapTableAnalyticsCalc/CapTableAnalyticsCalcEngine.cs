@@ -4,7 +4,7 @@ using EM.BusinessLogic.CapControls.Common.AnalyticsCalc;
 using EM.BusinessLogic.CapControls.DataProcedures;
 using EM.BusinessLogic.CapControls.Enum;
 using EM.BusinessLogic.Interfaces.Persistence;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -1368,7 +1368,7 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
             }
         }
 
-        [Transaction]
+        [Trace]
         public Dictionary<string, decimal> BuildCODebtAlloc()
         {
             Dictionary<string, decimal> PercentTotal = new Dictionary<string, decimal>();
@@ -1404,7 +1404,7 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
         }
 
 
-        [Transaction]
+        [Trace]
         public BreakPointTypes GetCurrentBPType(string key)
         {
             BreakPointTypes bpType = BreakPointTypes.OutMoney;
@@ -1486,7 +1486,7 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
             }
         }
 
-        [Transaction]
+        [Trace]
         public bool CheckForConvert(Dictionary<string, MinMaxEV> sMax, Dictionary<string, Dictionary<decimal, MinMaxEV>> eMax, decimal minEV, string seriesKey, decimal? price, SecurityIssueTypes? issType, Dictionary<string, string> seriesNames, bool toCommon, string intoID, ref BreakPointTypes curBPType)
         {
             bool convert = true;
@@ -1759,7 +1759,7 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
             return convert;
         }
 
-        [Transaction]
+        [Trace]
         public void AddExerciseMaxEV(Dictionary<string, Dictionary<decimal, MinMaxEV>> eMax, decimal minEV, decimal price, string seriesID, SecurityIssueTypes issType, string seriesName, Dictionary<string, string> seriesNames, bool toCommon, string intoID)
         {
             // Add to the exericse max list of not exists

@@ -5,7 +5,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.Entities.ESPP;
 using EM.Entities.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Repositories
 {
@@ -31,7 +31,7 @@ namespace EM.Entities.Repositories
         /// <param name="userId"></param>
         /// <param name="roleId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ESPPNotificationPreference GetESPPNotificationPreferences(int companyId, int userId, int roleId)
         {
             ESPPNotificationPreference preference;
@@ -83,7 +83,7 @@ namespace EM.Entities.Repositories
         /// <param name="userId"></param>
         /// <param name="roleId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ISaveResult SaveESPPNotificationPreferences(ESPPNotificationPreference notificationPreference, int companyId, int userId, int roleId)
         {
             var preference = new ESPP_NOTIFICATION_PREFERENCE();

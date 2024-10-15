@@ -1,6 +1,6 @@
 ﻿using EM.BusinessLogic.Interfaces.Results;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 
@@ -8,7 +8,7 @@ namespace EM.BusinessLogic.DomainServices
 {
     public class ResultErrorFactory
     {
-        [Transaction]
+        [Trace]
         public ISaveResult GetErrorResult(ValidationResult sourceValidationErrors)
         {
             var errorResult = new ErrorResult();
@@ -19,7 +19,7 @@ namespace EM.BusinessLogic.DomainServices
             return errorResult;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult<Guid> GetErrorResultGeneric(ValidationResult sourceValidationErrors)
         {
             var errorResult = new ErrorResultGeneric<Guid>();
@@ -30,7 +30,7 @@ namespace EM.BusinessLogic.DomainServices
             return errorResult;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult GetErrorResult(IList<string> errors)
         {
             var errorResult = new ErrorResult();
@@ -41,7 +41,7 @@ namespace EM.BusinessLogic.DomainServices
             return errorResult;
         }
 
-        [Transaction]
+        [Trace]
         public static ISaveResult GetErrorResult(params string[] errors)
         {
             if (errors == null) throw new ArgumentNullException(nameof(errors));

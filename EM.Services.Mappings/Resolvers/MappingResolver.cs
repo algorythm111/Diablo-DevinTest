@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Web.Security.AntiXss;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Helpers
 {
@@ -14,7 +14,7 @@ namespace EM.Services.Helpers
         /// </summary>
         /// <param name="unsanitizedString"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static string SanitizeInput(string unsanitizedString)
         {
             if (!string.IsNullOrEmpty(unsanitizedString))

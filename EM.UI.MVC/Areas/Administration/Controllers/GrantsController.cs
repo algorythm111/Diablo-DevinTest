@@ -1,6 +1,6 @@
 ﻿using System.Web.Mvc;
 using EM.UI.MVC.Areas.Administration.Models;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.UI.MVC.Areas.Administration.Controllers
 {
@@ -9,14 +9,14 @@ namespace EM.UI.MVC.Areas.Administration.Controllers
     public class GrantsController : Controller
     {
         [Route("Index")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult Index()
         {
             return View();
         }
 
         [Route("Detail/{awardType}/{awardId:int}")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult AwardDetail(string awardType, int awardId)
         {
             var model = new GrantDetailViewModel();
@@ -25,14 +25,14 @@ namespace EM.UI.MVC.Areas.Administration.Controllers
         }
 
         [Route("Detail")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult NewAward()
         {
             return View("NewGrant");
         }
 
         [Route("ViewProcessEvents")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult ViewProcessEvents()
         {
             return View("ViewProcessEvents");

@@ -6,7 +6,7 @@ using EM.Services.Helpers;
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using System.Net;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using EM.Entities.Repositories;
 using Serilog;
 
@@ -26,7 +26,7 @@ namespace EM.Services.Attributes
         /// <summary>
         /// The filter is to check whether the feature flag is enabled to trigger the controller action.
         /// </summary>
-        [Transaction]
+        [Trace]
         public override void OnActionExecuting(HttpActionContext actionContext)
         {
             try

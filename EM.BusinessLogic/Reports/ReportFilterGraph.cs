@@ -1,5 +1,5 @@
 ﻿using System.Collections.Generic;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Reports
 {
@@ -31,7 +31,7 @@ namespace EM.BusinessLogic.Reports
             Filters = new List<ReportFilter>();
         }
 
-        [Transaction]
+        [Trace]
         public void Update(string reportCode, string filtersXml)
         {
             ReportCode = reportCode;

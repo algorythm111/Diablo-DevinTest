@@ -1,5 +1,5 @@
 ﻿using System.Linq;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities
 {
@@ -15,7 +15,7 @@ namespace EM.Entities
             this.Name = sequenceName;
         }
 
-        [Transaction]
+        [Trace]
         public decimal GetNextVal()
         {
             return _db.Database.SqlQuery<decimal>($"SELECT {this.Name}.NEXTVAL FROM DUAL").FirstOrDefault();

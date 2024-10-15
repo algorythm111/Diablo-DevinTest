@@ -1,12 +1,12 @@
 ﻿using System;
 using EM.BusinessLogic.Companies.Enums;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Helpers
 {
     public static class EstimatedPIUValueMethodTranslator
     {
-        [Transaction]
+        [Trace]
         public static EstimatedPIUValueMethod TranslateEstimatedPIUValueMethod(string estimatedPIUMethod)
         {
             if (estimatedPIUMethod.ToUpper().Trim() == "G") return EstimatedPIUValueMethod.Gross;
@@ -14,7 +14,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + estimatedPIUMethod + " to a Estimated PIU Value enum");
         }
 
-        [Transaction]
+        [Trace]
         public static string TranslateEstimatedPIUValueMethod(EstimatedPIUValueMethod estimatedPIUMethod)
         {
             if (estimatedPIUMethod == EstimatedPIUValueMethod.Gross) return "G";

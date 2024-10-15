@@ -1,7 +1,7 @@
 ﻿using System;
 using EM.BusinessLogic.CapControls.Interfaces;
 using EM.BusinessLogic.CapControls.Enum;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.CapControls.Common
 {
@@ -422,7 +422,7 @@ namespace EM.BusinessLogic.CapControls.Common
         //	removeNodes.ForEach(n => nodes.Remove(n));
         //} //ValidateOtherUsersFolders
 
-        [Transaction]
+        [Trace]
 		public static void ValidateVCCompany(ICapReportParams reportParams, int parentClientId, Guid userId)
 		{
 			if (reportParams.ReportMode.GetValueOrDefault(ReportModes.Normal) == ReportModes.CompanyAtVC && reportParams.SelectedClientId.HasValue)

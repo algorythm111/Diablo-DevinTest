@@ -11,7 +11,7 @@ using EM.DTO;
 using EM.DTO.BatchStatus;
 using EM.Services.Attributes;
 using EM.Services.Helpers;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Controllers
 {
@@ -43,7 +43,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("batchstatuslog")]
         [ResponseType(typeof(MetaData<List<BatchStatusLogsDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetBatchJobStatusLogs(int pageSize, int page)
         {
 
@@ -66,7 +66,7 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpGet]
         [Route("batchreport")]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetBatchReportData(decimal batchNo)
         {
             string report = _batchstatusRepository.GetBatchReportStringData(batchNo, SessionVars.CompanyID);

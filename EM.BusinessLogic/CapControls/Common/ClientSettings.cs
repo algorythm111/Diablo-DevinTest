@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Globalization;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.CapControls.Common
 {

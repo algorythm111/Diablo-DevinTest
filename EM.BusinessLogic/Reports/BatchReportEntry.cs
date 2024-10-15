@@ -6,7 +6,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Reports.Enums;
 using EM.BusinessLogic.Reports.Validation;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Reports
 {
@@ -96,13 +96,13 @@ namespace EM.BusinessLogic.Reports
         //public PrintLayout PrintLayout { get; set; }
         //public PaperSize PaperSize { get; set; }
 
-        [Transaction]
+        [Trace]
         public ValidationResult Validate()
         {
             throw new NotImplementedException();
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult Save(IReportRepository reportRepository, int companyId, int roleId, int userId)
         {
             var validator = new BatchReportEntryValidator();

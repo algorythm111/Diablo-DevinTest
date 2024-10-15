@@ -11,7 +11,7 @@ using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Utilities;
 using LinqKit;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Oracle.ManagedDataAccess.Client;
 using Serilog;
 using System;
@@ -40,7 +40,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="IEquityHolderAttributeMappingRepository.GetAllEquityHolderAttributesLabels"/>
-        [Transaction]
+        [Trace]
         public IList<EquityHolderAttributeMappingResult> GetAllEquityHolderAttributesLabels(int companyId, int equityHolderId)
         {
             var attributes = context.EMS_EQUITYHOLDER_ATTRIBUTE
@@ -64,7 +64,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="IEquityHolderAttributeMappingRepository.UpdateEquityHolderAttribute"/>
-        [Transaction]
+        [Trace]
         public ISaveEquityHolderResult UpdateEquityHolderAttribute(EquityHolder equityHolder, int userId, int companyId)
         {
             var equityHolderId = equityHolder.Id;
@@ -136,7 +136,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="IEquityHolderAttributeMappingRepository.GetEquityHolderAttributeMappingByIdAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<IList<EquityHolderAttributeMappingResult>> GetEquityHolderAttributeMappingByIdAsync(decimal equityHolderAttributeId, decimal companyId)
         {
             var equityHolderMapping = await context.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING.AsNoTracking().AsExpandable().
@@ -150,7 +150,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="IEquityHolderAttributeMappingRepository.GetAllEquityHolderAttributeMappingForHistoryAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<IList<EquityHolderAttributeHistoryResult>> GetAllEquityHolderAttributeMappingForHistoryAsync(int companyId, decimal equityHolderId, decimal attributeId)
         {
             var mappingData = await context.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING
@@ -204,7 +204,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="IEquityHolderAttributeMappingRepository.UpdateEquityHolderAttributeMappingHistoricalDataAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> UpdateEquityHolderAttributeMappingHistoricalDataAsync(int userId, EquityHolderAttributeHistoryToUpdate historyToUpdate, decimal companyId)
         {
             var result = new SaveResult();
@@ -260,7 +260,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="IEquityHolderAttributeMappingRepository.DeleteEquityHolderAttributeMappingHistoryAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> DeleteEquityHolderAttributeMappingHistoryAsync(decimal mappingId, IList<EquityHolderAttributeValueType> historyIds, int userId, decimal companyId)
         {
             var result = new SaveResult();
@@ -322,7 +322,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="IEquityHolderAttributeMappingRepository.GetEquityHolderAttributeForAutocomplete"/>
-        [Transaction]
+        [Trace]
         public async Task<IList<EquityHolderAttributeAutoCompleteResult>> GetEquityHolderAttributeForAutocomplete(int companyId)
         {
             var res = await context.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING.AsNoTracking()
@@ -524,7 +524,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="ParticipantAttributeParticipantMappingResult.GetParticipantAttributeValuesByIdAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<IList<EquityHolderAttributeEquityHolderMappingResult>> GetEquityHolderAttributeValuesByIdAsync(decimal equityholderAttributeId, decimal companyId)
         {
             var attributeValues = await context.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING

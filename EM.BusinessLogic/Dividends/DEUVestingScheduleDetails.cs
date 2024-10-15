@@ -7,7 +7,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.Utilities.Extensions;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Dividends
 {
@@ -37,7 +37,7 @@ namespace EM.BusinessLogic.Dividends
         public List<DEVestingSegment> DEVestingSegments { get; set; }
         public bool IsValid { get; set; }
 
-        [Transaction]
+        [Trace]
         public ValidationResult Validate(IDividendValidationRepository dividendRepo)
         {
             var validator = new DEUVestingScheduleDetailsValidator(dividendRepo);
@@ -46,7 +46,7 @@ namespace EM.BusinessLogic.Dividends
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateDeVestingScheduleSegments(
             IDividendRepository repo, IDividendValidationRepository validationRepository, DEUVestingScheduleDetails deuVestingScheduleDetails)
         {

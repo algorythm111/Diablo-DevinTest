@@ -17,7 +17,7 @@ using EM.UI.MVC.Enums;
 using EM.UI.MVC.Helpers;
 using EM.UI.MVC.Models.Menus;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Serilog;
 
 namespace EM.UI.MVC.Controllers
@@ -28,13 +28,13 @@ namespace EM.UI.MVC.Controllers
             : base(Log.Logger.ForContext<HeaderController>())
         { }
 
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult CompanyName()
         {
             return PartialView("_CompanyName", GetCompanyViewModel());
         }
 
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult CompanyID()
         {
             return PartialView("_CompanyID", GetCompanyViewModel());
@@ -50,7 +50,7 @@ namespace EM.UI.MVC.Controllers
         }
 
         [HttpGet]
-        [Transaction(Web = true)]
+        [Trace]
         public PartialViewResult Menu()
         {
             _logger.Debug("Loading menus");
@@ -192,7 +192,7 @@ namespace EM.UI.MVC.Controllers
         }
 
         [HttpGet]
-        [Transaction(Web = true)]
+        [Trace]
         public PartialViewResult Navigation()
         {
             var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
@@ -210,7 +210,7 @@ namespace EM.UI.MVC.Controllers
             return PartialView("_MainHeader", viewModel);
         }
 
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult Redirector(string url)
         {
             if (url.ToLower().Contains("help.easiadmin.com"))
@@ -226,7 +226,7 @@ namespace EM.UI.MVC.Controllers
             return Redirect(url);
         }
 
-        [Transaction(Web = true)]
+        [Trace]
         public void OpenCase()
         {
             string DefaultLandingUrl = ConfigurationManager.AppSettings.Get("NetSuiteSSODefaultLandingUrl");

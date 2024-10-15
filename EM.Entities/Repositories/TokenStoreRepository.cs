@@ -6,7 +6,7 @@ using EM.Entities.Helpers;
 using EM.Entities.Notifications;
 using EM.Entities.TokenStore;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -43,13 +43,13 @@ namespace EM.Entities.Repositories
             });
         }
 
-        [Transaction]
+        [Trace]
         public Token CreateDigitToken(int length, DateTime expiration, int maxAttempts, DateTime? notValidBefore = null)
         {
             return CreateToken(GetDigitValue, length, expiration, maxAttempts, notValidBefore);
         }
 
-        [Transaction]
+        [Trace]
         public Token CreateHexToken(int length, DateTime expiration, int maxAttempts, DateTime? notValidBefore = null)
         {
             return CreateToken(GetHexValue, length, expiration, maxAttempts, notValidBefore);
@@ -71,7 +71,7 @@ namespace EM.Entities.Repositories
         //        && x.TOKENVALUE.Trim().Equals(trimmed, StringComparison.InvariantCultureIgnoreCase)).Select(x => x.TOKENSTOREID);
         //}
 
-        [Transaction]
+        [Trace]
         public TokensSnapshot GetTokensSnapshot(string tokenValue)
         {
             var activeTokenIds = new List<decimal>();
@@ -147,7 +147,7 @@ namespace EM.Entities.Repositories
         //        && x.NOTVALIDBEFORE.CompareTo(DateTime.Now) <= 0).Select(x => x.TOKENSTOREID);
         //}
 
-        [Transaction]
+        [Trace]
         public void IncrementTokenAttempts(IEnumerable<decimal> tokenIds)
         {
             var ids = new HashSet<decimal>(tokenIds.Distinct());
@@ -166,7 +166,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        [Transaction]
+        [Trace]
         public void RevokeTokens(IEnumerable<decimal> tokenIds)
         {
             var ids = new HashSet<decimal>(tokenIds.Distinct());
@@ -218,7 +218,7 @@ namespace EM.Entities.Repositories
         //    return tokenValidity != TokenValidity.Undefined;
         //}
 
-        [Transaction]
+        [Trace]
         public void UseToken(decimal tokenId)
         {
             var token = ResolveActiveTokens().FirstOrDefault(x => x.TOKENSTOREID == tokenId);
@@ -229,7 +229,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        [Transaction]
+        [Trace]
         public void RelateToken(decimal queueId, int tokenId)
         {
             var queueData = context.NOTIFICATION_QUEUE

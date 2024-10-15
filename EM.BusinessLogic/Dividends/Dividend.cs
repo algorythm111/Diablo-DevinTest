@@ -9,7 +9,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Plans.Enums;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Dividends
 {
@@ -48,7 +48,7 @@ namespace EM.BusinessLogic.Dividends
         }
 
 
-        [Transaction]
+        [Trace]
         public ISaveResult CreateNewDividend(IDividendRepository dividendRepository, int companyId, int userId)
         {
             var result = Validate();

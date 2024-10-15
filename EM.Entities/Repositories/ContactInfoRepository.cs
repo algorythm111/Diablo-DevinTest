@@ -2,7 +2,7 @@
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.Entities.Users;
 using System.Linq;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Repositories
 {
@@ -15,7 +15,7 @@ namespace EM.Entities.Repositories
             _oracleContext = oracleContext;
         }
 
-        [Transaction]
+        [Trace]
         public ContactInfo GetContactInfo(decimal? contactInfoId)
         {
             BS__EMS_CONTACT_INFO entity = _oracleContext.BS__EMS_CONTACT_INFO.Single(ci => ci.CONTACTINFOID == contactInfoId);

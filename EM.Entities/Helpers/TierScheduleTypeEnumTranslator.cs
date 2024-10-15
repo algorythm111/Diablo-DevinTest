@@ -1,12 +1,12 @@
 ﻿using System;
 using EM.BusinessLogic.Brokers.Enums;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Helpers
 {
     public class TierScheduleTypeEnumTranslator
     {
-        [Transaction]
+        [Trace]
         public TierScheduleType TranslateTierScheduleType(string type)
         {
             string trimmedScheduleType = type.ToUpper().Trim();
@@ -15,7 +15,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + type + " to a TierScheduleType enum");
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateTierScheduleType(TierScheduleType code)
         {
             if (code == TierScheduleType.Commission) return "COMMISSION";

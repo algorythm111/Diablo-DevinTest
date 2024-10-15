@@ -7,7 +7,7 @@ using System.Reflection;
 using EM.BusinessLogic.Interfaces;
 using EM.Entities;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Helpers
 {
@@ -49,7 +49,7 @@ namespace EM.Services.Helpers
         /// </summary>
         /// <param name="companyId">Which company is this for?</param>
         /// <param name="forceInitialDeletes">Nuke existing data before copying?</param>
-        [Transaction]
+        [Trace]
         public void SynchronizeCompanyFiles(decimal companyId, bool forceInitialDeletes = false)
         {
             log.Debug("Starting synchronization of company files for {CompanyId}", companyId);

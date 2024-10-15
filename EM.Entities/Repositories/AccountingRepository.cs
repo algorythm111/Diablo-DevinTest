@@ -27,7 +27,7 @@ using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using Oracle.ManagedDataAccess.Client;
 using EM.BusinessLogic.Taxes;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Users;
 using EM.DTO.Accounting.PeriodsEndClose;
 using Superpower.Model;
@@ -52,140 +52,140 @@ namespace EM.Entities.Repositories
             _xignite = xIgnite;
         }
 
-        [Transaction]
+        [Trace]
         public List<ForfeiturePercentage> GetForfeiturePercetagesList(int companyId)
         {
             return QueryForfeiturePercentages(companyId, null);
         }
 
-        [Transaction]
+        [Trace]
         public ForfeiturePercentage GetForfeiturePercentage(int companyId, int forfeiturePercentageId)
         {
             return QueryForfeiturePercentages(companyId, forfeiturePercentageId).FirstOrDefault();
         }
 
-        [Transaction]
+        [Trace]
         public List<PricingTermExpectedLife> GetExpectedLivesList(int companyId)
         {
             return QueryExpectedLives(companyId, null);
         }
 
-        [Transaction]
+        [Trace]
         public PricingTermExpectedLife GetExpectedLife(int companyId, int expectedLifeId)
         {
             return QueryExpectedLives(companyId, expectedLifeId).FirstOrDefault();
         }
 
-        [Transaction]
+        [Trace]
         public List<DividendRate> GetDividendRates(int companyId)
         {
             return QueryDividendRates(companyId);
         }
 
-        [Transaction]
+        [Trace]
         public List<VolatilityRate> GetVolatilityRatesList(int companyId)
         {
             return QueryVolatilityRates(companyId, null);
         }
 
-        [Transaction]
+        [Trace]
         public VolatilityRate GetVolatilityRate(int companyId, DateTime asOfDate)
         {
             return QueryVolatilityRates(companyId, asOfDate).FirstOrDefault();
         }
 
-        [Transaction]
+        [Trace]
         public List<PeerGroupVolatility> GetPeerGroupVolatilitiesList(int companyId)
         {
             return QueryPeerGroupVolatilities(companyId, null);
         }
 
-        [Transaction]
+        [Trace]
         public PeerGroupVolatility GetPeerGroupVolatility(int companyId, int peerGroupVolatilityId)
         {
             return QueryPeerGroupVolatilities(companyId, peerGroupVolatilityId).FirstOrDefault();
         }
 
-        [Transaction]
+        [Trace]
         public List<AnalyticsPerformanceFactor> GetAnalyticsPerformanceFactorsList(int companyId)
         {
             return QueryAnalyticsPerformanceFactors(companyId, null);
         }
 
-        [Transaction]
+        [Trace]
         public AnalyticsPerformanceFactor GetAnalyticsPerformanceFactor(int companyId, int APFId)
         {
             return QueryAnalyticsPerformanceFactors(companyId, APFId).FirstOrDefault();
         }
 
-        [Transaction]
+        [Trace]
         public List<EVFPerformanceFactor> GetEvfPerformanceFactorsList(int companyId)
         {
             return QueryEVFPerformanceFactors(companyId, null);
         }
 
-        [Transaction]
+        [Trace]
         public EVFPerformanceFactor GetEvfPerformanceFactor(int companyId, int EVFId)
         {
             return QueryEVFPerformanceFactors(companyId, EVFId).FirstOrDefault();
         }
 
-        [Transaction]
+        [Trace]
         public List<ExpectedPerformanceFactor> GetExpectedPerformanceFactorsList(int companyId)
         {
             return QueryExpectedPerformanceFactors(companyId, null);
         }
 
-        [Transaction]
+        [Trace]
         public ExpectedPerformanceFactor GetExpectedPerformanceFactor(int companyId, int performanceFactorId)
         {
             return QueryExpectedPerformanceFactors(companyId, performanceFactorId).FirstOrDefault();
         }
 
-        [Transaction]
+        [Trace]
         public List<PerformanceFlag> GetExpectedPerformanceFlagsList(int companyId)
         {
             return QueryExpectedPerformanceFlags(companyId, null);
         }
 
-        [Transaction]
+        [Trace]
         public PerformanceFlag GetExpectedPerformanceFlag(int companyId, int performanceFlagsId)
         {
             return QueryExpectedPerformanceFlags(companyId, performanceFlagsId).FirstOrDefault();
         }
 
-        [Transaction]
+        [Trace]
         public List<FiscalPeriod> GetFiscalPeriods(int companyId)
         {
             return QueryFiscalPeriod(companyId, null);
         }
 
-        [Transaction]
+        [Trace]
         public FiscalPeriod GetFiscalPeriod(int companyId, int fiscalPeriodId)
         {
             return QueryFiscalPeriod(companyId, fiscalPeriodId).FirstOrDefault();
         }
 
-        [Transaction]
+        [Trace]
         public List<TaxEntity> GetTaxEntities(int companyId)
         {
             return QueryTaxEntity(companyId, null);
         }
 
-        [Transaction]
+        [Trace]
         public TaxEntity GetTaxEntity(int companyId, int taxEntityId)
         {
             return QueryTaxEntity(companyId, taxEntityId).FirstOrDefault();
         }
 
-        [Transaction]
+        [Trace]
         public List<TaxEntityRate> GetTaxEntityRates(int taxEntityId)
         {
             return QueryTaxEntityRates(taxEntityId);
         }
 
         #region Forfeiture Percentage
-        [Transaction]
+        [Trace]
         public decimal CalculateStatisticalForfeitureExperiencePercentage(ForfeiturePercentage forfeiturePercentage, DateTime beginDate, int companyId)
         {
             var experienceGroupId = -1;
@@ -229,7 +229,7 @@ namespace EM.Entities.Repositories
             return statisticalValue.Value?.ToDecimal() ?? new decimal(0);
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult SaveForfeiturePercentage(ForfeiturePercentage forfeiturePercentage, bool createNew)
         {
             var result = new SaveResult();
@@ -282,7 +282,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteForfeiturePercentage(int forfeiturePercentageId, int companyId)
         {
             var saveResult = new SaveResult();
@@ -406,7 +406,7 @@ namespace EM.Entities.Repositories
         #endregion
 
         #region Pricing Term Expected Life
-        [Transaction]
+        [Trace]
         public ISaveResult SavePricingTermExpectedLife(PricingTermExpectedLife expectedLife, int userId)
         {
             var result = new SaveResult();
@@ -556,7 +556,7 @@ namespace EM.Entities.Repositories
 
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeletePricingTermExpectedLife(int expectedLifeId)
         {
             var result = new SaveResult();
@@ -670,7 +670,7 @@ namespace EM.Entities.Repositories
         #endregion
 
         #region Dividend Rates
-        [Transaction]
+        [Trace]
         public ISaveResult SaveDividendRate(DividendRate dividendRate, bool createNew)
         {
             var result = new SaveResult();
@@ -705,7 +705,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteDividendRate(int securityId, DateTime asOfDate, string accountingStandard)
         {
             var result = new SaveResult();
@@ -761,7 +761,7 @@ namespace EM.Entities.Repositories
         #endregion
 
         #region Volatility Rates
-        [Transaction]
+        [Trace]
         public ISaveResult SaveVolatilityRate(VolatilityRate volatilityRate, bool createFlag)
         {
             var result = new SaveResult();
@@ -800,7 +800,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteVolatilityRate(int volatilityRateId)
         {
             var result = new SaveResult();
@@ -993,7 +993,7 @@ namespace EM.Entities.Repositories
 
         #region Peer Group Volatility
 
-        [Transaction]
+        [Trace]
         public List<PeerGroupProfile> GetPeerGroupProfile(int companyId)
         {
             UpdateProfileTickerExchanges(companyId);
@@ -1038,7 +1038,7 @@ namespace EM.Entities.Repositories
             return peerGroupProfile;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult AddProfileTicker(string newTickerSymbol, string newXIExchangeId, int companyId, int userId)
         {
             var result = new SaveResult();
@@ -1106,7 +1106,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult RemoveTicker(int companyId, int peerGroupTickerId)
         {
             var result = new SaveResult();
@@ -1268,7 +1268,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        [Transaction]
+        [Trace]
         public void FormatTickerAndExchange(ref string tickerSymbol, ref string xiExchangeID, string marketName)
         {
             using (var conn = new OracleConnection(context.Database.Connection.ConnectionString))
@@ -1314,7 +1314,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult SavePeerGroupProfile(PeerGroupProfile peerGroupProfile, int userId)
         {
             object[] parameters = null;
@@ -1347,7 +1347,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult SavePeerGroupCalculation(PeerGroupVolatility peerGroupVolatility, int userId, int sessionId)
         {
             var result = new SaveResult();
@@ -1487,7 +1487,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeletePeerGroupCalculation(int peerGroupVolCalcId, int companyId)
         {
             var result = new SaveResult();
@@ -1696,7 +1696,7 @@ namespace EM.Entities.Repositories
             return peerGroupVoalatilityList;
         }
 
-        [Transaction]
+        [Trace]
         public List<PeerGroupTickerPrice> GetPeerGroupTickerPrices(int peerGroupVolatilityCalculationId)
         {
             var prices = new List<PeerGroupTickerPrice>();
@@ -1747,7 +1747,7 @@ namespace EM.Entities.Repositories
             return prices.OrderBy(x => x.TickerSymbol).ThenBy(x => x.PriceDate).ToList();
         }
 
-        [Transaction]
+        [Trace]
         public List<StockExchange.TickerExchange> GetTickerExchanges(string TickerSymbol, string SecurityName, string MarketName)
         {
             var result = new List<StockExchange.TickerExchange>();
@@ -1798,7 +1798,7 @@ namespace EM.Entities.Repositories
         #endregion
 
         #region Analytics Performance Factor
-        [Transaction]
+        [Trace]
         public ISaveResult SaveAnalyticsPerformanceFactor(AnalyticsPerformanceFactor performanceFactor)
         {
             var result = new SaveResult();
@@ -1892,7 +1892,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteAnalyticsPerformanceFactor(int performanceFactorId)
         {
             var result = new SaveResult();
@@ -2010,7 +2010,7 @@ namespace EM.Entities.Repositories
 
         #region Expected Vest Factor Performance Factor
         // TODO : handle the association for MSSB
-        [Transaction]
+        [Trace]
         public ISaveResult SaveEVFPerformanceFactor(EVFPerformanceFactor performanceFactor)
         {
             var result = new SaveResult();
@@ -2153,7 +2153,7 @@ namespace EM.Entities.Repositories
             return awardId;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteEVFPerformanceFactor(int performanceFactorId)
         {
             var result = new SaveResult();
@@ -2283,7 +2283,7 @@ namespace EM.Entities.Repositories
 
         #region Expected Performance Factors
 
-        [Transaction]
+        [Trace]
         public ISaveResult SaveExpectedPerformanceFactor(ExpectedPerformanceFactor expectedPerformanceFactor)
         {
             var result = new SaveResult();
@@ -2361,7 +2361,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteExpectedPerformanceFactor(int expectedPerformanceFactorId)
         {
             var result = new SaveResult();
@@ -2514,7 +2514,7 @@ namespace EM.Entities.Repositories
 
         #region Performance Flags
 
-        [Transaction]
+        [Trace]
         public ISaveResult SavePerformanceFlag(PerformanceFlag performanceFlag)
         {
             var result = new SaveResult();
@@ -2637,7 +2637,7 @@ namespace EM.Entities.Repositories
             return awardId;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeletePerformanceFlag(int PerformanceFlagId)
         {
             var result = new SaveResult();
@@ -2711,7 +2711,7 @@ namespace EM.Entities.Repositories
 
         #region FAS123R Setup
 
-        [Transaction]
+        [Trace]
         public AccountingSetup GetAccountingSetupDetails(int companyId)
         {
             var accountingSetup = new AccountingSetup();
@@ -2773,7 +2773,7 @@ namespace EM.Entities.Repositories
             return accountingSetup;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult SaveAccountingSetup(AccountingSetup accountingSetupDetails)
         {
             var result = new SaveResult();
@@ -2821,7 +2821,7 @@ namespace EM.Entities.Repositories
 
         #region Fiscal Period Setup
 
-        [Transaction]
+        [Trace]
         public ISaveResult SaveFiscalPeriod(FiscalPeriod fiscalPeriod, int companyId, bool createNew)
         {
             var result = new SaveResult();
@@ -2867,7 +2867,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteFiscalPeriod(int fiscalPeriodId)
         {
             var result = new SaveResult();
@@ -2933,7 +2933,7 @@ namespace EM.Entities.Repositories
 
         #region Tax Entity Setup
 
-        [Transaction]
+        [Trace]
         public ISaveResult SaveTaxEntity(TaxEntity taxEntity, int companyId, bool createNew)
         {
             var result = new SaveResult();
@@ -2994,7 +2994,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteTaxEntity(int taxEntityId)
         {
             var result = new SaveResult();
@@ -3019,7 +3019,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult SaveTaxEntityRate(TaxEntityRate taxEntityRate)
         {
             var result = new SaveResult();
@@ -3053,7 +3053,7 @@ namespace EM.Entities.Repositories
 
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult CreateTaxEntityRate(TaxEntityRate taxEntityRate)
         {
             var result = new SaveResult();
@@ -3090,7 +3090,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteTaxEntityRate(int taxEntityId, DateTime asOfDate)
         {
             var result = new SaveResult();
@@ -3186,7 +3186,7 @@ namespace EM.Entities.Repositories
 
         #endregion
 
-        [Transaction]
+        [Trace]
         public AccountingOptions GetAccountingOptions(int companyId)
         {
             var accountingOptions = new AccountingOptions();
@@ -3378,7 +3378,7 @@ namespace EM.Entities.Repositories
             return accountingOptions;
         }
 
-        [Transaction]
+        [Trace]
         public Dictionary<decimal, string> GetPlansList(int companyId)
         {
             var entities = context.BS__EMS_STOCK_OPTION_PLANS.Join(context.BS__EMS_SECURITIES, op => op.SECURITYID,
@@ -3395,7 +3395,7 @@ namespace EM.Entities.Repositories
             return entities.ToList().ToDictionary(entity => entity.key, entity => entity.value);
         }
 
-        [Transaction]
+        [Trace]
         public Dictionary<decimal, string> GetGrantPackageCodes(int companyId)
         {
             var entities = context.BS__LOOKUP_VALUES.Where(x => x.COMPANYID == companyId && x.LOOKUPCATEGORYID == 29)
@@ -3409,7 +3409,7 @@ namespace EM.Entities.Repositories
             return entities.ToList().ToDictionary(entity => entity.key, entity => entity.value);
         }
 
-        [Transaction]
+        [Trace]
         public Dictionary<string, decimal> GetAllPossibleExpectedLives(int companyId)
         {
             var entities = context.EMS_OPTION_EXPECTED_LIVES.Where(x => x.COMPANYID == companyId).Select(
@@ -3457,7 +3457,7 @@ namespace EM.Entities.Repositories
         /// <param name="sortColumn"></param>
         /// <param name="sortDescending"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public Tuple<int, List<ExerciseMarketValue>> GetExerciseMarketValues(int companyId, int pageSize, int pageNum, Dictionary<string, List<string>> filters, string sortColumn, bool sortDescending)
         {
             var exerciseMarketValues = new List<ExerciseMarketValue>();
@@ -3532,7 +3532,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public Dictionary<string, string> GetEmvCountries(int companyId)
         {
             var result = (from ar in context.EMS_RECHARGE_ALLOC_RULE
@@ -3565,7 +3565,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public List<LegalEntity> GetAllLegalEntities(int companyId)
         {
             var result = new List<LegalEntity>();
@@ -3601,7 +3601,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public List<LegalEntity> GetEligibleLegalEntities(int companyId)
         {
             var result = new List<LegalEntity>();
@@ -3626,7 +3626,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="entity"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ISaveResult SaveLegalEntity(LegalEntity entity)
         {
             var result = new SaveResult();
@@ -3658,7 +3658,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public List<CountryRule> GetCountryRules(int companyId)
         {
             var rules = new List<CountryRule>();
@@ -3710,7 +3710,7 @@ namespace EM.Entities.Repositories
         /// Gets list of Taxation Rules
         /// </summary>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public Dictionary<string, string> GetTaxationRules()
         {
             var result = (from tr in context.EMS_TAXABLE_GAIN_RULE
@@ -3731,7 +3731,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="emvId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteExerciseMarketValue(int emvId)
         {
             var result = new SaveResult();
@@ -3761,7 +3761,7 @@ namespace EM.Entities.Repositories
         /// <param name="emv"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ISaveResult SaveExerciseMarketValue(ExerciseMarketValue emv, int companyId)
         {
             var result = new SaveResult();
@@ -3799,7 +3799,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="allocId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteCountryRule(int allocId)
         {
             var result = new SaveResult();
@@ -3829,7 +3829,7 @@ namespace EM.Entities.Repositories
         /// <param name="rule"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ISaveResult SaveCountryRule(CountryRule rule, int companyId)
         {
             var result = new SaveResult();
@@ -3865,7 +3865,7 @@ namespace EM.Entities.Repositories
         #endregion
 
         #region Period End Close (Snapshot)
-        [Transaction]
+        [Trace]
         public List<PeriodEndClose> GetPeriodEndCloseList(int companyId)
         {
             /*var entities = context.EMS_FISCAL_PERIOD.Where(x => x.COMPANYID == companyId).AsExpandable().Select(
@@ -3923,7 +3923,7 @@ namespace EM.Entities.Repositories
             return periodEndClose;
         }
 
-        [Transaction]
+        [Trace]
         public PeriodEndClose GetPeriodEndCloseOrDefault(int id)
         {
             /*var entities = context.EMS_FISCAL_PERIOD.Where(x => x.COMPANYID == companyId).AsExpandable().Select(

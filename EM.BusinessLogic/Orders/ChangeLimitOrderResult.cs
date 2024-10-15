@@ -1,4 +1,4 @@
-﻿using NewRelic.Api.Agent;
+﻿using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Orders
 {
@@ -9,7 +9,7 @@ namespace EM.BusinessLogic.Orders
         public string FixErrorMessage { get; set; }
         public bool Success { get; set; }
 
-        [Transaction]
+        [Trace]
         public static ChangeLimitOrderResult CreateErrorResult(string validationError, string fixErrorCode, string fixErrorMessage)
         {
             return new ChangeLimitOrderResult
@@ -21,7 +21,7 @@ namespace EM.BusinessLogic.Orders
             };
         }
 
-        [Transaction]
+        [Trace]
         public static ChangeLimitOrderResult CreateSuccessResult()
         {
             return new ChangeLimitOrderResult
@@ -30,7 +30,7 @@ namespace EM.BusinessLogic.Orders
             };
         }
 
-        [Transaction]
+        [Trace]
         public static ChangeLimitOrderResult CreateErrorResult(string error)
         {
             return new ChangeLimitOrderResult

@@ -35,7 +35,7 @@ using FluentValidation.Results;
 using Hangfire;
 using LinqKit;
 using Microsoft.Extensions.Logging;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -196,25 +196,25 @@ namespace EM.BusinessLogic.Services
             };
         }
 
-        [Transaction]
+        [Trace]
         public async Task<IList<SecuritySlice>> GetSecurities(int companyId, CancellationToken cancellationToken = default)
         {
             return await _documentManagementRepository.GetSecurities(companyId, cancellationToken);
         }
 
-        [Transaction]
+        [Trace]
         public async Task<IList<GrantPackageCode>> GetGrantPackageCodes(int companyId, PackageType packageType, CancellationToken cancellationToken = default)
         {
             return await _documentManagementRepository.GetGrantPackageCodes(companyId, packageType, cancellationToken);
         }
 
-        [Transaction]
+        [Trace]
         public async Task<IList<PlanSlice>> GetPlans(int companyId, CancellationToken cancellationToken = default)
         {
             return await _documentManagementRepository.GetPlans(companyId, cancellationToken);
         }
 
-        [Transaction]
+        [Trace]
         public async Task<(IList<SecurityTransactionSlice> data, int count)> GetSecurityTransactions(
             int companyId,
             int pageSize,
@@ -233,85 +233,85 @@ namespace EM.BusinessLogic.Services
         }
 
         #region link
-        [Transaction]
+        [Trace]
         public decimal AddNewLink(BeneficiaryLink link, decimal recipientId, decimal userId)
         {
             return _documentManagementRepository.AddNewLink(link, recipientId, userId);
         }
 
-        [Transaction]
+        [Trace]
         public decimal AddNewLink(CompanyContactLink link, decimal recipientId, decimal userId)
         {
             return _documentManagementRepository.AddNewLink(link, recipientId, userId);
         }
 
-        [Transaction]
+        [Trace]
         public decimal AddNewLink(DistributionGroupLink link, decimal recipientId, decimal userId)
         {
             return _documentManagementRepository.AddNewLink(link, recipientId, userId);
         }
 
-        [Transaction]
+        [Trace]
         public decimal AddNewLink(EquityHolderLink link, decimal recipientId, decimal userId)
         {
             return _documentManagementRepository.AddNewLink(link, recipientId, userId);
         }
 
-        [Transaction]
+        [Trace]
         public decimal AddNewLink(ExerciseLink link, decimal recipientId, decimal userId)
         {
             return _documentManagementRepository.AddNewLink(link, recipientId, userId);
         }
 
-        [Transaction]
+        [Trace]
         public decimal AddNewLink(GrantPackageCodeLink link, decimal recipientId, decimal userId)
         {
             return _documentManagementRepository.AddNewLink(link, recipientId, userId);
         }
 
-        [Transaction]
+        [Trace]
         public decimal AddNewLink(PIURepurchaseLink link, decimal recipientId, decimal userId)
         {
             return _documentManagementRepository.AddNewLink(link, recipientId, userId);
         }
 
-        [Transaction]
+        [Trace]
         public decimal AddNewLink(PlanLink link, decimal recipientId, decimal userId)
         {
             return _documentManagementRepository.AddNewLink(link, recipientId, userId);
         }
 
-        [Transaction]
+        [Trace]
         public decimal AddNewLink(RsAwardLink link, decimal recipientId, decimal userId)
         {
             return _documentManagementRepository.AddNewLink(link, recipientId, userId);
         }
 
-        [Transaction]
+        [Trace]
         public decimal AddNewLink(RsEventLink rsEventLink, decimal recipientId, decimal userId)
         {
             return _documentManagementRepository.AddNewLink(rsEventLink, recipientId, userId);
         }
 
-        [Transaction]
+        [Trace]
         public decimal AddNewLink(SecurityLink link, decimal recipientId, decimal userId)
         {
             return _documentManagementRepository.AddNewLink(link, recipientId, userId);
         }
 
-        [Transaction]
+        [Trace]
         public decimal AddNewLink(SecurityIssueLink link, decimal recipientId, decimal userId)
         {
             return _documentManagementRepository.AddNewLink(link, recipientId, userId);
         }
 
-        [Transaction]
+        [Trace]
         public decimal AddNewLink(SeedCapitalIssueLink link, decimal recipientId, decimal userId)
         {
             return _documentManagementRepository.AddNewLink(link, recipientId, userId);
         }
 
-        [Transaction]
+        [Trace]
         public decimal AddNewLink(StockOptionLink link, decimal recipientId, decimal userId)
         {
             return _documentManagementRepository.AddNewLink(link, recipientId, userId);
@@ -320,19 +320,19 @@ namespace EM.BusinessLogic.Services
         #endregion
 
         #region recipient
-        [Transaction]
+        [Trace]
         public decimal AddNewRecipient(CompanyContactRecipient recipient, decimal packageId, decimal userId)
         {
             return _documentManagementRepository.AddNewRecipient(recipient, packageId, userId);
         }
 
-        [Transaction]
+        [Trace]
         public decimal UpdateRecipient(CompanyContactRecipient recipient, decimal packageId, decimal userId)
         {
             return _documentManagementRepository.UpdateRecipient(recipient, packageId, userId);
         }
 
-        [Transaction]
+        [Trace]
         public decimal AddNewRecipient(DynamicRecipient recipient, decimal packageId, decimal userId)
         {
             var recipientId = _documentManagementRepository.AddNewRecipient(recipient, packageId, userId);
@@ -346,7 +346,7 @@ namespace EM.BusinessLogic.Services
             return recipientId;
         }
 
-        [Transaction]
+        [Trace]
         public decimal UpdateRecipient(DynamicRecipient recipient, decimal packageId, decimal userId)
         {
             var recipientId = _documentManagementRepository.UpdateRecipient(recipient, packageId, userId);
@@ -363,13 +363,13 @@ namespace EM.BusinessLogic.Services
             return recipientId;
         }
 
-        [Transaction]
+        [Trace]
         public decimal AddNewRecipient(EquityHolderRecipient recipient, decimal packageId, decimal userId)
         {
             return _documentManagementRepository.AddNewRecipient(recipient, packageId, userId);
         }
 
-        [Transaction]
+        [Trace]
         public decimal UpdateRecipient(EquityHolderRecipient recipient, decimal packageId, decimal userId)
         {
             return _documentManagementRepository.UpdateRecipient(recipient, packageId, userId);
@@ -377,7 +377,7 @@ namespace EM.BusinessLogic.Services
         #endregion
 
         #region package
-        [Transaction]
+        [Trace]
         public void AttachPackageFiles(IList<Document> documents, HttpFileCollection files)
         {
             if (files?.AllKeys != null)
@@ -414,7 +414,7 @@ namespace EM.BusinessLogic.Services
             }
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult CreatePackage(DistributionPackage package, decimal userId, decimal companyId, ISaveResult saveResult = null)
         {
             return ValidateWrapper(package, userId, companyId, _distributionCreateValidator.Validate, CreatePackage, () =>
@@ -440,7 +440,7 @@ namespace EM.BusinessLogic.Services
             });
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult CreatePackage(ExerciseAgreementPackage package, decimal userId, decimal companyId, ISaveResult saveResult = null)
         {
             return ValidateWrapper(package, userId, companyId, _exerciseAgreementCreateValidator.Validate, CreatePackage, () =>
@@ -459,7 +459,7 @@ namespace EM.BusinessLogic.Services
             });
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult CreatePackage(GrantAcceptancePackage package, decimal userId, decimal companyId, ISaveResult saveResult = null)
         {
             return ValidateWrapper(package, userId, companyId, _grantAcceptanceCreateValidator.Validate, CreatePackage, () =>
@@ -478,7 +478,7 @@ namespace EM.BusinessLogic.Services
             });
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult CreatePackage(CertificateRepresentationPackage package, decimal userId, decimal companyId, ISaveResult saveResult = null)
         {
             return ValidateWrapper(package, userId, companyId, _certificateRepresentationPackageCreateValidator.Validate, CreatePackage, () =>
@@ -496,7 +496,7 @@ namespace EM.BusinessLogic.Services
             });
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult CreatePackage(SeedCapitalAcceptancePackage package, decimal userId, decimal companyId, ISaveResult saveResult = null)
         {
             return ValidateWrapper(package, userId, companyId, _seedCapitalAcceptanceCreateValidator.Validate, CreatePackage, () =>
@@ -514,7 +514,7 @@ namespace EM.BusinessLogic.Services
             });
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult CreatePackage(SignaturePackage package, decimal userId, decimal companyId, ISaveResult saveResult = null)
         {
             return ValidateWrapper(package, userId, companyId, _signatureCreateValidator.Validate, CreatePackage, () =>
@@ -532,7 +532,7 @@ namespace EM.BusinessLogic.Services
             });
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult CreatePackage(StandAlonePackage package, decimal userId, decimal companyId, ISaveResult saveResult = null)
         {
             package.EffectiveDate = DateTimeOffset.Now;
@@ -551,7 +551,7 @@ namespace EM.BusinessLogic.Services
             });
         }
 
-        [Transaction]
+        [Trace]
         public PackageDetailDTO ClonePackage(int packageId, int companyId)
         {
             PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
@@ -604,7 +604,7 @@ namespace EM.BusinessLogic.Services
             return packageDetailDto;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeletePackage(decimal id, decimal companyId)
         {
             PackageDtoQuery query = _documentManagementRepository.GetPackage(companyId, id, _getPackageQueryContainer);
@@ -616,7 +616,7 @@ namespace EM.BusinessLogic.Services
             return _documentManagementRepository.DeletePackage(id, companyId);
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteDocument(int docId, int companyId)
         {
             var results = new DocumentManagementSaveResult();
@@ -634,7 +634,7 @@ namespace EM.BusinessLogic.Services
             return results;
         }
 
-        [Transaction]
+        [Trace]
         public Document GetDocumentPackageDocumentContent(int documentPackageDocumentId, int companyId, RecipientLinkType recipientLinkType, int entityId)
         {
             Document mergedDoc = null;
@@ -669,7 +669,7 @@ namespace EM.BusinessLogic.Services
             return mergedDoc;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteRecipient(int recId, int companyId)
         {
             var results = new DocumentManagementSaveResult();
@@ -688,7 +688,7 @@ namespace EM.BusinessLogic.Services
             return results;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteLinks(List<int> linkIds, int companyId)
         {
             var results = new DocumentManagementSaveResult();
@@ -707,26 +707,26 @@ namespace EM.BusinessLogic.Services
             return results;
         }
 
-        [Transaction]
+        [Trace]
         public PackageOptions GetPackageOptions(int companyId)
         {
             return _documentManagementRepository.GetPackageOptions(companyId);
         }
 
-        [Transaction]
+        [Trace]
         public (List<PackageDTO> pageData, int filterCount) GetPackages(int companyId, int pageSize, int page, Dictionary<string, List<string>> filter, SortDTO sortDto)
         {
             return _documentManagementRepository.GetPackages(companyId, pageSize, page, filter, sortDto);
         }
 
-        [Transaction]
+        [Trace]
         public PackageDTO GetPackageSummary(int companyId, int packageId)
         {
             PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
             return package != null ? this.CreateDto(package) : null;
         }
 
-        [Transaction]
+        [Trace]
         public PackageDetailDTO GetPackageTemplate(int companyId, int packageId)
         {
             PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
@@ -737,7 +737,7 @@ namespace EM.BusinessLogic.Services
             return CreatePackageDetailDto(package, documents, packageRecipients);
         }
 
-        [Transaction]
+        [Trace]
         public List<EquityHolderDetailLinkDTO> GetPackageLinkedEquityHolders(int companyId, int packageId)
         {
             List<Equityholders.Queries.LinkedEquityHolderDetail> linkedEquityHolders = _documentManagementRepository.GetPackageLinkedEquityHolderEnvelopesOld(companyId, packageId,
@@ -789,7 +789,7 @@ namespace EM.BusinessLogic.Services
             return dtos;
         }
 
-        [Transaction]
+        [Trace]
         public List<GrantDetailLinkDTO> GetPackageLinkedGrants(int companyId, int packageId)
         {
             List<LinkedEquityHolderAwardQuery> packageGrantQuery = _documentManagementRepository.GetPackageLinkedAwardEnvelopesOld(companyId, packageId,
@@ -838,7 +838,7 @@ namespace EM.BusinessLogic.Services
             return packageGrants;
         }
 
-        [Transaction]
+        [Trace]
         public List<PlanDetailLinkDTO> GetPackageLinkedPlans(int companyId, int packageId)
         {
             List<PackageLinkRecipientQuery<PlanQuery>> linkedPlans = _documentManagementRepository.GetLinkedPlanDetails(companyId, packageId);
@@ -866,7 +866,7 @@ namespace EM.BusinessLogic.Services
             return dtos;
         }
 
-        [Transaction]
+        [Trace]
         public List<SecurityDetailLinkDTO> GetPackageLinkedSecurities(int companyId, int packageId)
         {
             List<PackageLinkRecipientQuery<Security>> linkedPlans = _documentManagementRepository.GetLinkedSecurityDetails(companyId, packageId);
@@ -890,7 +890,7 @@ namespace EM.BusinessLogic.Services
             return dtos;
         }
 
-        [Transaction]
+        [Trace]
         public List<SecurityIssueDetailLinkDTO> GetPackageLinkedSecurityIssues(int companyId, int packageId)
         {
             List<PackageLinkRecipientQuery<SecurityTransaction>> linkedPlans = _documentManagementRepository.GetLinkedSecurityIssueDetails(companyId, packageId);
@@ -928,7 +928,7 @@ namespace EM.BusinessLogic.Services
             return dtos;
         }
 
-        [Transaction]
+        [Trace]
         public List<LinkedTransactionDetailDTO> GetPackageLinkedTransactions(int companyId, int packageId)
         {
             List<LinkedEquityHolderTransactionQuery> packageGrantQuery = _documentManagementRepository.GetPackageLinkedTransactionEnvelopesOld(companyId, packageId,
@@ -992,7 +992,7 @@ namespace EM.BusinessLogic.Services
             return packageGrants;
         }
 
-        [Transaction]
+        [Trace]
         public List<GrantPackageCodeLinkDTO> GetPackageLinkedGrantPackageCodes(int companyId, int packageId)
         {
             List<LookupRecipientLinkQuery> grantPackageCodes = _documentManagementRepository.GetLinkedGrantPackageCodeDetails(companyId, packageId);
@@ -1014,7 +1014,7 @@ namespace EM.BusinessLogic.Services
             return dtos;
         }
 
-        [Transaction]
+        [Trace]
         public LookupValueDTO GetPackageLinkedDistributionGroup(int companyId, int packageId)
         {
             LookupRecipientLinkQuery lookupTypeLinkQuery = _documentManagementRepository.GetPackageLinkedDistributionGroup(companyId, packageId);
@@ -1028,7 +1028,7 @@ namespace EM.BusinessLogic.Services
             return lookupDTO;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdatePackage(DistributionPackage package, decimal userId, decimal companyId, ISaveResult saveResult = null)
         {
             return ValidateWrapper(package, userId, companyId, _distributionUpgradeValidator.Validate, UpdatePackage, () =>
@@ -1068,7 +1068,7 @@ namespace EM.BusinessLogic.Services
             });
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdatePackage(ExerciseAgreementPackage package, decimal userId, decimal companyId, ISaveResult saveResult = null)
         {
             return ValidateWrapper(package, userId, companyId, _exerciseAgreementUpdateValidator.Validate, UpdatePackage, () =>
@@ -1109,7 +1109,7 @@ namespace EM.BusinessLogic.Services
             });
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdatePackage(GrantAcceptancePackage package, decimal userId, decimal companyId, ISaveResult saveResult = null)
         {
             return ValidateWrapper(package, userId, companyId, _grantAcceptanceUpdateValidator.Validate, UpdatePackage, () =>
@@ -1150,7 +1150,7 @@ namespace EM.BusinessLogic.Services
             });
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdatePackage(CertificateRepresentationPackage package, decimal userId, decimal companyId, ISaveResult saveResult = null)
         {
             return ValidateWrapper(package, userId, companyId, _certificateRepresentationPackageUpdateValidator.Validate, UpdatePackage, () =>
@@ -1190,7 +1190,7 @@ namespace EM.BusinessLogic.Services
             });
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdatePackage(SignaturePackage package, decimal userId, decimal companyId, ISaveResult saveResult = null)
         {
             return ValidateWrapper(package, userId, companyId, _signatureUpdateValidator.Validate, UpdatePackage, () =>
@@ -1230,7 +1230,7 @@ namespace EM.BusinessLogic.Services
             });
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdatePackage(SeedCapitalAcceptancePackage package, decimal userId, decimal companyId, ISaveResult saveResult = null)
         {
             return ValidateWrapper(package, userId, companyId, _seedCapitalAcceptancePackageUpdateValidator.Validate, UpdatePackage, () =>
@@ -1273,7 +1273,7 @@ namespace EM.BusinessLogic.Services
         #endregion
 
         #region envelope
-        [Transaction]
+        [Trace]
         public ISaveResult CreateEnvelopeEvent(decimal envelopeId, EnvelopeEvent envelopeEvent, decimal companyId, decimal? userId = null, decimal? roleId = null)
         {
             if (envelopeEvent.IsValid)
@@ -1299,7 +1299,7 @@ namespace EM.BusinessLogic.Services
             return result.IsValid ? CreateEnvelopeEvent(envelopeId, envelopeEvent, companyId, userId, roleId) : new ResultErrorFactory().GetErrorResult(result);
         }
 
-        [Transaction]
+        [Trace]
         public (List<EnvelopeEvent> pageData, int totalCount) GetEnvelopeEvents(decimal companyId,
             decimal envelopeId,
             int pageSize,
@@ -1317,7 +1317,7 @@ namespace EM.BusinessLogic.Services
             return (envelopeEvents, filterCount);
         }
 
-        [Transaction]
+        [Trace]
         public List<EnvelopeEventDTO> GetEnvelopeEvents(int companyId, int envelopeId)
         {
             return _documentManagementRepository.GetEnvelopeEvents(companyId, envelopeId)
@@ -1334,7 +1334,7 @@ namespace EM.BusinessLogic.Services
                 .ToList();
         }
 
-        [Transaction]
+        [Trace]
         public (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount) GetLinkedEquityHoldersEnvelopes(int companyId,
             int packageId,
             int pageSize,
@@ -1421,7 +1421,7 @@ namespace EM.BusinessLogic.Services
             return _documentManagementRepository.GetLinkedNoneEnvelopes(companyId, packageId);
         }
 
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> ReleaseEnvelopes(ReleaseQueueItem model)
         {
             var companyId = model.CompanyId;
@@ -1491,7 +1491,7 @@ namespace EM.BusinessLogic.Services
             }
         }
 
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> ReleaseAwardEnvelopes(int companyId, int userId, int roleId, int packageId, List<LinkedGrantEnvelopeDTO> linkedAwards)
         {
             return await this.ReleaseEnvelopes(companyId, userId, roleId, packageId, linkedAwards,
@@ -1514,7 +1514,7 @@ namespace EM.BusinessLogic.Services
                 al => GetPackageRecipients(companyId, packageId, al));
         }
 
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> ReleaseEquityHolderEnvelopes(int companyId, int userId, int roleId, int packageId, List<LinkedEquityHolderEnvelopeDTO> linkedEquityHolders)
         {
             return await this.ReleaseEnvelopes(companyId, userId, roleId, packageId, linkedEquityHolders,
@@ -1536,7 +1536,7 @@ namespace EM.BusinessLogic.Services
                 al => GetPackageRecipients(companyId, packageId, al));
         }
 
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> ReleasePlanEnvelopes(int companyId, int userID, int roleId, int packageId, List<LinkedPlanEnvelopeDTO> linkedPlans)
         {
             return await this.ReleaseEnvelopes(companyId, userID, roleId, packageId, linkedPlans,
@@ -1560,7 +1560,7 @@ namespace EM.BusinessLogic.Services
 
         }
 
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> ReleaseGrantPackageCodeEnvelopes(int companyId, int userId, int roleId, int packageId, List<LinkedGrantPackageCodeEnvelopeDTO> linkedAwards)
         {
             return await this.ReleaseEnvelopes(companyId, userId, roleId, packageId, linkedAwards,
@@ -1583,7 +1583,7 @@ namespace EM.BusinessLogic.Services
                 al => GetPackageRecipients(companyId, packageId, al));
         }
 
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> ReleaseDistributionGroupEnvelopes(int companyId, int userId, int roleId, int packageId, List<LinkedDistributionGroupEnvelopeDTO> linkedDistributionGroupEnvelopes)
         {
             return await this.ReleaseEnvelopes(companyId, userId, roleId, packageId, linkedDistributionGroupEnvelopes,
@@ -1606,7 +1606,7 @@ namespace EM.BusinessLogic.Services
                 al => GetPackageRecipients(companyId, packageId, al));
         }
 
-        [Transaction]
+        [Trace]
         public Task<ISaveResult> ReleaseEnvelopeForExercise(int companyId, int userId, int roleId, int exerciseId)
         {
             var saveResult = new DocumentManagementSaveResult()
@@ -1655,7 +1655,7 @@ namespace EM.BusinessLogic.Services
                 });
         }
 
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> ReleaseTransactionEnvelopes(int companyId, int userId, int roleId, int packageId, List<LinkedTransactionEnvelopeDTO> linkedTransactionEnvelopes)
         {
             return await this.ReleaseEnvelopes(companyId, userId, roleId, packageId, linkedTransactionEnvelopes,
@@ -1678,7 +1678,7 @@ namespace EM.BusinessLogic.Services
                 al => GetPackageRecipients(companyId, packageId, al));
         }
 
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> ReleaseSeedCapitalAcceptanceGrantPackageCodeEnvelopes(int companyId, int userId, int roleId, int packageId, List<LinkedSeedCapitalIssuanceEnvelopeDTO> linkedEnvelopes)
         {
             return await this.ReleaseEnvelopes(companyId, userId, roleId, packageId, linkedEnvelopes,
@@ -1701,7 +1701,7 @@ namespace EM.BusinessLogic.Services
                 al => GetPackageRecipients(companyId, packageId, al));
         }
 
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> ReleaseLinkedNoneEnvelopes(int companyId, int userId, int roleId, int packageId)
         {
             (List<LinkedRecipientEnvelopeDTO> pageData, int totalCount) = this.GetLinkedNoneEnvelopes(companyId, packageId);
@@ -1788,55 +1788,55 @@ namespace EM.BusinessLogic.Services
             return recipients;
         }
 
-        [Transaction]
+        [Trace]
         public List<LinkedEnvelopeValidationDTO> GetLinkedEquityHolderEnvelopeValidations(int companyId, int packageId, int equityHolderId)
         {
             return _documentManagementRepository.GetLinkedEquityHolderEnvelopeValidationsByEquityHolder(companyId, packageId, equityHolderId);
         }
 
-        [Transaction]
+        [Trace]
         public List<LinkedEnvelopeValidationDTO> GetLinkedAwardEnvelopeValidations(int companyId, int packageId, int grantId, RecipientLinkType linkType)
         {
             return _documentManagementRepository.GetLinkedGrantEnvelopeValidationsByGrant(companyId, packageId, grantId, linkType);
         }
 
-        [Transaction]
+        [Trace]
         public List<LinkedEnvelopeValidationDTO> GetLinkedPlanEnvelopeValidations(int companyId, int packageId, int grantId, RecipientLinkType linkType)
         {
             return _documentManagementRepository.GetLinkedGrantEnvelopeValidationsByPlan(companyId, packageId, grantId, linkType);
         }
 
-        [Transaction]
+        [Trace]
         public List<LinkedEnvelopeValidationDTO> GetLinkedGrantPackageCodeEnvelopeValidations(int companyId, int packageId, int grantId, RecipientLinkType linkType)
         {
             return _documentManagementRepository.GetLinkedGrantEnvelopeValidationsByGrantPackageCode(companyId, packageId, grantId, linkType);
         }
 
-        [Transaction]
+        [Trace]
         public List<LinkedEnvelopeValidationDTO> GetLinkedDistributionGroupEnvelopeValidations(int companyId, int packageId, int companyContactId)
         {
             return _documentManagementRepository.GetLinkedDistributionGroupEnvelopeValidations(companyId, packageId, companyContactId);
         }
 
-        [Transaction]
+        [Trace]
         public List<LinkedEnvelopeValidationDTO> GetLinkedTransactionEnvelopeValidations(int companyId, int packageId, int transactionId, RecipientLinkType linkType)
         {
             return _documentManagementRepository.GetLinkedTransactionEnvelopeValidations(companyId, packageId, transactionId, linkType);
         }
 
-        [Transaction]
+        [Trace]
         public List<LinkedEnvelopeValidationDTO> GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(int companyId, int packageId, int securityIssuanceId)
         {
             return _documentManagementRepository.GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(companyId, packageId, securityIssuanceId);
         }
 
-        [Transaction]
+        [Trace]
         public List<LinkedEnvelopeValidationDTO> GetLinkedNoneEnvelopeValidations(int companyId, int packageId)
         {
             return _documentManagementRepository.GetLinkedNoneEnvelopeValidations(companyId, packageId);
         }
 
-        [Transaction]
+        [Trace]
         public EnvelopeDetailDTO GetEnvelopeDetail(int companyId, int envelopeId)
         {
             var data = _documentManagementRepository.GetEnvelopeDetails(companyId, envelopeId,
@@ -1880,7 +1880,7 @@ namespace EM.BusinessLogic.Services
             };
         }
 
-        [Transaction]
+        [Trace]
         public List<(byte[] data, string fileName, string contentType)> GetDocumentContents(int companyId, List<int> documentIds)
         {
             var data = _documentManagementRepository.GetCompanyDocuments(companyId, documentIds, d => new
@@ -1900,7 +1900,7 @@ namespace EM.BusinessLogic.Services
             d.ContentType)).ToList();
         }
 
-        [Transaction]
+        [Trace]
         public List<EnvelopeDocumentDTO> GetEnvelopeDocuments(int companyId, int envelopeId)
         {
             return _documentManagementRepository.GetEnvelopeDocuments(companyId, envelopeId, d => new
@@ -1922,7 +1922,7 @@ namespace EM.BusinessLogic.Services
                 }).ToList();
         }
 
-        [Transaction]
+        [Trace]
         public List<EnvelopeRecipientDTO> GetEnvelopeRecipients(int companyId, int envelopeId)
         {
             return _documentManagementRepository.GetEnvelopeRecipients(companyId, envelopeId, (r, eqhCode, events) => new
@@ -1949,7 +1949,7 @@ namespace EM.BusinessLogic.Services
                 .ToList();
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult VoidEnvelopes(int packageId, List<int> envelopeIds, string userMessage, int companyId, int userId)
         {
             var saveResult = new DocumentManagementSaveResult() { Successful = true };
@@ -2017,7 +2017,7 @@ namespace EM.BusinessLogic.Services
             return saveResult;
         }
 
-        [Transaction]
+        [Trace]
         public void VoidEnvelopeJob(int envelopeId, string userMessage)
         {
             var voidTask = _envelopeService.VoidEnvelopeAsync(envelopeId, userMessage);
@@ -2025,7 +2025,7 @@ namespace EM.BusinessLogic.Services
             voidTask.GetAwaiter().GetResult();
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult EnqueueReminderNotifications(List<int> packageIds, List<int> envelopeIds, int companyId, int userId, int roleId)
         {
             if (packageIds == null && envelopeIds == null) throw new ArgumentNullException();
@@ -2058,7 +2058,7 @@ namespace EM.BusinessLogic.Services
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public bool AuthorizeRequest(IEnumerable<(string digest, string keyName)> digests, string body)
         {
             var result = _envelopeService.AuthorizeRequest(digests, body);
@@ -2083,7 +2083,7 @@ namespace EM.BusinessLogic.Services
             return result?.Authorized ?? false;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult ProcessEnvelopeRecipientStatus(int companyId, int envelopeRecipientId, int equityHolderId, RecipientStatus recipientStatus, int userId, int roleId)
         {
             var saveResult = new DocumentManagementSaveResult() { Successful = true };
@@ -2173,7 +2173,7 @@ namespace EM.BusinessLogic.Services
             return saveResult;
         }
 
-        [Transaction]
+        [Trace]
         public void ProcessEnvelopeWebhook(string requestBody)
         {
             try
@@ -2272,7 +2272,7 @@ namespace EM.BusinessLogic.Services
             }
         }
 
-        [Transaction]
+        [Trace]
         public void ProcessEnvelopeEvents()
         {
             foreach (var envelopeEventCollection in _documentManagementRepository.LockUnprocessedEnvelopeEvents()
@@ -2285,7 +2285,7 @@ namespace EM.BusinessLogic.Services
             }
         }
 
-        [Transaction]
+        [Trace]
         public (int count, List<EnvelopeDocumentLibraryDTO> data) GetDocumentLibraryList(int companyId,
           Dictionary<string, List<string>> filters,
           SortDTO sortDTO,
@@ -3043,7 +3043,7 @@ namespace EM.BusinessLogic.Services
         #endregion
 
         #region Merge Tags
-        [Transaction]
+        [Trace]
         public Dictionary<string, string> GetVendorReplacementTags(List<IRecipient> recipients)
         {
             return this.GetVendorReplacementTags(recipients.Select(r => new DocLib.Models.TagSpec() { RecipientIndex = r.RecipientIndex }).ToList());
@@ -3904,7 +3904,7 @@ namespace EM.BusinessLogic.Services
         }
         #endregion
 
-        [Transaction]
+        [Trace]
         public void ReleasePackageJob(int packageId, int companyId, int userId, int roleId)
         {
             var package = GetPackageSummary(companyId, packageId);
@@ -3993,7 +3993,7 @@ namespace EM.BusinessLogic.Services
             }
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult EnqueuePackageRelease(IEnumerable<int> packageIds, int companyId, int userId, int roleId)
         {
             if (packageIds == null) throw new ArgumentNullException(nameof(packageIds));
@@ -4015,7 +4015,7 @@ namespace EM.BusinessLogic.Services
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult EnqueueEnvelopeRelease(ReleaseSubmission model)
         {
             var result = _documentManagementRepository.AddReleaseSubmission(model);
@@ -4032,7 +4032,7 @@ namespace EM.BusinessLogic.Services
         /// <summary>
         /// Recurring job to process envelope releases.
         /// </summary>
-        [Transaction]
+        [Trace]
         public void ProcessEnvelopeReleaseQueue()
         {
             while (_documentManagementRepository.GetFirstEnvelopeReleaseItem() is var model && model != null)

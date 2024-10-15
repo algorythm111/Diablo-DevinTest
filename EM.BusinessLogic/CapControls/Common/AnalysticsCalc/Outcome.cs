@@ -1,6 +1,6 @@
 ﻿using System;
 using EM.BusinessLogic.CapControls.Enum;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.CapControls.Common
 {
@@ -153,7 +153,7 @@ namespace EM.BusinessLogic.CapControls.Common
             SetupOutcome();
         }
 
-        [Transaction]
+        [Trace]
         public void SetupOutcome()
         {
             UniqueID = Guid.NewGuid();
@@ -180,7 +180,7 @@ namespace EM.BusinessLogic.CapControls.Common
                     }
         }
 
-        [Transaction]
+        [Trace]
         public void ResetValues()
         {
             // Reset orginal values for range calc
@@ -206,7 +206,7 @@ namespace EM.BusinessLogic.CapControls.Common
 
         }
 
-        [Transaction]
+        [Trace]
         public void CalculateTotals(bool setChoice)
         {
             // Calculate liquidation preference total

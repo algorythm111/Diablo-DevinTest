@@ -4,7 +4,7 @@ using System.Data.Entity;
 using System.Dynamic;
 using System.Linq;
 using Oracle.ManagedDataAccess.Client;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Utilities.Extensions
 {
@@ -15,13 +15,13 @@ namespace EM.Utilities.Extensions
         /// </summary>
         /// <param name="database"></param>
         /// <param name="tableName"></param>
-        [Transaction]
+        [Trace]
         public static void Truncate(this Database database, string tableName)
         {
             database.ExecuteSqlCommand($"TRUNCATE TABLE {tableName}");
         }
 
-        [Transaction]
+        [Trace]
         public static IEnumerable<dynamic> DynamicSqlQuery(this Database database, string sql, params object[] parameters)
         {
             using (var con = new OracleConnection(database.Connection.ConnectionString))
@@ -43,7 +43,7 @@ namespace EM.Utilities.Extensions
             }
         }
 
-        [Transaction]
+        [Trace]
         public static IEnumerable<dynamic> DynamicAuditSqlQuery(this Database database, string sql, params object[] parameters)
         {
             using (var con = new OracleConnection(database.Connection.ConnectionString))

@@ -1,6 +1,6 @@
 ﻿using EM.BusinessLogic.Common.Enums;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Mappings.FromDTO.Common
 {
@@ -14,7 +14,7 @@ namespace EM.Services.Mappings.FromDTO.Common
         /// </summary>
         /// <param name="periodicUnitType"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static CommonDateType? MapPeriodicUnitType(string periodicUnitType)
         {
             if (!string.IsNullOrEmpty(periodicUnitType))

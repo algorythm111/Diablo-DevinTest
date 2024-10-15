@@ -7,11 +7,9 @@
       "Serilog.Sinks.ApplicationInsights",
       "Serilog.Filters.Expressions",
       "Certent.EM.Logging.Abstractions",
-      "Certent.EM.Logging.NewRelic",
       "Certent.EM.Logging.Oracle",
       "Certent.EM.Logging.Standard",
-      "NewRelic.LogEnrichers.Serilog",
-      "Certent.EM.Correlation.NewRelic"
+      "Serilog.Sinks.Datadog.Logs"
     ],
     "MinimumLevel": "Debug",
     "Properties": {
@@ -74,25 +72,6 @@
           "allowGeneral": true,
           "configureSink": [
             {
-              "Name": "NewRelicLogs",
-              "Args": {
-                "newRelicUrl": "https://log-api.newrelic.com/log/v1",
-                "licenseKey": "[[NEWRELIC_APIKEY]]",
-                "batchSizeLimit": 250,
-                "period": "00:00:30",
-                "restrictedToMinimumLevel": "Error"
-              }
-            }
-          ]
-        }
-      },
-      {
-        "Name": "StandardizeSink",
-        "Args": {
-          "allowPii": false,
-          "allowGeneral": true,
-          "configureSink": [
-            {
               "Name": "Elasticsearch",
               "Args": {
                 "nodeUris": "http://logs.certent.com:9200",
@@ -122,6 +101,31 @@
                 "connectionString": "",
                 "telemetryConverter": "Certent.EM.Logging.Standard.ApplicationInsights.StandardTelemetryConverter, Certent.EM.Logging.Standard",
                 "restrictedToMinimumLevel": "Debug"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "Name": "StandardizeSink",
+        "Args": {
+          "allowPii": false,
+          "allowGeneral": true,
+          "configureSink": [
+            {
+              "Name": "DatadogLogs",
+              "Args": {
+                "apiKey": "INSERT_API_KEY",
+                "source": "<<AppName>>",
+                "service": "<<AppName>>",
+                "host": "<<EnvironmentName>>",
+                "restrictedToMinimumLevel": "Debug",
+                "configuration": {
+                  "url": "intake.logs.datadoghq.com",
+                  "port": 443,
+                  "useSSL": true,
+                  "useTCP": true
+                }
               }
             }
           ]

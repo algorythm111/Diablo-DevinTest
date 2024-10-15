@@ -5,7 +5,7 @@ using EM.BusinessLogic.Lookup;
 using EM.BusinessLogic.Notifications;
 using EM.DTO.Users;
 using Microsoft.Extensions.Logging;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -24,25 +24,25 @@ namespace EM.BusinessLogic.Features
             _logger = logger;
         }
 
-        [Transaction]
+        [Trace]
         public List<string> FilterAccessibleMenus(int id, List<string> accessibleMenus, List<FeatureCode> feaCodes)
         {
             return this.Filter(accessibleMenus, (f, d) => f.FilterAccessibleMenus(id, d, feaCodes)).ToList();
         }
 
-        [Transaction]
+        [Trace]
         public IList<LookupCategoryDomain> FilterLookupTableCategories(int companyID, IList<LookupCategoryDomain> categories)
         {
             return this.Filter(categories, (f, d) => f.FilterLookupTableCategories(companyID, d)).ToList();
         }
 
-        [Transaction]
+        [Trace]
         public List<NotificationConfiguration> FilterNotifications(decimal companyId, IEnumerable<NotificationConfiguration> notificationConfigurations)
         {
             return this.Filter(notificationConfigurations, (f, d) => f.FilterNotifications(companyId, d)).ToList();
         }
 
-        [Transaction]
+        [Trace]
         public List<UserProfileFeatures> GetUserProfileFeatures(decimal companyId, List<FeatureCode> feaCodes)
         {
             var userProfileFeatures = Enum.GetValues(typeof(UserProfileFeatures)).OfType<UserProfileFeatures>();
@@ -55,7 +55,7 @@ namespace EM.BusinessLogic.Features
             return userProfileFeatures.ToList();
         }
 
-        [Transaction]
+        [Trace]
         public void HandleNotificationWebhook(INotificationWebHookBodyReader bodyReader)
         {
             foreach (IFeature feature in _features)

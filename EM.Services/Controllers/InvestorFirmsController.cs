@@ -8,7 +8,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.InvestorView;
 using EM.DTO;
 using EM.DTO.InvestorView;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Controllers
 {
@@ -39,7 +39,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("links/{companyId:int}")]
         [ResponseType(typeof(MetaData<List<InvestorFirmCompanyLinkDto>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<IHttpActionResult> GetLinkedFirms(int companyId, CancellationToken token)
         {
             IList<InvestorFirmCompanyLink> links = await _investorFirmsRepository

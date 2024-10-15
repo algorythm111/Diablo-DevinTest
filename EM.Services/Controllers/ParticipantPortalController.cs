@@ -12,7 +12,7 @@ using EM.DTO.Documents.Envelopes;
 using EM.DTO.LongShares;
 using EM.Entities.Results;
 using EM.Services.Helpers;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -69,7 +69,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("longshares")]
         [ResponseType(typeof(LongSharesPptResponse))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetLongShares()
         {
             int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
@@ -111,7 +111,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("longsharesforsale")]
         [ResponseType(typeof(LongSharesForSalePptResponse))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetLongSharesForSale()
         {
             int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
@@ -139,7 +139,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("longshares/{lotId}")]
         [ResponseType(typeof(LongSharesDetailPptDto))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetLongSharesDetail(int lotId)
         {
             int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
@@ -158,7 +158,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("lottransactions/{lotId}")]
         [ResponseType(typeof(IEnumerable<LotTransactionDetailsPptDto>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetLotTransactions(int lotId)
         {
             int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
@@ -176,7 +176,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("calculatelotsalefees")]
         [ResponseType(typeof(ILotSaleReviewResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage CalculateLotSaleFees(LotSaleRequestDto dto)
         {
             int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
@@ -192,7 +192,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("submitlotsale")]
         [ResponseType(typeof(ILotSaleSubmittedResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage SubmitLotSale(LotSaleRequestDto dto)
         {
             int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
@@ -217,7 +217,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("hasCashBalance")]
         [ResponseType(typeof(bool))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage HasCashBalance([FromUri] decimal[] exerciseIds)
         {
             int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
@@ -234,7 +234,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("cancellongsharesaleorder/{orderId}")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage CancelLongShareSaleOrder(int orderId)
         {
             int equityHolderId = SessionVars.ProxyEquityHolderID;
@@ -253,7 +253,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("updatelongsharesaleorder")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage UpdateLongSharesOrder(UpdateLongSharesOrderDto dto)
         {
             int equityHolderId = SessionVars.ProxyEquityHolderID;
@@ -275,7 +275,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("orders")]
         [ResponseType(typeof(LongShareOrdersApiResponse))]
-        [Transaction(Web = true)]
+        [Trace]
         public IHttpActionResult GetOrders()
         {
             var companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
@@ -294,7 +294,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("realtimetdaquote")]
         [ResponseType(typeof(double))]
-        [Transaction(Web = true)]
+        [Trace]
         public IHttpActionResult GetRealTimeTdaQuote()
         {
             var companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
@@ -311,7 +311,7 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpGet]
         [Route("utxlongsharetransactions")]
-        [Transaction(Web = true)]
+        [Trace]
         [ResponseType(typeof(IEnumerable<UtxLongSharesTransactionPptDto>))]
         public HttpResponseMessage GetUtxLongShareTransactions()
         {
@@ -331,7 +331,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("getutxlotsaletransactions/{orderOrTransactionId}")]
         [ResponseType(typeof(IEnumerable<UtxLotTransactionDto>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetUtxLotSaleTransactions(int orderOrTransactionId, bool isHistoric)
         {
             var companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
@@ -349,7 +349,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("getutxlottransferinouttransactions/{transactionId}")]
         [ResponseType(typeof(IEnumerable<UtxLotTransactionDto>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetUtxLotTransferInOutTransactions(int transactionId)
         {
             var companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
@@ -367,7 +367,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("getutxlottransferinnewlottransactions/{transactionId}")]
         [ResponseType(typeof(IEnumerable<UtxLotTransactionDto>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetUtxLotTransferInNewLotTransactions(int transactionId)
         {
             var companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
@@ -387,7 +387,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("preclearancesharesforsale")]
         [ResponseType(typeof(GetPreclearanceSharesForSalePptResponse))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetPreclearanceSharesForSale()
         {
             int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
@@ -414,7 +414,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("preclearancestockoptionsforsale")]
         [ResponseType(typeof(GetPreclearanceStockOptionsForSalePptResponse))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetPreclearanceStockOptionsForSale()
         {
             int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
@@ -441,7 +441,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route(nameof(UpdatePreclearanceRequestStatus))]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> UpdatePreclearanceRequestStatus(UpdatePreclearanceRequestStatus model)
         {
             int equityHolderId = SessionVars.ProxyEquityHolderID;
@@ -468,7 +468,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route(nameof(CreatePreclearanceRequests))]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> CreatePreclearanceRequests(CreatePreclearanceRequests model)
         {
             int equityHolderId = SessionVars.ProxyEquityHolderID;
@@ -486,7 +486,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("preclearanceRequestsForStockOptions")]
         [ResponseType(typeof(GetPreclearanceRequestsForStockOptionsPptResponse))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetPreclearanceRequestsForStockOptions()
         {
             int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
@@ -517,7 +517,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("preclearanceRequestsForShares")]
         [ResponseType(typeof(GetPreclearanceRequestsForSharesPptResponse))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetPreclearanceRequestsForShares()
         {
             int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
@@ -548,7 +548,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("preclearanceRequestAttestationMessage")]
         [ResponseType(typeof(GetPreclearanceRequestsForSharesPptResponse))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetPreclearanceRequestAttestationMessage()
         {
             int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
@@ -606,7 +606,7 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpPost]
         [Route("preclearanceRequestsCalculateRemaining")]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> PreclearanceRequestsCalculateRemaining(PreclearanceRequestsCalculateRemaining model)
         {
             int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
@@ -641,7 +641,7 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpPost]
         [Route("releaseEnvelopeForExercise/{exerciseId}")]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> ReleaseEnvelopeForExercise(int exerciseId)
         {
             ISaveResult saveResult = await _documentManagementService.ReleaseEnvelopeForExercise(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, exerciseId);
@@ -655,7 +655,7 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpPost]
         [Route("updateenveloperecipientstatus")]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage UpdateEnvelopeRecipientStatus(EnvelopeRecipientStatusDTO dto)
         {
             var status = 
@@ -679,7 +679,7 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpGet]
         [Route("packages/document/{documentPackageDocumentId:int}")]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetMergedPackageDocument(int documentPackageDocumentId, RecipientLinkType recipientLinkType, int entityId)
         {
             var document = _documentManagementService.GetDocumentPackageDocumentContent(documentPackageDocumentId, SessionVars.CompanyID, recipientLinkType, entityId);
@@ -707,7 +707,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("voidEnvelopes")]
         [ResponseType(typeof(MetaData<ISaveResult>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage VoidEnvelopes(VoidPackageEnvelopesDTO voidDto)
         {
             ISaveResult saveResult = _documentManagementService.VoidEnvelopes(voidDto.packageId, voidDto.EnvelopeIds, voidDto.UserMessage, SessionVars.CompanyID, SessionVars.UserID);

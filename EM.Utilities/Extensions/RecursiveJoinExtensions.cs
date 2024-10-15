@@ -1,13 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Utilities.Extensions
 {
     public static class RecursiveJoinExtensions
     {
-        [Transaction]
+        [Trace]
         public static IEnumerable<TResult> RecursiveJoin<TSource, TKey, TResult>(this IEnumerable<TSource> source,
            Func<TSource, TKey> parentKeySelector,
            Func<TSource, TKey> childKeySelector,
@@ -17,7 +17,7 @@ namespace EM.Utilities.Extensions
                resultSelector, Comparer<TKey>.Default);
         }
 
-        [Transaction]
+        [Trace]
         public static IEnumerable<TResult> RecursiveJoin<TSource, TKey, TResult>(this IEnumerable<TSource> source,
            Func<TSource, TKey> parentKeySelector,
            Func<TSource, TKey> childKeySelector,
@@ -28,7 +28,7 @@ namespace EM.Utilities.Extensions
                   => resultSelector(element, index, children));
         }
 
-        [Transaction]
+        [Trace]
         public static IEnumerable<TResult> RecursiveJoin<TSource, TKey, TResult>(this IEnumerable<TSource> source,
            Func<TSource, TKey> parentKeySelector,
            Func<TSource, TKey> childKeySelector,
@@ -40,7 +40,7 @@ namespace EM.Utilities.Extensions
                   => resultSelector(element, children), comparer);
         }
 
-        [Transaction]
+        [Trace]
         public static IEnumerable<TResult> RecursiveJoin<TSource, TKey, TResult>(this IEnumerable<TSource> source,
            Func<TSource, TKey> parentKeySelector,
            Func<TSource, TKey> childKeySelector,
@@ -52,7 +52,7 @@ namespace EM.Utilities.Extensions
                   => resultSelector(element, index, children), comparer);
         }
 
-        [Transaction]
+        [Trace]
         public static IEnumerable<TResult> RecursiveJoin<TSource, TKey, TResult>(this IEnumerable<TSource> source,
            Func<TSource, TKey> parentKeySelector,
            Func<TSource, TKey> childKeySelector,
@@ -62,7 +62,7 @@ namespace EM.Utilities.Extensions
                resultSelector, Comparer<TKey>.Default);
         }
 
-        [Transaction]
+        [Trace]
         public static IEnumerable<TResult> RecursiveJoin<TSource, TKey, TResult>(this IEnumerable<TSource> source,
            Func<TSource, TKey> parentKeySelector,
            Func<TSource, TKey> childKeySelector,

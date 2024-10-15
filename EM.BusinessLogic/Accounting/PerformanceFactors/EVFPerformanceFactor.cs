@@ -7,7 +7,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using FluentValidation.Results;
 using EM.BusinessLogic.Interfaces.Validation;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Accounting.PerformanceFactors
 {
@@ -24,7 +24,7 @@ namespace EM.BusinessLogic.Accounting.PerformanceFactors
         public string GrantPackageCode { get; set; }
         public string PlanName { get; set; }
 
-        [Transaction]
+        [Trace]
         public ISaveResult Save(IAccountingRepository accountingRepository, IAccountingValidationRepository validationRepo)
         {
             if (IsValid)

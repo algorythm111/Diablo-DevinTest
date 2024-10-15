@@ -7,7 +7,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.BusinessLogic.Transactions.Validation;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Transactions
 {
@@ -28,7 +28,7 @@ namespace EM.BusinessLogic.Transactions
         public string OwnerName { get; set; }
         public EquityHolder EquityHolder { get; set; }
 
-        [Transaction]
+        [Trace]
         public ISaveResult Save(ITransactionRepository repo, int companyId, int roleId, int userId)
         {
             var result = Validate();
@@ -44,7 +44,7 @@ namespace EM.BusinessLogic.Transactions
             return errFac.GetErrorResult(result);
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult Exercise(ITransactionRepository repo, int companyId, int roleId, int userId)
         {
             var result = Validate();

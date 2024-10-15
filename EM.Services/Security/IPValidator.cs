@@ -1,5 +1,5 @@
 ﻿using EM.BusinessLogic.Interfaces.Persistence;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Security
 {
@@ -30,7 +30,7 @@ namespace EM.Services.Security
         /// <param name="companyId"></param>
         /// <param name="roleId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public bool IPVerified(string originalIp, string originalClientIp, string currentIp, int companyId, int roleId)
         {
             _serverIp = originalIp;
@@ -49,7 +49,7 @@ namespace EM.Services.Security
         /// <param name="companyId"></param>
         /// <param name="roleId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public bool IPWhitelisted(string currentIp, int companyId, int roleId)
         {
             if (_serverIp == currentIp) return true;

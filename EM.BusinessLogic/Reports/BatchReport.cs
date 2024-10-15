@@ -7,7 +7,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Reports.Validation;
 using EM.BusinessLogic.DomainServices;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System.Configuration;
 using System.IO;
 
@@ -51,13 +51,13 @@ namespace EM.BusinessLogic.Reports
             Jobs = new List<BatchReportJob>();
         }
 
-        [Transaction]
+        [Trace]
         public ValidationResult Validate()
         {
             throw new NotImplementedException();
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult Save(IReportRepository reportRepository, ICompanyRepository companyRepository, int companyId, int roleId)
         {
             if(this.CompanyId == 0)

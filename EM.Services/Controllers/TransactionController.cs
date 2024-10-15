@@ -29,7 +29,7 @@ using EM.Entities.Results;
 using EM.Services.Attributes;
 using EM.Services.Helpers;
 using FluentValidation;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Newtonsoft.Json;
 using NHibernate.Util;
 
@@ -84,7 +84,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("exercisesAndEvents")]
         [ResponseType(typeof(MetaData<List<ExerciseAndEventDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetExercisesAndEvents(int pageSize, int page, [FromUri] string filters = "",
             [FromUri] string sort = "{\"sortColumn\":\"eventDate\",\"sortDescending\":true}")
         {
@@ -118,7 +118,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("exercise")]
         [ResponseType(typeof(MetaData<List<OptionExerciseDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetExercises(int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = null)
         {
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
@@ -140,7 +140,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("exercise")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage SubmitNewExercise(ExerciseSubmissionDTO exerciseSubmission)
         {
             var bo = Mapper.Map<ExerciseSubmission>(exerciseSubmission);
@@ -165,7 +165,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("exercise/{id:int}")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage SubmitUpdatedExercise(int id, OptionExerciseDTO exerciseDto)
         {
             var bo = Mapper.Map<OptionExercise>(exerciseDto);
@@ -187,7 +187,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("exercise/{id:int}/recalculateandsave")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage RecalculateAndSave(int id, OptionExerciseDTO exerciseDto)
         {
             var bo = Mapper.Map<OptionExercise>(exerciseDto);
@@ -210,7 +210,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("exercise/approval")]
         [ResponseType(typeof(MetaData<List<PendingExerciseApprovalDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetPendingExerciseApprovals()
         {
             var exercises = _transactionRepository.GetPendingExerciseApprovals(SessionVars.CompanyID);
@@ -227,7 +227,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("exercise/{id:int}/approval")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage UpdateExerciseApproval(int id, [FromBody] bool isApproved)
         {
             var result = _transactionRepository.UpdateExerciseApproval(SessionVars.CompanyID, id, isApproved, SessionVars.UserID, SessionVars.RoleID);
@@ -248,7 +248,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("exercise/{id:int}/status")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage UpdateExerciseStatus(int id, List<string> statuses)
         {
             if (!statuses.Any())
@@ -270,7 +270,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("exercise/{id:int}")]
         [ResponseType(typeof(OptionExerciseDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetExercise(int id)
         {
             var exercises = _transactionRepository.GetExercise(SessionVars.CompanyID, id);
@@ -288,7 +288,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("exercise/{id:int}")]
         [ResponseType(typeof(SaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage DeleteExercise(int id)
         {
             var result = _transactionRepository.DeleteExercise(SessionVars.CompanyID, id);
@@ -309,7 +309,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("exercise/{id:int}/tax")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage AddTaxItemToExercise(int id, SimpleNewTaxForEventDTO newTaxDto)
         {
             var result = _transactionRepository.AddTaxItemToExercise(SessionVars.CompanyID, id, SessionVars.UserID,
@@ -344,7 +344,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("exercise/{id:int}/tax")]
         [ResponseType(typeof(OptionExerciseDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage ReloadTaxesForExercise(int id)
         {
             var result = _transactionRepository.ReloadTaxesForExercise(SessionVars.CompanyID, id, SessionVars.UserID);
@@ -375,7 +375,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("exercise/{id:int}/securitytransactions")]
         [ResponseType(typeof(MetaData<List<SecurityTransactionDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetSecurityTransactionsForExercise(int id)
         {
             var result = _transactionRepository.GetSecurityTransactionsByExercise(SessionVars.CompanyID, id);
@@ -392,7 +392,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("exercise/{id:int}/tax/{seqno:int}")]
         [ResponseType(typeof(OptionExerciseDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage DeleteTaxesForExercise(int id, int seqno)
         {
             var result = _transactionRepository.DeleteTaxItemFromExercise(SessionVars.CompanyID, id, seqno, SessionVars.UserID);
@@ -427,7 +427,7 @@ namespace EM.Services.Controllers
         [Route("exercise/status/count/{status}")]
         [ResponseType(typeof(MetaData<string>))]
         [SkipURLCheck]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetPendingExcerciseCountByStatus(string status, DateTime? startDate = null, DateTime? endDate = null)
         {
             DateTime searchStart = startDate ?? DateTime.MinValue;
@@ -449,7 +449,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("orders")]
         [ResponseType(typeof(MetaData<List<OrderDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetOrders()
         {
             var orders = _transactionRepository.GetOrders(SessionVars.CompanyID);
@@ -466,7 +466,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("orders/{orderId:int}")]
         [ResponseType(typeof(OrderDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetOrder(int orderId)
         {
             var order = _transactionRepository.GetOrder(SessionVars.CompanyID, orderId);
@@ -487,7 +487,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("securitytransactions")]
         [ResponseType(typeof(MetaData<List<SecurityTransactionDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetSecurityTransactions(int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "{\"sortColumn\":\"issueDate\",\"sortDescending\":true}")
         {
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
@@ -511,7 +511,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("securitytransactions/{id:int}")]
         [ResponseType(typeof(SecurityTransactionDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetSecurityTransaction(int id)
         {
             var bo = _transactionRepository.GetSecurityTransaction(SessionVars.CompanyID, id);
@@ -528,7 +528,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("securitytransactions")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage CreateSecurityTransactions(SecurityTransactionDTO securityTransaction)
         {
             securityTransaction.Id = 0;
@@ -551,7 +551,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("securitytransactions/{id:int}")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage UpdateSecurityTransactions(int id, SecurityTransactionDTO securityTransaction)
         {
             securityTransaction.Id = id;
@@ -575,7 +575,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("securitytransactions")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage DeleteSecurityTransactions([FromUri] List<int> deletionIds)
         {
             var result = _transactionRepository.DeleteSecurityTransactions(SessionVars.CompanyID, deletionIds, SessionVars.UserID);
@@ -596,7 +596,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("securitytransactions/cancel")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage CancelSecurityTransactions([FromUri] List<int> cancelIds, DateTime? cancellationDate)
         {
             var cancelDate = cancellationDate ?? DateTime.Now;
@@ -618,7 +618,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("securitytransactions/uncancel")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage UncancelSecurityTransactions([FromUri] List<int> uncancelIds)
         {
             var result = _transactionRepository.UncancelSecurityTransactions(SessionVars.CompanyID, uncancelIds);
@@ -639,7 +639,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("securitytransactions/{id}/repurchase")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage RepurchaseSecurityTransaction(int id, [FromBody] RepurchaseDTO repurchase)
         {
             var repurchaseDetails = Mapper.Map<Repurchase>(repurchase);
@@ -662,7 +662,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("securitytransactions/{id}/transfer")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage TransferSecurityTransaction(int id, [FromBody] List<SecurityTransferDTO> securityTransfers)
         {
             var transferDetails = Mapper.Map<List<SecurityTransfer>>(securityTransfers);
@@ -720,7 +720,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("rsevents")]
         [ResponseType(typeof(MetaData<List<RestrictedStockEventDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetRestrictedAwardEvents(int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = null)
         {
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
@@ -742,7 +742,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("rsevents/{id:int}")]
         [ResponseType(typeof(RestrictedStockEventDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetRestrictedAwardEvent(int id)
         {
             var bos = _transactionRepository.GetRestrictedStockEvent(SessionVars.CompanyID, id);
@@ -759,7 +759,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("rsevents/{id:int}")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage DeleteRestrictedAwardEvent(int id)
         {
             var result = _transactionRepository.DeleteRestrictedStockEvent(SessionVars.CompanyID, id, SessionVars.UserID);
@@ -780,7 +780,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("rsevents/{id:int}")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage UpdateRestrictedAwardEvent(int id, RestrictedStockEventDTO dto)
         {
             var bo = Mapper.Map<RestrictedStockEvent>(dto);
@@ -802,7 +802,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("rsevents/{id:int}/tax")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage AddTaxItemToRsEvent(int id, SimpleNewTaxForEventDTO newTaxDto)
         {
             var result = _transactionRepository.AddTaxItemToRSEvent(SessionVars.CompanyID, id, SessionVars.UserID,
@@ -824,7 +824,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("rsevents/{id:int}/tax")]
         [ResponseType(typeof(RestrictedStockEventDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage ReloadTaxesForRsEvent(int id)
         {
             var result = _transactionRepository.ReloadTaxesForRSEvent(SessionVars.CompanyID, id, SessionVars.UserID);
@@ -846,7 +846,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("rsevents/{id:int}/tax/{seqno:int}")]
         [ResponseType(typeof(OptionExerciseDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage DeleteTaxesForRsEvent(int id, int seqno)
         {
             var result = _transactionRepository.DeleteTaxItemFromRSEvent(SessionVars.CompanyID, id, seqno, SessionVars.UserID);
@@ -868,7 +868,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("rsevents/awards")]
         [ResponseType(typeof(ProcessInterimAwardDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetRestrictedAwardEvents([FromUri] string eventFilters)
         {
 
@@ -889,7 +889,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("rsevents/options")]
         [ResponseType(typeof(ProcessAwardOptionsDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetRestrictedAwardOptions()
         {
             var options = _eventRepository.GetRestictedAwardOptions(SessionVars.CompanyID);
@@ -907,7 +907,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("rsevents/awards/process")]
         [ResponseType(typeof(SaveAwardsProcessingResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage ProcessRestrictedAwardEvents(ProcessInterimSelectedAwardDTO dto)
         {
             ProcessInterimSelectedAward processAward;
@@ -938,7 +938,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("rsevents/delete/{id:int}")]
         [ResponseType(typeof(SaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage DeleteTaxableEvents(int id)
         {
             var result = _eventRepository.DeleteTaxableEvents(SessionVars.CompanyID, SessionVars.UserID, id);
@@ -963,7 +963,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("perfevents/awards")]
         [ResponseType(typeof(ProcessInterimPerformanceAwardDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetPerformanceAwardEvents([FromUri] string processPerfAwardFilters)
         {
             var perfAwardFilters = !string.IsNullOrWhiteSpace(processPerfAwardFilters) ? JsonConvert.DeserializeObject<ProcessPerfAwardFiltersDTO>(processPerfAwardFilters) : new ProcessPerfAwardFiltersDTO();
@@ -983,7 +983,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("perfevents/options")]
         [ResponseType(typeof(ProcessPerformanceAwardOptionsDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetPerformanceAwardOptions()
         {
             var options = _eventRepository.GetPerformanceAwardOptions(SessionVars.CompanyID);
@@ -1001,7 +1001,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("perfevents/awards/process")]
         [ResponseType(typeof(SavePerformanceEventsProcessingResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage ProcessPerformanceEvents(ProcessInterimPerformanceAwardDTO dto, int performanceEventType,
             int? performanceAwardType = null, decimal? performanceFactor = null)
         {
@@ -1043,7 +1043,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("pievents/options")]
         [ResponseType(typeof(ProcessPerformanceAwardOptionsDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetPiuAwardOptions()
         {
             var options = _eventRepository.GetPiuAwardOptions(SessionVars.CompanyID);
@@ -1065,7 +1065,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("pievents/awards")]
         [ResponseType(typeof(ProcessInterimAwardDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetTimeBasedPiuEvents([FromUri] string eventFilters)
         {
             var processEventsFilters = !string.IsNullOrWhiteSpace(eventFilters) ? JsonConvert.DeserializeObject<ProcessEventsFiltersDTO>(eventFilters) : new ProcessEventsFiltersDTO();
@@ -1085,7 +1085,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("pievents/awards/process")]
         [ResponseType(typeof(SaveAwardsProcessingResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage ProcessTimeBasedPiuEvents(ProcessInterimSelectedAwardDTO dto)
         {
 
@@ -1121,7 +1121,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("piperfevents/awards")]
         [ResponseType(typeof(ProcessInterimPerformanceAwardDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetPerformanceBasedPiuEvents([FromUri] string processPerfAwardFilters)
         {
             var perfAwardFilters = !string.IsNullOrWhiteSpace(processPerfAwardFilters) ? JsonConvert.DeserializeObject<ProcessPiuAwardFiltersDTO>(processPerfAwardFilters) : new ProcessPiuAwardFiltersDTO();
@@ -1142,7 +1142,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("piperfevents/awards/process")]
         [ResponseType(typeof(SavePerformanceEventsProcessingResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage ProcessPerformanceBasedPiuEvents(ProcessInterimPerformanceAwardDTO dto, int performanceEventType, int? performanceAwardType = null, decimal? performanceFactor = null)
         {
             ProcessInterimPerformanceAward processAward;
@@ -1179,7 +1179,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("piurepurchases/awards")]
         [ResponseType(typeof(ProcessInterimAwardDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetPiuAwardsForRepurchase([FromUri] string eventFilters)
         {
 
@@ -1202,7 +1202,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("piurepurchases/awards/process")]
         [ResponseType(typeof(SaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage ProcessPiuRepurchaseEvent(ProcessInterimAwardDTO dto)
         {
             ProcessInterimAward processAward;
@@ -1238,7 +1238,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("piurepurchases")]
         [ResponseType(typeof(MetaData<List<PiuRepurchaseEventDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetPiuRepurchaseEvents(int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = null)
         {
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
@@ -1260,7 +1260,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("piurepurchases/{id:int}")]
         [ResponseType(typeof(PiuRepurchaseEventDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetPiuRepurchaseEvent(int id)
         {
             var bos = _transactionRepository.GetPiuRepurchaseEvent(SessionVars.CompanyID, id);
@@ -1278,7 +1278,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("piurepurchases/delete/{id:int}")]
         [ResponseType(typeof(SaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage DeletePiuRepurchaseEvent(int id)
         {
             var result = _eventRepository.DeletePiuRepurchaseEvent(id);
@@ -1300,7 +1300,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("piurepurchases/{id:int}")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage UpdatePiuRepurchaseEvent(int id, PiuRepurchaseEventDTO dto)
         {
             var bo = Mapper.Map<PiuRepurchaseEvent>(dto);
@@ -1325,7 +1325,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("warrants")]
         [ResponseType(typeof(MetaData<List<WarrantDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetWarrants()
         {
             var warrants = _transactionRepository.GetWarrants(SessionVars.CompanyID);
@@ -1342,7 +1342,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("warrants/{id}")]
         [ResponseType(typeof(WarrantDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetWarrant(int id)
         {
             var warrant = _transactionRepository.GetWarrant(SessionVars.CompanyID, id);
@@ -1359,7 +1359,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("warrants")]
         [ResponseType(typeof(SaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage CreateWarrant(WarrantDTO dto)
         {
             var warrant = Mapper.Map<Warrant>(dto);
@@ -1381,7 +1381,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("warrants/{id}")]
         [ResponseType(typeof(SaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage SaveWarrant(int id, WarrantDTO dto)
         {
             var warrant = Mapper.Map<Warrant>(dto);
@@ -1402,7 +1402,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("warrants/{id}")]
         [ResponseType(typeof(SaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage DeleteWarrant(int id)
         {
             var result = _transactionRepository.DeleteWarrant(SessionVars.CompanyID, id);
@@ -1423,7 +1423,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("warrants/{id}/exercise")]
         [ResponseType(typeof(SaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage ExerciseWarrant(int id, WarrantDTO dto)
         {
             var warrant = Mapper.Map<Warrant>(dto);
@@ -1449,7 +1449,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("longshares")]
         [ResponseType(typeof(MetaData<List<LongSharesLotDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetLongShares()
         {
             var longshares = _longsharesRepository.GetLongShares(SessionVars.CompanyID, SessionVars.RoleID);
@@ -1469,7 +1469,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("equityholder/{equityHolderId:int}/longshares")]
         [ResponseType(typeof(MetaData<List<LongSharesLotDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public IHttpActionResult GetLongSharesForEquityHolder(int equityHolderId, [FromUri] string statusFilters = "")
         {
             var statusFilter = JsonConvert.DeserializeObject<string[]>(statusFilters);
@@ -1490,7 +1490,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("longshares/createsale")]
         [ResponseType(typeof(ILotSaleSubmittedResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public IHttpActionResult CreateManualLongSharesTransaction([FromBody] LotSaleRequestDto request)
         {
             var result = _longsharesRepository.SubmitLotSale(request, null, SessionVars.CompanyID,
@@ -1507,7 +1507,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("longshares/{id:int}")]
         [ResponseType(typeof(LongSharesLotDetailDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetLongSharesLotDetail(int id)
         {
             var bos = _longsharesRepository.GetLongSharesLotDetail(SessionVars.CompanyID, SessionVars.RoleID, id);
@@ -1524,7 +1524,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("longsharestransactions")]
         [ResponseType(typeof(MetaData<List<LongSharesTransactionDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetLongSharesTransactions(int id)
         {
             int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
@@ -1544,7 +1544,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("longshares/{id:int}")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage DeleteLot(int id)
         {
             var result = _longsharesRepository.DeleteLot(SessionVars.CompanyID, id);
@@ -1565,7 +1565,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("longshares/sharesdeposit")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage CreateSharesDepositRequest([FromBody] List<decimal> lotIds)
         {
             var result = _longsharesRepository.CreateSharesDepositRequest(SessionVars.CompanyID, lotIds, false);
@@ -1586,7 +1586,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("longshares/marketclosewithoffset")]
         [ResponseType(typeof(PrimitiveDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetLongSharesMartketCloseTimeWithOffset()
         {
             var marketClose = _longsharesRepository.GetLongSharesMartketCloseTimeWithOffset();
@@ -1600,7 +1600,7 @@ namespace EM.Services.Controllers
 
         [HttpGet]
         [Route("taletter/history")]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> GetTaLetterHistory(int pageSize, int page, string filters = "", string sort = "", CancellationToken ct = default)
         {
             var s = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
@@ -1612,7 +1612,7 @@ namespace EM.Services.Controllers
 
         [HttpGet]
         [Route("taletter/history/{id:long}/file")]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> GetTaLetterHistoryFile(long id, CancellationToken ct)
         {
             TaLetter document = await _transactionRepository.GetTaLetterLogFile(SessionVars.CompanyID, id, ct);
@@ -1632,7 +1632,7 @@ namespace EM.Services.Controllers
 
         [HttpGet]
         [Route("taletter")]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> GetTaLetters(CancellationToken ct)
         {
             List<TaLetter> list = await _transactionRepository.GetTaLetters(SessionVars.CompanyID, ct);
@@ -1642,7 +1642,7 @@ namespace EM.Services.Controllers
 
         [HttpGet]
         [Route("taletter/{id:long}/file")]
-        [Transaction(Web = true)]
+        [Trace]
         [SaveResultErrorHandlerFilter]
         public async Task<HttpResponseMessage> GetTaLetterFile(long id, CancellationToken ct)
         {
@@ -1670,7 +1670,7 @@ namespace EM.Services.Controllers
 
         [HttpPost]
         [Route("taletter")]
-        [Transaction(Web = true)]
+        [Trace]
         [SaveResultErrorHandlerFilter]
         public async Task<HttpResponseMessage> CreateTaLetter(CancellationToken ct)
         {
@@ -1701,7 +1701,7 @@ namespace EM.Services.Controllers
 
         [HttpPut]
         [Route("taletter/{id:long}")]
-        [Transaction(Web = true)]
+        [Trace]
         [SaveResultErrorHandlerFilter]
         public async Task<HttpResponseMessage> UpdateTaLetter([FromUri] long id, TaLetterDTO dto, CancellationToken ct)
         {
@@ -1716,7 +1716,7 @@ namespace EM.Services.Controllers
 
         [HttpPut]
         [Route("taletter/{id:long}/file")]
-        [Transaction(Web = true)]
+        [Trace]
         [SaveResultErrorHandlerFilter]
         public async Task<HttpResponseMessage> UpdateTaLetterFile([FromUri] long id, CancellationToken ct)
         {
@@ -1748,7 +1748,7 @@ namespace EM.Services.Controllers
 
         [HttpPut]
         [Route("taletter/{id:long}/controlnumber")]
-        [Transaction(Web = true)]
+        [Trace]
         [SaveResultErrorHandlerFilter]
         public async Task<HttpResponseMessage> UpdateTaLetterControlNumber([FromUri] long id, TaLetterDTO dto, CancellationToken ct = default)
         {
@@ -1765,7 +1765,7 @@ namespace EM.Services.Controllers
 
         [HttpDelete]
         [Route("taletter/{id:long}")]
-        [Transaction(Web = true)]
+        [Trace]
         [SaveResultErrorHandlerFilter]
         public async Task<HttpResponseMessage> DeleteTaLetter(long id, CancellationToken ct)
         {
@@ -1775,7 +1775,7 @@ namespace EM.Services.Controllers
 
         [HttpPost]
         [Route("taletter/{id:long}/run")]
-        [Transaction(Web = true)]
+        [Trace]
         [SaveResultErrorHandlerFilter]
         public async Task<HttpResponseMessage> RunTaLetter(long id, PrimitiveDTO date, CancellationToken ct)
         {
@@ -1786,7 +1786,7 @@ namespace EM.Services.Controllers
 
         [HttpGet]
         [Route("taletter/hastransactionimport")]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> HasTransactionImport(CancellationToken ct)
         {
             var result = await _transactionRepository.HasTransactionImport(SessionVars.CompanyID, ct);

@@ -8,7 +8,7 @@ using EM.BusinessLogic.Transactions;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
 using Oracle.ManagedDataAccess.Client;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Repositories.Validation
 {
@@ -22,28 +22,28 @@ namespace EM.Entities.Repositories.Validation
         }
 
 
-        [Transaction]
+        [Trace]
         public bool IsGrantExpired(int awardId, DateTime exerciseDate)
         {
             var expDate = context.BS__EMS_OPTION_GRANTS.FirstOrDefault(x => x.GRANTID == awardId)?.EXPIRATIONDATE ?? DateTime.Now.Date;
             return expDate < exerciseDate;
         }
 
-        [Transaction]
+        [Trace]
         public decimal MaxSharesForExercise(int awardId, int equityHolderId, int companyId, DateTime exerciseDate)
         {
             var maxShares = context.Database.SqlQuery<decimal?>("SELECT F_WRAP_MAX_SHARES_FOR_EXERCISE(:grantid,:exerdate) FROM DUAL",awardId,exerciseDate.Date).FirstOrDefault();
             return maxShares ?? 0;
         }
 
-        [Transaction]
+        [Trace]
         public decimal GetGrantPriceForExercise(int awardId)
         {
             var result = context.BS__EMS_OPTION_GRANTS.FirstOrDefault(x => x.GRANTID == awardId)?.GRANTPRICE ?? 0;
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public bool EquityHolderInBlackout(int awardId, int equityHolderId, DateTime exerciseDate,
             AwardPaymentMethod awardPaymentMethod, TaxPaymentMethod taxPaymentMethod, ShareElectionMethod shareElectionMethod)
         {
@@ -68,14 +68,14 @@ namespace EM.Entities.Repositories.Validation
             return result?.ToUpper() == "Y";
         }
 
-        [Transaction]
+        [Trace]
         public OptionExercise GetPreChangedExercise(int companyId,int exerciseId)
         {
             // pass through to the real repo for use in a validation setting
             return _transRepo.GetExercise(companyId, exerciseId);
         }
 
-        [Transaction]
+        [Trace]
         public bool IsCertNumberUsed(int companyId, decimal? certNumber, string certPrefix)
         {
             var count = context.BS__EMS_SECURITY_ISSUES.Count(x=>x.COMPANYID == companyId && x.CERTIFICATENUMBER == certNumber 
@@ -83,14 +83,14 @@ namespace EM.Entities.Repositories.Validation
             return count > 0;
         }
 
-        [Transaction]
+        [Trace]
         public bool IsSeedCapitalCertNumberUsed(int companyId, decimal? certNumber)
         {
             var count = context.EMS_SEEDCAPITAL_SEC_ISSUE.Count(x => x.COMPANYID == companyId && x.CERTIFICATENUMBER == certNumber);
             return count > 0;
         }
 
-        [Transaction]
+        [Trace]
         public bool ExerciseIsAgainstVestedSharesOnly(int grantId, decimal sharesToExercise, DateTime exerciseDate)
         {
             // Vested calculations are based on in v_ems_all_awards_calc view - f_ems_get_shares_vested(g2.grantid, 'O', sysdate, 'Y', 'N', 'Y')

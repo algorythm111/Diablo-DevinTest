@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using EM.BusinessLogic.CapControls.ClientData;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.CapControls.DataProcedures
 {
@@ -31,7 +31,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 			CapTableVersionId = capTableVersionId;
 		}
 
-		[Transaction]
+		[Trace]
 		public static DataTable ToDataTable<T>(List<T> items)
 		{
 			var table = new DataTable();
@@ -54,7 +54,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 			return table;
 		}
 
-		[Transaction]
+		[Trace]
 		public static List<T> FromDataTable<T>(DataTable table) where T : new()
 		{
 			//	Get the Properties

@@ -3,14 +3,14 @@ using System.Xml.Serialization;
 using System.IO;
 using System.Runtime.Serialization;
 using System.Xml;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.CapControls.Common
 {
     public static class SerializerHelper
     {
 
-        [Transaction]
+        [Trace]
         public static string SerializeAnObject(object AnObject)
         {
             XmlSerializer Xml_Serializer = new XmlSerializer(AnObject.GetType());
@@ -19,7 +19,7 @@ namespace EM.BusinessLogic.CapControls.Common
             return Writer.ToString().Trim().Replace("\r\n", "").Replace("\0", "");
         }
 
-        [Transaction]
+        [Trace]
         public static Object DeSerializeAnObject(string XmlOfAnObject, Type ObjectType)
         {
             StringReader StrReader = new StringReader(XmlOfAnObject);
@@ -37,7 +37,7 @@ namespace EM.BusinessLogic.CapControls.Common
             }
         }
         
-        [Transaction]
+        [Trace]
         public static T BinaryDeserialize<T>(byte[] bytes)
         {
             using (var stream = new MemoryStream(bytes))
@@ -48,7 +48,7 @@ namespace EM.BusinessLogic.CapControls.Common
             }
         }
         
-        [Transaction]
+        [Trace]
         public static byte[] BinarySerialize<T>(T obj)
         {
             using (var stream = new MemoryStream())

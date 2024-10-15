@@ -1,13 +1,13 @@
 ﻿using System.Web.Mvc;
 using EM.UI.MVC.Filters;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Serilog;
 
 namespace EM.UI.MVC
 {
     public class FilterConfig
     {
-        [Transaction]
+        [Trace]
         public static void RegisterGlobalFilters(GlobalFilterCollection filters, ILogger logger)
         {
             // use [AllowAnonymous] to bypass this.

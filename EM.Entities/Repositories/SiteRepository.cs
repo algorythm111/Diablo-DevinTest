@@ -20,7 +20,7 @@ using EM.Entities.Helpers;
 using EM.Entities.Home;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Oracle.ManagedDataAccess.Client;
 using Serilog;
 
@@ -60,7 +60,7 @@ namespace EM.Entities.Repositories
             _schemaPropertiesRepository = schemaPropertiesRepository;
         }
 
-        [Transaction]
+        [Trace]
         public async Task<List<string>> GetAccessibleMenus(int roleId, int companyId, List<FeatureCode> features, bool enableAuditUI, bool isCapTableAnalyticsEnabled, CancellationToken token = default)
         {
             // DEV NOTE: Do not add database roundtrips to this method.
@@ -138,7 +138,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="roleId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public List<string> GetReadonlyMenusForRole(int roleId)
         {
             var paths = context.EMS_VIEW_ROUTE_SECURITY
@@ -147,7 +147,7 @@ namespace EM.Entities.Repositories
             return paths;
         }
 
-        [Transaction]
+        [Trace]
         public List<DashboardMessage> GetDashboardMessages(int roleId)
         {
             var today = DateTime.Now;
@@ -185,7 +185,7 @@ namespace EM.Entities.Repositories
             return dashboardMessages;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult SaveDashboardMessage(DashboardMessage messageItem)
         {
             var result = new SaveResult();
@@ -233,7 +233,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteDashboardMessage(int messageId)
         {
             var result = new SaveResult();
@@ -258,7 +258,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public List<DashboardMessage> GetAllDashboardMessages()
         {
             var today = DateTime.Now;
@@ -294,7 +294,7 @@ namespace EM.Entities.Repositories
             return dashboardMessages;
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPUploadStatus> GetESPPUploadStatus(int companyId)
         {
             var entities = context.IMP_RUNLOG.Where(x => x.COMPANYID == companyId && x.FILENAME.ToUpper().Contains("ESPP")).Select(x => new
@@ -329,7 +329,7 @@ namespace EM.Entities.Repositories
             return logs;
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPMilestone> GetESPPMilestones(int companyId)
         {
             var today = DateTime.Now.Date;
@@ -545,7 +545,7 @@ namespace EM.Entities.Repositories
             return dashboardMessages.OrderBy(x => x.MilestoneDate).ToList();
         }
 
-        [Transaction]
+        [Trace]
         public byte[] DownloadImage(int imageType)
         {
             var companyId = 0; // Set to 0 since a company is required to fullfill table requirement. 
@@ -560,7 +560,7 @@ namespace EM.Entities.Repositories
             return image.FirstOrDefault()?.img;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UploadImage(int userId, string fileName, byte[] imageAsByteArray, int imageType)
         {
             var result = new SaveResult();
@@ -616,7 +616,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteImage(int userID, int imageType)
         {
             var result = new SaveResult();
@@ -657,7 +657,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public List<MenuItem> GetMenuItems(string suid, int companyId)
         {
             // no direct link between BS__EMS_WEB_SITE_SESSIONS and BS__EMS_ROLE_MENU_ITEMS, so we're using old school long form LINQ
@@ -730,7 +730,7 @@ namespace EM.Entities.Repositories
             return headers;
         }
 
-        [Transaction]
+        [Trace]
         public List<MenuSearchResult> SearchForLinks(string suid, int companyId, string prefixText, int searchLimit)
         {
             // heat up a temp table with a sproc. need to use a raw connection due to Oracle temp table handling.
@@ -804,7 +804,7 @@ namespace EM.Entities.Repositories
 
         }
 
-        [Transaction]
+        [Trace]
         public string GetHomePageText(int roleId, string suid)
         {
             var message = context.Database.SqlQuery<string>("SELECT f_ems_homepagemsg(:roleid) FROM dual", roleId).FirstOrDefault() ?? "";
@@ -813,7 +813,7 @@ namespace EM.Entities.Repositories
         }
 
         [Obsolete]
-        [Transaction]
+        [Trace]
         public string GetVersionInfo()
         {
             try
@@ -834,7 +834,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        [Transaction]
+        [Trace]
         public IEnumerable<int> GetCustomCSSIds(string suid = "", int companyId = 0)
         {
             var companyIds = context.EMS_COMPANY_FILES.Where(x => x.COMPANYID == companyId && x.CONTENTTYPE == "text/css").Select(x => (int)x.COMPANYID).Distinct();
@@ -849,7 +849,7 @@ namespace EM.Entities.Repositories
             return ids.Distinct();
         }
 
-        [Transaction]
+        [Trace]
         public int GetChannelPartnerId(string urlDomainPrefix, int companyId = 0)
         {
             var entity =
@@ -879,14 +879,14 @@ namespace EM.Entities.Repositories
             return channelPartnerId;
         }
 
-        [Transaction]
+        [Trace]
         public bool IsNameReserved(string dnsSubDomain)
         {
             var count = context.EMS_DNS_RESERVED_NAMES.Count(x => x.NAME.ToLower() == dnsSubDomain.ToLower());
             return count > 0;
         }
 
-        [Transaction]
+        [Trace]
         public SiteSessionConfig GetSiteSessionConfiguration(Uri request, string suid = "")
         {
             var config = new SiteSessionConfig(this, _userRepository, request, suid);
@@ -905,7 +905,7 @@ namespace EM.Entities.Repositories
             return config;
         }
 
-        [Transaction]
+        [Trace]
         public string IsNewLoginEnabled()
         {
             var entity = context.EMS_APP_DEPLOYMENTS.FirstOrDefault(x => x.KEYNAME == "UXLOGIN");
@@ -914,7 +914,7 @@ namespace EM.Entities.Repositories
             return "N";
         }
 
-        [Transaction]
+        [Trace]
         public bool ShowClassicExperienceSwitcher(int companyId, int roleId)
         {
             var environmentFlag =

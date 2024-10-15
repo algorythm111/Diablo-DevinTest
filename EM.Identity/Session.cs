@@ -4,7 +4,7 @@ using System.Security.Claims;
 using EM.Entities;
 using EM.Utilities.Extensions;
 using Oracle.ManagedDataAccess.Client;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System.Security.Policy;
 using System.Collections;
 using System.Collections.Generic;
@@ -19,7 +19,7 @@ namespace EM.Identity
     {
         private static readonly Serilog.ILogger log = Serilog.Log.ForContext<Session>();
 
-        [Transaction]
+        [Trace]
         public bool RegisterOracleSession(string suid, ClaimsIdentity userIdentity, string url, string clientIpAddress)
         {
             try
