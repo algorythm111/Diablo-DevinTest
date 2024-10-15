@@ -1903,10 +1903,20 @@ namespace EM.Entities.Repositories
 
             fileName += document.FileName;
 
-            using (var input = new MemoryStream(File.ReadAllBytes(fileName)))
-            {
-                document.DocumentData = input.ToArray();
+            Log.Information("Downloading Report {FilePath}", fileName);
+            try
+            {   
+                using (var input = new MemoryStream(File.ReadAllBytes(fileName)))
+                {
+                    document.DocumentData = input.ToArray();
+                }
             }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "An error occured while downloading the report");
+                throw;
+            }
+            
 
             return document;
         }
