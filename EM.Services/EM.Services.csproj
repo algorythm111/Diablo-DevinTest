@@ -52,8 +52,8 @@
     <Reference Include="AutoMapper, Version=4.1.1.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005, processorArchitecture=MSIL">
       <HintPath>..\packages\AutoMapper.4.1.1\lib\net45\AutoMapper.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.AppMonitoring, Version=24.4.0.5, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.AppMonitoring.24.4.0.5\lib\net471\Certent.EM.AppMonitoring.dll</HintPath>
+    <Reference Include="Certent.EM.AppMonitoring, Version=24.4.0.27, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.AppMonitoring.24.4.0.27\lib\net471\Certent.EM.AppMonitoring.dll</HintPath>
     </Reference>
     <Reference Include="Certent.EM.Correlation.Abstractions, Version=24.4.0.5, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\Certent.EM.Correlation.Abstractions.24.4.0.5\lib\netstandard2.0\Certent.EM.Correlation.Abstractions.dll</HintPath>
@@ -395,6 +395,9 @@
     </Reference>
     <Reference Include="Snork.FluentNHibernateTools, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\Snork.FluentNHibernateTools.2.0.2\lib\netstandard2.0\Snork.FluentNHibernateTools.dll</HintPath>
+    </Reference>
+    <Reference Include="StatsdClient, Version=8.0.0.0, Culture=neutral, PublicKeyToken=8263c6dae900cac3, processorArchitecture=MSIL">
+      <HintPath>..\packages\DogStatsD-CSharp-Client.8.0.0\lib\net461\StatsdClient.dll</HintPath>
     </Reference>
     <Reference Include="Superpower, Version=1.0.0.0, Culture=neutral, PublicKeyToken=aec39280ded1b3a7, processorArchitecture=MSIL">
       <HintPath>..\packages\Superpower.2.3.0\lib\net45\Superpower.dll</HintPath>
