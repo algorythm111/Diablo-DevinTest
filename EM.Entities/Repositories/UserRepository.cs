@@ -298,6 +298,8 @@ namespace EM.Entities.Repositories
                         .Distinct()
                         .Count(),
 
+                    RefreshTimestamp = OracleFunctions.F_EMS_GET_LAST_REFRESH_TIMESTAMP(),
+
                     ReadonlyMenusForRole = context.EMS_VIEW_ROUTE_SECURITY
                         .Where(x => x.ROLEID == roleId && x.VISIBLE != "N" && x.ISREADONLY == "Y")
                         .Select(x => x.ROUTE).OrderBy(x => x).ToList(),
