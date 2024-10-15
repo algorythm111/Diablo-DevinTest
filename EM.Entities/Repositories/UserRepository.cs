@@ -298,6 +298,8 @@ namespace EM.Entities.Repositories
                         .Distinct()
                         .Count(),
 
+                    RefreshTimestamp = OracleFunctions.F_EMS_GET_LAST_REFRESH_TIMESTAMP(),
+
                     ReadonlyMenusForRole = context.EMS_VIEW_ROUTE_SECURITY
                         .Where(x => x.ROLEID == roleId && x.VISIBLE != "N" && x.ISREADONLY == "Y")
                         .Select(x => x.ROUTE).OrderBy(x => x).ToList(),
@@ -343,7 +345,6 @@ namespace EM.Entities.Repositories
                 })
                 .FirstOrDefaultAsync(token);
 
-            dto.RefreshTimestamp = GetLastRefreshTimestamp();
             // Adding Masking Restriction Settings
             dto.MaskingRestrictions = new List<string>();
 
@@ -406,13 +407,6 @@ namespace EM.Entities.Repositories
             dto.MaskingRestrictions.AddRange(equityHolderAttributes);
 
             return dto;
-        }
-
-        private string GetLastRefreshTimestamp()
-        {
-            var tempRefreshTimestamp = context.Database.ExecuteScalar(
-                "SELECT (min(last_ddl_time) - 1/3600) FROM user_objects");
-            return tempRefreshTimestamp == null ? string.Empty : tempRefreshTimestamp.ToString();
         }
 
         [Transaction]

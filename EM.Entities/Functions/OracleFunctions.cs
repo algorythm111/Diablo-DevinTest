@@ -124,6 +124,17 @@ namespace EM.Entities.Functions
         }
 
         /// <summary>
+        /// Gets the Last Refresh Date Timestamp
+        /// </summary>
+        /// <param name="last_ddl_time"></param>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_EMS_GET_LAST_REFRESH_TIMESTAMP")]
+        public static string F_EMS_GET_LAST_REFRESH_TIMESTAMP()
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
         /// Gets the expiration status for FTP password
         /// </summary>
         /// <param name="loginId"></param>
