@@ -14,6 +14,14 @@ $(document).ready(function () {
                     //Below code can be update to reframe the error message on the screen.
                     //$("#fatalError-container .fatalError-messageTitle")[0].innerHTML = "Error occured, please retry. <br/><br/>" + $("#fatalError-container .fatalError-messageTitle")[0].innerHTML;
                 }
+                if (window.dundas.context._currentPage == 'LogOn/' && ($('#DundasNotiflixReportWrap').length > 0 || $('div#applicationCore #applicationCore-container #body #loginPage #loginPage-content').length > 0)) {
+                    $('#DundasNotiflixReportWrap').hide();
+                    $('div#applicationCore #applicationCore-container #body #loginPage #loginPage-loginForm-container div').hide();
+                    $('div#applicationCore #applicationCore-container #body #loginPage #loginPage-loginForm-container form').hide();
+                    $('div#applicationCore #applicationCore-container #body #loginPage #loginPage-contentTop').hide();
+                    $('div#applicationCore #applicationCore-container #body #loginPage #loginPage-contentHeader').hide();
+                    $('div#applicationCore #applicationCore-container #body #loginPage #loginPage-loginForm-container h3')[0].innerText = 'An unexpected error occurred when generating the report.\nPlease go back to the Generate Report page to regenerate the report.';
+                }
             }
             let handleProviderChange = function (providerId) {
                 if (providerId == dundas.constants.STANDARD_EXCEL_EXPORT_PROVIDER_ID) {
