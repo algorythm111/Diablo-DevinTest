@@ -16,6 +16,7 @@
         let currentCategoryId = 0;
         let currentSubcategoryId = 0;
         const myReportsCategoryId = 13;
+        const updateSuccess = 'Updated successfully.';
 
         ctrl.reportService = reportSvc;
         ctrl.onDropdownChange = onDropdownChange;
@@ -296,7 +297,7 @@
                 userId: null,
             }
             reportSvc.updateCustomReportCatSubcat(logireport).then(function (response) {
-                uiAlertsService.success('Category, subcategory updated successfully.');
+                uiAlertsService.success(updateSuccess);
                 currentCategoryId = logireport.categoryId;
                 currentSubcategoryId = logireport.subCategoryId;
             }).catch(function (error) {

@@ -37,6 +37,9 @@
         margin-right: -90px;
     }
 
+    .z-index-990 {
+        z-index: 990;
+    }
 </style>
 <script data-name="composer-embed-manager" src="@ViewBag.LogiVddEmbedScript"></script>
 <div id="reports">
@@ -47,7 +50,7 @@
                 <i class="fa fa-angle-right disabled-gray"></i>
                 <span>{{ctrl.reportName}}</span>
             </h1>
-            <div class="col-sm-2 dropdown-margin-15 margin-top-15">
+            <div class="col-sm-2 dropdown-margin-15 margin-top-15 z-index-990">
                 <div class="form form-group">
                     <label class="control-label">CATEGORY</label>
                     <multiselect class="multiselect" ng-model="ctrl.selectedCategory"
@@ -56,7 +59,7 @@
                     </multiselect>
                 </div>
             </div>
-            <div class="col-sm-2 dropdown-margin-15 margin-top-15">
+            <div class="col-sm-2 dropdown-margin-15 margin-top-15 z-index-990">
                 <div class="form form-group">
                     <label class="control-label">SUB CATEGORY</label>
                     <multiselect class="multiselect" ng-model="ctrl.selectedSubCategory"
@@ -66,7 +69,7 @@
                 </div>
             </div>
             <div class="container-fluid alert-margin-right">
-                <div class="col-sm-4 col-sm-offset-4">
+                <div class="col-sm-3 col-sm-offset-5">
                     <form-alert></form-alert>
                 </div>
             </div>
