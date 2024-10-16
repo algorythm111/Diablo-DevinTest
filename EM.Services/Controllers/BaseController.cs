@@ -67,13 +67,16 @@ namespace EM.Services.Controllers
 
         public void SetHttpContextItems(string key,string value)
         {
-            if (!HttpContext.Current.Items.Contains(key))
+            if (HttpContext.Current != null)
             {
-                HttpContext.Current.Items.Add(key, value);
-            }
-            else
-            {
-                HttpContext.Current.Items[key] = value;
+                if (!HttpContext.Current.Items.Contains(key))
+                {
+                    HttpContext.Current.Items.Add(key, value);
+                }
+                else
+                {
+                    HttpContext.Current.Items[key] = value;
+                }
             }
         }
 
