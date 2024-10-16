@@ -27,6 +27,7 @@
       <dependency id="Owin" version="1.0"  />
       <dependency id="Newtonsoft.Json" version="13.0.3" />
       <dependency id="System.Formats.Asn1" version="8.0.1" />
+	  <dependency id="Datadog.Trace.Annotations" version="1.0.0" />
     </dependencies>
   </metadata>
   <files>
