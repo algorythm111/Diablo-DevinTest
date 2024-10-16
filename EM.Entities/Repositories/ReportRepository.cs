@@ -1156,8 +1156,7 @@ namespace EM.Entities.Repositories
                 KeyValue = x.KEYVALUE
             }).FirstOrDefaultAsync();
 
-            var reportTypeFolder = ConfigurationManager.AppSettings["Batch_Report_SubFolder"].Trim();
-            var fileName = $"{deploymentInfo.KeyValue}\\{ftpInfo.ClientCompanyId}\\{reportTypeFolder}";
+            var fileName = $"{deploymentInfo.KeyValue}\\{ftpInfo.ClientCompanyId}\\";
 
 #if DEBUG
             //fileName = "C:\\Temp\\LocalBRSOutput\\";
@@ -1248,12 +1247,8 @@ namespace EM.Entities.Repositories
                                      || (e.TsvZipFileName != null && x.Contains(e.TsvZipFileName.ToUpper()))
                                 ).Select(x => x.ToUpper()).ToArray();
 
-                            Log.Information("Files in batch queue {BatchFiles} : {QueueCount}",batchFiles, batchFiles.Length);
                             foreach (var file in batchFiles)
                             {
-                                Log.Information("Getting Report {File} for download in {FilePath} with PDF file name {PdfName}", file, batchEntry.DestinationFolder, e.PdfFileName);
-                                Log.Information("Getting Report {File} for download in {FilePath} with HTML file name {HtmlName}", file, batchEntry.DestinationFolder, e.HtmlFileName);
-
                                 if (e.PdfFileName != null && file.Contains(e.PdfFileName.ToUpper()))
                                     batchEntry.PDFExists = true;
 
