@@ -33,6 +33,7 @@
       <dependency id="System.ComponentModel.Annotations" version="4.7.0" />
       <dependency id="System.Formats.Asn1" version="8.0.1" />
       <dependency id="Z.EntityFramework.Plus.EF6" version="8.103.3"  />
+	  <dependency id="Datadog.Trace.Annotations" version="1.0.0" />
     </dependencies>
   </metadata>
   <files>
