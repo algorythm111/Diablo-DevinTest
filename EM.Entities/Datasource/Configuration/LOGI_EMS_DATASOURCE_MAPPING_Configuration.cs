@@ -35,11 +35,10 @@ namespace EM.Entities.Datasource.Configuration
            .IsRequired();
             Property(e => e.RoleId)
                .HasColumnName(RoleId)
-              .HasPrecision(38, 0)
-              .IsRequired();
+               .HasPrecision(38, 0);
             Property(e => e.SecurityLevel)
                 .HasColumnName(SecurityLevel)
-               .IsRequired();
+                .IsRequired();
             Property(v => v.CompanyId)
                 .HasColumnName(CompanyId)
                 .HasPrecision(38, 0)

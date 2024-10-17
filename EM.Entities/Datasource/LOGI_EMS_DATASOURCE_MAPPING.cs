@@ -8,7 +8,7 @@ namespace EM.Entities.Datasource
     {
         public long Id { get; set; }
         public Guid DatasourceId { get; set; }
-        public decimal RoleId { get; set; }
+        public decimal? RoleId { get; set; }
         public decimal UserId { get; set; }
         public decimal CompanyId { get; set; }
         public short SecurityLevel { get; set; }

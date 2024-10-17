@@ -8,7 +8,7 @@ namespace EM.Entities.Datacube
     {
         public long Id { get; set; }
         public Guid DatacubeId { get; set; }
-        public decimal RoleId { get; set; }
+        public decimal? RoleId { get; set; }
         public decimal UserId { get; set; }
         public decimal CompanyId { get; set; }
         public short SecurityLevel { get; set; }
