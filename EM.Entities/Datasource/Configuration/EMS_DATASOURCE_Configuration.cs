@@ -8,8 +8,8 @@ namespace EM.Entities.Datasource.Configuration
     {
         private const string DefaultTableName = "LOGI_EMS_DATASOURCE";
         private const string Id = "ID";
-        private const string DatacubeId = "DATASOURCEID";
-        private const string DatacubeName = "DATASOURCENAME";
+        private const string DatasourceId = "DATASOURCEID";
+        private const string DatasourceName = "DATASOURCENAME";
         private const string LastModDateTime = "LASTMODDATETIME";
         private const string LastModUserId = "LASTMODUSERID";
         private const string UniqueDatacubeConstraintName = "LOGI_EMS_DATASOURCE_DATASOURCEID_UK";
@@ -27,10 +27,11 @@ namespace EM.Entities.Datasource.Configuration
                 .HasDatabaseGeneratedOption(DatabaseGeneratedOption.Identity)
                 .IsRequired();
             Property(v => v.DatasourceId)
-           .HasColumnName(DatacubeId)
+           .HasColumnName(DatasourceId)
+           .HasMaxLength(32)
            .IsRequired();
             Property(v => v.DatasourceName)
-           .HasColumnName(DatacubeName)
+           .HasColumnName(DatasourceName)
            .HasMaxLength(100);
             Property(v => v.LastModDateTime)
                 .HasColumnName(LastModDateTime)

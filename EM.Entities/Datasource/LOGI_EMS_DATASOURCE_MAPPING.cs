@@ -7,7 +7,7 @@ namespace EM.Entities.Datasource
     public class LOGI_EMS_DATASOURCE_MAPPING
     {
         public long Id { get; set; }
-        public Guid DatasourceId { get; set; }
+        public string DatasourceId { get; set; }
         public decimal? RoleId { get; set; }
         public decimal UserId { get; set; }
         public decimal CompanyId { get; set; }

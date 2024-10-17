@@ -32,6 +32,7 @@ namespace EM.Entities.Datasource.Configuration
                 .IsRequired();
             Property(v => v.DatasourceId)
            .HasColumnName(DatasourceId)
+           .HasMaxLength(32)
            .IsRequired();
             Property(e => e.RoleId)
                .HasColumnName(RoleId)
