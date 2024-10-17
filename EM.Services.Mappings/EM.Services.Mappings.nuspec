@@ -18,6 +18,7 @@
     <dependencies>
       <dependency id="AutoMapper" version="4.1.1" />
       <dependency id="Serilog" version="4.0.2" />
+	  <dependency id="Datadog.Trace.Annotations" version="1.0.0" />
     </dependencies>
   </metadata>
   <files>

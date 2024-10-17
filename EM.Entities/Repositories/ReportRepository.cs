@@ -1156,8 +1156,7 @@ namespace EM.Entities.Repositories
                 KeyValue = x.KEYVALUE
             }).FirstOrDefaultAsync();
 
-            var reportTypeFolder = ConfigurationManager.AppSettings["Batch_Report_SubFolder"].Trim();
-            var fileName = $"{deploymentInfo.KeyValue}\\{ftpInfo.ClientCompanyId}\\{reportTypeFolder}";
+            var fileName = $"{deploymentInfo.KeyValue}\\{ftpInfo.ClientCompanyId}\\";
 
 #if DEBUG
             //fileName = "C:\\Temp\\LocalBRSOutput\\";
@@ -1250,7 +1249,6 @@ namespace EM.Entities.Repositories
 
                             foreach (var file in batchFiles)
                             {
-
                                 if (e.PdfFileName != null && file.Contains(e.PdfFileName.ToUpper()))
                                     batchEntry.PDFExists = true;
 
