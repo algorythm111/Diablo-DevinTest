@@ -79,7 +79,8 @@ namespace EM.Entities.Repositories
                         {
                             x.TRANSFERQUEUEID,
                             x.QUEUETIMESTAMP,
-                            Name = x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.DISPLAYNAME,
+                            Name = x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.NAME,
+                            DiplayName = x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.DISPLAYNAME,
                             x.TRANSFERTYPECODE,
                             x.MANUALLYQUEUED,
                             x.EMS_TRANSFER_QUEUE_STATE.QUEUESTATECODE,
@@ -100,7 +101,7 @@ namespace EM.Entities.Repositories
                     var job = new TransferJob();
                     job.Id = entity.TRANSFERQUEUEID.ToInt();
                     job.ScheduleTime = entity.QUEUETIMESTAMP;
-                    job.FileType = entity.Name;
+                    job.FileType = entity.DiplayName;
                     job.TransferType = trans.TranslateTransferType(entity.TRANSFERTYPECODE, entity.MANUALLYQUEUED == "Y");
                     job.Status = trans.TranslateTransferStatus(entity.QUEUESTATECODE);
                     job.Retries = entity.RETRYCOUNT.ToInt();
