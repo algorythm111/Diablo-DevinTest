@@ -135,14 +135,14 @@ namespace EM.Tests.LogiServiceTests
 
             SetupCommonMocks();
 
-            _logiAPICallHelper.PostAsync<LogiAddGroupMemberDTO, string>(
+            _logiAPICallHelper.PostAsync<LogiAddGroupMemberDTO, LogiGroupMemberResponseDTO>(
                 Arg.Any<LogiAddGroupMemberDTO>(),
                 LOGI_ADD_GROUPMEMBERS + $"/{AddgroupId}/",
                 Arg.Any<Dictionary<string, IEnumerable<string>>>())
-                .Returns(new LogiAPIResponseDTO<string>
+                .Returns(new LogiAPIResponseDTO<LogiGroupMemberResponseDTO>
                 {
                     IsSuccess = true,
-                    Result = "Success"
+                    Result = new LogiGroupMemberResponseDTO() { Success = true }
                 });
             var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
 
@@ -168,14 +168,14 @@ namespace EM.Tests.LogiServiceTests
 
             SetupCommonMocks();
 
-            _logiAPICallHelper.PostAsync<LogiAddGroupMemberDTO, string>(
+            _logiAPICallHelper.PostAsync<LogiAddGroupMemberDTO, LogiGroupMemberResponseDTO>(
                 Arg.Any<LogiAddGroupMemberDTO>(),
                 LOGI_ADD_GROUPMEMBERS + $"/{AddgroupId}/",
                 Arg.Any<Dictionary<string, IEnumerable<string>>>())
-                .Returns(new LogiAPIResponseDTO<string>
+                .Returns(new LogiAPIResponseDTO<LogiGroupMemberResponseDTO>
                 {
                     IsSuccess = false,
-                    Result = ""
+                    Result = new LogiGroupMemberResponseDTO() { Success = false }
                 });
             var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
 
@@ -434,13 +434,13 @@ namespace EM.Tests.LogiServiceTests
 
             SetupCommonMocks();
 
-            _logiAPICallHelper.PostAsync<LogiModifyGroupOptionsDTO, string>(
+            _logiAPICallHelper.PostAsync<LogiModifyGroupOptionsDTO, LogiGroupMemberResponseDTO>(
                 Arg.Any<LogiModifyGroupOptionsDTO>(),
                 LOGI_REMOVE_MEMBER_FROM_GROUPS + $"/{Id}/",
-                Arg.Any<Dictionary<string, IEnumerable<string>>>()).Returns(new LogiAPIResponseDTO<string>
+                Arg.Any<Dictionary<string, IEnumerable<string>>>()).Returns(new LogiAPIResponseDTO<LogiGroupMemberResponseDTO>
                 {
                     IsSuccess = true,
-                    Result = "Member deleted successfully from all the given groups"
+                    Result = new LogiGroupMemberResponseDTO() { Success = true }
                 });
             var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
 
@@ -464,13 +464,13 @@ namespace EM.Tests.LogiServiceTests
 
             SetupCommonMocks();
 
-            _logiAPICallHelper.PostAsync<LogiModifyGroupOptionsDTO, string>(
+            _logiAPICallHelper.PostAsync<LogiModifyGroupOptionsDTO, LogiGroupMemberResponseDTO>(
                 Arg.Any<LogiModifyGroupOptionsDTO>(),
                 LOGI_REMOVE_MEMBER_FROM_GROUPS + $"/{Id}/",
-                Arg.Any<Dictionary<string, IEnumerable<string>>>()).Returns(new LogiAPIResponseDTO<string>
+                Arg.Any<Dictionary<string, IEnumerable<string>>>()).Returns(new LogiAPIResponseDTO<LogiGroupMemberResponseDTO>
                 {
                     IsSuccess = false,
-                    Result = ""
+                    Result = new LogiGroupMemberResponseDTO() { Success = false }
                 });
             var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
 
@@ -478,7 +478,6 @@ namespace EM.Tests.LogiServiceTests
             var result = await svc.RemoveMemberFromGroups(Id, groupDetails);
 
             // Assert
-            Assert.NotNull(result.Result);
             Assert.True(!result.IsSuccess);
             Assert.NotEqual(expectedResult, result.Result);
         }
@@ -495,7 +494,7 @@ namespace EM.Tests.LogiServiceTests
                 Arg.Any<Dictionary<string, IEnumerable<string>>>()).Returns(new LogiAPIResponseDTO<List<LogiGroupDataDto>>
                 {
                     IsSuccess = true,
-                    Result = new List<LogiGroupDataDto> {  }
+                    Result = new List<LogiGroupDataDto> { }
                 });
             var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
 
@@ -504,7 +503,7 @@ namespace EM.Tests.LogiServiceTests
 
             // Assert
             Assert.NotNull(result.Result);
-            Assert.True(result.IsSuccess);            
+            Assert.True(result.IsSuccess);
         }
     }
 }
