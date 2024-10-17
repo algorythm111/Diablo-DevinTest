@@ -452,6 +452,7 @@
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.PerformanceCycles.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\mergeFieldHelp.modal.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\runOptions.modal.tmpl.html" />
+    <Content Include="Scripts\Angular\modules\util\util.filter.customMulticurrency.js" />
     <Content Include="serilog.production.json" />
     <Content Include="serilog.json" />
     <TypeScriptCompile Include="Areas\Reports\Angular\reports.ctrl.launchCustomReport.ts" />
