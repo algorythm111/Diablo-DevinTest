@@ -8467,7 +8467,10 @@ namespace EM.Entities.Repositories
                                 IncrementalShares = a.INCREMENTALSHARES,
                                 CancelledShares = a.SHARESCANCELLED
                             };
-
+                            if(awardType==AwardType.PIU)
+                            {
+                                segment.Processed = (segment.VestDate < scheduleItem.ASOFDATE);
+                            }
                             schedule.VestingSegments.Add(segment);
                         });
                     }
