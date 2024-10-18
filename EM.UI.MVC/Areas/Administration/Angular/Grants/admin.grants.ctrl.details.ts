@@ -93,7 +93,7 @@
         public loadDefaultGrantAction() {
 
             if (this.grantService.grant.planId) {
-                this.grantService.grant.HasRules =this.grantService.awardOptions.basePlans.filter(plan => plan.id == this.grantService.grant.planId)[0].hasRules;
+                this.grantService.grant.HasRules =this.grantService.awardOptions.basePlans.filter(plan => plan.id == this.grantService.grant.planId)[0]?.hasRules;
                 if (!this.grantService.grant.HasRules && this.grantService.grant.taxationRetirementEligible)
                     this.grantService.grant.taxationRetirementEligible = false;
             }
