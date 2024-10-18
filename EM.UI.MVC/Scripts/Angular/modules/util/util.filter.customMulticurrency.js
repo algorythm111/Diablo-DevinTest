@@ -5,10 +5,10 @@
     
     function customMulticurrencyFn() {
         return function(input, isMultiCurrencyEnabled) {
-            if (!isMultiCurrencyEnabled) {
-                return "$" + input;
+            if (isMultiCurrencyEnabled) {
+                return input;
             }
-            return input;
+            return "$" + input;
         };
     }
 })();
