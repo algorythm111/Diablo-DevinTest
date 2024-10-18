@@ -79,6 +79,7 @@ namespace EM.Entities.Repositories
                         {
                             x.TRANSFERQUEUEID,
                             x.QUEUETIMESTAMP,
+                            DiplayName = x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.DISPLAYNAME,
                             Name = x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.NAME,
                             x.TRANSFERTYPECODE,
                             x.MANUALLYQUEUED,
@@ -100,6 +101,7 @@ namespace EM.Entities.Repositories
                     var job = new TransferJob();
                     job.Id = entity.TRANSFERQUEUEID.ToInt();
                     job.ScheduleTime = entity.QUEUETIMESTAMP;
+                    job.FileTypeDiplayName = entity.DiplayName;
                     job.FileType = entity.Name;
                     job.TransferType = trans.TranslateTransferType(entity.TRANSFERTYPECODE, entity.MANUALLYQUEUED == "Y");
                     job.Status = trans.TranslateTransferStatus(entity.QUEUESTATECODE);
@@ -851,7 +853,7 @@ namespace EM.Entities.Repositories
             var results = new Dictionary<int, string>();
             foreach (var entity in entities)
             {
-                results.Add(entity.CONNECTORCOMPANYFILEID.ToInt(), entity.EMS_CONNECTOR_FILE.NAME);
+                results.Add(entity.CONNECTORCOMPANYFILEID.ToInt(), entity.EMS_CONNECTOR_FILE.DISPLAYNAME);
             }
             return results;
         }
@@ -1137,6 +1139,7 @@ namespace EM.Entities.Repositories
                 ConnectorFileId = Convert.ToInt32(entity.EMS_CONNECTOR_FILE.CONNECTORFILEID),
                 Name = entity.EMS_CONNECTOR_FILE.NAME,
                 Description = entity.EMS_CONNECTOR_FILE.DESCRIPTION,
+                DisplayName = entity.EMS_CONNECTOR_FILE.DISPLAYNAME,
                 TemplateFileName = entity.EMS_CONNECTOR_FILE.TEMPLATEFILENAME,
                 Optional = entity.EMS_CONNECTOR_FILE.OPTIONAL,
                 CacheTableName = string.Empty,
@@ -2285,7 +2288,7 @@ namespace EM.Entities.Repositories
                      (ncf.COMPANYID == companyId || companyId == 0) &&
                      n.CONNECTORTYPEID == (int)connectorType && n.CONNECTORINTERFACETYPEID == (int)connectorInterfaceType &&
                      tq.QUEUETIMESTAMP >= fromDate && tq.QUEUETIMESTAMP <= toDate
-                 orderby c1.COMPANYNAME, nf.NAME, tq.QUEUETIMESTAMP
+                 orderby c1.COMPANYNAME, nf.DISPLAYNAME, tq.QUEUETIMESTAMP
                  select new
                  {
                      n.CONNECTORID,
@@ -2293,7 +2296,7 @@ namespace EM.Entities.Repositories
                      c1.COMPANYNAME,
                      c1.COMPANYID,
                      ncf.CONNECTORCOMPANYFILEID,
-                     nf.NAME,
+                     nf.DISPLAYNAME,
                      nf.TRANSFERTYPECODE,
                      ncf.FILENAME,
                      ncf.TRANSFERPARMS,
@@ -2311,7 +2314,7 @@ namespace EM.Entities.Repositories
                 FilterConfigurationDefinition filter = x.TRANSFERPARMS != null
                     ? ConvertFilterConfigurationToObj(x.TRANSFERPARMS)
                     : new FilterConfigurationDefinition();
-                var fileName = filter?.FileID ?? x.NAME;
+                var fileName = filter?.FileID ?? x.DISPLAYNAME;
                 var fileTemplate = x.FILENAME;
                 var transferType = x.TRANSFERTYPECODE == "G"
                     ? "Import"
@@ -2372,7 +2375,7 @@ namespace EM.Entities.Repositories
                      (ncf.CONNECTORCOMPANYFILEID == fileId || fileId == 0) &&
                      n.CONNECTORTYPEID == (int)connectorType && n.CONNECTORINTERFACETYPEID == (int)connectorInterfaceType &&
                      evl.TIMESTAMP >= fromDate && evl.TIMESTAMP <= toDate
-                 orderby c1.COMPANYNAME, nf.NAME, evl.TRANSFEREVENTLOGID
+                 orderby c1.COMPANYNAME, nf.DISPLAYNAME, evl.TRANSFEREVENTLOGID
                  select new
                  {
                      n.CONNECTORID,
@@ -2380,7 +2383,7 @@ namespace EM.Entities.Repositories
                      c1.COMPANYNAME,
                      c1.COMPANYID,
                      ncf.CONNECTORCOMPANYFILEID,
-                     nf.NAME,
+                     nf.DISPLAYNAME,
                      nf.TRANSFERTYPECODE,
                      ncf.TRANSFERPARMS,
                      evl.TRANSFEREVENTLOGID,
@@ -2397,7 +2400,7 @@ namespace EM.Entities.Repositories
                 FilterConfigurationDefinition filter = x.TRANSFERPARMS != null
                     ? ConvertFilterConfigurationToObj(x.TRANSFERPARMS)
                     : new FilterConfigurationDefinition();
-                var fileName = filter?.FileID ?? x.NAME;
+                var fileName = filter?.FileID ?? x.DISPLAYNAME;
                 var transferType = x.TRANSFERTYPECODE == "G"
                     ? "Import"
                     : x.TRANSFERTYPECODE == "P"

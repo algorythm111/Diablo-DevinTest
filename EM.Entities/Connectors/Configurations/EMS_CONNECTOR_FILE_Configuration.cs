@@ -15,6 +15,9 @@ namespace EM.Entities.Connectors.Configurations
             Property(e => e.DESCRIPTION)
                 .IsUnicode(false);
 
+            Property(e => e.DISPLAYNAME)
+                .IsUnicode(false);
+
             Property(e => e.TRANSFERTYPECODE)
                 .IsFixedLength()
                 .IsUnicode(false);

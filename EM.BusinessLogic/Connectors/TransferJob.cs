@@ -11,6 +11,7 @@ namespace EM.BusinessLogic.Connectors
     {
         public DateTime? ScheduleTime { get; set; }
         public string FileType { get; set; }
+        public string FileTypeDiplayName { get; set; }
         public TransferType TransferType { get; set; } 
         public TransferStatus Status { get; set; }
         public int Retries { get; set; }
