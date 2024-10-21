@@ -27,7 +27,7 @@
 
         private loginId: string;
         private readonly maxFileCount = 10;
-        private readonly maxFileSize = 20971520; // = 20 * 1024 * 1024;
+        private readonly maxFileSize = 2097152; // = 2 * 1024 * 1024;
         private readonly acceptContentType = [
             'application/vnd.openxmlformats-officedocument.wordprocessingml.document', // .docx
             'application/vnd.openxmlformats-officedocument.wordprocessingml.template', // .dotx
