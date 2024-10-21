@@ -186,17 +186,40 @@ namespace EM.Entities.Repositories
                 var p9 = new OracleParameter("in_isdelta", isDelta ? "Y" : "N");
                 var p10 = new OracleParameter("in_includeFilters", includeFilters ? "Y" : "N");
                 var p11 = new OracleParameter("out_runid", OracleDbType.Int32);
+                var p12 = new OracleParameter("out_filecount", OracleDbType.Int32);
+
                 p11.Direction = ParameterDirection.Output;
-                var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11 };
+                p12.Direction = ParameterDirection.Output;
+
+                var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12 };
 
                 context.Database.ExecuteSqlCommand(
-                    "BEGIN pkg_ems_connector_interface.sp_export_now(in_connectorid => :in_connectorid,in_companyid => :in_companyid,in_destinationcode => :in_destinationcode,in_userid => :in_userid,in_asofdate => :in_asofdate,in_begindate => :in_begindate,in_enddate => :in_enddate, in_exportsentitems => :in_exportsentitems, in_isdelta => :in_isdelta, in_includeFilters => :in_includeFilters, out_runid => :out_runid); END;",
-                    parameters);
-                if (p11.Value != null)
+                    "BEGIN pkg_ems_connector_interface.sp_export_now(" +
+                    "in_connectorid => :in_connectorid, " +
+                    "in_companyid => :in_companyid, " +
+                    "in_destinationcode => :in_destinationcode, " +
+                    "in_userid => :in_userid, " +
+                    "in_asofdate => :in_asofdate, " +
+                    "in_begindate => :in_begindate, " +
+                    "in_enddate => :in_enddate, " +
+                    "in_exportsentitems => :in_exportsentitems, " +
+                    "in_isdelta => :in_isdelta, " +
+                    "in_includeFilters => :in_includeFilters, " +
+                    "out_runid => :out_runid, "+
+                    "out_filecount => :out_filecount "+
+                    "); END;", parameters);
+
+                if (p12.Value != null && p12.Value.ToInt() == 0)
+                {
+                    Log.Error("No files are selected for export");
+                    result.AddError("No files are selected for export");
+                } 
+                else if (p11.Value != null)
                 {
                     result.CreatedIds.Add(p11.Value.ToInt());
                     if (result.CreatedIds.First() == 0) result.AddError("Import/Export Operations Currently Pending");
                 }
+
                 result.RecordsChanged++;
             }
             catch (Exception ex)
@@ -204,7 +227,6 @@ namespace EM.Entities.Repositories
                 Log.Error(ex, "Unable to process export");
                 result.AddError("Error submitting export job");
             }
-
 
             return result;
         }
@@ -1156,7 +1178,7 @@ namespace EM.Entities.Repositories
                 predicate = predicate.And(x => x.COMPANYID == companyId);
                 predicate = predicate.And(x => x.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID == connectorId);
 
-                if(includeConfigurablesOnly)
+                if (includeConfigurablesOnly)
                 {
                     predicate = predicate.And(x => x.EMS_CONNECTOR_FILE.ISTRANSFERMODECONFIGURABLE == "Y");
                 }
@@ -1258,7 +1280,7 @@ namespace EM.Entities.Repositories
             try
             {
                 var entities = context.EMS_CONNECTOR_COMPANY_FILES.Where(x =>
-                    x.COMPANYID == companyId 
+                    x.COMPANYID == companyId
                     && x.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID == connectorId
                     && x.EMS_CONNECTOR_FILE.ISTRANSFERMODECONFIGURABLE == "Y");
 
