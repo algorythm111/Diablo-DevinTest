@@ -57,7 +57,6 @@ namespace EM.UI.MVC
                 .Include("~/Content/node_modules/angular-aria/angular-aria.js")    
                 .Include("~/Content/node_modules/ui-grid-draggable-rows/js/draggable-rows.js")      
                 .Include("~/Content/node_modules/angular-auto-validate/dist/jcs-auto-validate.js")
-                .Include("~/Content/node_modules/angular-local-storage/dist/angular-local-storage.js")
                 .Include("~/Content/node_modules/angular-ui-sortable/src/sortable.js")
                 .Include("~/Content/node_modules/angular-confirm/angular-confirm.js")
                 .Include("~/Content/node_modules/angular-material/angular-material.js")
