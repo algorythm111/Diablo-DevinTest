@@ -964,6 +964,7 @@
     <None Include="Content\Styles\material-icons\index.scss" />
     <None Include="Content\Styles\remixicon\index.less" />
     <Content Include="datadog.json" />
+    <None Include="Content\Styles\_fileupload.scss" />
     <None Include="Scripts\jquery-3.6.0.intellisense.js" />
     <Content Include="Content\legacy.css">
       <DependentUpon>legacy.scss</DependentUpon>
