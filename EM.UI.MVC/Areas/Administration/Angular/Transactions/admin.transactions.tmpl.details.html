@@ -687,7 +687,7 @@
                                             <td>Fees and Commissions</td>
                                             <td class="text-right">
                                                 {{ctrl.transactionSvc.exercise.transaction.feesAndCommissions |
-                                                customCurrency |
+                                                customCurrency | customMulticurrency:ctrl.isMultiCurrencyEnabled | 
                                                 suffix:ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</td>
                                             <td class="text-right"></td>
                                         </tr>
@@ -719,7 +719,7 @@
                                         <tr>
                                             <td>Residual</td>
                                             <td class="text-right">{{ctrl.transactionSvc.exercise.transaction.residual
-                                                | customCurrency |
+                                                | customCurrency | customMulticurrency:ctrl.isMultiCurrencyEnabled | 
                                                 suffix:ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</td>
                                             <td class="text-right"></td>
                                         </tr>
