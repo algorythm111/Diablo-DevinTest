@@ -455,8 +455,6 @@
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\mergeFieldHelp.modal.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\runOptions.modal.tmpl.html" />
     <Content Include="Scripts\Angular\modules\util\util.filter.customMulticurrency.js" />
-    <Content Include="serilog.production.json" />
-    <Content Include="serilog.json" />
     <TypeScriptCompile Include="Areas\Reports\Angular\reports.ctrl.launchCustomReport.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\reports.types.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\LogiReportBuilder\reports.logi.builder.ctrl.ts" />
@@ -966,6 +964,7 @@
     <None Include="Content\Styles\material-icons\index.scss" />
     <None Include="Content\Styles\remixicon\index.less" />
     <Content Include="datadog.json" />
+    <None Include="Content\Styles\_fileupload.scss" />
     <None Include="Scripts\jquery-3.6.0.intellisense.js" />
     <Content Include="Content\legacy.css">
       <DependentUpon>legacy.scss</DependentUpon>
@@ -1108,9 +1107,7 @@
     <Content Include="Views\DocumentResult\DocumentDecline.cshtml" />
     <Content Include="Views\DocumentResult\DocumentLater.cshtml" />
     <Content Include="Views\DocumentResult\DocumentError.cshtml" />
-    <Content Include="serilog.app.json" />
-    <Content Include="serilog.json" />
-    <Content Include="serilog.production.json" />
+	<Content Include="serilog*.json" />
     <TypeScriptCompile Include="Areas\AdminHeader\Angular\adminHeader.ctrl.adminHeaderCtrl.ts" />
     <TypeScriptCompile Include="Areas\AdminHeader\Angular\adminHeader.module.ts" />
     <Content Include="Areas\AdminHeader\Angular\adminHeader.tmpl.main.html" />
