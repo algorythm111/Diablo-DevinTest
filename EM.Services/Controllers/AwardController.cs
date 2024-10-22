@@ -27,6 +27,9 @@ using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Interfaces;
 using EM.DTO.GrantAttribute;
 using EM.Services.Security;
+using EM.BusinessLogic.FieldLevelRestriction.Processors;
+using EM.DTO.Equityholders;
+using EM.Utilities.Extensions;
 
 namespace EM.Services.Controllers
 {
@@ -44,6 +47,7 @@ namespace EM.Services.Controllers
         private readonly IPlanRepository _planRepository;
         private readonly IUserRepository _userRepository;
         private readonly IGrantAttributeMappingRepository _grantAttributeMappingRepository;
+        private readonly MaskingHelper _maskingHelper;
 
         /// <summary>
         /// Default ctor for dependency injection
@@ -56,7 +60,7 @@ namespace EM.Services.Controllers
         /// <param name="userRepository"></param>
         /// <param name="grantAttributeMappingRepository"></param>
         public AwardController(IAwardRepository awardRepository, IAwardValidationRepository validationRepo, ITransactionRepository transactionRepository,
-            ITaxRepository taxRepository, IPlanRepository planRepository, IUserRepository userRepository, IGrantAttributeMappingRepository grantAttributeMappingRepository)
+            ITaxRepository taxRepository, IPlanRepository planRepository, IUserRepository userRepository, IGrantAttributeMappingRepository grantAttributeMappingRepository, MaskingHelper maskingHelper)
         {
             _awardRepository = awardRepository;
             _validationRepository = validationRepo;
@@ -65,6 +69,7 @@ namespace EM.Services.Controllers
             _planRepository = planRepository;
             _userRepository = userRepository;
             _grantAttributeMappingRepository = grantAttributeMappingRepository;
+            _maskingHelper = maskingHelper;
         }
 
         /// <summary>
@@ -1327,6 +1332,12 @@ namespace EM.Services.Controllers
                     break;
             }
             dto.GrantAttributes = grantAttibutesDto;
+
+            // Performing Masking
+            _maskingHelper.Mask<EquityHolderDTO>(dto.EquityHolder, SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+            _maskingHelper.Mask<EquityHolderInfoDTO>(dto.EquityHolder.EquityHolderInfo, SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+            _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(dto.EquityHolder.EquityHolderCompanyInfo, SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+
             response = Request.CreateResponse(dto);
             return response;
         }

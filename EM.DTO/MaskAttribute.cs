@@ -17,6 +17,7 @@ namespace EM.DTO
         MiddleName,
         ParticipantId,
         OwnerName,
+        DisplayName,
         NickName,
         TaxID,
         ReferenceField,
