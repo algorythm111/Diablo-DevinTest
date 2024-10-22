@@ -1172,7 +1172,7 @@
     <Content Include="Content\assets\certent\add-file.png" />
     <Content Include="Content\assets\certent\circle-loop.png" />
     <Content Include="Scripts\Angular\modules\uicomponents\listpage.export.template.html" />
-    <Content Include="Scripts\Angular\modules\uicomponents\listpage.export.controller.js" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\listpage.export.controller.ts" />
     <Content Include="Scripts\Angular\modules\util\util.filter.telephone.js" />
     <TypeScriptCompile Include="Areas\Administration\Angular\ESPPEnrollments\admin.esppEnrollments.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\ESPPDispositions\admin.esppDispositions.module.ts" />
