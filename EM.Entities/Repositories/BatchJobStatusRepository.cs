@@ -8,6 +8,8 @@ using EM.DTO.BatchStatus;
 using Oracle.ManagedDataAccess.Client;
 using System.Text;
 using EM.BusinessLogic.Enums;
+using EM.BusinessLogic.Merge;
+using EM.BusinessLogic.Companies.Enums;
 namespace EM.Entities.Repositories
 {
     public class BatchJobStatusRepository : SessionInfoRepository, IBatchJobStatusRepository
@@ -134,20 +136,23 @@ namespace EM.Entities.Repositories
                     reportData.GrantNo = data.GrantNo;
                     reportData.GrantType = data.GrantType;
                     reportData.PlanName = data.PlanName;
-                    reportData.REDate = data.REDate;
+
+                    // Format dates to show only date part
+                    reportData.REDate = data.REDate?.ToString(DateFormatEnum.Mmddyyyy.ToString());
                     reportData.RuleID = data.RuleID;
                     reportData.RuleLastModDateTime = data.RuleLastModDateTime;
-                    reportData.TaxationREDate = data.TaxationREDate;
+                    reportData.TaxationREDate = data.TaxationREDate?.ToString(DateFormatEnum.Mmddyyyy.ToString());
                     reportData.TaxationRuleID = data.TaxationRuleID;
                     reportData.TaxationLastModDateTime = data.TaxationLastModDateTime;
-                    reportData.GrantDate = data.GrantDate;
+                    reportData.GrantDate = data.GrantDate?.ToString(DateFormatEnum.Mmddyyyy.ToString());
                     reportData.GrantHolding = data.GrantHolding;
-                    reportData.BirthDate = data.BirthDate;
+                    reportData.BirthDate = data.BirthDate?.ToString(DateFormatEnum.Mmddyyyy.ToString());
                     reportData.Age = data.Age;
-                    reportData.HireDate = data.HireDate;
+                    reportData.HireDate = data.HireDate?.ToString(DateFormatEnum.Mmddyyyy.ToString());
                     reportData.Experience = data.Experience;
-                    reportData.ParticipantREDate = data.ParticipantREDate;
-                    reportData.ParticipantTaxationREDate = data.ParticipantTaxationREDate;
+                    reportData.ParticipantREDate = data.ParticipantREDate?.ToString(DateFormatEnum.Mmddyyyy.ToString());
+                    reportData.ParticipantTaxationREDate = data.ParticipantTaxationREDate?.ToString(DateFormatEnum.Mmddyyyy.ToString());
+
                     reportData.ParticipantAttribute1 = data.ParticipantAttribute1;
                     reportData.ParticipantAttribute2 = data.ParticipantAttribute2;
                     reportData.ParticipantAttribute3 = data.ParticipantAttribute3;
@@ -159,8 +164,10 @@ namespace EM.Entities.Repositories
                     reportData.ParticipantAttribute9 = data.ParticipantAttribute9;
                     reportData.ParticipantAttribute10 = data.ParticipantAttribute10;
                     reportData.MoreParticipantAttributes = data.MoreParticipantAttributes;
+
                     reportDataList.Add(reportData);
                 }
+
             }
             catch (Exception ex)
                 {
