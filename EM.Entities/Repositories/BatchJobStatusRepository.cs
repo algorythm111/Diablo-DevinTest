@@ -134,20 +134,23 @@ namespace EM.Entities.Repositories
                     reportData.GrantNo = data.GrantNo;
                     reportData.GrantType = data.GrantType;
                     reportData.PlanName = data.PlanName;
-                    reportData.REDate = data.REDate;
+
+                    // Format dates to show only date part
+                    reportData.REDate = data.REDate?.ToString("MM/dd/yyyy");
                     reportData.RuleID = data.RuleID;
                     reportData.RuleLastModDateTime = data.RuleLastModDateTime;
-                    reportData.TaxationREDate = data.TaxationREDate;
+                    reportData.TaxationREDate = data.TaxationREDate?.ToString("MM/dd/yyyy");
                     reportData.TaxationRuleID = data.TaxationRuleID;
                     reportData.TaxationLastModDateTime = data.TaxationLastModDateTime;
-                    reportData.GrantDate = data.GrantDate;
+                    reportData.GrantDate = data.GrantDate?.ToString("MM/dd/yyyy");
                     reportData.GrantHolding = data.GrantHolding;
-                    reportData.BirthDate = data.BirthDate;
+                    reportData.BirthDate = data.BirthDate?.ToString("MM/dd/yyyy");
                     reportData.Age = data.Age;
-                    reportData.HireDate = data.HireDate;
+                    reportData.HireDate = data.HireDate?.ToString("MM/dd/yyyy");
                     reportData.Experience = data.Experience;
-                    reportData.ParticipantREDate = data.ParticipantREDate;
-                    reportData.ParticipantTaxationREDate = data.ParticipantTaxationREDate;
+                    reportData.ParticipantREDate = data.ParticipantREDate?.ToString("MM/dd/yyyy");
+                    reportData.ParticipantTaxationREDate = data.ParticipantTaxationREDate?.ToString("MM/dd/yyyy");
+
                     reportData.ParticipantAttribute1 = data.ParticipantAttribute1;
                     reportData.ParticipantAttribute2 = data.ParticipantAttribute2;
                     reportData.ParticipantAttribute3 = data.ParticipantAttribute3;
@@ -159,8 +162,10 @@ namespace EM.Entities.Repositories
                     reportData.ParticipantAttribute9 = data.ParticipantAttribute9;
                     reportData.ParticipantAttribute10 = data.ParticipantAttribute10;
                     reportData.MoreParticipantAttributes = data.MoreParticipantAttributes;
+
                     reportDataList.Add(reportData);
                 }
+
             }
             catch (Exception ex)
                 {
