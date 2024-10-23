@@ -25,6 +25,7 @@ using Newtonsoft.Json;
 using Datadog.Trace.Annotations;
 using EM.Services.Attributes;
 using EM.BusinessLogic.Enums;
+using EM.Services.Security;
 
 namespace EM.Services.Controllers
 {
@@ -692,6 +693,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("transactions/details/{id:int}")]
         [ResponseType(typeof(SeedCapitalIssuanceDto))]
+        [FieldLevelRestrictionFilter(typeof(ISeedCapitalTransactionRepository), EquityHolderFilterLevel.Seedcapital)]
         [Trace]
         public async Task<IHttpActionResult> GetIssuance([FromUri] int id, CancellationToken token)
         {

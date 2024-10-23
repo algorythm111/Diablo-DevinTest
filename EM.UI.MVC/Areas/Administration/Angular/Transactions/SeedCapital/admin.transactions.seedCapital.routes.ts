@@ -19,7 +19,12 @@
                 resolve: {
                     issuancePromise: ['$stateParams', 'seedCapitalGateway', ($stateParams: ng.ui.IStateParamsService, seedCapitalGateway: any) => {
                         var issuanceId = Number($stateParams.id);
-                        return seedCapitalGateway.getIssuanceDetailsPromise(issuanceId);
+                        return seedCapitalGateway.getIssuanceDetailsPromise(issuanceId)
+                        .catch((error) => {
+                            if (error.status == "401") { 
+                                window.location.href = '/em/Administration/Transactions/Index#/Transactions/SeedCapital';
+                            }
+                        });
                     }],
                     optionsPromise: ['seedCapitalGateway', (seedCapitalGateway: any) => {
                         return seedCapitalGateway.getIssuanceOptionsPromise();
