@@ -224,6 +224,12 @@ namespace EM.Services.Controllers
             }
 
             dto.GrantAttributes = grantAttibutesDto;
+
+            // Performing Masking
+            _maskingHelper.Mask<EquityHolderDTO>(dto.EquityHolder, SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+            _maskingHelper.Mask<EquityHolderInfoDTO>(dto.EquityHolder.EquityHolderInfo, SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+            _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(dto.EquityHolder.EquityHolderCompanyInfo, SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+
             response = Request.CreateResponse(dto);
             return response;
         }
@@ -989,6 +995,12 @@ namespace EM.Services.Controllers
                     break;
             }
             dto.GrantAttributes = grantAttibutesDto;
+
+            // Performing Masking
+            _maskingHelper.Mask<EquityHolderDTO>(dto.EquityHolder, SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+            _maskingHelper.Mask<EquityHolderInfoDTO>(dto.EquityHolder.EquityHolderInfo, SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+            _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(dto.EquityHolder.EquityHolderCompanyInfo, SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+
             response = Request.CreateResponse(dto);
             return response;
         }
@@ -2278,6 +2290,12 @@ namespace EM.Services.Controllers
                     break;
             }
             dto.GrantAttributes = grantAttibutesDto;
+
+            // Performing Masking
+            _maskingHelper.Mask<EquityHolderDTO>(dto.EquityHolder, SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+            _maskingHelper.Mask<EquityHolderInfoDTO>(dto.EquityHolder.EquityHolderInfo, SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+            _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(dto.EquityHolder.EquityHolderCompanyInfo, SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+
             response = Request.CreateResponse(dto);
             return response;
         }
