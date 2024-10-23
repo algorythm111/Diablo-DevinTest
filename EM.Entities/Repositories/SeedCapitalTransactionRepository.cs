@@ -29,7 +29,6 @@ using EM.Entities.Taxes;
 using EM.Utilities.Extensions;
 using LinqKit;
 using Datadog.Trace.Annotations;
-using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
