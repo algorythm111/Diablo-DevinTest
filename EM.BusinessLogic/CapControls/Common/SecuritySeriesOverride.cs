@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using EM.BusinessLogic.CapControls.Enum;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.CapControls
 {
@@ -19,7 +19,7 @@ namespace EM.BusinessLogic.CapControls
 		public int SecurityTypeID { get { return (int)SecurityType; } }
 		public int SecuritySeriesID { get; set; }
 
-		[Transaction]
+		[Trace]
 		public void Save(int clientID)
 		{
 			if (OverrideID != null)

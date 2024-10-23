@@ -4,7 +4,7 @@ using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Plans.Validation;
 using EM.BusinessLogic.Taxes.Enums;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Plans
 {
@@ -22,7 +22,7 @@ namespace EM.BusinessLogic.Plans
             AllowedShareElectionMethods = new List<ShareElectionMethod>();
         }
 
-        [Transaction]
+        [Trace]
         public ValidationResult Validate()
         {
             var validator = new ExercisePaymentShareElectionConfigurationValidator();

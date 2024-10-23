@@ -1,7 +1,7 @@
 ﻿using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Users;
 using EM.Entities;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Oracle.ManagedDataAccess.Client;
 using Serilog;
 using System.Collections.Generic;
@@ -31,7 +31,7 @@ namespace EM.Services.Providers
         /// This function will privately set the audit history session variables
         /// </summary>
         /// <param name="sessionValues"></param>
-        [Transaction]
+        [Trace]
         public void SetSession(SessionValues sessionValues)
         {
             _sessionInfoRepository.SetSession(sessionValues);

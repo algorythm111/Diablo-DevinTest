@@ -8,7 +8,7 @@ using EM.Entities.Results;
 using EM.Services.Helpers;
 using EM.Services.Models;
 using EM.Services.Providers.CurrencyRates;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Newtonsoft.Json;
 using Serilog;
 using System;
@@ -65,7 +65,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("FxRate")]
         [ResponseType(typeof(FxRateViewResultDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> GetExchangeRateAsync(int pageSize, int page, string filters, string sort)
         {
             var deserializedFilters = !string.IsNullOrWhiteSpace(filters) ?
@@ -108,7 +108,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("FxRate")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> DeleteExchangeRateAsync([FromUri] decimal[] rateIds)
         {
 
@@ -141,7 +141,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("FxRate")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> CreateExchangeRateAsync(FxRateToCreateDTO fxRateToCreateDto)
         {
             ISaveResult result;
@@ -174,7 +174,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("FxRate")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> UpdateExchangeRateAsync(FxRateToUpdateDTO fxRateToUpdateDto)
         {
             ISaveResult result;
@@ -205,7 +205,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("getCurrencyRateByDateRange")]
         [ResponseType(typeof(CurrencyRatesDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> GetCurrencyRateByDateRange(DateTime dateFrom, DateTime dateTo)
         {
             var baseCurrencyCode = _currencyRatesProvider.BaseCurrencyCode;
@@ -237,7 +237,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("rate")]
         [ResponseType(typeof(PrimitiveDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> GetRate(string from, string to, DateTime date, CancellationToken cancellationToken)
         {
             var result = await _fxRateRepository.GetLastKnownRate(from, to, date, SessionVars.CompanyID, cancellationToken);

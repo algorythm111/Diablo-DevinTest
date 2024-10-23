@@ -7,7 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Repositories
 {
@@ -17,7 +17,7 @@ namespace EM.Entities.Repositories
 
         public ESPPPayrollElectionRepository(IOracleContext databaseContext) : base(databaseContext) { }
         
-        [Transaction]
+        [Trace]
         public List<ESPPPayrollElectionShallow> GetESPPPayrollElections(int companyId, int equityHolderId)
         {
             var begin = DateTime.Now;
@@ -65,7 +65,7 @@ namespace EM.Entities.Repositories
         }
 
 
-        [Transaction]
+        [Trace]
         public List<ESPPPayrollElectionShallow> GetESPPPayrollElectionHistory(int companyId, int equityHolderId, bool includeDeleted)
         {
             var begin = DateTime.Now;

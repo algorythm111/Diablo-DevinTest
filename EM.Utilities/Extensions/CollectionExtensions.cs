@@ -1,11 +1,11 @@
 ﻿using System.Collections.Generic;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Utilities.Extensions
 {
     public static class CollectionExtensions
     {
-        [Transaction]
+        [Trace]
         public static void AddRange<T>(this ICollection<T> collection, IEnumerable<T> enumerable)
         {
             foreach (var cur in enumerable)

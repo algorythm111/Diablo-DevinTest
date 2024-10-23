@@ -7,7 +7,7 @@ using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.DTO.Common;
 using EM.Utilities;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -31,13 +31,13 @@ namespace EM.Services.Services
             _equityHolderValidationRepository = equityHolderValidationRepository;
         }
 
-        [Transaction]
+        [Trace]
         public async Task<(int filterCount, IList<CompanyContact> pageData)> GetCompanyContacts(int companyID, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sort, CancellationToken cancellationToken = default)
         {
             return await _companyContactRepository.GetCompanyContacts(companyID, pageSize, page, filters, sort, cancellationToken);
         }
 
-        [Transaction]
+        [Trace]
         public async Task<CompanyContact> GetCompanyContact(int companyId, int id, CancellationToken cancellationToken = default)
         {
             var filters = new Dictionary<string, List<string>>
@@ -51,26 +51,26 @@ namespace EM.Services.Services
             return contact;
         }
 
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> DeleteContact(int companyId, int companyContactId, CancellationToken cancellationToken = default)
         {
             return await _companyContactRepository.DeleteContact(companyId, companyContactId, cancellationToken);
         }
 
-        [Transaction]
+        [Trace]
         public async Task<List<EquityHolderSlice>> GetEquityHolders(int companyId, string searchTerm, int count, CancellationToken cancellationToken = default)
         {
             return await _companyContactRepository.GetEquityHolders(companyId, searchTerm, count, cancellationToken);
         }
 
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> CreateCompanyContact(CompanyContact companyContact, int companyId, int userId, CancellationToken cancellationToken = default)
         {
             companyContact.Id = default;
             return await PersistCompanyContact(companyContact, companyId, userId, cancellationToken);
         }
 
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> UpdateCompanyContact(CompanyContact companyContact, int companyId, int userId, CancellationToken cancellationToken = default)
         {
             return await PersistCompanyContact(companyContact, companyId, userId, cancellationToken);

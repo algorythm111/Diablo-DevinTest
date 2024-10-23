@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Web;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.UI.MVC.Helpers
 {
@@ -9,7 +9,7 @@ namespace EM.UI.MVC.Helpers
     /// </summary>
     public class HelpSystemHandler : IHttpHandler
     {
-        [Transaction]
+        [Trace]
         public void ProcessRequest(HttpContext context)
         {
             var request = context.Request;

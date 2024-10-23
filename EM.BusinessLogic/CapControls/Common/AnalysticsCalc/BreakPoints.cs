@@ -10,7 +10,7 @@ using EM.BusinessLogic.CapControls.ClientData;
 using EM.BusinessLogic.CapControls.DataProcedures;
 using EM.BusinessLogic.CapControls.Enum;
 using EM.BusinessLogic.Interfaces.Persistence;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using EM.Utilities.Extensions;
 
 namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
@@ -316,7 +316,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
         }
 
         //public void FindBreakPoints(AllClientData clientData = null, int capTableVersionId = CapTableVersion.DefaultVersion)
-        [Transaction]
+        [Trace]
         public void FindBreakPoints(AllClientData clientData = null, int capTableVersionId = 0)
         {
             AllBreakPoints = new List<SeriesBreakPoint>();
@@ -357,7 +357,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
             }
         }
 
-        [Transaction]
+        [Trace]
         public void RemoveDuplicateBP()
         {
             decimal? prev = null;
@@ -409,7 +409,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
             }
         }
 
-        [Transaction]
+        [Trace]
         public void FixZeroBP()
         {
             if (!AggBreakPoints.ContainsKey(0))
@@ -419,7 +419,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
             }
         }
 
-        [Transaction]
+        [Trace]
         public void FindPrefBP()
         {
 
@@ -733,7 +733,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
             }
         }
 
-        [Transaction]
+        [Trace]
         public void FindNonConBP()
         {
             CapTableAnalyticsCalcEngine wiCalc = new CapTableAnalyticsCalcEngine(ClientID, ScenarioID, CapControlsRepository);
@@ -763,7 +763,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
         //    }
         //}
 
-        [Transaction]
+        [Trace]
         public MinMaxEV FindMaxEVRange()
         {
             // Non-Convertible debt range
@@ -1089,7 +1089,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
             return 1 - ((((((a5 * t + a4) * t) + a3) * t + a2) * t) + a1) * t * Math.Exp(-1 * x * x);
         }
 
-        [Transaction]
+        [Trace]
         public double NORMSDIST(double z)
         {
             double sign = 1;
@@ -1174,7 +1174,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
 
         }
 
-        [Transaction]
+        [Trace]
         public void BuildShareAgg(CapTableAnalyticsCalcEngine wiCalc)
         {
             string commonID = wiCalc.OutcomesObj.CommonSeriesID;

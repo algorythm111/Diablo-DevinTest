@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using EM.BusinessLogic.Awards.Validation;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Awards
 {
@@ -25,7 +25,7 @@ namespace EM.BusinessLogic.Awards
 
         public bool IsValid { get; set; }
 
-        [Transaction]
+        [Trace]
         public ValidationResult Validate()
         {
             var validator = new CancellationValidator();

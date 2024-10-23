@@ -49,11 +49,11 @@ namespace EM.LogiServices.Group.Services
             var headers = await GenerateHeader();
             if (headers != null)
             {
-                response = await _logiAPICallHelper.PostAsync<LogiAddGroupMemberDTO, string>(groupData, LOGI_ADD_GROUPMEMBERS + $"/{groupId}/", headers);
-                if (response.IsSuccess)
-                {
+                var result = await _logiAPICallHelper.PostAsync<LogiAddGroupMemberDTO, LogiGroupMemberResponseDTO>(groupData, LOGI_ADD_GROUPMEMBERS + $"/{groupId}/", headers);
+                response.StatusCode = result.StatusCode;
+                response.IsSuccess = result.IsSuccess;
+                if (result.IsSuccess)
                     response.Result = LOGI_GROUP_ADD_GROUP_MEMBERS_SUCCESS;
-                }
             }
             return response;
 
@@ -114,11 +114,11 @@ namespace EM.LogiServices.Group.Services
             var headers = await GenerateHeader();
             if (headers != null)
             {
-                response = await _logiAPICallHelper.PostAsync<LogiModifyGroupOptionsDTO, string>(groupDetails, LOGI_REMOVE_MEMBER_FROM_GROUPS + $"/{id}/", headers);
-                if (response.IsSuccess)
-                {
+                var result = await _logiAPICallHelper.PostAsync<LogiModifyGroupOptionsDTO, LogiGroupMemberResponseDTO>(groupDetails, LOGI_REMOVE_MEMBER_FROM_GROUPS + $"/{id}/", headers);
+                response.IsSuccess = result.IsSuccess;
+                response.StatusCode = result.StatusCode;
+                if (result.IsSuccess)
                     response.Result = LOGI_REMOVE_MEMBER_FROM_ALL_GROUP_SUCCESS;
-                }
             }
 
             return response;

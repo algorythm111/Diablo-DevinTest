@@ -1,5 +1,5 @@
 ﻿using EM.BusinessLogic.Interfaces.Persistence;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System.Web.Helpers;
 
 namespace EM.Services.Helpers
@@ -25,7 +25,7 @@ namespace EM.Services.Helpers
         /// </summary>
         /// <param name="suid">SUID that should exist in the session table</param>
         /// <returns>Timeout in seconds</returns>
-        [Transaction]
+        [Trace]
         public decimal GetBearerTokenTimeout(string suid)
         {
             decimal expectedTimeout = _userRepository.GetWebsiteSessionTimeout(suid);
@@ -38,7 +38,7 @@ namespace EM.Services.Helpers
         /// Generates an Antiforgery Token 
         /// </summary>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static string GetAntiForgeryToken()
         {
             AntiForgery.GetTokens(null, out var cookieToken, out var formToken);

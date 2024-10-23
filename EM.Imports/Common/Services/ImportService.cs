@@ -1,7 +1,7 @@
 ﻿using EM.Entities.Importer;
 using EM.Imports.Common.DataAccess.Interfaces;
 using EM.Imports.Common.Services.Interfaces;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Linq;
 
@@ -16,7 +16,7 @@ namespace EM.Imports.Common.Services
             _importDal = importDal;
         }
 
-        [Transaction]
+        [Trace]
         public void UpdateRunLog(decimal runLogId, decimal completedCount, bool updateEndTimeIfCompleted = false)
         {
             var entity = GetRunLog(runLogId);

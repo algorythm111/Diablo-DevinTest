@@ -3,7 +3,7 @@ using System.Security.Claims;
 using System.Threading.Tasks;
 using EM.Identity.Claims;
 using Microsoft.AspNet.Identity;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Identity
 {
@@ -20,13 +20,13 @@ namespace EM.Identity
             SecurityStamp = new Guid().ToString();
         }
 
-        [Transaction]
+        [Trace]
         public void SetId(string userID)
         {
             Id = userID;
         }
 
-        [Transaction]
+        [Trace]
         public async Task<ClaimsIdentity> GenerateUserIdentityAsync(UserManager<EMUser> manager, string authenticationType)
         {
             var userIdentity = await manager.CreateIdentityAsync(this, authenticationType);

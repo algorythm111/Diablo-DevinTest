@@ -1,6 +1,6 @@
 ﻿using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Users;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Oracle.ManagedDataAccess.Client;
 using Serilog;
 using System.Collections.Generic;
@@ -20,7 +20,7 @@ namespace EM.Entities.Repositories
         {
         }
 
-        [Transaction]
+        [Trace]
         public void SetSession(SessionValues sessionValues)
         {
             context.SetSession(sessionValues.SessionID, sessionValues.CompanyID, sessionValues.UserID, sessionValues.RoleID, sessionValues.IPAddress);

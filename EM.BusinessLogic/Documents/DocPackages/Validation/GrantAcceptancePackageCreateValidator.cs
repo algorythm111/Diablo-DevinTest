@@ -7,7 +7,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using FluentValidation;
 using System.Collections.Generic;
 using System.Linq;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Documents.DocPackages.Validation
 {

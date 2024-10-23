@@ -1,7 +1,7 @@
 ﻿using EM.BusinessLogic.Interfaces.Validation;
 using System;
 using System.Linq;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Repositories.Validation
 {
@@ -11,7 +11,7 @@ namespace EM.Entities.Repositories.Validation
         {
         }
 
-        [Transaction]
+        [Trace]
         public bool IsUniqueEVF(int companyId, string awardType, DateTime grantDate, DateTime asOfDate, string awardNumber, decimal evf, int planId, int grantPackageCodeId)
         {
             var count = 0;
@@ -25,7 +25,7 @@ namespace EM.Entities.Repositories.Validation
             return count == 0;
         }
 
-        [Transaction]
+        [Trace]
         public bool IsUniqueAnalyticsPerformanceFactor(int companyId, string awardType, DateTime grantDate, string awardNumber, decimal apf, int planId)
         {
             var count = 0;

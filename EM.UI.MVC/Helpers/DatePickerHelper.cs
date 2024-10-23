@@ -1,4 +1,4 @@
-﻿using NewRelic.Api.Agent;
+﻿using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
@@ -8,7 +8,7 @@ namespace EM.UI.MVC.Helpers
 {
     public static class DatePickerHelper
     {
-        [Transaction]
+        [Trace]
         public static MvcHtmlString DatePicker(this HtmlHelper helper,string name)
         {
             TagBuilder tag = new TagBuilder("input");
@@ -21,7 +21,7 @@ namespace EM.UI.MVC.Helpers
             return html;
         }
 
-        [Transaction]
+        [Trace]
         public static MvcHtmlString DatePicker(this HtmlHelper helper,string name, DateTime value)
         {
             TagBuilder tag = new TagBuilder("input");
@@ -34,7 +34,7 @@ namespace EM.UI.MVC.Helpers
             return html;
         }
 
-        [Transaction]
+        [Trace]
         public static MvcHtmlString DatePickerFor<TModel, TProperty>(this HtmlHelper<TModel> helper,Expression<Func<TModel, TProperty>> expression)
         {
             string datePickerName = ExpressionHelper.GetExpressionText(expression);

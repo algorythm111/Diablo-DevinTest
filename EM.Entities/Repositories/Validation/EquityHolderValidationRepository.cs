@@ -4,7 +4,7 @@ using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Lookup;
 using EM.Entities.Enums;
 using EM.Entities.Helpers;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,20 +19,20 @@ namespace EM.Entities.Repositories.Validation
             _featureRepository = featureRepository;
         }
 
-        [Transaction]
+        [Trace]
         public bool Exists(int equityHolderID, int companyId)
         {
             return context.EMS_EQUITYHOLDERS.Any(x => x.EQUITYHOLDERID == equityHolderID && x.COMPANYID.HasValue && x.COMPANYID == companyId);
         }
 
-        [Transaction]
+        [Trace]
         public bool IsUniqueTaxId(string taxId, int companyId, int equityHolderId)
         {
             var count = context.Database.SqlQuery<int>("select count(*) from ems_equityholder where companyid = :company and taxid = crypt(:taxid) and equityholderid != :equityHolderId", companyId, taxId, equityHolderId).FirstOrDefault();
             return count == 0;
         }
 
-        [Transaction]
+        [Trace]
         public bool IsUniqueEquityholderCode(string equityholderCode, int companyId, int equityHolderId)
         {
             var count =
@@ -43,7 +43,7 @@ namespace EM.Entities.Repositories.Validation
             return count == 0;
         }
 
-        [Transaction]
+        [Trace]
         public bool IsTerminationDateBeforeCancellationDateForGrant(EquityHolder equityHolder)
         {
             var eqh = context.EMS_EQUITYHOLDERS.FirstOrDefault(a =>
@@ -71,7 +71,7 @@ namespace EM.Entities.Repositories.Validation
             return true;
         }
 
-        [Transaction]
+        [Trace]
         public bool IsTerminationDateBeforeRepurchaseDateForGrant(EquityHolder equityHolder)
         {
             var eqh = context.EMS_EQUITYHOLDERS.FirstOrDefault(a =>
@@ -92,7 +92,7 @@ namespace EM.Entities.Repositories.Validation
             return true;
         }
 
-        [Transaction]
+        [Trace]
         public bool IsTerminationDateBeforeEventDateForGrant(EquityHolder equityHolder)
         {
             var eqh = context.EMS_EQUITYHOLDERS.FirstOrDefault(a =>
@@ -118,33 +118,33 @@ namespace EM.Entities.Repositories.Validation
             return true;
         }
 
-        [Transaction]
+        [Trace]
         public bool IsEquityHolderContactExists(int companyId, int equityHolderId)
         {
             return context.COMPANY_CONTACT
                 .Any(x => x.COMPANYID == companyId && x.EQUITYHOLDERID == equityHolderId);
         }
 
-        [Transaction]
+        [Trace]
         public bool IsValidJobTitle(int companyId, LookupValueDomain lookup)
         {
             return IsValidLookupIds(companyId, (int)LookupCategory.JobTitle, lookup.Id);
         }
 
-        [Transaction]
+        [Trace]
         public bool IsValidDistributionGroups(int companyId, IEnumerable<LookupValueDomain> lookups)
         {
             var ids = lookups.Select(l => l.Id).ToArray();
             return IsValidLookupIds(companyId, (int)LookupCategory.DistributionGroup, ids);
         }
 
-        [Transaction]
+        [Trace]
         public bool IsMultiCurrencyEnabled(int companyId)
         {
             return _featureRepository.IsMulticurrencyEnabled(companyId);
         }
 
-        [Transaction]
+        [Trace]
         public bool IsValidCompensationCurrencies(int equityHolderId, int companyId, List<CompensationEntry> compensationEntries)
         {
             if (compensationEntries is null) throw new ArgumentNullException(nameof(compensationEntries));

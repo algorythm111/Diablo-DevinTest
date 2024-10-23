@@ -1,7 +1,7 @@
 ﻿using EM.BusinessLogic.LongShares.Enums;
 using EM.BusinessLogic.Transactions.Enums;
 using System;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.LongShares
 {
@@ -31,25 +31,25 @@ namespace EM.BusinessLogic.LongShares
         public bool CanCancel { get; set; }
         public bool CanChangeLimitPrice { get; set; }
 
-        [Transaction]
+        [Trace]
         public string GetTransactionTypeString()
         {
             return this.TransactionType.ToString("G");
         }
 
-        [Transaction]
+        [Trace]
         public string GetTransactionStatusString()
         {
             return this.TransactionStatus.ToString("G");
         }
 
-        [Transaction]
+        [Trace]
         public string GetOrderStatusString()
         {
             return this.OrderStatus.HasValue ? this.OrderStatus.Value.ToString("G") : null;
         }
 
-        [Transaction]
+        [Trace]
         public string GetOrderTypeString()
         {
             return this.OrderType.HasValue ? this.OrderType.Value.ToString("G") : null;

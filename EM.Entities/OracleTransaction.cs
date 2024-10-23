@@ -1,6 +1,6 @@
 ﻿using System.Data;
 using System.Data.Entity;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities
 {
@@ -20,19 +20,19 @@ namespace EM.Entities
 
         public IsolationLevel IsolationLevel { get; }
 
-        [Transaction]
+        [Trace]
         public void Commit()
         {
             _transaction.Commit();
         }
 
-        [Transaction]
+        [Trace]
         public void Dispose()
         {
             _transaction?.Dispose();
         }
 
-        [Transaction]
+        [Trace]
         public void Rollback()
         {
             _transaction.Rollback();

@@ -6,7 +6,7 @@ using System.Xml.Linq;
 using System.Xml.XPath;
 using EM.BusinessLogic.CapControls.Enum;
 using EM.BusinessLogic.CapControls.ClientData;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using EM.BusinessLogic.CapControls.DataProcedures;
 
 namespace EM.BusinessLogic.CapControls.ProcedureMapping
@@ -131,7 +131,7 @@ namespace EM.BusinessLogic.CapControls.ProcedureMapping
 		/// <summary>
 		/// Returns true if XML configuration is valid
 		/// </summary>
-		[Transaction]
+		[Trace]
 		public bool CheckXmlValidity()
 		{
 			//	Check each so failures can be displayed in Output window
@@ -473,7 +473,7 @@ These items do not have a ""Table"" property in {0}.
 		/// Returns a Procedure entry
 		/// </summary>
 		/// <param name="procedure">Procedure to get</param>
-		[Transaction]
+		[Trace]
 		public Procedure GetProcedure(ProcedureNames procedure)
 		{
 			if (_procedures == null)
@@ -486,7 +486,7 @@ These items do not have a ""Table"" property in {0}.
 		/// </summary>
 		/// <param name="procName">Procedure Name</param>
 		/// <returns>enum Value or NotFound</returns>
-		[Transaction]
+		[Trace]
 		public ProcedureNames ProcedureNameToValue(string procName)
 		{
 			return _procedureNameDictionary.ContainsKey(procName) ? _procedureNameDictionary[procName] : ProcedureNames.NotFound;
@@ -497,7 +497,7 @@ These items do not have a ""Table"" property in {0}.
 		/// </summary>
 		/// <param name="tableName">Table Name</param>
 		/// <returns>enum Value or NotFound</returns>
-		[Transaction]
+		[Trace]
 		public TableNames TableNameToValue(string tableName)
 		{
 			return _tableNameDictionary.ContainsKey(tableName) ? _tableNameDictionary[tableName] : TableNames.NotFound;
@@ -509,7 +509,7 @@ These items do not have a ""Table"" property in {0}.
 		/// <param name="procedure">Procedure to check</param>
 		/// <param name="delimiter"></param>
 		/// <returns>delimited string</returns>
-		[Transaction]
+		[Trace]
 		public string GetTablesNeeded(ProcedureNames procedure, string delimiter)
 		{
 			return string.Join(delimiter, GetTablesNeeded(procedure));
@@ -520,7 +520,7 @@ These items do not have a ""Table"" property in {0}.
 		/// </summary>
 		/// <param name="procedure">Procedure to check</param>
 		/// <returns></returns>
-		[Transaction]
+		[Trace]
 		public List<string> GetTablesNeeded(ProcedureNames procedure)
 		{
 			return GetFullStack(procedure).Values
@@ -529,7 +529,7 @@ These items do not have a ""Table"" property in {0}.
 				.ToList();
 		}
 
-		[Transaction]
+		[Trace]
 		public DataDependency GetDataDependenciesByClass(Type classType)
 		{
 			var tables = new Dictionary<TableNames, TableNames>();
@@ -551,7 +551,7 @@ These items do not have a ""Table"" property in {0}.
 			return new DataDependency() { Procedures = procs, Tables = tables };
 		}
 
-		[Transaction]
+		[Trace]
 		public List<TableNames> GetTablesNeeded(Type classType)
 		{
 
@@ -601,7 +601,7 @@ These items do not have a ""Table"" property in {0}.
 		/// </summary>
 		/// <param name="procedure">Procedure to check</param>
 		/// <returns></returns>
-		[Transaction]
+		[Trace]
 		public List<Procedure> GetCallStack(ProcedureNames procedure)
 		{
 			return GetFullStack(procedure).Values.ToList();

@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Securities.Enums.Extensions
 {
@@ -23,7 +23,7 @@ namespace EM.BusinessLogic.Securities.Enums.Extensions
         /// </summary>
         /// <param name="value">One of the <see cref="InterestPaymentMethodType"/> values to convert.</param>
         /// <returns>A <see cref="string"/> representing the specified <paramref name="value"/>.</returns>
-        [Transaction]
+        [Trace]
         public static string ToDbString(this InterestPaymentMethodType value)
         {
             return _interestPaymentMethodMappings.ContainsKey(value)
@@ -37,7 +37,7 @@ namespace EM.BusinessLogic.Securities.Enums.Extensions
         /// <param name="value">A <see cref="string"/> to convert.</param>
         /// <returns>One of the <see cref="InterestPaymentMethodType"/> values representing the specified
         /// <paramref name="value"/>.</returns>
-        [Transaction]
+        [Trace]
         public static InterestPaymentMethodType ToInterestPaymentMethodType(this string value)
         {
             if (string.IsNullOrWhiteSpace(value)) {

@@ -12,7 +12,7 @@ using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Plans;
 using EM.BusinessLogic.Plans.Enums;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Awards
 {

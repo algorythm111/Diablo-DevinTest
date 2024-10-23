@@ -6,7 +6,7 @@ using EM.Imports.LSSales.Services.Interfaces;
 using EM.Imports.PPTContacts.Services.Interfaces;
 using EM.Imports.UploadDocuments.Services.Interfaces;
 using Microsoft.Extensions.Logging;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Linq;
 
@@ -29,7 +29,7 @@ namespace EM.Imports.Common.Factories
             _importPPTContactsService = importPPTContactsService;
         }
 
-        [Transaction]
+        [Trace]
         public void Import(decimal runLogId, string clientCompanyId, int importType)
         {
             try

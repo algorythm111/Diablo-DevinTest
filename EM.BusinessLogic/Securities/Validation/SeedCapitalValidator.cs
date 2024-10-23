@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using EM.BusinessLogic.Securities.Enums;
 using FluentValidation;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Securities.Validation
 {

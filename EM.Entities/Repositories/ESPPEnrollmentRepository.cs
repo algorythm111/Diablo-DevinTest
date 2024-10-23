@@ -10,7 +10,7 @@ using EM.Entities.Extensions;
 using EM.Entities.Helpers;
 using EM.Utilities.Extensions;
 using LinqKit;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Oracle.ManagedDataAccess.Client;
 using System;
 using System.Collections.Generic;
@@ -40,7 +40,7 @@ namespace EM.Entities.Repositories
             this._featureRepo = featureRepo;
         }
 
-        [Transaction]
+        [Trace]
         public Tuple<int, List<ESPPEnrollmentList>> GetESPPEnrollmentList(
             int companyId,
             int pageSize,
@@ -257,7 +257,7 @@ namespace EM.Entities.Repositories
                 .Sort(x => x.TerminationDate, x => x.TerminationDate, filters);
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPEmployeeEnrollmentShallow> GetESPPEnrollments(int companyId, int equityHolderId)
         {
             var begin = DateTime.Now;
@@ -297,7 +297,7 @@ namespace EM.Entities.Repositories
             return enrollments;
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPEnrollment> GetESPPEnrollmentsByEquityHolderId(int companyId, int equityHolderId)
         {
             var predicate = PredicateBuilder.True<ESPP_EMPLOYEE_ENROLLMENT>();

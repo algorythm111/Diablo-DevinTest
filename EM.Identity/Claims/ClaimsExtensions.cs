@@ -5,13 +5,13 @@ using System.Security.Claims;
 using System.Security.Principal;
 using EM.Entities;
 using Microsoft.AspNet.Identity;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Identity.Claims
 {
     public static class ClaimsExtensions
     {
-        [Transaction]
+        [Trace]
         public static ClaimsIdentity Enrich(this ClaimsIdentity identity)
         {
             var idClaim = identity.Claims.FirstOrDefault(x => x.Type == CustomClaimTypes.SUID);
@@ -107,7 +107,7 @@ namespace EM.Identity.Claims
             return identity;
         }
 
-        [Transaction]
+        [Trace]
         public static string GetSUID(this IIdentity identity)
         {
             var claimsIdentity = identity as ClaimsIdentity;
@@ -116,7 +116,7 @@ namespace EM.Identity.Claims
             return suid;
         }
 
-        [Transaction]
+        [Trace]
         public static string GetIP(this IIdentity identity)
         {
             var claimsIdentity = identity as ClaimsIdentity;
@@ -124,7 +124,7 @@ namespace EM.Identity.Claims
             return ip;
         }
 
-        [Transaction]
+        [Trace]
         public static string GetClientIP(this IIdentity identity)
         {
             var claimsIdentity = identity as ClaimsIdentity;
@@ -132,7 +132,7 @@ namespace EM.Identity.Claims
             return ip;
         }
 
-        [Transaction]
+        [Trace]
         public static string GetSessionID(this IIdentity identity, bool enrich = true)
         {
             var claimsIdentity = identity as ClaimsIdentity;
@@ -141,7 +141,7 @@ namespace EM.Identity.Claims
             return companyId;
         }
 
-        [Transaction]
+        [Trace]
         public static string GetUserID(this IIdentity identity, bool enrich = true)
         {
             var claimsIdentity = identity as ClaimsIdentity;
@@ -150,7 +150,7 @@ namespace EM.Identity.Claims
             return userid;
         }
 
-        [Transaction]
+        [Trace]
         public static string GetLoginID(this IIdentity identity, bool enrich = true)
         {
             var claimsIdentity = identity as ClaimsIdentity;
@@ -159,7 +159,7 @@ namespace EM.Identity.Claims
             return loginid;
         }
 
-        [Transaction]
+        [Trace]
         public static string GetCompanyID(this IIdentity identity, bool enrich = true)
         {
             var claimsIdentity = identity as ClaimsIdentity;
@@ -168,7 +168,7 @@ namespace EM.Identity.Claims
             return companyId;
         }
 
-        [Transaction]
+        [Trace]
         public static string GetRoleID(this IIdentity identity, bool enrich = true)
         {
             var claimsIdentity = identity as ClaimsIdentity;
@@ -177,7 +177,7 @@ namespace EM.Identity.Claims
             return roleId;
         }
 
-        [Transaction]
+        [Trace]
         public static string GetBrokerID(this IIdentity identity, bool enrich = true)
         {
             var claimsIdentity = identity as ClaimsIdentity;
@@ -186,7 +186,7 @@ namespace EM.Identity.Claims
             return brokerId;
         }
 
-        [Transaction]
+        [Trace]
         public static string GetBrokerInterfaceID(this IIdentity identity, bool enrich = true)
         {
             var claimsIdentity = identity as ClaimsIdentity;
@@ -195,7 +195,7 @@ namespace EM.Identity.Claims
             return brokerInterfaceId;
         }
 
-        [Transaction]
+        [Trace]
         public static string GetSecurityLevel(this IIdentity identity, bool enrich = true)
         {
             var claimsIdentity = identity as ClaimsIdentity;
@@ -204,7 +204,7 @@ namespace EM.Identity.Claims
             return securityLevel;
         }
 
-        [Transaction]
+        [Trace]
         public static string GetEquityHolderID(this IIdentity identity, bool enrich = true)
         {
             var claimsIdentity = identity as ClaimsIdentity;
@@ -213,7 +213,7 @@ namespace EM.Identity.Claims
             return equityHolderID;
         }
 
-        [Transaction]
+        [Trace]
         public static string GetProxyEquityHolderID(this IIdentity identity, bool enrich = true)
         {
             var claimsIdentity = identity as ClaimsIdentity;
@@ -222,7 +222,7 @@ namespace EM.Identity.Claims
             return proxyEquityHolderID;
         }
 
-        [Transaction]
+        [Trace]
         public static string GetProxyCompanyID(this IIdentity identity, bool enrich = true)
         {
             var claimsIdentity = identity as ClaimsIdentity;
@@ -231,7 +231,7 @@ namespace EM.Identity.Claims
             return proxyCompany;
         }
 
-        [Transaction]
+        [Trace]
         public static string GetBrokerCompanyID(this IIdentity identity, bool enrich = true)
         {
             var claimsIdentity = identity as ClaimsIdentity;
@@ -240,7 +240,7 @@ namespace EM.Identity.Claims
             return proxyCompany;
         }
 
-        [Transaction]
+        [Trace]
         public static string GetParentRoleID(this IIdentity identity, bool enrich = true)
         {
             var claimsIdentity = identity as ClaimsIdentity;
@@ -249,7 +249,7 @@ namespace EM.Identity.Claims
             return proxyCompany;
         }
 
-        [Transaction]
+        [Trace]
         public static string GetLogiSessionID(this IIdentity identity, bool enrich = true)
         {
             var claimsIdentity = identity as ClaimsIdentity;

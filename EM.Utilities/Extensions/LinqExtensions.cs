@@ -3,13 +3,13 @@ using System.Collections.Generic;
 using System.Data.Linq;
 using System.Linq;
 using System.Linq.Expressions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Utilities.Extensions
 {
     public static class LinqExtensions
     {
-        [Transaction]
+        [Trace]
         public static void ForEach<T>(this IEnumerable<T> source, Action<T> action)
         {
             foreach (var item in source)
@@ -23,7 +23,7 @@ namespace EM.Utilities.Extensions
         /// </summary>
         /// <typeparam name="TEntity"></typeparam>
         /// <param name="table"></param>
-        [Transaction]
+        [Trace]
         public static void Truncate<TEntity>(this Table<TEntity> table) where TEntity : class
         {
             var rowType = table.GetType().GetGenericArguments()[0];
@@ -33,7 +33,7 @@ namespace EM.Utilities.Extensions
             table.Context.ExecuteCommand(sqlCommand);
         }
 
-        [Transaction]
+        [Trace]
         public static IQueryable<T> Sort<T>(this IQueryable<T> source, string sortCol, bool descending = false)
         {
             var type = typeof(T);
@@ -64,7 +64,7 @@ namespace EM.Utilities.Extensions
         /// doesn't exist on the type <typeparamref name="T"/>.</exception>
         /// <returns>An <see cref="IQueryable{T}"/> whose elements are sorted according to the specified
         /// <paramref name="propertyName"/>.</returns>
-        [Transaction]
+        [Trace]
         public static IQueryable<T> SortBy<T>(this IQueryable<T> source, string propertyName, bool descending = false)
         {
             const string orderBy           = "OrderBy";

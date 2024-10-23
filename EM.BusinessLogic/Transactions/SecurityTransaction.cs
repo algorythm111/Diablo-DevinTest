@@ -11,7 +11,7 @@ using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.BusinessLogic.Transactions.Validation;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Transactions
 {
@@ -42,7 +42,7 @@ namespace EM.BusinessLogic.Transactions
             TransferDetails = new List<SecurityTransfer>();
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult Save(ITransactionRepository transRepo, int companyId, ITransactionValidationRepository valRepo)
         {
             if (IsValid)
@@ -73,7 +73,7 @@ namespace EM.BusinessLogic.Transactions
             return errFac.GetErrorResult(result);
         }
 
-        [Transaction]
+        [Trace]
         public ValidationResult Validate(ITransactionValidationRepository valRepo)
         {
             var validator = new SecurityTransactionValidator(valRepo);

@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.NCalc.Domain
 {
@@ -45,7 +45,7 @@ namespace EM.NCalc.Domain
 
         }
 
-        [Transaction]
+        [Trace]
         public override void Visit(LogicalExpression expression)
         {
             throw new Exception("The method or operation is not implemented.");
@@ -73,14 +73,14 @@ namespace EM.NCalc.Domain
             return a;
         }
 
-        [Transaction]
+        [Trace]
         public int CompareUsingMostPreciseType(object a, object b)
         {
             Type mpt = GetMostPreciseType(a.GetType(), b.GetType());
             return Comparer.Default.Compare(Convert.ChangeType(a, mpt), Convert.ChangeType(b, mpt));
         }
 
-        [Transaction]
+        [Trace]
         public override void Visit(TernaryExpression expression)
         {
             // Evaluates the left expression and saves the value
@@ -126,7 +126,7 @@ namespace EM.NCalc.Domain
             }
         }
 
-        [Transaction]
+        [Trace]
         public override void Visit(BinaryExpression expression)
         {
             // simulate Lazy<Func<>> behavior for late evaluation
@@ -466,7 +466,7 @@ namespace EM.NCalc.Domain
             }
         }
 
-        [Transaction]
+        [Trace]
         public override void Visit(UnaryExpression expression)
         {
             // Recursively evaluates the underlying expression
@@ -488,13 +488,13 @@ namespace EM.NCalc.Domain
             }
         }
 
-        [Transaction]
+        [Trace]
         public override void Visit(ValueExpression expression)
         {
             Result = expression.Value;
         }
 
-        [Transaction]
+        [Trace]
         public override void Visit(Function function)
         {
             var args = new FunctionArgs
@@ -1684,7 +1684,7 @@ namespace EM.NCalc.Domain
                 EvaluateFunction(name, args);
         }
 
-        [Transaction]
+        [Trace]
         public override void Visit(Identifier parameter)
         {
             if (SkipActualEvaluation)
@@ -1742,7 +1742,7 @@ namespace EM.NCalc.Domain
 
         public Dictionary<string, object> Parameters { get; set; }
 
-        [Transaction]
+        [Trace]
         public static DateTime StartOfWeek(DateTime dt, DayOfWeek startOfWeek)
         {
             int diff = (7 + (dt.DayOfWeek - startOfWeek)) % 7;

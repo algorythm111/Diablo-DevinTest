@@ -1,4 +1,4 @@
-﻿using NewRelic.Api.Agent;
+﻿using Datadog.Trace.Annotations;
 using System.Web.Mvc;
 
 namespace EM.UI.MVC.Areas.DmTemplates
@@ -13,7 +13,7 @@ namespace EM.UI.MVC.Areas.DmTemplates
             }
         }
 
-        [Transaction]
+        [Trace]
         public override void RegisterArea(AreaRegistrationContext context) 
         {
             context.MapRoute(

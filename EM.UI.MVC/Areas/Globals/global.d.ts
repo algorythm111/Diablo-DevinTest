@@ -96,7 +96,7 @@ interface BaseDataResponse {
     totalResults: number;
 }
 
-interface LocalStorageService extends angular.local.storage.ILocalStorageService {
+interface LocalStorageService extends ngStorage.StorageService {
     readonly userProfileLocal: UserProfileLocalStorage;
 }
 

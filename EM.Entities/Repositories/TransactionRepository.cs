@@ -34,7 +34,7 @@ using EM.Utilities.Extensions;
 using Hangfire;
 using LinqKit;
 using Medallion.Threading;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Oracle.ManagedDataAccess.Client;
 using Syncfusion.DocIO.DLS;
 using Syncfusion.DocToPDFConverter;
@@ -119,7 +119,7 @@ namespace EM.Entities.Repositories
                 RoleEnum.NewAdvisor
             };
 
-        [Transaction]
+        [Trace]
         public int GetPendingExerciseByStatusCount(int companyId, string status, DateTime searchStart,
             DateTime searchEnd)
         {
@@ -131,7 +131,7 @@ namespace EM.Entities.Repositories
             return count;
         }
 
-        [Transaction]
+        [Trace]
         public List<OptionExercise> GetExercisesForGrant(int companyId, int grantId)
         {
             var predicate = PredicateBuilder.True<BS__EMS_STOCK_OPTION_EXERCISE>();
@@ -142,7 +142,7 @@ namespace EM.Entities.Repositories
             return exercises;
         }
 
-        [Transaction]
+        [Trace]
         public List<OptionExercise> GetExercises(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false)
         {
             var sort = ParseExerciseSortColumn(sortColumn);
@@ -159,7 +159,7 @@ namespace EM.Entities.Repositories
             return exercises;
         }
 
-        [Transaction]
+        [Trace]
         public List<ExerciseAndEvent> GetExerciseAndEvents(int companyId, int pageSize, int page,
             Dictionary<string, List<String>> filters = null, string sortColumn = "Id", bool sortDescending = false)
         {
@@ -464,7 +464,7 @@ namespace EM.Entities.Repositories
             return "EXERCISEDATE";
         }
 
-        [Transaction]
+        [Trace]
         public List<PendingExerciseApproval> GetPendingExerciseApprovals(int companyId)
         {
             var entities = from q in context.EMS_WORKFLOW_QUEUES
@@ -727,7 +727,7 @@ namespace EM.Entities.Repositories
             return predicate;
         }
 
-        [Transaction]
+        [Trace]
         public int GetExerciseCount(int companyId, Dictionary<string, List<string>> filters = null)
         {
             var predicate = PredicateBuilder.True<BS__EMS_STOCK_OPTION_EXERCISE>();
@@ -750,7 +750,7 @@ namespace EM.Entities.Repositories
             return count;
         }
 
-        [Transaction]
+        [Trace]
         public OptionExercise GetExercise(int companyId, int exerciseId)
         {
             var predicate = PredicateBuilder.True<BS__EMS_STOCK_OPTION_EXERCISE>();
@@ -767,7 +767,7 @@ namespace EM.Entities.Repositories
             return exercise;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult CreateExercise(int companyId, int userId, int roleId, ExerciseSubmission exerSubmission)
         {
             var award = _awardRepo.GetStockOption(companyId, exerSubmission.AwardId);
@@ -818,7 +818,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateExercise(int companyId, int userId, int roleId, OptionExercise exer, bool recalculate, bool useConnection = false)
         {
             ISaveResult result;
@@ -839,7 +839,7 @@ namespace EM.Entities.Repositories
 
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteExercise(int companyId, int exerciseId)
         {
             var result = new SaveResult();
@@ -873,7 +873,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateExerciseApproval(int companyId, int exerciseId, bool isApproved, int userId, int roleId)
         {
             var queueId = context.EMS_WORKFLOW_QUEUES.Where(x => x.TRANSACTIONID == exerciseId && x.COMPANYID == companyId).Select(x => x.WORKFLOWQUEUEID).FirstOrDefault();
@@ -910,7 +910,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult AddTaxItemToExercise(int companyId, int exerciseId, int userId, bool isRate,
             decimal rateOrAmount, string taxItemName, string taxItemCode)
         {
@@ -966,7 +966,7 @@ namespace EM.Entities.Repositories
 
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult ReloadTaxesForExercise(int companyId, int exerciseId, int userId)
         {
 
@@ -1001,7 +1001,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteTaxItemFromExercise(int companyId, int exerciseId, int taxSequenceNumber, int userId)
         {
             var result = new SaveResult();
@@ -1087,7 +1087,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult AddTaxItemToRSEvent(int companyId, int rsEventId, int userId, bool isRate, decimal rateOrAmount,
             string taxItemName, decimal? annualSalaryLimit, int taxItemId, string taxItemCode)
         {
@@ -1165,7 +1165,7 @@ namespace EM.Entities.Repositories
 
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult ReloadTaxesForRSEvent(int companyId, int rsEventId, int userId)
         {
             var result = new SaveResult();
@@ -1198,7 +1198,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteTaxItemFromRSEvent(int companyId, int rsEventId, int taxSequenceNumber, int userId)
         {
 
@@ -1233,7 +1233,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public SecurityTransaction GetSecurityTransaction(int companyId, int securityTransactionId)
         {
             var predicate = PredicateBuilder.True<BS__EMS_SECURITY_ISSUE>();
@@ -1243,7 +1243,7 @@ namespace EM.Entities.Repositories
             return issuance.FirstOrDefault();
         }
 
-        [Transaction]
+        [Trace]
         public List<SecurityTransaction> GetSecurityTransactionsByAward(int companyId, int awardId)
         {
             var predicate = PredicateBuilder.True<BS__EMS_SECURITY_ISSUE>();
@@ -1253,7 +1253,7 @@ namespace EM.Entities.Repositories
             return issuances;
         }
 
-        [Transaction]
+        [Trace]
         public List<SecurityTransaction> GetSecurityTransactionsByExercise(int companyId, int exerciseId)
         {
             var predicate = PredicateBuilder.True<BS__EMS_SECURITY_ISSUE>();
@@ -1263,7 +1263,7 @@ namespace EM.Entities.Repositories
             return issuances;
         }
 
-        [Transaction]
+        [Trace]
         public List<SecurityTransaction> GetSecurityTransactions(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false)
         {
             var sort = ParseSecurityTransactionSortColumn(sortColumn);
@@ -1300,7 +1300,7 @@ namespace EM.Entities.Repositories
             return "Id";
         }
 
-        [Transaction]
+        [Trace]
         public int GetSecurityTransactionsCount(int companyId, Dictionary<string, List<string>> filters = null)
         {
             var predicate = PredicateBuilder.True<BS__EMS_SECURITY_ISSUE>();
@@ -1315,7 +1315,7 @@ namespace EM.Entities.Repositories
             return count;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteSecurityTransactions(int companyId, List<int> deletionIds, int userId)
         {
             var convertedIds = deletionIds.Select(id => id.ToDecimal()).ToList();
@@ -1408,7 +1408,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult CancelSecurityTransactions(int companyId, List<int> cancelIds, DateTime cancellationDate)
         {
             var convertedIds = cancelIds.Select(id => id.ToDecimal()).ToList();
@@ -1434,7 +1434,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UncancelSecurityTransactions(int companyId, List<int> uncancelIds)
         {
             var convertedIds = uncancelIds.Select(id => id.ToDecimal()).ToList();
@@ -1472,7 +1472,7 @@ namespace EM.Entities.Repositories
         /// <param name="repurchasePrice"></param>
         /// <param name="taxPurpose">If buying for tax purpose then we create the residual as repurchased as well.</param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ISaveResult RepurchaseSecurityIssue(int companyId, decimal existingSecTransId, DateTime repurchaseDate,
             decimal sharesToRepurchase, decimal repurchasePrice, bool taxPurpose = false)
         {
@@ -1598,19 +1598,19 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult CreateSecurityIssuance(int companyId, SecurityTransaction securityTransaction)
         {
             return PersistSecurityIssuance(companyId, securityTransaction);
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateSecurityIssuance(int companyId, SecurityTransaction securityTransaction)
         {
             return PersistSecurityIssuance(companyId, securityTransaction);
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult TransferSecurityIssue(int companyId, int existingSecTransId, List<SecurityTransfer> transferDetails, int roleId, int userId)
         {
             var result = new SaveResult();
@@ -1709,14 +1709,14 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public bool HasEnoughSharesIssued(int originalSecurityTransactionId, decimal shares)
         {
             var entity = context.BS__EMS_SECURITY_ISSUES.FirstOrDefault(x => x.SECURITYISSUEID == originalSecurityTransactionId);
             return (entity != null && entity.NUMBEROFSHARES >= shares);
         }
 
-        [Transaction]
+        [Trace]
         public bool IsNotAnAward(int originalSecurityTransactionId)
         {
             var entity = context.BS__EMS_SECURITY_ISSUES.FirstOrDefault(x => x.SECURITYISSUEID == originalSecurityTransactionId);
@@ -1729,7 +1729,7 @@ namespace EM.Entities.Repositories
             return true;
         }
 
-        [Transaction]
+        [Trace]
         public RestrictedStockEvent GetRestrictedStockEvent(int companyId, int eventId)
         {
             var predicate = PredicateBuilder.True<EMS_RS_TAXABLE_EVENT>();
@@ -1739,7 +1739,7 @@ namespace EM.Entities.Repositories
             return ev.FirstOrDefault();
         }
 
-        [Transaction]
+        [Trace]
         public List<RestrictedStockEvent> GetRestrictedStockEvents(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false)
         {
             var sort = ParseRSEventsSortColumn(sortColumn);
@@ -1773,7 +1773,7 @@ namespace EM.Entities.Repositories
             return "EVENTDATE";
         }
 
-        [Transaction]
+        [Trace]
         public int GetRestrictedStockEventCount(int companyId, Dictionary<string, List<string>> filters = null)
         {
             var predicate = PredicateBuilder.True<EMS_RS_TAXABLE_EVENT>();
@@ -1943,7 +1943,7 @@ namespace EM.Entities.Repositories
             return predicate;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateRestrictedStockEvent(int companyId, RestrictedStockEvent restrictedStockEvent)
         {
             var result = new SaveResult();
@@ -1972,7 +1972,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteRestrictedStockEvent(int companyId, int eventId, int userId)
         {
             var result = new SaveResult();
@@ -2000,7 +2000,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public DateTime GetTransactionDate(int transactionId)
         {
             return
@@ -2009,7 +2009,7 @@ namespace EM.Entities.Repositories
                     .FirstOrDefault().Value;
         }
 
-        [Transaction]
+        [Trace]
         public int GetPiuRepurchaseEventCount(int companyId, Dictionary<string, List<string>> filters = null)
         {
             var predicate = PredicateBuilder.True<EMS_STOCK_REPURCHASE>();
@@ -2227,7 +2227,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateExerciseStatus(int companyId, int roleId, int exerciseId, string status)
         {
             var result = new SaveResult();
@@ -3769,19 +3769,19 @@ namespace EM.Entities.Repositories
 
         #region Warrants
 
-        [Transaction]
+        [Trace]
         public List<Warrant> GetWarrants(int companyId)
         {
             return QueryWarrants(companyId, null);
         }
 
-        [Transaction]
+        [Trace]
         public Warrant GetWarrant(int companyId, int warrantId)
         {
             return QueryWarrants(companyId, warrantId).FirstOrDefault();
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteWarrant(int companyId, int warrantId)
         {
             var result = new SaveResult();
@@ -3807,7 +3807,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult SaveWarrant(int companyId, Warrant warrant, bool createNew, int roleId, int userId)
         {
             var result = new SaveResult();
@@ -3873,7 +3873,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult ExerciseWarrant(int companyId, Warrant warrant, int roleId, int userId)
         {
             var result = new SaveResult();
@@ -4021,7 +4021,7 @@ namespace EM.Entities.Repositories
 
         #region Seed Capital
 
-        [Transaction]
+        [Trace]
         [Obsolete("Use an approrpiate method on " + nameof(SeedCapitalTransactionRepository) + " instead")]
         public SeedCapitalSecurityTransaction GetSeedCapitalSecurityTransaction(int companyId, int seedCapitalSecurityTransactionId)
         {
@@ -4032,7 +4032,7 @@ namespace EM.Entities.Repositories
             return issuance.FirstOrDefault();
         }
 
-        [Transaction]
+        [Trace]
         [Obsolete("Use an approrpiate method on " + nameof(SeedCapitalTransactionRepository) + " instead")]
         public List<SeedCapitalSecurityTransaction> GetSeedCapitalSecurityTransactions(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "ISSUEDATE", bool sortDescending = false)
         {
@@ -4043,7 +4043,7 @@ namespace EM.Entities.Repositories
             return issuances;
         }
 
-        [Transaction]
+        [Trace]
         [Obsolete("Use an approrpiate method on " + nameof(SeedCapitalTransactionRepository) + " instead")]
         public List<SeedCapitalSecurityTransactionWithOptions> GetSeedCapitalSecurityTransactionsWithOptions(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "ISSUEDATE", bool sortDescending = false)
         {
@@ -4053,7 +4053,7 @@ namespace EM.Entities.Repositories
             return QuerySeedCapitalSecurityIssuancesWithOptions(companyId, pageSize, page, predicate, sort, sortDescending);
         }
 
-        [Transaction]
+        [Trace]
         [Obsolete("Use an approrpiate method on " + nameof(SeedCapitalTransactionRepository) + " instead")]
         public List<SeedCapitalSecurityTransactionWithOptions> GetSeedCapitalSecurityTransactionsWithOptionsByGrantPackageCode(int companyId,
             int pageSize,
@@ -4070,21 +4070,21 @@ namespace EM.Entities.Repositories
             return QuerySeedCapitalSecurityIssuancesWithOptions(companyId, pageSize, page, predicate, sort, sortDescending);
         }
 
-        [Transaction]
+        [Trace]
         [Obsolete("Use an approrpiate method on " + nameof(SeedCapitalTransactionRepository) + " instead")]
         public ISaveResult CreateSeedCapitalSecurityIssuance(int companyId, int userId, int roleId, SeedCapitalSecurityTransaction seedCapitalSecurityTransaction)
         {
             return PersistSeedCapitalSecurityIssuance(companyId, userId, roleId, seedCapitalSecurityTransaction);
         }
 
-        [Transaction]
+        [Trace]
         [Obsolete("Use an approrpiate method on " + nameof(SeedCapitalTransactionRepository) + " instead")]
         public ISaveResult UpdateSeedCapitalSecurityIssuance(int companyId, int userId, int roleId, SeedCapitalSecurityTransaction seedCapitalSecurityTransaction)
         {
             return PersistSeedCapitalSecurityIssuance(companyId, userId, roleId, seedCapitalSecurityTransaction);
         }
 
-        [Transaction]
+        [Trace]
         [Obsolete("Use an approrpiate method on " + nameof(SeedCapitalTransactionRepository) + " instead")]
         public int GetSeedCapitalSecurityTransactionsCount(int companyId, Dictionary<string, List<string>> filters = null)
         {
@@ -4094,7 +4094,7 @@ namespace EM.Entities.Repositories
             return count;
         }
 
-        [Transaction]
+        [Trace]
         [Obsolete("Use an approrpiate method on " + nameof(SeedCapitalTransactionRepository) + " instead")]
         public ISaveResult ActivatePendingSeedCapitalIssuance(int Id, int companyId, int userId, int roleId)
         {
@@ -4632,7 +4632,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        [Transaction]
+        [Trace]
         [Obsolete("Use an approrpiate method on " + nameof(SeedCapitalTransactionRepository) + " instead")]
         public ISaveResult DeleteSeedCapitalSecurityTransaction(int companyID, int id, int userID)
         {
@@ -4728,7 +4728,7 @@ namespace EM.Entities.Repositories
         #endregion Seed Capital
 
         #region Orders
-        [Transaction]
+        [Trace]
         public List<Order> GetOrders(int companyId)
         {
             var predicate = PredicateBuilder.True<EMS_ORDER>();
@@ -4738,7 +4738,7 @@ namespace EM.Entities.Repositories
             return orders;
         }
 
-        [Transaction]
+        [Trace]
         public List<Order> GetOrdersForStcOrSdsByExerciseDate(int companyId, int equityHolderId, DateTime exerciseDate)
         {
             var predicate = PredicateBuilder.True<EMS_ORDER>();
@@ -4754,7 +4754,7 @@ namespace EM.Entities.Repositories
             return orders;
         }
 
-        [Transaction]
+        [Trace]
         public Order GetOrder(int companyId, int orderId)
         {
             var predicate = PredicateBuilder.True<EMS_ORDER>();
@@ -4973,7 +4973,7 @@ namespace EM.Entities.Repositories
         }
         #endregion Orders
 
-        [Transaction]
+        [Trace]
         public List<LongSharesTransaction> GetLongSharesTransactions(int lotId, int companyId)
         {
             /*
@@ -5017,7 +5017,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public List<PiuRepurchaseEvent> GetPiuRepurchaseEvents(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id",
             bool sortDescending = false)
         {
@@ -5033,7 +5033,7 @@ namespace EM.Entities.Repositories
             return events;
         }
 
-        [Transaction]
+        [Trace]
         public int GetPiuRepurchaseEventsCount(int companyId, Dictionary<string, List<string>> filters = null)
         {
             var predicate = PredicateBuilder.True<EMS_STOCK_REPURCHASE>();
@@ -5047,7 +5047,7 @@ namespace EM.Entities.Repositories
             return count;
         }
 
-        [Transaction]
+        [Trace]
         public PiuRepurchaseEvent GetPiuRepurchaseEvent(int companyId, int eventId)
         {
             var predicate = PredicateBuilder.True<EMS_STOCK_REPURCHASE>();
@@ -5057,7 +5057,7 @@ namespace EM.Entities.Repositories
             return ev.FirstOrDefault();
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdatePiuRepurchaseEvent(PiuRepurchaseEvent piuRepurchaseEvent, int companyId, int userId)
         {
             var result = new SaveResult();
@@ -5213,7 +5213,7 @@ namespace EM.Entities.Repositories
             return events;
         }
 
-        [Transaction]
+        [Trace]
         public List<PiuRepurchaseEvent> GetPiuRepurchaseEventsByAward(int companyId, int awardId)
         {
             Expression<Func<EMS_STOCK_REPURCHASE, bool>> predicate = PredicateBuilder
@@ -5695,7 +5695,7 @@ namespace EM.Entities.Repositories
                 .AnyAsync(ct);
         }
 
-        [Transaction]
+        [Trace]
         public void SetRestrictionPredicate(int userId, int companyId)
         {
             if (restrictionPredicate == null)

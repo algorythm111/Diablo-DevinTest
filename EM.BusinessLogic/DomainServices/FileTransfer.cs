@@ -1,12 +1,12 @@
 ﻿using System;
 using Rebex.Net;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.DomainServices
 {
     public static class FileTransfer
     {
-        [Transaction]
+        [Trace]
         public static int DeleteFile(string ftpHost, string userName, string password, string remotePath, ref string errMsg)
         {
             var client = new Sftp();

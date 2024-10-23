@@ -16,7 +16,7 @@ using EM.Services.Helpers;
 using EM.Utilities.Extensions;
 using Newtonsoft.Json;
 using EM.BusinessLogic.Users.Validation;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Microsoft.Extensions.Hosting;
 
 namespace EM.Services.Controllers
@@ -46,7 +46,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("")]
         [ResponseType(typeof(MetaData<List<UserAccountDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetUserAccountDetails(int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = null)
         {
 
@@ -81,7 +81,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage UpdateUserAccounts(List<UserAccountDTO> dtos)
         {
             //map dto object to bo object
@@ -114,7 +114,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("options")]
         [ResponseType(typeof(UserAccountOptionsDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetUserAccountOptions()
         {
             var options = _userRepository.GetUserAccountOptions(SessionVars.CompanyID);
@@ -131,7 +131,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("notification")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage SendNotification(UserAccountNotificationDTO dtos)
         {
             //map dto object to bo object

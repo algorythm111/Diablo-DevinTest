@@ -4,7 +4,7 @@ using EM.Services.Attributes;
 using EM.LogiServices.Common;
 using EM.Services.Helpers;
 using EM.Services.Providers;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
@@ -37,7 +37,7 @@ namespace EM.Services.Controllers.LogiApiControllers
         [HttpGet]
         [Route("GetLogiSession")]
         [ResponseType(typeof(string))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> LogiAccountSession()
         {
             if (!string.IsNullOrWhiteSpace(SessionVars.LogiSessionId))
@@ -74,7 +74,7 @@ namespace EM.Services.Controllers.LogiApiControllers
         [HttpPost]
         [Route("sessionToken")]
         [ResponseType(typeof(string))]
-        [Transaction(Web = true)]
+        [Trace]
         [SkipReadOnlyCheck]
         public async Task<HttpResponseMessage> LogiAccountSessionToken()
         {
@@ -112,7 +112,7 @@ namespace EM.Services.Controllers.LogiApiControllers
         [HttpPost]
         [Route("DataDiscoveryToken")]
         [ResponseType(typeof(string))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> LogiDataDiscoveryToken()
         {
             LogiAccountDto account = new LogiAccountDto(SessionVars.LoginID, SessionVars.UserID, SessionVars.CompanyID,

@@ -5,7 +5,7 @@ using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Accounting.ValuationAssumptions
 {
@@ -31,7 +31,7 @@ namespace EM.BusinessLogic.Accounting.ValuationAssumptions
         public DateTime? Asu201807Date { get; set; }
         public bool IntrinsicValueForAwardValuation { get; set; }
 
-        [Transaction]
+        [Trace]
         public ISaveResult Save(IAccountingRepository accountingRepository)
         {
             if (IsValid)

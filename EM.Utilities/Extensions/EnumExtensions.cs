@@ -1,13 +1,13 @@
 ﻿using System;
 using System.ComponentModel;
 using System.Linq;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Utilities.Extensions
 {
     public static class EnumExtensions
     {
-        [Transaction]
+        [Trace]
         public static string GetDescription(this Enum element)
         {
             var type = element.GetType();
@@ -23,7 +23,7 @@ namespace EM.Utilities.Extensions
             return element.ToString();
         }
 
-        [Transaction]
+        [Trace]
         public static T GetValueFromDescription<T>(this string description)
         {
             var type = typeof(T);
@@ -46,7 +46,7 @@ namespace EM.Utilities.Extensions
             throw new ArgumentException(typeof(T).FullName + " not found: ", description == null ? "null" : description);
         }
 
-        [Transaction]
+        [Trace]
         public static T? GetNullableValueFromDescription<T>(this string description)
             where T : struct
         {
@@ -56,7 +56,7 @@ namespace EM.Utilities.Extensions
                 return description.GetValueFromDescription<T>();
         }
 
-        [Transaction]
+        [Trace]
         public static T EnumParse<T>(this string value) where T : Enum
         {
             return (T)Enum.Parse(typeof(T), value);

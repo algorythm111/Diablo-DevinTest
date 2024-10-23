@@ -2,7 +2,7 @@
 using EM.BusinessLogic.Securities;
 using EM.DTO.Securities;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Linq;

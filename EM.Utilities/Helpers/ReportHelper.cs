@@ -1,13 +1,13 @@
 using System;
 using System.Data;
 using System.Runtime.InteropServices;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Utilities.Helpers
 {
     public static class ReportHelper
     {
-        [Transaction]
+        [Trace]
         public static T GetField<T>(DataRow row, string columnName)
         {
             var columnIndex = row.Table.Columns.IndexOf(columnName);
@@ -27,7 +27,7 @@ namespace EM.Utilities.Helpers
             Decimal
         }
 
-        [Transaction]
+        [Trace]
         public static string GetDisplay(DataRow row, string columnName, DisplayType formatType , [Optional] string format)
         {
             object columnValue;
@@ -52,7 +52,7 @@ namespace EM.Utilities.Helpers
             return GetDisplay(columnValue, formatType, format);
         }
 
-        [Transaction]
+        [Trace]
         public static string GetDisplay(object inputValue, DisplayType formatType, [Optional] string format)
         {
             if (inputValue == null) return "";

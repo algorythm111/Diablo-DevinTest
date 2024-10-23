@@ -1,5 +1,5 @@
 ﻿using System.Globalization;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.CapControls.Common
 {
@@ -11,7 +11,7 @@ namespace EM.BusinessLogic.CapControls.Common
         //    public const string DefaultCurrencySymbol = "$";
         //    public const string DefaultToken = "_";
 
-        [Transaction]
+        [Trace]
         public void SetThreadCultureCurrency(ClientCurrency currency)
         {
             if (currency == null || string.IsNullOrEmpty(currency.Symbol))
@@ -22,7 +22,7 @@ namespace EM.BusinessLogic.CapControls.Common
             System.Threading.Thread.CurrentThread.CurrentUICulture = defaultCulture;
         }
 
-        [Transaction]
+        [Trace]
         public static CultureInfo GetCultureInfo(string currencySymbol)
         {
             CultureInfo defaultCulture = new CultureInfo(DefaultCulture);

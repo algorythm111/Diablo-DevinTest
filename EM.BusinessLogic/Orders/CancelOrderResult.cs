@@ -1,5 +1,5 @@
 ﻿using System.Collections.Generic;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Orders
 {
@@ -14,7 +14,7 @@ namespace EM.BusinessLogic.Orders
             Errors = new List<string>();
         }
 
-        [Transaction]
+        [Trace]
         public static CancelOrderResult CreateErrorResult(int userId, params string[] errors)
         {
             var result = new CancelOrderResult()
@@ -26,7 +26,7 @@ namespace EM.BusinessLogic.Orders
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public static CancelOrderResult CreateSuccessResult(int userId, decimal? fixOrderId = null)
         {
             return new CancelOrderResult()

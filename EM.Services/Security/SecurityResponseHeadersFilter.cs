@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Reflection;
 using System.Web.Http.Filters;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System.Configuration;
 
 namespace EM.Services.Security
@@ -33,7 +33,7 @@ namespace EM.Services.Security
         /// Tacks on a response header to all outgoing HTTP responses
         /// </summary>
         /// <param name="actionExecutedContext"></param>
-        [Transaction]
+        [Trace]
         public override void OnActionExecuted(HttpActionExecutedContext actionExecutedContext)
         {
             try

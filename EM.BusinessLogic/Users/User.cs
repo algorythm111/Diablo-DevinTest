@@ -4,7 +4,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Users.Validation;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Users
 {
@@ -16,7 +16,7 @@ namespace EM.BusinessLogic.Users
         public string OfficePhone { get; set; }
         public string LoginId { get; set; }
 
-        [Transaction]
+        [Trace]
         public ISaveResult Save(IUserManagementRepository userManagementRepository, int userId)
         {
             if (IsValid)
@@ -42,14 +42,14 @@ namespace EM.BusinessLogic.Users
 
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult Delete(IUserManagementRepository userManagementRepository, int userId)
         {
             var result = userManagementRepository.DeleteUser(userId);
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ValidationResult Validate()
         {
             var validator = new UserValidator();
@@ -60,7 +60,7 @@ namespace EM.BusinessLogic.Users
 
         #region overrides
 
-        [Transaction]
+        [Trace]
         public override string ToString()
         {
             #if DEBUG
@@ -76,7 +76,7 @@ namespace EM.BusinessLogic.Users
             return Id == other.Id && FirstName == other.FirstName && LastName == other.LastName;
         }
 
-        [Transaction]
+        [Trace]
         public override bool Equals(object obj)
         {
             if (ReferenceEquals(null, obj)) return false;
@@ -85,7 +85,7 @@ namespace EM.BusinessLogic.Users
             return Equals((User) obj);
         }
 
-        [Transaction]
+        [Trace]
         public override int GetHashCode()
         {
             unchecked

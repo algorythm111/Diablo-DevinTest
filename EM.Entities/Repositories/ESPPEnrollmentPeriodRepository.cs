@@ -10,7 +10,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using System.Linq.Expressions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Repositories
 {
@@ -20,7 +20,7 @@ namespace EM.Entities.Repositories
 
         public ESPPEnrollmentPeriodRepository(IOracleContext databaseContext) : base(databaseContext) { }
 
-        [Transaction]
+        [Trace]
         public List<ESPPEnrollmentPeriod> GetESPPEnrollmentPeriodsByEquityHolderCode(int companyId, string equityHolderCode)
         {
             var begin = DateTime.Now;
@@ -43,7 +43,7 @@ namespace EM.Entities.Repositories
             return enrollmentPeriods;
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPEnrollmentPeriod> GetESPPEnrollmentPeriodsByEquityHolderId(int companyId, int equityHolderId)
         {
             HashSet<decimal> enrollmentPeriodIds = new HashSet<decimal>(
@@ -54,7 +54,7 @@ namespace EM.Entities.Repositories
             return QueryESPPEnrollmentPeriods(predicate);
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPEnrollmentPeriod> GetESPPEnrollmentPeriodsByEquityHolderIdShallow(int companyId, int equityHolderId)
         {
             var begin = DateTime.Now;

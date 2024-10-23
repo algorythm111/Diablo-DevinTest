@@ -5,7 +5,7 @@ using EM.NCalc.Domain;
 using Antlr.Runtime;
 using System.Diagnostics;
 using System.Threading;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.NCalc
 {
@@ -100,7 +100,7 @@ namespace EM.NCalc
 
         #endregion
         
-        [Transaction]
+        [Trace]
         public static LogicalExpression Compile(string expression, bool nocache)
         {
             LogicalExpression logicalExpression = null;
@@ -162,7 +162,7 @@ namespace EM.NCalc
             return logicalExpression;
         }
 
-        [Transaction]
+        [Trace]
         public static string GetNativeExcelFormula(string expression, bool nocache)
         {
             string convertedExpression = expression;
@@ -282,7 +282,7 @@ namespace EM.NCalc
         /// If errors are detected, the Error property contains the message.
         /// </summary>
         /// <returns>True if the expression syntax is correct, otherwiser False</returns>
-        [Transaction]
+        [Trace]
         public bool HasErrors()
         {
             try
@@ -310,7 +310,7 @@ namespace EM.NCalc
         protected Dictionary<string, IEnumerator> ParameterEnumerators;
         protected Dictionary<string, object> ParametersBackup;
 
-        [Transaction]
+        [Trace]
         public object Evaluate()
         {
             if (HasErrors())
@@ -394,7 +394,7 @@ namespace EM.NCalc
             
         }
 
-        [Transaction]
+        [Trace]
         public object GetExcelNativeFormula()
         {
             if (HasErrors())

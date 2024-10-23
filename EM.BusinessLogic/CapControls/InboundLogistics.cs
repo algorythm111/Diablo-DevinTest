@@ -9,7 +9,7 @@
 //------------------------------------------------------------------------------
 
 namespace EM.BusinessLogic.InboundLogistics {
-    using NewRelic.Api.Agent;
+    using Datadog.Trace.Annotations;
 
 
     [System.Diagnostics.DebuggerStepThroughAttribute()]
@@ -3459,7 +3459,7 @@ namespace EM.BusinessLogic.InboundLogistics {
             return base.Channel.KillActiveSessionsPerClient(request);
         }
 
-        [Transaction]
+        [Trace]
         public EM.BusinessLogic.InboundLogistics.ReturnObject KillActiveSessionsPerClient(EM.BusinessLogic.InboundLogistics.IBLCredentials credentials) {
             EM.BusinessLogic.InboundLogistics.KillActiveSessionsPerClientRequest inValue = new EM.BusinessLogic.InboundLogistics.KillActiveSessionsPerClientRequest();
             inValue.Body = new EM.BusinessLogic.InboundLogistics.KillActiveSessionsPerClientRequestBody();
@@ -3474,7 +3474,7 @@ namespace EM.BusinessLogic.InboundLogistics {
             return base.Channel.KillActiveSessionsPerClientAsync(request);
         }
 
-        [Transaction]
+        [Trace]
         public System.Threading.Tasks.Task<EM.BusinessLogic.InboundLogistics.KillActiveSessionsPerClientResponse> KillActiveSessionsPerClientAsync(EM.BusinessLogic.InboundLogistics.IBLCredentials credentials) {
             EM.BusinessLogic.InboundLogistics.KillActiveSessionsPerClientRequest inValue = new EM.BusinessLogic.InboundLogistics.KillActiveSessionsPerClientRequest();
             inValue.Body = new EM.BusinessLogic.InboundLogistics.KillActiveSessionsPerClientRequestBody();
@@ -3488,7 +3488,7 @@ namespace EM.BusinessLogic.InboundLogistics {
             return base.Channel.StartImportSession(request);
         }
 
-        [Transaction]
+        [Trace]
         public EM.BusinessLogic.InboundLogistics.ReturnObject StartImportSession(EM.BusinessLogic.InboundLogistics.IBLCredentials credentials) {
             EM.BusinessLogic.InboundLogistics.StartImportSessionRequest inValue = new EM.BusinessLogic.InboundLogistics.StartImportSessionRequest();
             inValue.Body = new EM.BusinessLogic.InboundLogistics.StartImportSessionRequestBody();
@@ -3503,7 +3503,7 @@ namespace EM.BusinessLogic.InboundLogistics {
             return base.Channel.StartImportSessionAsync(request);
         }
 
-        [Transaction]
+        [Trace]
         public System.Threading.Tasks.Task<EM.BusinessLogic.InboundLogistics.StartImportSessionResponse> StartImportSessionAsync(EM.BusinessLogic.InboundLogistics.IBLCredentials credentials) {
             EM.BusinessLogic.InboundLogistics.StartImportSessionRequest inValue = new EM.BusinessLogic.InboundLogistics.StartImportSessionRequest();
             inValue.Body = new EM.BusinessLogic.InboundLogistics.StartImportSessionRequestBody();
@@ -3517,7 +3517,7 @@ namespace EM.BusinessLogic.InboundLogistics {
             return base.Channel.EndImportSession(request);
         }
 
-        [Transaction]
+        [Trace]
         public EM.BusinessLogic.InboundLogistics.ReturnObject EndImportSession(EM.BusinessLogic.InboundLogistics.IBLCredentials credentials) {
             EM.BusinessLogic.InboundLogistics.EndImportSessionRequest inValue = new EM.BusinessLogic.InboundLogistics.EndImportSessionRequest();
             inValue.Body = new EM.BusinessLogic.InboundLogistics.EndImportSessionRequestBody();
@@ -3532,7 +3532,7 @@ namespace EM.BusinessLogic.InboundLogistics {
             return base.Channel.EndImportSessionAsync(request);
         }
 
-        [Transaction]
+        [Trace]
         public System.Threading.Tasks.Task<EM.BusinessLogic.InboundLogistics.EndImportSessionResponse> EndImportSessionAsync(EM.BusinessLogic.InboundLogistics.IBLCredentials credentials) {
             EM.BusinessLogic.InboundLogistics.EndImportSessionRequest inValue = new EM.BusinessLogic.InboundLogistics.EndImportSessionRequest();
             inValue.Body = new EM.BusinessLogic.InboundLogistics.EndImportSessionRequestBody();
@@ -3546,7 +3546,7 @@ namespace EM.BusinessLogic.InboundLogistics {
             return base.Channel.ImportInvestors(request);
         }
 
-        [Transaction]
+        [Trace]
         public EM.BusinessLogic.InboundLogistics.ReturnObject ImportInvestors(EM.BusinessLogic.InboundLogistics.IBLCredentials credentials, EM.BusinessLogic.InboundLogistics.InvestorObject[] lstInvestors) {
             EM.BusinessLogic.InboundLogistics.ImportInvestorsRequest inValue = new EM.BusinessLogic.InboundLogistics.ImportInvestorsRequest();
             inValue.Body = new EM.BusinessLogic.InboundLogistics.ImportInvestorsRequestBody();
@@ -3562,7 +3562,7 @@ namespace EM.BusinessLogic.InboundLogistics {
             return base.Channel.ImportInvestorsAsync(request);
         }
 
-        [Transaction]
+        [Trace]
         public System.Threading.Tasks.Task<EM.BusinessLogic.InboundLogistics.ImportInvestorsResponse> ImportInvestorsAsync(EM.BusinessLogic.InboundLogistics.IBLCredentials credentials, EM.BusinessLogic.InboundLogistics.InvestorObject[] lstInvestors) {
             EM.BusinessLogic.InboundLogistics.ImportInvestorsRequest inValue = new EM.BusinessLogic.InboundLogistics.ImportInvestorsRequest();
             inValue.Body = new EM.BusinessLogic.InboundLogistics.ImportInvestorsRequestBody();
@@ -3577,7 +3577,7 @@ namespace EM.BusinessLogic.InboundLogistics {
             return base.Channel.ImportCommonSeries(request);
         }
 
-        [Transaction]
+        [Trace]
         public EM.BusinessLogic.InboundLogistics.ReturnObject ImportCommonSeries(EM.BusinessLogic.InboundLogistics.IBLCredentials credentials, EM.BusinessLogic.InboundLogistics.CommonSeries commonSeries) {
             EM.BusinessLogic.InboundLogistics.ImportCommonSeriesRequest inValue = new EM.BusinessLogic.InboundLogistics.ImportCommonSeriesRequest();
             inValue.Body = new EM.BusinessLogic.InboundLogistics.ImportCommonSeriesRequestBody();
@@ -3593,7 +3593,7 @@ namespace EM.BusinessLogic.InboundLogistics {
             return base.Channel.ImportCommonSeriesAsync(request);
         }
 
-        [Transaction]
+        [Trace]
         public System.Threading.Tasks.Task<EM.BusinessLogic.InboundLogistics.ImportCommonSeriesResponse> ImportCommonSeriesAsync(EM.BusinessLogic.InboundLogistics.IBLCredentials credentials, EM.BusinessLogic.InboundLogistics.CommonSeries commonSeries) {
             EM.BusinessLogic.InboundLogistics.ImportCommonSeriesRequest inValue = new EM.BusinessLogic.InboundLogistics.ImportCommonSeriesRequest();
             inValue.Body = new EM.BusinessLogic.InboundLogistics.ImportCommonSeriesRequestBody();
@@ -3608,7 +3608,7 @@ namespace EM.BusinessLogic.InboundLogistics {
             return base.Channel.ImportCommonOwnership(request);
         }
 
-        [Transaction]
+        [Trace]
         public EM.BusinessLogic.InboundLogistics.ReturnObject ImportCommonOwnership(EM.BusinessLogic.InboundLogistics.IBLCredentials credentials, EM.BusinessLogic.InboundLogistics.CommonOwnership[] lstCommonOwnership) {
             EM.BusinessLogic.InboundLogistics.ImportCommonOwnershipRequest inValue = new EM.BusinessLogic.InboundLogistics.ImportCommonOwnershipRequest();
             inValue.Body = new EM.BusinessLogic.InboundLogistics.ImportCommonOwnershipRequestBody();
@@ -3624,7 +3624,7 @@ namespace EM.BusinessLogic.InboundLogistics {
             return base.Channel.ImportCommonOwnershipAsync(request);
         }
 
-        [Transaction]
+        [Trace]
         public System.Threading.Tasks.Task<EM.BusinessLogic.InboundLogistics.ImportCommonOwnershipResponse> ImportCommonOwnershipAsync(EM.BusinessLogic.InboundLogistics.IBLCredentials credentials, EM.BusinessLogic.InboundLogistics.CommonOwnership[] lstCommonOwnership) {
             EM.BusinessLogic.InboundLogistics.ImportCommonOwnershipRequest inValue = new EM.BusinessLogic.InboundLogistics.ImportCommonOwnershipRequest();
             inValue.Body = new EM.BusinessLogic.InboundLogistics.ImportCommonOwnershipRequestBody();
@@ -3639,7 +3639,7 @@ namespace EM.BusinessLogic.InboundLogistics {
             return base.Channel.ImportPreferredConvertibleSeries(request);
         }
 
-        [Transaction]
+        [Trace]
         public EM.BusinessLogic.InboundLogistics.ReturnObject ImportPreferredConvertibleSeries(EM.BusinessLogic.InboundLogistics.IBLCredentials credentials, EM.BusinessLogic.InboundLogistics.PreferredConvertibleSeries[] lstPreferredConvertibleSeries) {
             EM.BusinessLogic.InboundLogistics.ImportPreferredConvertibleSeriesRequest inValue = new EM.BusinessLogic.InboundLogistics.ImportPreferredConvertibleSeriesRequest();
             inValue.Body = new EM.BusinessLogic.InboundLogistics.ImportPreferredConvertibleSeriesRequestBody();
@@ -3655,7 +3655,7 @@ namespace EM.BusinessLogic.InboundLogistics {
             return base.Channel.ImportPreferredConvertibleSeriesAsync(request);
         }
 
-        [Transaction]
+        [Trace]
         public System.Threading.Tasks.Task<EM.BusinessLogic.InboundLogistics.ImportPreferredConvertibleSeriesResponse> ImportPreferredConvertibleSeriesAsync(EM.BusinessLogic.InboundLogistics.IBLCredentials credentials, EM.BusinessLogic.InboundLogistics.PreferredConvertibleSeries[] lstPreferredConvertibleSeries) {
             EM.BusinessLogic.InboundLogistics.ImportPreferredConvertibleSeriesRequest inValue = new EM.BusinessLogic.InboundLogistics.ImportPreferredConvertibleSeriesRequest();
             inValue.Body = new EM.BusinessLogic.InboundLogistics.ImportPreferredConvertibleSeriesRequestBody();
@@ -3670,7 +3670,7 @@ namespace EM.BusinessLogic.InboundLogistics {
             return base.Channel.ImportPreferredNonConvertibleSeries(request);
         }
 
-        [Transaction]
+        [Trace]
         public EM.BusinessLogic.InboundLogistics.ReturnObject ImportPreferredNonConvertibleSeries(EM.BusinessLogic.InboundLogistics.IBLCredentials credentials, EM.BusinessLogic.InboundLogistics.PreferredNonConvertibleSeries[] lstPreferredNonConvertibleSeries) {
             EM.BusinessLogic.InboundLogistics.ImportPreferredNonConvertibleSeriesRequest inValue = new EM.BusinessLogic.InboundLogistics.ImportPreferredNonConvertibleSeriesRequest();
             inValue.Body = new EM.BusinessLogic.InboundLogistics.ImportPreferredNonConvertibleSeriesRequestBody();
@@ -3686,7 +3686,7 @@ namespace EM.BusinessLogic.InboundLogistics {
             return base.Channel.ImportPreferredNonConvertibleSeriesAsync(request);
         }
 
-        [Transaction]
+        [Trace]
         public System.Threading.Tasks.Task<EM.BusinessLogic.InboundLogistics.ImportPreferredNonConvertibleSeriesResponse> ImportPreferredNonConvertibleSeriesAsync(EM.BusinessLogic.InboundLogistics.IBLCredentials credentials, EM.BusinessLogic.InboundLogistics.PreferredNonConvertibleSeries[] lstPreferredNonConvertibleSeries) {
             EM.BusinessLogic.InboundLogistics.ImportPreferredNonConvertibleSeriesRequest inValue = new EM.BusinessLogic.InboundLogistics.ImportPreferredNonConvertibleSeriesRequest();
             inValue.Body = new EM.BusinessLogic.InboundLogistics.ImportPreferredNonConvertibleSeriesRequestBody();
@@ -3701,7 +3701,7 @@ namespace EM.BusinessLogic.InboundLogistics {
             return base.Channel.ImportPreferredOwnership(request);
         }
 
-        [Transaction]
+        [Trace]
         public EM.BusinessLogic.InboundLogistics.ReturnObject ImportPreferredOwnership(EM.BusinessLogic.InboundLogistics.IBLCredentials credentials, EM.BusinessLogic.InboundLogistics.PreferredOwnership[] lstPreferredOwnership) {
             EM.BusinessLogic.InboundLogistics.ImportPreferredOwnershipRequest inValue = new EM.BusinessLogic.InboundLogistics.ImportPreferredOwnershipRequest();
             inValue.Body = new EM.BusinessLogic.InboundLogistics.ImportPreferredOwnershipRequestBody();
@@ -3717,7 +3717,7 @@ namespace EM.BusinessLogic.InboundLogistics {
             return base.Channel.ImportPreferredOwnershipAsync(request);
         }
 
-        [Transaction]
+        [Trace]
         public System.Threading.Tasks.Task<EM.BusinessLogic.InboundLogistics.ImportPreferredOwnershipResponse> ImportPreferredOwnershipAsync(EM.BusinessLogic.InboundLogistics.IBLCredentials credentials, EM.BusinessLogic.InboundLogistics.PreferredOwnership[] lstPreferredOwnership) {
             EM.BusinessLogic.InboundLogistics.ImportPreferredOwnershipRequest inValue = new EM.BusinessLogic.InboundLogistics.ImportPreferredOwnershipRequest();
             inValue.Body = new EM.BusinessLogic.InboundLogistics.ImportPreferredOwnershipRequestBody();
@@ -3732,7 +3732,7 @@ namespace EM.BusinessLogic.InboundLogistics {
             return base.Channel.ImportRestrictedSeries(request);
         }
 
-        [Transaction]
+        [Trace]
         public EM.BusinessLogic.InboundLogistics.ReturnObject ImportRestrictedSeries(EM.BusinessLogic.InboundLogistics.IBLCredentials credentials, EM.BusinessLogic.InboundLogistics.RestrictedSeries[] lstRestrictedSeries) {
             EM.BusinessLogic.InboundLogistics.ImportRestrictedSeriesRequest inValue = new EM.BusinessLogic.InboundLogistics.ImportRestrictedSeriesRequest();
             inValue.Body = new EM.BusinessLogic.InboundLogistics.ImportRestrictedSeriesRequestBody();
@@ -3748,7 +3748,7 @@ namespace EM.BusinessLogic.InboundLogistics {
             return base.Channel.ImportRestrictedSeriesAsync(request);
         }
 
-        [Transaction]
+        [Trace]
         public System.Threading.Tasks.Task<EM.BusinessLogic.InboundLogistics.ImportRestrictedSeriesResponse> ImportRestrictedSeriesAsync(EM.BusinessLogic.InboundLogistics.IBLCredentials credentials, EM.BusinessLogic.InboundLogistics.RestrictedSeries[] lstRestrictedSeries) {
             EM.BusinessLogic.InboundLogistics.ImportRestrictedSeriesRequest inValue = new EM.BusinessLogic.InboundLogistics.ImportRestrictedSeriesRequest();
             inValue.Body = new EM.BusinessLogic.InboundLogistics.ImportRestrictedSeriesRequestBody();
@@ -3763,7 +3763,7 @@ namespace EM.BusinessLogic.InboundLogistics {
             return base.Channel.ImportRestrictedOwnership(request);
         }
 
-        [Transaction]
+        [Trace]
         public EM.BusinessLogic.InboundLogistics.ReturnObject ImportRestrictedOwnership(EM.BusinessLogic.InboundLogistics.IBLCredentials credentials, EM.BusinessLogic.InboundLogistics.RestrictedOwnership[] lstRestrictedOwnership) {
             EM.BusinessLogic.InboundLogistics.ImportRestrictedOwnershipRequest inValue = new EM.BusinessLogic.InboundLogistics.ImportRestrictedOwnershipRequest();
             inValue.Body = new EM.BusinessLogic.InboundLogistics.ImportRestrictedOwnershipRequestBody();
@@ -3779,7 +3779,7 @@ namespace EM.BusinessLogic.InboundLogistics {
             return base.Channel.ImportRestrictedOwnershipAsync(request);
         }
 
-        [Transaction]
+        [Trace]
         public System.Threading.Tasks.Task<EM.BusinessLogic.InboundLogistics.ImportRestrictedOwnershipResponse> ImportRestrictedOwnershipAsync(EM.BusinessLogic.InboundLogistics.IBLCredentials credentials, EM.BusinessLogic.InboundLogistics.RestrictedOwnership[] lstRestrictedOwnership) {
             EM.BusinessLogic.InboundLogistics.ImportRestrictedOwnershipRequest inValue = new EM.BusinessLogic.InboundLogistics.ImportRestrictedOwnershipRequest();
             inValue.Body = new EM.BusinessLogic.InboundLogistics.ImportRestrictedOwnershipRequestBody();
@@ -3794,7 +3794,7 @@ namespace EM.BusinessLogic.InboundLogistics {
             return base.Channel.ImportOptionPlanSeries(request);
         }
 
-        [Transaction]
+        [Trace]
         public EM.BusinessLogic.InboundLogistics.ReturnObject ImportOptionPlanSeries(EM.BusinessLogic.InboundLogistics.IBLCredentials credentials, EM.BusinessLogic.InboundLogistics.OptionPlanSeries[] lstOptionPlanSeries) {
             EM.BusinessLogic.InboundLogistics.ImportOptionPlanSeriesRequest inValue = new EM.BusinessLogic.InboundLogistics.ImportOptionPlanSeriesRequest();
             inValue.Body = new EM.BusinessLogic.InboundLogistics.ImportOptionPlanSeriesRequestBody();
@@ -3810,7 +3810,7 @@ namespace EM.BusinessLogic.InboundLogistics {
             return base.Channel.ImportOptionPlanSeriesAsync(request);
         }
 
-        [Transaction]
+        [Trace]
         public System.Threading.Tasks.Task<EM.BusinessLogic.InboundLogistics.ImportOptionPlanSeriesResponse> ImportOptionPlanSeriesAsync(EM.BusinessLogic.InboundLogistics.IBLCredentials credentials, EM.BusinessLogic.InboundLogistics.OptionPlanSeries[] lstOptionPlanSeries) {
             EM.BusinessLogic.InboundLogistics.ImportOptionPlanSeriesRequest inValue = new EM.BusinessLogic.InboundLogistics.ImportOptionPlanSeriesRequest();
             inValue.Body = new EM.BusinessLogic.InboundLogistics.ImportOptionPlanSeriesRequestBody();
@@ -3825,7 +3825,7 @@ namespace EM.BusinessLogic.InboundLogistics {
             return base.Channel.ImportOptionPlanOwnership(request);
         }
 
-        [Transaction]
+        [Trace]
         public EM.BusinessLogic.InboundLogistics.ReturnObject ImportOptionPlanOwnership(EM.BusinessLogic.InboundLogistics.IBLCredentials credentials, EM.BusinessLogic.InboundLogistics.OptionPlanOwnership[] lstOptionPlanOwnership) {
             EM.BusinessLogic.InboundLogistics.ImportOptionPlanOwnershipRequest inValue = new EM.BusinessLogic.InboundLogistics.ImportOptionPlanOwnershipRequest();
             inValue.Body = new EM.BusinessLogic.InboundLogistics.ImportOptionPlanOwnershipRequestBody();
@@ -3841,7 +3841,7 @@ namespace EM.BusinessLogic.InboundLogistics {
             return base.Channel.ImportOptionPlanOwnershipAsync(request);
         }
 
-        [Transaction]
+        [Trace]
         public System.Threading.Tasks.Task<EM.BusinessLogic.InboundLogistics.ImportOptionPlanOwnershipResponse> ImportOptionPlanOwnershipAsync(EM.BusinessLogic.InboundLogistics.IBLCredentials credentials, EM.BusinessLogic.InboundLogistics.OptionPlanOwnership[] lstOptionPlanOwnership) {
             EM.BusinessLogic.InboundLogistics.ImportOptionPlanOwnershipRequest inValue = new EM.BusinessLogic.InboundLogistics.ImportOptionPlanOwnershipRequest();
             inValue.Body = new EM.BusinessLogic.InboundLogistics.ImportOptionPlanOwnershipRequestBody();
@@ -3856,7 +3856,7 @@ namespace EM.BusinessLogic.InboundLogistics {
             return base.Channel.ImportOptionPlanExercise(request);
         }
 
-        [Transaction]
+        [Trace]
         public EM.BusinessLogic.InboundLogistics.ReturnObject ImportOptionPlanExercise(EM.BusinessLogic.InboundLogistics.IBLCredentials credentials, EM.BusinessLogic.InboundLogistics.OptionPlanExercise[] lstExerciseOptionPlan) {
             EM.BusinessLogic.InboundLogistics.ImportOptionPlanExerciseRequest inValue = new EM.BusinessLogic.InboundLogistics.ImportOptionPlanExerciseRequest();
             inValue.Body = new EM.BusinessLogic.InboundLogistics.ImportOptionPlanExerciseRequestBody();
@@ -3872,7 +3872,7 @@ namespace EM.BusinessLogic.InboundLogistics {
             return base.Channel.ImportOptionPlanExerciseAsync(request);
         }
 
-        [Transaction]
+        [Trace]
         public System.Threading.Tasks.Task<EM.BusinessLogic.InboundLogistics.ImportOptionPlanExerciseResponse> ImportOptionPlanExerciseAsync(EM.BusinessLogic.InboundLogistics.IBLCredentials credentials, EM.BusinessLogic.InboundLogistics.OptionPlanExercise[] lstExerciseOptionPlan) {
             EM.BusinessLogic.InboundLogistics.ImportOptionPlanExerciseRequest inValue = new EM.BusinessLogic.InboundLogistics.ImportOptionPlanExerciseRequest();
             inValue.Body = new EM.BusinessLogic.InboundLogistics.ImportOptionPlanExerciseRequestBody();
@@ -3887,7 +3887,7 @@ namespace EM.BusinessLogic.InboundLogistics {
             return base.Channel.ImportSARSSeries(request);
         }
 
-        [Transaction]
+        [Trace]
         public EM.BusinessLogic.InboundLogistics.ReturnObject ImportSARSSeries(EM.BusinessLogic.InboundLogistics.IBLCredentials credentials, EM.BusinessLogic.InboundLogistics.SARsSeries[] lstSARSSeries) {
             EM.BusinessLogic.InboundLogistics.ImportSARSSeriesRequest inValue = new EM.BusinessLogic.InboundLogistics.ImportSARSSeriesRequest();
             inValue.Body = new EM.BusinessLogic.InboundLogistics.ImportSARSSeriesRequestBody();
@@ -3903,7 +3903,7 @@ namespace EM.BusinessLogic.InboundLogistics {
             return base.Channel.ImportSARSSeriesAsync(request);
         }
 
-        [Transaction]
+        [Trace]
         public System.Threading.Tasks.Task<EM.BusinessLogic.InboundLogistics.ImportSARSSeriesResponse> ImportSARSSeriesAsync(EM.BusinessLogic.InboundLogistics.IBLCredentials credentials, EM.BusinessLogic.InboundLogistics.SARsSeries[] lstSARSSeries) {
             EM.BusinessLogic.InboundLogistics.ImportSARSSeriesRequest inValue = new EM.BusinessLogic.InboundLogistics.ImportSARSSeriesRequest();
             inValue.Body = new EM.BusinessLogic.InboundLogistics.ImportSARSSeriesRequestBody();
@@ -3918,7 +3918,7 @@ namespace EM.BusinessLogic.InboundLogistics {
             return base.Channel.ImportSARSOwnership(request);
         }
 
-        [Transaction]
+        [Trace]
         public EM.BusinessLogic.InboundLogistics.ReturnObject ImportSARSOwnership(EM.BusinessLogic.InboundLogistics.IBLCredentials credentials, EM.BusinessLogic.InboundLogistics.SARsOwnership[] lstSARSOwnership) {
             EM.BusinessLogic.InboundLogistics.ImportSARSOwnershipRequest inValue = new EM.BusinessLogic.InboundLogistics.ImportSARSOwnershipRequest();
             inValue.Body = new EM.BusinessLogic.InboundLogistics.ImportSARSOwnershipRequestBody();
@@ -3934,7 +3934,7 @@ namespace EM.BusinessLogic.InboundLogistics {
             return base.Channel.ImportSARSOwnershipAsync(request);
         }
 
-        [Transaction]
+        [Trace]
         public System.Threading.Tasks.Task<EM.BusinessLogic.InboundLogistics.ImportSARSOwnershipResponse> ImportSARSOwnershipAsync(EM.BusinessLogic.InboundLogistics.IBLCredentials credentials, EM.BusinessLogic.InboundLogistics.SARsOwnership[] lstSARSOwnership) {
             EM.BusinessLogic.InboundLogistics.ImportSARSOwnershipRequest inValue = new EM.BusinessLogic.InboundLogistics.ImportSARSOwnershipRequest();
             inValue.Body = new EM.BusinessLogic.InboundLogistics.ImportSARSOwnershipRequestBody();
@@ -3949,7 +3949,7 @@ namespace EM.BusinessLogic.InboundLogistics {
             return base.Channel.ImportSARsExercise(request);
         }
 
-        [Transaction]
+        [Trace]
         public EM.BusinessLogic.InboundLogistics.ReturnObject ImportSARsExercise(EM.BusinessLogic.InboundLogistics.IBLCredentials credentials, EM.BusinessLogic.InboundLogistics.SARsExercise[] lstExerciseSARs) {
             EM.BusinessLogic.InboundLogistics.ImportSARsExerciseRequest inValue = new EM.BusinessLogic.InboundLogistics.ImportSARsExerciseRequest();
             inValue.Body = new EM.BusinessLogic.InboundLogistics.ImportSARsExerciseRequestBody();
@@ -3965,7 +3965,7 @@ namespace EM.BusinessLogic.InboundLogistics {
             return base.Channel.ImportSARsExerciseAsync(request);
         }
 
-        [Transaction]
+        [Trace]
         public System.Threading.Tasks.Task<EM.BusinessLogic.InboundLogistics.ImportSARsExerciseResponse> ImportSARsExerciseAsync(EM.BusinessLogic.InboundLogistics.IBLCredentials credentials, EM.BusinessLogic.InboundLogistics.SARsExercise[] lstExerciseSARs) {
             EM.BusinessLogic.InboundLogistics.ImportSARsExerciseRequest inValue = new EM.BusinessLogic.InboundLogistics.ImportSARsExerciseRequest();
             inValue.Body = new EM.BusinessLogic.InboundLogistics.ImportSARsExerciseRequestBody();
@@ -3980,7 +3980,7 @@ namespace EM.BusinessLogic.InboundLogistics {
             return base.Channel.ImportWarrantSeries(request);
         }
 
-        [Transaction]
+        [Trace]
         public EM.BusinessLogic.InboundLogistics.ReturnObject ImportWarrantSeries(EM.BusinessLogic.InboundLogistics.IBLCredentials credentials, EM.BusinessLogic.InboundLogistics.WarrantSeries[] lstWarrantSeries) {
             EM.BusinessLogic.InboundLogistics.ImportWarrantSeriesRequest inValue = new EM.BusinessLogic.InboundLogistics.ImportWarrantSeriesRequest();
             inValue.Body = new EM.BusinessLogic.InboundLogistics.ImportWarrantSeriesRequestBody();
@@ -3996,7 +3996,7 @@ namespace EM.BusinessLogic.InboundLogistics {
             return base.Channel.ImportWarrantSeriesAsync(request);
         }
 
-        [Transaction]
+        [Trace]
         public System.Threading.Tasks.Task<EM.BusinessLogic.InboundLogistics.ImportWarrantSeriesResponse> ImportWarrantSeriesAsync(EM.BusinessLogic.InboundLogistics.IBLCredentials credentials, EM.BusinessLogic.InboundLogistics.WarrantSeries[] lstWarrantSeries) {
             EM.BusinessLogic.InboundLogistics.ImportWarrantSeriesRequest inValue = new EM.BusinessLogic.InboundLogistics.ImportWarrantSeriesRequest();
             inValue.Body = new EM.BusinessLogic.InboundLogistics.ImportWarrantSeriesRequestBody();
@@ -4011,7 +4011,7 @@ namespace EM.BusinessLogic.InboundLogistics {
             return base.Channel.ImportWarrantOwnership(request);
         }
 
-        [Transaction]
+        [Trace]
         public EM.BusinessLogic.InboundLogistics.ReturnObject ImportWarrantOwnership(EM.BusinessLogic.InboundLogistics.IBLCredentials credentials, EM.BusinessLogic.InboundLogistics.WarrantOwnership[] lstWarrantOwnership) {
             EM.BusinessLogic.InboundLogistics.ImportWarrantOwnershipRequest inValue = new EM.BusinessLogic.InboundLogistics.ImportWarrantOwnershipRequest();
             inValue.Body = new EM.BusinessLogic.InboundLogistics.ImportWarrantOwnershipRequestBody();
@@ -4027,7 +4027,7 @@ namespace EM.BusinessLogic.InboundLogistics {
             return base.Channel.ImportWarrantOwnershipAsync(request);
         }
 
-        [Transaction]
+        [Trace]
         public System.Threading.Tasks.Task<EM.BusinessLogic.InboundLogistics.ImportWarrantOwnershipResponse> ImportWarrantOwnershipAsync(EM.BusinessLogic.InboundLogistics.IBLCredentials credentials, EM.BusinessLogic.InboundLogistics.WarrantOwnership[] lstWarrantOwnership) {
             EM.BusinessLogic.InboundLogistics.ImportWarrantOwnershipRequest inValue = new EM.BusinessLogic.InboundLogistics.ImportWarrantOwnershipRequest();
             inValue.Body = new EM.BusinessLogic.InboundLogistics.ImportWarrantOwnershipRequestBody();
@@ -4042,7 +4042,7 @@ namespace EM.BusinessLogic.InboundLogistics {
             return base.Channel.ImportWarrantExercise(request);
         }
 
-        [Transaction]
+        [Trace]
         public EM.BusinessLogic.InboundLogistics.ReturnObject ImportWarrantExercise(EM.BusinessLogic.InboundLogistics.IBLCredentials credentials, EM.BusinessLogic.InboundLogistics.WarrantExercise[] lstExerciseWarrant) {
             EM.BusinessLogic.InboundLogistics.ImportWarrantExerciseRequest inValue = new EM.BusinessLogic.InboundLogistics.ImportWarrantExerciseRequest();
             inValue.Body = new EM.BusinessLogic.InboundLogistics.ImportWarrantExerciseRequestBody();
@@ -4058,7 +4058,7 @@ namespace EM.BusinessLogic.InboundLogistics {
             return base.Channel.ImportWarrantExerciseAsync(request);
         }
         
-        [Transaction]
+        [Trace]
         public System.Threading.Tasks.Task<EM.BusinessLogic.InboundLogistics.ImportWarrantExerciseResponse> ImportWarrantExerciseAsync(EM.BusinessLogic.InboundLogistics.IBLCredentials credentials, EM.BusinessLogic.InboundLogistics.WarrantExercise[] lstExerciseWarrant) {
             EM.BusinessLogic.InboundLogistics.ImportWarrantExerciseRequest inValue = new EM.BusinessLogic.InboundLogistics.ImportWarrantExerciseRequest();
             inValue.Body = new EM.BusinessLogic.InboundLogistics.ImportWarrantExerciseRequestBody();
@@ -4073,7 +4073,7 @@ namespace EM.BusinessLogic.InboundLogistics {
             return base.Channel.ImportVestingSchedule(request);
         }
 
-        [Transaction]
+        [Trace]
         public EM.BusinessLogic.InboundLogistics.ReturnObject ImportVestingSchedule(EM.BusinessLogic.InboundLogistics.IBLCredentials credentials, EM.BusinessLogic.InboundLogistics.VestingScheduleObject[] lstVestingSchedule) {
             EM.BusinessLogic.InboundLogistics.ImportVestingScheduleRequest inValue = new EM.BusinessLogic.InboundLogistics.ImportVestingScheduleRequest();
             inValue.Body = new EM.BusinessLogic.InboundLogistics.ImportVestingScheduleRequestBody();
@@ -4089,7 +4089,7 @@ namespace EM.BusinessLogic.InboundLogistics {
             return base.Channel.ImportVestingScheduleAsync(request);
         }
 
-        [Transaction]
+        [Trace]
         public System.Threading.Tasks.Task<EM.BusinessLogic.InboundLogistics.ImportVestingScheduleResponse> ImportVestingScheduleAsync(EM.BusinessLogic.InboundLogistics.IBLCredentials credentials, EM.BusinessLogic.InboundLogistics.VestingScheduleObject[] lstVestingSchedule) {
             EM.BusinessLogic.InboundLogistics.ImportVestingScheduleRequest inValue = new EM.BusinessLogic.InboundLogistics.ImportVestingScheduleRequest();
             inValue.Body = new EM.BusinessLogic.InboundLogistics.ImportVestingScheduleRequestBody();

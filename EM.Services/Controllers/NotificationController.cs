@@ -15,7 +15,7 @@ using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using Microsoft.Extensions.Logging;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -80,7 +80,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("queueNotifications")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage NotifyEquityHolders(int typeTemplateId, [FromBody] List<int> equityHolderIds)
         {
             ISaveResult result;
@@ -124,7 +124,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("attemptNotificationToken")]
         [ResponseType(typeof(NotificationTokenAttemptResultDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage AttemptNotificationToken(NotificationTokenDTO notificationTokenDTO)
         {
             try
@@ -201,7 +201,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("requestTwoFactorNotification")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage RequestTwoFactorNotification(int equityHolderId, [FromBody] string notificationTypeCode)
         {
             var result = new SaveResult();
@@ -277,7 +277,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [AllowAnonymous]
         [Route("webhook/email")]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage EmailStatusWebhook()
         {
             string body = Request.Content.ReadAsStringAsync().Result;

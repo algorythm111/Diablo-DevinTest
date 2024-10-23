@@ -10,7 +10,7 @@ using EM.Entities.Notifications;
 using EM.Entities.Preclearance;
 using EM.Entities.Securities;
 using LinqKit;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -28,19 +28,19 @@ namespace EM.Entities.DataAccess
             _context = context;
         }
 
-        [Transaction]
+        [Trace]
         public DateTime? FEmsGetScheduledTime_FirstOrDefault(decimal scheduleId)
         {
             return _context.Database.SqlQuery<DateTime?>("select f_ems_get_scheduled_time(:scheduleId ,sysdate ,'S') from dual", scheduleId).FirstOrDefault();
         }
 
-        [Transaction]
+        [Trace]
         public IQueryable<NOTIFICATION_CONFIG> GetCompanyNotificationConfiguration(decimal companyId)
         {
             return _context.NOTIFICATION_CONFIGS.Include(x => x.NOTIFICATION_CONFIG_NAME).Where(x => x.COMPANYID == companyId);
         }
 
-        [Transaction]
+        [Trace]
         public IQueryable<decimal> GetCompanyNotificationTypeTemplates(string code, decimal companyId)
         {
             return _context.NOTIFICATION_AUTOMATIONS.Where(x => x.COMPANYID == companyId
@@ -51,13 +51,13 @@ namespace EM.Entities.DataAccess
                 .Select(x => x.TYPETEMPLATEID);
         }
 
-        [Transaction]
+        [Trace]
         public IQueryable<NOTIFICATION_CONFIG_NAME> GetDefaultNotificationConfiguration()
         {
             return _context.NOTIFICATION_CONFIG_NAMES.AsQueryable();
         }
 
-        [Transaction]
+        [Trace]
         public IQueryable<decimal> GetDefaultNotificationTypeTemplateIds(string code)
         {
             return _context.NOTIFICATION_TYPE_TEMPLATES.Where(x => x.TYPEDEFAULT != null
@@ -67,7 +67,7 @@ namespace EM.Entities.DataAccess
                 .Select(x => x.TYPETEMPLATEID);
         }
 
-        [Transaction]
+        [Trace]
         public IQueryable<NOTIFICATION_TYPE_TEMPLATE> GetDefaultNotificationTypeTemplates(string code)
         {
             return _context.NOTIFICATION_TYPE_TEMPLATES.Where(x => x.TYPEDEFAULT != null
@@ -76,7 +76,7 @@ namespace EM.Entities.DataAccess
                     && x.NOTIFICATION_TYPE.TYPECODE == code);
         }
 
-        [Transaction]
+        [Trace]
         public IQueryable<decimal> GetEntityAssociatedNotificationTypIds(string code, decimal entityId, NotificationQueueType notificationQueueType)
         {
             var queueRecords = _context.NOTIFICATION_QUEUE
@@ -95,7 +95,7 @@ namespace EM.Entities.DataAccess
                 .Union(groupTypeIds);
         }
 
-        [Transaction]
+        [Trace]
         public IQueryable<decimal> GetFeatureIdsFromNotificationTypeCode(string code)
         {
             return _context.NOTIFICATION_TYPE_GROUPS.Where(x => x.NOTIFICATION_GROUP.NotificationGroupType == NotificationGroupType.Feature
@@ -105,13 +105,13 @@ namespace EM.Entities.DataAccess
                 .Select(x => x.NOTIFICATION_GROUP.ENTITYID.Value);
         }
 
-        [Transaction]
+        [Trace]
         public NOTIFICATION_AUTOMATION GetNotificationAutomationById(decimal notificationAutomationId)
         {
             return _context.NOTIFICATION_AUTOMATIONS.FirstOrDefault(x => x.NOTIFICATIONAUTOMATIONID == notificationAutomationId);
         }
 
-        [Transaction]
+        [Trace]
         public IEnumerable<NOTIFICATION_AUTOMATION> GetNotificationAutomationEnabled()
         {
             return _context.NOTIFICATION_AUTOMATIONS
@@ -123,7 +123,7 @@ namespace EM.Entities.DataAccess
                 .AsEnumerable();
         }
 
-        [Transaction]
+        [Trace]
         public IQueryable<NOTIFICATION_AUTOMATION> GetNotificationAutomations(decimal companyId, string typeCode)
         {
             return _context.NOTIFICATION_AUTOMATIONS
@@ -135,7 +135,7 @@ namespace EM.Entities.DataAccess
                     && n.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.TYPECODE == typeCode);
         }
 
-        [Transaction]
+        [Trace]
         public IEnumerable<decimal> GetNotificationAutomationEnabledCompanies(decimal typeTemplateId)
         {
             return _context.NOTIFICATION_AUTOMATIONS
@@ -145,7 +145,7 @@ namespace EM.Entities.DataAccess
                 .Select(n => n.COMPANYID);
         }
 
-        [Transaction]
+        [Trace]
         public IQueryable<decimal> GetNotificationEntityTokens(decimal entityId, NotificationQueueType notificationQueueType, decimal[] typeIdFilter)
         {
             return _context.NOTIFICATION_TOKENS
@@ -155,7 +155,7 @@ namespace EM.Entities.DataAccess
                 .Select(x => x.TOKENSTOREID);
         }
 
-        [Transaction]
+        [Trace]
         public IDictionary<decimal, IEnumerable<decimal>> GetPartnerNotificationSchedulesIdsForTypeTemplateIds(decimal partnerId)
         {
             return _context.PARTINT_NOTIFICATIONS
@@ -165,7 +165,7 @@ namespace EM.Entities.DataAccess
                 .ToDictionary(x => x.TYPETEMPLATEID, y => y.PARTINT_NOTIFICATION_SCHEDULE.Select(z => z.SCHEDULEID).AsEnumerable());
         }
 
-        [Transaction]
+        [Trace]
         public IQueryable<decimal> GetPartnerNotificationTypeTemplates(string code, decimal partnerId)
         {
             return _context.PARTINT_NOTIFICATIONS.Where(x => x.PARTNERID == partnerId
@@ -174,7 +174,7 @@ namespace EM.Entities.DataAccess
                 .Select(x => x.TYPETEMPLATEID);
         }
 
-        [Transaction]
+        [Trace]
         public T GetQueueData<T>(
             decimal queueId,
             Expression<Func<NOTIFICATION_QUEUE, DOCUMENT_ENVELOPE_RECIPIENT, COMPANY_CONTACT, T>> envelopeRecipientCompanyContactSelector,
@@ -252,7 +252,7 @@ namespace EM.Entities.DataAccess
                 .FirstOrDefault();
         }
 
-        [Transaction]
+        [Trace]
         public IQueryable<decimal> GetTypeTemplateFeatureIds(decimal typeTemplateId)
         {
             return _context.NOTIFICATION_TYPE_TEMPLATES
@@ -262,7 +262,7 @@ namespace EM.Entities.DataAccess
                 .Select(x => x.NOTIFICATION_GROUP.ENTITYID.Value);
         }
 
-        [Transaction]
+        [Trace]
         public decimal? GetTypeTemplateId(decimal partnerId, string typeCode)
         {
             return _context.PARTINT_NOTIFICATIONS
@@ -273,7 +273,7 @@ namespace EM.Entities.DataAccess
                 .FirstOrDefault();
         }
 
-        [Transaction]
+        [Trace]
         public bool QueueIdExists(decimal id, decimal companyId)
         {
             var entity = _context.NOTIFICATION_QUEUE.Where(x => x.QUEUEID == id).Select(x => new { x.NotificationQueueType, x.ENTITYID }).FirstOrDefault();
@@ -297,7 +297,7 @@ namespace EM.Entities.DataAccess
             }
         }
 
-        [Transaction]
+        [Trace]
         public IQueryable<NOTIFICATION_QUEUE> GetNotificationQueueByNotificationId(string notificationId)
         {
             return _context.NOTIFICATION_QUEUE.Where(x => x.NOTIFICATIONID == notificationId);

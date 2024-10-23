@@ -8,7 +8,7 @@ using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using LinqKit;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Oracle.ManagedDataAccess.Client;
 using System;
 using System.Collections.Generic;
@@ -268,7 +268,7 @@ namespace EM.Entities.Repositories
             return companyRuleDTO;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult<long> CreateRule(CompanyRuleDTO CompanyRuleDTO, int userId)
         {
             var result = new SaveResult<long>();
@@ -321,7 +321,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> UpdateRule(CompanyRuleDTO CompanyRuleDTO, int userId)
         {
             var result = new SaveResult();
@@ -399,7 +399,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> RecalculateCompanyRules(int companyId, int userId, long[] ruleUids)
         {
             var result = new SaveResult();
@@ -513,7 +513,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="ICompanyPlanRuleRepository.DeleteCompanyLevelPlanRuleAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> DeleteCompanyLevelPlanRuleAsync(int companyId, int userId, long ruleId)
         {
             var result = new SaveResult();
@@ -541,7 +541,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="ICompanyPlanRuleRepository.GetCompanyLevelPlanRuleAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<(long, string)> GetCompanyLevelPlanRuleAsync(int companyId, long ruleId)
         {
             var rule = await GetCompanyLevelPlanRuleQuery(companyId, ruleId).AsNoTracking()
@@ -1076,7 +1076,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        [Transaction]
+        [Trace]
         public async Task<IList<string>> GetRERuleByParticipantAttributeId(decimal ParticipantAttributeId)
         {
             var filtersValue = await context.BS__EMS_RULE_EQUITYHOLDER_ATTRIBUTE_MAPPING.AsExpandable()

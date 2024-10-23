@@ -1,6 +1,6 @@
 ﻿using EM.BusinessLogic.Equityholders.Enums;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Mappings.FromDTO.Equityholders
 {
@@ -14,7 +14,7 @@ namespace EM.Services.Mappings.FromDTO.Equityholders
         /// </summary>
         /// <param name="status"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static EquityHolderStatus MapEquityHolderStatus(string status)
         {
             return status.GetValueFromDescription<EquityHolderStatus>();
@@ -25,7 +25,7 @@ namespace EM.Services.Mappings.FromDTO.Equityholders
         /// </summary>
         /// <param name="status"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static EquityHolderRelationship MapEquityHolderRelationship(string status)
         {
             return status.GetValueFromDescription<EquityHolderRelationship>();

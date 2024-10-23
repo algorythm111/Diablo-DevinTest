@@ -5,7 +5,7 @@ using System.Web.Http.Description;
 using System.Web.Http;
 using System.Net;
 using System.Threading.Tasks;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.FieldLevelRestriction;
@@ -51,7 +51,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("Users")]
         [ResponseType(typeof(List<UserRestrictionResponseDTO>))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> GetUsers()
         {
             var users = await _restrictionService.GetUserRestrictionsAsync(SessionVars.CompanyID);
@@ -74,7 +74,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> Save(UserRestrictionRequestDTO userRestrictionRequestDTO)
         {
             ISaveResult result;

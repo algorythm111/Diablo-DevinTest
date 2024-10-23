@@ -1,7 +1,7 @@
 ﻿using Certent.EM.AppMonitoring;
 using EM.BusinessLogic.AppMonitoring;
 using EM.BusinessLogic.Services.Interfaces;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Threading.Tasks;
 
@@ -26,28 +26,28 @@ namespace EM.BusinessLogic.Services
             _documentManagementAutoDeletePackageRecipientLinkEventService = documentManagementAutoDeletePackageRecipientLinkEventService;
         }
 
-        [Transaction]
+        [Trace]
         public async Task SubmitDocumentManagementMigrationEvent(DocumentManagementCompanyDataMigrationEvent documentManagementMigrationEvent)
         {
             documentManagementMigrationEvent.Timestamp = DateTimeOffset.Now;
             await _documentManagementCompanyDataMigrationEventService.SubmitEventAsync(documentManagementMigrationEvent).ConfigureAwait(false);
         }
 
-        [Transaction]
+        [Trace]
         public async Task SubmitDocumentManagementDocumentMigrationEvent(DocumentManagementDocumentMigrationEvent documentManagementDocumentMigrationEvent)
         {
             documentManagementDocumentMigrationEvent.Timestamp = DateTimeOffset.Now;
             await _documentManagementDocumentMigrationEventService.SubmitEventAsync(documentManagementDocumentMigrationEvent).ConfigureAwait(false);
         }
 
-        [Transaction]
+        [Trace]
         public async Task SubmitDocumentManagementMigrationEvent(DocumentManagementMigrationEvent @event)
         {
             @event.Timestamp = DateTimeOffset.Now;
             await _documentManagementMigrationEventService.SubmitEventAsync(@event).ConfigureAwait(false);
         }
 
-        [Transaction]
+        [Trace]
         public async Task SubmitEvent(DocumentManagementAutoDeletePackageRecipientLinkEvent @event)
         {
             @event.Timestamp = DateTimeOffset.Now;

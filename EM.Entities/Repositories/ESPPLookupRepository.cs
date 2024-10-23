@@ -7,7 +7,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.Entities.Lookups;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Repositories
 {
@@ -18,7 +18,7 @@ namespace EM.Entities.Repositories
         {
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteLookup(int companyId, int lookupId)
         {
             var result = new SaveResult();
@@ -44,7 +44,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ESPPLookup GetLookup(  int lookupId)
         {
             return QueryLookup(lookupId);
@@ -74,7 +74,7 @@ namespace EM.Entities.Repositories
             return esppLookup;
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPLookup> GetLookupbyCategoryId(int companyId, int categoryId)
         {
             var espplookups = new List<ESPPLookup>();
@@ -108,7 +108,7 @@ namespace EM.Entities.Repositories
             return espplookups;
         }
 
-        [Transaction]
+        [Trace]
         public ESPPLookupCategories GetLookupCategories()
         {
             var esppLookupCategories = new ESPPLookupCategories();
@@ -123,13 +123,13 @@ namespace EM.Entities.Repositories
             return esppLookupCategories;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult SaveLookup(int userId, ESPPLookup lookup)
         {
             return PersistLookup(userId, lookup,lookup.Id == 0);
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult PersistLookup(int userId, ESPPLookup lookup, bool createNew)
         {
             var result = new SaveResult();

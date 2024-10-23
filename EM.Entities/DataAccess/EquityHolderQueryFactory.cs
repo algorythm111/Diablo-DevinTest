@@ -3,7 +3,7 @@ using EM.Entities.Enums;
 using EM.Entities.Equityholders;
 using System;
 using System.Linq;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System.Linq.Expressions;
 using EM.Entities.Functions;
 using EM.BusinessLogic.Equityholders.Enums;
@@ -24,7 +24,7 @@ namespace EM.Entities.DataAccess
             _equityHolderEnumTranslator = equityHolderEnumTranslator;
         }
 
-        [Transaction]
+        [Trace]
         public IQueryable<EquityHolderDataContainer> GetEquityHolderDataContainers(int companyId)
         {
             return from e in _oracleContext.EMS_EQUITYHOLDERS.Where(eqh => eqh.COMPANYID == companyId)
@@ -63,7 +63,7 @@ namespace EM.Entities.DataAccess
                    };
         }
 
-        [Transaction]
+        [Trace]
         public IQueryable<EMS_EQUITYHOLDER_LOOKUP_CATEG> GetEquityHolderLookupCategoryQuery(int companyId, LookupCategory lookupCategory)
         {
             return _oracleContext.EMS_EQUITYHOLDER_LOOKUP_CATEG
@@ -76,7 +76,7 @@ namespace EM.Entities.DataAccess
                         .Max(lc2 => lc2.ASOFDATE));
         }
 
-        [Transaction]
+        [Trace]
         public IQueryable<EMS_EQUITYHOLDER_LOCATION> GetEquityHolderLocations(int companyId, string locationType)
 
         {
@@ -91,7 +91,7 @@ namespace EM.Entities.DataAccess
                         .Max(loc2 => loc2.ASOFDATE));
         }
 
-        [Transaction]
+        [Trace]
         public IQueryable<EMS_EQUITYHOLDER_DATA> GetEquityHolderData(int companyId)
         {
             return _oracleContext.EMS_EQUITYHOLDER_DATA
@@ -101,7 +101,7 @@ namespace EM.Entities.DataAccess
                     .Max(ed3 => ed3.ASOFDATE));
         }
 
-        [Transaction]
+        [Trace]
         public Expression<Func<EMS_EQUITYHOLDER, LookupCategory, DateTime, string>> LookupCategoryValueSelector()
         {
             return (eqh, lc, dt) => eqh.EMS_EQUITYHOLDER_LOOKUP_CATEG
@@ -112,7 +112,7 @@ namespace EM.Entities.DataAccess
                 .FirstOrDefault();
         }
 
-        [Transaction]
+        [Trace]
         public Expression<Func<EMS_EQUITYHOLDER, string>> DisplayNameSelector()
         {
 
@@ -123,14 +123,14 @@ namespace EM.Entities.DataAccess
                  .Trim();
         }
 
-        [Transaction]
+        [Trace]
         public Expression<Func<EMS_EQUITYHOLDER, string>> StatusTranslator()
         {
             return this.GetDbTranslation<EMS_EQUITYHOLDER, EquityHolderStatus>(x => _equityHolderEnumTranslator.TranslateEquityHolderStatus(x),
                 x => x.EMS_EQUITYHOLDER_DATA.Where(x1 => x1.ASOFDATE <= DateTime.Now).OrderByDescending(x1 => x1.ASOFDATE).Select(x1 => x1.STATUSCODE).FirstOrDefault());
         }
 
-        [Transaction]
+        [Trace]
         public Expression<Func<EMS_EQUITYHOLDER, string>> RelationshipTranslator()
         {
             return this.GetDbTranslation<EMS_EQUITYHOLDER, EquityHolderRelationship>(x => _equityHolderEnumTranslator.TranslateEquityHolderRelationship(x),
@@ -138,7 +138,7 @@ namespace EM.Entities.DataAccess
                 x => x != EquityHolderRelationship.Unknown);
         }
 
-        [Transaction]
+        [Trace]
         public Expression<Func<EMS_EQUITYHOLDER, string, DateTime, EMS_EQUITYHOLDER_LOCATION>> GetEquityHolderLocationSelector()
         {
             return (eqh, locationType, asOfDate) => eqh.EMS_EQUITYHOLDER_LOCATION.Where(x => x.ASOFDATE <= asOfDate)

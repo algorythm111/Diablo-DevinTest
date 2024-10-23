@@ -2,7 +2,7 @@
 using EM.UI.MVC.Controllers;
 using EM.UI.MVC.Helpers;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Serilog;
 using System;
 using System.Collections.Generic;
@@ -20,7 +20,7 @@ namespace EM.UI.MVC.Areas.Administration.Controllers
         { }
 
         [Route("Index")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult Index()
         {
             var accessibleMenus = new List<string>();

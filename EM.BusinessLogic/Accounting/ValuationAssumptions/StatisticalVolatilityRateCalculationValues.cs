@@ -6,7 +6,7 @@ using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Accounting.ValuationAssumptions
 {
@@ -19,7 +19,7 @@ namespace EM.BusinessLogic.Accounting.ValuationAssumptions
         public int YearsBeforeAsOfDate { get; set; }
 
 
-        [Transaction]
+        [Trace]
         public ICalculationResult Calculate(IAccountingRepository accountingRepository)
         {
             var result = Validate();

@@ -2,13 +2,13 @@
 using System.Linq.Expressions;
 using EM.BusinessLogic.Securities.Enums;
 using EM.BusinessLogic.Transactions.Enums;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Helpers
 {
     public class SecurityEnumTranslator
     {
-        [Transaction]
+        [Trace]
         public SecurityType TranslateSecurityType(string securityType)
         {
             if (securityType.ToUpper().Trim() == "COMMON STOCK") return SecurityType.CommonStock;
@@ -19,7 +19,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + securityType + " to a SecurityType enum");
         }
 
-        [Transaction]
+        [Trace]
         public int TranslateSecurityType(SecurityType? securityType)
         {
             if (securityType == SecurityType.CommonStock) return 12;
@@ -30,7 +30,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate security type to look up id");
         }
 
-        [Transaction]
+        [Trace]
         public GeneralBasis TranslateGeneralBasis(string code)
         {
             if (code.ToUpper().Trim() == "A") return GeneralBasis.Average;
@@ -39,7 +39,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a GeneralBasis enum");
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateGeneralBasis(GeneralBasis code)
         {
             if (code == GeneralBasis.Average) return "A";
@@ -48,7 +48,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Could not translate General Basis enum to code");
         }
 
-        [Transaction]
+        [Trace]
         public IssueStatus TranslateIssueStatus(string code)
         {
             if (code.ToUpper().Trim() == "A") return IssueStatus.Active;
@@ -59,7 +59,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a IssueStatus enum");
         }
 
-        [Transaction]
+        [Trace]
         public Expression<Func<string, IssueStatus>> GetIssueStatusSelector()
         {
             return code => code.ToUpper().Trim() == "A" ? IssueStatus.Active
@@ -70,7 +70,7 @@ namespace EM.Entities.Helpers
                          : default;
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateIssueStatus(IssueStatus code)
         {
             if (code == IssueStatus.Active) return "A";
@@ -81,7 +81,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Could not translate IssueStatus enum to code");
         }
 
-        [Transaction]
+        [Trace]
         public SeedCapitalSecurityIssueStatus TranslateSeedCapitalSecurityIssueStatus(string code)
         {
             if (code.ToUpper().Trim() == "P") return SeedCapitalSecurityIssueStatus.Pending;
@@ -92,7 +92,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException($"Cannot translate {code} to a ConvertibleSecurityIssueStatus enum");
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateSeedCapitalSecurityIssueStatus(SeedCapitalSecurityIssueStatus code)
         {
             if (code == SeedCapitalSecurityIssueStatus.Pending) return "P";
@@ -103,7 +103,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Could not translate ConvertibleSecurityIssueStatus enum to code");
         }
 
-        [Transaction]
+        [Trace]
         public IssueType TranslateIssueType(string code)
         {
             if (code.ToUpper().Trim() == "D") return IssueType.Dividend;
@@ -124,7 +124,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException($"Cannot translate {code} to a IssueType enum");
         }
 
-        [Transaction]
+        [Trace]
         public Expression<Func<string, IssueType?>> GetIssueTypeSelector()
         {
             return code => code.ToUpper().Trim() == "D" ? IssueType.Dividend
@@ -142,7 +142,7 @@ namespace EM.Entities.Helpers
                          : (IssueType?)null;
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateIssueType(IssueType code)
         {
             if (code == IssueType.Dividend) return "D";
@@ -160,7 +160,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Could not translate IssueType enum to code");
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateJobStatus(JobStatus? code)
         {
             if (code == JobStatus.Pending) return "P";
@@ -170,7 +170,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Could not translate JobStatus enum to code");
         }
 
-        [Transaction]
+        [Trace]
         public JobStatus TranslateJobStatu(string code)
         {
             if (string.IsNullOrEmpty(code)) return JobStatus.Unknown;
@@ -181,7 +181,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Could not translate code to JobStatus enum.");
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateMarketPriceTransactionType(MarketPriceTransactionType code)
         {
             if (code == MarketPriceTransactionType.OptionGrantPrice) return "OGRANTPRICE";
@@ -199,7 +199,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Could not translate code to MarketPriceTransactionType enum");
         }
 
-        [Transaction]
+        [Trace]
         public MarketPriceTransactionType TranslateMarketPriceTransactionType(string code)
         {
             if (code == "OGRANTPRICE") return MarketPriceTransactionType.OptionGrantPrice;
@@ -217,7 +217,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Could not translate code to MarketPriceTransactionType enum");
         }
 
-        [Transaction]
+        [Trace]
         public ParticipationCapBasis? TranslateParticipationCapBasis(string participationCapBasis)
         {
             switch (participationCapBasis)
@@ -229,7 +229,7 @@ namespace EM.Entities.Helpers
             }
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateParticipationCapBasis(ParticipationCapBasis? participationCapBasis)
         {
             switch (participationCapBasis)
@@ -241,7 +241,7 @@ namespace EM.Entities.Helpers
             }
         }
 
-        [Transaction]
+        [Trace]
         public SecurtiyScheduleType TranslateSecurityScheduleType(string securtiyRightsScheduleTypeCode)
         {
             switch (securtiyRightsScheduleTypeCode)
@@ -253,7 +253,7 @@ namespace EM.Entities.Helpers
             }
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateSecurityScheduleType(SecurtiyScheduleType securtiyRightsScheduleType)
         {
             switch (securtiyRightsScheduleType)
@@ -265,7 +265,7 @@ namespace EM.Entities.Helpers
             }
         }
 
-        [Transaction]
+        [Trace]
         public DividendPayout? TranslateDividendPayout(string dividendPayoutCode)
         {
             switch (dividendPayoutCode)
@@ -277,7 +277,7 @@ namespace EM.Entities.Helpers
             }
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateDividendPayout(DividendPayout? dividendPayout)
         {
             switch (dividendPayout)
@@ -289,7 +289,7 @@ namespace EM.Entities.Helpers
             }
         }
 
-        [Transaction]
+        [Trace]
         public DividendsPaidIn? TranslateDividendsPaidIn(string dividendsPaidInCode)
         {
             switch (dividendsPaidInCode)
@@ -301,7 +301,7 @@ namespace EM.Entities.Helpers
             }
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateDividendsPaidIn(DividendsPaidIn? dividendsPaidIn)
         {
             switch (dividendsPaidIn)
@@ -313,7 +313,7 @@ namespace EM.Entities.Helpers
             }
         }
 
-        [Transaction]
+        [Trace]
         public DividendPaymentPriceCalculation? TranslateDividendPaymentPriceCalculation(string dividendPaymentPriceCalculationCode)
         {
             switch (dividendPaymentPriceCalculationCode)
@@ -326,7 +326,7 @@ namespace EM.Entities.Helpers
             }
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateDividendPaymentPriceCalculation(DividendPaymentPriceCalculation? dividendPaymentPriceCalculation)
         {
             switch (dividendPaymentPriceCalculation)
@@ -339,7 +339,7 @@ namespace EM.Entities.Helpers
             }
         }
 
-        [Transaction]
+        [Trace]
         public LiquidationRightsPreference? TranslateLiquidationRightsPreference(string liquidationRightsPreferenceCode)
         {
             switch (liquidationRightsPreferenceCode)
@@ -352,7 +352,7 @@ namespace EM.Entities.Helpers
             }
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateLiquidationRightsPreference(LiquidationRightsPreference? liquidationRightsPreference)
         {
             switch (liquidationRightsPreference)

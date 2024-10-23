@@ -22,7 +22,7 @@ using EM.Entities.Results;
 using EM.Entities.Securities;
 using EM.Services.Helpers;
 using Newtonsoft.Json;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using EM.Services.Attributes;
 using EM.BusinessLogic.Enums;
 using EM.Services.Security;
@@ -84,7 +84,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("transactions/{id:int}/activate")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage ActivateSeedCapitalIssuance(int id)
         {
             var result = _transactionRepository.ActivatePendingSeedCapitalIssuance(id, SessionVars.CompanyID,
@@ -108,7 +108,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("transactions/calculate/interest/{id:int}")]
         [ResponseType(typeof(decimal))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<IHttpActionResult> CalculateAccruedInterest(int id, DateTime asOfDate,
             CancellationToken token)
         {
@@ -151,7 +151,7 @@ namespace EM.Services.Controllers
         [Route("detail")]
         [ResponseType(typeof(ISaveResult))]
         [SkipURLCheck]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<IHttpActionResult> CreateSeedCapital(SeedCapitalDto model, CancellationToken token)
         {
             if (SessionVars.SecurityLevel == 1 && (SessionVars.RoleID != (int)RoleEnum.Stock_Option_Admin || !model.IsProposed))
@@ -184,7 +184,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("conversions")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<IHttpActionResult> CreateSeedCapitalConversions(SeedCapitalConversionDto[] models,
             CancellationToken token)
         {
@@ -232,7 +232,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("payments")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<IHttpActionResult> CreateSeedCapitalPayments(NewSeedCapitalPaymentsDto payments,
             CancellationToken token)
         {
@@ -266,7 +266,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("transactions")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<IHttpActionResult> CreateSeedCapitalTransactions(SeedCapitalIssuanceDto[] models,
             CancellationToken token)
         {
@@ -310,7 +310,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("proposed/{id:int}")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> DeleteProposedSeedCapital(int id)
         {
             ISaveResult result = await _seedCapitalRepository.DeleteProposedSeedCapitalAsync(SessionVars.CompanyID, id);
@@ -330,7 +330,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("convert/{id:int}")]
         [ResponseType(typeof(IConvertSeriesResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> ConvertProposedSeedCapital(int id, CancellationToken token)
         {
             var result = await _seedCapitalRepository.ConvertProposedSeedCapitalAsync(
@@ -358,7 +358,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("payments")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<IHttpActionResult> DeletePayments([FromUri] int[] ids, CancellationToken token)
         {
             if (ids == null || !ids.Any())
@@ -387,7 +387,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("conversions")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<IHttpActionResult> DeleteSeedCapitalConversions([FromUri] int[] ids, CancellationToken token)
         {
             if (ids == null || !ids.Any())
@@ -427,7 +427,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("transactions/{id:int}/delete")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> DeleteSeedCapitalSecurityTransaction(int id, CancellationToken token)
         {
             ISaveResult result;
@@ -469,7 +469,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("detail/{id:int}")]
         [ResponseType(typeof(SeedCapitalDto))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<IHttpActionResult> GetSeedCapital(int id, CancellationToken token)
         {
             var security = await _seedCapitalRepository.GetSeedCapitalAsync(id,
@@ -497,7 +497,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("detail/proposed/{id:int}")]
         [ResponseType(typeof(SeedCapitalDto))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<IHttpActionResult> GetProposedSeedCapital(int id, CancellationToken token)
         {
             var companyId = SessionVars.CompanyID;
@@ -532,7 +532,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("conversion/{id:int}")]
         [ResponseType(typeof(SeedCapitalConversionDto))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<IHttpActionResult> GetSeedCapitalConversion(int id, CancellationToken token)
         {
             SeedCapitalConversion conversion = await _seedCapitalRepository.GetSeedCapitalConversionAsync(id,
@@ -558,7 +558,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("")]
         [ResponseType(typeof(MetaData<List<SeedCapitalDto>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<IHttpActionResult> GetSeedCapitalList(CancellationToken token)
         {
             var list = await _seedCapitalRepository.GetSeedCapitalAsync(SessionVars.CompanyID, token);
@@ -577,7 +577,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("proposed")]
         [ResponseType(typeof(MetaData<List<SeedCapitalDto>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<IHttpActionResult> GetProposedSeedCapitalList(CancellationToken token)
         {
             var companyId = SessionVars.CompanyID;
@@ -603,7 +603,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("options")]
         [ResponseType(typeof(SeedCapitalOptionsDto))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<IHttpActionResult> GetSeedCapitalOptions(CancellationToken token)
         {
             var options = await _seedCapitalRepository.GetSeedCapitalOptionsAsync(SessionVars.CompanyID, token);
@@ -620,7 +620,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("transactions/{id:int}")]
         [ResponseType(typeof(SeedCapitalSecurityTransactionDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetSeedCapitalSecurityTransaction(int id)
         {
             var bo = _transactionRepository.GetSeedCapitalSecurityTransaction(SessionVars.CompanyID, id);
@@ -643,7 +643,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("payments")]
         [ResponseType(typeof(List<SeedCapitalPaymentDto>))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<IHttpActionResult> GetPayments(int pageSize, int page, string filters = null,
             string sort = null, CancellationToken token = default(CancellationToken))
         {
@@ -673,7 +673,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("payments/count")]
         [ResponseType(typeof(int))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<IHttpActionResult> GetPaymentsCount(CancellationToken token)
         {
             var count = await _paymentsRepository.Count(SessionVars.CompanyID, token);
@@ -694,7 +694,7 @@ namespace EM.Services.Controllers
         [Route("transactions/details/{id:int}")]
         [ResponseType(typeof(SeedCapitalIssuanceDto))]
         [FieldLevelRestrictionFilter(typeof(ISeedCapitalTransactionRepository), EquityHolderFilterLevel.Seedcapital)]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<IHttpActionResult> GetIssuance([FromUri] int id, CancellationToken token)
         {
             var issuance = await _seedCapitalTransactionRepository.Get(id, SessionVars.CompanyID, token);
@@ -731,7 +731,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("transactions")]
         [ResponseType(typeof(MetaData<List<SeedCapitalIssuanceDto>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<IHttpActionResult> GetSeedCapitalTransactions(int pageSize, int page,
             string filters = null, string sort = null, CancellationToken token = default(CancellationToken))
         {
@@ -768,7 +768,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("transactionsAndOptions")]
         [ResponseType(typeof(MetaData<List<SeedCapitalSecurityTransactionWithOptionsDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<IHttpActionResult> GetSeedCapitalTransactionsAndOptions(int pageSize, int page, DateTime asOfDate,
             string filters = null, string sort = null, bool options = true, CancellationToken token = default(CancellationToken))
         {
@@ -805,7 +805,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("transactionsAndOptionsByGrantPackageCode/{grantPackageCode}")]
         [ResponseType(typeof(MetaData<List<SeedCapitalSecurityTransactionWithOptionsDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<IHttpActionResult> GetSeedCapitalTransactionsAndOptionsByGrantPackageCode(int pageSize, int page, int grantPackageCode, DateTime asOfDate,
             string filters = null, string sort = null, bool options = true, CancellationToken token = default(CancellationToken))
         {
@@ -840,7 +840,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("transactions")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<IHttpActionResult> UpdateSeedCapitalIssuance([FromBody] SeedCapitalIssuanceDto model,
             CancellationToken token)
         {
@@ -865,7 +865,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("reset/{id:int}")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage ResetSeedCapitalIssuanceStatus(int id)
         {
             ISaveResult result = _seedCapitalRepository.ResetSeedCapitalStatus(SessionVars.CompanyID, SessionVars.UserID, id);

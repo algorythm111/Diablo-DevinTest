@@ -3,7 +3,7 @@ using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Taxes.Enums;
 using EM.DTO.Companies;
 using FluentValidation;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -22,7 +22,7 @@ namespace EM.BusinessLogic.Companies.Validation
             RuleFor(x => x).Must(x => IsNameUnique(repo, x.RuleId, x.CompanyId, x.RuleUID)).WithMessage(uniqueRule);
         }
 
-        [Transaction]
+        [Trace]
         public bool IsNameUnique(ICompanyRuleValidationRepository repo, string name, int companyId, long ruleUId)
         {
             return !repo.IsDuplicateName(name, companyId, ruleUId);

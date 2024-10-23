@@ -10,7 +10,7 @@ using EM.BusinessLogic.Plans.Validation;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Taxes;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Plans
 {
@@ -142,7 +142,7 @@ namespace EM.BusinessLogic.Plans
             ExercisePaymentShareElections = new List<ExercisePaymentShareElectionConfiguration>();
         }
 
-        [Transaction]
+        [Trace]
         public ValidationResult Validate(IPlanValidationRepository planValidationRepository)
         {
             CorrectNamingLevel();

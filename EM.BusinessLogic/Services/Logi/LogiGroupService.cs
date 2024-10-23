@@ -5,7 +5,7 @@ using EM.BusinessLogic.Users.Enums;
 using EM.DTO.Logi;
 using EM.DTO.Logi.Enums;
 using EM.LogiServices.Group.Interfaces;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -46,7 +46,7 @@ namespace EM.BusinessLogic.Services.Logi
         }
 
         /// <inheritdoc cref="ILogiGroupService.SyncRoleToGroupAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> SyncRoleToGroupAsync(int userId)
         {
             var allActiveStandardRoles = await _logiGroupRepo.GetAllActiveStandardRoleAsync();

@@ -2,7 +2,7 @@
 using EM.BusinessLogic.Accounting.PeriodsEndClose;
 using EM.DTO.Accounting.PeriodsEndClose;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Mappings.FromDTO.Accounting
 {

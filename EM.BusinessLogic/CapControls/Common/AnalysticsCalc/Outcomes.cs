@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using EM.BusinessLogic.CapControls.Enum;
 using EM.BusinessLogic.CapControls.ClientData;
 using EM.BusinessLogic.CapControls.Schedules;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using EM.BusinessLogic.CapControls.DataProcedures;
 using System.Linq;
 
@@ -247,13 +247,13 @@ namespace EM.BusinessLogic.CapControls.Common
             return o.IssueID.ToString() + "|" + o.IssueDate.ToString();
         }
 
-        [Transaction]
+        [Trace]
         public string BuildSeriesKey(Outcome o)
         {
             return o.SeriesID.ToString() + "|" + o.IssueDate.ToShortDateString();
         }
 
-        [Transaction]
+        [Trace]
         public string BuildConvertsKey(Outcome o)
         {
             string key = "";
@@ -266,13 +266,13 @@ namespace EM.BusinessLogic.CapControls.Common
             return key;
         }
 
-        [Transaction]
+        [Trace]
         public string BuildNewSeriesKey(string secID, string keyAdd)
         {
             return secID.ToString() + "|" + keyAdd + "|" + DateTime.Now.ToShortDateString();
         }
 
-        [Transaction]
+        [Trace]
         public string BuildKeyWD(Outcome o)
         {
             string key = "";
@@ -285,7 +285,7 @@ namespace EM.BusinessLogic.CapControls.Common
             return key;
         }
 
-        [Transaction]
+        [Trace]
         public int ParseKeySecID(string key)
         {
             string[] keys = key.Split('|');
@@ -418,7 +418,7 @@ namespace EM.BusinessLogic.CapControls.Common
             }
         }
 
-        [Transaction]
+        [Trace]
         public void ClearWarrantDebtPref()
         {
             List<string> remove = new List<string>();
@@ -710,7 +710,7 @@ namespace EM.BusinessLogic.CapControls.Common
             }
         }
 
-        [Transaction]
+        [Trace]
         public bool CalulateOutcomeTotals(decimal curPricePerCommonShare)
         {
             TotalLPBasePreference = 0;
@@ -741,7 +741,7 @@ namespace EM.BusinessLogic.CapControls.Common
             return LiquidationCommon;
         }
 
-        [Transaction]
+        [Trace]
         public bool CalcSingleOutcome(Outcome o, decimal curPricePerCommonShare)
         {
             bool liqCommon = false;
@@ -804,7 +804,7 @@ namespace EM.BusinessLogic.CapControls.Common
             return liqCommon;
         }
 
-        [Transaction]
+        [Trace]
         public bool AdjustBasePrefs()
         {
             TotalCCPBasePreference = 0;
@@ -817,7 +817,7 @@ namespace EM.BusinessLogic.CapControls.Common
             return adjust;
         }
 
-        [Transaction]
+        [Trace]
         public void AdjustCommonShares()
         {
             TotalCCPTotal = 0;
@@ -826,7 +826,7 @@ namespace EM.BusinessLogic.CapControls.Common
                 AdjustCommonShares(o.Value);
         }
 
-        [Transaction]
+        [Trace]
         public void ResetValues()
         {
             foreach (KeyValuePair<string, Outcome> o in SeriesList)
@@ -868,7 +868,7 @@ namespace EM.BusinessLogic.CapControls.Common
             TotalCCPTotal += o.CcpTotal;
         }
 
-        [Transaction]
+        [Trace]
         public void ResetOutcomesList()
         {
             Dictionary<string, Outcome> ol = new Dictionary<string, Outcome>();
@@ -893,7 +893,7 @@ namespace EM.BusinessLogic.CapControls.Common
             return cnt;
         }
 
-        [Transaction]
+        [Trace]
         public void AggregateByDecision(bool fromLiq, Dictionary<string, Guid> SeriesGuids)
         {
             SeriesChoiceList = new Dictionary<string, Outcome>();
@@ -1051,7 +1051,7 @@ namespace EM.BusinessLogic.CapControls.Common
             }
         }
 
-        [Transaction]
+        [Trace]
         public Outcome FindOutcome(string seriesKey)
         {
             Outcome o = null;
