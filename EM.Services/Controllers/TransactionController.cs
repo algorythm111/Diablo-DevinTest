@@ -14,6 +14,7 @@ using AutoMapper;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Communications;
 using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
@@ -28,6 +29,7 @@ using EM.DTO.Transactions;
 using EM.Entities.Results;
 using EM.Services.Attributes;
 using EM.Services.Helpers;
+using EM.Services.Security;
 using FluentValidation;
 using NewRelic.Api.Agent;
 using Newtonsoft.Json;
@@ -93,7 +95,6 @@ namespace EM.Services.Controllers
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
               new Dictionary<string, List<string>>();
 
-            _transactionRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             _transactionRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var count = _transactionRepository.GetExerciseCount(SessionVars.CompanyID, deserializedFilters);
             count += _transactionRepository.GetRestrictedStockEventCount(SessionVars.CompanyID, deserializedFilters);
@@ -270,6 +271,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("exercise/{id:int}")]
         [ResponseType(typeof(OptionExerciseDTO))]
+        [FieldLevelRestrictionFilter(typeof(ITransactionRepository), EquityHolderFilterLevel.Exercise)]
         [Transaction(Web = true)]
         public HttpResponseMessage GetExercise(int id)
         {
@@ -511,6 +513,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("securitytransactions/{id:int}")]
         [ResponseType(typeof(SecurityTransactionDTO))]
+        [FieldLevelRestrictionFilter(typeof(ITransactionRepository), EquityHolderFilterLevel.SecurityTransaction)]
         [Transaction(Web = true)]
         public HttpResponseMessage GetSecurityTransaction(int id)
         {
@@ -742,6 +745,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("rsevents/{id:int}")]
         [ResponseType(typeof(RestrictedStockEventDTO))]
+        [FieldLevelRestrictionFilter(typeof(ITransactionRepository), EquityHolderFilterLevel.RsEvents)]
         [Transaction(Web = true)]
         public HttpResponseMessage GetRestrictedAwardEvent(int id)
         {

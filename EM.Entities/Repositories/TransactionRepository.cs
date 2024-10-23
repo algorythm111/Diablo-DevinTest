@@ -53,7 +53,7 @@ using static EM.Entities.DataAccess.GrantDal;
 
 namespace EM.Entities.Repositories
 {
-    public class TransactionRepository : SessionInfoRepository, ITransactionRepository
+    public class TransactionRepository : SessionInfoRepository, ITransactionRepository, IFieldLevelRestrictionFilter
     {
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<TransactionRepository>();
 
@@ -5702,6 +5702,57 @@ namespace EM.Entities.Repositories
             {
                 restrictionPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
             }
+        }
+
+        [Transaction]
+        public async Task<bool> ValidateFilter(int id, int userId, int companyId, EquityHolderFilterLevel level)
+        {
+            restrictionPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
+
+            switch (level)
+            {
+                case EquityHolderFilterLevel.RsEvents:
+                    var predicateRsEvent = PredicateBuilder.True<EMS_RS_TAXABLE_EVENT>();
+                    predicateRsEvent = predicateRsEvent.And(x => x.RSTAXABLEEVENTID == id);
+                    if (restrictionPredicate != null)
+                    {
+                        predicateRsEvent = predicateRsEvent.And(x => x.EMS_RS_AWARD.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_RS_AWARD.EMS_EQUITYHOLDER));
+                    }
+                    return await context.EMS_RS_TAXABLE_EVENTS.AsExpandable().AnyAsync(predicateRsEvent);
+
+                case EquityHolderFilterLevel.Exercise:
+                    var predicateExercise = PredicateBuilder.True<BS__EMS_STOCK_OPTION_EXERCISE>();
+                    predicateExercise = predicateExercise.And(x => x.EXERCISEID == id);
+
+                    if (restrictionPredicate != null)
+                    {
+                        predicateExercise = predicateExercise.And(x => x.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER));
+                    }
+                    return await context.BS__EMS_STOCK_OPTION_EXERCISES.AsExpandable().AnyAsync(predicateExercise);
+
+                case EquityHolderFilterLevel.PIU:
+                    var predicatePIU = PredicateBuilder.True<EMS_STOCK_REPURCHASE>();
+                    predicatePIU = predicatePIU.And(x => x.EMS_RS_AWARD.COMPANYID == companyId);
+
+                    if (restrictionPredicate != null)
+                    {
+                        predicatePIU = predicatePIU.And(x => x.EMS_RS_AWARD.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_RS_AWARD.EMS_EQUITYHOLDER));
+                    }
+                    return await context.EMS_STOCK_REPURCHASES.AsExpandable().AnyAsync(predicatePIU);
+
+                case EquityHolderFilterLevel.SecurityTransaction:
+                    var predicateSecurity = PredicateBuilder.True<BS__EMS_SECURITY_ISSUE>();
+                    predicateSecurity = predicateSecurity.And(x => x.SECURITYISSUEID == id);
+
+                    if (restrictionPredicate != null)
+                    {
+                        predicateSecurity = predicateSecurity.And(x => x.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_EQUITYHOLDER));
+                    }
+
+                    return await context.BS__EMS_SECURITY_ISSUES.AsExpandable().AnyAsync(predicateSecurity);
+            }
+
+            return true;
         }
     }
 }

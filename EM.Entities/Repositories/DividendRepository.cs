@@ -124,7 +124,14 @@ namespace EM.Entities.Repositories
         [Transaction]
         public int GetDividendEquivalentTransactionsCount(int companyId)
         {
-            return context.EMS_DIV_EQUIVALENTS.Count(x => x.EMS_DIV_EQUIV_PAYMENT.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId);
+            var predicate = PredicateBuilder.True<EMS_DIV_EQUIVALENTS>();
+
+            if (restrictionPredicate != null)
+            {
+                predicate = predicate.And(x => x.EMS_RS_AWARD.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_RS_AWARD.EMS_EQUITYHOLDER));
+            }
+
+            return context.EMS_DIV_EQUIVALENTS.AsExpandable().Where(predicate).Count(x => x.EMS_DIV_EQUIV_PAYMENT.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId);
         }
 
         [Transaction]
@@ -2331,7 +2338,15 @@ namespace EM.Entities.Repositories
             var transactions = new List<DividendTransaction>();
             var dateInFarFuture = DateTime.Now.AddYears(4000);
             var multicurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
-            var entities = context.EMS_DIV_EQUIVALENTS.Where(x => x.EMS_DIV_EQUIV_PAYMENT.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId).Select(x => new
+            
+            var predicate = PredicateBuilder.True<EMS_DIV_EQUIVALENTS>();
+
+            if (restrictionPredicate != null)
+            {
+                predicate = predicate.And(x => x.EMS_RS_AWARD.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_RS_AWARD.EMS_EQUITYHOLDER));
+            }
+
+            var entities = context.EMS_DIV_EQUIVALENTS.AsExpandable().Where(predicate).Where(x => x.EMS_DIV_EQUIV_PAYMENT.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId).Select(x => new
             {
                 equityHolderId = x.EMS_RS_AWARD.EQUITYHOLDERID,
                 equityHolderCode = x.EMS_RS_AWARD.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,

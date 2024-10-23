@@ -4,6 +4,7 @@ using EM.BusinessLogic.Awards.Helpers;
 using EM.BusinessLogic.Awards.Overrides;
 using EM.BusinessLogic.Common.Enums;
 using EM.BusinessLogic.Companies.Enums;
+using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces;
@@ -6985,26 +6986,39 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public async Task<bool> ValidateFilter(int id, int userId, int companyId)
+        public async Task<bool> ValidateFilter(int id, int userId, int companyId, EquityHolderFilterLevel level)
         {
             var filterPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
 
-            var optionsPredicate = PredicateBuilder.True<BS__EMS_OPTION_GRANT>();
-            optionsPredicate = optionsPredicate.And(x => x.GRANTID == id && x.COMPANYID == companyId);
-            optionsPredicate = optionsPredicate.And(x => x.EMS_EQUITYHOLDER != null
-            && filterPredicate.Invoke(x.EMS_EQUITYHOLDER));
+            switch (level)
+            {
+                case EquityHolderFilterLevel.OptionGrant:
+                    var optionsGrantPredicate = PredicateBuilder.True<BS__EMS_OPTION_GRANT>();
+                    optionsGrantPredicate = optionsGrantPredicate.And(x => x.GRANTID == id && x.COMPANYID == companyId);
+                    optionsGrantPredicate = optionsGrantPredicate.And(x => x.EMS_EQUITYHOLDER != null
+                    && filterPredicate.Invoke(x.EMS_EQUITYHOLDER));
 
-            var awardsPredicate = PredicateBuilder.True<EMS_RS_AWARD>();
-            awardsPredicate = awardsPredicate.And(x => x.RSAWARDID == id && x.COMPANYID == companyId);
-            awardsPredicate = awardsPredicate.And(x => x.EMS_EQUITYHOLDER != null
-            && filterPredicate.Invoke(x.EMS_EQUITYHOLDER));
+                    return await context.BS__EMS_OPTION_GRANTS.AsExpandable().AnyAsync(optionsGrantPredicate);
 
-            var optionExists = context.BS__EMS_OPTION_GRANTS.AsExpandable().AnyAsync(optionsPredicate);
-            var awardExists = context.EMS_RS_AWARDS.AsExpandable().AnyAsync(awardsPredicate);
+                case EquityHolderFilterLevel.Default:
+                    var optionsPredicate = PredicateBuilder.True<BS__EMS_OPTION_GRANT>();
+                    optionsPredicate = optionsPredicate.And(x => x.GRANTID == id && x.COMPANYID == companyId);
+                    optionsPredicate = optionsPredicate.And(x => x.EMS_EQUITYHOLDER != null
+                    && filterPredicate.Invoke(x.EMS_EQUITYHOLDER));
 
-            await Task.WhenAll(optionExists, awardExists);
+                    var awardsPredicate = PredicateBuilder.True<EMS_RS_AWARD>();
+                    awardsPredicate = awardsPredicate.And(x => x.RSAWARDID == id && x.COMPANYID == companyId);
+                    awardsPredicate = awardsPredicate.And(x => x.EMS_EQUITYHOLDER != null
+                    && filterPredicate.Invoke(x.EMS_EQUITYHOLDER));
 
-            return optionExists.Result || awardExists.Result;
+                    var optionExists = context.BS__EMS_OPTION_GRANTS.AsExpandable().AnyAsync(optionsPredicate);
+                    var awardExists = context.EMS_RS_AWARDS.AsExpandable().AnyAsync(awardsPredicate);
+
+                    await Task.WhenAll(optionExists, awardExists);
+
+                    return optionExists.Result || awardExists.Result;
+            }
+            return true;
         }
 
 
