@@ -1,18 +1,26 @@
-﻿using System;
-using System.Net;
-using System.Net.Http;
-using System.Web.Http;
-using AutoFixture;
+﻿using AutoFixture;
+using EM.BusinessLogic.Connectors;
+using EM.BusinessLogic.Connectors.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
+using EM.BusinessLogic.TokenStore;
 using EM.DTO.Connectors;
+using EM.Entities.Repositories;
+using EM.Entities.Repositories.Validation;
 using EM.Entities.Results;
 using EM.Services.Controllers;
 using EM.Tests.Fixtures;
 using EM.Tests.Helpers;
 using EM.Utilities.Extensions;
 using NSubstitute;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Threading.Tasks;
+using System.Web.Http;
 using Xunit;
 
 namespace EM.Tests.APIControllerTests
@@ -21,27 +29,21 @@ namespace EM.Tests.APIControllerTests
     {
         private const int TestCompanyId = 153600;
         private const int TestRoleId = 22;
-        private readonly ConnectorController _controller;
-        private readonly string _suid;
-        private readonly int _userId;
+        private ConnectorController _controller;
+        private string _suid;
+        private int _userId;
         private readonly Fixture _fixture;
         private readonly IConnectorRepository _connectorRepository;
         private readonly IConnectorValidationRepository _connectorValidationRepository;
-        
+
 
         public ConnectorControllerTests()
         {
             AutomapperFixture.Initialize();
             _fixture = AutoFixtureHelper.GetFixture();
-            var setup = SessionScaffolder;
-            _suid = setup.DirectSessionGeneration(DefaultUser);
-            _userId = setup.GetUserIdBySuid(_suid);
-            setup.Setup(_suid, TestRoleId.ToInt(), TestCompanyId.ToInt());
-            SessionScaffolder.Setup(_suid, TestRoleId.ToInt(), TestCompanyId.ToInt());
-            var context = new ContextGenerator().GenerateControllerContext(_suid);
+
             _connectorRepository = Substitute.For<IConnectorRepository>();
             _connectorValidationRepository = Substitute.For<IConnectorValidationRepository>();
-            _controller = new ConnectorController(_connectorRepository, _connectorValidationRepository) { ControllerContext = context };
         }
 
         [Fact]
@@ -55,10 +57,10 @@ namespace EM.Tests.APIControllerTests
             var expected = new SaveResult(3);
             _connectorRepository.UpdateConnectorFilesTransferMode(connectorId, TestCompanyId, _userId, dto)
                 .Returns(expected);
+            var sut = GenerateConnectorController(true);
 
             //ACT
-            var result = _controller.UpdateFilesTransferMode(connectorId, dto);
-
+            var result = sut.UpdateFilesTransferMode(connectorId, dto);
 
             //ASSERT
             Assert.NotNull(result);
@@ -77,9 +79,10 @@ namespace EM.Tests.APIControllerTests
             var expected = new SaveResult(3);
             _connectorRepository.UpdateConnectorFilesTransferMode(-1, TestCompanyId, _userId, dto)
                 .Returns(expected);
+            var sut = GenerateConnectorController(true);
 
             //ACT
-            var result = _controller.UpdateFilesTransferMode(connectorId, dto);
+            var result = sut.UpdateFilesTransferMode(connectorId, dto);
 
             //ASSERT
             Assert.Equal(HttpStatusCode.BadRequest, result.StatusCode);
@@ -98,9 +101,10 @@ namespace EM.Tests.APIControllerTests
                 .Create();
             _connectorRepository.UpdateConnectorFilesTransferMode(connectorId, TestCompanyId, _userId, dto)
                 .Returns(x => throw new Exception());
+            var sut = GenerateConnectorController(true);
 
             //ACT
-            var result = _controller.UpdateFilesTransferMode(connectorId, dto);
+            var result = sut.UpdateFilesTransferMode(connectorId, dto);
 
             //ASSERT
             Assert.Equal(HttpStatusCode.BadRequest, result.StatusCode);
@@ -120,9 +124,10 @@ namespace EM.Tests.APIControllerTests
             var expected = new SaveResult(3);
             _connectorRepository.EnableDisableCompanyFiles(connectorId, TestCompanyId, dto.TransferTypeCode, _userId, dto.FileIds)
                 .Returns(expected);
+            var sut = GenerateConnectorController(true);
 
             //ACT
-            var result = _controller.EnableDisableFiles(connectorId, dto);
+            var result = sut.EnableDisableFiles(connectorId, dto);
 
             //ASSERT
             Assert.NotNull(result);
@@ -141,9 +146,10 @@ namespace EM.Tests.APIControllerTests
             var expected = new SaveResult(3);
             _connectorRepository.EnableDisableCompanyFiles(connectorId, TestCompanyId, dto.TransferTypeCode, _userId, dto.FileIds)
                 .Returns(expected);
+            var sut = GenerateConnectorController(true);
 
             //ACT
-            var result = _controller.EnableDisableFiles(connectorId, dto);
+            var result = sut.EnableDisableFiles(connectorId, dto);
 
             //ASSERT
             Assert.Equal(HttpStatusCode.BadRequest, result.StatusCode);
@@ -162,9 +168,10 @@ namespace EM.Tests.APIControllerTests
             var expected = new SaveResult(3);
             _connectorRepository.EnableDisableCompanyFiles(connectorId, TestCompanyId, dto.TransferTypeCode, -1, dto.FileIds)
                 .Returns(expected);
+            var sut = GenerateConnectorController(true);
 
             //ACT
-            var result = _controller.EnableDisableFiles(connectorId, dto);
+            var result = sut.EnableDisableFiles(connectorId, dto);
 
             //ASSERT
             Assert.Equal(HttpStatusCode.BadRequest, result.StatusCode);
@@ -174,24 +181,148 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
-        [Trait("TestCategory", "IntegrationTest")]
-        public void EnableDisableFiles_ExceptionHandling()
+        [Trait("TestCategory", "UnitTest")]
+        public async Task UpdateCompanyProfileForConnector_SuccessfulResponse()
         {
             //ARRANGE
-            var connectorId = 123;
-            var dto = _fixture.Build<ConnectorCompanyEnabledFilesDTO>().With(x => x.TransferTypeCode, "P").Create();
-            _connectorRepository.EnableDisableCompanyFiles(connectorId, TestCompanyId, dto.TransferTypeCode, _userId, dto.FileIds)
-                .Returns(x => throw new Exception());
+            var connectorCompanyId = _fixture.Create<int>();
+            var dto = _fixture.Build<ConnectorCompanyBrokerProfileDTO>()
+                .With(x => x.ConnectorInterfaceType, "BDBI")
+                .With(x => x.TaxLookupLocation, "Residence")
+                .With(x => x.FileNameCompanyIdentifier, "TestFile")
+                .Without(x => x.ConnectorDataFilters)
+                .Without(x => x.ExportFileDefinitions).Create();
+            var saveResult = new SaveResult() { RecordsChanged = _fixture.Create<int>() };
+
+            _connectorValidationRepository.IsUniqueFileNameCompanyIdentifier("TestFile", 0).Returns(true);
+            _connectorRepository.UpdateConnectorCompanyProfile(0, 0, ConnectorType.Broker, Arg.Any<ConnectorCompanyProfile>()).Returns(saveResult);
+            var sut = GenerateConnectorController(false);
 
             //ACT
-            var result = _controller.EnableDisableFiles(connectorId, dto);
+            var result = sut.UpdateCompanyProfileForConnector(connectorCompanyId, dto);
 
             //ASSERT
-            Assert.Equal(HttpStatusCode.BadRequest, result.StatusCode);
-            var errorContent = result.Content.ReadAsAsync<ISaveResult>().Result;
-            Assert.Equal("There was an error enabling/disabling connector company files.", errorContent.Errors[0]);
+            var actual = await result.Content.ReadAsAsync<ISaveResult>();
+            Assert.Equal(saveResult, actual);
+            Assert.True(result.IsSuccessStatusCode);
+            Assert.Equal(HttpStatusCode.OK, result.StatusCode);
+            _connectorValidationRepository.Received(1).IsUniqueFileNameCompanyIdentifier(Arg.Any<string>(), Arg.Any<int>());
+            _connectorRepository.Received(1).UpdateConnectorCompanyProfile(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<ConnectorType>(), Arg.Any<ConnectorCompanyProfile>());
+        }
 
-            SessionScaffolder.CleanupSession(_suid);
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public async Task UpdateCompanyProfileForConnector_UnsuccessfulResponse()
+        {
+            //ARRANGE
+            var connectorCompanyId = _fixture.Create<int>();
+            var dto = _fixture.Build<ConnectorCompanyBrokerProfileDTO>()
+                .With(x => x.ConnectorInterfaceType, "BDBI")
+                .With(x => x.TaxLookupLocation, "Residence")
+                .With(x => x.FileNameCompanyIdentifier, "TestFile")
+                .Without(x => x.ConnectorDataFilters)
+                .Without(x => x.ExportFileDefinitions).Create();
+            var sut = GenerateConnectorController(false);
+
+            //ACT
+            var result = sut.UpdateCompanyProfileForConnector(connectorCompanyId, dto);
+
+            //ASSERT
+            var actual = await result.Content.ReadAsAsync<ISaveResult>();
+            Assert.False(result.IsSuccessStatusCode);
+            Assert.Equal(HttpStatusCode.BadRequest, result.StatusCode);
+            _connectorValidationRepository.Received(1).IsUniqueFileNameCompanyIdentifier(Arg.Any<string>(), Arg.Any<int>());
+            _connectorRepository.Received(0).UpdateConnectorCompanyProfile(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<ConnectorType>(), Arg.Any<ConnectorCompanyProfile>());
+        }
+
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public async Task EnableDisableFiles_SuccessfulResponseValidTransferTypeCode()
+        {
+            //ARRANGE
+            var connectorId = _fixture.Create<int>();
+            var dto = _fixture.Build<ConnectorCompanyEnabledFilesDTO>()
+                .With(x => x.TransferTypeCode, "G")
+            .Create();
+            var saveResult = new SaveResult() { RecordsChanged = _fixture.Create<int>() };
+            _connectorRepository.EnableDisableCompanyFiles(connectorId, 0, "G", 0, Arg.Any<int[]>()).Returns(saveResult);
+            var sut = GenerateConnectorController(false);
+
+            //ACT
+            var result = sut.EnableDisableFiles(connectorId, dto);
+
+            //ASSERT
+            var actual = await result.Content.ReadAsAsync<ISaveResult>();
+            Assert.Equal(saveResult, actual);
+            Assert.True(result.IsSuccessStatusCode);
+            Assert.Equal(HttpStatusCode.OK, result.StatusCode);
+            _connectorRepository.Received(1).EnableDisableCompanyFiles(connectorId, 0, "G", 0, Arg.Any<int[]>());
+        }
+
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public async Task EnableDisableFiles_UnsuccessfulResponseFromRepo()
+        {
+            //ARRANGE
+            var connectorId = _fixture.Create<int>();
+            var dto = _fixture.Build<ConnectorCompanyEnabledFilesDTO>()
+                .With(x => x.TransferTypeCode, "G")
+            .Create();
+            var saveResult = new SaveResult() { Errors = new List<string>() { "Error from repo" } };
+            _connectorRepository.EnableDisableCompanyFiles(connectorId, 0, "G", 0, Arg.Any<int[]>()).Returns(saveResult);
+            var sut = GenerateConnectorController(false);
+
+            //ACT
+            var result = sut.EnableDisableFiles(connectorId, dto);
+
+            //ASSERT
+            var actual = await result.Content.ReadAsAsync<ISaveResult>();
+            Assert.Equal(saveResult, actual);
+            Assert.False(result.IsSuccessStatusCode);
+            Assert.Equal(HttpStatusCode.BadRequest, result.StatusCode);
+            _connectorRepository.Received(1).EnableDisableCompanyFiles(connectorId, 0, "G", 0, Arg.Any<int[]>());
+        }
+
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public async Task EnableDisableFiles_UnSuccessfulResponseInvalidTransferTypeCode()
+        {
+            //ARRANGE
+            var connectorId = _fixture.Create<int>();
+            var dto = _fixture.Build<ConnectorCompanyEnabledFilesDTO>().Create();
+
+            var sut = GenerateConnectorController(false);
+
+            //ACT
+            var result = sut.EnableDisableFiles(connectorId, dto);
+
+            //ASSERT
+            var actual = await result.Content.ReadAsAsync<HttpError>();
+            Assert.Equal("Incorrect transfer type code", actual.Message);
+            Assert.False(result.IsSuccessStatusCode);
+            Assert.Equal(HttpStatusCode.BadRequest, result.StatusCode);
+        }
+
+        private ConnectorController GenerateConnectorController(bool integrationTest)
+        {
+            var controllerContextGenerator = new ContextGenerator();
+            var context = controllerContextGenerator.GenerateEmptyControllerContext();
+
+            if (integrationTest)
+            {
+                var setup = SessionScaffolder;
+                _suid = setup.DirectSessionGeneration(DefaultUser);
+                _userId = setup.GetUserIdBySuid(_suid);
+                setup.Setup(_suid, TestRoleId.ToInt(), TestCompanyId.ToInt());
+
+                context = string.IsNullOrEmpty(_suid)
+                    ? context
+                    : controllerContextGenerator.GenerateControllerContext(_suid);
+
+            }
+            var controller = new ConnectorController(_connectorRepository, _connectorValidationRepository) { ControllerContext = context };
+
+            return controller;
         }
 
     }
