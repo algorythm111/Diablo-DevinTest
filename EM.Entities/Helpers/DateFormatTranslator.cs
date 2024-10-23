@@ -6,6 +6,8 @@ namespace EM.Entities.Helpers
 {
     public static class DateFormatTranslator
     {
+        public static readonly string DateFormatCSV = "MM/dd/yyyy";
+
         [Transaction]
         public static DateFormatEnum TranslateDateFormat(string dateFormat)
         {

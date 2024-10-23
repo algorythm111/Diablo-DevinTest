@@ -10,6 +10,7 @@ using System.Text;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Merge;
 using EM.BusinessLogic.Companies.Enums;
+using EM.Entities.Helpers;
 namespace EM.Entities.Repositories
 {
     public class BatchJobStatusRepository : SessionInfoRepository, IBatchJobStatusRepository
@@ -137,21 +138,23 @@ namespace EM.Entities.Repositories
                     reportData.GrantType = data.GrantType;
                     reportData.PlanName = data.PlanName;
 
+
+                    string dateformat = DateFormatTranslator.DateFormatCSV;
                     // Format dates to show only date part
-                    reportData.REDate = data.REDate?.ToString(DateFormatEnum.Mmddyyyy.ToString());
+                    reportData.REDate = data.REDate?.ToString(dateformat);
                     reportData.RuleID = data.RuleID;
                     reportData.RuleLastModDateTime = data.RuleLastModDateTime;
-                    reportData.TaxationREDate = data.TaxationREDate?.ToString(DateFormatEnum.Mmddyyyy.ToString());
+                    reportData.TaxationREDate = data.TaxationREDate?.ToString(dateformat);
                     reportData.TaxationRuleID = data.TaxationRuleID;
                     reportData.TaxationLastModDateTime = data.TaxationLastModDateTime;
-                    reportData.GrantDate = data.GrantDate?.ToString(DateFormatEnum.Mmddyyyy.ToString());
+                    reportData.GrantDate = data.GrantDate?.ToString(dateformat);
                     reportData.GrantHolding = data.GrantHolding;
-                    reportData.BirthDate = data.BirthDate?.ToString(DateFormatEnum.Mmddyyyy.ToString());
+                    reportData.BirthDate = data.BirthDate?.ToString(dateformat);
                     reportData.Age = data.Age;
-                    reportData.HireDate = data.HireDate?.ToString(DateFormatEnum.Mmddyyyy.ToString());
+                    reportData.HireDate = data.HireDate?.ToString(dateformat);
                     reportData.Experience = data.Experience;
-                    reportData.ParticipantREDate = data.ParticipantREDate?.ToString(DateFormatEnum.Mmddyyyy.ToString());
-                    reportData.ParticipantTaxationREDate = data.ParticipantTaxationREDate?.ToString(DateFormatEnum.Mmddyyyy.ToString());
+                    reportData.ParticipantREDate = data.ParticipantREDate?.ToString(dateformat);
+                    reportData.ParticipantTaxationREDate = data.ParticipantTaxationREDate?.ToString(dateformat);
 
                     reportData.ParticipantAttribute1 = data.ParticipantAttribute1;
                     reportData.ParticipantAttribute2 = data.ParticipantAttribute2;
