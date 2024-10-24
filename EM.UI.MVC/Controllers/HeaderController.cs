@@ -1,4 +1,15 @@
-﻿using System;
+﻿using ComponentSpace.SAML2.Profiles.SSOBrowser;
+using Datadog.Trace.Annotations;
+using EM.DTO;
+using EM.DTO.Menus;
+using EM.DTO.Users;
+using EM.LegacyBridge;
+using EM.UI.MVC.Enums;
+using EM.UI.MVC.Helpers;
+using EM.UI.MVC.Models.Menus;
+using EM.Utilities.Extensions;
+using Serilog;
+using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Globalization;
@@ -8,17 +19,6 @@ using System.Net.Http;
 using System.Threading.Tasks;
 using System.Web.Mvc;
 using System.Xml;
-using ComponentSpace.SAML2.Profiles.SSOBrowser;
-using EM.DTO;
-using EM.DTO.Menus;
-using EM.DTO.Users;
-using EM.LegacyBridge;
-using EM.UI.MVC.Enums;
-using EM.UI.MVC.Helpers;
-using EM.UI.MVC.Models.Menus;
-using EM.Utilities.Extensions;
-using Datadog.Trace.Annotations;
-using Serilog;
 
 namespace EM.UI.MVC.Controllers
 {
@@ -576,25 +576,25 @@ namespace EM.UI.MVC.Controllers
                 Action = "Index",
                 ElementId = "auditLogsNavLink"
             };
-            var reportCustom = new NavigationLinkViewModel()
-            {
-                Caption = "CUSTOM REPORT BUILDER",
-                SortOrder = 5,
-                IsVisible = whiteList.Contains("REPORTS.CUSTOMREPORT"),
-                Area = "Reports",
-                Controller = "Reports",
-                Action = "CustomReportBuilder",
-                ElementId = "customReportBuilderNavLink"
-            };
             var reportGenerate = new NavigationLinkViewModel()
             {
                 Caption = "GENERATE REPORTS",
-                SortOrder = 4,
+                SortOrder = 6,
                 IsVisible = whiteList.Contains("REPORTS.GENERATEREPORT"),
                 Area = "Reports",
                 Controller = "Reports",
                 Action = "GenerateReport",
                 ElementId = "generateReportNavLink"
+            };
+            var reportCustom = new NavigationLinkViewModel()
+            {
+                Caption = "CUSTOM REPORT BUILDER",
+                SortOrder = 7,
+                IsVisible = whiteList.Contains("REPORTS.CUSTOMREPORT"),
+                Area = "Reports",
+                Controller = "Reports",
+                Action = "CustomReportBuilder",
+                ElementId = "customReportBuilderNavLink"
             };
             //var batchReportConsole = new NavigationLinkViewModel()
             //{
@@ -607,12 +607,12 @@ namespace EM.UI.MVC.Controllers
             //    ElementId = "batchReportingConsoleNavItem"
             //};
             reports.SubLinks.Add(all);
-            reports.SubLinks.Add(reportGenerate);
             reports.SubLinks.Add(batchReportList);
-            //reports.SubLinks.Add(batchReportConsole);
             reports.SubLinks.Add(reportBuilder);
-            reports.SubLinks.Add(reportCustom);
             reports.SubLinks.Add(auditHistory);
+            //Logi Report Links
+            reports.SubLinks.Add(reportGenerate);
+            reports.SubLinks.Add(reportCustom);
 
             // Settings
             var settings = new NavigationLinkViewModel
