@@ -11,7 +11,7 @@ using EM.Entities.Results;
 using EM.Services.Attributes;
 using EM.Services.Helpers;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Linq;
@@ -60,7 +60,7 @@ namespace EM.Services.Controllers
         [Route("infoForLogiReport")]
         [ResponseType(typeof(string))]
         [SkipURLCheck]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetInfoForLogiReport()
         {
             LogiReport response = new LogiReport();
@@ -82,7 +82,7 @@ namespace EM.Services.Controllers
         [Route("infoForLogiReport/{logiReportId}")]
         [ResponseType(typeof(string))]
         [SkipURLCheck]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetInfoForLogiReport(string logiReportId)
         {
             if (!string.IsNullOrEmpty(logiReportId))
@@ -111,7 +111,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("allLogiReports")]
         [ResponseType(typeof(MetaData<List<LogiReportDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         [SkipURLCheck]
         public HttpResponseMessage GetAllLogiReports()
         {
@@ -131,7 +131,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("logiReportCategoySubCategory/{categoryId:int?}")]
         [ResponseType(typeof(MetaData<List<ReportCategoryDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         [SkipURLCheck]
         public HttpResponseMessage GetLogiReportCatSubCat(int? categoryId = null)
         {
@@ -149,7 +149,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("createOrUpdateCustomReport")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         [SkipURLCheck]
         public HttpResponseMessage CreateorUpdateCustomReport(LogiReport report)
         {
@@ -169,7 +169,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("updateCustomReportCatSubcat")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         [SkipURLCheck]
         public HttpResponseMessage UpdateCustomReportCatSubcat(LogiReport report)
         {
@@ -189,7 +189,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("deleteCustomReport/{logiReportId}")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         [SkipURLCheck]
         public HttpResponseMessage DeleteLogiReport(string logiReportId)
         {
@@ -209,7 +209,7 @@ namespace EM.Services.Controllers
         [Route("favorite")]
         [ResponseType(typeof(SaveResult))]
         [SkipReadOnlyCheck]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage UpdateFavoriteReport(LogiReportDTO report)
         {
             var bo = Mapper.Map<LogiReport>(report);
@@ -229,7 +229,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("allReportsFromManaged")]
         [ResponseType(typeof(string))]
-        [Transaction(Web = true)]
+        [Trace]
         [SkipURLCheck]
         public async Task<HttpResponseMessage> GetAllReportsFromManagedDashboard()
         {

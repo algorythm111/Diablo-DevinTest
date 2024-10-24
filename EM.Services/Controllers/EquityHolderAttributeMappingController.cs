@@ -7,7 +7,7 @@ using EM.BusinessLogic.Interfaces.Services;
 using EM.DTO.EquityHolderAttribute;
 using EM.Services.Helpers;
 using FluentValidation;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -43,7 +43,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{equityHolderId:decimal}/Histories/{attributeId:decimal}")]
         [ResponseType(typeof(IList<EquityHolderAttributeHistoryDto>))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> GetAllEquityHolderAttributeMappingForHistoryAsync(decimal equityHolderId, decimal attributeId)
         {
             var mappingHistories = await _equityHolderAttributeMappingService.GetAllEquityHolderAttributeMappingForHistoryAsync(SessionVars.CompanyID, equityHolderId, attributeId);
@@ -61,7 +61,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> UpdateEquityHolderAttributeMappingHistoricalDataAsync(EquityHolderAttributeHistoryUpdateDto historyUpdateDto)
         {
             if (historyUpdateDto is null)
@@ -85,7 +85,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("{mappingId:decimal}/delete")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> DeleteEquityHolderAttributeMappingHistoryAsync(decimal mappingId, [FromBody] IList<EquityHolderAttributeValueType> historyIds)
         {
             var result = await _equityHolderAttributeMappingService.DeleteEquityHolderAttributeMappingHistoryAsync(mappingId, historyIds, SessionVars.UserID, SessionVars.CompanyID);
@@ -102,7 +102,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("")]
         [ResponseType(typeof(IList<EquityHolderAttributeAutocompleteDto>))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> GetEquityHolderAttributeForAutocomplete()
         {
             var pa = await _equityHolderAttributeMappingService.GetEquityHolderAttributeForAutocomplete(SessionVars.CompanyID);
@@ -121,7 +121,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{equityholderAttributeId:int}/participantValues")]
         [ResponseType(typeof(IList<EquityHolderAttributeParticipantMappingGetDto>))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> GetEquityHolderAttributeValuesByIdAsync(decimal equityholderAttributeId)
         {
             var attributeValues = await _equityHolderAttributeMappingService.GetEquityHolderAttributeValuesByIdAsync(equityholderAttributeId, SessionVars.CompanyID);

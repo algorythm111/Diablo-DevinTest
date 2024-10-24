@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.CapControls.Common
 {
@@ -28,14 +28,14 @@ namespace EM.BusinessLogic.CapControls.Common
 		public string TimeFormat { get; set; }
 		public List<Step> Steps { get; private set; }
 
-		[Transaction]
+		[Trace]
 
 		public void AddStep(string format, params object[] args)
 		{
 			AddStep(string.Format(format, args));
 		}
 
-		[Transaction]
+		[Trace]
 		public void AddStep(string name)
 		{
 			Steps.Add(new Step() { Name = name, Time = DateTime.Now - _stepStart });
@@ -58,7 +58,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			}
 		}
 
-		[Transaction]
+		[Trace]
 		public void RestartTimer()
 		{
 			_stepStart = DateTime.Now;
@@ -73,7 +73,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			get { return TotalTime.ToString(TimeFormat); }
 		}
 
-		[Transaction]
+		[Trace]
 		public override string ToString()
 		{
 			return string.Join("\r\n",

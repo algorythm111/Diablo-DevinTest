@@ -4,7 +4,7 @@ using System.Net;
 using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Description;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Controllers
 {
@@ -31,7 +31,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [ResponseType(typeof(object))]
         [Route("isfeatureenabled")]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage IsFeatureEnabledForCompany(string featureCode)
         {
             IsFeatureEnabledResult result = _featureRepository.IsFeatureEnabled(featureCode, SessionVars.CompanyID);

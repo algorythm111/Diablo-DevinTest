@@ -48,7 +48,7 @@ using EM.Utilities.Extensions;
 using HtmlAgilityPack;
 using LinqKit;
 using Microsoft.Extensions.Logging;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Oracle.ManagedDataAccess.Client;
 using Syncfusion.DocIO;
 using Syncfusion.DocIO.DLS;
@@ -121,7 +121,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="cancellationToken"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public async Task<IList<SecuritySlice>> GetSecurities(int companyId, CancellationToken cancellationToken = default)
         {
             var linksQuery = context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkSecurity>()
@@ -160,7 +160,7 @@ namespace EM.Entities.Repositories
         /// <param name="sortDto"></param>
         /// <param name="cancellationToken"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public async Task<(IList<SecurityTransactionSlice> data, int count)> GetSecurityTransactions(
             int companyId,
             int pageSize,
@@ -303,7 +303,7 @@ namespace EM.Entities.Repositories
             return (data, count);
         }
 
-        [Transaction]
+        [Trace]
         public async Task<IList<PlanSlice>> GetPlans(
             int companyId, CancellationToken cancellationToken = default)
         {
@@ -342,7 +342,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public async Task<IList<GrantPackageCode>> GetGrantPackageCodes(
             int companyId, PackageType packageType, CancellationToken cancellationToken = default)
         {
@@ -410,7 +410,7 @@ namespace EM.Entities.Repositories
         }
 
         #region link
-        [Transaction]
+        [Trace]
         public decimal AddNewLink(BeneficiaryLink link, decimal recipientId, decimal userId)
         {
             if (link == null) throw new ArgumentNullException(nameof(link));
@@ -426,7 +426,7 @@ namespace EM.Entities.Repositories
             return link.Id.Value;
         }
 
-        [Transaction]
+        [Trace]
         public decimal AddNewLink(CompanyContactLink link, decimal recipientId, decimal userId)
         {
             if (link == null) throw new ArgumentNullException(nameof(link));
@@ -442,7 +442,7 @@ namespace EM.Entities.Repositories
             return link.Id.Value;
         }
 
-        [Transaction]
+        [Trace]
         public decimal AddNewLink(DistributionGroupLink link, decimal recipientId, decimal userId)
         {
             if (link == null) throw new ArgumentNullException(nameof(link));
@@ -458,7 +458,7 @@ namespace EM.Entities.Repositories
             return link.Id.Value;
         }
 
-        [Transaction]
+        [Trace]
         public decimal AddNewLink(EquityHolderLink link, decimal recipientId, decimal userId)
         {
             if (link == null) throw new ArgumentNullException(nameof(link));
@@ -474,7 +474,7 @@ namespace EM.Entities.Repositories
             return link.Id.Value;
         }
 
-        [Transaction]
+        [Trace]
         public decimal AddNewLink(ExerciseLink link, decimal recipientId, decimal userId)
         {
             if (link == null) throw new ArgumentNullException(nameof(link));
@@ -490,7 +490,7 @@ namespace EM.Entities.Repositories
             return link.Id.Value;
         }
 
-        [Transaction]
+        [Trace]
         public decimal AddNewLink(GrantPackageCodeLink link, decimal recipientId, decimal userId)
         {
             if (link == null) throw new ArgumentNullException(nameof(link));
@@ -506,7 +506,7 @@ namespace EM.Entities.Repositories
             return link.Id.Value;
         }
 
-        [Transaction]
+        [Trace]
         public decimal AddNewLink(PIURepurchaseLink link, decimal recipientId, decimal userId)
         {
             if (link == null) throw new ArgumentNullException(nameof(link));
@@ -522,7 +522,7 @@ namespace EM.Entities.Repositories
             return link.Id.Value;
         }
 
-        [Transaction]
+        [Trace]
         public decimal AddNewLink(PlanLink link, decimal recipientId, decimal userId)
         {
             if (link == null) throw new ArgumentNullException(nameof(link));
@@ -538,7 +538,7 @@ namespace EM.Entities.Repositories
             return link.Id.Value;
         }
 
-        [Transaction]
+        [Trace]
         public decimal AddNewLink(RsAwardLink link, decimal recipientId, decimal userId)
         {
             if (link == null) throw new ArgumentNullException(nameof(link));
@@ -554,7 +554,7 @@ namespace EM.Entities.Repositories
             return link.Id.Value;
         }
 
-        [Transaction]
+        [Trace]
         public decimal AddNewLink(RsEventLink link, decimal recipientId, decimal userId)
         {
             if (link == null) throw new ArgumentNullException(nameof(link));
@@ -570,7 +570,7 @@ namespace EM.Entities.Repositories
             return link.Id.Value;
         }
 
-        [Transaction]
+        [Trace]
         public decimal AddNewLink(SecurityLink link, decimal recipientId, decimal userId)
         {
             if (link == null) throw new ArgumentNullException(nameof(link));
@@ -586,7 +586,7 @@ namespace EM.Entities.Repositories
             return link.Id.Value;
         }
 
-        [Transaction]
+        [Trace]
         public decimal AddNewLink(SecurityIssueLink link, decimal recipientId, decimal userId)
         {
             if (link == null) throw new ArgumentNullException(nameof(link));
@@ -602,7 +602,7 @@ namespace EM.Entities.Repositories
             return link.Id.Value;
         }
 
-        [Transaction]
+        [Trace]
         public decimal AddNewLink(SeedCapitalIssueLink link, decimal recipientId, decimal userId)
         {
             if (link == null) throw new ArgumentNullException(nameof(link));
@@ -618,7 +618,7 @@ namespace EM.Entities.Repositories
             return link.Id.Value;
         }
 
-        [Transaction]
+        [Trace]
         public decimal AddNewLink(StockOptionLink link, decimal recipientId, decimal userId)
         {
             if (link == null) throw new ArgumentNullException(nameof(link));
@@ -634,7 +634,7 @@ namespace EM.Entities.Repositories
             return link.Id.Value;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteLinks(List<int> ids, int companyId)
         {
             if (ids == null) throw new ArgumentNullException(nameof(ids));
@@ -649,7 +649,7 @@ namespace EM.Entities.Repositories
             return new SaveResult(recordsChanged);
         }
 
-        [Transaction]
+        [Trace]
         public int DeleteDocumentPackageRecipientLinks(RecipientLinkType recipientLinkType, int entityId, int companyId)
         {
             var packageRecipientLinkTypeSelector = _documentManagementDal.PackageRecipientLinkTypeSelector();
@@ -673,7 +673,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public List<PackageLinkRecipientQuery<PlanQuery>> GetLinkedPlanDetails(int companyId, int packageId)
         {
             var planQuerySelector = this.GetPlanQuerySelector();
@@ -694,7 +694,7 @@ namespace EM.Entities.Repositories
             return links;
         }
 
-        [Transaction]
+        [Trace]
         public List<PackageLinkRecipientQuery<Security>> GetLinkedSecurityDetails(int companyId, int packageId)
         {
             var query = this.context.DOCUMENT_PKG_RCPT_LINKS
@@ -721,7 +721,7 @@ namespace EM.Entities.Repositories
             return links;
         }
 
-        [Transaction]
+        [Trace]
         public List<PackageLinkRecipientQuery<SecurityTransaction>> GetLinkedSecurityIssueDetails(int companyId, int packageId)
         {
             var materializedSecurityIssueLinks = this.context.DOCUMENT_PKG_RCPT_LINKS
@@ -765,7 +765,7 @@ namespace EM.Entities.Repositories
             return securityIssueLinks;
         }
 
-        [Transaction]
+        [Trace]
         public List<LookupRecipientLinkQuery> GetLinkedGrantPackageCodeDetails(int companyId, int packageId)
         {
             var grantPackageCodeLinks = (from rl in this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkGrantPackageCode>()
@@ -782,25 +782,25 @@ namespace EM.Entities.Repositories
 
         }
 
-        [Transaction]
+        [Trace]
         public List<LookupRecipientLinkQuery> GetLinkedGrantPackageCodeDetailsNotInPackageGrantAcceptance(int companyId, decimal? packageId)
         {
             return this.GetLinkedGrantPackageCodeDetailNotInPackage<DocumentPackageGrantAcceptance>(companyId, packageId);
         }
 
-        [Transaction]
+        [Trace]
         public List<LookupRecipientLinkQuery> GetLinkedGrantPackageCodeDetailsNotInPackageExerciseAgreement(int companyId, decimal? packageId)
         {
             return this.GetLinkedGrantPackageCodeDetailNotInPackage<DocumentPackageExerciseAgreement>(companyId, packageId);
         }
 
-        [Transaction]
+        [Trace]
         public List<LookupRecipientLinkQuery> GetLinkedGrantPackageCodeDetailsNotInPackageSeedCapital(int companyId, decimal? packageId)
         {
             return this.GetLinkedGrantPackageCodeDetailNotInPackage<DocumentPackageSeedCapitalAcceptance>(companyId, packageId);
         }
 
-        [Transaction]
+        [Trace]
         public List<PackageLinkRecipientQuery<PlanQuery>> GetLinkedPlanDetailsNotInPackageExerciseAgreement(int companyId, decimal? packageId)
         {
             var planQuerySelector = this.GetPlanQuerySelector();
@@ -822,7 +822,7 @@ namespace EM.Entities.Repositories
             return planLinks;
         }
 
-        [Transaction]
+        [Trace]
         public List<PackageLinkRecipientQuery<Security>> GetLinkedSecurityDetailsNotInPackageCertificateRepresentation(int companyId, decimal? packageId)
         {
             var securityLinksQuery = this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkSecurity>()
@@ -847,7 +847,7 @@ namespace EM.Entities.Repositories
             return securityLinks;
         }
 
-        [Transaction]
+        [Trace]
         public IReadOnlyCollection<SecurityTransactionSlice> GetSecurityTransactionAttachedToAnotherCertificateRepresentationPackage(List<int> securityIssueIds, decimal? packageId, int companyId)
         {
             var certificateNumberSelector = _transactionDal.CertificateNumberSelector();
@@ -872,7 +872,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public LookupRecipientLinkQuery GetPackageLinkedDistributionGroup(int companyId, int packageId)
         {
             var distributionGroup = (from rl in this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkDistributionGroup>()
@@ -893,7 +893,7 @@ namespace EM.Entities.Repositories
             return distributionGroup;
         }
 
-        [Transaction]
+        [Trace]
         public bool PlanLinkExists(int companyId)
         {
             var links = context.DOCUMENT_PACKAGES
@@ -908,7 +908,7 @@ namespace EM.Entities.Repositories
             return links != null;
         }
 
-        [Transaction]
+        [Trace]
         public bool GrantPackageLinkExists(int companyId)
         {
             var links = context.DOCUMENT_PACKAGES
@@ -923,7 +923,7 @@ namespace EM.Entities.Repositories
             return links != null;
         }
 
-        [Transaction]
+        [Trace]
         public bool EquityholderLinkExists(int companyId, int packageId)
         {
             return context.DOCUMENT_PKG_RCPT_LINKS
@@ -933,7 +933,7 @@ namespace EM.Entities.Repositories
                 .Any();
         }
 
-        [Transaction]
+        [Trace]
         public bool GrantLinksExists(int companyId, int packageId)
         {
             return
@@ -948,7 +948,7 @@ namespace EM.Entities.Repositories
                     .Any();
         }
 
-        [Transaction]
+        [Trace]
         public bool PlanLinksExists(int companyId, int packageId)
         {
             return context.DOCUMENT_PKG_RCPT_LINKS
@@ -958,7 +958,7 @@ namespace EM.Entities.Repositories
                 .Any();
         }
 
-        [Transaction]
+        [Trace]
         public bool SeedCapitialLinksExists(int companyId, int packageId)
         {
             return context.DOCUMENT_PKG_RCPT_LINKS
@@ -968,7 +968,7 @@ namespace EM.Entities.Repositories
                 .Any();
         }
 
-        [Transaction]
+        [Trace]
         public bool GrantPackageCodeLinksExists(int companyId, int packageId)
         {
             return context.DOCUMENT_PKG_RCPT_LINKS
@@ -978,7 +978,7 @@ namespace EM.Entities.Repositories
                 .Any();
         }
 
-        [Transaction]
+        [Trace]
         public bool SecurityLinksExists(int companyId, int packageId)
         {
             return context.DOCUMENT_PKG_RCPT_LINKS
@@ -988,7 +988,7 @@ namespace EM.Entities.Repositories
                 .Any();
         }
 
-        [Transaction]
+        [Trace]
         public bool SecurityIssueLinksExists(int companyId, int packageId)
         {
             return context.DOCUMENT_PKG_RCPT_LINKS
@@ -1001,7 +1001,7 @@ namespace EM.Entities.Repositories
         #endregion
 
         #region package
-        [Transaction]
+        [Trace]
         public decimal AddNewPackage(DistributionPackage package, decimal userId)
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
@@ -1022,7 +1022,7 @@ namespace EM.Entities.Repositories
             return package.Id.Value;
         }
 
-        [Transaction]
+        [Trace]
         public decimal UpdatePackage(DistributionPackage package, decimal userId)
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
@@ -1045,7 +1045,7 @@ namespace EM.Entities.Repositories
             return package.Id.Value;
         }
 
-        [Transaction]
+        [Trace]
         public decimal AddNewPackage(ExerciseAgreementPackage package, decimal? exercisePackageCodeId, decimal userId)
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
@@ -1065,7 +1065,7 @@ namespace EM.Entities.Repositories
             return package.Id.Value;
         }
 
-        [Transaction]
+        [Trace]
         public decimal UpdatePackage(ExerciseAgreementPackage package, decimal? exercisePackageCodeId, decimal userId)
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
@@ -1091,7 +1091,7 @@ namespace EM.Entities.Repositories
             return package.Id.Value;
         }
 
-        [Transaction]
+        [Trace]
         public decimal AddNewPackage(GrantAcceptancePackage package, decimal? grantPackageCodeId, decimal userId)
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
@@ -1111,7 +1111,7 @@ namespace EM.Entities.Repositories
             return package.Id.Value;
         }
 
-        [Transaction]
+        [Trace]
         public decimal UpdatePackage(GrantAcceptancePackage package, decimal? grantPackageCodeId, decimal userId)
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
@@ -1137,7 +1137,7 @@ namespace EM.Entities.Repositories
             return package.Id.Value;
         }
 
-        [Transaction]
+        [Trace]
         public decimal AddNewPackage(CertificateRepresentationPackage package, decimal userId)
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
@@ -1157,7 +1157,7 @@ namespace EM.Entities.Repositories
             return package.Id.Value;
         }
 
-        [Transaction]
+        [Trace]
         public decimal UpdatePackage(CertificateRepresentationPackage package, decimal userId)
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
@@ -1179,7 +1179,7 @@ namespace EM.Entities.Repositories
             return package.Id.Value;
         }
 
-        [Transaction]
+        [Trace]
         public decimal AddNewPackage(SeedCapitalAcceptancePackage package, decimal userId)
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
@@ -1198,7 +1198,7 @@ namespace EM.Entities.Repositories
             return package.Id.Value;
         }
 
-        [Transaction]
+        [Trace]
         public decimal AddNewPackage(SignaturePackage package, decimal userId)
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
@@ -1217,7 +1217,7 @@ namespace EM.Entities.Repositories
             return package.Id.Value;
         }
 
-        [Transaction]
+        [Trace]
         public decimal UpdatePackage(SignaturePackage package, decimal userId)
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
@@ -1242,7 +1242,7 @@ namespace EM.Entities.Repositories
             return package.Id.Value;
         }
 
-        [Transaction]
+        [Trace]
         public decimal AddNewPackage(StandAlonePackage package, decimal userId)
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
@@ -1262,7 +1262,7 @@ namespace EM.Entities.Repositories
             return package.Id.Value;
         }
 
-        [Transaction]
+        [Trace]
         public decimal UpdatePackage(StandAlonePackage package, decimal userId)
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
@@ -1282,7 +1282,7 @@ namespace EM.Entities.Repositories
             return package.Id.Value;
         }
 
-        [Transaction]
+        [Trace]
         public decimal UpdatePackage(SeedCapitalAcceptancePackage package, decimal userId)
         {
             if (package == null) throw new ArgumentNullException(nameof(package));
@@ -1305,14 +1305,14 @@ namespace EM.Entities.Repositories
             return package.Id.Value;
         }
 
-        [Transaction]
+        [Trace]
         public T GetPackage<T>(decimal companyId, decimal id, IDocumentPackageQueryContainer<T> queryContainer)
         {
             T package = this.GetPackagesQuery(companyId, queryContainer, id: id).FirstOrDefault();
             return package;
         }
 
-        [Transaction]
+        [Trace]
         public PackageType GetPackageTypeByEnvelopeId(decimal envelopeId)
         {
             var package = context.DOCUMENT_ENVELOPES
@@ -1323,13 +1323,13 @@ namespace EM.Entities.Repositories
             return package.PackageType;
         }
 
-        [Transaction]
+        [Trace]
         public PackageDTO GetPackage(int companyId, int packageId)
         {
             return this.GetPackagesQuery(companyId, false).AsExpandable().FirstOrDefault(x => x.Id == packageId);
         }
 
-        [Transaction]
+        [Trace]
         public PackageOptions GetPackageOptions(int companyId)
         {
             var beneficiariesQuery = context.BS__LOOKUP_VALUES
@@ -1361,7 +1361,7 @@ namespace EM.Entities.Repositories
             };
         }
 
-        [Transaction]
+        [Trace]
         public (List<PackageDTO> pageData, int filterCount) GetPackages(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDto)
         {
             IQueryable<PackageDTO> query1 = this.GetPackagesQuery(companyId, false).Where(x => x.PackageType != PackageType.StandAlone);
@@ -1421,7 +1421,7 @@ namespace EM.Entities.Repositories
         /// <param name="filters"></param>
         /// <param name="sortDto"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         internal IQueryable<PackageDTO> FilterAndSort(IQueryable<PackageDTO> query, Dictionary<string, List<string>> filters, SortDTO sortDto)
         {
             Expression<Func<PackageDTO, bool>> pred = PredicateBuilder.True<PackageDTO>()
@@ -1454,7 +1454,7 @@ namespace EM.Entities.Repositories
                 ;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeletePackage(decimal id, decimal companyId)
         {
             DOCUMENT_PACKAGE package = context.DOCUMENT_PACKAGES
@@ -1468,7 +1468,7 @@ namespace EM.Entities.Repositories
         }
         #endregion
 
-        [Transaction]
+        [Trace]
         public decimal AddNewDocument(Document document, decimal companyId, decimal packageId, decimal userId)
         {
             var newDoc = this.AddNewParticipantDocument(document, companyId, userId: userId, categoryId: document.CategoryId);
@@ -1482,7 +1482,7 @@ namespace EM.Entities.Repositories
             }).DOCID;
         }
 
-        [Transaction]
+        [Trace]
         public decimal UpdateDocument(Document document, decimal companyId, decimal packageId, decimal userId)
         {
             var newDoc = this.UpdateParticipantDocument(document, companyId, userId: userId, categoryId: document.CategoryId);
@@ -1499,7 +1499,7 @@ namespace EM.Entities.Repositories
             return entity.DOCID;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteDocument(int id, int companyId)
         {
             var result = new SaveResult();
@@ -1540,7 +1540,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public Document GetDocumentPackageDocument(int documentPackageDocumentId, int companyId)
         {
             var entity = context.DOCUMENT_PACKAGE_DOCUMENTS
@@ -1572,7 +1572,7 @@ namespace EM.Entities.Repositories
             return document;
         }
 
-        [Transaction]
+        [Trace]
         public Document AddNewParticipantDocument(Document sourceDoc, decimal companyId, decimal? userId = null, decimal? categoryId = null, bool isPublic = false)
         {
             if (sourceDoc == null) throw new ArgumentNullException(nameof(sourceDoc));
@@ -1636,7 +1636,7 @@ namespace EM.Entities.Repositories
             return newDoc;
         }
 
-        [Transaction]
+        [Trace]
         public Document UpdateParticipantDocument(Document sourceDoc, decimal companyId, decimal? userId = null, decimal? categoryId = null, bool isPublic = false)
         {
             if (sourceDoc == null) throw new ArgumentNullException(nameof(sourceDoc));
@@ -1680,7 +1680,7 @@ namespace EM.Entities.Repositories
             return updateDoc;
         }
 
-        [Transaction]
+        [Trace]
         public List<Document> GetDocuments(int companyId, int packageId)
         {
             var dbDocs = this.context.DOCUMENT_PACKAGE_DOCUMENTS
@@ -1705,7 +1705,7 @@ namespace EM.Entities.Repositories
             }).ToList();
         }
 
-        [Transaction]
+        [Trace]
         public (int count, List<EnvelopeDocumentLibraryDTO> data) GetEnvelopeDocumentLibraryList(int companyId,
           Dictionary<string, List<string>> filters,
           SortDTO sortDTO,
@@ -1870,7 +1870,7 @@ namespace EM.Entities.Repositories
         }
 
         #region recipient
-        [Transaction]
+        [Trace]
         public decimal AddNewRecipient(CompanyContactRecipient recipient, decimal packageId, decimal userId)
         {
             if (recipient == null) throw new ArgumentNullException(nameof(recipient));
@@ -1890,7 +1890,7 @@ namespace EM.Entities.Repositories
             return recipient.Id.Value;
         }
 
-        [Transaction]
+        [Trace]
         public decimal UpdateRecipient(CompanyContactRecipient recipient, decimal packageId, decimal userId)
         {
             if (recipient == null) throw new ArgumentNullException(nameof(recipient));
@@ -1911,7 +1911,7 @@ namespace EM.Entities.Repositories
             return recipient.Id.Value;
         }
 
-        [Transaction]
+        [Trace]
         public decimal AddNewRecipient(DynamicRecipient recipient, decimal packageId, decimal userId)
         {
             if (recipient == null) throw new ArgumentNullException(nameof(recipient));
@@ -1932,7 +1932,7 @@ namespace EM.Entities.Repositories
             return recipient.Id.Value;
         }
 
-        [Transaction]
+        [Trace]
         public decimal UpdateRecipient(DynamicRecipient recipient, decimal packageId, decimal userId)
         {
             if (recipient == null) throw new ArgumentNullException(nameof(recipient));
@@ -1955,7 +1955,7 @@ namespace EM.Entities.Repositories
             return recipient.Id.Value;
         }
 
-        [Transaction]
+        [Trace]
         public decimal AddNewRecipient(EquityHolderRecipient recipient, decimal packageId, decimal userId)
         {
             if (recipient == null) throw new ArgumentNullException(nameof(recipient));
@@ -1975,7 +1975,7 @@ namespace EM.Entities.Repositories
             return recipient.Id.Value;
         }
 
-        [Transaction]
+        [Trace]
         public decimal UpdateRecipient(EquityHolderRecipient recipient, decimal packageId, decimal userId)
         {
             if (recipient == null) throw new ArgumentNullException(nameof(recipient));
@@ -2002,7 +2002,7 @@ namespace EM.Entities.Repositories
         /// <param name="documentPackageRecipientId"></param>
         /// <param name="companyId"></param>
         /// <returns>The number of affected rows.</returns>
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteRecipient(int documentPackageRecipientId, int companyId)
         {
             var entity = context.DOCUMENT_PACKAGE_RECIPIENTS
@@ -2026,7 +2026,7 @@ namespace EM.Entities.Repositories
             return new SaveResult(recordsChanged);
         }
 
-        [Transaction]
+        [Trace]
         public List<T> GetPackageRecipients<T>(int companyId, int packageId, int pageSize, int pageNumber,
             Expression<Func<DynamicPackageRecipientQuery, T>> dynSelector,
             Expression<Func<EquityHolderRecipientQuery, T>> eqhSelector,
@@ -2109,7 +2109,7 @@ namespace EM.Entities.Repositories
         #endregion
 
         #region envelopes
-        [Transaction]
+        [Trace]
         public ISaveResult AddNewEnvelopeEvent(EnvelopeEvent envelopeEvent, decimal? userId, decimal? roleId)
         {
             var result = new SaveResult();
@@ -2150,14 +2150,14 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public bool EnvelopeExists(decimal id, decimal companyId)
         {
             return context.DOCUMENT_ENVELOPES.Any(x => x.DOCUMENTENVELOPEID == id
                 && x.DOCUMENT_PACKAGE.COMPANYID == companyId);
         }
 
-        [Transaction]
+        [Trace]
         public bool EnvelopeRecipientExists(decimal recipientId, decimal envelopeId, decimal companyId)
         {
             return context.DOCUMENT_ENVELOPE_RECIPIENTS.Any(x => x.DOCUMENTENVELOPERECIPIENTID == recipientId
@@ -2165,7 +2165,7 @@ namespace EM.Entities.Repositories
                 && x.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId);
         }
 
-        [Transaction]
+        [Trace]
         public Envelope GetEnvelope(decimal companyId, decimal envelopeId)
         {
             var entity = context.DOCUMENT_ENVELOPES
@@ -2182,7 +2182,7 @@ namespace EM.Entities.Repositories
             };
         }
 
-        [Transaction]
+        [Trace]
         public (Envelope Envelope, decimal? CompanyId) GetEnvelope(decimal envelopeId)
         {
             var entity = context.DOCUMENT_ENVELOPES
@@ -2200,7 +2200,7 @@ namespace EM.Entities.Repositories
             }, entity.DOCUMENT_PACKAGE.COMPANYID);
         }
 
-        [Transaction]
+        [Trace]
         public (Envelope Envelope, decimal? CompanyId) GetEnvelope(string externalId)
         {
             if (string.IsNullOrWhiteSpace(externalId)) return (null, null);
@@ -2219,7 +2219,7 @@ namespace EM.Entities.Repositories
             }, entity.DOCUMENT_PACKAGE.COMPANYID);
         }
 
-        [Transaction]
+        [Trace]
         public IEnumerable<EnvelopeRecipient> GetEnvelopeRecipients(decimal envelopeId)
         {
             var entities = context.DOCUMENT_ENVELOPE_RECIPIENTS
@@ -2253,7 +2253,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        [Transaction]
+        [Trace]
         public IList<EnvelopeRecipient> GetEnvelopeRecipientsToRemind(List<int> packageIds, List<int> envelopeIds, int companyId)
         {
             packageIds = packageIds ?? new List<int>();
@@ -2304,7 +2304,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public IEnumerable<EnvelopeRecipient> GetEnvelopeRecipientsByRecipientId(int companyId, int envelopeRecipientId, int equityHolderId)
         {
             var equityHolderSelector = GetLinkEquityHolderSelector();
@@ -2345,7 +2345,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public List<T> GetEnvelopeRecipients<T>(int companyId, int envelopeId, Expression<Func<PackageEnvelopeRecipientQuery, string, IQueryable<PackageEnvelopeEventQuery>, T>> selector)
         {
             Expression<Func<DOCUMENT_ENVELOPE_RECIPIENT, DOCUMENT_ENVELOPE_RCPT_LINK, PackageEnvelopeRecipientQuery>> recipientSelector = this.GetEnvelopeRecipientSelector();
@@ -2366,7 +2366,7 @@ namespace EM.Entities.Repositories
                 .ToList();
         }
 
-        [Transaction]
+        [Trace]
         public IEnumerable<EnvelopeDocument> GetEnvelopeDocuments(decimal envelopeId, decimal companyId)
         {
             var entities = context.DOCUMENT_ENVELOPE_DOCUMENTS
@@ -2388,7 +2388,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        [Transaction]
+        [Trace]
         public void UpdateEnvelopeStatus(decimal id, decimal companyId, EnvelopeStatus status)
         {
             var entity = context.DOCUMENT_ENVELOPES.Single(x => x.DOCUMENTENVELOPEID == id && x.DOCUMENT_PACKAGE.COMPANYID == companyId);
@@ -2396,7 +2396,7 @@ namespace EM.Entities.Repositories
             context.SaveChanges();
         }
 
-        [Transaction]
+        [Trace]
         public void UpdateEnvelopeRecipientStatus(decimal id, decimal companyId, RecipientStatus status)
         {
             var entity = context.DOCUMENT_ENVELOPE_RECIPIENTS.Single(x => x.DOCUMENTENVELOPERECIPIENTID == id && x.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId);
@@ -2404,7 +2404,7 @@ namespace EM.Entities.Repositories
             context.SaveChanges();
         }
 
-        [Transaction]
+        [Trace]
         public (int filterCount, List<EnvelopeEvent> envelopeEvents) GetEnvelopeEvents(decimal companyId,
             decimal envelopeId,
             Func<IQueryable<EnvelopeEvent>, IQueryable<EnvelopeEvent>> sortAndFilter,
@@ -2429,7 +2429,7 @@ namespace EM.Entities.Repositories
             return this.Materialize(query, page, pageSize);
         }
 
-        [Transaction]
+        [Trace]
         public List<EnvelopeEvent> GetEnvelopeEvents(int companyId, int envelopeId)
         {
             var query = this.context.DOCUMENT_ENVELOPE_EVENTS
@@ -2475,7 +2475,7 @@ namespace EM.Entities.Repositories
             return result.ToList();
         }
 
-        [Transaction]
+        [Trace]
         public IEnumerable<UnprocessedEnvelopeEvent> LockUnprocessedEnvelopeEvents()
         {
             var delay = DateTimeOffset.Now.AddSeconds(-30);
@@ -2507,7 +2507,7 @@ namespace EM.Entities.Repositories
             });
         }
 
-        [Transaction]
+        [Trace]
         public void UpdateEnvelopeEventStatus(decimal envelopeEventId, EnvelopeEventStatus envelopeEventStatus)
         {
             var entity = context.DOCUMENT_ENVELOPE_EVENTS.Single(x => x.DOCUMENTENVELOPEEVENTID == envelopeEventId);
@@ -2515,7 +2515,7 @@ namespace EM.Entities.Repositories
             context.SaveChanges();
         }
 
-        [Transaction]
+        [Trace]
         public (int filterCount, List<LinkedEquityHolderEnvelopeDTO> envelopes) GetEquityHolderEnvelopesByEquityHolder(int companyId,
             int packageId,
             int pageSize,
@@ -2588,7 +2588,7 @@ namespace EM.Entities.Repositories
             return this.Materialize(query, page, pageSize);
         }
 
-        [Transaction]
+        [Trace]
         internal IQueryable<LinkedEquityHolderEnvelopeDTO> FilterAndSort(IQueryable<LinkedEquityHolderEnvelopeDTO> envelopes, Dictionary<string, List<string>> filters, SortDTO sortDTO)
         {
             var filtered = this.FilterCommon(envelopes, filters)
@@ -2653,7 +2653,7 @@ namespace EM.Entities.Repositories
             return (data, totalCount);
         }
 
-        [Transaction]
+        [Trace]
         internal Expression<Func<DOCUMENT_PKG_RCPT_LINK, DOCUMENT_ENVELOPE_RCPT_LINK, BS__EMS_OPTION_GRANT, EMS_RS_AWARD, RecipientLinkType, decimal, LinkedGrantEnvelopeDTO>> GetLinkedGrantsEnvelopesByGrantSelector(int companyId, int packageId)
         {
             Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayName = _equityHolderQueryFactory.DisplayNameSelector();
@@ -2723,7 +2723,7 @@ namespace EM.Entities.Repositories
             };
         }
 
-        [Transaction]
+        [Trace]
         internal IQueryable<LinkedGrantEnvelopeDTO> FilterAndSort(IQueryable<LinkedGrantEnvelopeDTO> envelopes, Dictionary<string, List<string>> filters, SortDTO sortDTO)
         {
             var filtered = this.FilterGrantEnvelope(envelopes, filters);
@@ -2733,7 +2733,7 @@ namespace EM.Entities.Repositories
                 .ThenBy(x => x.EntityId);
         }
 
-        [Transaction]
+        [Trace]
         internal IQueryable<T> FilterGrantEnvelope<T>(IQueryable<T> envelopes, Dictionary<string, List<string>> filters)
             where T : LinkedGrantEnvelopeDTO
         {
@@ -2749,7 +2749,7 @@ namespace EM.Entities.Repositories
                 ;
         }
 
-        [Transaction]
+        [Trace]
         internal IOrderedQueryable<T> SortGrantEnvelope<T>(IOrderedQueryable<T> envelopes, SortDTO sortDTO)
             where T : LinkedGrantEnvelopeDTO
         {
@@ -2764,7 +2764,7 @@ namespace EM.Entities.Repositories
                    .Sort(x => x.PlanSequenceNumber, x => x.PlanSequenceNumber, sortDTO);
         }
 
-        [Transaction]
+        [Trace]
         public (List<LinkedPlanEnvelopeDTO> pageData, int totalCount) GetLinkedGrantsEnvelopesByPlan(int companyId, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO)
         {
             var selector = this.GetLinkedGrantsEnvelopesByPlanSelector(companyId, packageId);
@@ -2801,7 +2801,7 @@ namespace EM.Entities.Repositories
             return (data, totalCount);
         }
 
-        [Transaction]
+        [Trace]
         internal IQueryable<LinkedPlanEnvelopeDTO> FilterAndSort(IQueryable<LinkedPlanEnvelopeDTO> query, Dictionary<string, List<string>> filters, SortDTO sortDTO)
         {
             var filtered = this.FilterGrantEnvelope(this.FilterCommon(query, filters), filters)
@@ -2815,7 +2815,7 @@ namespace EM.Entities.Repositories
                 ;
         }
 
-        [Transaction]
+        [Trace]
         internal Expression<Func<DOCUMENT_PKG_RCPT_LINK, DOCUMENT_ENVELOPE_RCPT_LINK, BS__EMS_OPTION_GRANT, EMS_RS_AWARD, RecipientLinkType, decimal, LinkedPlanEnvelopeDTO>> GetLinkedGrantsEnvelopesByPlanSelector(int companyId, int packageId)
         {
             Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayName = _equityHolderQueryFactory.DisplayNameSelector();
@@ -2885,7 +2885,7 @@ namespace EM.Entities.Repositories
             };
         }
 
-        [Transaction]
+        [Trace]
         public (List<LinkedGrantPackageCodeEnvelopeDTO> pageData, int totalCount) GetLinkedGrantsEnvelopesByGrantPackageCode(int companyId, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO)
         {
             var selector = this.GetLinkedGrantsEnvelopesByGrantPackageCodeSelector(companyId, packageId);
@@ -2921,7 +2921,7 @@ namespace EM.Entities.Repositories
             return (data, totalCount);
         }
 
-        [Transaction]
+        [Trace]
         internal IQueryable<LinkedGrantPackageCodeEnvelopeDTO> FilterAndSort(IQueryable<LinkedGrantPackageCodeEnvelopeDTO> query, Dictionary<string, List<string>> filters, SortDTO sortDTO)
         {
             var filtered = this.FilterGrantEnvelope(this.FilterCommon(query, filters), filters)
@@ -2933,7 +2933,7 @@ namespace EM.Entities.Repositories
                 ;
         }
 
-        [Transaction]
+        [Trace]
         internal Expression<Func<DOCUMENT_PKG_RCPT_LINK, DOCUMENT_ENVELOPE_RCPT_LINK, BS__EMS_OPTION_GRANT, EMS_RS_AWARD, RecipientLinkType, decimal, LinkedGrantPackageCodeEnvelopeDTO>> GetLinkedGrantsEnvelopesByGrantPackageCodeSelector(int companyId, int packageId)
         {
             Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayName = _equityHolderQueryFactory.DisplayNameSelector();
@@ -2998,7 +2998,7 @@ namespace EM.Entities.Repositories
             };
         }
 
-        [Transaction]
+        [Trace]
         public (List<LinkedDistributionGroupEnvelopeDTO> pageData, int totalCount) GetLinkedCompanyContactsEnvelopesByDistributionGroup(int companyId, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO)
         {
             var F_CONCAT = _oracleFunctions.F_CONCAT;
@@ -3059,7 +3059,7 @@ namespace EM.Entities.Repositories
             return (data, totalCount);
         }
 
-        [Transaction]
+        [Trace]
         internal IQueryable<LinkedDistributionGroupEnvelopeDTO> FilterAndSort(IQueryable<LinkedDistributionGroupEnvelopeDTO> query, Dictionary<string, List<string>> filters, SortDTO sortDTO)
         {
             var filtered = this.FilterCommon(query, filters)
@@ -3073,7 +3073,7 @@ namespace EM.Entities.Repositories
                 ;
         }
 
-        [Transaction]
+        [Trace]
         public (List<LinkedTransactionEnvelopeDTO> pageData, int totalCount) GetLinkedTransactionEnvelopesByTransaction(int companyId, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO)
         {
             var selector = this.GetLinkedTransactionEnvelopesByTransactionSelector(companyId, packageId);
@@ -3124,7 +3124,7 @@ namespace EM.Entities.Repositories
             return (data, totalCount);
         }
 
-        [Transaction]
+        [Trace]
         internal virtual Expression<Func<DOCUMENT_PKG_RCPT_LINK, DOCUMENT_ENVELOPE_RCPT_LINK, BS__EMS_STOCK_OPTION_EXERCISE, EMS_RS_TAXABLE_EVENT, EMS_STOCK_REPURCHASE, RecipientLinkType, LinkedTransactionEnvelopeDTO>> GetLinkedTransactionEnvelopesByTransactionSelector(int companyId, int packageId)
         {
             Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayName = _equityHolderQueryFactory.DisplayNameSelector();
@@ -3209,7 +3209,7 @@ namespace EM.Entities.Repositories
             };
         }
 
-        [Transaction]
+        [Trace]
         internal virtual IQueryable<LinkedTransactionEnvelopeDTO> FilterAndSort(IQueryable<LinkedTransactionEnvelopeDTO> query, Dictionary<string, List<string>> filters, SortDTO sortDTO)
         {
             var filtered = FilterGrantEnvelope(FilterCommon(query, filters), filters)
@@ -3237,7 +3237,7 @@ namespace EM.Entities.Repositories
                 ;
         }
 
-        [Transaction]
+        [Trace]
         public (List<LinkedTransactionEnvelopeDTO> pageData, int totalCount) GetLinkedTransactionsEnvelopesByGrantPackageCode(int companyId, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO)
         {
             var selector = this.GetLinkedTransactionEnvelopesByTransactionSelector(companyId, packageId);
@@ -3292,7 +3292,7 @@ namespace EM.Entities.Repositories
             return (data, totalCount);
         }
 
-        [Transaction]
+        [Trace]
         public (List<LinkedTransactionEnvelopeDTO> pageData, int totalCount) GetLinkedTransactionsEnvelopesByPlan(int companyId, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO)
         {
             var selector = this.GetLinkedTransactionEnvelopesByTransactionSelector(companyId, packageId);
@@ -3347,7 +3347,7 @@ namespace EM.Entities.Repositories
             return (data, totalCount);
         }
 
-        [Transaction]
+        [Trace]
         // Dev Note: As this method is written, it must be integration tested. The reason being that NSUB does not handle anonymous parameters
         // very well for mocking/assertion.
         public List<LinkedTransactionEnvelopeDTO> GetEnvelopeForExerciseRelease(int companyId, int exerciseId)
@@ -3411,7 +3411,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        [Transaction]
+        [Trace]
         internal virtual Expression<Func<DOCUMENT_PKG_RCPT_LINK, DOCUMENT_ENVELOPE_RCPT_LINK, BS__EMS_STOCK_OPTION_EXERCISE, LinkedTransactionEnvelopeDTO>> GetEnvelopeForExerciseReleaseSelector(int companyId)
         {
             Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayName = _equityHolderQueryFactory.DisplayNameSelector();
@@ -3473,7 +3473,7 @@ namespace EM.Entities.Repositories
             };
         }
 
-        [Transaction]
+        [Trace]
         public (List<LinkedSeedCapitalIssuanceEnvelopeDTO> pageData, int totalCount) GetLinkedSeedCapitalIssueEnvelopesByGrantPackageCodeForSeedCapitalAcceptance(int companyId, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO)
         {
             Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayName = _equityHolderQueryFactory.DisplayNameSelector();
@@ -3539,7 +3539,7 @@ namespace EM.Entities.Repositories
             return (data, totalCount);
         }
 
-        [Transaction]
+        [Trace]
         internal virtual IQueryable<LinkedSeedCapitalIssuanceEnvelopeDTO> FilterAndSort(IQueryable<LinkedSeedCapitalIssuanceEnvelopeDTO> query, Dictionary<string, List<string>> filters, SortDTO sortDTO)
         {
             var filtered = this.FilterCommon(query, filters)
@@ -3562,7 +3562,7 @@ namespace EM.Entities.Repositories
                 ;
         }
 
-        [Transaction]
+        [Trace]
         public (List<LinkedRecipientEnvelopeDTO> pageData, int totalCount) GetLinkedNoneEnvelopes(int companyId, int packageId)
         {
             Expression<Func<DOCUMENT_ENVELOPE, string>> envelopeCode = this.EnvelopeCodeSelector();
@@ -3611,7 +3611,7 @@ namespace EM.Entities.Repositories
             return (data, totalCount);
         }
 
-        [Transaction]
+        [Trace]
         public List<LinkedEnvelopeValidationDTO> GetLinkedEquityHolderEnvelopeValidationsByEquityHolder(int companyId, int packageId, int equityHolderId)
         {
             Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayName = this.GetEquityHolderValidationDisplayNameSelector();
@@ -3632,7 +3632,7 @@ namespace EM.Entities.Repositories
             return eqhValidations.Concat(staticValidations).ToList();
         }
 
-        [Transaction]
+        [Trace]
         public List<LinkedEnvelopeValidationDTO> GetLinkedGrantEnvelopeValidationsByGrant(int companyId, int packageId, int grantId, RecipientLinkType linkType)
         {
             Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayName = this.GetEquityHolderValidationDisplayNameSelector();
@@ -3665,7 +3665,7 @@ namespace EM.Entities.Repositories
             return soValidations.Concat(rsValidations).Concat(staticValidations).ToList();
         }
 
-        [Transaction]
+        [Trace]
         public List<LinkedEnvelopeValidationDTO> GetLinkedGrantEnvelopeValidationsByPlan(int companyId, int packageId, int grantId, RecipientLinkType linkType)
         {
             Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayName = this.GetEquityHolderValidationDisplayNameSelector();
@@ -3698,7 +3698,7 @@ namespace EM.Entities.Repositories
             return soValidations.Concat(rsValidations).Concat(staticValidations).ToList();
         }
 
-        [Transaction]
+        [Trace]
         public List<LinkedEnvelopeValidationDTO> GetLinkedGrantEnvelopeValidationsByGrantPackageCode(int companyId, int packageId, int grantId, RecipientLinkType linkType)
         {
             Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayName = this.GetEquityHolderValidationDisplayNameSelector();
@@ -3731,7 +3731,7 @@ namespace EM.Entities.Repositories
             return soValidations.Concat(rsValidations).Concat(staticValidations).ToList();
         }
 
-        [Transaction]
+        [Trace]
         public List<LinkedEnvelopeValidationDTO> GetLinkedDistributionGroupEnvelopeValidations(int companyId, int packageId, int companyContactId)
         {
             Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayName = this.GetEquityHolderValidationDisplayNameSelector();
@@ -3754,7 +3754,7 @@ namespace EM.Entities.Repositories
             return dynalidations.Concat(staticValidations).ToList();
         }
 
-        [Transaction]
+        [Trace]
         public List<LinkedEnvelopeValidationDTO> GetLinkedTransactionEnvelopeValidations(int companyId, int packageId, int transactionId, RecipientLinkType linkType)
         {
             Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayName = this.GetEquityHolderValidationDisplayNameSelector();
@@ -3803,7 +3803,7 @@ namespace EM.Entities.Repositories
             return soValidations.Concat(rsValidations).Concat(piuValidations).Concat(staticValidations).ToList();
         }
 
-        [Transaction]
+        [Trace]
         public List<LinkedEnvelopeValidationDTO> GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(int companyId, int packageId, int securityIssuanceId)
         {
             Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayName = this.GetEquityHolderValidationDisplayNameSelector();
@@ -3825,14 +3825,14 @@ namespace EM.Entities.Repositories
             return dynValidations.Concat(staticValidations).ToList();
         }
 
-        [Transaction]
+        [Trace]
         public List<LinkedEnvelopeValidationDTO> GetLinkedNoneEnvelopeValidations(int companyId, int packageId)
         {
             IQueryable<LinkedEnvelopeValidationDTO> staticValidations = this.GetStaticRecipientValidations(companyId, packageId, new List<string>().AsQueryable());
             return staticValidations.ToList();
         }
 
-        [Transaction]
+        [Trace]
         [Obsolete("This method has been replaced with more performant and maintainable method.")]
         public (int filterCount, List<T> envelopes) GetPackageLinkedEquityHolderEnvelopesOld<T>(int companyId,
             int packageId,
@@ -3891,7 +3891,7 @@ namespace EM.Entities.Repositories
             return this.Materialize(query, page, pageSize);
         }
 
-        [Transaction]
+        [Trace]
         [Obsolete("This method has been replaced with more performant and maintainable method.")]
         public (int filterCount, List<T> envelopes) GetPackageLinkedAwardEnvelopesOld<T>(int companyId,
             int packageId,
@@ -4002,7 +4002,7 @@ namespace EM.Entities.Repositories
             return this.Materialize(query.Select(selector), page, pageSize);
         }
 
-        [Transaction]
+        [Trace]
         [Obsolete("This method has been replaced with more performant and maintainable method.")]
         public (int filterCount, List<T> envelopes) GetPackageLinkedTransactionEnvelopesOld<T>(int companyId,
             int packageId,
@@ -4149,7 +4149,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        [Transaction]
+        [Trace]
         [Obsolete("This method has been replaced with more performant and maintainable method.")]
         public (int filterCount, List<T> envelopes) GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopesOld<T>(int companyId,
             int packageId,
@@ -4223,7 +4223,7 @@ namespace EM.Entities.Repositories
             return this.Materialize(query.Select(selector), page, pageSize);
         }
 
-        [Transaction]
+        [Trace]
         public T GetEnvelopeDetails<T>(int companyId, int envelopeId,
             Expression<Func<DocumentPackageQuery, PackageEnvelopeQuery, IQueryable<PackageEnvelopeEventQuery>, IQueryable<PackageEnvelopeRecipientQuery>, string, int, string, T>> selector)
         {
@@ -4321,7 +4321,7 @@ namespace EM.Entities.Repositories
             return data;
         }
 
-        [Transaction]
+        [Trace]
         public List<T> GetCompanyDocuments<T>(int companyId, List<int> documentIds, Expression<Func<PackageEnvelopeDocumentQuery, T>> selector)
         {
             var envelopeDocs = this.context.DOCUMENT_ENVELOPES
@@ -4344,7 +4344,7 @@ namespace EM.Entities.Repositories
             return query.Select(selector).ToList();
         }
 
-        [Transaction]
+        [Trace]
         public List<T> GetEnvelopeDocuments<T>(int companyId, int envelopeId, Expression<Func<PackageEnvelopeDocumentQuery, T>> selector)
         {
             return this.context.DOCUMENT_ENVELOPES
@@ -4358,7 +4358,7 @@ namespace EM.Entities.Repositories
                 .ToList();
         }
 
-        [Transaction]
+        [Trace]
         [Obsolete]
         public Expression<Func<GrantQuery, RecipientLinkType, decimal>> GetSharesBalanceSelector(DateTime asofDate)
         {
@@ -4366,7 +4366,7 @@ namespace EM.Entities.Repositories
                 : OracleFunctions.F_EMS_RS_SHARE_BALANCE(aq.Id, asofDate, "N", "N");
         }
 
-        [Transaction]
+        [Trace]
         public PackageRelease CreateRelease(int companyId)
         {
             int count = this.context.DOCUMENT_PACKAGE_RELEASES
@@ -4392,7 +4392,7 @@ namespace EM.Entities.Repositories
             };
         }
 
-        [Transaction]
+        [Trace]
         public Envelope CreateEnvelope(int packageId, Envelope envelope, int userId)
         {
             DOCUMENT_ENVELOPE documentEnvelope = this.context.DOCUMENT_ENVELOPES.Add(new DOCUMENT_ENVELOPE()
@@ -4417,7 +4417,7 @@ namespace EM.Entities.Repositories
             };
         }
 
-        [Transaction]
+        [Trace]
         public EnvelopeDocument CreateEnvelopeDocument(int companyId, int userId, int envelopeId, EnvelopeDocument envelopeDocument, Document documentData)
         {
             var newDoc = this.AddNewParticipantDocument(documentData, companyId, userId: userId, categoryId: documentData.CategoryId);
@@ -4446,7 +4446,7 @@ namespace EM.Entities.Repositories
             };
         }
 
-        [Transaction]
+        [Trace]
         public EnvelopeRecipient CreateEnvelopeRecipient(int envelopeId, EnvelopeRecipient recipient)
         {
             DOCUMENT_ENVELOPE_RECIPIENT envelopeRecipient = this.context.DOCUMENT_ENVELOPE_RECIPIENTS.Add(new DOCUMENT_ENVELOPE_RECIPIENT()
@@ -4520,7 +4520,7 @@ namespace EM.Entities.Repositories
             };
         }
 
-        [Transaction]
+        [Trace]
         public void UpdateEnvelope(int id, Envelope envelope)
         {
             DOCUMENT_ENVELOPE documentEnvelope = this.context.DOCUMENT_ENVELOPES.FirstOrDefault(de => de.DOCUMENTENVELOPEID == id);
@@ -4535,7 +4535,7 @@ namespace EM.Entities.Repositories
             this.context.SaveChanges();
         }
 
-        [Transaction]
+        [Trace]
         public void UpdateEnvelopeRecipient(int id, EnvelopeRecipient recipient)
         {
             DOCUMENT_ENVELOPE_RECIPIENT documentRecipient = this.context.DOCUMENT_ENVELOPE_RECIPIENTS.FirstOrDefault(r => r.DOCUMENTENVELOPERECIPIENTID == id);
@@ -4550,7 +4550,7 @@ namespace EM.Entities.Repositories
             this.context.SaveChanges();
         }
 
-        [Transaction]
+        [Trace]
         public void UpdateSeedCapitalIssuanceStatus(decimal companyId, int entityLinkId, decimal? userId, int statusCode)
         {
             EMS_SEEDCAPITAL_SECURITY_ISSUE seedCapitalIssuance = this.context.EMS_SEEDCAPITAL_SEC_ISSUE.FirstOrDefault(x => x.ID == entityLinkId && x.COMPANYID == companyId);
@@ -4565,7 +4565,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        [Transaction]
+        [Trace]
         public void UpdateGrantAward(decimal companyId, int entityLinkId, RecipientLinkType recipientLinkType, decimal? userId)
         {
             var awardTranslator = new AwardEnumTranslator();
@@ -4598,7 +4598,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        [Transaction]
+        [Trace]
         public void UpdateSeedCapitalIssuance(decimal companyId, int entityLinkId, decimal? userId)
         {
             EMS_SEEDCAPITAL_SECURITY_ISSUE seedCapitalIssuance = this.context.EMS_SEEDCAPITAL_SEC_ISSUE.FirstOrDefault(x => x.ID == entityLinkId && x.COMPANYID == companyId);
@@ -4611,7 +4611,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        [Transaction]
+        [Trace]
         public decimal CloneParticipantDocument(decimal docId, decimal companyId, byte[] documentData, string fileName = null, string contentType = null, decimal? userId = null)
         {
             var existing = context.EMS_PARTICIPANT_DOCUMENTS.Single(x => x.DOCID == docId && x.COMPANYID == companyId);
@@ -4654,7 +4654,7 @@ namespace EM.Entities.Repositories
             return id;
         }
 
-        [Transaction]
+        [Trace]
         public void UpdateParticipantDocument(decimal docId, decimal companyId, byte[] documentData, string fileName = null, string contentType = null, decimal? userId = null)
         {
             var existing = context.EMS_PARTICIPANT_DOCUMENTS.Single(x => x.DOCID == docId && x.COMPANYID == companyId);
@@ -4677,7 +4677,7 @@ namespace EM.Entities.Repositories
             existingFile.DOCUMENT = documentData;
         }
 
-        [Transaction]
+        [Trace]
         public void UpdateEnvelopeDocument(int id, EnvelopeDocument envelopeDocument, decimal companyId)
         {
             if (envelopeDocument == null) throw new ArgumentNullException(nameof(envelopeDocument));
@@ -4689,13 +4689,13 @@ namespace EM.Entities.Repositories
             this.context.SaveChanges();
         }
 
-        [Transaction]
+        [Trace]
         public bool AnyEnvelopeCompletedNotifications(decimal companyid, decimal envelopeId)
         {
             return this.AnyEnvelopeNotificationsOfType(companyid, envelopeId, NotificationTypeCode.DocMgmtEnvelopeCompletedExternal, NotificationTypeCode.DocMgmtEnvelopeCompletedPortal);
         }
 
-        [Transaction]
+        [Trace]
         public bool AnyEnvelopeNotificationsOfType(decimal companyid, decimal envelopeId, NotificationTypeCode externalNotificationType, NotificationTypeCode portalNotificationType)
         {
             string codeExternal = _notificationEnumTranslator.TranslateNotificationTypeCode(externalNotificationType);
@@ -4715,7 +4715,7 @@ namespace EM.Entities.Repositories
         }
         #endregion
 
-        [Transaction]
+        [Trace]
         public decimal? GetExercisePackageCodeId(decimal companyId, string value)
         {
             if (string.IsNullOrWhiteSpace(value)) return null;
@@ -4729,7 +4729,7 @@ namespace EM.Entities.Repositories
                 .FirstOrDefault()?.LOOKUPID;
         }
 
-        [Transaction]
+        [Trace]
         public decimal? GetGrantPackageCodeId(decimal companyId, string value)
         {
             if (string.IsNullOrWhiteSpace(value)) return null;
@@ -4743,7 +4743,7 @@ namespace EM.Entities.Repositories
                 .FirstOrDefault()?.LOOKUPID;
         }
 
-        [Transaction]
+        [Trace]
         public IEnumerable<string> GetOtherPackageNames(decimal companyId, decimal id)
         {
             return context.DOCUMENT_PACKAGES
@@ -4752,7 +4752,7 @@ namespace EM.Entities.Repositories
                .AsEnumerable();
         }
 
-        [Transaction]
+        [Trace]
         public IEnumerable<string> GetPackageNames(decimal companyId)
         {
             return context.DOCUMENT_PACKAGES
@@ -4761,13 +4761,13 @@ namespace EM.Entities.Repositories
                 .AsEnumerable();
         }
 
-        [Transaction]
+        [Trace]
         public bool PackageExists(decimal id, decimal companyId)
         {
             return context.DOCUMENT_PACKAGES.Any(x => x.DOCUMENTPACKAGEID == id);
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult SaveTransaction(Func<List<decimal>> work)
         {
             var result = new SaveResult();
@@ -4799,7 +4799,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> SaveTransaction(Func<Task<List<decimal>>> work)
         {
             var result = new SaveResult();
@@ -4823,7 +4823,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public (string firstName, string lastName, string loginId) GetUserName(decimal userId, decimal companyId)
         {
             var entities = context.BS__EMS_USERS
@@ -4852,7 +4852,7 @@ namespace EM.Entities.Repositories
 
         #region Merge Tags
 
-        [Transaction]
+        [Trace]
         public Document GetMergedDocument(
             DocumentFormat returnFormat,
             Document sourceDocument,
@@ -5064,7 +5064,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        [Transaction]
+        [Trace]
         public bool HasHtmlParseErrors(byte[] htmlData)
         {
             HtmlDocument doc = new HtmlDocument();
@@ -5862,7 +5862,7 @@ namespace EM.Entities.Repositories
                 null;
         }
 
-        [Transaction]
+        [Trace]
         internal IQueryable<T> FilterCommon<T>(IQueryable<T> query, Dictionary<string, List<string>> filters)
             where T : LinkedRecipientEnvelopeDTO
         {
@@ -5881,7 +5881,7 @@ namespace EM.Entities.Repositories
                 ;
         }
 
-        [Transaction]
+        [Trace]
         internal IOrderedQueryable<T> SortCommon<T>(IOrderedQueryable<T> query, SortDTO sortDTO)
             where T : LinkedRecipientEnvelopeDTO
         {
@@ -5954,7 +5954,7 @@ namespace EM.Entities.Repositories
                 recipientStatusValidator.Invoke(x, dpr);
         }
 
-        [Transaction]
+        [Trace]
         internal virtual Expression<Func<DOCUMENT_PACKAGE, DOCUMENT_PACKAGE_RECIPIENT, DOCUMENT_ENVELOPE, DOCUMENT_ENVELOPE_RECIPIENT, DOCUMENT_ENVELOPE_RCPT_LINK, int, DateTimeOffset?>> GetEnvelopeStatusDateSelector()
         {
             return (p, pr, e, er, erl, _) =>
@@ -5963,7 +5963,7 @@ namespace EM.Entities.Repositories
                 null;
         }
 
-        [Transaction]
+        [Trace]
         internal virtual List<DynamicValidationContainer<EMS_EQUITYHOLDER>> GetEquityHolderDynamicRecipientValidations(int companyId, int packageId)
         {
             Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayName = this.GetEquityHolderValidationDisplayNameSelector();
@@ -6411,7 +6411,7 @@ namespace EM.Entities.Repositories
                             : null;
         }
 
-        [Transaction]
+        [Trace]
         internal virtual List<StaticValidationContainer> GetStaticRecipientValidations()
         {
             return new List<StaticValidationContainer>()
@@ -6713,7 +6713,7 @@ namespace EM.Entities.Repositories
         private Expression<Func<string, bool>> StringIsNullOrWhitespace() => x => x == null || x.Trim() == string.Empty;
         #endregion
 
-        [Transaction]
+        [Trace]
         public ISaveResult AddReleaseSubmission(ReleaseSubmission releaseSubmission)
         {
             var result = new SaveResult();
@@ -6820,7 +6820,7 @@ namespace EM.Entities.Repositories
             return new SaveResult(recordsChanged);
         }
 
-        [Transaction]
+        [Trace]
         public async Task<List<ReleaseQueueItem>> GetEnvelopeReleaseQueue(
             int? companyId, CancellationToken cancellationToken = default)
         {
@@ -6871,7 +6871,7 @@ namespace EM.Entities.Repositories
             return query;
         }
 
-        [Transaction]
+        [Trace]
         internal virtual Expression<Func<EMS_EQUITYHOLDER, IList<EquityHolderBeneficiaryDTO>>> GetBeneficiarySelector()
         {
             //TODO must select into business object, not DTO object!!!

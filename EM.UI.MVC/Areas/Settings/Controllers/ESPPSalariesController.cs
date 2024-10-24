@@ -1,4 +1,4 @@
-﻿using NewRelic.Api.Agent;
+﻿using Datadog.Trace.Annotations;
 using System.Web.Mvc;
 
 namespace EM.UI.MVC.Areas.Settings.Controllers
@@ -9,20 +9,20 @@ namespace EM.UI.MVC.Areas.Settings.Controllers
     {
         // GET: Settings/ESPPSalaries
         [Route("Index")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult Index()
         {
             return View();
         }
         [Route("Detail/{payrollDataId:int}")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult SalaryDetail(int payrollDataId)
         {
             return View("SalaryDetail");
         }
 
         [Route("Detail")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult NewSalary()
         {
             return View("SalaryDetail");

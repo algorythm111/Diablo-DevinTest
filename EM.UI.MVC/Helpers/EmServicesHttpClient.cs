@@ -1,5 +1,5 @@
 ﻿using EM.DTO;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Newtonsoft.Json;
 using System;
 using System.IO;
@@ -38,7 +38,7 @@ namespace EM.UI.MVC.Helpers
         /// <param name="response">An <see cref="HttpResponseMessage"/> instance containing the content
         /// to read and deserialize.</param>
         /// <returns>The deserialized <typeparamref name="TResult"/> object wrapped in MetaData.</returns>
-        [Transaction]
+        [Trace]
         public static async Task<MetaData<TResult>> ReadResponseStreamAsync<TResult>(HttpResponseMessage response) where TResult : class
         {
             // Cant use IsStatusCodeSuccessful because callers expected different results for differet 2xx codes
@@ -65,7 +65,7 @@ namespace EM.UI.MVC.Helpers
         /// <param name="response">An <see cref="HttpResponseMessage"/> instance containing the content
         /// to read and deserialize.</param>
         /// <returns>The deserialized <typeparamref name="TResult"/> object.</returns>
-        [Transaction]
+        [Trace]
         public static async Task<(TResult result, HttpStatusCode statusCode)> ReadResponseStreamNoMetaDataAsync<TResult>(HttpResponseMessage response)
         {
             using (var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false))
@@ -78,7 +78,7 @@ namespace EM.UI.MVC.Helpers
             }
         }
 
-        [Transaction]
+        [Trace]
         public static async Task<HttpResponseMessage> SendAsync(HttpMethod method, Uri baseUrl, string route, string bearerToken, FormUrlEncodedContent requestContent, CookieContainer cookies, CancellationToken cToken = new CancellationToken())
         {
             var url = new Uri(baseUrl, route);

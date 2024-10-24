@@ -1,7 +1,7 @@
 ﻿using System;
 using System.IO;
 using System.Web;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Helpers
 {
@@ -15,7 +15,7 @@ namespace EM.Services.Helpers
         /// </summary>
         /// <param name="file"></param>
         /// <returns>bool</returns>
-        [Transaction]
+        [Trace]
         public static bool ScanFile(HttpPostedFile file)
         {
             try
@@ -43,7 +43,7 @@ namespace EM.Services.Helpers
         /// </summary>
         /// <param name="file"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static bool IsValidUploadFileType(HttpPostedFile file)
         {
             return Path.GetExtension(file.FileName).ToLower() != ".exe" ? true : false;
@@ -53,7 +53,7 @@ namespace EM.Services.Helpers
         /// 
         /// </summary>
         /// <param name="imageAsByteArray"></param>
-        [Transaction]
+        [Trace]
         public static bool ScanImage(byte[] imageAsByteArray)
         {
             try
@@ -82,7 +82,7 @@ namespace EM.Services.Helpers
         /// </summary>
         /// <param name="targetPath"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static bool ReadLogFile(string targetPath)
         {
             string filename = targetPath.Substring(targetPath.LastIndexOf('\\')+1);

@@ -7,7 +7,7 @@ using EM.BusinessLogic.CapControls.ClientData;
 using EM.BusinessLogic.CapControls.Common.AnalyticsCalc;
 using EM.BusinessLogic.CapControls.DataProcedures;
 using EM.BusinessLogic.CapControls.Enum;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 //TODO:  This class might not be needed.  Moving this to CapTableAnalyticsCalcEngine class
 namespace EM.BusinessLogic.CapControls.Common
@@ -127,7 +127,7 @@ namespace EM.BusinessLogic.CapControls.Common
             ScenarioID = curScenarioID;
         }
 
-        [Transaction]
+        [Trace]
         public void SetupCalc(int curScenarioID, int capTableVersionId, AllClientData clientData = null)
         {
             ClientData = clientData;
@@ -177,7 +177,7 @@ namespace EM.BusinessLogic.CapControls.Common
             CloseDate = Scenario.CloseDate;
         }
 
-        [Transaction]
+        [Trace]
         public void RunCalc(int curScenarioID, Adjustments curAdjustments, Exercises curExercises, Outcomes curOutcomes, OutcomeScenarioForReports scenario, int capTableVersionId, AllClientData clientData = null)
         {
             if (ClientData == null && clientData != null)
@@ -198,7 +198,7 @@ namespace EM.BusinessLogic.CapControls.Common
             RunCalc(curScenarioID, capTableVersionId, clientData);
         }
 
-        [Transaction]
+        [Trace]
         public BreakPointTypes GetCurrentBPType(string key)
         {
             BreakPointTypes bpType = BreakPointTypes.OutMoney;
@@ -258,7 +258,7 @@ namespace EM.BusinessLogic.CapControls.Common
             return bpType;
         }
 
-        [Transaction]
+        [Trace]
         public bool CheckForConvert(Dictionary<string, MinMaxEV> sMax, Dictionary<string, Dictionary<decimal, MinMaxEV>> eMax, decimal minEV, string seriesKey, decimal? price, SecurityIssueTypes? issType, Dictionary<string, string> seriesNames, bool toCommon, int? intoID, ref BreakPointTypes curBPType)
         {
             bool convert = true;
@@ -514,7 +514,7 @@ namespace EM.BusinessLogic.CapControls.Common
             return convert;
         }
 
-        [Transaction]
+        [Trace]
         public void AddExerciseMaxEV(Dictionary<string, Dictionary<decimal, MinMaxEV>> eMax, decimal minEV, decimal price, string seriesID, SecurityIssueTypes issType, string seriesName, Dictionary<string, string> seriesNames, bool toCommon, string intoID)
         {
             // Add to the exericse max list of not exists
@@ -539,7 +539,7 @@ namespace EM.BusinessLogic.CapControls.Common
             }
         }
 
-        [Transaction]
+        [Trace]
         public void RunCalc(int curScenarioID, int capTableVersionId, AllClientData clientData = null)
         {
             SetupCalc(curScenarioID, capTableVersionId, clientData);
@@ -1770,7 +1770,7 @@ namespace EM.BusinessLogic.CapControls.Common
             return true;
         }
 
-        [Transaction]
+        [Trace]
         public Dictionary<string, decimal> BuildCODebtAlloc()
         {
             Dictionary<string, decimal> PercentTotal = new Dictionary<string, decimal>();

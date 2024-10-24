@@ -25,7 +25,7 @@ using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using LinqKit;
 using Oracle.ManagedDataAccess.Client;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Repositories
 {
@@ -423,7 +423,7 @@ namespace EM.Entities.Repositories
         /// <param name="processEventsFilters"></param>
         /// <param name="isPiuDistribution"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ProcessInterimAward GetRestrictedAwards(int companyId, int pageSize, int page, ProcessEventsFilters processEventsFilters, bool isPiuDistribution = false)
         {
             //create process award
@@ -468,7 +468,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ProcessAwardOptions GetRestictedAwardOptions(int companyId)
         {
             //get options for user accounts
@@ -710,7 +710,7 @@ namespace EM.Entities.Repositories
         /// <param name="processAward"></param>
         /// <param name="isPiuDistribution"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ISaveAwardsProcessingResult ProcessRestrictedAwards(int companyId, int userId, ProcessInterimSelectedAward processAward, bool isPiuDistribution = false)
         {
             var result = new SaveAwardsProcessingResult();
@@ -943,7 +943,7 @@ namespace EM.Entities.Repositories
         /// <summary>
         /// Delete taxable events
         /// </summary>
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteTaxableEvents(int companyId, int userId, int taxableEventId)
         {
 
@@ -987,7 +987,7 @@ namespace EM.Entities.Repositories
         /// <param name="userId"></param>
         /// <param name="perfAwardFilters"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ProcessInterimPerformanceAward GetPerformanceAwards(int companyId, int userId, ProcessPerfAwardFilters perfAwardFilters)
         {
             var result = new ProcessInterimPerformanceAward();
@@ -1157,7 +1157,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ProcessPerformanceAwardOptions GetPerformanceAwardOptions(int companyId)
         {
             //get options for user accounts
@@ -3005,7 +3005,7 @@ namespace EM.Entities.Repositories
         /// <param name="userId"></param>
         /// <param name="performanceFactor"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ISavePerformanceEventsProcessingResult ProcessPerformanceEvents(ProcessInterimPerformanceAward processAward,
             PerformanceEventType performanceEventType, PerformanceAwardType? performanceAwardType, int companyId,
             int userId, decimal? performanceFactor = 100)
@@ -3774,7 +3774,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ProcessPerformanceAwardOptions GetPiuAwardOptions(int companyId)
         {
             //get options for user accounts
@@ -3797,7 +3797,7 @@ namespace EM.Entities.Repositories
         /// <param name="page"></param>
         /// <param name="processEventsFilters"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ProcessInterimAward GetPiuAwards(int companyId, int pageSize, int page,  ProcessEventsFilters processEventsFilters)
         {
             var awards = GetRestrictedAwards(companyId, pageSize, page, processEventsFilters, true);
@@ -3811,7 +3811,7 @@ namespace EM.Entities.Repositories
         /// <param name="userId"></param>
         /// <param name="perfAwardFilters"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ProcessInterimPerformanceAward GetPerformanceBasedPiuAwards(int companyId, int userId, ProcessPiuAwardFilters perfAwardFilters)
         {
             //TODO: Not complete. Just the piu banking will work
@@ -3827,7 +3827,7 @@ namespace EM.Entities.Repositories
         /// <param name="userId"></param>
         /// <param name="processAward"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ISaveAwardsProcessingResult ProcessPIUAwards(int companyId, int userId, ProcessInterimSelectedAward processAward)
         {
             processAward.EventsFilters.TaxEventTypeCode = "PIU";
@@ -3849,7 +3849,7 @@ namespace EM.Entities.Repositories
         /// <param name="sortColumn"></param>
         /// <param name="sortDescending"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ProcessInterimAward GetPiuAwardsForRepurchase(int companyId, ProcessEventsFilters processEventsFilters)
         {
             var processAward = new ProcessInterimAward();
@@ -3873,7 +3873,7 @@ namespace EM.Entities.Repositories
         /// <param name="processEventsFilters"></param>
         /// <param name="filters"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public int CountAllPiuAwardsForRepurchase(int companyId, ProcessEventsFilters processEventsFilters, Dictionary<string, List<string>> filters = null)
         {
             var predicate = PredicateBuilder.True<EMS_RS_AWARD>();
@@ -4193,7 +4193,7 @@ namespace EM.Entities.Repositories
             return awards;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult ProcessPiuRepurchase(int companyId, int userId, ProcessInterimAward  processAward)
         {
             var result = new SaveResult();
@@ -4236,7 +4236,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="repurchaseEventId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ISaveResult DeletePiuRepurchaseEvent(int repurchaseEventId)
         {
             var result = new SaveResult();

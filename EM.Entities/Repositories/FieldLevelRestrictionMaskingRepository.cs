@@ -1,7 +1,7 @@
 ﻿using EM.BusinessLogic.Interfaces.Persistence;
 using LinqKit;
 using EM.BusinessLogic.Interfaces.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -29,7 +29,7 @@ namespace EM.Entities.Repositories
 
         }
         /// <inheritdoc cref="IFieldLevelRestrictionMaskingRepository.GetAllMaskingEntitiesAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<IList<MaskEntitiesDTO>> GetAllMaskingEntitiesAsync(int companyId)
         {
             var entities = await context.EMS_EQUITYHOLDER_MASK_ENTITY
@@ -49,7 +49,7 @@ namespace EM.Entities.Repositories
             return entities;
         }
 
-        [Transaction]
+        [Trace]
         public async Task<IList<MaskMemberDTO>> GetMaskMembers(decimal maskId, int companyId)
         {
             List<MaskMemberDTO> result = new List<MaskMemberDTO>();
@@ -132,7 +132,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> SaveMasking(SaveMaskingDTO masking, int userId)
         {
             var result = new SaveResult();
@@ -217,7 +217,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> CreateEntity(MaskEntitiesDTO MaskEntitiesDTO, int userId)
         {
             var result = new SaveResult();
@@ -244,7 +244,7 @@ namespace EM.Entities.Repositories
             }
             return result;
         }
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> UpdateEntity(MaskEntitiesDTO maskEntitiesDTO, int userId)
         {
             var result = new SaveResult();
@@ -330,7 +330,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public async Task<(decimal, string)> GetMaskEntityAsync(int companyId, decimal maskId)
         {
             var mask = await GetMaskEntityQuery(companyId, maskId).AsNoTracking()
@@ -344,7 +344,7 @@ namespace EM.Entities.Repositories
             return mask == default ? (0m, string.Empty) : (mask.maskId, string.Join(", ", mask.maskName));
         }
 
-        [Transaction]
+        [Trace]
         public async Task<IList<string>> GetMaskValuesByParticipantAttributeId(decimal participantAttributeId)
         {
             var maskNamesResult = await context.EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE.AsExpandable()
@@ -354,7 +354,7 @@ namespace EM.Entities.Repositories
             return maskNamesResult;
         }
 
-        [Transaction]
+        [Trace]
         public async Task<IList<string>> GetMaskingConfiguration(int companyId, int userId)
         {
             var result = await context.Database

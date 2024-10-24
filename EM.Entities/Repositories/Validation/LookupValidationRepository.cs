@@ -4,7 +4,7 @@ using System.Linq;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Lookup;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Repositories.Validation
 {
@@ -27,7 +27,7 @@ namespace EM.Entities.Repositories.Validation
         /// <param name="description"></param>
         /// <param name="validateDescription"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public bool IsNotDuplicate(int? lookupValueId, string value, string description, int lookupCategoryId, int companyId)
         {
             return !context.BS__LOOKUP_VALUES.Any(
@@ -44,7 +44,7 @@ namespace EM.Entities.Repositories.Validation
         /// <param name="exchangeRates"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public bool IsNotDuplicateExchangeRate(string state, List<LookupExchangeRateChangesChangeset> exchangeRates, int companyId)
         {
             if (state.Equals("edit")) return true;

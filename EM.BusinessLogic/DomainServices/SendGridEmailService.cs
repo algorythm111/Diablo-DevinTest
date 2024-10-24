@@ -11,7 +11,7 @@ using EM.Utilities;
 using EM.Utilities.Extensions;
 using EM.Utilities.Interfaces;
 using Microsoft.Extensions.Logging;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using SendGrid;
 using SendGrid.Helpers.Mail;
 using SendGrid.Helpers.Reliability;
@@ -50,7 +50,7 @@ namespace EM.BusinessLogic.DomainServices
         private string ApiKey => _apiKey.Value;
         private string WebHookKey => _webHookKey.Value;
 
-        [Transaction]
+        [Trace]
         public bool Authorize(HttpRequestHeaders headers, string payload)
         {
             if (!headers.TryGetValues(SendGridRequestValidator.SIGNATURE_HEADER, out var signatureHeaders)) return false;
@@ -61,13 +61,13 @@ namespace EM.BusinessLogic.DomainServices
             return SendGridRequestValidator.VerifySignature(publicKey, payload, signatureHeaders.FirstOrDefault(), timestampHeaders.FirstOrDefault());
         }
 
-        [Transaction]
+        [Trace]
         public INotificationWebHookBodyReader GetBodyReader(string body)
         {
             return new SendGridWebhookBodyReader(body, _emConfiguration);
         }
 
-        [Transaction]
+        [Trace]
         public async Task<bool> SendEmailAsync(RenderedEmail email, CancellationToken ct = default)
         {
             if (IsSandboxMode)

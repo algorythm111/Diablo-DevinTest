@@ -1,5 +1,5 @@
 ﻿using System;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.CapControls.Common
 {
@@ -50,7 +50,7 @@ namespace EM.BusinessLogic.CapControls.Common
         // This code was copied from CapSQLHelper which is a .NET assembly
         // at the database layer.
 
-        [Transaction]
+        [Trace]
         public static int GetDaysBetween(DateTime dtStart, DateTime dtEnd)
         {
             TimeSpan ts = dtEnd - dtStart;
@@ -61,7 +61,7 @@ namespace EM.BusinessLogic.CapControls.Common
             return ts.Days - GetLeapDaysBetween(dtStart, dtEnd);
         }
 
-        [Transaction]
+        [Trace]
         public static short GetLeapDaysBetween(DateTime date1, DateTime date2)
         {
             int no_of_days = Convert.ToInt32((date2 - date1).TotalDays);

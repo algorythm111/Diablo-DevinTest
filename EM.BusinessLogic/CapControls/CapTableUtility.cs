@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using EM.BusinessLogic.InboundLogistics;
 using EM.BusinessLogic.Interfaces.Persistence;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.CapControls
 {
@@ -21,7 +21,7 @@ namespace EM.BusinessLogic.CapControls
             _errors = new List<string>();
         }
 
-        [Transaction]
+        [Trace]
         public async Task<List<SharesNotSent>> GetSharesNotSentAsync(ICapControlsRepository capControlsRepository, int companyId)
         {
             try
@@ -37,7 +37,7 @@ namespace EM.BusinessLogic.CapControls
             }
         }
 
-        [Transaction]
+        [Trace]
         public async Task<bool> ResetSIData(ICompanyRepository companyRepository, ICapControlsRepository capControlsRepository,
             int companyId)
         {
@@ -70,7 +70,7 @@ namespace EM.BusinessLogic.CapControls
             }
         }
 
-        [Transaction]
+        [Trace]
         public async Task<bool> UpdateCapAnalyticsRunDateTimeAsync(ICapControlsRepository capControlsRepository, int companyId, int userId)
         {
             try
@@ -86,7 +86,7 @@ namespace EM.BusinessLogic.CapControls
             }
         }
 
-        [Transaction]
+        [Trace]
         public async Task<bool> IsUserSAAsync(IUserRepository userRepository, int userId)
         {
             try
@@ -109,7 +109,7 @@ namespace EM.BusinessLogic.CapControls
         /// <param name="companyId"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public async Task<List<string>> RefreshSIData(ICapControlsRepository capControlsRepository, ICompanyRepository companyRepository, int companyId, int userId)
         {
             //get company
@@ -155,7 +155,7 @@ namespace EM.BusinessLogic.CapControls
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public void ClearValidationData(ICapControlsRepository capControlsRepository, int companyId)
         {
             capControlsRepository.ClearValidationData(companyId);
@@ -166,7 +166,7 @@ namespace EM.BusinessLogic.CapControls
         /// </summary>
         /// <param name="capControlsRepository"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public string RunCapTableAnalytics(ICapControlsRepository capControlsRepository)
         {
             return GetWebServiceUserPortalAddressString(capControlsRepository);
@@ -179,7 +179,7 @@ namespace EM.BusinessLogic.CapControls
         /// <param name="companyRepository"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public async Task<List<InvestorDataObject>> DownloadInvestorObjectsAsync(ICapControlsRepository capControlsRepository, int companyId)
         {
             List<InvestorDataObject> tmp = new List<InvestorDataObject>();
@@ -205,7 +205,7 @@ namespace EM.BusinessLogic.CapControls
         /// <param name="companyRepository"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public async Task<List<CommonSeriesData>> DownloadCommonSeriesAsync(ICapControlsRepository capControlsRepository, int companyId)
         {
             List<CommonSeriesData> tmp = new List<CommonSeriesData>();
@@ -231,7 +231,7 @@ namespace EM.BusinessLogic.CapControls
         /// <param name="companyRepository"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public async Task<List<CommonOwnershipData>> DownloadCommonOwnershipAsync(ICapControlsRepository capControlsRepository, int companyId)
         {
             List<CommonOwnershipData> tmp = new List<CommonOwnershipData>();
@@ -257,7 +257,7 @@ namespace EM.BusinessLogic.CapControls
         /// <param name="companyRepository"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public async Task<List<PreferredConvertibleSeriesData>> DownloadPreferredConvertibleSeriesAsync(ICapControlsRepository capControlsRepository, int companyId)
         {
             List<PreferredConvertibleSeriesData> tmp = new List<PreferredConvertibleSeriesData>();
@@ -283,7 +283,7 @@ namespace EM.BusinessLogic.CapControls
         /// <param name="companyRepository"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public async Task<List<PreferredNonConvertibleSeriesData>> DownloadPreferredNonConvertibleSeriesAsync(ICapControlsRepository capControlsRepository, int companyId)
         {
             List<PreferredNonConvertibleSeriesData> tmp = new List<PreferredNonConvertibleSeriesData>();
@@ -309,7 +309,7 @@ namespace EM.BusinessLogic.CapControls
         /// <param name="companyRepository"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public async Task<List<PreferredOwnershipData>> DownloadPreferredOwnershipAsync(ICapControlsRepository capControlsRepository, int companyId)
         {
             List<PreferredOwnershipData> tmp = new List<PreferredOwnershipData>();
@@ -335,7 +335,7 @@ namespace EM.BusinessLogic.CapControls
         /// <param name="companyRepository"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public async Task<List<OptionPlanSeriesData>> DownloadOptionPlanSeriesAsync(ICapControlsRepository capControlsRepository, int companyId)
         {
             List<OptionPlanSeriesData> tmp = new List<OptionPlanSeriesData>();
@@ -361,7 +361,7 @@ namespace EM.BusinessLogic.CapControls
         /// <param name="companyRepository"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public async Task<List<OptionPlanOwnershipData>> DownloadOptionPlanOwnershipAsync(ICapControlsRepository capControlsRepository, int companyId)
         {
             List<OptionPlanOwnershipData> tmp = new List<OptionPlanOwnershipData>();
@@ -387,7 +387,7 @@ namespace EM.BusinessLogic.CapControls
         /// <param name="companyRepository"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public async Task<List<OptionPlanExerciseData>> DownloadOptionPlanExercisesAsync(ICapControlsRepository capControlsRepository, int companyId)
         {
             List<OptionPlanExerciseData> tmp = new List<OptionPlanExerciseData>();
@@ -413,7 +413,7 @@ namespace EM.BusinessLogic.CapControls
         /// <param name="companyRepository"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public async Task<List<WarrantPlanSeriesData>> DownloadWarrantSeriesAsync(ICapControlsRepository capControlsRepository, int companyId)
         {
             List<WarrantPlanSeriesData> tmp = new List<WarrantPlanSeriesData>();
@@ -439,7 +439,7 @@ namespace EM.BusinessLogic.CapControls
         /// <param name="companyRepository"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public async Task<List<WarrantPlanOwnershipData>> DownloadWarrantOwnershipAsync(ICapControlsRepository capControlsRepository, int companyId)
         {
             List<WarrantPlanOwnershipData> tmp = new List<WarrantPlanOwnershipData>();
@@ -465,7 +465,7 @@ namespace EM.BusinessLogic.CapControls
         /// <param name="companyRepository"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public async Task<List<WarrantPlanExerciseData>> DownloadWarrantExerciseAsync(ICapControlsRepository capControlsRepository, int companyId)
         {
             List<WarrantPlanExerciseData> tmp = new List<WarrantPlanExerciseData>();
@@ -491,7 +491,7 @@ namespace EM.BusinessLogic.CapControls
         /// <param name="companyRepository"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public async Task<List<VestingScheduleObjectData>> DownloadVestingScheduleObjectsAsync(ICapControlsRepository capControlsRepository, int companyId)
         {
             List<VestingScheduleObjectData> tmp = new List<VestingScheduleObjectData>();
@@ -516,7 +516,7 @@ namespace EM.BusinessLogic.CapControls
         /// </summary>
         /// <param name="capControlsRepository, companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public async Task<bool> LoadInvestors(ICapControlsRepository capControlsRepository, int companyId)
         {
             List<InvestorDataObject> tmpInvestors = capControlsRepository.GetInvestorObjects(companyId);
@@ -560,7 +560,7 @@ namespace EM.BusinessLogic.CapControls
         /// </summary>
         /// <param name="capControlsRepository, companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public async Task<bool> LoadCommonSeries(ICapControlsRepository capControlsRepository, int companyId)
         {
             List<CommonSeriesData> tmpCommonSeries = capControlsRepository.GetCommonSeries(companyId);
@@ -597,7 +597,7 @@ namespace EM.BusinessLogic.CapControls
         /// </summary>
         /// <param name="capControlsRepository, companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public async Task<bool> LoadCommonOwnership(ICapControlsRepository capControlsRepository, int companyId)
         {
             List<CommonOwnershipData> tmpCommonOwnership = capControlsRepository.GetCommonOwnership(companyId);
@@ -658,7 +658,7 @@ namespace EM.BusinessLogic.CapControls
         /// </summary>
         /// <param name="capControlsRepository, companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public async Task<bool> LoadPreferredConvertibleSeries(ICapControlsRepository capControlsRepository, int companyId)
         {
             List<PreferredConvertibleSeriesData> tmpPreferredConvertible = capControlsRepository.GetPreferredConvertibleSeries(companyId);
@@ -757,7 +757,7 @@ namespace EM.BusinessLogic.CapControls
         /// </summary>
         /// <param name="capControlsRepository, companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public async Task<bool> LoadPreferredNonConvertibleSeries(ICapControlsRepository capControlsRepository, int companyId)
         {
             List<PreferredNonConvertibleSeriesData> tmpPreferredNonConvertible = capControlsRepository.GetPreferredNonConvertibleSeries(companyId);
@@ -838,7 +838,7 @@ namespace EM.BusinessLogic.CapControls
         /// </summary>
         /// <param name="capControlsRepository, companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public async Task<bool> LoadPreferredOwnership(ICapControlsRepository capControlsRepository, int companyId)
         {
             List<PreferredOwnershipData> tmpInvestors = capControlsRepository.GetPreferredOwnership(companyId);
@@ -924,7 +924,7 @@ namespace EM.BusinessLogic.CapControls
         /// </summary>
         /// <param name="capControlsRepository, companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public async Task<bool> LoadOptionPlanSeries(ICapControlsRepository capControlsRepository, int companyId)
         {
             List<OptionPlanSeriesData> tmpOptionPlanSeries = capControlsRepository.GetOptionPlanSeries(companyId);
@@ -970,7 +970,7 @@ namespace EM.BusinessLogic.CapControls
         /// </summary>
         /// <param name="capControlsRepository, companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public async Task<bool> LoadOptionPlanOwnership(ICapControlsRepository capControlsRepository, int companyId)
         {
             List<OptionPlanOwnershipData> tmpOptionPlanOwnership = capControlsRepository.GetOptionPlanOwnership(companyId);
@@ -1036,7 +1036,7 @@ namespace EM.BusinessLogic.CapControls
         /// </summary>
         /// <param name="capControlsRepository, companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public async Task<bool> LoadOptionPlanExercises(ICapControlsRepository capControlsRepository, int companyId)
         {
             List<OptionPlanExerciseData> tmpOptionPlanExercises = capControlsRepository.GetOptionPlanExercises(companyId);
@@ -1082,7 +1082,7 @@ namespace EM.BusinessLogic.CapControls
         /// </summary>
         /// <param name="capControlsRepository, companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public async Task<bool> LoadWarrantPlanSeries(ICapControlsRepository capControlsRepository, int companyId)
         {
             List<WarrantPlanSeriesData> tmpWarrantSeries = capControlsRepository.GetWarrantSeries(companyId);
@@ -1129,7 +1129,7 @@ namespace EM.BusinessLogic.CapControls
         /// </summary>
         /// <param name="capControlsRepository, companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public async Task<bool> LoadWarrantPlanOwnership(ICapControlsRepository capControlsRepository, int companyId)
         {
             List<WarrantPlanOwnershipData> tmpWarrantOwnership = capControlsRepository.GetWarrantOwnership(companyId);
@@ -1191,7 +1191,7 @@ namespace EM.BusinessLogic.CapControls
         /// </summary>
         /// <param name="capControlsRepository, companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public async Task<bool> LoadWarrantPlanExercise(ICapControlsRepository capControlsRepository, int companyId)
         {
             List<WarrantPlanExerciseData> tmpWarrantExercise = capControlsRepository.GetWarrantExercise(companyId);
@@ -1237,7 +1237,7 @@ namespace EM.BusinessLogic.CapControls
         /// </summary>
         /// <param name="capControlsRepository, companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public async Task<bool> LoadVestingSchedule(ICapControlsRepository capControlsRepository, int companyId)
         {
             List<VestingScheduleObjectData> tmpVestingSchedule = capControlsRepository.GetVestingScheduleObjects(companyId);
@@ -1445,7 +1445,7 @@ namespace EM.BusinessLogic.CapControls
         /// Kill sessions
         /// </summary>
         /// <param name="message"></param>
-        [Transaction]
+        [Trace]
         public async Task KillSessions(string message)
         {
             if (message.Length > 0)

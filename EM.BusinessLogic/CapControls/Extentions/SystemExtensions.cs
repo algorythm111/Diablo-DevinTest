@@ -4,7 +4,7 @@ using System.Linq;
 using System.Collections.Generic;
 using System.Xml.Linq;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace System
 {
@@ -15,7 +15,7 @@ namespace System
         /// </summary>
         /// <param name="value">Value to Test</param>
         /// <returns>true or false</returns>
-        [Transaction]
+        [Trace]
         public static bool IsTrue(this bool? value)
         {
             return value.HasValue && value.Value;
@@ -25,7 +25,7 @@ namespace System
         /// </summary>
         /// <param name="value">Value to Test</param>
         /// <returns>true or false</returns>
-        [Transaction]
+        [Trace]
         public static bool IsFalse(this bool? value)
         {
             return value.HasValue && !value.Value;
@@ -36,7 +36,7 @@ namespace System
         /// </summary>
         /// <param name="value">Guid</param>
         /// <param name="issueId">Issue ID</param>
-        [Transaction]
+        [Trace]
         public static Guid? ToTestGuid(this Guid value, int? issueId)
         {
             return (issueId.HasValue && issueId.Value >= 2000000000) ? null : (Guid?)value;
@@ -47,7 +47,7 @@ namespace System
         /// </summary>
         /// <param name="value">Guid</param>
         /// <param name="issueId">Issue ID</param>
-        [Transaction]
+        [Trace]
         public static Guid? ToTestGuid(this Guid value, string issueId)
         {
             var numbersOnly = new string(issueId.Where(c => char.IsDigit(c)).ToArray());
@@ -58,7 +58,7 @@ namespace System
         /// <summary>
         /// SQL Server IN operator equivalent
         /// </summary>
-        [Transaction]
+        [Trace]
         public static bool In<T>(this T value, params T[] values)
         {
             return value.In(default(IEqualityComparer<T>), values);
@@ -66,7 +66,7 @@ namespace System
         /// <summary>
         /// SQL Server IN operator equivalent
         /// </summary>
-        [Transaction]
+        [Trace]
         public static bool In<T>(this T value, IEqualityComparer<T> comparer, params T[] items)
         {
             return items.Contains(value, comparer);
@@ -77,7 +77,7 @@ namespace System
         /// Returns null if source DateTime or days value is null.
         /// </summary>
         /// <returns>Null if source DateTime is null</returns>
-        [Transaction]
+        [Trace]
         public static DateTime? AddDays(this DateTime? value, double? days)
         {
             if (value == null || days == null)
@@ -89,7 +89,7 @@ namespace System
         /// Returns null if source DateTime or months value is null.
         /// </summary>
         /// <returns>Null if source DateTime is null</returns>
-        [Transaction]
+        [Trace]
         public static DateTime? AddMonths(this DateTime? value, int? months)
         {
             if (value == null || months == null)

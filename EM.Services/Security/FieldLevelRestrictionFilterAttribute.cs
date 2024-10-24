@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Interfaces.Persistence;
+﻿using EM.BusinessLogic.Enums;
+using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Users;
 using EM.Services.Helpers;
 using EM.Services.Providers;
@@ -20,11 +21,13 @@ namespace EM.Services.Security
     {
         private Type _serviceType { get; set; }
         private string _queryParam { get; set; }
+        private EquityHolderFilterLevel _level { get; set; }
 
-        public FieldLevelRestrictionFilterAttribute(Type serviceType, string queryParam = "id")
+        public FieldLevelRestrictionFilterAttribute(Type serviceType, EquityHolderFilterLevel level = EquityHolderFilterLevel.Default, string queryParam = "id")
         {
             _serviceType = serviceType;
             _queryParam = queryParam;
+            _level = level;
         }
 
         protected override bool IsAuthorized(HttpActionContext actionContext)
@@ -37,7 +40,7 @@ namespace EM.Services.Security
 
                 var sessionVars = actionContext.CreateSessionValues();
 
-                var isValid = _repository.ValidateFilter(id, sessionVars.UserID, sessionVars.CompanyID).Result;
+                var isValid = _repository.ValidateFilter(id, sessionVars.UserID, sessionVars.CompanyID, _level).Result;
 
                 return isValid;
             }

@@ -10,7 +10,7 @@ using System.Net.Http;
 using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Providers.CurrencyRates
 {
@@ -40,7 +40,7 @@ namespace EM.Services.Providers.CurrencyRates
         /// Available currencies fro FX Rates
         /// </summary>
         /// <returns>An Array of Currency</returns>
-        [Transaction]
+        [Trace]
         public IEnumerable<Currency> GetAvailableCurrencies()
         {
             return AvailableCurrencies == null
@@ -55,7 +55,7 @@ namespace EM.Services.Providers.CurrencyRates
         /// <param name="startDate"></param>
         /// <param name="endDate"></param>
         /// <returns>CurrencyRateResponse</returns>
-        [Transaction]
+        [Trace]
         public async Task<CurrencyRateResponse> GetCurrencyRateByDateRange(Currency currency, DateTime startDate, DateTime endDate)
         {
             var response = new CurrencyRateResponse();

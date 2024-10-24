@@ -1,5 +1,5 @@
 ﻿using EM.BusinessLogic.Interfaces.Validation;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,7 +13,7 @@ namespace EM.Entities.Repositories.Validation
         public MaskEntitiesValidationRepository(IOracleContext dbContext) : base(dbContext)
         {
         }
-        [Transaction]
+        [Trace]
         public bool IsDuplicateName(string maskName, int companyId)
         {
             return context.EMS_EQUITYHOLDER_MASK_ENTITY.Any(x => x.COMPANYID == companyId && x.MASKNAME.ToUpper() == maskName.Trim().ToUpper() && x.ISDELETED != "Y");

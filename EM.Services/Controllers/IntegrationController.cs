@@ -12,7 +12,7 @@ using EM.Services.Attributes;
 using EM.Services.Helpers;
 using EM.Utilities.Extensions;
 using Newtonsoft.Json;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Controllers
 {
@@ -42,7 +42,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [ResponseType(typeof(MetaData<List<IssuerIntegrationTransferStatusDTO>>))]
         [Route("issuertransfers")]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetEvents(int pageSize, int pageNum, [FromUri]string filters = "", [FromUri]string sort = "")
         {
 
@@ -71,7 +71,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("importoptions")]
         [ResponseType(typeof(IssuerIntegrationImportFilterOptionsDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetIssuerImportFilterOptions()
         {
             var options = _integrationRepository.GetIssuerIntegrationImportFilterOptions(SessionVars.CompanyID);
@@ -90,7 +90,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<List<IssuerIntegrationTransferStatusErrorDTO>>))]
         [SkipURLCheck]
         [Route("issuertransfers/{runid}/errors")]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetErrorEvents(string runid)
         {
             var items = _integrationRepository.GetIssuerIntegrationTransferStatusErrors(SessionVars.CompanyID, runid);

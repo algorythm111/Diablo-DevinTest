@@ -1,6 +1,6 @@
 ﻿using System.Linq;
 using System.Linq.Expressions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace System.Collections.Generic
 {
@@ -138,7 +138,7 @@ namespace System.Collections.Generic
         /////	}
         /////	</code>
         ///// </example>
-        [Transaction]
+        [Trace]
         public static IEnumerable<TResult> LeftJoin<TOuter, TInner, TKey, TResult>(this IEnumerable<TOuter> outer,
             IEnumerable<TInner> inner, Func<TOuter, TKey> outerKeySelector, Func<TInner, TKey> innerKeySelector,
             Func<TOuter, TInner, TResult> resultSelector, IEqualityComparer<TKey> comparer)
@@ -190,7 +190,7 @@ namespace System.Collections.Generic
         ///	}
         ///	</code>
         /// </example>
-        [Transaction]
+        [Trace]
         public static IEnumerable<TResult> LeftJoin<TOuter, TInner, TKey, TResult>(this IEnumerable<TOuter> outer,
             IEnumerable<TInner> inner, Func<TOuter, TKey> outerKeySelector, Func<TInner, TKey> innerKeySelector,
             Func<TOuter, TInner, TResult> resultSelector)

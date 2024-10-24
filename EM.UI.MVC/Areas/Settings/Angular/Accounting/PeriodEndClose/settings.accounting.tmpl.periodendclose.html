@@ -32,6 +32,17 @@
                                         <div class="row" ng-if="true">
 
                                             <div class="row">
+
+                                                <div class="col-lg-2">
+                                                    <div class="form form-group">
+                                                        <label class="control-label" for="prevSnapShot">PRIOR PERIOD END CLOSE</label>
+                                                        <select id="prevSnapShot" ng-model="ctrl.newPeriodEndClose.prevSnapShot" class="form-control input-sm" name="prevSnapShot"
+                                                                ng-options="group as group.value for group in ctrl.prevSnapShotList" ng-change="ctrl.onPrevSnapShotDropDownChange()">
+                                                            <!--<option value="">--ALL--</option>-->
+                                                        </select>
+                                                    </div>
+                                                </div>
+
                                                 <div class="col-lg-2">
                                                     <div class="form form-group">
                                                         <label class="control-label" for="fiscalPeriod">FISCAL PERIOD</label>
@@ -49,16 +60,6 @@
                                                                ng-disabled="false"
                                                                ng-required="true"
                                                                element-modifier="inputValModifier" />
-                                                    </div>
-                                                </div>
-
-                                                <div class="col-lg-2">
-                                                    <div class="form form-group">
-                                                        <label class="control-label" for="prevSnapShot">PRIOR PERIOD END CLOSE</label>
-                                                        <select id="prevSnapShot" ng-model="ctrl.newPeriodEndClose.prevSnapShot" class="form-control input-sm" name="prevSnapShot"
-                                                                ng-options="group as group.value for group in ctrl.prevSnapShotList" ng-change="ctrl.onPrevSnapShotDropDownChange()">
-                                                            <!--<option value="">--ALL--</option>-->
-                                                        </select>
                                                     </div>
                                                 </div>
 

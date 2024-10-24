@@ -6,7 +6,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Communications.Validation;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Enums;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Communications
 {
@@ -38,7 +38,7 @@ namespace EM.BusinessLogic.Communications
         public List<DocumentLink> Links { get; set; }
         public bool GrantPackageDocument { get; set; }
 
-        [Transaction]
+        [Trace]
         public ISaveResult Save(IDocumentRepository documentRepository,int companyId, int userId, int roleId, byte[] fileData = null)
         {
             if (this.CompanyId == 0)
@@ -57,7 +57,7 @@ namespace EM.BusinessLogic.Communications
             return errFac.GetErrorResult(validation);
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult SaveOgcDocument(IDocumentRepository documentRepository,int companyId, int userId, byte[] fileData = null)
         {
             if (CompanyId == 0)

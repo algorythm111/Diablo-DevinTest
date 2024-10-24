@@ -5,7 +5,7 @@ using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.ESPP
 {
@@ -31,7 +31,7 @@ namespace EM.BusinessLogic.ESPP
         public DateTime? ResetDate { get; set; }
         public string ResetToOPNumber { get; set; }
 
-        [Transaction]
+        [Trace]
         public ISaveResult Save(IESPPOfferingPeriodsRepository repo, int companyId, int offeringPeriodId)
         {
             var validationResult = Validate();

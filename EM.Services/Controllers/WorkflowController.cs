@@ -9,7 +9,7 @@ using EM.DTO;
 using EM.DTO.Workflow;
 using EM.Entities.Results;
 using EM.Services.Helpers;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Controllers
 {
@@ -40,7 +40,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("importlog")]
         [ResponseType(typeof(MetaData<List<ImportRunLogDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetImportLogs(int pageSize, int page)
         {
             int count;
@@ -60,7 +60,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("importlogdata/{id}")]
         [ResponseType(typeof(MetaData<ImportDataDTO>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetImportLogData(int id)
         {
             ImportData data = _workflowRepository.GetUploadLogData(SessionVars.CompanyID, id);
@@ -85,7 +85,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("importlog/{id}")]
         [ResponseType(typeof(MetaData<List<ImportErrorDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetImportLogErrors(int id)
         {
             List<ImportError> errs = _workflowRepository.GetUploadErrorLogs(SessionVars.CompanyID, id);
@@ -104,7 +104,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("importlog/{id}/types")]
         [ResponseType(typeof(Dictionary<int,string>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetImportLogErrorTypes(int id)
         {
             var errs = _workflowRepository.GetUploadErrorTypes(SessionVars.CompanyID, id);
@@ -121,7 +121,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("importlog/{id}")]
         [ResponseType(typeof(SaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage DeleteImportLogs(int id)
         {
             var result = _workflowRepository.DeleteUploadLogs(SessionVars.CompanyID, id);

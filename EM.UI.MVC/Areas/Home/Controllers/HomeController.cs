@@ -16,7 +16,7 @@ using EM.UI.MVC.Enums;
 using EM.UI.MVC.Helpers;
 using EM.UI.MVC.Models.Common;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Serilog;
 
 namespace EM.UI.MVC.Areas.Home.Controllers
@@ -28,7 +28,7 @@ namespace EM.UI.MVC.Areas.Home.Controllers
         { }
 
         [HttpGet]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<ActionResult> Index(CancellationToken cancelToken)
         {
             var bearerCookie = HttpContext.RetrieveEncryptedCookie(CookieTypes.Access);

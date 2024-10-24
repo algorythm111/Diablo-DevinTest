@@ -3,7 +3,7 @@ using System.Linq;
 using System.Reflection;
 using System.Web.Http.Controllers;
 using System.Web.Http.Filters;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Attributes
 {
@@ -18,7 +18,7 @@ namespace EM.Services.Attributes
         /// <summary>
         /// The event gets called after building the DTO objects but before passing them to the controller action.
         /// </summary>
-        [Transaction]
+        [Trace]
         public override void OnActionExecuting(HttpActionContext actionContext)
         {
             try

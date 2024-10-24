@@ -5,7 +5,7 @@ using System.Data;
 using System.Globalization;
 using System.IO;
 using System.Xml;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.CapControls.Common
 {
@@ -62,7 +62,7 @@ namespace EM.BusinessLogic.CapControls.Common
         /// Writes the event to the database
         /// </summary>
         /// <param name="item"></param>
-        [Transaction]
+        [Trace]
         public static void LogEvent(EventLogItem item)
         {
             Dictionary<string, object> paramList = new Dictionary<string, object>();
@@ -80,7 +80,7 @@ namespace EM.BusinessLogic.CapControls.Common
         /// </summary>
         /// <param name="clientId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static DataTable GetLogItemsDataTable(int clientId)
         {
             ClientSettings cs = (ClientSettings)HttpContext.Current.Session["ClientSettings"];

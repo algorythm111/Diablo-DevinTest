@@ -7,7 +7,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.GrantAttribute;
 using EM.Services.Helpers;
 using FluentValidation;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading;
@@ -48,7 +48,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> CreateGrantAttributeAsync(GrantAttributeCreateDto createDto)
         {
             if (createDto is null)
@@ -71,7 +71,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> UpdateGrantAttributeAsync(GrantAttributeUpdateDto updateDto)
         {
             if (updateDto is null)
@@ -94,7 +94,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> DeleteGrantAttributesAsync(decimal Id)
         {
             var result = await _grantAttributeService.DeleteGrantAttributeAsync(Id, SessionVars.CompanyID);
@@ -109,7 +109,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("id")]
         [ResponseType(typeof(GrantAttributeGetDto))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> GetGrantAttributeByIdAsync(decimal Id)
         {
             var attribute = await _grantAttributeService.GetGrantAttributeByIdAsync(Id, SessionVars.CompanyID);
@@ -127,7 +127,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("")]
         [ResponseType(typeof(IList<GrantAttributeGetDto>))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> GetGrantAttributesAsync(CancellationToken ct)
         {
             var attributes = await _grantAttributeService.GetGrantAttributesAsync(SessionVars.CompanyID, ct);
@@ -145,7 +145,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("")]
         [ResponseType(typeof(IList<GrantAttributeDataTypeDto>))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> GetGrantAttributeListValueAsync(decimal attributeId, CancellationToken ct)
         {
             var lstGrantAttributeValue = await _grantAttributeService.GetGrantAttributeListValueAsync(attributeId, SessionVars.CompanyID, ct);
@@ -163,7 +163,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("Autocomplete")]
         [ResponseType(typeof(IList<GrantAttributeAutocompleteDto>))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> GetGrantAttributeForAutocomplete()
         {
             var grantAttribute = await _grantAttributeService.GetGrantAttributeForAutocomplete(SessionVars.CompanyID);
@@ -181,7 +181,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("DisplayOrder")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> UpdateGrantAttributeDisplayOrderAsync(IList<GrantAttributeDisplayOrderUpdateDTO> updateOrderDto, CancellationToken ct)
         {
             var newGrantAttributeAttributeOrders = Mapper.Map<IList<GrantAttributeDisplayOrderToUpdate>>(updateOrderDto);

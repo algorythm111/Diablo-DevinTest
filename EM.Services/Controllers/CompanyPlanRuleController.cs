@@ -8,7 +8,7 @@ using EM.DTO.Plans;
 using EM.Entities.Results;
 using EM.Services.Attributes;
 using EM.Services.Helpers;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -52,7 +52,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [ResponseType(typeof(MetaData<List<CompanyRuleDTO>>))]
         [Route("rules/detail")]
-        [Transaction(Web = true)]
+        [Trace]
         [FeatureFlagEnabledFilter(FeatureCode.EnableRetirementEligibilityRule)]
         public HttpResponseMessage Detail([FromUri] string ruleUID)
         {
@@ -72,7 +72,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [ResponseType(typeof(MetaData<List<CompanyRuleDTO>>))]
         [Route("rules/create")]
-        [Transaction(Web = true)]
+        [Trace]
         [FeatureFlagEnabledFilter(FeatureCode.EnableRetirementEligibilityRule)]
         public HttpResponseMessage CreateRule(CompanyRuleDTO CompanyRuleDTO)
         {
@@ -94,7 +94,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [ResponseType(typeof(MetaData<List<CompanyRuleDTO>>))]
         [Route("rules/update")]
-        [Transaction(Web = true)]
+        [Trace]
         [FeatureFlagEnabledFilter(FeatureCode.EnableRetirementEligibilityRule)]
         public async Task<HttpResponseMessage> UpdateRule(CompanyRuleDTO CompanyRuleDTO)
         {
@@ -117,7 +117,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [ResponseType(typeof(MetaData<List<CompanyRuleDTO>>))]
         [Route("rules/update")]
-        [Transaction(Web = true)]
+        [Trace]
         [FeatureFlagEnabledFilter(FeatureCode.EnableRetirementEligibilityRule)]
         public async Task<HttpResponseMessage> RecalculateCompanyRules(long[] ruleUids)
         {
@@ -139,7 +139,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [ResponseType(typeof(DateTime))]
         [Route("rules/getCalculatedGrantREDate")] //GetCalculatedGrantREDate
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> GetCalculatedGrantREDate(GrantRetirementEligibilityDto grantReDto)
         {
             var result = _companyPlanRuleService.GetCalculatedGrantREDate(grantReDto.PlanId, grantReDto.GrantIds.FirstOrDefault(), grantReDto.IsAward, grantReDto.IsTaxRe);
@@ -159,7 +159,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [ResponseType(typeof(MetaData<List<CompanyRuleDTO>>))]
         [Route("rules/GetGrantTypes")]
-        [Transaction(Web = true)]
+        [Trace]
         [FeatureFlagEnabledFilter(FeatureCode.EnableRetirementEligibilityRule)]
         public HttpResponseMessage GetGrantTypes()
         {
@@ -180,7 +180,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [ResponseType(typeof(MetaData<List<CompanyRuleDTO>>))]
         [Route("rules")]
-        [Transaction(Web = true)]
+        [Trace]
         [FeatureFlagEnabledFilter(FeatureCode.EnableRetirementEligibilityRule)]
         public HttpResponseMessage GetRules()
         {
@@ -198,7 +198,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [ResponseType(typeof(MetaData<List<PlanRuleDTO>>))]
         [Route("rules/Plan/GetPlanRules")]
-        [Transaction(Web = true)]
+        [Trace]
         [FeatureFlagEnabledFilter(FeatureCode.EnableRetirementEligibilityRule)]
         public HttpResponseMessage GetPlanRules(int planId)
         {
@@ -216,7 +216,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [ResponseType(typeof(MetaData<List<PlanRuleDTO>>))]
         [Route("rules/Plan/AddRule")]
-        [Transaction(Web = true)]
+        [Trace]
         [FeatureFlagEnabledFilter(FeatureCode.EnableRetirementEligibilityRule)]
         public async Task<HttpResponseMessage> SavePlanRule(SavePlanRuleDTO savePlanRuleDTO)
         {
@@ -273,7 +273,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [ResponseType(typeof(ISaveResult))]
         [Route("rules/setGrantRetirementEligibility")]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> SetGrantRetirementEligibilityAsync(GrantRetirementEligibilityDto grantRetirementEligibility)
         {
             var result = await _companyPlanRuleService.SetGrantRetirementEligibilityAsync(grantRetirementEligibility.GrantIds, grantRetirementEligibility.PlanId, grantRetirementEligibility.IsAward, SessionVars.CompanyID, SessionVars.UserID);

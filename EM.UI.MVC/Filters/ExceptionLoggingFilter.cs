@@ -6,7 +6,7 @@ using EM.UI.MVC.Exceptions;
 using EM.UI.MVC.Helpers;
 using EM.UI.MVC.Models;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Serilog;
 
 namespace EM.UI.MVC.Filters
@@ -25,7 +25,7 @@ namespace EM.UI.MVC.Filters
             _logger = logger.ForContext<ExceptionLoggingFilter>();
         }
 
-        [Transaction]
+        [Trace]
         public override void OnException(ExceptionContext filterContext)
         {
             // ignore cancellation errors as these fire when a browser moves on without waiting for a response

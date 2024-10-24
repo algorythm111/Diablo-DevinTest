@@ -3,7 +3,7 @@ using EM.BusinessLogic.Common.Validation;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Interfaces;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Common
 {
@@ -50,7 +50,7 @@ namespace EM.BusinessLogic.Common
                 AsOfDate == other.AsOfDate;
         }
 
-        [Transaction]
+        [Trace]
         public override bool Equals(object obj)
         {
             if (ReferenceEquals(null, obj)) return false;
@@ -59,7 +59,7 @@ namespace EM.BusinessLogic.Common
             return Equals((Address) obj);
         }
 
-        [Transaction]
+        [Trace]
         public override int GetHashCode()
         {
             unchecked
@@ -81,7 +81,7 @@ namespace EM.BusinessLogic.Common
             }
         }
 
-        [Transaction]
+        [Trace]
         public ValidationResult Validate()
         {
             var validator = new AddressValidator();

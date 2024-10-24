@@ -15,7 +15,7 @@ using EM.BusinessLogic.Users.Enums;
 using EM.BusinessLogic.Users.Validation;
 using EM.Utilities.Extensions;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Users
 {
@@ -214,7 +214,7 @@ namespace EM.BusinessLogic.Users
             SUID = suid;
         }
 
-        [Transaction]
+        [Trace]
         public void MapNetSuiteSSO()
         {
             if (Role.Id != (int)RoleEnum.Stock_Option_Admin) return;
@@ -250,19 +250,19 @@ namespace EM.BusinessLogic.Users
             }
         }
 
-        [Transaction]
+        [Trace]
         public void AcknowledgeCompanyConfigErrors()
         {
             _legacyRepository.RegisterSessionVar(SUID, "SEEN_MKTPRICE_NOTIFY","Y");                
         }
 
-        [Transaction]
+        [Trace]
         public void AcknowledgeESPPConfigErrors()
         {
             _legacyRepository.RegisterSessionVar(SUID, "SEEN_OP_NOTIFY", "Y");                       
         }
 
-        [Transaction]
+        [Trace]
         public bool AssignRole(int roleId)
         {
             _legacyRepository.ClearRoleSessionVars(Id);
@@ -291,7 +291,7 @@ namespace EM.BusinessLogic.Users
             return false;
         }
 
-        [Transaction]
+        [Trace]
         public AssignCompanyResult AssignCompany(int companyId)
         {
             _legacyRepository.ClearCompanySessionVars(Id);
@@ -347,7 +347,7 @@ namespace EM.BusinessLogic.Users
             return AssignCompanyResult.NoAccess;
         }
 
-        [Transaction]
+        [Trace]
         public AssignCompanyResult AssignProxyCompany(int proxyCompanyId)
         {
             //_userRepository.LogoutOtherSessions(SUID, LoginId);
@@ -382,7 +382,7 @@ namespace EM.BusinessLogic.Users
             return AssignCompanyResult.NoAccess;
         }
 
-        [Transaction]
+        [Trace]
         public bool AssignProxyEquityHolder(int proxyEquityHolderId, string bearerToken)
         {
             //_userRepository.LogoutOtherSessions(SUID, LoginId);
@@ -409,7 +409,7 @@ namespace EM.BusinessLogic.Users
             return false;
         }
 
-        [Transaction]
+        [Trace]
         public List<EquityHolder> GetAvailableProxyEquityHolders(string searchTerm, int limit = 100)
         {
             RoleEnum myRole = (RoleEnum) Role.Id;
@@ -452,7 +452,7 @@ namespace EM.BusinessLogic.Users
         /// <param name="companyId"></param>
         /// <param name="ipAddress"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public bool ManualLogin(string loginId, string password, int roleId, int companyId, string ipAddress)
         {
             int maxLogins = ConfigurationManager.AppSettings["LOGIN_MAX_ATTEMPTS"].ToInt();
@@ -475,7 +475,7 @@ namespace EM.BusinessLogic.Users
         /// Helper method to register a user for the participant portal. Only works if they have ONLY the employee role and ONE company.
         /// </summary>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public string AssignParticipantCompanyRole(string bearerToken)
         {
             //_userRepository.LogoutOtherSessions(SUID, LoginId);
@@ -519,7 +519,7 @@ namespace EM.BusinessLogic.Users
             return true;
         }
 
-        [Transaction]
+        [Trace]
         public ValidationResult Validate()
         {
             var validator = new UserSessionValidator();

@@ -1,11 +1,11 @@
 ﻿using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Helpers
 {
     public static class ValidationResultExtensions
     {
-        [Transaction]
+        [Trace]
         public static ValidationResult Combine(this ValidationResult firstResult, ValidationResult secondResult)
         {
             var newResult = firstResult;

@@ -1,7 +1,7 @@
 ﻿using EM.BusinessLogic.Interfaces.Logi;
 using EM.DTO.Logi;
 using EM.Entities.Users;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Data;
 using System.Data.Entity;
@@ -28,7 +28,7 @@ namespace EM.Entities.Repositories.Logi
         /// </summary>
         /// <param name="userId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public async Task<Guid> GetLogiAccountId(int userId)
         {
             var result =
@@ -44,7 +44,7 @@ namespace EM.Entities.Repositories.Logi
         /// </summary>
         /// <param name="roleId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public async Task<Guid> GetLogiGroupId(int roleId, int securityLevel)
         {
             //As per the discussion with SME and Team, recently we are only maintaining security level 1(Read only) and
@@ -70,7 +70,7 @@ namespace EM.Entities.Repositories.Logi
         /// </summary>
         /// <param name="userId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public LogiUserDetailDTO GetNameAndEmailOfUser(int userId)
         {
             var userDetails = new LogiUserDetailDTO();
@@ -95,7 +95,7 @@ namespace EM.Entities.Repositories.Logi
         /// </summary>
         /// <param name="logiUser"></param>
         /// <param name="loggedInUserId"></param>
-        [Transaction]
+        [Trace]
         public bool UpdateLogiUserMapping(LogiUserMappingDto logiUser, int loggedInUserId)
         {
             var user = context.LOGI_EMS_USER_MAPPING

@@ -8,7 +8,7 @@ using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Dividends
 {
@@ -45,7 +45,7 @@ namespace EM.BusinessLogic.Dividends
             Transactions = new List<DividendTransaction>();
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult SaveDividend(IDividendRepository dividendRepository)
         {
             var result = Validate();
@@ -57,7 +57,7 @@ namespace EM.BusinessLogic.Dividends
             return errFac.GetErrorResult(result);
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult CreateNewDividendEquivalent(IDividendRepository dividendRepository, int companyId, int userId)
         {
             var result = Validate();

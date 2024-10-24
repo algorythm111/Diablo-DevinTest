@@ -10,7 +10,7 @@ using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using LinqKit;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Repositories
 {
@@ -23,7 +23,7 @@ namespace EM.Entities.Repositories
             _reverseLookup = new ReverseLookup(dbContext);
         }
         
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteEsppForfeitureExpPercent(int forfeitureExpPctId)
         {
             var result = new SaveResult();
@@ -47,25 +47,25 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ESPPForfeitureExpPercent GetEsppForfeitureExpPercent(int companyId,int forfeitureExpPctId)
         {
             return QueryEsppForfeitureExpPercent(companyId, forfeitureExpPctId).FirstOrDefault();
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPForfeitureExpPercent> GetEsppForfeitureExpPercents(int companyId)
         {
             return QueryEsppForfeitureExpPercent(companyId, null);
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult SaveEsppForfeitureExpPercent(int companyId, int userId, ESPPForfeitureExpPercent forfeitureExpPercent)
         {
             return PersistForfeitureExpPercent(companyId, userId, forfeitureExpPercent, forfeitureExpPercent.Id == 0);
         }
 
-        [Transaction]
+        [Trace]
         public ESPPForfeitureOptions GetEsppForfeitureOptions(int companyId)
         {
             var esppForfeitureOptions = new ESPPForfeitureOptions();

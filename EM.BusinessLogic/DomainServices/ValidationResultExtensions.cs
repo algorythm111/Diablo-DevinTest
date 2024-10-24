@@ -1,7 +1,7 @@
 ﻿using EM.BusinessLogic.Interfaces.Results;
 using FluentValidation;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -17,7 +17,7 @@ namespace EM.BusinessLogic.DomainServices
         /// <param name="validationResult"></param>
         /// <returns></returns>
         /// <exception cref="ArgumentNullException"></exception>
-        [Transaction]
+        [Trace]
         public static ISaveResult ToSaveResult(this ValidationResult validationResult)
         {
             if (validationResult == null) throw new ArgumentNullException(nameof(validationResult));

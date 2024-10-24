@@ -3,7 +3,7 @@ using EM.BusinessLogic.Notifications.Enums;
 using EM.Entities.Helpers;
 using System.Collections.Generic;
 using System.Linq;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Repositories
 {
@@ -18,7 +18,7 @@ namespace EM.Entities.Repositories
             _featureFilterKeyEnumTranslator = featureFilterKeyEnumTranslator;
         }
 
-        [Transaction]
+        [Trace]
         public List<string> GetFilteredLookupTableCategories(FeatureFilterKey featureFilterKey)
         {
             string filter = _featureFilterKeyEnumTranslator.GetName(featureFilterKey);
@@ -30,7 +30,7 @@ namespace EM.Entities.Repositories
                 .ToList();
         }
 
-        [Transaction]
+        [Trace]
         public List<string> GetFilteredAccessibleMenus(FeatureFilterKey featureFilterKey)
         {
             string filter = _featureFilterKeyEnumTranslator.GetName(featureFilterKey);
@@ -42,7 +42,7 @@ namespace EM.Entities.Repositories
                 .ToList();
         }
 
-        [Transaction]
+        [Trace]
         public List<decimal> GetFeatureNotificationTypeIds(decimal featureId)
         {
             return _oracleContext.NOTIFICATION_GROUPS

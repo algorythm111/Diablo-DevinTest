@@ -3,7 +3,7 @@ using System.Configuration;
 using EM.BusinessLogic.FileManager.Base;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Services;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System.IO;
 using System.Web;
 
@@ -36,7 +36,7 @@ namespace EM.BusinessLogic.Services
             }
         }
 
-        [Transaction]
+        [Trace]
         public FileManagerResponse FileOperations(int companyId, FileManagerDirectoryContent args)
         {
             if ((args.Action == FileOperation.Delete || args.Action == FileOperation.Rename)
@@ -88,14 +88,14 @@ namespace EM.BusinessLogic.Services
             }
         }
 
-        [Transaction]
+        [Trace]
         public FileManagerResponse Upload(int companyId, HttpFileCollection uploadFiles, string path, string action)
         {
             SetRootFolder(companyId);
             return _physicalFileProvider.Upload(path, uploadFiles, action, null);
         }
 
-        [Transaction]
+        [Trace]
         public FileManagerResponse Download(int companyId, FileManagerDirectoryContent request)
         {
             SetRootFolder(companyId);

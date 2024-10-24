@@ -4,7 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using EM.BusinessLogic.CapControls.Enum;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.CapControls.DataProcedures
 {
@@ -13,7 +13,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 		public SeriesProcData(int clientId, int capTableVersionId) : this(clientId, null, capTableVersionId) { }
 		public SeriesProcData(int clientId, AllClientData data, int capTableVersionId) : base(clientId, data, capTableVersionId) { }
 
-		[Transaction]
+		[Trace]
 		public List<SeriesDetail> spGetSeries(string securitySeriesId = null, Guid? securitySeriesGuid = null)
 		{
 
@@ -85,7 +85,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 			return data;
 		}
 
-		[Transaction]
+		[Trace]
 		public List<SeriesDebtInfo> spGetSeriesDebt(string securitySeriesId = null)
 		{
 
@@ -140,7 +140,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 			return data;
 		}
 
-		[Transaction]
+		[Trace]
 		public List<SeriesCarveOutAllocation> spGetSeriesCarveOutAllocation(string securitySeriesId = null)
 		{
 			ClientData.PullData(ProcedureNames.spGetSeriesCarveOutAllocation);
@@ -202,7 +202,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 		public decimal? SeriesSummaryUnits { get; set; }    // 22
 		public decimal? SeriesSummaryOriginalUnits { get; set; }    // 23
 
-		[Transaction]
+		[Trace]
 		public override string ToString()
 		{
 			//	Create decimal formats
@@ -244,7 +244,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 		public bool? IsScheduleDateBased { get; set; }  // 15
 		public byte DaysInYear { get; set; }    // 16
 
-		[Transaction]
+		[Trace]
 		public override string ToString()
 		{
 			//	Create decimal formats
@@ -274,7 +274,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 		public string EmployeeTitle { get; set; }   // 5
 		public Guid AffiliateGUID { get; set; } // 6
 
-		[Transaction]
+		[Trace]
 		public override string ToString()
 		{
 			//	Create decimal formats

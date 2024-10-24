@@ -1,4 +1,4 @@
-﻿using NewRelic.Api.Agent;
+﻿using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -28,7 +28,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			Proposed = proposed;
 		}
 
-		[Transaction]
+		[Trace]
 		public static byte GetSeniorityForSeries(int clientID, string securitySeriesID, int? scenarioID)
 		{
 			Dictionary<string, object> paramList = new Dictionary<string, object>();
@@ -49,7 +49,7 @@ namespace EM.BusinessLogic.CapControls.Common
         /// <summary>
         /// Renumbers the seniority levels and sets the descriptions
         /// </summary>
-        [Transaction]
+        [Trace]
         public static IEnumerable<Seniority> Renumber(this IEnumerable<Seniority> items)
         {
             const string PariPassu = "Pari Passu";
@@ -105,7 +105,7 @@ namespace EM.BusinessLogic.CapControls.Common
         /// <summary>
         /// Adds a new Seniority item to the dictionary with the highest seniority (moving everything else down).
         /// </summary>
-        [Transaction]
+        [Trace]
         public static Dictionary<string, Seniority> AddToTop(this Dictionary<string, Seniority> seniority, Seniority newItem)
         {
             if (!seniority.ContainsKey(newItem.SecuritySeriesID))

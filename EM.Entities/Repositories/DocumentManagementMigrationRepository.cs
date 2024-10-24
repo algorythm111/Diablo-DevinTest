@@ -14,7 +14,7 @@ using EM.Entities.Equityholders;
 using EM.Entities.Migrations;
 using EM.Utilities;
 using Microsoft.Extensions.Logging;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -62,7 +62,7 @@ namespace EM.Entities.Repositories
             _documentRepository = documentRepository;
         }
 
-        [Transaction]
+        [Trace]
         public void MigrateCompanies()
         {
             _logger.LogDebug("Processing {MethodName}", nameof(this.MigrateCompanies));
@@ -1678,7 +1678,7 @@ namespace EM.Entities.Repositories
                 _migration = migration;
             }
 
-            [Transaction]
+            [Trace]
             public void SubmitEvent(DocumentManagementMigrationEvent @event)
             {
                 @event.CCID = @event.CCID ?? _migration.BS__EMS_COMPANY.CLIENTCOMPANYID;
@@ -1688,7 +1688,7 @@ namespace EM.Entities.Repositories
                 _appMonitoringEventService.SubmitDocumentManagementMigrationEvent(@event).Wait();
             }
 
-            [Transaction]
+            [Trace]
             public void SubmitEvents(List<(EMS_PARTICIPANT_DOCUMENT, List<DOCUMENT_PACKAGE>, bool)> results, long durationMs, bool success)
             {
                 this.SubmitEventsAsync(results, durationMs, success).Wait();

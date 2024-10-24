@@ -1,4 +1,4 @@
-﻿using NewRelic.Api.Agent;
+﻿using Datadog.Trace.Annotations;
 using System.Linq;
 using System;
 using EM.BusinessLogic.Interfaces.Persistence;
@@ -21,7 +21,7 @@ namespace EM.Entities.Repositories.Validation
             _userRepository = userRepository;
         }
 
-        [Transaction]
+        [Trace]
         public bool MeetsHistoryRequirements(string newPassword, string loginId)
         {
             var result = context.Database.SqlQuery<int>("SELECT USERID FROM BS__EMS_USER_PASSWORDS WHERE USERID = (SELECT USERID FROM BS__EMS_USER WHERE UPPER(LOGINID) = :LOGINID)  AND PASSWORD = CRYPT(:NEWPASSWORD)", loginId.ToUpper(), newPassword);
@@ -29,7 +29,7 @@ namespace EM.Entities.Repositories.Validation
             return count == 0;
         }
 
-        [Transaction]
+        [Trace]
         public bool TokenTtlInvalid(string loginId)
         {
             var user = GetUserByLoginId(loginId).FirstOrDefault();
@@ -38,13 +38,13 @@ namespace EM.Entities.Repositories.Validation
                 user.RESETPASSWORDKEYGENERATEDATE.Value.Add(ResetPasswordLinkTTL) <= DateTime.UtcNow);
         }
 
-        [Transaction]
+        [Trace]
         public bool IsUserExist(string loginId)
         {
             return _userRepository.IsUserExist(loginId);
         }
 
-        [Transaction]
+        [Trace]
         public bool TempPasswordExpired(string loginId)
         {
             var user = GetUserByLoginId(loginId).FirstOrDefault();
@@ -52,14 +52,14 @@ namespace EM.Entities.Repositories.Validation
             return user != null && TempPasswordExpired(user.USERID);
         }
 
-        [Transaction]
+        [Trace]
         public bool OldPasswordDoesNotMatch(string loginId, string oldPassword)
         {
             var currentPassword = _userRepository.GetPassword(loginId);
             return currentPassword != oldPassword;
         }
 
-        [Transaction]
+        [Trace]
         private bool TempPasswordExpired(decimal userId)
         {
             var userEntity = context.BS__EMS_USERS.FirstOrDefault(x => x.USERID == userId);

@@ -24,7 +24,7 @@ using EM.BusinessLogic.Communications;
 using EM.Entities.Equityholders;
 using EM.Utilities.Extensions;
 using EM.Entities.Views;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Notifications.Enums;
 
 namespace EM.Entities.Repositories
@@ -97,7 +97,7 @@ namespace EM.Entities.Repositories
         #endregion
 
         #region Methods: Public
-        [Transaction]
+        [Trace]
         public IGetPreclearanceSharesForSaleResult GetPreclearanceSharesForSale(int companyId, int roleId, int equityHolderId)
         {
             try
@@ -123,7 +123,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        [Transaction]
+        [Trace]
         public IGetPreclearanceStockOptionsForSaleResult GetPreclearanceStockOptionsForSale(int companyId, int equityHolderId)
         {
             try
@@ -146,7 +146,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        [Transaction]
+        [Trace]
         public bool PreclearanceFeatureEnabledForParticipant(decimal companyId, decimal? equityholderId = null)
         {
             var companyFeatureEnabled = _featureRepository
@@ -165,7 +165,7 @@ namespace EM.Entities.Repositories
             return companyFeatureEnabled && equityholderFeatureEnabled;
         }
 
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> UpdatePreclearanceRequestStatusAsync(UpdatePreclearanceRequestStatus model, decimal equityHolderId, decimal companyId)
         {
             var result = new SaveResult();
@@ -206,7 +206,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> ProcessPreclearanceAttestationRequestAsync(PreclearanceAttestionRequest model, decimal companyId)
         {
             var result = new SaveResult();
@@ -285,7 +285,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> CreatePreclearanceRequestsAsync(CreatePreclearanceRequests model, decimal equityHolderId, decimal companyId)
         {
             var result = new SaveResult();
@@ -335,7 +335,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public List<PreclearanceRequestCompany> GetCompanyPreclearanceRequests(int companyId)
         {
             if (!this.PreclearanceFeatureEnabledForParticipant(companyId))
@@ -451,7 +451,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> ProcessPreclearanceRequestAsync(int preclearanceId, ProcessPreclearanceRequestModel model, int companyId)
         {
             var result = new SaveResult();
@@ -510,7 +510,7 @@ namespace EM.Entities.Repositories
 
         }
 
-        [Transaction]
+        [Trace]
         public List<PptStockOptionsPreclearanceRequest> GetEquityHolderPreclearanceRequestsForStockOptions(int companyId, int equityHolderId)
         {
             if (!this.PreclearanceFeatureEnabledForParticipant(companyId))
@@ -562,7 +562,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public List<PptSharesPreclearanceRequest> GetEquityHolderPreclearanceRequestsForShares(int companyId, int equityHolderId)
         {
             if (!this.PreclearanceFeatureEnabledForParticipant(companyId))
@@ -660,7 +660,7 @@ namespace EM.Entities.Repositories
             return result.ToList();
         }
 
-        [Transaction]
+        [Trace]
         public PreclearanceRequestAttestationMessage GetPreclearanceRequestAttestationMessage(int companyId)
         {
             var defaultMessage = "By clicking \"Confirm\", you agree that you are not in possession of any material non-public information or there are no legal restrictions preventing you from making this preclearance request.";
@@ -693,7 +693,7 @@ namespace EM.Entities.Repositories
             
         }
 
-        [Transaction]
+        [Trace]
         public List<Document> GetPreclearanceAttestationDocumentList(int companyId, string type, string linkedTo = null, string linkDescription = null, string documentName = null, bool notDeleted = true, int? sourceId = null)
         {
             return QueryDocuments(companyId, type, null, linkedTo, linkDescription, documentName, notDeleted, sourceId);
@@ -865,7 +865,7 @@ namespace EM.Entities.Repositories
             return dtos;
         }
 
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> PreclearanceRequestsCalculateRemaining(PreclearanceRequestsCalculateRemaining model, int equityholderId, int companyId)
         {
             var result = new SaveResult();

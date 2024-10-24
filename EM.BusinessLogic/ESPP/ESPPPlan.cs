@@ -9,7 +9,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.ESPP.Validation;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 
 namespace EM.BusinessLogic.ESPP
@@ -101,7 +101,7 @@ namespace EM.BusinessLogic.ESPP
             PlanReserves = new List<ESPPPlanReserve>();
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult Save(int companyId, int userId, IESPPValidationRepository validatonRepo, IESPPPlansRepository repo)
         {
             var validationResult = Validate(validatonRepo, companyId);
@@ -114,7 +114,7 @@ namespace EM.BusinessLogic.ESPP
             return errFac.GetErrorResult(validationResult);
         }
 
-        [Transaction]
+        [Trace]
         public ValidationResult Validate(IESPPValidationRepository repo, int companyId)
         {
             var validator = new ESPPPlanValidator(repo, companyId);

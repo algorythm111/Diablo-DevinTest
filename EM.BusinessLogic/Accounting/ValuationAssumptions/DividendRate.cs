@@ -5,7 +5,7 @@ using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Accounting.ValuationAssumptions
 {
@@ -21,7 +21,7 @@ namespace EM.BusinessLogic.Accounting.ValuationAssumptions
         /// </summary>
         public decimal Rate { get; set; }
 
-        [Transaction]
+        [Trace]
         public ValidationResult Validate()
         {
             var validator = new DividendRateValidator();
@@ -30,7 +30,7 @@ namespace EM.BusinessLogic.Accounting.ValuationAssumptions
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult Save(IAccountingRepository accountingRepository, bool createNew)
         {
             var result = Validate();

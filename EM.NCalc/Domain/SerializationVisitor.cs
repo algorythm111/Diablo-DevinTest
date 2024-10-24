@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Text;
 using System.Globalization;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.NCalc.Domain
 {
@@ -18,13 +18,13 @@ namespace EM.NCalc.Domain
         public StringBuilder Result { get; protected set; }
         public StringBuilder ExcelFormulaResult { get; protected set; }
 
-        [Transaction]
+        [Trace]
         public override void Visit(LogicalExpression expression)
         {
             throw new Exception("The method or operation is not implemented.");
         }
 
-        [Transaction]
+        [Trace]
         public override void Visit(TernaryExpression expression)
         {
             EncapsulateNoValue(expression.LeftExpression);
@@ -38,7 +38,7 @@ namespace EM.NCalc.Domain
             EncapsulateNoValue(expression.RightExpression);
         }
 
-        [Transaction]
+        [Trace]
         public override void Visit(BinaryExpression expression)
         {
             EncapsulateNoValue(expression.LeftExpression);
@@ -121,7 +121,7 @@ namespace EM.NCalc.Domain
             EncapsulateNoValue(expression.RightExpression);
         }
 
-        [Transaction]
+        [Trace]
         public override void Visit(UnaryExpression expression)
         {
             switch (expression.Type)
@@ -142,7 +142,7 @@ namespace EM.NCalc.Domain
             EncapsulateNoValue(expression.Expression);
         }
 
-        [Transaction]
+        [Trace]
         public override void Visit(ValueExpression expression)
         {
             switch (expression.Type)
@@ -169,7 +169,7 @@ namespace EM.NCalc.Domain
             }
         }
 
-        [Transaction]
+        [Trace]
         public override void Visit(Function function)
         {
          
@@ -218,7 +218,7 @@ namespace EM.NCalc.Domain
             
         }
 
-        [Transaction]
+        [Trace]
         public override void Visit(Identifier parameter)
         {
             Result.Append("[").Append(parameter.Name).Append("] ");

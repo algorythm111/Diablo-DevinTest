@@ -2,7 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 //TODO:  This class might not be needed
 namespace EM.BusinessLogic.CapControls.Common
@@ -99,19 +99,19 @@ namespace EM.BusinessLogic.CapControls.Common
 			return lstCAS;
 		}
 
-		[Transaction]
+		[Trace]
 		public static List<ClientApplicationService> GetApplicationServices(int clientID, Guid parentClientGUID, ClientTypes clientType)
 		{
 			return GetApplicationServices(clientID, null, parentClientGUID, clientType);
 		}
 
-		[Transaction]
+		[Trace]
 		public static List<ClientApplicationService> GetApplicationServices(int clientID, int? parentClientID, ClientTypes clientType)
 		{
 			return GetApplicationServices(clientID, parentClientID, null, clientType);
 		}
 
-		[Transaction]
+		[Trace]
 		public static List<ClientApplicationService> GetApplicationServiceListForExport()
 		{
 			List<ClientApplicationService> lstCAS = new List<ClientApplicationService>();
@@ -125,7 +125,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			return lstCAS;
 		}
 
-		[Transaction]
+		[Trace]
 		public static List<ClientApplicationService> GetClientApplicationServicesAll()
 		{
 			List<ClientApplicationService> lstCAS = new List<ClientApplicationService>();
@@ -139,7 +139,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			return lstCAS;
 		}
 
-		[Transaction]
+		[Trace]
 		public bool IsRebill(DateTime dtBillingDate)
 		{
 			if (IsInitialBill(dtBillingDate))
@@ -163,7 +163,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			}
 		}
 
-		[Transaction]
+		[Trace]
 		public bool IsInitialBill(DateTime dtBillingDate)
 		{
 			return OnDate.Value.Month == dtBillingDate.Month && OnDate.Value.Year == dtBillingDate.Year;

@@ -8,7 +8,7 @@ using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using FluentValidation;
 using LinqKit;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Data.Entity;
@@ -39,7 +39,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="IGrantAttributeRepository.CreateGrantAttributeAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> CreateGrantAttributeAsync(int userId, int companyId,
             GrantAttributeToCreate newGrantAttribute)
         {
@@ -77,7 +77,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="IGrantAttributeRepository.UpdateGrantAttributeAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> UpdateGrantAttributeAsync(int userId, int companyId, GrantAttributeToUpdate grantAttributeToUpdate)
         {
             using (var transaction = context.BeginTransaction())
@@ -176,7 +176,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="IGrantAttributeRepository.DeleteGrantAttributeAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> DeleteGrantAttributeAsync(decimal Id, int companyId)
         {
             var result = new SaveResult();
@@ -206,7 +206,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="IGrantAttributeRepository.GetAllGrantAttributesAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<IList<GrantAttributeResult>> GetAllGrantAttributesAsync(int companyId, CancellationToken ct)
         {
             var attributes = await context.EMS_GRANT_ATTRIBUTE
@@ -230,7 +230,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="IGrantAttributeRepository.GetGrantAttributeByIdAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<GrantAttributeResult> GetGrantAttributeByIdAsync(decimal Id, int companyId)
         {
             var grantAttribute = await context.EMS_GRANT_ATTRIBUTE
@@ -267,7 +267,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="IGrantAttributeRepository.GetGrantAttributeListValueAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<IList<GrantAttributeListValueResult>> GetGrantAttributeListValueAsync(decimal attributeId, int companyId, CancellationToken ct)
         {
             var lstGADataType = await context.EMS_GRANT_ATTRIBUTE_LIST_VALUE.Where(x => x.GrantAttributeId == attributeId && x.EMS_GRANT_ATTRIBUTE.CompanyId == companyId)
@@ -296,7 +296,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="IGrantAttributeRepository.UpdateAttributeDisplayOrderAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> UpdateAttributeDisplayOrderAsync(IList<GrantAttributeDisplayOrderToUpdate> newGrantAttributeDisplayOrders, int companyId, int userId, CancellationToken ct)
         {
             var attributeIds = newGrantAttributeDisplayOrders.Select(s => s.Id);
@@ -316,7 +316,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="IGrantAttributeRepository.GetGrantAttributeForAutocomplete"/>
-        [Transaction]
+        [Trace]
         public async Task<IList<GrantAttributeAutoCompleteResult>> GetGrantAttributeForAutocomplete(int companyId)
         {
             var res = await context.EMS_GRANT_ATTRIBUTE_OPTION_GRANT

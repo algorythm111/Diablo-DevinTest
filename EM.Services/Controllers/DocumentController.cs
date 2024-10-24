@@ -18,7 +18,7 @@ using System.Web;
 using System.Web.Http;
 using System.Web.Http.Description;
 using EM.BusinessLogic.Enums;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Controllers
 {
@@ -48,7 +48,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("")]
         [ResponseType(typeof(MetaData<List<DocumentDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetAllDocuments()
         {
             var type = (SessionVars.RoleID == (int)RoleEnum.ESPP_Plan_Admin
@@ -66,7 +66,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("search")]
         [ResponseType(typeof(MetaData<List<DocumentDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage SearchDocuments(string link, string description, string name)
         {
             var type = (SessionVars.RoleID == (int)RoleEnum.ESPP_Plan_Admin 
@@ -85,7 +85,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{documentId:int}")]
         [ResponseType(typeof(DocumentDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetDocumentDetails(int documentId)
         {
             var bo = _documentRepository.GetDocumentById(SessionVars.CompanyID, documentId);
@@ -102,7 +102,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("{documentId:int}")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage UpdateDocument(int documentId, DocumentDTO dto)
         {
             
@@ -136,7 +136,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("{documentId:int}/upload")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage UpdateDocument(int documentId)
         {
             var result = new SaveResult();
@@ -195,7 +195,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("options")]
         [ResponseType(typeof(MetaData<Dictionary<string, Dictionary<int, string>>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetDocumentOptions()
         {
             var type = (SessionVars.RoleID == (int)RoleEnum.ESPP_Plan_Admin
@@ -213,7 +213,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("{documentId:int}")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage DeleteDocument(int documentId)
         {
             var result = _documentRepository.DeleteDocument(SessionVars.CompanyID, documentId);
@@ -227,7 +227,7 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpGet]
         [Route("{documentId:int}/file")]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetDocument(int documentId)
         {
             var document = _documentRepository.GetDocumentById(SessionVars.CompanyID, documentId);

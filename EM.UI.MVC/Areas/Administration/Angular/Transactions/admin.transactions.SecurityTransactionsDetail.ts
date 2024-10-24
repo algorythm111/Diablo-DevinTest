@@ -135,7 +135,9 @@
         ];
 
         var promises = {
-            detailsPromise: vm.transactionSvc.getsecurityTransactionDetails($stateParams.id),
+            detailsPromise: vm.transactionSvc.getsecurityTransactionDetails($stateParams.id).catch((error) => {
+                if (error.status == "401") { vm.exit(); }
+            }),
             securitiesPromise: vm.transactionSvc.getSecurities(),
             certificateLocationsPromise: lookupService.getCertificateLocations()
         };

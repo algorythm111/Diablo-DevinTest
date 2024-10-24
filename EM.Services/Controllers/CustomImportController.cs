@@ -4,7 +4,7 @@ using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Description;
 using EM.BusinessLogic.CustomImport;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Controllers
 {
@@ -24,7 +24,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("demographicMappingFields")]
         [ResponseType(typeof(GetMappingFieldsResponse<DemographicMappingField>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetDemographicMappingFields()
         {
             return Request.CreateResponse(HttpStatusCode.OK, new GetMappingFieldsResponse<DemographicMappingField>

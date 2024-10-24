@@ -3,7 +3,7 @@ using EM.BusinessLogic.Analytics;
 using EM.BusinessLogic.Analytics.Enums;
 using EM.DTO.Analytics;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Mappings.FromDTO.Analytics
 {

@@ -1,6 +1,6 @@
 ﻿using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Users.Enums;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Users
 {
@@ -50,7 +50,7 @@ namespace EM.BusinessLogic.Users
 
         #region overrides
 
-        [Transaction]
+        [Trace]
         public override string ToString()
         {
 #if DEBUG
@@ -67,7 +67,7 @@ namespace EM.BusinessLogic.Users
                    FieldValue == other.FieldValue;
         }
 
-        [Transaction]
+        [Trace]
         public override bool Equals(object obj)
         {
             if (ReferenceEquals(null, obj)) return false;
@@ -76,7 +76,7 @@ namespace EM.BusinessLogic.Users
             return Equals((FederationMap)obj);
         }
 
-        [Transaction]
+        [Trace]
         public override int GetHashCode()
         {
             unchecked

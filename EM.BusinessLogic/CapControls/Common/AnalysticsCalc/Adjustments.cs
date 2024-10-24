@@ -5,7 +5,7 @@ using System.Data;
 using EM.BusinessLogic.CapControls.Enum;
 using EM.BusinessLogic.CapControls.ClientData;
 using EM.BusinessLogic.CapControls.AnalyticsCalculation;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using EM.BusinessLogic.CapControls.DataProcedures;
 
 namespace EM.BusinessLogic.CapControls.Common
@@ -147,7 +147,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			}
 		}
 
-		[Transaction]
+		[Trace]
 		public void AddDefaults()
 		{
 			AdjustmentList.Add(new Adjustment(null, "Cash in Bank", 0, AdjustmentTypes.Positive));
@@ -162,7 +162,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			CalculateTotals();
 		}
 
-		[Transaction]
+		[Trace]
 		public void CalculateTotals()
 		{
 			TotalPositive = 0;
@@ -197,7 +197,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			RecalcTAEV();
 		}
 
-		[Transaction]
+		[Trace]
 		public void Delete(Guid internalID)
 		{
 			foreach (Adjustment t in AdjustmentList)
@@ -211,7 +211,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			CalculateTotals();
 		}
 
-		[Transaction]
+		[Trace]
 		public void Save(int curScenarioID, bool saveAsNew)
 		{
 			DataAccess dt = new DataAccess();
@@ -256,7 +256,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			}
 		}
 
-		[Transaction]
+		[Trace]
 		public List<Adjustment> GetDisplayList()
 		{
 			displayList.Clear();
@@ -271,7 +271,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			return displayList;
 		}
 
-		[Transaction]
+		[Trace]
 		public decimal GetNonConDebtAmount()
 		{
 			// Sum up con and non-con debt
@@ -296,7 +296,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			return val;
 		}
 
-		[Transaction]
+		[Trace]
 		public decimal GetConDebtAmount()
 		{
 			// Sum up con and non-con debt
@@ -320,7 +320,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			return val;
 		}
 
-		[Transaction]
+		[Trace]
 		public void RecalcTAEV()
 		{
 			TotalAdjustedEnterpriseValue = enterpriseValue + TotalPositiveAdjustments - TotalNegativeAdjustments - TotalCarveOut - DebtVal;

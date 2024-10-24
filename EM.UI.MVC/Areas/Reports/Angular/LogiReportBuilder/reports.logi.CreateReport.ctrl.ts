@@ -7,11 +7,13 @@
     function ctrlFn(reportSvc, $localStorage, $window) {
 
         let ctrl = this;
-        var url = null;
-        var reportRendered = false;
+        let url = null;
         let addVisualobserver = null;
         let visualTypeobserver = null;
+        let contextMenuVisualObserver = null;
+        let observingContextMenu = false;
         let initialLoad = true;
+        const myReportsCategoryId = 13;
         
         ctrl.reportService = reportSvc;
 
@@ -40,7 +42,7 @@
 
                 // Render the component into the selected HTML element with specified dimensions
                 component.render(htmlElement, { width: '100%', height: '100%' });
-                reportRendered = true;
+                
                 component.addEventListener("composer-dashboard-ready", (e) => {
                     reportReady();
                 });
@@ -58,7 +60,7 @@
         });
 
         // Loading subcategories for category My Reports 
-        reportSvc.getLogiReportCatSubCat(13).then(function (response) {
+        reportSvc.getLogiReportCatSubCat(myReportsCategoryId).then(function (response) {
 
             let categories : KeyValuePair<number, string>[] = response.data.map(item => ({
                 key: item.categoryId,
@@ -83,6 +85,15 @@
                     if (addVisualBtn) {
                         addVisualBtn.addEventListener("click", (e) => {
                             addVisual();
+                        });
+                    }
+                    const report = document.querySelector('[data-testid="dashboard"]');
+                    if (report) {
+                        report.addEventListener('contextmenu', (e) => {
+                            if (!observingContextMenu) {
+                                contextMenuVisualObserver = observeDOMChanges(onContextMenuVisualTypesDOMChange);
+                                observingContextMenu = true;
+                            }
                         });
                     }
                 }, 40);
@@ -138,6 +149,24 @@
                     if (header && header.textContent.includes('Select Visual Type') && visualTypesList.length > 0) {
                         // Stop observing after options are found
                         visualTypeobserver.disconnect();
+                        editVisualTypes();
+                        return;
+                    }
+                }
+            }
+        }
+
+        // Callback function to handle Context Menu Visual Types DOM changes
+        // This will handle observing dom changes to eliminate visual types other than table when revisualizing report using context menu.
+        function onContextMenuVisualTypesDOMChange(mutations) {
+            for (let mutation of mutations) {
+                if (mutation.addedNodes.length) {
+                    const dialog = document.querySelector('[data-testid="vis-type-menu-item-RAW_DATA_TABLE"]');
+                    // Check if the options list or the popup is present
+                    if (dialog) {
+                        // Stop observing after options are found
+                        contextMenuVisualObserver.disconnect();
+                        observingContextMenu = false;
                         editVisualTypes();
                         return;
                     }

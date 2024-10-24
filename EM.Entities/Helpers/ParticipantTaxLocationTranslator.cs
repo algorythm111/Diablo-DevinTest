@@ -1,12 +1,12 @@
 ﻿using System;
 using EM.BusinessLogic.Enums;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Helpers
 {
     public static class ParticipantTaxLocationTranslator
     {
-        [Transaction]
+        [Trace]
         public static ParticipantTaxLocation TranslateTaxLocation(string taxLocation, bool useOracleCode = true)
         {
             if (useOracleCode)
@@ -23,7 +23,7 @@ namespace EM.Entities.Helpers
             }
         }
 
-        [Transaction]
+        [Trace]
         public static string TranslateTaxLocation(ParticipantTaxLocation taxLocation, bool useOracleCode = true)
         {
             if (useOracleCode)

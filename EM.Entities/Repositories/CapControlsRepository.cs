@@ -11,7 +11,7 @@ using Newtonsoft.Json;
 using Oracle.ManagedDataAccess.Client;
 using Z.EntityFramework.Plus;
 using System.IO;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Reports;
 using EM.BusinessLogic.CapControls.OutcomeAnalysis;
 using EM.BusinessLogic.CapControls.WaterfallAnalysis;
@@ -45,7 +45,7 @@ namespace EM.Entities.Repositories
             RegisterReportExecutors();
         }
 
-        [Transaction]
+        [Trace]
         public string GetDeploymentContext(string keyName)
         {
             var result = context.EMS_APP_DEPLOYMENTS.FirstOrDefault(a => a.KEYNAME == keyName);
@@ -58,7 +58,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public CapTableInfo GetLastUpdateInfo(int companyId)
         {
             var entity = (context.EMS_COMPANY_EXTENDED
@@ -82,7 +82,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         /// <param name="userId"></param>
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateCapAnalyticsRunDateTime(int companyId, int userId)
         {
             var result = new SaveResult();
@@ -104,7 +104,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public void ClearValidationData(int companyId)
         {
             using (var trans = context.Database.BeginTransaction())
@@ -127,7 +127,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        [Transaction]
+        [Trace]
         public List<InvestorDataObject> GetInvestorObjects(int companyId)
         {
             string inOpsCode = "equityholderlist";
@@ -163,7 +163,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public List<CommonSeriesData> GetCommonSeries(int companyId)
         {
             string inOpsCode = "commonsecuritylist";
@@ -199,7 +199,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public List<CommonOwnershipData> GetCommonOwnership(int companyId)
         {
             string inOpsCode = "securityownership";
@@ -235,7 +235,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public List<WarrantPlanSeriesData> GetWarrantSeries(int companyId)
         {
             string inOpsCode = "warrantplanseries";
@@ -271,7 +271,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public List<WarrantPlanOwnershipData> GetWarrantOwnership(int companyId)
         {
             string inOpsCode = "warrantplanownership";
@@ -307,7 +307,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public List<WarrantPlanExerciseData> GetWarrantExercise(int companyId)
         {
             string inOpsCode = "warrantplanexercise";
@@ -343,7 +343,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public List<OptionPlanSeriesData> GetOptionPlanSeries(int companyId)
         {
             string inOpsCode = "optionplanseries";
@@ -379,7 +379,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public List<OptionPlanOwnershipData> GetOptionPlanOwnership(int companyId)
         {
             string inOpsCode = "optionplanownership";
@@ -415,7 +415,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public List<OptionPlanExerciseData> GetOptionPlanExercises(int companyId)
         {
             string inOpsCode = "optionplanexercises";
@@ -451,7 +451,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public List<PreferredConvertibleSeriesData> GetPreferredConvertibleSeries(int companyId)
         {
             string inOpsCode = "preferredsecuritylist";
@@ -487,7 +487,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public List<PreferredNonConvertibleSeriesData> GetPreferredNonConvertibleSeries(int companyId)
         {
             string inOpsCode = "preferredsecuritylist";
@@ -523,7 +523,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public List<PreferredOwnershipData> GetPreferredOwnership(int companyId)
         {
             string inOpsCode = "securityownership";
@@ -559,7 +559,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public List<VestingScheduleObjectData> GetVestingScheduleObjects(int companyId)
         {
             string inOpsCode = "vestingschedules";
@@ -595,7 +595,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public List<SharesNotSent> GetSharesNotSent(int companyId)
         {
             var p1 = new OracleParameter("incompanyid", companyId);
@@ -628,7 +628,7 @@ namespace EM.Entities.Repositories
         #endregion
 
         #region "Cap Analytics Reports"
-        [Transaction]
+        [Trace]
         public List<BreakpointReport> GetBreakpointReport(int clientID, DateTime exitDate, string incProfitInterest, decimal? investorBuyInValue)
         {
             
@@ -657,7 +657,7 @@ namespace EM.Entities.Repositories
             return brList;
         }
 
-        [Transaction]
+        [Trace]
         public PersonalOutcome GetPersonalOutcomeReport(int clientID, int scenarioId, bool showAll = false, List<string> investor = null, string incProfitInterest = "A")
         {
             List<int> investorList = new List<int>();
@@ -982,7 +982,7 @@ namespace EM.Entities.Repositories
         }
 
 
-        [Transaction]
+        [Trace]
         public List<OutcomeAnalysisSelection> GetOutcomeAnalysisSelection(int clientID, Guid userID)
         {
 
@@ -1008,7 +1008,7 @@ namespace EM.Entities.Repositories
         }
 
 
-        [Transaction]
+        [Trace]
         public List<WaterfallAnalysis> GetWaterfalAnalysis()
         {
 
@@ -1051,7 +1051,7 @@ namespace EM.Entities.Repositories
             return wfAnalysis;
         }
 
-        [Transaction]
+        [Trace]
         public string GetReportJsonData(string reportCode, int companyId, List<ReportFilter> filters)
         {
             string reportJsonData = null;
@@ -1083,7 +1083,7 @@ namespace EM.Entities.Repositories
             reportExecutors["Waterfall_Analysis"] = ExecuteWaterfalAnalysisReport;
         }
 
-        [Transaction]
+        [Trace]
         public PIUExitReport GetPIUExitReport(int companyId, DateTime exitDate, string incProfitInterest = "Y", string incSeedCapital = "Y", bool summary = false)
         {
             var piuExitRaw = context.Database.SqlQuery<PIUExitRaw>(
@@ -1213,7 +1213,7 @@ namespace EM.Entities.Repositories
             return report;
         }
 
-        [Transaction]
+        [Trace]
         public OutcomeScenarioReportResult GetOutcomeScenario(int companyId, IList<ReportFilter> filters)
         {
             var outcomeScenario = filters.FirstOrDefault(item => item.FilterCode == "OutcomeScenarios");
@@ -1233,7 +1233,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        [Transaction]
+        [Trace]
         public OutcomeScenarioReportResult GetOutcomeScenarioReport_HardcodedData()
         {
             var osCalc = new OutcomeScenarioReportResult();
@@ -1485,21 +1485,21 @@ namespace EM.Entities.Repositories
             return osCalc;
         }
 
-        [Transaction]
+        [Trace]
         public OutcomeScenarioReportResult GetOutcomeScenarioReport(int companyId, int scenarioId)
         {
             var osCalc = new OutcomeScenarioReportResult(companyId, scenarioId, this);
             return osCalc;
         }
 
-        [Transaction]
+        [Trace]
         public OutcomeScenarioReportResult GetOutcomeScenarioForEVReport(int companyId, decimal enterpriseValue, DateTime exitDate)
         {
             var osCalc = new OutcomeScenarioReportResult(companyId, enterpriseValue, exitDate, this);
             return osCalc;
         }
 
-        [Transaction]
+        [Trace]
         public List<WaterfallAnalysis> GetWaterfallAnalysisReport(int companyId, decimal startEV, decimal endEV, DateTime exitDate, int scenarioId, string[] securityIds, string[] equityHolderIds, bool showProceeds, int numberOfNodes)
         {
             WFAChartData chartData = new WFAChartData();
@@ -1507,7 +1507,7 @@ namespace EM.Entities.Repositories
             return WFACalc;
         }
 
-        [Transaction]
+        [Trace]
         public DataSet ReturnCompanyData(int companyId, string tableNames, int? scenarioId, DateTime exitDateForReport)
         {
 

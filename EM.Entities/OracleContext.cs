@@ -91,7 +91,7 @@ using EM.Entities.Workflow;
 using EM.Entities.Workflow.Configurations;
 using EntityFramework.Functions;
 using Microsoft.AspNet.Identity.EntityFramework;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Oracle.ManagedDataAccess.Client;
 using System.Configuration;
 using System.Data;
@@ -200,7 +200,7 @@ namespace EM.Entities
         /// Used by OWIN as part of ASP Identity to generate a new context. Doesn't need to be used outside of OWIN generally.
         /// </summary>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static OracleContext Create()
         {
             return new OracleContext();
@@ -214,7 +214,7 @@ namespace EM.Entities
         /// <param name="userId"></param>
         /// <param name="roleId"></param>
         /// <param name="ipAddress"></param>
-        [Transaction]
+        [Trace]
         public void SetSession(int sessionId, int companyId, int userId, int roleId, string ipAddress)
         {
             _sessionId = sessionId;
@@ -955,6 +955,7 @@ namespace EM.Entities
 
 
         public DbSet<LOCKDOWN_MASTER> LOCKDOWN_MASTERS { get; set; }
+        public DbSet<PEC_MASTER> PEC_MASTERS { get; set; }
 
         /// <summary>
         /// All entity wiring happens here. Convention will be to create a separate configuration file that contains the entity
@@ -1067,6 +1068,7 @@ namespace EM.Entities
             modelBuilder.Conventions.Add(new F_WRAP_GET_MARKET_PRICE_Convention());
             modelBuilder.Conventions.Add(new F_GET_CONNECTOR_COMPANY_PROP_Convention());
             modelBuilder.Conventions.Add(new F_EMS_GET_NEXT_SCHEDULE_TIME_Convention());
+            modelBuilder.Conventions.Add(new F_EMS_GET_LAST_REFRESH_TIMESTAMP_Convention());
             modelBuilder.Conventions.Add(new F_EMS_TO_NUMBER_Convention());
             modelBuilder.Conventions.Add(new F_WRAP_PKG_EJQ_REPORTJOB_PATH_Convention());
             modelBuilder.Conventions.Add(new F_WRAP_IS_DEU_PAYMENT_PROCESSED_Convention());
@@ -1782,21 +1784,22 @@ namespace EM.Entities
             modelBuilder.Conventions.Add(new FunctionConvention(typeof(OracleFunctions)));
 
             modelBuilder.Configurations.Add(new LOCKDOWN_MASTER_Configuration());
+            modelBuilder.Configurations.Add(new PEC_MASTER_Configuration());
         }
 
-        [Transaction]
+        [Trace]
         public ISequence GetSequence(string sequenceName)
         {
             return new Sequence(this, sequenceName);
         }
 
-        [Transaction]
+        [Trace]
         public IDbTransaction BeginTransaction()
         {
             return new OracleTransaction(this, IsolationLevel.Unspecified);
         }
 
-        [Transaction]
+        [Trace]
         public IDbTransaction BeginTransaction(IsolationLevel isolationLevel)
         {
             return new OracleTransaction(this, isolationLevel);

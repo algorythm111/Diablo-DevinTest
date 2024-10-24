@@ -13,7 +13,7 @@ using EM.Entities.Users;
 using EM.Utilities.Extensions;
 using LinqKit;
 using Microsoft.Extensions.Logging;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Data.Entity;
@@ -48,7 +48,7 @@ namespace EM.Entities.Repositories
             _logger = logger;
         }
 
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> CreateCompanyContact(CompanyContact companyContact, int companyId, int userId, CancellationToken cancellationToken = default)
         {
             var contact = new COMPANY_CONTACT()
@@ -138,7 +138,7 @@ namespace EM.Entities.Repositories
             return new SaveResult(recordsChanges, (int)entity.ID);
         }
 
-        [Transaction]
+        [Trace]
         public async Task<List<EquityHolderSlice>> GetEquityHolders(int companyId, string searchTerm, int count, CancellationToken cancellationToken = default)
         {
             if (searchTerm == null) searchTerm = string.Empty;
@@ -189,7 +189,7 @@ namespace EM.Entities.Repositories
             return await query.ToListAsync(cancellationToken);
         }
 
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> DeleteContact(int companyId, int companyContactId, CancellationToken cancellationToken = default)
         {
             var result = new SaveResult();
@@ -218,7 +218,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public async Task<(int totalCount, IList<CompanyContact> pageData)> GetCompanyContacts
             (int companyId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sort, CancellationToken cancellationToken = default)
         {

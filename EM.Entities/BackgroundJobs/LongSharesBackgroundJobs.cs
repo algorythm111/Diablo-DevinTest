@@ -20,7 +20,7 @@ using EM.BusinessLogic.Interfaces;
 using EM.Entities.LongShares;
 using Hangfire;
 using Microsoft.Extensions.Logging;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.BackgroundJobs
 {
@@ -73,7 +73,7 @@ namespace EM.Entities.BackgroundJobs
         /// <summary>
         /// Cancel Pending Long Share Sale orders that fall into Long Share blackout period
         /// </summary>
-        [Transaction]
+        [Trace]
         public void CancelPendingBlackoutOrders()
         {
             this.logger.LogWarning("Triggered {MethodName} background job.", nameof(CancelPendingBlackoutOrders));
@@ -110,7 +110,7 @@ namespace EM.Entities.BackgroundJobs
         /// Cancel pending Long Share Sale orders due to the blackout for a specific company
         /// </summary>
         /// <param name="companyId"></param>
-        [Transaction]
+        [Trace]
         public void CancelPendingBlackoutOrdersForSecurity(int securityId)
         {
             this.logger.LogWarning("Triggered {MethodName} background job.", nameof(CancelPendingBlackoutOrdersForSecurity));
@@ -129,7 +129,7 @@ namespace EM.Entities.BackgroundJobs
         }
 
 
-        [Transaction]
+        [Trace]
         public void QueueBatchedLotsForProcessing()
         {
             const string exchangeId = "NYSE";
@@ -173,7 +173,7 @@ namespace EM.Entities.BackgroundJobs
             }
         }
 
-        [Transaction]
+        [Trace]
         public void ProcessQueuedLotTransactions()
         {
             string featureCode = featureCodeEnumTranslator.TranslateFeatureCode(FeatureCode.LongShares).ToUpper();
@@ -297,7 +297,7 @@ namespace EM.Entities.BackgroundJobs
             }
         }
 
-        [Transaction]
+        [Trace]
         public virtual IDictionary<decimal, EMS_LONG_SHARES_EVENT_LOG[]> GetCompanyPendingProcessingLotsLkp()
         {
             string lotBeginProcEveryType = longSharesEnumTranslator.TranslateLotEventType(LotEventType.BeginProcessing);
@@ -309,7 +309,7 @@ namespace EM.Entities.BackgroundJobs
                 .ToDictionary(grp => grp.Key, grp => grp.ToArray());
         }
 
-        [Transaction]
+        [Trace]
         public virtual IList<PartnerCompanies> GetPartnerCompanies(decimal[] companyIds)
         {
             var partIssuerQry = this.dbContext.PARTINT_ISSUERS
@@ -350,7 +350,7 @@ namespace EM.Entities.BackgroundJobs
                 .ToList();
         }
 
-        [Transaction]
+        [Trace]
         public void CompleteUnprocessedSoldLsTransactions()
         {
             var saleType = longSharesEnumTranslator.TranslateLSTransactionType(LSTransactionType.Sale);
@@ -378,7 +378,7 @@ namespace EM.Entities.BackgroundJobs
             longSharesRepository.HandleCompletedAndSoldLsTransactions(unprocessedHistoricSales);
         }
 
-        [Transaction]
+        [Trace]
         public void SendBeginProcessingNotification()
         {
             string errorEventStatus = longSharesEnumTranslator.TranslateLotEventStatus(LotEventStatus.Error);
@@ -477,7 +477,7 @@ namespace EM.Entities.BackgroundJobs
         /// <param name="esppLotSource"></param>
         /// <param name="requestedLotEventStatus"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public virtual decimal[] GetLotsPendingProcessingNotification(decimal[] batchLotIds)
         {
             string lotDepositEventType = longSharesEnumTranslator.TranslateLotEventType(LotEventType.Deposit);
@@ -503,7 +503,7 @@ namespace EM.Entities.BackgroundJobs
                 .ToArray();
         }
 
-        [Transaction]
+        [Trace]
         public virtual bool CancelLotSaleOrders(PendingLongShareSaleOrder[] pendingLsOrdersInBlackout)
         {
             if (pendingLsOrdersInBlackout == null || !pendingLsOrdersInBlackout.Any())
@@ -563,7 +563,7 @@ namespace EM.Entities.BackgroundJobs
             return !hasErrors;
         }
 
-        [Transaction]
+        [Trace]
         public virtual void CancelCreatedTransactions(params decimal[] transactionIds)
         {
             if (transactionIds == null || !transactionIds.Any())
@@ -652,7 +652,7 @@ namespace EM.Entities.BackgroundJobs
             return SendSharesDepositRequestsAndUpdateStatus(partnerApiClient, depositRequests, depositEventLogLkp);
         }
 
-        [Transaction]
+        [Trace]
         public IEnumerable<List<T>> SplitRequestsIntoBatches<T>(IEnumerable<T> requests, int? batchSize)
         {
             if (requests == null || !requests.Any())

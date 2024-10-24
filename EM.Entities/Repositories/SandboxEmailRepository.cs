@@ -6,7 +6,7 @@ using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Notifications;
 using EM.Entities.Notifications;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Repositories
 {
@@ -19,7 +19,7 @@ namespace EM.Entities.Repositories
             _context = context;
         }
 
-        [Transaction]
+        [Trace]
         public async Task LogSandboxEmailAsync(RenderedEmail email, CancellationToken ct = default)
         {
             if (email == null) throw new ArgumentNullException(nameof(email));

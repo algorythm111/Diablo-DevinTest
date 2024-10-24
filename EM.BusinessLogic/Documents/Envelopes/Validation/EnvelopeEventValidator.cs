@@ -2,7 +2,7 @@
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.DTO.Documents.Enums;
 using FluentValidation;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Documents.Envelopes.Validation
 {

@@ -1,4 +1,4 @@
-﻿using NewRelic.Api.Agent;
+﻿using Datadog.Trace.Annotations;
 
 namespace EM.Utilities.Extensions
 {
@@ -12,7 +12,7 @@ namespace EM.Utilities.Extensions
         /// </summary>
         /// <param name="value">A <see cref="bool"/> value to convert.</param>
         /// <returns><c>y</c> if <c>true</c>; otherwise <c>n</c>.</returns>
-        [Transaction]
+        [Trace]
         public static string ToDbString(this bool value)
         {
             return value ? "y" : "n";
@@ -23,7 +23,7 @@ namespace EM.Utilities.Extensions
         /// </summary>
         /// <param name="value">A <see cref="bool?"/> value to convert.</param>
         /// <returns><c>Y</c> if <c>true</c>; <c>N</c> if <c>false</c>; otherwise <c>null</c>.</returns>
-        [Transaction]
+        [Trace]
         public static string ToDbString(this bool? value)
         {
             return value.HasValue ? (value.Value ? "Y" : "N") : null;

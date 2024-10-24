@@ -1,12 +1,12 @@
 ﻿using System;
 using EM.BusinessLogic.Awards.Enums;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Awards
 {
     public class StockOptionFactory 
     {
-        [Transaction]
+        [Trace]
         public IStockOption ConstructOption(AwardType awardType)
         {
             if (awardType == AwardType.ISO) return new ISO();

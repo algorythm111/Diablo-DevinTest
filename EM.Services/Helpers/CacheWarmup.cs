@@ -1,7 +1,7 @@
 ﻿using System.Reflection;
 using System.Web.Hosting;
 using EM.Entities;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Helpers
 {
@@ -18,7 +18,7 @@ namespace EM.Services.Helpers
         /// Overriden entry point that IIS should talk to
         /// </summary>
         /// <param name="parameters"></param>
-        [Transaction]
+        [Trace]
         public void Preload(string[] parameters)
         {
             log.Debug("Warm up initializer firing");

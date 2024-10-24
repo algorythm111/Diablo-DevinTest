@@ -3,7 +3,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.ReportRestriction.Validation;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.EnterpriseServices.Internal;
@@ -18,7 +18,7 @@ namespace EM.BusinessLogic.ReportRestriction
         public string RestrictionName { get; set; }
         public decimal RestrictionId { get; set; }
 
-        [Transaction]
+        [Trace]
         public virtual async Task<ISaveResult> UpdateNameAsync(IReportRestrictionService service, int userId, int companyId)
         {
             var validationResult = Validate();

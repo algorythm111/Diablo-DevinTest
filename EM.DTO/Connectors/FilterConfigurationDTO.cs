@@ -15,6 +15,7 @@ namespace EM.DTO.Connectors
         public int? ConnectorCompanyFileId { get; set; }
         public string FileName { get; set; }
         public string FileTypeName { get; set; }
+        public string FileTypeDiplayName { get; set; }
         public string ScheduleType { get; set; }
         public string ScheduleDay { get; set; }
         public string UseDateRangeLookback { get; set; }

@@ -3,7 +3,7 @@ using System.Net.Http;
 using System.Text.RegularExpressions;
 using System.Web;
 using Microsoft.Owin;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Utilities.Extensions
 {
@@ -19,7 +19,7 @@ namespace EM.Utilities.Extensions
         /// <summary>
         /// Get the client IP address from the request (if an X-Forwarded-For header is present, it will be used)
         /// </summary>
-        [Transaction]
+        [Trace]
         public static string GetClientIpAddress(this HttpRequestMessage request)
         {
             return request.GetHttpContextBase()?.Request.GetClientIpAddress();
@@ -28,7 +28,7 @@ namespace EM.Utilities.Extensions
         /// <summary>
         /// Get the client IP address from the request (if an X-Forwarded-For header is present, it will be used)
         /// </summary>
-        [Transaction]
+        [Trace]
         public static string GetClientIpAddress(this IOwinRequest request)
         {
             return request.GetHttpContextBase()?.Request.GetClientIpAddress();
@@ -37,7 +37,7 @@ namespace EM.Utilities.Extensions
         /// <summary>
         /// Get the client IP address from the request (if an X-Forwarded-For header is present, it will be used)
         /// </summary>
-        [Transaction]
+        [Trace]
         public static string GetClientIpAddress(this HttpRequestBase request)
         {
             var forwardedForHeader = request.Headers.Get("X-Forwarded-For");

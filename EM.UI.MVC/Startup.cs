@@ -2,7 +2,7 @@
 using EM.UI.MVC.Helpers;
 using EM.Utilities.Middleware;
 using Microsoft.Owin;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Owin;
 using Serilog;
 using System;
@@ -18,7 +18,7 @@ namespace EM.UI.MVC
         /// OWIN configuration
         /// </summary>
         /// <param name="app">Piped in from OWIN</param>
-        [Transaction]
+        [Trace]
         public void Configuration(IAppBuilder app)
         {
             _logger.Information("MVC OWIN is starting...");

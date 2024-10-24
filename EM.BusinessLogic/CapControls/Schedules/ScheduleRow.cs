@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.CapControls.Schedules
 {
@@ -206,7 +206,7 @@ namespace EM.BusinessLogic.CapControls.Schedules
             return freqID;
         }
 
-        [Transaction]
+        [Trace]
         public static DataTable GetBulkCopyTable(List<ScheduleDefinition> definitions)
         {
             DataTable table = new DataTable();
@@ -260,7 +260,7 @@ namespace EM.BusinessLogic.CapControls.Schedules
             return table;
         }
 
-        [Transaction]
+        [Trace]
         public void Save(int curScheduleID, int curDefID, int curClientID, int capTableVersionId)
         {
             DataAccess da = new DataAccess();

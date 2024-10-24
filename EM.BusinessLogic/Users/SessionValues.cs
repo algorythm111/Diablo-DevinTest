@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Text;
 using EM.BusinessLogic.Enums;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Users
 {
@@ -105,7 +105,7 @@ namespace EM.BusinessLogic.Users
 
         public string LogiSessionId { get; set; } = null;
 
-        [Transaction]
+        [Trace]
         public override string ToString()
         {
             StringBuilder sb = new StringBuilder();

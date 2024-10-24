@@ -2,7 +2,7 @@
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.Utilities.Extensions;
 using FluentValidation;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.ESPP.Validation
 {
@@ -17,7 +17,7 @@ namespace EM.BusinessLogic.ESPP.Validation
             RuleFor(x => x.VolatilityRate != null);
         }
 
-        [Transaction]
+        [Trace]
         public bool IsVolatilityRateUnique(int securityId, DateTime volatilityDate, int planId, int opId, int ppId,IESPPValidationRepository repo)
         {
             return repo.IsVolatilityRateUnique( securityId,  volatilityDate,  planId,  opId,  ppId);
