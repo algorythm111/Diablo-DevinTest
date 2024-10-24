@@ -4934,7 +4934,7 @@ namespace EM.Entities.Repositories
 
             // create batch report ln 1148 ems_reports_launch_page
             var reportFolder = System.Configuration.ConfigurationManager.AppSettings["Int_Report_Folder"];
-            var reportTypeFolder = ConfigurationManager.AppSettings["Batch_Report_SubFolder"].Trim();
+            var reportTypeFolder = ConfigurationManager.AppSettings["Standard_Report_SubFolder"].Trim();
             var clientCompanyId =
                 context.BS__EMS_COMPANIES.FirstOrDefault(x => x.COMPANYID == companyId)?.CLIENTCOMPANYID;
 
