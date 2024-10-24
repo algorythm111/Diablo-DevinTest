@@ -17,12 +17,15 @@ using EM.BusinessLogic.Securities.Enums.Extensions;
 using EM.BusinessLogic.Transactions;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.BusinessLogic.Transactions.SeedCapital;
+using EM.Entities.Awards;
 using EM.Entities.Enums;
 using EM.Entities.Equityholders;
+using EM.Entities.Exercises;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Entities.Securities;
+using EM.Entities.Taxes;
 using EM.Utilities.Extensions;
 using LinqKit;
 using Datadog.Trace.Annotations;
@@ -36,7 +39,7 @@ namespace EM.Entities.Repositories
     /// <inheritdoc cref="SeedCapitalRepositoryBase"/>
     /// <seealso cref="ISeedCapitalTransactionRepository"/>
     /// <seealso cref="SeedCapitalRepositoryBase"/>
-    public class SeedCapitalTransactionRepository : SeedCapitalRepositoryBase, ISeedCapitalTransactionRepository
+    public class SeedCapitalTransactionRepository : SeedCapitalRepositoryBase, ISeedCapitalTransactionRepository, IFieldLevelRestrictionFilter
     {
         private readonly ISeedCapitalCalculatorService _calculatorService;
         private static readonly EquityHolderEnumTranslator _equityHolderTranslator;
@@ -257,6 +260,27 @@ namespace EM.Entities.Repositories
             {
                 restrictionPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
             }
+        }
+
+        [Trace]
+        public async Task<bool> ValidateFilter(int id, int userId, int companyId, EquityHolderFilterLevel level)
+        {
+            restrictionPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
+
+            switch (level)
+            {
+                case EquityHolderFilterLevel.Seedcapital:
+                    var predicate = PredicateBuilder.True<EMS_SEEDCAPITAL_SECURITY_ISSUE>();
+                    predicate = predicate.And(x => x.ID == id);
+                    if (restrictionPredicate != null)
+                    {
+                        predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_EQUITYHOLDER));
+                    }
+                    
+                    return await Context.EMS_SEEDCAPITAL_SEC_ISSUE.AsExpandable().AnyAsync(predicate);
+            }
+
+            return true;
         }
 
         #region private methods

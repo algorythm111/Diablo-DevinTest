@@ -69,7 +69,7 @@ namespace EM.UI.MVC
                 .Include(
                     /* ui-grid - Loose modules by feature */
                     "~/Content/node_modules/angular-ui-grid/ui-grid.cellnav.js",
-                    "~/Scripts/Angular/modules/uicomponents/ui-grid-customizations/ui-grid.core.custom.js",
+                    "~/Content/node_modules/angular-ui-grid/ui-grid.core.js",
                     "~/Content/node_modules/angular-ui-grid/ui-grid.edit.js",
                     "~/Content/node_modules/angular-ui-grid/ui-grid.expandable.js",
                     "~/Content/node_modules/angular-ui-grid/ui-grid.exporter.js",
@@ -130,7 +130,6 @@ namespace EM.UI.MVC
                 .Include("~/Scripts/Angular/modules/tour/tour.module.js")
                 .IncludeDirectory("~/Scripts/Angular/modules/tour", "*.js")
                 .Include("~/Scripts/Angular/modules/uicomponents/uic.module.js")
-                .Include("~/Scripts/Angular/modules/uicomponents/ui-grid-customizations/ui-grid.exporter.custom.js")
                 .IncludeDirectory("~/Scripts/Angular/modules/uicomponents", "*.js")
                 .IncludeDirectory("~/Scripts/Angular/modules/uicomponents/formatted-numbers", "*.js")
                 .IncludeDirectory("~/Scripts/Angular/modules/multiselect", "*.js")

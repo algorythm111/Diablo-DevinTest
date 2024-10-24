@@ -252,7 +252,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public async Task<bool> ValidateFilter(int id, int userId, int companyId)
+        public async Task<bool> ValidateFilter(int id, int userId, int companyId, EquityHolderFilterLevel level)
         {
             var filterPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
 

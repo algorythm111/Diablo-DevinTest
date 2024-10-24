@@ -6,6 +6,7 @@
   "main": "",
   "dependencies": {
     "@babel/polyfill": "^7.7.0",
+    "@e965/xlsx": "^0.20.3",
     "@syncfusion/ej2-documenteditor": "^25.1.40",
     "@syncfusion/ej2-filemanager": "^25.1.40",
     "@uirouter/angularjs": "0.2.18",
@@ -46,8 +47,7 @@
     "remixicon": "^4.3.0",
     "tinymce": "^7.2.0",
     "ui-grid-draggable-rows": "^0.3.3",
-    "underscore": "1.13.6",
-	"@e965/xlsx": "^0.20.3"
+    "underscore": "1.13.6"
   },
   "overrides": {
     "d3-color": "3.1.0"
@@ -75,10 +75,14 @@
     "jasmine-core": "2.4.1",
     "karma": "^4.4.1",
     "karma-jasmine": "^3.1.1",
+    "patch-package": "^8.0.0",
+    "replace": "^1.2.2",
     "tslint": "^6.1.3",
     "typescript": "^5.4.5"
   },
   "scripts": {
+    "activate-syncfusion": "replace \"./node_modules/@syncfusion/ej2-base/dist/ej2-base.umd.min.js\" \"./node_modules/@syncfusion/ej2-base/dist/global/ej2-base.min.js\" node_modules/@syncfusion/ej2-base/bin/syncfusion-license.js && npx syncfusion-license activate",
+    "postinstall": "patch-package && npm run activate-syncfusion",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "ignore": [

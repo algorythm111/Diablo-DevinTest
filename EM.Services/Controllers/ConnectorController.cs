@@ -90,12 +90,7 @@ namespace EM.Services.Controllers
         {
             var bo = Mapper.Map<ConnectorCompanyProfile>(profile);
             var result = bo.Save(_connectorRepository, _connectorValidationRepository, SessionVars.CompanyID, SessionVars.UserID, ConnectorType.Broker);
-            if (!result.Successful)
-            {
-                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
-            }
-            var response = Request.CreateResponse(result);
-            return response;
+            return CreateResponseFromResult(result);
         }
 
         /// <summary>
@@ -133,12 +128,7 @@ namespace EM.Services.Controllers
         public HttpResponseMessage CancelPendingTransfers(int connectorCompanyId)
         {
             var result = _connectorRepository.CancelPendingTransfers(SessionVars.CompanyID);
-            if (!result.Successful)
-            {
-                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
-            }
-            var response = Request.CreateResponse(result);
-            return response;
+            return CreateResponseFromResult(result);
         }
 
         /// <summary>
@@ -182,12 +172,7 @@ namespace EM.Services.Controllers
             var exportCode = trans.TranslateExportType(exportType);
             var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Broker);
             var result = _connectorRepository.ExportData(SessionVars.CompanyID, exportCode, connector.ConnectorId, brokerId, SessionVars.UserID, asOfDate, includePrevious, startDate, endDate, isDelta, includeFilters);
-            if (!result.Successful)
-            {
-                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
-            }
-            var response = Request.CreateResponse(result);
-            return response;
+            return CreateResponseFromResult(result);
         }
 
         /// <summary>
@@ -205,12 +190,7 @@ namespace EM.Services.Controllers
             var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Broker);
             var result = _connectorRepository.SetTransferApproval(SessionVars.CompanyID, SessionVars.UserID,
                 connector.ConnectorId, isApproved);
-            if (!result.Successful)
-            {
-                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
-            }
-            var response = Request.CreateResponse(result);
-            return response;
+            return CreateResponseFromResult(result);
 
         }
 
@@ -246,12 +226,7 @@ namespace EM.Services.Controllers
             var file = await Request.Content.ReadAsByteArrayAsync();
             var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Broker);
             var result = _connectorRepository.ImportFile(SessionVars.CompanyID, SessionVars.UserID, connector, fileTypeId, file);
-            if (!result.Successful)
-            {
-                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
-            }
-            var response = Request.CreateResponse(result);
-            return response;
+            return CreateResponseFromResult(result);
         }
 
         /// <summary>
@@ -301,28 +276,12 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage EnableDisableFiles(int connectorId, [FromBody] ConnectorCompanyEnabledFilesDTO enabledFiles)
         {
-
             if (enabledFiles.TransferTypeCode == null || !(new[] { "G", "P", "X", "ALL" }).Contains(enabledFiles.TransferTypeCode))
                 return Request.CreateErrorResponse(HttpStatusCode.BadRequest, "Incorrect transfer type code");
 
-            try
-            {
-                ISaveResult result = _connectorRepository.EnableDisableCompanyFiles(connectorId, SessionVars.CompanyID, enabledFiles.TransferTypeCode, SessionVars.UserID, enabledFiles.FileIds);
-                if (!result.Successful)
-                {
-                    return Request.CreateResponse(HttpStatusCode.BadRequest, result);
-                }
-            }
-            catch (Exception ex)
-            {
-                log.Error(ex, "There was an error while enabling/disabling connector company files.");
-                var errResult = new SaveResult();
-                errResult.Errors.Add("There was an error enabling/disabling connector company files.");
-                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
-            }
-            return Request.CreateResponse();
+            ISaveResult result = _connectorRepository.EnableDisableCompanyFiles(connectorId, SessionVars.CompanyID, enabledFiles.TransferTypeCode, SessionVars.UserID, enabledFiles.FileIds);
+            return CreateResponseFromResult(result);
         }
-
 
         /// <summary>
         /// Enables or disables transfer modes of connector company files
@@ -338,23 +297,8 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage UpdateFilesTransferMode(int connectorId, [FromBody] CompanyFileTransferModeDTO fileIds)
         {
-            try
-            {
-                var result = _connectorRepository.UpdateConnectorFilesTransferMode(connectorId, SessionVars.CompanyID, SessionVars.UserID, fileIds);
-                if (!result.Successful)
-                {
-                    return Request.CreateResponse(HttpStatusCode.BadRequest, result);
-                }
-            }
-
-            catch (Exception ex)
-            {
-                log.Error(ex, "There was an error while enabling/disabling connector company files.");
-                var errResult = new SaveResult();
-                errResult.Errors.Add("There was an error enabling/disabling connector company files.");
-                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
-            }
-            return Request.CreateResponse();
+            var result = _connectorRepository.UpdateConnectorFilesTransferMode(connectorId, SessionVars.CompanyID, SessionVars.UserID, fileIds);
+            return CreateResponseFromResult(result);
         }
 
         /// <summary>
@@ -451,12 +395,7 @@ namespace EM.Services.Controllers
             var exportCode = trans.TranslateExportType(exportType);
             var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Broker, ConnectorInterfaceType.Boomi);
             var result = _connectorRepository.ExportData(SessionVars.CompanyID, exportCode, connector.ConnectorId, brokerId, SessionVars.UserID, asOfDate, includePrevious, startDate, endDate);
-            if (!result.Successful)
-            {
-                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
-            }
-            var response = Request.CreateResponse(result);
-            return response;
+            return CreateResponseFromResult(result);
         }
 
         /// <summary>
@@ -483,12 +422,7 @@ namespace EM.Services.Controllers
             var exportCode = trans.TranslateExportType(exportType);
             var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Broker);
             var result = _connectorRepository.ExportDataByFileIds(fileIds, SessionVars.CompanyID, exportCode, connector.ConnectorId, brokerId, SessionVars.UserID, asOfDate, includePrevious, startDate, endDate);
-            if (!result.Successful)
-            {
-                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
-            }
-            var response = Request.CreateResponse(result);
-            return response;
+            return CreateResponseFromResult(result);
         }
 
         /// <summary>
@@ -523,12 +457,7 @@ namespace EM.Services.Controllers
             var file = await Request.Content.ReadAsByteArrayAsync();
             var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Broker, ConnectorInterfaceType.Boomi);
             var result = _connectorRepository.ImportFile(SessionVars.CompanyID, SessionVars.UserID, connector, fileTypeId, file);
-            if (!result.Successful)
-            {
-                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
-            }
-            var response = Request.CreateResponse(result);
-            return response;
+            return CreateResponseFromResult(result);
         }
 
         /// <summary>
@@ -620,25 +549,19 @@ namespace EM.Services.Controllers
         [Trace]
         public async Task<HttpResponseMessage> EsppUpdateExportFilter(int connectorId, FilterConfigurationDTO body)
         {
-            ISaveResult result;
+            ISaveResult result = new SaveResult();
             try
             {
                 var bo = Mapper.Map<FilterConfigurationDefinition>(body);
                 var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Broker, ConnectorInterfaceType.Boomi);
                 result = bo.Save(SessionVars.CompanyID, SessionVars.UserID, connector, _connectorRepository, bo);
-                if (!result.Successful)
-                {
-                    return Request.CreateResponse(HttpStatusCode.BadRequest, result);
-                }
             }
             catch (Exception ex)
             {
                 log.Error(ex, "There was an error while mapping to FilterConfiguration");
-                var errResult = new SaveResult();
-                errResult.Errors.Add("There was an error saving the ESPP File Filter");
-                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+                result.Errors.Add("There was an error saving the ESPP File Filter");
             }
-            return Request.CreateResponse();
+            return CreateResponseFromResult(result);
         }
 
         /// <summary>
@@ -656,12 +579,7 @@ namespace EM.Services.Controllers
             var filterRemovalCollection = Request.RequestUri.ParseQueryString();
             var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Broker, ConnectorInterfaceType.Boomi);
             var result = _connectorRepository.DeleteFilterConfiguration(SessionVars.CompanyID, connector.ConnectorId, filterRemovalCollection);
-            if (!result.Successful)
-            {
-                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
-            }
-            var response = Request.CreateResponse();
-            return response;
+            return CreateResponseFromResult(result);
         }
 
         /// <summary>
@@ -729,12 +647,7 @@ namespace EM.Services.Controllers
         {
             var bo = Mapper.Map<ConnectorCompanyProfile>(profile);
             var result = bo.Save(_connectorRepository, _connectorValidationRepository, SessionVars.CompanyID, SessionVars.UserID, ConnectorType.Issuer);
-            if (!result.Successful)
-            {
-                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
-            }
-            var response = Request.CreateResponse(result);
-            return response;
+            return CreateResponseFromResult(result);
         }
 
         /// <summary>
@@ -759,12 +672,7 @@ namespace EM.Services.Controllers
             var exportCode = trans.TranslateExportType(exportType);
             var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Issuer);
             var result = _connectorRepository.ExportData(SessionVars.CompanyID, exportCode, connector.ConnectorId, 0, SessionVars.UserID, asOfDate, false, startDate, endDate);
-            if (!result.Successful)
-            {
-                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
-            }
-            var response = Request.CreateResponse(result);
-            return response;
+            return CreateResponseFromResult(result);
         }
 
         /// <summary>
@@ -799,12 +707,7 @@ namespace EM.Services.Controllers
             var file = await Request.Content.ReadAsByteArrayAsync();
             var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Issuer);
             var result = _connectorRepository.ImportFile(SessionVars.CompanyID, SessionVars.UserID, connector, fileTypeId, file);
-            if (!result.Successful)
-            {
-                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
-            }
-            var response = Request.CreateResponse(result);
-            return response;
+            return CreateResponseFromResult(result);
         }
 
         /// <summary>

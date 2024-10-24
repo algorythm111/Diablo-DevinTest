@@ -30,6 +30,7 @@ using EM.Services.Security;
 using EM.BusinessLogic.FieldLevelRestriction.Processors;
 using EM.DTO.Equityholders;
 using EM.Utilities.Extensions;
+using EM.BusinessLogic.Enums;
 
 namespace EM.Services.Controllers
 {
@@ -964,8 +965,8 @@ namespace EM.Services.Controllers
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]
-        [Route("perfoptions/{id}")]
-        [FieldLevelRestrictionFilter(typeof(IAwardRepository))]
+        [Route("perfoptions/{id}")]        
+        [FieldLevelRestrictionFilter(typeof(IAwardRepository), EquityHolderFilterLevel.OptionGrant)]
         [ResponseType(typeof(PerformanceStockOptionDTO))]
         [Trace]
         public HttpResponseMessage GetPerformanceOption(int id)
