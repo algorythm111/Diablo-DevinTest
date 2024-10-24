@@ -16,6 +16,7 @@ namespace EM.DTO.Equityholders
         public string MiddleName { get; set; }
         [MaskAttribute(PropertyName = MaskableProperty.LastName)]
         public string LastName { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.DisplayName)]
         public string DisplayName { get; set; }
         [MaskAttribute(PropertyName = MaskableProperty.ParticipantId)]
         public string EquityHolderCode { get; set; }

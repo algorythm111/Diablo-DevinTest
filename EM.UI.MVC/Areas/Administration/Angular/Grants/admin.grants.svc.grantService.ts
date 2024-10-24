@@ -115,6 +115,8 @@
 
     public enableRetirementEligibilityRule = this.$localStorage.userProfileLocal.enableRetirementEligibilityRule;
 
+    public maskingRestrictions = this.$localStorage.userProfileLocal.maskingRestrictions;
+
     static readonly $inject = [
         "grantGateway",
         "gatewaySvc",
@@ -152,6 +154,10 @@
         return this.$localStorage.userProfileLocal.foreignExchangeRateEnabled
             && this.$localStorage.userProfileLocal.companyCurrencySettings?.allowMultiCurrency
             && this.$localStorage.userProfileLocal.companyCurrencySettings.currencies?.length > 0;
+    }
+
+    public isComponentMasked(componentName) {
+        return this.maskingRestrictions.includes(componentName);
     }
 
     public initOptionsFn(isNew) {

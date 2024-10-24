@@ -63,7 +63,7 @@
 
             // validation
             this.$scope.$watchGroup([
-                () => this.$scope.profileForm.$valid,
+                () => this.$scope.profileForm?.$valid,
                 () => this.planService.isInitialized.initialized
             ], (values: boolean[]) => {
                 if (angular.isDefined(values[0]) && values[1]) {
