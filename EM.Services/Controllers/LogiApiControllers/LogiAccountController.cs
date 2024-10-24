@@ -20,11 +20,14 @@ namespace EM.Services.Controllers.LogiApiControllers
     {
         private readonly ILogiAccountService _logiAccountService;
         private readonly ISessionProvider sessionProvider;
+        private readonly ILogiAPIUserSessionManagement _logiAPIUserSessionManagement;
 
-        public LogiAccountController(ILogiAccountService logiAccountService, ISessionProvider sessionProvider)
+        public LogiAccountController(ILogiAccountService logiAccountService, ISessionProvider sessionProvider,
+            ILogiAPIUserSessionManagement logiAPIUserSessionManagement)
         {
             _logiAccountService = logiAccountService;
             this.sessionProvider = sessionProvider;
+            _logiAPIUserSessionManagement = logiAPIUserSessionManagement;
         }
 
         /// <summary>
@@ -120,6 +123,24 @@ namespace EM.Services.Controllers.LogiApiControllers
             var result = await _logiAccountService.DataDiscoveryToken(account);
             return !result.IsSuccess ? Request.CreateErrorResponse(System.Net.HttpStatusCode.BadRequest, result.Result) :
                  Request.CreateResponseMessage(result.Result);
+        }
+
+        /// <summary>
+        /// Keeps the Logi Session Alive by calling Logi's Managed Dashboard Keep session alive api.
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="400">Errors encountered</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("KeepAliveLogiSession")]
+        [ResponseType(typeof(string))]
+        [Trace]
+        public async Task<HttpResponseMessage> KeepAliveLogiSession()
+        {
+            var result = await _logiAPIUserSessionManagement.KeepAlive(SessionVars.LogiSessionId);
+            return !result.IsSuccess ? Request.CreateErrorResponse(System.Net.HttpStatusCode.BadRequest, result.Errors[0].ExceptionMessage) :
+                 Request.CreateResponseMessage(result);
         }
     }
 }

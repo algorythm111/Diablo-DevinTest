@@ -1,6 +1,7 @@
 ﻿using EM.BusinessLogic.Interfaces.Logi;
 using EM.BusinessLogic.Users;
 using EM.DTO.Logi;
+using EM.LogiServices.Common;
 using EM.Services.Controllers.LogiApiControllers;
 using EM.Services.Providers;
 using EM.Tests.APIControllerTests;
@@ -22,6 +23,7 @@ namespace EM.Tests.LogiAPIControllerTests
     {
         private readonly ILogiAccountService _logiAccountService;
         private readonly ISessionProvider _sessionProvider;
+        private readonly ILogiAPIUserSessionManagement _logiAPIUserSessionManagement;
 
         public LogiAccountControllerTest()
         {
@@ -34,7 +36,7 @@ namespace EM.Tests.LogiAPIControllerTests
         public async Task AccountGetAccountSessionSuccessTest()
         {
             //Arrange
-            var ctrl = CreateCtrlInstance(_logiAccountService, _sessionProvider, "Session1234");
+            var ctrl = CreateCtrlInstance(_logiAccountService, _sessionProvider, _logiAPIUserSessionManagement, "Session1234");
             _logiAccountService.AccountSession(Arg.Any<LogiAccountDto>()).Returns(new LogiAPIResponseDTO<string>()
             {
                 IsSuccess = true,
@@ -58,7 +60,7 @@ namespace EM.Tests.LogiAPIControllerTests
         {
             //Arrange
 
-            var ctrl = CreateCtrlInstance(_logiAccountService, _sessionProvider);
+            var ctrl = CreateCtrlInstance(_logiAccountService, _sessionProvider, _logiAPIUserSessionManagement);
             _logiAccountService.AccountSession(Arg.Any<LogiAccountDto>()).Returns(new LogiAPIResponseDTO<string>()
             {
                 IsSuccess = false,
@@ -77,7 +79,7 @@ namespace EM.Tests.LogiAPIControllerTests
         public async Task LogiAccountSessionTokenSuccess()
         {
             //Arrange
-            var ctrl = CreateCtrlInstance(_logiAccountService, _sessionProvider);
+            var ctrl = CreateCtrlInstance(_logiAccountService, _sessionProvider, _logiAPIUserSessionManagement);
 
 
             var returnValues = new Dictionary<string, string>();
@@ -103,7 +105,7 @@ namespace EM.Tests.LogiAPIControllerTests
         {
             //Arrange
 
-            var ctrl = CreateCtrlInstance(_logiAccountService, _sessionProvider);
+            var ctrl = CreateCtrlInstance(_logiAccountService, _sessionProvider, _logiAPIUserSessionManagement);
             var returnValues = new Dictionary<string, string>();
             returnValues.Add("LogiSessionId", "SessionId-1234");
             returnValues.Add("LogiSessionToken", "SessionToken123");
@@ -128,7 +130,7 @@ namespace EM.Tests.LogiAPIControllerTests
         public async Task LogiDataDiscoveryTokenSuccess()
         {
             //Arrange
-            var ctrl = CreateCtrlInstance(_logiAccountService, _sessionProvider);
+            var ctrl = CreateCtrlInstance(_logiAccountService, _sessionProvider, _logiAPIUserSessionManagement);
             _logiAccountService.DataDiscoveryToken(Arg.Any<LogiAccountDto>()).Returns(new LogiAPIResponseDTO<string>()
             {
                 IsSuccess = true,
@@ -149,7 +151,7 @@ namespace EM.Tests.LogiAPIControllerTests
         {
             //Arrange
 
-            var ctrl = CreateCtrlInstance(_logiAccountService, _sessionProvider);
+            var ctrl = CreateCtrlInstance(_logiAccountService, _sessionProvider, _logiAPIUserSessionManagement);
             _logiAccountService.DataDiscoveryToken(Arg.Any<LogiAccountDto>()).Returns(new LogiAPIResponseDTO<string>()
             {
                 IsSuccess = false,
@@ -165,10 +167,10 @@ namespace EM.Tests.LogiAPIControllerTests
         }
 
 
-        private static LogiAccountController CreateCtrlInstance(ILogiAccountService logiAccountService, ISessionProvider sessionProvider, string logiSessionId = "")
+        private static LogiAccountController CreateCtrlInstance(ILogiAccountService logiAccountService, ISessionProvider sessionProvider, ILogiAPIUserSessionManagement logiAPIUserSessionManagement, string logiSessionId = "")
         {
             var req = new System.Net.Http.HttpRequestMessage();
-            var ctrl = new LogiAccountController(logiAccountService, sessionProvider)
+            var ctrl = new LogiAccountController(logiAccountService, sessionProvider, logiAPIUserSessionManagement)
             {
                 Request = req,
                 Configuration = new HttpConfiguration(),

@@ -183,5 +183,10 @@
             const createOrUpdateLogiReportResource = gatewaySvc.createResource(logiReportApiUrl + "/updateCustomReportCatSubcat");
             return createOrUpdateLogiReportResource.set(logiReport).$promise;
         };
+
+        me.keepAliveLogiSession = function () {
+            var getRecentReportsResource = gatewaySvc.createResource(logiAccountApiUrl + "/KeepAliveLogiSession");
+            return getRecentReportsResource.set().$promise;
+        };
     }
 })();
