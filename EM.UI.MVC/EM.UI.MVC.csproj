@@ -987,7 +987,6 @@
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\listpage.types.d.ts" />
     <Content Include="Scripts\Angular\modules\uicomponents\datePickerInlineEdit.tmpl.html" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\treeView.ts" />
-    <Content Include="Scripts\jquery-csp-fix.js" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\participantAttributeData.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\participantAttributePopup.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\subgrid.dir.list.ts" />
@@ -2642,6 +2641,7 @@
   <ItemGroup>
     <Compile Include="App_Start\BundleConfig.cs" />
     <Compile Include="App_Start\FilterConfig.cs" />
+    <Compile Include="App_Start\ContentSecurityPolicyConfig.cs" />
     <Compile Include="App_Start\RouteConfig.cs" />
     <Compile Include="App_Start\Startup.Auth.cs" />
     <Compile Include="Areas\AdminHeader\AdminHeaderAreaRegistration.cs" />

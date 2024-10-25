@@ -10,29 +10,13 @@ namespace EM.UI.MVC.CustomHtmlHelper
 {
     public static class CustomHtmlHelper
     {
-
-        public static IHtmlString CSPNonce(this HtmlHelper helper)
+        public static IHtmlString CSPNonce(this HtmlHelper htmlHelper)
         {
-            var owinContext = helper.ViewContext.HttpContext.GetOwinContext();
+            if (htmlHelper == null) throw new ArgumentNullException(nameof(htmlHelper));
+
+            var owinContext = htmlHelper.ViewContext.HttpContext.GetOwinContext();
             return new HtmlString(owinContext.Get<string>("CSPNonce"));
         }
-
-        public static string GetCSPWithNonce(this HtmlHelper helper)
-        {
-            var owinContext = helper.ViewContext.HttpContext.GetOwinContext();
-            string path = owinContext.Request.Uri.AbsolutePath;
-
-            bool allowUnsafeAttributesInCsp = path.StartsWith("/em/help", StringComparison.OrdinalIgnoreCase)
-                                              || path.Equals("/em/Reports/Loader", StringComparison.OrdinalIgnoreCase)
-                                              || path.Equals("/em/Edit/Document", StringComparison.OrdinalIgnoreCase)
-                                              || path.Equals("/em/Administration/FileManager/Index", StringComparison.OrdinalIgnoreCase);
-
-            CSPHelper cspHelper = new CSPHelper();
-
-            return cspHelper.GetCSP(allowUnsafeAttributesInCsp); ;
-
-        }
-
 
         /// <summary>
         /// Generates an HTML link tag referencing the favicon icon for the current brand.
