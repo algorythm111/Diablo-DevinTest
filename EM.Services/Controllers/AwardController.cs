@@ -145,6 +145,10 @@ namespace EM.Services.Controllers
                     awardDtos.Add(award);
                 }
 
+                // Performing Masking
+                _maskingHelper.Mask<EquityHolderDTO>(awardDtos.Last().EquityHolder, SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+                _maskingHelper.Mask<EquityHolderInfoDTO>(awardDtos.Last().EquityHolder.EquityHolderInfo, SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+                _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(awardDtos.Last().EquityHolder.EquityHolderCompanyInfo, SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
             }
 
             var response = Request.CreateResponseMessage(awardDtos, totalCount);
