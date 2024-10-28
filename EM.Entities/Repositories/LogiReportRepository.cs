@@ -119,8 +119,7 @@ namespace EM.Entities.Repositories
         [Trace]
         public List<ReportCategory> GetLogiReportCatSubCat(int? categoryId)
         {
-            var categories = new List<ReportCategory>();
-            categories = context.LOGI_EMS_REPORT_CATEGORY
+            var categories = context.LOGI_EMS_REPORT_CATEGORY
                 .Include(cat => cat.LOGI_EMS_REPORT_SUBCATEGORY)
                 .Select(cat => new ReportCategory
                 {
@@ -691,7 +690,6 @@ namespace EM.Entities.Repositories
             // Apply Predicate for Allowed Report Codes
             if (allowedReportCodesQuery.Any())
             {
-                //TODO: For now, display all the reports created by the user under the "My Reports" category (Category ID 13).
                 var userCreatedReports = context.LOGI_EMS_REPORT_COMPANY
                     .Where(x => x.ROLEID == roleId
                                 && (x.COMPANYID == 0 || x.COMPANYID == companyId)

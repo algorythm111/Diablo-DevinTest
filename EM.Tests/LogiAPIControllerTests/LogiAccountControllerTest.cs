@@ -1,6 +1,9 @@
 ﻿using EM.BusinessLogic.Interfaces.Logi;
+using EM.BusinessLogic.Reports;
+using EM.BusinessLogic.Services.Logi;
 using EM.BusinessLogic.Users;
 using EM.DTO.Logi;
+using EM.LogiServices.Common;
 using EM.Services.Controllers.LogiApiControllers;
 using EM.Services.Providers;
 using EM.Tests.APIControllerTests;
@@ -14,6 +17,7 @@ using System.Threading.Tasks;
 using System.Web;
 using System.Web.Http;
 using System.Web.Script.Serialization;
+using System.Web.Security;
 using Xunit;
 
 namespace EM.Tests.LogiAPIControllerTests
@@ -22,19 +26,21 @@ namespace EM.Tests.LogiAPIControllerTests
     {
         private readonly ILogiAccountService _logiAccountService;
         private readonly ISessionProvider _sessionProvider;
+        private readonly ILogiAPIUserSessionManagement _logiAPIUserSessionManagement;
 
         public LogiAccountControllerTest()
         {
             AutomapperFixture.Initialize();
             _logiAccountService = Substitute.For<ILogiAccountService>();
             _sessionProvider = Substitute.For<ISessionProvider>();
+            _logiAPIUserSessionManagement = Substitute.For<ILogiAPIUserSessionManagement>();
         }
         [Trait("TestCategory", "IntegrationTest")]
         [Fact]
         public async Task AccountGetAccountSessionSuccessTest()
         {
             //Arrange
-            var ctrl = CreateCtrlInstance(_logiAccountService, _sessionProvider, "Session1234");
+            var ctrl = CreateCtrlInstance(_logiAccountService, _sessionProvider, _logiAPIUserSessionManagement, "Session1234");
             _logiAccountService.AccountSession(Arg.Any<LogiAccountDto>()).Returns(new LogiAPIResponseDTO<string>()
             {
                 IsSuccess = true,
@@ -58,7 +64,7 @@ namespace EM.Tests.LogiAPIControllerTests
         {
             //Arrange
 
-            var ctrl = CreateCtrlInstance(_logiAccountService, _sessionProvider);
+            var ctrl = CreateCtrlInstance(_logiAccountService, _sessionProvider, _logiAPIUserSessionManagement);
             _logiAccountService.AccountSession(Arg.Any<LogiAccountDto>()).Returns(new LogiAPIResponseDTO<string>()
             {
                 IsSuccess = false,
@@ -77,7 +83,7 @@ namespace EM.Tests.LogiAPIControllerTests
         public async Task LogiAccountSessionTokenSuccess()
         {
             //Arrange
-            var ctrl = CreateCtrlInstance(_logiAccountService, _sessionProvider);
+            var ctrl = CreateCtrlInstance(_logiAccountService, _sessionProvider, _logiAPIUserSessionManagement);
 
 
             var returnValues = new Dictionary<string, string>();
@@ -103,7 +109,7 @@ namespace EM.Tests.LogiAPIControllerTests
         {
             //Arrange
 
-            var ctrl = CreateCtrlInstance(_logiAccountService, _sessionProvider);
+            var ctrl = CreateCtrlInstance(_logiAccountService, _sessionProvider, _logiAPIUserSessionManagement);
             var returnValues = new Dictionary<string, string>();
             returnValues.Add("LogiSessionId", "SessionId-1234");
             returnValues.Add("LogiSessionToken", "SessionToken123");
@@ -128,7 +134,7 @@ namespace EM.Tests.LogiAPIControllerTests
         public async Task LogiDataDiscoveryTokenSuccess()
         {
             //Arrange
-            var ctrl = CreateCtrlInstance(_logiAccountService, _sessionProvider);
+            var ctrl = CreateCtrlInstance(_logiAccountService, _sessionProvider, _logiAPIUserSessionManagement);
             _logiAccountService.DataDiscoveryToken(Arg.Any<LogiAccountDto>()).Returns(new LogiAPIResponseDTO<string>()
             {
                 IsSuccess = true,
@@ -149,7 +155,7 @@ namespace EM.Tests.LogiAPIControllerTests
         {
             //Arrange
 
-            var ctrl = CreateCtrlInstance(_logiAccountService, _sessionProvider);
+            var ctrl = CreateCtrlInstance(_logiAccountService, _sessionProvider, _logiAPIUserSessionManagement);
             _logiAccountService.DataDiscoveryToken(Arg.Any<LogiAccountDto>()).Returns(new LogiAPIResponseDTO<string>()
             {
                 IsSuccess = false,
@@ -165,10 +171,29 @@ namespace EM.Tests.LogiAPIControllerTests
         }
 
 
-        private static LogiAccountController CreateCtrlInstance(ILogiAccountService logiAccountService, ISessionProvider sessionProvider, string logiSessionId = "")
+        [Trait("TestCategory", "UnitTest")]
+        [Fact]
+        public async Task Test_KeepAliveLogiSession()
+        {
+            //Arrange
+            var ctrl = CreateCtrlInstance(_logiAccountService, _sessionProvider, _logiAPIUserSessionManagement);
+            _logiAPIUserSessionManagement.KeepAlive(Arg.Any<string>())
+                .Returns(new LogiAPIResponseDTO<bool> { IsSuccess = true, Result = true, StatusCode = System.Net.HttpStatusCode.OK });
+            //Act
+            var response = await ctrl.KeepAliveLogiSession();
+            var Jconverter = new JavaScriptSerializer();
+            var responseData = (dynamic)Jconverter.DeserializeObject(await ParseResponseData(response));
+
+            //Assert
+            Assert.NotNull(response);
+            Assert.NotNull(responseData);
+            Assert.Equal("OK", response.ReasonPhrase);
+        }
+
+        private static LogiAccountController CreateCtrlInstance(ILogiAccountService logiAccountService, ISessionProvider sessionProvider, ILogiAPIUserSessionManagement logiAPIUserSessionManagement, string logiSessionId = "")
         {
             var req = new System.Net.Http.HttpRequestMessage();
-            var ctrl = new LogiAccountController(logiAccountService, sessionProvider)
+            var ctrl = new LogiAccountController(logiAccountService, sessionProvider, logiAPIUserSessionManagement)
             {
                 Request = req,
                 Configuration = new HttpConfiguration(),
