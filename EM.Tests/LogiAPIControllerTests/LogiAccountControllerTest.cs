@@ -1,4 +1,6 @@
 ﻿using EM.BusinessLogic.Interfaces.Logi;
+using EM.BusinessLogic.Reports;
+using EM.BusinessLogic.Services.Logi;
 using EM.BusinessLogic.Users;
 using EM.DTO.Logi;
 using EM.LogiServices.Common;
@@ -15,6 +17,7 @@ using System.Threading.Tasks;
 using System.Web;
 using System.Web.Http;
 using System.Web.Script.Serialization;
+using System.Web.Security;
 using Xunit;
 
 namespace EM.Tests.LogiAPIControllerTests
@@ -30,6 +33,7 @@ namespace EM.Tests.LogiAPIControllerTests
             AutomapperFixture.Initialize();
             _logiAccountService = Substitute.For<ILogiAccountService>();
             _sessionProvider = Substitute.For<ISessionProvider>();
+            _logiAPIUserSessionManagement = Substitute.For<ILogiAPIUserSessionManagement>();
         }
         [Trait("TestCategory", "IntegrationTest")]
         [Fact]
@@ -166,6 +170,25 @@ namespace EM.Tests.LogiAPIControllerTests
             Assert.Equal("Bad Request", result.ReasonPhrase);
         }
 
+
+        [Trait("TestCategory", "UnitTest")]
+        [Fact]
+        public async Task Test_KeepAliveLogiSession()
+        {
+            //Arrange
+            var ctrl = CreateCtrlInstance(_logiAccountService, _sessionProvider, _logiAPIUserSessionManagement);
+            _logiAPIUserSessionManagement.KeepAlive(Arg.Any<string>())
+                .Returns(new LogiAPIResponseDTO<bool> { IsSuccess = true, Result = true, StatusCode = System.Net.HttpStatusCode.OK });
+            //Act
+            var response = await ctrl.KeepAliveLogiSession();
+            var Jconverter = new JavaScriptSerializer();
+            var responseData = (dynamic)Jconverter.DeserializeObject(await ParseResponseData(response));
+
+            //Assert
+            Assert.NotNull(response);
+            Assert.NotNull(responseData);
+            Assert.Equal("OK", response.ReasonPhrase);
+        }
 
         private static LogiAccountController CreateCtrlInstance(ILogiAccountService logiAccountService, ISessionProvider sessionProvider, ILogiAPIUserSessionManagement logiAPIUserSessionManagement, string logiSessionId = "")
         {
