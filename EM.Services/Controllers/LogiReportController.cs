@@ -87,15 +87,14 @@ namespace EM.Services.Controllers
         {
             if (!string.IsNullOrEmpty(logiReportId))
             {
-                LogiReport response = new LogiReport();
+                LogiReport response = _logiReportRepository.GetLogiReportDetails(logiReportId, SessionVars.CompanyID, SessionVars.RoleID, SessionVars.UserID);
+                //Assigning basic things like session id and url etc. which is not coming from DB.
                 response.SessionId = SessionVars.SUID;
                 response.CompanyId = SessionVars.CompanyID;
                 response.LogiBaseUrl = ConfigurationManager.AppSettings.Get(LOGI_BASE_URL);
                 response.LogiTokenTimeout = (!string.IsNullOrEmpty(ConfigurationManager.AppSettings.Get(LOGI_TOKEN_TIMEOUT)) ?
                           ConfigurationManager.AppSettings.Get(LOGI_TOKEN_TIMEOUT).ToInt() :
                           300) * 1000;
-
-                response = _logiReportRepository.GetLogiReportDetails(logiReportId, SessionVars.CompanyID, SessionVars.RoleID, SessionVars.UserID);
 
                 return Request.CreateResponse(response);
             }
