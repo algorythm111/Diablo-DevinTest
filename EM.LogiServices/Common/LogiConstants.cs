@@ -13,6 +13,8 @@ namespace EM.LogiServices.Common
         public const string SESSIONID = "sessionId";
         public const string LOGISESSIONID = "LogiSessionId";
         public const string LOGISESSIONTOKEN = "LogiSessionToken";
+        public const string DATADISCOVERYSESSIONID = "DataDiscoverySessionId";
+        public const string DATADISCOVERYSESSIONTOKEN = "DataDiscoverySessionToken";
         public const string APPLICATION_TYPE_JSON = "application/json";
         public const string LOGIADMINUSERNAME = "LogiAdmnUserName";
         public const string LOGIADMINPWD = "LogiAdmnPwd";

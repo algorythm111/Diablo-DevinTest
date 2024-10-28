@@ -11,8 +11,11 @@ namespace EM.Entities.Users.Configurations
                 .HasPrecision(38, 0);
 
                 Property(e => e.LOGISESSIONID);
-            
-                Property(e => e.SUID)
+
+                Property(e => e.DATADISCOVERYSESSIONID);
+
+
+            Property(e => e.SUID)
                 .IsUnicode(false);
 
             
