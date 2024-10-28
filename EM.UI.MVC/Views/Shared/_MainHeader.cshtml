@@ -13,7 +13,7 @@
     bool.TryParse(ConfigurationManager.AppSettings["LastRefreshTimestampEnabled"], out displayLatestRefreshTimestamp);
 }
 
-<nav class="navbar navbar-default @colorScheme" role="navigation" ng-app="nav" ngCspNonce="@Html.CSPNonce()">
+<nav class="navbar navbar-default @colorScheme" role="navigation" ng-app="nav">
     <div class="container-fluid" ng-controller="navController as ctrl">
         @* header *@
         <div class="navbar-header">

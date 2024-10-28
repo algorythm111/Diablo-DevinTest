@@ -237,25 +237,26 @@
             return createPromise;
         }
         convertProposedPlan(plan: IStockIncentivePlan): ng.IPromise<ISaveResult> {
-            this.loadDefaults();
-            this.planRoundingRules.forEach((planRoundingRule) => {
-                const roundingParams = planRoundingRule.displayName.split(' ');
-                let roundingTreatment = roundingParams[3];
-                if (planRoundingRule.displayName.indexOf('Pay Out') > -1) roundingTreatment = 'Pay Out';
-                else if (planRoundingRule.displayName.indexOf('Place in Taxes') > -1) roundingTreatment = 'Place in Taxes';
+            return this.loadDefaults().then(() => {
+                this.planRoundingRules.forEach((planRoundingRule) => {
+                    const roundingParams = planRoundingRule.displayName.split(' ');
+                    let roundingTreatment = roundingParams[3];
+                    if (planRoundingRule.displayName.indexOf('Pay Out') > -1) roundingTreatment = 'Pay Out';
+                    else if (planRoundingRule.displayName.indexOf('Place in Taxes') > -1) roundingTreatment = 'Place in Taxes';
 
-                if (planRoundingRule.roundingPurpose === 'Restricted Awards Tax Payment: Withhold to Cover' ||
-                    planRoundingRule.roundingPurpose === 'Handling of DOWN Exercise Residual Amounts' ||
-                    planRoundingRule.roundingPurpose === 'Handling of UP Exercise Residual Amounts') {
+                    if (planRoundingRule.roundingPurpose === 'Restricted Awards Tax Payment: Withhold to Cover' ||
+                        planRoundingRule.roundingPurpose === 'Handling of DOWN Exercise Residual Amounts' ||
+                        planRoundingRule.roundingPurpose === 'Handling of UP Exercise Residual Amounts') {
 
-                    planRoundingRule.roundingRule = roundingParams[1] as RoundingRule;
-                    planRoundingRule.roundingResidualTreatment = roundingTreatment as RoundingResidualTreatment;
-                }
+                        planRoundingRule.roundingRule = roundingParams[1] as RoundingRule;
+                        planRoundingRule.roundingResidualTreatment = roundingTreatment as RoundingResidualTreatment;
+                    }
+                });
+                plan.roundingRuleDefinitions = this.planRoundingRules;
+                plan.fairMarketValueDefinitions = this.planFMVDefinitions;
+                const createPromise = this.planGatewaySvc.convertProposedPlan(plan);
+                return createPromise;
             });
-            plan.roundingRuleDefinitions = this.planRoundingRules;
-            plan.fairMarketValueDefinitions = this.planFMVDefinitions;
-            const createPromise = this.planGatewaySvc.convertProposedPlan(plan);
-            return createPromise;
         }
 
         deletePlan(planId, isProposed?: boolean) {
