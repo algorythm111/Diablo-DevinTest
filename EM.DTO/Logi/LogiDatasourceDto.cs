@@ -1,16 +1,14 @@
-﻿using System.Collections.Generic;
+﻿using Newtonsoft.Json;
+using System.Collections.Generic;
+using System.Runtime.Serialization;
 
 namespace EM.DTO.Logi
 {
     public class LogiDatasourceDto
     {
-        public SecurityIdentity sid { get; set; }
-        public List<string> permissions { get; set; }
+        [JsonProperty("sid")]
+        public LogiSecurityIdentity Sid { get; set; }
+        [JsonProperty("permissions")]
+        public List<string> Permissions { get; set; }
     }
-    public class SecurityIdentity
-    {
-        public string id { get; set; }
-        public string type { get; set; }
-    }
-
 }

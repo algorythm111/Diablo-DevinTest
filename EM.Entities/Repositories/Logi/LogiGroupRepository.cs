@@ -101,6 +101,11 @@ namespace EM.Entities.Repositories.Logi
             return roleGroups;
         }
 
+        /// <summary>
+        /// Add/Update Logi Datasource mapping
+        /// </summary>
+        /// <param name="datasourceToCreate"></param>
+        /// <returns></returns>
         public async Task<ISaveResult> AddUpdateDatasourceMapping(IEnumerable<LogiDatasourceMappingModel> datasourceToCreate)
         {
             foreach (var data in datasourceToCreate)

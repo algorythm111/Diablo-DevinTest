@@ -184,12 +184,12 @@ namespace EM.Tests.LogiAPIControllerTests
             {
                 new LogiDatasourceDto
                 {
-                    sid = new SecurityIdentity
+                    Sid = new LogiSecurityIdentity
                     {
-                        id = groupId,
-                        type = "GROUP"
+                        Id = groupId,
+                        Type = "GROUP"
                     },
-                    permissions = permission
+                    Permissions = permission
                 }
             };
             

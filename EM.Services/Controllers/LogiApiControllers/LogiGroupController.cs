@@ -130,6 +130,18 @@ namespace EM.Services.Controllers.LogiApiControllers
             var result = await _logiGroupService.AssignReportRolePrivileges(SessionVars.UserID);
             return Request.CreateResponse(result.StatusCode, result);
         }
+
+
+        /// <summary>
+        /// Add/Update Logi Datasource mapping
+        /// </summary>
+        /// <param name="sourceId"></param>
+        /// <param name="datasourceDto"></param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="400">Request is invalid.</response>
+        /// <response code="403">The user doesn't have privilege to do the operation.</response>
+        /// <response code="500">Unhandled exception occurred.</response>
         [HttpPut]
         [Route("UpdateGroupDatasourcePermission")]
         [Trace]

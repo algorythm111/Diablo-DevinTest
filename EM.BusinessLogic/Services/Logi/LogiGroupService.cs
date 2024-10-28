@@ -1,11 +1,12 @@
-﻿using EM.BusinessLogic.Interfaces.Logi;
+﻿using Datadog.Trace.Annotations;
+using EM.BusinessLogic.Interfaces.Logi;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Logi;
 using EM.BusinessLogic.Users.Enums;
 using EM.DTO.Logi;
 using EM.DTO.Logi.Enums;
+using EM.LogiServices.Common;
 using EM.LogiServices.Group.Interfaces;
-using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -17,6 +18,7 @@ namespace EM.BusinessLogic.Services.Logi
 {
     public class LogiGroupService : ILogiGroupService
     {
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<LogiAccountService>();
         const string READ_ONLY_GROUP_NAME = "Role_{0}_Readonly";
         const string READ_WRITE_GROUP_NAME = "Role_{0}";
         const string READ_ONLY_GROUP_NAME_DESCRIPTION = "{0} Readonly Role Group";
@@ -128,6 +130,7 @@ namespace EM.BusinessLogic.Services.Logi
         public async Task<LogiAPIResponseDTO<HttpResponseMessage>> SetGroupDatasourcePermissionAsync(string sourceId, List<LogiDatasourceDto> datasourceDto, decimal userId, int roleId)
         {
             var response = await _logiGroupService.SetGroupDatasourcePermissionAsync(sourceId, datasourceDto);
+            var errorMessage = LogiConstants.EXPECTED_GROUP_DATASOURCE_PERMISSION_ERROR;
             // Save Data in EM DB
             if (response.IsSuccess)
             {
@@ -138,13 +141,17 @@ namespace EM.BusinessLogic.Services.Logi
                     {
                         DatasourceId = sourceId,
                         RoleId = roleId,
-                        SecurityLevel = GetSecurityLevel(item.permissions),
+                        SecurityLevel = GetSecurityLevel(item.Permissions),
                         LastModDateTime = DateTime.UtcNow,
                         LastModUserId = userId
                     };
                     listDataSource.Add(datasource);
                 }
                 var resultSet = _logiGroupRepo.AddUpdateDatasourceMapping(listDataSource);
+            }
+            else
+            {
+                return GetError<HttpResponseMessage>(log, new List<string>() {  errorMessage });
             }
             return response;
         }
@@ -290,6 +297,12 @@ namespace EM.BusinessLogic.Services.Logi
                 DisplayName = groupName,
                 Description = groupDescription,
             };
+        }
+
+        private LogiAPIResponseDTO<Type> GetError<Type>(Serilog.ILogger log, IList<string> validationMessages)
+        {
+            log.Error("Validation Error: {ValidationMessages}", validationMessages);
+            return new LogiAPIResponseDTO<Type>() { ValidationMessages = validationMessages, IsSuccess = false };
         }
     }
 }
