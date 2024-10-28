@@ -2,7 +2,7 @@
 using EM.BusinessLogic.Notifications.Enums;
 using EM.BusinessLogic.Notifications.Validation;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Notifications
 {
@@ -13,7 +13,7 @@ namespace EM.BusinessLogic.Notifications
         public NotificationTypeCode NotificationTypeCode { get; set; }
         public string TokenValue { get; set; }
 
-        [Transaction]
+        [Trace]
         public ValidationResult Validate()
         {
             var validator = new NotificationTokenValidator();

@@ -1,0 +1,14 @@
+﻿.custom-import {
+    min-width: 375px;
+
+    .selected-file-type {
+        width: 100%;
+        font-size: 12px;
+    }
+
+    .comms-file-upload {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+}

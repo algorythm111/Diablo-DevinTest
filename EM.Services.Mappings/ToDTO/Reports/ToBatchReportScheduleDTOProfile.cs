@@ -1,7 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Reports;
 using EM.DTO.Reports;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Mappings.ToDTO.Reports
 {

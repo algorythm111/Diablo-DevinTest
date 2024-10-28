@@ -8,7 +8,7 @@ using System.Net.Http;
 using System.Web;
 using System.Web.Http.Description;
 using System.Web.Http;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.Services.Helpers;
@@ -47,7 +47,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("getfieldlevelfilterattrlist")]
         [ResponseType(typeof(ParentAttributeCategoryDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetFilterAttributesList()
         {
             var attributes = _filterService.GetAttributeCategory(SessionVars.CompanyID);
@@ -63,7 +63,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("fieldlevelfilterattrlist")]
         [ResponseType(typeof(List<ParticipantAttributeValuesDTO>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetFilterAttributeValuesById([FromUri] int attributeId, [FromUri]  decimal filterId)
         {
             var attributeValues = _filterService.GetParticipantAttributeValues(SessionVars.CompanyID, attributeId, filterId);
@@ -81,7 +81,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("fieldlevelfilterstaticattrlist")]
         [ResponseType(typeof(List<StaticAttributeValuesDTO>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetFilterStaticCategoryValuesById([FromUri]  int staticCategoryId, [FromUri]  decimal filterId)
         {
             var statciCategoryValues = _filterService.GeStaticAttributeValues(SessionVars.CompanyID, staticCategoryId, filterId);
@@ -99,7 +99,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("savefieldLevelfilter")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage SaveFilter(FieldLevelRestrictionFilterDTO filterDTO)
         {
             var filterEntity = Mapper.Map<FieldLevelRestrictionFilter>(filterDTO);
@@ -119,7 +119,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("getfilter/{filterId:int}")]
         [ResponseType(typeof(FieldLevelRestrictionFilterDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetFilter(int FilterId)
         {           
             var filterValues = _filterService.GetFilter(FilterId);
@@ -154,7 +154,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("SaveFilter")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage SaveFieldLevelFilter(FieldLevelFiltersDTO filterDto)
         {
             ISaveResult result;

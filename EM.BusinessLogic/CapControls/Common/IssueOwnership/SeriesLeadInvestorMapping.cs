@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using EM.BusinessLogic.CapControls.Enum;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.CapControls.Common
 {
@@ -23,7 +23,7 @@ namespace EM.BusinessLogic.CapControls.Common
             BuildMappings(results);
         }
 
-        //[Transaction]
+        //[Trace]
         //public string GetLeadInvestorString(int? securitySeriesId, SecurityMacTypes? macType)
         //{
         //    if (securitySeriesId.HasValue && _securitySeriesMapping.ContainsKey(securitySeriesId.Value))
@@ -34,7 +34,7 @@ namespace EM.BusinessLogic.CapControls.Common
         //        return " ";
         //} //GetLeadInvestorString
 
-        //[Transaction]
+        //[Trace]
         //public List<LeadInvestor> GetLeadInvestors(int? securitySeriesId, SecurityMacTypes? macType)
         //{
         //    if (securitySeriesId.HasValue && _securitySeriesMapping.ContainsKey(securitySeriesId.Value))

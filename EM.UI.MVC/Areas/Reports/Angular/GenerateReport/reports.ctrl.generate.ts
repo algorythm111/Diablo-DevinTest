@@ -2,8 +2,8 @@
 
     angular.module('reports').controller('reportGenerateController', ctrlFn);
 
-    ctrlFn.$inject = ["reportSvc", "reportGatewaySvc", "$window", "profileState", "uiGridConstants", "$localStorage"];
-    function ctrlFn(reportSvc, reportGatewaySvc, $window, profileState, uiGridConstants, $localStorage) {
+    ctrlFn.$inject = ["reportSvc", "reportGatewaySvc", "$window", "profileState", "uiGridConstants", "uiAlertsService", "$q"];
+    function ctrlFn(reportSvc, reportGatewaySvc, $window, profileState, uiGridConstants, uiAlertsService, $q) {
         let vm = this;
 
         currentContext.set("REPORTS");
@@ -14,6 +14,7 @@
         vm.actionList = [];
         vm.detailRelativeUrl = '';
         vm.roleId = profileState.storage.roleId;
+        vm.spinnerStatus = { active: false };
 
         vm.generateReportColumnDefs = [
             {
@@ -93,7 +94,12 @@
         vm.columnDefs = vm.generateReportColumnDefs;
 
         vm.onclickfunc = function (rowEntity) {
-            $window.location = "/em/Reports/LaunchLogiReport/" + rowEntity.logiReportId;
+            if (!rowEntity.isAdhocReport) {
+                $window.location = "/em/Reports/LaunchLogiReport/" + rowEntity.logiReportId;
+            }
+            else {
+                $window.location = "/em/Reports/LaunchCustomReport/" + rowEntity.logiReportId;
+            }
         };
 
         // things to pass into the directive local scope
@@ -103,18 +109,39 @@
             },
             favoriteClick: function (item) {
                 item.isFavorite = !item.isFavorite;
-                let promise = vm.gateway.updateFavorite(item);
+                vm.gateway.updateLogiFavorite(item);
             },
             showQuickLook: function (item) {
                 //This code needs to be updated once NextGen documentation is ready for Quick Look.
             }
         }
 
-        //Getting Logi Symphony Session Info
-        vm.reportService.getLogiLogonSession();
-        // Data load
-        let dataPromise = vm.reportService.getAllLogiReports();
-        vm.datasourcePromise = dataPromise;
+        vm.getAllLogiReportsFromDB = function (): ng.IPromise<any> {
+            const defer = $q.defer();
+            vm.spinnerStatus.active = true;
+            vm.reportService.getLogiLogonSession()
+                .then(() => {
+                    return vm.reportService.getAllReportsFromManaged();
+                })
+                .then(() => {
+                    return vm.reportService.getAllLogiReports();
+                })
+                .then((response) => {
+                    defer.resolve(response.data);
+                })
+                .catch((error) => {
+                    defer.reject(error);
+                })
+                .finally(() => {
+                    vm.spinnerStatus.active = false;
+                });
+            return defer.promise;
+        }
+
+        vm.datasourcePromise = vm.getAllLogiReportsFromDB()
+            .catch((error: any) =>
+                uiAlertsService.danger(error)
+            );
     }
 
 })();

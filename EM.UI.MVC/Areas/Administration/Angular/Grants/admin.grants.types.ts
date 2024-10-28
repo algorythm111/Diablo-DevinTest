@@ -272,11 +272,30 @@
         vestingSchedules: Array<any>;
         vestingStartDate: string | Date,
         vestingTemplateId: number | "",
+        isHybridModel: boolean;
+        
         taxationRetirementEligible: boolean;
         ruleUid: number;
         taxationRuleUid: number;
         retirementEligibilityRuleName: string;
         taxationRetirementEligibilityRuleName: string;
+        HasRules: boolean;
+    }
+
+    export interface GrantAttribute {
+        attributeId: number;
+        name: string;
+        description: string;
+        value: string;
+        dataTypeId: settings.utilities.GrantAttributeDataTypeEnum;
+        listValue: boolean;
+        listOfValues?: Array<GrantAttributeListValue>;
+        isDirty: boolean;
+    }
+
+    export interface GrantAttributeListValue {
+        id: number;
+        value: string;
     }
 
     export interface CurrencyInput {

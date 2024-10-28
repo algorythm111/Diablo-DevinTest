@@ -9,7 +9,7 @@ using EM.Entities.TransferAgent;
 using EM.Utilities.Helpers;
 using Hangfire;
 using Microsoft.Extensions.Logging;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.BackgroundJobs
 {
@@ -40,7 +40,7 @@ namespace EM.Entities.BackgroundJobs
 
         // TODO Upgrade Hangfire to version 1.6+ and make methods async.
 
-        [Transaction]
+        [Trace]
         public void EnqueueTaLetters(TimeZoneInfo timeZoneInfo)
         {
             if (timeZoneInfo == null) throw new ArgumentNullException(nameof(timeZoneInfo));
@@ -58,7 +58,7 @@ namespace EM.Entities.BackgroundJobs
             EnqueueTaLetters(now.Date, entitiesToProcess);
         }
 
-        [Transaction]
+        [Trace]
         public void EnqueueTaLetters(int companyId)
         {
             if (companyId <= 0) throw new ArgumentException("CompanyId must be greater than 0.", nameof(companyId));
@@ -76,7 +76,7 @@ namespace EM.Entities.BackgroundJobs
             EnqueueTaLetters(date, entitiesToProcess);
         }
 
-        [Transaction]
+        [Trace]
         private void EnqueueTaLetters(DateTime date, IEnumerable<TA_LETTER> entitiesToProcess)
         {
             if (entitiesToProcess == null) throw new ArgumentNullException(nameof(entitiesToProcess));
@@ -95,7 +95,7 @@ namespace EM.Entities.BackgroundJobs
             }
         }
 
-        [Transaction]
+        [Trace]
         public void RunTaLetter(decimal companyId, long letterId, DateTime date)
         {
             if (companyId <= 0) throw new ArgumentException("CompanyId must be greater than 0.", nameof(companyId));
@@ -118,7 +118,7 @@ namespace EM.Entities.BackgroundJobs
             }
         }
 
-        [Transaction]
+        [Trace]
         public void UploadTaLetter(long logId)
         {
             if (logId <= 0) throw new ArgumentException("LogId must be greater than 0.", nameof(logId));

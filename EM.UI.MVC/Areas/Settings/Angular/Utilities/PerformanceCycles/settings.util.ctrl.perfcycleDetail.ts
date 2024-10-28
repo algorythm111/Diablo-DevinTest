@@ -4,8 +4,8 @@
 
     angular.module("settings.util").controller("settingsPerfcycleDetailController", ctrlFn);
 
-    ctrlFn.$inject = ["$scope", "perfcyclesSvc", "$state", "$stateParams", "utilitiesMainSvc", "gatewaySvc", "uiAlertsService", "$confirm", "validationService"];
-    function ctrlFn($scope, perfcyclesSvc, $state, $stateParams, utilitiesMainSvc, gatewaySvc, uiAlertsService, $confirm, validationService) {
+    ctrlFn.$inject = ["$scope", "perfcyclesSvc", "$state", "$stateParams", "utilitiesMainSvc", "gatewaySvc", "uiAlertsService", "$confirm", "validationService", "$localStorage"];
+    function ctrlFn($scope, perfcyclesSvc, $state, $stateParams, utilitiesMainSvc, gatewaySvc, uiAlertsService, $confirm, validationService, $localStorage) {
 
         uiAlertsService.clearAlerts();
 
@@ -21,6 +21,7 @@
         vm.cycleDetailSection = { open: true };
         vm.cycleSegmentDetailSection = { open: true };
         vm.toggleAllText = "Collapse All";
+        vm.performanceTreatmentTypes = ["Market", "Performance"];
         vm.toggleAll = function() {
             if (vm.toggleAllText === "Collapse All") {
                 vm.cycleDetailSection.open = vm.cycleSegmentDetailSection.open = false;
@@ -51,6 +52,7 @@
                         perfcycleSegmentObj.metricNumber = metric.metricNumber;
                         perfcycleSegmentObj.metricName = metric.metricName;
                         perfcycleSegmentObj.percentOfCycleSegmentShares = metric.percentOfCycleSegmentShares;
+                        perfcycleSegmentObj.performanceTreatmentType = metric.performanceTreatmentType;
                         perfcycleSegmentObj.minimumPerformanceFactor = metric.minimumPerformanceFactor;
                         perfcycleSegmentObj.maximumPerformanceFactor = metric.maximumPerformanceFactor;
                         vm.convertedCycleSegments.push(angular.copy(perfcycleSegmentObj));
@@ -59,6 +61,9 @@
                 vm.perfcycle.cycleStartDate = new Date(vm.perfcycle.cycleStartDate);
                 vm.perfcycle.model = "Banking without Carry-Forward";
                 vm.perfcycle.cycleScheduleName = result.cycleScheduleName;
+                vm.perfcycle.applyToHybridModel = result.applyToHybridModel;
+                vm.perfcycle.isAssignedToGrant = result.isAssignedToGrant;
+                
                 vm.perfcycle.appliesToPlans = [];
                 for (var prop in result.stockOptionPlans) {
                     if (result.stockOptionPlans.hasOwnProperty(prop)) {
@@ -133,6 +138,7 @@
                         var performanceMetricSegment = cycleSegment.performanceMetricSegments[i];
                         performanceMetricSegment.minimumPerformanceFactor = vm.convertedCycleSegments[curIndex].minimumPerformanceFactor;
                         performanceMetricSegment.maximumPerformanceFactor = vm.convertedCycleSegments[curIndex].maximumPerformanceFactor;
+                        performanceMetricSegment.performanceTreatmentType = vm.convertedCycleSegments[curIndex].performanceTreatmentType;
                         curIndex++;
                     }
 
@@ -159,6 +165,16 @@
 
         }
 
+        vm.performanceTreatmentTypeChange = function (cycleNumber) {
+            var cycles = vm.convertedCycleSegments.filter(x => x.cycleNumber === cycleNumber);
+            for (var i = 1; i < cycles.length; i++) {
+                cycles[i].performanceTreatmentType = cycles[0].performanceTreatmentType;
+            }
+
+        }
+        vm.enabledHybridModelFeature = function () {
+            return $localStorage.userProfileLocal.enabledHybridModel;
+        }
         function checkForMinAndMaxFactors(segments) {
 
             return segments.some(function (segment) {
@@ -179,7 +195,7 @@
                 return segment.maximumPerformanceFactor > 9999;
             });
         }
-
+        
         // delete schedules TODO: currently remove delete function, wait for Brad direction
         //vm.deleteSchedule = function () {
         //    $confirm({ text: 'Are you sure you want to delete this schedule? This cannot be reversed.' },

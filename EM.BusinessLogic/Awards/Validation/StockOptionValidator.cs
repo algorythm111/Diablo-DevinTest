@@ -2,7 +2,7 @@
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 
 namespace EM.BusinessLogic.Awards.Validation

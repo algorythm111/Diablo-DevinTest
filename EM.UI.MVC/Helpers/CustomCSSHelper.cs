@@ -5,7 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using EM.DTO;
 using EM.DTO.Users;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.UI.MVC.Helpers
 {
@@ -18,7 +18,7 @@ namespace EM.UI.MVC.Helpers
             _api = api;
         }
 
-        [Transaction]
+        [Trace]
         public List<string> GetCustomCSS()
         {
             HttpStatusCode code;
@@ -28,7 +28,7 @@ namespace EM.UI.MVC.Helpers
             return css;
         }
 
-        [Transaction]
+        [Trace]
         public async Task<List<string>> GetCustomCSSAsync(CancellationToken cancelToken = new CancellationToken())
         {
             var result = await _api.GetDataAsync<SiteSessionConfigDTO>("home/config", cancelToken: cancelToken);

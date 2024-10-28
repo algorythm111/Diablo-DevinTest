@@ -9,6 +9,7 @@ namespace EM.DTO.ESPP
         public int Id { get; set; }
         public int PlanId { get; set; }
         public string PlanName { get; set; }
+        public string ClientPlanName { get; set; }
         public int PlanNumber { get; set; }
         public string ClientPlanID { get; set; }
         public SecurityDTO Security { get; set; }

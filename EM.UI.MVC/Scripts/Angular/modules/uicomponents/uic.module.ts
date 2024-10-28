@@ -14,7 +14,6 @@
         "ui.bootstrap",
         "ui.grid.exporter",
         "ui.grid.infiniteScroll",
-        "LocalStorageModule",
         "ngStorage",
         "ui.grid.resizeColumns",
         "long2know", // this is the multiselect module

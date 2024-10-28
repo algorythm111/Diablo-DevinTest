@@ -1,7 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Workflow;
 using EM.DTO.Workflow;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Mappings.FromDTO.Workflow
 {

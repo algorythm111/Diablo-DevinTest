@@ -7,7 +7,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.Services.Attributes;
 using EM.Services.Helpers;
 using Newtonsoft.Json;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Controllers
 {
@@ -38,7 +38,7 @@ namespace EM.Services.Controllers
         [Route("awards/rs")]
         [SkipURLCheck]
         [ResponseType(typeof(List<SearchResult>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage SearchAwards(string searchText, [FromUri]string filters = "")
         {
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
@@ -58,7 +58,7 @@ namespace EM.Services.Controllers
         [Route("awards/option")]
         [SkipURLCheck]
         [ResponseType(typeof(List<SearchResult>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage SearchOptions(string searchText, [FromUri]string filters = "")
         {
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
@@ -78,7 +78,7 @@ namespace EM.Services.Controllers
         [Route("equityholders")]
         [SkipURLCheck]
         [ResponseType(typeof(List<SearchResult>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage SearchEquityholders(string searchText, [FromUri]string filters = "")
         {
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
@@ -98,7 +98,7 @@ namespace EM.Services.Controllers
         [Route("reports")]
         [SkipURLCheck]
         [ResponseType(typeof(List<SearchResult>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage SearchReports(string searchText, [FromUri]string filters = "")
         {
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
@@ -118,7 +118,7 @@ namespace EM.Services.Controllers
         [Route("analyticsreports")]
         [SkipURLCheck]
         [ResponseType(typeof(List<SearchResult>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage SearchAnalyticsReports(string searchText, [FromUri]string filters = "")
         {
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
@@ -139,7 +139,7 @@ namespace EM.Services.Controllers
         [Route("grants")]
         [SkipURLCheck]
         [ResponseType(typeof(List<SearchResult>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage SearchGrants(string searchText, [FromUri]string filters = "")
         {
             //var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
@@ -159,7 +159,7 @@ namespace EM.Services.Controllers
         [Route("awards")]
         [SkipURLCheck]
         [ResponseType(typeof(List<SearchResult>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage SearchAllAwards(string searchText, [FromUri]string filters = "")
         {
             //var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
@@ -179,7 +179,7 @@ namespace EM.Services.Controllers
         [Route("exercises")]
         [SkipURLCheck]
         [ResponseType(typeof(List<SearchResult>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage SearchExercises(string searchText, [FromUri]string filters = "")
         {
             //var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
@@ -199,7 +199,7 @@ namespace EM.Services.Controllers
         [Route("securityissues")]
         [SkipURLCheck]
         [ResponseType(typeof(List<SearchResult>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage SearchIssues(string searchText, [FromUri]string filters = "")
         {
             //var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
@@ -219,7 +219,7 @@ namespace EM.Services.Controllers
         [Route("securities")]
         [SkipURLCheck]
         [ResponseType(typeof(List<SearchResult>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage SearchSecurities(string searchText, [FromUri]string filters = "")
         {
             //var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??

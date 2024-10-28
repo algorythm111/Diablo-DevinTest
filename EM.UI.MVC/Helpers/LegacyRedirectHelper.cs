@@ -10,7 +10,7 @@ using System.Web.Routing;
 using EM.DTO;
 using EM.DTO.Users;
 using EM.LegacyBridge;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.UI.MVC.Helpers
 {
@@ -25,7 +25,7 @@ namespace EM.UI.MVC.Helpers
             _bearerToken = bearerToken;
         }
 
-        [Transaction]
+        [Trace]
         public ActionResult DetermineRedirect(bool isEmployeeOnly,
             bool useLegacyPortal,
             HttpRequestBase request,
@@ -100,7 +100,7 @@ namespace EM.UI.MVC.Helpers
             return new RedirectResult(defaultLocationUriActualLegacyUrl);
         }
 
-        [Transaction]
+        [Trace]
         public ActionResult DetermineEmRedirect(bool isEmployeeOnly,
             bool useLegacyPortal,
             HttpRequestBase request,
@@ -238,7 +238,7 @@ namespace EM.UI.MVC.Helpers
             return new RedirectResult(defaultLocationUriActualLegacyUrl);
         }
 
-        [Transaction]
+        [Trace]
         public ActionResult RedirectWithBearerToken(
             HttpRequestBase request,
             string url = null)

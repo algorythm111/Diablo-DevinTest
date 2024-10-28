@@ -2,7 +2,7 @@
 using EM.DTO.Reports;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Mappings.ToDTO.Reports
 {

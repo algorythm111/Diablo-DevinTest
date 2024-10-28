@@ -1,0 +1,136 @@
+﻿<div class="modal-lg">
+    <div class="modal-header">
+        <h3 class="modal-title">IMPORT AND EXPORT OPTIONS</h3>
+    </div>
+    <div class="modal-body" ng-form="importExportOptionsForm" ng-style="{'overflow':'auto'}">
+        <<!--div class="row">
+            <div class="col-sm-12">
+                <h2>
+                    Use this page to setup the Issuer Integration features your company would like to use.
+                    The selections made on this page configure the functionality available from the Issuer Integration page.
+                </h2>
+            </div>
+        </div>-->
+        <div class="row row-spacer">
+            <div class="col-sm-12">
+                <table class="table" ng-style="{'padding': '0', 'border': '0'}">
+                    <thead>
+                        <tr>
+                            <th><label>EXPORT FILE NAME</label></th>
+                            <th><label>INCLUDED IN SCHEDULED EXPORT</label></th>
+                            <th><label>INCLUDED IN MANUAL EXPORT</label></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="input-sm text-nowrap">{{ctrl.importScheduleName}}</td>
+                            <td class="input-sm text-nowrap">Import files from connector</td>
+                            <td class="input-sm text-nowrap">{{ctrl.importFrequency}}</td>
+                            <td class="input-sm text-nowrap" valign="top">
+                                <div uib-timepicker id="importScheduleStart" name="importScheduleStart"
+                                     ng-model="ctrl.importScheduleStart"
+                                     hour-step="1" minute-step="1"
+                                     show-meridian="true" show-spinners="false" />
+                            </td>
+                            <td class="input-sm text-nowrap">{{::ctrl.importScheduleEnd | date:'hh:mm a PST' }}</td>
+                        </tr>
+                        <tr>
+                            <td class="input-sm text-nowrap">{{ctrl.exportScheduleName}}</td>
+                            <td class="input-sm text-nowrap">Export files to connector</td>
+                            <td class="input-sm text-nowrap">{{ctrl.exportFrequency}}</td>
+                            <td class="input-sm text-nowrap" valign="top">
+                                <div uib-timepicker ng-model="ctrl.exportScheduleStart"
+                                     hour-step="1" minute-step="1"
+                                     show-meridian="true" show-spinners="false" />
+                            </td>
+                            <td class="input-sm text-nowrap">{{::ctrl.exportScheduleEnd | date:'hh:mm a PST'}}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="row row-spacer">
+            <div class="col-sm-3">
+                <div class="form form-group">
+                    <label class="control-label" for="fileTypes">Tax Lookup Location</label>
+                    <select name="taxlookup" id="taxlookup" class="form-control input-sm"
+                            element-modifier="inputValModifier" required
+                            ng-model="ctrl.issuerProfile.taxLookupLocation">
+                        <option value="Home">Residence Address</option>
+                        <option value="Work">Business / Work Address</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="row row-spacer" ng-if="ctrl.enableLookahead">
+            <div class="col-sm-12">
+                <div class="form form-group">
+                    <div class="row">
+                        <label class="control-label" for="exportDuration">Export Duration</label>
+                        <div class="radio radio-primary">
+                            <input type="radio" id="defaultDates" name="defaultDates" ng-model="ctrl.useDates" value="defaultDates">
+                            <label class="control-label" for="defaultDates">Export Today's Date Only</label>
+                        </div>
+                        <div class="radio radio-primary">
+                            <input type="radio" id="specificDates" name="specificDates" ng-model="ctrl.useDates" value="specificDates">
+                            <label class="control-label" for="specificDates">Export Date Range Using Look Back, Look Forward Dates</label>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <label>Look Back Duration:</label>
+                            <br />
+                            <div class="col-sm-3">
+                                <select id="lookbackduration" name="lookbackduration" class="form-control input-sm"
+                                        element-modifier="inputValModifier"
+                                        ng-model="ctrl.lookbackduration"
+                                        ng-options="d as d for d in {{ctrl.duration}}"></select>
+                            </div>
+                            <div class="col-sm-5">
+                                <select name="lookbackinterval" id="lookbackinterval" class="form-control input-sm"
+                                        element-modifier="inputValModifier" required
+                                        ng-model="ctrl.lookbackinterval">
+                                    <option value="Y">Years</option>
+                                    <option value="M">Months</option>
+                                    <option value="W">Weeks</option>
+                                    <option value="D">Days</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <label>Look Forward Duration:</label>
+                            <br />
+                            <div class="col-sm-3">
+                                <select id="lookforwardduration" name="lookforwardduration" class="form-control input-sm"
+                                        element-modifier="inputValModifier"
+                                        ng-model="ctrl.lookforwardduration"
+                                        ng-options="d as d for d in {{ctrl.duration}}"></select>
+                            </div>
+                            <div class="col-sm-5">
+                                <select name="lookforwardinterval" id="lookforwardinterval" class="form-control input-sm"
+                                        element-modifier="inputValModifier"
+                                        ng-model="ctrl.lookforwardinterval">
+                                    <option value="Y">Years</option>
+                                    <option value="M">Months</option>
+                                    <option value="W">Weeks</option>
+                                    <option value="D">Days</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-footer">
+        <button class="btn btn-primary" type="button" ng-click="ctrl.ok()">
+            Save
+        </button>
+        <button class="btn btn-secondary" type="button" ng-click="ctrl.cancel()">
+            Cancel
+        </button>
+    </div>
+</div>

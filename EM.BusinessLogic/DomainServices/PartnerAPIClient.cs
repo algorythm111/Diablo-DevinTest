@@ -17,7 +17,7 @@ using System.Linq;
 using Newtonsoft.Json.Linq;
 using EM.BusinessLogic.Interfaces;
 using Microsoft.Extensions.Logging;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Certent.EM.Logging;
 using Serilog.Context;
 
@@ -60,7 +60,7 @@ namespace EM.BusinessLogic.DomainServices
         /// -or- <paramref name="tickerSymbol"/> is a <c>null</c> or empty <see cref="string"/>.</exception>
         /// <exception cref="HttpRequestException">The HTTP response was unsuccessful.</exception>
         /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
-        [Transaction]
+        [Trace]
         public async Task<BalanceAndPositions> GetAccountBalanceAndPositionsAsync(string accountNumber,
             string tickerSymbol, CancellationToken cancellationToken = default)
         {
@@ -87,7 +87,7 @@ namespace EM.BusinessLogic.DomainServices
             }
         }
 
-        [Transaction]
+        [Trace]
         public async Task<List<DepositResponse>> SendDepositRequestAsync(SharesDepositRequests sharesDepositRequests)
         {
             if (sharesDepositRequests == null)
@@ -104,7 +104,7 @@ namespace EM.BusinessLogic.DomainServices
             }
         }
 
-        [Transaction]
+        [Trace]
         public async Task<List<RSSaleResponse>> SendRSSaleRequestAsync(RSSaleRequests rsSaleRequests)
         {
             if (rsSaleRequests == null)
@@ -121,7 +121,7 @@ namespace EM.BusinessLogic.DomainServices
             }
         }
 
-        [Transaction]
+        [Trace]
         public async Task<bool> SendUpdateLotsRequestAsync(UpdateLotsRequests updLotsRequests)
         {
             if (updLotsRequests == null)
@@ -137,7 +137,7 @@ namespace EM.BusinessLogic.DomainServices
             }
         }
 
-        [Transaction]
+        [Trace]
         public async Task<bool> SendAddLotsRequestAsync(AddLotRequests addLotRequests)
         {
             var addLotRequestUrl = GetPartnerDictionaryKeyValue("LS_UpdateLotsUrl");
@@ -149,7 +149,7 @@ namespace EM.BusinessLogic.DomainServices
             }
         }
 
-        [Transaction]
+        [Trace]
         public async Task<Dictionary<string, TdaQuote>> GetTdaRealtimeQuote(string accountNumber, params string[] tickerSymbols)
         {
             var result = new Dictionary<string, TdaQuote>();
@@ -187,7 +187,7 @@ namespace EM.BusinessLogic.DomainServices
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public async Task<bool> BeginProcessingNotification(string tickerSymbol)
         {
             var urlTemplate = GetPartnerDictionaryKeyValue("LS_BeginProcessingUrl");
@@ -198,13 +198,13 @@ namespace EM.BusinessLogic.DomainServices
             }
         }
 
-        [Transaction]
+        [Trace]
         public int GetMaxApiRetries()
         {
             return int.TryParse(GetPartnerDictionaryKeyValue("LS_APIMaxRetry"), out int retryCount) ? retryCount : DEFAULT_MAX_RETRIES;
         }
 
-        [Transaction]
+        [Trace]
         public int? GetMaxRequestBatchSize()
         {
             return int.TryParse(GetPartnerDictionaryKeyValue("LS_RequestBatchSize"), out int chunkSize) ? chunkSize : (int?)null;

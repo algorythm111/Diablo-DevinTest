@@ -5,7 +5,7 @@ using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Reports.Enums;
 using EM.BusinessLogic.Reports.Validation;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Reports
 {
@@ -32,6 +32,10 @@ namespace EM.BusinessLogic.Reports
 
         public RoleEnum Role { get; set; }
         public int UserId { get; set; }
+        public string CreatedBy { get; set; } = String.Empty;
+        public string SessionId { get; set; }
+        public string LogiBaseUrl { get; set; }
+        public int LogiTokenTimeout { get; set; }
 
         public LogiReport(){}
         public LogiReport(int roleId, int userId, string reportCode, int companyId)
@@ -43,7 +47,7 @@ namespace EM.BusinessLogic.Reports
         }
 
         public bool IsValid { get; set; }
-        [Transaction]
+        [Trace]
         public ValidationResult Validate()
         {
             var validator = new LogiReportValidator();

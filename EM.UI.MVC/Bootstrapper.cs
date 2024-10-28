@@ -1,4 +1,4 @@
-﻿using NewRelic.Api.Agent;
+﻿using Datadog.Trace.Annotations;
 
 namespace EM.UI.MVC
 {
@@ -10,7 +10,7 @@ namespace EM.UI.MVC
         /// <summary>
         /// Loads common data into the server's cache. It must be anonymous accessible, as we aren't authenticated.
         /// </summary>
-        [Transaction]
+        [Trace]
         public static void Initialize()
         {
 

@@ -1,6 +1,6 @@
 ﻿using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 
 namespace EM.BusinessLogic.ESPP.Validation
@@ -16,7 +16,7 @@ namespace EM.BusinessLogic.ESPP.Validation
             RuleFor(x => x.DispositionPrice > 0);
         }
 
-        [Transaction]
+        [Trace]
         public bool IsDispositionNumberUnique(string dispNumber, int eqhId, int dispId, IESPPValidationRepository repo)
         {
             return repo.IsDispositionNumberUnique(dispNumber, eqhId , dispId);

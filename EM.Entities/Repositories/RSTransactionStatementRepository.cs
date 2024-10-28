@@ -2,13 +2,13 @@ using System;
 using System.Data;
 using EM.Entities.Results;
 using Oracle.ManagedDataAccess.Client;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Repositories
 {
     class RSTransactionStatementRepository : IVBRepository
     {
-        [Transaction]
+        [Trace]
         public void RunProcedure(IOracleContext context, string procedureName, DataTable fillTable,
             decimal? companyId = null, decimal? equityHolderId = null, decimal? grantId = null, char? awardTable = null,
             DateTime? fromDate = null,
@@ -101,7 +101,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        [Transaction]
+        [Trace]
         public DataSet GetReportData(IOracleContext context, ReportResult result)
         {
             var companyId = result.Report.CompanyId ?? 0;

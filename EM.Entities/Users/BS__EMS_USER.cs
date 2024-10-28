@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using EM.Entities.Accounting;
 using EM.Entities.Analytics;
 using EM.Entities.Companies;
 using EM.Entities.Equityholders;
@@ -30,6 +31,8 @@ namespace EM.Entities.Users
             //BS__EMS_USER_PASSWORDS = new HashSet<BS__EMS_USER_PASSWORDS>();
             EMS_CARVE_OUT = new HashSet<EMS_CARVE_OUT>();
             LOGI_EMS_USER_MAPPING = new HashSet<LOGI_EMS_USER_MAPPING>();
+            LOCKDOWN_MASTERS = new HashSet<LOCKDOWN_MASTER>();
+            PEC_MASTERS = new HashSet<PEC_MASTER>();
         }
 
         [Key]
@@ -132,5 +135,9 @@ namespace EM.Entities.Users
         public virtual ICollection<EMS_EQUITYHOLDER_GROUP> EMS_EQUITYHOLDER_GROUPS_LAST_MODIFIED { get; set; }
         public virtual ICollection<EMS_CARVE_OUT> EMS_CARVE_OUT { get; set; }
         public virtual ICollection<LOGI_EMS_USER_MAPPING> LOGI_EMS_USER_MAPPING { get; set; }
+
+        public virtual ICollection<LOCKDOWN_MASTER> LOCKDOWN_MASTERS { get; set; } // Navigation property to collection of LockdownMasters
+        public virtual ICollection<PEC_MASTER> PEC_MASTERS { get; set; } // Navigation property to collection of PEC_MASTER
+
     }
 }

@@ -204,6 +204,13 @@
             });
         }
 
+        updateToValue = function (fromField, toField) {
+            let rule = this.rule;
+            if (rule && rule[fromField] && !rule[toField]) {
+                rule[toField] = 999;  // Set default 'To' value to 999 if 'From' value is entered and 'To' is empty
+            }
+        };
+      
         validateDisabled = (fromVal) => {
             let result = !(fromVal != null && fromVal >= 0);
             return result;

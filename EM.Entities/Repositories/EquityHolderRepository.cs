@@ -27,7 +27,7 @@ using EM.Entities.Results;
 using EM.Entities.Users;
 using EM.Utilities.Extensions;
 using LinqKit;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Newtonsoft.Json;
 using Oracle.ManagedDataAccess.Client;
 using System;
@@ -38,8 +38,10 @@ using System.Globalization;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Text;
+using System.Threading.Tasks;
 using Z.EntityFramework.Plus;
 using EM.Utilities;
+using System.Web.UI.WebControls;
 
 namespace EM.Entities.Repositories
 {
@@ -50,6 +52,7 @@ namespace EM.Entities.Repositories
         private readonly IFeatureRepository _featureRepo;
         private readonly IUserManagementRepository _userManagementRepository;
         private readonly ILongSharesQueryFactory _longSharesQuery;
+        private readonly IFieldLevelRestrictionFilterRepository _fieldLevelRestrictionFilterRepository;
         private readonly IEquityHolderAttributeMappingRepository _paMappingRepo;
 
         public EquityHolderRepository(IOracleContext databaseContext,
@@ -57,6 +60,7 @@ namespace EM.Entities.Repositories
             IFeatureRepository featureRepo,
             IUserManagementRepository userManagementRepository,
             ILongSharesQueryFactory longSharesQuery,
+            IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository = null,
             IEquityHolderAttributeMappingRepository paMappingRepo = null)
             : base(databaseContext)
         {
@@ -64,6 +68,7 @@ namespace EM.Entities.Repositories
             _featureRepo = featureRepo;
             _userManagementRepository = userManagementRepository;
             _longSharesQuery = longSharesQuery;
+            _fieldLevelRestrictionFilterRepository = fieldLevelRestrictionFilterRepository;
             _paMappingRepo = paMappingRepo;
         }
 
@@ -75,7 +80,7 @@ namespace EM.Entities.Repositories
         /// <param name="asOfDate"></param>
         /// <param name="filters"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public int CountEquityholders(int companyID, DateTime asOfDate, Dictionary<string, List<string>> filters = null)
         {
             var predicate = PredicateBuilder.True<EMS_EQUITYHOLDER>();
@@ -107,7 +112,7 @@ namespace EM.Entities.Repositories
         /// <param name="asOfDate">AsOfDate</param>
         /// <param name="filters"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ICollection<EquityHolder> GetEquityholders(int companyID, int pageSize, int page, DateTime asOfDate, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false)
         {
             var predicate = PredicateBuilder.True<EMS_EQUITYHOLDER>();
@@ -133,7 +138,7 @@ namespace EM.Entities.Repositories
         /// <param name="asOfDate">AsOfDate</param>
         /// <param name="filters"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public List<EquityHolder> GetEsppParticipantsForDisposition(int companyID, DateTime asOfDate, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false)
         {
             var predicate = PredicateBuilder.True<EMS_EQUITYHOLDER>();
@@ -206,7 +211,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId">Which company to pull equityholders from</param>
         /// <param name="purchasePeriodId">AsOfDate</param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public List<EquityHolder> GetEsppParticipantsForPurchases(int companyId, int purchasePeriodId)
         {
 
@@ -246,9 +251,25 @@ namespace EM.Entities.Repositories
             return equityHolders;
         }
 
+        [Trace]
+        public async Task<bool> ValidateFilter(int id, int userId, int companyId, EquityHolderFilterLevel level)
+        {
+            var filterPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
+
+            var equityHolderPredicate = PredicateBuilder.True<EMS_EQUITYHOLDER>();
+            equityHolderPredicate = equityHolderPredicate.And(x => x.EQUITYHOLDERID == id && x.COMPANYID == companyId);
+            equityHolderPredicate = equityHolderPredicate.And(filterPredicate);
+            var equityHolderExists = context.EMS_EQUITYHOLDERS.AsExpandable().AnyAsync(equityHolderPredicate);
+
+            await Task.WhenAll(equityHolderExists);
+
+            return equityHolderExists.Result;
+        }
+
         /// <summary>
         /// Get Equityholders with procedure
         /// </summary>
+        /// <param name="userId"></param>
         /// <param name="companyId"></param>
         /// <param name="pageSize"></param>
         /// <param name="page"></param>
@@ -257,8 +278,8 @@ namespace EM.Entities.Repositories
         /// <param name="sortColumn"></param>
         /// <param name="sortDescending"></param>
         /// <returns></returns>
-        [Transaction]
-        public Tuple<int, List<EquityHolder>> GetEquityholdersWithSprocNew(int companyId, int pageSize, int page, DateTime asOfDate, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false)
+        [Trace]
+        public Tuple<int, List<EquityHolder>> GetEquityholdersWithSprocNew(int userId, int companyId, int pageSize, int page, DateTime asOfDate, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false)
         {
             var count = 0;
             var equityholders = new List<EquityHolder>();
@@ -266,7 +287,7 @@ namespace EM.Entities.Repositories
             using (var ctx = context.Database.Connection)
             {
                 ctx.Open();
-                BuildFilterPredicateForProc(filters, asOfDate, companyId);
+                BuildFilterPredicateForProc(filters, asOfDate, companyId, userId);
                 count = GetEquityholderCountUsingProc(companyId, asOfDate);
 
                 var sort = ParseEqhSortColumn(sortColumn);
@@ -283,7 +304,7 @@ namespace EM.Entities.Repositories
         /// <param name="equityHolderID">EQUITYHOLDERID</param>
         /// <param name="companyId">Safety check</param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public bool Exists(int equityHolderID, int companyId)
         {
             return context.EMS_EQUITYHOLDERS.Any(x => x.EQUITYHOLDERID == equityHolderID && x.COMPANYID.HasValue && x.COMPANYID == companyId);
@@ -296,7 +317,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId">Safety check</param>
         /// <param name="asOfDate"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public EquityHolder FindById(int equityHolderID, int companyId, DateTime asOfDate)
         {
             var predicate = PredicateBuilder.True<EMS_EQUITYHOLDER>();
@@ -317,7 +338,7 @@ namespace EM.Entities.Repositories
 
         }
 
-        [Transaction]
+        [Trace]
         public EquityHolder FindByUserId(int userId, int companyId, DateTime asOfDate)
         {
             var predicate = PredicateBuilder.True<EMS_EQUITYHOLDER>();
@@ -339,7 +360,7 @@ namespace EM.Entities.Repositories
         /// <param name="equityHolderIds"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ICollection<EquityHolder> FindByIds(ICollection<int> equityHolderIds, int companyId)
         {
             var matchedEntities =
@@ -368,7 +389,7 @@ namespace EM.Entities.Repositories
             return mappedEntities;
         }
 
-        [Transaction]
+        [Trace]
         public EquityHolder FindByEquityholderCode(int companyId, string equityholderCode, bool caseInsensitive = false)
         {
             EMS_EQUITYHOLDER entity;
@@ -406,7 +427,7 @@ namespace EM.Entities.Repositories
             return eqh;
         }
 
-        [Transaction]
+        [Trace]
         public int? FindIdByQualifier(int companyId, EquityHolderQualifier qualifier)
         {
             if (qualifier == null || string.IsNullOrWhiteSpace(qualifier.ResidentialPostalCodeFirstFive) || string.IsNullOrWhiteSpace(qualifier.TaxIdLastFour))
@@ -469,7 +490,7 @@ namespace EM.Entities.Repositories
             return null;
         }
 
-        [Transaction]
+        [Trace]
         public List<EquityHolderDataShallow> GetEquityHolderData(int companyId, int equityHolderId)
         {
             var begin = DateTime.Now;
@@ -506,7 +527,7 @@ namespace EM.Entities.Repositories
             return equityHolderData;
         }
 
-        [Transaction]
+        [Trace]
         public EquityHolderOptions GetEquityHolderOptions(int companyId)
         {
             var options = new EquityHolderOptions();
@@ -535,7 +556,7 @@ namespace EM.Entities.Repositories
             return options;
         }
 
-        [Transaction]
+        [Trace]
         public EquityHolderOptions GetEquityHolderOptionsWithFuture(int companyId)
         {
 
@@ -556,7 +577,7 @@ namespace EM.Entities.Repositories
                 Sections = RetrieveLookupAsFuture(LookupCategory.Section, companyId),
                 SecurityHolderCategories = RetrieveLookupAsFuture(LookupCategory.SecurityHolderCategory, companyId),
                 Subsidiaries = RetrieveLookupAsFuture(LookupCategory.SubsidiaryCode, companyId),
-                TerminationTypes = RetrieveLookupAsFuture(LookupCategory.TerminationReason),
+                TerminationTypes = RetrieveTerminationReasonsAsFuture(companyId),
                 Titles = RetrieveLookupAsFuture(LookupCategory.JobTitle, companyId),
             };
 
@@ -589,7 +610,7 @@ namespace EM.Entities.Repositories
             return options;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveEquityHolderResult CreateEquityHolder(EquityHolder equityHolder, int companyId, int userId)
         {
             var result = new SaveEquityHolderResult();
@@ -609,7 +630,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveEquityHolderResult UpdateEquityHolder(EquityHolder equityHolder, int companyId, int userId, bool applyRetirementDatetoAllGrants = false, bool applyTaxRetirementDatetoAllGrants = false)
         {
             var result = new SaveEquityHolderResult();
@@ -632,13 +653,13 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult[] DeleteEquityHolders(int companyId, params int[] ids)
         {
             return ids.Select(id => DeleteEquityHolder(id, companyId)).ToArray();
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteEquityHolder(int id, int companyId)
         {
             var result = new SaveResult();
@@ -731,7 +752,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult BulkUpdate(int companyID, int userId, int roleID, EquityHolderBulkUpdate bo, IEquityHolderValidationRepository equityHolderValidationRepo)
         {
             var result = new SaveResult();
@@ -819,6 +840,7 @@ namespace EM.Entities.Repositories
                     {
                         updatedEqh.EquityHolderCompanyInfo.TerminationDate = null;
                         updatedEqh.EquityHolderCompanyInfo.TerminationType = null;
+                        updatedEqh.EquityHolderCompanyInfo.TerminationTypeId = null;
                     }
 
                     var valResult = updatedEqh.Validate(equityHolderValidationRepo);
@@ -849,7 +871,7 @@ namespace EM.Entities.Repositories
         }
 
         #region GET EQHD HISTORY
-        [Transaction]
+        [Trace]
         public List<DateSensitivePrimitive> GetCompensationSourcesHistory(int equityHolderId, int companyId)
         {
             var entities = context.EMS_EQUITYHOLDER_DATA.Where(x => x.EQUITYHOLDERID == equityHolderId && x.EMS_EQUITYHOLDER.COMPANYID == companyId).Select(x => new
@@ -877,7 +899,7 @@ namespace EM.Entities.Repositories
             return CondenseAsOfPrimitives(items);
         }
 
-        [Transaction]
+        [Trace]
         public List<DateSensitivePrimitive> GetCitizenshipHistory(int equityHolderId, int companyId)
         {
             var entities = context.EMS_EQUITYHOLDER_DATA.Where(x => x.EQUITYHOLDERID == equityHolderId && x.EMS_EQUITYHOLDER.COMPANYID == companyId).Select(x => new
@@ -905,7 +927,7 @@ namespace EM.Entities.Repositories
             return CondenseAsOfPrimitives(items);
         }
 
-        [Transaction]
+        [Trace]
         public List<DateSensitivePrimitive> GetExerciseTaxTreatmentHistory(int equityHolderId, int companyId)
         {
             var entities = context.EMS_EQUITYHOLDER_DATA.Where(x => x.EQUITYHOLDERID == equityHolderId && x.EMS_EQUITYHOLDER.COMPANYID == companyId).Select(x => new
@@ -933,7 +955,7 @@ namespace EM.Entities.Repositories
             return CondenseAsOfPrimitives(items);
         }
 
-        [Transaction]
+        [Trace]
         public List<DateSensitivePrimitive> GetHomeCountryHistory(int equityHolderId, int companyId)
         {
             var entities = context.EMS_EQUITYHOLDER_DATA.Where(x => x.EQUITYHOLDERID == equityHolderId && x.EMS_EQUITYHOLDER.COMPANYID == companyId).Select(x => new
@@ -961,7 +983,7 @@ namespace EM.Entities.Repositories
             return CondenseAsOfPrimitives(items);
         }
 
-        [Transaction]
+        [Trace]
         public List<DateSensitivePrimitive> GetHostCountryHistory(int equityHolderId, int companyId)
         {
             var entities = context.EMS_EQUITYHOLDER_DATA.Where(x => x.EQUITYHOLDERID == equityHolderId && x.EMS_EQUITYHOLDER.COMPANYID == companyId).Select(x => new
@@ -989,7 +1011,7 @@ namespace EM.Entities.Repositories
             return CondenseAsOfPrimitives(items);
         }
 
-        [Transaction]
+        [Trace]
         public List<DateSensitivePrimitive> GetExpatriateTaxStatusHistory(int equityHolderId, int companyId)
         {
             var entities = context.EMS_EQUITYHOLDER_DATA.Where(x => x.EQUITYHOLDERID == equityHolderId && x.EMS_EQUITYHOLDER.COMPANYID == companyId).Select(x => new
@@ -1017,7 +1039,7 @@ namespace EM.Entities.Repositories
             return CondenseAsOfPrimitives(items);
         }
 
-        [Transaction]
+        [Trace]
         public List<DateSensitivePrimitive> GetRelationshipHistory(int equityHolderId, int companyId)
         {
             var entities = context.EMS_EQUITYHOLDER_DATA.Where(x => x.EQUITYHOLDERID == equityHolderId && x.EMS_EQUITYHOLDER.COMPANYID == companyId).Select(x => new
@@ -1045,7 +1067,7 @@ namespace EM.Entities.Repositories
             return CondenseAsOfPrimitives(items);
         }
 
-        [Transaction]
+        [Trace]
         public List<DateSensitivePrimitive> GetHireDateHistory(int equityHolderId, int companyId)
         {
             var targetCodes = new string[] { "A", "T" }; // active/term
@@ -1079,7 +1101,7 @@ namespace EM.Entities.Repositories
             return condensedList;
         }
 
-        [Transaction]
+        [Trace]
         public List<DateSensitivePrimitive> GetTerminationDateHistory(int equityHolderId, int companyId)
         {
             var targetCodes = new string[] { "A", "T" }; // active/term
@@ -1113,7 +1135,7 @@ namespace EM.Entities.Repositories
             return condensedList;
         }
 
-        [Transaction]
+        [Trace]
         public List<DateSensitivePrimitive> GetTerminationTypeHistory(int equityHolderId, int companyId)
         {
             var entities = context.EMS_EQUITYHOLDER_DATA.Where(x => x.EQUITYHOLDERID == equityHolderId && x.EMS_EQUITYHOLDER.COMPANYID == companyId).Select(x => new
@@ -1140,7 +1162,7 @@ namespace EM.Entities.Repositories
             return CondenseAsOfPrimitives(items);
         }
 
-        [Transaction]
+        [Trace]
         public List<DateSensitivePrimitive> GetStatusHistory(int equityHolderId, int companyId)
         {
             var entities = context.EMS_EQUITYHOLDER_DATA.Where(x => x.EQUITYHOLDERID == equityHolderId && x.EMS_EQUITYHOLDER.COMPANYID == companyId).Select(x => new
@@ -1167,7 +1189,7 @@ namespace EM.Entities.Repositories
             return CondenseAsOfPrimitives(items);
         }
 
-        [Transaction]
+        [Trace]
         public List<DateSensitivePrimitive> GetBlackoutInsiderHistory(int equityHolderId, int companyId)
         {
             var entities = context.EMS_EQUITYHOLDER_DATA.Where(x => x.EQUITYHOLDERID == equityHolderId && x.EMS_EQUITYHOLDER.COMPANYID == companyId).Select(x => new
@@ -1194,7 +1216,7 @@ namespace EM.Entities.Repositories
             return CondenseAsOfPrimitives(items);
         }
 
-        [Transaction]
+        [Trace]
         public List<DateSensitivePrimitive> GetOfficerHistory(int equityHolderId, int companyId)
         {
             var entities = context.EMS_EQUITYHOLDER_DATA.Where(x => x.EQUITYHOLDERID == equityHolderId && x.EMS_EQUITYHOLDER.COMPANYID == companyId).Select(x => new
@@ -1221,7 +1243,7 @@ namespace EM.Entities.Repositories
             return CondenseAsOfPrimitives(items);
         }
 
-        [Transaction]
+        [Trace]
         public List<DateSensitivePrimitive> GetSection16History(int equityHolderId, int companyId)
         {
             var entities = context.EMS_EQUITYHOLDER_DATA.Where(x => x.EQUITYHOLDERID == equityHolderId && x.EMS_EQUITYHOLDER.COMPANYID == companyId).Select(x => new
@@ -1247,7 +1269,7 @@ namespace EM.Entities.Repositories
             return CondenseAsOfPrimitives(items);
         }
 
-        [Transaction]
+        [Trace]
         public DateSensitiveStrongPrimitive<bool> GetLatestAsOf10b51(int equityHolderId, int companyId, DateTime asOfDate)
         {
             var entity = context.EMS_EQUITYHOLDER_DATA
@@ -1281,7 +1303,7 @@ namespace EM.Entities.Repositories
             };
         }
 
-        [Transaction]
+        [Trace]
         public List<DateSensitivePrimitive> GetNamedExecutiveHistory(int equityHolderId, int companyId)
         {
             var entities = context.EMS_EQUITYHOLDER_DATA.Where(x => x.EQUITYHOLDERID == equityHolderId && x.EMS_EQUITYHOLDER.COMPANYID == companyId).Select(x => new
@@ -1308,7 +1330,7 @@ namespace EM.Entities.Repositories
             return CondenseAsOfPrimitives(items);
         }
 
-        [Transaction]
+        [Trace]
         public List<DateSensitivePrimitive> GetOver10OwnerHistory(int equityHolderId, int companyId)
         {
             var entities = context.EMS_EQUITYHOLDER_DATA.Where(x => x.EQUITYHOLDERID == equityHolderId && x.EMS_EQUITYHOLDER.COMPANYID == companyId).Select(x => new
@@ -1335,7 +1357,7 @@ namespace EM.Entities.Repositories
             return CondenseAsOfPrimitives(items);
         }
 
-        [Transaction]
+        [Trace]
         public List<DateSensitivePrimitive> GetDirectorHistory(int equityHolderId, int companyId)
         {
             var entities = context.EMS_EQUITYHOLDER_DATA.Where(x => x.EQUITYHOLDERID == equityHolderId && x.EMS_EQUITYHOLDER.COMPANYID == companyId).Select(x => new
@@ -1362,7 +1384,7 @@ namespace EM.Entities.Repositories
             return CondenseAsOfPrimitives(items);
         }
 
-        [Transaction]
+        [Trace]
         public List<DateSensitivePrimitive> GetTitleHistory(int equityHolderId, int companyId)
         {
             // title = 7
@@ -1395,7 +1417,7 @@ namespace EM.Entities.Repositories
             return CondenseAsOfPrimitives(items);
         }
 
-        [Transaction]
+        [Trace]
         public List<DateSensitivePrimitive> GetDepartmentHistory(int equityHolderId, int companyId)
         {
             // department = 2
@@ -1428,7 +1450,7 @@ namespace EM.Entities.Repositories
             return CondenseAsOfPrimitives(items);
         }
 
-        [Transaction]
+        [Trace]
         public List<DateSensitivePrimitive> GetBranchHistory(int equityHolderId, int companyId)
         {
             // branch = 4
@@ -1463,7 +1485,7 @@ namespace EM.Entities.Repositories
             return CondenseAsOfPrimitives(items);
         }
 
-        [Transaction]
+        [Trace]
         public List<DateSensitivePrimitive> GetSectionHistory(int equityHolderId, int companyId)
         {
             // section = 3
@@ -1496,7 +1518,7 @@ namespace EM.Entities.Repositories
             return CondenseAsOfPrimitives(items);
         }
 
-        [Transaction]
+        [Trace]
         public List<DateSensitivePrimitive> GetSubsidiaryHistory(int equityHolderId, int companyId)
         {
             // subsidiary = 23
@@ -1529,7 +1551,7 @@ namespace EM.Entities.Repositories
             return CondenseAsOfPrimitives(items);
         }
 
-        [Transaction]
+        [Trace]
         public List<DateSensitivePrimitive> GetAnnualSalaryHistory(int equityHolderId, int companyId)
         {
             var entities = context.EMS_EQUITYHOLDER_DATA.Where(x => x.EQUITYHOLDERID == equityHolderId && x.EMS_EQUITYHOLDER.COMPANYID == companyId).Select(x => new
@@ -1555,7 +1577,7 @@ namespace EM.Entities.Repositories
             return CondenseAsOfPrimitives(items);
         }
 
-        [Transaction]
+        [Trace]
         public List<DateSensitivePrimitive> GetTaxEntityCodeHistory(int equityHolderId, int companyId)
         {
             var entities =
@@ -1583,7 +1605,7 @@ namespace EM.Entities.Repositories
             return CondenseAsOfPrimitives(items);
         }
 
-        [Transaction]
+        [Trace]
         public List<DateSensitivePrimitive> GetExperienceGroupHistory(int equityHolderId, int companyId)
         {
             // experience group = 20
@@ -1618,21 +1640,21 @@ namespace EM.Entities.Repositories
 
         #endregion
 
-        [Transaction]
+        [Trace]
         public List<Address> GetResidenceAddressHistory(int equityHolderId, int companyId)
         {
             var addresses = QueryAddresses(equityHolderId, companyId, AddressType.Residential);
             return addresses;
         }
 
-        [Transaction]
+        [Trace]
         public List<Address> GetBusinessAddressHistory(int equityHolderId, int companyId)
         {
             var addresses = QueryAddresses(equityHolderId, companyId, AddressType.Work);
             return addresses;
         }
 
-        [Transaction]
+        [Trace]
         public List<CompensationEntry> GetCompensationHistory(int equityHolderId, int companyId)
         {
             var entities =
@@ -1656,7 +1678,7 @@ namespace EM.Entities.Repositories
             return history;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult SetCompensationEntry(int companyId, CompensationEntry compEntry, int equityHolderId)
         {
             var entity =
@@ -1693,37 +1715,37 @@ namespace EM.Entities.Repositories
 
         #region UPDATE EQHD DATA 
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateBlackoutInsiderHistory(int equityHolderId, int companyId, DateTime asOfDate, bool value, int userId)
         {
             return UpdateBoolColumn(equityHolderId, companyId, asOfDate, value, "INSIDER", userId);
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateOfficerHistory(int equityHolderId, int companyId, DateTime asOfDate, bool value, int userId)
         {
             return UpdateBoolColumn(equityHolderId, companyId, asOfDate, value, "OFFICERFLAG", userId);
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateSection16History(int equityHolderId, int companyId, DateTime asOfDate, bool value, int userId)
         {
             return UpdateBoolColumn(equityHolderId, companyId, asOfDate, value, "SECTION16INSIDER", userId);
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateNamedExecutiveHistory(int equityHolderId, int companyId, DateTime asOfDate, bool value, int userId)
         {
             return UpdateBoolColumn(equityHolderId, companyId, asOfDate, value, "NAMEDEXECUTIVE", userId);
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateDirectorHistory(int equityHolderId, int companyId, DateTime asOfDate, bool value, int userId)
         {
             return UpdateBoolColumn(equityHolderId, companyId, asOfDate, value, "DIRECTOR", userId);
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateOver10OwnerHistory(int equityHolderId, int companyId, DateTime asOfDate, bool value, int userId)
         {
             return UpdateBoolColumn(equityHolderId, companyId, asOfDate, value, "OWNERSHIPPERCENT", userId, true);
@@ -1794,37 +1816,37 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateHomeCountryHistory(int equityHolderId, int companyId, DateTime asOfDate, int lookupId, int userId)
         {
             return UpdateLookupColumn(equityHolderId, companyId, lookupId, asOfDate, LookupCategory.Country, "HOMECOUNTRYLOOKUPID", userId);
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateCompensationSourceHistory(int equityHolderId, int companyId, DateTime asOfDate, int lookupId, int userId)
         {
             return UpdateLookupColumn(equityHolderId, companyId, lookupId, asOfDate, LookupCategory.Country, "COMPENSATIONSOURCECOUNTRYCODE", userId);
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateCitizenshipHistory(int equityHolderId, int companyId, DateTime asOfDate, int lookupId, int userId)
         {
             return UpdateLookupColumn(equityHolderId, companyId, lookupId, asOfDate, LookupCategory.Country, "CITIZENSHIPCOUNTRYCODE", userId);
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateExerciseTaxTreatmentHistory(int equityHolderId, int companyId, DateTime asOfDate, int lookupId, int userId)
         {
             return UpdateLookupColumn(equityHolderId, companyId, lookupId, asOfDate, LookupCategory.ExerciseTaxTreatment, "EXERCISETAXTREATMENTLOOKUPID", userId);
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateHostCountryHistory(int equityHolderId, int companyId, DateTime asOfDate, int lookupId, int userId)
         {
             return UpdateLookupColumn(equityHolderId, companyId, lookupId, asOfDate, LookupCategory.Country, "HOSTCOUNTRYLOOKUPID", userId);
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateExpatriateTaxStatusHistory(int equityHolderId, int companyId, DateTime asOfDate, int lookupId, int userId)
         {
             return UpdateLookupColumn(equityHolderId, companyId, lookupId, asOfDate, LookupCategory.ExpatriateTaxStatus, "EXPATRIATETAXSTATUSLOOKUPID", userId);
@@ -1899,7 +1921,7 @@ namespace EM.Entities.Repositories
         }
         #endregion
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateRelationshipHistory(int equityHolderId, int companyId, DateTime asOfDate, EquityHolderRelationship relationship, int userId)
         {
             var result = new SaveResult();
@@ -1944,7 +1966,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateHireDateHistory(int equityHolderId, int companyId, DateTime asOfDate, int userId)
         {
             var result = new SaveResult();
@@ -1985,7 +2007,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateTerminationDateHistory(int equityHolderId, int companyId, DateTime asOfDate, int userId)
         {
             var result = new SaveResult();
@@ -2025,7 +2047,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateTerminationTypeHistory(int equityHolderId, int companyId, DateTime asOfDate, string newIdentifier, int userId)
         {
             var result = new SaveResult();
@@ -2052,7 +2074,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateStatusHistory(int equityHolderId, int companyId, DateTime asOfDate, EquityHolderStatus status, int userId)
         {
             var result = new SaveResult();
@@ -2160,7 +2182,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateTitleHistory(int equityHolderId, int companyId, DateTime asOfDate, string newIdentifier, int userId)
         {
             var result = new SaveResult();
@@ -2190,7 +2212,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateDepartmentHistory(int equityHolderId, int companyId, DateTime asOfDate, string newIdentifier, int userId)
         {
             var result = new SaveResult();
@@ -2220,7 +2242,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateBranchHistory(int equityHolderId, int companyId, DateTime asOfDate, string newIdentifier, int userId)
         {
             var result = new SaveResult();
@@ -2250,7 +2272,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateSectionHistory(int equityHolderId, int companyId, DateTime asOfDate, string newIdentifier, int userId)
         {
             var result = new SaveResult();
@@ -2280,7 +2302,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateSubsidiaryHistory(int equityHolderId, int companyId, DateTime asOfDate, string newIdentifier, int userId)
         {
             var result = new SaveResult();
@@ -2310,7 +2332,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateAnnualSalaryHistory(int equityHolderId, int companyId, DateTime asOfDate, decimal salary, int userId)
         {
             var result = new SaveResult();
@@ -2330,7 +2352,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateTaxEntityCodeHistory(int equityHolderId, int companyId, DateTime asOfDate, int lookupId, int userId)
         {
             var result = new SaveResult();
@@ -2365,7 +2387,7 @@ namespace EM.Entities.Repositories
             //EMS_EQUITYHOLDER_TAX_ENTITIES
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateExperienceGroupHistory(int equityHolderId, int companyId, DateTime asOfDate, string newIdentifier, int userId)
         {
             var result = new SaveResult();
@@ -2395,7 +2417,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateResidenceAddressHistory(int equityHolderId, int companyId, Address address, int userId)
         {
             var result = new SaveResult();
@@ -2413,7 +2435,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateBusinessAddressHistory(int equityHolderId, int companyId, Address address, int userId)
         {
             var result = new SaveResult();
@@ -2431,7 +2453,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteStatusHistory(int equityHolderId, int companyId, DateTime asOfDate, int userId)
         {
             var result = new SaveResult();
@@ -2502,7 +2524,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteCompensationSourceHistory(int equityHolderId, int companyId, DateTime asOfDate, int userId)
         {
             //return DeleteDataLookup(equityHolderId, companyId, asOfDate, "COMPENSATIONSOURCECOUNTRYCODE");
@@ -2543,13 +2565,13 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteCitizenshipHistory(int equityHolderId, int companyId, DateTime asOfDate)
         {
             return DeleteDataLookup(equityHolderId, companyId, asOfDate, "CITIZENSHIPCOUNTRYCODE");
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteExerciseTaxTreatmentHistory(int equityHolderId, int companyId, DateTime asOfDate)
         {
             var result = new SaveResult();
@@ -2596,31 +2618,31 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteHomeCountryHistory(int equityHolderId, int companyId, DateTime asOfDate)
         {
             return DeleteDataLookup(equityHolderId, companyId, asOfDate, "HOMECOUNTRYLOOKUPID");
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteHostCountryHistory(int equityHolderId, int companyId, DateTime asOfDate)
         {
             return DeleteDataLookup(equityHolderId, companyId, asOfDate, "HOSTCOUNTRYLOOKUPID");
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteExpatriateTaxStatusHistory(int equityHolderId, int companyId, DateTime asOfDate)
         {
             return DeleteDataLookup(equityHolderId, companyId, asOfDate, "EXPATRIATETAXSTATUSLOOKUPID");
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteTerminationTypeHistory(int equityHolderId, int companyId, DateTime asOfDate)
         {
             return DeleteDataLookup(equityHolderId, companyId, asOfDate, "TERMINATIONTYPELOOKUPID");
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteRelationshipHistory(int equityHolderId, int companyId, DateTime asOfDate)
         {
             var result = new SaveResult();
@@ -2666,7 +2688,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteHireDateHistory(int equityHolderId, int companyId, DateTime asOfDate)
         {
             var result = new SaveResult();
@@ -2715,7 +2737,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteTerminationDateHistory(int equityHolderId, int companyId, DateTime asOfDate)
         {
             var result = new SaveResult();
@@ -2820,37 +2842,37 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteBlackoutInsiderHistory(int equityHolderId, int companyId, DateTime asOfDate)
         {
             return DeleteDataBools(equityHolderId, companyId, asOfDate, "INSIDER");
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteOfficerHistory(int equityHolderId, int companyId, DateTime asOfDate)
         {
             return DeleteDataBools(equityHolderId, companyId, asOfDate, "OFFICERFLAG");
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteSection16History(int equityHolderId, int companyId, DateTime asOfDate)
         {
             return DeleteDataBools(equityHolderId, companyId, asOfDate, "SECTION16INSIDER");
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteNamedExecutiveHistory(int equityHolderId, int companyId, DateTime asOfDate)
         {
             return DeleteDataBools(equityHolderId, companyId, asOfDate, "NAMEDEXECUTIVE");
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteOver10OwnerHistory(int equityHolderId, int companyId, DateTime asOfDate)
         {
             return DeleteDataBools(equityHolderId, companyId, asOfDate, "OWNERSHIPPERCENT", true);
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteDirectorHistory(int equityHolderId, int companyId, DateTime asOfDate)
         {
             return DeleteDataBools(equityHolderId, companyId, asOfDate, "DIRECTOR");
@@ -2860,7 +2882,7 @@ namespace EM.Entities.Repositories
 
         #endregion
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteTitleHistory(int equityHolderId, int companyId, DateTime asOfDate)
         {
             var result = new SaveResult();
@@ -2884,7 +2906,7 @@ namespace EM.Entities.Repositories
             //return DeleteFromLookupTable(LookupCategory.Department, equityHolderId, companyId, asOfDate);
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteDepartmentHistory(int equityHolderId, int companyId, DateTime asOfDate)
         {
             var result = new SaveResult();
@@ -2906,7 +2928,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteBranchHistory(int equityHolderId, int companyId, DateTime asOfDate)
         {
             var result = new SaveResult();
@@ -2928,7 +2950,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteSectionHistory(int equityHolderId, int companyId, DateTime asOfDate)
         {
             var result = new SaveResult();
@@ -2950,7 +2972,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteSubsidiaryHistory(int equityHolderId, int companyId, DateTime asOfDate)
         {
             var result = new SaveResult();
@@ -2972,7 +2994,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteAnnualSalaryHistory(int equityHolderId, int companyId, DateTime asOfDate)
         {
             var result = new SaveResult();
@@ -2998,7 +3020,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteTaxEntityCodeHistory(int equityHolderId, int companyId, DateTime asOfDate)
         {
             var result = new SaveResult();
@@ -3019,7 +3041,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteExperienceGroupHistory(int equityHolderId, int companyId, DateTime asOfDate)
         {
             var result = new SaveResult();
@@ -3041,7 +3063,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteResidenceAddressHistory(int equityHolderId, int companyId, DateTime asOfDate)
         {
             var result = new SaveResult();
@@ -3061,7 +3083,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteBusinessAddressHistory(int equityHolderId, int companyId, DateTime asOfDate)
         {
             var result = new SaveResult();
@@ -3081,8 +3103,8 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
-        public void SetStatusFlag(int equityHolderId, DateTime asOfDate, int userId, EquityHolderStatus status, string terminationType)
+        [Trace]
+        private void SetStatusFlag(int equityHolderId, DateTime asOfDate, int userId, EquityHolderStatus status, int? termId)
         {
 
             var data = new EMS_EQUITYHOLDER_DATA();
@@ -3094,9 +3116,8 @@ namespace EM.Entities.Repositories
 
             var translator = new EquityHolderEnumTranslator();
             var statusCode = translator.TranslateEquityHolderStatus(status);
-            var terminationTypeEnum = string.IsNullOrEmpty(terminationType) ? null : translator.TranslateTerminationType(terminationType);
 
-            if (data != null && !string.IsNullOrEmpty(terminationType) && statusCode == "T" && data.STATUSCODE == "T" && data.TERMINATIONTYPELOOKUPID == (int)terminationTypeEnum) return;
+            if (data != null && termId.HasValue && statusCode == "T" && data.STATUSCODE == "T" && data.TERMINATIONTYPELOOKUPID == termId) return;
 
             var userParams = new[]
             {
@@ -3112,10 +3133,8 @@ namespace EM.Entities.Repositories
             };
             context.Database.ExecuteSqlCommand("BEGIN PKG_EMS_EQUITYHOLDER.SP_EMS_SET_VALUE(IN_TABLE_CODE => :IN_TABLE_CODE,IN_COLUMN_NAME => :IN_COLUMN_NAME,IN_EQUITYHOLDER_ID => :IN_EQUITYHOLDER_ID,IN_ASOFDATE => :IN_ASOFDATE,IN_LOCATION_TYPE_CODE => :IN_LOCATION_TYPE_CODE,IN_CATEGORY_ID => :IN_CATEGORY_ID,IN_VALUE => :IN_VALUE,IN_FORFEITUNVESTED => :IN_FORFEITUNVESTED,IN_USERID => :IN_USERID); END;", userParams);
 
-            if (terminationTypeEnum != null)
+            if (termId.HasValue)
             {
-                int termId = (int)terminationTypeEnum;
-
                 userParams = new[]
                 {
                     new OracleParameter("IN_TABLE_CODE", OracleDbType.Varchar2).Value = "D",
@@ -3130,7 +3149,6 @@ namespace EM.Entities.Repositories
                 };
                 context.Database.ExecuteSqlCommand("BEGIN PKG_EMS_EQUITYHOLDER.SP_EMS_SET_VALUE(IN_TABLE_CODE => :IN_TABLE_CODE,IN_COLUMN_NAME => :IN_COLUMN_NAME,IN_EQUITYHOLDER_ID => :IN_EQUITYHOLDER_ID,IN_ASOFDATE => :IN_ASOFDATE,IN_LOCATION_TYPE_CODE => :IN_LOCATION_TYPE_CODE,IN_CATEGORY_ID => :IN_CATEGORY_ID,IN_VALUE => :IN_VALUE,IN_FORFEITUNVESTED => :IN_FORFEITUNVESTED,IN_USERID => :IN_USERID); END;", userParams);
             }
-
         }
 
         [Trace]
@@ -3255,9 +3273,9 @@ namespace EM.Entities.Repositories
                 // update beneficiaries
                 PersistEquityHolderBeneficiaries(entity, equityHolder, userId, companyId);
                 bool retirementEligibilityRuleEnabled = _featureRepo.IsFeatureEnabled(FeatureCode.EnableRetirementEligibilityRule, companyId).Enabled;
-                
+
                 if (retirementEligibilityRuleEnabled && applyRetirementDatetoAllGrants && equityHolder.RetirementEligibilityDate.HasValue)
-                { 
+                {
                     UpdateRetirementEligibilityDatetoAllGrants(equityHolderId, companyId, equityHolder.RetirementEligibilityDate.Value);
                 }
                 if (retirementEligibilityRuleEnabled && applyTaxRetirementDatetoAllGrants && equityHolder.TaxationREDate.HasValue)
@@ -3272,7 +3290,7 @@ namespace EM.Entities.Repositories
                 // termination status
                 SetStatusFlag(equityHolderId, equityHolder.EquityHolderCompanyInfo.StatusAsOf.Date, userId,
                     equityHolder.EquityHolderCompanyInfo.Status,
-                    equityHolder.EquityHolderCompanyInfo.TerminationType);
+                    equityHolder.EquityHolderCompanyInfo.TerminationTypeId);
 
                 //update as of dates
                 UpdateEquityHolderData(equityHolder, userId, companyId, hireDateChanges);
@@ -3293,7 +3311,7 @@ namespace EM.Entities.Repositories
                     UpdateCompensationHistory(comp, companyId, equityHolderId);
                 }
 
-                
+
 
                 try
                 {
@@ -3671,7 +3689,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public int PersistEquityHolderBeneficiary(EquityHolderBeneficiary beneficiary, int equityholderid, int userId, int companyId)
         {
             // CompanyContactService implements similar functionality, but does not provide a capability to run inside
@@ -3832,8 +3850,7 @@ namespace EM.Entities.Repositories
                             }
                             else
                             {
-                                int? terminationTypeCode = ReverseGeneralLookup(equityHolder.EquityHolderCompanyInfo.TerminationType, LookupCategory.TerminationReason, true, companyId).Select(x => (int)x.LOOKUPID).FirstOrDefault();
-                                existingEntity.TERMINATIONTYPELOOKUPID = terminationTypeCode == 0 ? null : terminationTypeCode;
+                                existingEntity.TERMINATIONTYPELOOKUPID = equityHolder.EquityHolderCompanyInfo.TerminationTypeId;
                             }
                         }
                     }
@@ -3850,8 +3867,7 @@ namespace EM.Entities.Repositories
                         }
                         else
                         {
-                            int? terminationTypeCode = ReverseGeneralLookup(equityHolder.EquityHolderCompanyInfo.TerminationType, LookupCategory.TerminationReason, true, companyId).Select(x => (int)x.LOOKUPID).FirstOrDefault();
-                            existingEntity.TERMINATIONTYPELOOKUPID = terminationTypeCode == 0 ? null : terminationTypeCode;
+                            existingEntity.TERMINATIONTYPELOOKUPID = equityHolder.EquityHolderCompanyInfo.TerminationTypeId;
                         }
                     }
                 }
@@ -4316,7 +4332,7 @@ namespace EM.Entities.Repositories
 
         }
 
-        [Transaction]
+        [Trace]
         public Address GetAddress(int equityHolderID, int companyId, DateTime asOfDate, AddressType addressType)
         {
             string addressCode = "";
@@ -5790,6 +5806,7 @@ namespace EM.Entities.Repositories
                                 TerminationDate = OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE(e.EQUITYHOLDERID, comparisonDate),
                                 TerminationType = context.BS__LOOKUP_VALUES.Where(x => x.LOOKUPID == OracleFunctions.F_WRAP_PKG_EQH_TERM_TYPE(e.EQUITYHOLDERID, comparisonDate))
                                          .Select(x => x.VALUE).FirstOrDefault() ?? "",
+                                TerminationTypeId = (int?)OracleFunctions.F_WRAP_PKG_EQH_TERM_TYPE(e.EQUITYHOLDERID, comparisonDate),
                                 // 7 is a magic number for Job Title
                                 Title = context.EMS_EQUITYHOLDER_LOOKUP_CATEG.Where(x =>
                                         x.ASOFDATE ==
@@ -5945,6 +5962,7 @@ namespace EM.Entities.Repositories
                 eqh.EquityHolderCompanyInfo.TerminationDateAsOf = comparisonDate;
                 eqh.EquityHolderCompanyInfo.TerminationType = entity.TerminationType ?? "";
                 eqh.EquityHolderCompanyInfo.TerminationTypeAsOf = comparisonDate;
+                eqh.EquityHolderCompanyInfo.TerminationTypeId = entity.TerminationTypeId ?? 0;
                 eqh.EquityHolderCompanyInfo.SuspendAwardVestUponTerm = entity.SuspendVestOnTerm == "Y";
 
                 eqh.EquityHolderInfo = new EquityHolderInfo();
@@ -6234,7 +6252,7 @@ namespace EM.Entities.Repositories
         /// <param name="equityholderId"></param>
         /// <param name="reportDate"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ISaveResult GetEquityholderReport(int companyId, int equityholderId, DateTime asOfDate)
         {
             ReportResult result = new ReportResult();
@@ -6660,7 +6678,7 @@ namespace EM.Entities.Repositories
             return data;
         }
 
-        [Transaction]
+        [Trace]
         public Dictionary<int, string> GetSecurityHolderCategories(int companyId)
         {
             var lookup = (int)LookupCategory.SecurityHolderCategory;
@@ -6892,6 +6910,17 @@ namespace EM.Entities.Repositories
             return q.Future();
         }
 
+        [Trace]
+        private QueryFutureEnumerable<BS__LOOKUP_VALUE> RetrieveTerminationReasonsAsFuture(int companyId)
+        {
+            var q = context.BS__LOOKUP_VALUES
+                .Where(a => a.LOOKUPCATEGORYID == (int)LookupCategory.TerminationReason
+                        && (a.COMPANYID == companyId || !a.COMPANYID.HasValue))
+                .OrderBy(x => x.VALUE);
+
+            return q.Future();
+        }
+
         public class Dict
         {
             public int Id { get; set; }
@@ -7054,6 +7083,7 @@ namespace EM.Entities.Repositories
                 eqh.EquityHolderCompanyInfo.TerminationDateAsOf = comparisonDate;
                 eqh.EquityHolderCompanyInfo.TerminationType = entity.TerminationType ?? "";
                 eqh.EquityHolderCompanyInfo.TerminationTypeAsOf = comparisonDate;
+                eqh.EquityHolderCompanyInfo.TerminationTypeId = entity.TerminationTypeId;
                 eqh.EquityHolderCompanyInfo.SuspendAwardVestUponTerm = entity.SuspendVestOnTerm == "Y";
 
                 eqh.EquityHolderInfo = new EquityHolderInfo();
@@ -7297,13 +7327,163 @@ namespace EM.Entities.Repositories
         /// <param name="filters"></param>
         /// <param name="asOfDate"></param>
         /// <param name="companyId"></param>
+        /// <param name="userId"></param>
         [Trace]
-        private void BuildFilterPredicateForProc(Dictionary<string, List<string>> filters, DateTime asOfDate, int companyId)
+        private void BuildFilterPredicateForProc(Dictionary<string, List<string>> filters, DateTime asOfDate, int companyId, int userId)
         {
             var filterGraph = new ReportFilterGraph
             {
                 Filters = new List<ReportFilter>()
             };
+
+            var restrictionFilter = context.EMS_EQUITYHOLDER_FILTERS
+               .Include(x => x.EMS_EQUITYHOLDER_FILTER_ATTRIBUTE_VALUES)
+               .Include(x => x.EMS_EQUITYHOLDER_FILTER_FIELD_VALUES)
+               .FirstOrDefault(x =>
+                   x.COMPANYID == companyId &&
+                   x.ISDELETED.ToUpper().Equals("N") &&
+                   x.EMS_EQUITYHOLDER_FILTER_USER_MAPPINGS.Any(y => y.USERID == userId)
+                   );
+
+            filterGraph.Filters.Add(new ReportFilter
+            {
+                FilterName = "USERID",
+                FilterType = FilterType.Text,
+                ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = userId.ToString() } }
+            });
+
+            if (restrictionFilter != null && restrictionFilter.EMS_EQUITYHOLDER_FILTER_FIELD_VALUES != null && restrictionFilter.EMS_EQUITYHOLDER_FILTER_FIELD_VALUES.Count > 0)
+            {
+                var staticFields = context.EMS_EQUITYHOLDER_FILTER_FIELDS
+                    .Where(x => x.ISDELETED == "N")
+                    .Select(x => new { ID = x.ID, FIELDTYPE = x.FIELDTYPE, FIELDSOURCEID = x.FIELDSOURCEID, FIELDNAME = x.FIELDNAME }).ToList();
+
+                var staticFieldValues = restrictionFilter.EMS_EQUITYHOLDER_FILTER_FIELD_VALUES
+                    .GroupBy(x => x.FIELDID)
+                    .Select(g => new
+                    {
+                        Key = g.Key,
+                        Value = g.Select(v => v.FIELDVALUEID).ToList(),
+                        Field = staticFields.First(x => x.ID == g.Key)
+                    });
+
+                var countries = context.BS__LOOKUP_VALUES.Where(a => a.LOOKUPCATEGORYID == 6 && a.COMPANYID == companyId)
+                    .Select(a => new { Key = (long)a.LOOKUPID, Value = a.VALUE, Description = a.DESCRIPTION }).ToList();
+
+                foreach (var fieldValue in staticFieldValues)
+                {
+                    var field = staticFields.FirstOrDefault(x => x.ID == fieldValue.Key && x.FIELDSOURCEID == 6);
+                    if (field is null)
+                    {
+                        var filterName = fieldValue.Field.FIELDNAME.ToUpper();
+                        if (filterName == "BRANCH/LOCATION")
+                        {
+                            filterName = "BRANCH";
+                        }
+                        else if (filterName == "EXPERIENCE GROUP")
+                        {
+                            filterName = "EXPERIENCEGROUP";
+                        }
+                        else if (filterName == "TAX ENTITY CODE")
+                        {
+                            filterName = "TAXENTITYID";
+                        }
+
+                        switch (fieldValue.Field.FIELDTYPE)
+                        {
+                            case "LKU":
+                                var categories = context.BS__LOOKUP_VALUES.Where(a => a.COMPANYID == companyId && a.LOOKUPCATEGORYID == fieldValue.Field.FIELDSOURCEID && fieldValue.Value.Any(z => z == a.LOOKUPID))
+                                    .Select(a => new { Key = (long)a.LOOKUPID, Value = a.VALUE }).ToList();
+
+                                categories.ForEach(category =>
+                                {
+                                    filterGraph.Filters.Add(new ReportFilter
+                                    {
+                                        FilterName = filterName,
+                                        FilterType = FilterType.Text,
+                                        ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = category.Value } }
+                                    });
+                                });
+                                break;
+                            case "TCE":
+                                var taxEntityCodes = context.EMS_EQUITYHOLDER_TAX_ENTITIES.Where(a => fieldValue.Value.Any(z => z == a.TAXENTITYID))
+                                    .Select(a => new { Value = a.TAXENTITYID }).ToList();
+
+                                taxEntityCodes.ForEach(taxEntityCode =>
+                                {
+                                    filterGraph.Filters.Add(new ReportFilter
+                                    {
+                                        FilterName = filterName,
+                                        FilterType = FilterType.Text,
+                                        ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = taxEntityCode.Value.ToString() } }
+                                    });
+                                });
+                                break;
+                        }
+                    }
+                    else
+                    {
+                        var selectCountries = countries.Where(c => fieldValue.Value.Exists(v => v == c.Key)).Select(x => new { x.Description, x.Value }).ToList();
+                        var countryCodes = selectCountries.Select(c => c.Value).ToList();
+
+                        switch (field.FIELDNAME)
+                        {
+                            case "Home Country":
+                                selectCountries.ForEach(country =>
+                                {
+                                    filterGraph.Filters.Add(new ReportFilter
+                                    {
+                                        FilterName = "HOMECOUNTRYLOOKUPID",
+                                        FilterType = FilterType.Text,
+                                        ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = country.Description } }
+                                    });
+                                });
+                                break;
+                            case "Host Country":
+                                selectCountries.ForEach(country =>
+                                {
+                                    filterGraph.Filters.Add(new ReportFilter
+                                    {
+                                        FilterName = "HOSTCOUNTRYLOOKUPID",
+                                        FilterType = FilterType.Text,
+                                        ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = country.Description } }
+                                    });
+                                });
+                                break;
+                            case "Work":
+                                var locations = context.EMS_EQUITYHOLDER_LOCATIONS.Where(a => a.EMS_EQUITYHOLDER.COMPANYID == companyId && countryCodes.Contains(a.COUNTRYCODE) && a.LOCATIONTYPECODE == "W")
+                                    .Select(a => a.COUNTRYCODE).ToList();
+                                selectCountries = countries.Where(c => locations.Exists(v => v == c.Value)).Select(x => new { x.Description, x.Value }).ToList();
+
+                                selectCountries.ForEach(country =>
+                                {
+                                    filterGraph.Filters.Add(new ReportFilter
+                                    {
+                                        FilterName = "WORK",
+                                        FilterType = FilterType.Text,
+                                        ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = country.Description } }
+                                    });
+                                });
+                                break;
+                            case "Residence":
+                                locations = context.EMS_EQUITYHOLDER_LOCATIONS.Where(a => a.EMS_EQUITYHOLDER.COMPANYID == companyId && countryCodes.Contains(a.COUNTRYCODE) && a.LOCATIONTYPECODE == "R")
+                                    .Select(a => a.COUNTRYCODE).ToList();
+                                selectCountries = countries.Where(c => locations.Exists(v => v == c.Value)).Select(x => new { x.Description, x.Value }).ToList();
+
+                                selectCountries.ForEach(country =>
+                                {
+                                    filterGraph.Filters.Add(new ReportFilter
+                                    {
+                                        FilterName = "RESIDENCE",
+                                        FilterType = FilterType.Text,
+                                        ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = country.Description } }
+                                    });
+                                });
+                                break;
+                        }
+                    }
+                }
+            }
 
             // status 
             if (filters.ContainsKey("status"))
@@ -8001,7 +8181,7 @@ namespace EM.Entities.Repositories
             SaveReportParameters(filterGraph);
         }
 
-        [Transaction]
+        [Trace]
         public ParticipantAdvisor GetParticipantAdvisor(int equityHolderId, int companyId)
         {
             ParticipantAdvisor participantAdvisor = null;
@@ -8045,7 +8225,7 @@ namespace EM.Entities.Repositories
             return participantAdvisor;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult CreateParticipantAdvisor(ParticipantAdvisor participantAdvisor, int userId)
         {
             if (participantAdvisor == null)
@@ -8065,7 +8245,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult CreateAdvisor(ParticipantAdvisor participantAdvisor, int userId)
         {
             if (participantAdvisor == null)
@@ -8085,7 +8265,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateParticipantAdvisor(ParticipantAdvisor participantAdvisor, int userId)
         {
             if (participantAdvisor == null)
@@ -8105,7 +8285,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateAdvisor(ParticipantAdvisor participantAdvisor, int userId)
         {
             if (participantAdvisor == null)
@@ -8213,7 +8393,7 @@ namespace EM.Entities.Repositories
         }
 
 
-        [Transaction]
+        [Trace]
         public ParticipantAdvisor GetAdvisor(int equityHolderId, int companyId, int roleId)
         {
             ParticipantAdvisor participantAdvisor = null;
@@ -8373,7 +8553,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public int? GetEquityHolderByAccountNumber(string accountNumber, int brokerId)
         {
             if (string.IsNullOrWhiteSpace(accountNumber)) return null;
@@ -8394,7 +8574,7 @@ namespace EM.Entities.Repositories
             return equityHolderIds[0].ToInt();
         }
 
-        [Transaction]
+        [Trace]
         public string GetTickerSymbolByEquityHolderId(int equityHolderId)
         {
             string tickerSymbol = (from equityHolder in context.EMS_EQUITYHOLDERS
@@ -8405,7 +8585,7 @@ namespace EM.Entities.Repositories
             return tickerSymbol;
         }
 
-        [Transaction]
+        [Trace]
         public string GetEquityHolderCell(int equityHolderId, DateTime now)
         {
             return context.EMS_EQUITYHOLDERS.Where(eqh => eqh.EQUITYHOLDERID == equityHolderId)
@@ -8418,7 +8598,7 @@ namespace EM.Entities.Repositories
                 .FirstOrDefault();
         }
 
-        [Transaction]
+        [Trace]
         public List<TaxDistributionEntry> GetTaxDistributions(int equityHolderId, int companyId)
         {
             // Check the feature flag
@@ -8445,7 +8625,7 @@ namespace EM.Entities.Repositories
             return entities;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult CreateTaxDistribution(int equityHolderId, int companyId, TaxDistributionEntry newTaxDist, int userId)
         {
             var saveResult = new SaveResult();
@@ -8541,7 +8721,7 @@ namespace EM.Entities.Repositories
                 Log.Error(ex, "Failed to update participant TAXATIONREDATE  as applicable grants retirement eligibility date for equity holder {EquityHolderId}", equityHolderId);
             }
         }
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateTaxDistribution(int equityHolderId, int companyId, TaxDistributionEntry updatedTaxDist, int userID)
         {
             var saveResult = new SaveResult();
@@ -8603,7 +8783,7 @@ namespace EM.Entities.Repositories
             return saveResult;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteTaxDistributions(int equityHolderId, int companyId, ICollection<decimal> distributionsIds)
         {
             var saveResult = new SaveResult();

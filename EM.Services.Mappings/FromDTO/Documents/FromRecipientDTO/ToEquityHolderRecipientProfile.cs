@@ -2,7 +2,7 @@
 using EM.BusinessLogic.Documents.Recipients;
 using EM.DTO.Documents;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Mappings.FromDTO.Documents.FromRecipientDTO
 {

@@ -2,7 +2,7 @@
 using EM.Utilities;
 using System;
 using System.Collections.Generic;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Helpers
 {
@@ -10,7 +10,7 @@ namespace EM.Entities.Helpers
     {
         private static Lazy<Dictionary<string, FeatureCode>> _featureCodeLookup = new LazyEnumLookup<FeatureCode>();
 
-        [Transaction]
+        [Trace]
         public FeatureCode TranslateFeatureCode(string featureCode)
         {
             if (_featureCodeLookup.Value.TryGetValue(featureCode.ToUpper(), out FeatureCode result))
@@ -20,7 +20,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + featureCode + " to a FeatureCode enum");
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateFeatureCode(FeatureCode featureCode)
         {
             var type = typeof(FeatureCode);

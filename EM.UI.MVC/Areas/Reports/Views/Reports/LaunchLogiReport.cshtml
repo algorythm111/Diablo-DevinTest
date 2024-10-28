@@ -7,14 +7,73 @@
         height: 1000px;
     }
 
-    .margin-top-15 {
-        margin-top: 15px;
+    .margin-15 {
+        margin: 15px 15px 0 15px;
+    }
+
+    .margin-bottom-15 {
+        margin-bottom: 15px
+    }
+
+    .logi-btn {
+        height: 38px;
+        width: 90px;
+    }
+
+    .dropdown-margin-15 {
+        margin-left: -15px;
+    }
+
+    .alert-margin-right {
+        margin-right: -48px;
+    }
+
+    .z-index-990{
+        z-index: 990;
     }
 </style>
 <script src="~/Scripts/Embed/dundas.embed.min.js" type="text/javascript"></script>
 <div id="reports">
     <div class="row" ng-controller="launchLogiReportController as ctrl">
-        <div id="GenerateBIReport" class="height-customizeReport margin-top-15 col-sm-offset-1 col-sm-10">
+        <div class="col-sm-12 margin-15">
+            <h1 class="margin-bottom-15">
+                <a class="disabled-gray" href="/em/Reports/GenerateReport">GenerateReport </a>
+                <i class="fa fa-angle-right disabled-gray"></i>
+                <span>{{ctrl.reportName}}</span>
+            </h1>
+            <div id="updateCatsubCat" ng-show="ctrl.allowCatSubcatUpdate" class="dropdown-margin-15 margin-top-15">
+                <div class="col-sm-2 z-index-990">
+                    <div class="form form-group">
+                        <label class="control-label">CATEGORY</label>
+                        <multiselect class="multiselect" ng-model="ctrl.selectedCategory"
+                                     options="item as item.value for item in ctrl.categoryDataSource"
+                                     enable-filter="true" selected-header="options selected" multiple="false" complex-models="true" ng-disabled="true">
+                        </multiselect>
+                    </div>
+                </div>
+                <div class="col-sm-2 z-index-990">
+                    <div class="form form-group">
+                        <label class="control-label">SUB CATEGORY</label>
+                        <multiselect class="multiselect" ng-model="ctrl.selectedSubCategory"
+                                     options="item as item.name for item in ctrl.subCategoryDataSource"
+                                     enable-filter="true" selected-header="options selected" multiple="false" complex-models="true" ng-change="ctrl.onDropdownChange()">
+                        </multiselect>
+                    </div>
+                </div>
+                <div class="col-sm-1">
+                    <div class="form ">
+                        <label>&nbsp;</label><br />
+                        <button class="btn btn-primary logi-btn" ng-disabled="ctrl.changed" ng-click="ctrl.updateCatSubcat()">Update</button>
+                    </div>
+                </div>
+                <div class="container-fluid alert-margin-right ">
+                    <div class="col-sm-3 col-sm-offset-4">
+                        <form-alert></form-alert>
+                    </div>
+                </div>
+            </div>
+            <div id="GenerateBIReport" class="height-customizeReport">
+            </div>
         </div>
     </div>
 </div>

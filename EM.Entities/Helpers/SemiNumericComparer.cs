@@ -1,13 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Helpers
 {
     public class SemiNumericComparer : IComparer<string>
     {
-        [Transaction]
+        [Trace]
         public int Compare(string s1, string s2)
         {
             int s1r, s2r;

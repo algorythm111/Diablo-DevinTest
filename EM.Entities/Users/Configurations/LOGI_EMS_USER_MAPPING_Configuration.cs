@@ -8,8 +8,9 @@ namespace EM.Entities.Users.Configurations
         private const string DefaultTableName = "LOGI_EMS_USER_MAPPING";
         private const string Id = "ID";
         private const string UserId = "USERID";
-        private const string LogiAccountId = "LOGIACCOUNTID";
-        private const string LogiAccountName = "LOGIACCOUNTNAME";
+        private const string DundasUserId = "DUNDASUSERID";
+        private const string LogiUserName = "LOGIUSERNAME";
+        private const string ComposerUserId = "COMPOSERUSERID";
         private const string LastModDateTime = "LASTMODDATETIME";
         private const string LastModUserId = "LASTMODUSERID";
         private const string UniqueUserConstraintName = "LOGI_EMS_USER_MAPPING_USER_UK";
@@ -22,7 +23,7 @@ namespace EM.Entities.Users.Configurations
                 .HasIndex(u => new { u.UserId }).IsUnique()
                 .HasName(UniqueUserConstraintName);
             ToTable(tableName)
-                .HasIndex(u => new { u.LogiAccountId, u.LogiAccountName }).IsUnique()
+                .HasIndex(u => new { u.DundasUserId, u.LogiUserName }).IsUnique()
                 .HasName(UniqueLogiAccountConstraintName);
             //Property Mappings
             Property(e => e.Id)
@@ -33,14 +34,17 @@ namespace EM.Entities.Users.Configurations
                 .HasColumnName(UserId)
                 .HasPrecision(38, 0)
                 .IsRequired();
-            Property(v => v.LogiAccountName)
-                .HasColumnName(LogiAccountName)
+            Property(v => v.LogiUserName)
+                .HasColumnName(LogiUserName)
                 .HasMaxLength(50)
                 .IsFixedLength()
                 .IsUnicode(false)
                 .IsRequired();
-            Property(v => v.LogiAccountId)
-             .HasColumnName(LogiAccountId)
+            Property(v => v.ComposerUserId)
+                .HasColumnName(ComposerUserId)
+                .HasMaxLength(32);
+            Property(v => v.DundasUserId)
+             .HasColumnName(DundasUserId)
              .IsRequired();
             Property(v => v.LastModDateTime)
                 .HasColumnName(LastModDateTime)

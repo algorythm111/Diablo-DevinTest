@@ -43,8 +43,8 @@
     <Reference Include="AutoMapper, Version=4.1.1.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005, processorArchitecture=MSIL">
       <HintPath>..\packages\AutoMapper.4.1.1\lib\net45\AutoMapper.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.AppMonitoring, Version=24.4.0.5, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.AppMonitoring.24.4.0.5\lib\net471\Certent.EM.AppMonitoring.dll</HintPath>
+    <Reference Include="Certent.EM.AppMonitoring, Version=24.4.0.27, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.AppMonitoring.24.4.0.27\lib\net471\Certent.EM.AppMonitoring.dll</HintPath>
     </Reference>
     <Reference Include="Certent.EM.Correlation.Abstractions, Version=24.4.0.5, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\Certent.EM.Correlation.Abstractions.24.4.0.5\lib\netstandard2.0\Certent.EM.Correlation.Abstractions.dll</HintPath>
@@ -62,17 +62,20 @@
       <SpecificVersion>False</SpecificVersion>
       <HintPath>Libs\ComponentSpace.SAML2.dll</HintPath>
     </Reference>
+    <Reference Include="Datadog.Trace.Annotations, Version=1.0.0.0, Culture=neutral, PublicKeyToken=def86d061d0d2eeb, processorArchitecture=MSIL">
+      <HintPath>..\packages\Datadog.Trace.Annotations.1.0.0\lib\net461\Datadog.Trace.Annotations.dll</HintPath>
+    </Reference>
     <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
       <HintPath>..\packages\EntityFramework.6.2.0\lib\net45\EntityFramework.dll</HintPath>
     </Reference>
     <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
       <HintPath>..\packages\EntityFramework.6.2.0\lib\net45\EntityFramework.SqlServer.dll</HintPath>
     </Reference>
-    <Reference Include="FluentValidation, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7de548da2fbae0f0, processorArchitecture=MSIL">
-      <HintPath>..\packages\FluentValidation.9.3.0\lib\net461\FluentValidation.dll</HintPath>
+    <Reference Include="FluentValidation, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7de548da2fbae0f0, processorArchitecture=MSIL">
+      <HintPath>..\packages\FluentValidation.11.10.0\lib\netstandard2.0\FluentValidation.dll</HintPath>
     </Reference>
-    <Reference Include="Hangfire.Core, Version=1.7.37.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Hangfire.Core.1.7.37\lib\net46\Hangfire.Core.dll</HintPath>
+    <Reference Include="Hangfire.Core, Version=1.8.14.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Hangfire.Core.1.8.14\lib\net46\Hangfire.Core.dll</HintPath>
     </Reference>
     <Reference Include="Humanizer, Version=2.8.0.0, Culture=neutral, PublicKeyToken=979442b78dfc278e, processorArchitecture=MSIL">
       <HintPath>..\packages\Humanizer.Core.2.8.26\lib\netstandard2.0\Humanizer.dll</HintPath>
@@ -98,8 +101,8 @@
     <Reference Include="Microsoft.Extensions.DependencyInjection, Version=7.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.Extensions.DependencyInjection.7.0.0\lib\net462\Microsoft.Extensions.DependencyInjection.dll</HintPath>
     </Reference>
-    <Reference Include="Microsoft.Extensions.DependencyInjection.Abstractions, Version=7.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
-      <HintPath>..\packages\Microsoft.Extensions.DependencyInjection.Abstractions.7.0.0\lib\net462\Microsoft.Extensions.DependencyInjection.Abstractions.dll</HintPath>
+    <Reference Include="Microsoft.Extensions.DependencyInjection.Abstractions, Version=8.0.0.2, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.DependencyInjection.Abstractions.8.0.2\lib\net462\Microsoft.Extensions.DependencyInjection.Abstractions.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.Extensions.DependencyModel, Version=3.1.6.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.Extensions.DependencyModel.3.1.6\lib\net451\Microsoft.Extensions.DependencyModel.dll</HintPath>
@@ -110,8 +113,8 @@
     <Reference Include="Microsoft.Extensions.Logging, Version=7.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.Extensions.Logging.7.0.0\lib\net462\Microsoft.Extensions.Logging.dll</HintPath>
     </Reference>
-    <Reference Include="Microsoft.Extensions.Logging.Abstractions, Version=7.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
-      <HintPath>..\packages\Microsoft.Extensions.Logging.Abstractions.7.0.0\lib\net462\Microsoft.Extensions.Logging.Abstractions.dll</HintPath>
+    <Reference Include="Microsoft.Extensions.Logging.Abstractions, Version=8.0.0.2, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.Logging.Abstractions.8.0.2\lib\net462\Microsoft.Extensions.Logging.Abstractions.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.Extensions.Options, Version=7.0.0.1, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.Extensions.Options.7.0.1\lib\net462\Microsoft.Extensions.Options.dll</HintPath>
@@ -162,8 +165,8 @@
     <Reference Include="SendGrid, Version=9.29.3.0, Culture=neutral, PublicKeyToken=4f047e93159395ca, processorArchitecture=MSIL">
       <HintPath>..\packages\SendGrid.9.29.3\lib\net452\SendGrid.dll</HintPath>
     </Reference>
-    <Reference Include="Serilog, Version=2.0.0.0, Culture=neutral, PublicKeyToken=24c2f752a8e58a10, processorArchitecture=MSIL">
-      <HintPath>..\packages\Serilog.2.12.0\lib\net47\Serilog.dll</HintPath>
+    <Reference Include="Serilog, Version=4.0.0.0, Culture=neutral, PublicKeyToken=24c2f752a8e58a10, processorArchitecture=MSIL">
+      <HintPath>..\packages\Serilog.4.0.2\lib\net471\Serilog.dll</HintPath>
     </Reference>
     <Reference Include="Serilog.Enrichers.Environment, Version=2.0.0.0, Culture=neutral, PublicKeyToken=24c2f752a8e58a10, processorArchitecture=MSIL">
       <HintPath>..\packages\Serilog.Enrichers.Environment.2.2.0\lib\net45\Serilog.Enrichers.Environment.dll</HintPath>
@@ -188,6 +191,9 @@
     </Reference>
     <Reference Include="StarkbankEcdsa, Version=1.0.0.0, Culture=neutral, PublicKeyToken=b2e6337a5d77bfbc, processorArchitecture=MSIL">
       <HintPath>..\packages\starkbank-ecdsa.1.3.3\lib\net452\StarkbankEcdsa.dll</HintPath>
+    </Reference>
+    <Reference Include="StatsdClient, Version=8.0.0.0, Culture=neutral, PublicKeyToken=8263c6dae900cac3, processorArchitecture=MSIL">
+      <HintPath>..\packages\DogStatsD-CSharp-Client.8.0.0\lib\net461\StatsdClient.dll</HintPath>
     </Reference>
     <Reference Include="Superpower, Version=1.0.0.0, Culture=neutral, PublicKeyToken=aec39280ded1b3a7, processorArchitecture=MSIL">
       <HintPath>..\packages\Superpower.2.3.0\lib\net45\Superpower.dll</HintPath>
@@ -221,8 +227,8 @@
     <Reference Include="System.ComponentModel.DataAnnotations" />
     <Reference Include="System.Configuration" />
     <Reference Include="System.Core" />
-    <Reference Include="System.Diagnostics.DiagnosticSource, Version=7.0.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <HintPath>..\packages\System.Diagnostics.DiagnosticSource.7.0.1\lib\net462\System.Diagnostics.DiagnosticSource.dll</HintPath>
+    <Reference Include="System.Diagnostics.DiagnosticSource, Version=8.0.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Diagnostics.DiagnosticSource.8.0.1\lib\net462\System.Diagnostics.DiagnosticSource.dll</HintPath>
     </Reference>
     <Reference Include="System.Drawing" />
     <Reference Include="System.EnterpriseServices" />
@@ -286,6 +292,9 @@
       <HintPath>..\packages\System.Text.RegularExpressions.4.3.1\lib\net463\System.Text.RegularExpressions.dll</HintPath>
       <Private>False</Private>
     </Reference>
+    <Reference Include="System.Threading.Channels, Version=8.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Threading.Channels.8.0.0\lib\net462\System.Threading.Channels.dll</HintPath>
+    </Reference>
     <Reference Include="System.Threading.Tasks.Extensions, Version=4.2.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Threading.Tasks.Extensions.4.5.4\lib\net461\System.Threading.Tasks.Extensions.dll</HintPath>
     </Reference>
@@ -310,6 +319,7 @@
     <Compile Include="Accounting\RechargeDetails\ExerciseMarketValue.cs" />
     <Compile Include="Accounting\RechargeDetails\LegalEntity.cs" />
     <Compile Include="Accounting\Validations\AnalyticsPerformanceFactorValidator.cs" />
+    <Compile Include="Accounting\Validations\LockdownValidator.cs" />
     <Compile Include="Accounting\Validations\PeriodEndCloseValidator.cs" />
     <Compile Include="Accounting\Validations\LegalEntityValidator.cs" />
     <Compile Include="Accounting\Validations\DividendRateValidator.cs" />
@@ -331,7 +341,11 @@
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRatePricingDetails.cs" />
     <Compile Include="Awards\CurrencyInput.cs" />
     <Compile Include="Awards\Validation\GrantPriceInputValidator.cs" />
+    <Compile Include="Awards\Validation\PlanProvisionOverrideValidator.cs" />
     <Compile Include="Companies\Validation\CompanyRuleValidator.cs" />
+    <Compile Include="CustomImport\DemographicMappingField.cs" />
+    <Compile Include="CustomImport\MappingField.cs" />
+    <Compile Include="CustomImport\GetMappingFieldsResponse.cs" />
     <Compile Include="DomainServices\ErrorResultGeneric.cs" />
     <Compile Include="BackgroundJobs\ITaLetterBackgroundJobs.cs" />
     <Compile Include="BackgroundJobs\IDeltaFilesBackgroundJobs.cs" />
@@ -347,6 +361,7 @@
     <Compile Include="DomainServices\XIgnite\XigniteConfiguration.cs" />
     <Compile Include="Enums\BatchJobStatus.cs" />
     <Compile Include="Enums\EquityHolderAttributeValue.cs" />
+    <Compile Include="Enums\EquityHolderFilterLevel.cs" />
     <Compile Include="EquityHolderAttribute\EquityHolderAttributeEquityHolderMappingResult.cs" />
     <Compile Include="EquityHolderAttribute\EquityHolderAttributeNameResult.cs" />
     <Compile Include="ESPP\Validation\ESPPElectionSettingsValidator.cs" />
@@ -357,6 +372,7 @@
     <Compile Include="FieldLevelRestriction\FieldLevelRestrictionFilterFiledValues.cs" />
     <Compile Include="FieldLevelRestriction\FieldLevelRestrictionFilterParticipantAttributes.cs" />
     <Compile Include="FieldLevelRestriction\ParentAttributeCategory.cs" />
+    <Compile Include="FieldLevelRestriction\Helpers\MaskingHelper.cs" />
     <Compile Include="FieldLevelRestriction\UserRestrictionsToSave.cs" />
     <Compile Include="FieldLevelRestriction\UserRestrictionsToGet.cs" />
     <Compile Include="FieldLevelRestriction\Validation\FieldLevelRestrictionBase.cs" />
@@ -373,12 +389,31 @@
     <Compile Include="FxRates\Validation\FxRateToUpdateValidator.cs" />
     <Compile Include="FxRates\Enums\FxRateProvider.cs" />
     <Compile Include="FxRates\Validation\FxRateValidator.cs" />
+    <Compile Include="GrantAttribute\GrantAttributeAutoCompleteResult.cs" />
+    <Compile Include="GrantAttribute\GrantAttributeBase.cs" />
+    <Compile Include="GrantAttribute\GrantAttributeDataTypeResult.cs" />
+    <Compile Include="GrantAttribute\GrantAttributeListValueResult.cs" />
+    <Compile Include="GrantAttribute\GrantAttributeDisplayOrderToUpdate.cs" />
+    <Compile Include="GrantAttribute\GrantAttributeMappingResult.cs" />
+    <Compile Include="GrantAttribute\GrantAttributeResult.cs" />
+    <Compile Include="GrantAttribute\GrantAttributeToCreate.cs" />
+    <Compile Include="GrantAttribute\GrantAttributeToUpdate.cs" />
+    <Compile Include="GrantAttribute\Validation\GrantAttributeUpdateValidator.cs" />
+    <Compile Include="GrantAttribute\Validation\GrantAttributeCreateValidator.cs" />
+    <Compile Include="GrantAttribute\Validation\GrantAttributeValidator.cs" />
+    <Compile Include="Interfaces\IGrantAttributeMappingRepository.cs" />
+    <Compile Include="Interfaces\IGrantAttributeRepository.cs" />
+    <Compile Include="Interfaces\IGrantAttributeService.cs" />
     <Compile Include="Interfaces\IDeltaFilesRepository.cs" />
     <Compile Include="Interfaces\IXigniteClient.cs" />
     <Compile Include="Companies\CurrencySettings.cs" />
     <Compile Include="Companies\CurrencyInfo.cs" />
     <Compile Include="Companies\Enums\ExchangeRateBasis.cs" />
     <Compile Include="Companies\Validation\CurrencySettingsValidator.cs" />
+    <Compile Include="Interfaces\Logi\IEMSAppGlobalCacheRepository.cs" />
+    <Compile Include="Interfaces\Logi\ILogiFileService.cs" />
+    <Compile Include="Interfaces\Logi\ILogiReportService.cs" />
+    <Compile Include="Interfaces\Logi\ILogiProjectService.cs" />
     <Compile Include="Interfaces\Persistence\IFieldLevelRestrictionFilter.cs" />
     <Compile Include="Interfaces\Persistence\ILogiReportRepository.cs" />
     <Compile Include="Interfaces\Logi\ILogiGroupRepository.cs" />
@@ -424,6 +459,8 @@
     <Compile Include="EquityHolderAttribute\Validation\EquityHolderAttributeValidator.cs" />
     <Compile Include="EquityHolderAttribute\Validation\EquityHolderAttributeCreateValidator.cs" />
     <Compile Include="Logi\EmRoleResult.cs" />
+    <Compile Include="Logi\LogiRoleGroupResult.cs" />
+    <Compile Include="Logi\LogiRoleReportResult.cs" />
     <Compile Include="Logi\LogiGroupResult.cs" />
     <Compile Include="Logi\LogiGroupDbOperation.cs" />
     <Compile Include="ReportRestriction\ReportRestrictionCategoriesToUpdate.cs" />
@@ -440,7 +477,11 @@
     <Compile Include="Services\EquityHolderAttributeMappingService.cs" />
     <Compile Include="Services\EquityHolderAttributeService.cs" />
     <Compile Include="Services\Logi\LogiAccountService.cs" />
+    <Compile Include="Services\Logi\LogiFileService.cs" />
+    <Compile Include="Services\Logi\LogiProjectService.cs" />
+    <Compile Include="Services\Logi\LogiReportService.cs" />
     <Compile Include="Services\Logi\LogiGroupService.cs" />
+    <Compile Include="Services\GrantAttributeService.cs" />
     <Compile Include="Transactions\TaLetterLog.cs" />
     <Compile Include="Transactions\TaLetter.cs" />
     <Compile Include="Transactions\Validation\TaLetterFieldsValidator.cs" />

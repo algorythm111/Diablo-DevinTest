@@ -9,7 +9,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Awards
 {
@@ -46,7 +46,7 @@ namespace EM.BusinessLogic.Awards
             VestingSegments = new List<VestingScheduleSegment>();
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult ModifyVestingSchedule(IAwardRepository awardRepository, int companyId, int userId)
         {
             var result = Validate();
@@ -59,7 +59,7 @@ namespace EM.BusinessLogic.Awards
             return errResult.GetErrorResult(result);
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult CreateNewVestingSchedule(IAwardRepository awardRepository, IAwardValidationRepository awardValidationRepository, int companyId, int userId, int roleId)
         {
             var result = Validate(awardValidationRepository, this);
@@ -76,7 +76,7 @@ namespace EM.BusinessLogic.Awards
         /// validate for modify schedule
         /// </summary>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ValidationResult Validate()
         {
             var validator = new VestingScheduleValidator();
@@ -91,7 +91,7 @@ namespace EM.BusinessLogic.Awards
         /// <param name="awardValidationRepository"></param>
         /// <param name="vestingSchedule"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ValidationResult Validate(IAwardValidationRepository awardValidationRepository, VestingSchedule vestingSchedule)
         {
             //if (vestingSchedule.GrantType == VestGrantType.PerformanceRestrictedAwards ||

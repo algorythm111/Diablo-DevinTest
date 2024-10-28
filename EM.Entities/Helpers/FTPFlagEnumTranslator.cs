@@ -1,12 +1,12 @@
 ﻿using EM.BusinessLogic.Reports.Enums;
 using System;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Helpers
 {
     public static class FtpFlagEnumTranslator
     {
-        [Transaction]
+        [Trace]
         public static FtpFlag TranslateFlag(string inFlag)
         {
             var flag = inFlag;
@@ -18,7 +18,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + flag);
         }
 
-        [Transaction]
+        [Trace]
         public static string TranslateFlag(FtpFlag inFlag)
         {
             var flag = inFlag;

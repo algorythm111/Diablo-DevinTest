@@ -7,7 +7,7 @@ using EM.DTO.Documents.Enums;
 using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Notifications;
 using EM.Utilities;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -37,7 +37,7 @@ namespace EM.Entities.Repositories
             _logger = logger;
         }
 
-        [Transaction]
+        [Trace]
         public void HandleNotificationWebhook(INotificationWebHookBodyReader bodyReader)
         {
             foreach (INotificationWebHookEventReader @event in bodyReader.GetNotificationWebHookEventReaders())
@@ -79,7 +79,7 @@ namespace EM.Entities.Repositories
                     ROLEID = null,
                     TIMESTAMP = DateTimeOffset.Now,
                     USERID = null,
-                    USER_MESSAGE = GetUserMessage(eventType)
+                    USER_MESSAGE = null
                 });
                 _oracleContext.SaveChanges();
             }
@@ -93,19 +93,6 @@ namespace EM.Entities.Repositories
                 }
             }
 
-            string GetUserMessage(NotificationWebhookEventType? notificationWebhookEvent)
-            {
-                switch (notificationWebhookEvent)
-                {
-                    case NotificationWebhookEventType.Blocked: return null;
-                    case NotificationWebhookEventType.Bounce: return null;
-                    case NotificationWebhookEventType.Deferred: return null;
-                    case NotificationWebhookEventType.Delivered: return null;
-                    case NotificationWebhookEventType.Dropped: return null;
-                    case NotificationWebhookEventType.Processed: return null;
-                    default: return null;
-                }
-            }
         }
     }
 }

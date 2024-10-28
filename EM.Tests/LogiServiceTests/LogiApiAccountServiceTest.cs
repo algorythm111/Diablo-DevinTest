@@ -1,6 +1,5 @@
-﻿using EM.BusinessLogic.Interfaces.Logi;
-using EM.BusinessLogic.Services.Logi;
-using EM.DTO.Logi;
+﻿using EM.DTO.Logi;
+using EM.DTO.Logi.Enums;
 using EM.Entities.Repositories.Logi;
 using EM.LogiServices.Account.Interfaces;
 using EM.LogiServices.Account.Services;
@@ -19,10 +18,12 @@ namespace EM.Tests.LogiServiceTests
     public class LogiAPIAccountServiceTest : BaseTest
     {
         private readonly ILogiAPICallHelper _logiAPICallHelper;
+        private readonly ILogiAPIUserSessionManagement _logiAPIUserSessionManagement;
         private readonly LogiUserDetailDTO _userDetail;
         private readonly LogiCustomAttributeDTO _customAttribute;
         private readonly CustomAttributeData _customAttributeData;
         private readonly LogiAccountDataDTO _accountData;
+        private readonly List<LogiProjectDataDto> _projects;
         private readonly Dictionary<string, IEnumerable<string>> _headers;
         private readonly string _sessionId = "123";
         private readonly string _url = "https://logidevng.certent.com/managed/";
@@ -34,7 +35,8 @@ namespace EM.Tests.LogiServiceTests
         {
             AutomapperFixture.Initialize();
             _logiAPICallHelper = Substitute.For<ILogiAPICallHelper>();
-
+            _logiAPIUserSessionManagement = Substitute.For<ILogiAPIUserSessionManagement>();
+            _projects = Substitute.For<List<LogiProjectDataDto>>();
             _userDetail = new LogiUserDetailDTO
             {
                 CompanyId = 1,
@@ -88,7 +90,7 @@ namespace EM.Tests.LogiServiceTests
         [Fact]
         public async Task CreateAccountSuccess()
         {
-            var svc = CreateServiceInstance(_logiAPICallHelper);
+            var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
 
             _logiAPICallHelper.GetAuthHeader(_sessionId).Returns(_headers);
             _logiAPICallHelper.GetAsync<List<LogiCustomAttributeDTO>>(LogiConstants.LOGI_CUSTOM_ATTRIBUTE_ROUTE, _headers)
@@ -119,7 +121,7 @@ namespace EM.Tests.LogiServiceTests
         [Fact]
         public async Task GetAccountByNameSuccess()
         {
-            var svc = CreateServiceInstance(_logiAPICallHelper);
+            var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
             _logiAPICallHelper.GetAuthHeader(_sessionId).Returns(_headers);
             _logiAPICallHelper.GetAppBaseUrl().Returns(_url);
             _logiAPICallHelper.PostAsync<string, LogiAccountDataDTO>(
@@ -141,9 +143,85 @@ namespace EM.Tests.LogiServiceTests
             Assert.Equal(_accountData, result.Result);
         }
 
-        private static LogiApiAccountService CreateServiceInstance(ILogiAPICallHelper logiAPICallHelper)
+        #region Logi Composer related Test Cases
+        [Fact]
+        public async Task GetLogiComposerByName_Success()
         {
-            return new LogiApiAccountService(logiAPICallHelper);
+            // Arrange
+            var customAttribute = new ComposerByName
+            {
+                Content = new List<LogiComposerGetByNameDto>
+                {
+                    new LogiComposerGetByNameDto
+                    {
+                        Id = "89gl156bf65ed107d1202asd",
+                        Name = "Test"
+                    }
+                }
+            };
+            var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
+            _logiAPICallHelper.GetAuthHeader(_sessionId).Returns(_headers);
+            _logiAPICallHelper.GetAsync<string>(Arg.Any<string>(), _headers).Returns(new LogiAPIResponseDTO<string> { IsSuccess = true, Result = _sessionId });
+            _logiAPICallHelper.GetAsync<ComposerByName>(Arg.Any<string>(), Arg.Any<Dictionary<string, IEnumerable<string>>>(), LogiServiceTypeEnum.Composer).Returns(new LogiAPIResponseDTO<ComposerByName> { IsSuccess = true, Result = customAttribute });
+
+            // Act
+            var res = await svc.GetLogiComposerByName("Test", _sessionId);
+
+            // Assert
+            Assert.NotNull(res);
+            Assert.True(res.IsSuccess);
+        }
+        #endregion
+
+
+        [Fact]
+        public async Task GetAllProjectsSuccess()
+        {
+            //Arrange
+            var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
+            _logiAPIUserSessionManagement.GetAdminSessionIdAsync().Returns(_sessionId);
+            _logiAPICallHelper.GetAsync<List<LogiProjectDataDto>>(Arg.Any<string>(), Arg.Any<Dictionary<string, IEnumerable<string>>>())
+               .Returns(new LogiAPIResponseDTO<List<LogiProjectDataDto>>
+               {
+                   IsSuccess = true,
+                   Result = _projects
+               });
+
+            // Act
+            var result = await svc.GetAllProjects();
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.True(result.IsSuccess);
+            Assert.Equal(_projects, result.Result);
+        }
+
+        [Fact]
+        public async Task SetDefaultProjectToUserSuccess()
+        {
+            //Arrange
+            var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
+            _logiAPIUserSessionManagement.GetAdminSessionIdAsync().Returns(_sessionId);
+            _logiAPICallHelper.PostAsync<LogiWriteUserDataOptionsDto, bool>(
+                Arg.Any<LogiWriteUserDataOptionsDto>(), Arg.Any<string>(),
+                Arg.Any<Dictionary<string, IEnumerable<string>>>())
+                .Returns(new LogiAPIResponseDTO<bool>
+                {
+                    IsSuccess = true,
+                    Result = true
+                });
+
+            // Act
+            var result = await svc.SetDefaultProjectToUser(Guid.NewGuid(), Guid.NewGuid());
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.True(result.IsSuccess);
+        }
+
+        private static LogiApiAccountService CreateServiceInstance(ILogiAPICallHelper logiAPICallHelper, ILogiAPIUserSessionManagement logiAPIUserSessionManagement)
+        {
+            return new LogiApiAccountService(logiAPICallHelper, logiAPIUserSessionManagement);
         }
     }
 }

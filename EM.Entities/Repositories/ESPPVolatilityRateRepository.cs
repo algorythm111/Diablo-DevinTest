@@ -9,7 +9,7 @@ using EM.BusinessLogic.Securities;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using LinqKit;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Repositories
 {
@@ -20,7 +20,7 @@ namespace EM.Entities.Repositories
         {
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteEsppVolatilityRate(int volatilityRateId)
         {
             var result = new SaveResult();
@@ -45,25 +45,25 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ESPPVolatilityRate GetEsppVolatilityRate(int companyId, int volatilityRateId)
         {
             return QueryVolatilityRate(companyId, volatilityRateId).FirstOrDefault();
         }
 
-        [Transaction]
+        [Trace]
         public ESPPVolatilityRateOptions GetEsppVolatilityRateDetail(int companyId, int volatilityRateId)
         {
             return GetEsppVolatilityRateOptions(companyId, volatilityRateId);
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPVolatilityRate> GetEsppVolatilityRates(int companyId)
         {
             return QueryVolatilityRate(companyId,null);
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult SaveEsppVolatilityRate(int companyId, int userId,ESPPVolatilityRate volatilityRate)
         {
             return PersistEsppVolatilityRate(companyId, userId, volatilityRate, volatilityRate.Id == 0);
@@ -209,7 +209,7 @@ namespace EM.Entities.Repositories
             return volatilityRates;
         }
 
-        [Transaction]
+        [Trace]
         public ESPPVolatilityRateOptions GetEsppVolatilityRateOptions(int companyId, int volatilityRateId)
         {
             var esppVolatilityRateOptions = new ESPPVolatilityRateOptions();

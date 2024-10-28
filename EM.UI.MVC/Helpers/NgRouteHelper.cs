@@ -1,11 +1,11 @@
 ﻿using EM.UI.MVC.Enums;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.UI.MVC.Helpers
 {
     public static class NgRouteHelper
     {
-        [Transaction]
+        [Trace]
         public static string AddNgLanding(string controller, int roleId = 0, string roleName = null)
         {
             if ((roleId == (int)RoleEnum.ESPP_Plan_Admin || roleId == (int)RoleEnum.ESPP_ACCOUNTING_ADMIN) && controller.ToLower() == "status" )

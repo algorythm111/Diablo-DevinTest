@@ -18,7 +18,7 @@ using System.Data;
 using EM.BusinessLogic.Reports;
 using EM.BusinessLogic.Reports.Enums;
 using System.Text;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using EM.Entities.Enums;
 
 namespace EM.Entities.Repositories
@@ -35,7 +35,7 @@ namespace EM.Entities.Repositories
             _featureRepository = featureRepository;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteEsppEquityholderPayrollData(int payrollDataId)
         {
             var result = new SaveResult();
@@ -59,7 +59,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPEquityholderPayrollData> GetEsppEquityholderPayrollDataList(int companyId)
         {
             var predicate = PredicateBuilder.True<ESPP_EQUITYHOLDER_PAYROLL_DATA>();
@@ -67,7 +67,7 @@ namespace EM.Entities.Repositories
             return QueryPayrollData(predicate);
         }
 
-        [Transaction]
+        [Trace]
         public ESPPEquityholderPayrollData GetEsppEquityholderPayrollData(int payrollDataId)
         {
             var predicate = PredicateBuilder.True<ESPP_EQUITYHOLDER_PAYROLL_DATA>();
@@ -75,7 +75,7 @@ namespace EM.Entities.Repositories
             return QueryPayrollData(predicate).FirstOrDefault();
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPEquityholderPayrollDataShallow> GetEsppEquityholderPayrollData(int companyId, int equityHolderId)
         {
             var begin = DateTime.Now;
@@ -110,7 +110,7 @@ namespace EM.Entities.Repositories
             return equityHolderPayrollData;
         }
 
-        [Transaction]
+        [Trace]
         public ESPPEquityholderPayrollData GetEsppEquityholderPayrollDataByEquityHolderId(int companyId, int equityHolderId)
         {
             var predicate = PredicateBuilder.True<ESPP_EQUITYHOLDER_PAYROLL_DATA>();
@@ -119,7 +119,7 @@ namespace EM.Entities.Repositories
             return QueryPayrollData(predicate).OrderByDescending(x => x.AsOfDate).FirstOrDefault();
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult SaveEsppEquityholderPayrollData(int userId, ESPPEquityholderPayrollData payrollData)
         {
             return PersistPayrollData(userId, payrollData, payrollData.PayrollDataId == 0);
@@ -298,7 +298,7 @@ namespace EM.Entities.Repositories
             return predicate;
         }
 
-        [Transaction]
+        [Trace]
         public int CountPayrollData(int companyId, Dictionary<string, List<string>> filters = null)
         {
             var predicate = PredicateBuilder.True<ESPP_EQUITYHOLDER_PAYROLL_DATA>();
@@ -323,7 +323,7 @@ namespace EM.Entities.Repositories
         /// <param name="sortColumn"></param>
         /// <param name="sortDescending"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public List<ESPPEquityholderPayrollData> GetPayrollDataWithPaging(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false)
         {
             var payrollDatas = new List<ESPPEquityholderPayrollData>();
@@ -380,7 +380,7 @@ namespace EM.Entities.Repositories
         }
 
 
-        [Transaction]
+        [Trace]
         public List<EquityHolder> GetEquityholderList(int companyId, string searchTerm)
         {
             var eqhlist = new List<EquityHolder>();
@@ -684,7 +684,7 @@ namespace EM.Entities.Repositories
         /// <param name="sortColumn"></param>
         /// <param name="sortDescending"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public Tuple<int, List<ESPPEquityholderPayrollData>> GetPayrolldataWithSprocNew(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false)
         {
             var count = 0;

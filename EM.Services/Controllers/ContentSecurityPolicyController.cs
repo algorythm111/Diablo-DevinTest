@@ -1,5 +1,5 @@
 ﻿using EM.DTO.CSP;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System.Net;
 using System.Net.Http;
 using System.Web.Http;
@@ -21,7 +21,7 @@ namespace EM.Services.Controllers
         [AllowAnonymous]
         [Route("CSPErrorReport")]
         [HttpPost]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage CSPErrorReport(CSPErrorReportDTO cspReport)
         {
             _logger.Warning("[CSPErrorReport] {@CSPErrorReportDTO}", cspReport);

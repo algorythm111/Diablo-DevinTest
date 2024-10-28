@@ -7,7 +7,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using System;
 using System.Collections.Generic;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Analytics
 {
@@ -24,7 +24,7 @@ namespace EM.BusinessLogic.Analytics
         public PayoutBasis PayoutBasis { get; set; }
         public int CompanyId { get; set; }
 
-        [Transaction]
+        [Trace]
         public ISaveResult Save(IAnalyticsRepository repository, IAnalyticsValidationRepository validationRepo, int companyId, int userId, decimal? carveOutId = null)
         {
             if (this.CompanyId == 0)

@@ -1,6 +1,6 @@
 ﻿using EM.BusinessLogic.Home.Enums;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Mappings.FromDTO.Home
 {
@@ -14,7 +14,7 @@ namespace EM.Services.Mappings.FromDTO.Home
         /// </summary>
         /// <param name="widget"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static WidgetEnum MapWidgetEnum(string widget)
         {
             return widget.GetValueFromDescription<WidgetEnum>();

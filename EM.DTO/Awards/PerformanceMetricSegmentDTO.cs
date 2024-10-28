@@ -21,6 +21,7 @@ namespace EM.DTO.Awards
         public decimal DEUMetricCancelledShares { get; set; }
         public decimal DEUMetricIncrementalShares { get; set; }
         public decimal ActualPerformanceFactor { get; set; }
+        public string PerformanceTreatmentType { get; set; } // enum
         public DateTime? ProcessedDate { get; set; }
         
     }

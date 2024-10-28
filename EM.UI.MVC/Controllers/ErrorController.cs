@@ -2,7 +2,7 @@ using System;
 using System.Web.Mvc;
 using EM.UI.MVC.Exceptions;
 using EM.UI.MVC.Models;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.UI.MVC.Controllers
 {
@@ -15,7 +15,7 @@ namespace EM.UI.MVC.Controllers
 
         [AllowAnonymous]
         [HttpGet]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult NotFound()
         {
             return View("NotFound");
@@ -23,7 +23,7 @@ namespace EM.UI.MVC.Controllers
 
         [AllowAnonymous]
         [HttpGet]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult Unauthorized()
         {
             return View("Unauthorized");
@@ -31,7 +31,7 @@ namespace EM.UI.MVC.Controllers
 
         [AllowAnonymous]
         [HttpGet]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult SessionTimeout()
         {
             return View("SessionTimeout");
@@ -39,7 +39,7 @@ namespace EM.UI.MVC.Controllers
 
         [AllowAnonymous]
         [HttpGet]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult UnexpectedError(ExceptionDetail ex)
         {
             var model = new UnexpectedErrorViewModel();

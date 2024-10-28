@@ -1,7 +1,7 @@
 ﻿using EM.BusinessLogic.Interfaces.Logi;
 using EM.DTO.Logi;
 using EM.Entities.Users;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Data;
 using System.Data.Entity;
@@ -28,13 +28,13 @@ namespace EM.Entities.Repositories.Logi
         /// </summary>
         /// <param name="userId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public async Task<Guid> GetLogiAccountId(int userId)
         {
             var result =
                 await context.LOGI_EMS_USER_MAPPING
                     .Where(x => x.UserId == userId)
-                    .Select(x => x.LogiAccountId)
+                    .Select(x => x.DundasUserId)
                     .FirstOrDefaultAsync();
             return result;
         }
@@ -44,7 +44,7 @@ namespace EM.Entities.Repositories.Logi
         /// </summary>
         /// <param name="roleId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public async Task<Guid> GetLogiGroupId(int roleId, int securityLevel)
         {
             //As per the discussion with SME and Team, recently we are only maintaining security level 1(Read only) and
@@ -70,7 +70,7 @@ namespace EM.Entities.Repositories.Logi
         /// </summary>
         /// <param name="userId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public LogiUserDetailDTO GetNameAndEmailOfUser(int userId)
         {
             var userDetails = new LogiUserDetailDTO();
@@ -95,27 +95,29 @@ namespace EM.Entities.Repositories.Logi
         /// </summary>
         /// <param name="logiUser"></param>
         /// <param name="loggedInUserId"></param>
-        [Transaction]
+        [Trace]
         public bool UpdateLogiUserMapping(LogiUserMappingDto logiUser, int loggedInUserId)
         {
             var user = context.LOGI_EMS_USER_MAPPING
                     .Where(x => x.UserId == logiUser.UserId &&
-                    x.LogiAccountId == logiUser.LogiAccountId)
+                    x.DundasUserId == logiUser.DundasUserId)
                     .FirstOrDefaultAsync().Result;
             //If user exist then just update logi Account Id else create
             if (user != null)
             {
-                user.LogiAccountId = logiUser.LogiAccountId;
+                user.DundasUserId = logiUser.DundasUserId;
+                user.ComposerUserId = logiUser.ComposerUserId;
             }
             else
             {
                 var logiUserMapping = new LOGI_EMS_USER_MAPPING
                 {
                     UserId = logiUser.UserId,
-                    LogiAccountId = logiUser.LogiAccountId,
-                    LogiAccountName = logiUser.LogiAccountName,
+                    DundasUserId = logiUser.DundasUserId,
+                    LogiUserName = logiUser.LogiUserName,
                     LastModDateTime = DateTime.Now,
-                    LastModUserId = loggedInUserId
+                    LastModUserId = loggedInUserId,
+                    ComposerUserId = logiUser.ComposerUserId
                 };
                 context.LOGI_EMS_USER_MAPPING.Add(logiUserMapping);
             }

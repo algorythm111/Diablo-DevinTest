@@ -9,9 +9,11 @@
     var companyName = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) ? ConfigurationManager.AppSettings["CompanyName"] : "";
     var isBamlEnv = companyName.ToLower() == "baml";
     var isTdaEnv = BrandingHelper.IsTdaBrand();
+    bool displayLatestRefreshTimestamp;
+    bool.TryParse(ConfigurationManager.AppSettings["LastRefreshTimestampEnabled"], out displayLatestRefreshTimestamp);
 }
 
-<nav class="navbar navbar-default @colorScheme" role="navigation" ng-app="nav" ngCspNonce="@Html.CSPNonce()">
+<nav class="navbar navbar-default @colorScheme" role="navigation" ng-app="nav">
     <div class="container-fluid" ng-controller="navController as ctrl">
         @* header *@
         <div class="navbar-header">
@@ -24,7 +26,6 @@
                     }
                 </button>
             }
-
             <div class="float-left">
                 <a class="navbar-brand header-branding-logo" href="">
                     @if (isTdaEnv)
@@ -44,6 +45,10 @@
                 @if (colorScheme.ToLower().Contains("non-prod"))
                 {
                     <div class="nav-env-label-sm"><i class="ri-database-2-fill"></i> @environment.ToUpper()</div>
+                }
+                @if (displayLatestRefreshTimestamp) 
+                {
+                    <div ng-cloak class="refresh-label-sm">Last Refresh: <br/>{{ctrl.refreshTimestamp}}</div>
                 }
             </div>
         </div>
@@ -123,6 +128,10 @@
             {
                 <div class="nav-env-label"><i class="ri-database-2-fill"></i> @environment.ToUpper()</div>
             }
+            @if (displayLatestRefreshTimestamp) 
+                {
+                    <div ng-cloak class="refresh-label">Last Refresh: <br/>{{ctrl.refreshTimestamp}}</div>
+                }  
 
         </div>
 

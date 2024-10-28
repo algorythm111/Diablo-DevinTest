@@ -11,7 +11,7 @@ using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Taxes;
 using EM.Utilities;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -93,7 +93,7 @@ namespace EM.BusinessLogic.Equityholders
         }
 
 
-        [Transaction]
+        [Trace]
         public ISaveResult Save(IEquityHolderRepository equityHolderRepo, IAwardRepository awardRepo, IEquityHolderValidationRepository valRepo, int userId, int companyId, bool applyRetirementDatetoAllGrants = false, bool applyTaxRetirementDatetoAllGrants = false)
         {
             var phoneNumberUtil = new PhoneNumberUtilProxy();
@@ -114,6 +114,7 @@ namespace EM.BusinessLogic.Equityholders
             {
                 EquityHolderCompanyInfo.TerminationDate = null;
                 EquityHolderCompanyInfo.TerminationType = null;
+                EquityHolderCompanyInfo.TerminationTypeId = null;
             }
 
             // see line 640 in equityholder_detail.aspx for where this came from
@@ -139,12 +140,6 @@ namespace EM.BusinessLogic.Equityholders
                         EquityHolderCompanyInfo.TerminationDateAsOf != EquityHolderCompanyInfo.StatusAsOf)
                     {
                         updateResult.Errors.Add("Termination type, date, and status As Of Dates must match.");
-                        return updateResult;
-                    }
-
-                    if (string.IsNullOrEmpty(EquityHolderCompanyInfo.TerminationType))
-                    {
-                        updateResult.Errors.Add("Termination reason required");
                         return updateResult;
                     }
 
@@ -178,14 +173,14 @@ namespace EM.BusinessLogic.Equityholders
         /// </summary>
         /// <param name="equityHolderRepo"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ISaveResult Delete(IEquityHolderRepository equityHolderRepo)
         {
             var result = equityHolderRepo.DeleteEquityHolder(Id, CompanyId);
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ValidationResult Validate(IEquityHolderValidationRepository validationRepo, bool neverBeenTerminated = false)
         {
             var validator = new EquityHolderValidator(validationRepo, neverBeenTerminated);
@@ -194,7 +189,7 @@ namespace EM.BusinessLogic.Equityholders
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public List<DateTime> GetUniqueAsOfDates()
         {
             List<DateTime> asOfDates = new[]
@@ -231,7 +226,7 @@ namespace EM.BusinessLogic.Equityholders
         /// <param name="awardRepo"></param>
         /// <param name="equityHolderRepo"></param>
         /// <param name="userId"></param>
-        [Transaction]
+        [Trace]
         public void ProcessNonEmployeeStatus(IAwardRepository awardRepo, IEquityHolderRepository equityHolderRepo, int userId)
         {
             // are they not an employee anymore?

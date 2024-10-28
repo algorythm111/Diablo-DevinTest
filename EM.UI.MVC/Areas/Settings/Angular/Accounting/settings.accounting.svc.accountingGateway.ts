@@ -548,8 +548,8 @@
             //return result.data;
         }
 
-        me.GetPrevPeriodEndCloseListPromise = function (fiscalPeriodId) {
-            var resource = gatewaySvc.createResourceWithParams('/EM/api/accounting/PrevPeriodEndClose/:fiscalPeriodId', { fiscalPeriodId: fiscalPeriodId });
+        me.GetNextFiscalPeriodPromise = function (prevPeriodEndCloseId) {
+            var resource = gatewaySvc.createResourceWithParams('/EM/api/accounting/PrevPeriodEndClose/:prevPeriodEndCloseId', { prevPeriodEndCloseId: prevPeriodEndCloseId });
             return resource.query().$promise;
         }
 
@@ -569,6 +569,24 @@
         me.GetLockDownListPromise = function (periodEndCloseId) {
             var resource = gatewaySvc.createResourceWithParams('/EM/api/accounting/LockDown/:periodEndCloseId', { periodEndCloseId: periodEndCloseId });
             return resource.query().$promise;
+        }
+
+
+        ///////////                    Lock Down                   /////////////////////////////
+
+        me.GetAllLockDownListPromise = function () {
+            var resource = gatewaySvc.createResource('/EM/api/accounting/LockDown');
+            return resource.query().$promise;
+        }
+
+        me.CreateLockDownPromise = function (lockdown) {
+            var resource = gatewaySvc.createResourceWithParams('/EM/api/accounting/LockDown');
+            return resource.set(lockdown).$promise;
+        }
+
+        me.DeleteLockDownPromise = function (lockdownId) {
+            var resource = gatewaySvc.createResourceWithParams('/EM/api/accounting/LockDown/:lockdownId', { lockdownId: lockdownId });
+            return resource.delete(lockdownId).$promise;
         }
     }
 })();

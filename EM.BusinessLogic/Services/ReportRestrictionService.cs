@@ -4,7 +4,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.ReportRestriction;
 using FluentValidation;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.EnterpriseServices;
@@ -28,7 +28,7 @@ namespace EM.BusinessLogic.Services
             _reportRestrictionRepo = reportRestrictionRepo;
         }
         /// <inheritdoc cref="IReportRestrictionService.CreateReportRestrictionAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> CreateReportRestrictionAsync(ReportRestrictionToCreate newReportRestriction, int companyId, int userId)
         {
             try
@@ -50,14 +50,14 @@ namespace EM.BusinessLogic.Services
         }
 
         /// <inheritdoc cref="IReportRestrictionService.DeleteReportRestrictionAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> DeleteReportRestrictionAsync(decimal[] restrictionIds)
         {
             var result = await _reportRestrictionRepo.DeleteReportRestrictionAsync(restrictionIds);
             return result;
         }
         /// <inheritdoc cref="IReportRestrictionService.GetReportRestrictionsAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<IList<ReportRestrictionResult>> GetReportRestrictionsAsync(int companyId)
         {
             var restrictions = await _reportRestrictionRepo.GetAllReportRestrictionsAsync(companyId);
@@ -65,7 +65,7 @@ namespace EM.BusinessLogic.Services
         }
         
         /// <inheritdoc cref="IReportRestrictionService.GetReportRestrictionCategoriesAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<IList<ReportRestrictionCategory>> GetReportRestrictionCategoriesAsync(decimal restrictionId, int companyId)
         {
             var restrictions = await _reportRestrictionRepo.GetReportRestrictionCategoriesAsync(restrictionId, companyId);
@@ -73,7 +73,7 @@ namespace EM.BusinessLogic.Services
         }
 
         /// <inheritdoc cref="IReportRestrictionService.UpdateReportRestrictionNameAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> UpdateReportRestrictionNameAsync(ReportRestrictionToUpdate reportRestrictionToUpdate, int userId, int companyId)
         {
             try
@@ -95,7 +95,7 @@ namespace EM.BusinessLogic.Services
         }
 
         /// <inheritdoc cref="IReportRestrictionService.UpdateCategoriesAndSubCategoriesAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> UpdateCategoriesAndSubCategoriesAsync(IList<ReportRestrictionCategoriesToUpdate> reportRestrictionCategoriesToUpdate, int userId, long restrictionId)
         {
             var updatedRestrictions = await _reportRestrictionRepo.UpdateCategoriesAndSubCategoriesAsync(reportRestrictionCategoriesToUpdate, userId, restrictionId);

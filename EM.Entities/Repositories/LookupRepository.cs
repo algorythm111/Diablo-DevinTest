@@ -8,7 +8,7 @@ using EM.Entities.Enums;
 using EM.Entities.Lookups;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -38,7 +38,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public IList<LookupCategoryDomain> GetLookups(int companyId, int userId, int roleId)
         {
 
@@ -173,7 +173,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public IList<LookupCategoryDomain> GetEsppLookups(int companyId, int userId)
         {
 
@@ -210,7 +210,7 @@ namespace EM.Entities.Repositories
         /// <param name="lookupCategoryId"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public LookupCategoryDomain GetEsppLookupCategoriesByLookupId(int lookupCategoryId, int companyId)
         {
             if (lookupCategoryId == 29)
@@ -337,7 +337,7 @@ namespace EM.Entities.Repositories
         /// <param name="lookupCategoryId"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public LookupCategoryDomain GetLookupCategoriesByLookupId(int lookupCategoryId, int companyId)
         {
 
@@ -394,7 +394,7 @@ namespace EM.Entities.Repositories
         /// <param name="lookupValueId"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public LookupCategoryValueDomain GetLookupCategoryValueDomainByLookupValueId(int lookupValueId, int companyId)
         {
 
@@ -424,7 +424,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public LookupOptions GetLookupOptions(int companyId, int userId, int roleId)
         {
             var futures = new
@@ -455,7 +455,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ExchangeRateOptions GetExhcangeRateOptions(int companyId)
         {
 
@@ -474,7 +474,7 @@ namespace EM.Entities.Repositories
         /// <param name="compnayId"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ISaveResult SaveExchangeRates(LookupExchangeRateChanges exchangeRates, int compnayId, int userId)
         {
             var result = new SaveResult();
@@ -573,7 +573,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public List<LookupExchangeRateDate> GetExchangeRates(int companyId)
         {
 
@@ -787,7 +787,7 @@ namespace EM.Entities.Repositories
             return entities;
         }
 
-        [Transaction]
+        [Trace]
         public List<LookupExchangeRateDate> GetExchangeRateDetails(DateTime date, int companyId)
         {
             var startDate = date.StartOfWeek(DayOfWeek.Sunday);
@@ -1155,7 +1155,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ISaveResult SaveLookup(LookupCategoryValueDomain lookupValue, int companyId, int userId, int roleId)
         {
             var result = new SaveResult();
@@ -1316,7 +1316,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ISaveResult SaveLookups(int lookupId, int companyId, int userId)
         {
             var result = new SaveResult();
@@ -1472,7 +1472,7 @@ namespace EM.Entities.Repositories
         }
 
 
-        [Transaction]
+        [Trace]
         public LookupsValidationResult LookupsValidation(int[] lookupValueIds, int companyId)
         {
             var validationResult = new LookupsValidationResult();
@@ -1499,7 +1499,7 @@ namespace EM.Entities.Repositories
             return validationResult;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteLookup(int lookupValueId, int companyId)
         {
             var result = new SaveResult();
@@ -1527,7 +1527,7 @@ namespace EM.Entities.Repositories
                             return result;
                         }
                     }
-                    if (entity.LOOKUPCATEGORYID == (int)LookupCategory.Country)
+                    else if (entity.LOOKUPCATEGORYID == (int)LookupCategory.Country)
                     {
                         var currency =
                             context.BS__LOOKUP_VALUES.FirstOrDefault(
@@ -1546,6 +1546,19 @@ namespace EM.Entities.Repositories
                             }
                             context.BS__LOOKUP_VALUES.Remove(currency);
                         }
+                    }
+                    else if (entity.LOOKUPCATEGORYID == (int)LookupCategory.TerminationReason)
+                    {
+                        // no foreign keys in these tables, thus deleting manually
+                        var q0 = context.EMS_RS_AWARD_TERM_ACTIONS.Where(x => x.TERMINATIONTYPELOOKUPID == entity.LOOKUPID);
+                        var q1 = context.EMS_OPTION_TERM_ACTIONS.Where(x => x.TERMINATIONTYPELOOKUPID == entity.LOOKUPID);
+                        var q2 = context.EMS_PLAN_TERM_ACTIONS.Where(x => x.TERMINATIONTYPELOOKUPID == entity.LOOKUPID);
+                        var q3 = context.EMS_PROP_PLAN_TERM_ACTIONS.Where(x => x.TERMINATIONTYPELOOKUPID == entity.LOOKUPID);
+
+                        context.EMS_RS_AWARD_TERM_ACTIONS.RemoveRange(q0);
+                        context.EMS_OPTION_TERM_ACTIONS.RemoveRange(q1);
+                        context.EMS_PLAN_TERM_ACTIONS.RemoveRange(q2);
+                        context.EMS_PROP_PLAN_TERM_ACTIONS.RemoveRange(q3);
                     }
 
                     context.BS__LOOKUP_VALUES.Remove(entity);
@@ -1617,11 +1630,11 @@ namespace EM.Entities.Repositories
                     return $"Currency {value} is in Multicurrency list [Setting>Company>General Settings>Multicurrency]";
                 }
             }
-            
+
             return string.Empty;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteAllLookup(int lookupId, int companyId)
         {
             var result = new SaveResult();
@@ -1653,19 +1666,19 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public LookupCategoryDomain GetJobTitleOptions(int companyId)
         {
             return this.GetLookupCategoriesByLookupId((int)LookupCategory.JobTitle, companyId);
         }
 
-        [Transaction]
+        [Trace]
         public LookupCategoryDomain GetDepartmentOptions(int companyId)
         {
             return this.GetLookupCategoriesByLookupId((int)LookupCategory.Department, companyId);
         }
 
-        [Transaction]
+        [Trace]
         public LookupCategoryDomain GetExperienceGroups(int companyId)
         {
             return this.GetLookupCategoriesByLookupId((int)LookupCategory.ExperienceGroup, companyId);

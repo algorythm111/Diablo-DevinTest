@@ -3,7 +3,7 @@ using EM.BusinessLogic.Awards;
 using EM.DTO.Awards;
 using EM.Services.Mappings.FromDTO.Plans;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Mappings.FromDTO.Awards
 {
@@ -27,7 +27,7 @@ namespace EM.Services.Mappings.FromDTO.Awards
                 .ForMember(dest => dest.SpecialInstructions, src => src.ResolveUsing(x => ReverseAwardEnumMapping.MapSpecialInstructions(x.SpecialInstructions)))
                 .ForMember(dest => dest.ExpenseStartType, src => src.ResolveUsing(x => ReversePlanEnumMapping.MapExpenseStartType(x.ExpenseStartType)))
                 .ForMember(dest => dest.AwardSuspensionType, src => src.ResolveUsing(x => ReverseAwardEnumMapping.MapAwardSuspensionType(x.AwardSuspensionType)))
-                .IgnoreAllNonExisting();
+                .IgnoreAllNonExisting();                
         }
     }
 }

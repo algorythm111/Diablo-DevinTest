@@ -1,304 +1,280 @@
-﻿namespace settings.plans {
-    (function () {
+﻿(() => {
 
-        angular.module("settings.plans")
-            .controller("settingsPlansProfitInterestController", [
-                "$scope",
-                "$window",
-                "$q",
-                "planSvc",
-                "validationService",
-                ($scope, $window, $q, planSvc, validationService) => new ProfitInterestController($scope, $window, $q, planSvc, validationService)]);
+    interface CardCollection {
+        general: Card;
+        taxPayment: Card;
+        termination: Card;
+        accounting: Card;
+        fmv: Card;
+    };
 
-        interface CardCollection {
-            general: Card;
-            taxPayment: Card;
-            termination: Card;
-            accounting: Card;
-            fmv: Card;
+    interface Card {
+        isOpen: boolean;
+    }
+
+    interface ProfitInterestControllerScope extends ng.IScope {
+        profitInterestForm: ng.IFormController;
+    }
+
+    interface SelectOption {
+        description: string;
+        value: string;
+    }
+
+    class ProfitInterestController implements ng.IController {
+
+        expandAll: boolean = true;
+        cards: CardCollection = {
+            general: { isOpen: this.expandAll },
+            taxPayment: { isOpen: this.expandAll },
+            termination: { isOpen: this.expandAll },
+            accounting: { isOpen: this.expandAll },
+            fmv: { isOpen: this.expandAll },
         };
 
-        interface Card {
-            isOpen: boolean;
-        }
+        stockDistRoundingRule: settings.plans.RoundingRule;
+        taxPayoutMethods: SelectOption[] = [
+            {
+                description: "No Withholding Required",
+                value: settings.plans.TaxPayoutMethod.Unspecified
+            }, {
+                description: "Cash/Check",
+                value: settings.plans.TaxPayoutMethod.CashCheck
+            }, {
+                description: "Withhold to Cover",
+                value: settings.plans.TaxPayoutMethod.WithholdToCover
+            }
+        ];
 
-        interface ProfitInterestControllerScope extends ng.IScope {
-            profitInterestForm: ng.IFormController;
-        }
+        private allowedSecurityTypes = [
+            "Common Stock",
+            "Preferred Stock - Convertible",
+            "Preferred Stock - Nonconvertible"
+        ];
 
-        interface SelectOption {
-            description: string;
-            value: string;
-        }
+        // Injection notation needed for proper minification
+        static readonly $inject = [
+            "$scope",
+            "$window",
+            "$q",
+            "planSvc",
+            "validationService",
+        ];
 
-        class ProfitInterestController implements ng.IController {
+        constructor(
+            private readonly $scope: ProfitInterestControllerScope,
+            readonly $window: ng.IWindowService,
+            readonly $q: ng.IQService,
+            private readonly planSvc: settings.plans.PlanService,
+            private readonly validationService: ValidationService,
+        ) {
+            let pathArray = $window.location.pathname.split('/');
+            let planId = pathArray.pop();
 
-            enableControls: boolean;
-            showWarning: boolean
-            cards: CardCollection;
-            expandAll: boolean;
-            stockDistRoundingRule: RoundingRule;
-            taxPayoutMethods: SelectOption[] = [
-                {
-                    description: "No Withholding Required",
-                    value: TaxPayoutMethod.Unspecified
-                }, {
-                    description: "Cash/Check",
-                    value: TaxPayoutMethod.CashCheck
-                }, {
-                    description: "Withhold to Cover",
-                    value: TaxPayoutMethod.WithholdToCover
-                }
-            ];
+            if (planId === "Detail") {
+                this.planSvc.loadDefaults();
+                this.setControllerState();
+            }
+            else {
+                let planIdNum = parseInt(planId);
 
-            constructor(
-                private $scope: ProfitInterestControllerScope,
-                $window: ng.IWindowService,
-                $q: ng.IQService,
-                private planSvc: PlanService,
-                validationService: any) {
-
-                this.enableControls = false;
-                this.showWarning = false;
-                this.expandAll = true;
-
-                this.cards = {
-                    general: {
-                        isOpen: this.expandAll
-                    },
-                    taxPayment: {
-                        isOpen: this.expandAll
-                    },
-                    termination: {
-                        isOpen: this.expandAll
-                    },
-                    accounting: {
-                        isOpen: this.expandAll
-                    },
-                    fmv: {
-                        isOpen: this.expandAll
-                    }
-                };
-
-                let pathArray = $window.location.pathname.split('/');
-                let planId = pathArray.pop();
-
-                if (planId === "Detail") {
-                    this.planSvc.loadDefaults();
+                if (this.planSvc.planId !== planIdNum) {
+                    $q.when(this.planSvc.initializeData(planIdNum))
+                        .then(() => {
+                            this.setControllerState();
+                        });
+                } else {
                     this.setControllerState();
                 }
-                else {
-                    let planIdNum = parseInt(planId);
+            }
 
-                    if (this.planSvc.planId !== planIdNum) {
-                        $q.when(this.planSvc.initializeData(planIdNum))
-                            .then(() => {
-                                this.setControllerState();
-                            });
-                    } else {
-                        this.setControllerState();
-                    }
+            this.$scope.$watch(_ => this.$scope.profitInterestForm?.$valid, (value) => {
+                if (!angular.isUndefined(value) && this.planSvc.isInitialized.initialized) {
+                    this.planSvc.validationContext.profitInterestForm = value;
                 }
 
-                this.$scope.$watch((scope: ProfitInterestControllerScope) => scope.profitInterestForm.$valid, (value: boolean) => {
-                    if (!angular.isUndefined(value)) {
-                        this.planSvc.validationContext.profitInterestForm = value;
-                    }
-
-                    // Force the field validation
-                    if (this.planSvc.validationContext.persistTabErrors) {
-                        validationService.setFormDirty(this.$scope.profitInterestForm);
-                    }
-                });
-
-                this.$scope.$on("manualValidation", (event, data) => {
+                // Force the field validation
+                if (this.planSvc.validationContext.persistTabErrors) {
                     validationService.setFormDirty(this.$scope.profitInterestForm);
-                });
-            }
-
-
-            private setControllerState() {
-                // Find the security in the list of available securities
-                let security = _.filter(this.planSvc.securityList, sec => sec.id === this.planSvc.planDetail.security.id);
-
-                // Make sure it's a security type that allows profit interest functionality
-                if (security.length === 1) {
-                    let allowedSecurityTypes = [
-                        "Common Stock",
-                        "Preferred Stock - Convertible",
-                        "Preferred Stock - Nonconvertible"
-                    ];
-
-                    this.enableControls = _.contains(allowedSecurityTypes, security[0].securityType);
-                    this.showWarning = !this.enableControls;
-                } else {
-                    // This shouldn't happen
-                    this.enableControls = false;
-                    this.showWarning = true;
                 }
+            });
 
-                const stockDistRoundingRule = this.getStockDistRoundingRule();
-                this.stockDistRoundingRule = stockDistRoundingRule && stockDistRoundingRule.roundingRule;
-                this.updateStockDistRounding();
+            this.$scope.$on("manualValidation", (event, data) => {
+                this.validationService.setFormDirty(this.$scope.profitInterestForm);
+            });
+        }
+
+        public get enableControls() {
+            const security = this.planSvc.securityList?.find(sec => sec.id === this.planSvc.planDetail?.security.id);
+            return !security || this.allowedSecurityTypes.indexOf(security.securityType) > -1;
+        }
+
+        private setControllerState() {
+            const stockDistRoundingRule = this.getStockDistRoundingRule();
+            this.stockDistRoundingRule = stockDistRoundingRule && stockDistRoundingRule.roundingRule;
+            this.updateStockDistRounding();
+        }
+
+
+        getToggleText() {
+            return this.expandAll ? "Collapse All" : "Expand All";
+        }
+
+
+        toggleAllCards() {
+            this.expandAll = !this.expandAll;
+
+            for (let cardKey in this.cards) {
+                let card: Card = this.cards[cardKey];
+                card.isOpen = this.expandAll;
+            }
+        }
+
+
+        updateStockDistRounding() {
+            let rule = this.getStockDistRoundingRule();
+            rule.roundingRule = this.stockDistRoundingRule;
+        }
+
+
+        get distributionAccountingTypeOptions() {
+            return [
+                settings.plans.PiuDistributionAccountingType.BlackScholesModel,
+                settings.plans.PiuDistributionAccountingType.IntrinsicValueMethod
+            ];
+        }
+
+
+        get distributionAccountingMethodOptions() {
+            return [
+                settings.plans.PiuDistributionAccountingMethod.Fixed,
+                settings.plans.PiuDistributionAccountingMethod.Variable
+            ];
+        }
+
+        getTaxPayoutMethods(taxConfig: settings.plans.ITaxPaymentConfiguration) {
+
+            if (taxConfig.taxEvent === settings.plans.TaxEventType.CPSUNormalVestingWithPayout || taxConfig.taxEvent === settings.plans.TaxEventType.CRSUNormalVestingWithPayout) {
+                return this.taxPayoutMethods.filter(payout => payout.value !== settings.plans.TaxPayoutMethod.WithholdToCover);
             }
 
+            return this.taxPayoutMethods;
+        }
 
-            getToggleText(): string {
-                return this.expandAll ? "Collapse All" : "Expand All";
+
+        // Strips whitespace and non-word characters to create an id suitable for HTML markup
+        getControlId(name: string) {
+            return name.replace(/(\s|[^\w])+/g, '');
+        }
+
+
+        getTaxEventDescription = (taxConfig: settings.plans.ITaxPaymentConfiguration) => {
+            return this.mapTaxEventProperties(taxConfig).description;
+        }
+
+
+        getTaxEventDisplayOrder = (taxConfig: settings.plans.ITaxPaymentConfiguration) => {
+            return this.mapTaxEventProperties(taxConfig).displayOrder;
+        }
+
+
+        get stockDistRoundingOptions() {
+            return [
+                settings.plans.RoundingRule.Down,
+                settings.plans.RoundingRule.Standard54,
+                settings.plans.RoundingRule.Up
+            ];
+        }
+
+
+        get vestingTypeOptions() {
+            return [
+                settings.plans.PiuVestingType.TimeBased,
+                settings.plans.PiuVestingType.PerformanceBased
+            ];
+        }
+
+
+        get distributionMethodOptions() {
+            return [
+                settings.plans.PiuDistributionMethod.Unspecified,
+                settings.plans.PiuDistributionMethod.Cash,
+                settings.plans.PiuDistributionMethod.Stock
+            ];
+        }
+
+
+        get terminationActionOptions() {
+            return [
+                settings.plans.TerminationAction.Forfeit,
+                settings.plans.TerminationAction.Accelerate,
+                settings.plans.TerminationAction.ContinueVest
+            ];
+        }
+
+
+        get piuTerminationConfigurations() {
+            let piuTermConfig = this.planSvc.planTerminationConfigs
+                .filter(tc => tc.awardType === "PIU")
+                .map(tc => tc.terminationConfigurations);
+
+            if (piuTermConfig.length === 0) {
+                return null;
             }
 
-
-            toggleAllCards(): void {
-                this.expandAll = !this.expandAll;
-
-                for (let cardKey in this.cards) {
-                    let card: Card = this.cards[cardKey];
-                    card.isOpen = this.expandAll;
-                }
-            }
+            return piuTermConfig[0];
+        }
 
 
-            updateStockDistRounding(): void {
-                let rule = this.getStockDistRoundingRule();
-                rule.roundingRule = this.stockDistRoundingRule;
-            }
+        get piuFmvConfigurations() {
+            let piuFmvConfigs = this.planSvc.planFMVDefinitions
+                .filter(fmv => fmv.fairMarketValueType.fairMarketValueCategory === settings.plans.FmvCategory.ProfitInterest);
+
+            return piuFmvConfigs;
+        }
 
 
-            get distributionAccountingTypeOptions(): PiuDistributionAccountingType[] {
-                return [
-                    PiuDistributionAccountingType.BlackScholesModel,
-                    PiuDistributionAccountingType.IntrinsicValueMethod
-                ];
-            }
+        get piuFmvBasisOptions() {
+            return [
+                settings.plans.FmvBasis.Average,
+                settings.plans.FmvBasis.Close,
+                settings.plans.FmvBasis.Special
+            ];
+        }
 
 
-            get distributionAccountingMethodOptions(): PiuDistributionAccountingMethod[] {
-                return [
-                    PiuDistributionAccountingMethod.Fixed,
-                    PiuDistributionAccountingMethod.Variable
-                ];
-            }
-
-            getTaxPayoutMethods(taxConfig: ITaxPaymentConfiguration): SelectOption[] {
-
-                if (taxConfig.taxEvent === TaxEventType.CPSUNormalVestingWithPayout || taxConfig.taxEvent === TaxEventType.CRSUNormalVestingWithPayout) {
-                    return this.taxPayoutMethods.filter(payout => payout.value !== TaxPayoutMethod.WithholdToCover);
-                }
-
-                return this.taxPayoutMethods;
-            }
+        get piuFmvPriceDayOptions() {
+            return [
+                settings.plans.PriceDay.PriorDay,
+                settings.plans.PriceDay.TransactionDay
+            ];
+        }
 
 
-            // Strips whitespace and non-word characters to create an id suitable for HTML markup
-            getControlId(name: string): string {
-                return name.replace(/(\s|[^\w])+/g, '');
-            }
+        // Finds the PIU Stock Distribution rounding rule in the plan service
+        private getStockDistRoundingRule() {
+            const piuRoundingRule = this.planSvc.planRoundingRules.filter(rule => rule.roundingPurpose === "PIU Stock Distribution");
+            return piuRoundingRule[0];
+        }
 
 
-            getTaxEventDescription = (taxConfig: ITaxPaymentConfiguration): string => {
-                return this.mapTaxEventProperties(taxConfig).description;
-            }
-
-
-            getTaxEventDisplayOrder = (taxConfig: ITaxPaymentConfiguration): number => {
-                return this.mapTaxEventProperties(taxConfig).displayOrder;
-            }
-
-
-            get stockDistRoundingOptions(): RoundingRule[] {
-                return [
-                    RoundingRule.Down,
-                    RoundingRule.Standard54,
-                    RoundingRule.Up
-                ];
-            }
-
-
-            get vestingTypeOptions(): PiuVestingType[] {
-                return [
-                    PiuVestingType.TimeBased,
-                    PiuVestingType.PerformanceBased
-                ];
-            }
-
-
-            get distributionMethodOptions(): PiuDistributionMethod[] {
-                return [
-                    PiuDistributionMethod.Unspecified,
-                    PiuDistributionMethod.Cash,
-                    PiuDistributionMethod.Stock
-                ];
-            }
-
-
-            get terminationActionOptions(): TerminationAction[] {
-                return [
-                    TerminationAction.Forfeit,
-                    TerminationAction.Accelerate,
-                    TerminationAction.ContinueVest
-                ];
-            }
-
-
-            get piuTerminationConfigurations(): ITerminationConfiguration[] {
-                let piuTermConfig = this.planSvc.planTerminationConfigs
-                    .filter(tc => tc.awardType === "PIU")
-                    .map(tc => tc.terminationConfigurations);
-
-                if (piuTermConfig.length === 0) {
-                    return null;
-                }
-
-                return piuTermConfig[0];
-            }
-
-
-            get piuFmvConfigurations(): IFairMarketValueDefinition[] {
-                let piuFmvConfigs = this.planSvc.planFMVDefinitions
-                    .filter(fmv => fmv.fairMarketValueType.fairMarketValueCategory === FmvCategory.ProfitInterest);
-
-                return piuFmvConfigs;
-            }
-
-
-            get piuFmvBasisOptions(): FmvBasis[] {
-                return [
-                    FmvBasis.Average,
-                    FmvBasis.Close,
-                    FmvBasis.Special
-                ];
-            }
-
-
-            get piuFmvPriceDayOptions(): PriceDay[] {
-                return [
-                    PriceDay.PriorDay,
-                    PriceDay.TransactionDay
-                ];
-            }
-
-
-            // Finds the PIU Stock Distribution rounding rule in the plan service
-            private getStockDistRoundingRule(): IRoundingRuleDefinition {
-                let piuRoundingRule = this.planSvc.planRoundingRules.filter(rule => rule.roundingPurpose === "PIU Stock Distribution");
-                return piuRoundingRule[0];
-            }
-
-
-            // Uses the properties of a tax payment config to determine the PIU tax event description and display order
-            private mapTaxEventProperties(taxConfig: ITaxPaymentConfiguration): { description: string, displayOrder: number } {
-                if (taxConfig.taxEvent === TaxEventType.CRSUNormalVestingWithPayout) {
-                    return { description: "Time Based - Cash Payout", displayOrder: 3 };
-                } else if (taxConfig.taxEvent === TaxEventType.CPSUNormalVestingWithPayout) {
-                    return { description: "Performance Based - Cash Payout", displayOrder: 1 };
-                } else if (taxConfig.taxEvent === TaxEventType.NormalVestingWithRelease) {
-                    if (taxConfig.piuVestingType === PiuVestingType.TimeBased) {
-                        return { description: "Time Based - Stock Payout", displayOrder: 4 };
-                    } else if (taxConfig.piuVestingType === PiuVestingType.PerformanceBased) {
-                        return { description: "Performance Based - Stock Payout", displayOrder: 2 };
-                    }
+        // Uses the properties of a tax payment config to determine the PIU tax event description and display order
+        private mapTaxEventProperties(taxConfig: settings.plans.ITaxPaymentConfiguration) {
+            if (taxConfig.taxEvent === settings.plans.TaxEventType.CRSUNormalVestingWithPayout) {
+                return { description: "Time Based - Cash Payout", displayOrder: 3 };
+            } else if (taxConfig.taxEvent === settings.plans.TaxEventType.CPSUNormalVestingWithPayout) {
+                return { description: "Performance Based - Cash Payout", displayOrder: 1 };
+            } else if (taxConfig.taxEvent === settings.plans.TaxEventType.NormalVestingWithRelease) {
+                if (taxConfig.piuVestingType === settings.plans.PiuVestingType.TimeBased) {
+                    return { description: "Time Based - Stock Payout", displayOrder: 4 };
+                } else if (taxConfig.piuVestingType === settings.plans.PiuVestingType.PerformanceBased) {
+                    return { description: "Performance Based - Stock Payout", displayOrder: 2 };
                 }
             }
         }
-    })();
-}
+    }
+
+    angular.module("settings.plans")
+        .controller("settingsPlansProfitInterestController", ProfitInterestController);
+
+})();

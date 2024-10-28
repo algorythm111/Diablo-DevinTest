@@ -167,6 +167,7 @@ angular.module('uic').run([
                 errorMessages['requireSecurityCurrency'] = 'No Security Currency available, please add Security Currency: Settings > Security > General > Stock Exchange Currency';
                 errorMessages['noExchangeRate'] = 'No exchange rate available';
                 errorMessages['taxIdPattern'] = 'Please use the following pattern ##-#######';
+                errorMessages['numericOnly'] = 'Please enter valid number';
             });
         }
     ]);

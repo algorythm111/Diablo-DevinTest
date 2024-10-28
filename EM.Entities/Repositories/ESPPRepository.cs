@@ -5,7 +5,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Oracle.ManagedDataAccess.Client;
 using System;
 using System.Collections.Generic;
@@ -22,7 +22,7 @@ namespace EM.Entities.Repositories
 
         }
 
-        [Transaction]
+        [Trace]
         public ESPPData GetEsppData(ESPPDataParameters parameters)
         {
             var begin = DateTime.Now;
@@ -290,7 +290,7 @@ namespace EM.Entities.Repositories
             return data;
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPPlan> GetEsppPlans(int companyId)
         {
             var entities = context.ESPP_PLANS
@@ -336,7 +336,7 @@ namespace EM.Entities.Repositories
             return plans;
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPOfferingPeriod> GetOfferingPeriods(int companyId)
         {
             var entities = (from op in context.ESPP_OFFERING_PERIODS
@@ -376,7 +376,7 @@ namespace EM.Entities.Repositories
             return operiods;
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPPurchasePeriod> GetPurchasePeriods(int companyId)
         {
             var entities = (from pp in context.ESPP_PURCHASE_PERIODS
@@ -413,21 +413,21 @@ namespace EM.Entities.Repositories
             return pperiods;
         }
 
-        [Transaction]
+        [Trace]
         public string OfferingPeriodNotActivatedMessage(int companyID)
         {
             string message = context.Database.SqlQuery<string>("select pkg_espp_utilities.F_GET_ESPP_WARNING_MSG(:COMPANYID) from dual", companyID).FirstOrDefault();
             return message;
         }
 
-        [Transaction]
+        [Trace]
         public string PlanTermContribUndefinedMessage(int companyID)
         {
             string message = context.Database.SqlQuery<string>("select pkg_espp_utilities.F_GET_ESPP_TERM_CONTRIB_MSG(:COMPANYID) from dual", companyID).FirstOrDefault();
             return message;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult SubmitExport(int connectorId, int companyId, int connectorFileId, int esppPlanId, int offeringPeriodId, int purchasePeriodId, int masterPurchaseId, string destinationCode, bool exportSentItems, bool isDelta, bool forceExport)
         {
             var result = new SaveResult();
@@ -482,7 +482,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public List<EquityHolderESPPPurchase> GetEquityHolderEsppPurchases(int equityHolderId)
         {
             var entities = context.ESPP_EMPLOYEE_TRANSACTIONS.Where(e => e.EQUITYHOLDERID == equityHolderId && e.TRANSACTIONTYPECODE.ToUpper() == "PURCHASE").Select(x => new EquityHolderESPPPurchase()

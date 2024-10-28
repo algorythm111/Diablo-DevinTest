@@ -1,6 +1,13 @@
 ﻿using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Users;
-using NewRelic.Api.Agent;
+using EM.Entities;
+using Datadog.Trace.Annotations;
+using Oracle.ManagedDataAccess.Client;
+using Serilog;
+using System.Collections.Generic;
+using System;
+using System.Threading.Tasks;
+using EM.BusinessLogic.Interfaces.Results;
 
 namespace EM.Services.Providers
 {
@@ -24,10 +31,21 @@ namespace EM.Services.Providers
         /// This function will privately set the audit history session variables
         /// </summary>
         /// <param name="sessionValues"></param>
-        [Transaction]
+        [Trace]
         public void SetSession(SessionValues sessionValues)
         {
             _sessionInfoRepository.SetSession(sessionValues);
+        }
+
+        /// <summary>
+        /// Update any specific set of session attributes
+        /// </summary>
+        /// <param name="attributes"></param>
+        /// <param name="sessionId"></param>
+        /// <returns></returns>
+        public async Task<ISaveResult> UpdateDbSessionAttributes(IList<KeyValuePair<string, object>> attributes, int sessionId)
+        {
+            return await _sessionInfoRepository.UpdateDbEMSessionObjectAttributes(attributes, sessionId);
         }
     }
 }

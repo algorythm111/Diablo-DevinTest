@@ -4,7 +4,7 @@ using System.Linq;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Lookup;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Repositories.Validation
 {
@@ -18,23 +18,23 @@ namespace EM.Entities.Repositories.Validation
         }
 
         /// <summary>
-        /// look value cannot be same for same category
+        // look value cannot be same for same category
         /// </summary>
         /// <param name="lookupValueId"></param>
-        /// <param name="value"></param>
         /// <param name="lookupCategoryId"></param>
         /// <param name="companyId"></param>
+        /// <param name="value"></param>
+        /// <param name="description"></param>
+        /// <param name="validateDescription"></param>
         /// <returns></returns>
-        [Transaction]
-        public bool IsNotDuplicate(int? lookupValueId, string value, int lookupCategoryId, int companyId)
+        [Trace]
+        public bool IsNotDuplicate(int? lookupValueId, string value, string description, int lookupCategoryId, int companyId)
         {
-            var entity = lookupValueId.HasValue
-                ? context.BS__LOOKUP_VALUES.FirstOrDefault(
-                    x => x.COMPANYID == companyId && x.VALUE.Equals(value.Trim()) && x.LOOKUPCATEGORYID == lookupCategoryId && x.LOOKUPID != lookupValueId)
-                : context.BS__LOOKUP_VALUES.FirstOrDefault(x => x.COMPANYID == companyId && x.VALUE.Equals(value.Trim()) && x.LOOKUPCATEGORYID == lookupCategoryId);
-
-
-            return entity == null;
+            return !context.BS__LOOKUP_VALUES.Any(
+                x => x.LOOKUPCATEGORYID == lookupCategoryId &&
+                     (x.COMPANYID == companyId || (lookupCategoryId == 8 && x.COMPANYID == null)) &&
+                     (x.LOOKUPID != lookupValueId || !lookupValueId.HasValue) &&
+                     (x.VALUE.Equals(value.Trim()) || (description != null && lookupCategoryId == 8 && x.DESCRIPTION.ToUpper().Equals(description.Trim().ToUpper()))));
         }
 
         /// <summary>
@@ -44,7 +44,7 @@ namespace EM.Entities.Repositories.Validation
         /// <param name="exchangeRates"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public bool IsNotDuplicateExchangeRate(string state, List<LookupExchangeRateChangesChangeset> exchangeRates, int companyId)
         {
             if (state.Equals("edit")) return true;

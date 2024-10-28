@@ -11,7 +11,7 @@ using System.Globalization;
 using System.Collections.Generic;
 using EM.NCalc.Domain;
 using System;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 using Antlr.Runtime;
 using Stack = System.Collections.Generic.Stack<object>;
@@ -167,7 +167,7 @@ public partial class NCalcParser : Antlr.Runtime.Parser
 
 	public List<string> Errors { get; private set; }
 
-	[Transaction]
+	[Trace]
 	public override void DisplayRecognitionError(String[] tokenNames, RecognitionException e) {
 	    
 	    base.DisplayRecognitionError(tokenNames, e);
@@ -201,7 +201,7 @@ public partial class NCalcParser : Antlr.Runtime.Parser
 	// $ANTLR start "ncalcExpression"
 	// C:\\Users\\sebros\\My Projects\\NCalc\\Grammar\\NCalc.g:77:1: ncalcExpression returns [LogicalExpression value] : logicalExpression EOF ;
 	[GrammarRule("ncalcExpression")]
-	[Transaction]
+	[Trace]
 	public NCalcParser.ncalcExpression_return ncalcExpression()
 	{
 		Enter_ncalcExpression();

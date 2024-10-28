@@ -5,7 +5,7 @@ using EM.BusinessLogic.LongShares;
 using EM.DTO.Logi.Enums;
 using EM.Entities.Results;
 using LinqKit;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Data.Entity;
@@ -24,7 +24,7 @@ namespace EM.Entities.Repositories.Logi
         }
 
         /// <inheritdoc cref="ILogiGroupRepository.GetAllActiveStandardRoleAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<IList<EmRoleResult>> GetAllActiveStandardRoleAsync()
         {
             var allActiveStandardRoles = await context.BS__EMS_ROLES
@@ -42,7 +42,7 @@ namespace EM.Entities.Repositories.Logi
         }
 
         /// <inheritdoc cref="ILogiGroupRepository.GetAllLogiGroupAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<IList<LogiGroupResult>> GetAllLogiGroupAsync()
         {
             var allLogiGroups = await context.LOGI_EMS_ROLE_GROUP_MAPPING
@@ -50,8 +50,9 @@ namespace EM.Entities.Repositories.Logi
                 .Select(s => new LogiGroupResult
                 {
                     RoleId = (long)s.RoleId,
-                    GroupId = s.LogiGroupId,
-                    GroupName = s.LogiGroupName
+                    LogiGroupId = s.LogiGroupId,
+                    GroupName = s.GroupName,
+                    SecurityLevel = s.SecurityLevel
                 })
                 .ToListAsync();
 
@@ -59,22 +60,22 @@ namespace EM.Entities.Repositories.Logi
         }
 
         /// <inheritdoc cref="ILogiGroupRepository.SaveLogiGroupsAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> SaveLogiGroupsAsync(IEnumerable<LogiGroupDbOperation> logiGroups, int userId)
         {
             var logiGroupToCreate = logiGroups.Where(c => c.Type == LogiGroupOperationType.Create && c.Status)
                                               .Select(s => new Users.LOGI_EMS_ROLE_GROUP_MAPPING
                                               {
                                                   RoleId = s.RoleId,
-                                                  LogiGroupId = s.GroupId,
-                                                  LogiGroupName = s.GroupName,
+                                                  LogiGroupId = s.LogiGroupId,
+                                                  GroupName = s.GroupName,
                                                   SecurityLevel = s.SecurityLevel,
                                                   LastModUserId = userId,
                                                   LastModDateTime = DateTime.Now
                                               });
 
             var logiGroupIdToDelete = logiGroups.Where(c => c.Type == LogiGroupOperationType.Delete && c.Status)
-                                                .Select(s => s.GroupId);
+                                                .Select(s => s.LogiGroupId);
 
             var logiGroupToDelete = context.LOGI_EMS_ROLE_GROUP_MAPPING
                                             .AsExpandable()
@@ -85,6 +86,18 @@ namespace EM.Entities.Repositories.Logi
             var recordChanged = await context.SaveChangesAsync();
 
             return new SaveResult(recordChanged);
+        }
+        /// <inheritdoc cref="ILogiGroupRepository.GetRoleLogiGroupIds"/>
+        public async Task<IList<LogiRoleGroupResult>> GetRoleLogiGroups(decimal roleId)
+        {
+            var roleGroups = await context.LOGI_EMS_ROLE_GROUP_MAPPING
+                   .Where(x => x.RoleId == roleId)
+                  .Select(s => new LogiRoleGroupResult
+                  {
+                      LogiGroupId = s.LogiGroupId,
+                      SecurityLevel = s.SecurityLevel
+                  }).ToListAsync();
+            return roleGroups;
         }
     }
 }

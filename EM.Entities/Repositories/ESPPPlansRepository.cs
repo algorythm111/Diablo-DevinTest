@@ -14,7 +14,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using System.Linq.Expressions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Repositories
 {
@@ -25,7 +25,7 @@ namespace EM.Entities.Repositories
         {
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPPlan> GetEsppPlans(int companyId)
         {
             var predicate = PredicateBuilder.True<ESPP_PLAN>();
@@ -33,7 +33,7 @@ namespace EM.Entities.Repositories
             return QueryEsppPlans_1(predicate);
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPPlan> GetEsppPlansbySecurity(int companyId, int securityId)
         {
             var predicate = PredicateBuilder.True<ESPP_PLAN>();
@@ -45,7 +45,7 @@ namespace EM.Entities.Repositories
             return QueryEsppPlans(predicate);
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPPlanShallow> GetEsppPlansByEquityHolderCode(int companyId, string equityHolderCode)
         {
             var begin = DateTime.Now;
@@ -68,7 +68,7 @@ namespace EM.Entities.Repositories
             return plans;
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPPlan> GetEsppPlansByEquityHolderId(int companyId, int equityHolderId)
         {
             if (companyId <= 0)
@@ -98,7 +98,7 @@ namespace EM.Entities.Repositories
             return QueryEsppPlans(predicate);
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPPlanShallow> GetEsppPlansByEquityHolderIdShallow(int companyId, int equityHolderId)
         {
             var begin = DateTime.Now;
@@ -248,19 +248,19 @@ namespace EM.Entities.Repositories
             return plans;
         }
 
-        [Transaction]
+        [Trace]
         public ESPPPlan GetEsppPlan(int planId)
         {
             return QueryEsppPlan(planId);
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPPlanReserve> GetEsppPlanReserves(int planId)
         {
             return QueryPlanReserves(planId);
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPPlanFMVDefinition> GetEsppPlansFmvDefiniton(int planId)
         {
             return QueryPlanFmvDefinition(planId);
@@ -502,6 +502,7 @@ namespace EM.Entities.Repositories
             {
                 Id = x.ESPPPLANID,
                 planName = x.ESPPPLANNAME,
+                x.ESPPCLIENTPLANNAME,
                 planNumber = x.ESPPPLANNUM,
                 effectiveDate = x.EFFECTIVEDATE,
                 expirationDate = x.EXPIRATIONDATE,
@@ -521,6 +522,7 @@ namespace EM.Entities.Repositories
                 p.PlanId = entity.Id.ToInt();
                 p.PlanNumber = entity.planNumber.ToInt();
                 p.PlanName = entity.planName;
+                p.ClientPlanName = entity.ESPPCLIENTPLANNAME;
                 p.EffectiveDate = entity.effectiveDate?.Date ?? new DateTime();
                 p.ExpirationDate = entity.expirationDate?.Date ?? new DateTime();
                 p.OfferingPeriodDurationMonths = entity.offeringDuration.ToInt();
@@ -556,6 +558,7 @@ namespace EM.Entities.Repositories
             {
                 ESPPPLANID = x.ESPPPLANID,
                 ESPPPLANNAME = x.ESPPPLANNAME,
+                x.ESPPCLIENTPLANNAME,
                 ESPPPLANNUM = x.ESPPPLANNUM,
                 CLIENTESPPPLANID = x.CLIENTESPPPLANID,
                 EFFECTIVEDATE = x.EFFECTIVEDATE,
@@ -631,6 +634,7 @@ namespace EM.Entities.Repositories
             plan.Id = entity.ESPPPLANID.ToInt();
             plan.PlanId = entity.ESPPPLANID.ToInt();
             plan.PlanName = entity.ESPPPLANNAME;
+            plan.ClientPlanName = entity.ESPPCLIENTPLANNAME;
             plan.PlanNumber = entity.ESPPPLANNUM.ToInt();
             plan.ClientPlanID = entity.CLIENTESPPPLANID;
             plan.EffectiveDate = entity.EFFECTIVEDATE;
@@ -842,13 +846,13 @@ namespace EM.Entities.Repositories
             return planReserves;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult SaveEsppPlan(int userId, ESPPPlan plan)
         {
             return PersistEsppPlan(userId, plan, plan.Id == 0);
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteEsppPlan(int esppPlanId)
         {
             var result = new SaveResult();
@@ -873,7 +877,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult PersistEsppPlan(int userId, ESPPPlan plan, bool createNew)
         {
             var result = new SavePlanResult();
@@ -905,6 +909,7 @@ namespace EM.Entities.Repositories
                 entity.LASTMODUSERID = userId;
 
                 entity.ESPPPLANNAME = plan.PlanName;
+                entity.ESPPCLIENTPLANNAME = plan.ClientPlanName;
                 entity.ESPPPLANNUM = plan.PlanNumber;
                 entity.CLIENTESPPPLANID = plan.ClientPlanID;
                 entity.EFFECTIVEDATE = plan.EffectiveDate;

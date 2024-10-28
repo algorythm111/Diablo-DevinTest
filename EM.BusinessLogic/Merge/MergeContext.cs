@@ -14,7 +14,7 @@ using EM.BusinessLogic.Transactions.SeedCapital;
 using EM.DTO.Companies;
 using EM.DTO.Documents;
 using EM.DTO.Documents.Envelopes;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -79,63 +79,63 @@ namespace EM.BusinessLogic.Merge
 
         public IList<MergeTag> CustomTags => new List<MergeTag>(contextParams.MergeTags);
 
-        [Transaction]
+        [Trace]
         public MergeContext WithPartnerId(int? partnerId)
         {
             contextParams.PartnerId = partnerId;
             return this;
         }
 
-        [Transaction]
+        [Trace]
         public MergeContext WithPartnerDictionary(Dictionary<string, string> partnerDictionary)
         {
             PartnerDictionary = new Lazy<Dictionary<string, string>>(() => new Dictionary<string, string>(partnerDictionary));
             return this;
         }
 
-        [Transaction]
+        [Trace]
         public MergeContext WithCompanyId(int? companyId)
         {
             contextParams.CompanyId = companyId;
             return this;
         }
 
-        [Transaction]
+        [Trace]
         public MergeContext WithCompanyContactId(int? companyContactId)
         {
             contextParams.CompanyContactId = companyContactId;
             return this;
         }
 
-        [Transaction]
+        [Trace]
         public MergeContext WithEquityHolderId(int? EquityHolderId)
         {
             contextParams.EquityHolderId = EquityHolderId;
             return this;
         }
 
-        [Transaction]
+        [Trace]
         public MergeContext WithNotificationQueueId(int? notificationQueueId)
         {
             contextParams.NotificationQueueId = notificationQueueId;
             return this;
         }
 
-        [Transaction]
+        [Trace]
         public MergeContext WithStockOptionId(int? id)
         {
             contextParams.StockOptionId = id;
             return this;
         }
 
-        [Transaction]
+        [Trace]
         public MergeContext WithRsAwardId(int? id)
         {
             contextParams.RsAwardId = id;
             return this;
         }
 
-        [Transaction]
+        [Trace]
         public MergeContext WithExerciseId(int? id)
         {
             contextParams.ExerciseId = id;
@@ -147,35 +147,35 @@ namespace EM.BusinessLogic.Merge
         /// </summary>
         /// <param name="id"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public MergeContext WithSecurityTransactionId(int? id)
         {
             contextParams.SecurityTransactionId = id;
             return this;
         }
 
-        [Transaction]
+        [Trace]
         public MergeContext WithSeedCapitalIssueId(int? id)
         {
             contextParams.SeedCapitalIssueId = id;
             return this;
         }
 
-        [Transaction]
+        [Trace]
         public MergeContext WithDocumentPackageId(int? id)
         {
             contextParams.DocumentPackageId = id;
             return this;
         }
 
-        [Transaction]
+        [Trace]
         public MergeContext WithDocumentEnvelopeId(int? id)
         {
             contextParams.DocumentEnvelopeId = id;
             return this;
         }
 
-        [Transaction]
+        [Trace]
         public MergeContext WithDocumentEnvelopeRecipientId(int? id)
         {
             contextParams.DocumentEnvelopeRecipientId = id;
@@ -187,7 +187,7 @@ namespace EM.BusinessLogic.Merge
         /// </summary>
         /// <param name="value"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public MergeContext Overriding<T>(string value) where T : StringTag
         {
             if (value != null)
@@ -199,77 +199,77 @@ namespace EM.BusinessLogic.Merge
             return this;
         }
 
-        [Transaction]
+        [Trace]
         public MergeContext Using(ICompanyRepository companyRepository)
         {
             this.companyRepository = companyRepository;
             return this;
         }
 
-        [Transaction]
+        [Trace]
         public MergeContext Using(ILookupRepository lookupRepository)
         {
             this.lookupRepository = lookupRepository;
             return this;
         }
 
-        [Transaction]
+        [Trace]
         public MergeContext Using(ICompanyContactService companyContactService)
         {
             this.companyContactService = companyContactService;
             return this;
         }
 
-        [Transaction]
+        [Trace]
         public MergeContext Using(IEquityHolderRepository equityHolderRepository)
         {
             this.equityHolderRepository = equityHolderRepository;
             return this;
         }
 
-        [Transaction]
+        [Trace]
         public MergeContext Using(IAwardRepository awardRepository)
         {
             this.awardRepository = awardRepository;
             return this;
         }
 
-        [Transaction]
+        [Trace]
         public MergeContext Using(ISeedCapitalTransactionRepository seedCapitalTransactionRepository)
         {
             this.seedCapitalTransactionRepository = seedCapitalTransactionRepository;
             return this;
         }
 
-        [Transaction]
+        [Trace]
         public MergeContext Using(IPartnerIntegrationRepository partnerIntegrationRepository)
         {
             this.partnerIntegrationRepository = partnerIntegrationRepository;
             return this;
         }
 
-        [Transaction]
+        [Trace]
         public MergeContext Using(ITransactionRepository transactionRepository)
         {
             this.transactionRepository = transactionRepository;
             return this;
         }
 
-        [Transaction]
+        [Trace]
         public MergeContext Using(IDocumentManagementService documentManagementService)
         {
             this.documentManagementService = documentManagementService;
             return this;
         }
 
-        [Transaction]
+        [Trace]
         public MergeContext Using(IDocumentManagementRepository documentManagementRepository)
         {
             this.documentManagementRepository = documentManagementRepository;
             return this;
         }
 
-        [Transaction]
+        [Trace]
         public MergeContext Using(ITokenStoreRepository TokenStoreRepository)
         {
             this.TokenStoreRepository = TokenStoreRepository;

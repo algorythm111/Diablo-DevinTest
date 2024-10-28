@@ -3,6 +3,7 @@ using EM.DTO.Companies;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 using System.Collections.Generic;
+using System;
 
 namespace EM.DTO.Users
 {
@@ -28,6 +29,7 @@ namespace EM.DTO.Users
         public int CompanyCount { get; set; } // how many companies the user has access to
         public int RoleCount { get; set; } // how many roles the user has access to
         public string Version { get; set; }
+        public DateTime? RefreshTimestamp { get; set; }
         public int SecurityLevel { get; set; }
         public List<string> AccessibleMenus { get; set; }
         public bool ShowClassicExperienceSwitcher { get; set; }
@@ -54,6 +56,7 @@ namespace EM.DTO.Users
         public bool FasOrIrsfExpenseRewrite { get; set; }
         public bool EnableDocumentManagement { get; set; }
         public bool SetFMVWithDBJob { get; set; }
+        public bool EnabledHybridModel { get; set; }
         public bool EnableRetirementEligibilityRule { get; set; }
         [JsonProperty(ItemConverterType = typeof(StringEnumConverter))]
         public List<UserProfileFeatures> EnabledFeatures { get; set; }

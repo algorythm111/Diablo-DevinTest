@@ -1,6 +1,6 @@
 ﻿using EM.BusinessLogic.Connectors.Enums;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Mappings.FromDTO.Connectors
 {
@@ -14,7 +14,7 @@ namespace EM.Services.Mappings.FromDTO.Connectors
         /// </summary>
         /// <param name="code"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static ConnectorType MapConnectorType(string code)
         {
             return code.GetValueFromDescription<ConnectorType>();
@@ -24,7 +24,7 @@ namespace EM.Services.Mappings.FromDTO.Connectors
         /// </summary>
         /// <param name="code"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static ConnectorInterfaceType MapConnectorInterfaceType(string code)
         {
             return code.GetValueFromDescription<ConnectorInterfaceType>();
@@ -35,7 +35,7 @@ namespace EM.Services.Mappings.FromDTO.Connectors
         /// </summary>
         /// <param name="code"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static TransferType MapTransferType(string code)
         {
             return code.GetValueFromDescription<TransferType>();
@@ -46,7 +46,7 @@ namespace EM.Services.Mappings.FromDTO.Connectors
         /// </summary>
         /// <param name="code"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static TransferStatus MapTransferStatus(string code)
         {
             return code.GetValueFromDescription<TransferStatus>();
@@ -57,7 +57,7 @@ namespace EM.Services.Mappings.FromDTO.Connectors
         /// </summary>
         /// <param name="code"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static ConnectorFilterType MapFilterType(string code)
         {
             return code.GetValueFromDescription<ConnectorFilterType>();
@@ -68,7 +68,7 @@ namespace EM.Services.Mappings.FromDTO.Connectors
         /// </summary>
         /// <param name="code"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static ConnectorFilterCategory MapFilterCategory(string code)
         {
             return code.GetValueFromDescription<ConnectorFilterCategory>();

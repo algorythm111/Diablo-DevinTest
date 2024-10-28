@@ -1,7 +1,7 @@
 ﻿using EM.BusinessLogic.Interfaces.Logi;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Logi;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -25,7 +25,7 @@ namespace EM.Services.Controllers.LogiApiControllers
         [HttpPost]
         [Route("")]
         [ResponseType(typeof(string))]
-        [Transaction(Web = true)]
+        [Trace]
         // POST: api/LogiGroup
         public async Task<HttpResponseMessage> Post([FromBody] LogiGroupDataPostDTO value)
         {
@@ -36,7 +36,7 @@ namespace EM.Services.Controllers.LogiApiControllers
         [HttpPost]
         [Route("AddGroupMember")]
         [ResponseType(typeof(string))]
-        [Transaction(Web = true)]
+        [Trace]
         // POST: api/LogiGroup
         public async Task<HttpResponseMessage> AddGroupMember(Guid GroupId, [FromBody] LogiAddGroupMemberDTO groupData)
         {
@@ -47,7 +47,7 @@ namespace EM.Services.Controllers.LogiApiControllers
         [HttpDelete]
         [Route("")]
         [ResponseType(typeof(string))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> DeleteGroup(string groupId)
         {
             var result = await _logiGroupService.DeleteGroup(groupId);
@@ -58,7 +58,7 @@ namespace EM.Services.Controllers.LogiApiControllers
         [HttpPost]
         [Route("RemoveGroupMember")]
         [ResponseType(typeof(string))]
-        [Transaction(Web = true)]
+        [Trace]
         // POST: api/LogiGroup
         public async Task<HttpResponseMessage> RemoveGroupMember(string groupId, LogiModifyGroupOptionsDTO deleteOptions)
         {
@@ -69,7 +69,7 @@ namespace EM.Services.Controllers.LogiApiControllers
         [HttpGet]
         [Route("GetGroupMembers")]
         [ResponseType(typeof(string))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> GetGroupMembers(string groupId)
         {
             var result = await _logiGroupService.GetGroupMembersAsync(groupId);
@@ -78,7 +78,7 @@ namespace EM.Services.Controllers.LogiApiControllers
 
         [HttpPut]
         [Route("")]
-        [Transaction(Web = true)]
+        [Trace]
         // POST: api/LogiGroup
         public async Task<HttpResponseMessage> Put([FromBody] LogiGroupDataPutDto value)
         {
@@ -88,7 +88,7 @@ namespace EM.Services.Controllers.LogiApiControllers
 
         [HttpPost]
         [Route("RemoveMemberFromGroups")]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> RemoveMemberFromGroups(string id, LogiModifyGroupOptionsDTO groupDetails)
         {
             var result = await _logiGroupService.RemoveMemberFromGroups(id, groupDetails);
@@ -106,11 +106,28 @@ namespace EM.Services.Controllers.LogiApiControllers
         [HttpPost]
         [Route("SyncRoleToGroup")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> SyncRoleToGroupAsync()
         {
             var result = await _logiGroupService.SyncRoleToGroupAsync(SessionVars.UserID);
             return CreateResponseFromResult(result);
+        }
+        /// <summary>
+        /// Assign Role Privileges to MVP Reports
+        /// </summary>
+        /// <returns>bool</returns>
+        /// <response code="200">OK</response>
+        /// <response code="400">Error(s) while assign Role Privilege(s) to MVP Report(s). See validation results.</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        /// <response code="500">Unhandled exception occurred.</response>
+        [HttpPost]
+        [Route("reports/privileges")]
+        [Trace]
+        // POST: api/Logi/Report
+        public async Task<HttpResponseMessage> AssignReportRolePrivileges()
+        {
+            var result = await _logiGroupService.AssignReportRolePrivileges(SessionVars.UserID);
+            return Request.CreateResponse(result.StatusCode, result);
         }
     }
 }

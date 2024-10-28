@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Securities.Enums.Extensions
 {
@@ -27,7 +27,7 @@ namespace EM.BusinessLogic.Securities.Enums.Extensions
         /// </summary>
         /// <param name="value">One of the <see cref="InterestCalculationFrequencyType"/> values to convert.</param>
         /// <returns>A <see cref="string"/> representing the specified <paramref name="value"/>.</returns>
-        [Transaction]
+        [Trace]
         public static string ToDbString(this InterestCalculationFrequencyType value)
         {
             return _interestCalculationFrequencyMappings.ContainsKey(value)
@@ -41,7 +41,7 @@ namespace EM.BusinessLogic.Securities.Enums.Extensions
         /// <param name="value">A <see cref="string"/> to convert.</param>
         /// <returns>One of the <see cref="InterestCalculationFrequencyType"/> values representing the
         /// specified <paramref name="value"/>.</returns>
-        [Transaction]
+        [Trace]
         public static InterestCalculationFrequencyType ToInterestCalculationFrequencyType(this string value)
         {
             if (string.IsNullOrWhiteSpace(value)) {
@@ -66,7 +66,7 @@ namespace EM.BusinessLogic.Securities.Enums.Extensions
         /// <paramref name="value"/>.</returns>
         /// <exception cref="ArgumentException"><paramref name="value"/> is equal to
         /// <see cref="InterestCalculationFrequencyType.Unknown"/> which can't be converted.</exception>
-        [Transaction]
+        [Trace]
         public static int ToMonthsPerPeriod(this InterestCalculationFrequencyType value)
         {
             switch (value) {
@@ -90,7 +90,7 @@ namespace EM.BusinessLogic.Securities.Enums.Extensions
         /// specified <paramref name="value"/>.</returns>
         /// <exception cref="ArgumentException">The specified <paramref name="value"/> is equal to
         /// <see cref="InterestCalculationFrequencyType.Unknown"/> which can't be converted.</exception>
-        [Transaction]
+        [Trace]
         public static int ToPeriodsPerYear(this InterestCalculationFrequencyType value)
         {
             switch (value) {

@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Text;
 using EM.BusinessLogic.Enums;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Users
 {
@@ -103,7 +103,9 @@ namespace EM.BusinessLogic.Users
 
         public List<string> AccessiblePaths { get; set; }
 
-        [Transaction]
+        public string LogiSessionId { get; set; } = null;
+
+        [Trace]
         public override string ToString()
         {
             StringBuilder sb = new StringBuilder();
@@ -113,6 +115,8 @@ namespace EM.BusinessLogic.Users
             sb.Append($"CompanyID={(AdvisorCompanyId > 0 ? AdvisorCompanyId : CompanyID)},");
             sb.Append("RoleID=" + RoleID + ",");
             sb.Append("IPAddress=" + IPAddress);
+            sb.Append("LogiSessionId=" + LogiSessionId);
+
             return sb.ToString();
         }
     }

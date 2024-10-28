@@ -2,7 +2,7 @@
 using EM.UI.MVC.Helpers;
 using EM.UI.MVC.Models.Common;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System.Collections.Generic;
 using System.Web.Mvc;
 
@@ -14,7 +14,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
     {
       
         [Route("Index")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult Index()
         {
 

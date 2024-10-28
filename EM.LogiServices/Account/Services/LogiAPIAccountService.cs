@@ -1,4 +1,5 @@
 ﻿using EM.DTO.Logi;
+using EM.DTO.Logi.Enums;
 using EM.LogiServices.Account.Interfaces;
 using EM.LogiServices.Common;
 using System;
@@ -15,11 +16,18 @@ namespace EM.LogiServices.Account.Services
         private const string LOGI_ACCOUNT_ROUTE = "Account/";
         private const string LOGI_ACCOUNT_NAME_ROUTE = LOGI_ACCOUNT_ROUTE + "Name/";
         private const string LOGI_ACCOUNT_UPDATE_CUSTOM_ATTRIBUTE_ROUTE = LOGI_ACCOUNT_ROUTE + "UpdateCustomAttributesForAccount/";
+        private const string LOGI_PROJECT_ROUTE = "Project/";
+        private const string LOGI_ACCOUNT_USER_DATA_ROUTE = LOGI_ACCOUNT_ROUTE + "UserData/";
+        private const string LOGI_PROJECT_KEY_VALUE = "dundas_webapp_projectid";
+        private const string LOGI_COMPOSER_GET_BY_NAME = "users/autocomplete";
+        private const string LOGI_DATA_DISCOVERY_URL = "Session/DataDiscoveryToken/";
         private readonly ILogiAPICallHelper _logiAPICallHelper;
+        private readonly ILogiAPIUserSessionManagement _logiAPIUserSessionManagement;
 
-        public LogiApiAccountService(ILogiAPICallHelper logiAPICallHelper)
+        public LogiApiAccountService(ILogiAPICallHelper logiAPICallHelper, ILogiAPIUserSessionManagement logiAPIUserSessionManagement)
         {
             this._logiAPICallHelper = logiAPICallHelper;
+            this._logiAPIUserSessionManagement = logiAPIUserSessionManagement;
         }
 
         /// <summary>
@@ -129,7 +137,7 @@ namespace EM.LogiServices.Account.Services
                 var companyCustomAttribute = customAtrributes.Result.FirstOrDefault(x => x.Value.Name == LogiConstants.CUSTOM_ATTRIBUTE_COMPANY_ID);
                 var showParamsOnReportsCustomAttribute = customAtrributes.Result.FirstOrDefault(x => x.Value.Name == LogiConstants.CUSTOM_ATTRIBUTE_SHOWPARAMETERSONREPORT);
                 var userIdCustomAttribute = customAtrributes.Result.FirstOrDefault(x => x.Value.Name == LogiConstants.CUSTOM_ATTRIBUTE_USER_ID);
-                var customAtrributeList = new List<CustomAttributeData>(){ 
+                var customAtrributeList = new List<CustomAttributeData>(){
                     new CustomAttributeData
                     {
                         Key = companyCustomAttribute?.Key,
@@ -161,7 +169,7 @@ namespace EM.LogiServices.Account.Services
                         }
                     }
                 };
-                
+
                 var updateCustomAttribute = await _logiAPICallHelper.PostAsync<List<CustomAttributeData>, LogiAccountDataDTO>(customAtrributeList, LOGI_ACCOUNT_UPDATE_CUSTOM_ATTRIBUTE_ROUTE + logiAccountId, adminHeader);
                 if (updateCustomAttribute.IsSuccess)
                     return true;
@@ -169,16 +177,52 @@ namespace EM.LogiServices.Account.Services
             return false;
         }
 
+        public async Task<LogiAPIResponseDTO<bool>> SetDefaultProjectToUser(Guid logiUserId, Guid defaultProjectId)
+        {
+            var adminHeader = await GetAdminHeader();
+            if (defaultProjectId == Guid.Empty)
+                return new LogiAPIResponseDTO<bool> { IsSuccess = false, Result = false, StatusCode = System.Net.HttpStatusCode.BadRequest };
+
+            var userData = new LogiWriteUserDataOptionsDto()
+            {
+                Key = LOGI_PROJECT_KEY_VALUE,
+                Value = defaultProjectId.ToString(),
+            };
+            var response = await _logiAPICallHelper.PostAsync<LogiWriteUserDataOptionsDto, bool>(userData, LOGI_ACCOUNT_USER_DATA_ROUTE + logiUserId, adminHeader);
+            if (response.IsSuccess)
+                response.Result = true;
+            return response;
+        }
+
+        public async Task<LogiAPIResponseDTO<List<LogiProjectDataDto>>> GetAllProjects()
+        {
+            var adminHeader = await GetAdminHeader();
+            return await _logiAPICallHelper.GetAsync<List<LogiProjectDataDto>>(LOGI_PROJECT_ROUTE, adminHeader);
+        }
+
         private async Task<Dictionary<string, IEnumerable<string>>> GetAdminHeader()
         {
-            var adminCreds = _logiAPICallHelper.GetLogiAdminCreds();
-            if (!string.IsNullOrWhiteSpace(adminCreds.userName) && !string.IsNullOrWhiteSpace(adminCreds.password))
-            {
-                var token = await _logiAPICallHelper.GetAdminLoginToken(adminCreds.userName, adminCreds.password);
-                var headers = _logiAPICallHelper.GetAuthHeader(token);
-                return headers;
-            }
-            return null;
+            var token = await _logiAPIUserSessionManagement.GetAdminSessionIdAsync();
+            var headers = _logiAPICallHelper.GetAuthHeader(token);
+            return headers;
         }
+
+        #region Composer Service
+        public async Task<LogiAPIResponseDTO<ComposerByName>> GetLogiComposerByName(string name, string adminToken)
+        {
+            LogiAPIResponseDTO<ComposerByName> response = new LogiAPIResponseDTO<ComposerByName>();
+            if (!string.IsNullOrWhiteSpace(adminToken))
+            {
+                var headers = _logiAPICallHelper.GetAuthHeader(adminToken);
+                var result = await _logiAPICallHelper.GetAsync<string>(LOGI_DATA_DISCOVERY_URL, headers);
+
+                var token = new Dictionary<string, IEnumerable<string>>() {
+                        { LogiConstants.AUTHORIZATION, new string[] { $"{LogiConstants.BEARER} {result.Result}" } }
+                    };
+                response = await _logiAPICallHelper.GetAsync<ComposerByName>(LOGI_COMPOSER_GET_BY_NAME + "?query=" + name, token, LogiServiceTypeEnum.Composer);
+            }
+            return response;
+        }
+        #endregion
     }
 }

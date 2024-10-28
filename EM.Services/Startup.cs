@@ -21,6 +21,7 @@ using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.DomainServices.XIgnite;
 using EM.BusinessLogic.Features;
 using EM.BusinessLogic.Features.Interface;
+using EM.BusinessLogic.FieldLevelRestriction.Processors;
 using EM.BusinessLogic.FileManager;
 using EM.BusinessLogic.FileManager.Base;
 using EM.BusinessLogic.Interfaces;
@@ -33,6 +34,7 @@ using EM.BusinessLogic.Merge;
 using EM.BusinessLogic.Services;
 using EM.BusinessLogic.Services.Interfaces;
 using EM.BusinessLogic.Services.Logi;
+using EM.DTO.GlobalCacheContracts;
 using EM.Entities;
 using EM.Entities.BackgroundJobs;
 using EM.Entities.DataAccess;
@@ -66,6 +68,10 @@ using EM.LogiServices.Account.Services;
 using EM.LogiServices.Common;
 using EM.LogiServices.Group.Interfaces;
 using EM.LogiServices.Group.Services;
+using EM.LogiServices.Report.Interfaces;
+using EM.LogiServices.Report.Services;
+using EM.LogiServices.Project.Interfaces;
+using EM.LogiServices.Project.Services;
 using EM.Services.Adatpers;
 using EM.Services.Background;
 using EM.Services.Mappings;
@@ -87,7 +93,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.Owin;
 using Microsoft.Owin.Security.DataHandler;
 using Microsoft.Owin.Security.OAuth;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 using Owin;
@@ -124,7 +130,7 @@ namespace EM.Services
         /// OWIN configuration
         /// </summary>
         /// <param name="app">Piped in from OWIN</param>
-        [Transaction]
+        [Trace]
         public virtual void Configuration(IAppBuilder app)
         {
             _logger.Information("OWIN is starting...");
@@ -241,11 +247,20 @@ namespace EM.Services
 
             //session providers
             collection.AddScoped<ISessionProvider, SessionProvider>();
+            collection.AddScoped<IEMSAppGlobalCacheRepository, EMSAppGlobalCacheRepository>();
 
+            // EMS Global Cache Service Provider
+            collection.AddScoped<IEMSGlobalCache, EMSGlobalCacheProvider>();
             // database mappings
             collection.AddScoped<IEquityHolderAttributeMappingRepository, EquityHolderAttributeMappingRepository>();
             collection.AddScoped<IEquityHolderAttributeRepository, EquityHolderAttributeRepository>();
             collection.AddScoped<IReportRestrictionRepository, ReportRestrictionRepository>();
+
+            collection.AddScoped<IGrantAttributeRepository, GrantAttributeRepository>();
+            collection.AddScoped<IGrantAttributeMappingRepository, GrantAttributeMappingRepository>();
+
+
+
             collection.AddScoped<ISessionInfoRepository, SessionInfoRepository>();
             collection.AddScoped<IUserRepository, UserRepository>();
             collection.AddScoped<IUserValidationRepository, UserValidationRepository>();
@@ -394,11 +409,13 @@ namespace EM.Services
             collection.AddScoped<DocumentEditorService, DocumentEditorService>();
             collection.AddScoped<IEquityHolderAttributeService, EquityHolderAttributeService>();
             collection.AddScoped<IEquityHolderAttributeMappingService, EquityHolderAttributeMappingService>();
+            collection.AddScoped<IGrantAttributeService, GrantAttributeService>();
 
             collection.AddScoped<IReportRestrictionService, ReportRestrictionService>();
             collection.AddScoped<IRestrictionService, RestrictionService>();
             collection.AddScoped<IFieldLevelRestrictionMaskingService, FieldLevelRestrictionMaskingService>();
             collection.AddScoped<IFieldLevelRestrictionFilterService, FieldLevelRestrictionFilterService>();
+            collection.AddScoped<MaskingHelper>();
             collection.AddScoped<ILogiUserRepository, LogiUserRepository>();
             collection.AddScoped<ILogiGroupRepository, LogiGroupRepository>();
             // Register Partner API client and factory
@@ -582,7 +599,13 @@ namespace EM.Services
             collection.AddScoped<ILogiApiGroupService, LogiApiGroupService>();
             collection.AddScoped<ILogiGroupService, LogiGroupService>();
             collection.AddScoped<ILogiReportRepository, LogiReportRepository>();
+            collection.AddScoped<ILogiReportService, LogiReportService>();
+            collection.AddScoped<ILogiApiReportService, LogiApiReportService>();
             collection.AddScoped<ILogiAPIUserSessionManagement, LogiAPIUserSessionManagement>();
+            collection.AddScoped<ILogiApiProjectService, LogiApiProjectService>();
+            collection.AddScoped<ILogiProjectService, LogiProjectService>();
+            collection.AddScoped<ILogiApiFileService, LogiApiFileService>();
+            collection.AddScoped<ILogiFileService, LogiFileService>();
             #endregion
 
             var serviceProvider = collection.BuildServiceProvider(true);
@@ -612,7 +635,7 @@ namespace EM.Services
         /// <summary>
         /// Override for container ActivateJob
         /// </summary>
-        [Transaction]
+        [Trace]
         public override object ActivateJob(Type type)
         {
             return _container.GetService(type);
@@ -621,7 +644,7 @@ namespace EM.Services
         /// <summary>
         /// Override for container BeginScope
         /// </summary>
-        [Transaction]
+        [Trace]
         public override JobActivatorScope BeginScope()
         {
             IServiceScope scope = _container.CreateScope();
@@ -641,13 +664,13 @@ namespace EM.Services
             this._scope = scope;
         }
 
-        [Transaction]
+        [Trace]
         public override object Resolve(Type type)
         {
             return _scope.ServiceProvider.GetService(type);
         }
 
-        [Transaction]
+        [Trace]
         public override void DisposeScope()
         {
             _scope.Dispose();
@@ -663,25 +686,25 @@ namespace EM.Services
             _serviceProvider = serviceProvider;
         }
 
-        [Transaction]
+        [Trace]
         public IDependencyScope BeginScope()
         {
             return new DependencyScope(_serviceProvider.CreateScope());
         }
 
-        [Transaction]
+        [Trace]
         public void Dispose()
         {
             _serviceProvider.Dispose();
         }
 
-        [Transaction]
+        [Trace]
         public object GetService(Type serviceType)
         {
             return _serviceProvider.GetService(serviceType);
         }
 
-        [Transaction]
+        [Trace]
         public IEnumerable<object> GetServices(Type serviceType)
         {
             return _serviceProvider.GetServices(serviceType);
@@ -697,19 +720,19 @@ namespace EM.Services
             _serviceScope = serviceScope;
         }
 
-        [Transaction]
+        [Trace]
         public void Dispose()
         {
             _serviceScope.Dispose();
         }
 
-        [Transaction]
+        [Trace]
         public object GetService(Type serviceType)
         {
             return _serviceScope.ServiceProvider.GetService(serviceType);
         }
 
-        [Transaction]
+        [Trace]
         public IEnumerable<object> GetServices(Type serviceType)
         {
             return _serviceScope.ServiceProvider.GetServices(serviceType);

@@ -18,5 +18,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         Task<ISaveResult> DeleteMaskEntities(int companyId, int userId, List<int> maskIds);
         Task<ISaveResult> UpdateEntity(MaskEntitiesDTO maskEntitiesDTO, int userId);
         Task<IList<string>> GetMaskValuesByParticipantAttributeId(decimal participantAttributeId);
+        Task<IList<string>> GetMaskingConfiguration(int companyId, int userId);
     }
 }

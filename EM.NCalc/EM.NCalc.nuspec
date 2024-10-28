@@ -17,6 +17,7 @@
     <tags>EM NCalc</tags>
     <dependencies>
       <dependency id="Newtonsoft.Json" version="13.0.1" />
+	  <dependency id="Datadog.Trace.Annotations" version="1.0.0" />
     </dependencies>
   </metadata>
   <files>

@@ -2,7 +2,7 @@
 using System.Linq;
 using EM.BusinessLogic.Taxes.Enums;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Mappings.FromDTO.Taxes
 {
@@ -16,7 +16,7 @@ namespace EM.Services.Mappings.FromDTO.Taxes
         /// </summary>
         /// <param name="taxPaymentMethods"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static List<TaxPaymentMethod> MapTaxPaymentMethodCollection(List<string> taxPaymentMethods)
         {
             return taxPaymentMethods.Select(item => item.GetValueFromDescription<TaxPaymentMethod>()).ToList();
@@ -27,7 +27,7 @@ namespace EM.Services.Mappings.FromDTO.Taxes
         /// </summary>
         /// <param name="taxPaymentMethod"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static TaxPaymentMethod MapTaxPaymentMethod(string taxPaymentMethod)
         {
             return taxPaymentMethod.GetValueFromDescription<TaxPaymentMethod>();
@@ -39,7 +39,7 @@ namespace EM.Services.Mappings.FromDTO.Taxes
         /// </summary>
         /// <param name="taxAddressApplication"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static TaxAddressApplication MapTaxAddressApplication(string taxAddressApplication)
         {
             return taxAddressApplication.GetValueFromDescription<TaxAddressApplication>();
@@ -50,7 +50,7 @@ namespace EM.Services.Mappings.FromDTO.Taxes
         /// </summary>
         /// <param name="taxItemType"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static TaxItemType MapTaxItemType(string taxItemType)
         {
             return taxItemType.GetValueFromDescription<TaxItemType>();

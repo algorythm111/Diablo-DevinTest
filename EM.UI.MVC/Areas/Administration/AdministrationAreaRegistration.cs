@@ -1,4 +1,4 @@
-﻿using NewRelic.Api.Agent;
+﻿using Datadog.Trace.Annotations;
 using System;
 using System.Web.Mvc;
 using System.Web.Optimization;
@@ -9,7 +9,7 @@ namespace EM.UI.MVC.Areas.Administration
     {
         public override string AreaName => "Administration";
 
-        [Transaction]
+        [Trace]
         public override void RegisterArea(AreaRegistrationContext context)
         {
             RegisterBundles(BundleTable.Bundles);
@@ -78,7 +78,8 @@ namespace EM.UI.MVC.Areas.Administration
                          .Include("~/Areas/Administration/Angular/ESPPProviders/admin.esppProviders.module.js")
                 .IncludeDirectory("~/Areas/Administration/Angular/ESPPProviders", "*.js", true)
                          .Include("~/Areas/Administration/Angular/FileManager/admin.fileManager.module.js")
-                .IncludeDirectory("~/Areas/Administration/Angular/FileManager", "*.js", true));
+                .IncludeDirectory("~/Areas/Administration/Angular/FileManager", "*.js", true)
+                        .Include("~/Areas/Settings/Angular/Utilities/GrantAttribute/settings.util.grantattribute.js"));
 
             // CSS needed for this area
             bundles.Add(new StyleBundle("~/Administration/css")

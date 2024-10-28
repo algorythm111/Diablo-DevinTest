@@ -9,6 +9,7 @@ namespace EM.Entities.Reports.Logi
     public partial class LOGI_EMS_REPORT_CAT_SUBCAT_MAP
     {
         [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public decimal ID { get; set; }
 
         [Required]

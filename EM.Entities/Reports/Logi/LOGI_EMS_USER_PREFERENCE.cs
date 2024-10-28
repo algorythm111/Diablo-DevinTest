@@ -9,6 +9,7 @@ namespace EM.Entities.Reports.Logi
     public partial class LOGI_REPORT_EMS_USER_PREFERENCE
     {
         [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public decimal USERPREFERENCEID { get; set; }
 
         public decimal USERID { get; set; }

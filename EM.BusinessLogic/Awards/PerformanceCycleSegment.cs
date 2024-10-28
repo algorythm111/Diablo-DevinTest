@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using EM.BusinessLogic.Awards.Validation;
 using EM.BusinessLogic.Interfaces;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Awards
 {
@@ -27,6 +27,7 @@ namespace EM.BusinessLogic.Awards
         public decimal DEUCycleSharesCancelled { get; set; }
         public decimal DEUCycleIncrementalShares { get; set; }
         public decimal DEUBankedSharesForCycle { get; set; }
+        public decimal PerformanceScheduleId { get; set; }
         public string Unit { get; set; }
         public decimal Time { get; set; }
         public DateTime? AccountingEffectiveDate { get; set; }
@@ -37,7 +38,7 @@ namespace EM.BusinessLogic.Awards
             PerformanceMetricSegments = new List<PerformanceMetricSegment>();
         }
 
-        [Transaction]
+        [Trace]
         public ValidationResult Validate()
         {
             var validator = new PerformanceCycleSegmentValidator();

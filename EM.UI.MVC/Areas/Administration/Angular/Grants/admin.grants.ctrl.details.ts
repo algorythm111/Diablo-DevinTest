@@ -15,7 +15,7 @@
             "validationService",
             "$timeout",
             "grantGateway",
-            "$localStorage",
+            "$localStorage"
         ];
 
         constructor(
@@ -27,6 +27,7 @@
             private readonly grantGateway,
             private readonly $localStorage: LocalStorageService,
         ) {
+
             // validation
             this.$scope.$watch('newGrantDetailsForm.$valid', (value) => {
 
@@ -91,6 +92,11 @@
 
         public loadDefaultGrantAction() {
 
+            if (this.grantService.grant.planId) {
+                this.grantService.grant.HasRules =this.grantService.awardOptions.basePlans.filter(plan => plan.id == this.grantService.grant.planId)[0]?.hasRules;
+                if (!this.grantService.grant.HasRules && this.grantService.grant.taxationRetirementEligible)
+                    this.grantService.grant.taxationRetirementEligible = false;
+            }
             const index = this.grantService.awardOptions.grantTypes.findIndex(item => item === 'PIU');
             if (this.grantService.grant.planId && this.grantService.awardOptions.basePlans.filter(plan => plan.id == this.grantService.grant.planId)[0].enablePiu == 'N') {
                 if (index >= 0)
@@ -100,6 +106,8 @@
                 if (index < 0)
                     this.grantService.awardOptions.grantTypes.push('PIU');
             }
+
+            this.grantService.grant.performanceCycleSegments = [];
 
             this.setNoSecurityCurrencyValidity(true);
             if (this.grantService.grant.planId) {
@@ -169,19 +177,23 @@
             const templateId = this.grantService.grant.vestingTemplateId as number;
             let invalidTemplateId = true;
             let invalidPerformanceScheduleId = true;
+            this.grantService.grant.performanceCycleSegments = [];
 
             if (this.grantService.grant.performanceAwardType === 'Multiplier' && templateId == null) {
-                this.isPerformanceCycleDisabled = true;
+                this.isPerformanceCycleDisabled = true;                
+                this.grantService.grant.isHybridModel = false;
                 this.grantService.grant.vestingTemplateId = this.grantService.grant.performanceScheduleId;
             }
 
             if (this.grantService.grant.performanceAwardType === 'Multiplier' && templateId >= 0) {
 
                 this.isPerformanceCycleDisabled = true;
+                this.grantService.grant.isHybridModel = false;
                 this.grantService.grant.performanceScheduleId = templateId;
             }
             else if (this.grantService.grant.performanceAwardType === 'Banking') {
 
+                this.grantService.grant.isHybridModel = false;
                 this.isPerformanceCycleDisabled = false;
 
                 // reset vesting template id if the id is not in the current option list. Doing so triggers the validation when click save.
@@ -210,6 +222,9 @@
                     this.grantService.grant.performanceScheduleId = null;
                 }
             }
+            else if (this.grantService.grant.performanceAwardType === 'Hybrid' ) {
+                this.grantService.grant.isHybridModel = true;
+            }
         }
 
         /** On grantDate change */
@@ -234,10 +249,17 @@
             this.grantService.grant.performanceAwardType = null;
             this.grantService.grant.performanceScheduleId = null;
             this.grantService.grant.vestingTemplateId = null;
+            this.grantService.grant.isHybridModel = false;
             this.grantService.grant.employeeAwardAccountingMethod = "Fixed";
             this.grantService.grant.taxationRetirementEligible = false;
             this.loadDefaultGrantAction();
         }
+
+        public resetHybridPerfCycles() {
+            if(this.grantService.grant.isHybridModel)
+                this.grantService.grant.performanceCycleSegments = [];
+        }
+        
 
         /** On grant price input currency change */
         public changeGrantPriceInputCurrency(isoSymbol: string) {
@@ -273,7 +295,7 @@
         }
 
         public isTaxationDateApplicable() {
-            return this.grantService.enableRetirementEligibilityRule && ["ISO", "NQSO", "PNQ", "CSAR", "SSAR", "PIU"].indexOf(this.grantService.grant.awardType) < 0;
+            return this.grantService.enableRetirementEligibilityRule && this.grantService.grant.HasRules && ["ISO", "NQSO", "PNQ", "CSAR", "SSAR", "PIU"].indexOf(this.grantService.grant.awardType) < 0;
         }
 
         private setNoExchangeRateValidity(isValid: boolean) {

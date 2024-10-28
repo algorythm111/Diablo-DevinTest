@@ -1,6 +1,6 @@
 ﻿using System.Web.Mvc;
 using EM.UI.MVC.Controllers;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.UI.MVC.Areas.Administration.Controllers
 {
@@ -9,7 +9,7 @@ namespace EM.UI.MVC.Areas.Administration.Controllers
     public class ParticipantsController : BaseController
     {
         [Route("Index")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult Index()
         {
             return View();
@@ -17,14 +17,14 @@ namespace EM.UI.MVC.Areas.Administration.Controllers
 
 
         [Route("Detail/{equityHolderId:int}")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult SecurityDetail(int equityHolderId)
         {
             return View("ParticipantDetail");
         }
 
         [Route("Detail")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult NewPlan()
         {
             return View("ParticipantDetail");

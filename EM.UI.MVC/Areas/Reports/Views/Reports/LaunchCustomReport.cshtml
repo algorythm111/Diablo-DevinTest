@@ -1,0 +1,80 @@
+﻿@{
+    ViewBag.Title = "Launch Report";
+    Layout = "~/Areas/Reports/Views/Shared/_ReportLayout.cshtml";
+}
+<style>
+    .height-customizeReport {
+        height: 1000px;
+        width: 97.5%
+    }
+
+    .margin-top-15 {
+        margin-top: 15px;
+    }
+
+    .margin-left-20 {
+        margin-left: 20px;
+    }
+
+    .margin-15 {
+        margin: 15px 15px 0 15px;
+    }
+
+    .margin-bottom-15 {
+        margin-bottom: 15px
+    }
+
+    .logi-btn {
+        height: 38px;
+        width: 90px;
+    }
+
+    .dropdown-margin-15 {
+        margin-left: -15px;
+    }
+
+    .alert-margin-right {
+        margin-right: -90px;
+    }
+
+    .z-index-990 {
+        z-index: 990;
+    }
+</style>
+<script data-name="composer-embed-manager" src="@ViewBag.LogiVddEmbedScript"></script>
+<div id="reports">
+    <div class="row" ng-controller="launchCustomReportController as ctrl">
+        <div class="col-sm-12 margin-15">
+            <h1 class="margin-bottom-15">
+                <a class="disabled-gray" href="/em/Reports/GenerateReport">GenerateReport </a>
+                <i class="fa fa-angle-right disabled-gray"></i>
+                <span>{{ctrl.reportName}}</span>
+            </h1>
+            <div class="col-sm-2 dropdown-margin-15 margin-top-15 z-index-990">
+                <div class="form form-group">
+                    <label class="control-label">CATEGORY</label>
+                    <multiselect class="multiselect" ng-model="ctrl.selectedCategory"
+                                 options="item as item.value for item in ctrl.categoryDataSource"
+                                 enable-filter="true" selected-header="options selected" multiple="false" complex-models="true" ng-disabled="true">
+                    </multiselect>
+                </div>
+            </div>
+            <div class="col-sm-2 dropdown-margin-15 margin-top-15 z-index-990">
+                <div class="form form-group">
+                    <label class="control-label">SUB CATEGORY</label>
+                    <multiselect class="multiselect" ng-model="ctrl.selectedSubCategory"
+                                 options="item as item.name for item in ctrl.subCategoryDataSource"
+                                 enable-filter="true" selected-header="options selected" multiple="false" complex-models="true" ng-change="ctrl.onDropdownChange()">
+                    </multiselect>
+                </div>
+            </div>
+            <div class="container-fluid alert-margin-right">
+                <div class="col-sm-3 col-sm-offset-5">
+                    <form-alert></form-alert>
+                </div>
+            </div>
+            <div id="CustomBIReport" class="height-customizeReport col-sm-11">
+            </div>
+        </div>
+    </div>
+</div>

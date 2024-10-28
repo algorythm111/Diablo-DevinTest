@@ -6,6 +6,8 @@ using EM.Entities.Audits;
 using EM.Entities.Audits.Configurations;
 using EM.Entities.Awards;
 using EM.Entities.Awards.Configurations;
+using EM.Entities.BatchStatus;
+using EM.Entities.BatchStatus.Configurations;
 using EM.Entities.Brokers;
 using EM.Entities.Brokers.Configurations;
 using EM.Entities.Communications;
@@ -33,6 +35,8 @@ using EM.Entities.FieldLevelRestriction.Configuration;
 using EM.Entities.Functions;
 using EM.Entities.FxRates;
 using EM.Entities.FxRates.Configurations;
+using EM.Entities.GrantAttribute;
+using EM.Entities.GrantAttribute.Configuration;
 using EM.Entities.Home;
 using EM.Entities.Home.Configurations;
 using EM.Entities.Identity;
@@ -62,9 +66,12 @@ using EM.Entities.Plans;
 using EM.Entities.Plans.Configurations;
 using EM.Entities.Preclearance;
 using EM.Entities.Preclearance.Configurations;
+using EM.Entities.ReportRestriction;
 using EM.Entities.ReportRestriction.Configurations;
 using EM.Entities.Reports;
 using EM.Entities.Reports.Configurations;
+using EM.Entities.Reports.Logi;
+using EM.Entities.Reports.Logi.Configurations;
 using EM.Entities.SchemaProperties;
 using EM.Entities.SchemaProperties.Configurations;
 using EM.Entities.Section16;
@@ -84,7 +91,7 @@ using EM.Entities.Workflow;
 using EM.Entities.Workflow.Configurations;
 using EntityFramework.Functions;
 using Microsoft.AspNet.Identity.EntityFramework;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Oracle.ManagedDataAccess.Client;
 using System.Configuration;
 using System.Data;
@@ -92,9 +99,6 @@ using System.Data.Common;
 using System.Data.Entity;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
-using EM.Entities.BatchStatus;
-using EM.Entities.BatchStatus.Configurations;
-using EM.Entities.Reports.Logi;
 
 [assembly: InternalsVisibleTo("EM.Tests")]
 [assembly: InternalsVisibleTo("Newtonsoft.Json")]
@@ -196,7 +200,7 @@ namespace EM.Entities
         /// Used by OWIN as part of ASP Identity to generate a new context. Doesn't need to be used outside of OWIN generally.
         /// </summary>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static OracleContext Create()
         {
             return new OracleContext();
@@ -210,7 +214,7 @@ namespace EM.Entities
         /// <param name="userId"></param>
         /// <param name="roleId"></param>
         /// <param name="ipAddress"></param>
-        [Transaction]
+        [Trace]
         public void SetSession(int sessionId, int companyId, int userId, int roleId, string ipAddress)
         {
             _sessionId = sessionId;
@@ -229,6 +233,12 @@ namespace EM.Entities
         public DbSet<EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_HISTORY> EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_HISTORY { get; set; }
         public DbSet<EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA> EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA { get; set; }
 
+        public DbSet<EMS_GRANT_ATTRIBUTE> EMS_GRANT_ATTRIBUTE { get; set; }
+        public DbSet<EMS_GRANT_ATTRIBUTE_OPTION_GRANT> EMS_GRANT_ATTRIBUTE_OPTION_GRANT { get; set; }
+        public DbSet<EMS_GRANT_ATTRIBUTE_RS_AWARD> EMS_GRANT_ATTRIBUTE_RS_AWARD { get; set; }
+        public DbSet<EMS_GRANT_ATTRIBUTE_DATATYPE> EMS_GRANT_ATTRIBUTE_DATATYPE { get; set; }
+        public DbSet<EMS_GRANT_ATTRIBUTE_LIST_VALUE> EMS_GRANT_ATTRIBUTE_LIST_VALUE { get; set; }
+
         public DbSet<EMS_FISCAL_PERIOD> EMS_FISCAL_PERIOD { get; set; }
         public DbSet<EMS_VOLATILITY_RATE> EMS_VOLATILITY_RATES { get; set; }
         public DbSet<BS__EMS_VOLATILITY> BS__EMS_VOLATILITY { get; set; }
@@ -245,6 +255,7 @@ namespace EM.Entities
         public DbSet<BS__EMS_VESTING_TEMPLATE> BS__EMS_VESTING_TEMPLATES { get; set; }
         public DbSet<BS__EMS_VESTING_TMPLT_SEGMENT> BS__EMS_VESTING_TMPLT_SEGMENTS { get; set; }
         public DbSet<EMS_PERF_SCHEDULE> EMS_PERF_SCHEDULES { get; set; }
+        public DbSet<EMS_RS_PERFHYBRID_SCHEDULE> EMS_RS_PERFHYBRID_SCHEDULES { get; set; }
         public DbSet<EMS_PERF_SEGMENT_METRIC> EMS_PERF_SEGMENT_METRICS { get; set; }
         public DbSet<EMS_RECHARGE_ENTITY> EMS_RECHARGE_ENTITIES { get; set; }
         public DbSet<EMS_RECHARGE_EXER_MARKET_VAL> EMS_RECHARGE_EXER_MARKET_VAL { get; set; }
@@ -276,6 +287,7 @@ namespace EM.Entities
         public DbSet<EMS_VIEW_ROUTE_SECURITY> EMS_VIEW_ROUTE_SECURITY { get; set; }
         public DbSet<LOGI_EMS_USER_MAPPING> LOGI_EMS_USER_MAPPING { get; set; }
         public DbSet<LOGI_EMS_ROLE_GROUP_MAPPING> LOGI_EMS_ROLE_GROUP_MAPPING { get; set; }
+        public DbSet<EMS_GLOBAL_CACHE> EMS_GLOBAL_CACHE { get; set; }
 
         #endregion
 
@@ -940,6 +952,11 @@ namespace EM.Entities
         public DbSet<BS__EMS_RULE_EQUITYHOLDER_ATTRIBUTE_MAPPING> BS__EMS_RULE_EQUITYHOLDER_ATTRIBUTE_MAPPING { get; set; }
 
         #endregion
+
+
+        public DbSet<LOCKDOWN_MASTER> LOCKDOWN_MASTERS { get; set; }
+        public DbSet<PEC_MASTER> PEC_MASTERS { get; set; }
+
         /// <summary>
         /// All entity wiring happens here. Convention will be to create a separate configuration file that contains the entity
         /// mappings in the appropriate project subfolder, then add that configuration here. This will keep the size down.
@@ -955,6 +972,12 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EmsEquityHolderAttributeHistoryConfiguration());
             modelBuilder.Configurations.Add(new EmsEquityHolderAttributeFutureDataConfiguration());
             modelBuilder.Configurations.Add(new EMS_RE_BATCH_RPT_Configuration());
+
+            modelBuilder.Configurations.Add(new EmsGrantAttributeConfiguration());
+            modelBuilder.Configurations.Add(new EmsGrantAttributeOptionMappingConfiguration());
+            modelBuilder.Configurations.Add(new EmsGrantAttributeRSAwardMappingConfiguration());
+            modelBuilder.Configurations.Add(new EmsGrantAttributeDataTypeConfiguration());
+            modelBuilder.Configurations.Add(new EmsGrantAttributeListValueConfiguration());
 
             // Wrapper functions
             #region Wrapper functions
@@ -1045,6 +1068,7 @@ namespace EM.Entities
             modelBuilder.Conventions.Add(new F_WRAP_GET_MARKET_PRICE_Convention());
             modelBuilder.Conventions.Add(new F_GET_CONNECTOR_COMPANY_PROP_Convention());
             modelBuilder.Conventions.Add(new F_EMS_GET_NEXT_SCHEDULE_TIME_Convention());
+            modelBuilder.Conventions.Add(new F_EMS_GET_LAST_REFRESH_TIMESTAMP_Convention());
             modelBuilder.Conventions.Add(new F_EMS_TO_NUMBER_Convention());
             modelBuilder.Conventions.Add(new F_WRAP_PKG_EJQ_REPORTJOB_PATH_Convention());
             modelBuilder.Conventions.Add(new F_WRAP_IS_DEU_PAYMENT_PROCESSED_Convention());
@@ -1076,6 +1100,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new BS__EMS_VESTING_TMPLT_SEGMENT_Configurations());
             modelBuilder.Configurations.Add(new EMS_PERF_SCHEDULE_Configuration());
             modelBuilder.Configurations.Add(new EMS_PERF_SEGMENT_METRIC_Configuration());
+            modelBuilder.Configurations.Add(new EMS_RS_PERFHYBRID_SCHEDULE_Configuration());
             modelBuilder.Configurations.Add(new EMS_RECHARGE_ENTITY_Configuration());
             modelBuilder.Configurations.Add(new EMS_RECHARGE_EXER_MARKET_VAL_Configuration());
             modelBuilder.Configurations.Add(new EMS_RECHARGE_ALLOC_RULE_Configuration());
@@ -1108,7 +1133,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_EMPLOYEE_FORM_TO_ROLE_Configuration());
             modelBuilder.Configurations.Add(new LOGI_EMS_USER_MAPPING_Configuration());
             modelBuilder.Configurations.Add(new LOGI_EMS_ROLE_GROUP_MAPPING_Configuration());
-
+            modelBuilder.Configurations.Add(new EMS_GLOBAL_CACHE_Configuration());
             #endregion
 
             // menus
@@ -1512,10 +1537,10 @@ namespace EM.Entities
 
             // Report Restriction
             #region Report Restriction
-            modelBuilder.Configurations.Add(new EmsReportRestrictionEntityConfiguration());
-            modelBuilder.Configurations.Add(new EmsReportRestrictionCategoryValueConfiguration());
-            modelBuilder.Configurations.Add(new EmsReportRestrictionSubcategoryValueConfiguration());
-            modelBuilder.Configurations.Add(new EmsReportRestrictionUserMappingConfiguration());
+            modelBuilder.Configurations.Add(new EMS_REPORT_RESTRICTION_ENTITY_Configuration());
+            modelBuilder.Configurations.Add(new EMS_REPORT_RESTRICTION_CATEGORY_VALUE_Configuration());
+            modelBuilder.Configurations.Add(new EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE_Configuration());
+            modelBuilder.Configurations.Add(new EMS_REPORT_RESTRICTION_USER_MAPPING_Configuration());
 
             #endregion
 
@@ -1745,22 +1770,36 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new IMP_PPT_CONTACTS_STAGING_Configuration());
             #endregion
 
+            // Logi
+            #region Logi
+            modelBuilder.Configurations.Add(new LOGI_EMS_REPORT_Configuration());
+            modelBuilder.Configurations.Add(new LOGI_EMS_REPORT_COMPANY_Configuration());
+            modelBuilder.Configurations.Add(new LOGI_EMS_REPORT_COMPANY_MAP_Configuration());
+            modelBuilder.Configurations.Add(new LOGI_EMS_REPORT_CATEGORY_Configuration());
+            modelBuilder.Configurations.Add(new LOGI_EMS_REPORT_CAT_SUBCAT_MAP_Configuration());
+            modelBuilder.Configurations.Add(new LOGI_EMS_REPORT_SUBCATEGORY_Configuration());
+            modelBuilder.Configurations.Add(new LOGI_REPORT_EMS_USER_PREFERENCE_Configuration());
+            #endregion
+
             modelBuilder.Conventions.Add(new FunctionConvention(typeof(OracleFunctions)));
+
+            modelBuilder.Configurations.Add(new LOCKDOWN_MASTER_Configuration());
+            modelBuilder.Configurations.Add(new PEC_MASTER_Configuration());
         }
 
-        [Transaction]
+        [Trace]
         public ISequence GetSequence(string sequenceName)
         {
             return new Sequence(this, sequenceName);
         }
 
-        [Transaction]
+        [Trace]
         public IDbTransaction BeginTransaction()
         {
             return new OracleTransaction(this, IsolationLevel.Unspecified);
         }
 
-        [Transaction]
+        [Trace]
         public IDbTransaction BeginTransaction(IsolationLevel isolationLevel)
         {
             return new OracleTransaction(this, isolationLevel);

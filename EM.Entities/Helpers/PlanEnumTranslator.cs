@@ -1,12 +1,13 @@
 ﻿using System;
+using System.Linq.Expressions;
 using EM.BusinessLogic.Plans.Enums;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Helpers
 {
     public class PlanEnumTranslator
     {
-        [Transaction]
+        [Trace]
         public PricingModel TranslatePricingModel(string code)
         {
             if (!String.IsNullOrEmpty(code))
@@ -18,7 +19,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a PricingModel enum");
         }
 
-        [Transaction]
+        [Trace]
         public string TranslatePricingModel(PricingModel code)
         {
             if (code == PricingModel.BlackScholesModel) return "B";
@@ -26,7 +27,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
-        [Transaction]
+        [Trace]
         public ExpenseAllocation TranslateExpenseAllocation(string code)
         {
             if (!String.IsNullOrEmpty(code))
@@ -38,7 +39,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a ExpenseAllocation enum");
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateExpenseAllocation(ExpenseAllocation code)
         {
             if (code == ExpenseAllocation.StraightLine) return "S";
@@ -46,7 +47,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
-        [Transaction]
+        [Trace]
         public GrantLifeModel TranslateGrantLifeModel(string code)
         {
             if (!String.IsNullOrEmpty(code))
@@ -58,7 +59,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a GrantLifeModel enum");
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateGrantLifeModel(GrantLifeModel code)
         {
             if (code == GrantLifeModel.SingleLife) return "S";
@@ -66,7 +67,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
-        [Transaction]
+        [Trace]
         public StraightLineExpensingMethod TranslateStraightLineExpensingMethod(string code)
         {
             if (!String.IsNullOrEmpty(code))
@@ -79,7 +80,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a StraightLineExpensingMethod enum");
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateStraightLineExpensingMethod(StraightLineExpensingMethod code)
         {
             if (code == StraightLineExpensingMethod.GreaterOfPureOrModifiedSL) return "GREATER";
@@ -88,7 +89,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
-        [Transaction]
+        [Trace]
         public GrantNumberLevel TranslateGrantNumberLevel(string code)
         {
             if (!String.IsNullOrEmpty(code))
@@ -100,7 +101,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a GrantNumberLevel enum");
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateGrantNumberLevel(GrantNumberLevel code)
         {
             if (code == GrantNumberLevel.Plan) return "P";
@@ -108,7 +109,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
-        [Transaction]
+        [Trace]
         public ExpenseStartType TranslateExpenseStartType(string code)
         {
             if (!String.IsNullOrEmpty(code))
@@ -120,7 +121,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a ExpenseStartType enum");
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateExpenseStartType(ExpenseStartType code)
         {
             if (code == ExpenseStartType.GrantDate) return "G";
@@ -128,7 +129,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
-        [Transaction]
+        [Trace]
         public GrantDateMarketPriceType TranslateGrantDateMarketPriceType(string code)
         {
             if (!String.IsNullOrEmpty(code))
@@ -140,7 +141,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a GrantDateMarketPriceType enum");
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateGrantDateMarketPriceType(GrantDateMarketPriceType code)
         {
             if (code == GrantDateMarketPriceType.GrantDayMarketPrice) return "C";
@@ -148,7 +149,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
-        [Transaction]
+        [Trace]
         public GrantActionSetup TranslateGrantActionSetup(int code)
         {
             if (code == 0) return GrantActionSetup.None;
@@ -158,7 +159,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a GrantActionSetup enum");
         }
 
-        [Transaction]
+        [Trace]
         public int TranslateGrantActionSetup(GrantActionSetup code)
         {
             if (code == GrantActionSetup.None) return 0;
@@ -168,7 +169,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
-        [Transaction]
+        [Trace]
         public RSTaxPaymentMethodTiming TranslateRSTaxPaymentMethodTiming(string code)
         {
             if (!String.IsNullOrEmpty(code))
@@ -180,7 +181,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a RSTaxPaymentMethodTiming enum");
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateRSTaxPaymentMethodTiming(RSTaxPaymentMethodTiming code)
         {
             if (code == RSTaxPaymentMethodTiming.TimeOfGrant) return "G";
@@ -188,7 +189,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
-        [Transaction]
+        [Trace]
         public ReleaseTermType TranslateReleaseTermType(string code)
         {
             if (!String.IsNullOrEmpty(code))
@@ -201,7 +202,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a ReleaseTermType enum");
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateReleaseTermType(ReleaseTermType code)
         {
             if (code == ReleaseTermType.Years) return "Y";
@@ -210,7 +211,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
-        [Transaction]
+        [Trace]
         public FairMarketValueCategory TranslateFairMarketValueCategory(string code)
         {
             if (!String.IsNullOrEmpty(code))
@@ -226,7 +227,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a FairMarketValueCategory enum");
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateFairMarketValueCategory(FairMarketValueCategory code)
         {
             if (code == FairMarketValueCategory.Options) return "O";
@@ -238,7 +239,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
-        [Transaction]
+        [Trace]
         public FMVBasis TranslateFMVBasis(string code)
         {
             if (!String.IsNullOrEmpty(code))
@@ -251,7 +252,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a FMVBasis enum");
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateFMVBasis(FMVBasis code)
         {
             if (code == FMVBasis.Average) return "A";
@@ -260,7 +261,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
-        [Transaction]
+        [Trace]
         public ExchangeClosedRule TranslateExchangeClosedRule(string code)
         {
             if (!String.IsNullOrEmpty(code))
@@ -272,7 +273,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a ExchangeClosedRule enum");
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateExchangeClosedRule(ExchangeClosedRule code)
         {
             if (code == ExchangeClosedRule.FirstBusinessDayPrior) return "P";
@@ -280,7 +281,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
-        [Transaction]
+        [Trace]
         public PriceDay TranslatePriceDay(string code)
         {
             if (!String.IsNullOrEmpty(code))
@@ -292,7 +293,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a PriceDay enum");
         }
 
-        [Transaction]
+        [Trace]
         public string TranslatePriceDay(PriceDay code)
         {
             if (code == PriceDay.TransactionDay) return "C";
@@ -300,7 +301,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
-        [Transaction]
+        [Trace]
         public RoundingCategory TranslateRoundingCategory(string code)
         {
             if (!String.IsNullOrEmpty(code))
@@ -312,7 +313,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a RoundingCategory enum");
         }
 
-        [Transaction]
+        [Trace]
         public RoundingPurposeCodes TranslateRoundingPurposeCode(decimal code)
         {
             if (code != default)
@@ -323,7 +324,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a RoundingPurposeCodes enum");
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateRoundingCategory(RoundingCategory code)
         {
             if (code == RoundingCategory.ShareCalculation) return "C";
@@ -331,7 +332,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
-        [Transaction]
+        [Trace]
         public RoundingRule TranslateRoundingRule(string code)
         {
             if (!String.IsNullOrEmpty(code))
@@ -349,7 +350,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a RoundingRule enum");
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateRoundingRule(RoundingRule code, string oracleTable)
         {
             if (oracleTable == "EMS_PLAN_RESERVE_FACTOR")
@@ -377,7 +378,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
-        [Transaction]
+        [Trace]
         public RoundingResidualTreatment TranslateRoundingResidualTreatment(string code)
         {
             if (!String.IsNullOrEmpty(code) && code.Trim().Length > 0)
@@ -391,7 +392,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a RoundingResidualTreatment enum");
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateRoundingResidualTreatment(RoundingResidualTreatment code, RoundingRule rule, string oracleTable)
         {
             if (oracleTable == "EMS_ROUNDING")
@@ -414,7 +415,18 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
-        [Transaction]
+        [Trace]
+        public static Expression<Func<string, TerminationAction>> TranslateTerminationAction()
+        {
+            return t =>
+                t.ToUpper().Equals("A") ? TerminationAction.Accelerate :
+                t.ToUpper().Equals("V") ? TerminationAction.ContinueVest :
+                t.ToUpper().Equals("F") ? TerminationAction.Forfeit :
+                t.ToUpper().Equals("P") ? TerminationAction.ProrateWithContinueVest :
+                TerminationAction.Forfeit;
+        }
+
+        [Trace]
         public TerminationAction TranslateTerminationAction(string code)
         {
             if (!String.IsNullOrEmpty(code))
@@ -428,7 +440,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a TerminationAction enum");
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateTerminationAction(TerminationAction code)
         {
             if (code == TerminationAction.Accelerate) return "A";
@@ -438,7 +450,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
-        [Transaction]
+        [Trace]
         public TerminationType TranslateTerminationType(int code)
         {
             if (code == 1) return TerminationType.ForCause;
@@ -450,7 +462,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a TerminationType enum");
         }
 
-        [Transaction]
+        [Trace]
         public int TranslateTerminationType(TerminationType code)
         {
             if (code == TerminationType.ForCause) return 1;
@@ -462,7 +474,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
-        [Transaction]
+        [Trace]
         internal PiuDistributionMethod TranslatePiuDistributionMethod(string code)
         {
             if (code == "C") return PiuDistributionMethod.Cash;
@@ -471,7 +483,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException($"Could not translate {code} to {nameof(PiuDistributionMethod)}");
         }
 
-        [Transaction]
+        [Trace]
         internal string TranslatePiuDistributionMethod(PiuDistributionMethod method)
         {
             if (method == PiuDistributionMethod.Cash) return "C";
@@ -480,7 +492,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException($"Unsupported value for {nameof(PiuDistributionMethod)}: {method}");
         }
 
-        [Transaction]
+        [Trace]
         internal PiuVestingType TranslatePiuVestingType(string code)
         {
             if (code == "U" || code == string.Empty) return PiuVestingType.Unused;
@@ -489,7 +501,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException($"Could not translate {code} to {nameof(PiuVestingType)}");
         }
 
-        [Transaction]
+        [Trace]
         internal string TranslatePiuVestingType(PiuVestingType vestingType)
         {
             if (vestingType == PiuVestingType.Unused) return "U";
@@ -498,7 +510,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException($"Unsupported value for {nameof(PiuVestingType)}: {vestingType}");
         }
 
-        [Transaction]
+        [Trace]
         internal string TranslatePiuDistributionAccountingMethod(PiuDistributionAccountingMethod piuDistAccountingMethod)
         {
             if (piuDistAccountingMethod == PiuDistributionAccountingMethod.Variable) return "V";
@@ -506,7 +518,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException($"Unsupported value for {nameof(PiuDistributionAccountingMethod)}: {piuDistAccountingMethod}");
         }
 
-        [Transaction]
+        [Trace]
         internal PiuDistributionAccountingMethod TranslatePiuDistributionAccountingMethod(string code)
         {
             if (code == "F") return PiuDistributionAccountingMethod.Fixed;
@@ -514,7 +526,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException($"Could not translate {code} to {nameof(PiuDistributionAccountingMethod)}");
         }
 
-        [Transaction]
+        [Trace]
         internal string TranslatePiuDistributionAccountingType(PiuDistributionAccountingType piuDistAccountingType)
         {
             if (piuDistAccountingType == PiuDistributionAccountingType.BlackScholesModel) return "B";
@@ -522,7 +534,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException($"Unsupported value for {nameof(PiuDistributionAccountingType)}: {piuDistAccountingType}");
         }
 
-        [Transaction]
+        [Trace]
         internal PiuDistributionAccountingType TranslatePiuDistributionAccountingType(string code)
         {
             if (code == "B") return PiuDistributionAccountingType.BlackScholesModel;

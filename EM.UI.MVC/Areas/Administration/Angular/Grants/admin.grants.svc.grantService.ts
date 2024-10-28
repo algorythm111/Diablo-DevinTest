@@ -13,6 +13,9 @@
     // #endregion
 
     public grant = {} as admin.grants.IGrant;
+    public grantAttributes = Array<admin.grants.GrantAttribute>;
+    public originalGrantAttributes = Array<admin.grants.GrantAttribute>;
+    public grantAttributeDataType = settings.utilities.GrantAttributeDataTypeEnum;
     public grantId = 0;
     public isInitialized = {
         /**
@@ -53,7 +56,7 @@
         performanceTreatmentTypes: ["Market", "Performance"],
         cancellationReasons: ["Termination", "Performance", "Expiration", "Modification"],
         terminationActions: ["Forfeit", "Accelerate", "Continue Vest"],
-        performanceAwardTypes: ["Multiplier", "Banking"],
+        performanceAwardTypes: ["Multiplier", "Banking", "Hybrid"],
         isoddSources: ["At Exercise (SDS)", "At Exercise (WHTC)", "At Exercise (SDS/WHTC)", "Sale", "Gift", "Other"],
         piuVestingTypes: ["Time Based", "Performance Based"],
         piuDistributionMethods: ["Cash", "Stock"],
@@ -112,6 +115,8 @@
 
     public enableRetirementEligibilityRule = this.$localStorage.userProfileLocal.enableRetirementEligibilityRule;
 
+    public maskingRestrictions = this.$localStorage.userProfileLocal.maskingRestrictions;
+
     static readonly $inject = [
         "grantGateway",
         "gatewaySvc",
@@ -127,6 +132,10 @@
     ) {
         if (this.showPIU) {
             this.awardOptions.grantTypes.push("PIU");
+        }
+
+        if (!$localStorage.userProfileLocal.enabledHybridModel) {
+            this.awardOptions.performanceAwardTypes = ["Multiplier", "Banking"];
         }
 
         // entry point init
@@ -145,6 +154,10 @@
         return this.$localStorage.userProfileLocal.foreignExchangeRateEnabled
             && this.$localStorage.userProfileLocal.companyCurrencySettings?.allowMultiCurrency
             && this.$localStorage.userProfileLocal.companyCurrencySettings.currencies?.length > 0;
+    }
+
+    public isComponentMasked(componentName) {
+        return this.maskingRestrictions.includes(componentName);
     }
 
     public initOptionsFn(isNew) {
@@ -244,12 +257,42 @@
             this.createDefaultGrant();
             this.isInitialized.initialized = true;
             return null;
+        }       
+
+        const getListOfValues = (grantAttribute) => {
+            let listOfValues = grantAttribute.listOfValues;
+            if (grantAttribute.listValue && grantAttribute.value) {
+                listOfValues = grantAttribute.listOfValues.find(item => item.value === grantAttribute.value)
+                    ? grantAttribute.listOfValues
+                    : [...grantAttribute.listOfValues, { id: 0, value: grantAttribute.value }];
+            }
+            if (grantAttribute.listValue && grantAttribute.dataTypeId === this.grantAttributeDataType.Number) {
+
+                return listOfValues.sort((a, b) => parseFloat(a.value) - parseFloat(b.value))
+            }
+            if (grantAttribute.listValue && grantAttribute.dataTypeId === this.grantAttributeDataType.Text) {
+
+                return listOfValues.sort();
+            }   
+            return listOfValues;
         }
 
         this.$q.all(dataPromises).then((results: any) => {
 
             // store grant
             this.grant = results.grant;
+            this.originalGrantAttributes = angular.copy(results.grant.grantAttributes);
+            if (results.grant.grantAttributes) {
+                this.grantAttributes = results.grant.grantAttributes.map(grantAttribute => {
+                    return {
+                        ...grantAttribute,
+                        listOfValues: getListOfValues(grantAttribute),
+                        value: grantAttribute.dataTypeId === this.grantAttributeDataType.Date &&
+                            grantAttribute.value !== undefined ? new Date(grantAttribute.value) : grantAttribute.value,
+                        isDirty: false
+                    };
+                });
+            }
             this.grant.cancellations.forEach((item) => {
                 item.displayCancellationDate = item.cancellationDate;
                 item.cancellationDate = new Date(item.cancellationDate);
@@ -449,30 +492,6 @@
                 this.enablePiu = this.grant.enablePiu;
             }
 
-            // rearrange termination overrides 
-            if (this.grant.planProvisionOverride.terminationOverrides) {
-                const newTerms = [];
-                const voluntaryIndex = _.findIndex(this.grant.planProvisionOverride.terminationOverrides,
-                    { terminationType: 'Voluntary' });
-                const involuntaryIndex = _.findIndex(this.grant.planProvisionOverride.terminationOverrides,
-                    { terminationType: 'Involuntary' });
-                const causeIndex = _.findIndex(this.grant.planProvisionOverride.terminationOverrides,
-                    { terminationType: 'For Cause' });
-                const retirementIndex = _.findIndex(this.grant.planProvisionOverride.terminationOverrides,
-                    { terminationType: 'Retirement' });
-                const disabilityIndex = _.findIndex(this.grant.planProvisionOverride.terminationOverrides,
-                    { terminationType: 'Disability' });
-                const deathIndex = _.findIndex(this.grant.planProvisionOverride.terminationOverrides,
-                    { terminationType: 'Death' });
-                newTerms.push(this.grant.planProvisionOverride.terminationOverrides[voluntaryIndex]);
-                newTerms.push(this.grant.planProvisionOverride.terminationOverrides[involuntaryIndex]);
-                newTerms.push(this.grant.planProvisionOverride.terminationOverrides[causeIndex]);
-                newTerms.push(this.grant.planProvisionOverride.terminationOverrides[retirementIndex]);
-                newTerms.push(this.grant.planProvisionOverride.terminationOverrides[disabilityIndex]);
-                newTerms.push(this.grant.planProvisionOverride.terminationOverrides[deathIndex]);
-                this.grant.planProvisionOverride.terminationOverrides = newTerms;
-            }
-
             // store taxableEvent
             if (results.taxableEvents) {
                 this.grant.taxableEvents = results.taxableEvents.data;
@@ -557,7 +576,7 @@
             // set up data for vesting templates 
             if (this.grant.performanceAwardType) {
 
-                if (this.grant.performanceAwardType === 'Banking' || this.grant.awardType === 'PNQ') {
+                if (this.grant.performanceAwardType === 'Banking' && !this.grant.isHybridModel || this.grant.awardType === 'PNQ') {
                     this.awardOptions.vestingTemplates =
                         angular.copy(this.awardOptions.singleSegmentVestingTemplates);
                 } else if (this.grant.performanceAwardType === 'Multiplier') {
@@ -664,6 +683,10 @@
         const participantListPromise =
             this.grantGateway.getParticipantListPromise(pageSize, pageNum, asOfDate, filters, sort);
         return participantListPromise;
+    }
+
+    public getGrantAttributesForAutocomplete() {
+        return this.grantGateway.getGrantAttributesForAutocomplete();
     }
 
     public getResidenceAddressHistory(equityHolderId) {
@@ -896,6 +919,7 @@
         this.grant.piuVestingType = "";
         this.grant.piuReq100PctVesting = false;
         this.grant.piuDistributionMethod = "";
+        this.grant.isHybridModel = false;
         this.grant.taxationRetirementEligible = false;
         this.grant.ruleUid = null;
         this.grant.taxationRuleUid = null;

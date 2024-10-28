@@ -25,6 +25,8 @@ namespace EM.Entities.Connectors
         [StringLength(250)]
         public string DESCRIPTION { get; set; }
 
+        public string DISPLAYNAME { get; set; }
+
         [StringLength(1)]
         public string TRANSFERTYPECODE { get; set; }
 
@@ -62,6 +64,10 @@ namespace EM.Entities.Connectors
 
         [StringLength(1)]
         public string ENABLED { get; set; }
+
+        [Required]
+        [StringLength(1)]
+        public string ISTRANSFERMODECONFIGURABLE { get; set; } = "N";
 
         public virtual EMS_CONNECTOR_FILE_TYPE EMS_CONNECTOR_FILE_TYPE { get; set; }
 

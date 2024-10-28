@@ -16,7 +16,7 @@ using EM.Entities.Securities;
 using EM.Utilities.Extensions;
 using Hangfire;
 using LinqKit;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Oracle.ManagedDataAccess.Client;
 using System;
 using System.Collections.Generic;
@@ -59,7 +59,7 @@ namespace EM.Entities.Repositories
             this.documentManagementRepository = documentManagementRepository;
         }
 
-        [Transaction]
+        [Trace]
         public int SecuritiesWithoutDefaultMarketPrices(int companyId)
         {
             var securities =
@@ -68,33 +68,33 @@ namespace EM.Entities.Repositories
             return securities;
         }
 
-        [Transaction]
+        [Trace]
         public List<Security> GetSecurityList(int companyId)
         {
             var securities = QuerySecurities(companyId, null);
             return securities;
         }
 
-        [Transaction]
+        [Trace]
         public List<Security> GetProposedSecurityList(int companyId, int userId)
         {
             return QueryProposedSecurities(companyId, null);
         }
 
-        [Transaction]
+        [Trace]
         public Security GetSecurity(int securityId, int companyId)
         {
             var security = QuerySecurities(companyId, securityId).FirstOrDefault();
             return security;
         }
 
-        [Transaction]
+        [Trace]
         public Security GetProposedSecurity(int securityId, int companyId, int userId)
         {
             return QueryProposedSecurities(companyId, securityId).FirstOrDefault();
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult SaveSecurity(Security security, int userId, int roleId, int equityHolderId)
         {
             string tickerName = null;
@@ -164,7 +164,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteSecurity(int securityId, int companyId)
         {
             var result = new SaveResult();
@@ -203,7 +203,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteProposedSecurity(int securityId, int companyId, int userId)
         {
             var result = new SaveResult();
@@ -228,7 +228,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public IConvertSeriesResult ConvertProposedSecurity(int securityId, int companyId, int userId, int roleId, int equityHoderId)
         {
             var result = new ConvertSeriesResult(securityId);
@@ -312,7 +312,7 @@ namespace EM.Entities.Repositories
             return predicate;
         }
 
-        [Transaction]
+        [Trace]
         public int CountMarketPrices(int securityId, int sessionVarsCompanyId, Dictionary<string, List<string>> filters = null)
         {
             var predicate = PredicateBuilder.True<BS__EMS_SECURITY_MARKET_PRICE>();
@@ -328,7 +328,7 @@ namespace EM.Entities.Repositories
 
         }
 
-        [Transaction]
+        [Trace]
         public List<MarketPrice> GetMarketPrices(int securityId, int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "PriceDate", bool sortDescending = false)
         {
             var predicate = PredicateBuilder.True<BS__EMS_SECURITY_MARKET_PRICE>();
@@ -377,14 +377,14 @@ namespace EM.Entities.Repositories
             return "PriceDate";
         }
 
-        [Transaction]
+        [Trace]
         public string GetSecurityCurrency(int securityId, int companyId)
         {
             return context.BS__EMS_SECURITIES.AsExpandable()
                 .FirstOrDefault(x => x.COMPANYID == companyId && x.SECURITYID == securityId)?.STOCKEXCHANGECURRENCY;
         }
 
-        [Transaction]
+        [Trace]
         public MarketPrice GetMarketPrice(int securityId, int companyId, DateTime asOfDate)
         {
             var entity =
@@ -415,7 +415,7 @@ namespace EM.Entities.Repositories
             return price;
         }
 
-        [Transaction]
+        [Trace]
         public decimal GetMarketPrice(DateTime asOfDate, int stockOptionPlanId, string priceType)
         {
             decimal marketPrice = 0;
@@ -444,7 +444,7 @@ namespace EM.Entities.Repositories
             return marketPrice;
         }
 
-        [Transaction]
+        [Trace]
         public decimal GetMarketPriceForESPP(DateTime asOfDate, int esppPlanId, string priceType)
         {
             decimal marketPrice = 0;
@@ -474,7 +474,7 @@ namespace EM.Entities.Repositories
         }
 
         #region Get Security Helper methods
-        [Transaction]
+        [Trace]
         public List<BlackoutPeriod> GetBlackoutPeriods(int securityId)
         {
             var entities = context.EMS_BLACKOUT_PERIODS.Where(x => x.SECURITYID == securityId).Select(x => new
@@ -501,7 +501,7 @@ namespace EM.Entities.Repositories
             return periods;
         }
 
-        [Transaction]
+        [Trace]
         public BlackoutPeriod GetBlackoutPeriodDetails(int securityId, int periodId)
         {
             var entity = context.EMS_BLACKOUT_PERIODS
@@ -583,7 +583,7 @@ namespace EM.Entities.Repositories
                 .ToList();
         }
 
-        [Transaction]
+        [Trace]
         public List<StockSplit> GetStockSplits(int securityId)
         {
             var stockSplitsList = new List<StockSplit>();
@@ -645,7 +645,7 @@ namespace EM.Entities.Repositories
             return stockSplitsList;
         }
 
-        [Transaction]
+        [Trace]
         public List<AuthorizedShares> GetAuthorizedShares(int securityId)
         {
             var authorizedShares = new List<AuthorizedShares>();
@@ -669,7 +669,7 @@ namespace EM.Entities.Repositories
             return authorizedShares;
         }
 
-        [Transaction]
+        [Trace]
         public List<AuthorizedShares> GetAuthorizedSharesForProposedSecurity(int securityId)
         {
             var entities = context.EMS_PROPOSED_SECURITY_AUTH_SHARES.Where(x => x.PROPOSEDSECURITYID == securityId).Select(x => new
@@ -769,7 +769,7 @@ namespace EM.Entities.Repositories
         }
         #endregion
 
-        [Transaction]
+        [Trace]
         public SecurityOptions GetSecurityOptions(int companyId)
         {
             var securityOptions = new SecurityOptions();
@@ -784,7 +784,7 @@ namespace EM.Entities.Repositories
             return securityOptions;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult SaveMarketPrice(int companyId, MarketPrice marketPrice)
         {
             // THIS METHOD IS NOT RESPONSIBLE FOR PERSISTING MARKET PRICES WHEN WE'RE CREATING A NEW SECURITY.
@@ -837,7 +837,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteMarketPrice(int companyId, int securityId, DateTime priceDate)
         {
             var result = new SaveResult();
@@ -1452,7 +1452,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult PersistSecurityRights(Security security, int userId, int roleId, int empSRepId, int companyFirmId)
         {
             var result = new SaveResult();
@@ -1732,7 +1732,7 @@ namespace EM.Entities.Repositories
             entity.EMS_PROPOSED_SECURITY_SCHEDULE.AddRange(schedules);
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult SaveStockSplits(List<StockSplit> splits, int securityId, int userId)
         {
             var result = new SaveResult();
@@ -1830,7 +1830,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult SaveBlackoutPeriod(BlackoutPeriod period, int securityId, int userId)
         {
             var result = new SaveResult();
@@ -1948,13 +1948,11 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteBlackoutPeriod(int securityId, int periodId)
         {
             var result = new SaveResult();
 
-            var categories = context.EMS_BLACKOUT_PERIOD_CATEGORIES.Where(x => x.BLACKOUTPERIODID == periodId);
-            var elections = context.EMS_BLACKOUT_PERIOD_ELECTIONS.Where(x => x.BLACKOUTPERIODID == periodId);
             var entity = context.EMS_BLACKOUT_PERIODS.FirstOrDefault(x => x.SECURITYID == securityId && x.BLACKOUTPERIODID == periodId);
             if (entity == null)
             {
@@ -1963,10 +1961,14 @@ namespace EM.Entities.Repositories
             }
             try
             {
-                context.EMS_BLACKOUT_PERIOD_CATEGORIES.RemoveRange(categories);
-                context.EMS_BLACKOUT_PERIOD_ELECTIONS.RemoveRange(elections);
-                context.EMS_BLACKOUT_PERIODS.Remove(entity);
-                result.RecordsChanged = context.SaveChanges();
+                var blackoutPeriodParams = new[]
+                {
+                    new OracleParameter("in_blackoutperiodid", OracleDbType.Decimal).Value = periodId
+                };
+                context.Database.ExecuteSqlCommand(
+                    "BEGIN SP_EMS_BLACKOUT_PERIOD_DELETE(in_blackoutperiodid => :in_blackoutperiodid); END;",
+                    blackoutPeriodParams);
+                result.RecordsChanged++;
             }
             catch (Exception ex)
             {
@@ -1979,7 +1981,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public decimal? GetCommonStockLastClosePrice(int companyId)
         {
             var commonStockSecurityType = securityEnumTranslator.TranslateSecurityType(SecurityType.CommonStock);

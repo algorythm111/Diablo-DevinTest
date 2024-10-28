@@ -12,7 +12,7 @@ using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Plans;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Oracle.ManagedDataAccess.Client;
 
 namespace EM.Entities.Repositories.Validation
@@ -37,33 +37,33 @@ namespace EM.Entities.Repositories.Validation
             _planRepository = planRepository;
         }
 
-        [Transaction]
+        [Trace]
         public decimal GetReserveShares(int planId, DateTime grantDate)
         {
             var reserveShares = context.Database.SqlQuery<decimal>("SELECT F_BS__EMS_GET_RESERVE_SHARES(:planId,:grantDate) RESSHR FROM DUAL", planId, grantDate).FirstOrDefault();
             return reserveShares;
         }
 
-        [Transaction]
+        [Trace]
         public bool IsDuplicateScheduleName(string name, int companyId)
         {
             return context.EMS_PERF_SCHEDULES.FirstOrDefault(x => x.COMPANYID == companyId && x.SCHEDULENAME == name.Trim()) == null;
         }
 
-        [Transaction]
+        [Trace]
         public bool HasMarketPrice(int planId, DateTime marketDate)
         {
             var price = _securitiesRepository.GetMarketPrice(marketDate, planId, "OGRANTPRICE");
             return price > 0;
         }
 
-        [Transaction]
+        [Trace]
         public bool IsPublicCompany(int companyId)
         {
             return _companyRepository.IsPublicCompany(companyId);
         }
 
-        [Transaction]
+        [Trace]
         public int VerifyScheduleEndDates(AwardType awardType, PerformanceAwardType performanceAwardType, int performanceScheduleId, int vestingTemplateId)
         {
             var parameters = new[]
@@ -89,7 +89,7 @@ namespace EM.Entities.Repositories.Validation
         /// Multiple validations use the same equityholder. Instead of loading from the DB each time, we can load once and persist in memory for the object validation.
         /// This behavior is unique to this validation repository.
         /// </summary>
-        [Transaction]
+        [Trace]
         public void LoadEquityHolder(int equityHolderId, int companyId, DateTime grantDate)
         {
             if (_equityHolder == null)
@@ -102,14 +102,14 @@ namespace EM.Entities.Repositories.Validation
             }
         }
 
-        [Transaction]
+        [Trace]
         public bool IsEmployee()
         {
             if (_equityHolder == null) throw new InvalidOperationException("Must load equityholder first");
             return _equityHolder.EquityHolderCompanyInfo.Relationship == EquityHolderRelationship.Employee;
         }
 
-        [Transaction]
+        [Trace]
         public bool ValidateHireDate(DateTime grantDate)
         {
             if (_equityHolder == null) throw new InvalidOperationException("Must load equityholder first");
@@ -117,7 +117,7 @@ namespace EM.Entities.Repositories.Validation
             return true;
         }
 
-        [Transaction]
+        [Trace]
         public bool ValidateTermDate(DateTime grantDate)
         {
             if (_equityHolder == null) throw new InvalidOperationException("Must load equityholder first");
@@ -125,7 +125,7 @@ namespace EM.Entities.Repositories.Validation
             return true;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult Validate422ISOForNewISO(int companyId, int userId, IStockOption model)
         {
             var saveResult = new SaveResult();
@@ -270,7 +270,7 @@ namespace EM.Entities.Repositories.Validation
             return saveResult;
         }
 
-        [Transaction]
+        [Trace]
         public bool Validate422dISO(int grantId)
         {
 
@@ -278,7 +278,7 @@ namespace EM.Entities.Repositories.Validation
             return adjShares > 0;
         }
 
-        [Transaction]
+        [Trace]
         public int ValidateNewVestingSchedule(int awardId, DateTime asOf)
         {
             var p1 = new OracleParameter("RSAWARDID", awardId);
@@ -300,7 +300,7 @@ namespace EM.Entities.Repositories.Validation
         /// <param name="scheduleName"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public bool IsDuplicateVestingTemplateName(int id, string scheduleName, int companyId)
         {
             var entity =
@@ -312,7 +312,7 @@ namespace EM.Entities.Repositories.Validation
             return entity == null;
         }
 
-        [Transaction]
+        [Trace]
         public bool IsDuplicateGrantNumber(BaseAward baseAward)
         {
 
@@ -322,7 +322,7 @@ namespace EM.Entities.Repositories.Validation
                                        .Any(x => x == baseAward.AwardNumber);
         }
 
-        [Transaction]
+        [Trace]
         public bool ValidateIfOriginalGrantCancelled(int awardId, string awardType)
         {
             var modificationLinks = _awardRepository.GetModificationLinks(awardId, awardType);
@@ -332,31 +332,31 @@ namespace EM.Entities.Repositories.Validation
             return regrantValue != "null";
         }
 
-        [Transaction]
+        [Trace]
         public bool ValidateNewOptionExpirationDate(DateTime newExpirationDate, DateTime grantDate)
         {
             return newExpirationDate > grantDate;
         }
 
-        [Transaction]
+        [Trace]
         public bool ValidateEnablePiu(int planId)
         {
             return context.BS__EMS_STOCK_OPTION_PLANS.Any(x => x.STOCKOPTIONPLANID == planId && x.ENABLEPIU.Equals("Y"));
         }
 
-        [Transaction]
+        [Trace]
         public bool IsCompanyCurrency(int companyId, string isoCurrencySymbol)
         {
             return _companyRepository.IsCompanyCurrency(companyId, isoCurrencySymbol);
         }
 
-        [Transaction]
+        [Trace]
         public bool IsMulticurrencyEnabled(int companyId)
         {
             return _companyRepository.IsMulticurrencyEnabled(companyId);
         }
 
-        [Transaction]
+        [Trace]
         public bool HasSecurityCurrency(int companyId, int planId)
         {
             return context.BS__EMS_STOCK_OPTION_PLANS

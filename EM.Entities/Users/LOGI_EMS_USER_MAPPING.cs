@@ -10,9 +10,10 @@ namespace EM.Entities.Users
 
         public decimal UserId { get; set; }
 
-        public Guid LogiAccountId { get; set; }
+        public Guid DundasUserId { get; set; }
 
-        public string LogiAccountName { get; set; }
+        public string LogiUserName { get; set; }
+        public string ComposerUserId { get; set; }
 
         public DateTime? LastModDateTime { get; set; }
 

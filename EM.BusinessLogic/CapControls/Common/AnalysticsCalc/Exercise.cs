@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using EM.BusinessLogic.CapControls.Enum;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.CapControls.Common
 {
@@ -82,7 +82,7 @@ namespace EM.BusinessLogic.CapControls.Common
             CalculateTotals(0);
         }
 
-        [Transaction]
+        [Trace]
         public void CalculateTotals(decimal curPPS)
         {
             if (AwardType.Contains("PIU"))

@@ -14,7 +14,7 @@ using EM.Entities.Features;
 using EM.Entities.Helpers;
 using EM.Utilities.Extensions;
 using LinqKit;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Repositories
 {
@@ -27,7 +27,7 @@ namespace EM.Entities.Repositories
             : base(databaseContext)
         { }
 
-        [Transaction]
+        [Trace]
         public void EnableFeatureForCompany(FeatureCode featureCode, decimal companyId)
         {
             var featureCodeString = featureCode.ToString().ToUpper();
@@ -48,45 +48,44 @@ namespace EM.Entities.Repositories
                     FEATUREID = docManagementFeature.FEATUREID,
                     FEATURECOMPANYID = context.GetSequence("SEQ_FEATURE_COMPANY").GetNextVal()
                 });
-
-                context.SaveChanges();
-                _cacheRepository.ClearCompanyCache(companyId);
-            }     
+            }
+            context.SaveChanges();
+            _cacheRepository.ClearCompanyCache(companyId);
         }
 
-        [Transaction]
+        [Trace]
         public async Task<List<FeatureCode>> GetEnabledFeatureCodes(int companyId, CancellationToken token = default)
         {
             return await _cacheRepository.GetEnabledFeaturesFromCache(companyId, () => FetchEnabledFeatureCodes(companyId, token));
         }
 
-        [Transaction]
+        [Trace]
         public IsFeatureEnabledResult IsFeatureEnabled(FeatureCode featureCode, decimal companyId)
         {
             var translator = new FeatureCodeEnumTranslator();
             return IsFeatureEnabled(translator.TranslateFeatureCode(featureCode), companyId);
         }
 
-        [Transaction]
+        [Trace]
         public IsFeatureEnabledResult IsFeatureEnabled(string featureCode, decimal companyId)
         {
             return _cacheRepository.GetIsFeatureEnabledFromCache(featureCode, companyId, () => IsFeatureEnabledInternal(featureCode, companyId));
         }
 
-        [Transaction]
+        [Trace]
         public IsFeatureEnabledResult IsFeatureEnabled(int featureId, decimal companyId)
         {
             return IsFeatureEnabled((decimal)featureId, companyId);
         }
 
-        [Transaction]
+        [Trace]
         public IsFeatureEnabledResult IsFeatureEnabled(decimal featureId, decimal companyId)
         {
             var featurePredicate = PredicateBuilder.True<EMS_FEATURE>().And(x => x.FEATUREID == featureId);
             return IsFeatureEnabled(featurePredicate, companyId, featureId.ToString());
         }
 
-        [Transaction]
+        [Trace]
         public IList<IsFeatureEnabledResult> GetEnabledFeatures(int companyId)
         {
             return Enum.GetValues(typeof(FeatureCode))
@@ -96,7 +95,7 @@ namespace EM.Entities.Repositories
                 .ToList();
         }
 
-        [Transaction]
+        [Trace]
         public bool IsMulticurrencyEnabled(int companyId)
         {
             string featureCode = new FeatureCodeEnumTranslator()
@@ -110,7 +109,7 @@ namespace EM.Entities.Repositories
                         && f.ENABLED.ToUpper() == "Y"));
         }
 
-        [Transaction]
+        [Trace]
         public bool IsNotificationAutomationEnabled(decimal entityCompanyId)
         {
             var isOnboardingEnabled = IsFeatureEnabled(FeatureCode.Onboarding, entityCompanyId).Enabled;

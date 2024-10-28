@@ -1,11 +1,14 @@
-﻿using EM.BusinessLogic.Connectors;
+﻿using EM.BusinessLogic.Communications;
+using EM.BusinessLogic.Connectors;
 using EM.BusinessLogic.Connectors.Enums;
-using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.ESPP.Enums;
 using EM.BusinessLogic.ESPPProvider;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Taxes.Enums;
+using EM.DTO.Connectors.Enums;
+using EM.DTO.Connectors;
+using EM.Entities.Brokers;
 using EM.Entities.Companies;
 using EM.Entities.Connectors;
 using EM.Entities.Functions;
@@ -13,20 +16,18 @@ using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using LinqKit;
+using Datadog.Trace.Annotations;
 using Newtonsoft.Json;
 using Oracle.ManagedDataAccess.Client;
 using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Data;
+using System.Data.Entity;
 using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
-using NewRelic.Api.Agent;
-using System.Data.Entity;
-using EM.BusinessLogic.Communications;
-using EM.Entities.Brokers;
 
 namespace EM.Entities.Repositories
 {
@@ -39,31 +40,7 @@ namespace EM.Entities.Repositories
         {
         }
 
-        [Transaction]
-        public int GetConnectorId(int companyId)
-        {
-            throw new NotImplementedException();
-            //int connectorId = 0;
-
-            //var id =
-            //    context.EMS_COMPANY_BROKER_INTERFACES.Where(
-            //        x => x.BS__EMS_COMPANY.COMPANYID == companyId && x.BS__EMS_COMPANY.STATUS.ToUpper() == "A")
-            //        .Select(x => (int)x.BROKERID)
-            //        .FirstOrDefault();
-
-            //if (id != 0) connectorId = id;
-
-            //return connectorId;
-        }
-
-        [Transaction]
-        public List<Connector> GetConnectors()
-        {
-            throw new NotImplementedException();
-            //return QueryBrokers();
-        }
-
-        [Transaction]
+        [Trace]
         public List<ConnectorRelationship> GetConnectorRelationships()
         {
             return
@@ -76,13 +53,13 @@ namespace EM.Entities.Repositories
                  }).ToList();
         }
 
-        [Transaction]
+        [Trace]
         public List<TransferJob> GetTransferJobs(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType, int pageSize, int page)
         {
             return GetTransferJobsByRole(companyId, connectorType, connectorInterfaceType, pageSize, page, 0);
         }
 
-        [Transaction]
+        [Trace]
         public List<TransferJob> GetTransferJobsByRole(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType, int pageSize, int page, int roleId)
         {
             var transfers = new List<TransferJob>();
@@ -102,6 +79,7 @@ namespace EM.Entities.Repositories
                         {
                             x.TRANSFERQUEUEID,
                             x.QUEUETIMESTAMP,
+                            DiplayName = x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.DISPLAYNAME,
                             Name = x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.NAME,
                             x.TRANSFERTYPECODE,
                             x.MANUALLYQUEUED,
@@ -123,6 +101,7 @@ namespace EM.Entities.Repositories
                     var job = new TransferJob();
                     job.Id = entity.TRANSFERQUEUEID.ToInt();
                     job.ScheduleTime = entity.QUEUETIMESTAMP;
+                    job.FileTypeDiplayName = entity.DiplayName;
                     job.FileType = entity.Name;
                     job.TransferType = trans.TranslateTransferType(entity.TRANSFERTYPECODE, entity.MANUALLYQUEUED == "Y");
                     job.Status = trans.TranslateTransferStatus(entity.QUEUESTATECODE);
@@ -140,7 +119,7 @@ namespace EM.Entities.Repositories
             return transfers;
         }
 
-        [Transaction]
+        [Trace]
         public int GetTransferJobCount(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType)
         {
             int count = 0;
@@ -154,7 +133,7 @@ namespace EM.Entities.Repositories
             return count;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult ExportData(int companyId, ExportType exportType, int connectorId, int brokerId, int userId, DateTime asOfDate, bool includePrevious, DateTime? startDate = null, DateTime? endDate = null, bool isDelta = false, bool includeFilters = true)
         {
             const int exportRestrictTime = 30;
@@ -209,17 +188,40 @@ namespace EM.Entities.Repositories
                 var p9 = new OracleParameter("in_isdelta", isDelta ? "Y" : "N");
                 var p10 = new OracleParameter("in_includeFilters", includeFilters ? "Y" : "N");
                 var p11 = new OracleParameter("out_runid", OracleDbType.Int32);
+                var p12 = new OracleParameter("out_filecount", OracleDbType.Int32);
+
                 p11.Direction = ParameterDirection.Output;
-                var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11 };
+                p12.Direction = ParameterDirection.Output;
+
+                var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12 };
 
                 context.Database.ExecuteSqlCommand(
-                    "BEGIN pkg_ems_connector_interface.sp_export_now(in_connectorid => :in_connectorid,in_companyid => :in_companyid,in_destinationcode => :in_destinationcode,in_userid => :in_userid,in_asofdate => :in_asofdate,in_begindate => :in_begindate,in_enddate => :in_enddate, in_exportsentitems => :in_exportsentitems, in_isdelta => :in_isdelta, in_includeFilters => :in_includeFilters, out_runid => :out_runid); END;",
-                    parameters);
-                if (p11.Value != null)
+                    "BEGIN pkg_ems_connector_interface.sp_export_now(" +
+                    "in_connectorid => :in_connectorid, " +
+                    "in_companyid => :in_companyid, " +
+                    "in_destinationcode => :in_destinationcode, " +
+                    "in_userid => :in_userid, " +
+                    "in_asofdate => :in_asofdate, " +
+                    "in_begindate => :in_begindate, " +
+                    "in_enddate => :in_enddate, " +
+                    "in_exportsentitems => :in_exportsentitems, " +
+                    "in_isdelta => :in_isdelta, " +
+                    "in_includeFilters => :in_includeFilters, " +
+                    "out_runid => :out_runid, "+
+                    "out_filecount => :out_filecount "+
+                    "); END;", parameters);
+
+                if (p12.Value != null && p12.Value.ToInt() == 0)
+                {
+                    Log.Error("No files are selected for export");
+                    result.AddError("No files are selected for export");
+                } 
+                else if (p11.Value != null)
                 {
                     result.CreatedIds.Add(p11.Value.ToInt());
                     if (result.CreatedIds.First() == 0) result.AddError("Import/Export Operations Currently Pending");
                 }
+
                 result.RecordsChanged++;
             }
             catch (Exception ex)
@@ -228,11 +230,10 @@ namespace EM.Entities.Repositories
                 result.AddError("Error submitting export job");
             }
 
-
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult ExportDataByFileIds(List<int> fileIds, int companyId, ExportType exportType, int connectorId, int brokerId, int userId, DateTime asOfDate, bool includePrevious, DateTime? startDate = null, DateTime? endDate = null)
         {
             var trans = new ConnectorEnumTranslator();
@@ -288,7 +289,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ConnectorCompanyProfile GetConnectorCompanyProfile(int companyId, ConnectorType connectorType)
         {
             //gets the connector for the specified company / broker pairing
@@ -483,7 +484,7 @@ namespace EM.Entities.Repositories
             return profile;
         }
 
-        [Transaction]
+        [Trace]
         public ConnectorCompanyProfile GetConnectorCompanyProfile(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType)
         {
             //gets the connector for the specified company / broker pairing
@@ -672,7 +673,7 @@ namespace EM.Entities.Repositories
             return profile;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateConnectorCompanyProfile(int companyId, int userId, ConnectorType connectorType, ConnectorCompanyProfile profile)
         {
             var result = new SaveResult();
@@ -807,7 +808,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult SetTransferApproval(int companyId, int userId, int connectorId, bool isApproved)
         {
             var affectedFiles =
@@ -860,43 +861,35 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public Dictionary<int, string> GetImportFileTypes(int companyId, int connectorId)
         {
-            var files =
-                context.EMS_CONNECTOR_COMPANY.Where(x => x.COMPANYID == companyId && x.CONNECTORID == connectorId)
-                    .SelectMany(
-                        company =>
-                            company.EMS_CONNECTOR.EMS_CONNECTOR_FILE_TYPE.SelectMany(
-                                filetype => filetype.EMS_CONNECTOR_FILE.SelectMany(
-                                    connectorfile => connectorfile.EMS_CONNECTOR_COMPANY_FILE.Select(z => z.CONNECTORCOMPANYFILEID))))
-                    .ToList();
-
             var predicate = PredicateBuilder.True<EMS_CONNECTOR_COMPANY_FILE>();
             predicate = predicate.And(x => x.COMPANYID == companyId);
-            predicate = predicate.And(x => files.Contains(x.CONNECTORCOMPANYFILEID));
+            predicate = predicate.And(x => x.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID == connectorId);
             predicate = predicate.And(x => x.EMS_CONNECTOR_FILE.TRANSFERTYPECODE == "G");
+            predicate = predicate.And(x => x.INCLUDEDINMANUAL == "Y");
 
             var entities = context.EMS_CONNECTOR_COMPANY_FILES.AsExpandable().Where(predicate);
 
             var results = new Dictionary<int, string>();
-            foreach (var entity in entities.ToList())
+            foreach (var entity in entities)
             {
-                results.Add(entity.CONNECTORCOMPANYFILEID.ToInt(), entity.EMS_CONNECTOR_FILE.NAME);
+                results.Add(entity.CONNECTORCOMPANYFILEID.ToInt(), entity.EMS_CONNECTOR_FILE.DISPLAYNAME);
             }
             return results;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult ImportFile(int companyId, int userId, ConnectorCompanyProfile connector, int fileTypeId, byte[] file)
         {
             var result = new SaveResult();
             // Combines path of the user's temporary folder and the rendom file name to create the full path
-            var randomfilefullpath = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+            var randomFileFullPath = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
             try
             {
                 // stage the uploaded file in a temporary spot
-                File.WriteAllBytes(randomfilefullpath, file);
+                File.WriteAllBytes(randomFileFullPath, file);
 
                 var clientCompanyId =
                     context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId)
@@ -907,7 +900,7 @@ namespace EM.Entities.Repositories
                 var importFolderPath = context.EMS_SCHEMA_PROPERTIES.Where(x => x.NAME == "CONTINUOUS_IMPORT_ROOT").Select(x => x.VALUE).FirstOrDefault() ?? "";
                 importFolderPath = Path.Combine(importFolderPath, string.Format("Imp{0}", DateTime.Today.ToString("yyyy-MM-dd")));
                 var destFileFullPath = Path.Combine(importFolderPath, importFileName);
-                var fileCopySuccess = ImportFileCopy(randomfilefullpath, importFolderPath, destFileFullPath);
+                var fileCopySuccess = ImportFileCopy(randomFileFullPath, importFolderPath, destFileFullPath);
                 var shaHash = string.Empty;
 
                 if (fileCopySuccess)
@@ -915,11 +908,11 @@ namespace EM.Entities.Repositories
                     var p1 = new OracleParameter("in_connectorid", connector.ConnectorId);
                     var p2 = new OracleParameter("in_companyid", companyId);
                     var p3 = new OracleParameter("in_connectorcompanyfileid", fileTypeId);
-                    var p4 = new OracleParameter("in_sourcefolder", Path.GetDirectoryName(randomfilefullpath));
+                    var p4 = new OracleParameter("in_sourcefolder", Path.GetDirectoryName(randomFileFullPath));
                     var p5 = new OracleParameter("in_guidfolder", importFolderPath);
-                    var p6 = new OracleParameter("in_sourcefilename", Path.GetFileName(randomfilefullpath));
+                    var p6 = new OracleParameter("in_sourcefilename", Path.GetFileName(randomFileFullPath));
                     var p7 = new OracleParameter("in_guidfilename", importFileName);
-                    var p8 = new OracleParameter("in_filesize", GetFileLength(randomfilefullpath, ref shaHash));
+                    var p8 = new OracleParameter("in_filesize", GetFileLength(randomFileFullPath, ref shaHash));
                     var p9 = new OracleParameter("in_filehash", shaHash);
                     var p10 = new OracleParameter("in_userid", userId);
                     var p11 = new OracleParameter("out_RunID", OracleDbType.Decimal, ParameterDirection.Output);
@@ -956,9 +949,9 @@ namespace EM.Entities.Repositories
             }
             finally
             {
-                if (File.Exists(randomfilefullpath))
+                if (File.Exists(randomFileFullPath))
                 {
-                    File.Delete(randomfilefullpath);
+                    File.Delete(randomFileFullPath);
                 }
             }
 
@@ -1052,7 +1045,7 @@ namespace EM.Entities.Repositories
             return hash.ToString();
         }
 
-        [Transaction]
+        [Trace]
         public List<TransferJobError> GetTransferErrors(int companyId, int transferId, int connectorFileId, ConnectorType connectorType)
         {
             if (connectorType == ConnectorType.Issuer)
@@ -1144,7 +1137,7 @@ namespace EM.Entities.Repositories
             return context.EMS_BROKER_VALIDATION_KEYNAME.ToList();
         }
 
-        [Transaction]
+        [Trace]
         public List<ConnectorFile> GetConnectorFiles(int connectorId, int companyId, string transferTypeCode)
         {
             var files =
@@ -1168,37 +1161,49 @@ namespace EM.Entities.Repositories
                 ConnectorFileId = Convert.ToInt32(entity.EMS_CONNECTOR_FILE.CONNECTORFILEID),
                 Name = entity.EMS_CONNECTOR_FILE.NAME,
                 Description = entity.EMS_CONNECTOR_FILE.DESCRIPTION,
+                DisplayName = entity.EMS_CONNECTOR_FILE.DISPLAYNAME,
                 TemplateFileName = entity.EMS_CONNECTOR_FILE.TEMPLATEFILENAME,
                 Optional = entity.EMS_CONNECTOR_FILE.OPTIONAL,
                 CacheTableName = string.Empty,
-                Included = entity.INCLUDED,
+                Included = entity.INCLUDED == "Y",
                 ConnectorCompanyFileId = entity.CONNECTORCOMPANYFILEID.ToInt()
             }).ToList();
         }
 
-        [Transaction]
-        public List<ConnectorCompanyFile> GetConnectorCompanyFiles(int connectorId, int companyId)
+        [Trace]
+        public List<ConnectorCompanyFile> GetConnectorCompanyFiles(int connectorId, int companyId, bool includeConfigurablesOnly)
         {
             List<ConnectorCompanyFile> connectorCompanyFiles = new List<ConnectorCompanyFile>();
             try
             {
-                var entities = context.EMS_CONNECTOR_COMPANY_FILES
-                               .Where(x => x.COMPANYID == companyId &&
-                                           x.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID == connectorId)
-                               .Select(x => new
-                               {
-                                   x.CONNECTORCOMPANYFILEID,
-                                   x.FILENAME,
-                                   x.EMS_CONNECTOR_FILE.NAME,
-                                   x.INCLUDED,
-                                   x.TRANSFERPARMS
-                               }).ToList();
 
-                entities.ForEach(ncf =>
+                var predicate = PredicateBuilder.True<EMS_CONNECTOR_COMPANY_FILE>();
+                predicate = predicate.And(x => x.COMPANYID == companyId);
+                predicate = predicate.And(x => x.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID == connectorId);
+
+                if (includeConfigurablesOnly)
+                {
+                    predicate = predicate.And(x => x.EMS_CONNECTOR_FILE.ISTRANSFERMODECONFIGURABLE == "Y");
+                }
+
+                var entities = context.EMS_CONNECTOR_COMPANY_FILES.AsExpandable().Where(predicate);
+
+                var connectorCompanayFiles = entities.Select(x => new
+                {
+                    x.CONNECTORCOMPANYFILEID,
+                    x.FILENAME,
+                    x.EMS_CONNECTOR_FILE.NAME,
+                    x.INCLUDED,
+                    x.TRANSFERPARMS,
+                    x.INCLUDEDINMANUAL,
+                    x.EMS_CONNECTOR_FILE.TRANSFERTYPECODE
+                }).ToList();
+
+                connectorCompanayFiles.ForEach(ncf =>
                 {
                     FilterConfigurationDefinition filter = ncf.TRANSFERPARMS != null
-                                 ? ConvertFilterConfigurationToObj(ncf.TRANSFERPARMS)
-                                 : new FilterConfigurationDefinition();
+                        ? ConvertFilterConfigurationToObj(ncf.TRANSFERPARMS)
+                        : new FilterConfigurationDefinition();
 
                     var ncfObject = new ConnectorCompanyFile();
 
@@ -1212,7 +1217,9 @@ namespace EM.Entities.Repositories
                         }
 
                     }
-                    ncfObject.Included = ncf.INCLUDED;
+                    ncfObject.Included = ncf.INCLUDED == "Y";
+                    ncfObject.IncludedInManual = ncf.INCLUDEDINMANUAL == "Y";
+                    ncfObject.TransferType = ncf.TRANSFERTYPECODE;
                     connectorCompanyFiles.Add(ncfObject);
                 });
             }
@@ -1224,38 +1231,38 @@ namespace EM.Entities.Repositories
             return connectorCompanyFiles;
         }
 
-        [Transaction]
-        public ISaveResult EnableDisableCompanyFiles(int connectorId, int companyId, int userId, List<int> enabledFileIds)
+        [Trace]
+        public ISaveResult EnableDisableCompanyFiles(int connectorId, int companyId, string transferTypeCode, int userId, int[] enabledFiles)
         {
             var result = new SaveResult();
 
             try
             {
-                // Set the included flag to 'N' for all connector company files not in the list of enabled FileIds
-                var convertedIds = enabledFileIds.Select(id => id.ToDecimal()).ToList();
-                var entities = context.EMS_CONNECTOR_COMPANY_FILES.Where(
-                                       x => x.COMPANYID == companyId &&
-                                            x.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID == connectorId &&
-                                            convertedIds.Contains(x.CONNECTORCOMPANYFILEID) == false).ToList();
+                var convertedIds = enabledFiles.Select(id => id.ToDecimal()).ToList();
+
+                var predicate = PredicateBuilder.True<EMS_CONNECTOR_COMPANY_FILE>();
+                predicate = predicate.And(x => x.COMPANYID == companyId);
+                predicate = predicate.And(x => x.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID == connectorId);
+                if (transferTypeCode != "ALL")
+                {
+                    predicate = predicate.And(x => x.EMS_CONNECTOR_FILE.TRANSFERTYPECODE == transferTypeCode);
+                }
+                var entities = context.EMS_CONNECTOR_COMPANY_FILES.AsExpandable().Where(predicate);
+
                 foreach (var entity in entities)
                 {
-                    entity.INCLUDED = "N";
-                }
+                    var previouslyIncluded = entity.INCLUDED;
 
-                // Set the included flag to 'Y' for all connector company files that is in the list of enabled FileIds
-                enabledFileIds.ForEach(connectorCompanyFileId =>
-                {
-                    var ncfObject = (from fileInfo in context.EMS_CONNECTOR_COMPANY_FILES
-                                     where fileInfo.CONNECTORCOMPANYFILEID == connectorCompanyFileId
-                                     select new { fileInfo }).FirstOrDefault();
+                    entity.INCLUDED = convertedIds.Contains(entity.CONNECTORCOMPANYFILEID) ? "Y" : "N";
 
-                    if (ncfObject != null)
+                    var isUpdated = previouslyIncluded != entity.INCLUDED;
+
+                    if (isUpdated)
                     {
-                        ncfObject.fileInfo.INCLUDED = "Y";
-                        ncfObject.fileInfo.LASTMODDATETIME = DateTime.Now;
-                        ncfObject.fileInfo.LASTMODUSERID = userId;
+                        entity.LASTMODDATETIME = DateTime.Now;
+                        entity.LASTMODUSERID = userId;
                     }
-                });
+                }
 
                 result.RecordsChanged += context.SaveChanges();
             }
@@ -1268,14 +1275,57 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
+        public ISaveResult UpdateConnectorFilesTransferMode(int connectorId, int companyId, int userId, CompanyFileTransferModeDTO enabledFileIds)
+        {
+            var result = new SaveResult();
+
+            try
+            {
+                var entities = context.EMS_CONNECTOR_COMPANY_FILES.Where(x =>
+                    x.COMPANYID == companyId
+                    && x.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.CONNECTORID == connectorId
+                    && x.EMS_CONNECTOR_FILE.ISTRANSFERMODECONFIGURABLE == "Y");
+
+                foreach (var entity in entities)
+                {
+                    var enabledTransferModes = enabledFileIds.GetEnabledTransferModes(Convert.ToInt32(entity.CONNECTORCOMPANYFILEID)).ToArray();
+
+                    var previouslyIncluded = entity.INCLUDED;
+                    var previouslyIncludedInManual = entity.INCLUDEDINMANUAL;
+
+                    entity.INCLUDED = enabledTransferModes.Contains(TransferMode.Scheduled) ? "Y" : "N";
+                    entity.INCLUDEDINMANUAL = enabledTransferModes.Contains(TransferMode.Manual) ? "Y" : "N";
+
+                    var isUpdated = previouslyIncluded != entity.INCLUDED ||
+                                    previouslyIncludedInManual != entity.INCLUDEDINMANUAL;
+
+                    if (isUpdated)
+                    {
+                        entity.LASTMODDATETIME = DateTime.Now;
+                        entity.LASTMODUSERID = userId;
+                    }
+                }
+
+                result.RecordsChanged += context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Error while enabling/disabling connector company files.");
+                result.Errors.Add("Error while enabling/disabling connector company files.");
+            }
+
+            return result;
+        }
+
+        [Trace]
         public int GetActiveExportFileCount(int companyId, int connectorId)
         {
             int activeCount = context.Database.SqlQuery<int>("select pkg_ems_connector_interface.F_GET_COUNT_ACTIVE_ITEMS(:connectorId, :companyId) from dual", connectorId, companyId).FirstOrDefault();
             return activeCount;
         }
 
-        [Transaction]
+        [Trace]
         public List<FilterConfigurationDefinition> GetCompanyFileFiltersForExport(int companyId, int connectorId)
         {
             var result = new SaveResult();
@@ -1332,35 +1382,13 @@ namespace EM.Entities.Repositories
             return fileFilters;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult CancelPendingTransfers(int companyId)
         {
             throw new NotImplementedException();
-            //var result = new SaveResult();
-            //var startDate = DateTime.Now.Date;
-            //var endDate = startDate.AddDays(1).AddSeconds(-1);
-
-            //var entities =
-            //    context.EMS_TRANSFER_QUEUE.Where(
-            //        x =>
-            //            x.EMS_CONNECTOR_COMPANY_FILE.COMPANYID == companyId && x.QUEUETIMESTAMP >= startDate &&
-            //            x.QUEUETIMESTAMP <= endDate && x.STATUS == "P");
-            //context.EMS_TRANSFER_QUEUE.RemoveRange(entities);
-
-            //try
-            //{
-            //    result.RecordsChanged = context.SaveChanges();
-            //}
-            //catch (Exception ex)
-            //{
-            //    Log.Error(ex, "Unable to delete pending operations");
-            //    result.AddError("Unable to delete pending operations");
-            //}
-
-            //return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteFilterConfiguration(int companyId, int connectorId, NameValueCollection filterRemovalCollection)
         {
             var result = new SaveResult();
@@ -1400,7 +1428,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult CreateUpdateFilterConfiguration(int companyId, int userId, ConnectorCompanyProfile connector, FilterConfigurationDefinition filterConfiguration)
         {
             var result = new SaveResult();
@@ -1542,7 +1570,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public List<FilterConfigurationDefinition> GetFilterConfigurations(int companyId, ConnectorCompanyProfile connector)
         {
             List<FilterConfigurationDefinition> filterList = new List<FilterConfigurationDefinition>();
@@ -1647,11 +1675,10 @@ namespace EM.Entities.Repositories
             return filterList;
         }
 
-        [Transaction]
+        [Trace]
         public Connector GetConnectorById(int connectorId)
         {
             throw new NotImplementedException();
-            //return QueryBrokers(connectorId).FirstOrDefault() ?? new Broker();
         }
 
         [Trace]
@@ -2010,21 +2037,6 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private List<Connector> QueryConnectors(int? connectorId = null)
-        {
-            throw new NotImplementedException();
-            //var predicate = PredicateBuilder.True<EMS_BROKER>();
-            //if (connectorId.HasValue) predicate = predicate.And(x => x.BROKERID == connectorId.Value);
-
-            //var entities = context.EMS_BROKERS.AsExpandable().Where(predicate).Select(b => new Broker()
-            //{
-            //    Id = (int) b.BROKERID,
-            //    CorporateBrokerageId = (int)(b.CORPORATEBROKERAGEID ?? 0)
-            //});
-            //return entities.ToList();
-        }
-
-        [Trace]
         private EMS_CONNECTOR_COMPANY GetConnectorCompany(int companyId, ConnectorType connectorType)
         {
             var connectorCompany = new EMS_CONNECTOR_COMPANY();
@@ -2256,7 +2268,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public string GetConnectorCompanies(ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType)
         {
             var entities =
@@ -2275,7 +2287,7 @@ namespace EM.Entities.Repositories
             return entities.ToJsonString();
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPTransferFile> GetConnectorCompanyTransferFiles(ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType, int? companyId, DateTime? fromDate, DateTime? toDate)
         {
             var transferFiles = new List<ESPPTransferFile>();
@@ -2298,7 +2310,7 @@ namespace EM.Entities.Repositories
                      (ncf.COMPANYID == companyId || companyId == 0) &&
                      n.CONNECTORTYPEID == (int)connectorType && n.CONNECTORINTERFACETYPEID == (int)connectorInterfaceType &&
                      tq.QUEUETIMESTAMP >= fromDate && tq.QUEUETIMESTAMP <= toDate
-                 orderby c1.COMPANYNAME, nf.NAME, tq.QUEUETIMESTAMP
+                 orderby c1.COMPANYNAME, nf.DISPLAYNAME, tq.QUEUETIMESTAMP
                  select new
                  {
                      n.CONNECTORID,
@@ -2306,7 +2318,7 @@ namespace EM.Entities.Repositories
                      c1.COMPANYNAME,
                      c1.COMPANYID,
                      ncf.CONNECTORCOMPANYFILEID,
-                     nf.NAME,
+                     nf.DISPLAYNAME,
                      nf.TRANSFERTYPECODE,
                      ncf.FILENAME,
                      ncf.TRANSFERPARMS,
@@ -2324,7 +2336,7 @@ namespace EM.Entities.Repositories
                 FilterConfigurationDefinition filter = x.TRANSFERPARMS != null
                     ? ConvertFilterConfigurationToObj(x.TRANSFERPARMS)
                     : new FilterConfigurationDefinition();
-                var fileName = filter?.FileID ?? x.NAME;
+                var fileName = filter?.FileID ?? x.DISPLAYNAME;
                 var fileTemplate = x.FILENAME;
                 var transferType = x.TRANSFERTYPECODE == "G"
                     ? "Import"
@@ -2358,7 +2370,7 @@ namespace EM.Entities.Repositories
             return transferFiles;
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPTransferStatusEvent> GetConnectorCompanyTransferStatus(ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType, int? companyId, int? fileId, DateTime? fromDate, DateTime? toDate)
         {
             var transferStatuses = new List<ESPPTransferStatusEvent>();
@@ -2385,7 +2397,7 @@ namespace EM.Entities.Repositories
                      (ncf.CONNECTORCOMPANYFILEID == fileId || fileId == 0) &&
                      n.CONNECTORTYPEID == (int)connectorType && n.CONNECTORINTERFACETYPEID == (int)connectorInterfaceType &&
                      evl.TIMESTAMP >= fromDate && evl.TIMESTAMP <= toDate
-                 orderby c1.COMPANYNAME, nf.NAME, evl.TRANSFEREVENTLOGID
+                 orderby c1.COMPANYNAME, nf.DISPLAYNAME, evl.TRANSFEREVENTLOGID
                  select new
                  {
                      n.CONNECTORID,
@@ -2393,7 +2405,7 @@ namespace EM.Entities.Repositories
                      c1.COMPANYNAME,
                      c1.COMPANYID,
                      ncf.CONNECTORCOMPANYFILEID,
-                     nf.NAME,
+                     nf.DISPLAYNAME,
                      nf.TRANSFERTYPECODE,
                      ncf.TRANSFERPARMS,
                      evl.TRANSFEREVENTLOGID,
@@ -2410,7 +2422,7 @@ namespace EM.Entities.Repositories
                 FilterConfigurationDefinition filter = x.TRANSFERPARMS != null
                     ? ConvertFilterConfigurationToObj(x.TRANSFERPARMS)
                     : new FilterConfigurationDefinition();
-                var fileName = filter?.FileID ?? x.NAME;
+                var fileName = filter?.FileID ?? x.DISPLAYNAME;
                 var transferType = x.TRANSFERTYPECODE == "G"
                     ? "Import"
                     : x.TRANSFERTYPECODE == "P"
@@ -2440,7 +2452,7 @@ namespace EM.Entities.Repositories
             return transferStatuses;
         }
 
-        [Transaction]
+        [Trace]
         public Document DownloadFile(int companyId, int transferQueueId)
         {
             Document document = null;

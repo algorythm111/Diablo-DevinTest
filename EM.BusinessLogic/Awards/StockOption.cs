@@ -7,7 +7,7 @@ using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Awards
 {
@@ -55,7 +55,7 @@ namespace EM.BusinessLogic.Awards
         /// <param name="userId"></param>
         /// <param name="companyId"></param>
         /// <returns>Success result, or a list of validation errors</returns>
-        [Transaction]
+        [Trace]
         public virtual ISaveResult Save(IAwardRepository repo, IAwardValidationRepository valRepo, IPlanRepository planRepo, int userId, int companyId)
         {
             if (IsValid)
@@ -118,7 +118,7 @@ namespace EM.BusinessLogic.Awards
         /// <param name="companyId"></param>
         /// <param name="userId"></param>
         /// <returns>Success/Fail</returns>
-        [Transaction]
+        [Trace]
         public override ISaveResult Delete(IAwardRepository repo, int companyId, int userId)
         {
             // unwind modification if this is a re-grant
@@ -140,7 +140,7 @@ namespace EM.BusinessLogic.Awards
         /// <param name="userId"></param>
         /// <param name="cancelDate"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ISaveResult Cancel(IAwardRepository repo, int companyId, int userId, DateTime cancelDate)
         {
             var errors = new List<string>();
@@ -173,7 +173,7 @@ namespace EM.BusinessLogic.Awards
         /// <param name="userId"></param>
         /// <param name="cancellation"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ISaveResult Cancel(IAwardRepository repo, int companyId, int userId, Cancellation cancellation)
         {
             var result = cancellation.Validate();

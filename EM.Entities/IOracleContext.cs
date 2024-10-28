@@ -16,6 +16,7 @@ using EM.Entities.Exercises;
 using EM.Entities.Features;
 using EM.Entities.FieldLevelRestriction;
 using EM.Entities.FxRates;
+using EM.Entities.GrantAttribute;
 using EM.Entities.Home;
 using EM.Entities.Importer;
 using EM.Entities.Integrations;
@@ -30,6 +31,7 @@ using EM.Entities.Notifications;
 using EM.Entities.PartnerIntegration;
 using EM.Entities.Plans;
 using EM.Entities.Preclearance;
+using EM.Entities.ReportRestriction;
 using EM.Entities.Reports;
 using EM.Entities.Reports.Logi;
 using EM.Entities.SchemaProperties;
@@ -41,7 +43,6 @@ using EM.Entities.TransferAgent;
 using EM.Entities.Users;
 using EM.Entities.Views;
 using EM.Entities.Workflow;
-using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
 using System.Data.Entity.Infrastructure;
@@ -81,6 +82,13 @@ namespace EM.Entities
 
         DbSet<EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA> EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA { get; set; }
 
+        DbSet<EMS_GRANT_ATTRIBUTE> EMS_GRANT_ATTRIBUTE { get; set; }
+        DbSet<EMS_GRANT_ATTRIBUTE_OPTION_GRANT> EMS_GRANT_ATTRIBUTE_OPTION_GRANT { get; set; }
+        DbSet<EMS_GRANT_ATTRIBUTE_RS_AWARD> EMS_GRANT_ATTRIBUTE_RS_AWARD { get; set; }
+        DbSet<EMS_GRANT_ATTRIBUTE_DATATYPE> EMS_GRANT_ATTRIBUTE_DATATYPE { get; set; }
+        DbSet<EMS_GRANT_ATTRIBUTE_LIST_VALUE> EMS_GRANT_ATTRIBUTE_LIST_VALUE { get; set; }
+
+
         #region Common
         DbSet<EMS_FISCAL_PERIOD> EMS_FISCAL_PERIOD { get; set; }
         DbSet<EMS_VOLATILITY_RATE> EMS_VOLATILITY_RATES { get; set; }
@@ -90,6 +98,7 @@ namespace EM.Entities
         DbSet<BS__EMS_ROLE> BS__EMS_ROLES { get; set; }
         DbSet<BS__EMS_USER_ROLE> BS__EMS_USER_ROLES { get; set; }
         DbSet<BS__EMS_WEB_SITE_SESSION> BS__EMS_WEB_SITE_SESSIONS { get; set; }
+        DbSet<EMS_GLOBAL_CACHE> EMS_GLOBAL_CACHE { get; set; }
         DbSet<BS__EMS_USER_SECURITY_LEVEL> BS__EMS_USER_SECURITY_LEVELS { get; set; }
         DbSet<BS__EMS_CONTACT_INFO> BS__EMS_CONTACT_INFO { get; set; }
         DbSet<BS__EMS_WEB_SITE_SESSION_VAR> BS__EMS_WEB_SITE_SESSION_VARS { get; set; }
@@ -377,6 +386,7 @@ namespace EM.Entities
         DbSet<BS__EMS_VESTING_TEMPLATE> BS__EMS_VESTING_TEMPLATES { get; set; }
         DbSet<BS__EMS_VESTING_TMPLT_SEGMENT> BS__EMS_VESTING_TMPLT_SEGMENTS { get; set; }
         DbSet<EMS_PERF_SCHEDULE> EMS_PERF_SCHEDULES { get; set; }
+        DbSet<EMS_RS_PERFHYBRID_SCHEDULE> EMS_RS_PERFHYBRID_SCHEDULES { get; set; }
         DbSet<EMS_WEB_SITE_LOG> EMS_WEB_SITE_LOGS { get; set; }
         DbSet<EMS_REPORT_AUDIENCE> EMS_REPORT_AUDIENCES { get; set; }
         DbSet<EMS_REPORT_FREQUENCY> EMS_REPORT_FREQUENCIES { get; set; }
@@ -646,6 +656,9 @@ namespace EM.Entities
         DbSet<LOGI_EMS_REPORT_CATEGORY> LOGI_EMS_REPORT_CATEGORY { get; set; }
         DbSet<LOGI_EMS_REPORT_SUBCATEGORY> LOGI_EMS_REPORT_SUBCATEGORY { get; set; }
         #endregion
+
+        DbSet<LOCKDOWN_MASTER> LOCKDOWN_MASTERS { get; set; }
+        DbSet<PEC_MASTER> PEC_MASTERS { get; set; }
 
         // brought over from IdentityDbContext
         int SaveChanges();

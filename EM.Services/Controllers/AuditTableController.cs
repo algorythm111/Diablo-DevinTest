@@ -14,7 +14,7 @@ using EM.DTO.Audits;
 using EM.DTO.Common;
 using EM.Utilities.Extensions;
 using Newtonsoft.Json;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Controllers
 {
@@ -43,7 +43,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("audittablelookups")]
         [ResponseType(typeof(MetaData<List<dynamic>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetDeveloperOperationsAuditTableLookups(int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = null)
         {
 
@@ -73,7 +73,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("audittablerecords")]
         [ResponseType(typeof(MetaData<List<dynamic>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetDeveloperOperationsAuditTableRecords(string tableName, int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = null)
         {
 
@@ -105,7 +105,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("audittablerecords/{id}/detail")]
         [ResponseType(typeof(GenericResponse))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetDeveloperOperationsAuditTableDetail(int id)
         {
             var item = _auditTableRepository.GetDeveloperOperationsAuditTableDetail(id);
@@ -138,7 +138,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("websitelogrecords")]
         [ResponseType(typeof(MetaData<List<dynamic>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetDeveloperOperationsWebsiteLogRecords(int companyId, int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = null)
         {
 
@@ -167,7 +167,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("companies")]
         [ResponseType(typeof(Dictionary<int, string>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetCompanies()
         {
             var companies = _auditTableRepository.GetCompanies();
@@ -182,7 +182,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("hierarchy")]
         [ResponseType(typeof(Dictionary<int, string>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetHierarchy()
         {
             //@todo Need to add function to get the audit hierarchy structure or just have hard coded json in ui
@@ -198,7 +198,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("columns")]
         [ResponseType(typeof(MetaData<List<dynamic>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetColumns(string auditTableName)
         {
             try
@@ -224,7 +224,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("records")]
         [ResponseType(typeof(MetaData<List<dynamic>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetAuditRecords(int pageSize, int page, int rootNodeId, int nodeId, [FromUri]string filters = "", [FromUri]string sort = null)
         {
             try
@@ -259,7 +259,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("types")]
         [ResponseType(typeof(MetaData<List<AuditSectionDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetAuditSectionTypes()
         {
             try
@@ -282,7 +282,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("tabcount")]
         [ResponseType(typeof(List<AuditTabCountDTO>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetAuditOpenTabCount(int nodeId, [FromUri]string filters = "")
         {
             try
@@ -309,7 +309,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("current")]
         [ResponseType(typeof(MetaData<List<dynamic>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetCurrentRecord(int nodeId, [FromUri]string filters = "")
         {
             try

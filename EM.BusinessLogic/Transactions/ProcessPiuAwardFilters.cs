@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Transactions.Enums;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Transactions
 {
@@ -10,7 +10,7 @@ namespace EM.BusinessLogic.Transactions
     {
         public PiuEventType PerformanceEventType { get; set; }
 
-        [Transaction]
+        [Trace]
         public ProcessPerfAwardFilters ToProcessPerfAwardFilters() 
         {
             var awardFilters = new ProcessPerfAwardFilters

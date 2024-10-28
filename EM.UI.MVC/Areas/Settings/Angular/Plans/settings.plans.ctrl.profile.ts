@@ -1,26 +1,19 @@
-﻿namespace settings.plans {
+﻿(() => {
+    interface IScope extends ng.IScope {
+        profileForm: ng.IFormController,
+    }
 
     class SettingsPlansProfileController {
 
         selectedAwardTypes = {} as any;
 
         // accordion controls
-        profileSection = {
-            open: true
-        };
-        reserveSharesSection = {
-            open: true
-        };
-        reserveShareParametersSection = {
-            open: true
-        };
-        grantNamingSection = {
-            open: true
-        };
-        grantSettingsSection = {
-            open: true
-        };
-        
+        profileSection = { open: true };
+        reserveSharesSection = { open: true };
+        reserveShareParametersSection = { open: true };
+        grantNamingSection = { open: true };
+        grantSettingsSection = { open: true };
+
         toggleAllText = 'Collapse All';
 
         // placeholders for adding data
@@ -33,14 +26,11 @@
         rshareAsOfDate: Date;
         rshareComment: string;
         rshareShares: number;
-        grantActionSetups = ['None', 'Acknowledgement', 'Acceptance Requested','Acceptance Required'];
+        grantActionSetups = ['None', 'Acknowledgement', 'Acceptance Requested', 'Acceptance Required'];
         currencySettings = {} as CurrencySettings;
-        //#region ng-options
 
         rspTypeOptions = ["ISO", "NQSO", "CSAR", "SSAR", "RSA", "RSP", "RSU", "PSU", "PSS", "PNQ", "CRSU", "SPSU", "DIV"];
         rspRoundingChoiceOptions = ["Down", "Standard 5/4", "Up"];
-
-        //#endregion
 
         get valSvc() {
             return this.validationService;
@@ -55,6 +45,7 @@
             this.currencySettings.currencies = this.$localStorage.userProfileLocal?.companyCurrencySettings?.currencies;
             return this.currencySettings;
         }
+
         public static readonly $inject = [
             'planSvc',
             '$scope',
@@ -63,50 +54,43 @@
         ];
 
         constructor(
-            private planSvc: PlanService,
-            private $scope,
-            private validationService: ValidationService,
+            private readonly planSvc: settings.plans.PlanService,
+            private readonly $scope: IScope,
+            private readonly validationService: ValidationService,
             private readonly $localStorage: LocalStorageService,
         ) {
             this.planService.validationContext.activeForm = 'Profile';
-            /*const pathArray = window.location.pathnathis.split('/');
-            const planId = pathArray.pop();		
-
-            if (planId === 'Detail') {
-                planSvc.loadDefaults();
-            }
-            else if (this.planService.planId !== planId) {
-                planSvc.initializeData(planId);
-            };*/
 
             // validation
-            $scope.$watch('profileForm.$valid', (value) => {
-                if (!angular.isUndefined(value)) {
-                    this.planService.validationContext.profileForm = value;
+            this.$scope.$watchGroup([
+                () => this.$scope.profileForm?.$valid,
+                () => this.planService.isInitialized.initialized
+            ], (values: boolean[]) => {
+                if (angular.isDefined(values[0]) && values[1]) {
+                    this.planService.validationContext.profileForm = values[0];
 
                     //Force the field validation
                     if (this.planService.validationContext.persistTabErrors) {
-                        this.valSvc.setFormDirty($scope.profileForm);
+                        this.valSvc.setFormDirty(this.$scope.profileForm);
                     }
                 }
             });
 
-            $scope.$on('manualValidation', (event, data) => this.valSvc.setFormDirty($scope.profileForm));
+            this.$scope.$on('manualValidation', (event, data) => this.valSvc.setFormDirty($scope.profileForm));
             this.setReserveSharesDefaults();
             this.getCurrencySettings();
-
         }
 
         toggleAll() {
             if (this.toggleAllText === 'Collapse All') {
                 this.profileSection.open = this.reserveSharesSection
                     .open = this.reserveShareParametersSection
-                    .open = this.grantNamingSection.open = this.grantSettingsSection.open = false;
+                        .open = this.grantNamingSection.open = this.grantSettingsSection.open = false;
                 this.toggleAllText = 'Expand All';
             } else {
                 this.profileSection.open = this.reserveSharesSection
                     .open = this.reserveShareParametersSection
-                    .open = this.grantNamingSection.open = this.grantSettingsSection.open = true;
+                        .open = this.grantNamingSection.open = this.grantSettingsSection.open = true;
                 this.toggleAllText = 'Collapse All';
             }
         }
@@ -168,7 +152,7 @@
             }
 
             let isDupe = false;
-            this.planService.planReserveShareParameters.forEach(function (item) {
+            this.planService.planReserveShareParameters.forEach((item) => {
                 if (item.awardType === rsp.awardType && item.asOfDate === rsp.asOfDate) {
                     isDupe = true;
                 }
@@ -196,7 +180,7 @@
         }
 
         isReserveShareCommentInvalid() {
-            return !this.$scope.profileForm.reserveShareComment.$valid;
+            return !this.$scope.profileForm?.reserveShareComment.$valid;
         }
 
         deleteReserveShareParameter(index) {
@@ -248,9 +232,8 @@
             return isDupe;
         }
     }
-    (function () {
-        angular.module('settings.plans')
-            .controller('settingsPlansProfileController', SettingsPlansProfileController);
 
-    })();
-}
+    angular.module('settings.plans')
+        .controller('settingsPlansProfileController', SettingsPlansProfileController);
+
+})();

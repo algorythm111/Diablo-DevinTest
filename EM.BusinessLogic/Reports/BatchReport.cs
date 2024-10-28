@@ -7,7 +7,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Reports.Validation;
 using EM.BusinessLogic.DomainServices;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System.Configuration;
 using System.IO;
 
@@ -51,13 +51,13 @@ namespace EM.BusinessLogic.Reports
             Jobs = new List<BatchReportJob>();
         }
 
-        [Transaction]
+        [Trace]
         public ValidationResult Validate()
         {
             throw new NotImplementedException();
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult Save(IReportRepository reportRepository, ICompanyRepository companyRepository, int companyId, int roleId)
         {
             if(this.CompanyId == 0)
@@ -67,8 +67,9 @@ namespace EM.BusinessLogic.Reports
                 this.RoleId = roleId;
 
             var reportFolder = ConfigurationManager.AppSettings["Int_Report_Folder"];
+            var reportTypeFolder = ConfigurationManager.AppSettings["Batch_Report_SubFolder"].Trim();
             var clientCompanyId = companyRepository.GetCompanyClientId(companyId);
-            this.DestinationFolder = Path.Combine(reportFolder, clientCompanyId);
+            this.DestinationFolder = Path.Combine(reportFolder, clientCompanyId,reportTypeFolder);
 
             var validator = new BatchReportValidator();
             var validation = validator.Validate(this);

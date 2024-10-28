@@ -41,7 +41,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Owin.Security;
 using Microsoft.Owin.Security.DataHandler;
 using Microsoft.Owin.Security.OAuth;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Newtonsoft.Json.Linq;
 using Serilog;
 
@@ -104,7 +104,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [AllowAnonymous]
         [ResponseType(typeof(SSOSignInResultDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage SSOSAMLLogin([FromBody] string xml, string clientIp, int ssoLogId)
         {
             using (_logger.CreateContext(cb => cb.WithProperty("SSoLogId", ssoLogId)))
@@ -186,7 +186,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [AllowAnonymous]
         [ResponseType(typeof(CommunityResponseDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage SSOCommunityLogin()
         {
             using (_logger.CreateContext(cb => cb.WithPii()))
@@ -255,7 +255,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [SkipURLCheck]
         [ResponseType(typeof(MetaData<string>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage SSOCommunityReturnURL()
         {
             string url = _legacyRepository.ReadSessionVar(SessionVars.SUID, "RETURNURL");
@@ -275,7 +275,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [AllowAnonymous]
         [ResponseType(typeof(SSOSignInResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage SSOStockCrossLogin([FromBody] string hash, string clientIp)
         {
             using (_logger.CreateContext(cb => cb.WithPii()))
@@ -317,7 +317,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [SkipURLCheck]
         [ResponseType(typeof(MetaData<string>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage Logout()
         {
             using (_logger.CreateContext(cb => cb.WithPii()))
@@ -354,7 +354,7 @@ namespace EM.Services.Controllers
         [Route("password")]
         [HttpPost]
         [AllowAnonymous]
-        [Transaction(Web = true)]
+        [Trace]
         public string ResetPassword([FromBody] string loginId)
         {
             using (_logger.CreateContext(cb => cb.WithPii()))
@@ -385,7 +385,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [AllowAnonymous]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage ChangePassword([FromBody] ChangePasswordDTO dto)
         {
             var validator = new ChangePasswordDtoValidator(_userValidationRepository);
@@ -409,7 +409,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [AllowAnonymous]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage ResetPassword([FromBody] ResetPasswordDTO dto)
         {
             _logger.LogDebug($"Reset password attemt; LoginId: {dto.LoginId};");
@@ -436,7 +436,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [ResponseType(typeof(MetaData<List<RoleDTO>>))]
         [SkipURLCheck]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetRoles()
         {
             var roles = _userRepo.GetAvailableRolesForSignIn(SessionVars.UserID);
@@ -459,7 +459,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [ResponseType(typeof(bool))]
         [SkipURLCheck]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage ChooseRole([FromBody] int roleID)
         {
             _logger.LogDebug("Role assignment of {roleID} from user ID of {userId}", roleID, SessionVars.UserID);
@@ -482,7 +482,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [ResponseType(typeof(MetaData<Dictionary<int, string>>))]
         [SkipURLCheck]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetCompanies(int roleID = 0)
         {
             int theRoleID = roleID;
@@ -518,7 +518,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [ResponseType(typeof(MetaData<Dictionary<int, string>>))]
         [SkipURLCheck]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetClientCompanies(int roleID = 0)
         {
             int theRoleID = roleID;
@@ -554,7 +554,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [ResponseType(typeof(MetaData<ICollection<CompanyQualifierDTO>>))]
         [SkipURLCheck]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetCompanyQualifiers(int roleID = 0)
         {
             int theRoleID = roleID;
@@ -587,7 +587,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [ResponseType(typeof(bool))]
         [SkipURLCheck]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage ChooseCompany([FromBody] int companyId)
         {
             _logger.LogDebug("Company assignment of {CompanyId} from user ID of {UserId}", companyId, SessionVars.UserID);
@@ -639,7 +639,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [ResponseType(typeof(bool))]
         [SkipURLCheck]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage ChooseParticipantCompanyRole()
         {
             var session = _userRepo.FindUserSessionDetailBySUID(SessionVars.SUID);
@@ -661,7 +661,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [ResponseType(typeof(bool))]
         [SkipURLCheck]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage AcknowledgeCompanyErrors()
         {
             var session = _userRepo.FindUserSessionDetailBySUID(SessionVars.SUID);
@@ -678,7 +678,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [ResponseType(typeof(bool))]
         [SkipURLCheck]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage AcknowledgeESPPErrors()
         {
             var session = _userRepo.FindUserSessionDetailBySUID(SessionVars.SUID);
@@ -695,7 +695,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [ResponseType(typeof(MetaData<List<UserMessageDTO>>))]
         [SkipURLCheck]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetUserMessages()
         {
             var messages = _userRepo.GetUserMessages(SessionVars.UserID, SessionVars.RoleID, SessionVars.CompanyID).ToList();
@@ -712,7 +712,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [ResponseType(typeof(bool))]
         [SkipURLCheck]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage MarkUserMessageAsRead(int emailId, int userId)
         {
             _userRepo.MakeUserMessageAsRead(emailId, userId);
@@ -730,7 +730,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [ResponseType(typeof(MetaData<Dictionary<decimal, string>>))]
         [SkipURLCheck]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetProxyCompanies()
         {
             var companies = _userRepo.GetAvailableProxyCompaniesBySUID(SessionVars.SUID, SessionVars.RoleID);
@@ -749,7 +749,7 @@ namespace EM.Services.Controllers
         [Route("proxy/company")]
         [HttpPost]
         [SkipURLCheck]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage ChooseProxyCompany([FromBody] int companyId)
         {
             _logger.LogDebug("Proxy company assignment of {CompanyId} from user ID of {UserId}", companyId, SessionVars.UserID);
@@ -791,7 +791,7 @@ namespace EM.Services.Controllers
         [Route("proxy/equityholder")]
         [HttpPost]
         [SkipURLCheck]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage ChooseProxyEquityHolder([FromBody] int equityHolderId)
         {
             _logger.LogDebug("Proxy equityholder assignment of {equityHolderId} from user ID of {UserId}", equityHolderId, SessionVars.UserID);
@@ -815,7 +815,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [ResponseType(typeof(MetaData<List<ProxyEquityHolderDTO>>))]
         [SkipURLCheck]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetProxyEquityHolders(string searchTerm, int limit = 100)
         {
 
@@ -842,7 +842,7 @@ namespace EM.Services.Controllers
         [Route("refresh")]
         [HttpPost]
         [SkipURLCheck]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage RefreshOldSite()
         {
             var refresher = new OracleSessionRefresher();
@@ -861,7 +861,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [ResponseType(typeof(UserSessionDTO))]
         [SkipURLCheck]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> GetAccount(CancellationToken cancellationToken)
         {
             _logger.LogDebug("Getting current session info");
@@ -888,7 +888,7 @@ namespace EM.Services.Controllers
         [Route("")]
         [HttpPost]
         [SkipURLCheck]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage LogoutOtherSessions()
         {
 
@@ -907,7 +907,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [ResponseType(typeof(MetaData<UserSessionUIDetailDTO>))]
         [SkipURLCheck]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetAccountUI()
         {
             _logger.LogDebug("Checking UI settings");
@@ -938,7 +938,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [ResponseType(typeof(ISaveResult))]
         [SkipURLCheck]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage LogLogin(LogRequestDTO request)
         {
             _logger.LogDebug("Saving into ems_website");
@@ -955,7 +955,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [ResponseType(typeof(bool))]
         [SkipURLCheck]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage CheckForUXFlag()
         {
             var flag = _userRepo.IsUXFlagSet(SessionVars.SUID);
@@ -971,7 +971,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [ResponseType(typeof(UserProfileDTO))]
         [SkipURLCheck]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> GetCurrentProfile(CancellationToken token)
         {
             var features = await _featureRepository.GetEnabledFeatureCodes(SessionVars.CompanyID, token);
@@ -1001,6 +1001,7 @@ namespace EM.Services.Controllers
             dto.UtxEnabled = features.Contains(FeatureCode.UniversalTransactionInterface);
             dto.FasOrIrsfExpenseRewrite = features.Contains(FeatureCode.FAS_IFRS_EXPENSE_REWRITE);
             dto.EnableRetirementEligibilityRule = features.Contains(FeatureCode.EnableRetirementEligibilityRule);
+            dto.EnabledHybridModel = features.Contains(FeatureCode.PerformanceHybridModel);
 
             dto.ShowPIU = features.Contains(FeatureCode.ProfitInterestUnits) && _schemaPropertiesRepository
                 .GetSchemaPropertyValueByName("ENABLE_PRIVATE_MARKET")
@@ -1045,7 +1046,7 @@ namespace EM.Services.Controllers
         [Route("name")]
         [ResponseType(typeof(string))]
         [SkipURLCheck]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetUserName()
         {
             var userName = _userRepo.GetFullUserName(SessionVars.LoginID, SessionVars.CompanyID);
@@ -1060,7 +1061,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [ResponseType(typeof(bool))]
         [SkipURLCheck]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage IsSessionExpired()
         {
             var expired = _userRepo.IsSessionExpired(SessionVars.SUID);
@@ -1074,7 +1075,7 @@ namespace EM.Services.Controllers
         [Route("checkForMultipleCompanyAccess")]
         [HttpGet]
         [ResponseType(typeof(bool))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> CheckForMultipleCompanyAccess()
         {
             try
@@ -1099,7 +1100,7 @@ namespace EM.Services.Controllers
         [Route("antiForgeryToken")]
         [ResponseType(typeof(string))]
         [SkipURLCheck]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage AntiForgeryToken()
         {
             var antiForgeryToken = TokenHelper.GetAntiForgeryToken();

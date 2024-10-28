@@ -4,7 +4,7 @@ using EM.BusinessLogic.Companies.Enums;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Plans.Enums;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Mappings.FromDTO.Companies
 {
@@ -18,7 +18,7 @@ namespace EM.Services.Mappings.FromDTO.Companies
         /// </summary>
         /// <param name="estimatedValueMethod"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static EstimatedValueMethod MapEstimatedValue(string estimatedValueMethod)
         {
             return estimatedValueMethod.GetValueFromDescription<EstimatedValueMethod>();
@@ -29,7 +29,7 @@ namespace EM.Services.Mappings.FromDTO.Companies
         /// </summary>
         /// <param name="estimatedPIUValueMethod"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static EstimatedPIUValueMethod MapEstimatedPIUValue(string estimatedPIUValueMethod)
         {
             return estimatedPIUValueMethod.GetValueFromDescription<EstimatedPIUValueMethod>();
@@ -40,7 +40,7 @@ namespace EM.Services.Mappings.FromDTO.Companies
         /// </summary>
         /// <param name="fmvBasis"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static FMVBasis MapFMVBasis(string fmvBasis)
         {
             return fmvBasis.GetValueFromDescription<FMVBasis>();
@@ -51,7 +51,7 @@ namespace EM.Services.Mappings.FromDTO.Companies
         /// </summary>
         /// <param name="priceDay"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static PriceDay MapPriceDay(string priceDay)
         {
             return priceDay.GetValueFromDescription<PriceDay>();
@@ -62,7 +62,7 @@ namespace EM.Services.Mappings.FromDTO.Companies
         /// </summary>
         /// <param name="exCloseRule"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static ExchangeClosedRule MapExchangeClosedRule(string exCloseRule)
         {
             return exCloseRule.GetValueFromDescription<ExchangeClosedRule>();
@@ -73,7 +73,7 @@ namespace EM.Services.Mappings.FromDTO.Companies
         /// </summary>
         /// <param name="description"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static FeeDescription MapFeeDescription(string description)
         {
             return description.GetValueFromDescription<FeeDescription>();
@@ -84,7 +84,7 @@ namespace EM.Services.Mappings.FromDTO.Companies
         /// </summary>
         /// <param name="fees"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static List<FeeDescription> MapFeeDescription(List<string> fees)
         {
             return fees.Select(x => x.GetValueFromDescription<FeeDescription>()).ToList();
@@ -95,7 +95,7 @@ namespace EM.Services.Mappings.FromDTO.Companies
         /// </summary>
         /// <param name="marketPrice"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static MarketPrice MapMarketPrice(string marketPrice)
         {
             return marketPrice.GetValueFromDescription<MarketPrice>();
@@ -106,7 +106,7 @@ namespace EM.Services.Mappings.FromDTO.Companies
         /// </summary>
         /// <param name="fixSymbol"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static FixTickerSymbol? MapFixTickerSymbol(string fixSymbol)
         {
             return fixSymbol?.GetValueFromDescription<FixTickerSymbol>();
@@ -117,7 +117,7 @@ namespace EM.Services.Mappings.FromDTO.Companies
         /// </summary>
         /// <param name="exerciseRule"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static ExerciseRule? MapExerciseRule(string exerciseRule)
         {
             return exerciseRule.GetValueFromDescription<ExerciseRule>();
@@ -128,7 +128,7 @@ namespace EM.Services.Mappings.FromDTO.Companies
         /// </summary>
         /// <param name="dateFormat"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static DateFormatEnum MapDateFormatEnum(string dateFormat)
         {
             return dateFormat.GetValueFromDescription<DateFormatEnum>();
@@ -139,7 +139,7 @@ namespace EM.Services.Mappings.FromDTO.Companies
         /// </summary>
         /// <param name="treasuryStock"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static TreasuryStockAcctMethod MapTreasuryStock(string treasuryStock)
         {
             return treasuryStock.GetValueFromDescription<TreasuryStockAcctMethod>();
@@ -150,7 +150,7 @@ namespace EM.Services.Mappings.FromDTO.Companies
         /// </summary>
         /// <param name="participantTaxLocation"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static ParticipantTaxLocation MapParticipantTaxLocation(string participantTaxLocation)
         {
             return participantTaxLocation.GetValueFromDescription<ParticipantTaxLocation>();

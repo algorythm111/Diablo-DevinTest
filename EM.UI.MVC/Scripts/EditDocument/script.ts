@@ -1,4 +1,5 @@
 (() => {
+    const maxDocumentSize = 2097152; // = 2 * 1024 * 1024;
     const contextMenuItems = [
         {
             iconCss: 'e-icons e-change-case',
@@ -155,7 +156,7 @@
                 id: 'InsertEditField',
                 disabled: isReadOnly,
                 visible: !!mergeFields,
-                width: 78,
+                width: 80,
             },
             {
                 prefixIcon: 'e-conditional-formatting',
@@ -164,7 +165,7 @@
                 id: 'InsertEditField',
                 disabled: isReadOnly,
                 visible: false,
-                width: 78,
+                width: 80,
             },
             'Image',
             'Table',
@@ -629,6 +630,17 @@
             const sfdt = editor.serialize();
             const promise = editor.saveAsBlob('Docx') as Promise<Blob>;
             promise.then(blob => {
+                if (blob.size > maxDocumentSize) {
+                    ej.popups.DialogUtility.alert({
+                        title: 'Document Size',
+                        content: "The document you're trying to upload exceeds our size limit. Please reduce its size and resubmit.",
+                        showCloseIcon: true,
+                        closeOnEscape: true,
+                        isDraggable: true,
+                    });
+                    return;
+                }
+
                 const message: EditDocumentMessage = {
                     sfdt: sfdt,
                     blob: blob,
@@ -723,8 +735,8 @@
 
         function tryGetDocumentEditorSelectionText() {
             try {
-                // Syncfusion is garbage and throws an exception under unknown circumstances
-                // when accesing the 'text' property.
+                // Syncfusion is garbage and, as of v25, occasionally, under unknown circumstances,
+                // throws an exception when accessing the 'text' property.
                 return container.documentEditor.selection.text as string;
             } catch {
                 return null;
@@ -758,12 +770,12 @@
         /** Update DocumentEditorContainer's dimensions based on the current browser window size. */
         function autoResize() {
             const resize = () => {
-                const h = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
-                container.height = h;
+                container.height = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
                 // see also container.resize(w, h);
             };
-            let timeout: number;
             resize();
+
+            let timeout: number;
             window.addEventListener('resize', (event) => {
                 window.clearTimeout(timeout);
                 timeout = window.setTimeout(resize, 200);

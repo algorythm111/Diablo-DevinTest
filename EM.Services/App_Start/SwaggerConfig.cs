@@ -1,7 +1,7 @@
 using System;
 using System.Net.Http;
 using System.Web.Http;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Swashbuckle.Application;
 
 namespace EM.Services
@@ -14,7 +14,7 @@ namespace EM.Services
         /// <summary>
         /// Initial swagger setup
         /// </summary>
-        [Transaction]
+        [Trace]
         public static void Register(HttpConfiguration config)
         {
             config

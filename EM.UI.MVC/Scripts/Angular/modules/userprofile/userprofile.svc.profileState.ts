@@ -41,6 +41,7 @@
     public legacyHRPC = false;
     public showBrokerJurisdiction = false;
     public showClassicExperienceSwitcher = false;
+    public refreshTimestamp = "";
     public showChangePasswordLink = false;
     public readOnlyMenusPerRole = null;
     public deuPrecision;
@@ -78,6 +79,7 @@
     public enableDocumentManagement = false;
     public setFMVWithDBJob = false;
     public enableRetirementEligibilityRule = false;
+    public enabledHybridModel = false;
     public maskingRestrictions = [];
 
     private userSession = {} as UserSession;
@@ -147,6 +149,7 @@
         this.legacyHRPC = false;
         this.showBrokerJurisdiction = false;
         this.showClassicExperienceSwitcher = false;
+        this.refreshTimestamp = "";
         this.showChangePasswordLink = false;
         this.readOnlyMenusPerRole = null;
         this.companyCity = "";
@@ -178,6 +181,7 @@
         this.enableDocumentManagement = false;
         this.setFMVWithDBJob = false;
         this.enableRetirementEligibilityRule = false;
+        this.enabledHybridModel = false;
         this.maskingRestrictions = [];
     }
 
@@ -241,6 +245,7 @@
                 this.legacyHRPC = result.company.legacyHRPC;
                 this.showBrokerJurisdiction = result.company.showBrokerJurisdiction;
                 this.showClassicExperienceSwitcher = result.showClassicExperienceSwitcher;
+                this.refreshTimestamp = !!result.refreshTimestamp ? new Date(Date.parse(result.refreshTimestamp)).toLocaleString() : '';
                 this.showChangePasswordLink = result.showChangePasswordLink;
                 this.readOnlyMenusPerRole = result.readonlyMenusForRole;
                 this.deuPrecision = result.company.deuPrecision;
@@ -282,6 +287,7 @@
                 this.setFMVWithDBJob = result.setFMVWithDBJob;
                 this.enableRetirementEligibilityRule = result.enableRetirementEligibilityRule;
                 this.maskingRestrictions = result.maskingRestrictions;
+                this.enabledHybridModel = result.enabledHybridModel;
 
                 this.saveToCache();
                 this.initializing = false;
@@ -325,6 +331,7 @@
         this.version = this.storage["version"];
         this.securityLevel = this.storage["securityLevel"];
         this.showClassicExperienceSwitcher = this.storage["showClassicExperienceSwitcher"];
+        this.refreshTimestamp = this.storage["refreshTimestamp"];
         this.showChangePasswordLink = this.storage["showChangePasswordLink"];
         this.readOnlyMenusPerRole = this.storage["readOnlyMenusPerRole"];
         this.deuPrecision = this.storage["deuPrecision"];
@@ -362,6 +369,7 @@
         this.enableDocumentManagement = this.storage["enableDocumentManagement"];
         this.setFMVWithDBJob = this.storage["setFMVWithDBJob"];
         this.enableRetirementEligibilityRule = this.storage["enableRetirementEligibilityRule"];
+        this.enabledHybridModel = this.storage["enabledHybridModel"];
     }
 
     public saveToCache() {
@@ -398,6 +406,7 @@
         this.storage["legacyHRPC"] = this.legacyHRPC;
         this.storage["showBrokerJurisdiction"] = this.showBrokerJurisdiction;
         this.storage["showClassicExperienceSwitcher"] = this.showClassicExperienceSwitcher;
+        this.storage["refreshTimestamp"] = this.refreshTimestamp;
         this.storage["showChangePasswordLink"] = this.showChangePasswordLink;
         this.storage["readOnlyMenusPerRole"] = this.readOnlyMenusPerRole;
         this.storage["deuPrecision"] = this.deuPrecision;
@@ -436,6 +445,7 @@
         this.storage["setFMVWithDBJob"] = this.setFMVWithDBJob;
         this.storage["enableRetirementEligibilityRule"] = this.enableRetirementEligibilityRule;
         this.storage["maskingRestrictions"] = this.maskingRestrictions;
+        this.storage["enabledHybridModel"] = this.enabledHybridModel;
     }
 
     public getUserSession() {

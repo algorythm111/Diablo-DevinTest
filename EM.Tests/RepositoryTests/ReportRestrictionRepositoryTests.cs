@@ -1,6 +1,6 @@
 ﻿using EM.BusinessLogic.ReportRestriction;
 using EM.Entities;
-using EM.Entities.Reports;
+using EM.Entities.ReportRestriction;
 using EM.Entities.Reports.Logi;
 using EM.Entities.Repositories;
 using FluentAssertions;
@@ -125,7 +125,7 @@ namespace EM.Tests.RepositoryTests
             });
             //Act
             var sut = CreateSubjectUnderTest(_dbContextMock);
-            var result = await sut.GetReportRestrictionCategoriesAsync(100,1);
+            var result = await sut.GetReportRestrictionCategoriesAsync(100, 1);
 
             //Assert.
             result.Should().NotBeNull();

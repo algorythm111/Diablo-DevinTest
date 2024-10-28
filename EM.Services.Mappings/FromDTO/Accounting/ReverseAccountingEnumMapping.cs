@@ -1,7 +1,7 @@
 ﻿using EM.BusinessLogic.Accounting.Enums;
 using EM.Utilities.Extensions;
 using EM.BusinessLogic.Enums;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Mappings.FromDTO.Accounting
 {
@@ -15,7 +15,7 @@ namespace EM.Services.Mappings.FromDTO.Accounting
         /// </summary>
         /// <param name="fiscalPeriodFrequency"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static FiscalPeriodFrequency MapFiscalPeriodFrequency(string fiscalPeriodFrequency)
         {
             return fiscalPeriodFrequency.GetValueFromDescription<FiscalPeriodFrequency>();
@@ -26,7 +26,7 @@ namespace EM.Services.Mappings.FromDTO.Accounting
         /// </summary>
         /// <param name="transitionMethod"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static TransitionMethod MapTransitionMethod(string transitionMethod)
         {
             return transitionMethod.GetValueFromDescription<TransitionMethod>();
@@ -37,7 +37,7 @@ namespace EM.Services.Mappings.FromDTO.Accounting
         /// </summary>
         /// <param name="calculatedValueMethod"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static PreAdoptionExpenseMethod? MapPreAdoptionExpenseMethod(string calculatedValueMethod)
         {
             if (!string.IsNullOrEmpty(calculatedValueMethod))
@@ -52,7 +52,7 @@ namespace EM.Services.Mappings.FromDTO.Accounting
         /// </summary>
         /// <param name="pre123RForfeitureMethod"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static Pre123RForfeitureMethod MapPre123RForfeitureMethod(string pre123RForfeitureMethod)
         {
             return pre123RForfeitureMethod.GetValueFromDescription<Pre123RForfeitureMethod>();
@@ -63,7 +63,7 @@ namespace EM.Services.Mappings.FromDTO.Accounting
         /// </summary>
         /// <param name="apicPoolCalculationMethod"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static APICPoolCalculationMethod MapApicPoolCalculationMethod(string apicPoolCalculationMethod)
         {
             return apicPoolCalculationMethod.GetValueFromDescription<APICPoolCalculationMethod>();
@@ -74,7 +74,7 @@ namespace EM.Services.Mappings.FromDTO.Accounting
         /// </summary>
         /// <param name="dtaReversalCalculation"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static DTAReversalCalculation MapDTAReversalCalculation(string dtaReversalCalculation)
         {
             return dtaReversalCalculation.GetValueFromDescription<DTAReversalCalculation>();
@@ -85,7 +85,7 @@ namespace EM.Services.Mappings.FromDTO.Accounting
         /// </summary>
         /// <param name="volatilityCalculationFrequency"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static VolatilityCalculationFrequency MapVolatilityCalculationFrequency(string volatilityCalculationFrequency)
         {
             return volatilityCalculationFrequency.GetValueFromDescription<VolatilityCalculationFrequency>();
@@ -96,7 +96,7 @@ namespace EM.Services.Mappings.FromDTO.Accounting
         /// </summary>
         /// <param name="performanceFlag"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static PerformanceFlagType MapPerformanceFlagType(string performanceFlag)
         {
             return performanceFlag.GetValueFromDescription<PerformanceFlagType>();

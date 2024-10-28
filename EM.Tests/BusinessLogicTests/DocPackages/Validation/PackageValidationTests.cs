@@ -113,7 +113,7 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
 
             // Assert
             results.Errors.Count.Should().Be(5);
-            results.Errors.Should().Contain("'Id. Value' must be greater than '0'.");
+            results.Errors.Should().Contain("'Id Value' must be greater than '0'.");
             results.Errors.Should().Contain("Package name must be unique.");
             results.Errors.Should().Contain("Package type change is not allowed after creation.");
             results.Errors.Should().Contain("Link type can't be changes after package has been released.");
@@ -162,7 +162,7 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
             // Assert
             results.Errors.Count.Should().Be(6);
             results.Errors.Should().Contain("'Sign Order' must be greater than '0'.");
-            results.Errors.Should().Contain("'Id. Value' must be greater than '0'.");
+            results.Errors.Should().Contain("'Id Value' must be greater than '0'.");
             results.Errors.Should().Contain("Package name must be unique.");
             results.Errors.Should().Contain("Package type change is not allowed after creation.");
             results.Errors.Should().Contain("Link type can't be changes after package has been released.");

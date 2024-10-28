@@ -35,7 +35,7 @@ using Hangfire;
 using LinqKit;
 using Microsoft.Extensions.Logging;
 using Oracle.ManagedDataAccess.Client;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Repositories
 {
@@ -131,7 +131,7 @@ namespace EM.Entities.Repositories
         private static IEnumerable<LotStatus> DefaultParticipantLotStatusFilter { get; } = new[] { LotStatus.Active, LotStatus.Pending };
 
         #region public methods
-        [Transaction]
+        [Trace]
         public SharesDepositConfirmedResponse SharesDepositConfirmed(int userId, SharesDepositConfirmed bo)
         {
             var sharesDepositConfirmedResponse = new SharesDepositConfirmedResponse();
@@ -152,7 +152,7 @@ namespace EM.Entities.Repositories
             return sharesDepositConfirmedResponse;
         }
 
-        [Transaction]
+        [Trace]
         public TransferIntoOrOutOfLotResponse TransactWithLot(int companyId, int userId, Lot bo)
         {
             TransferIntoOrOutOfLotResponse transferIntoOrOutOfLotResponse = new TransferIntoOrOutOfLotResponse();
@@ -597,7 +597,7 @@ namespace EM.Entities.Repositories
         }
 
 
-        [Transaction]
+        [Trace]
         public LotDetails GetLotDetail(int companyId, string accountNumber, int roleId)
         {
             var lotsDetail = new LotDetails();
@@ -626,7 +626,7 @@ namespace EM.Entities.Repositories
             return lotsDetail;
         }
 
-        [Transaction]
+        [Trace]
         public RSSalesConfirmationResponse RSSalesConfirmation(int userId, RSSalesConfirmationRequests bo)
         {
             var salesConfirmationResponse = new RSSalesConfirmationResponse();
@@ -747,7 +747,7 @@ namespace EM.Entities.Repositories
             return salesConfirmationResponse;
         }
 
-        [Transaction]
+        [Trace]
         public virtual IReadOnlyDictionary<decimal, EMS_LONG_SHARES_LOT> GetLots(decimal[] lotIds)
         {
             return context.EMS_LONG_SHARES_LOTS
@@ -756,7 +756,7 @@ namespace EM.Entities.Repositories
                 .ToDictionary(l => l.LOTID, l => l);
         }
 
-        [Transaction]
+        [Trace]
         public List<LongShare> GetEquityHolderLongshares(int equityHolderId)
         {
             // TODO add access validation
@@ -814,7 +814,7 @@ namespace EM.Entities.Repositories
             return lotData.Select(l => l.lot).ToList();
         }
 
-        [Transaction]
+        [Trace]
         public void QueueLotsForProcessing()
         {
             var lotStatus = _lsEnumTranslator.TranslateLotStatus(LotStatus.Created);
@@ -919,7 +919,7 @@ namespace EM.Entities.Repositories
             return trxId;
         }
 
-        [Transaction]
+        [Trace]
         public virtual IGetLongShareOrderResult GetLongShareOrdersAndBrokerSettings(int companyId, int equityHolderId, RoleEnum role)
         {
             try
@@ -999,7 +999,7 @@ namespace EM.Entities.Repositories
             return new GetLongShareOrderResult();
         }
 
-        [Transaction]
+        [Trace]
         public List<LongSharesLot> GetLongShares(int companyId, int roleId)
         {
             try
@@ -1013,7 +1013,7 @@ namespace EM.Entities.Repositories
             return new List<LongSharesLot>();
         }
 
-        [Transaction]
+        [Trace]
         public GetLongSharesForEquityHolderResult GetLongSharesForEquityHolder(int companyId, int roleId, int equityHolderId,
             string[] statusFilter = null)
         {
@@ -1050,7 +1050,7 @@ namespace EM.Entities.Repositories
             return new GetLongSharesForEquityHolderResult();
         }
 
-        [Transaction]
+        [Trace]
         public virtual UtxLotTransactionRaw[] GetEquityHolderLsTransactions(int companyId, int equityHolderId)
         {
             string lsSaleOrderType = _transactionEnumTranslator.TranslateOrderTransactionTypeCode(OrderTransactionTypeCode.LongSharesSale);
@@ -1074,7 +1074,7 @@ namespace EM.Entities.Repositories
                 .ToArray();
         }
 
-        [Transaction]
+        [Trace]
         public IEnumerable<UtxLongSharesTransaction> GetUtxLongShareTransactionsForEquityHolder(int companyId, RoleEnum role, int equityHolderId)
         {
             var transferInSrcEvent = _lsEnumTranslator.TranslateLotSource(LotSource.TransferIntoPartnerAccount);
@@ -1158,7 +1158,7 @@ namespace EM.Entities.Repositories
             return transactions;
         }
 
-        [Transaction]
+        [Trace]
         public IGetLongSharesForSaleResult GetLongSharesForSale(int companyId, int roleId, int equityHolderId)
         {
             try
@@ -1221,7 +1221,7 @@ namespace EM.Entities.Repositories
             return new GetLongSharesForSaleResult();
         }
 
-        [Transaction]
+        [Trace]
         public LongSharesLotDetail GetLongSharesDetailForEquityHolder(int companyId, int roleId, int equityHolderId, int lotId)
         {
             try
@@ -1246,7 +1246,7 @@ namespace EM.Entities.Repositories
             return null;
         }
 
-        [Transaction]
+        [Trace]
         public LongSharesLotDetail GetLongSharesLotDetail(int companyId, int roleId, int lotId)
         {
             var longSharesLotDetail = new LongSharesLotDetail();
@@ -1262,7 +1262,7 @@ namespace EM.Entities.Repositories
             return longSharesLotDetail;
         }
 
-        [Transaction]
+        [Trace]
         public IEnumerable<LotTransactionDetails> GetLotTransactions(int lotId, int equityHolderId, int companyId)
         {
             try
@@ -1283,7 +1283,7 @@ namespace EM.Entities.Repositories
             return Enumerable.Empty<LotTransactionDetails>();
         }
 
-        [Transaction]
+        [Trace]
         public UtxLotTransaction[] GetUtxLotSaleTransactions(int equityHolderId, int companyId, int orderOrTransactionId, bool isHistoric)
         {
             if (!this.LongSharesAndUtxEnabledForParticipant(companyId))
@@ -1334,7 +1334,7 @@ namespace EM.Entities.Repositories
             return sales;
         }
 
-        [Transaction]
+        [Trace]
         public UtxLotTransaction[] GetUtxLotTransferInOutTransactions(int equityHolderId, int companyId, int transactionId)
         {
             if (!this.LongSharesAndUtxEnabledForParticipant(companyId))
@@ -1371,7 +1371,7 @@ namespace EM.Entities.Repositories
             return transfers;
         }
 
-        [Transaction]
+        [Trace]
         public UtxLotTransaction[] GetUtxLotTransferInNewLotTransactions(int equityHolderId, int companyId, int transactionId)
         {
             if (!this.LongSharesAndUtxEnabledForParticipant(companyId))
@@ -1410,13 +1410,13 @@ namespace EM.Entities.Repositories
             return transfers;
         }
 
-        [Transaction]
+        [Trace]
         public virtual DateTime GetToday()
         {
             return DateTime.Now.Date;
         }
 
-        [Transaction]
+        [Trace]
         public void SetDDBeforeDate(UtxLotTransaction[] transactions)
         {
             var lotIds = transactions.Select(s => s.LotId).Distinct().ToArray();
@@ -1433,7 +1433,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult CreateSharesDepositRequest(int companyId, List<decimal> lotIds, bool IsBackgroundJob)
         {
             var result = new SaveResult();
@@ -1514,7 +1514,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public DateTime GetLongSharesMartketCloseTimeWithOffset()
         {
             var offsetHoursInString = _schemaPropertiesRepository.GetSchemaPropertyValueByName("TDA_DEFAULT_RS_BATCH_CLOSE_TIME_OFFSET", "1");
@@ -1540,7 +1540,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="lotIds"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public bool CompleteSoldLongShareSales(decimal companyId, List<decimal> lotIds)
         {
             var updateLotRequests = new List<UpdateLotDetails>();
@@ -1696,7 +1696,7 @@ namespace EM.Entities.Repositories
             return true;
         }
 
-        [Transaction]
+        [Trace]
         public virtual void HandleCompletedAndSoldLsTransactions(IEnumerable<decimal> transactionIds)
         {
             if (transactionIds == null || !transactionIds.Any())
@@ -1708,7 +1708,7 @@ namespace EM.Entities.Repositories
             HandleLotDeactivation(transactionIds);
         }
 
-        [Transaction]
+        [Trace]
         public void HandleLotDeactivation(IEnumerable<decimal> transactionIds)
         {
             // De-activate lot if its depleted and is without pendind orders.
@@ -1895,7 +1895,7 @@ namespace EM.Entities.Repositories
         }
 
         // TODO migrate to LongSharesBackgroundJobs
-        [Transaction]
+        [Trace]
         public void CheckOrderAndUpdateSaleStatus()
         {
             try
@@ -1915,7 +1915,7 @@ namespace EM.Entities.Repositories
         }
 
         // TODO migrate to LongSharesBackgroundJobs
-        [Transaction]
+        [Trace]
         public void LotSaleOrdersSplitDayAndCancelExpired()
         {
             try
@@ -1934,7 +1934,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult CreateLotFromPptExercise(CreateLongShareLotDto dto, int companyId, int equityHolderId)
         {
             if (dto?.exerciseIds == null)
@@ -2086,7 +2086,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        [Transaction]
+        [Trace]
         public ILotSaleReviewResult GetLotSaleReviewData(LotSaleRequestDto dto, int companyId, int equityHolderId)
         {
             int brokerId = this._brokerRepository.GetBrokerId(companyId);
@@ -2095,7 +2095,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="ILongSharesRepository.SubmitLotSale">
-        [Transaction]
+        [Trace]
         public ILotSaleSubmittedResult SubmitLotSale(LotSaleRequestDto dto, string suid, int companyId, int equityHolderId,
             int userId, string webserviceHost, bool isHistoricalRecord)
         {
@@ -2255,7 +2255,7 @@ namespace EM.Entities.Repositories
             return saleResult;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult CancelLongShareSaleOrderByParticipant(
             decimal orderId, decimal equityHolderId, decimal companyId, RoleEnum role)
         {
@@ -2293,7 +2293,7 @@ namespace EM.Entities.Repositories
             return cancelResult;
         }
 
-        [Transaction]
+        [Trace]
         public (ISaveResult cancelResult, List<CompanyLotToUpdate> lotsToUpdate) CancelLongShareSaleOrders(CancelLsSaleOrderDto dto)
         {
             LotSaleInfo lsSaleInfo = GetLotSaleInfo(dto.OrderId);
@@ -2328,7 +2328,7 @@ namespace EM.Entities.Repositories
             return (new SaveResult(), lotsToUpdate);
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateLongSharesOrder(UpdateLongSharesOrderDto dto, decimal equityHolderId, decimal companyId, RoleEnum role, string webserviceHost, string suid)
         {
             if (dto == null)
@@ -2388,7 +2388,7 @@ namespace EM.Entities.Repositories
             return new SaveResult();
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteLot(int companyId, int lotId)
         {
             var result = new SaveResult();
@@ -2415,7 +2415,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public CoverResponse GetCoverResponse(int userId, string depositIds)
         {
             var coverResponse = new CoverResponse { deposits = new List<CoverData>() };
@@ -2434,7 +2434,7 @@ namespace EM.Entities.Repositories
             return coverResponse;
         }
 
-        [Transaction]
+        [Trace]
         public bool HasCashBalance(int companyId, int equityHolderId, params decimal[] exerciseIds)
         {
             if (exerciseIds == null || !exerciseIds.Any())
@@ -2471,7 +2471,7 @@ namespace EM.Entities.Repositories
             return hasCashBalance;
         }
 
-        [Transaction]
+        [Trace]
         public virtual decimal[] GetUnsettledExerciseIds(int companyId, int equityHolderId)
         {
             var settleDaysSchemaPropAsString = _schemaPropertiesRepository
@@ -2516,14 +2516,14 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public bool HasActiveLots(int companyId, int equityholderId, int sourceId)
         {
             int lotCount = 0;
             try
             {
                 IEnumerable<LotStatus> statusFilter = new[] { LotStatus.Queued, LotStatus.Pending, LotStatus.Active, LotStatus.InActive };
-                var statusValues = (statusFilter ?? Enumerable.Empty<LotStatus>())
+                var statusValues = (statusFilter)
                     .Distinct()
                     .Select(s => _lsEnumTranslator.TranslateLotStatus(s).ToUpper())
                     .ToList();
@@ -2541,7 +2541,7 @@ namespace EM.Entities.Repositories
             return (lotCount > 0) ? true : false;
         }
 
-        [Transaction]
+        [Trace]
         public void ProcessImportedLots()
         {
             try
@@ -2555,7 +2555,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        [Transaction]
+        [Trace]
         public void QueueImportedLots(List<EMS_LONG_SHARES_LOT> importedLots)
         {
             foreach (EMS_LONG_SHARES_LOT lot in importedLots)
@@ -2584,7 +2584,7 @@ namespace EM.Entities.Repositories
             context.SaveChanges();
         }
 
-        [Transaction]
+        [Trace]
         public void ProcessQueuedImportLots()
         {
             var queuedImportLots = GetQueuedImportedLots();
@@ -2605,7 +2605,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        [Transaction]
+        [Trace]
         public List<decimal> CreateBeginProcessingEvents(decimal[] lotIds)
         {
             if (lotIds == null || !lotIds.Any())
@@ -2645,7 +2645,7 @@ namespace EM.Entities.Repositories
             return queuedLotIds;
         }
 
-        [Transaction]
+        [Trace]
         public virtual List<EMS_LONG_SHARES_LOT> GetImportedLots()
         {
             var lotStatus = _lsEnumTranslator.TranslateLotStatus(LotStatus.Imported);
@@ -2662,7 +2662,7 @@ namespace EM.Entities.Repositories
             return importedLots;
         }
 
-        [Transaction]
+        [Trace]
         public virtual List<EMS_LONG_SHARES_EVENT_LOG> GetQueuedImportedLots()
         {
             var lotEventType = _lsEnumTranslator.TranslateLotEventType(LotEventType.AddLot);
@@ -2676,13 +2676,13 @@ namespace EM.Entities.Repositories
             return entities;
         }
 
-        [Transaction]
+        [Trace]
         public virtual Dictionary<string, string> GetPartnerDictionary(int partnerId)
         {
             return _partnerIntegrationRepository.GetPartnerDictionary(partnerId);
         }
 
-        [Transaction]
+        [Trace]
         public virtual Dictionary<decimal, List<decimal>> GetPartnerIssuer(List<EMS_LONG_SHARES_EVENT_LOG> queuedImportLots)
         {
             var companyIds = queuedImportLots.Select(l => l.EMS_LONG_SHARES_LOT.COMPANYID.Value).Distinct().ToArray();
@@ -2694,7 +2694,7 @@ namespace EM.Entities.Repositories
             return partnerIssuers;
         }
 
-        [Transaction]
+        [Trace]
         public virtual AddLotRequests GetPartnerAddLotRequests(List<decimal> partnerCompanyIds, List<EMS_LONG_SHARES_EVENT_LOG> queuedImportLots)
         {
             List<AddLotDto> partnerQueuedItems = queuedImportLots
@@ -2718,7 +2718,7 @@ namespace EM.Entities.Repositories
             return new AddLotRequests { lots = partnerQueuedItems };
         }
 
-        [Transaction]
+        [Trace]
         public bool SendAddLotRequests(IPartnerAPIClient partnerApiClient, AddLotRequests addLotRequests)
         {
             if (!addLotRequests.lots.Any() || partnerApiClient == null)
@@ -2729,7 +2729,7 @@ namespace EM.Entities.Repositories
             return SendAddLotRequestAsync(partnerApiClient, addLotRequests).Result;
         }
 
-        [Transaction]
+        [Trace]
         public virtual void UpdateImportLotStatus(bool requestAccepted, AddLotRequests partnerAddLotRequests, int maxRetries)
         {
             var activeStatus = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active);
@@ -2762,7 +2762,7 @@ namespace EM.Entities.Repositories
             context.SaveChanges();
         }
 
-        [Transaction]
+        [Trace]
         public virtual List<EMS_LONG_SHARES_EVENT_LOG> GetProcessedEventsByLotIs(decimal[] lotIds)
         {
             var importedStatus = _lsEnumTranslator.TranslateLotStatus(LotStatus.Imported);
@@ -2778,7 +2778,7 @@ namespace EM.Entities.Repositories
                 .ToList();
         }
 
-        [Transaction]
+        [Trace]
         public void CreateLongSharesEventError(int lotId, int eventId, int errorCode)
         {
             var lseventerror = new EMS_LONG_SHARES_EVENT_ERROR();
@@ -2798,7 +2798,7 @@ namespace EM.Entities.Repositories
         #endregion
 
         #region Public non-interface methods
-        [Transaction]
+        [Trace]
         public decimal CalculateSharesAvailableForSale(
             decimal lotShares,
             decimal sharesTransferedInto,
@@ -2809,7 +2809,7 @@ namespace EM.Entities.Repositories
             return (lotShares + sharesTransferedInto) - (sharesSold + sharesPendingSale + sharesTransferedOut);
         }
 
-        [Transaction]
+        [Trace]
         public decimal CalculateSharesAvailableForSale(
             decimal lotShares,
             decimal sharesTransferedInto,
@@ -2824,7 +2824,7 @@ namespace EM.Entities.Repositories
                 : CalculateSharesAvailableForSale(lotShares, sharesTransferedInto, sharesSold, sharesPendingSale, sharesTransferedOut);
         }
 
-        [Transaction]
+        [Trace]
         public decimal CalculateSharesBlocked(decimal lotShares
             , decimal sharesSold
             , decimal sharesPending
@@ -2841,13 +2841,13 @@ namespace EM.Entities.Repositories
             return available;
         }
 
-        [Transaction]
+        [Trace]
         public decimal CalculateSharesSoldOrTransfered(decimal lotShares, decimal sharesTransferedOut)
         {
             return lotShares + sharesTransferedOut;
         }
 
-        [Transaction]
+        [Trace]
         public LotTransactionSummary CategorizeLSTransactionShares(IEnumerable<LotTransaction> transactions)
         {
             LotTransactionSummary sum = new LotTransactionSummary();
@@ -2885,7 +2885,7 @@ namespace EM.Entities.Repositories
             return sum;
         }
 
-        [Transaction]
+        [Trace]
         public string GetLotSourceId(string source, decimal? pp, string op, string grantNum, string awardNum)
         {
             switch (source)
@@ -2905,7 +2905,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        [Transaction]
+        [Trace]
         public decimal CalculateFeesAndCommissions(
             decimal min, decimal? max,
             IEnumerable<BrokerFeeTier> tiers,
@@ -2934,7 +2934,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        [Transaction]
+        [Trace]
         public virtual ExchangeOpenCloseRange GetExchangeOpenCloseRange(string exchangeId = "NYSE")
         {
             const string exchangeSql = @"
@@ -2959,7 +2959,7 @@ namespace EM.Entities.Repositories
         /// <param name="totalRequestedShares">The total number of shares that the participant wants to sell.</param>
         /// <param name="stcOrSdsRequestedShares">The effective requested shares quantity for SDS and STC exercises for the current day.</param>
         /// <returns><c>true</c> if the account has enough shares to cover the sale request; otherwise <c>false</c>.</returns>
-        [Transaction]
+        [Trace]
         public virtual bool CheckAccountSharesBalance(int companyId, string accountNumber, string tickerSymbol,
             decimal totalRequestedShares, decimal stcOrSdsRequestedShares)
         {
@@ -2983,7 +2983,7 @@ namespace EM.Entities.Repositories
                    response.Securities.Sum(s => s.Quantity) + stcOrSdsRequestedShares - totalRequestedShares >= 0;
         }
 
-        [Transaction]
+        [Trace]
         public virtual (double lastPrice, string ticker) GetCurrentMarketPriceTdaQuote(int companyId, int equityHolderId, int? brokerId = null)
         {
             string ticker = this._companyRepository.GetTickerSymbol(companyId);
@@ -3088,7 +3088,7 @@ namespace EM.Entities.Repositories
             return lots;
         }
 
-        [Transaction]
+        [Trace]
         public virtual int CreateLongSharesEventLog(EMS_LONG_SHARES_LOT lot, EMS_LONG_SHARES_EVENT_LOG lsEventLog)
         {
             int result = 0;
@@ -3187,7 +3187,7 @@ namespace EM.Entities.Repositories
             return totalShares;
         }
 
-        [Transaction]
+        [Trace]
         public virtual List<EMS_LONG_SHARES_EVENT_LOG> GetRSSaleConfirmationEventLogs(decimal lotId)
         {
             var eventType = _lsEnumTranslator.TranslateLotEventType(LotEventType.RSSale);
@@ -3202,7 +3202,7 @@ namespace EM.Entities.Repositories
                       .ToList();
         }
 
-        [Transaction]
+        [Trace]
         public (decimal? totalSharesSold, decimal? weightedAverageSalePrice) GetRSSaleConfirmationInfo(int lotid)
         {
             List<EMS_LONG_SHARES_EVENT_LOG> eventLogs = GetRSSaleConfirmationEventLogs(lotid);
@@ -3212,7 +3212,7 @@ namespace EM.Entities.Repositories
             return (totalSharesSold, Math.Round(weightedAverageSalePrice, 2));
         }
 
-        [Transaction]
+        [Trace]
         public virtual bool IsLongSharesEventFound(int lotid, string eventType, string eventStatus, int depositId = 0)
         {
             return context.EMS_LONG_SHARES_EVENT_LOG.Any(y => y.LOTID == lotid
@@ -3305,7 +3305,7 @@ namespace EM.Entities.Repositories
             return exerciseFundingAmount;
         }
 
-        [Transaction]
+        [Trace]
         public virtual bool LongSharesFeatureEnabledForParticipant(decimal companyId)
         {
             bool enabled = context.EMS_COMPANY_EXTENDED
@@ -3334,7 +3334,7 @@ namespace EM.Entities.Repositories
             return enabled;
         }
 
-        [Transaction]
+        [Trace]
         public bool EquityHolderCreateLotEligible(decimal companyId, decimal equityHolderId, LotSource lotSource)
         {
             if (!this.LongSharesFeatureEnabledForParticipant(companyId))
@@ -3364,7 +3364,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        [Transaction]
+        [Trace]
         public virtual bool LongSharesAndUtxEnabledForParticipant(int companyId)
         {
             return _featureRepository.IsFeatureEnabled(FeatureCode.UniversalTransactionInterface, companyId).Enabled &&
@@ -3374,7 +3374,7 @@ namespace EM.Entities.Repositories
         /// <param name="statusEqualsFilter">Collection of one or more <see cref="LotStatus"/> values
         /// representing an "if status equals" where clause to apply to the query. Pass <c>null</c> to
         /// disable filtering by lot status.</param>
-        [Transaction]
+        [Trace]
         public virtual List<LongSharesLot> GetLongSharesRaw(int companyId, int roleId, int? equityHolderId,
             IEnumerable<LotStatus> statusEqualsFilter, bool checkForBlackouts, DateTime? saleDateOverride = null)
         {
@@ -3588,7 +3588,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="lotIds"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public virtual IDictionary<decimal, DateTime> GetLotsDisqualifyingBeforeDatesLookup(params decimal[] lotIds)
         {
             var esppQry = this.context.ESPP_EMPLOYEE_TRANSACTIONS.AsNoTracking()
@@ -3895,7 +3895,7 @@ namespace EM.Entities.Repositories
         /// if filtering by lot status is not desired/required.</param>
         /// <returns>An <see cref="Expression{Func}"/> representing a filter that can be applied to a query or
         /// collection where <see cref="LotWithMeta"/> is the source object type.</returns>
-        [Transaction]
+        [Trace]
         public Expression<Func<LotWithMeta, bool>> GetLotDataWithMetaQueryFilterPredicate(int companyId,
             int? equityHolderId, IList<string> includeLotsWithStatus)
         {
@@ -4127,7 +4127,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        [Transaction]
+        [Trace]
         public virtual PARTINT_PARTNER GetPartner(decimal issuerCompanyId)
         {
             var issuer = context.PARTINT_ISSUERS.Where(i => i.COMPANYID == issuerCompanyId).FirstOrDefault();
@@ -4164,7 +4164,7 @@ namespace EM.Entities.Repositories
             return false;
         }
 
-        [Transaction]
+        [Trace]
         public virtual ExerciseDataForLotCreation[] GetExerciseDataForLotCreation(int companyId, int equityHolderId, decimal[] exerciseIds)
         {
             var exerciseInfos = context.BS__EMS_STOCK_OPTION_EXERCISES.AsNoTracking()
@@ -4211,7 +4211,7 @@ namespace EM.Entities.Repositories
             return exerciseInfos;
         }
 
-        [Transaction]
+        [Trace]
         public virtual SaveResult CreateLotForOptionExercise(ExerciseDataForLotCreation[] exercises)
         {
             var result = new SaveResult();
@@ -4306,7 +4306,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public virtual SaveResult CreateLotForOptionExercise(int companyId, int equityHolderId, int sourceId)
         {
             var exerciseData = GetExerciseDataForLotCreation(companyId, equityHolderId, new decimal[1] { sourceId });
@@ -4327,7 +4327,7 @@ namespace EM.Entities.Repositories
             return trxId;
         }
 
-        [Transaction]
+        [Trace]
         public virtual decimal AddLot(EMS_LONG_SHARES_LOT lot)
         {
             var lotId = context.Database.SqlQuery<decimal>("select seq_ems_long_shares_lotid.nextval from dual").FirstOrDefault();
@@ -4580,7 +4580,7 @@ namespace EM.Entities.Repositories
             };
         }
 
-        [Transaction]
+        [Trace]
         public void GenerateLotsFromFilledOptionExerciseOrders(DateTime? starting = null, DateTime? ending = null)
         {
             //Get all partner company IDs
@@ -4908,7 +4908,7 @@ namespace EM.Entities.Repositories
             context.SaveChanges();
         }
 
-        [Transaction]
+        [Trace]
         public virtual List<CompanyLotToUpdate> CancelLotSaleOrder(
             LotSaleInfo lotSaleInfo, RoleEnum role, ExerciseCancellationReason reason)
         {
@@ -5042,7 +5042,7 @@ namespace EM.Entities.Repositories
             return companyLotsToUpdate;
         }
 
-        [Transaction]
+        [Trace]
         public virtual LotSaleInfo GetLotSaleInfo(decimal orderId)
         {
             var saleInfo = new LotSaleInfo();
@@ -5083,7 +5083,7 @@ namespace EM.Entities.Repositories
             return saleInfo;
         }
 
-        [Transaction]
+        [Trace]
         public virtual ExerciseCostData[] GetExerciseCostData(int companyId, int equityHolderId, params decimal[] exerciseIds)
         {
             return context.BS__EMS_STOCK_OPTION_EXERCISES
@@ -5100,7 +5100,7 @@ namespace EM.Entities.Repositories
                 .ToArray();
         }
 
-        [Transaction]
+        [Trace]
         public virtual decimal? GetTotalFeesForExercise(int companyId, int equityHolderId, params decimal[] exerciseIds)
         {
             var exercises = GetExerciseCostData(companyId, equityHolderId, exerciseIds);
@@ -5138,7 +5138,7 @@ namespace EM.Entities.Repositories
             return exerciseCosts.Any() ? exerciseCosts.Sum() : null;
         }
 
-        [Transaction]
+        [Trace]
         public void RecalculateAvailableShares(IEnumerable<ILongSharesLot> lots)
         {
             if (lots == null || !lots.Any())
@@ -5245,7 +5245,7 @@ namespace EM.Entities.Repositories
             return totalFees;
         }
 
-        [Transaction]
+        [Trace]
         public virtual void ProcessLongShareSaleDispositions(LSTransactionDDInfo trxInfo)
         {
             var completedOrSoldStatuses = new[]
@@ -5406,7 +5406,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        [Transaction]
+        [Trace]
         public virtual decimal GetEsppPurchasePrice(decimal fmvAtGrant, decimal purchaseDateFmv, decimal discountRate, ESPPPurchasePriceBasis priceBasis)
         {
             decimal purchasePrice = 0;
@@ -5432,7 +5432,7 @@ namespace EM.Entities.Repositories
         /// <param name="purchasePrice"></param>
         /// <param name="sharesSold"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public virtual decimal CalculateEsppDispositionOrdinaryIncome(
             decimal purchasePrice,
             decimal sharesSold,
@@ -5457,7 +5457,7 @@ namespace EM.Entities.Repositories
             return Math.Max(0, income);
         }
 
-        [Transaction]
+        [Trace]
         public virtual decimal CalculateIsoDDOrdinaryIncome(decimal? fmvExercise, decimal? grantPrice, decimal? sharesSold, decimal? salePrice)
         {
             decimal income = Math.Min(((fmvExercise.GetValueOrDefault() - grantPrice.GetValueOrDefault()) * sharesSold.GetValueOrDefault()),

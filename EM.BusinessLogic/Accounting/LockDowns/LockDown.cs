@@ -1,4 +1,10 @@
-﻿using EM.BusinessLogic.Interfaces;
+﻿using EM.BusinessLogic.Accounting.Validations;
+using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.Interfaces;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using FluentValidation.Results;
+using Datadog.Trace.Annotations;
 using System;
 
 namespace EM.BusinessLogic.Accounting.LockDowns
@@ -10,5 +16,29 @@ namespace EM.BusinessLogic.Accounting.LockDowns
         public string CreatedBy { get; set; }
 
         public int CompanyId { get; set; }
+
+        [Trace]
+        public ISaveResult Save(IAccountingRepository accountingRepository)
+        {
+            var result = Validate(accountingRepository);
+            if (result.IsValid)
+            {
+                return accountingRepository.CreateLockdown(this);
+            }
+            else
+            {
+                var errResult = new ResultErrorFactory();
+                return errResult.GetErrorResult(result);
+            }
+        }
+
+        [Trace]
+        private ValidationResult Validate(IAccountingRepository accountingRepository)
+        {
+            var validator = new LockdownValidator(accountingRepository);
+            var result = validator.Validate(this);
+            IsValid = result.IsValid;
+            return result;
+        }
     }
 }

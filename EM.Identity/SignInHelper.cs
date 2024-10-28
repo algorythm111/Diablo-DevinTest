@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 using EM.Entities;
 using EM.Utilities.Extensions;
 using Microsoft.AspNet.Identity;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Identity
 {
@@ -37,18 +37,13 @@ namespace EM.Identity
         /// Signs in with a username & password then returns the corresponding EMUser
         /// </summary>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public async Task<SignInStatusExtended> PasswordSignin(string userName, string password)
         {
-
-            EMUser user;
-            try
+            EMUser user = await UserManager.FindByNameAsync(userName);
+            if (user == null)
             {
-                user = UserManager.FindByNameAsync(userName).Result;
-            }
-            catch (Exception ex)
-            {
-                log.Error(ex, "User cannot be found: {UserName}", userName);
+                log.Debug("User cannot be found: {UserName}", userName);
                 return SignInStatusExtended.Failure;
             }
             User = user;
@@ -57,7 +52,7 @@ namespace EM.Identity
             if (lockedOut) return SignInStatusExtended.LockedOut;
 
             bool permanentDisabled = IsPermamentDisable(user.Id);
-            if (permanentDisabled) 
+            if (permanentDisabled)
                 return SignInStatusExtended.PermanentDisabled;
 
 
@@ -74,20 +69,20 @@ namespace EM.Identity
                 var passwordMustChange = DoesPasswordRequireChange(user.Id);
                 return passwordMustChange ? SignInStatusExtended.PasswordMustChange : SignInStatusExtended.Success;
             }
-            
+
             // bad password, incremenet failure count and let the caller know sign in failed
             var result = await UserManager.AccessFailedAsync(user.Id);
-            log.Debug("User manager bad password notes: {IdentityResult}", string.Join("|", result.Errors));    
+            log.Debug("User manager bad password notes: {IdentityResult}", string.Join("|", result.Errors));
             return SignInStatusExtended.Failure;
-            
-            
+
+
         }
 
         /// <summary>
         /// Creates a ClaimsIdentity out of the user you already signed in. Requires that you sign in first.
         /// </summary>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public async Task<ClaimsIdentity> GenerateClaimsIdentity(string authenticationType)
         {
             var identity = await User.GenerateUserIdentityAsync(UserManager, authenticationType);
@@ -156,7 +151,7 @@ namespace EM.Identity
                 }
                 catch (Exception)
                 {
-                    return; 
+                    return;
                 }
             }
         }

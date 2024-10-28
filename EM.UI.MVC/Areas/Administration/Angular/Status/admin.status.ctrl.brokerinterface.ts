@@ -205,9 +205,9 @@
         // column definitions to be passed into the list page directive
         me.columnDefs = [
             { field: 'scheduleTime', width: 200, displayName: 'SCHEDULED TIME', visible: true, cellFilter: 'date:"MM/dd/yyyy hh:mm a"', type: 'date', filterCellFiltered: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-            { field: 'fileType', width: 300, displayName: 'FILE TYPE', visible: true },
-            { field: 'transferType', width: 150, displayName: 'TRANSFER TYPE', visible: true },
-            { field: 'status', width: 150, displayName: 'STATUS', visible: true },
+            { field: 'fileTypeDiplayName', width: 300, displayName: 'FILE TYPE', visible: true, filter: { type: 'select' } },
+            { field: 'transferType', width: 150, displayName: 'TRANSFER TYPE', visible: true, filter: { type: 'select' } },
+            { field: 'status', width: 150, displayName: 'STATUS', visible: true, filter: { type: 'select' } },
             { field: 'retries', width: 100, displayName: 'RETRIES', visible: true, type: 'number' },
             { field: 'lastAttemptedTime', width: 200, displayName: 'LAST ATTEMPTED TIME', visible: true, cellFilter: 'date:"MM/dd/yyyy hh:mm a"', type: 'date', filterCellFiltered: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             { field: 'message', displayName: 'MESSAGE', visible: true, minWidth: 500, cellTemplate: '<div class="ui-grid-cell-contents" title="{{row.entity.message}}"><a href="" ng-if="row.entity.hasErrors">{{row.entity.message}} &nbsp;&nbsp; <b class="color-red">See Validation Log</b></a><span ng-if="!row.entity.hasErrors">{{row.entity.message}}</span></div>' }
@@ -225,13 +225,14 @@
         var esppFilesTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.deliveresppfiles.html";
         var udbiApprovalTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.updateapproval.html";
         var enableDisableTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.enabledisablefiletransfer.html";
+        var enableDisableFileTransferMode = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.enabledisablefiletransferMode.html";
 
         // the grid will use this function to fire on-click
         me.onclickfunc = function (row) {
             if (!row.hasErrors) {
                 return;
             }
-            var fileTypes = ['Broker Transaction', 'Participant Information Data - OS', 'Grant Acceptance Info'];
+            var fileTypes = ['Broker Transaction', 'Participant Information Data - OS', 'Grant Acceptance Info', 'Disposition'];
             if (me.brokerProfile.connectorCompanyName == 'NextGen') {
                 if (fileTypes.includes(row.fileType)) {
                     var modalInstance = $uibModal.open({
@@ -448,29 +449,87 @@
         };
 
         me.enableDisableFileTransfer = function () {
+
+            if (me.brokerProfile.connectorCompanyName === 'NextGen') {
+                me.enableDisableFileTransfetModeModal();
+                return;
+            }
+
+            me.enableDisableFileTransferModal();
+        };
+
+        me.enableDisableFileTransfetModeModal = () => {
             uiAlertsService.clearAlerts();
+
+            var modalInstance = $uibModal.open({
+                templateUrl: enableDisableFileTransferMode,
+                controller: 'statusEnableDisableFileTransferModeModalController',
+                controllerAs: 'ctrl',
+                size: 'multiselect',
+                scope: $scope,
+                resolve: {
+                    profile: () => me.brokerProfile
+                }
+            });
+
+            modalInstance.result.then(function (result) {
+                uiAlertsService.info("Updating company file status...");
+
+                var connectorId = result.connectorId;
+
+                if (me.brokerProfile.connectorCompanyName === 'NextGen') {
+                    const data: Record<string, any> = {};
+                    if (result.scheduledExportSelectedFileIds != null) {
+                        data.scheduledExportFileIds = result.scheduledExportSelectedFileIds;
+                    }
+
+                    if (result.manualExportSelectedFileIds != null) {
+                        data.manualExportFileIds = result.manualExportSelectedFileIds;
+                    }
+
+                    if (result.importSelectedFileIds != null) {
+                        data.importFileIds = result.importSelectedFileIds;
+                    }
+                    var enableDisableFilePromise = me.gateway.enableDisableFilesTransferMode(connectorId, data);
+                }
+                enableDisableFilePromise.then(function () {
+                    uiAlertsService.success("Update Successful");
+                    $window.location.reload();
+                })
+                    .catch(function (err) {
+                        uiAlertsService.clearAlerts();
+                        uiAlertsService.createErrorAlert(err);
+                    });
+                return;
+            });
+        };
+
+        me.enableDisableFileTransferModal = () => {
+            uiAlertsService.clearAlerts();
+            const transferTypeCode = 'P';
             var modalInstance = $uibModal.open({
                 templateUrl: enableDisableTemplate,
                 controller: 'statusEnableDisableFileModalController',
                 controllerAs: 'ctrl',
                 size: 'multiselect',
                 scope: $scope,
-                // feed these into the controller
                 resolve: {
-                    profile: function () {
-                        return me.brokerProfile;
-                    },
-                    transferTypeCode: () => "P"
+                    profile: () => me.brokerProfile,
+                    transferTypeCode: () => transferTypeCode
                 }
             });
+
             modalInstance.result.then(function (result) {
                 uiAlertsService.info("Updating company file status...");
-
                 var connectorId = result.connectorId;
-                var enabledFileIds = result.selectedFileIds;
-                var enableDisableFilePromise = me.gateway.enableDisableFiles(connectorId, enabledFileIds);
+                var enabledFiles = {
+                    fileIds: result.selectedFileIds,
+                    transferTypeCode: transferTypeCode
+                }
+                var enableDisableFilePromise = me.gateway.enableDisableFiles(connectorId, enabledFiles);
 
                 enableDisableFilePromise.then(function () {
+                    uiAlertsService.success("Update Successful");
                     $window.location.reload();
                 })
                     .catch(function (err) {

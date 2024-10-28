@@ -3,7 +3,7 @@ using EM.BusinessLogic.Communications;
 using EM.BusinessLogic.Notifications.Enums;
 using EM.DTO.Communications;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System.Linq;
 
 namespace EM.Services.Mappings.FromDTO.Communications

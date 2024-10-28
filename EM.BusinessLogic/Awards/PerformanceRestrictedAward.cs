@@ -7,7 +7,7 @@ using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Awards
 {
@@ -52,10 +52,7 @@ namespace EM.BusinessLogic.Awards
                     select new
                     {
                         grp.Key.VestDate,
-                        BankedSharesForCycle = grp.Sum(a =>
-                            a.BankedSharesForCycle + (PerformanceAwardType == PerformanceAwardType.Multiplier
-                                ? 0
-                                : 0)),
+                        BankedSharesForCycle = grp.Sum(a => a.BankedSharesForCycle),
                         //a.BankedSharesForCycle + (PerformanceAwardType == PerformanceAwardType.Multiplier
                         //    ? 0
                         //    : a.CycleSharesCancelled)),
@@ -82,6 +79,7 @@ namespace EM.BusinessLogic.Awards
 
         public decimal NetSharesIssued => Math.Max(ActualSharesEarned - SharesWithheldForTaxes, 0);
         public string MetricName { get; set; }
+        public bool IsHybridModel { get; set; }
         public List<PerformanceCycleSegment> PerformanceCycleSegments { get; set; }
 
         public bool LockPerformanceSchedule => PerformanceCycleSegments.Any(a => a.PerformanceMetricSegments.Any(b => b.ProcessedDate.HasValue));
@@ -91,7 +89,7 @@ namespace EM.BusinessLogic.Awards
             PerformanceCycleSegments = new List<PerformanceCycleSegment>();
         }
 
-        [Transaction]
+        [Trace]
         public override ISaveResult Delete(IAwardRepository repo, int companyId, int userId)
         {
             // unwind modification if this is a re-grant
@@ -101,7 +99,7 @@ namespace EM.BusinessLogic.Awards
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public override ISaveResult Save(IAwardRepository repo, IAwardValidationRepository valRepo, IPlanRepository planRepo, int userId, int companyId)
         {
             if (IsValid)
@@ -114,6 +112,18 @@ namespace EM.BusinessLogic.Awards
 
                     // load the default termination overrides from the plan for a new grant
                     LoadPlanTerminationSettings(planRepo);
+
+                    if (IsHybridModel)
+                    {
+                        var performanceCycleParameter = new PerformanceCycleParameter();
+                        performanceCycleParameter.PerformanceCycleSegments = PerformanceCycleSegments;
+                        performanceCycleParameter.CycleScheduleName = "Hybrid Cycle";
+                        performanceCycleParameter.PerformanceAwardType = this.PerformanceAwardType;
+                        performanceCycleParameter.UseGrantDateForCycleStartFlag = "Y";
+                        performanceCycleParameter.IsHybridModel = true;
+                        var resultPSP = repo.SavePerformanceCycleParameter(performanceCycleParameter, companyId, userId, true);
+                        PerformanceScheduleId = resultPSP.CreatedIds.FirstOrDefault();
+                    }
 
                     var saveResult = repo.CreateRestrictedAward(companyId, userId, this);
                     if (saveResult.Successful)

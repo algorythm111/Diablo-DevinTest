@@ -3,11 +3,14 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using EM.BusinessLogic.Interfaces.Persistence;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using EM.DTO.BatchStatus;
 using Oracle.ManagedDataAccess.Client;
 using System.Text;
 using EM.BusinessLogic.Enums;
+using EM.BusinessLogic.Merge;
+using EM.BusinessLogic.Companies.Enums;
+using EM.Entities.Helpers;
 namespace EM.Entities.Repositories
 {
     public class BatchJobStatusRepository : SessionInfoRepository, IBatchJobStatusRepository
@@ -22,7 +25,7 @@ namespace EM.Entities.Repositories
         {
         }
 
-        [Transaction]
+        [Trace]
         public List<BatchStatusLogsDTO> GetBatchStatusLogs(int companyId, int pageSize, int pageNum, out int totalCount)
         {
 
@@ -69,7 +72,7 @@ namespace EM.Entities.Repositories
             return batchStatusLogsDTOs;
         }
 
-        [Transaction]
+        [Trace]
         public string GetBatchReportStringData(decimal batchNo, int companyID)
         {
             List<RetirementEligibilityBatchReportData > reportDataList = new List<RetirementEligibilityBatchReportData>();           
@@ -134,20 +137,25 @@ namespace EM.Entities.Repositories
                     reportData.GrantNo = data.GrantNo;
                     reportData.GrantType = data.GrantType;
                     reportData.PlanName = data.PlanName;
-                    reportData.REDate = data.REDate;
+
+
+                    string dateformat = DateFormatTranslator.DateFormatCSV;
+                    // Format dates to show only date part
+                    reportData.REDate = data.REDate?.ToString(dateformat);
                     reportData.RuleID = data.RuleID;
                     reportData.RuleLastModDateTime = data.RuleLastModDateTime;
-                    reportData.TaxationREDate = data.TaxationREDate;
+                    reportData.TaxationREDate = data.TaxationREDate?.ToString(dateformat);
                     reportData.TaxationRuleID = data.TaxationRuleID;
                     reportData.TaxationLastModDateTime = data.TaxationLastModDateTime;
-                    reportData.GrantDate = data.GrantDate;
+                    reportData.GrantDate = data.GrantDate?.ToString(dateformat);
                     reportData.GrantHolding = data.GrantHolding;
-                    reportData.BirthDate = data.BirthDate;
+                    reportData.BirthDate = data.BirthDate?.ToString(dateformat);
                     reportData.Age = data.Age;
-                    reportData.HireDate = data.HireDate;
+                    reportData.HireDate = data.HireDate?.ToString(dateformat);
                     reportData.Experience = data.Experience;
-                    reportData.ParticipantREDate = data.ParticipantREDate;
-                    reportData.ParticipantTaxationREDate = data.ParticipantTaxationREDate;
+                    reportData.ParticipantREDate = data.ParticipantREDate?.ToString(dateformat);
+                    reportData.ParticipantTaxationREDate = data.ParticipantTaxationREDate?.ToString(dateformat);
+
                     reportData.ParticipantAttribute1 = data.ParticipantAttribute1;
                     reportData.ParticipantAttribute2 = data.ParticipantAttribute2;
                     reportData.ParticipantAttribute3 = data.ParticipantAttribute3;
@@ -159,8 +167,10 @@ namespace EM.Entities.Repositories
                     reportData.ParticipantAttribute9 = data.ParticipantAttribute9;
                     reportData.ParticipantAttribute10 = data.ParticipantAttribute10;
                     reportData.MoreParticipantAttributes = data.MoreParticipantAttributes;
+
                     reportDataList.Add(reportData);
                 }
+
             }
             catch (Exception ex)
                 {

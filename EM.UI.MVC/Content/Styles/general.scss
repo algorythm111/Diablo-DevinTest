@@ -8,8 +8,10 @@
     padding: 0 !important;
 }
 
-.no-padding-right {
-    padding-right: 0 !important;
+@media (min-width: $screen-md-min) {
+    .no-padding-right {
+        padding-right: 0 !important;
+    }
 }
 
 .no-padding-left {
@@ -167,11 +169,7 @@ input.no-border-input {
             border-right: solid 1px $certent-card;
             max-height: 500px;
             min-height: 500px;
-            overflow: hidden;
-
-            &:hover {
-                overflow: scroll;
-            }
+            overflow: scroll;
 
             & .master-item {
                 padding: 15px;
@@ -356,6 +354,19 @@ div.form.vertical-align-checkbox {
 
 .font-size16 {
     font-size: 16px; // for modal section title
+}
+
+.margin-top1 {
+    margin-top: 1%;
+}
+
+.margin-top15 {
+    margin-top: 1.5%;
+}
+
+.medium-header {
+    color: black;
+    font-size: medium;
 }
 
 .padding-right20 {

@@ -6,7 +6,7 @@ using EM.DTO.Common;
 using EM.DTO.Documents;
 using EM.Services.Helpers;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.Net.Http;
@@ -46,7 +46,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("notificationEmailSandbox")]
         [ResponseType(typeof(MetaData<List<NotificationEmailSandbox>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> GetNotificationEmailSandboxList(
             int pageSize,
             int page,
@@ -77,7 +77,7 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpGet]
         [Route("notificationEmailSandbox/{id:int}")]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> GetNotificationEmailSandbox(int id, CancellationToken cancellationToken = default)
         {
             var result = await _notificationRepository.GetNotficationEmailSandbox(id, cancellationToken);
@@ -92,7 +92,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("envelopereleases")]
         [ResponseType(typeof(MetaData<List<ReleaseQueueItemDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> GetEnvelopeReleaseQueue(CancellationToken cancellationToken)
         {
             var data = await _documentManagementRepository.GetEnvelopeReleaseQueue(null, cancellationToken);

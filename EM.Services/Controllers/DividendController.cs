@@ -15,7 +15,7 @@ using EM.DTO.Common;
 using EM.DTO.Dividend;
 using EM.Services.Helpers;
 using Newtonsoft.Json;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Controllers
 {
@@ -51,7 +51,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("dividendsanddeus")]
         [ResponseType(typeof(MetaData<>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetDividendsAndDeus(int pageSize, int pageNum, DateTime? asOfDate,
             [FromUri] string filters = "",
             [FromUri] string sort = null, [FromUri] bool loadAll = false)
@@ -75,9 +75,10 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("transactions")]
         [ResponseType(typeof(MetaData<List<DividendTransactionDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetTransactions(int pageSize, int page)
         {
+            _dividendRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var transactions = _dividendRepository.GetDivTransactions(SessionVars.CompanyID, pageSize, page);
             var count = _dividendRepository.GetDividendTransactionsCount(SessionVars.CompanyID);
             var dtos = Mapper.Map<List<DividendTransactionDTO>>(transactions);
@@ -93,9 +94,10 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("dividendequivalents/transactions")]
         [ResponseType(typeof(MetaData<List<DividendTransactionDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetDividendEquivalentTransactions(int pageSize, int page)
         {
+            _dividendRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var transactions = _dividendRepository.GetDivEquivTransactions(SessionVars.CompanyID, pageSize, page);
             var count = _dividendRepository.GetDividendEquivalentTransactionsCount(SessionVars.CompanyID);
             var dtos = Mapper.Map<List<DividendTransactionDTO>>(transactions);
@@ -111,7 +113,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{id}/dividend")]
         [ResponseType(typeof(DividendDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetDividendDetails(int id)
         {
             var dividend = _dividendRepository.GetDividendDetails(id, SessionVars.CompanyID);
@@ -128,7 +130,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{id}/dividendEquivalent")]
         [ResponseType(typeof(DEUDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetDividendEquivalentDetails(int id)
         {
             var dividend = _dividendRepository.GetDividendEquivalentDetails(id, SessionVars.CompanyID);
@@ -145,7 +147,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("preview")]
         [ResponseType(typeof(MetaData<List<DividendTransaction>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage CreateDividendPreview([FromBody]DividendDTO dividendDto)
         {
             var dividend = Mapper.Map<Dividend>(dividendDto);
@@ -163,7 +165,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("dividendequivalents/preview")]
         [ResponseType(typeof(MetaData<List<DividendTransaction>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage CreateDividendEquivalentPreview([FromBody]DEUDTO dividendDto)
         {
             var dividend = Mapper.Map<DEU>(dividendDto);
@@ -197,7 +199,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("dividendequivalent")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage CreateDividendEquivalent(DEUDTO dividendDto)
         {
             var dividend = Mapper.Map<DEU>(dividendDto);
@@ -214,7 +216,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("{id}/dividendequivalent")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage SaveDividend(DEUDTO dividendDto)
         {
             var dividend = Mapper.Map<DEU>(dividendDto);
@@ -231,7 +233,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("{id}/dividend")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage DeleteDividend(int id)
         {
             var result = _dividendRepository.DeleteDividend(id, SessionVars.UserID);
@@ -246,7 +248,7 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpDelete]
         [Route("{id}/dividendequivalent")]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage DeleteDividendEquivalent(int id)
         {
             var result = _dividendRepository.DeleteDividendEquivalent(id, SessionVars.UserID);
@@ -261,7 +263,7 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpDelete]
         [Route("{id}/dividendtransaction")]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage DeleteDividendTransaction(int id)
         {
             var result = _dividendRepository.DeleteDividendTransaction(id);
@@ -276,7 +278,7 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpDelete]
         [Route("{id}/divequivalenttransaction")]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage DeleteDividendEquivalentTransaction(int id)
         {
             var result = _dividendRepository.DeleteDividendEquivalentTransaction(id);
@@ -292,7 +294,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{id}/deuvestingscheduledetails")]
         [ResponseType(typeof(DEUVestingScheduleDetailsDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetDEUVestingScheduleDetails(int id)
         {
             var deuVestingScheduleDetails = _dividendRepository.GetDeuVestingScheduleDetails(id, SessionVars.CompanyID);
@@ -310,7 +312,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{id}/devestingsegments")]
         [ResponseType(typeof(List<DEVestingSegmentDTO>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetDEVestingSegments(int id, DateTime asOfDate)
         {
             var deVestingSegments = _dividendRepository.GetDEVestingSegments(id, asOfDate);
@@ -330,7 +332,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("dividendequivalent/{awardId:int}/cancellation")]
         [ResponseType(typeof(List<DeuCancellationDTO>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetDeuDetailsForCancellations(int awardId, DateTime asOfDate)
         {
             var deuCancellations = _dividendRepository.GetDeuDetailsForCancellations(awardId, asOfDate, SessionVars.CompanyID);
@@ -349,7 +351,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("{id}/deuvestingscheduledetails")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage UpdateDEUVestingScheduleDetails(int id, DateTime asOfDate, [FromBody]DEUVestingScheduleDetailsDTO deuVestingScheduleDetailsDTO)
         {
             var deuVestingScheduleDetails = Mapper.Map<DEUVestingScheduleDetails>(deuVestingScheduleDetailsDTO);

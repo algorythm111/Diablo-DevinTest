@@ -1,15 +1,21 @@
-﻿namespace EM.LogiServices.Common
+﻿using static System.Net.WebRequestMethods;
+
+namespace EM.LogiServices.Common
 {
     /// <summary>
     /// Contains Logi Contants
     /// </summary>
     public static class LogiConstants
     {
-        public const string LOGI_MAPNAGED_API_URL_KEY = "LogiManagedAPIURL";
-        public const string LOGI_SYM_KEY = "SYM_KEY";
+        public const string LOGI_BASE_URL_KEY = "LogiBaseUrl";
+        public const string LOGI_COMPOSER_ROUTE = "/discovery/api/";
+        public const string LOGI_DUNDAS_ROUTE = "/managed/api/"; 
         public const string SESSIONID = "sessionId";
+        public const string LOGISESSIONID = "LogiSessionId";
+        public const string LOGISESSIONTOKEN = "LogiSessionToken";
         public const string APPLICATION_TYPE_JSON = "application/json";
-        public const string ADMINCREDS = "LogiAdCrds";
+        public const string LOGIADMINUSERNAME = "LogiAdmnUserName";
+        public const string LOGIADMINPWD = "LogiAdmnPwd";
         public const string DEFAULT_ACCOUNT_TYPE = "LocalUser";
         public const string CUSTOM_ATTRIBUTE_USER_ID = "UserId";
         public const string CUSTOM_ATTRIBUTE_COMPANY_ID = "CompanyID";
@@ -21,6 +27,7 @@
         public static readonly string AUTHORIZATION = "Authorization";
         public static readonly string BEARER = "Bearer";
         public const string CUSTOM_ATTRIBUTE_SHOWPARAMETERSONREPORT = "ShowParametersOnReport";
+        public const string LOGI_DEFAULT_PROJECT = "LogiDefaultProject";
 
         // Routes
         public const string LOGI_LOG_ON_ROUTE = "LogOn/";

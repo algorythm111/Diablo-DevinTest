@@ -8,19 +8,19 @@ using Syncfusion.DocIO.DLS;
 
 namespace EM.BusinessLogic.Transactions.Validation
 {
-    public class TaLetterFieldsValidator : PropertyValidator
+    public class TaLetterFieldsValidator<T> : PropertyValidator<T, byte[]>
     {
-        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<TaLetterFieldsValidator>();
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<TaLetterFieldsValidator<T>>();
 
-        protected override string GetDefaultMessageTemplate()
+        public override string Name => "TaLetterFieldsValidator";
+
+        protected override string GetDefaultMessageTemplate(string errorCode)
         {
             return "The '{PropertyName}' template contains invalid merge fields.";
         }
 
-        protected override bool IsValid(PropertyValidatorContext context)
+        public override bool IsValid(ValidationContext<T> context, byte[] value)
         {
-            byte[] value = context.PropertyValue as byte[];
-
             // Optional values are always valid.
             if (value == null)
             {
@@ -62,9 +62,9 @@ namespace EM.BusinessLogic.Transactions.Validation
 
     public static partial class DefaultValidatorExtensions
     {
-        public static IRuleBuilderOptions<T, TProperty> TaLetterFields<T, TProperty>(this IRuleBuilder<T, TProperty> ruleBuilder)
+        public static IRuleBuilderOptions<T, byte[]> TaLetterFields<T>(this IRuleBuilder<T, byte[]> ruleBuilder)
         {
-            return ruleBuilder.SetValidator(new TaLetterFieldsValidator());
+            return ruleBuilder.SetValidator(new TaLetterFieldsValidator<T>());
         }
     }
 }
