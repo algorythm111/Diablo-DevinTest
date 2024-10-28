@@ -40,10 +40,53 @@
                     showThumbnail: false,
                     created: (args) => {
                         window.addEventListener("resize", this.resizeHandler);
+                        vm.filemanagerInstance.uploadObj.removing = function (args) {
+                            if (args.event != null) {
+                                args.cancel = true;
+                                vm.filemanagerInstance.deleteFiles([args.filesData[0].name]);
+                                vm.filemanagerInstance.uploadObj.remove(args.filesData[0]);
+                            } else {
+                                args.customFormData = [
+                                    { path: vm.filemanagerInstance.path },
+                                    { size: args.filesData.size },
+                                    { action: 'file removed' },
+                                    { data: null },
+                                    { filename: args.filesData.name },
+                                ];
+                                if (vm.filemanagerInstance.uploadObj.fileList.length == 1) {
+                                    vm.filemanagerInstance.uploadDialogObj.hide();
+                                }
+                            }
+                        }
+                        vm.filemanagerInstance.beforePopupClose = function (args) {
+                            alert("RE4");
+                        }
+                    },
+                    fileLoad: (args) => {
+                        //if (args.element.classList.length == 1) {
+
+                            //var fileName = args.element.children[2].innerText;
+
+                          //  var deleteIcon = $('*[data-file-name="' + fileName + '"]')[0].children[1];
+
+                            //$(deleteIcon).off('click');
+                            //$(deleteIcon).on('click', function () {
+                              //  vm.filemanagerInstance.delete(fileName);
+                                //var arr = [];
+                                //arr.push(fileName);
+                                //vm.filemanagerInstance.deleteFiles(arr);
+                                //$('*[data-file-name="' + fileName + '"]')[0].remove();
+                            //});
+                       // }
                     },
                     destroyed: (args) => {
                         window.clearTimeout(this.resizeTimeout);
                         window.removeEventListener("resize", this.resizeHandler);
+                    },
+                    beforeDelete: (args) => {
+                        args.ajaxSettings.beforeSend = (args) => {
+                            args.httpRequest.setRequestHeader('csrf-token', this.authTokenHandler());
+                        };
                     },
                     beforeSend: (args) => {
                         args.ajaxSettings.beforeSend = (args) => {
