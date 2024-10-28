@@ -5,6 +5,7 @@
         fields: string[];
         mappingFields: MappingField[];
         tableRows: TableRow[];
+        layoutName: string;
 
         public static readonly $inject = [
             '$stateParams',
@@ -28,7 +29,8 @@
             this.fields = this.$stateParams.fields;
             this.tableRows = this.fields.map(field => ({
                 fieldName: field,
-                selectedMappingField: ''
+                selectedMappingField: null,
+                updateWithNull: false
             } as TableRow));
             this.fileType = this.$stateParams.fileType;
             this.init();
@@ -41,7 +43,33 @@
         }
 
         public saveForLater(): void {
+            if (this.layoutName) {
+                let layout = {
+                    fileTypeId: this.fileType.id,
+                    layoutName: this.layoutName,
+                    connectorFileDataTypeCode: "HRPCDemog",
+                    layoutColumns: this.tableRows.filter(x => x.selectedMappingField).map((x, index) => {
+                        return {
+                            columnId: x.selectedMappingField.id,
+                            columnOrder: index + 1,
+                            title: x.fieldName,
+                            updateWithNull: x.updateWithNull
+                        }
+                    }),
+                } as CustomImportLayout;
 
+                this.customImportGateway.safeLayout(layout).then(result => {
+                    if (result.successful) {
+                        this.uiAlertsService.createSavedAlert();
+                        this.$state.go("CustomImport", null, { reload: true });
+                    } else {
+                        result.errors.forEach(error => this.uiAlertsService.createErrorAlert(error));
+                    }
+                });
+            }
+            else {
+                this.uiAlertsService.createWarningAlerts(["Layout Name is empty"]);
+            }
         }
 
         public cancel($event): void {
@@ -57,17 +85,19 @@
 
         //#region Methods: Private
         private async init(): Promise<void> {
-            try {
-                this.utilitiesMainSvc.isInitialized.intialized = false;
-                let getMappingFieldsResponse = await this.customImportGateway.getMappingFields(this.fileType.id);
-                this.mappingFields = getMappingFieldsResponse.value;
+            setTimeout(async () => {
+                try {
+                    this.utilitiesMainSvc.isInitialized.intialized = false;
+                    let getMappingFieldsResponse = await this.customImportGateway.getMappingFields(this.fileType.id);
+                    this.mappingFields = getMappingFieldsResponse.value;
 
-            } catch (e) {
-                this.uiAlertsService.createErrorAlert(e);
-            } finally {
-                this.utilitiesMainSvc.isInitialized.intialized = true;
-                this.$scope.$apply();
-            }
+                } catch (e) {
+                    this.uiAlertsService.createErrorAlert(e);
+                } finally {
+                    this.utilitiesMainSvc.isInitialized.intialized = true;
+                    this.$scope.$apply();
+                }
+            }, 0);
         }
 
         //#endregion

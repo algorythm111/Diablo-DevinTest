@@ -1,10 +1,14 @@
-﻿using System.Net.Http;
+﻿using System.Net;
+using System.Net.Http;
 using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
 using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Common;
+using Datadog.Trace.Annotations;
+using EM.BusinessLogic.CustomImport;
 
 namespace EM.Services.Controllers
 {
@@ -51,5 +55,30 @@ namespace EM.Services.Controllers
 
             return Request.CreateResponse(new PrimitiveDTO { Value = mappingFields });
         }
+
+        /// <summary>
+        /// Safes custom import layout
+        /// </summary>
+        /// <param name="customImportLayout">Custom Import Layout</param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("layout")]
+        [ResponseType(typeof(ISaveResult))]
+        [Trace]
+        public async Task<HttpResponseMessage> GetMappingFields(CustomImportLayout customImportLayout)
+        {
+            var result = await _customImportsRepository.SaveLayout(customImportLayout, SessionVars.CompanyID);
+
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
+
     }
 }

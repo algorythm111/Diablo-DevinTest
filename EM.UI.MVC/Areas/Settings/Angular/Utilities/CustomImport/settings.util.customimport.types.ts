@@ -35,11 +35,13 @@ namespace settings.utilities {
     export interface ISettingsUtilitiesCustomImportGateway {
         getFileTypes: () => Promise<Primitive<FileType[]>>;
         getMappingFields: (fileTypeId: number) => Promise<Primitive<MappingField[]>>;
+        safeLayout: (layout: CustomImportLayout) => Promise<ISaveResult>;
     }
 
     export interface TableRow {
         fieldName: string;
-        selectedMappingField: string | object;
+        selectedMappingField?: MappingField;
+        updateWithNull: boolean;
     }
 
     export interface GetMappingFieldResponse<T extends MappingField> {
@@ -48,5 +50,20 @@ namespace settings.utilities {
     
     export interface DemographicMappingField extends MappingField {
         isParticipantAttribute: boolean;
+    }
+
+    export interface CustomImportLayoutColumn {
+        columnId: number;
+        columnOrder: number;
+        title: string;
+        format: string;
+        updateWithNull: boolean;
+    }
+
+    export interface CustomImportLayout {
+        fileTypeId: number;
+        layoutName: string;
+        connectorFileDataTypeCode: string;
+        layoutColumns: CustomImportLayoutColumn[];
     }
 }

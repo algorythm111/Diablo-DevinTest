@@ -21,6 +21,12 @@
 
             return fileTypesListResource.query().$promise;
         }
+
+        public async safeLayout(layout: CustomImportLayout): Promise<ISaveResult> {
+            var fileTypesListResource = this.gatewaySvc.createResourceWithParams('/em/api/customimport/layout');
+
+            return fileTypesListResource.set(layout).$promise;
+        }
     }
     (function () {
         angular.module('settings.util')

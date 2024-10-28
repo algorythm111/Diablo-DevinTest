@@ -165,7 +165,7 @@ namespace settings.utilities {
                 this.uiAlertsService.createErrorAlert(e);
             } finally {
                 this.utilitiesMainService.isInitialized.intialized = true;
-                //this.$scope.$apply();
+                this.$scope.$apply();
             }
         }
 

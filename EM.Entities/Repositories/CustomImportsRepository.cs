@@ -1,8 +1,16 @@
-﻿using EM.BusinessLogic.CustomImport;
+﻿using EM.BusinessLogic.Connectors.Enums;
+using EM.BusinessLogic.CustomImport;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.Entities.CustomImports;
+using EM.Entities.Helpers;
+using EM.Entities.Results;
+using EM.Utilities.Extensions;
 using Microsoft.Extensions.Logging;
+using Oracle.ManagedDataAccess.Client;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Data.Entity;
 using System.Linq;
 using System.Threading.Tasks;
@@ -62,6 +70,90 @@ namespace EM.Entities.Repositories
             }
 
             return null;
+        }
+
+        public async Task<ISaveResult> SaveLayout(CustomImportLayout customImportLayout, int companyId)
+        {
+            var result = new SaveResult();
+            var translator = new ConnectorEnumTranslator();
+
+            using (var trans = context.Database.BeginTransaction())
+            {
+                try
+                {
+                    var createConnectorParameters = new [] {
+                         new OracleParameter("in_CompanyId", companyId),
+                         new OracleParameter("in_ConnectorTypeCode", translator.TranslateConnectorType(ConnectorType.Issuer)),
+                         new OracleParameter("in_ConnectorInterfaceTypeCode", translator.TranslateConnectorInterfaceType(ConnectorInterfaceType.Boomi)),
+                         // TODO: Replace hardcoded folder template
+                         new OracleParameter("in_ImportFolderTemplate", "%SCHEMAPROP:SECUREFTPPATH%\\%CLIENTID%\\Custom Imports"),
+                         new OracleParameter("out_ConnectorId", OracleDbType.Int32, ParameterDirection.Output)
+                    };
+
+                    await context.Database.ExecuteSqlCommandAsync(
+                        "BEGIN SP_GET_OR_CREATE_CONNECTOR(" +
+                            "in_CompanyId => :in_CompanyId," +
+                            " in_ConnectorTypeCode => :in_ConnectorTypeCode, " +
+                            "in_ConnectorInterfaceTypeCode => :in_ConnectorInterfaceTypeCode, " +
+                            "in_ImportFolderTemplate => :in_ImportFolderTemplate, " +
+                            "out_ConnectorId => :out_ConnectorId); " +
+                        "END;", createConnectorParameters);
+
+                    var connectorId = createConnectorParameters[4].Value.ToInt();
+
+                    var createConnectorFileParameters = new[] {
+                         new OracleParameter("in_ConnectorId", connectorId),
+                         new OracleParameter("in_DataTypeCode", customImportLayout.ConnectorFileDataTypeCode),
+                         new OracleParameter("in_FileName", customImportLayout.LayoutName),
+                         new OracleParameter("in_TemplateFileName", customImportLayout.LayoutName.Replace(" ", "_") + "%DATE:yyyyMMdd%.txt"),
+                         new OracleParameter("in_TransferTypeCode", "G"),
+                         new OracleParameter("out_ConnectorFileId", OracleDbType.Int32, ParameterDirection.Output)
+                    };
+
+                    await context.Database.ExecuteSqlCommandAsync(
+                        "BEGIN SP_GET_OR_CREATE_CONNECTOR_FILE(" +
+                            "in_ConnectorId => :in_ConnectorId, " +
+                            "in_DataTypeCode => :in_DataTypeCode, " +
+                            "in_FileName => :in_FileName, " +
+                            "in_TemplateFileName => :in_TemplateFileName, " +
+                            "in_TransferTypeCode => :in_TransferTypeCode, " +
+                            "out_ConnectorFileId => :out_ConnectorFileId); " +
+                        "END;", createConnectorFileParameters);
+
+                    var connectorFileId = createConnectorFileParameters[5].Value.ToInt();
+
+                    var layout = new EMS_CIMP_LAYOUT
+                    {
+                        CIMPFILETYPEID = customImportLayout.FileTypeId,
+                        CONNECTORFILEID = connectorFileId,
+                        COMPANYID = companyId,
+                        NAME = customImportLayout.LayoutName,
+                        HEADERROWCOUNT = customImportLayout.LayoutColumns.Count,
+                        EMS_CIMP_LAYOUT_COLUMNS = customImportLayout.LayoutColumns.Select(x => new EMS_CIMP_LAYOUT_COLUMN
+                        {
+                            CIMPFILETYPEID = customImportLayout.FileTypeId,
+                            CIMPCOLUMNID = x.ColumnId,
+                            COLUMNORDER = x.ColumnOrder,
+                            TITLE = x.Title,
+                            FORMAT = x.Format,
+                            UPDATEWITHNULL = x.UpdateWithNull ? "Y" : "N"
+                        }).ToList()
+                    };
+
+
+                    context.EMS_CIMP_LAYOUTS.Add(layout);
+                    result.RecordsChanged += await context.SaveChangesAsync();
+                    trans.Commit();
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Error saving custom layout for CompanyId: {companyId}", companyId);
+                    result.AddError("");
+                    trans.Rollback();
+                }
+
+                return result;
+            }
         }
     }
 }
