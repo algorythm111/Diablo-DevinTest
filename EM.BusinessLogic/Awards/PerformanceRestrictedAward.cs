@@ -52,10 +52,7 @@ namespace EM.BusinessLogic.Awards
                     select new
                     {
                         grp.Key.VestDate,
-                        BankedSharesForCycle = grp.Sum(a =>
-                            a.BankedSharesForCycle + (PerformanceAwardType == PerformanceAwardType.Multiplier
-                                ? 0
-                                : 0)),
+                        BankedSharesForCycle = grp.Sum(a => a.BankedSharesForCycle),
                         //a.BankedSharesForCycle + (PerformanceAwardType == PerformanceAwardType.Multiplier
                         //    ? 0
                         //    : a.CycleSharesCancelled)),

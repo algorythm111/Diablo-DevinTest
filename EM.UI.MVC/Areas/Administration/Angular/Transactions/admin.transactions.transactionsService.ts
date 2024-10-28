@@ -361,6 +361,9 @@
                 }).finally(function () {
                     vm.isInitialized.initialized = true;
                 });
+            })
+            .catch((error) => {
+                if (error.status == "401") { vm.exit(); }
             });
         };
 
@@ -567,6 +570,10 @@
 
             });
         };
+        
+        vm.exit = function () {
+            window.location.href = '/em/Administration/Transactions/Index#/Transactions';
+        }
 
         vm.initializeRSEventDetail = function () {
             vm.isInitialized.initialized = false;
@@ -673,7 +680,10 @@
                         vm.isInitialized.initialized = true;
                         setupDataEvent();
                     });
-            });
+            })
+            .catch((error) => {
+                if (error.status == "401") { vm.exit(); }
+            });;
         };
 
         vm.deleteTaxableEvents = function (eventId) {

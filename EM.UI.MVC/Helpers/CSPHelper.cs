@@ -1,130 +1,76 @@
-﻿using Datadog.Trace.Annotations;
-using System;
+﻿using System;
 using System.Configuration;
-using System.Security.Cryptography;
-using System.Web.Mvc;
+using System.Text;
+using Datadog.Trace.Annotations;
 
 namespace EM.UI.MVC.Helpers
 {
-
     public class CSPHelper
     {
-        public string Nonce { get; }
-        public bool Active { get; }
-        private const string BAML_CSP = "default-src 'self';" +
-                                        "base-uri 'self';" +
-                                        "connect-src 'self' https://bam.nr-data.net https://app.pendo.io https://acsbapp.com;" +
-                                        "form-action 'self' https://uschat1.contivio.com https://help.insightsoftware.com;" +
-                                        "font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com https://maxcdn.bootstrapcdn.com https://cdn.jsdelivr.net data:;" +
-                                        "img-src 'self' https://sdr.totango.com https://bam.nr-data.net https://app.pendo.io https://fonts.gstatic.com https://fonts.googleapis.com data:;" +
-                                        "style-src 'self' 'unsafe-inline' https://maxcdn.bootstrapcdn.com https://cdn.jsdelivr.net https://fonts.googleapis.com;" +
-                                        "style-src-elem 'self' 'unsafe-inline' https://uschat1.contivio.com https://cdnjs.cloudflare.com https://fonts.googleapis.com https://cdn.pendo.io https://maxcdn.bootstrapcdn.com https://cdn.jsdelivr.net https://fonts.googleapis.com;" +
-                                        "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.pendo.io https://app.pendo.io https://tracker.totango.com https://bam.nr-data.net https://js-agent.newrelic.com https://cdn.jsdelivr.net https://fonts.googleapis.com;" +
-                                        "script-src-elem 'self' 'unsafe-inline' 'unsafe-eval' https://js-agent.newrelic.com https://tracker.totango.com https://uschat1.contivio.com https://cdn.pendo.io https://app.pendo.io https://acsbap.com https://acsbapp.com https://js-agent.newrelic.com https://bam.nr-data.net https://madcappulse.certent.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://fonts.googleapis.com https://acsbapp.com;";
-        private const string RO = "report-uri /em/api/csp/CSPErrorReport;";
+        private static string wssurl = " wss://*.certent.com ";
 
-        /// <summary>
-        /// constructor
-        /// </summary>
+        private string LogiBaseUrl;
+
         public CSPHelper()
         {
-            Active = BrandingHelper.IsBamlBrand() || BrandingHelper.IsNextGenBrand();
-            Nonce = Active ? GenerateNonce() : "";
-        }
-
-        ///<summary>
-        ///Get Content Security Policy for BAML only, string empty for other branding name.
-        ///</summary>
-        /// <returns>String of Content Security Policy depending on branding</returns>
-        [Trace]
-        public string GetCSP(bool allowUnsafeAttributesInCsp)
-        {
-            if (Active)
-                return GetCSPWithNonce(allowUnsafeAttributesInCsp);
-            return string.Empty;
-        }
-
-        ///<summary>
-        ///Get Content Security Policy Report Only for BAML, string empty for other branding name.
-        ///</summary>
-        /// <returns>String of Content Security Policy Report Only depending on branding</returns>
-        [Trace]
-        public string GetCSPRO(bool allowUnsafeAttributesInCsp)
-        {
-            if (Active)
-                return $"{GetCSPWithNonce(allowUnsafeAttributesInCsp)}{RO}";
-            return string.Empty;
+            LogiBaseUrl = ConfigurationManager.AppSettings["LogiBaseUrl"] ?? string.Empty;
         }
 
         /// <summary>
-        /// Generates a random nonce
+        /// Get Content Security Policy header.
         /// </summary>
-        /// [Trace]
-        private string GenerateNonce()
+        /// <returns>String of Content Security Policy.</returns>
+        [Trace]
+        public string GetCSPHeader(string nonce, bool allowUnsafeAttributes)
         {
-            string nonce = null;
-            using (var rng = RandomNumberGenerator.Create())
-            {
-                var nonceBytes = new byte[32];
-                rng.GetBytes(nonceBytes);
-                nonce = Convert.ToBase64String(nonceBytes);
-            }
+            if (string.IsNullOrWhiteSpace(nonce)) throw new ArgumentException(nameof(nonce));
 
-            return nonce;
+            nonce = "nonce-" + nonce;
+
+            var sb = new StringBuilder();
+
+            sb.Append("default-src 'self'; ");
+            sb.Append("object-src 'self'; ");
+            sb.Append("frame-src 'self'; ");
+            sb.Append("base-uri 'self'; ");
+            sb.Append("connect-src 'self' https://bam.nr-data.net https://app.pendo.io https://acsbapp.com; ");
+            sb.Append("form-action 'self' https://uschat1.contivio.com https://help.insightsoftware.com; ");
+            sb.Append("font-src 'self' data: https://cdnjs.cloudflare.com https://fonts.gstatic.com https://maxcdn.bootstrapcdn.com https://cdn.jsdelivr.net; ");
+            sb.Append("img-src 'self' https: data:; ");
+            sb.AppendFormat("style-src 'self' '{0}' https://maxcdn.bootstrapcdn.com https://cdn.jsdelivr.net https://font.googleapis.com 'report-sample'; ", allowUnsafeAttributes ? "unsafe-inline" : nonce);
+            sb.AppendFormat("style-src-elem 'self' '{0}' https://uschat1.contivio.com https://cdnjs.cloudflare.com https://fonts.googleapis.com https://cdn.pendo.io https://maxcdn.bootstrapcdn.com https://cdn.jsdelivr.net https://font.googleapis.com; ", allowUnsafeAttributes ? "unsafe-inline" : nonce);
+            sb.AppendFormat("script-src 'self' '{0}' https://cdn.pendo.io https://app.pendo.io https://tracker.totango.com https://bam.nr-data.net https://js-agent.newrelic.com https://cdn.jsdelivr.net https://font.googleapis.com 'report-sample'; ", allowUnsafeAttributes ? "unsafe-eval" : nonce);
+            sb.AppendFormat("script-src-elem 'self' '{0}' https://js-agent.newrelic.com https://tracker.totango.com https://uschat1.contivio.com https://cdn.pendo.io https://app.pendo.io https://acsbap.com https://acsbapp.com https://bam.nr-data.net https://madcappulse.certent.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://font.googleapis.com https://acsbapp.com; ", nonce);
+
+            sb.Append("report-uri /em/api/csp/CSPErrorReport");
+
+            return sb.ToString();
         }
 
         /// <summary>
-        /// Generates a random nonce
+        /// Get Content Security Policy header for NextGen environment.
         /// </summary>
-        /// [Trace]
-        private string GetCSPWithNonce(bool allowUnsafeAttributesInCsp)
+        /// <returns></returns>
+        [Trace]
+        public string GetCSPHeaderForNextGen()
         {
-            string LogiBaseUrl = "";
-            string unsafeInline = "'unsafe-inline'";
-            string unsafeEval = "'unsafe-eval'";
-            string nonce = "'nonce-" + Nonce + "'";
+            var sb = new StringBuilder();
+            sb.AppendFormat("default-src 'self' {0} {1}; ", wssurl, LogiBaseUrl);
+            sb.AppendFormat("object-src 'self' {0} {1}; ", wssurl, LogiBaseUrl);
+            sb.AppendFormat("frame-src 'self' {0} {1}; ", wssurl, LogiBaseUrl);
+            sb.AppendFormat("base-uri 'self' {0} {1}; ", wssurl, LogiBaseUrl);
+            sb.AppendFormat("connect-src 'self' {0} {1} {1}/discovery/api/version https://bam.nr-data.net https://app.pendo.io https://acsbapp.com; ", wssurl, LogiBaseUrl);
+            sb.AppendFormat("form-action 'self' {0} {1} https://uschat1.contivio.com https://help.insightsoftware.com; ", wssurl, LogiBaseUrl);
+            sb.AppendFormat("font-src 'self' data: {0} {1} https://cdnjs.cloudflare.com https://fonts.gstatic.com https://maxcdn.bootstrapcdn.com https://cdn.jsdelivr.net; ", wssurl, LogiBaseUrl);
+            sb.AppendFormat("img-src 'self' https: data: {0} {1}; ", wssurl, LogiBaseUrl);
+            sb.AppendFormat("style-src 'unsafe-inline' 'self' {0} {1} {1}/discovery/embed/embed.css https://maxcdn.bootstrapcdn.com https://cdn.jsdelivr.net https://*.googleapis.com 'report-sample'; ", wssurl, LogiBaseUrl);
+            sb.AppendFormat("style-src-elem 'unsafe-inline' 'self' {0} {1} {1}/discovery/embed/embed.css https://uschat1.contivio.com https://cdnjs.cloudflare.com https://*.googleapis.com https://cdn.pendo.io https://maxcdn.bootstrapcdn.com https://cdn.jsdelivr.net https://*.googleapis.com; ", wssurl, LogiBaseUrl);
+            sb.AppendFormat("script-src 'unsafe-eval' 'self' {0} {1} {1}/discovery/embed/embed.js https://cdn.pendo.io https://app.pendo.io https://tracker.totango.com https://bam.nr-data.net https://js-agent.newrelic.com https://cdn.jsdelivr.net https://*.googleapis.com 'report-sample'; ", wssurl, LogiBaseUrl);
+            sb.AppendFormat("script-src-elem 'unsafe-inline' 'self' {0} {1} {1}/discovery/embed/embed.js https://js-agent.newrelic.com https://tracker.totango.com https://uschat1.contivio.com https://cdn.pendo.io https://app.pendo.io https://acsbap.com https://acsbapp.com https://bam.nr-data.net https://madcappulse.certent.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://*.googleapis.com https://acsbapp.com; ", wssurl, LogiBaseUrl);
 
+            sb.Append("report-uri /em/api/csp/CSPErrorReport");
 
-            string cspXML = "";
-
-            if (BrandingHelper.IsNextGenBrand())
-            {
-                allowUnsafeAttributesInCsp = true;
-                LogiBaseUrl = ConfigurationManager.AppSettings["LogiBaseUrl"];
-                string wssurl = " wss://*.certent.com     ";
-                cspXML = "default-src 'self' " + wssurl + LogiBaseUrl + ";" +
-                   "object-src 'self' " + wssurl + LogiBaseUrl + ";" +
-                   "frame-src 'self' " + wssurl + LogiBaseUrl + ";" +
-                   "base-uri 'self' " + wssurl + LogiBaseUrl + ";" +
-                   "connect-src 'self' " + wssurl + LogiBaseUrl + "/discovery/api/version " + LogiBaseUrl + " https://bam.nr-data.net https://app.pendo.io https://acsbapp.com;" +
-                   "form-action 'self'  " + wssurl + LogiBaseUrl + " https://uschat1.contivio.com https://help.insightsoftware.com;" +
-                   "font-src 'self'  " + wssurl + LogiBaseUrl + " https://cdnjs.cloudflare.com https://fonts.gstatic.com https://maxcdn.bootstrapcdn.com https://cdn.jsdelivr.net data:;" +
-                   "img-src 'self'  " + wssurl + LogiBaseUrl + " https://sdr.totango.com https://bam.nr-data.net https://app.pendo.io https://fonts.gstatic.com https://*.googleapis.com data:;" +
-                   "style-src " + wssurl + (allowUnsafeAttributesInCsp ? unsafeInline : nonce) + " 'self'  " + LogiBaseUrl + "/discovery/embed/embed.css " + LogiBaseUrl + " https://maxcdn.bootstrapcdn.com https://cdn.jsdelivr.net https://*.googleapis.com;" +
-                   "style-src-elem " + wssurl + (allowUnsafeAttributesInCsp ? unsafeInline : nonce) + " 'self' " + LogiBaseUrl + "/discovery/embed/embed.css  " + LogiBaseUrl + " https://uschat1.contivio.com https://cdnjs.cloudflare.com https://*.googleapis.com https://cdn.pendo.io https://maxcdn.bootstrapcdn.com https://cdn.jsdelivr.net https://*.googleapis.com;" +
-                   "script-src 'self' " + wssurl + (allowUnsafeAttributesInCsp ? unsafeEval : nonce) + " " + LogiBaseUrl + "/discovery/embed/embed.js " + LogiBaseUrl + " https://cdn.pendo.io https://app.pendo.io https://tracker.totango.com https://bam.nr-data.net https://js-agent.newrelic.com https://cdn.jsdelivr.net https://*.googleapis.com;" +
-                   "script-src-elem " + wssurl + (allowUnsafeAttributesInCsp ? unsafeInline : nonce) + " 'self' " + LogiBaseUrl + "/discovery/embed/embed.js " + LogiBaseUrl + " https://js-agent.newrelic.com https://tracker.totango.com https://uschat1.contivio.com https://cdn.pendo.io https://app.pendo.io https://acsbap.com https://acsbapp.com https://bam.nr-data.net https://madcappulse.certent.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://*.googleapis.com https://acsbapp.com;";
-            }
-            else
-            {
-                cspXML = "default-src 'self';" +
-                   "object-src 'self';" +
-                   "frame-src 'self' " + LogiBaseUrl + ";" +
-                   "base-uri 'self';" +
-                   "connect-src 'self' https://bam.nr-data.net https://app.pendo.io https://acsbapp.com;" +
-                   "form-action 'self' https://uschat1.contivio.com https://help.insightsoftware.com;" +
-                   "font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com https://maxcdn.bootstrapcdn.com https://cdn.jsdelivr.net data:;" +
-                   "img-src 'self' https://sdr.totango.com https://bam.nr-data.net https://app.pendo.io https://fonts.gstatic.com https://font.googleapis.com data:;" +
-                   "style-src " + (allowUnsafeAttributesInCsp ? unsafeInline : nonce) + " 'self' https://maxcdn.bootstrapcdn.com https://cdn.jsdelivr.net https://font.googleapis.com;" +
-                   "style-src-elem " + (allowUnsafeAttributesInCsp ? unsafeInline : nonce) + " 'self' https://uschat1.contivio.com https://cdnjs.cloudflare.com https://fonts.googleapis.com https://cdn.pendo.io https://maxcdn.bootstrapcdn.com https://cdn.jsdelivr.net https://font.googleapis.com;" +
-                   "script-src 'self' " + (allowUnsafeAttributesInCsp ? unsafeEval : nonce) + " https://cdn.pendo.io https://app.pendo.io https://tracker.totango.com https://bam.nr-data.net https://js-agent.newrelic.com https://cdn.jsdelivr.net https://font.googleapis.com;" +
-                   "script-src-elem " + nonce + " 'self' https://js-agent.newrelic.com https://tracker.totango.com https://uschat1.contivio.com https://cdn.pendo.io https://app.pendo.io https://acsbap.com https://acsbapp.com https://bam.nr-data.net https://madcappulse.certent.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://font.googleapis.com https://acsbapp.com;";
-            }
-
-            return cspXML;
+            return sb.ToString();
         }
-
-
-
     }
 }

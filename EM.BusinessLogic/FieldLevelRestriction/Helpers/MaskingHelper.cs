@@ -44,6 +44,13 @@ namespace EM.BusinessLogic.FieldLevelRestriction.Processors
                 {
                     MaskAttribute myAttribute = (MaskAttribute)attribute[0];
 
+                    if (myAttribute.PropertyName == MaskableProperty.DisplayName &&
+                        (IsMasked(MaskableProperty.OwnerName, maskingConfiguration) || IsMasked(MaskableProperty.FirstName, maskingConfiguration) ||
+                        IsMasked(MaskableProperty.MiddleName, maskingConfiguration) || IsMasked(MaskableProperty.LastName, maskingConfiguration)))
+                    {
+                        try { propertyInfo.SetValue(value, string.Empty); } catch (Exception ex) { }
+                    }
+
                     if (
                         IsMasked(myAttribute.PropertyName, maskingConfiguration)
                     )

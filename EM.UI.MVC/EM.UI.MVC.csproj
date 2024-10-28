@@ -36,7 +36,8 @@
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
     <NoWarn>CS1685</NoWarn>
-  </PropertyGroup>
+    <NpmInstallCommand>npm i</NpmInstallCommand>
+</PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <DebugType>pdbonly</DebugType>
     <Optimize>true</Optimize>
@@ -45,6 +46,7 @@
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
     <NoWarn>CS1685</NoWarn>
+    <NpmInstallCommand>npm ci</NpmInstallCommand>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="Antlr3.Runtime, Version=3.5.0.2, Culture=neutral, PublicKeyToken=eb42632606e9261f, processorArchitecture=MSIL">
@@ -453,8 +455,6 @@
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\mergeFieldHelp.modal.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\runOptions.modal.tmpl.html" />
     <Content Include="Scripts\Angular\modules\util\util.filter.customMulticurrency.js" />
-    <Content Include="serilog.production.json" />
-    <Content Include="serilog.json" />
     <TypeScriptCompile Include="Areas\Reports\Angular\reports.ctrl.launchCustomReport.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\reports.types.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\LogiReportBuilder\reports.logi.builder.ctrl.ts" />
@@ -964,6 +964,7 @@
     <None Include="Content\Styles\material-icons\index.scss" />
     <None Include="Content\Styles\remixicon\index.less" />
     <Content Include="datadog.json" />
+    <None Include="Content\Styles\_fileupload.scss" />
     <None Include="Scripts\jquery-3.6.0.intellisense.js" />
     <Content Include="Content\legacy.css">
       <DependentUpon>legacy.scss</DependentUpon>
@@ -986,7 +987,6 @@
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\listpage.types.d.ts" />
     <Content Include="Scripts\Angular\modules\uicomponents\datePickerInlineEdit.tmpl.html" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\treeView.ts" />
-    <Content Include="Scripts\jquery-csp-fix.js" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\participantAttributeData.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\participantAttributePopup.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\subgrid.dir.list.ts" />
@@ -1106,9 +1106,7 @@
     <Content Include="Views\DocumentResult\DocumentDecline.cshtml" />
     <Content Include="Views\DocumentResult\DocumentLater.cshtml" />
     <Content Include="Views\DocumentResult\DocumentError.cshtml" />
-    <Content Include="serilog.app.json" />
-    <Content Include="serilog.json" />
-    <Content Include="serilog.production.json" />
+	<Content Include="serilog*.json" />
     <TypeScriptCompile Include="Areas\AdminHeader\Angular\adminHeader.ctrl.adminHeaderCtrl.ts" />
     <TypeScriptCompile Include="Areas\AdminHeader\Angular\adminHeader.module.ts" />
     <Content Include="Areas\AdminHeader\Angular\adminHeader.tmpl.main.html" />
@@ -1173,7 +1171,7 @@
     <Content Include="Content\assets\certent\add-file.png" />
     <Content Include="Content\assets\certent\circle-loop.png" />
     <Content Include="Scripts\Angular\modules\uicomponents\listpage.export.template.html" />
-    <Content Include="Scripts\Angular\modules\uicomponents\listpage.export.controller.js" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\listpage.export.controller.ts" />
     <Content Include="Scripts\Angular\modules\util\util.filter.telephone.js" />
     <TypeScriptCompile Include="Areas\Administration\Angular\ESPPEnrollments\admin.esppEnrollments.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\ESPPDispositions\admin.esppDispositions.module.ts" />
@@ -2643,6 +2641,7 @@
   <ItemGroup>
     <Compile Include="App_Start\BundleConfig.cs" />
     <Compile Include="App_Start\FilterConfig.cs" />
+    <Compile Include="App_Start\ContentSecurityPolicyConfig.cs" />
     <Compile Include="App_Start\RouteConfig.cs" />
     <Compile Include="App_Start\Startup.Auth.cs" />
     <Compile Include="Areas\AdminHeader\AdminHeaderAreaRegistration.cs" />
@@ -2902,11 +2901,8 @@
     <NpmInstallStampFile>Content\node_modules\.install-stamp</NpmInstallStampFile>
   </PropertyGroup>
   <Target Name="NpmInstall" BeforeTargets="BeforeBuild" Inputs="Content\package.json" Outputs="$(NpmInstallStampFile)">
-    <PropertyGroup>
-      <ExecCommand>npm install</ExecCommand>
-    </PropertyGroup>
-    <Message Text="Running command: $(ExecCommand)" Importance="high" />
-    <Exec Command="$(ExecCommand)" WorkingDirectory="Content" />
+    <Message Text="Running command: $(NpmInstallCommand)" Importance="high" />
+    <Exec Command="$(NpmInstallCommand)" WorkingDirectory="Content" />
     <Touch Files="$(NpmInstallStampFile)" AlwaysCreate="true" />
   </Target>
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">

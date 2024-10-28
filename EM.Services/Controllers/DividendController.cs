@@ -97,6 +97,7 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage GetDividendEquivalentTransactions(int pageSize, int page)
         {
+            _dividendRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var transactions = _dividendRepository.GetDivEquivTransactions(SessionVars.CompanyID, pageSize, page);
             var count = _dividendRepository.GetDividendEquivalentTransactionsCount(SessionVars.CompanyID);
             var dtos = Mapper.Map<List<DividendTransactionDTO>>(transactions);
