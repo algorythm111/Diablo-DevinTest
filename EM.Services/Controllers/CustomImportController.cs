@@ -1,11 +1,10 @@
-﻿using System.Collections.Generic;
-using System.Net.Http;
+﻿using System.Net.Http;
 using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
-using EM.BusinessLogic.Companies.Enums;
-using EM.BusinessLogic.CustomImport;
 using Datadog.Trace.Annotations;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.DTO.Common;
 
 namespace EM.Services.Controllers
 {
@@ -27,7 +26,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("fileTypes")]
         [ResponseType(typeof(PrimitiveDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> GetFileTypes()
         {
             var fileTypes = await _customImportsRepository.GetFileTypes();
