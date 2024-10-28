@@ -117,7 +117,7 @@ namespace EM.Entities.Repositories
         /// <param name="categoryId"></param>
         /// <returns></returns>
         [Trace]
-        public List<ReportCategory> GetLogiReportCatSubCat(int? category)
+        public List<ReportCategory> GetLogiReportCatSubCat(int? categoryId)
         {
             var categories = context.LOGI_EMS_REPORT_CATEGORY
                 .Include(cat => cat.LOGI_EMS_REPORT_SUBCATEGORY)
@@ -134,7 +134,7 @@ namespace EM.Entities.Repositories
                     .ToList()
                 })
                 .ToList();
-            if (category != null) { return categories.Where(cat => cat.CategoryId == category).ToList(); }
+            if (categoryId != null) { return categories.Where(cat => cat.CategoryId == categoryId).ToList(); }
             return categories;
         }
 

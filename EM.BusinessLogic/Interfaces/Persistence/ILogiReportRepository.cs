@@ -52,7 +52,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// </summary>
         /// <param name="categoryId"></param>
         /// <returns></returns>
-        List<ReportCategory> GetLogiReportCatSubCat(int? category);
+        List<ReportCategory> GetLogiReportCatSubCat(int? categoryId);
 
         /// <summary>
         /// Updates Custom report Category and Subcategory in EM
