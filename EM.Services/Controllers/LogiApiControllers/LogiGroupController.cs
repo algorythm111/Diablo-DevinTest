@@ -3,6 +3,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Logi;
 using Datadog.Trace.Annotations;
 using System;
+using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading.Tasks;
 using System.Web.Http;
@@ -128,6 +129,14 @@ namespace EM.Services.Controllers.LogiApiControllers
         {
             var result = await _logiGroupService.AssignReportRolePrivileges(SessionVars.UserID);
             return Request.CreateResponse(result.StatusCode, result);
+        }
+        [HttpPut]
+        [Route("UpdateGroupDatasourcePermission")]
+        [Trace]
+        public async Task<HttpResponseMessage> SetGroupDatasourcePermissionAsync(string sourceId, [FromBody] List<LogiDatasourceDto> datasourceDto)
+        {
+            var res = await _logiGroupService.SetGroupDatasourcePermissionAsync(sourceId, datasourceDto, SessionVars.UserID, SessionVars.RoleID);
+            return Request.CreateResponse(res);
         }
     }
 }

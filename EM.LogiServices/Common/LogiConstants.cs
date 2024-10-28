@@ -14,6 +14,7 @@ namespace EM.LogiServices.Common
         public const string LOGISESSIONID = "LogiSessionId";
         public const string LOGISESSIONTOKEN = "LogiSessionToken";
         public const string APPLICATION_TYPE_JSON = "application/json";
+        public const string APPLICATION_TYPE_VND = "application/vnd.composer.v3+json";
         public const string LOGIADMINUSERNAME = "LogiAdmnUserName";
         public const string LOGIADMINPWD = "LogiAdmnPwd";
         public const string DEFAULT_ACCOUNT_TYPE = "LocalUser";

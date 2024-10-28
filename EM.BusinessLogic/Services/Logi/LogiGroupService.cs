@@ -120,6 +120,51 @@ namespace EM.BusinessLogic.Services.Logi
         }
 
         /// <summary>
+        /// Set Group Datasource permission
+        /// </summary>
+        /// <param name="sourceId"></param>
+        /// <param name="datasourceDto"></param>
+        /// <returns></returns>
+        public async Task<LogiAPIResponseDTO<HttpResponseMessage>> SetGroupDatasourcePermissionAsync(string sourceId, List<LogiDatasourceDto> datasourceDto, decimal userId, int roleId)
+        {
+            var response = await _logiGroupService.SetGroupDatasourcePermissionAsync(sourceId, datasourceDto);
+            // Save Data in EM DB
+            if (response.IsSuccess)
+            {
+                var listDataSource = new List<LogiDatasourceMappingModel>();
+                foreach (var item in datasourceDto)
+                {
+                    var datasource = new LogiDatasourceMappingModel
+                    {
+                        DatasourceId = sourceId,
+                        RoleId = roleId,
+                        SecurityLevel = GetSecurityLevel(item.permissions),
+                        LastModDateTime = DateTime.UtcNow,
+                        LastModUserId = userId
+                    };
+                    listDataSource.Add(datasource);
+                }
+                var resultSet = _logiGroupRepo.AddUpdateDatasourceMapping(listDataSource);
+            }
+            return response;
+        }
+
+        [Trace]
+        private short GetSecurityLevel(List<string> securityLevel)
+        {
+            if (securityLevel.Contains(DatasourcePermission.WRITE.ToString()))
+            {
+                return (short)LegacySecurityLevel.ReadWrite;
+            }
+
+            if (securityLevel.Contains(DatasourcePermission.READ.ToString()))
+            {
+                return (short)LegacySecurityLevel.Read;
+            }
+
+            return (short)LegacySecurityLevel.None;
+        }
+        /// <summary>
         /// Delete group(s) from LOGI when role is deleted from EM
         /// </summary>
         /// <param name="allActiveStandardRoles"></param>

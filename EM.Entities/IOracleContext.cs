@@ -8,6 +8,8 @@ using EM.Entities.Communications;
 using EM.Entities.Companies;
 using EM.Entities.CompanyContacts;
 using EM.Entities.Connectors;
+using EM.Entities.Datacube;
+using EM.Entities.Datasource;
 using EM.Entities.Documents;
 using EM.Entities.EquityHolderAttribute;
 using EM.Entities.Equityholders;
@@ -588,6 +590,10 @@ namespace EM.Entities
         DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_FAILURE_RECORDS> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_FAILURE_RECORDS { get; set; }
         DbSet<LOGI_EMS_USER_MAPPING> LOGI_EMS_USER_MAPPING { get; set; }
         DbSet<LOGI_EMS_ROLE_GROUP_MAPPING> LOGI_EMS_ROLE_GROUP_MAPPING { get; set; }
+        DbSet<LOGI_EMS_DATASOURCE_MAPPING> LOGI_EMS_DATASOURCE_MAPPING { get; set; }
+        DbSet<EMS_DATASOURCE> EMS_DATASOURCE { get; set; }
+        DbSet<EMS_DATACUBE> EMS_DATACUBE { get; set; }
+        DbSet<LOGI_EMS_DATACUBE_MAPPING> LOGI_EMS_DATACUBE_MAPPING { get; set; }
 
         #endregion
 
