@@ -315,6 +315,7 @@
 
                 this.planId = -1;
                 this.planDetail = {} as IStockIncentivePlan;
+                this.planDetail.assumedVestingTemplate = angular.isArray(this.vestingTemplateList) ? this.vestingTemplateList[0] : void 0;
                 this.planDetail.linkedAwardTypes = [];
                 this.planDetail.companyPlanId = '';
                 this.planDetail.pricingModel = 'Black Scholes Model';
@@ -797,10 +798,6 @@
             const promise = this.getVestingTemplateList();
             promise.then((result: IVestingTemplateSlice[]) => {
                 this.vestingTemplateList = result;
-
-                if (this.planId <= 0 && !this.planDetail.assumedVestingTemplate && this.vestingTemplateList.length) {
-                    this.planDetail.assumedVestingTemplate = this.vestingTemplateList[0];
-                }
             });
             return promise;
         }
