@@ -1,6 +1,6 @@
 ﻿namespace EM.DTO.Logi.Enums
 {
-    public enum DatasourceType
+    public enum DatasourceSecurityIdentityType
     {
         USER,
         GROUP,
