@@ -4,10 +4,7 @@ using EM.BusinessLogic.Connectors.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
-using EM.BusinessLogic.TokenStore;
 using EM.DTO.Connectors;
-using EM.Entities.Repositories;
-using EM.Entities.Repositories.Validation;
 using EM.Entities.Results;
 using EM.Services.Controllers;
 using EM.Tests.Fixtures;
@@ -281,6 +278,64 @@ namespace EM.Tests.APIControllerTests
             Assert.False(result.IsSuccessStatusCode);
             Assert.Equal(HttpStatusCode.BadRequest, result.StatusCode);
             _connectorRepository.Received(1).EnableDisableCompanyFiles(connectorId, 0, "G", 0, Arg.Any<int[]>());
+        }
+
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public async Task EsppExportNowByFileId_SuccessfulResponse()
+        {
+            //ARRANGE
+            var brokerId = _fixture.Create<int>();
+            var exportType = "K";
+            var asOdDate = _fixture.Create<DateTime>();
+            var includePrevious = _fixture.Create<bool>();
+            var startDate = _fixture.Create<DateTime>();
+            var endDate = _fixture.Create<DateTime>();
+            var fileIds = _fixture.CreateMany<int>().ToList();
+            var connectorCompanyProfile = _fixture.Create<ConnectorCompanyProfile>();
+            var saveResult = new SaveResult() { RecordsChanged = _fixture.Create<int>() };
+
+            _connectorRepository.GetConnectorCompanyProfile(0, ConnectorType.Broker).Returns(connectorCompanyProfile);
+            _connectorRepository.ExportDataByFileIds(fileIds, 0, ExportType.ToBroker, connectorCompanyProfile.ConnectorId, brokerId, 0, asOdDate, includePrevious, startDate, endDate)
+                .Returns(saveResult);
+
+            //ACT
+            var sut = GenerateConnectorController(false);
+            var result = sut.EsppExportNowByFileId(brokerId, exportType, asOdDate, includePrevious, startDate, endDate, fileIds);
+
+            //ASSERT
+            var actual = await result.Content.ReadAsAsync<ISaveResult>();
+            Assert.Equal(saveResult, actual);
+            Assert.True(result.IsSuccessStatusCode);
+            Assert.Equal(HttpStatusCode.OK, result.StatusCode);
+            _connectorRepository.Received(1).GetConnectorCompanyProfile(0, ConnectorType.Broker).Returns(connectorCompanyProfile);
+            _connectorRepository.Received(1).ExportDataByFileIds(fileIds, 0, ExportType.ToBroker, connectorCompanyProfile.ConnectorId, brokerId, 0, asOdDate, includePrevious, startDate, endDate);
+        }
+
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public async Task EsppExportNowByFileId_UNSuccessfulResponseNoFieldIds()
+        {
+            //ARRANGE
+            var brokerId = _fixture.Create<int>();
+            var exportType = "K";
+            var asOdDate = _fixture.Create<DateTime>();
+            var includePrevious = _fixture.Create<bool>();
+            var startDate = _fixture.Create<DateTime>();
+            var endDate = _fixture.Create<DateTime>();
+            var fileIds = new List<int>();
+            var connectorCompanyProfile = _fixture.Create<ConnectorCompanyProfile>();
+
+
+            //ACT
+            var sut = GenerateConnectorController(false);
+            var result = sut.EsppExportNowByFileId(brokerId, exportType, asOdDate, includePrevious, startDate, endDate, fileIds);
+
+            //ASSERT
+            var actual = await result.Content.ReadAsAsync<ISaveResult>();
+            Assert.False(result.IsSuccessStatusCode);
+            Assert.Equal(HttpStatusCode.BadRequest, result.StatusCode);
+            Assert.Equal("No files are selected for export", actual.Errors[0]);
         }
 
         [Fact]
