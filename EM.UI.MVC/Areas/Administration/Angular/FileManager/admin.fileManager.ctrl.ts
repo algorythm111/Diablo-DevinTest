@@ -44,25 +44,18 @@
                             if (args.event != null) {
                                 args.cancel = true;
                                 vm.filemanagerInstance.deleteFiles([args.filesData[0].name]);
-                                if (vm.filemanagerInstance.uploadObj.fileList.length == 1)
+                                if ($('ul.e-upload-files > li').length == 1)
                                     vm.filemanagerInstance.uploadDialogObj.hide();
                                 else {
                                     var fileToBeRemoved = vm.filemanagerInstance.uploadObj.fileList.find(f => f.getAttribute('data-file-name') == args.filesData[0].name);
                                     fileToBeRemoved.remove();
-                                    vm.filemanagerInstance.uploadObj.fileList.Remove(args.filesData[0].name);
                                 }
-                                //vm.filemanagerInstance.uploadObj.fileList.remove(fileToBeRemoved);
                             }
                         }
                     },
                     destroyed: (args) => {
                         window.clearTimeout(this.resizeTimeout);
                         window.removeEventListener("resize", this.resizeHandler);
-                    },
-                    beforeDelete: (args) => {
-                        args.ajaxSettings.beforeSend = (args) => {
-                            args.httpRequest.setRequestHeader('csrf-token', this.authTokenHandler());
-                        };
                     },
                     beforeSend: (args) => {
                         args.ajaxSettings.beforeSend = (args) => {
