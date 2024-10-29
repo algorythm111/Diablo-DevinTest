@@ -459,6 +459,7 @@
     <Compile Include="EquityHolderAttribute\Validation\EquityHolderAttributeValidator.cs" />
     <Compile Include="EquityHolderAttribute\Validation\EquityHolderAttributeCreateValidator.cs" />
     <Compile Include="Logi\EmRoleResult.cs" />
+    <Compile Include="Logi\LogiDatasourceMappingModel.cs" />
     <Compile Include="Logi\LogiRoleGroupResult.cs" />
     <Compile Include="Logi\LogiRoleReportResult.cs" />
     <Compile Include="Logi\LogiGroupResult.cs" />
