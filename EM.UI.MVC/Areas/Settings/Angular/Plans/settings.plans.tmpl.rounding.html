@@ -57,7 +57,7 @@
                                             ng-options="option for option in ctrl.calculationRoundingRuleOptions">
                                     </select>
                                 </div>
-                                <div class="col-sm-4 pull-center text-center" ng-if="$index === 0">
+                                <div class="col-sm-4 text-center" ng-if="$index === 0">
                                     <div class="checkbox checkbox-primary">
                                         <input id="residualFlag-{{rule.roundingRule}}" type="checkbox" ng-model="ctrl.planService.planDetail.enableResidualCarryForward">
                                         <label for="residualFlag-{{rule.roundingRule}}">
