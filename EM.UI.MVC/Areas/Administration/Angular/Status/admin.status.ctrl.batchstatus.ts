@@ -50,7 +50,7 @@ class batchStatusController {
         { field: 'statusRemarks', displayName: 'STATUS REMARKS', visible: true, minWidth: 250 },
         {
             field: "downloadFile", displayName: 'BATCH REPORT', visible: true, maxWidth: 100, cellTemplate:
-                `<div style='display: flex; justify-content: center;'class='left-buffer-lg actions-column ui-grid-cell-contents'>
+                `<div class='left-buffer-lg actions-column ui-grid-cell-contents text-center'>
                     <i ng-disabled='row.entity.isDownloading' ng-hide='row.entity.status!="Completed"' ng-class='{ "ri-loader-4-line ri-spin": row.entity.isDownloading, "ri-download-2-fill": !row.entity.isDownloading}' aria-hidden='true' title='Download Batch Report' ng-click="!row.entity.isDownloading && grid.appScope.downloadFile(row.entity,row.entity.batchNumber)"/>
                  </div>`
         }
