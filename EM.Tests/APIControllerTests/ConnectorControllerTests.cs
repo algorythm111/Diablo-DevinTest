@@ -308,7 +308,7 @@ namespace EM.Tests.APIControllerTests
             Assert.Equal(saveResult, actual);
             Assert.True(result.IsSuccessStatusCode);
             Assert.Equal(HttpStatusCode.OK, result.StatusCode);
-            _connectorRepository.Received(1).GetConnectorCompanyProfile(0, ConnectorType.Broker).Returns(connectorCompanyProfile);
+            _connectorRepository.Received(1).GetConnectorCompanyProfile(0, ConnectorType.Broker);
             _connectorRepository.Received(1).ExportDataByFileIds(fileIds, 0, ExportType.ToBroker, connectorCompanyProfile.ConnectorId, brokerId, 0, asOdDate, includePrevious, startDate, endDate);
         }
 
