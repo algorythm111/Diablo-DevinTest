@@ -44,7 +44,7 @@
                             if (args.event != null) {
                                 args.cancel = true;
                                 vm.filemanagerInstance.deleteFiles([args.filesData[0].name]);
-                                if ($('ul.e-upload-files > li').length == 1)
+                                if (document.getElementsByClassName('e-upload-files')[0].children.length == 1)
                                     vm.filemanagerInstance.uploadDialogObj.hide();
                                 else {
                                     var fileToBeRemoved = vm.filemanagerInstance.uploadObj.fileList.find(f => f.getAttribute('data-file-name') == args.filesData[0].name);
