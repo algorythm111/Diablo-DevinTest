@@ -939,7 +939,7 @@ div[id="reports.audit"] {
             &.list-group {
                 max-width: 98%; // prevent right-most border on li items from overflowing parent container
                 padding-bottom: 1px; // prevent vertical scroll bar on last item hover & drag-n-drop
-                max-height: calc(100vh - 278px);
+                max-height: calc(100vh - 289px);
                 overflow-y: scroll;
             }
         }
