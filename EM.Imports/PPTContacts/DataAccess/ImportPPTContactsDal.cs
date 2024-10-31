@@ -9,7 +9,7 @@ using EM.Imports.Common.DataAccess.Models;
 using EM.Imports.PPTContacts.DataAccess.Interfaces;
 using EM.Imports.PPTContacts.DataAccess.Models;
 using Microsoft.Extensions.Logging;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Data.Entity;
@@ -33,13 +33,13 @@ namespace EM.Imports.PPTContacts.DataAccess
             _logger = logger;
         }
 
-        [Transaction]
+        [Trace]
         public IDbContextTransactionProxy BeginTransaction()
         {
             return new DbContextTransactionProxy(_context);
         }
 
-        [Transaction]
+        [Trace]
         public IQueryable<PPTContactsRecord> GetRecord(decimal runLogId, decimal fileRecNum, string dateFormat)
         {
             return _context.IMP_PPT_CONTACTS_STAGINGS
@@ -58,7 +58,7 @@ namespace EM.Imports.PPTContacts.DataAccess
               });
         }
 
-        [Transaction]
+        [Trace]
         public IQueryable<StagingInfo> GetStagingInfo(decimal runLogId)
         {
             return _context.IMP_PPT_CONTACTS_STAGINGS
@@ -71,7 +71,7 @@ namespace EM.Imports.PPTContacts.DataAccess
                 });
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateRecordStatus(decimal runLogId, decimal fileRecNum, RecordStatus? status)
         {
             var result = new SaveResult();

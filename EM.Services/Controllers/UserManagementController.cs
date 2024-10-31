@@ -13,7 +13,7 @@ using System.Web.Http;
 using System.Web.Http.Description;
 using Certent.EM.Logging;
 using EM.BusinessLogic.Users.Enums;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Controllers
 {
@@ -41,7 +41,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("user/{userId:int}")]
         [ResponseType(typeof(UserDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetUser(int userId)
         {
             var bo = _userManagementRepository.GetUser(userId);
@@ -56,7 +56,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("user/{userId:int}/roles")]
         [ResponseType(typeof(MetaData<List<RoleDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetUserRoles(int userId)
         {
             var roles = _userRepository.GetAvailableRoles(userId);
@@ -75,7 +75,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("user")]
         [ResponseType(typeof(SaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage CreateUser(UserDTO dto)
         {
             Log.WithPii().Debug("Creating user {LoginId}", dto.LoginId);
@@ -93,7 +93,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("user/{userId:int}")]
         [ResponseType(typeof(SaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage UpdateUser(UserDTO dto)
         {
             Log.Debug("Updating user {UserId}", dto.Id);
@@ -111,7 +111,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("user/{userId:int}")]
         [ResponseType(typeof(SaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage DeleteUser(int userId)
         {
             Log.Debug("Deleting the user with userId - {UserId}", userId);
@@ -130,7 +130,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("company/role/{roleId:int}")]
         [ResponseType(typeof(SaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage AssignRoleToCompany(int companyId, int roleId)
         {
             Log.Debug("Assigning a role with roleId - {RoleId} to a company with companyId - {CompanyId}", roleId, companyId);
@@ -148,7 +148,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("company/role/{roleId:int}")]
         [ResponseType(typeof(SaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage RemoveRoleAndCompanyAssociation(int companyId, int roleId)
         {
             Log.Debug("Remove a role association with roleId - {RoleId} and a company with companyId - {CompanyId}", roleId, companyId);
@@ -166,7 +166,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("role/user/{userId:int}")]
         [ResponseType(typeof(SaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage AssignUserToRole(int userId, int roleId)
         {
             Log.Debug("Assigning a user with userId - {UserId} to a role with roleId - {RoleId}", userId, roleId);
@@ -184,7 +184,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("role/user/{userId:int}")]
         [ResponseType(typeof(SaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage RemoveUserAssociation(int userId, int? roleId = null)
         {
             Log.Debug("Remove user association with userId - {UserId} and roleId - {RoleId}", userId, roleId);
@@ -204,7 +204,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("company/role/user/{userId:int}")]
         [ResponseType(typeof(SaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage AssignUserAndRoleToCompany(int userId, int roleId, int companyId, bool isReadOnly=true)
         {
             Log.Debug("Assigning a user with userId - {UserId} and role with roleId - {RoleId} to a company with companyId - {CompanyId}. The role read-only attribute will be - {IsRoleReadOnly}", userId, roleId, companyId, isReadOnly);
@@ -223,7 +223,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("company/role/user/{userId:int}")]
         [ResponseType(typeof(SaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage RemoveCompanyAssociation(int userId, int? roleId, int? companyId)
         {
             Log.Debug("Remove company association for userId - {UserId}, roleId - {RoleId}, companyId - {CompanyId}", userId, roleId, companyId);
@@ -241,7 +241,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("federateduser/{providerId:int}")]
         [ResponseType(typeof(UserDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetUserByFederationId(int providerId, [FromUri]string federationid)
         {
             var userId = _userManagementRepository.GetUserIdByFederationId(providerId, federationid);
@@ -264,7 +264,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("federationmap/provider/{providerId:int}/equityholder/{equityHolderId:int}")]
         [ResponseType(typeof(FederationMapDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetFederationMap(int providerId, int equityHolderId)
         {
             var ssoMapId = _userManagementRepository.FindSsoMapIdByEquityHolder(equityHolderId, SessionVars.CompanyID, providerId);
@@ -287,7 +287,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("federationmap")]
         [ResponseType(typeof(SaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage CreateFederationMap(FederationMapDTO dto)
         {
             Log.Debug("Create federation Map - {@FederationMapDto}", dto);
@@ -305,7 +305,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("federationmap")]
         [ResponseType(typeof(SaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage UpdateFederationMap(FederationMapDTO dto)
         {
             Log.Debug("Update federation Map - {@FederationMapDto}", dto);

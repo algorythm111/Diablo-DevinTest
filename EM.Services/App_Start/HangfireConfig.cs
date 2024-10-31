@@ -11,7 +11,7 @@ using EM.Utilities.Extensions;
 using Hangfire;
 using Hangfire.FluentNHibernateStorage;
 using Hangfire.Storage;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Owin;
 using Snork.FluentNHibernateTools;
 
@@ -22,7 +22,7 @@ namespace EM.Services
         private static readonly Serilog.ILogger Logger = Serilog.Log.ForContext(typeof(HangfireConfig));
         private static readonly TimeZoneInfo easternTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Eastern Standard Time"); // "America/New_York"
 
-        [Transaction]
+        [Trace]
         public static IAppBuilder RegisterHangfire(this IAppBuilder app, IServiceProvider serviceProvider)
         {
             var hangfireProcessing = ConfigurationManager.AppSettings["hangfireProcessing"]?.ToBoolean() == true;

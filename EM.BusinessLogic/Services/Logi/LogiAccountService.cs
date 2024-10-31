@@ -4,7 +4,7 @@ using EM.DTO.Logi;
 using EM.LogiServices.Account.Interfaces;
 using EM.LogiServices.Common;
 using EM.LogiServices.Group.Interfaces;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -54,7 +54,7 @@ namespace EM.BusinessLogic.Services.Logi
         /// </summary>
         /// <param name="account"></param>
         /// <returns>Session Id with response of LogiAPIResponseDTO</returns>
-        [Transaction]
+        [Trace]
         public async Task<LogiAPIResponseDTO<string>> AccountSession(LogiAccountDto account)
         {
             //Check user exist
@@ -97,7 +97,7 @@ namespace EM.BusinessLogic.Services.Logi
         /// </summary>
         /// <param name="account"></param>
         /// <returns>Session Token with response of LogiAPIResponseDTO</returns>
-        [Transaction]
+        [Trace]
         public async Task<LogiAPIResponseDTO<IDictionary<string, string>>> AccountSessionToken(LogiAccountDto account, string logiSessionId = null)
         {
             var result = new LogiAPIResponseDTO<IDictionary<string, string>>();
@@ -136,18 +136,40 @@ namespace EM.BusinessLogic.Services.Logi
         /// </summary>
         /// <param name="account"></param>
         /// <returns>Data Discovey Token with response of LogiAPIResponseDTO</returns>
-        [Transaction]
-        public async Task<LogiAPIResponseDTO<string>> DataDiscoveryToken(LogiAccountDto account)
+        [Trace]
+        public async Task<LogiAPIResponseDTO<IDictionary<string, string>>> DataDiscoveryToken(LogiAccountDto account, string dataDiscoverySessionId = null)
         {
+            var result = new LogiAPIResponseDTO<IDictionary<string, string>>();
+            var sessionAndSessionToken = new Dictionary<string, string>();
+            string sessionId = dataDiscoverySessionId;
+            var isDataDiscoverySessionIDValid = new LogiAPIResponseDTO<bool>();
+            if (!string.IsNullOrWhiteSpace(sessionId))
+            {
+                isDataDiscoverySessionIDValid = await _logiAPIUserSessionManagement.IsValidSessionAsync(sessionId);
+            }
             var errorAccountCreationMessage = LogiConstants.EXPECTED_ACCOUNT_CREATION_ERROR;
             var errorTokenMessage = LogiConstants.EXPECTED_TOKEN_ERROR;
-            var sessionId = await AccountSession(account);
-            if (!sessionId.IsSuccess)
-                return GetError(errorAccountCreationMessage, new List<string>() { errorAccountCreationMessage });
-            var dataDiscoveryToken = await _sessionService.GetDataDiscoveryToken(sessionId.Result);
-            if (!dataDiscoveryToken.IsSuccess)
-                return GetError(errorTokenMessage, new List<string>() { errorTokenMessage });
-            return dataDiscoveryToken;
+            if (string.IsNullOrWhiteSpace(sessionId) || !isDataDiscoverySessionIDValid.Result)
+            {
+                var session = await AccountSession(account);
+                if (!session.IsSuccess)
+                    return GetError<IDictionary<string, string>>(log, new List<string>() { errorAccountCreationMessage });
+                sessionAndSessionToken.Add(LogiConstants.DATADISCOVERYSESSIONID, session.Result);
+                sessionId = session.Result;
+
+                // update the token expiration to 1 day 
+                var tokenLifetime = new TimeSpan(1, 0, 0, 0);
+                var sessionTokenOption = new LogiSessionTokenOptionsDto() { SessionId = sessionId, TokenLifetime = tokenLifetime };
+
+                var dataDiscoveryToken = await _sessionService.GetDataDiscoveryToken(session.Result);
+                if (!dataDiscoveryToken.IsSuccess)
+                    return GetError<IDictionary<string, string>>(log, new List<string>() { errorTokenMessage });
+                sessionAndSessionToken.Add(LogiConstants.DATADISCOVERYSESSIONTOKEN, dataDiscoveryToken.Result);
+                result.Result = sessionAndSessionToken;
+                result.IsSuccess = true;
+
+            }
+            return result;
         }
 
         /// <summary>

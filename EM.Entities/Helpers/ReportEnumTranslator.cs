@@ -1,12 +1,12 @@
 ﻿using System;
 using EM.BusinessLogic.Reports.Enums;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Helpers
 {
     public class ReportEnumTranslator
     {
-        [Transaction]
+        [Trace]
         public ReportSource TranslateReportSource(int code)
         {
             if (code == 0) return ReportSource.Other;
@@ -16,7 +16,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a ReportSource enum");
         }
 
-        [Transaction]
+        [Trace]
         public ReportSource TranslateReportSource(string code)
         {
             if (code == "Other") return ReportSource.Other;
@@ -26,7 +26,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a ReportSource enum");
         }
 
-        [Transaction]
+        [Trace]
         public int TranslateReportSource(ReportSource code)
         {
             if (code == ReportSource.Other) return 0;
@@ -36,7 +36,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
-        [Transaction]
+        [Trace]
         public FilterType TranslateFilterType(string code)
         {
             if (code.ToUpper().Trim() == "TEXTBOXFILTER") return FilterType.Text;

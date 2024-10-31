@@ -3,7 +3,7 @@ using EM.BusinessLogic.Integrations.Enums;
 using EM.BusinessLogic.Integrations.Validation;
 using EM.BusinessLogic.Interfaces;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Integrations
 {
@@ -20,7 +20,7 @@ namespace EM.BusinessLogic.Integrations
         public string Message { get; set; }
         public int ErrorCount { get; set; }
 
-        [Transaction]
+        [Trace]
         public ValidationResult Validate()
         {
             var validator = new IssuerIntegrationTransferStatusValidator();

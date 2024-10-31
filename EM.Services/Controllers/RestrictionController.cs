@@ -5,7 +5,7 @@ using System.Web.Http.Description;
 using System.Web.Http;
 using System.Net;
 using System.Threading.Tasks;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.FieldLevelRestriction;
@@ -19,6 +19,10 @@ using NHibernate.Criterion;
 using EM.BusinessLogic.Services;
 using EM.BusinessLogic.FieldLevelRestriction.Validation;
 using FluentValidation;
+using System.Reflection;
+using NHibernate.Util;
+using System.Linq;
+using EM.DTO;
 
 namespace EM.Services.Controllers
 {
@@ -47,12 +51,18 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("Users")]
         [ResponseType(typeof(List<UserRestrictionResponseDTO>))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> GetUsers()
         {
             var users = await _restrictionService.GetUserRestrictionsAsync(SessionVars.CompanyID);
-            var response = Mapper.Map<IList<UserRestrictionsToGet>, IList<UserRestrictionResponseDTO>>(users);
-            return Request.CreateResponseMessage(response);
+            var responses = Mapper.Map<IList<UserRestrictionsToGet>, IList<UserRestrictionResponseDTO>>(users) as List<UserRestrictionResponseDTO>;
+
+
+            //MaskingHelper helper = new MaskingHelper();
+            //helper.Mask<IList<UserRestrictionResponseDTO>>(responses);
+
+            var v = Request.CreateResponseMessage(responses);
+            return v;
         }
 
         /// <summary>
@@ -64,7 +74,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> Save(UserRestrictionRequestDTO userRestrictionRequestDTO)
         {
             ISaveResult result;

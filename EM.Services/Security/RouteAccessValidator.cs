@@ -2,7 +2,7 @@
 using System.Net.Http;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Security
 {
@@ -32,7 +32,7 @@ namespace EM.Services.Security
         /// <param name="skipReadOnlyCheck">Skip security level check for these methods</param>
         /// <param name="securityLevel">will allow to override the security settings for any given route.</param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public bool CanAccessURL(int roleId, HttpRequestMessage request, bool skipReadOnlyCheck = false, int securityLevel = 2)
         {
             var incomingRoute = request.RequestUri.GetAPIPath(true);

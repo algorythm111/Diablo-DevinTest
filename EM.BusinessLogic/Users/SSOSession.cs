@@ -20,7 +20,7 @@ using EM.BusinessLogic.Users.Enums;
 using EM.BusinessLogic.Users.Validation;
 using EM.Utilities.Extensions;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Users
 {
@@ -73,7 +73,7 @@ namespace EM.BusinessLogic.Users
             _schemaPropertiesRepository = schemaPropertiesRepository;
         }
 
-        [Transaction]
+        [Trace]
         public SSOSignInResult SAMLSignIn(XmlElement samlResponseXml, string ipAddress, int ssoLogId = -1)
         {
             // deserialize xml to a response object
@@ -497,7 +497,7 @@ namespace EM.BusinessLogic.Users
             return loginResult;
         }
 
-        [Transaction]
+        [Trace]
         public SSOSignInResult StockCrossSignIn(string hashedQueryString, string ipAddress)
         {
             if (string.IsNullOrEmpty(hashedQueryString)) return SSOSignInResult.NO_DATA;
@@ -667,14 +667,14 @@ namespace EM.BusinessLogic.Users
             return SSOSignInResult.SUCCESS;
         }
 
-        [Transaction]
+        [Trace]
         public ValidationResult Validate()
         {
             var validator = new SSOSessionValidator();
             return validator.Validate(this);
         }
 
-        [Transaction]
+        [Trace]
         public void SetSessionIdentifier(int ssoLogId, int messageCount)
         {
             _ssoLogId = ssoLogId;

@@ -30,18 +30,6 @@
           "configureSink": [
             {
               "Args": {
-                "licenseKey": "[[NEWRELIC_APIKEY]]",
-                "restrictedToMinimumLevel": "[[NEWRELIC_LOGLEVEL]]"
-              }
-            }
-          ]
-        }
-      },
-      {
-        "Args": {
-          "configureSink": [
-            {
-              "Args": {
                 "indexFormat": "<<ElasticsearchIndexFormat>>[[LOG_INDEX_SUFFIX]]"
               }
             }
@@ -55,6 +43,18 @@
               "Args": {
                 "connectionString": "[[APPINSIGHTS_CONNECTIONSTRING]]",
                 "restrictedToMinimumLevel": "[[APPINSIGHTS_LOGLEVEL]]"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "Args": {
+          "configureSink": [
+            {
+              "Args": {
+                "apiKey": "[[DATADOG_APIKEY]]",
+                "restrictedToMinimumLevel": "[[DATADOG_LOGLEVEL]]"
               }
             }
           ]

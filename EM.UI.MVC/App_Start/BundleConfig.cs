@@ -1,4 +1,4 @@
-﻿using NewRelic.Api.Agent;
+﻿using Datadog.Trace.Annotations;
 using Serilog;
 using System.Web.Optimization;
 
@@ -8,7 +8,7 @@ namespace EM.UI.MVC
     {
         private static readonly ILogger Log = Serilog.Log.Logger.ForContext<BundleConfig>();
 
-        [Transaction]
+        [Trace]
         public static void RegisterBundles(BundleCollection bundles, string companyName)
         {
             Log.Information("Registering bundles for {CompanyName} brand...", companyName);
@@ -35,9 +35,8 @@ namespace EM.UI.MVC
                  "~/Scripts/jquery.validate*")
             );
 
-            bundles.Add(new ScriptBundle("~/bundles/angular")
+            bundles.Add(new Bundle("~/bundles/angular")
                 .Include("~/Content/node_modules/jquery/dist/jquery.js")
-                .Include("~/Scripts/jquery-csp-fix.js")
                 .Include("~/Content/node_modules/angular/angular.js")
             );
 
@@ -57,7 +56,6 @@ namespace EM.UI.MVC
                 .Include("~/Content/node_modules/angular-aria/angular-aria.js")    
                 .Include("~/Content/node_modules/ui-grid-draggable-rows/js/draggable-rows.js")      
                 .Include("~/Content/node_modules/angular-auto-validate/dist/jcs-auto-validate.js")
-                .Include("~/Content/node_modules/angular-local-storage/dist/angular-local-storage.js")
                 .Include("~/Content/node_modules/angular-ui-sortable/src/sortable.js")
                 .Include("~/Content/node_modules/angular-confirm/angular-confirm.js")
                 .Include("~/Content/node_modules/angular-material/angular-material.js")
@@ -70,7 +68,7 @@ namespace EM.UI.MVC
                 .Include(
                     /* ui-grid - Loose modules by feature */
                     "~/Content/node_modules/angular-ui-grid/ui-grid.cellnav.js",
-                    "~/Scripts/Angular/modules/uicomponents/ui-grid-customizations/ui-grid.core.custom.js",
+                    "~/Content/node_modules/angular-ui-grid/ui-grid.core.js",
                     "~/Content/node_modules/angular-ui-grid/ui-grid.edit.js",
                     "~/Content/node_modules/angular-ui-grid/ui-grid.expandable.js",
                     "~/Content/node_modules/angular-ui-grid/ui-grid.exporter.js",
@@ -98,7 +96,6 @@ namespace EM.UI.MVC
                 .Include("~/Content/node_modules/checklist-model/checklist-model.js")
                 .Include("~/Content/node_modules/d3-mitch-tree/dist/js/d3-mitch-tree.js")
                 .Include("~/Content/node_modules/bluebird/js/browser/bluebird.js")
-                .Include("~/Content/node_modules/xlsx/xlsx.js")
             );
 
             // Phone validation lib is big! Keeping it in its own bundle and render on the required pages only.
@@ -106,6 +103,11 @@ namespace EM.UI.MVC
                 .Include("~/Content/node_modules/jquery-migrate/dist/jquery-migrate.js")
                 .Include("~/Content/node_modules/intl-tel-input/lib/libphonenumber/build/utils.js")
                 .Include("~/Content/node_modules/intl-tel-input/build/js/intlTelInput.js")
+            );
+
+            // xlsx lib is big! Keeping it in its own bundle and render on the required pages only.
+            bundles.Add(new Bundle("~/bundles/xlsx")
+                .Include("~/Content/node_modules/@e965/xlsx/dist/xlsx.full.min.js")
             );
 
              bundles.Add(new ScriptBundle("~/bundles/appCommon")
@@ -127,7 +129,6 @@ namespace EM.UI.MVC
                 .Include("~/Scripts/Angular/modules/tour/tour.module.js")
                 .IncludeDirectory("~/Scripts/Angular/modules/tour", "*.js")
                 .Include("~/Scripts/Angular/modules/uicomponents/uic.module.js")
-                .Include("~/Scripts/Angular/modules/uicomponents/ui-grid-customizations/ui-grid.exporter.custom.js")
                 .IncludeDirectory("~/Scripts/Angular/modules/uicomponents", "*.js")
                 .IncludeDirectory("~/Scripts/Angular/modules/uicomponents/formatted-numbers", "*.js")
                 .IncludeDirectory("~/Scripts/Angular/modules/multiselect", "*.js")

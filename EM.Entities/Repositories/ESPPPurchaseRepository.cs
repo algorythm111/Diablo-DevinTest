@@ -7,7 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Repositories
 {
@@ -17,7 +17,7 @@ namespace EM.Entities.Repositories
 
         public ESPPPurchaseRepository(IOracleContext databaseContext) : base(databaseContext) { }
 
-        [Transaction]
+        [Trace]
         public List<ESPPPurchaseShallow> GetESPPPurchases(int companyId, int equityHolderId)
         {
             var begin = DateTime.Now;

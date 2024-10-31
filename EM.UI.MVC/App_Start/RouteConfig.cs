@@ -1,4 +1,4 @@
-﻿using NewRelic.Api.Agent;
+﻿using Datadog.Trace.Annotations;
 using System.Web.Mvc;
 using System.Web.Routing;
 
@@ -6,7 +6,7 @@ namespace EM.UI.MVC
 {
     public class RouteConfig
     {
-        [Transaction]
+        [Trace]
         public static void RegisterRoutes(RouteCollection routes)
         {
             routes.IgnoreRoute("{resource}.axd/{*pathInfo}");

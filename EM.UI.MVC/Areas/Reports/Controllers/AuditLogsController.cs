@@ -1,4 +1,4 @@
-﻿using NewRelic.Api.Agent;
+﻿using Datadog.Trace.Annotations;
 using System.Web.Mvc;
 
 namespace EM.UI.MVC.Areas.Reports.Controllers
@@ -8,7 +8,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
     public class AuditLogsController : Controller
     {
         [Route("Index")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult Index()
         {
             return View();

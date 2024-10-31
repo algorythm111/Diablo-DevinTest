@@ -778,7 +778,7 @@
                     var doc = w.document;
                     var initScript = w.document.createElement("script");
                     initScript.setAttribute("type", "text/javascript");
-                    if (window.CSP_NONCE) initScript.setAttribute("nonce", window.CSP_NONCE);
+                    if (w.CSP_NONCE) initScript.setAttribute("nonce", w.CSP_NONCE);
                     initScript.text = scriptText;
                     // It keeps checking if doc state is ready and then appendChild. 
                     // Sometimes doc.body is null for some reason, so using timeInterval to solve the problem for now.
@@ -796,7 +796,7 @@
                     var doc = w.document;
                     var initScript = w.document.createElement("script");
                     initScript.setAttribute("type", "text/javascript");
-                    if (window.CSP_NONCE) initScript.setAttribute("nonce", window.CSP_NONCE);
+                    if (w.CSP_NONCE) initScript.setAttribute("nonce", w.CSP_NONCE);
                     initScript.text = scriptText;
                     doc.body.appendChild(initScript);
                 };
@@ -1039,8 +1039,8 @@
             return getLogiDataDiscoveryTokenPromise;
         };
 
-        me.getLogiReportCatSubCat = function () {
-            const getLogiReportCatSubCatPromise = me.gateway.getLogiReportCatSubCat();
+        me.getLogiReportCatSubCat = function (categoryId: number) {
+            const getLogiReportCatSubCatPromise = me.gateway.getLogiReportCatSubCat(categoryId);
             getLogiReportCatSubCatPromise.then(function (response) {
                 //console.log(response);
             });
@@ -1069,6 +1069,13 @@
             createOrUpdateLogiReportPromise.then(function (response) {
             });
             return createOrUpdateLogiReportPromise;
+        }; 
+
+        me.updateCustomReportCatSubcat = function (logiReport: LogiReport) {
+            const updateCustomReportCatSubcatPromise = me.gateway.updateCustomReportCatSubcat(logiReport);
+            updateCustomReportCatSubcatPromise.then(function (response) {
+            });
+            return updateCustomReportCatSubcatPromise;
         };
 
         me.deleteLogiReport = function (logiReportId) {

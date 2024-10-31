@@ -1,14 +1,14 @@
 ﻿using Microsoft.AspNet.Identity;
 using Microsoft.Owin;
 using Microsoft.Owin.Security.Cookies;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Owin;
 
 namespace EM.UI.MVC
 {
     public partial class Startup
     {
-        [Transaction]
+        [Trace]
         public void ConfigureAuth(IAppBuilder app)
         {
             // this handles our login redirects for us, even though we are using a custom cookie system

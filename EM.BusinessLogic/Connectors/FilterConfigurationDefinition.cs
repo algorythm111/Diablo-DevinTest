@@ -5,7 +5,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using FluentValidation.Results;
 using System.Collections.Generic;
 using Newtonsoft.Json;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Connectors
 {
@@ -47,7 +47,7 @@ namespace EM.BusinessLogic.Connectors
         [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
         public FilterConfigurationDefinition DefaultConfiguration { get; set; }
 
-        [Transaction]
+        [Trace]
         public ISaveResult Save(int companyId, int userId, ConnectorCompanyProfile connector, IConnectorRepository repo, FilterConfigurationDefinition filterConfigurations)
         {
             var validationResult = Validate();
@@ -59,7 +59,7 @@ namespace EM.BusinessLogic.Connectors
             return errFac.GetErrorResult(validationResult);
         }
 
-        [Transaction]
+        [Trace]
         public ValidationResult Validate()
         {
             var validator = new FilterConfigurationValidator();

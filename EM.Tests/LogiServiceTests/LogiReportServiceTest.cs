@@ -23,6 +23,9 @@ namespace EM.Tests.LogiServiceTests
         private readonly ILogiFileService _logiFileService;
         private readonly LogiReportService _logiReportService;
         private const int USER_ID = 1;
+        private const string SESSIONID = "dsafg";
+        private const int COMPANYID = 151300;
+        private const int ROLEID = 22;
 
         public LogiReportServiceTest()
         {
@@ -135,6 +138,25 @@ namespace EM.Tests.LogiServiceTests
             ILogiGroupRepository logiGroupRepository, ILogiProjectService logiProjectService, ILogiFileService logiFileService)
         {
             return new LogiReportService(reportService, reportRepository, logiGroupRepository, logiProjectService, logiFileService);
+        }
+
+        /// <summary>
+        /// Test Data for LogiProjectDataDto
+        /// </summary>
+        /// <returns></returns>
+        private LogiProjectDTO GetLogiProjectDto()
+        {
+            return new LogiProjectDTO(Guid.Empty);
+        }
+
+        [Fact]
+        public async Task GetAllReportsFromManagedDashboard_Success()
+        {
+            // Arrange
+            var result = await _logiReportService.GetAllReportsFromManagedDashboard(GetLogiProjectDto(), SESSIONID, USER_ID, COMPANYID, ROLEID);
+
+            // Assert
+            Assert.False(result.IsSuccess);
         }
     }
 }

@@ -159,9 +159,9 @@
             return getLogiDataDiscoveryToken.set().$promise;
         };
 
-        me.getLogiReportCatSubCat = function () {
-            const getLogiReportCatSubCatResource = gatewaySvc.createResource(logiReportApiUrl + "/logiReportCategoySubCategory");
-            return getLogiReportCatSubCatResource.query().$promise;
+        me.getLogiReportCatSubCat = function (categoryId: number) {
+            const getLogiReportCatSubCatResource = gatewaySvc.createResourceWithParams(logiReportApiUrl + "/logiReportCategoySubCategory/:categoryId", { categoryId: categoryId }); 
+            return getLogiReportCatSubCatResource.set().$promise;
         };
 
         me.getAllReportsFromManaged = function () {
@@ -177,6 +177,16 @@
         me.deleteLogiReport = function (reportId) {
             const deleteLogiReportResource = gatewaySvc.createResourceWithParams(logiReportApiUrl + "/deleteCustomReport/:logiReportId", { logiReportId: reportId });
             return deleteLogiReportResource.delete().$promise;
+        };
+
+        me.updateCustomReportCatSubcat = function (logiReport: LogiReport): ng.IPromise<util.interfaces.ISaveResult> {
+            const createOrUpdateLogiReportResource = gatewaySvc.createResource(logiReportApiUrl + "/updateCustomReportCatSubcat");
+            return createOrUpdateLogiReportResource.set(logiReport).$promise;
+        };
+
+        me.keepAliveLogiSession = function () {
+            var getRecentReportsResource = gatewaySvc.createResource(logiAccountApiUrl + "/KeepAliveLogiSession");
+            return getRecentReportsResource.set().$promise;
         };
     }
 })();

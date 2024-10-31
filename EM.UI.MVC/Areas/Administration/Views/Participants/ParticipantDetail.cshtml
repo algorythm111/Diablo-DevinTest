@@ -38,38 +38,38 @@
                 <div class="col-sm-12">
 
                     <ul class="nav nav-tabs nav-tabs-title" role="tablist">
-                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.PARTICIPANTS.PARTICIPANTDETAIL.PROFILE') > -1"
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.PARTICIPANTS.PARTICIPANTDETAIL.PROFILE') > -1 && !headerCtrl.participantService.isComponentMasked('g_Profile')"
                             ng-class="headerCtrl.participantService.validationContext.profileForm || !headerCtrl.participantService.validationContext.persistTabErrors ? '' : 'tab-title-error'">
                             <a href="" role="tab" ui-sref="Profile" ui-sref-active="tab-title-active" data-target="#/Profile">Profile</a>
                         </li>
-                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.PARTICIPANTS.PARTICIPANTDETAIL.EMPLOYMENT') > -1"
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.PARTICIPANTS.PARTICIPANTDETAIL.EMPLOYMENT') > -1 && !headerCtrl.participantService.isComponentMasked('g_Employment')"
                             ng-class="headerCtrl.participantService.validationContext.employmentForm || !headerCtrl.participantService.validationContext.persistTabErrors ? '' : 'tab-title-error'">
                             <a href="" role="tab" ui-sref="Employment" ui-sref-active="tab-title-active" data-target="#/Employment">Employment</a>
                         </li>
-                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.PARTICIPANTS.PARTICIPANTDETAIL.CONTACT') > -1"
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.PARTICIPANTS.PARTICIPANTDETAIL.CONTACT') > -1 && !headerCtrl.participantService.isComponentMasked('g_Contact')"
                             ng-class="headerCtrl.participantService.validationContext.contactForm || !headerCtrl.participantService.validationContext.persistTabErrors ? '' : 'tab-title-error'">
                             <a href="" role="tab" ui-sref="Contact" ui-sref-active="tab-title-active" data-target="#/Contact">Contact</a>
                         </li>
-                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.DOCUMENTMANAGEMENT') > -1"
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.DOCUMENTMANAGEMENT') > -1 && !headerCtrl.participantService.isComponentMasked('g_Beneficiaries')"
                             ng-class="headerCtrl.participantService.validationContext.beneficiariesForm || !headerCtrl.participantService.validationContext.persistTabErrors ? '' : 'tab-title-error'">
                             <a href="" role="tab" ui-sref="Beneficiaries" ui-sref-active="tab-title-active" data-target="#/Beneficiaries">Beneficiaries</a>
                         </li>
-                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.PARTICIPANTS.PARTICIPANTDETAIL.TAXWITHHOLDING') > -1"
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.PARTICIPANTS.PARTICIPANTDETAIL.TAXWITHHOLDING') > -1 && !headerCtrl.participantService.isComponentMasked('g_Tax Withholding')"
                             ng-class="headerCtrl.participantService.validationContext.taxForm || !headerCtrl.participantService.validationContext.persistTabErrors ? '' : 'tab-title-error'"
                             ng-hide="headerCtrl.isNewParticipant">
                             <a href="" role="tab" ui-sref="Tax" ui-sref-active="tab-title-active" data-target="#/Tax">Tax Withholding</a>
                         </li>
-                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.PARTICIPANTS.PARTICIPANTDETAIL.COMPENSATION') > -1"
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.PARTICIPANTS.PARTICIPANTDETAIL.COMPENSATION') > -1 && !headerCtrl.participantService.isComponentMasked('g_Compensation')"
                             ng-class="headerCtrl.participantService.validationContext.compensationForm || !headerCtrl.participantService.validationContext.persistTabErrors ? '' : 'tab-title-error'"
                             ng-hide="headerCtrl.isNewParticipant">
                             <a href="" role="tab" ui-sref="Compensation" ui-sref-active="tab-title-active" data-target="#/Compensation">Compensation</a>
                         </li>
-                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.PARTICIPANTS.PARTICIPANTDETAIL.PIUTAXDISTRIBUTION') > -1"
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.PARTICIPANTS.PARTICIPANTDETAIL.PIUTAXDISTRIBUTION') > -1 && !headerCtrl.participantService.isComponentMasked('g_PIU Tax Distributions')"
                             ng-class="headerCtrl.participantService.validationContext.piuTaxDistributionsForm|| !headerCtrl.participantService.validationContext.persistTabErrors ? '' : 'tab-title-error'"
                             ng-hide="headerCtrl.isNewParticipant">
                             <a href="" role="tab" ui-sref="PiuTaxDistribution" ui-sref-active="tab-title-active" data-target="#/PiuTaxDistribution">PIU Tax Distribution</a>
                         </li>
-                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.DOCUMENTMANAGEMENT') > -1"
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.DOCUMENTMANAGEMENT') > -1 && !headerCtrl.participantService.isComponentMasked('g_Documents')"
                             ng-hide="headerCtrl.isNewParticipant">
                             <a href="" role="tab" ui-sref="Documents" ui-sref-active="tab-title-active" data-target="#/Documents">Documents</a>
                         </li>

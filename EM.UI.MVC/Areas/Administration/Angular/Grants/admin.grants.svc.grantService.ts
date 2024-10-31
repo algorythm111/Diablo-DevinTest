@@ -56,7 +56,7 @@
         performanceTreatmentTypes: ["Market", "Performance"],
         cancellationReasons: ["Termination", "Performance", "Expiration", "Modification"],
         terminationActions: ["Forfeit", "Accelerate", "Continue Vest"],
-        performanceAwardTypes: ["Multiplier", "Banking"],
+        performanceAwardTypes: ["Multiplier", "Banking", "Hybrid"],
         isoddSources: ["At Exercise (SDS)", "At Exercise (WHTC)", "At Exercise (SDS/WHTC)", "Sale", "Gift", "Other"],
         piuVestingTypes: ["Time Based", "Performance Based"],
         piuDistributionMethods: ["Cash", "Stock"],
@@ -115,6 +115,8 @@
 
     public enableRetirementEligibilityRule = this.$localStorage.userProfileLocal.enableRetirementEligibilityRule;
 
+    public maskingRestrictions = this.$localStorage.userProfileLocal.maskingRestrictions;
+
     static readonly $inject = [
         "grantGateway",
         "gatewaySvc",
@@ -130,6 +132,10 @@
     ) {
         if (this.showPIU) {
             this.awardOptions.grantTypes.push("PIU");
+        }
+
+        if (!$localStorage.userProfileLocal.enabledHybridModel) {
+            this.awardOptions.performanceAwardTypes = ["Multiplier", "Banking"];
         }
 
         // entry point init
@@ -148,6 +154,10 @@
         return this.$localStorage.userProfileLocal.foreignExchangeRateEnabled
             && this.$localStorage.userProfileLocal.companyCurrencySettings?.allowMultiCurrency
             && this.$localStorage.userProfileLocal.companyCurrencySettings.currencies?.length > 0;
+    }
+
+    public isComponentMasked(componentName) {
+        return this.maskingRestrictions.includes(componentName);
     }
 
     public initOptionsFn(isNew) {
@@ -566,7 +576,7 @@
             // set up data for vesting templates 
             if (this.grant.performanceAwardType) {
 
-                if (this.grant.performanceAwardType === 'Banking' || this.grant.awardType === 'PNQ') {
+                if (this.grant.performanceAwardType === 'Banking' && !this.grant.isHybridModel || this.grant.awardType === 'PNQ') {
                     this.awardOptions.vestingTemplates =
                         angular.copy(this.awardOptions.singleSegmentVestingTemplates);
                 } else if (this.grant.performanceAwardType === 'Multiplier') {
@@ -909,6 +919,7 @@
         this.grant.piuVestingType = "";
         this.grant.piuReq100PctVesting = false;
         this.grant.piuDistributionMethod = "";
+        this.grant.isHybridModel = false;
         this.grant.taxationRetirementEligible = false;
         this.grant.ruleUid = null;
         this.grant.taxationRuleUid = null;

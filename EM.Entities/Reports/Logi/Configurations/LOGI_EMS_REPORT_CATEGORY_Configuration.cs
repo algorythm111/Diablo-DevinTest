@@ -6,6 +6,9 @@ namespace EM.Entities.Reports.Logi.Configurations
     {
         public LOGI_EMS_REPORT_CATEGORY_Configuration()
         {
+            ToTable(nameof(LOGI_EMS_REPORT_CATEGORY))
+                .HasKey(e => e.CATEGORYID);
+
             Property(e => e.CATEGORYID)
             .HasPrecision(38, 0);
 
@@ -17,6 +20,9 @@ namespace EM.Entities.Reports.Logi.Configurations
             Property(e => e.LASTMODUSERID)
             .HasPrecision(38, 0);
 
+            HasMany(e => e.EMS_REPORT_RESTRICTION_CATEGORY_VALUE)
+                .WithRequired()
+                .HasForeignKey(e => e.CATEGORYID);
         }
     }
 }

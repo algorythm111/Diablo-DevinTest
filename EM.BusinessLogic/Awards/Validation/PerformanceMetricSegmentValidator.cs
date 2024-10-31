@@ -14,6 +14,7 @@ namespace EM.BusinessLogic.Awards.Validation
             RuleFor(x => x.MetricName).NotEmpty().Unless(x => x.PercentOfCycleSegmentShares == 0).WithMessage("A Metric Name is required when percent of cycle segment shares is greater than 0.");
             RuleFor(x => x.PercentOfCycleSegmentShares).GreaterThanOrEqualTo(0);
             RuleFor(x => x.PercentOfCycleSegmentShares).LessThanOrEqualTo(100);
+            RuleFor(x => x.PerformanceTreatmentType).IsInEnum();
         }
     }
 }

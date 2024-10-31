@@ -39,6 +39,9 @@
     <Reference Include="Certent.EM.Logging.Abstractions, Version=24.4.0.5, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\Certent.EM.Logging.Abstractions.24.4.0.5\lib\net471\Certent.EM.Logging.Abstractions.dll</HintPath>
     </Reference>
+    <Reference Include="Datadog.Trace.Annotations, Version=1.0.0.0, Culture=neutral, PublicKeyToken=def86d061d0d2eeb, processorArchitecture=MSIL">
+      <HintPath>..\packages\Datadog.Trace.Annotations.1.0.0\lib\net461\Datadog.Trace.Annotations.dll</HintPath>
+    </Reference>
     <Reference Include="DistributedLock.Core, Version=1.0.0.0, Culture=neutral, PublicKeyToken=12bc08512096ade0, processorArchitecture=MSIL">
       <HintPath>..\packages\DistributedLock.Core.1.0.7\lib\net462\DistributedLock.Core.dll</HintPath>
     </Reference>
@@ -99,8 +102,8 @@
     <Reference Include="Microsoft.Extensions.DependencyInjection, Version=7.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.Extensions.DependencyInjection.7.0.0\lib\net462\Microsoft.Extensions.DependencyInjection.dll</HintPath>
     </Reference>
-    <Reference Include="Microsoft.Extensions.DependencyInjection.Abstractions, Version=7.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
-      <HintPath>..\packages\Microsoft.Extensions.DependencyInjection.Abstractions.7.0.0\lib\net462\Microsoft.Extensions.DependencyInjection.Abstractions.dll</HintPath>
+    <Reference Include="Microsoft.Extensions.DependencyInjection.Abstractions, Version=8.0.0.2, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.DependencyInjection.Abstractions.8.0.2\lib\net462\Microsoft.Extensions.DependencyInjection.Abstractions.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.Extensions.DependencyModel, Version=3.1.6.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.Extensions.DependencyModel.3.1.6\lib\net451\Microsoft.Extensions.DependencyModel.dll</HintPath>
@@ -108,8 +111,8 @@
     <Reference Include="Microsoft.Extensions.Logging, Version=7.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.Extensions.Logging.7.0.0\lib\net462\Microsoft.Extensions.Logging.dll</HintPath>
     </Reference>
-    <Reference Include="Microsoft.Extensions.Logging.Abstractions, Version=7.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
-      <HintPath>..\packages\Microsoft.Extensions.Logging.Abstractions.7.0.0\lib\net462\Microsoft.Extensions.Logging.Abstractions.dll</HintPath>
+    <Reference Include="Microsoft.Extensions.Logging.Abstractions, Version=8.0.0.2, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.Logging.Abstractions.8.0.2\lib\net462\Microsoft.Extensions.Logging.Abstractions.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.Extensions.Options, Version=7.0.0.1, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.Extensions.Options.7.0.1\lib\net462\Microsoft.Extensions.Options.dll</HintPath>
@@ -139,8 +142,8 @@
     <Reference Include="Owin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=f0ebd12fd5e55cc5, processorArchitecture=MSIL">
       <HintPath>..\packages\Owin.1.0\lib\net40\Owin.dll</HintPath>
     </Reference>
-    <Reference Include="Serilog, Version=2.0.0.0, Culture=neutral, PublicKeyToken=24c2f752a8e58a10, processorArchitecture=MSIL">
-      <HintPath>..\packages\Serilog.2.12.0\lib\net47\Serilog.dll</HintPath>
+    <Reference Include="Serilog, Version=4.0.0.0, Culture=neutral, PublicKeyToken=24c2f752a8e58a10, processorArchitecture=MSIL">
+      <HintPath>..\packages\Serilog.4.0.2\lib\net471\Serilog.dll</HintPath>
     </Reference>
     <Reference Include="Serilog.Enrichers.Environment, Version=2.0.0.0, Culture=neutral, PublicKeyToken=24c2f752a8e58a10, processorArchitecture=MSIL">
       <HintPath>..\packages\Serilog.Enrichers.Environment.2.2.0\lib\net45\Serilog.Enrichers.Environment.dll</HintPath>
@@ -160,8 +163,8 @@
     <Reference Include="Serilog.Sinks.File, Version=5.0.0.0, Culture=neutral, PublicKeyToken=24c2f752a8e58a10, processorArchitecture=MSIL">
       <HintPath>..\packages\Serilog.Sinks.File.5.0.0\lib\net45\Serilog.Sinks.File.dll</HintPath>
     </Reference>
-    <Reference Include="Serilog.Sinks.PeriodicBatching, Version=3.0.0.0, Culture=neutral, PublicKeyToken=24c2f752a8e58a10, processorArchitecture=MSIL">
-      <HintPath>..\packages\Serilog.Sinks.PeriodicBatching.3.1.0\lib\net45\Serilog.Sinks.PeriodicBatching.dll</HintPath>
+    <Reference Include="Serilog.Sinks.PeriodicBatching, Version=5.0.0.0, Culture=neutral, PublicKeyToken=24c2f752a8e58a10, processorArchitecture=MSIL">
+      <HintPath>..\packages\Serilog.Sinks.PeriodicBatching.5.0.0\lib\net471\Serilog.Sinks.PeriodicBatching.dll</HintPath>
     </Reference>
     <Reference Include="Superpower, Version=1.0.0.0, Culture=neutral, PublicKeyToken=aec39280ded1b3a7, processorArchitecture=MSIL">
       <HintPath>..\packages\Superpower.2.3.0\lib\net45\Superpower.dll</HintPath>
@@ -199,8 +202,8 @@
     <Reference Include="System.Configuration" />
     <Reference Include="System.Core" />
     <Reference Include="System.Data.Linq" />
-    <Reference Include="System.Diagnostics.DiagnosticSource, Version=7.0.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <HintPath>..\packages\System.Diagnostics.DiagnosticSource.7.0.1\lib\net462\System.Diagnostics.DiagnosticSource.dll</HintPath>
+    <Reference Include="System.Diagnostics.DiagnosticSource, Version=8.0.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Diagnostics.DiagnosticSource.8.0.1\lib\net462\System.Diagnostics.DiagnosticSource.dll</HintPath>
     </Reference>
     <Reference Include="System.Drawing" />
     <Reference Include="System.Formats.Asn1, Version=8.0.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
@@ -263,6 +266,9 @@
       <HintPath>..\packages\System.Text.RegularExpressions.4.3.1\lib\net463\System.Text.RegularExpressions.dll</HintPath>
       <Private>False</Private>
     </Reference>
+    <Reference Include="System.Threading.Channels, Version=8.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Threading.Channels.8.0.0\lib\net462\System.Threading.Channels.dll</HintPath>
+    </Reference>
     <Reference Include="System.Threading.Tasks.Extensions, Version=4.2.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Threading.Tasks.Extensions.4.5.4\lib\net461\System.Threading.Tasks.Extensions.dll</HintPath>
     </Reference>
@@ -297,6 +303,7 @@
     <Compile Include="Accounting\Configurations\BS__EMS_VESTING_TEMPLATE_Configurations.cs" />
     <Compile Include="Accounting\Configurations\BS__EMS_VESTING_TMPLT_SEGMENT_Configurations.cs" />
     <Compile Include="Accounting\Configurations\BS__EMS_VOLATILITY_Configuration.cs" />
+    <Compile Include="Accounting\Configurations\PEC_MASTER_Configuration.cs" />
     <Compile Include="Accounting\Configurations\LOCKDOWN_MASTER_Configuration.cs" />
     <Compile Include="Accounting\Configurations\EMS_CE_PERFORMANCE_configuration.cs" />
     <Compile Include="Accounting\Configurations\EMS_FISCAL_PERIOD_Configuration.cs" />
@@ -311,6 +318,7 @@
     <Compile Include="Accounting\Configurations\EMS_PERF_SEGMENT_METRIC_Configuration.cs" />
     <Compile Include="Accounting\Configurations\EMS_RECHARGE_COUNTRY_RULE_Configuration.cs" />
     <Compile Include="Accounting\Configurations\EMS_RECHARGE_ALLOC_RULE_Configuration.cs" />
+    <Compile Include="Accounting\Configurations\EMS_RS_PERFHYBRID_SCHEDULE_Configuration.cs" />
     <Compile Include="Accounting\Configurations\EMS_TAXABLE_GAIN_RULE_Configuration.cs" />
     <Compile Include="Accounting\Configurations\EMS_RECHARGE_EXER_MARKET_VAL_Configuration.cs" />
     <Compile Include="Accounting\Configurations\EMS_RECHARGE_ENTITY_Configuration.cs" />
@@ -326,12 +334,14 @@
     <Compile Include="Accounting\EMS_PERFORMANCE_FLAG.cs" />
     <Compile Include="Accounting\EMS_PERF_SCHEDULE.cs" />
     <Compile Include="Accounting\EMS_PERF_SEGMENT_METRIC.cs" />
+    <Compile Include="Accounting\EMS_RS_PERFHYBRID_SCHEDULE.cs" />
     <Compile Include="Accounting\EMS_TAXABLE_GAIN_RULE.cs" />
     <Compile Include="Accounting\EMS_RECHARGE_COUNTRY_RULE.cs" />
     <Compile Include="Accounting\EMS_RECHARGE_ALLOC_RULE.cs" />
     <Compile Include="Accounting\EMS_RECHARGE_EXER_MARKET_VAL.cs" />
     <Compile Include="Accounting\EMS_RECHARGE_ENTITY.cs" />
     <Compile Include="Accounting\EMS_VOLATILITY_RATE.cs" />
+    <Compile Include="Accounting\PEC_MASTER.cs" />
     <Compile Include="Accounting\LOCKDOWN_MASTER.cs" />
     <Compile Include="Analytics\Configurations\EMS_CARVE_OUT_ALLOCATION_Configuration.cs" />
     <Compile Include="Analytics\Configurations\EMS_CARVE_OUT_Configuration.cs" />
@@ -554,6 +564,14 @@
     <Compile Include="DataAccess\GrantDal.cs" />
     <Compile Include="DataAccess\TransactionDal.cs" />
     <Compile Include="DataAccess\UserDal.cs" />
+    <Compile Include="Datacube\Configuration\LOGI_EMS_DATACUBE_Configuration.cs" />
+    <Compile Include="Datacube\Configuration\LOGI_EMS_DATACUBE_MAPPING_Configuration.cs" />
+    <Compile Include="Datacube\EMS_DATACUBE.cs" />
+    <Compile Include="Datacube\LOGI_EMS_DATACUBE_MAPPING.cs" />
+    <Compile Include="Datasource\Configuration\EMS_DATASOURCE_Configuration.cs" />
+    <Compile Include="Datasource\Configuration\LOGI_EMS_DATASOURCE_MAPPING_Configuration.cs" />
+    <Compile Include="Datasource\EMS_DATASOURCE.cs" />
+    <Compile Include="Datasource\LOGI_EMS_DATASOURCE_MAPPING.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageDistribution_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientDynamic_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientLinkBeneficiary_Configuration.cs" />
@@ -720,6 +738,7 @@
     <Compile Include="Functions\F_EMS_GET_MARKET_PRICE2_Convention.cs" />
     <Compile Include="Functions\F_EMS_GET_NEXT_AS_OF_DATE_Convention.cs" />
     <Compile Include="Functions\F_EMS_GET_NEXT_SCHEDULE_TIME_Convention.cs" />
+    <Compile Include="Functions\F_EMS_GET_LAST_REFRESH_TIMESTAMP_Convention.cs"/>
     <Compile Include="Functions\F_EMS_GET_SCHEDULE_FREQ_Convention.cs" />
     <Compile Include="Functions\F_EMS_GET_SCHEDULE_NEXTRUNTIME_Convention.cs" />
     <Compile Include="Functions\F_EMS_GET_SCHEDULE_STATUS_Convention.cs" />
@@ -1322,11 +1341,11 @@
     <Compile Include="Preclearance\Configurations\PRECLEARANCE_REQUEST_Configuration.cs" />
     <Compile Include="Preclearance\EMS_ATTESTATION_MESSAGE.cs" />
     <Compile Include="Preclearance\PRECLEARANCE_REQUEST.cs" />
-    <Compile Include="ReportRestriction\Configurations\EmsReportRestrictionEntityConfiguration.cs" />
-    <Compile Include="ReportRestriction\Configurations\EmsReportRestrictionCategoryValueConfiguration.cs" />
-    <Compile Include="ReportRestriction\Configurations\EmsReportRestrictionReportValueConfiguration.cs" />
-    <Compile Include="ReportRestriction\Configurations\EmsReportRestrictionSubcategoryValueConfiguration.cs" />
-    <Compile Include="ReportRestriction\Configurations\EmsReportRestrictionUserMappingConfiguration.cs" />
+    <Compile Include="ReportRestriction\Configurations\EMS_REPORT_RESTRICTION_ENTITY_Configuration.cs" />
+    <Compile Include="ReportRestriction\Configurations\EMS_REPORT_RESTRICTION_CATEGORY_VALUE_Configuration.cs" />
+    <Compile Include="ReportRestriction\Configurations\EMS_REPORT_RESTRICTION_REPORT_VALUE_Configuration.cs" />
+    <Compile Include="ReportRestriction\Configurations\EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE_Configuration.cs" />
+    <Compile Include="ReportRestriction\Configurations\EMS_REPORT_RESTRICTION_USER_MAPPING_Configuration.cs" />
     <Compile Include="ReportRestriction\EMS_REPORT_RESTRICTION_CATEGORY_VALUE.cs" />
     <Compile Include="ReportRestriction\EMS_REPORT_RESTRICTION_ENTITY.cs" />
     <Compile Include="ReportRestriction\EMS_REPORT_RESTRICTION_REPORT_VALUE.cs" />
@@ -1344,13 +1363,13 @@
     <Compile Include="Reports\EMS_REPORT_JSON_DATA.cs" />
     <Compile Include="Repositories\Logi\EMSAppGlobalCacheRepository.cs" />
     <Compile Include="Users\Configurations\EMS_GLOBAL_CACHE_Configuration.cs" />
-    <Compile Include="Reports\Logi\Configuration\LOGI_EMS_REPORT_SUBCATEGORY_Configuration.cs" />
-    <Compile Include="Reports\Logi\Configuration\LOGI_EMS_REPORT_CATEGORY_Configuration.cs" />
-    <Compile Include="Reports\Logi\Configuration\LOGI_EMS_USER_PREFERENCE_Configuration.cs" />
-    <Compile Include="Reports\Logi\Configuration\LOGI_EMS_REPORT_COMPANY_Configuration.cs" />
-    <Compile Include="Reports\Logi\Configuration\LOGI_EMS_REPORT_COMPANY_MAP_Configuration.cs" />
-    <Compile Include="Reports\Logi\Configuration\LOGI_EMS_REPORT_CAT_SUBCAT_MAP_Configuration.cs" />
-    <Compile Include="Reports\Logi\Configuration\LOGI_EMS_REPORT_Configuration.cs" />
+    <Compile Include="Reports\Logi\Configurations\LOGI_EMS_REPORT_SUBCATEGORY_Configuration.cs" />
+    <Compile Include="Reports\Logi\Configurations\LOGI_EMS_REPORT_CATEGORY_Configuration.cs" />
+    <Compile Include="Reports\Logi\Configurations\LOGI_EMS_USER_PREFERENCE_Configuration.cs" />
+    <Compile Include="Reports\Logi\Configurations\LOGI_EMS_REPORT_COMPANY_Configuration.cs" />
+    <Compile Include="Reports\Logi\Configurations\LOGI_EMS_REPORT_COMPANY_MAP_Configuration.cs" />
+    <Compile Include="Reports\Logi\Configurations\LOGI_EMS_REPORT_CAT_SUBCAT_MAP_Configuration.cs" />
+    <Compile Include="Reports\Logi\Configurations\LOGI_EMS_REPORT_Configuration.cs" />
     <Compile Include="Users\EMS_GLOBAL_CACHE.cs" />
     <Compile Include="Reports\Logi\LOGI_EMS_REPORT_CATEGORY.cs" />
     <Compile Include="Reports\Logi\LOGI_EMS_REPORT_SUBCATEGORY.cs" />

@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Reports
 {
@@ -123,7 +123,7 @@ namespace EM.BusinessLogic.Reports
 
         public string StrReportCode { get; set; }
 
-        [Transaction]
+        [Trace]
         public void UpdateWithFilter(string filterName, bool isMultiselect)
         {
             switch (filterName)
@@ -235,7 +235,7 @@ namespace EM.BusinessLogic.Reports
             }
         }
 
-        [Transaction]
+        [Trace]
         public string GetSqlForParameter()
         {
             var sql = "";

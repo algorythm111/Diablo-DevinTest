@@ -1,4 +1,4 @@
-﻿using NewRelic.Api.Agent;
+﻿using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Reports
 {
@@ -11,7 +11,7 @@ namespace EM.BusinessLogic.Reports
         //public int ReportBatchEntryID { get; set; }
         ///public Report Report { get; set; }
 
-        [Transaction]
+        [Trace]
         public void CreateBatchEntry()
         {
             //var sql = "pkg_ems_batch_reporting.create_batch_entry";

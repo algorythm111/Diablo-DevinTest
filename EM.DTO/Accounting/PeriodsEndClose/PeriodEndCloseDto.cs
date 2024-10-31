@@ -15,10 +15,11 @@ namespace EM.DTO.Accounting.PeriodsEndClose
         public string AccountingStandard { get; set; }
 
         public DateTime RunTimeStart { get; set; }
-        public DateTime RunTimeEnd { get; set; }
+        public DateTime? RunTimeEnd { get; set; }
         public bool Active { get; set; }
         public bool FutureProjection { get; set; }
         public bool Reported { get; set; }
+        public bool LifeToDate { get; set; }
         public string CreatedBy { get; set; }
 
         public int LockDownId { get; set; }

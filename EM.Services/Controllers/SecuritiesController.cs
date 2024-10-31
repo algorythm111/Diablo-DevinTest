@@ -18,7 +18,7 @@ using System.Net.Http;
 using System.Text;
 using System.Web.Http;
 using System.Web.Http.Description;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Enums;
 
 namespace EM.Services.Controllers
@@ -70,7 +70,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("validation")]
         [ResponseType(typeof(MetaData<string>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage SecuritiesValidation()
         {
             StringBuilder alertBuilder = new StringBuilder();
@@ -95,7 +95,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("securityoptions")]
         [ResponseType(typeof(SecurityOptionsDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetSecurityOptions()
         {
             var options = securitiesRepository.GetSecurityOptions(SessionVars.CompanyID);
@@ -113,7 +113,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("")]
         [ResponseType(typeof(MetaData<List<SecurityDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetSecuritiesList()
         {
             var securities = securitiesRepository.GetSecurityList(SessionVars.CompanyID);
@@ -131,7 +131,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("proposed")]
         [ResponseType(typeof(MetaData<List<SecurityDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetProposedSecuritiesList()
         {
             if (!IsCapTableAnalyticsEnabled)
@@ -154,7 +154,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("detail/{securityId:int}")]
         [ResponseType(typeof(SecurityDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetSecurity(int securityId)
         {
             var security = securitiesRepository.GetSecurity(securityId, SessionVars.CompanyID);
@@ -178,7 +178,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("detail/proposed/{securityId:int}")]
         [ResponseType(typeof(SecurityDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetProposedSecurity(int securityId)
         {
             if (!IsCapTableAnalyticsEnabled)
@@ -208,7 +208,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("convert/{securityId:int}")]
         [ResponseType(typeof(IConvertSeriesResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage ConvertProposedSecurity(int securityId)
         {
             if (!IsCapTableAnalyticsEnabled)
@@ -240,7 +240,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("detail/{securityId:int}/blackouts/{periodId:int}")]
         [ResponseType(typeof(BlackoutPeriodDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetBlackouts(int securityId, int periodId)
         {
             var blackoutPeriodDetail = securitiesRepository.GetBlackoutPeriodDetails(securityId, periodId);
@@ -258,7 +258,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("detail/{securityId:int}/blackouts/{periodId:int}")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage DeleteBlackout(int securityId, int periodId)
         {
             try
@@ -288,7 +288,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("detail/blackouts/{securityId:int}")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage CreateBlackouts(int securityId, BlackoutPeriodDTO model)
         {
             var bo = Mapper.Map<BlackoutPeriod>(model);
@@ -319,7 +319,7 @@ namespace EM.Services.Controllers
         [Route("detail")]
         [ResponseType(typeof(ISaveResult))]
         [SkipURLCheck]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage CreateSecurity(SecurityDTO model)
         {
             if (SessionVars.SecurityLevel == 1 && (SessionVars.RoleID != (int)RoleEnum.Stock_Option_Admin || !model.IsProposed))
@@ -358,7 +358,7 @@ namespace EM.Services.Controllers
         [Route("detail/{securityId:int}")]
         [ResponseType(typeof(ISaveResult))]
         [SkipURLCheck]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage UpdateSecurity(SecurityDTO model)
         {
             if (SessionVars.SecurityLevel == 1 && SessionVars.RoleID != (int)RoleEnum.Stock_Option_Admin)
@@ -399,7 +399,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("detail/{securityId:int}/stocksplits")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage SaveStockSplits(int securityId, List<StockSplitDTO> splits)
         {
             List<StockSplit> stockSplits;
@@ -444,7 +444,7 @@ namespace EM.Services.Controllers
         [Route("detail/{securityId:int}/marketprices")]
         [ResponseType(typeof(MetaData<List<MarketPriceDTO>>))]
         [SkipURLCheck]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetMarketPrices(int securityId, int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = null)
         {
             if (filters == null) filters = "";
@@ -468,7 +468,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("detail/{securityId:int}/marketprice")]
         [ResponseType(typeof(MarketPriceDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetMarketPrice(int securityId, [FromUri] DateTime asOfDate)
         {
             var marketPrice = securitiesRepository.GetMarketPrice(securityId, SessionVars.CompanyID, asOfDate);
@@ -485,7 +485,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("detail/{securityId:int}/securitycurrency")]
         [ResponseType(typeof(PrimitiveDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetSecurityCurrency(int securityId)
         {
             var currency = securitiesRepository.GetSecurityCurrency(securityId, SessionVars.CompanyID);
@@ -503,7 +503,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("detail/marketprice")]
         [ResponseType(typeof(decimal))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetMarketPrice(DateTime asOfDate, int stockOptionPlanId, string grantType = "RS", string priceType = null)
         {
             string[] optionTypes = { "ISO", "NQSO", "CSAR", "SSAR", "PNQ" };
@@ -532,7 +532,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("detail/marketpriceforESPP")]
         [ResponseType(typeof(decimal))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetMarketPriceForESPP(DateTime asOfDate, int esppPlanId, string priceType)
         {
             var marketPrice = securitiesRepository.GetMarketPriceForESPP(asOfDate, esppPlanId, priceType);
@@ -561,7 +561,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("detail/{securityId:int}/marketprices")]
         [ResponseType(typeof(SaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage CreateMarketPrice(int securityId, MarketPriceDTO model)
         {
             MarketPrice price;
@@ -597,7 +597,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("detail/{securityId:int}/marketprices")]
         [ResponseType(typeof(SaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage UpdateMarketPrice(int securityId, MarketPriceDTO model)
         {
             MarketPrice price;
@@ -630,7 +630,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("{securityId:int}")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage DeleteSecurity(int securityId)
         {
             var result = securitiesRepository.DeleteSecurity(securityId, SessionVars.CompanyID);
@@ -651,7 +651,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("proposed/{securityId:int}")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage DeleteProposedSecurity(int securityId)
         {
             if (!IsCapTableAnalyticsEnabled)
@@ -680,7 +680,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("detail/{securityId:int}/marketprices")]
         [ResponseType(typeof(SaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage DeleteMarketPrice(int securityId, DateTime priceDate)
         {
 
@@ -701,7 +701,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("detail/{securityId:int}/authorizedshares")]
         [ResponseType(typeof(MetaData<List<AuthorizedSharesDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetAuthorizedShares(int securityId)
         {
             var authShares = securitiesRepository.GetAuthorizedShares(securityId);
@@ -720,7 +720,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("detail/{securityId:int}/blackoutperiods")]
         [ResponseType(typeof(MetaData<List<BlackoutPeriodDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetBlackoutPeriods(int securityId)
         {
             var periods = securitiesRepository.GetBlackoutPeriods(securityId);
@@ -739,7 +739,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("detail/{securityId:int}/stocksplits")]
         [ResponseType(typeof(MetaData<List<StockSplitDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetStockSplits(int securityId)
         {
             var splits = securitiesRepository.GetStockSplits(securityId);
@@ -761,7 +761,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("commonStockLastClosePrice")]
         [ResponseType(typeof(decimal?))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetCommonStockLastClosePriceByTickerSymbol(string tickerSymbol)
         {
             //This is a endpoint used by the partner API which does not set the company ID in the session so we need to check if the user has access to the company

@@ -6,7 +6,7 @@ using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Awards
 {
@@ -54,13 +54,14 @@ namespace EM.BusinessLogic.Awards
         public DateTime? VestDate { get; set; }
         public decimal? PerformanceCancelledShares { get; set; }
         public decimal? PerformanceIncrementalShares { get; set; }
+        public bool IsHybridModel { get; set; }
 
         protected PerformanceStockOption()
         {
             PerformanceCycleSegments = new List<PerformanceCycleSegment>();
         }
 
-        [Transaction]
+        [Trace]
         public override ISaveResult Save(IAwardRepository repo, IAwardValidationRepository valRepo, IPlanRepository planRepo, int userId, int companyId)
         {
             if (IsValid)
@@ -139,7 +140,7 @@ namespace EM.BusinessLogic.Awards
         /// <param name="companyId"></param>
         /// <param name="userId"></param>
         /// <returns>Success/Fail</returns>
-        [Transaction]
+        [Trace]
         public override ISaveResult Delete(IAwardRepository repo, int companyId, int userId)
         {
             var result = repo.DeleteStockOption(companyId, Id, userId);

@@ -11,7 +11,7 @@ using EM.Entities.Results;
 using EM.Services.Attributes;
 using EM.Services.Helpers;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Linq;
@@ -36,6 +36,7 @@ namespace EM.Services.Controllers
         private readonly ILogiAccountService _logiAccountService;
         private const string LOGI_BASE_URL = "LogiBaseUrl";
         private const string LOGI_TOKEN_TIMEOUT = "LogiTokenTimeout";
+        private const string BADREQUEST_INPUTISINVALID = "Input is invalid.";
 
         /// <summary>
         /// Constructor
@@ -59,7 +60,7 @@ namespace EM.Services.Controllers
         [Route("infoForLogiReport")]
         [ResponseType(typeof(string))]
         [SkipURLCheck]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetInfoForLogiReport()
         {
             LogiReport response = new LogiReport();
@@ -81,21 +82,23 @@ namespace EM.Services.Controllers
         [Route("infoForLogiReport/{logiReportId}")]
         [ResponseType(typeof(string))]
         [SkipURLCheck]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetInfoForLogiReport(string logiReportId)
         {
-            LogiReport response = new LogiReport();
             if (!string.IsNullOrEmpty(logiReportId))
             {
-                response = _logiReportRepository.GetLogiReportDetails(logiReportId, SessionVars.CompanyID, SessionVars.RoleID, SessionVars.UserID);
+                LogiReport response = _logiReportRepository.GetLogiReportDetails(logiReportId, SessionVars.CompanyID, SessionVars.RoleID, SessionVars.UserID);
+                //Assigning basic things like session id and url etc. which is not coming from DB.
+                response.SessionId = SessionVars.SUID;
+                response.CompanyId = SessionVars.CompanyID;
+                response.LogiBaseUrl = ConfigurationManager.AppSettings.Get(LOGI_BASE_URL);
+                response.LogiTokenTimeout = (!string.IsNullOrEmpty(ConfigurationManager.AppSettings.Get(LOGI_TOKEN_TIMEOUT)) ?
+                          ConfigurationManager.AppSettings.Get(LOGI_TOKEN_TIMEOUT).ToInt() :
+                          300) * 1000;
+
+                return Request.CreateResponse(response);
             }
-            response.SessionId = SessionVars.SUID;
-            response.CompanyId = SessionVars.CompanyID;
-            response.LogiBaseUrl = ConfigurationManager.AppSettings.Get(LOGI_BASE_URL);
-            response.LogiTokenTimeout = (!string.IsNullOrEmpty(ConfigurationManager.AppSettings.Get(LOGI_TOKEN_TIMEOUT)) ?
-                      ConfigurationManager.AppSettings.Get(LOGI_TOKEN_TIMEOUT).ToInt() :
-                      300) * 1000;
-            return Request.CreateResponse(response);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, BADREQUEST_INPUTISINVALID);
         }
 
         /// <summary>
@@ -107,7 +110,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("allLogiReports")]
         [ResponseType(typeof(MetaData<List<LogiReportDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         [SkipURLCheck]
         public HttpResponseMessage GetAllLogiReports()
         {
@@ -120,17 +123,18 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Gets a list of all available Logi reports
         /// </summary>
+        /// <param name="categoryId"></param>
         /// <returns></returns>
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
-        [HttpGet]
-        [Route("logiReportCategoySubCategory")]
+        [HttpPost]
+        [Route("logiReportCategoySubCategory/{categoryId:int?}")]
         [ResponseType(typeof(MetaData<List<ReportCategoryDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         [SkipURLCheck]
-        public HttpResponseMessage GetLogiReportCatSubCat()
+        public HttpResponseMessage GetLogiReportCatSubCat(int? categoryId = null)
         {
-            var categories = _logiReportRepository.GetLogiReportCatSubCat();
+            var categories = _logiReportRepository.GetLogiReportCatSubCat(categoryId);
             var dtos = Mapper.Map<List<ReportCategoryDTO>>(categories);
             var response = Request.CreateResponseMessage(dtos);
             return response;
@@ -144,7 +148,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("createOrUpdateCustomReport")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         [SkipURLCheck]
         public HttpResponseMessage CreateorUpdateCustomReport(LogiReport report)
         {
@@ -157,6 +161,26 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Updates Custom Report category and subcategory
+        /// </summary>
+        /// <param name="report"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("updateCustomReportCatSubcat")]
+        [ResponseType(typeof(ISaveResult))]
+        [Trace]
+        [SkipURLCheck]
+        public HttpResponseMessage UpdateCustomReportCatSubcat(LogiReport report)
+        {
+            report.UserId = SessionVars.UserID;
+            report.CompanyId = SessionVars.CompanyID;
+            report.Role = (RoleEnum)SessionVars.RoleID;
+            var result = _logiReportRepository.UpdateCustomReportCatSubcat(report);
+            if (result.Successful) return Request.CreateResponse(result);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result.Errors));
+        }
+
+        /// <summary>
         /// Deletes Custom Report entry in EM
         /// </summary>
         /// <param name="logiReportId"></param>
@@ -164,7 +188,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("deleteCustomReport/{logiReportId}")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         [SkipURLCheck]
         public HttpResponseMessage DeleteLogiReport(string logiReportId)
         {
@@ -184,7 +208,7 @@ namespace EM.Services.Controllers
         [Route("favorite")]
         [ResponseType(typeof(SaveResult))]
         [SkipReadOnlyCheck]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage UpdateFavoriteReport(LogiReportDTO report)
         {
             var bo = Mapper.Map<LogiReport>(report);
@@ -204,7 +228,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("allReportsFromManaged")]
         [ResponseType(typeof(string))]
-        [Transaction(Web = true)]
+        [Trace]
         [SkipURLCheck]
         public async Task<HttpResponseMessage> GetAllReportsFromManagedDashboard()
         {

@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using EM.BusinessLogic.CapControls.Enum;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.CapControls.ClientData
 {
@@ -16,7 +16,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public SeriesIssueStatus SeriesIssueStatusID { get; set; }
 		public decimal UnitsExercised { get; set; }
 
-		[Transaction]
+		[Trace]
 		public SeriesIssueInclusionDatesTable Clone()
 		{
 			return new SeriesIssueInclusionDatesTable()
@@ -29,7 +29,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			};
 		}
 
-		[Transaction]
+		[Trace]
 		public override string ToString()
 		{
 			string d9 = Utility.DecimalFormat(9);
@@ -43,7 +43,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public bool IsMandatoryCall { get; set; }   // 1
 		public decimal CallPrice { get; set; }  // 2
 
-		[Transaction]
+		[Trace]
 		public static CallProvisionTable FromDataRow(DataRow row)
 		{
 			return new CallProvisionTable()
@@ -54,7 +54,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			};
 		}
 
-		[Transaction]
+		[Trace]
 		public CallProvisionTable Clone()
 		{
 			return new CallProvisionTable()
@@ -65,13 +65,13 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			};
 		}
 
-		[Transaction]
+		[Trace]
 		public static List<CallProvisionTable> FromDataTable(DataTable table)
 		{
 			return table.Rows.Cast<DataRow>().Select(r => CallProvisionTable.FromDataRow(r)).ToList();
 		}
 
-		[Transaction]
+		[Trace]
 		public static DataTable ToTable(List<CallProvisionTable> list)
 		{
 			var table = new DataTable();
@@ -82,7 +82,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			return table;
 		}
 
-		[Transaction]
+		[Trace]
 		public override string ToString()
 		{
 			//	Create decimal formats
@@ -107,7 +107,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public int AffiliateID { get; set; }    // 2
 		public decimal Allocation { get; set; } // 3
 
-		[Transaction]
+		[Trace]
 		public static CarveOutAllocationTable FromDataRow(DataRow row)
 		{
 			return new CarveOutAllocationTable()
@@ -119,7 +119,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			};
 		}
 
-		[Transaction]
+		[Trace]
 		public CarveOutAllocationTable Clone()
 		{
 			return new CarveOutAllocationTable()
@@ -131,13 +131,13 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			};
 		}
 
-		[Transaction]
+		[Trace]
 		public static List<CarveOutAllocationTable> FromDataTable(DataTable table)
 		{
 			return table.Rows.Cast<DataRow>().Select(r => CarveOutAllocationTable.FromDataRow(r)).ToList();
 		}
 
-		[Transaction]
+		[Trace]
 		public static DataTable ToTable(List<CarveOutAllocationTable> list)
 		{
 			var table = new DataTable();
@@ -149,7 +149,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			return table;
 		}
 
-		[Transaction]
+		[Trace]
 		public override string ToString()
 		{
 
@@ -176,7 +176,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public decimal COValue { get; set; }    // 3
 		public decimal? EndV { get; set; }  // 4
 
-		[Transaction]
+		[Trace]
 		public static CarveoutRangesTable FromDataRow(DataRow row)
 		{
 			return new CarveoutRangesTable()
@@ -189,7 +189,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			};
 		}
 
-		[Transaction]
+		[Trace]
 		public CarveoutRangesTable Clone()
 		{
 			return new CarveoutRangesTable()
@@ -202,13 +202,13 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			};
 		}
 
-		[Transaction]
+		[Trace]
 		public static List<CarveoutRangesTable> FromDataTable(DataTable table)
 		{
 			return table.Rows.Cast<DataRow>().Select(r => CarveoutRangesTable.FromDataRow(r)).ToList();
 		}
 
-		[Transaction]
+		[Trace]
 		public static DataTable ToTable(List<CarveoutRangesTable> list)
 		{
 			var table = new DataTable();
@@ -221,7 +221,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			return table;
 		}
 
-		[Transaction]
+		[Trace]
 		public override string ToString()
 		{
 			//	Create decimal formats
@@ -249,7 +249,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public DateTime? OriginalIssueDate { get; set; }
         public string AwardType { get; set; }
 
-        [Transaction]
+        [Trace]
 		public CertificateIssueTable Clone()
 		{
 			return new CertificateIssueTable()
@@ -264,7 +264,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			};
 		}
 
-		[Transaction]
+		[Trace]
 		public static CertificateIssueTable FromDataRow(DataRow row)
 		{
 			return new CertificateIssueTable()
@@ -279,13 +279,13 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			};
 		}
 
-		[Transaction]
+		[Trace]
 		public static List<CertificateIssueTable> FromDataTable(DataTable table)
 		{
 			return table.Rows.Cast<DataRow>().Select(r => CertificateIssueTable.FromDataRow(r)).ToList();
 		}
 
-		[Transaction]
+		[Trace]
 		public static DataTable ToTable(List<CertificateIssueTable> list)
 		{
 			var table = new DataTable();
@@ -300,7 +300,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			return table;
 		}
 
-		[Transaction]
+		[Trace]
 		public override string ToString()
 		{
 			string d12 = Utility.DecimalFormat(12);
@@ -332,7 +332,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		//public DateTime? InactiveDate { get; set; }
 		//public DateTime? RebillOverrideDate { get; set; }
 
-		[Transaction]
+		[Trace]
 		public static ClientTable FromDataRow(DataRow row)
 		{
 			return new ClientTable()
@@ -361,13 +361,13 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			};
 		}
 
-		[Transaction]
+		[Trace]
 		public static List<ClientTable> FromDataTable(DataTable table)
 		{
 			return table.Rows.Cast<DataRow>().Select(r => ClientTable.FromDataRow(r)).ToList();
 		}
 
-		[Transaction]
+		[Trace]
 		public static DataTable ToTable(List<ClientTable> list)
 		{
 			var table = new DataTable();
@@ -416,7 +416,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public bool IsPlaceholder { get; set; }
 		public string ExternalKey { get; set; }
 
-		[Transaction]
+		[Trace]
 		public static ClientAffiliateTable FromDataRow(DataRow row)
 		{
 			return new ClientAffiliateTable()

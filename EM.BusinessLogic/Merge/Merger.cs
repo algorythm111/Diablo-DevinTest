@@ -2,7 +2,7 @@
 using EM.BusinessLogic.Merge.Tags;
 using EM.BusinessLogic.Notifications;
 using EM.Utilities.Helpers;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Syncfusion.DocIO;
 using Syncfusion.DocIO.DLS;
 using System;
@@ -37,7 +37,7 @@ namespace EM.BusinessLogic.Merge
             Log.Information("Created Merger with {numberOfTags} tags", Tags.Count);
         }
 
-        [Transaction]
+        [Trace]
         public IEnumerable<MergeToken> GetMergeTokens(string input, params string[] keys)
         {
             var mergeTokens = regex.Matches(input)
@@ -53,13 +53,13 @@ namespace EM.BusinessLogic.Merge
             return mergeTokens;
         }
 
-        [Transaction]
+        [Trace]
         public IEnumerable<MergeToken> GetMergeTokens<T>(string input) where T : MergeTag
         {
             return GetMergeTokens(input).Where(x => x.MergeTag.GetType() == typeof(T));
         }
 
-        [Transaction]
+        [Trace]
         public string Text(string input)
         {
             var output = regex.Replace(input, match =>
@@ -75,7 +75,7 @@ namespace EM.BusinessLogic.Merge
             return output;
         }
 
-        [Transaction]
+        [Trace]
         public string Html(string html)
         {
             var output = regex.Replace(html, match =>
@@ -103,7 +103,7 @@ namespace EM.BusinessLogic.Merge
             return output;
         }
 
-        [Transaction]
+        [Trace]
         public string Email(string htmlBody, out IList<EmailAttachment> inlineAttachments)
         {
             var attachments = new List<EmailAttachment>();
@@ -154,7 +154,7 @@ namespace EM.BusinessLogic.Merge
             return output;
         }
 
-        [Transaction]
+        [Trace]
         public void WordDocument(WordDocument input)
         {
             var selections = input.FindAll(regex);

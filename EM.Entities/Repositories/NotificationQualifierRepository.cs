@@ -8,7 +8,7 @@ using EM.Entities.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Repositories
 {
@@ -47,7 +47,7 @@ namespace EM.Entities.Repositories
             };
         }
 
-        [Transaction]
+        [Trace]
         public IEnumerable<(NotificationQueueType notificationQueueType, decimal entityId)> GetQualifiedEntityIds(decimal companyId, decimal typeTemplateId, DateTime lastRun, Partner partner = null)
         {
             var typeCodeString = _notificationQualifierDal.GetNotificationTypeTemplateTypeCode(typeTemplateId);

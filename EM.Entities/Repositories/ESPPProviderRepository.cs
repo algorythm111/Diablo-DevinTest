@@ -10,7 +10,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.Entities.Connectors;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Repositories
 {
@@ -20,7 +20,7 @@ namespace EM.Entities.Repositories
 
         public ESPPProviderRepository(IOracleContext databaseContext) : base(databaseContext) { }
 
-        [Transaction]
+        [Trace]
         public List<ESPPProvider> GetProviderList()
         {
             var providers =
@@ -56,7 +56,7 @@ namespace EM.Entities.Repositories
             return providers;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult SaveConfiguration(ESPPProvider provider)
         {
             if (provider == null || provider.ConnectorId <= 0 || provider.CompanyId <= 0)

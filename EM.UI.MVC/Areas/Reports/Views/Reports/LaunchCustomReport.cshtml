@@ -23,6 +23,23 @@
     .margin-bottom-15 {
         margin-bottom: 15px
     }
+
+    .logi-btn {
+        height: 38px;
+        width: 90px;
+    }
+
+    .dropdown-margin-15 {
+        margin-left: -15px;
+    }
+
+    .alert-margin-right {
+        margin-right: -90px;
+    }
+
+    .z-index-990 {
+        z-index: 990;
+    }
 </style>
 <script data-name="composer-embed-manager" src="@ViewBag.LogiVddEmbedScript"></script>
 <div id="reports">
@@ -33,8 +50,30 @@
                 <i class="fa fa-angle-right disabled-gray"></i>
                 <span>{{ctrl.reportName}}</span>
             </h1>
-
-            <div id="CustomBIReport" class="height-customizeReport margin-top-15 col-sm-11">
+            <div class="col-sm-2 dropdown-margin-15 margin-top-15 z-index-990">
+                <div class="form form-group">
+                    <label class="control-label">CATEGORY</label>
+                    <multiselect class="multiselect" ng-model="ctrl.selectedCategory"
+                                 options="item as item.value for item in ctrl.categoryDataSource"
+                                 enable-filter="true" selected-header="options selected" multiple="false" complex-models="true" ng-disabled="true">
+                    </multiselect>
+                </div>
+            </div>
+            <div class="col-sm-2 dropdown-margin-15 margin-top-15 z-index-990">
+                <div class="form form-group">
+                    <label class="control-label">SUB CATEGORY</label>
+                    <multiselect class="multiselect" ng-model="ctrl.selectedSubCategory"
+                                 options="item as item.name for item in ctrl.subCategoryDataSource"
+                                 enable-filter="true" selected-header="options selected" multiple="false" complex-models="true" ng-change="ctrl.onDropdownChange()">
+                    </multiselect>
+                </div>
+            </div>
+            <div class="container-fluid alert-margin-right">
+                <div class="col-sm-3 col-sm-offset-5">
+                    <form-alert></form-alert>
+                </div>
+            </div>
+            <div id="CustomBIReport" class="height-customizeReport col-sm-11">
             </div>
         </div>
     </div>

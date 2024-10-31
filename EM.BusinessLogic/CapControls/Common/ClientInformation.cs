@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Globalization;
 using EM.BusinessLogic.CapControls.Common.Auditing;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.CapControls.Common
 {
@@ -527,7 +527,7 @@ namespace EM.BusinessLogic.CapControls.Common
 		//	(new DataAccess()).ExecuteQuery("spUpdateClientServices", paramList, false);
 		//} //UpdateClientServices
 
-		[Transaction]
+		[Trace]
 		public static int GetClientId(Guid clientGuid)
 		{
 			if (clientGuid.Equals(Guid.Empty))
@@ -540,7 +540,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			return da.ExecuteQuery("spGetClientIdFromUniqueIdentifier", paramList, true);
 		} //GetClientId
 
-		[Transaction]
+		[Trace]
 		public static Guid GetClientGuid(int clientId)
 		{
 			Dictionary<string, object> paramList = new Dictionary<string, object>();
@@ -553,7 +553,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			} //using DataTable
 		} //GetClientGuid
 
-		[Transaction]
+		[Trace]
 		public static InstallLevelTypes GetClientInstallLevel(int clientId)
 		{
 			Dictionary<string, object> paramList = new Dictionary<string, object>();
@@ -569,7 +569,7 @@ namespace EM.BusinessLogic.CapControls.Common
 
 		/// < param name="clientId"></param>
 		/// <param name = "lastUpdateDate" ></ param >
-		[Transaction]
+		[Trace]
 		public static void UpdateCapTableLastUpdate(Guid userId, int clientId, DateTime lastUpdateDate)
         {
             ClientInformation ci = new ClientInformation(clientId);
@@ -588,7 +588,7 @@ namespace EM.BusinessLogic.CapControls.Common
             AuditLogHelper.AddAuditLog(log.ClientId, userId, log);
         } //UpdateCapTableLastUpdate
 
-		[Transaction]
+		[Trace]
 		public static bool CanUserAccessCompany(int parentClientId, Guid userId, int childClientId)
 		{
 			Dictionary<string, object> paramList = new Dictionary<string, object>();
@@ -598,7 +598,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			return (new DataAccess().ExecuteQuery("spCanUserAccessCompany", paramList, true) == 1);
 		} //CanUserAccessCompany
 
-		[Transaction]
+		[Trace]
 		public static List<ClientInformation> GetCompanyListFromParent(int parentClientID, bool includeInactive, Guid? userGUID)
 		{
 			List<ClientInformation> lstClientInformation = new List<ClientInformation>();
@@ -625,7 +625,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			return lstClientInformation;
 		}
 
-		[Transaction]
+		[Trace]
 		public static AuditLog BuildAuditLog(ClientInformation oldClient, ClientInformation newClient, Guid userId, bool forCreate)
         {
             AuditLog log = null;

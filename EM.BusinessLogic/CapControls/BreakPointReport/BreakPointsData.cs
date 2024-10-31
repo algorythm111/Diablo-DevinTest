@@ -5,7 +5,7 @@ using EM.BusinessLogic.CapControls.Common.AnalyticsCalc;
 using System.Globalization;
 using EM.BusinessLogic.CapControls.ClientData;
 using EM.BusinessLogic.CapControls.Enum;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using EM.BusinessLogic.CapControls.DataProcedures;
 using EM.BusinessLogic.Interfaces.Persistence;
 
@@ -164,7 +164,7 @@ namespace EM.BusinessLogic.CapControls
 		}
 
 		#region ICapReportData Members
-		[Transaction]
+		[Trace]
 		public void RefreshData(object prms)
         {
             LoadData((BreakPointsParams) prms);

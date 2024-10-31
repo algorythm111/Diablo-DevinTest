@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Data.Entity;
 using System.Linq;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Repositories
 {
@@ -30,14 +30,14 @@ namespace EM.Entities.Repositories
             disposed = true;
         }
 
-        [Transaction]
+        [Trace]
         public void Dispose()
         {
             Dispose(true);
             GC.SuppressFinalize(this);
         }
 
-        [Transaction]
+        [Trace]
         public bool ReadyState()
         {
             if (context.Database.Connection.State != System.Data.ConnectionState.Open)
@@ -48,7 +48,7 @@ namespace EM.Entities.Repositories
             return context.Database.Connection.State == System.Data.ConnectionState.Open;
         }
 
-        [Transaction]
+        [Trace]
         public bool EntityAddedOrHasChanges<T>(T entity)
         {
             //call before save context to determine if there are changes, this will include Added and Modified states

@@ -3,7 +3,7 @@ using EM.Entities.Helpers;
 using EM.Entities.Importer;
 using EM.Imports.Common.DataAccess.Interfaces;
 using EM.Imports.Common.Services.Interfaces;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 
 namespace EM.Imports.Common.Services
@@ -19,7 +19,7 @@ namespace EM.Imports.Common.Services
             _workflowEnumTranslator = workflowEnumTranslator;
         }
 
-        [Transaction]
+        [Trace]
         public bool CompanyIdHasValue(decimal runLogId, decimal fileRecNum, int errorCode, decimal? companyId, string clientCompanyId)
         {
             if (companyId.HasValue) return true;
@@ -27,7 +27,7 @@ namespace EM.Imports.Common.Services
             return false;
         }
 
-        [Transaction]
+        [Trace]
         public bool EquityHolderIdHasValue(decimal runLogId, decimal fileRecNum, int errorCode, decimal? equityHolderId, string equityHolderCode)
         {
             if (equityHolderId.HasValue) return true;
@@ -35,7 +35,7 @@ namespace EM.Imports.Common.Services
             return false;
         }
 
-        [Transaction]
+        [Trace]
         public void InsertErrorLog(decimal runLogId, decimal fileRecNum, ImportErrorType importErrorType, decimal errorCode, string keyValue = null, string fieldName = null, string fieldValue = null, string errorMessage = null)
         {
             _importDal.InsertErrorLog(new IMP_ERRORLOG()
@@ -52,7 +52,7 @@ namespace EM.Imports.Common.Services
             _importDal.SaveChanges();
         }
 
-        [Transaction]
+        [Trace]
         public bool RequiredFieldHasValue(decimal runLogId, decimal fileRecNum, int errorCode, string fieldName, string fieldValue, string keyValue = null)
         {
             if (!string.IsNullOrWhiteSpace(fieldValue)) return true;
@@ -60,7 +60,7 @@ namespace EM.Imports.Common.Services
             return false;
         }
 
-        [Transaction]
+        [Trace]
         public bool TryParseDate(decimal runLogId, decimal fileRecNum, int errorCode, string fieldName, string fieldValue, string[] formats, out DateTime? date)
         {
             date = null;
@@ -75,7 +75,7 @@ namespace EM.Imports.Common.Services
             return false;
         }
 
-        [Transaction]
+        [Trace]
         public bool TryParseDecimal(decimal runLogId, decimal fileRecNum, int errorCode, string fieldName, string fieldValue, out decimal? value)
         {
             value = null;

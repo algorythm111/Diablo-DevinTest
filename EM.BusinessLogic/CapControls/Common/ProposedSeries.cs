@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using EM.BusinessLogic.CapControls.Enum;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.CapControls.Common
 {
@@ -29,7 +29,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			IsExisting = _isExisting;
 		}
 
-		[Transaction]
+		[Trace]
 		public ProposedSeries DeepCopy()
 		{
 			ProposedSeries copy = new ProposedSeries();
@@ -46,7 +46,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			return copy;
 		}
 
-		[Transaction]
+		[Trace]
 		public void Save(int clientID)
 		{
 			// Get the list of proposed series from the database

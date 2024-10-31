@@ -8,6 +8,8 @@ using EM.Entities.Communications;
 using EM.Entities.Companies;
 using EM.Entities.CompanyContacts;
 using EM.Entities.Connectors;
+using EM.Entities.Datacube;
+using EM.Entities.Datasource;
 using EM.Entities.Documents;
 using EM.Entities.EquityHolderAttribute;
 using EM.Entities.Equityholders;
@@ -31,6 +33,7 @@ using EM.Entities.Notifications;
 using EM.Entities.PartnerIntegration;
 using EM.Entities.Plans;
 using EM.Entities.Preclearance;
+using EM.Entities.ReportRestriction;
 using EM.Entities.Reports;
 using EM.Entities.Reports.Logi;
 using EM.Entities.SchemaProperties;
@@ -42,7 +45,6 @@ using EM.Entities.TransferAgent;
 using EM.Entities.Users;
 using EM.Entities.Views;
 using EM.Entities.Workflow;
-using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
 using System.Data.Entity.Infrastructure;
@@ -81,7 +83,7 @@ namespace EM.Entities
         DbSet<EMS_REPORT_RESTRICTION_USER_MAPPING> EMS_REPORT_RESTRICTION_USER_MAPPING { get; set; }
 
         DbSet<EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA> EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA { get; set; }
-        
+
         DbSet<EMS_GRANT_ATTRIBUTE> EMS_GRANT_ATTRIBUTE { get; set; }
         DbSet<EMS_GRANT_ATTRIBUTE_OPTION_GRANT> EMS_GRANT_ATTRIBUTE_OPTION_GRANT { get; set; }
         DbSet<EMS_GRANT_ATTRIBUTE_RS_AWARD> EMS_GRANT_ATTRIBUTE_RS_AWARD { get; set; }
@@ -386,6 +388,7 @@ namespace EM.Entities
         DbSet<BS__EMS_VESTING_TEMPLATE> BS__EMS_VESTING_TEMPLATES { get; set; }
         DbSet<BS__EMS_VESTING_TMPLT_SEGMENT> BS__EMS_VESTING_TMPLT_SEGMENTS { get; set; }
         DbSet<EMS_PERF_SCHEDULE> EMS_PERF_SCHEDULES { get; set; }
+        DbSet<EMS_RS_PERFHYBRID_SCHEDULE> EMS_RS_PERFHYBRID_SCHEDULES { get; set; }
         DbSet<EMS_WEB_SITE_LOG> EMS_WEB_SITE_LOGS { get; set; }
         DbSet<EMS_REPORT_AUDIENCE> EMS_REPORT_AUDIENCES { get; set; }
         DbSet<EMS_REPORT_FREQUENCY> EMS_REPORT_FREQUENCIES { get; set; }
@@ -587,6 +590,10 @@ namespace EM.Entities
         DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_FAILURE_RECORDS> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_FAILURE_RECORDS { get; set; }
         DbSet<LOGI_EMS_USER_MAPPING> LOGI_EMS_USER_MAPPING { get; set; }
         DbSet<LOGI_EMS_ROLE_GROUP_MAPPING> LOGI_EMS_ROLE_GROUP_MAPPING { get; set; }
+        DbSet<LOGI_EMS_DATASOURCE_MAPPING> LOGI_EMS_DATASOURCE_MAPPING { get; set; }
+        DbSet<EMS_DATASOURCE> EMS_DATASOURCE { get; set; }
+        DbSet<EMS_DATACUBE> EMS_DATACUBE { get; set; }
+        DbSet<LOGI_EMS_DATACUBE_MAPPING> LOGI_EMS_DATACUBE_MAPPING { get; set; }
 
         #endregion
 
@@ -657,6 +664,7 @@ namespace EM.Entities
         #endregion
 
         DbSet<LOCKDOWN_MASTER> LOCKDOWN_MASTERS { get; set; }
+        DbSet<PEC_MASTER> PEC_MASTERS { get; set; }
 
         // brought over from IdentityDbContext
         int SaveChanges();

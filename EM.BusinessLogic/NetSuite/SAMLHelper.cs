@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.Security.Cryptography.Xml;
 using System.Xml;
 using Serilog;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.NetSuite
 {
@@ -15,7 +15,7 @@ namespace EM.BusinessLogic.NetSuite
         public const string SAML_PREFIX_FOR_LOGGER = "[SAMLSSO]";
         private static ILogger _logger = Log.Logger.ForContext(typeof(SAMLHelper));
 
-        [Transaction]
+        [Trace]
         public static XmlElement CreateResponse(string issuerIdentifier,
             string nameId,
             string spNameQualifier,
@@ -51,7 +51,7 @@ namespace EM.BusinessLogic.NetSuite
         
         private static class Assertion
         {
-            [Transaction]
+            [Trace]
             public static SAMLAssertion CreateAssertion(string issuerIdentifier, string nameId, string spNameQualifier, string resipientUri, Dictionary<string, string> attributes = null)
             {
                 SAMLAssertion _samlAssertion = new SAMLAssertion();

@@ -548,8 +548,8 @@
             //return result.data;
         }
 
-        me.GetPrevPeriodEndCloseListPromise = function (fiscalPeriodId) {
-            var resource = gatewaySvc.createResourceWithParams('/EM/api/accounting/PrevPeriodEndClose/:fiscalPeriodId', { fiscalPeriodId: fiscalPeriodId });
+        me.GetNextFiscalPeriodPromise = function (prevPeriodEndCloseId) {
+            var resource = gatewaySvc.createResourceWithParams('/EM/api/accounting/PrevPeriodEndClose/:prevPeriodEndCloseId', { prevPeriodEndCloseId: prevPeriodEndCloseId });
             return resource.query().$promise;
         }
 

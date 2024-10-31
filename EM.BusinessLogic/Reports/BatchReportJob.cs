@@ -2,7 +2,7 @@
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Workflow.Enums;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Reports
 {
@@ -20,7 +20,7 @@ namespace EM.BusinessLogic.Reports
         public string ServiceName { get; set; }
         public string MachineName { get; set; }
 
-        [Transaction]
+        [Trace]
         public ValidationResult Validate()
         {
             throw new NotImplementedException();

@@ -102,7 +102,7 @@
                 text: 'Selected Management Carve-Out(s) will be deleted. This cannot be reversed.',
             };
 
-            let modalSettings: angular.ui.bootstrap.IModalSettings = {
+            let modalSettings: ng.ui.bootstrap.IModalSettings = {
                 size: 'sm',
             };
 

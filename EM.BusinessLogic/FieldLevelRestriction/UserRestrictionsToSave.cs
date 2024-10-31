@@ -6,7 +6,7 @@ using EM.BusinessLogic.ReportRestriction.Validation;
 using EM.DTO.FieldLevelRestriction.Enums;
 using FluentValidation;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,7 +20,7 @@ namespace EM.BusinessLogic.FieldLevelRestriction
         public List<int> UserIds { get; set; }
         public List<RestrictionToSave> Restrictions { get; set; }
 
-        [Transaction]
+        [Trace]
         public virtual async Task<ISaveResult> SaveAsync(IRestrictionService service, int userId)
         {
             return await service.SaveUserRestrictionAsync(this, userId);

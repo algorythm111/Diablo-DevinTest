@@ -174,7 +174,7 @@
         // column definitions to be passed into the list page directive
         vm.columnDefs = [
             { field: 'scheduleTime', width: 200, displayName: 'SCHEDULED TIME', visible: true, cellFilter: 'date:"MM/dd/yyyy hh:mm a"', type: 'date', filterCellFiltered: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-            { field: 'fileType', width: 300, displayName: 'FILE TYPE', visible: true, filter: { type: 'select' } },
+            { field: 'fileTypeDiplayName', width: 300, displayName: 'FILE TYPE', visible: true, filter: { type: 'select' } },
             { field: 'transferType', width: 150, displayName: 'TRANSFER TYPE', visible: true, filter: { type: 'select' } },
             { field: 'status', width: 150, displayName: 'STATUS', visible: true, filter: { type: 'select' } },
             { field: 'retries', width: 100, displayName: 'RETRIES', visible: true, type: 'number' },
@@ -318,7 +318,7 @@
                 alert.message = "Submitting Import File...";
                 uiAlertsService.addNewAlert(alert);
 
-                var importPromise = vm.gateway.esppIntegrationImport(result.connectorId, result.fileType.id, result.file);
+                var importPromise = vm.gateway.esppIntegrationImport(result.connectorId, result.fileTypeDiplayName.id, result.file);
                 importPromise.then(function () {
                     $window.location.reload();
                 })

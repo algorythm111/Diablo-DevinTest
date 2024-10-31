@@ -4,7 +4,7 @@ using EM.BusinessLogic.Securities.Enums.Extensions;
 using EM.DTO.Securities;
 using EM.Entities.Helpers;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Mappings.FromDTO.Securities
 {

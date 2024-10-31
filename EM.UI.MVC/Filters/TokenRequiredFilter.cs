@@ -6,7 +6,7 @@ using Certent.EM.Logging;
 using EM.UI.MVC.Enums;
 using EM.UI.MVC.Security;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Serilog;
 
 namespace EM.UI.MVC.Filters

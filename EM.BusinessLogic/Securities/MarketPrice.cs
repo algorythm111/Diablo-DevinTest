@@ -3,7 +3,7 @@ using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Securities.Validation;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Securities
 {
@@ -29,7 +29,7 @@ namespace EM.BusinessLogic.Securities
         public decimal ClosePrice { get; set; }
         public decimal SpecialPrice { get; set; }
 
-        [Transaction]
+        [Trace]
         public ISaveResult Save(int companyId, ISecuritiesRepository securitiesRepository)
         {
             var validator = new MarketPriceValidator();

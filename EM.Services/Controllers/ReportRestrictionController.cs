@@ -6,7 +6,7 @@ using EM.BusinessLogic.ReportRestriction;
 using EM.DTO.ReportRestriction;
 using EM.Services.Helpers;
 using FluentValidation;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Serilog;
 using System;
 using System.Collections.Generic;
@@ -54,7 +54,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> CreateReportRestrictionAsync(ReportRestrictonEntitiesDTO createDto)
         {
             try
@@ -93,7 +93,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> UpdateReportRestrictionNameAsync(ReportRestrictionUpdateDTO updateDto)
         {
             try
@@ -124,7 +124,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("UpdateCategories")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> UpdateCategoriesAndSubcategoriesAsync([FromBody] IList<ReportRestrictionCategoriesUpdateDTO> updateDto, [FromUri] long restrictionId)
         {
             try
@@ -152,7 +152,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("")]
         [ResponseType(typeof(IList<ReportRestrictonEntitiesDTO>))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> GetReportRestrictionsAsync()
         {
             try
@@ -180,7 +180,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("GetCategories")]
         [ResponseType(typeof(IList<ReportRestrictionCategoryDTO>))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> GetReportRestrictionsCategoriesAsync(decimal restrictionId)
         {
             try
@@ -210,7 +210,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> DeleteReportRestriction([FromUri] decimal[] restrictionIds)
         {
 

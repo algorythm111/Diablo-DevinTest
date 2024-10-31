@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Security.Claims;
 using Microsoft.AspNet.Identity;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Models
 {
@@ -12,7 +12,7 @@ namespace EM.Services.Models
         public string ProviderKey { get; set; }
         public string UserName { get; set; }
 
-        [Transaction]
+        [Trace]
         public IList<Claim> GetClaims()
         {
             IList<Claim> claims = new List<Claim>();
@@ -26,7 +26,7 @@ namespace EM.Services.Models
             return claims;
         }
 
-        [Transaction]
+        [Trace]
         public static ExternalLoginData FromIdentity(ClaimsIdentity identity)
         {
             if (identity == null)

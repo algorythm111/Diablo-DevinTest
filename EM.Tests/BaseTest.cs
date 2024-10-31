@@ -18,6 +18,7 @@ using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.DomainServices.XIgnite;
 using EM.BusinessLogic.Features;
 using EM.BusinessLogic.Features.Interface;
+using EM.BusinessLogic.FieldLevelRestriction.Processors;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Logi;
 using EM.BusinessLogic.Interfaces.Persistence;
@@ -105,6 +106,7 @@ namespace EM.Tests
         public IEquityHolderAttributeMappingRepository EquityHolderAttributeMappingRepository => _scope.ServiceProvider.GetService<IEquityHolderAttributeMappingRepository>();
         public IFieldLevelRestrictionMaskingRepository FieldLevelRestrictionMaskingRepository => _scope.ServiceProvider.GetService<IFieldLevelRestrictionMaskingRepository>();
         public IFieldLevelRestrictionFilterRepository FieldLevelRestrictionFilterRepository => _scope.ServiceProvider.GetService<IFieldLevelRestrictionFilterRepository>();
+        public MaskingHelper MaskingHelper => _scope.ServiceProvider.GetService<MaskingHelper>(); 
         public IEquityHolderAttributeService EquityHolderAttributeService => _scope.ServiceProvider.GetService<IEquityHolderAttributeService>();
         public IEquityHolderAttributeMappingService EquityHolderAttributeMappingService => _scope.ServiceProvider.GetService<IEquityHolderAttributeMappingService>();
         public IReportRestrictionService ReportRestrictionService => _scope.ServiceProvider.GetService<IReportRestrictionService>();
@@ -228,10 +230,12 @@ namespace EM.Tests
         public INotificationService NotificationService => _scope.ServiceProvider.GetService<INotificationService>();
         public INotificationBackgroundJobs NotificationBackgroundJobs => _scope.ServiceProvider.GetService<INotificationBackgroundJobs>();
         #region Logi Symphony
+        public ILogiReportRepository LogiReportRepository => _scope.ServiceProvider.GetService<ILogiReportRepository>();
         public ILogiGroupService LogiGroupService => _scope.ServiceProvider.GetService<ILogiGroupService>();
         public ILogiApiGroupService LogiGroupPostService => _scope.ServiceProvider.GetService<ILogiApiGroupService>();
         public ILogiAPICallHelper LogiAPICallHelper => _scope.ServiceProvider.GetService<ILogiAPICallHelper>();
         public ILogiAccountService LogiAccountService => _scope.ServiceProvider.GetService<ILogiAccountService>();
+        public ILogiApiAccountService LogiApiAccountService => _scope.ServiceProvider.GetService<ILogiApiAccountService>();
         public ILogiUserRepository LogiUserRepository => _scope.ServiceProvider.GetService<ILogiUserRepository>();
         public ILogiApiSessionService LogiApiSessionService => _scope.ServiceProvider.GetService<ILogiApiSessionService>();
         public ILogiAPIUserSessionManagement LogiAPIUsersSessionManagement => _scope.ServiceProvider.GetService<ILogiAPIUserSessionManagement>();

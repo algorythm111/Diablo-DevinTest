@@ -41,5 +41,15 @@ namespace EM.BusinessLogic.Interfaces.Logi
         /// <param name="userId"></param>
         /// <returns>bool</returns>
         Task<LogiAPIResponseDTO<bool>> AssignReportRolePrivileges(decimal userId);
+
+        /// <summary>
+        /// Set Group Datasource Permission
+        /// </summary>
+        /// <param name="sourceId"></param>
+        /// <param name="datasourceDto"></param>
+        /// <param name="userId"></param>
+        /// <param name="roleId"></param>
+        /// <returns></returns>
+        Task<LogiAPIResponseDTO<HttpResponseMessage>> SetGroupDatasourcePermissionAsync(string sourceId, List<LogiDatasourceDto> datasourceDto, decimal userId, int roleId);
     }
 }

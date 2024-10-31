@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Users.Enums;
 using EM.DTO.Logi.Enums;
 using EM.Entities;
+using EM.Entities.Datasource;
 using EM.Entities.Repositories.Logi;
 using EM.Entities.Users;
 using FluentAssertions;
@@ -171,6 +172,92 @@ namespace EM.Tests.RepositoryTests.Logi
             result.Errors.Count
                 .Should()
                 .Be(0);
+        }
+
+        [Fact]
+        public async Task AddUpdateDatasourceMappingAsync_Add_Test()
+        {
+            //Arrange.
+            var lstDatasourceDto = new List<LogiDatasourceMappingModel>
+            {
+                new LogiDatasourceMappingModel
+                {
+
+                    DatasourceId = "90e7d8caf65ed107d1202ck1",
+                    UserId = USER_ID,
+                    RoleId = 99,
+                    CompanyId = 151378,
+                    SecurityLevel = (short)LegacySecurityLevel.ReadWrite,
+                    LastModDateTime = DateTime.UtcNow,
+                    LastModUserId = USER_ID
+                }
+            };
+
+            //Mock.
+            _dbContextMock.WithMockData(x =>
+               x.LOGI_EMS_DATASOURCE_MAPPING, new LOGI_EMS_DATASOURCE_MAPPING());
+            _dbContextMock.SaveChangesAsync().Returns(1);
+            
+            // Act
+            var subjectUnderTest = CreateSubjectUnderTest(_dbContextMock);
+            var result = await subjectUnderTest.AddUpdateDatasourceMapping(lstDatasourceDto);
+
+            //Assert.
+            result.Successful
+                 .Should()
+                 .BeTrue();
+
+            result.Errors.Count
+                .Should()
+                .Be(0);
+            result.RecordsChanged.Equals(1);
+        }
+
+
+        [Fact]
+        public async Task AddUpdateDatasourceMappingAsync_Update_Test()
+        {
+            //Arrange.
+            var lstDatasourceDto = new List<LogiDatasourceMappingModel>
+            {
+                new LogiDatasourceMappingModel
+                {
+
+                    DatasourceId = "90e7d8caf65ed107d1202ck1",
+                    UserId = USER_ID,
+                    RoleId = 99,
+                    CompanyId = 151378,
+                    SecurityLevel = (short)LegacySecurityLevel.ReadWrite,
+                    LastModDateTime = DateTime.UtcNow,
+                    LastModUserId = USER_ID
+                }
+            };
+
+            //Mock.
+            _dbContextMock.WithMockData(x =>
+               x.LOGI_EMS_DATASOURCE_MAPPING, new LOGI_EMS_DATASOURCE_MAPPING
+               {
+                   Id = 1,
+                   DatasourceId = "90e7d8caf65ed107d1202ck1",
+                   SecurityLevel = (short)LegacySecurityLevel.ReadWrite,
+                   LastModDateTime = DateTime.UtcNow,
+                   LastModUserId = USER_ID
+               });
+            _dbContextMock.SaveChangesAsync().Returns(1);
+
+            // Act
+            var subjectUnderTest = CreateSubjectUnderTest(_dbContextMock);
+            var result = await subjectUnderTest.AddUpdateDatasourceMapping(lstDatasourceDto);
+
+            //Assert.
+            result.Successful
+                 .Should()
+                 .BeTrue();
+
+            result.Errors.Count
+                .Should()
+                .Be(0);
+            result.RecordsChanged.Equals(1);
         }
 
         private static LogiGroupRepository CreateSubjectUnderTest(IOracleContext oracleContext = null)

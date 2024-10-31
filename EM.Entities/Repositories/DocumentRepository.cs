@@ -16,7 +16,7 @@ using EM.BusinessLogic.DomainServices;
 using Oracle.ManagedDataAccess.Client;
 using System.Data;
 using EM.Entities.Documents;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Repositories
 {
@@ -27,19 +27,19 @@ namespace EM.Entities.Repositories
 
         public DocumentRepository(IOracleContext databaseContext) : base (databaseContext) { }
 
-        [Transaction]
+        [Trace]
         public List<Document> GetAllDocuments(int companyId, string type)
         {
             return QueryDocuments(companyId, type);
         }
 
-        [Transaction]
+        [Trace]
         public List<Document> GetDocumentList(int companyId, string type, string linkedTo = null, string linkDescription = null, string documentName = null, bool notDeleted = true, int? sourceId = null)
         {
             return QueryDocuments(companyId, type, null, linkedTo, linkDescription, documentName, notDeleted, sourceId);
         }
 
-        [Transaction]
+        [Trace]
         public Document GetDocumentById(int companyId, int docId, string type, bool viewGrantPackage = false, int? grantId = null, bool? optionType = null)
         {
             return QueryDocuments(companyId, type, docId, viewGrantPackage:viewGrantPackage, grantId:grantId, optionType: optionType ).FirstOrDefault();
@@ -183,7 +183,7 @@ namespace EM.Entities.Repositories
             return documents;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult PersistDocument(int companyId, int userId, int docId, Document document, byte[] fileData = null)
         {
             ISaveResult result = new SaveResult();
@@ -271,7 +271,7 @@ namespace EM.Entities.Repositories
             return !addFileToBoxResult.Successful ? addFileToBoxResult : result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteDocument(int companyId, int docId)
         {
             var result = new SaveResult();
@@ -294,7 +294,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult AddLink(int companyId, int docId, string linkType, int linkId, bool commitChanges = true)
         {
             var result = new SaveResult();
@@ -385,7 +385,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateLinks(int companyId, int docId, Document document, bool commitChanges = true)
         {
             ISaveResult result = new SaveResult();
@@ -407,19 +407,19 @@ namespace EM.Entities.Repositories
 
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteLink(int companyId, int docId, int typeId, int linkId)
         {
             return DeleteLinks(companyId, docId, linkId, typeId);
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteAllLinks(int companyId, int docId, bool commitChanges)
         {
             return DeleteLinks(companyId, docId, commitChanges: commitChanges);
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteLinkType(int companyId, int docId, int linkTypeId)
         {
             return DeleteLinks(companyId, docId, null, linkTypeId);
@@ -579,7 +579,7 @@ namespace EM.Entities.Repositories
         }
 
         #region DOCUMENT OPTIONS
-        [Transaction]
+        [Trace]
         public Dictionary<int, string> GetDocumentParticipants(int companyId, int docId)
         {
             var entities = (from pd in context.EMS_PARTICIPANT_DOCUMENT_LINKS
@@ -603,13 +603,13 @@ namespace EM.Entities.Repositories
             return entities.ToSafeDictionary(x => x.Id.ToInt(), x => x.Name, x => !string.IsNullOrEmpty(x.Name));
         }
 
-        [Transaction]
+        [Trace]
         public Dictionary<int, string> GetDocumentGrants(int companyId, int docId)
         {
             return GetAwardsOrGrants(companyId, docId, "o", "grant");
         }
 
-        [Transaction]
+        [Trace]
         public Dictionary<int, string> GetDocumentAwards(int companyId, int docId)
         {
             return GetAwardsOrGrants(companyId, docId, "r", "rsaward");
@@ -643,7 +643,7 @@ namespace EM.Entities.Repositories
             return kvPair.ToSafeDictionary(x => x.Id.ToInt(), x => x.Display, x => !string.IsNullOrEmpty(x.Display));
         }
 
-        [Transaction]
+        [Trace]
         public Dictionary<int, string> GetDocumentExercises(int companyId, int docId)
         {
             var entities = (from e in context.BS__EMS_STOCK_OPTION_EXERCISES
@@ -669,7 +669,7 @@ namespace EM.Entities.Repositories
             return kvPair.ToSafeDictionary(x => x.Id.ToInt(), x => x.Display, x => !string.IsNullOrEmpty(x.Display));
         }
 
-        [Transaction]
+        [Trace]
         public Dictionary<int, string> GetDocumentSecurityIssue(int companyId, int docId)
         {
             var entities = (from si in context.BS__EMS_SECURITY_ISSUES
@@ -698,7 +698,7 @@ namespace EM.Entities.Repositories
             return kvPairs.ToSafeDictionary(x => x.Id.ToInt(), x => x.Display, x => !string.IsNullOrEmpty(x.Display));
         }
 
-        [Transaction]
+        [Trace]
         public Dictionary<int, string> GetDocumentSecurity(int companyId, int docId)
         {
             var entities = context.BS__EMS_SECURITIES.Where(sec => sec.COMPANYID == companyId)
@@ -717,7 +717,7 @@ namespace EM.Entities.Repositories
         #endregion
 
         #region SEARCH OPTIONS
-        [Transaction]
+        [Trace]
         public Dictionary<int, string> GetAvailableCategories()
         {
             var entities = context.EMS_PARTICIPANT_DOCUMENT_CAT.Select(x => new
@@ -729,7 +729,7 @@ namespace EM.Entities.Repositories
         }
         
         //package codes
-        [Transaction]
+        [Trace]
         public Dictionary<int, string> GetAvailableGrantPackageCodes(int companyId, string type)
         {
             var entities = context.BS__LOOKUP_VALUES.Where(lv => lv.COMPANYID == companyId && lv.LOOKUPCATEGORYID == 29)
@@ -744,7 +744,7 @@ namespace EM.Entities.Repositories
         }
         
         //exercise package codes
-        [Transaction]
+        [Trace]
         public Dictionary<int, string> GetAvailableExercisePackageCodes(int companyId)
         {
             var entities = context.BS__LOOKUP_VALUES
@@ -756,7 +756,7 @@ namespace EM.Entities.Repositories
         }
         
         //plans
-        [Transaction]
+        [Trace]
         public Dictionary<int, string> GetAvailablePlans(int companyId)
         {
             var entities = context.BS__EMS_SECURITIES.Where(sec => sec.COMPANYID == companyId)
@@ -772,7 +772,7 @@ namespace EM.Entities.Repositories
             return entities.ToSafeDictionary(x => x.Id.ToInt(), x => x.Name, x => !string.IsNullOrEmpty(x.Name));
         }
 
-        [Transaction]
+        [Trace]
         public Dictionary<string, Dictionary<int, string>> GetAvailableOptions(int companyId, string type = "LTIP")
         {
             var options = new Dictionary<string, Dictionary<int, string>>();
@@ -786,7 +786,7 @@ namespace EM.Entities.Repositories
         }
         #endregion
 
-        [Transaction]
+        [Trace]
         public void TestPackageLink()
         {
             var a = context.DOCUMENT_PKG_RCPT_LINKS.OrderBy(x => x.DOCUMENTPKGRCPTLINKID).FirstOrDefault();

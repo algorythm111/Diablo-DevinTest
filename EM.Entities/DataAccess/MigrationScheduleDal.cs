@@ -4,7 +4,7 @@ using EM.Entities.Documents;
 using EM.Entities.Equityholders;
 using EM.Entities.Migrations;
 using System.Linq;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using EM.Entities.Views;
 using EM.Entities.Plans;
 using EM.Entities.Awards;
@@ -22,7 +22,7 @@ namespace EM.Entities.DataAccess
             _oracleContext = oracleContext;
         }
 
-        [Transaction]
+        [Trace]
         public IQueryable<MIG_MIGRATION_SCHEDULE> GetActiveMigrations(MigrationType migrationType)
         {
             return _oracleContext.MIG_MIGRATION_SCHEDULES
@@ -30,19 +30,19 @@ namespace EM.Entities.DataAccess
                 .Where(s => s.MIGSTATUS == MigrationStatus.Waiting || s.MIGSCHEDULETYPE == MigrationScheduleType.Recurring);
         }
 
-        [Transaction]
+        [Trace]
         public IQueryable<DOCUMENT_PACKAGE_RELEASE> GetDocumentPackageReleases(decimal companyId)
         {
             return _oracleContext.DOCUMENT_PACKAGE_RELEASES.Where(x => x.COMPANYID == companyId);
         }
 
-        [Transaction]
+        [Trace]
         public IQueryable<DOCUMENT_PACKAGE> GetDocumentPackages(decimal companyId)
         {
             return _oracleContext.DOCUMENT_PACKAGES.Where(x => x.COMPANYID == companyId);
         }
 
-        [Transaction]
+        [Trace]
         public IQueryable<EMS_PARTICIPANT_DOCUMENT> GetDocumentsForMigration(decimal companyId)
         {
             IQueryable<decimal?> filterIds = _oracleContext.DOCUMENT_ENVELOPE_DOCUMENTS.Select(d => d.SIGNEDDOCID)
@@ -58,31 +58,31 @@ namespace EM.Entities.DataAccess
                 .Where(d => !filterIds.Contains(d.DOCID));
         }
 
-        [Transaction]
+        [Trace]
         public IQueryable<EMS_PARTICIPANT_DOCUMENT_CNTR> GetEmsParticipantDocumentCounters(decimal companyId)
         {
             return _oracleContext.EMS_PARTICIPANT_DOCUMENT_CNTR.Where(x => x.COMPANYID == companyId);
         }
 
-        [Transaction]
+        [Trace]
         public IQueryable<EMS_PARTICIPANT_DOCUMENT> GetEmsParticipantDocuments(decimal companyId)
         {
             return _oracleContext.EMS_PARTICIPANT_DOCUMENTS.Where(x => x.COMPANYID == companyId);
         }
 
-        [Transaction]
+        [Trace]
         public IQueryable<BS__EMS_STOCK_OPTION_PLAN> GetStockOptionPlans(decimal companyId)
         {
             return _oracleContext.BS__EMS_STOCK_OPTION_PLANS.Where(x => x.BS__EMS_SECURITIES.COMPANYID == companyId);
         }
 
-        [Transaction]
+        [Trace]
         public IQueryable<EMS_GRANT_DOCUMENT> GetGrantDocuments(decimal companyId)
         {
             return _oracleContext.EMS_GRANT_DOCUMENTS.Where(x => x.COMPANYID == companyId);
         }
 
-        [Transaction]
+        [Trace]
         public IQueryable<BS__EMS_STOCK_OPTION_EXERCISE> GetStockOptionExercises(decimal companyId)
         {
             return _oracleContext.BS__EMS_STOCK_OPTION_EXERCISES
@@ -91,13 +91,13 @@ namespace EM.Entities.DataAccess
                 .Where(x => x.BS__EMS_OPTION_GRANT.COMPANYID == companyId);
         }
 
-        [Transaction]
+        [Trace]
         public IQueryable<DocumentPackageRecipientLinkGrantPackageCode> GetGrantPackageCodeLinks()
         {
             return _oracleContext.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkGrantPackageCode>();
         }
 
-        [Transaction]
+        [Trace]
         public IQueryable<DOCUMENT_PACKAGE_DOCUMENT> GetMigratedPackageDocuments(decimal companyId)
         {
             return _oracleContext.MIG_MIGRATED_DATAS
@@ -106,7 +106,7 @@ namespace EM.Entities.DataAccess
                 .Select(d => d.DOCMGMT_DOC_DOC);
         }
 
-        [Transaction]
+        [Trace]
         public IQueryable<DOCUMENT_ENVELOPE> GetMigratedPackageEnvelopes(decimal companyId)
         {
             return _oracleContext.MIG_MIGRATED_DATAS
@@ -115,7 +115,7 @@ namespace EM.Entities.DataAccess
                 .Select(d => d.DOCMGMT_DOCUMENT_ENVELOPE);
         }
 
-        [Transaction]
+        [Trace]
         public IQueryable<DOCUMENT_PACKAGE> GetMigratedPackages(decimal companyId)
         {
             return _oracleContext.MIG_MIGRATED_DATAS
@@ -124,7 +124,7 @@ namespace EM.Entities.DataAccess
                 .Select(d => d.DOCMGMT_DOCUMENT_PACKAGE);
         }
 
-        [Transaction]
+        [Trace]
         public IQueryable<V_EMS_P_DOC_LINK> GetViewEmsParticipantDocumentLink(decimal companyId)
         {
             return _oracleContext.V_EMS_P_DOC_LINK.Where(x => x.COMPANYID == companyId);

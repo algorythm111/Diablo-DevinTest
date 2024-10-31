@@ -1,7 +1,7 @@
 ﻿using System;
 using EM.Utilities.Extensions;
 using Microsoft.AspNet.Identity;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Identity
 {
@@ -12,14 +12,14 @@ namespace EM.Identity
     public class OraclePasswordHasher : IPasswordHasher
     {
 
-        [Transaction]
+        [Trace]
         public string HashPassword(string password)
         {
             // Oracle is responsible for this. This class is just an Oracle pass through.
             throw new NotImplementedException();
         }
 
-        [Transaction]
+        [Trace]
         public PasswordVerificationResult VerifyHashedPassword(string hashedPassword, string providedPassword)
         {
             // we need to decode the hashedPassword as it was base64 encoded from the already hashed password coming out of Oracle

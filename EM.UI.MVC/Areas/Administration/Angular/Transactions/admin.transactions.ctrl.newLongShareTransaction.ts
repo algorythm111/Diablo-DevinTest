@@ -1,7 +1,6 @@
 ﻿import IFormController = angular.IFormController;
 import IPromise = angular.IPromise;
 import IQService = angular.IQService;
-import IStateService = angular.ui.IStateService;
 
 /**
  * Incomplete definition - find a better home for this in a .d.ts file somewhere
@@ -76,7 +75,7 @@ interface IScope extends angular.IScope {
         constructor(private readonly $localStorage: LocalStorageService,
             private readonly $q: IQService,
             private readonly $scope: IScope,
-            private readonly $state: IStateService,
+            private readonly $state: ng.ui.IStateService,
             private readonly uiAlertsService: uic.UiAlertsService,
             private readonly validationService: ValidationService,
             roleEnum: RoleEnum, transactionSvc: TransactionService) {

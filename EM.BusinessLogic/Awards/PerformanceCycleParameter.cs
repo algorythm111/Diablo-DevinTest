@@ -8,7 +8,7 @@ using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Awards
 {
@@ -23,6 +23,8 @@ namespace EM.BusinessLogic.Awards
         public List<PerformanceCycleSegment> PerformanceCycleSegments { get; set; }
         public Dictionary<int, string> StockOptionPlans { get; set; }
         public bool IsAssignedToGrant { get; set; }
+        public bool IsHybridModel { get; set; }
+        public bool ApplyToHybridModel { get; set; }
         public PerformanceCycleParameter()
         {
             PerformanceCycleSegments = new List<PerformanceCycleSegment>();
@@ -30,7 +32,7 @@ namespace EM.BusinessLogic.Awards
             StockOptionPlans = new Dictionary<int, string>();
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult Save(IAwardRepository awardRepository, IAwardValidationRepository validationRepository, int companyId, int userId)
         {
             var validationResult = Validate(validationRepository, companyId);
@@ -43,7 +45,7 @@ namespace EM.BusinessLogic.Awards
             return errFac.GetErrorResult(validationResult);
         }
 
-        [Transaction]
+        [Trace]
         public ValidationResult Validate(IAwardValidationRepository repo, int companyId)
         {
             var validator = new PerformanceCycleParameterValidator(repo, companyId);

@@ -55,6 +55,7 @@ interface UserProfileDTO {
     securityLevel: number;
     accessibleMenus: string[];
     showClassicExperienceSwitcher: boolean;
+    refreshTimestamp: string;
     showChangePasswordLink: boolean;
     readonlyMenusForRole: string[];
     defaultSchema: string;
@@ -80,6 +81,7 @@ interface UserProfileDTO {
     setFMVWithDBJob: boolean;
     enabledFeatures: UserProfileFeatures[];
     enableRetirementEligibilityRule: boolean;
+    enabledHybridModel: boolean;
     maskingRestrictions: string[];
 }
 

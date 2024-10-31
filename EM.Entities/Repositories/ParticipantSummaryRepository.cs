@@ -2,13 +2,13 @@ using System;
 using System.Data;
 using EM.Entities.Results;
 using Oracle.ManagedDataAccess.Client;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Repositories
 {
     class ParticipantSummaryRepository : IVBRepository
     {
-        [Transaction]
+        [Trace]
         public DataSet GetReportData(IOracleContext context, ReportResult result)
         {
             var companyId = result.Report.CompanyId ?? 0;
@@ -65,7 +65,7 @@ namespace EM.Entities.Repositories
             return resultSet;
         }
 
-        [Transaction]
+        [Trace]
         public string GetParticipantSql()
         {
             return @"select c.companyname,
@@ -157,7 +157,7 @@ namespace EM.Entities.Repositories
                                  order by 2";
         }
 
-        [Transaction]
+        [Trace]
         public string GetAwardSql()
         {
             // Because the exercise shares can't be marked as vested or unvested, we assume earlier shares are vested first and only

@@ -1,6 +1,6 @@
 ﻿using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Users;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Oracle.ManagedDataAccess.Client;
 using Serilog;
 using System.Collections.Generic;
@@ -20,7 +20,7 @@ namespace EM.Entities.Repositories
         {
         }
 
-        [Transaction]
+        [Trace]
         public void SetSession(SessionValues sessionValues)
         {
             context.SetSession(sessionValues.SessionID, sessionValues.CompanyID, sessionValues.UserID, sessionValues.RoleID, sessionValues.IPAddress);
@@ -37,7 +37,7 @@ namespace EM.Entities.Repositories
                     var updateItems = new List<string>();
                     foreach (var attr in attributes)
                     {
-                        if (attr.Key == "LogiSessionId")
+                        if (attr.Key == "LogiSessionId" || attr.Key == "DataDiscoverySessionId")
                         {
 
                             Guid guid = Guid.Parse(attr.Value.ToString());

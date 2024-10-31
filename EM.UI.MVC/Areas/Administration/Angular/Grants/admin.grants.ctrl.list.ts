@@ -533,6 +533,19 @@
             });
         }
 
+        // Check for Masked Columns and remove them.
+        if (grantService.isComponentMasked('f_OWNER NAME') || grantService.isComponentMasked('f_FIRST NAME') || grantService.isComponentMasked('f_MIDDLE NAME') || grantService.isComponentMasked('f_LAST NAME')) {
+            const columnDefs = me.columnDefs as uiGrid.IColumnDef[];
+            const idx = columnDefs.findIndex(x => x.field === 'equityHolder.displayName');
+            if (idx >= 0) columnDefs.splice(idx, 1);
+        }
+
+        if (grantService.isComponentMasked('f_PARTICIPANT ID')) {
+            const columnDefs = me.columnDefs as uiGrid.IColumnDef[];
+            const idx = columnDefs.findIndex(x => x.field === 'equityHolder.equityHolderCode');
+            if (idx >= 0) columnDefs.splice(idx, 1);
+        }
+
         $scope.$watch('selectedGrants', function () {
             me.actionList.forEach(function (item) {
                 if (item.displayName === 'DELETE SELECTED') {

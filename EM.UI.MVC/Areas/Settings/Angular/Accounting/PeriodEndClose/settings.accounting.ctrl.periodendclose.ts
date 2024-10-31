@@ -25,6 +25,8 @@
         vm.newPeriodEndClose.accountingStandard = "F";//F=FAS or I=IFRS
         vm.newPeriodEndClose.reported = "false";
         vm.newPeriodEndClose.futureProjection = "false";
+        vm.newPeriodEndClose.lifeToDate = "true";
+        vm.isDropdownLifeToDateDisabled = false;
 
         vm.gridSelectedItems = [];
 
@@ -78,7 +80,7 @@
             }
         }
 
-        vm.loadDropDownFiscalPeriod =  function () {
+        vm.loadDropDownFiscalPeriodWithAll =  function () {
             var promise = accountingGatewaySvc.getFiscalPeriodsListPromise();
             promise.then(function (data) {
                 for (var i = 0; i < data.length; i++) {
@@ -87,6 +89,32 @@
                 }
 
                 vm.newPeriodEndClose.fiscalPeriod = vm.fiscalPeriodList[0];
+                vm.onFiscalPeriodDropDownChange();
+            });
+            promise.catch(function (err) {
+                console.log(err);
+                uiAlertsService.clearAlerts();
+                uiAlertsService.createErrorAlert(err);
+            });
+            promise.finally(function () {
+            });
+        }
+
+        //Update FiscalPeriod DropDown depending on PrevSnapShot
+        vm.updateFiscalPeriodDropDown = function (periodEndCloseId) {
+            vm.isInitialized = false;
+
+            var promise = accountingGatewaySvc.GetNextFiscalPeriodPromise(periodEndCloseId);
+
+            promise.then(function (result) {
+
+                vm.fiscalPeriodList = [];
+
+                result.data.forEach(function (item) {
+                    vm.fiscalPeriodList.push({ id: item.id, value: item.fiscalPeriodCode + " - " + item.fiscalPeriodFrequency })
+                });
+                vm.newPeriodEndClose.fiscalPeriod = vm.fiscalPeriodList[0];
+
                 vm.onFiscalPeriodDropDownChange();
             });
             promise.catch(function (err) {
@@ -112,7 +140,7 @@
                     enableCellEdit: false,
                     type: 'text',
                     width: '300',
-                    cellTemplate: '<div class="ui-grid-cell-contents" style="width:100%" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
+                    cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
                 },
                 {
                     field: 'predecessorName',
@@ -291,8 +319,61 @@
             
         };
 
+        vm.LoadDropDownPrevSnapShot = function () {
+            vm.isInitialized = false;
+            vm.prevSnapShotList = [];
+
+            var promise = accountingGatewaySvc.getPeriodEndCloseListPromise();
+
+            promise.then(function (result) {
+                vm.prevSnapShotList = [];
+                vm.prevSnapShotList.push({ id: 0, value: "" });
+                result.data.forEach(function (item) {
+                    if (item.active == true) {
+                        vm.prevSnapShotList.push({ id: item.id, value: item.name });
+                    }
+                });
+                vm.newPeriodEndClose.prevSnapShot = vm.prevSnapShotList[0];
+            });
+            promise.catch(function (err) {
+                console.log(err);
+                uiAlertsService.clearAlerts();
+                uiAlertsService.createErrorAlert(err);
+            });
+            promise.finally(function () {
+                vm.isInitialized = true;
+            });
+
+        };
+
+        vm.updateDropDownLockDown = function (periodEndCloseId) {
+            vm.isInitialized = false;
+            vm.lockDownList = [];
+
+            var promise = accountingGatewaySvc.GetLockDownListPromise(periodEndCloseId);
+
+            promise.then(function (result) {
+                vm.lockDownList = [];
+                //vm.lockDownList.push({ id: 0, value: "" });
+                result.data.forEach(function (item) {
+                    vm.lockDownList.push({ id: item.id, value: item.name });
+                });
+                vm.newPeriodEndClose.lockDown = vm.lockDownList[0];
+            });
+            promise.catch(function (err) {
+                console.log(err);
+                uiAlertsService.clearAlerts();
+                uiAlertsService.createErrorAlert(err);
+            });
+            promise.finally(function () {
+                vm.isInitialized = true;
+            });
+        }
+
         vm.init = function () {
-            vm.loadDropDownFiscalPeriod();
+            vm.loadDropDownFiscalPeriodWithAll();
+            vm.LoadDropDownPrevSnapShot();
+            vm.updateDropDownLockDown(0);
             vm.loadGrid();
        };
 
@@ -337,6 +418,7 @@
                     uiAlertsService.clearAlerts();
                     uiAlertsService.createSavedAlert();
                     vm.loadGrid();
+                    vm.LoadDropDownPrevSnapShot();
                 });
                 promise.catch(function (err) {
                     console.log(err);
@@ -399,6 +481,7 @@
                     uiAlertsService.clearAlerts();
                     uiAlertsService.createSavedAlert();
                     vm.loadGrid();
+                    vm.LoadDropDownPrevSnapShot();
                 });
                 promise.catch(function (err) {
                     console.log(err);
@@ -413,58 +496,27 @@
 
         //On FiscalPeriod DropDown Change
         vm.onFiscalPeriodDropDownChange = function () {
-
-            vm.isInitialized = false;
-            vm.prevSnapShotList = [];
-
-            var promise = accountingGatewaySvc.GetPrevPeriodEndCloseListPromise(vm.newPeriodEndClose.fiscalPeriod.id);
-            
-            promise.then(function (result) {
-                vm.prevSnapShotList = [];
-                vm.prevSnapShotList.push({ id: 0, value: "" });
-                result.data.forEach(function (item) {
-                    vm.prevSnapShotList.push({ id: item.id, value: item.name });
-                });
-                vm.newPeriodEndClose.prevSnapShot = vm.prevSnapShotList[0];
-                vm.updateTemplateName();
-                vm.onPrevSnapShotDropDownChange();                
-            });
-            promise.catch(function (err) {
-                console.log(err);
-                uiAlertsService.clearAlerts();
-                uiAlertsService.createErrorAlert(err);
-            });
-            promise.finally(function () {
-                vm.isInitialized = true;
-            });
+            vm.updateTemplateName();
         }
-
 
         //on Prev-SnapShot DropDown Change
         vm.onPrevSnapShotDropDownChange = function () {
 
-            vm.isInitialized = false;
-            vm.lockDownList = [];
+            vm.isInitialized = false;            
 
-            var promise = accountingGatewaySvc.GetLockDownListPromise(vm.newPeriodEndClose.prevSnapShot.id);
+            if (vm.newPeriodEndClose.prevSnapShot != null && vm.newPeriodEndClose.prevSnapShot.id > 0) {
+                vm.updateFiscalPeriodDropDown(vm.newPeriodEndClose.prevSnapShot.id);
+                vm.isDropdownLifeToDateDisabled = true;
+                vm.newPeriodEndClose.lifeToDate = "false";
+            }
+            else {
+                vm.loadDropDownFiscalPeriodWithAll();
+                vm.isDropdownLifeToDateDisabled = false;
+                vm.newPeriodEndClose.lifeToDate = "true";
+            }
 
-            promise.then(function (result) {
-                vm.lockDownList = [];
-                vm.lockDownList.push({ id: 0, value: "" });
-                result.data.forEach(function (item) {
-                    vm.lockDownList.push({ id: item.id, value: item.name });
-                });
-                vm.newPeriodEndClose.lockDown = vm.lockDownList[0];
-            });
-            promise.catch(function (err) {
-                console.log(err);
-                uiAlertsService.clearAlerts();
-                uiAlertsService.createErrorAlert(err);
-            });
-            promise.finally(function () {
-                vm.isInitialized = true;
-            });
-        }
+            vm.updateDropDownLockDown(vm.newPeriodEndClose.prevSnapShot.id);  
+        }        
 
         //on AccontingStandard DropDown Change
         vm.onAccontingStandardDropDownChange = function () {

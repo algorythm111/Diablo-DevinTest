@@ -3,7 +3,7 @@ using EM.BusinessLogic.Documents.Links;
 using EM.DTO.Documents;
 using EM.DTO.Documents.Enums;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 
 namespace EM.Services.Mappings.FromDTO.Documents.FromLinkDTO

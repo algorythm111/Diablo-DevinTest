@@ -1,4 +1,4 @@
-﻿using NewRelic.Api.Agent;
+﻿using Datadog.Trace.Annotations;
 using System.Web.Mvc;
 
 namespace EM.UI.MVC.Areas.Settings.Controllers
@@ -9,21 +9,21 @@ namespace EM.UI.MVC.Areas.Settings.Controllers
     {
         // GET: Settings/ESPPForfeiturePercentage
         [Route("Index")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult Index()
         {
             return View("Index");
         }
 
         [Route("Detail/{forfeitureExpPctId:int}")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult ForfeitureDetail(int forfeitureExpPctId)
         {
             return View("ForfeitureDetail");
         }
 
         [Route("Detail")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult NewForfeiture()
         {
             return View("ForfeitureDetail");

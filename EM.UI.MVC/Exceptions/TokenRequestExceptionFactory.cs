@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Net.Http;
 using System.Reflection;
 using Certent.EM.Logging;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Newtonsoft.Json;
 using Serilog;
 
@@ -11,7 +11,7 @@ namespace EM.UI.MVC.Exceptions
 {
     public class TokenRequestExceptionFactory
     {
-        [Transaction]
+        [Trace]
         public static TokenRequestException GetException(HttpResponseMessage response, ILogger logger)
         {
             logger = logger.ForContext<TokenRequestExceptionFactory>();

@@ -6,7 +6,7 @@ using EM.DTO;
 using EM.DTO.Common;
 using EM.DTO.Companies;
 using EM.Services.Helpers;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.Net;
@@ -41,7 +41,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("")]
         [ResponseType(typeof(MetaData<IList<CompanyContactDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> GetCompanyContacts(int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "", CancellationToken cancellationToken = default)
         {
             var filterDict = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters);
@@ -61,7 +61,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{id:int}")]
         [ResponseType(typeof(CompanyContactDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> GetCompanyContact(int id, CancellationToken cancellationToken)
         {
             var result = await _companyContactService.GetCompanyContact(
@@ -80,7 +80,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> CreateCompanyContact(CompanyContactDTO dto, CancellationToken cancellationToken)
         {
             var bo = Mapper.Map<CompanyContact>(dto);
@@ -100,7 +100,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("{id:int}")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> UpdateCompanyContact(CompanyContactDTO dto, CancellationToken cancellationToken)
         {
             var bo = Mapper.Map<CompanyContact>(dto);
@@ -120,7 +120,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("{id:int}")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> DeleteCompanyContact(int id, CancellationToken cancellationToken)
         {
             var result = await _companyContactService.DeleteContact(SessionVars.CompanyID, id, cancellationToken);
@@ -139,7 +139,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("equityholders")]
         [ResponseType(typeof(IList<EquityHolderSliceDTO>))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> GetEquityHolders(string term = null, int pageSize = 10, CancellationToken cancellationToken = default)
         {
             var equityHolders = await _companyContactService.GetEquityHolders(SessionVars.CompanyID, term, pageSize, cancellationToken);

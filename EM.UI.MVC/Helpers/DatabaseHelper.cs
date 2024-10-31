@@ -2,14 +2,14 @@
 using System.Configuration;
 using System.Threading;
 using System.Threading.Tasks;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Oracle.ManagedDataAccess.Client;
 
 namespace EM.UI.MVC.Helpers
 {
     public static class DatabaseHelper
     {
-        [Transaction]
+        [Trace]
         public static async Task<string> GetBackendVersionAsync(CancellationToken ct = default)
         {
             const string sql = @"
@@ -25,7 +25,7 @@ order by INSTALL_DATE DESC
             return releaseVersion?.ToString();
         }
 
-        [Transaction]
+        [Trace]
         public static async Task<bool> IsNewLoginEnabledAsync(CancellationToken ct = default)
         {
             const string sql = "select upper(KEYVALUE) from EMS_APP_DEPLOYMENT where upper(KEYNAME) = 'UXLOGIN'";
@@ -33,7 +33,7 @@ order by INSTALL_DATE DESC
             return uxLogin?.ToString() == "Y";
         }
 
-        [Transaction]
+        [Trace]
         public static async Task<string> GetSchemaPropertyAsync(string schemaPropName, CancellationToken ct = default)
         {
             const string sql = "select VALUE from EMS_SCHEMA_PROPERTY where NAME = :name";

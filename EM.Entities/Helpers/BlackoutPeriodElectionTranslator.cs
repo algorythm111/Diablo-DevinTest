@@ -1,6 +1,6 @@
 ﻿using EM.BusinessLogic.Securities.Enums;
 using System;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Helpers
 {
@@ -9,7 +9,7 @@ namespace EM.Entities.Helpers
         public BlackoutPeriodElectionTranslator()
         { }
 
-        [Transaction]
+        [Trace]
         public BlackoutTransactionType TranslateTransactionType(string val)
         {
             string code = string.IsNullOrEmpty(val) ? null : val.Trim().ToUpper();
@@ -28,7 +28,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a BlackoutTransactionType enum");
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateTransactionType(BlackoutTransactionType code)
         {
             if (code == BlackoutTransactionType.CashCheck) return "CASH";

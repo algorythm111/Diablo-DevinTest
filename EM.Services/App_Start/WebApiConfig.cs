@@ -3,7 +3,7 @@ using EM.Services.Helpers;
 using EM.Services.Security;
 using EM.Utilities.Extensions;
 using Microsoft.Owin.Security.OAuth;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 using System;
@@ -30,7 +30,7 @@ namespace EM.Services
         /// </summary>
         /// <param name="config">Your HTTP environment</param>
         /// <param name="resolver">SimpleInjector Container</param>
-        [Transaction]
+        [Trace]
         public static void Register(HttpConfiguration config, IDependencyResolver resolver)
         {
             log.Information("WebAPI starting initialization...");

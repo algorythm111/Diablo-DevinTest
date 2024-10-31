@@ -13,8 +13,8 @@ label.dbl_height_label {
     display: table-cell;
 }
 
-.form-group button {
-    margin-top: 5px;
+.form-group :not(.input-group-btn) > button {
+    margin-top: 5px; // this breaks default bootstrap layouts, consider removing this!
 }
 
 //TODO move to ui-grid styles
@@ -55,6 +55,12 @@ label.row_leader {
 input.input-sm, select.input-sm {
     height: 40px;
     padding: 10px 15px 11px 15px;
+}
+
+.input-group .input-sm + .input-group-btn .btn {
+    // Fine tune the input group button. This is only needed because of the above override.
+    // Consider removign these overrides and use default vars in _boorstapvariables.scss file to setup input sise.
+    height: 40px;
 }
 
 // Brings the associated checkbox closer to its related input field

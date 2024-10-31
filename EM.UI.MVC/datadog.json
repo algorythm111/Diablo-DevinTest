@@ -1,0 +1,5 @@
+{
+  "DD_ENV": "[[ENVIRONMENT]]",
+  "DD_SERVICE": "EM.UI.MVC",
+  "DD_TRACE_SERVICE_MAPPING": "oracle:EM.UI.MVC, http-client:EM.UI.MVC, elasticsearch:EM.UI.MVC"
+}

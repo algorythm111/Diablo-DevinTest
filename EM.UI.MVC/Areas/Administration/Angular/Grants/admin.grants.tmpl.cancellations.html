@@ -29,7 +29,9 @@
                                     <div class="form form-group">
                                         <label class="control-label" for="participantId">PARTICIPANT ID</label>
                                         <input type="text" id="participantId" class="form-control input-sm" name="participantId" readonly
-                                               ng-value="ctrl.grantService.grant.equityHolder.equityHolderCode" />
+                                                   ng-value="ctrl.grantService.grant.equityHolder.equityHolderCode" 
+                                                   ng-disabled="ctrl.grantService.isComponentMasked('f_PARTICIPANT ID')" 
+                                                   ng-class="{'blur-field': ctrl.grantService.isComponentMasked('f_PARTICIPANT ID')}" />   
                                     </div>
                                 </div>
 
@@ -38,7 +40,15 @@
                                     <div class="form form-group">
                                         <label class="control-label" for="participantName">PARTICIPANT NAME</label>
                                         <input type="text" id="participantName" class="form-control input-sm" name="participantName" readonly
-                                               ng-value="ctrl.grantService.grant.equityHolder.displayName" />
+                                               ng-value="ctrl.grantService.grant.equityHolder.displayName" 
+                                               ng-disabled="ctrl.grantService.isComponentMasked('f_OWNER NAME') || 
+                                                            ctrl.grantService.isComponentMasked('f_FIRST NAME') || 
+                                                            ctrl.grantService.isComponentMasked('f_MIDDLE NAME') || 
+                                                            ctrl.grantService.isComponentMasked('f_LAST NAME')" 
+                                               ng-class="{'blur-field': ctrl.grantService.isComponentMasked('f_OWNER NAME') || 
+                                                            ctrl.grantService.isComponentMasked('f_FIRST NAME') || 
+                                                            ctrl.grantService.isComponentMasked('f_MIDDLE NAME') || 
+                                                            ctrl.grantService.isComponentMasked('f_LAST NAME')}" />
                                     </div>
                                 </div>
 
@@ -75,7 +85,9 @@
                                     <div class="form form-group">
                                         <label class="control-label" for="participantStatus">PARTICIPANT STATUS</label>
                                         <input type="text" id="participantStatus" class="form-control input-sm" name="participantStatus" readonly
-                                               ng-value="ctrl.grantService.grant.equityHolder.equityHolderCompanyInfo.status" />
+                                               ng-value="ctrl.grantService.grant.equityHolder.equityHolderCompanyInfo.status" 
+                                               ng-disabled="ctrl.grantService.isComponentMasked('f_STATUS')" 
+                                               ng-class="{'blur-field': ctrl.grantService.isComponentMasked('f_STATUS')}" />
                                     </div>
                                 </div>
 

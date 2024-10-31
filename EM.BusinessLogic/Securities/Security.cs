@@ -8,7 +8,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Securities.Enums;
 using EM.BusinessLogic.Securities.Validation;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Securities
 {
@@ -102,7 +102,7 @@ namespace EM.BusinessLogic.Securities
             StockExchange = new StockExchange();
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult Save(ISecuritiesRepository securityRepository, int userId, int roleId, int equityHolderId, ICompanyRepository companyRepository)
         {
             var result = Validate(companyRepository);
@@ -113,7 +113,7 @@ namespace EM.BusinessLogic.Securities
             return errFac.GetErrorResult(result);
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult SaveRights(ISecuritiesRepository securityRepository, int userId, int roleId, int equityHolderId, ICompanyRepository companyRepository)
         {
             var result = Validate(companyRepository);
@@ -124,7 +124,7 @@ namespace EM.BusinessLogic.Securities
             return errFac.GetErrorResult(result);
         }
 
-        [Transaction]
+        [Trace]
         public ValidationResult Validate(ICompanyRepository companyRepository)
         {
             var validator = new SecurityValidator(companyRepository);

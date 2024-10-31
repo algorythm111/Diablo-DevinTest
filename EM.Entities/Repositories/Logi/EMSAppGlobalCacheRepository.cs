@@ -4,7 +4,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Users;
 using EM.Entities.Results;
 using EM.Entities.Users;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Serilog;
 using System;
 using System.Collections.Generic;
@@ -21,7 +21,7 @@ namespace EM.Entities.Repositories.Logi
         {
         }
 
-        [Transaction]
+        [Trace]
         public List<EMSGlobalCacheDTO> GetCompanyGlobalCacheDetails(int companyId)
         {
            return context.EMS_GLOBAL_CACHE.Where(y => y.COMPANYID == companyId)
@@ -34,7 +34,7 @@ namespace EM.Entities.Repositories.Logi
         }
 
 
-        [Transaction]
+        [Trace]
         public EMSGlobalCacheDTO GetGlobalCacheDetails(string cacheKey = null)
         {
             EMSGlobalCacheDTO result = null;
@@ -53,7 +53,7 @@ namespace EM.Entities.Repositories.Logi
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult SaveNewGlobalCacheDetails(EMSGlobalCacheDTO data)
         {
             var result = new SaveResult();
@@ -70,7 +70,7 @@ namespace EM.Entities.Repositories.Logi
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateGlobalCacheDetails(EMSGlobalCacheDTO data)
         {
             var result = new SaveResult();
@@ -82,7 +82,7 @@ namespace EM.Entities.Repositories.Logi
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteSelectedGlobalCacheDetails(string cachekey)
         {
             var result = new SaveResult();

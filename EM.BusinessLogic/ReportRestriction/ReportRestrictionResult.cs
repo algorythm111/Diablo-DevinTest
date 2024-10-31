@@ -1,8 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.ReportRestriction
 {
@@ -12,7 +8,7 @@ namespace EM.BusinessLogic.ReportRestriction
         public string RestrictionName { get; set; }
         public decimal CompanyId { get; set; }
         public string IsDeleted { get; set; }
-        public decimal LastModUserId { get; set; }
+        public long? LastModUserId { get; set; }
         public DateTime LastModDateTime { get; set; }
     }
 }

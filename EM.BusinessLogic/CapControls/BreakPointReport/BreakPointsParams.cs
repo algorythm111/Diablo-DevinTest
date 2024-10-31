@@ -4,7 +4,7 @@ using System.Xml.Serialization;
 using EM.BusinessLogic.CapControls.Common;
 using EM.BusinessLogic.CapControls.Enum;
 using EM.BusinessLogic.CapControls.Interfaces;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.CapControls
 {
@@ -48,7 +48,7 @@ namespace EM.BusinessLogic.CapControls
         {
         }
 
-        [Transaction]
+        [Trace]
         public void LoadParams()
         {
             // Load client information
@@ -61,7 +61,7 @@ namespace EM.BusinessLogic.CapControls
 				ReportHelper.ValidateVCCompany((ICapReportParams)this, CapControlsState.ClientId, CapControlsState.CurrentUser.UserGUID);
         }
 
-        [Transaction]
+        [Trace]
         public int SaveParams(bool asNew)
         {
             string xml = SerializerHelper.SerializeAnObject(this);
@@ -104,7 +104,7 @@ namespace EM.BusinessLogic.CapControls
             set { ReportName = value; }
         }
 
-        [Transaction]
+        [Trace]
         public bool CheckValidation()
         {
 			if (ExitDate == null)

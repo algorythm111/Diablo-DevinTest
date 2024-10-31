@@ -275,6 +275,66 @@ namespace EM.Tests.LogiSymphonyServiceTest
             Assert.NotNull(result);
             Assert.False(result.IsSuccess);
         }
+        [Fact]
+        public async Task SetGroupDatasourcePermissionAsync_ShouldReturnSuccessResponse()
+        {
+            // Arrange
+            var sourceId = "90e7d8caf65ed107d1202ck1"; // Dummy string use actual sourceId for sucessful result
+            var groupId = Guid.NewGuid().ToString(); // Use actual group id for sucessful result.
+            var permission = new List<string>() { "READ" };
+            var dataSourcedtoList = new List<LogiDatasourceDto> { new LogiDatasourceDto
+            {
+                    Sid = new LogiSecurityIdentity
+                    {
+                        Id = groupId,
+                        Type = "GROUP"
+                    },
+                    Permissions = permission
+                } };
+            _logiApiGroupService.SetGroupDatasourcePermissionAsync(Arg.Any<string>(), dataSourcedtoList).Returns(new LogiAPIResponseDTO<HttpResponseMessage>()
+            {
+                IsSuccess = true
+            });
+            var listDataSource = new List<LogiDatasourceMappingModel>();
+            _logiGroupRepo.AddUpdateDatasourceMapping(listDataSource).Returns(new SaveResult());
+            // Act
+            var subjectUnderTest = CreateSubjectUnderTest(_logiApiGroupService, _logiGroupRepo, _logiReportService);
+            var result = await subjectUnderTest.SetGroupDatasourcePermissionAsync(sourceId, dataSourcedtoList, USER_ID, 22);
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.True(result.IsSuccess);
+        }
+
+        [Fact]
+        public async Task SetGroupDatasourcePermissionAsync_ShouldNotReturnSuccessResponse()
+        {
+            // Arrange
+            var sourceId = "90e7d8caf65ed107d1202ck1"; // Dummy string use actual sourceId for sucessful result
+            var groupId = Guid.NewGuid().ToString(); // Use actual group id for sucessful result.
+            var permission = new List<string>() { "READ" };
+            var dataSourcedtoList = new List<LogiDatasourceDto> { new LogiDatasourceDto
+            {
+                    Sid = new LogiSecurityIdentity
+                    {
+                        Id = groupId,
+                        Type = "GROUP"
+                    },
+                    Permissions = permission
+                } };
+            _logiApiGroupService.SetGroupDatasourcePermissionAsync(Arg.Any<string>(), dataSourcedtoList).Returns(new LogiAPIResponseDTO<HttpResponseMessage>()
+            {
+                IsSuccess = false
+            });
+           
+            // Act
+            var subjectUnderTest = CreateSubjectUnderTest(_logiApiGroupService, _logiGroupRepo, _logiReportService);
+            var result = await subjectUnderTest.SetGroupDatasourcePermissionAsync(sourceId, dataSourcedtoList, USER_ID, 22);
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.False(result.IsSuccess);
+        }
 
         private static LogiGroupService CreateSubjectUnderTest(ILogiApiGroupService logiApiGroupService = null, ILogiGroupRepository logiGroupRepo = null, ILogiReportService logiReportService = null)
         {

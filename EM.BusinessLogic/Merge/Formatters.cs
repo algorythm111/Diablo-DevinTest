@@ -1,6 +1,6 @@
 ﻿using EM.BusinessLogic.Companies.Enums;
 using Humanizer;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Globalization;
 
@@ -10,7 +10,7 @@ namespace EM.BusinessLogic.Merge
     {
         private static readonly CultureInfo cultureInfo = CultureInfo.InvariantCulture;
 
-        [Transaction]
+        [Trace]
         public static string ConvertToWords(DateTime date)
         {
             var day = date.Day.ToOrdinalWords();
@@ -22,13 +22,13 @@ namespace EM.BusinessLogic.Merge
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public static string ConvertToWords(int number)
         {
             return number.ToWords(cultureInfo);
         }
 
-        [Transaction]
+        [Trace]
         public static string ConvertToWords(decimal number)
         {
             int whole = (int)number;
@@ -50,14 +50,14 @@ namespace EM.BusinessLogic.Merge
             return $"{wholeWords} and {fractionWords} {ordinalWords}";
         }
 
-        [Transaction]
+        [Trace]
         public static string FormatNumber(decimal number)
         {
             int decimalCount = BitConverter.GetBytes(decimal.GetBits(number)[3])[2];
             return number.ToString("N" + decimalCount);
         }
 
-        [Transaction]
+        [Trace]
         public static string FormatCurrency(decimal value, string currencySymbol)
         {
             int decimalCount = BitConverter.GetBytes(decimal.GetBits(value)[3])[2];
@@ -67,7 +67,7 @@ namespace EM.BusinessLogic.Merge
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public static string FormatDate(DateTime dateTime, DateFormatEnum? dateFormat)
         {
             var format = GetDateFormat(dateFormat);

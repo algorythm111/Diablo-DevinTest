@@ -50,8 +50,16 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <summary>
         /// Gets the List of Catagory and subcatagories
         /// </summary>
+        /// <param name="categoryId"></param>
         /// <returns></returns>
-        List<ReportCategory> GetLogiReportCatSubCat();
+        List<ReportCategory> GetLogiReportCatSubCat(int? categoryId);
+
+        /// <summary>
+        /// Updates Custom report Category and Subcategory in EM
+        /// </summary>
+        /// <param name="logiReport"></param>
+        /// <returns></returns>
+        ISaveResult UpdateCustomReportCatSubcat(LogiReport logiReport);
 
         /// <summary>
         /// Fetch all system generated Role reports.

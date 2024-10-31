@@ -1,11 +1,11 @@
 ﻿using EM.BusinessLogic.Interfaces.Services;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Repositories.Infrastructure
 {
     public class LongSharesLotUpdateManagerFactory : ILongSharesLotUpdateManagerFactory
     {
-        [Transaction]
+        [Trace]
         public ILongSharesLotUpdateManager CreateLotUpdateManager()
         {
             return new LongSharesLotUpdateManager();

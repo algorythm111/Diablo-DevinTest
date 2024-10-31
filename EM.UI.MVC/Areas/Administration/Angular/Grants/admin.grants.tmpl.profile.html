@@ -23,7 +23,15 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="participant">NAME</label>
                                     <input type="text" class="form-control input-sm" name="participant" id="participant" required element-modifier="inputValModifier"
-                                           ng-model="ctrl.grantService.grant.equityHolder.displayName" readonly />
+                                           ng-model="ctrl.grantService.grant.equityHolder.displayName" readonly 
+                                           ng-disabled="ctrl.grantService.isComponentMasked('f_OWNER NAME') || 
+                                                            ctrl.grantService.isComponentMasked('f_FIRST NAME') || 
+                                                            ctrl.grantService.isComponentMasked('f_MIDDLE NAME') || 
+                                                            ctrl.grantService.isComponentMasked('f_LAST NAME')" 
+                                            ng-class="{'blur-field': ctrl.grantService.isComponentMasked('f_OWNER NAME') || 
+                                                            ctrl.grantService.isComponentMasked('f_FIRST NAME') || 
+                                                            ctrl.grantService.isComponentMasked('f_MIDDLE NAME') || 
+                                                            ctrl.grantService.isComponentMasked('f_LAST NAME')}" />
                                 </div>
                             </div>
 
@@ -32,7 +40,9 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="participantId">PARTICIPANT ID</label>
                                     <input type="text" class="form-control input-sm" name="participantId" id="participantId" required element-modifier="inputValModifier"
-                                           ng-model="ctrl.grantService.grant.equityHolder.equityHolderCode" readonly />
+                                           ng-model="ctrl.grantService.grant.equityHolder.equityHolderCode" readonly 
+                                           ng-disabled="ctrl.grantService.isComponentMasked('f_PARTICIPANT ID')" 
+                                           ng-class="{'blur-field': ctrl.grantService.isComponentMasked('f_PARTICIPANT ID')}" />
                                 </div>
                             </div>
 
@@ -204,7 +214,7 @@
                                     <label class="control-label" for="vestingTemplate">VESTING TEMPLATE</label>
                                     <select id="vestingTemplate" class="form-control input-sm" name="vestingTemplate" element-modifier="inputValModifier" ng-change="ctrl.settingPerformanceCycleForMultiplier()"
                                             ng-model="ctrl.grantService.grant.originaVestingTemplateId" ng-options="item.id as item.scheduleName for item in ctrl.grantService.awardOptions.vestingTemplates"
-                                            ng-disabled="ctrl.totalExercise + ctrl.grantService.grant.sharesReleased + ctrl.grantService.grant.sharesRepurchased > 0"></select>
+                                            ng-disabled="ctrl.totalExercise + ctrl.grantService.grant.sharesReleased + ctrl.grantService.grant.sharesRepurchased > 0 || ctrl.grantService.grant.isHybridModel"></select>
                                 </div>
                             </div>
 
@@ -563,8 +573,8 @@
                                 </div>
                             </div>
 
-                            <div ng-if="ctrl.grantService.grant.awardType === 'PSSM' || ctrl.grantService.grant.awardType === 'PSUM' || ctrl.grantService.grant.awardType === 'CPSUM' || ctrl.grantService.grant.awardType === 'PNQ' ||
-                                 ctrl.grantService.grant.awardType === 'PSSB' || ctrl.grantService.grant.awardType === 'PSUB' || ctrl.grantService.grant.awardType === 'CPSUB' ||(ctrl.grantService.grant.awardType === 'PIU' && ctrl.grantService.grant.piuVestingType === 'Performance Based') ">
+                            <div ng-if="(ctrl.grantService.grant.awardType === 'PSSM' || ctrl.grantService.grant.awardType === 'PSUM' || ctrl.grantService.grant.awardType === 'CPSUM' || ctrl.grantService.grant.awardType === 'PNQ' ||
+                                 ctrl.grantService.grant.awardType === 'PSSB' || ctrl.grantService.grant.awardType === 'PSUB' || ctrl.grantService.grant.awardType === 'CPSUB' ||(ctrl.grantService.grant.awardType === 'PIU' && ctrl.grantService.grant.piuVestingType === 'Performance Based'))&& !ctrl.grantService.grant.isHybridModel ">
                                 <!--PERFORMANCE TYPE-->
                                 <div class="col-sm-3">
                                     <div class="form form-group">
@@ -755,44 +765,55 @@
                     </uib-accordion-heading>
                     <div class="card-body">
                         <div ng-if="['ISO', 'NQSO', 'SSAR', 'CSAR', 'PNQ'].indexOf(ctrl.grantService.grant.awardType) >= 0">
-
+                            <div class="row hidden-sm hidden-xs">
+                                <div class="col-md-4 col-lg-3">
+                                    <label>TERMINATION</label>
+                                </div>
+                                <div class="col-md-3 col-lg-2">
+                                    <label>ACTION</label>
+                                </div>
+                                <div class="col-md-5 col-lg-3">
+                                    <label>EXERCISE PERIOD</label>
+                                </div>
+                            </div>
                             <div class="row" ng-repeat="terminationOverride in ctrl.grantService.grant.planProvisionOverride.terminationOverrides | orderBy: 'terminationTypeId'">
+                                <hr class="visible-sm visible-xs" ng-if="$index" />
+
                                 <!-- TERMINATION -->
-                                <div class="col-sm-3">
+                                <div class="col-md-4 col-lg-3">
+                                    <label class="visible-sm visible-xs" for="termination-{{::terminationOverride.terminationTypeId}}">TERMINATION</label>
                                     <div class="form form-group">
-                                        <label class="control-label" for="termination-{{::terminationOverride.terminationTypeId}}">TERMINATION</label>
                                         <input type="text" class="form-control input-sm" name="termination-{{::terminationOverride.terminationTypeId}}" id="termination-{{::terminationOverride.terminationTypeId}}"
                                                element-modifier="inputValModifier" ng-model="terminationOverride.terminationReason" readonly />
                                     </div>
                                 </div>
 
                                 <!-- TERMINATION ACTION -->
-                                <div class="col-sm-3">
+                                <div class="col-md-3 col-lg-2">
+                                    <label class="visible-sm visible-xs" for="terminationAction-{{::terminationOverride.terminationTypeId}}">ACTION</label>
                                     <div class="form form-group">
-                                        <label class="control-label" for="terminationAction-{{::terminationOverride.terminationTypeId}}">TERMINATION ACTION</label>
                                         <select class="form-control input-sm" id="terminationAction-{{::terminationOverride.terminationTypeId}}" name="terminationAction-{{::terminationOverride.terminationTypeId}}"
                                                 element-modifier="inputValModifier" required ng-options="item as item for item in ctrl.grantService.awardOptions.terminationActions" ng-model="terminationOverride.terminationAction">
                                         </select>
                                     </div>
                                 </div>
 
-                                <!-- DAYS OR MONTHS -->
-                                <div class="col-sm-3">
+                                <!-- UNITS -->
+                                <div class="col-md-2 col-lg-1 no-padding-right">
+                                    <label class="visible-sm visible-xs" for="terminationUnit-{{::terminationOverride.terminationTypeId}}">EXERCISE PERIOD</label>
                                     <div class="form form-group" ng-if="terminationOverride.terminationAction !== 'Continue Vest'">
-                                        <label class="control-label" for="terminationPeriod-{{::terminationOverride.terminationTypeId}}">DAYS OR MONTHS</label>
+                                        <input type="number" class="form-control input-sm" id="terminationUnit-{{::terminationOverride.terminationTypeId}}" name="terminationUnit-{{::terminationOverride.terminationTypeId}}"
+                                               ng-min="0" ng-max="99999999" element-modifier="inputValModifier" required ng-model="terminationOverride.terminationExercisePeriodUnits" />
+                                    </div>
+                                </div>
+
+                                <!-- DAYS OR MONTHS -->
+                                <div class="col-md-3 col-lg-2">
+                                    <div class="form form-group" ng-if="terminationOverride.terminationAction !== 'Continue Vest'">
                                         <select class="form-control input-sm" id="terminationPeriod-{{::terminationOverride.terminationTypeId}}" name="terminationPeriod-{{::terminationOverride.terminationTypeId}}"
                                                 element-modifier="inputValModifier" required ng-model="terminationOverride.terminationExercisePeriod"
                                                 ng-options="item as item for item in ctrl.terminationExercisePeriodTypes">
                                         </select>
-                                    </div>
-                                </div>
-
-                                <!-- UNITS -->
-                                <div class="col-sm-3">
-                                    <div class="form form-group" ng-if="terminationOverride.terminationAction !== 'Continue Vest'">
-                                        <label class="control-label" for="terminationUnit-{{::terminationOverride.terminationTypeId}}">UNITS</label>
-                                        <input type="number" class="form-control input-sm" id="terminationUnit-{{::terminationOverride.terminationTypeId}}" name="terminationUnit-{{::terminationOverride.terminationTypeId}}"
-                                               ng-min="0" ng-max="99999999" element-modifier="inputValModifier" required ng-model="terminationOverride.terminationExercisePeriodUnits" />
                                     </div>
                                 </div>
                             </div>
@@ -802,6 +823,7 @@
                         <div ng-if="['RSA', 'RSP', 'RSU', 'CRSU', 'PSSM', 'PSSB', 'PSUM', 'PSUB', 'CPSUM', 'CPSUB', 'PIU'].indexOf(ctrl.grantService.grant.awardType) >= 0">
                             <div class="row">
                                 <div class="col-sm-6" ng-repeat="terminationOverride in ctrl.grantService.grant.planProvisionOverride.terminationOverrides">
+                                    <hr class="visible-xs" ng-if="$index" />
                                     <div class="row">
                                         <!-- TERMINATION -->
                                         <div class="col-sm-6">
@@ -813,7 +835,7 @@
                                         </div>
 
                                         <!-- TERMINATION ACTION -->
-                                        <div class="col-sm-6">
+                                        <div class="col-lg-5 col-sm-6">
                                             <div class="form form-group">
                                                 <label class="control-label" for="terminationAction-{{::terminationOverride.terminationTypeId}}">TERMINATION ACTION</label>
                                                 <select class="form-control input-sm" id="terminationAction-{{::terminationOverride.terminationTypeId}}" name="terminationAction-{{::terminationOverride.terminationTypeId}}"

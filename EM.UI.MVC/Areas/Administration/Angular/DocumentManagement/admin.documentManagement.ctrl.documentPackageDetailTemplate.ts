@@ -634,7 +634,7 @@
                 const confirmSettings = {
                     size: "sm",
                     templateUrl: "/em/Areas/Administration/Angular/DocumentManagement/Modals/Templates/admin.documentManagement.modals.templates.saveConfirmation.html",
-                } as angular.ui.bootstrap.IModalSettings;
+                } as ng.ui.bootstrap.IModalSettings;
 
                 const removeStateChangeListener = () => {
                     if (angular.isFunction(removeListener)) {

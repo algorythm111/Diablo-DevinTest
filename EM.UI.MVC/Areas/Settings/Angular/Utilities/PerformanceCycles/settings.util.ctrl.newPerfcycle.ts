@@ -4,8 +4,8 @@
 
     angular.module("settings.util").controller("settingsNewPerformanceCycleController", ctrlFn);
 
-    ctrlFn.$inject = ["$scope", "perfcyclesSvc", "uiGridConstants", "$state", "uiAlertsService", "validationService"];
-    function ctrlFn($scope, perfcyclesSvc, uiGridConstants, $state, uiAlertsService, validationService) {
+    ctrlFn.$inject = ["$scope", "perfcyclesSvc", "uiGridConstants", "$state", "uiAlertsService", "validationService", "$localStorage"];
+    function ctrlFn($scope, perfcyclesSvc, uiGridConstants, $state, uiAlertsService, validationService, $localStorage) {
 
         uiAlertsService.clearAlerts();
 
@@ -21,6 +21,7 @@
         vm.cycleSegmentSection = { open: true };
         vm.metricSection = { open: true };
         vm.toggleAllText = "Collapse All";
+        vm.performanceTreatmentTypes = ["Market", "Performance"];
         vm.toggleAll = function() {
             if (vm.toggleAllText === "Collapse All") {
                 vm.cycleSection.open = vm.cycleSegmentSection.open =
@@ -168,6 +169,7 @@
 
                 // constrct object
                 vm.newCycle.stockOptionPlans = {};
+                vm.newCycle.applyToHybridModel = vm.applyToHybridModel;
                 vm.selectedPlans.forEach(function (plan) {
                     if (angular.isObject(plan)) {
                         vm.newCycle.stockOptionPlans[plan.id] = plan.value;
@@ -176,7 +178,7 @@
 
                 vm.newCycle.performanceCycleSegments = vm.performanceCycles;
                 for (var i = 0, j = vm.performanceCycles.length; i < j; i++) {
-                    vm.newCycle.performanceCycleSegments[i].performanceMetricSegments = vm.performanceMetrics;
+                    vm.newCycle.performanceCycleSegments[i].performanceMetricSegments = angular.copy(vm.performanceMetrics);
                 }
                 vm.newCycle.performanceAwardType = "Banking";
                 var savePromise = perfcyclesSvc.createPerfcycleParameter(vm.newCycle);
@@ -278,7 +280,7 @@
                 // reset
                 vm.performanceCycleSegment.cycleNumber++;
                 vm.performanceCycleSegment.time = 0;
-                vm.performanceCycleSegment.unit = "Months";
+                vm.performanceCycleSegment.unit = "Month(s)";
                 vm.performanceCycleSegment.percentSharesGranted = 0;
 
                 $scope.forms.addPerfcycleForm.$setPristine();
@@ -306,6 +308,10 @@
             vm.performanceCycleSegment.cycleNumber -= 1;
 
             vm.performanceCycles.splice(rowIndex, 1);
+
+            if (vm.applyToHybridModel) {
+                vm.performanceCycleSegment.percentSharesGranted = 100;
+            }
         }
 
         // add Metric
@@ -364,6 +370,26 @@
         // reset start date 
         vm.resetStartDate = function() {
             vm.newCycle.cycleStartDate = null;
+        }
+
+        // reset Cycles
+        vm.changeApllyToHybridModel = function () {
+            if (vm.applyToHybridModel) {
+                vm.performanceCycles = [];
+                vm.performanceCycleSegment.cycleNumber = 1;
+                vm.performanceCycleSegment.percentSharesGranted = 100;
+                vm.performanceCycleSegment.time = 1;
+                vm.performanceCycleSegment.unit = 'Year(s)';
+                this.addCycles();
+
+            }
+            else {
+                vm.performanceCycleSegment.percentSharesGranted = 0;
+            }
+        }
+
+        vm.enabledHybridModelFeature = function () {
+            return $localStorage.userProfileLocal.enabledHybridModel;
         }
 
         //validation

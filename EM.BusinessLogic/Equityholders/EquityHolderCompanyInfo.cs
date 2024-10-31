@@ -2,7 +2,7 @@
 using EM.BusinessLogic.Equityholders.Enums;
 using System.Collections.Generic;
 using System.Linq;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Equityholders
 {
@@ -75,7 +75,7 @@ namespace EM.BusinessLogic.Equityholders
         }
 
 
-        [Transaction]
+        [Trace]
         public List<DateTime> GetUniqueAsOfDates(bool neverBeenTerminated, EquityHolderStatus status)
         {
             List<DateTime> asOfDates = new List<DateTime>();

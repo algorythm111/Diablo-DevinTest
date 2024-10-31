@@ -18,7 +18,7 @@ using LinqKit;
 using Oracle.ManagedDataAccess.Client;
 using System.IO;
 using EM.BusinessLogic.CapControls.Common;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Repositories
 {
@@ -31,7 +31,7 @@ namespace EM.Entities.Repositories
         {
         }
 
-        [Transaction]
+        [Trace]
         public List<ImportRunLog> GetUploadLogs(int roleId, int companyId, int pageSize, int pageNum, out int totalCount)
         {
             var runLogs =
@@ -75,7 +75,7 @@ namespace EM.Entities.Repositories
                 }).ToList();
         }
 
-        [Transaction]
+        [Trace]
         public ImportData GetUploadLogData(int companyId, int runlogId)
         {
             this.CleanupCachedUploadLogData(maxAgeInDays: 1);
@@ -378,7 +378,7 @@ namespace EM.Entities.Repositories
             return results;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteUploadLogs(int companyId, int id)
         {
             decimal decId = id.ToDecimal();
@@ -399,7 +399,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public List<ImportError> GetUploadErrorLogs(int companyId, int importLogId)
         {
             var qEntities = context.IMP_ERRORLOG
@@ -442,7 +442,7 @@ namespace EM.Entities.Repositories
             return errs;
         }
 
-        [Transaction]
+        [Trace]
         public Dictionary<int, string> GetUploadErrorTypes(int companyId, int importLogId)
         {
             var errLookups =
@@ -511,7 +511,7 @@ namespace EM.Entities.Repositories
         /// <param name="userId"></param>
         /// <param name="roleId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public string SendEmail(string toEmailAddress, string fromEmailAddress, string subject, string plainMessage, string htmlMessage, int? workflowQueueId, int? messageTypeId, int? companyId, int? userId, int? roleId)
         {
             //get server Name
@@ -585,7 +585,7 @@ namespace EM.Entities.Repositories
         /// <param name="targetGroup"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public string SendLoginPasswordNotification(string fromEmailAddress, string subject, string plainMessage, string targetGroup,
             int? companyId)
         {
@@ -634,7 +634,7 @@ namespace EM.Entities.Repositories
         /// <param name="sortColumn"></param>
         /// <param name="sortDescending"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public Tuple<int, List<WorkflowEmail>> GetWorkflowEmailHistory(int companyId, int pageSize, int pageNum, 
             Dictionary<string, List<string>> filters = null, string sortColumn = "LASTMODDATETIME", bool sortDescending = true )
         {

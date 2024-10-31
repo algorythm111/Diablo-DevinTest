@@ -1,7 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.EquityHolderAttribute;
 using EM.DTO.EquityHolderAttribute;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Mappings.ToDTO.EquityHolderAttribute
 {
