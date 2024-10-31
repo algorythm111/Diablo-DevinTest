@@ -2050,8 +2050,11 @@ namespace EM.Entities.Repositories
 
             try 
             {
-                File.Delete(Path.Combine(deploymentInfo.KeyValue, ftpInfo.ClientCompanyId, fileName));
-                fileDeleted = true;
+                if (File.Exists(Path.Combine(deploymentInfo.KeyValue, ftpInfo.ClientCompanyId, fileName)))
+                {
+                    File.Delete(Path.Combine(deploymentInfo.KeyValue, ftpInfo.ClientCompanyId, fileName));
+                    fileDeleted = true;
+                }
             } catch (SystemException exc)
             {
                 outMsg = exc.Message;
