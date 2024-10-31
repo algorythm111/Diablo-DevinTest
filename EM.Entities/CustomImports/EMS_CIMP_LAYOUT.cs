@@ -27,7 +27,7 @@ namespace EM.Entities.CustomImports
         [Required, MaxLength(200)]
         public string NAME { get; set; }
 
-        public decimal? HEADERROWCOUNT { get; set; }
+        public int? HEADERROWCOUNT { get; set; }
 
         [Required]
         public DateTime LASTMODDATETIME { get; set; }

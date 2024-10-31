@@ -23,7 +23,7 @@ namespace EM.Entities.CustomImports
         public decimal CIMPCOLUMNID { get; set; }
 
         [Required]
-        public decimal COLUMNORDER { get; set; }
+        public int COLUMNORDER { get; set; }
 
         [MaxLength(1000)]
         public string TITLE { get; set; }

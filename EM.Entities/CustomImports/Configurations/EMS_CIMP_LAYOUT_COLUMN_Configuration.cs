@@ -24,8 +24,7 @@ namespace EM.Entities.CustomImports.Configurations
                 .IsRequired();
 
             Property(e => e.COLUMNORDER)
-                .IsRequired()
-                .HasPrecision(38, 0);
+                .IsRequired();
 
             Property(e => e.TITLE)
                 .HasMaxLength(1000);

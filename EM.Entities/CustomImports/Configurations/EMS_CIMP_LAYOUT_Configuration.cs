@@ -27,9 +27,6 @@ namespace EM.Entities.CustomImports.Configurations
                 .IsRequired()
                 .HasMaxLength(200);
 
-            Property(e => e.HEADERROWCOUNT)
-                .HasPrecision(38, 0);
-
             Property(e => e.LASTMODDATETIME)
                 .IsRequired();
 

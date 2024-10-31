@@ -17,7 +17,7 @@ namespace EM.Entities.CustomImports
         [Required, MaxLength(100)]
         public string CODE { get; set; }
 
-        [Required, MaxLength(100)]
+        [Required, MaxLength(200)]
         public string DISPLAYNAME { get; set; }
 
         [Required, StringLength(1)]
@@ -26,8 +26,7 @@ namespace EM.Entities.CustomImports
         [Required, StringLength(1)]
         public string REQUIRED { get; set; }
 
-        [MaxLength(10)]
-        public string MAXLENGTH { get; set; }
+        public int? MAXLENGTH { get; set; }
 
         public virtual EMS_CIMP_FILE_TYPE EMS_CIMP_FILE_TYPE { get; set; }
     }

@@ -7,8 +7,9 @@ using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Common;
-using Datadog.Trace.Annotations;
 using EM.BusinessLogic.CustomImport;
+using System;
+using Microsoft.Extensions.Logging;
 
 namespace EM.Services.Controllers
 {
@@ -16,9 +17,12 @@ namespace EM.Services.Controllers
     public class CustomImportController : BaseController
     {
         private readonly ICustomImportsRepository _customImportsRepository;
-        public CustomImportController(ICustomImportsRepository customImportsRepository)
+        private readonly ILogger<CustomImportController> _logger;
+
+        public CustomImportController(ICustomImportsRepository customImportsRepository, ILogger<CustomImportController> logger)
         {
             _customImportsRepository = customImportsRepository;
+            _logger = logger;
         }
 
         /// <summary>
@@ -33,9 +37,17 @@ namespace EM.Services.Controllers
         [Trace]
         public async Task<HttpResponseMessage> GetFileTypes()
         {
-            var fileTypes = await _customImportsRepository.GetFileTypes();
+            try
+            {
+                var fileTypes = await _customImportsRepository.GetFileTypes();
 
-            return Request.CreateResponse(new PrimitiveDTO { Value = fileTypes });
+                return Request.CreateResponse(new PrimitiveDTO { Value = fileTypes });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error while getting File Types for {CompanyId}", SessionVars.CompanyID);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, "Error while getting File Types");
+            }
         }
 
         /// <summary>
@@ -51,13 +63,21 @@ namespace EM.Services.Controllers
         [Trace]
         public async Task<HttpResponseMessage> GetMappingFields(int fileTypeId)
         {
-            var mappingFields = await _customImportsRepository.GetMappingFieldsAsync(fileTypeId);
+            try
+            {
+                var mappingFields = await _customImportsRepository.GetMappingFieldsAsync(fileTypeId);
 
-            return Request.CreateResponse(new PrimitiveDTO { Value = mappingFields });
+                return Request.CreateResponse(new PrimitiveDTO { Value = mappingFields });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error while getting Mapping Fields for {FileTypeId}", fileTypeId);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, "Error while getting Mapping Fields");
+            }
         }
 
         /// <summary>
-        /// Safes custom import layout
+        /// Saves custom import layout
         /// </summary>
         /// <param name="customImportLayout">Custom Import Layout</param>
         /// <returns></returns>
@@ -67,7 +87,7 @@ namespace EM.Services.Controllers
         [Route("layout")]
         [ResponseType(typeof(ISaveResult))]
         [Trace]
-        public async Task<HttpResponseMessage> GetMappingFields(CustomImportLayout customImportLayout)
+        public async Task<HttpResponseMessage> SaveLayout(CustomImportLayout customImportLayout)
         {
             var result = await _customImportsRepository.SaveLayout(customImportLayout, SessionVars.CompanyID);
 

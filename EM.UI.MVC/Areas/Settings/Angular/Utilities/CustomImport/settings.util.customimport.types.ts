@@ -35,7 +35,7 @@ namespace settings.utilities {
     export interface ISettingsUtilitiesCustomImportGateway {
         getFileTypes: () => Promise<Primitive<FileType[]>>;
         getMappingFields: (fileTypeId: number) => Promise<Primitive<MappingField[]>>;
-        safeLayout: (layout: CustomImportLayout) => Promise<ISaveResult>;
+        saveLayout: (layout: CustomImportLayout) => Promise<ISaveResult>;
     }
 
     export interface TableRow {

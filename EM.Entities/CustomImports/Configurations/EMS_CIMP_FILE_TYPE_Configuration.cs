@@ -16,7 +16,7 @@ namespace EM.Entities.CustomImports.Configurations
 
             Property(e => e.DISPLAYNAME)
                 .IsRequired()
-                .HasMaxLength(100);
+                .HasMaxLength(200);
         }
     }
 }

@@ -58,7 +58,7 @@
                     }),
                 } as CustomImportLayout;
 
-                this.customImportGateway.safeLayout(layout).then(result => {
+                this.customImportGateway.saveLayout(layout).then(result => {
                     if (result.successful) {
                         this.uiAlertsService.createSavedAlert();
                         this.$state.go("CustomImport", null, { reload: true });

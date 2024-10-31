@@ -44,10 +44,9 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error during GetMappingFieldsAsync for {fileTypeId}.", fileTypeId);
+                _logger.LogError(ex, "Error during GetMappingFieldsAsync for {FileTypeId}", fileTypeId);
+                throw ex;
             }
-
-            return null;
         }
 
         public async Task<List<FileType>> GetFileTypes()
@@ -61,15 +60,14 @@ namespace EM.Entities.Repositories
                         Type = x.CODE,
                         FileName = x.DISPLAYNAME
                     }).ToListAsync();
-                
+
                     return fileTypes;
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error during GetFileTypes");
+                throw ex;
             }
-
-            return null;
         }
 
         public async Task<ISaveResult> SaveLayout(CustomImportLayout customImportLayout, int companyId)
@@ -85,8 +83,7 @@ namespace EM.Entities.Repositories
                          new OracleParameter("in_CompanyId", companyId),
                          new OracleParameter("in_ConnectorTypeCode", translator.TranslateConnectorType(ConnectorType.Issuer)),
                          new OracleParameter("in_ConnectorInterfaceTypeCode", translator.TranslateConnectorInterfaceType(ConnectorInterfaceType.Boomi)),
-                         // TODO: Replace hardcoded folder template
-                         new OracleParameter("in_ImportFolderTemplate", "%SCHEMAPROP:SECUREFTPPATH%\\%CLIENTID%\\Custom Imports"),
+                         new OracleParameter("in_ImportFolderTemplate", ""),
                          new OracleParameter("out_ConnectorId", OracleDbType.Int32, ParameterDirection.Output)
                     };
 
@@ -147,8 +144,8 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError(ex, "Error saving custom layout for CompanyId: {companyId}", companyId);
-                    result.AddError("");
+                    _logger.LogError(ex, "Error saving custom layout for CompanyId: {CompanyId}", companyId);
+                    result.AddError("Error saving custom layout");
                     trans.Rollback();
                 }
 

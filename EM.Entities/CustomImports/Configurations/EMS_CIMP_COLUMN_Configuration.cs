@@ -19,7 +19,7 @@ namespace EM.Entities.CustomImports.Configurations
 
             Property(e => e.DISPLAYNAME)
                 .IsRequired()
-                .HasMaxLength(100);
+                .HasMaxLength(200);
 
             Property(e => e.DATATYPE)
                 .IsRequired()
@@ -28,9 +28,6 @@ namespace EM.Entities.CustomImports.Configurations
             Property(e => e.REQUIRED)
                 .IsRequired()
                 .HasMaxLength(1);
-
-            Property(e => e.MAXLENGTH)
-                .HasMaxLength(10);
 
             HasRequired(e => e.EMS_CIMP_FILE_TYPE)
                 .WithMany()
