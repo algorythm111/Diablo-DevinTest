@@ -36,6 +36,7 @@ namespace EM.Services.Controllers
         private readonly ILogiAccountService _logiAccountService;
         private const string LOGI_BASE_URL = "LogiBaseUrl";
         private const string LOGI_TOKEN_TIMEOUT = "LogiTokenTimeout";
+        private const string BADREQUEST_INPUTISINVALID = "Input is invalid.";
 
         /// <summary>
         /// Constructor
@@ -84,18 +85,20 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage GetInfoForLogiReport(string logiReportId)
         {
-            LogiReport response = new LogiReport();
             if (!string.IsNullOrEmpty(logiReportId))
             {
-                response = _logiReportRepository.GetLogiReportDetails(logiReportId, SessionVars.CompanyID, SessionVars.RoleID, SessionVars.UserID);
+                LogiReport response = _logiReportRepository.GetLogiReportDetails(logiReportId, SessionVars.CompanyID, SessionVars.RoleID, SessionVars.UserID);
+                //Assigning basic things like session id and url etc. which is not coming from DB.
+                response.SessionId = SessionVars.SUID;
+                response.CompanyId = SessionVars.CompanyID;
+                response.LogiBaseUrl = ConfigurationManager.AppSettings.Get(LOGI_BASE_URL);
+                response.LogiTokenTimeout = (!string.IsNullOrEmpty(ConfigurationManager.AppSettings.Get(LOGI_TOKEN_TIMEOUT)) ?
+                          ConfigurationManager.AppSettings.Get(LOGI_TOKEN_TIMEOUT).ToInt() :
+                          300) * 1000;
+
+                return Request.CreateResponse(response);
             }
-            response.SessionId = SessionVars.SUID;
-            response.CompanyId = SessionVars.CompanyID;
-            response.LogiBaseUrl = ConfigurationManager.AppSettings.Get(LOGI_BASE_URL);
-            response.LogiTokenTimeout = (!string.IsNullOrEmpty(ConfigurationManager.AppSettings.Get(LOGI_TOKEN_TIMEOUT)) ?
-                      ConfigurationManager.AppSettings.Get(LOGI_TOKEN_TIMEOUT).ToInt() :
-                      300) * 1000;
-            return Request.CreateResponse(response);
+            return Request.CreateErrorResponse(HttpStatusCode.BadRequest, BADREQUEST_INPUTISINVALID);
         }
 
         /// <summary>
@@ -131,7 +134,7 @@ namespace EM.Services.Controllers
         [SkipURLCheck]
         public HttpResponseMessage GetLogiReportCatSubCat(int? categoryId = null)
         {
-            var categories = _logiReportRepository.GetLogiReportCatSubCat( categoryId);
+            var categories = _logiReportRepository.GetLogiReportCatSubCat(categoryId);
             var dtos = Mapper.Map<List<ReportCategoryDTO>>(categories);
             var response = Request.CreateResponseMessage(dtos);
             return response;

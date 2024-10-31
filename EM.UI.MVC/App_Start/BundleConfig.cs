@@ -35,9 +35,8 @@ namespace EM.UI.MVC
                  "~/Scripts/jquery.validate*")
             );
 
-            bundles.Add(new ScriptBundle("~/bundles/angular")
+            bundles.Add(new Bundle("~/bundles/angular")
                 .Include("~/Content/node_modules/jquery/dist/jquery.js")
-                .Include("~/Scripts/jquery-csp-fix.js")
                 .Include("~/Content/node_modules/angular/angular.js")
             );
 

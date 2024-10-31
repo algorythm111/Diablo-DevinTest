@@ -1,12 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Configuration;
-using System.Data;
-using System.Data.Entity;
-using System.Linq;
-using System.Text;
-using System.Threading;
-using System.Threading.Tasks;
+﻿using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Companies.Enums;
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Home;
@@ -20,9 +12,17 @@ using EM.Entities.Helpers;
 using EM.Entities.Home;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
-using Datadog.Trace.Annotations;
 using Oracle.ManagedDataAccess.Client;
 using Serilog;
+using System;
+using System.Collections.Generic;
+using System.Configuration;
+using System.Data;
+using System.Data.Entity;
+using System.Linq;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
@@ -74,7 +74,6 @@ namespace EM.Entities.Repositories
             var isOnboardingEnabled = features.Contains(FeatureCode.Onboarding);
             var isLongSharesEnabled = features.Contains(FeatureCode.LongShares);
             var isDocumentManagementEnabled = features.Contains(FeatureCode.DocumentManagement);
-            var IsLogiReportingEnabled = features.Contains(FeatureCode.EnableLogiReporting);
             var isPeriodEndCLoseEnabled = features.Contains(FeatureCode.ENABLE_PERIOD_END_CLOSE);
 
             if (!enableAuditUI)
@@ -118,12 +117,6 @@ namespace EM.Entities.Repositories
                                   || p == "ADMINISTRATION.COMMUNICATION.NOTIFICATIONCENTER.AUTOMATEDNOTIFICATIONS");
             }
 
-            // We are hididng existing Run Reports & Report Builder when Logi reporting is enabled. We are also hiding Batch Reporting for now.
-            if (IsLogiReportingEnabled)
-            {
-                paths.RemoveAll(p => p == "REPORTS.RUNREPORTS" || p == "REPORTS.REPORTBUILDER" || p == "REPORTS.BATCHREPORTING" || p == "REPORTS.AUDITLOGS");
-            }
-
             if (!isPeriodEndCLoseEnabled)
             {
                 paths.RemoveAll(p => p == "SETTINGS.ACCOUNTING.PERIODENDCLOSE");
@@ -155,7 +148,7 @@ namespace EM.Entities.Repositories
                             where hm.FIRSTDISPLAYDATE <= today
                             && today <= hm.LASTDISPLAYDATE
                             && hm.ROLEID == roleId
-                            && (hm.WIDGET != "LGY" && hm.WIDGET != null)
+                            && hm.WIDGET != "LGY" && hm.WIDGET != null
                             orderby hm.FIRSTDISPLAYDATE ascending
                             select new
                             {

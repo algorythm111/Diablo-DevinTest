@@ -20,11 +20,14 @@ namespace EM.Services.Controllers.LogiApiControllers
     {
         private readonly ILogiAccountService _logiAccountService;
         private readonly ISessionProvider sessionProvider;
+        private readonly ILogiAPIUserSessionManagement _logiAPIUserSessionManagement;
 
-        public LogiAccountController(ILogiAccountService logiAccountService, ISessionProvider sessionProvider)
+        public LogiAccountController(ILogiAccountService logiAccountService, ISessionProvider sessionProvider,
+            ILogiAPIUserSessionManagement logiAPIUserSessionManagement)
         {
             _logiAccountService = logiAccountService;
             this.sessionProvider = sessionProvider;
+            _logiAPIUserSessionManagement = logiAPIUserSessionManagement;
         }
 
         /// <summary>
@@ -117,9 +120,40 @@ namespace EM.Services.Controllers.LogiApiControllers
         {
             LogiAccountDto account = new LogiAccountDto(SessionVars.LoginID, SessionVars.UserID, SessionVars.CompanyID,
                 SessionVars.RoleID, SessionVars.SecurityLevel, SessionVars.SUID);
-            var result = await _logiAccountService.DataDiscoveryToken(account);
-            return !result.IsSuccess ? Request.CreateErrorResponse(System.Net.HttpStatusCode.BadRequest, result.Result) :
+            var result = await _logiAccountService.DataDiscoveryToken(account, SessionVars.DataDiscoverySessionId);
+            string dataDiscoverySessionId = string.Empty;
+            string dataDiscoverySessionToken = string.Empty;
+            if (result.IsSuccess)
+            {
+                SetHttpContextItems(LogiConstants.DATADISCOVERYSESSIONID, result.Result.TryGetValue(LogiConstants.DATADISCOVERYSESSIONID, out dataDiscoverySessionId) ? dataDiscoverySessionId : "");
+                SetHttpContextItems(LogiConstants.DATADISCOVERYSESSIONTOKEN, result.Result.TryGetValue(LogiConstants.DATADISCOVERYSESSIONTOKEN, out dataDiscoverySessionToken) ? dataDiscoverySessionToken : "");
+                
+                if (!string.IsNullOrWhiteSpace(dataDiscoverySessionId))
+                {
+                    var dbresult = await sessionProvider.UpdateDbSessionAttributes(new List<KeyValuePair<string, object>> { new KeyValuePair<string, object>(LogiConstants.DATADISCOVERYSESSIONID, dataDiscoverySessionId), }, SessionVars.SessionID);
+                    RequestContext.Principal.Identity.CreateSessionValues();
+                }
+            }
+            return !result.IsSuccess ? Request.CreateErrorResponse(System.Net.HttpStatusCode.BadRequest, result.ValidationMessages.FirstOrDefault()) :
                  Request.CreateResponseMessage(result.Result);
+        }
+
+        /// <summary>
+        /// Keeps the Logi Session Alive by calling Logi's Managed Dashboard Keep session alive api.
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="400">Errors encountered</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("KeepAliveLogiSession")]
+        [ResponseType(typeof(string))]
+        [Trace]
+        public async Task<HttpResponseMessage> KeepAliveLogiSession()
+        {
+            var result = await _logiAPIUserSessionManagement.KeepAlive(SessionVars.LogiSessionId);
+            return !result.IsSuccess ? Request.CreateErrorResponse(System.Net.HttpStatusCode.BadRequest, result.Errors[0].ExceptionMessage) :
+                 Request.CreateResponseMessage(result);
         }
     }
 }

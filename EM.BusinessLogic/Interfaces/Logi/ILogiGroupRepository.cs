@@ -35,5 +35,12 @@ namespace EM.BusinessLogic.Interfaces.Logi
         /// <param name="roleId"></param>
         /// <returns>IList<LogiRoleGroupResult></returns>
         Task<IList<LogiRoleGroupResult>> GetRoleLogiGroups(decimal roleId);
+
+        /// <summary>
+        /// Add Logi Datasource mapping
+        /// </summary>
+        /// <param name="datasourceToCreate"></param>
+        /// <returns></returns>
+        Task<ISaveResult> AddUpdateDatasourceMapping(IEnumerable<LogiDatasourceMappingModel> datasourceToCreate);
     }
 }

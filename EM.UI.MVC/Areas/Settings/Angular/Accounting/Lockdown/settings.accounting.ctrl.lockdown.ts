@@ -32,7 +32,7 @@
                     enableCellEdit: false,
                     type: 'text',
                     width: '300',
-                    cellTemplate: '<div class="ui-grid-cell-contents" style="width:100%" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
+                    cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
                     
                 },
                 {

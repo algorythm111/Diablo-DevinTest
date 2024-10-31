@@ -20,6 +20,7 @@
         public const string BrokerCompanyID = "BrokerCompanyID";
         public const string ParentRoleID = "ParentRoleID";
         public const string LogiSessionId = "LogiSessionId";
+        public const string DataDiscoverySessionId = "DataDiscoverySessionId";
 
     }
 }

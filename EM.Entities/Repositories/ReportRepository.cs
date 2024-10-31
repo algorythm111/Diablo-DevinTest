@@ -2050,8 +2050,11 @@ namespace EM.Entities.Repositories
 
             try 
             {
-                File.Delete(Path.Combine(deploymentInfo.KeyValue, ftpInfo.ClientCompanyId, fileName));
-                fileDeleted = true;
+                if (File.Exists(Path.Combine(deploymentInfo.KeyValue, ftpInfo.ClientCompanyId, fileName)))
+                {
+                    File.Delete(Path.Combine(deploymentInfo.KeyValue, ftpInfo.ClientCompanyId, fileName));
+                    fileDeleted = true;
+                }
             } catch (SystemException exc)
             {
                 outMsg = exc.Message;
@@ -4934,7 +4937,7 @@ namespace EM.Entities.Repositories
 
             // create batch report ln 1148 ems_reports_launch_page
             var reportFolder = System.Configuration.ConfigurationManager.AppSettings["Int_Report_Folder"];
-            var reportTypeFolder = ConfigurationManager.AppSettings["Batch_Report_SubFolder"].Trim();
+            var reportTypeFolder = ConfigurationManager.AppSettings["HandsFree_Report_SubFolder"].Trim();
             var clientCompanyId =
                 context.BS__EMS_COMPANIES.FirstOrDefault(x => x.COMPANYID == companyId)?.CLIENTCOMPANYID;
 

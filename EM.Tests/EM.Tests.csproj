@@ -440,6 +440,7 @@
     <Compile Include="APIControllerTests\AnalyticsControllerTests.cs" />
     <Compile Include="APIControllerTests\AwardControllerTests.cs" />
     <Compile Include="APIControllerTests\CapControlsControllerTests.cs" />
+    <Compile Include="APIControllerTests\LogiReportControllerTests.cs" />
     <Compile Include="BackgroundJobsTests\TaLetterBackgroundJobsTests.cs" />
     <Compile Include="APIControllerTests\EquityHolderAttributeControllerTest.cs" />
     <Compile Include="APIControllerTests\EquityHolderAttributeMappingControllerTest.cs" />

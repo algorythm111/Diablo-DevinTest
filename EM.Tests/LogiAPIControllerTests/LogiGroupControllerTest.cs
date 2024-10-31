@@ -1,9 +1,11 @@
 ﻿using EM.BusinessLogic.Interfaces.Logi;
+using EM.BusinessLogic.Users;
 using EM.DTO.Logi;
 using EM.Services.Controllers.LogiApiControllers;
 using EM.Tests.Helpers;
 using NSubstitute;
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Web.Http;
 using Xunit;
@@ -118,13 +120,13 @@ namespace EM.Tests.LogiAPIControllerTests
 
         }
 
-        [Fact]
+        [Fact(Skip = "Used for testing api only.")]
         [Trait("TestCategory", "IntegrationTest")]
         public async Task DeleteGroup_Success()
         {
             //Arrange.
             var ctrl = GenerateLogiGroupController();
-          
+
             //Act.
             var response = await ctrl.DeleteGroup(Guid.NewGuid().ToString());
 
@@ -133,7 +135,7 @@ namespace EM.Tests.LogiAPIControllerTests
 
         }
 
-        [Fact]
+        [Fact(Skip = "Used for testing api only.")]
         [Trait("TestCategory", "IntegrationTest")]
         public async Task AddGroup_Success()
         {
@@ -151,7 +153,7 @@ namespace EM.Tests.LogiAPIControllerTests
             Assert.NotNull(response);
 
         }
-        [Fact]
+        [Fact(Skip = "Used for testing api only.")]
         [Trait("TestCategory", "IntegrationTest")]
         public async Task AssignRolePrivileges_Success()
         {
@@ -164,6 +166,35 @@ namespace EM.Tests.LogiAPIControllerTests
             });
             //Act.
             var response = await ctrl.AssignReportRolePrivileges();
+
+            // Assert.
+            Assert.NotNull(response);
+        }
+
+        [Fact(Skip = "Used for testing api only.")]
+        [Trait("TestCategory", "IntegrationTest")]
+        public async Task SetGroupDatasourcePermissionAsync_Success()
+        {
+            //Arrange.
+            var ctrl = GenerateLogiGroupController(_logiGroupService);
+            var sourceId = "90e7d8caf65ed107d1202ck1"; // Dummy string use actual sourceId for sucessful result
+            var groupId = Guid.NewGuid().ToString(); // Use actual group id for sucessful result.
+            var permission = new List<string>() { "READ" };
+            var listOfInputDto = new List<LogiDatasourceDto>
+            {
+                new LogiDatasourceDto
+                {
+                    Sid = new LogiSecurityIdentity
+                    {
+                        Id = groupId,
+                        Type = "GROUP"
+                    },
+                    Permissions = permission
+                }
+            };
+            
+            //Act.
+            var response = await ctrl.SetGroupDatasourcePermissionAsync(sourceId, listOfInputDto);
 
             // Assert.
             Assert.NotNull(response);
@@ -185,7 +216,7 @@ namespace EM.Tests.LogiAPIControllerTests
                     Request = new System.Net.Http.HttpRequestMessage(),
                     Configuration = new HttpConfiguration()
                 };
-
+            controller.Request.Properties.Add("SessionVars", new SessionValues { UserID = 7143439, RoleID = 22 });
             return controller;
         }
     }

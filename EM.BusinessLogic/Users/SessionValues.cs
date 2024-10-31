@@ -104,6 +104,7 @@ namespace EM.BusinessLogic.Users
         public List<string> AccessiblePaths { get; set; }
 
         public string LogiSessionId { get; set; } = null;
+        public string DataDiscoverySessionId { get; set; } = null;
 
         [Trace]
         public override string ToString()

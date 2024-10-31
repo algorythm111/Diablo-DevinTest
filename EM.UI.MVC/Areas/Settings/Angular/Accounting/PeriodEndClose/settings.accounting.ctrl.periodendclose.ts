@@ -25,6 +25,8 @@
         vm.newPeriodEndClose.accountingStandard = "F";//F=FAS or I=IFRS
         vm.newPeriodEndClose.reported = "false";
         vm.newPeriodEndClose.futureProjection = "false";
+        vm.newPeriodEndClose.lifeToDate = "true";
+        vm.isDropdownLifeToDateDisabled = false;
 
         vm.gridSelectedItems = [];
 
@@ -138,7 +140,7 @@
                     enableCellEdit: false,
                     type: 'text',
                     width: '300',
-                    cellTemplate: '<div class="ui-grid-cell-contents" style="width:100%" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
+                    cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
                 },
                 {
                     field: 'predecessorName',
@@ -504,9 +506,13 @@
 
             if (vm.newPeriodEndClose.prevSnapShot != null && vm.newPeriodEndClose.prevSnapShot.id > 0) {
                 vm.updateFiscalPeriodDropDown(vm.newPeriodEndClose.prevSnapShot.id);
+                vm.isDropdownLifeToDateDisabled = true;
+                vm.newPeriodEndClose.lifeToDate = "false";
             }
             else {
                 vm.loadDropDownFiscalPeriodWithAll();
+                vm.isDropdownLifeToDateDisabled = false;
+                vm.newPeriodEndClose.lifeToDate = "true";
             }
 
             vm.updateDropDownLockDown(vm.newPeriodEndClose.prevSnapShot.id);  

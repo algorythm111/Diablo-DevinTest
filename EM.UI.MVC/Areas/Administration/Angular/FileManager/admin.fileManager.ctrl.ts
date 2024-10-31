@@ -40,6 +40,18 @@
                     showThumbnail: false,
                     created: (args) => {
                         window.addEventListener("resize", this.resizeHandler);
+                        vm.filemanagerInstance.uploadObj.removing = function (args) {
+                            if (args.event != null) {
+                                args.cancel = true;
+                                vm.filemanagerInstance.deleteFiles([args.filesData[0].name]);
+                                if (document.getElementsByClassName('e-upload-files')[0].children.length == 1)
+                                    vm.filemanagerInstance.uploadDialogObj.hide();
+                                else {
+                                    var fileToBeRemoved = vm.filemanagerInstance.uploadObj.fileList.find(f => f.getAttribute('data-file-name') == args.filesData[0].name);
+                                    fileToBeRemoved.remove();
+                                }
+                            }
+                        }
                     },
                     destroyed: (args) => {
                         window.clearTimeout(this.resizeTimeout);

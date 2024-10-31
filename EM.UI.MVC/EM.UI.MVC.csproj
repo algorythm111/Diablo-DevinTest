@@ -37,7 +37,7 @@
     <WarningLevel>4</WarningLevel>
     <NoWarn>CS1685</NoWarn>
     <NpmInstallCommand>npm i</NpmInstallCommand>
-</PropertyGroup>
+  </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <DebugType>pdbonly</DebugType>
     <Optimize>true</Optimize>
@@ -987,7 +987,6 @@
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\listpage.types.d.ts" />
     <Content Include="Scripts\Angular\modules\uicomponents\datePickerInlineEdit.tmpl.html" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\treeView.ts" />
-    <Content Include="Scripts\jquery-csp-fix.js" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\participantAttributeData.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\participantAttributePopup.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\subgrid.dir.list.ts" />
@@ -1107,7 +1106,7 @@
     <Content Include="Views\DocumentResult\DocumentDecline.cshtml" />
     <Content Include="Views\DocumentResult\DocumentLater.cshtml" />
     <Content Include="Views\DocumentResult\DocumentError.cshtml" />
-	<Content Include="serilog*.json" />
+    <Content Include="serilog*.json" />
     <TypeScriptCompile Include="Areas\AdminHeader\Angular\adminHeader.ctrl.adminHeaderCtrl.ts" />
     <TypeScriptCompile Include="Areas\AdminHeader\Angular\adminHeader.module.ts" />
     <Content Include="Areas\AdminHeader\Angular\adminHeader.tmpl.main.html" />
@@ -2386,9 +2385,9 @@
     <TypeScriptCompile Include="Scripts\Angular\modules\account\account.module.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\account\account.svc.accountSvc.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\uic.module.ts" />
-    <Content Include="Scripts\Angular\modules\gateway\gateway.config.httpinterceptor.js" />
-    <Content Include="Scripts\Angular\modules\gateway\gateway.constants.js" />
-    <Content Include="Scripts\Angular\modules\gateway\gateway.module.js" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\gateway\gateway.config.httpinterceptor.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\gateway\gateway.constants.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\gateway\gateway.module.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\listpage.ts" />
     <Content Include="Scripts\Angular\modules\uicomponents\listpage.template.html" />
     <Content Include="Scripts\Angular\modules\userprofile\userprofile.dir.masker.js" />
@@ -2642,6 +2641,7 @@
   <ItemGroup>
     <Compile Include="App_Start\BundleConfig.cs" />
     <Compile Include="App_Start\FilterConfig.cs" />
+    <Compile Include="App_Start\ContentSecurityPolicyConfig.cs" />
     <Compile Include="App_Start\RouteConfig.cs" />
     <Compile Include="App_Start\Startup.Auth.cs" />
     <Compile Include="Areas\AdminHeader\AdminHeaderAreaRegistration.cs" />

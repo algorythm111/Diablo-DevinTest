@@ -2,10 +2,11 @@
 
     angular.module("reports").controller("launchLogiReportController", ctrlFn);
 
-    ctrlFn.$inject = ["reportSvc", "$scope", "uiAlertsService", "$sessionStorage"];
-    function ctrlFn(reportSvc, $scope, uiAlertsService, $sessionStorage) {
+    ctrlFn.$inject = ["reportSvc", "reportGatewaySvc", "$scope", "uiAlertsService", "$sessionStorage"];
+    function ctrlFn(reportSvc, reportGatewaySvc, $scope, uiAlertsService, $sessionStorage) {
         let ctrl = this;
         ctrl.reportService = reportSvc;
+        ctrl.gateway = reportGatewaySvc;
         const LogiLogonSession = "LogiLogonSession";
         ctrl.allowCatSubcatUpdate = false;
 
@@ -16,6 +17,10 @@
         const myReportsCategoryId = 13;
         const updateSuccess = "Updated successfully.";
 
+        //For logi session alive
+        ctrl.waitingTime = 15 * 60 * 1000;
+        ctrl.lastTimeUpdate = new Date();
+
         let pathArray = window.location.pathname.split("/");
         ctrl.logiReportId = pathArray.pop();
         ctrl.reportName = ctrl.reportService.isNullOrEmptyOrUndefined(ctrl.reportName) ? ctrl.logiReportId : ctrl.reportName;
@@ -23,7 +28,7 @@
         ctrl.updateCatSubcat = updateCatSubcat;
         //Loading of Logi IFrame.
         reportSvc.isInitialized.initialized = false;
-        let promise = reportSvc.getInfoForLogiReport(ctrl.logiReportId);
+        let promise = ctrl.reportService.getInfoForLogiReport(ctrl.logiReportId);
         promise.then(function (response) {
             reportSvc.isInitialized.initialized = true;
             ctrl.reportName = ctrl.reportService.isNullOrEmptyOrUndefined(response.name) ? ctrl.logiReportId : response.name;
@@ -64,9 +69,9 @@
             }
         });
 
-        
+
         document.addEventListener("DOMContentLoaded", function (event) { });
-        ctrl.listenLogiReport = function(logiReportId, logiBaseUrl) {
+        ctrl.listenLogiReport = function (logiReportId, logiBaseUrl) {
             let embedOptions = {
                 dundasBIUrl: logiBaseUrl + "/managed",
                 controllerType: dundas.embed.ControllerType.DASHBOARD,
@@ -82,7 +87,7 @@
         };
 
         function updateCatSubcat() {
-            var logireport = <LogiReport>{
+            let logireport = <LogiReport>{
                 reportId: null,
                 reportCode: null,
                 logiReportId: ctrl.logiReportId,
@@ -124,5 +129,25 @@
                 ctrl.changed = true;
             }
         }
+
+        //KeepAlive Logi Session
+        ctrl.keepAliveLogiSession = setInterval(function () {
+            let currTime = new Date();
+            if (ctrl.getNextUpdateTime() <= currTime) {
+                ctrl.gateway.keepAliveLogiSession()
+                    .then(function () {
+                        uiAlertsService.clearAlerts();
+                        ctrl.lastTimeUpdate = currTime;
+                    })
+                    .catch(function () {
+                        uiAlertsService.clearAlerts();
+                        uiAlertsService.createErrorAlert('Session Timeout!!');
+                    });
+            }
+        }, ctrl.waitingTime);
+
+        ctrl.getNextUpdateTime = function () {
+            return new Date(ctrl.lastTimeUpdate.getTime() + ctrl.waitingTime);
+        };
     }
 })();

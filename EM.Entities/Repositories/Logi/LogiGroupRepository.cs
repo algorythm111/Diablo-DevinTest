@@ -1,16 +1,17 @@
-﻿using EM.BusinessLogic.Interfaces.Logi;
+﻿using Datadog.Trace.Annotations;
+using EM.BusinessLogic.Interfaces.Logi;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Logi;
-using EM.BusinessLogic.LongShares;
 using EM.DTO.Logi.Enums;
+using EM.Entities.Datasource;
 using EM.Entities.Results;
 using LinqKit;
-using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
 using System.Threading.Tasks;
+using Z.EntityFramework.Plus;
 
 namespace EM.Entities.Repositories.Logi
 {
@@ -98,6 +99,43 @@ namespace EM.Entities.Repositories.Logi
                       SecurityLevel = s.SecurityLevel
                   }).ToListAsync();
             return roleGroups;
+        }
+
+        /// <summary>
+        /// Add/Update Logi Datasource mapping
+        /// </summary>
+        /// <param name="datasourceToCreate"></param>
+        /// <returns></returns>
+        public async Task<ISaveResult> AddUpdateDatasourceMapping(IEnumerable<LogiDatasourceMappingModel> datasourceToCreate)
+        {
+            foreach (var data in datasourceToCreate)
+            {
+                var datasource = context.LOGI_EMS_DATASOURCE_MAPPING.FirstOrDefault(x => x.DatasourceId == data.DatasourceId);
+                if (datasource == null) // Add Datasource
+                {
+                    var datasourceToAdd = new LOGI_EMS_DATASOURCE_MAPPING
+                    {
+                        DatasourceId = data.DatasourceId,
+                        UserId = data.UserId,
+                        RoleId = data.RoleId,
+                        CompanyId = data.CompanyId,
+                        SecurityLevel = data.SecurityLevel,
+                        LastModDateTime = data.LastModDateTime,
+                        LastModUserId = data.LastModUserId
+                    };
+                    context.LOGI_EMS_DATASOURCE_MAPPING.Add(datasourceToAdd);
+                }
+                else // Update existing Datasource
+                {
+                    datasource.SecurityLevel = data.SecurityLevel;
+                    datasource.LastModDateTime = DateTime.UtcNow;
+                    datasource.LastModUserId = data.LastModUserId;
+
+                }
+
+            }
+            int recordsChanged = await context.SaveChangesAsync();
+            return new SaveResult(recordsChanged);
         }
     }
 }

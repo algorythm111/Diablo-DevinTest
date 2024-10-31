@@ -8492,7 +8492,19 @@ namespace EM.Entities.Repositories
 
                 vestingSchedules.Add(schedule);
             });
-
+            if (awardType == AwardType.PIU)
+            {
+                foreach (var vestSchedule in vestingSchedules)
+                {
+                    foreach (var vestSegement in vestSchedule.VestingSegments)
+                    {
+                        if (vestSegement.VestDate < vestSchedule.VestingStart)
+                        {
+                            vestSegement.Processed = true;
+                        }
+                    }
+                }
+            }
             return vestingSchedules;
         }
 

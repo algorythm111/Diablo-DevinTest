@@ -37,7 +37,7 @@ namespace EM.Entities.Repositories
                     var updateItems = new List<string>();
                     foreach (var attr in attributes)
                     {
-                        if (attr.Key == "LogiSessionId")
+                        if (attr.Key == "LogiSessionId" || attr.Key == "DataDiscoverySessionId")
                         {
 
                             Guid guid = Guid.Parse(attr.Value.ToString());
