@@ -14,6 +14,7 @@ namespace settings.utilities {
         id: number;
         type: string;
         fileName: string;
+        connectorFileDataTypeId: number;
     }
 
     export interface LoadedFileNameElement extends Element {
@@ -63,7 +64,7 @@ namespace settings.utilities {
     export interface CustomImportLayout {
         fileTypeId: number;
         layoutName: string;
-        connectorFileDataTypeCode: string;
+        connectorFileDataTypeId: number;
         layoutColumns: CustomImportLayoutColumn[];
     }
 }

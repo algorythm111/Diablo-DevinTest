@@ -10,6 +10,7 @@ namespace settings.utilities {
             id: -1,
             type: '',
             fileName: '',
+            connectorFileDataTypeId: -1
         };
         fileTypes = <FileType[]>[];
         newFileTypes = <FileType[]>[];
@@ -69,14 +70,8 @@ namespace settings.utilities {
                         fileType: this.selectedFileType,
                         fields: fields,
                     };
-                    switch (this.selectedFileType.type) {
-                        case 'Demographic':
-                            this.$state.go('CustomImport.Demographic', params);
-                            break;
-                        default:
-                            this.uiAlertsService.addWarning(`Unknown file type: '${this.selectedFileType}'.`);
-                            break;
-                    }
+
+                    this.$state.go('CustomImport.Mapping', params);
                 } catch (e) {
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createErrorAlert(e);

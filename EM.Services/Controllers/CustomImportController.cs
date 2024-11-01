@@ -51,10 +51,10 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// Gets the list of mapping fields for demographic import
+        /// Gets the list of mapping fields for custom import
         /// </summary>
         /// <param name="fileTypeId">File Type Id</param>
-        /// <returns>List of Demographic Mapping Fields</returns>
+        /// <returns>List of Mapping Fields</returns>
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]
@@ -98,7 +98,5 @@ namespace EM.Services.Controllers
             var response = Request.CreateResponse(result);
             return response;
         }
-
-
     }
 }

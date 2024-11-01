@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using EM.Entities.Connectors;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EM.Entities.CustomImports
@@ -15,5 +16,10 @@ namespace EM.Entities.CustomImports
 
         [Required, MaxLength(100)]
         public string DISPLAYNAME { get; set; }
+
+        [Required]
+        public decimal CONNECTORFILEDATATYPEID { get; set; }
+
+        public virtual EMS_CONNECTOR_FILE_DATATYPE EMS_CONNECTOR_FILE_DATATYPE { get; set; }
     }
 }

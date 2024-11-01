@@ -58,7 +58,8 @@ namespace EM.Entities.Repositories
                     {
                         Id = (int) x.CIMPFILETYPEID,
                         Type = x.CODE,
-                        FileName = x.DISPLAYNAME
+                        FileName = x.DISPLAYNAME,
+                        ConnectorFileDataTypeId = (int) x.CONNECTORFILEDATATYPEID
                     }).ToListAsync();
 
                     return fileTypes;
@@ -100,7 +101,7 @@ namespace EM.Entities.Repositories
 
                     var createConnectorFileParameters = new[] {
                          new OracleParameter("in_ConnectorId", connectorId),
-                         new OracleParameter("in_DataTypeCode", customImportLayout.ConnectorFileDataTypeCode),
+                         new OracleParameter("in_ConnectorFileDataTypeId", customImportLayout.ConnectorFileDataTypeId),
                          new OracleParameter("in_FileName", customImportLayout.LayoutName),
                          new OracleParameter("in_TemplateFileName", customImportLayout.LayoutName.Replace(" ", "_") + "%DATE:yyyyMMdd%.txt"),
                          new OracleParameter("in_TransferTypeCode", "G"),
@@ -110,7 +111,7 @@ namespace EM.Entities.Repositories
                     await context.Database.ExecuteSqlCommandAsync(
                         "BEGIN SP_GET_OR_CREATE_CONNECTOR_FILE(" +
                             "in_ConnectorId => :in_ConnectorId, " +
-                            "in_DataTypeCode => :in_DataTypeCode, " +
+                            "in_ConnectorFileDataTypeId => :in_ConnectorFileDataTypeId, " +
                             "in_FileName => :in_FileName, " +
                             "in_TemplateFileName => :in_TemplateFileName, " +
                             "in_TransferTypeCode => :in_TransferTypeCode, " +
@@ -126,6 +127,7 @@ namespace EM.Entities.Repositories
                         COMPANYID = companyId,
                         NAME = customImportLayout.LayoutName,
                         HEADERROWCOUNT = customImportLayout.LayoutColumns.Count,
+                        LASTMODDATETIME = DateTime.Now,
                         EMS_CIMP_LAYOUT_COLUMNS = customImportLayout.LayoutColumns.Select(x => new EMS_CIMP_LAYOUT_COLUMN
                         {
                             CIMPFILETYPEID = customImportLayout.FileTypeId,
@@ -133,7 +135,8 @@ namespace EM.Entities.Repositories
                             COLUMNORDER = x.ColumnOrder,
                             TITLE = x.Title,
                             FORMAT = x.Format,
-                            UPDATEWITHNULL = x.UpdateWithNull ? "Y" : "N"
+                            UPDATEWITHNULL = x.UpdateWithNull ? "Y" : "N",
+                            LASTMODDATETIME = DateTime.Now
                         }).ToList()
                     };
 

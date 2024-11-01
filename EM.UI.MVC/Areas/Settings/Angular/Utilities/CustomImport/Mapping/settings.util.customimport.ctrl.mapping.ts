@@ -1,5 +1,5 @@
 ﻿namespace settings.utilities {
-    class SettingsUtilitiesCustomImportDemographicController implements ng.IController {
+    class SettingsUtilitiesCustomImportMappingController implements ng.IController {
 
         fileType: FileType;
         fields: string[];
@@ -43,11 +43,12 @@
         }
 
         public saveForLater(): void {
+            this.utilitiesMainSvc.isInitialized.intialized = false;
             if (this.layoutName) {
                 let layout = {
                     fileTypeId: this.fileType.id,
                     layoutName: this.layoutName,
-                    connectorFileDataTypeCode: "HRPCDemog",
+                    connectorFileDataTypeId: this.fileType.connectorFileDataTypeId,
                     layoutColumns: this.tableRows.filter(x => x.selectedMappingField).map((x, index) => {
                         return {
                             columnId: x.selectedMappingField.id,
@@ -59,6 +60,8 @@
                 } as CustomImportLayout;
 
                 this.customImportGateway.saveLayout(layout).then(result => {
+                    this.utilitiesMainSvc.isInitialized.intialized = true;
+
                     if (result.successful) {
                         this.uiAlertsService.createSavedAlert();
                         this.$state.go("CustomImport", null, { reload: true });
@@ -105,6 +108,6 @@
     }
     (function () {
         angular.module('settings.util')
-            .controller('settingsUtilitiesCustomImportDemographicController', SettingsUtilitiesCustomImportDemographicController);
+            .controller('settingsUtilitiesCustomImportMappingController', SettingsUtilitiesCustomImportMappingController);
     })();
 }
