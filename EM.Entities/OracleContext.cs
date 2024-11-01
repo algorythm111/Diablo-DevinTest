@@ -99,6 +99,10 @@ using System.Data.Common;
 using System.Data.Entity;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
+using EM.Entities.Datacube;
+using EM.Entities.Datasource;
+using EM.Entities.Datasource.Configuration;
+using EM.Entities.Datacube.Configuration;
 using EM.Entities.CustomImports.Configurations;
 using EM.Entities.CustomImports;
 
@@ -289,6 +293,10 @@ namespace EM.Entities
         public DbSet<EMS_VIEW_ROUTE_SECURITY> EMS_VIEW_ROUTE_SECURITY { get; set; }
         public DbSet<LOGI_EMS_USER_MAPPING> LOGI_EMS_USER_MAPPING { get; set; }
         public DbSet<LOGI_EMS_ROLE_GROUP_MAPPING> LOGI_EMS_ROLE_GROUP_MAPPING { get; set; }
+        public DbSet<LOGI_EMS_DATASOURCE_MAPPING> LOGI_EMS_DATASOURCE_MAPPING { get; set; }
+        public DbSet<EMS_DATASOURCE> EMS_DATASOURCE { get; set; }
+        public DbSet<EMS_DATACUBE> EMS_DATACUBE { get; set; }
+        public DbSet<LOGI_EMS_DATACUBE_MAPPING> LOGI_EMS_DATACUBE_MAPPING { get; set; }
         public DbSet<EMS_GLOBAL_CACHE> EMS_GLOBAL_CACHE { get; set; }
 
         #endregion
@@ -1141,6 +1149,10 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_EMPLOYEE_FORM_TO_ROLE_Configuration());
             modelBuilder.Configurations.Add(new LOGI_EMS_USER_MAPPING_Configuration());
             modelBuilder.Configurations.Add(new LOGI_EMS_ROLE_GROUP_MAPPING_Configuration());
+            modelBuilder.Configurations.Add(new LOGI_EMS_DATASOURCE_MAPPING_Configuration());
+            modelBuilder.Configurations.Add(new EMS_DATASOURCE_Configuration());
+            modelBuilder.Configurations.Add(new LOGI_EMS_DATACUBE_Configuration());
+            modelBuilder.Configurations.Add(new LOGI_EMS_DATACUBE_MAPPING_Configuration());
             modelBuilder.Configurations.Add(new EMS_GLOBAL_CACHE_Configuration());
             #endregion
 

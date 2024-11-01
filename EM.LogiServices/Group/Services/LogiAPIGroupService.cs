@@ -19,6 +19,8 @@ namespace EM.LogiServices.Group.Services
         private const string LOGI_FETCH_GROUPMEMBEROF = "Group/GetMemberOf/";
         private const string LOGI_REMOVE_MEMBER_FROM_GROUPS = "Group/RemoveMemberFromGroups/";
         private const string LOGI_GET_GROUP_QUERY = "Group/Query/";
+        private const string LOGI_DATA_DISCOVERY_URL = "Session/DataDiscoveryToken/";
+        private readonly string LOGI_DATASOURCE_PERMISSION = "/sources/{0}/acls/bulk";
         private const string LOGI_GROUP_REMOVE_GROUP_MEMBERS_SUCCESS = "Group Members deleted successfully";
         private const string LOGI_REMOVE_MEMBER_FROM_ALL_GROUP_SUCCESS = "Member deleted successfully from all the given groups";
         private const string LOGI_GROUP_ADD_GROUP_MEMBERS_SUCCESS = "Group Members added successfully";
@@ -160,6 +162,19 @@ namespace EM.LogiServices.Group.Services
             {
                 response = await _logiAPICallHelper.PostAsync<LogiGetGroupsOptionsDto, List<LogiGroupDataDto>>(input, LOGI_GET_GROUP_QUERY, headers);
             }
+            return response;
+        }
+
+        public async Task<LogiAPIResponseDTO<HttpResponseMessage>> SetGroupDatasourcePermissionAsync(string sourceId, List<LogiDatasourceDto> datasourceDto)
+        {
+            var headers = await GenerateHeader();
+            var result = await _logiAPICallHelper.GetAsync<string>(LOGI_DATA_DISCOVERY_URL, headers);
+
+            var token = new Dictionary<string, IEnumerable<string>>() {
+                        { LogiConstants.AUTHORIZATION, new string[] { $"{LogiConstants.BEARER} {result.Result}" } }
+                    };
+
+            var response = await _logiAPICallHelper.PutAsync<List<LogiDatasourceDto>, HttpResponseMessage>(datasourceDto, string.Format(LOGI_DATASOURCE_PERMISSION, sourceId), token, LogiServiceTypeEnum.Composer);
             return response;
         }
 

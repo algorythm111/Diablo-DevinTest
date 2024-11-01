@@ -1,4 +1,15 @@
 ﻿(() => {
+    const concurrency = 8;
+    const minPageSize = 500;
+    const maxPageSize = 2000;
+    const maxQ = 100;
+
+    const getPageSize = (totalRecords: number) => {
+        if (totalRecords <= minPageSize * maxQ) return minPageSize;
+        if (totalRecords <= maxPageSize * maxQ) return Math.ceil(totalRecords / maxQ);
+        return maxPageSize;
+    }
+
     class ListpageExportController implements ng.IController {
 
         /** Progressbar value from 0 to 1.*/
@@ -24,6 +35,7 @@
             '$scope',
             '$uibModalInstance',
             'numberFilter',
+            'uiAlertsService',
             'uiGridExporterConstants',
             'uiGridExporterService',
         ];
@@ -33,6 +45,7 @@
             private readonly $scope: uic.IListPageScope,
             private readonly $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
             private readonly numberFilter: ng.IFilterNumber,
+            private readonly uiAlertsService: uic.UiAlertsService,
             private readonly uiGridExporterConstants: uiGrid.exporter.IUiGridExporterConstants,
             private readonly uiGridExporterService/*: uiGrid.exporter.IGridExporterApi*/,
         ) {
@@ -41,17 +54,25 @@
             this.gridOptions = this.grid.options;
 
             if (this.vm.pagename) this.title += ' ' + this.vm.pagename;
-
-            this.$scope.$on('$destroy', _ => {
-                this.canceled = true;
-            });
         }
 
         $onInit = () => {
+            // clear existing alerts
+            this.uiAlertsService.clearAlerts();
+
+            // run export
             this.exportAll()
+                .catch(e => {
+                    this.uiAlertsService.createErrorAlert(e);
+                })
                 .finally(() => {
                     this.$uibModalInstance.close();
                 });
+
+            // cancel future HTTP requests on exit
+            this.$scope.$on('$destroy', _ => {
+                this.canceled = true;
+            });
         };
 
         cancel = () => {
@@ -68,16 +89,6 @@
             }
         }
 
-        private getPageSize = (totalRecords: number) => {
-            const minPageSize = 100;
-            const maxPageSize = 2000;
-            const maxQ = 100;
-
-            if (totalRecords <= minPageSize * maxQ) return minPageSize;
-            if (totalRecords <= maxPageSize * maxQ) return Math.ceil(totalRecords / maxQ);
-            return maxPageSize;
-        }
-
         private exportAll = () => {
             if (this.vm.dataPromise || this.vm.datasourcepromise || !angular.isFunction(this.vm.dataPager)) {
                 this.uiGridExporterService.csvExport(this.grid, this.uiGridExporterConstants.ALL, this.uiGridExporterConstants.ALL);
@@ -90,7 +101,7 @@
                 return this.$q.resolve();
             }
 
-            const pageSize = this.getPageSize(this.vm.totalUnfilteredRecords);
+            const pageSize = getPageSize(this.vm.totalUnfilteredRecords);
             let lastPage = Math.ceil(this.vm.totalUnfilteredRecords / pageSize) || 1;
             let loadAll = false;
 
@@ -107,20 +118,23 @@
             let now = 0;
             // This is Bluebird's promise: http://bluebirdjs.com/docs/api/promise.map.html
             const promise = (Promise as any).map(Array.from({ length: lastPage }), (_, i: number) => {
-                return this.canceled ? this.$q.reject()
+                return this.canceled ? this.$q.reject(new Error('cancel'))
                     : dataPagerFunc(pageSize, i + 1, this.vm.currentSelectedDate, void 0, void 0, loadAll)
                         .then(x => {
-                            if (this.canceled) return this.$q.reject();
+                            if (this.canceled) return this.$q.reject(new Error('cancel'));
 
                             now++;
                             this.progressHandler(now / lastPage);
                             return x;
-                        }).catch(e => this.canceled = true);
-            }, { concurrency: 16 });
+                        }).catch(e => {
+                            this.canceled = true;
+                            throw new Error('error');
+                        });
+            }, { concurrency: concurrency });
 
             // wait until all promises complete
             return promise.then((results: PaginatedDataResponse<any>[]) => {
-                if (this.canceled) return this.$q.reject();
+                if (this.canceled) return this.$q.reject(new Error('cancel'));
 
                 // join results into a single array
                 let data = results.reduce((memo, result) => {

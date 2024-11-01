@@ -135,10 +135,12 @@ namespace EM.Tests.LogiAPIControllerTests
         {
             //Arrange
             var ctrl = CreateCtrlInstance(_logiAccountService, _sessionProvider, _logiAPIUserSessionManagement);
-            _logiAccountService.DataDiscoveryToken(Arg.Any<LogiAccountDto>()).Returns(new LogiAPIResponseDTO<string>()
+            var returnValues = new Dictionary<string, string>();
+
+            _logiAccountService.DataDiscoveryToken(Arg.Any<LogiAccountDto>()).Returns(new LogiAPIResponseDTO<IDictionary<string, string>>()
             {
                 IsSuccess = true,
-                Result = "123"
+                Result = returnValues
             });
 
             //Act
@@ -156,10 +158,12 @@ namespace EM.Tests.LogiAPIControllerTests
             //Arrange
 
             var ctrl = CreateCtrlInstance(_logiAccountService, _sessionProvider, _logiAPIUserSessionManagement);
-            _logiAccountService.DataDiscoveryToken(Arg.Any<LogiAccountDto>()).Returns(new LogiAPIResponseDTO<string>()
+            var returnValues = new Dictionary<string, string>();
+
+            _logiAccountService.DataDiscoveryToken(Arg.Any<LogiAccountDto>()).Returns(new LogiAPIResponseDTO<IDictionary<string, string>>()
             {
                 IsSuccess = false,
-                Result = "Data Discovery Token not created"
+                Result = returnValues
             });
 
             //Act

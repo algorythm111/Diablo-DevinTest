@@ -143,12 +143,11 @@ namespace EM.BusinessLogic.Users
                     if (!SAMLMessageSignature.Verify(samlResponseXml, x509Certificate))
                     {
                         _userRepository.LogSsoUpdate(ssoLogId, ResponseVerified: false, CertificateResponse: Provider.CertificateString);
+                        log.Warning("Certificate Response: {Provider_CertificateString}. Cannot verify response signature", Provider.CertificateString);
                         return SSOSignInResult.RESPONSE_SIGNATURE_FAILED;
                     }
-                    else
-                    {
-                        _userRepository.LogSsoUpdate(ssoLogId, ResponseVerified: true, CertificateResponse: Provider.CertificateString);
-                    }
+
+                    _userRepository.LogSsoUpdate(ssoLogId, ResponseVerified: true, CertificateResponse: Provider.CertificateString);
                 }
                 catch (Exception ex)
                 {
@@ -158,6 +157,7 @@ namespace EM.BusinessLogic.Users
 
                 signingPresent = true;
             }
+            
 
             // test for encrypted assertion requirements
             if (samlResponse.GetEncryptedAssertions().Count == 0 && Provider.PrivateCertID != 0)
@@ -242,10 +242,18 @@ namespace EM.BusinessLogic.Users
                 // verify the sig of the assertion
                 try
                 {
-                    //this will run veriry and continue regardless verify returns true or false. it execution will error out only if there is an exception
-                    _userRepository.LogSsoUpdate(ssoLogId,
-                        AssertionVerified: SAMLAssertionSignature.Verify(signedAssertionElement, x509Certificate),
-                        CertificateAssertion: Provider.CertificateString);
+
+                    var samlAssertionVerified = SAMLAssertionSignature.Verify(signedAssertionElement, x509Certificate);
+                    
+                    if (!samlAssertionVerified)
+                    {
+                        _userRepository.LogSsoUpdate(ssoLogId, AssertionVerified: false, CertificateAssertion: Provider.CertificateString);
+                        log.Warning("Certificate Assertion: {Provider_CertificateString}. Cannot verify assertion signature", Provider.CertificateString);
+                        return SSOSignInResult.ASSERTION_SIGNATURE_FAILED;
+                    }
+
+                    _userRepository.LogSsoUpdate(ssoLogId,  AssertionVerified: true, CertificateAssertion: Provider.CertificateString);
+
                 }
                 catch (Exception ex)
                 {

@@ -212,7 +212,7 @@ serilog.local.json
 /EM.UI.MVC/Scripts/Angular/modules/*.js
 /EM.UI.MVC/Scripts/Angular/modules/userprofile/userprofile.svc.profileState.js
 /EM.UI.MVC/Scripts/Angular/modules/userprofile/userprofile.svc.gateway.js
-/EM.UI.MVC/Scripts/Angular/modules/gateway/gateway.svc.gatewaySvc.js
+/EM.UI.MVC/Scripts/Angular/modules/gateway/*.js
 /EM.UI.MVC/Scripts/Angular/modules/header/nav.module.js
 /EM.UI.MVC/Scripts/Angular/modules/header/nav.ctrl.js
 /EM.UI.MVC/Scripts/Angular/modules/header/nav.svc.gateway.js
