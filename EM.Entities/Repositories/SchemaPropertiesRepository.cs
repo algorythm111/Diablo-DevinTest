@@ -79,6 +79,17 @@ namespace EM.Entities.Repositories
                 : defaultValue;
         }
 
+        /// <summary>
+        /// get DB environment
+        /// </summary>
+        /// <returns></returns>
+        public string GetDbaEnvironment()
+        {
+            var sql = "select F_DBA_GET_EMENVIRONMENT from dual";
+            var environment = context.Database.SqlQuery<string>(sql).FirstOrDefault();
+            return environment ?? string.Empty;
+        }
+
         private IDictionary<string, string> InitializeSchemaPropertyCache()
         {
             return context.EMS_SCHEMA_PROPERTIES.AsNoTracking()
