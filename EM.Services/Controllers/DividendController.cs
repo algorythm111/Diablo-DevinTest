@@ -16,6 +16,7 @@ using EM.DTO.Dividend;
 using EM.Services.Helpers;
 using Newtonsoft.Json;
 using Datadog.Trace.Annotations;
+using EM.Entities.Repositories;
 
 namespace EM.Services.Controllers
 {
@@ -60,6 +61,7 @@ namespace EM.Services.Controllers
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
                                       new Dictionary<string, List<string>>();
+            _dividendRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var (dividendsAndDeus, totalCount) = _dividendRepository.GetDividendsAndDeus(SessionVars.CompanyID, pageSize, pageNum,
                 deserializedFilters, dataAsOfDate, sortDto.SortColumn, sortDto.SortDescending, loadAll);
 
