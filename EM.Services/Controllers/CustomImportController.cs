@@ -89,7 +89,7 @@ namespace EM.Services.Controllers
         [Trace]
         public async Task<HttpResponseMessage> SaveLayout(CustomImportLayout customImportLayout)
         {
-            var result = await _customImportsRepository.SaveLayout(customImportLayout, SessionVars.CompanyID);
+            var result = await _customImportsRepository.SaveLayout(customImportLayout, SessionVars.CompanyID, SessionVars.UserID);
 
             if (!result.Successful)
             {

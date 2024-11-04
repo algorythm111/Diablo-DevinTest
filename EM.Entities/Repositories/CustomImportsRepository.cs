@@ -71,7 +71,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        public async Task<ISaveResult> SaveLayout(CustomImportLayout customImportLayout, int companyId)
+        public async Task<ISaveResult> SaveLayout(CustomImportLayout customImportLayout, int companyId, int userId)
         {
             var result = new SaveResult();
             var translator = new ConnectorEnumTranslator();
@@ -128,6 +128,7 @@ namespace EM.Entities.Repositories
                         NAME = customImportLayout.LayoutName,
                         HEADERROWCOUNT = customImportLayout.LayoutColumns.Count,
                         LASTMODDATETIME = DateTime.Now,
+                        LASTMODUSERID = userId
                         EMS_CIMP_LAYOUT_COLUMNS = customImportLayout.LayoutColumns.Select(x => new EMS_CIMP_LAYOUT_COLUMN
                         {
                             CIMPFILETYPEID = customImportLayout.FileTypeId,
@@ -136,7 +137,8 @@ namespace EM.Entities.Repositories
                             TITLE = x.Title,
                             FORMAT = x.Format,
                             UPDATEWITHNULL = x.UpdateWithNull ? "Y" : "N",
-                            LASTMODDATETIME = DateTime.Now
+                            LASTMODDATETIME = DateTime.Now,
+                            LASTMODUSERID = userId
                         }).ToList()
                     };
 
