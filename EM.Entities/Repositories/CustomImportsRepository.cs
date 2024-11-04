@@ -128,7 +128,7 @@ namespace EM.Entities.Repositories
                         NAME = customImportLayout.LayoutName,
                         HEADERROWCOUNT = customImportLayout.LayoutColumns.Count,
                         LASTMODDATETIME = DateTime.Now,
-                        LASTMODUSERID = userId
+                        LASTMODUSERID = userId,
                         EMS_CIMP_LAYOUT_COLUMNS = customImportLayout.LayoutColumns.Select(x => new EMS_CIMP_LAYOUT_COLUMN
                         {
                             CIMPFILETYPEID = customImportLayout.FileTypeId,
