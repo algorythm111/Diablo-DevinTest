@@ -683,6 +683,7 @@
     <Compile Include="Providers\NewRelicConfigurationProvider.cs" />
     <Compile Include="Providers\SessionProvider.cs" />
     <Compile Include="Security\BaseAuthenticationFilter.cs" />
+    <Compile Include="Security\ReportRestrictionFilter.cs" />
     <Compile Include="Security\FieldLevelRestrictionFilterAttribute.cs" />
     <Compile Include="Security\MachineKeyDataProtector.cs" />
     <Compile Include="Security\SecurityResponseHeadersFilter.cs" />
@@ -813,7 +814,7 @@
     <None Include="packages.config">
       <SubType>Designer</SubType>
     </None>
-	<Content Include="serilog*.json" />
+    <Content Include="serilog*.json" />
   </ItemGroup>
   <ProjectExtensions>
     <VisualStudio>
