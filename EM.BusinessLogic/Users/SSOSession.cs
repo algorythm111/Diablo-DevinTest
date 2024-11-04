@@ -1,16 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Linq;
-using System.Reflection;
-using System.Security.Cryptography.X509Certificates;
-using System.Security.Cryptography.Xml;
-using System.Text;
-using System.Web;
-using System.Xml;
-using Certent.EM.Logging;
+﻿using Certent.EM.Logging;
 using ComponentSpace.SAML2.Assertions;
 using ComponentSpace.SAML2.Protocols;
+using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Companies;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Helpers;
@@ -20,19 +11,25 @@ using EM.BusinessLogic.Users.Enums;
 using EM.BusinessLogic.Users.Validation;
 using EM.Utilities.Extensions;
 using FluentValidation.Results;
-using Datadog.Trace.Annotations;
+using System;
+using System.Globalization;
+using System.Linq;
+using System.Security.Cryptography.X509Certificates;
+using System.Security.Cryptography.Xml;
+using System.Text;
+using System.Web;
+using System.Xml;
+
 
 namespace EM.BusinessLogic.Users
 {
     public class SSOSession : BaseEntity
     {
-        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<SSOSession>();
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<SSOSession>();
         private readonly IUserRepository _userRepository;
         private readonly ICompanyRepository _companyRepository;
         private readonly ILegacyRepository _legacyRepository;
         private readonly ISchemaPropertiesRepository _schemaPropertiesRepository;
-        private int _ssoLogId;
-        private int _messageCount;
 
 
         public string SUID { get; private set; }
@@ -46,8 +43,7 @@ namespace EM.BusinessLogic.Users
         {
             get
             {
-                return _userCompanyRelations ??
-                       (_userCompanyRelations = _userRepository.GetSsoUserCompanyRelations(LoginId, Issuer));
+                return _userCompanyRelations ?? (_userCompanyRelations = _userRepository.GetSsoUserCompanyRelations(LoginId, Issuer));
             }
         }
 
@@ -88,14 +84,13 @@ namespace EM.BusinessLogic.Users
             }
             catch (Exception ex)
             {
-                log.Error(ex, "Cannot parse SAML XML into SAMLResponse");
+                Log.Error(ex, "Cannot parse SAML XML into SAMLResponse");
                 return SSOSignInResult.SAML_NOT_ABLE_TO_BE_CONVERTED_TO_OBJECT;
             }
 
             // check for multiple assertions
             int assertionCount = samlResponse.GetAssertions().Count + samlResponse.GetSignedAssertions().Count + samlResponse.GetEncryptedAssertions().Count;
             if (assertionCount != 1) return SSOSignInResult.MULTIPLE_ASSERTIONS;
-
 
             // check for missing signing/encryption
             if (!SAMLMessageSignature.IsSigned(samlResponseXml) &&
@@ -104,10 +99,7 @@ namespace EM.BusinessLogic.Users
                 _userRepository.LogSsoUpdate(ssoLogId, ResponseSigned: false);
                 return SSOSignInResult.NEITHER_SAML_RESPONSE_NOR_ASSERTION_SIGNED;
             }
-            else
-            {
-                _userRepository.LogSsoUpdate(ssoLogId, ResponseSigned: true);
-            }
+            _userRepository.LogSsoUpdate(ssoLogId, ResponseSigned: true);
 
             // verify we have a name identifier
             var samlResponseIssuer = samlResponse.Issuer.NameIdentifier;
@@ -134,7 +126,7 @@ namespace EM.BusinessLogic.Users
                 }
                 catch (Exception ex)
                 {
-                    log.Error(ex, "No public key available for the response");
+                    Log.Error(ex, "No public key available for the response");
                     return SSOSignInResult.UNABLE_TO_IMPORT_PROVIDERS_PUBLIC_KEY_FOR_RESPONSE;
                 }
 
@@ -143,21 +135,21 @@ namespace EM.BusinessLogic.Users
                     if (!SAMLMessageSignature.Verify(samlResponseXml, x509Certificate))
                     {
                         _userRepository.LogSsoUpdate(ssoLogId, ResponseVerified: false, CertificateResponse: Provider.CertificateString);
+                        Log.Warning("Certificate Response: {Provider_CertificateString}. Cannot verify response signature for {provider}", Provider.CertificateString, Provider.Issuer);
                         return SSOSignInResult.RESPONSE_SIGNATURE_FAILED;
                     }
-                    else
-                    {
-                        _userRepository.LogSsoUpdate(ssoLogId, ResponseVerified: true, CertificateResponse: Provider.CertificateString);
-                    }
+
+                    _userRepository.LogSsoUpdate(ssoLogId, ResponseVerified: true, CertificateResponse: Provider.CertificateString);
                 }
                 catch (Exception ex)
                 {
-                    log.Error(ex, "Certificate Response: {Provider_CertificateString}. Cannot verify response signature", Provider.CertificateString);
+                    Log.Error(ex, "Certificate Response: {Provider_CertificateString}. Cannot verify response signature for {provider}", Provider.CertificateString, Provider.Issuer);
                     return SSOSignInResult.RESPONSE_SIGNATURE_FAILED;
                 }
 
                 signingPresent = true;
             }
+            
 
             // test for encrypted assertion requirements
             if (samlResponse.GetEncryptedAssertions().Count == 0 && Provider.PrivateCertID != 0)
@@ -235,21 +227,42 @@ namespace EM.BusinessLogic.Users
                 }
                 catch (Exception ex)
                 {
-                    log.Error(ex, "SSO Company ID: {ssoCompanyId}, Certificate Response: {Provider_CertificateString}. No public key available for the response", ssoCompanyId, Provider.CertificateString);
+                    Log.Error(ex, "SSO Company ID: {ssoCompanyId}, Certificate Response: {Provider_CertificateString}. No public key available for the response", ssoCompanyId, Provider.CertificateString);
                     return SSOSignInResult.UNABLE_TO_IMPORT_PROVIDERS_PUBLIC_KEY_FOR_ASSERTION;
                 }
 
                 // verify the sig of the assertion
                 try
                 {
-                    //this will run veriry and continue regardless verify returns true or false. it execution will error out only if there is an exception
-                    _userRepository.LogSsoUpdate(ssoLogId,
-                        AssertionVerified: SAMLAssertionSignature.Verify(signedAssertionElement, x509Certificate),
-                        CertificateAssertion: Provider.CertificateString);
+
+                    var samlAssertionVerified = SAMLAssertionSignature.Verify(signedAssertionElement, x509Certificate);
+                    
+                    // custom code just for BAML which will verify Assertion. If the assertion verfiied does not match the signature on the
+                    // saml and the certificate in the SAML then we fail the authentication and send an assertion signature failed response
+                    var environment = _schemaPropertiesRepository.GetDbaEnvironment();
+                    
+                    // within BAML environment
+                    if (environment.Equals("BAML"))
+                    {
+                        //check baml provider
+                        var isBamlProvider = Provider.CompanyId ==  664627;
+                        
+                        //check only for BAML provider
+                        if (!samlAssertionVerified && isBamlProvider)
+                        {
+                            _userRepository.LogSsoUpdate(ssoLogId, AssertionVerified: false, CertificateAssertion: Provider.CertificateString);
+                            Log.Warning("Certificate Assertion: {Provider_CertificateString}. Cannot verify assertion signature for the {provider}", Provider.CertificateString, Provider.Issuer);
+                            return SSOSignInResult.ASSERTION_SIGNATURE_FAILED;
+                        }
+                    }
+
+                    Log.Warning("Assertion verification failed. Authentication allowed after assertion verification failed for the  SSO provider {provider}", Provider.Issuer);
+                    _userRepository.LogSsoUpdate(ssoLogId,  AssertionVerified: samlAssertionVerified, CertificateAssertion: Provider.CertificateString);
+
                 }
                 catch (Exception ex)
                 {
-                    log.Error(ex, "Certificate Assertion: {Provider_CertificateString}. Cannot verify assertion signature", Provider.CertificateString);
+                    Log.Error(ex, "Certificate Assertion: {Provider_CertificateString}. Cannot verify assertion signature for the {provider}", Provider.CertificateString, Provider.Issuer);
                     return SSOSignInResult.ASSERTION_SIGNATURE_FAILED;
                 }
                 signingPresent = true;
@@ -274,7 +287,7 @@ namespace EM.BusinessLogic.Users
                 }
                 catch (Exception ex)
                 {
-                    log.Error(ex, "SSO Company ID: {ssoCompanyId}, Timestamp Information: Assertion Issuer: {samlAssertionIssuer}, Assertion Issued Instant: {samlAssertionIssuerInstant}, Response Issuer Instant: {samlResponseIssuerInstant}. Bad timestamp", ssoCompanyId, samlAssertionIssuer, samlAssertionIssuerInstant, samlResponseIssuerInstant);
+                    Log.Error(ex, "SSO Company ID: {ssoCompanyId}, Timestamp Information: Assertion Issuer: {samlAssertionIssuer}, Assertion Issued Instant: {samlAssertionIssuerInstant}, Response Issuer Instant: {samlResponseIssuerInstant}. Bad timestamp", ssoCompanyId, samlAssertionIssuer, samlAssertionIssuerInstant, samlResponseIssuerInstant);
                     return SSOSignInResult.INVALID_TIMESTAMP;
                 }
                 // verify we're still in our time window
@@ -320,7 +333,7 @@ namespace EM.BusinessLogic.Users
             }
             catch (Exception ex)
             {
-                log.Error(ex, "User Location Type: {Provider_UserLocation}. Unable to map to federated user", Provider.UserLocation);
+                Log.Error(ex, "User Location Type: {Provider_UserLocation}. Unable to map to federated user", Provider.UserLocation);
                 switch (Provider.UserLocation)
                 {
                     case SSOLocationType.SAMLAttribute:
@@ -354,7 +367,7 @@ namespace EM.BusinessLogic.Users
             }
             catch (Exception ex)
             {
-                log.Error(ex, "Company Location Type: {Provider_CompanyLocation}. Unable to map to company", Provider.CompanyLocation);
+                Log.Error(ex, "Company Location Type: {Provider_CompanyLocation}. Unable to map to company", Provider.CompanyLocation);
                 return SSOSignInResult.COMPANY_ELEMENT_NOT_IN_SSO_PROVIDER_SPECIFIED_LOCATION;
             }
 
@@ -390,7 +403,7 @@ namespace EM.BusinessLogic.Users
                 }
                 catch (Exception ex)
                 {
-                    log.Error(ex, "SAML Issuer: {samlResponse_Issuer_NameIdentifier}. Unable to lookup federated user", samlResponse.Issuer.NameIdentifier);
+                    Log.Error(ex, "SAML Issuer: {samlResponse_Issuer_NameIdentifier}. Unable to lookup federated user", samlResponse.Issuer.NameIdentifier);
                     return SSOSignInResult.FEDERATED_USER_LOOKUP_ERROR;
                 }
 
@@ -401,7 +414,7 @@ namespace EM.BusinessLogic.Users
 
                 Issuer = Provider.Issuer;
                 var federatedLoginResult = SSOLogin(ipAddress, 0, 0, SSOLoginType.Federated);
-                log.Debug("Login ID: {LoginId}, Federation User: {federationUser}, SAML Issuer: {samlResponse_Issuer_NameIdentifier}. SAML 2.0 exit", LoginId, federationUser, samlResponse.Issuer.NameIdentifier);
+                Log.Debug("Login ID: {LoginId}, Federation User: {federationUser}, SAML Issuer: {samlResponse_Issuer_NameIdentifier}. SAML 2.0 exit", LoginId, federationUser, samlResponse.Issuer.NameIdentifier);
                 return federatedLoginResult;
             }
             // end special handling for TDA
@@ -493,7 +506,7 @@ namespace EM.BusinessLogic.Users
 
             Issuer = Provider.Issuer;
             var loginResult = SSOLogin(ipAddress, roleId, companyId);
-            log.Debug("Login ID: {LoginId}, CompanyID: {companyId}, Federation User: {federationUser}, FederationMapFieldType: {Provider_FederationMapFieldType}, FederationRole: {federationRole}. SAML 1.0 exit", LoginId, companyId, federationUser, Provider.FederationMapFieldType, federationRole);
+            Log.Debug("Login ID: {LoginId}, CompanyID: {companyId}, Federation User: {federationUser}, FederationMapFieldType: {Provider_FederationMapFieldType}, FederationRole: {federationRole}. SAML 1.0 exit", LoginId, companyId, federationUser, Provider.FederationMapFieldType, federationRole);
             return loginResult;
         }
 
@@ -514,7 +527,7 @@ namespace EM.BusinessLogic.Users
             }
             catch (Exception ex)
             {
-                log.WithPii().Error(ex, "Unable to decipher {HashedQueryString}", hashedQueryString);   
+                Log.WithPii().Error(ex, "Unable to decipher {HashedQueryString}", hashedQueryString);   
                 return SSOSignInResult.DECRYPTION_FAILED;
             }
 
@@ -534,7 +547,7 @@ namespace EM.BusinessLogic.Users
             }
             catch (Exception ex)
             {
-                log.Error(ex, "Invalid timestamp");
+                Log.Error(ex, "Invalid timestamp");
                 return SSOSignInResult.INVALID_TIMESTAMP;
             }
 
@@ -677,8 +690,6 @@ namespace EM.BusinessLogic.Users
         [Trace]
         public void SetSessionIdentifier(int ssoLogId, int messageCount)
         {
-            _ssoLogId = ssoLogId;
-            _messageCount = messageCount;
         }
     }
 }

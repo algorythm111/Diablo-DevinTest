@@ -134,8 +134,8 @@ namespace EM.Services.Controllers.LogiApiControllers
                     RequestContext.Principal.Identity.CreateSessionValues();
                 }
             }
-            return !result.IsSuccess ? Request.CreateErrorResponse(System.Net.HttpStatusCode.BadRequest, result.ValidationMessages.FirstOrDefault()) :
-                 Request.CreateResponseMessage(result.Result);
+            return result.IsSuccess && !string.IsNullOrWhiteSpace(dataDiscoverySessionToken) ? Request.CreateResponseMessage(dataDiscoverySessionToken) :
+               Request.CreateErrorResponse(System.Net.HttpStatusCode.BadRequest, result.ValidationMessages.FirstOrDefault());
         }
 
         /// <summary>

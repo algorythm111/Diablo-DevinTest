@@ -70,6 +70,7 @@
         enablePiu: boolean;
         planCurrency: string;
         planRules: IPlanRule[];
+        enableResidualCarryForward: boolean;
     }
 
     export interface IVestingTemplateSlice {

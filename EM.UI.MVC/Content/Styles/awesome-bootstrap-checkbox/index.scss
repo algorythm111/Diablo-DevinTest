@@ -15,7 +15,7 @@ $check-icon: "\EB7A"; // check-fill
         &::after {
             font-size: 15px;
             font-weight: 700;
-            padding-top: 1px;
+            top: -3px;
             padding-left: 1px;
         }
     }
@@ -37,10 +37,6 @@ $check-icon: "\EB7A"; // check-fill
         margin-bottom: 0;
         padding-left: 2px;
         margin-top: 3px;
-
-        &::after, &::before {
-            margin-top: -3px;
-        }
     }
 }
 

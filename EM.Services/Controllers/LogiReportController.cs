@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Interfaces.Logi;
 using EM.BusinessLogic.Interfaces.Persistence;
@@ -10,8 +11,8 @@ using EM.DTO.Reports;
 using EM.Entities.Results;
 using EM.Services.Attributes;
 using EM.Services.Helpers;
+using EM.Services.Security;
 using EM.Utilities.Extensions;
-using Datadog.Trace.Annotations;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Linq;
@@ -83,6 +84,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(string))]
         [SkipURLCheck]
         [Trace]
+        [ReportRestrictionFilter]
         public HttpResponseMessage GetInfoForLogiReport(string logiReportId)
         {
             if (!string.IsNullOrEmpty(logiReportId))
