@@ -255,6 +255,7 @@ $icon-sm-height: 24px;
 
 .icon-custom-cols-background i {
     font-size: 2em;
+    line-height: 1;
 }
 
 
@@ -289,6 +290,7 @@ $icon-sm-height: 24px;
 
 .card-heading.widget-heading {
     display: flex;
+    align-items: center;
 
     [class^=ri-] {
         padding-left: 1rem;

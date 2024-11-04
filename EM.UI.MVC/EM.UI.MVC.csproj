@@ -932,7 +932,6 @@
     <None Include="Content\Styles\bootstrap\_dropdowns.scss" />
     <None Include="Content\Styles\bootstrap\_form.scss" />
     <None Include="Content\Styles\bootstrap\_modals.scss" />
-    <None Include="Content\Styles\bootstrap\_popovers.scss" />
     <None Include="Content\Styles\bootstrap\_type.scss" />
     <None Include="Content\Styles\bootstrap\index.scss" />
     <None Include="Content\Styles\Brand\_baml.scss" />
