@@ -52,7 +52,6 @@ namespace EM.BusinessLogic.Accounting.PeriodsEndClose
             StartDate = fiscalPeriod.StartDate;
             EndDate = fiscalPeriod.EndDate;
             FiscalPeriodId = fiscalPeriod.Id;
-            Name = CreateName(fiscalPeriod);
             Active = true;
             RunTimeStart = DateTime.Now;
 
@@ -87,16 +86,18 @@ namespace EM.BusinessLogic.Accounting.PeriodsEndClose
         }
 
         [Trace]
-        public ISaveResult SetAsReported(IAccountingRepository accountingRepository)
+        public ISaveResult SetReported(IAccountingRepository accountingRepository, bool reported)
         {
+            //Only one snapshot can be marked as final/reported (changing existing to non-final/not reported) per
+            // Accounting Methodology (US GAAP vs IFRS
             //Only one record can be marked as ‘reported - Yes’ for each reporting period per Accounting Methodology
-            var duplicateReported = accountingRepository.GetPeriodEndCloseList(CompanyId).FirstOrDefault(x => x.FiscalPeriodId == FiscalPeriodId
+            var duplicateReported = accountingRepository.GetPeriodEndCloseList(CompanyId).FirstOrDefault(x => x.Reported == true
                                                                                                               && x.AccountingStandard == AccountingStandard 
                                                                                                               && x.Id != Id);
             if (duplicateReported == null)
             {
                 //save as reported
-                Reported = true;
+                Reported = reported;
                 return accountingRepository.UpdatePeriodEndClose(this);
             }
             else
@@ -105,9 +106,18 @@ namespace EM.BusinessLogic.Accounting.PeriodsEndClose
             }
         }
 
-        public ISaveResult SetAsInactive(IAccountingRepository accountingRepository)
+        public ISaveResult ToggleActive(IAccountingRepository accountingRepository)
         {
-            Active = false;
+            //Marking a Period End Close as Inactive/Delete is done in sequence, in chronological order to
+            // maintain the integrity and continuity of the data chain
+            if (NextId.HasValue)
+            {
+                return ResultErrorFactory.GetErrorResult(@"This record cannot be marked as inactive as it has a successor.
+                                                            Marking a Period End Close as Inactive has to be done in sequence, in chronological order to
+                                                            maintain the integrity and continuity of the data chain.");
+            }
+
+            Active = !Active;
             return accountingRepository.UpdatePeriodEndClose(this);
         }
 
