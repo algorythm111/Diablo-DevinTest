@@ -43,7 +43,7 @@ namespace EM.BusinessLogic.Users
         {
             get
             {
-                return _userCompanyRelations ??= _userRepository.GetSsoUserCompanyRelations(LoginId, Issuer);
+                return _userCompanyRelations ?? (_userCompanyRelations = _userRepository.GetSsoUserCompanyRelations(LoginId, Issuer));
             }
         }
 
