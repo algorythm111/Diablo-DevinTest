@@ -34,6 +34,7 @@
 //                                                                                       ~~
 //
 #endregion
+using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
@@ -44,7 +45,6 @@ using EM.Entities.Reports.Logi;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using LinqKit;
-using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Data.Entity;
@@ -702,6 +702,23 @@ namespace EM.Entities.Repositories
             }
 
             return predicate;
+        }
+        [Trace]
+        public async Task<bool> ValidateUserReportRestrictions(int companyId, int roleId, int userId, string logiReportId)
+        {
+            var userReportRestrictions = GetUserReportRestrictions(companyId, roleId, userId);
+            if (userReportRestrictions == null)
+                return false;
+
+            var predicate = PredicateBuilder.True<LOGI_EMS_REPORT>()
+                .And(report => userReportRestrictions.Invoke(report)
+                               && report.LOGIREPORTID == logiReportId);
+
+            return await context
+                .LOGI_EMS_REPORT
+                .AsExpandable()
+                .Where(predicate)
+                .AnyAsync();
         }
     }
 }

@@ -100,5 +100,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// </summary>
         /// <returns></returns>
         bool IsReportToRolePrivilegeSyncToLogiNeeded();
+
+        Task<bool> ValidateUserReportRestrictions(int companyId, int roleId, int userId, string logiReportId);
     }
 }

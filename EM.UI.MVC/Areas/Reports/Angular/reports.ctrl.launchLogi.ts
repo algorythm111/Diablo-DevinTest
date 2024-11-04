@@ -62,9 +62,11 @@
             } else {
                 uiAlertsService.danger(errorOccured);
             }
-        });
-        promise.catch(function (error) {
-            if (angular.isDefined(error.data)) {
+        }).catch(function (error) {
+            if (error.status == "401") {
+                window.location.href = '/em/Reports/GenerateReport';
+            }
+            else if (angular.isDefined(error.data)) {
                 uiAlertsService.danger(error);
             }
         });
