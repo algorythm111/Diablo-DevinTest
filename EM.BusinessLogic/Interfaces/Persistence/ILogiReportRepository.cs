@@ -100,7 +100,17 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// </summary>
         /// <returns></returns>
         bool IsReportToRolePrivilegeSyncToLogiNeeded();
-
+        /// <summary>
+        /// Validates if a user has the necessary restrictions to access a specific report.
+        /// </summary>
+        /// <param name="companyId">The ID of the company.</param>
+        /// <param name="roleId">The ID of the user's role.</param>
+        /// <param name="userId">The ID of the user.</param>
+        /// <param name="logiReportId">The ID of the report to be validated.</param>
+        /// <returns>
+        /// A task that represents the asynchronous operation. The task result contains a boolean value:
+        /// <c>true</c> if the user has access to the report; otherwise, <c>false</c>.
+        /// </returns>
         Task<bool> ValidateUserReportRestrictions(int companyId, int roleId, int userId, string logiReportId);
     }
 }
