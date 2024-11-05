@@ -7,8 +7,10 @@ namespace settings.utilities {
         ActionType = Action;
 
         defaultFileType: FileType = {
+            id: -1,
             type: '',
             fileName: '',
+            connectorFileDataTypeId: -1
         };
         fileTypes = <FileType[]>[];
         newFileTypes = <FileType[]>[];
@@ -27,6 +29,7 @@ namespace settings.utilities {
             '$state',
             '$scope',
             'uiAlertsService',
+            'customImportGateway'
         ];
 
         constructor(
@@ -34,6 +37,7 @@ namespace settings.utilities {
             private $state: ng.ui.IStateService,
             private $scope: ng.IScope,
             private uiAlertsService: uic.UiAlertsService,
+            private customImportGateway: ISettingsUtilitiesCustomImportGateway,
         ) {
             this.init();
         }
@@ -63,17 +67,11 @@ namespace settings.utilities {
                         return;
                     }
                     let params: StateParams = {
-                        fileName: this.fileName,
+                        fileType: this.selectedFileType,
                         fields: fields,
                     };
-                    switch (this.selectedFileType.type) {
-                        case 'demographic':
-                            this.$state.go('CustomImport.Demographic', params);
-                            break;
-                        default:
-                            this.uiAlertsService.addWarning(`Unknown file type: '${this.selectedFileType}'.`);
-                            break;
-                    }
+
+                    this.$state.go('CustomImport.Mapping', params);
                 } catch (e) {
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createErrorAlert(e);
@@ -88,16 +86,14 @@ namespace settings.utilities {
 
         //#region Methods: Private
 
-        private init(): void {
+        private async init(): Promise<void> {
             try {
 
                 this.utilitiesMainService.isInitialized.intialized = false;
+                let fileTypesResponse = (await this.customImportGateway.getFileTypes()).value;
                 this.newFileTypes = [
                     this.defaultFileType,
-                    {
-                        type: 'demographic',
-                        fileName: 'Demographic',
-                    },
+                    ...fileTypesResponse,
                 ];
                 this.savedFileTypes = [
                     this.defaultFileType,
@@ -164,7 +160,7 @@ namespace settings.utilities {
                 this.uiAlertsService.createErrorAlert(e);
             } finally {
                 this.utilitiesMainService.isInitialized.intialized = true;
-                //this.$scope.$apply();
+                this.$scope.$apply();
             }
         }
 
