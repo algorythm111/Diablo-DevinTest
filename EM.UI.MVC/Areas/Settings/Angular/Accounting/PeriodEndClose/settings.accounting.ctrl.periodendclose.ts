@@ -26,9 +26,10 @@
         vm.newPeriodEndClose.reported = "false";
         vm.newPeriodEndClose.futureProjection = "false";
         vm.newPeriodEndClose.lifeToDate = "true";
-        vm.isDropdownLifeToDateDisabled = false;
+        vm.isDropdownLifeToDateDisabled = true;
 
         vm.gridSelectedItems = [];
+        vm.gridSelectedInactiveItems = [];
 
         vm.activeTab = 1;
 
@@ -225,7 +226,7 @@
                     field: 'reported',
                     displayName: 'Reported',
                     enableColumnMenu: false,
-                    enableCellEdit: false,
+                    enableCellEdit: true,
                     editableCellTemplate: "<div>" +
                         "<form name=\"inputForm\">" +
                         "<select ng-class=\"'colt' + col.uid\" ui-grid-edit-dropdown ng-model=\"MODEL_COL_FIELD\" " +
@@ -234,9 +235,11 @@
                         "</select>" +
                         "</form>" +
                         "</div>",
+                    editDropdownOptionsArray: [
+                        { id: 'YES', value: 'YES' },
+                        { id: 'NO', value: 'NO' }
+                    ],
                     filter: { type: 'select' },
-                    width: '*',
-                    cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
                 },
                 {
                     field: 'futureProjection',
@@ -257,6 +260,40 @@
                 }
             ]
         };
+
+        vm.saveChangesFn = function (rowEntity, oldValue, colDef) {
+
+            if (colDef.field === 'reported') {
+                uiAlertsService.clearAlerts();
+                uiAlertsService.createSavingAlert();
+                vm.isInitialized = false;
+
+                const duplicateRow = Object.assign({}, rowEntity);
+                if (duplicateRow.reported === 'YES') {
+                    duplicateRow.reported = true;
+                }
+                else {
+                    duplicateRow.reported = false;
+                }
+
+                var promise = accountingGatewaySvc.reportPeriodEndClosePromise(rowEntity.id, duplicateRow);
+
+                promise.then(function (result) {
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.createSavedAlert();
+                    vm.loadGrid();
+                });
+                promise.catch(function (err) {
+                    console.log(err);
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.createErrorAlert(err);
+                    vm.loadGrid();
+                });
+                promise.finally(function () {
+                    vm.isInitialized = true;
+                });
+            }
+        }
 
         vm.gridPeriodEndCloseInactiveOptions = {
             enableColumnResizing: true,
@@ -432,50 +469,21 @@
             }
         }
 
-        // Set as Reported
-        vm.reportSelected = function () {
+        // Toggle Active
+        vm.ToggleActive = function (setAsInActive) {
 
-            if (vm.gridSelectedItems.length != 1) {
+            var selectedRows = setAsInActive == true ? vm.gridSelectedItems : vm.gridSelectedInactiveItems;
+
+            if (selectedRows.length != 1) {
                 uiAlertsService.clearAlerts();
-                uiAlertsService.createErrorAlert("Please select only one item to set as ‘Reported - Yes’");
-            }
-            else {
-                uiAlertsService.clearAlerts();
-                uiAlertsService.createSavingAlert();  
-                vm.isInitialized = false;
-
-                var promise = accountingGatewaySvc.reportPeriodEndClosePromise(vm.gridSelectedItems[0].id);
-
-                promise.then(function (result) {
-                    uiAlertsService.clearAlerts();
-                    uiAlertsService.createSavedAlert();
-                    vm.loadGrid();
-                });
-                promise.catch(function (err) {
-                    console.log(err);
-                    uiAlertsService.clearAlerts();
-                    uiAlertsService.createErrorAlert(err);
-                });
-                promise.finally(function () {
-                    vm.isInitialized = true;
-                });
-            }
-        }
-
-        
-        // Mark As Inactive
-        vm.markAsInactive = function () {
-
-            if (vm.gridSelectedItems.length != 1) {
-                uiAlertsService.clearAlerts();
-                uiAlertsService.createErrorAlert("Please select only one item to set as ‘Inactive’");
+                uiAlertsService.createErrorAlert("Please select only one item.");
             }
             else {
                 uiAlertsService.clearAlerts();
                 uiAlertsService.createSavingAlert();
                 vm.isInitialized = false;
 
-                var promise = accountingGatewaySvc.inactivatePeriodEndClosePromise(vm.gridSelectedItems[0].id);
+                var promise = accountingGatewaySvc.ToggleActivePeriodEndClosePromise(selectedRows[0].id);
 
                 promise.then(function (result) {
                     uiAlertsService.clearAlerts();
@@ -511,7 +519,7 @@
             }
             else {
                 vm.loadDropDownFiscalPeriodWithAll();
-                vm.isDropdownLifeToDateDisabled = false;
+                vm.isDropdownLifeToDateDisabled = true;
                 vm.newPeriodEndClose.lifeToDate = "true";
             }
 
