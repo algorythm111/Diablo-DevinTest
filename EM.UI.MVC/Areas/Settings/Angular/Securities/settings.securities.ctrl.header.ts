@@ -413,6 +413,7 @@
             } else {
                 this.persistSecurity(shouldExit);
             }
+            this.securitySvc.securityCurrencyUpdateFlag = this.securitySvc.isCreatingNewSecurity || this.securitySvc.securityDetail.stockExchangeCurrency == undefined;
         }
 
         private resetNonSafeFields() {
