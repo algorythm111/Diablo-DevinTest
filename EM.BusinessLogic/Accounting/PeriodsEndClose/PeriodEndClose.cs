@@ -91,7 +91,8 @@ namespace EM.BusinessLogic.Accounting.PeriodsEndClose
             //Only one snapshot can be marked as final/reported (changing existing to non-final/not reported) per
             // Accounting Methodology (US GAAP vs IFRS
             //Only one record can be marked as ‘reported - Yes’ for each reporting period per Accounting Methodology
-            var duplicateReported = accountingRepository.GetPeriodEndCloseList(CompanyId).FirstOrDefault(x => x.Reported == true
+            var duplicateReported = accountingRepository.GetPeriodEndCloseList(CompanyId).FirstOrDefault(x => x.FiscalPeriodId == FiscalPeriodId 
+                                                                                                              && x.Reported == true
                                                                                                               && x.AccountingStandard == AccountingStandard 
                                                                                                               && x.Id != Id);
             if (duplicateReported == null)
