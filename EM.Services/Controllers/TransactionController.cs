@@ -34,6 +34,8 @@ using FluentValidation;
 using Datadog.Trace.Annotations;
 using Newtonsoft.Json;
 using NHibernate.Util;
+using EM.DTO.Equityholders;
+using EM.BusinessLogic.FieldLevelRestriction.Processors;
 
 namespace EM.Services.Controllers
 {
@@ -51,6 +53,7 @@ namespace EM.Services.Controllers
         private readonly IEquityHolderRepository _eqHolderRepo;
         private readonly IAwardRepository _awardRepository;
         private readonly HttpConfiguration _httpConfiguration;
+        private readonly MaskingHelper _maskingHelper;
 
         /// <summary>
         /// Default ctor that requires dependencies
@@ -62,7 +65,8 @@ namespace EM.Services.Controllers
             IEventRepository eventRepository,
             ILongSharesRepository longSharesRepository,
             IEquityHolderRepository equityHolderRepo,
-            IAwardRepository awardRepository)
+            IAwardRepository awardRepository,
+            MaskingHelper maskingHelper)
         {
             _transactionRepository = transactionRepository;
             _transValRepository = transValRepository;
@@ -71,6 +75,7 @@ namespace EM.Services.Controllers
             _eqHolderRepo = equityHolderRepo;
             _awardRepository = awardRepository;
             _httpConfiguration = httpConfiguration;
+            _maskingHelper = maskingHelper;
         }
 
         #region Exercise
@@ -103,6 +108,14 @@ namespace EM.Services.Controllers
             var transactions = _transactionRepository.GetExerciseAndEvents(SessionVars.CompanyID, pageSize, page,
                 deserializedFilters, sortDto?.SortColumn, sortDto?.SortDescending ?? true);
             var dtos = Mapper.Map<List<ExerciseAndEventDTO>>(transactions);
+
+            // Performing Masking
+            foreach (var equityholder in dtos.Select(x=>x.EquityHolder))
+            {
+                _maskingHelper.Mask<EquityHolderDTO>(equityholder, SessionVars.CompanyID, SessionVars.UserID);
+                _maskingHelper.Mask<EquityHolderInfoDTO>(equityholder.EquityHolderInfo, SessionVars.CompanyID, SessionVars.UserID);
+                _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(equityholder.EquityHolderCompanyInfo, SessionVars.CompanyID, SessionVars.UserID);
+            }
             return Request.CreateResponseMessage(dtos, count);
         }
 
