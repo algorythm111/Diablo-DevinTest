@@ -12,10 +12,25 @@ namespace EM.BusinessLogic.FieldLevelRestriction.Processors
     public class MaskingHelper
     {
         private IFieldLevelRestrictionMaskingRepository _fieldLevelRestrictionMaskingRepository;
-        public MaskingHelper(IFieldLevelRestrictionMaskingRepository fieldLevelRestrictionMaskingRepository) 
+        private int selectedCompanyId { get; set; }
+        private int selectedUserId { get; set; }
+        IList<string> maskingConfiguration { get; set; }
+
+        public MaskingHelper(IFieldLevelRestrictionMaskingRepository fieldLevelRestrictionMaskingRepository)
         {
             _fieldLevelRestrictionMaskingRepository = fieldLevelRestrictionMaskingRepository ?? throw new ArgumentNullException(nameof(fieldLevelRestrictionMaskingRepository));
         }
+
+        private void FetchConfiguration(int companyId, int userId)
+        {
+            if (selectedCompanyId == companyId && selectedUserId == userId)
+            { return; }
+
+            selectedCompanyId = companyId;
+            selectedUserId = userId;
+            maskingConfiguration = _fieldLevelRestrictionMaskingRepository.GetMaskingConfiguration(companyId, userId).Result;
+        }
+
         public object Mask<T>(T value, int companyId, int userId)
         {
             //if (value is IList)
@@ -33,10 +48,9 @@ namespace EM.BusinessLogic.FieldLevelRestriction.Processors
 
         private void MaskObject<T>(T value, int companyId, int userId)
         {
+            FetchConfiguration(companyId, userId);
             PropertyInfo[] properties = value.GetType().GetProperties();
-
-            var maskingConfiguration = _fieldLevelRestrictionMaskingRepository.GetMaskingConfiguration(companyId, userId).Result;
-
+            
             foreach (var propertyInfo in properties)
             {
                 object[] attribute = propertyInfo.GetCustomAttributes(typeof(MaskAttribute), true);
