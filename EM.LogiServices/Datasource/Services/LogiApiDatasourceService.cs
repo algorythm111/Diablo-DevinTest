@@ -88,12 +88,12 @@ namespace EM.LogiServices.Datasource.Services
         /// </summary>
         /// <param name="sourceId"></param>
         /// <returns></returns>
-        public async Task<LogiAPIResponseDTO<LogiDatasourceSecurityFieldDto>> GetDatasourceSecurityColumnFilters(string sourceId)
+        public async Task<LogiAPIResponseDTO<LogiDatasourceColumnFilterDto>> GetDatasourceSecurityColumnFilters(string sourceId)
         {
             var headers = await GenerateHeader();
             var token = await GenerateDicoveryToken(headers);
 
-            var response = await _logiAPICallHelper.GetAsync<LogiDatasourceSecurityFieldDto>(string.Format(LOGI_DATASOURCE_SECURITY_FIELD, sourceId), token, LogiServiceTypeEnum.Composer);
+            var response = await _logiAPICallHelper.GetAsync<LogiDatasourceColumnFilterDto>(string.Format(LOGI_DATASOURCE_SECURITY_FIELD, sourceId), token, LogiServiceTypeEnum.Composer);
             return response;
         }
         /// <summary>

@@ -62,7 +62,7 @@ namespace EM.BusinessLogic.Services.Logi
         /// </summary>
         /// <param name="sourceId"></param>
         /// <returns></returns>
-        public async Task<LogiAPIResponseDTO<LogiDatasourceSecurityFieldDto>> GetDatasourceSecurityColumnFilters(string sourceId)
+        public async Task<LogiAPIResponseDTO<LogiDatasourceColumnFilterDto>> GetDatasourceSecurityColumnFilters(string sourceId)
         {
             return await _logiAPIDatasourceService.GetDatasourceSecurityColumnFilters(sourceId);
         }

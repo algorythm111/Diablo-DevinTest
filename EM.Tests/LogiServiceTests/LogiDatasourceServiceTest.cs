@@ -130,10 +130,10 @@ namespace EM.Tests.LogiServiceTests
         {
             // Arrange
             var grpId = Guid.NewGuid().ToString();
-            _logiAPIDatasourceService.GetDatasourceSecurityColumnFilters(sourceId).Returns(new LogiAPIResponseDTO<LogiDatasourceSecurityFieldDto>()
+            _logiAPIDatasourceService.GetDatasourceSecurityColumnFilters(sourceId).Returns(new LogiAPIResponseDTO<LogiDatasourceColumnFilterDto>()
             {
                 IsSuccess = true,
-                Result = new LogiDatasourceSecurityFieldDto
+                Result = new LogiDatasourceColumnFilterDto
                 {
                     Content = new List<LogiDatasourceSecurityFieldContent>
                     {

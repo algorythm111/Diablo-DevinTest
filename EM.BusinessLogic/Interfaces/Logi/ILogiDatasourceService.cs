@@ -41,7 +41,7 @@ namespace EM.BusinessLogic.Interfaces.Logi
         /// </summary>
         /// <param name="sourceId"></param>
         /// <returns></returns>
-        Task<LogiAPIResponseDTO<LogiDatasourceSecurityFieldDto>> GetDatasourceSecurityColumnFilters(string sourceId);
+        Task<LogiAPIResponseDTO<LogiDatasourceColumnFilterDto>> GetDatasourceSecurityColumnFilters(string sourceId);
 
         /// <summary>
         /// Save filters for Column
