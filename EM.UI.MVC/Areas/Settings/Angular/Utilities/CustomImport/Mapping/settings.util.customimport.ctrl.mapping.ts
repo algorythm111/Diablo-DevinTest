@@ -43,8 +43,9 @@
         }
 
         public saveForLater(): void {
-            this.utilitiesMainSvc.isInitialized.intialized = false;
             if (this.layoutName) {
+                this.utilitiesMainSvc.isInitialized.intialized = false;
+
                 let layout = {
                     fileTypeId: this.fileType.id,
                     layoutName: this.layoutName,
