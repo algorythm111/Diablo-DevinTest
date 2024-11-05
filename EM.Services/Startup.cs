@@ -110,6 +110,8 @@ using System.Web.Http.Dependencies;
 using System.Web.Http.Dispatcher;
 using System.Web.Mvc;
 using ConfigurationManager = System.Configuration.ConfigurationManager;
+using EM.LogiServices.Datasource.Interfaces;
+using EM.LogiServices.Datasource.Services;
 
 [assembly: OwinStartup("SECURE", typeof(EM.Services.Startup))]
 namespace EM.Services
@@ -606,6 +608,8 @@ namespace EM.Services
             collection.AddScoped<ILogiProjectService, LogiProjectService>();
             collection.AddScoped<ILogiApiFileService, LogiApiFileService>();
             collection.AddScoped<ILogiFileService, LogiFileService>();
+            collection.AddScoped<ILogiDatasourceService, LogiDatasourceService>();
+            collection.AddScoped<ILogiApiDatasourceService, LogiApiDatasourceService>();
             #endregion
 
             var serviceProvider = collection.BuildServiceProvider(true);

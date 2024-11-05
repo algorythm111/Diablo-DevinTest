@@ -411,6 +411,7 @@
     <Compile Include="Companies\Enums\ExchangeRateBasis.cs" />
     <Compile Include="Companies\Validation\CurrencySettingsValidator.cs" />
     <Compile Include="Interfaces\Logi\IEMSAppGlobalCacheRepository.cs" />
+    <Compile Include="Interfaces\Logi\ILogiDatasourceService.cs" />
     <Compile Include="Interfaces\Logi\ILogiFileService.cs" />
     <Compile Include="Interfaces\Logi\ILogiReportService.cs" />
     <Compile Include="Interfaces\Logi\ILogiProjectService.cs" />
@@ -478,6 +479,7 @@
     <Compile Include="Services\EquityHolderAttributeMappingService.cs" />
     <Compile Include="Services\EquityHolderAttributeService.cs" />
     <Compile Include="Services\Logi\LogiAccountService.cs" />
+    <Compile Include="Services\Logi\LogiDatasourceService.cs" />
     <Compile Include="Services\Logi\LogiFileService.cs" />
     <Compile Include="Services\Logi\LogiProjectService.cs" />
     <Compile Include="Services\Logi\LogiReportService.cs" />

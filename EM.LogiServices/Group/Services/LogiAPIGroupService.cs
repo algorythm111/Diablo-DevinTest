@@ -1,5 +1,6 @@
 ﻿
 using EM.DTO.Logi;
+using EM.DTO.Logi.Datasource;
 using EM.DTO.Logi.Enums;
 using EM.LogiServices.Common;
 using EM.LogiServices.Group.Interfaces;

@@ -4,7 +4,8 @@
     {
         USER,
         GROUP,
-        ACCOUNT
+        ACCOUNT,
+        ALL
     }
 
     public enum DatasourcePermission

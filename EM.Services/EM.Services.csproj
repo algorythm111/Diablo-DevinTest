@@ -618,6 +618,7 @@
     <Compile Include="Controllers\FeatureFlagController.cs" />
     <Compile Include="Controllers\GrantAttributeController.cs" />
     <Compile Include="Controllers\InvestorFirmsController.cs" />
+    <Compile Include="Controllers\LogiApiControllers\LogiDatasourceController.cs" />
     <Compile Include="Controllers\LogiApiControllers\LogiGroupController.cs" />
     <Compile Include="Controllers\LongSharesController.cs" />
     <Compile Include="Controllers\EquityHolderAttributeMappingController.cs" />
@@ -738,6 +739,7 @@
     <Folder Include="Views\FxRate\" />
     <Folder Include="Views\GrantAttribute\" />
     <Folder Include="Views\InvestorFirms\" />
+    <Folder Include="Views\LogiDatasource\" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="$(SolutionDir)\EM.Entities\EM.Entities.csproj">
@@ -813,7 +815,7 @@
     <None Include="packages.config">
       <SubType>Designer</SubType>
     </None>
-	<Content Include="serilog*.json" />
+    <Content Include="serilog*.json" />
   </ItemGroup>
   <ProjectExtensions>
     <VisualStudio>

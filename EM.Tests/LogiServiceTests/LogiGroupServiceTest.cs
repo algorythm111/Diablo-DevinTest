@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Logi;
 using EM.BusinessLogic.Services.Logi;
 using EM.DTO.Logi;
+using EM.DTO.Logi.Datasource;
 using EM.Entities.Results;
 using EM.LogiServices.Group.Interfaces;
 using EM.Tests.Fixtures;
