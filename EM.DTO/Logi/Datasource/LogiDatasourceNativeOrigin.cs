@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace EM.DTO.Logi.Datasource
 {
-    public class NativeOrigin
+    public class LogiDatasourceNativeOrigin
     {
         [JsonProperty("originalName")]
         public string OriginalName { get; set; }

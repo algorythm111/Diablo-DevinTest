@@ -91,10 +91,10 @@ namespace EM.Tests.LogiServiceTests
         {
             // Arrange
             var grpId = Guid.NewGuid().ToString();
-            _logiAPIDatasourceService.GetDatasourceSecurityFilter(sourceId).Returns(new LogiAPIResponseDTO<LogiDatasourceFilterDto>()
+            _logiAPIDatasourceService.GetDatasourceSecurityRowFilters(sourceId).Returns(new LogiAPIResponseDTO<LogiDatasourceRowFilterDto>()
             {
                 IsSuccess = true,
-                Result = new LogiDatasourceFilterDto
+                Result = new LogiDatasourceRowFilterDto
                 {
                     Content = new List<LogiDatasourceFilterContent>
                     {
@@ -116,7 +116,7 @@ namespace EM.Tests.LogiServiceTests
             });
 
             // Act
-            var result = await _logiAPIDatasourceService.GetDatasourceSecurityFilter(sourceId);
+            var result = await _logiAPIDatasourceService.GetDatasourceSecurityRowFilters(sourceId);
 
             // Assert
             Assert.NotNull(result);
@@ -130,7 +130,7 @@ namespace EM.Tests.LogiServiceTests
         {
             // Arrange
             var grpId = Guid.NewGuid().ToString();
-            _logiAPIDatasourceService.GetDatasourceSecurityField(sourceId).Returns(new LogiAPIResponseDTO<LogiDatasourceSecurityFieldDto>()
+            _logiAPIDatasourceService.GetDatasourceSecurityColumnFilters(sourceId).Returns(new LogiAPIResponseDTO<LogiDatasourceSecurityFieldDto>()
             {
                 IsSuccess = true,
                 Result = new LogiDatasourceSecurityFieldDto
@@ -155,7 +155,7 @@ namespace EM.Tests.LogiServiceTests
             });
 
             // Act
-            var result = await _logiAPIDatasourceService.GetDatasourceSecurityField(sourceId);
+            var result = await _logiAPIDatasourceService.GetDatasourceSecurityColumnFilters(sourceId);
 
             // Assert
             Assert.NotNull(result);
@@ -169,7 +169,7 @@ namespace EM.Tests.LogiServiceTests
         {
             // Arrange
             var grpId = Guid.NewGuid().ToString();
-            var dto = new LogiFieldRequestDto
+            var dto = new LogiColumnFilterDto
             {
                 
                 Name = "Test1",
@@ -183,10 +183,10 @@ namespace EM.Tests.LogiServiceTests
                     }
                 }
             };
-            _logiAPIDatasourceService.SaveDatasourceSecurityField(sourceId, dto).Returns(new LogiAPIResponseDTO<LogiFieldRequestDto>()
+            _logiAPIDatasourceService.SaveDatasourceSecurityColumnFilters(sourceId, dto).Returns(new LogiAPIResponseDTO<LogiColumnFilterDto>()
             {
                 IsSuccess = true,
-                Result = new LogiFieldRequestDto
+                Result = new LogiColumnFilterDto
                 {
                     Id = grpId,
                     Name = "Test1",
@@ -204,7 +204,7 @@ namespace EM.Tests.LogiServiceTests
             });
 
             // Act
-            var result = await _logiAPIDatasourceService.SaveDatasourceSecurityField(sourceId, dto);
+            var result = await _logiAPIDatasourceService.SaveDatasourceSecurityColumnFilters(sourceId, dto);
 
             // Assert
             Assert.NotNull(result);
@@ -218,7 +218,7 @@ namespace EM.Tests.LogiServiceTests
         {
             // Arrange
             var grpId = Guid.NewGuid().ToString();
-            var dto = new LogiFilterRequestDto
+            var dto = new LogiRowFilterDto
             {
 
                 Name = "Test1",
@@ -232,10 +232,10 @@ namespace EM.Tests.LogiServiceTests
                     }
                 }
             };
-            _logiAPIDatasourceService.SaveDatasourceSecurityFilter(sourceId, dto).Returns(new LogiAPIResponseDTO<LogiFilterRequestDto>()
+            _logiAPIDatasourceService.SaveDatasourceSecurityRowFilters(sourceId, dto).Returns(new LogiAPIResponseDTO<LogiRowFilterDto>()
             {
                 IsSuccess = true,
-                Result = new LogiFilterRequestDto
+                Result = new LogiRowFilterDto
                 {
                     Id = grpId,
                     Name = "Test1",
@@ -253,7 +253,7 @@ namespace EM.Tests.LogiServiceTests
             });
 
             // Act
-            var result = await _logiAPIDatasourceService.SaveDatasourceSecurityFilter(sourceId, dto);
+            var result = await _logiAPIDatasourceService.SaveDatasourceSecurityRowFilters(sourceId, dto);
 
             // Assert
             Assert.NotNull(result);

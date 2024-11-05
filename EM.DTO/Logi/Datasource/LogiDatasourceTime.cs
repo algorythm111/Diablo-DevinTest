@@ -11,6 +11,6 @@ namespace EM.DTO.Logi.Datasource
         public string TimeZone { get; set; }
 
         [JsonProperty("options")]
-        public Options Options { get; set; }
+        public LogiDatasourceTimeOptions Options { get; set; }
     }
 }

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace EM.DTO.Logi.Datasource
 {
-    public class Restriction
+    public class LogiDatasourceRestriction
     {
         [JsonProperty("path")]
         public string Path { get; set; }

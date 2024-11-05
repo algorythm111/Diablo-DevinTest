@@ -2,12 +2,12 @@
 
 namespace EM.DTO.Logi.Datasource
 {
-    public class Origin
+    public class LogiDatasourceFieldOrigin
     {
         [JsonProperty("type")]
         public string Type { get; set; }
 
         [JsonProperty("nativeOrigin")]
-        public NativeOrigin NativeOrigin { get; set; }
+        public LogiDatasourceNativeOrigin NativeOrigin { get; set; }
     }
 }

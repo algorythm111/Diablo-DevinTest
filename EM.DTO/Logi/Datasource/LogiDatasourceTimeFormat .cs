@@ -2,7 +2,7 @@
 
 namespace EM.DTO.Logi.Datasource
 {
-    public class Format
+    public class LogiDatasourceTimeFormat
     {
         [JsonProperty("time")]
         public Time Time { get; set; }

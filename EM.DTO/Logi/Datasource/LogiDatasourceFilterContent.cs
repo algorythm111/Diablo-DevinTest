@@ -33,6 +33,6 @@ namespace EM.DTO.Logi.Datasource
         public string Description { get; set; }
 
         [JsonProperty("restrictions")]
-        public List<Restriction> Restrictions { get; set; }
+        public List<LogiDatasourceRestriction> Restrictions { get; set; }
     }
 }

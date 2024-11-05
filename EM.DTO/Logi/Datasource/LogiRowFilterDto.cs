@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace EM.DTO.Logi.Datasource
 {
     
-    public class LogiFilterRequestDto
+    public class LogiRowFilterDto
     {
         [JsonProperty("createdByUserID")]
         public string CreatedByUserID { get; set; }
@@ -34,6 +34,6 @@ namespace EM.DTO.Logi.Datasource
         public string Description { get; set; }
 
         [JsonProperty("restrictions")]
-        public List<Restriction> Restrictions { get; set; }
+        public List<LogiDatasourceRestriction> Restrictions { get; set; }
     }
 }

@@ -6,7 +6,7 @@ namespace EM.DTO.Logi.Datasource
     public class LogiDatasourceFieldContent
     {
         [JsonProperty("origin")]
-        public Origin Origin { get; set; }
+        public LogiDatasourceFieldOrigin Origin { get; set; }
 
         [JsonProperty("name")]
         public string Name { get; set; }
@@ -39,7 +39,7 @@ namespace EM.DTO.Logi.Datasource
         public string OriginalFieldName { get; set; }
 
         [JsonProperty("format")]
-        public Format Format { get; set; }
+        public LogiDatasourceTimeFormat Format { get; set; }
 
         [JsonProperty("granularity")]
         public string Granularity { get; set; }

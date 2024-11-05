@@ -18,6 +18,11 @@ namespace EM.Services.Controllers.LogiApiControllers
         {
             this._logiDatasourceService = logiDatasourceService;
         }
+        /// <summary>
+        /// Get security ids
+        /// </summary>
+        /// <param name="type"></param>
+        /// <returns></returns>
         [HttpGet]
         [Route("GetSecurityIds")]
         [ResponseType(typeof(string))]
@@ -28,8 +33,14 @@ namespace EM.Services.Controllers.LogiApiControllers
             return Request.CreateResponse(result.StatusCode, result);
         }
 
+        /// <summary>
+        /// Get datasource field
+        /// </summary>
+        /// <param name="sourceId"></param>
+        /// <returns></returns>
         [HttpGet]
         [Route("GetDatasourceField")]
+        [ResponseType(typeof(string))]
         [Trace]
         public async Task<HttpResponseMessage> GetDatasourceField(string sourceId)
         {
@@ -37,38 +48,65 @@ namespace EM.Services.Controllers.LogiApiControllers
             return Request.CreateResponse(result.StatusCode, result);
         }
 
+        /// <summary>
+        /// Get Datasource filters
+        /// </summary>
+        /// <param name="sourceId"></param>
+        /// <returns></returns>
         [HttpGet]
-        [Route("GetDatasourceSecurityFilter")]
+        [Route("GetDatasourceSecurityRowFilters")]
         [ResponseType(typeof(string))]
         [Trace]
-        public async Task<HttpResponseMessage> GetDatasourceSecurityFilter(string sourceId)
+        public async Task<HttpResponseMessage> GetDatasourceSecurityRowFilters(string sourceId)
         {
-            var result = await _logiDatasourceService.GetDatasourceSecurityFilter(sourceId);
-            return Request.CreateResponse(result.StatusCode, result);
-        }
-        [HttpPost]
-        [Route("SaveDatasourceSecurityFilter")]
-        [Trace]
-        public async Task<HttpResponseMessage> SaveDatasourceSecurityFilter(string sourceId, LogiFilterRequestDto request)
-        {
-            var result = await _logiDatasourceService.SaveDatasourceSecurityFilter(sourceId, request);
-            return Request.CreateResponse(result.StatusCode, result);
-        }
-        [HttpGet]
-        [Route("GetDatasourceSecurityFieldForColumn")]
-        [Trace]
-        public async Task<HttpResponseMessage> GetDatasourceSecurityFieldForColumn(string sourceId)
-        {
-            var result = await _logiDatasourceService.GetDatasourceSecurityField(sourceId);
+            var result = await _logiDatasourceService.GetDatasourceSecurityRowFilters(sourceId);
             return Request.CreateResponse(result.StatusCode, result);
         }
 
+        /// <summary>
+        /// Save filters for Row
+        /// </summary>
+        /// <param name="sourceId"></param>
+        /// <param name="request"></param>
+        /// <returns></returns>
         [HttpPost]
-        [Route("SaveDatasourceSecurityField")]
+        [Route("SaveDatasourceSecurityRowFilters")]
+        [ResponseType(typeof(string))]
         [Trace]
-        public async Task<HttpResponseMessage> SaveDatasourceSecurityField(string sourceId, LogiFieldRequestDto request)
+        public async Task<HttpResponseMessage> SaveDatasourceSecurityRowFilters(string sourceId, LogiRowFilterDto request)
         {
-            var result = await _logiDatasourceService.SaveDatasourceSecurityField(sourceId, request);
+            var result = await _logiDatasourceService.SaveDatasourceSecurityRowFilters(sourceId, request);
+            return Request.CreateResponse(result.StatusCode, result);
+        }
+
+        /// <summary>
+        /// Get security field for column
+        /// </summary>
+        /// <param name="sourceId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("GetDatasourceSecurityColumnFilters")]
+        [ResponseType(typeof(string))]
+        [Trace]
+        public async Task<HttpResponseMessage> GetDatasourceSecurityColumnFilters(string sourceId)
+        {
+            var result = await _logiDatasourceService.GetDatasourceSecurityColumnFilters(sourceId);
+            return Request.CreateResponse(result.StatusCode, result);
+        }
+
+        /// <summary>
+        /// Save filters for Column
+        /// </summary>
+        /// <param name="sourceId"></param>
+        /// <param name="request"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("SaveDatasourceSecurityColumnFilters")]
+        [ResponseType(typeof(string))]
+        [Trace]
+        public async Task<HttpResponseMessage> SaveDatasourceSecurityColumnFilters(string sourceId, LogiColumnFilterDto request)
+        {
+            var result = await _logiDatasourceService.SaveDatasourceSecurityColumnFilters(sourceId, request);
             return Request.CreateResponse(result.StatusCode, result);
         }
     }

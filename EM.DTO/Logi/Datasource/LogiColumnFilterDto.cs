@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace EM.DTO.Logi.Datasource
 {
-    public class LogiFieldRequestDto
+    public class LogiColumnFilterDto
     {
         [JsonProperty("createdByUserID")]
         public string CreatedByUserID { get; set; }

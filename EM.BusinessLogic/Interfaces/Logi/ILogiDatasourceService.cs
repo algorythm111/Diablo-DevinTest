@@ -26,7 +26,7 @@ namespace EM.BusinessLogic.Interfaces.Logi
         /// </summary>
         /// <param name="sourceId"></param>
         /// <returns></returns>
-        Task<LogiAPIResponseDTO<LogiDatasourceFilterDto>> GetDatasourceSecurityFilter(string sourceId);
+        Task<LogiAPIResponseDTO<LogiDatasourceRowFilterDto>> GetDatasourceSecurityRowFilters(string sourceId);
 
         /// <summary>
         /// Save filters for Row
@@ -34,14 +34,14 @@ namespace EM.BusinessLogic.Interfaces.Logi
         /// <param name="sourceId"></param>
         /// <param name="request"></param>
         /// <returns></returns>
-        Task<LogiAPIResponseDTO<LogiFilterRequestDto>> SaveDatasourceSecurityFilter(string sourceId, LogiFilterRequestDto request);
+        Task<LogiAPIResponseDTO<LogiRowFilterDto>> SaveDatasourceSecurityRowFilters(string sourceId, LogiRowFilterDto request);
 
         /// <summary>
         /// Get security field for column
         /// </summary>
         /// <param name="sourceId"></param>
         /// <returns></returns>
-        Task<LogiAPIResponseDTO<LogiDatasourceSecurityFieldDto>> GetDatasourceSecurityField(string sourceId);
+        Task<LogiAPIResponseDTO<LogiDatasourceSecurityFieldDto>> GetDatasourceSecurityColumnFilters(string sourceId);
 
         /// <summary>
         /// Save filters for Column
@@ -49,6 +49,6 @@ namespace EM.BusinessLogic.Interfaces.Logi
         /// <param name="sourceId"></param>
         /// <param name="request"></param>
         /// <returns></returns>
-        Task<LogiAPIResponseDTO<LogiFieldRequestDto>> SaveDatasourceSecurityField(string sourceId, LogiFieldRequestDto request);
+        Task<LogiAPIResponseDTO<LogiColumnFilterDto>> SaveDatasourceSecurityColumnFilters(string sourceId, LogiColumnFilterDto request);
     }
 }

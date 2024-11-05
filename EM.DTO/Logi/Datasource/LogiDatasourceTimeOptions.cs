@@ -2,7 +2,7 @@
 
 namespace EM.DTO.Logi.Datasource
 {
-    public class Options
+    public class LogiDatasourceTimeOptions
     {
         [JsonProperty("second")]
         public string Second { get; set; }

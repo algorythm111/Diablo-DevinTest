@@ -16,34 +16,66 @@ namespace EM.BusinessLogic.Services.Logi
             this._logiAPIDatasourceService = logiAPIDatasourceService;  
         }
 
+        /// <summary>
+        /// Get security ids
+        /// </summary>
+        /// <param name="sidType"></param>
+        /// <returns></returns>
         public async Task<LogiAPIResponseDTO<LogiSecurityIdsDto>> GetSecurityIds(DatasourceSecurityIdentityType sidType = DatasourceSecurityIdentityType.ALL)
         {
             return await _logiAPIDatasourceService.GetSecurityIds(sidType);
         }
 
+        /// <summary>
+        /// Get datasource field
+        /// </summary>
+        /// <param name="sourceId"></param>
+        /// <returns></returns>
         public async Task<LogiAPIResponseDTO<LogiDatasourceField>> GetDatasourceField(string sourceId)
         {
             return await _logiAPIDatasourceService.GetDatasourceField(sourceId);
         }
 
-        public async Task<LogiAPIResponseDTO<LogiDatasourceFilterDto>> GetDatasourceSecurityFilter(string sourceId)
+        /// <summary>
+        /// Get Datasource filters
+        /// </summary>
+        /// <param name="sourceId"></param>
+        /// <returns></returns>
+        public async Task<LogiAPIResponseDTO<LogiDatasourceRowFilterDto>> GetDatasourceSecurityRowFilters(string sourceId)
         {
-            return await _logiAPIDatasourceService.GetDatasourceSecurityFilter(sourceId);
+            return await _logiAPIDatasourceService.GetDatasourceSecurityRowFilters(sourceId);
         }
 
-        public async Task<LogiAPIResponseDTO<LogiFilterRequestDto>> SaveDatasourceSecurityFilter(string sourceId, LogiFilterRequestDto request)
+        /// <summary>
+        /// Save filters for Row
+        /// </summary>
+        /// <param name="sourceId"></param>
+        /// <param name="request"></param>
+        /// <returns></returns>
+        public async Task<LogiAPIResponseDTO<LogiRowFilterDto>> SaveDatasourceSecurityRowFilters(string sourceId, LogiRowFilterDto request)
         {
-            return await _logiAPIDatasourceService.SaveDatasourceSecurityFilter(sourceId, request);
+            return await _logiAPIDatasourceService.SaveDatasourceSecurityRowFilters(sourceId, request);
         }
 
-        public async Task<LogiAPIResponseDTO<LogiDatasourceSecurityFieldDto>> GetDatasourceSecurityField(string sourceId)
+        /// <summary>
+        /// Get security field for column
+        /// </summary>
+        /// <param name="sourceId"></param>
+        /// <returns></returns>
+        public async Task<LogiAPIResponseDTO<LogiDatasourceSecurityFieldDto>> GetDatasourceSecurityColumnFilters(string sourceId)
         {
-            return await _logiAPIDatasourceService.GetDatasourceSecurityField(sourceId);
+            return await _logiAPIDatasourceService.GetDatasourceSecurityColumnFilters(sourceId);
         }
 
-        public async Task<LogiAPIResponseDTO<LogiFieldRequestDto>> SaveDatasourceSecurityField(string sourceId, LogiFieldRequestDto request)
+        /// <summary>
+        /// Save filters for Column
+        /// </summary>
+        /// <param name="sourceId"></param>
+        /// <param name="request"></param>
+        /// <returns></returns>
+        public async Task<LogiAPIResponseDTO<LogiColumnFilterDto>> SaveDatasourceSecurityColumnFilters(string sourceId, LogiColumnFilterDto request)
         {
-            return await _logiAPIDatasourceService.SaveDatasourceSecurityField(sourceId, request);
+            return await _logiAPIDatasourceService.SaveDatasourceSecurityColumnFilters(sourceId, request);
         }
     }
 }

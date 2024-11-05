@@ -27,7 +27,7 @@ namespace EM.LogiServices.Datasource.Interfaces
         /// </summary>
         /// <param name="sourceId"></param>
         /// <returns></returns>
-        Task<LogiAPIResponseDTO<LogiDatasourceFilterDto>> GetDatasourceSecurityFilter(string sourceId);
+        Task<LogiAPIResponseDTO<LogiDatasourceRowFilterDto>> GetDatasourceSecurityRowFilters(string sourceId);
 
         /// <summary>
         /// Save filter for Row
@@ -35,14 +35,14 @@ namespace EM.LogiServices.Datasource.Interfaces
         /// <param name="sourceId"></param>
         /// <param name="request"></param>
         /// <returns></returns>
-        Task<LogiAPIResponseDTO<LogiFilterRequestDto>> SaveDatasourceSecurityFilter(string sourceId, LogiFilterRequestDto request);
+        Task<LogiAPIResponseDTO<LogiRowFilterDto>> SaveDatasourceSecurityRowFilters(string sourceId, LogiRowFilterDto request);
 
         /// <summary>
         /// Get Field for column restriction
         /// </summary>
         /// <param name="sourceId"></param>
         /// <returns></returns>
-        Task<LogiAPIResponseDTO<LogiDatasourceSecurityFieldDto>> GetDatasourceSecurityField(string sourceId);
+        Task<LogiAPIResponseDTO<LogiDatasourceSecurityFieldDto>> GetDatasourceSecurityColumnFilters(string sourceId);
 
         /// <summary>
         /// Save filter for Column
@@ -50,6 +50,6 @@ namespace EM.LogiServices.Datasource.Interfaces
         /// <param name="sourceId"></param>
         /// <param name="request"></param>
         /// <returns></returns>
-        Task<LogiAPIResponseDTO<LogiFieldRequestDto>> SaveDatasourceSecurityField(string sourceId, LogiFieldRequestDto request);
+        Task<LogiAPIResponseDTO<LogiColumnFilterDto>> SaveDatasourceSecurityColumnFilters(string sourceId, LogiColumnFilterDto request);
     }
 }

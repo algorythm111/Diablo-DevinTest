@@ -38,7 +38,7 @@ namespace EM.Tests.LogiAPIControllerTests
             //Arrange.
             var ctrl = GenerateLogiDatasourceController();
             //Act.
-            var response = await ctrl.GetDatasourceSecurityFilter(sourceId);
+            var response = await ctrl.GetDatasourceSecurityRowFilters(sourceId);
 
             // Assert.
             Assert.NotNull(response);
@@ -61,12 +61,12 @@ namespace EM.Tests.LogiAPIControllerTests
 
         [Fact(Skip = "Used for testing api only.")]
         [Trait("TestCategory", "IntegrationTest")]
-        public async Task GetDatasourceSecurityFieldForColumn_Success()
+        public async Task GetDatasourceSecurityColumnFilters_Success()
         {
             //Arrange.
             var ctrl = GenerateLogiDatasourceController();
             //Act.
-            var response = await ctrl.GetDatasourceSecurityFieldForColumn(sourceId);
+            var response = await ctrl.GetDatasourceSecurityColumnFilters(sourceId);
 
             // Assert.
             Assert.NotNull(response);
@@ -75,17 +75,17 @@ namespace EM.Tests.LogiAPIControllerTests
 
         [Fact(Skip = "Used for testing api only.")]
         [Trait("TestCategory", "IntegrationTest")]
-        public async Task SaveDatasourceSecurityFilter_Success()
+        public async Task SaveDatasourceSecurityRowFilters_Success()
         {
             //Arrange.
             var ctrl = GenerateLogiDatasourceController();
-            var dto = new LogiFilterRequestDto
+            var dto = new LogiRowFilterDto
             {
                 Name = "Datasource 1",
                 Description = "Desc",
-                Restrictions = new List<Restriction>
+                Restrictions = new List<LogiDatasourceRestriction>
                 {
-                    new Restriction
+                    new LogiDatasourceRestriction
                     {
                         Path = "active",
                         Operation = "IN",
@@ -107,7 +107,7 @@ namespace EM.Tests.LogiAPIControllerTests
                 }
             };
             //Act.
-            var response = await ctrl.SaveDatasourceSecurityFilter(sourceId, dto);
+            var response = await ctrl.SaveDatasourceSecurityRowFilters(sourceId, dto);
 
             // Assert.
             Assert.NotNull(response);
@@ -116,11 +116,11 @@ namespace EM.Tests.LogiAPIControllerTests
 
         [Fact(Skip = "Used for testing api only.")]
         [Trait("TestCategory", "IntegrationTest")]
-        public async Task SaveDatasourceSecurityField_Success()
+        public async Task SaveDatasourceSecurityColumnFilters_Success()
         {
             //Arrange.
             var ctrl = GenerateLogiDatasourceController();
-            var dto = new LogiFieldRequestDto
+            var dto = new LogiColumnFilterDto
             {
                 Name = "Datasource 1",
                 Description = "Desc",
@@ -144,7 +144,7 @@ namespace EM.Tests.LogiAPIControllerTests
                 }
             };
             //Act.
-            var response = await ctrl.SaveDatasourceSecurityField(sourceId, dto);
+            var response = await ctrl.SaveDatasourceSecurityColumnFilters(sourceId, dto);
 
             // Assert.
             Assert.NotNull(response);
