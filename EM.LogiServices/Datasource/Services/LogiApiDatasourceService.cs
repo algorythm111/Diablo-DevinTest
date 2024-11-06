@@ -34,7 +34,7 @@ namespace EM.LogiServices.Datasource.Services
         public async Task<LogiAPIResponseDTO<LogiSecurityIdsDto>> GetSecurityIds(DatasourceSecurityIdentityType sidType = DatasourceSecurityIdentityType.ALL)
         {
             var headers = await GenerateHeader();
-            var token = await GenerateDicoveryToken(headers);
+            var token = await GenerateDiscoveryToken(headers);
 
             var response = await _logiAPICallHelper.GetAsync<LogiSecurityIdsDto>(LOGI_SECURITY_SID + "?sidTypes=" + sidType.ToString(), token, LogiServiceTypeEnum.Composer);
             return response;
@@ -48,7 +48,7 @@ namespace EM.LogiServices.Datasource.Services
         public async Task<LogiAPIResponseDTO<LogiDatasourceField>> GetDatasourceField(string sourceId)
         {
             var headers = await GenerateHeader();
-            var token = await GenerateDicoveryToken(headers);
+            var token = await GenerateDiscoveryToken(headers);
 
             var response = await _logiAPICallHelper.GetAsync<LogiDatasourceField>(string.Format(LOGI_DATASOURCE_FIELD, sourceId), token, LogiServiceTypeEnum.Composer);
             return response;
@@ -62,7 +62,7 @@ namespace EM.LogiServices.Datasource.Services
         public async Task<LogiAPIResponseDTO<LogiDatasourceRowFilterDto>> GetDatasourceSecurityRowFilters(string sourceId)
         {
             var headers = await GenerateHeader();
-            var token = await GenerateDicoveryToken(headers);
+            var token = await GenerateDiscoveryToken(headers);
 
             var response = await _logiAPICallHelper.GetAsync<LogiDatasourceRowFilterDto>(string.Format(LOGI_DATASOURCE_FILTER, sourceId), token, LogiServiceTypeEnum.Composer);
             return response;
@@ -77,7 +77,7 @@ namespace EM.LogiServices.Datasource.Services
         public async Task<LogiAPIResponseDTO<LogiRowFilterDto>> SaveDatasourceSecurityRowFilters(string sourceId, LogiRowFilterDto request)
         {
             var headers = await GenerateHeader();
-            var token = await GenerateDicoveryToken(headers);
+            var token = await GenerateDiscoveryToken(headers);
 
             var response = await _logiAPICallHelper.PostAsync<LogiRowFilterDto, LogiRowFilterDto>(request, string.Format(LOGI_DATASOURCE_FILTER, sourceId), token, LogiServiceTypeEnum.Composer);
             return response;
@@ -91,7 +91,7 @@ namespace EM.LogiServices.Datasource.Services
         public async Task<LogiAPIResponseDTO<LogiDatasourceColumnFilterDto>> GetDatasourceSecurityColumnFilters(string sourceId)
         {
             var headers = await GenerateHeader();
-            var token = await GenerateDicoveryToken(headers);
+            var token = await GenerateDiscoveryToken(headers);
 
             var response = await _logiAPICallHelper.GetAsync<LogiDatasourceColumnFilterDto>(string.Format(LOGI_DATASOURCE_SECURITY_FIELD, sourceId), token, LogiServiceTypeEnum.Composer);
             return response;
@@ -106,7 +106,7 @@ namespace EM.LogiServices.Datasource.Services
         {
             var headers = await GenerateHeader();
 
-            var token = await GenerateDicoveryToken(headers);
+            var token = await GenerateDiscoveryToken(headers);
             var response = await _logiAPICallHelper.PostAsync<LogiColumnFilterDto, LogiColumnFilterDto>(request, string.Format(LOGI_DATASOURCE_SECURITY_FIELD, sourceId), token, LogiServiceTypeEnum.Composer);
             return response;
         }
@@ -117,7 +117,7 @@ namespace EM.LogiServices.Datasource.Services
             return headers;
         }
 
-        private async Task<Dictionary<string, IEnumerable<string>>> GenerateDicoveryToken(Dictionary<string, IEnumerable<string>> headers)
+        private async Task<Dictionary<string, IEnumerable<string>>> GenerateDiscoveryToken(Dictionary<string, IEnumerable<string>> headers)
         {
             var result = await _logiAPICallHelper.GetAsync<string>(LOGI_DATA_DISCOVERY_URL, headers);
 
