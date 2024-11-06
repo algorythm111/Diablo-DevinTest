@@ -161,16 +161,24 @@ namespace EM.Entities.Repositories
 
         public async Task<int> GetConnectorCompanyFileId(int layoutId)
         {
-            var result = from ecl in context.EMS_CIMP_LAYOUTS
-                         join eccf in context.EMS_CONNECTOR_COMPANY_FILES
-                    on ecl.CONNECTORFILEID equals eccf.CONNECTORFILEID into joined
-                from eccf in joined.DefaultIfEmpty()
-                where ecl.CIMPLAYOUTID == layoutId
-                select eccf.CONNECTORCOMPANYFILEID;
+            try
+            {
+                var result = from ecl in context.EMS_CIMP_LAYOUTS
+                    join eccf in context.EMS_CONNECTOR_COMPANY_FILES
+                        on ecl.CONNECTORFILEID equals eccf.CONNECTORFILEID into joined
+                    from eccf in joined.DefaultIfEmpty()
+                    where ecl.CIMPLAYOUTID == layoutId
+                    select eccf.CONNECTORCOMPANYFILEID;
 
-            var entityId = await result.FirstOrDefaultAsync();
-            var connectorCompanyFileId = entityId.ToInt();
-            return connectorCompanyFileId;
+                var entityId = await result.FirstOrDefaultAsync();
+                var connectorCompanyFileId = entityId.ToInt();
+                return connectorCompanyFileId;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error during GetConnectorCompanyFileId for LayoutId: {LayoutId}", layoutId);
+                throw ex;
+            }
         }
     }
 }

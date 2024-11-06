@@ -52,7 +52,6 @@
                     if (saveLayoutResult && saveLayoutResult.successful) {
                         const layoutId = saveLayoutResult.createdIds[0];
 
-                        // TODO: issuer import may fail and the layout may already be created. In this case we may need to redirect user on modify existing layout page which would be implemented in the future.
                         const issuerImportResult = await this.customImportGateway.issuerImport(layoutId, this.file);
 
                         if (issuerImportResult.successful) {

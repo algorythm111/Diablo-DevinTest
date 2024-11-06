@@ -10,9 +10,9 @@ using EM.DTO.Common;
 using EM.BusinessLogic.CustomImport;
 using System;
 using Microsoft.Extensions.Logging;
-using EM.BusinessLogic.Companies.Enums;
 using EM.BusinessLogic.Connectors.Enums;
-using EM.Entities.Repositories;
+using EM.Entities.Helpers;
+using EM.Entities.Results;
 
 namespace EM.Services.Controllers
 {
@@ -105,11 +105,12 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// Saves custom import layout
+        /// Saves custom import layout and starts the import process
         /// </summary>
-        /// <param name="customImportLayout">Custom Import Layout</param>
+        /// <param name="layoutId">Layout Id</param>
         /// <returns></returns>
         /// <response code="200">OK</response>
+        /// <response code="400">BadRequest. Importing File process failed</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpPost]
         [Route("import/{layoutId}")]
@@ -117,16 +118,27 @@ namespace EM.Services.Controllers
         [Trace]
         public async Task<HttpResponseMessage> Import(int layoutId)
         {
-            var file = await Request.Content.ReadAsByteArrayAsync();
-            var connectorCompanyFileId = await _customImportsRepository.GetConnectorCompanyFileId(layoutId);
-            var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Issuer);
-            var result = _connectorRepository.ImportFile(SessionVars.CompanyID, SessionVars.UserID, connector, connectorCompanyFileId, file);
-            if (!result.Successful)
+            try
             {
-                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+                var file = await Request.Content.ReadAsByteArrayAsync();
+                var connectorCompanyFileId = await _customImportsRepository.GetConnectorCompanyFileId(layoutId);
+                var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Issuer);
+
+                var importFileResult = _connectorRepository.ImportFile(SessionVars.CompanyID, SessionVars.UserID, connector, connectorCompanyFileId, file);
+                if (!importFileResult.Successful)
+                {
+                    return Request.CreateResponse(HttpStatusCode.BadRequest, importFileResult);
+                }
+                var response = Request.CreateResponse(importFileResult);
+                return response;
             }
-            var response = Request.CreateResponse(result);
-            return response;
+            catch (Exception e)
+            {
+                var errorResult = new SaveResult();
+                errorResult.AddError(e.Message);
+                _logger.LogError(e, "Error while importing file for {LayoutId}", layoutId);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errorResult);
+            }
         }
     }
 }
