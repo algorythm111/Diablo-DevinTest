@@ -686,10 +686,5 @@ namespace EM.BusinessLogic.Users
             var validator = new SSOSessionValidator();
             return validator.Validate(this);
         }
-
-        [Trace]
-        public void SetSessionIdentifier(int ssoLogId, int messageCount)
-        {
-        }
     }
 }
