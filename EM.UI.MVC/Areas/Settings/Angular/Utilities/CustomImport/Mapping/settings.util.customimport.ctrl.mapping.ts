@@ -6,6 +6,7 @@
         mappingFields: MappingField[];
         tableRows: TableRow[];
         layoutName: string;
+        file: Uint8Array;
 
         public static readonly $inject = [
             '$stateParams',
@@ -33,46 +34,73 @@
                 updateWithNull: false
             } as TableRow));
             this.fileType = this.$stateParams.fileType;
+            this.file = this.$stateParams.file;
             this.init();
         }
 
         //#region Methods: Public
 
-        public continue(): void {
-
-        }
-
-        public saveForLater(): void {
-            if (this.layoutName) {
+        public async continue(): Promise<void> {
+            try {
                 this.utilitiesMainSvc.isInitialized.intialized = false;
 
-                let layout = {
-                    fileTypeId: this.fileType.id,
-                    layoutName: this.layoutName,
-                    connectorFileDataTypeId: this.fileType.connectorFileDataTypeId,
-                    layoutColumns: this.tableRows.filter(x => x.selectedMappingField).map((x, index) => {
-                        return {
-                            columnId: x.selectedMappingField.id,
-                            columnOrder: index + 1,
-                            title: x.fieldName,
-                            updateWithNull: x.updateWithNull
+                if (this.layoutName) {
+                    const layout = this.buildLayout();
+
+                    const saveLayoutResult = await this.customImportGateway.saveLayout(layout);
+
+                    if (saveLayoutResult && saveLayoutResult.successful) {
+                        const layoutId = saveLayoutResult.createdIds[0];
+
+                        // TODO: issuer import may fail and the layout may already be created. In this case we may need to redirect user on modify existing layout page which would be implemented in the future.
+                        const issuerImportResult = await this.customImportGateway.issuerImport(layoutId, this.file);
+
+                        if (issuerImportResult.successful) {
+                            this.uiAlertsService.createSavedAlert();
+
+                            window.location.href = '/em/Administration/Status/Index#/Integrations';
                         }
-                    }),
-                } as CustomImportLayout;
+                    } else {
+                        this.showAlerts(saveLayoutResult.errors);
+                    }
+                }
+                else {
+                    this.uiAlertsService.createWarningAlerts(["Layout Name is empty"]);
+                    return null;
+                }
+            } catch (e) {
+                this.uiAlertsService.createErrorAlert(e);
+            } finally {
+                this.utilitiesMainSvc.isInitialized.intialized = true;
+                await this.$scope.$applyAsync();
+            }
+        }
 
-                this.customImportGateway.saveLayout(layout).then(result => {
-                    this.utilitiesMainSvc.isInitialized.intialized = true;
+        public async saveForLater(): Promise<void> {
+            try {
+                this.utilitiesMainSvc.isInitialized.intialized = false;
 
-                    if (result.successful) {
+                if (this.layoutName) {
+                    const layout = this.buildLayout();
+
+                    const result = await this.customImportGateway.saveLayout(layout);
+
+                    if (result && result.successful) {
                         this.uiAlertsService.createSavedAlert();
                         this.$state.go("CustomImport", null, { reload: true });
                     } else {
                         result.errors.forEach(error => this.uiAlertsService.createErrorAlert(error));
                     }
-                });
-            }
-            else {
-                this.uiAlertsService.createWarningAlerts(["Layout Name is empty"]);
+                }
+                else {
+                    this.uiAlertsService.createWarningAlerts(["Layout Name is empty"]);
+                    return null;
+                }
+            } catch (e) {
+                this.uiAlertsService.createErrorAlert(e);
+            } finally {
+                this.utilitiesMainSvc.isInitialized.intialized = true;
+                await this.$scope.$applyAsync();
             }
         }
 
@@ -88,13 +116,13 @@
         //#endregion
 
         //#region Methods: Private
+
         private async init(): Promise<void> {
             setTimeout(async () => {
                 try {
                     this.utilitiesMainSvc.isInitialized.intialized = false;
                     let getMappingFieldsResponse = await this.customImportGateway.getMappingFields(this.fileType.id);
                     this.mappingFields = getMappingFieldsResponse.value;
-
                 } catch (e) {
                     this.uiAlertsService.createErrorAlert(e);
                 } finally {
@@ -102,6 +130,28 @@
                     this.$scope.$apply();
                 }
             }, 0);
+        }
+
+        private showAlerts(errors: string[]): void {
+            errors.forEach(error => {
+                this.uiAlertsService.createErrorAlert(error)
+            });
+        }
+
+        private buildLayout(): CustomImportLayout {
+            return {
+                fileTypeId: this.fileType.id,
+                layoutName: this.layoutName,
+                connectorFileDataTypeId: this.fileType.connectorFileDataTypeId,
+                layoutColumns: this.tableRows.filter(x => x.selectedMappingField).map((x, index) => {
+                    return {
+                        columnId: x.selectedMappingField.id,
+                        columnOrder: index + 1,
+                        title: x.fieldName,
+                        updateWithNull: x.updateWithNull
+                    };
+                }),
+            } as CustomImportLayout;
         }
 
         //#endregion

@@ -27,7 +27,15 @@
 
             return fileTypesListResource.set(layout).$promise;
         }
+
+        public async issuerImport(layoutId: number, file: Uint8Array): Promise<ISaveResult> {
+
+            var issuerResource = this.gatewaySvc.basicFilePostResource('/em/api/customimport/import/:layoutId', { layoutId });
+
+            return issuerResource.set(file).$promise;
+        }
     }
+
     (function () {
         angular.module('settings.util')
             .service('customImportGateway', CustomImportemographicGatewayService);

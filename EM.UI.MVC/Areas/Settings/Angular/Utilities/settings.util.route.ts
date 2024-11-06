@@ -268,7 +268,8 @@
             url: "/Mapping",
             params: {
                 fields: [],
-                fileType: null
+                fileType: null,
+                file: []
             },
             views: {
                 "main@CustomImport": {
