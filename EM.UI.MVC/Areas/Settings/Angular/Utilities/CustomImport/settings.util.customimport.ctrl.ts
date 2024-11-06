@@ -122,7 +122,8 @@ namespace settings.utilities {
                             this.$scope.$apply();
                         } else {
                             this.inputFileType = InputFileType.Text;
-                            await Promise.all([this.readFirstLine(file), this.readTextFile(file)]);
+                            await this.readFirstLine(file);
+                            await this.readTextFile(file);
                             this.isFileSelected = true;
                             this.utilitiesMainService.isInitialized.intialized = true;
                             this.$scope.$apply();
