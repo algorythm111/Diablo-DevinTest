@@ -169,8 +169,7 @@ namespace EM.Entities.Repositories
                 select eccf.CONNECTORCOMPANYFILEID;
 
             var entityId = await result.FirstOrDefaultAsync();
-            var connectorCompanyFileId = entityId.ToInt();
-            return connectorCompanyFileId;
+            return entityId.ToInt();
         }
     }
 }
