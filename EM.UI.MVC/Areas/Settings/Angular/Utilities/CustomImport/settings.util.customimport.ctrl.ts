@@ -117,7 +117,7 @@ namespace settings.utilities {
             }
         }
 
-        private async onFileChange($event) {
+        private onFileChange = async ($event) => {
             try {
                 this.utilitiesMainService.isInitialized.intialized = false;
                 this.$scope.$apply();
