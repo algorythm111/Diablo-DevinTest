@@ -135,7 +135,7 @@ namespace EM.Services.Controllers
             catch (Exception e)
             {
                 var errorResult = new SaveResult();
-                errorResult.AddError(e.Message);
+                errorResult.AddError("Error importing file");
                 _logger.LogError(e, "Error while importing file for {LayoutId}", layoutId);
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errorResult);
             }
