@@ -78,7 +78,6 @@ namespace settings.utilities {
 
                     this.$state.go('CustomImport.Mapping', params);
                 } catch (e) {
-                    this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createErrorAlert(e);
                 } finally {
                     this.utilitiesMainService.isInitialized.intialized = true;
@@ -108,30 +107,34 @@ namespace settings.utilities {
 
                 angular.element(document).ready(() => {
                     const fileUpload = angular.element('#file-upload');
-                    fileUpload.bind('change', async ($event) => {
-                        this.utilitiesMainService.isInitialized.intialized = false;
-                        this.$scope.$apply();
-                        const file = ($event.target as HTMLInputElement).files[0];
-                        this.fileName = file.name;
-                        this.fileExtension = this.fileName.split('.').pop();
-                        if (this.fileExtension === 'xlsx' ||
-                            this.fileExtension === 'xls') {
-                            this.inputFileType = InputFileType.Binary;
-                            await this.readExcelFile(file);
-                            this.utilitiesMainService.isInitialized.intialized = true;
-                            this.$scope.$apply();
-                        } else {
-                            this.inputFileType = InputFileType.Text;
-                            await this.readFirstLine(file);
-                            await this.readTextFile(file);
-                            this.isFileSelected = true;
-                            this.utilitiesMainService.isInitialized.intialized = true;
-                            this.$scope.$apply();
-                        }
-                    });
+                    fileUpload.bind('change', this.onFileChange);
                 });
             } catch (e) {
-                this.uiAlertsService.clearAlerts();
+                this.uiAlertsService.createErrorAlert(e);
+            } finally {
+                this.utilitiesMainService.isInitialized.intialized = true;
+                this.$scope.$apply();
+            }
+        }
+
+        private async onFileChange($event) {
+            try {
+                this.utilitiesMainService.isInitialized.intialized = false;
+                this.$scope.$apply();
+                const file = ($event.target as HTMLInputElement).files[0];
+                this.fileName = file.name;
+                this.fileExtension = this.fileName.split('.').pop();
+                if (this.fileExtension === 'xlsx' ||
+                    this.fileExtension === 'xls') {
+                    this.inputFileType = InputFileType.Binary;
+                    await this.readExcelFile(file);
+                } else {
+                    this.inputFileType = InputFileType.Text;
+                    await this.readFirstLine(file);
+                    await this.readTextFile(file);
+                }
+                this.isFileSelected = true;
+            } catch (e) {
                 this.uiAlertsService.createErrorAlert(e);
             } finally {
                 this.utilitiesMainService.isInitialized.intialized = true;
@@ -147,7 +150,6 @@ namespace settings.utilities {
                     reader.onload = (e) => {
                         const arrayBuffer = e.target.result as ArrayBuffer;
                         this.excelFile = new Uint8Array(arrayBuffer);
-                        this.isFileSelected = true;
                         resolve();
                     };
                     reader.readAsArrayBuffer(file);
