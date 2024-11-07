@@ -9465,7 +9465,7 @@ namespace EM.Entities.Repositories
 
             var bankingEvents = new List<ProcessedBankingEvent>();
 
-            var entities = bankingCycleForAwards.ToList();
+            var entities = bankingCycleForAwards.Distinct().ToList();
             var awardTranslator = new AwardEnumTranslator();
             entities.ForEach(entity =>
             {
@@ -9592,7 +9592,7 @@ namespace EM.Entities.Repositories
                                              //    && a.SEGMENTMETRICID > banking.SEGMENTMETRICID).Sum(c => (decimal?)c.TARGETSHARESFORMETRIC)
                                          };
 
-            var bankingEntitiesForOption = bankingCycleForOptions.ToList();
+            var bankingEntitiesForOption = bankingCycleForOptions.Distinct().ToList();
             bankingEntitiesForOption.ForEach(entity =>
             {
                 var awardType = awardTranslator.TranslateAwardType(entity.AwardType);
