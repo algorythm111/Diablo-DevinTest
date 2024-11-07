@@ -146,6 +146,7 @@ namespace EM.Entities.Repositories
                     context.EMS_CIMP_LAYOUTS.Add(layout);
                     result.RecordsChanged += await context.SaveChangesAsync();
                     trans.Commit();
+                    result.CreatedIds.Add(layout.CIMPLAYOUTID.ToInt());
                 }
                 catch (Exception ex)
                 {
@@ -155,6 +156,27 @@ namespace EM.Entities.Repositories
                 }
 
                 return result;
+            }
+        }
+
+        public async Task<int> GetConnectorCompanyFileId(int layoutId)
+        {
+            try
+            {
+                var result = from ecl in context.EMS_CIMP_LAYOUTS
+                    join eccf in context.EMS_CONNECTOR_COMPANY_FILES
+                        on ecl.CONNECTORFILEID equals eccf.CONNECTORFILEID into joined
+                    from eccf in joined.DefaultIfEmpty()
+                    where ecl.CIMPLAYOUTID == layoutId
+                    select eccf.CONNECTORCOMPANYFILEID;
+
+                var entityId = await result.FirstOrDefaultAsync();
+                return entityId.ToInt();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error during GetConnectorCompanyFileId for LayoutId: {LayoutId}", layoutId);
+                throw ex;
             }
         }
     }

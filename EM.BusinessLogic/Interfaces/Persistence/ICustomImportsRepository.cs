@@ -10,5 +10,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         Task<List<MappingField>> GetMappingFieldsAsync(decimal fileTypeId);
         Task<List<FileType>> GetFileTypes();
         Task<ISaveResult> SaveLayout(CustomImportLayout customImportLayout, int companyId, int userId);
+        Task<int> GetConnectorCompanyFileId(int layoutId);
     }
 }

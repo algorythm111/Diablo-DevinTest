@@ -24,6 +24,7 @@ namespace settings.utilities {
     export interface StateParams {
         fileType: FileType;
         fields: string[];
+        file: Uint8Array;
     }
 
     export interface MappingField {
@@ -37,16 +38,13 @@ namespace settings.utilities {
         getFileTypes: () => Promise<Primitive<FileType[]>>;
         getMappingFields: (fileTypeId: number) => Promise<Primitive<MappingField[]>>;
         saveLayout: (layout: CustomImportLayout) => Promise<ISaveResult>;
+        issuerImport: (layoutId: number, file: Uint8Array) => Promise<ISaveResult>;
     }
 
     export interface TableRow {
         fieldName: string;
         selectedMappingField?: MappingField;
         updateWithNull: boolean;
-    }
-
-    export interface GetMappingFieldResponse<T extends MappingField> {
-        mappingFields: T[];
     }
     
     export interface DemographicMappingField extends MappingField {

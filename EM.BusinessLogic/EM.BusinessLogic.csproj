@@ -347,7 +347,6 @@
     <Compile Include="CustomImport\CustomImportLayoutColumn.cs" />
     <Compile Include="CustomImport\FileType.cs" />
     <Compile Include="CustomImport\MappingField.cs" />
-    <Compile Include="CustomImport\GetMappingFieldsResponse.cs" />
     <Compile Include="DomainServices\ErrorResultGeneric.cs" />
     <Compile Include="BackgroundJobs\ITaLetterBackgroundJobs.cs" />
     <Compile Include="BackgroundJobs\IDeltaFilesBackgroundJobs.cs" />

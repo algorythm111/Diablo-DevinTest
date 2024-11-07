@@ -23,6 +23,7 @@ namespace settings.utilities {
         excelFile?: Uint8Array = null;
         textFileFirstLine: string = '';
         fileName: string = '';
+        textFile?: Uint8Array = null;
 
         public static readonly $inject = [
             'utilitiesMainSvc',
@@ -52,7 +53,7 @@ namespace settings.utilities {
         public continue(): void {
             this.utilitiesMainService.isInitialized.intialized = false;
 
-            setTimeout(() => {
+            setTimeout(async () => {
                 try {
                     if (!this.isFileSelected) {
                         this.uiAlertsService.addWarning('File is not selected.');
@@ -66,14 +67,17 @@ namespace settings.utilities {
                     if (!fields) {
                         return;
                     }
+
+                    const file = this.inputFileType === InputFileType.Binary ? this.excelFile : this.textFile;
+
                     let params: StateParams = {
                         fileType: this.selectedFileType,
                         fields: fields,
+                        file: file,
                     };
 
                     this.$state.go('CustomImport.Mapping', params);
                 } catch (e) {
-                    this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createErrorAlert(e);
                 } finally {
                     this.utilitiesMainService.isInitialized.intialized = true;
@@ -103,65 +107,111 @@ namespace settings.utilities {
 
                 angular.element(document).ready(() => {
                     const fileUpload = angular.element('#file-upload');
-                    fileUpload.bind('change', ($event) => {
-                        const file = ($event.target as HTMLInputElement).files[0];
-                        this.fileName = file.name;
-                        this.fileExtension = this.fileName.split('.').pop();
-                        if (this.fileExtension === 'xlsx' ||
-                            this.fileExtension === 'xls') {
-                            this.inputFileType = InputFileType.Binary;
-                            const reader = new FileReader();
-                            reader.onload = (e) => {
-                                const arrayBuffer = e.target.result as ArrayBuffer;
-                                this.excelFile = new Uint8Array(arrayBuffer);
-                                this.isFileSelected = true;
-                                this.utilitiesMainService.isInitialized.intialized = true;
-                                this.$scope.$apply();
-                            }
-                            reader.readAsArrayBuffer(file);
-                        } else {
-                            this.inputFileType = InputFileType.Text;
-                            let firstLine = '';
-                            const reader = new FileReader();
-                            const chunkSize = 2048; // Read in chunks of 2KB
-                            let offset = 0;
-                            let foundNewLine = false;
-
-                            reader.onload = (e: ProgressEvent<FileReader>) => {
-                                const text = e.target.result as string;
-                                firstLine += text;
-                                const newLineIndex = firstLine.indexOf('\r\n');
-                                if (newLineIndex !== -1) {
-                                    firstLine = firstLine.slice(0, newLineIndex);
-                                    foundNewLine = true;
-                                } else {
-                                    offset += chunkSize;
-                                    if (offset < file.size) {
-                                        const blob = file.slice(offset, offset + chunkSize);
-                                        reader.readAsText(blob);
-                                    }
-                                }
-
-                                if (foundNewLine) {
-                                    this.textFileFirstLine = this.preprocessFirstLine(firstLine);
-                                    this.isFileSelected = true;
-                                    this.utilitiesMainService.isInitialized.intialized = true;
-                                    this.$scope.$apply();
-                                }
-                            };
-
-                            const blob = file.slice(offset, offset + chunkSize);
-                            reader.readAsText(blob);
-                        }
-                    });
+                    fileUpload.bind('change', this.onFileChange);
                 });
             } catch (e) {
-                this.uiAlertsService.clearAlerts();
                 this.uiAlertsService.createErrorAlert(e);
             } finally {
                 this.utilitiesMainService.isInitialized.intialized = true;
                 this.$scope.$apply();
             }
+        }
+
+        private onFileChange = async ($event) => {
+            try {
+                this.utilitiesMainService.isInitialized.intialized = false;
+                this.$scope.$apply();
+                const file = ($event.target as HTMLInputElement).files[0];
+                this.fileName = file.name;
+                this.fileExtension = this.fileName.split('.').pop();
+                if (this.fileExtension === 'xlsx' ||
+                    this.fileExtension === 'xls') {
+                    this.inputFileType = InputFileType.Binary;
+                    await this.readExcelFile(file);
+                } else {
+                    this.inputFileType = InputFileType.Text;
+                    await this.readFirstLine(file);
+                    await this.readTextFile(file);
+                }
+                this.isFileSelected = true;
+            } catch (e) {
+                this.uiAlertsService.createErrorAlert(e);
+            } finally {
+                this.utilitiesMainService.isInitialized.intialized = true;
+                this.$scope.$apply();
+            }
+        }
+
+        private readExcelFile(file: File): Promise<void> {
+            return new Promise((resolve, reject) => {
+                try {
+
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const arrayBuffer = e.target.result as ArrayBuffer;
+                        this.excelFile = new Uint8Array(arrayBuffer);
+                        resolve();
+                    };
+                    reader.readAsArrayBuffer(file);
+                } catch (e) {
+                    reject(e);
+                }
+            });
+        }
+
+        private readFirstLine(file: File): Promise<void> {
+            return new Promise((resolve, reject) => {
+                try {
+
+                    let firstLine = '';
+                    const reader = new FileReader();
+                    const chunkSize = 2048; // Read in chunks of 2KB
+                    let offset = 0;
+                    let foundNewLine = false;
+
+                    reader.onload = (e: ProgressEvent<FileReader>) => {
+                        const text = e.target.result as string;
+                        firstLine += text;
+                        const newLineIndex = firstLine.indexOf('\r\n');
+                        if (newLineIndex !== -1) {
+                            firstLine = firstLine.slice(0, newLineIndex);
+                            foundNewLine = true;
+                        } else {
+                            offset += chunkSize;
+                            if (offset < file.size) {
+                                const blob = file.slice(offset, offset + chunkSize);
+                                reader.readAsText(blob);
+                            }
+                        }
+
+                        if (foundNewLine) {
+                            this.textFileFirstLine = this.preprocessFirstLine(firstLine);
+                            resolve();
+                        }
+                    };
+
+                    const blob = file.slice(offset, offset + chunkSize);
+                    reader.readAsText(blob);
+                } catch (e) {
+                    reject(e);
+                }
+            });
+        }
+
+        private readTextFile(file: File): Promise<void> {
+            return new Promise((resolve, reject) => {
+                try {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const arrayBuffer = e.target.result as ArrayBuffer;
+                        this.textFile = new Uint8Array(arrayBuffer);
+                        resolve();
+                    }
+                    reader.readAsArrayBuffer(file);
+                } catch (e) {
+                    reject(e);
+                }
+            });
         }
 
         private getFields(): string[] {
