@@ -290,7 +290,7 @@
 
 
                 vm.exercise.transaction.grantPaymentMethod = vm.exercise.transaction.paymentMethod;
-
+                vm.exercise.transaction.sharesWithheldOrSwapValueOfShares = vm.exercise.transaction.sharesWithheldOrSwapValueOfShares ?? 0;
                 vm.exercise.transaction.lockSwapField = false;
                 //PaymentMethod == AwardPaymentMethod.StockSwap || PaymentMethod != AwardPaymentMethod.WithholdToCover && PaymentMethod != AwardPaymentMethod.StockSwap && TaxPayment == TaxPaymentMethod.StockSwap
                 if (vm.exercise.transaction.grantPaymentMethod === 'Stock Swap' ||
