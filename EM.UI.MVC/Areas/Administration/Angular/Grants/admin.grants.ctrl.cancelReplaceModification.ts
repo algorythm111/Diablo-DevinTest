@@ -9,6 +9,7 @@
 
         const vm = this;
         vm.aNewGrantCreated = false;
+        vm.isPerformanceCycleDisabled = true;
         vm.grantSvc = grantService;
         vm.loadingMarketPrice = false;
         vm.valSvc = validationService;
@@ -16,8 +17,10 @@
         vm.validationContext = {};
         vm.newGrant = createDefaultGrant();
         vm.validationContext.createReplaceForm = true;
+        vm.vestingTemplate = null;
+        vm.perfRoundingRule = "";
+        vm.vestRoundingRule = "";
         vm.employeeAwardAccountingMethods = ["Fixed", "Variable"];
-
 
 
         vm.useMulticurrencyLayout = () => {
@@ -54,6 +57,10 @@
             }
             vm.newGrant.newGrantUseBankingModel = null;
             vm.newGrant.employeeAwardAccountingMethod = "Fixed";
+            vm.grantSvc.grant.performanceAwardType = null;
+            vm.grantSvc.grant.performanceScheduleId = null;
+            vm.grantSvc.grant.vestingTemplateId = null;
+            vm.grantSvc.grant.isHybridModel = false;
             vm.updateGrantPrice();
         }
 
@@ -244,12 +251,405 @@
                 });
         }
 
+// begin Hybrid model grant logic block
+        vm.prepareCycles = () => {
+                vm.vestingTemplate = vm.grantSvc.awardOptions.vestingTemplates.find(x => x.id == vm.newGrant.vestingTemplateId);
+                if (vm.vestingTemplate !== null && vm.vestingTemplate !== undefined) {
+                    let vestingSegments = vm.vestingTemplate.vestingTemplateSegments;
+                    let vestDate = new Date(vm.newGrant.vestingStartDate);
+                    let vestingSegmentsCount = 0;
+                    let totalShares = 0;
+                    if (!vm.vestingTemplate.vestingTemplateSegments){
+                        return;
+                    }
+                    vestingSegments.forEach((value) => {
+                        console.log(value);
+                        vestingSegmentsCount++;
+                        let prevSegmentNumber = vm.newGrant.performanceCycleSegments.length;
+                        let months = 0;
+                        switch (value.periodicUnitType) {
+                            case 'years': {
+                                months = 12;
+                                break;
+                            }
+                            case 'quarters': {
+                                months = 3;
+                                break;
+                            }
+                            case 'months': {
+                                months = 1;
+                                break;
+                            }
+                        }
+                        let segments = value.vestFrequency === 'Once at End' ? 1 : value.periodicUnits;
+                        let vestingPercent = (value.vestingPercent / segments).toFixed(2);
+                        let lastVestingPercent = (100 - Number(vestingPercent) * (segments - 1)).toFixed(2);
+                        let totalSharesDraw = 0;
+                        let totalPercentShares = 0;
+
+                        for (var i = 0; i < segments; i++) {
+                            let cycleSegment = {} as any;
+                            cycleSegment.cycleNumber = 1;
+                            cycleSegment.segmentNumber = prevSegmentNumber + i + 1;
+                            cycleSegment.percentSharesGranted = i != 0 && i == segments - 1 ? lastVestingPercent : vestingPercent;
+                            cycleSegment.vestingPercent = i != 0 && i == segments - 1 ? lastVestingPercent : vestingPercent;
+
+                            totalPercentShares += Number(cycleSegment.vestingPercent);
+                            totalSharesDraw = totalPercentShares * vm.newGrant.sharesGranted / 100;
+                            cycleSegment.vestingShares = i == segments - 1 && (i != 0 || vestingSegmentsCount === vm.vestingTemplate.vestingTemplateSegments.length) ?
+                                vm.roundShares(vm.newGrant.sharesGranted - totalShares, vm.vestRoundingRule) :
+                                vm.roundShares(totalSharesDraw - totalShares, vm.vestRoundingRule);
+                            totalShares += cycleSegment.vestingShares;
+                            cycleSegment.percentSegmentGranted = 100;
+                            cycleSegment.cycleBeginDate = new Date(vestDate);
+
+                            if (value.vestFrequency === 'Once at End') {
+                                if (value.periodicUnitType === 'days') {
+                                    cycleSegment.vestDate = new Date(vestDate.setDate(vestDate.getDate() + value.periodicUnits));
+                                    cycleSegment.time = value.periodicUnits;
+                                    cycleSegment.unit = 'DAY(S)';
+                                }
+                                else {
+                                    cycleSegment.vestDate = new Date(vestDate.setMonth(vestDate.getMonth() + value.periodicUnits * months));
+                                    cycleSegment.time = value.periodicUnits * months;
+                                    cycleSegment.unit = 'MONTH(S)';
+                                }
+
+                            }
+                            else {
+                                if (value.periodicUnitType === 'days') {
+                                    cycleSegment.vestDate = new Date(vestDate.setDate(vestDate.getDate() + 1));
+                                    cycleSegment.time = 1;
+                                    cycleSegment.unit = 'DAY(S)';
+                                }
+                                else {
+                                    cycleSegment.vestDate = new Date(vestDate.setMonth(vestDate.getMonth() + months));
+                                    cycleSegment.time = months;
+                                    cycleSegment.unit = 'MONTH(S)';
+                                }
+                            }
+                            if (typeof cycleSegment.vestDate === "string") {
+                                debugger;
+                            }
+                            vm.newGrant.performanceCycleSegments.push(cycleSegment);
+                        }
+                    });
+
+                    vm.preparePerf();
+                }
+            }
+
+        vm.preparePerf = () => {
+
+            vm.newGrant.performanceCycleSegments.forEach((value) => {
+                let performanceMetricSegment = {} as any;
+
+                performanceMetricSegment.minimumPerformanceFactor = 0;
+                performanceMetricSegment.maximumPerformanceFactor = 100;
+                performanceMetricSegment.percentOfCycleSegmentShares = 100;
+                performanceMetricSegment.metricNumber = 1;
+                performanceMetricSegment.cycleNumber = value.cycleNumber;
+                performanceMetricSegment.metricName = 'Hybrid';
+
+                value.performanceMetricSegments = [];
+                value.performanceMetricSegments.push(performanceMetricSegment);
+            });
+        }
+
+        vm.getPerformanceCycleSegmentsTemp = () => {
+            const result = vm.getPerformanceCycleSegments();
+            return result;
+        }
+
+        vm.roundShares = (shares: number, roundingRule: string) => {
+            switch (roundingRule) {
+                case 'UP':
+                case 'CEIL':
+                    shares = Math.ceil(shares);
+                    break;
+                case 'FIVE4':
+                    shares = Math.round(shares);
+                    break;
+                default:
+                    shares = Math.floor(shares);
+                    break;
+            }
+
+            return shares;
+        }
+
+        vm.getPerformanceCycleSegments = () => {
+            return vm.newGrant.performanceCycleSegments.filter((value, index, self) => self.map(x => x.segmentNumber).indexOf(value.segmentNumber) == index);
+        }
+
+        vm.getPerformanceMetricSegments = (segmentNumber: number) => {
+            return vm.newGrant.performanceCycleSegments.filter((value) => value.segmentNumber === segmentNumber).map(x => x.performanceMetricSegments).reduce((accumulator, value) => accumulator.concat(value), []);
+        }
+
+        vm.addNewMetric = (segmentNumber: number, cycleNumber: number, metricNumber: number) => {
+            let performanceMetricSegment = {} as any;
+
+            performanceMetricSegment.minimumPerformanceFactor = 0;
+            performanceMetricSegment.maximumPerformanceFactor = 150;
+            performanceMetricSegment.percentOfCycleSegmentShares = 100;
+            performanceMetricSegment.metricNumber = metricNumber + 1;
+            performanceMetricSegment.cycleNumber = cycleNumber;
+            performanceMetricSegment.metricName = 'Hybrid';
+
+            var segment = vm.newGrant.performanceCycleSegments.find(segment => segment.segmentNumber === segmentNumber &&
+                segment.performanceMetricSegments.find(metric => metric.cycleNumber === cycleNumber));
+            if (!segment || metricNumber == 0) {
+                segment = vm.newGrant.performanceCycleSegments.find(segment => segment.segmentNumber === segmentNumber);
+            }
+            performanceMetricSegment.percentOfSegmentShares = segment.percentOfSegmentShares;
+            segment.performanceMetricSegments.push(performanceMetricSegment);
+            segment.performanceMetricSegments = segment.performanceMetricSegments.sort(function (a, b) {
+                return a.cycleNumber - b.cycleNumber || a.metricNumber - b.metricNumber;
+            });
+        }
+
+        vm.isLastMetricInCycle = (segmentNumber: number, cycleNumber: number, metricNumber: number) => {
+            return vm.newGrant.performanceCycleSegments.find(segment => segment.segmentNumber === segmentNumber &&
+                segment.performanceMetricSegments.find(metric => metric.cycleNumber === cycleNumber)).performanceMetricSegments.length == metricNumber;
+        }
+
+        vm.percentOfSegmentSharesChange = (segmentNumber: number, cycleNumber: number, percentOfSegmentShares: number) => {
+            var segment = vm.newGrant.performanceCycleSegments.find(segment => segment.segmentNumber === segmentNumber &&
+                segment.performanceMetricSegments.find(metric => metric.cycleNumber === cycleNumber));
+            segment.percentOfSegmentShares = percentOfSegmentShares;
+            segment.performanceMetricSegments.forEach(metric => { metric.percentOfSegmentShares = percentOfSegmentShares });
+        }
+
+        vm.onPerformanceScheduleChange = (segment: any) => {
+
+            segment.performanceMetricSegments = [];
+            segment.cycleScheduleName = "";
+            segment.percentOfSegmentShares = 100;
+            vm.newGrant.performanceCycleSegments = vm.newGrant.performanceCycleSegments.filter(x => !(x.isCopy && x.vestDate.getTime() === segment.vestDate.getTime()));
+
+            if (!segment.performanceScheduleId) {
+                vm.addNewMetric(segment.segmentNumber, 1, 0);
+                return;
+            }
+
+            let perfSchedule = vm.grantSvc.awardOptions.performanceSchedules.find(x => x.id == segment.performanceScheduleId);
+
+            var totalCycleShares = 0;
+            var aggregateShares = 0;
+            var prevCycleEndDate = segment.cycleBeginDate;
+
+            for (var i = 0; i < perfSchedule.performanceCycleSegments.length; i++) {
+                var totalMetricShares = 0;
+                if (i === 0) {
+                    segment.percentSharesGranted = segment.vestingPercent * perfSchedule.performanceCycleSegments[i].percentSharesGranted / 100;
+                    segment.time = perfSchedule.performanceCycleSegments[i].time;
+                    segment.unit = perfSchedule.performanceCycleSegments[i].unit;
+                    segment.cycleEndDate = vm.getCycleEndDate(segment.cycleBeginDate, segment.unit, segment.time);
+                    prevCycleEndDate = segment.cycleEndDate;
+
+                    perfSchedule.performanceCycleSegments[i].performanceMetricSegments.forEach((value) => {
+
+                        let performanceMetricSegment = {} as any;
+
+                        performanceMetricSegment.minimumPerformanceFactor = value.minimumPerformanceFactor;
+                        performanceMetricSegment.maximumPerformanceFactor = value.maximumPerformanceFactor;
+                        performanceMetricSegment.percentOfCycleSegmentShares = value.percentOfCycleSegmentShares;
+                        performanceMetricSegment.metricNumber = value.metricNumber;
+                        performanceMetricSegment.performanceScheduleId = perfSchedule.id;
+                        performanceMetricSegment.performanceTreatmentType = value.performanceTreatmentType;
+                        performanceMetricSegment.metricName = value.metricName;
+                        performanceMetricSegment.cycleNumber = perfSchedule.performanceCycleSegments[i].cycleNumber;
+                        performanceMetricSegment.percentOfSegmentShares = perfSchedule.performanceCycleSegments[i].percentSharesGranted;
+                        performanceMetricSegment.cycleEndDate = segment.cycleEndDate;
+
+                        var metricShares = segment.vestingShares * perfSchedule.performanceCycleSegments[i].percentSharesGranted / 100 * value.percentOfCycleSegmentShares / 100;
+                        aggregateShares += metricShares;
+                        performanceMetricSegment.metricShares = vm.roundShares(aggregateShares - totalCycleShares, vm.perfRoundingRule);
+                        totalCycleShares += performanceMetricSegment.metricShares;
+                        totalMetricShares += performanceMetricSegment.metricShares;
+
+                        segment.performanceMetricSegments.push(performanceMetricSegment);
+                    });
+                    segment.performanceMetricSegments.forEach((value) => {
+                        value.cycleShares = totalMetricShares;
+                    });
+                }
+                else {
+                    var newSegment = angular.copy(segment);
+                    newSegment.percentSharesGranted = newSegment.vestingPercent * perfSchedule.performanceCycleSegments[i].percentSharesGranted / 100;
+                    newSegment.time = perfSchedule.performanceCycleSegments[i].time;
+                    newSegment.unit = perfSchedule.performanceCycleSegments[i].unit;
+                    newSegment.cycleEndDate = vm.getCycleEndDate(prevCycleEndDate, newSegment.unit, perfSchedule.performanceCycleSegments[i].time);
+                    newSegment.performanceMetricSegments.forEach((value) => {
+                        value.cycleNumber = perfSchedule.performanceCycleSegments[i].cycleNumber;
+                        value.percentOfSegmentShares = perfSchedule.performanceCycleSegments[i].percentSharesGranted;
+                        value.cycleEndDate = newSegment.cycleEndDate;
+                        value.performanceTreatmentType = perfSchedule.performanceCycleSegments[i].performanceMetricSegments[0].performanceTreatmentType;
+
+                        var metricShares = segment.vestingShares * perfSchedule.performanceCycleSegments[i].percentSharesGranted / 100 * value.percentOfCycleSegmentShares / 100;
+                        aggregateShares += metricShares;
+                        value.metricShares = vm.roundShares(aggregateShares - totalCycleShares, vm.perfRoundingRule);
+                        totalCycleShares += value.metricShares;
+                        totalMetricShares += value.metricShares;
+                    });
+                    newSegment.performanceMetricSegments.forEach((value) => {
+                        value.cycleShares = totalMetricShares;
+                    });
+                    newSegment.percentSegmentGranted = perfSchedule.performanceCycleSegments[i].percentSharesGranted;
+                    newSegment.isCopy = true;
+                    vm.newGrant.performanceCycleSegments.push(newSegment);
+                }
+            }
+
+            vm.newGrant.performanceCycleSegments = vm.newGrant.performanceCycleSegments.sort(function (a, b) {
+                return a.cycleEndDate.getTime() - b.cycleEndDate.getTime();
+            });
+            for (var i = 0; i < vm.newGrant.performanceCycleSegments.length; i++) {
+                vm.newGrant.performanceCycleSegments[i].cycleNumber = i + 1;
+            }
+        }
+
+        vm.filterForPerformanceSchedules = (segment: any) => {
+            return (cycle) => {
+                if (!vm.newGrant.planId) {
+                    return true;
+                }
+                // the below logic was changed from (applytohybridmodel)
+                if (vm.newGrant.isHybridModel) {
+                    var cycleEndDate = new Date(segment.cycleBeginDate);
+                    for (var i = 0; i < cycle.performanceCycleSegments.length; i++) {
+                        cycleEndDate = vm.getCycleEndDate(cycleEndDate, cycle.performanceCycleSegments[i].unit, cycle.performanceCycleSegments[i].time);
+                    }
+
+                    return ((cycleEndDate.getTime() - new Date(segment.vestDate).getTime()) <= 0) && (Object.keys(cycle.stockOptionPlans).indexOf(vm.newGrant.planId.toString()) > -1);
+
+                }
+                return false;
+            }
+        }
+
+        vm.getCycleEndDate = (cycleBeginDate: Date, unit: string, time: number) => {
+            var cycleEndDate = new Date(cycleBeginDate);
+            switch (unit.toUpperCase()) {
+                case 'DAY(S)':
+                    cycleEndDate = new Date(cycleEndDate.setDate(cycleEndDate.getDate() + time));
+                    break;
+                case 'MONTH(S)':
+                    cycleEndDate = new Date(cycleEndDate.setMonth(cycleEndDate.getMonth() + time));
+                    break;
+                case 'QUARTER(S)':
+                    cycleEndDate = new Date(cycleEndDate.setMonth(cycleEndDate.getMonth() + time * 3));
+                    break;
+                case 'YEAR(S)':
+                    cycleEndDate = new Date(cycleEndDate.setMonth(cycleEndDate.getMonth() + time * 12));
+                    break;
+            }
+            return cycleEndDate;
+        }
+        vm.deleteCycle = (segmentNumber: number, cycleNumber: number, metricNumber: number) => {
+            const segmentIndex = vm.newGrant.performanceCycleSegments.findIndex(segment => segment.segmentNumber === segmentNumber &&
+                segment.performanceMetricSegments.find(metric => metric.cycleNumber === cycleNumber && metric.metricNumber === metricNumber));
+            var segment = vm.newGrant.performanceCycleSegments[segmentIndex];
+            const index = segment.performanceMetricSegments.findIndex(metric => metric.cycleNumber === cycleNumber && metric.metricNumber === metricNumber);
+            if (index > -1) {
+                if (segment.performanceMetricSegments.length === 1) {
+                    var segments = vm.newGrant.performanceCycleSegments;
+                    segments.splice(segmentIndex, 1);
+
+                    for (let i = segmentIndex; i < segments.length; i++) {
+                        segments[i].cycleNumber = i + 1;
+                    }
+                    segments = vm.newGrant.performanceCycleSegments.filter(cycle => cycle.segmentNumber === segmentNumber);
+                    for (let i = 0; i < segments.length; i++) {
+                        segments[i].performanceMetricSegments.forEach(metric => {
+                            metric.cycleNumber = i + 1;
+                        });
+                    }
+                }
+                else {
+                    segment.performanceMetricSegments.splice(index, 1);
+
+                    for (let i = index; i < segment.performanceMetricSegments.length; i++) {
+                        segment.performanceMetricSegments[i].metricNumber = i + 1;
+                    }
+                }
+            }
+        }
+
+        let plan = vm.grantSvc.awardOptions.plans.find(plan => plan.id === vm.newGrant.planId);
+            if (plan) {
+                vm.perfRoundingRule = plan.perfRoundingRule;
+                vm.vestRoundingRule = plan.vestRoundingRule;
+            }
+
+        vm.vestingTemplateResetCheck = () => {
+            let invalidTemplateId = true;
+            let invalidPerformanceScheduleId = true;
+            vm.newGrant.performanceCycleSegments = [];
+
+            // reset vesting template id if the id is not in the current option list. Doing so triggers the validation when click save.
+            for (let i = 0, j = vm.grantSvc.awardOptions.singleSegmentVestingTemplates.length; i < j; i++) {
+                if (vm.newGrant.vestingTemplateId ===
+                    vm.grantSvc.awardOptions.singleSegmentVestingTemplates[i].id) {
+                    invalidTemplateId = false;
+                    break;
+                }
+            }
+
+            if (invalidTemplateId) {
+                vm.newGrant.vestingTemplateId = null;
+            }
+
+            // reset performance schedule(cycle) id if the id is not in the current option list. Doing so triggers the validation when click save.
+            for (let k = 0, m = vm.grantSvc.awardOptions.performanceSchedules.length; k < m; k++) {
+                if (vm.newGrant.performanceScheduleId ===
+                    vm.grantSvc.awardOptions.performanceSchedules[k].id) {
+                    invalidPerformanceScheduleId = false;
+                    break;
+                }
+            }
+
+            if (invalidPerformanceScheduleId) {
+                vm.newGrant.performanceScheduleId = null;
+            }
+        }
+
+        vm.grantTypeCheck = () => {
+            const templateId = vm.newGrant.vestingTemplateId as number;
+                if (vm.newGrant.performanceAwardType === "Multiplier" && templateId == null) {
+                    vm.newGrant.newGrantUseBankingModel = false;
+                    vm.newGrant.isHybridModel = false;
+                    vm.isPerformanceCycleDisabled = true;
+                    vm.newGrant.vestingTemplateId = vm.newGrant.performanceScheduleId; 
+                }
+                if (vm.newGrant.performanceAwardType === "Multiplier" && templateId >= 0) {
+                    vm.newGrant.newGrantUseBankingModel = false;
+                    vm.newGrant.isHybridModel = false;
+                    vm.isPerformanceCycleDisabled = true;
+                    vm.newGrant.performanceScheduleId = templateId;
+                    }
+                else if (vm.newGrant.performanceAwardType === "Banking") {
+                    vm.newGrant.newGrantUseBankingModel = true;
+                    vm.newGrant.isHybridModel = false;
+                    vm.isPerformanceCycleDisabled = false;
+                    vm.vestingTemplateResetCheck();
+                } else if (vm.newGrant.performanceAwardType === "Hybrid") {
+                    vm.newGrant.newGrantUseBankingModel = true;
+                    vm.newGrant.isHybridModel = true;
+                    vm.prepareCycles();
+                }
+        }
+// end Hybrid model grant logic block
 
         vm.processModifiedAward = (shouldExitAfterSave) => {
             if (vm.newGrant.awardType === "PIU" && vm.newGrant.marketPriceAtAward === 0) {
                 $confirm({ text: "If the market price = 0 at grant, then the expense reports could be incorrect. A Fair Value Override setting should be used.", title: "Warning" }, { size: "sm" }).then(function () {
                     vm.persistAward(shouldExitAfterSave);
                 });
+            }
+            else if ((vm.newGrant.awardType === "CPSU" || vm.newGrant.awardType === "PSS" || vm.newGrant.awardType === "PSU") && vm.grantSvc.grant.isHybridModel && vm.newGrant.performanceAwardType === "Hybrid") {
+                vm.newGrant.performanceAwardType = "Banking";
+                vm.persistAward(shouldExitAfterSave);
             }
             else {
                 vm.persistAward(shouldExitAfterSave);
@@ -365,7 +765,7 @@
                 vm.updateGrantPrice();
             }, 0);
         }
-
+        
         // validation
         $scope.$watch('createReplaceForm.$valid', (value) => {
             if (angular.isDefined(value)) {
@@ -476,6 +876,7 @@
             grant.grantStatus = "Pending";
             grant.id = 0;
             grant.grantIdModified = 0;
+            grant.isHybridModel = false;
             grant.incrementalShares = 0;
             grant.linkedGAAPModifiedCancelledOptions = [];
             grant.linkedCancelledGrant = "";
@@ -486,8 +887,10 @@
             grant.maximumPerformanceFactor = 150;
             grant.opted83bElection = false;
             grant.optionExpirationDate = null;
+            grant.performanceCycleSegments = [];
             grant.performanceMetricSegments = [];
             grant.performanceSchedule = null;
+            grant.performanceScheduleId = "";
             grant.performanceTreatmentType = "";
             grant.planId = ""; // this needs to set empty to trigger select validation
             grant.planProvisionOverride = {
@@ -526,6 +929,5 @@
             grant.piuDistributionMethod = "";
             return grant;
         }
-
     }
 })(); 
