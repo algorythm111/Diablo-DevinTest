@@ -2601,7 +2601,7 @@ namespace EM.Entities.Repositories
                                            VestDate = grp.Min(a => a.VESTDATE),
                                            ManualCancels = context.EMS_RS_AWARD_CANCELLATIONS.Where(a =>
                                                a.RSAWARDID == grp.Key.RSAWARDID
-                                               
+                                               && a.VESTDATE == grp.Min(b => b.VESTDATE)
                                                && a.CANCELLATIONCOMMENT == "Manual Cancellation").Sum(a => a.SHARESCANCELLED)
                                        };
 
