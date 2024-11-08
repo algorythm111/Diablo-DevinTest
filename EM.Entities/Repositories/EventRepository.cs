@@ -2556,7 +2556,8 @@ namespace EM.Entities.Repositories
                                     TargetSharesRemaining = context.EMS_RS_AWARD_BANKING.Where(a =>
                                         a.RSAWARDID == bank1.RSAWARDID
                                         && a.SEGMENTMETRICID > bank1.SEGMENTMETRICID
-                                        
+                                        && a.CYCLEENDDATE > bank1.CYCLEENDDATE
+
                                         ).Sum(b => (decimal?)b.TARGETSHARESFORMETRIC)
                                 };
 
