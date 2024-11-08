@@ -25,7 +25,7 @@ namespace EM.Entities.Repositories
         public static string SVC_TYPE_BOXUPLOAD = "BOXUPLOAD";
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<DocumentRepository>();
 
-        public DocumentRepository(IOracleContext databaseContext) : base (databaseContext) { }
+        public DocumentRepository(IOracleContext databaseContext) : base(databaseContext) { }
 
         [Trace]
         public List<Document> GetAllDocuments(int companyId, string type)
@@ -42,21 +42,24 @@ namespace EM.Entities.Repositories
         [Trace]
         public Document GetDocumentById(int companyId, int docId, string type, bool viewGrantPackage = false, int? grantId = null, bool? optionType = null)
         {
-            return QueryDocuments(companyId, type, docId, viewGrantPackage:viewGrantPackage, grantId:grantId, optionType: optionType ).FirstOrDefault();
+            return QueryDocuments(companyId, type, docId, viewGrantPackage: viewGrantPackage, grantId: grantId, optionType: optionType).FirstOrDefault();
         }
 
         [Trace]
-        private List<Document> QueryDocuments(int companyId, string type = null, int? docId = null, string linkedTo = null, string linkDescription = null, string documentName = null, bool notDeleted = true, int? sourceId=null, bool viewGrantPackage=false, int? grantId = null, bool? optionType = null)
+        private List<Document> QueryDocuments(int companyId, string type = null, int? docId = null, string linkedTo = null, string linkDescription = null, string documentName = null, bool notDeleted = true, int? sourceId = null, bool viewGrantPackage = false, int? grantId = null, bool? optionType = null)
         {
-            var docPredicate = PredicateBuilder.True<EMS_PARTICIPANT_DOCUMENT>()
-                                                        .And(x => x.COMPANYID == companyId);
-            if (!String.IsNullOrEmpty(type)) docPredicate = docPredicate.And(x => x.TYPE == type);
-            if (notDeleted) docPredicate = docPredicate.And(x => x.DELETEDFLAG != "Y");
-            if (docId.HasValue) docPredicate = docPredicate.And(x => x.DOCID == docId);
-            if (!string.IsNullOrEmpty(documentName)) docPredicate = docPredicate.And(x => x.DOCTITLE.ToLower().Contains(documentName));
+            var docPredicate = PredicateBuilder.True<EMS_PARTICIPANT_DOCUMENT>().And(x => x.COMPANYID == companyId);
 
-            var docLinkPredicate = PredicateBuilder.True<V_EMS_P_DOC_LINK>()
-                                                            .And(x => x.COMPANYID == companyId);
+            if (!string.IsNullOrEmpty(type))
+                docPredicate = docPredicate.And(x => x.TYPE == type);
+            if (notDeleted)
+                docPredicate = docPredicate.And(x => x.DELETEDFLAG != "Y");
+            if (docId.HasValue)
+                docPredicate = docPredicate.And(x => x.DOCID == docId);
+            if (!string.IsNullOrEmpty(documentName))
+                docPredicate = docPredicate.And(x => x.DOCTITLE.ToLower().Contains(documentName));
+
+            var docLinkPredicate = PredicateBuilder.True<V_EMS_P_DOC_LINK>().And(x => x.COMPANYID == companyId);
 
             if (!string.IsNullOrEmpty(linkedTo) && !linkedTo.Equals("A"))
             {
@@ -65,7 +68,6 @@ namespace EM.Entities.Repositories
 
             if (!string.IsNullOrEmpty(linkDescription))
             {
-
                 docLinkPredicate = docLinkPredicate.And(x => x.SOURCETYPE_DISP.ToLower().Contains(linkDescription.ToLower()) || x.SOURCENAME.ToLower().Contains(linkDescription.ToLower()));
             }
 
@@ -74,9 +76,7 @@ namespace EM.Entities.Repositories
                 docLinkPredicate = docLinkPredicate.And(x => x.SOURCEID == sourceId);
             }
 
-
-            if (!string.IsNullOrEmpty(linkedTo) && !linkedTo.Equals("A") || !string.IsNullOrEmpty(linkDescription) ||
-                sourceId.HasValue)
+            if (!string.IsNullOrEmpty(linkedTo) && !linkedTo.Equals("A") || !string.IsNullOrEmpty(linkDescription) || sourceId.HasValue)
             {
                 var docIds = context.V_EMS_P_DOC_LINK.AsExpandable().Where(docLinkPredicate).Select(x => x.DOCID);
                 docPredicate = docPredicate.And(x => docIds.Contains(x.DOCID));
@@ -99,6 +99,8 @@ namespace EM.Entities.Repositories
                 Category = d.EMS_PARTICIPANT_DOCUMENT_CAT.CATEGORY,
                 PublicFlag = d.PUBLICFLAG,
                 AcceptanceRequired = d.ACCEPTANCEREQUIRED,
+                IsSecurityCertificate = d.ISSECURITYCERTIFICATE,
+                IsSecurityIssueCertificate = d.ISSECURITYISSUECERTIFICATE,
                 MergeTypeDoc = d.MERGETYPEDOCUMENT,
                 Links = context.V_EMS_P_DOC_LINK.Where(x => x.DOCID == d.DOCID && x.COMPANYID == companyId)
             });
@@ -106,28 +108,28 @@ namespace EM.Entities.Repositories
             var materializedEntites = entities.ToList();
 
             var documents = new List<Document>();
-            foreach(var entity in materializedEntites)
+            foreach (var entity in materializedEntites)
             {
-                var doc = new Document();
-                doc.Id = Convert.ToInt32(entity.Id);
-                doc.DocumentCode = $"{entity.Prefix}{entity.DocumentNumber:00000000}";
-                doc.Type = entity.Type;
-                doc.CompanyId = Convert.ToInt32(entity.CompanyId);
-                doc.DocumentName = entity.DocumentName;
-                doc.DocumentDescription = entity.DocumentDescription;
-                doc.FileName = entity.FileName;
+                var doc = new Document
+                {
+                    Id = Convert.ToInt32(entity.Id),
+                    DocumentCode = $"{entity.Prefix}{entity.DocumentNumber:00000000}",
+                    Type = entity.Type,
+                    CompanyId = Convert.ToInt32(entity.CompanyId),
+                    DocumentName = entity.DocumentName,
+                    DocumentDescription = entity.DocumentDescription,
+                    FileName = entity.FileName
+                };
+
                 if (docId != null)
                 {
-                    var docData = viewGrantPackage
-                        ? !optionType.HasValue ? context.EMS_GRANT_DOCUMENTS.FirstOrDefault() :
-                        context.EMS_GRANT_DOCUMENTS.FirstOrDefault(a =>
-                            a.GRANTID == grantId && a.DOCID == doc.Id && optionType.Value || a.RSAWARDID == grantId && a.DOCID == doc.Id && !optionType.Value)
-                        : null;
+                    var docData = viewGrantPackage ? !optionType.HasValue ? context.EMS_GRANT_DOCUMENTS.FirstOrDefault() :
+                        context.EMS_GRANT_DOCUMENTS.FirstOrDefault(a => a.GRANTID == grantId && a.DOCID == doc.Id && optionType.Value
+                        || a.RSAWARDID == grantId && a.DOCID == doc.Id && !optionType.Value) : null;
 
                     if (docData == null)
                     {
-                        doc.DocumentData = context.EMS_PARTICIPANT_DOCUMENT_FILES.FirstOrDefault(x => x.DOCID == doc.Id)
-                            ?.DOCUMENT;
+                        doc.DocumentData = context.EMS_PARTICIPANT_DOCUMENT_FILES.FirstOrDefault(x => x.DOCID == doc.Id)?.DOCUMENT;
                         doc.GrantPackageDocument = false;
                     }
 
@@ -137,20 +139,23 @@ namespace EM.Entities.Repositories
                         doc.GrantPackageDocument = true;
                         doc.FileName = docData.FILENAME;
                     }
-
                 }
+
                 doc.PublicFlag = entity.PublicFlag == "Y";
                 doc.AcceptanceRequired = entity.AcceptanceRequired == "Y";
                 doc.MergeTypeDocument = entity.MergeTypeDoc == "Y";
                 doc.EffectiveDate = entity.AsOfDate;
-                doc.LastModified = entity.LastModifiedDate;                
+                doc.LastModified = entity.LastModifiedDate;
+                doc.IsSecurityCertificate = entity.IsSecurityCertificate == "Y";
+                doc.IsSecurityIssueCertificate = entity.IsSecurityIssueCertificate == "Y";
+
                 doc.Category = new DocumentCategory
                 {
                     Id = entity.CategoryId.ToInt(),
                     Category = entity.Category,
                     Prefix = entity.Prefix
                 };
-                foreach(var link in entity.Links)
+                foreach (var link in entity.Links)
                 {
                     if (link.SOURCETYPE.ToLower() == "grantpackage")
                     {
@@ -158,6 +163,7 @@ namespace EM.Entities.Repositories
                         {
                             CODENAME = x.VALUE
                         }).FirstOrDefault();
+
                         doc.Links.Add(new DocumentLink
                         {
                             Id = link.SOURCEID.ToInt(),
@@ -168,7 +174,6 @@ namespace EM.Entities.Repositories
                     }
                     else
                     {
-
                         doc.Links.Add(new DocumentLink
                         {
                             Id = link.SOURCEID.ToInt(),
@@ -187,10 +192,10 @@ namespace EM.Entities.Repositories
         public ISaveResult PersistDocument(int companyId, int userId, int docId, Document document, byte[] fileData = null)
         {
             ISaveResult result = new SaveResult();
-            using(var trans = context.Database.BeginTransaction())
+            using (var trans = context.Database.BeginTransaction())
             {
                 var entity = context.EMS_PARTICIPANT_DOCUMENTS.FirstOrDefault(x => x.COMPANYID == companyId && x.DOCID == docId);
-                if(entity == null)
+                if (entity == null)
                 {
                     entity = new EMS_PARTICIPANT_DOCUMENT();
 
@@ -211,7 +216,7 @@ namespace EM.Entities.Repositories
                 entity.CATEGORYID = document.Category.Id;
                 entity.DESCR = document.DocumentDescription;
                 entity.FILENAME = document.FileName;
-                if (!String.IsNullOrEmpty(document.ContentType))
+                if (!string.IsNullOrEmpty(document.ContentType))
                 {
                     entity.CONTENTTYPE = document.ContentType;
                 }
@@ -226,6 +231,8 @@ namespace EM.Entities.Repositories
                 entity.ASOFDATE = document.EffectiveDate.Date;
                 entity.LASTMODDATETIME = DateTime.Now;
                 entity.LASTMODUSERID = userId;
+                entity.ISSECURITYCERTIFICATE = document.IsSecurityCertificate ? "Y" : "N";
+                entity.ISSECURITYISSUECERTIFICATE = document.IsSecurityIssueCertificate ? "Y" : "N";
 
                 if (document.PublicFlag && document.Links.Any())
                     entity.PUBLICFLAG = "N";
@@ -237,26 +244,29 @@ namespace EM.Entities.Repositories
                     var documentFile = context.EMS_PARTICIPANT_DOCUMENT_FILES.FirstOrDefault(x => x.COMPANYID == companyId && x.DOCID == entity.DOCID);
                     if (documentFile == null)
                     {
-                        documentFile = new EMS_PARTICIPANT_DOCUMENT_FILE();
-                        documentFile.DOCID = entity.DOCID;
-                        documentFile.COMPANYID = companyId;
+                        documentFile = new EMS_PARTICIPANT_DOCUMENT_FILE
+                        {
+                            DOCID = entity.DOCID,
+                            COMPANYID = companyId
+                        };
                         context.EMS_PARTICIPANT_DOCUMENT_FILES.Add(documentFile);
                     }
                     documentFile.DOCUMENT = fileData;
                 }
-                
+
                 try
                 {
                     result.RecordsChanged += context.SaveChanges();
                     trans.Commit();
                     result.CreatedIds.Add(entity.DOCID.ToInt());
                 }
-                catch(Exception ex)
+                catch (Exception ex)
                 {
                     Log.Error(ex, "Failed to save document");
                     result.Errors.Add("Database error during save operation");
                 }
             }
+
             if (!result.Successful)
                 return result;
 
@@ -286,7 +296,7 @@ namespace EM.Entities.Repositories
             {
                 result.RecordsChanged += context.SaveChanges();
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 Log.Error(ex, "Failed to delete document");
                 result.Errors.Add("Database error during delete operation");
@@ -311,7 +321,7 @@ namespace EM.Entities.Repositories
                     link.GRANTID = linkId;
                     break;
                 case "rsaward":
-                    link.RSAWARDID= linkId;
+                    link.RSAWARDID = linkId;
                     break;
                 case "grantpackagecode":
                 case "grantpackage":
@@ -359,7 +369,7 @@ namespace EM.Entities.Repositories
                 var conn = context.Database.Connection as OracleConnection;
                 conn.Open();
                 var cmd = new OracleCommand(sql, conn);
-                
+
                 cmd.Parameters.Add(":COMPANYID", OracleDbType.Int32, ParameterDirection.Input).Value = link.COMPANYID;
                 cmd.Parameters.Add(":DOCID", OracleDbType.Int32, ParameterDirection.Input).Value = link.DOCID;
                 cmd.Parameters.Add(":PLANID", OracleDbType.Int32, ParameterDirection.Input).Value = link.PLANID;
@@ -373,14 +383,13 @@ namespace EM.Entities.Repositories
 
                 cmd.ExecuteNonQuery();
                 conn.Close();
-                
+
             }
             catch (Exception ex)
             {
                 Log.Error(ex, "Failed to save link");
                 result.Errors.Add("Database error during save operation");
             }
-
 
             return result;
         }
@@ -480,7 +489,7 @@ namespace EM.Entities.Repositories
             //    result.Errors.Add("Database error during delete operation");
             //}
             #endregion
-            
+
             try
             {
                 var conn = context.Database.Connection as OracleConnection;
@@ -489,7 +498,7 @@ namespace EM.Entities.Repositories
                 var cmd = new OracleCommand(sql, conn);
                 cmd.Parameters.Add("COMPANYID", OracleDbType.Int32, ParameterDirection.Input).Value = companyId;
                 cmd.Parameters.Add("DOCID", OracleDbType.Int32, ParameterDirection.Input).Value = docId;
-                
+
                 cmd.ExecuteNonQuery();
                 conn.Close();
             }
@@ -497,7 +506,7 @@ namespace EM.Entities.Repositories
             {
                 Log.Error(ex, "Link delete failed");
                 result.Errors.Add("Database error during link delete.");
-            }           
+            }
 
             return result;
         }
@@ -522,15 +531,15 @@ namespace EM.Entities.Repositories
         {
             var result = new SaveResult();
             var vendor = GetVendor(fileData, companyId, SVC_TYPE_BOXUPLOAD);
-            if(vendor.CompanyApiKey == null)
+            if (vendor.CompanyApiKey == null)
             {
                 return result;
             }
 
             var boxRequestResponse = BoxIntegration.ExecuteRequest(vendor.ServiceEndPointUrl, vendor.CompanyApiKey, fileData);
-            
+
             var document = context.EMS_PARTICIPANT_DOCUMENTS.FirstOrDefault(x => x.COMPANYID == companyId && x.DOCID == docId);
-            if(document == null)
+            if (document == null)
             {
                 result.Errors.Add("error retrieving participant document for update from box api");
             }
@@ -541,7 +550,7 @@ namespace EM.Entities.Repositories
             {
                 result.RecordsChanged += context.SaveChanges();
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 Log.Error(ex, "Failed to save participant document when updating box");
                 result.Errors.Add("Database error during save operation.");
@@ -707,10 +716,10 @@ namespace EM.Entities.Repositories
                                      sec => sec.SECURITYID,
                                      doc => doc.SOURCEID,
                                      (sec, doc) => new
-                                    {
-                                        Id = sec.SECURITYID,
-                                        Display = sec.SECURITYNAME
-                                    }).ToList();
+                                     {
+                                         Id = sec.SECURITYID,
+                                         Display = sec.SECURITYNAME
+                                     }).ToList();
 
             return entities.ToSafeDictionary(x => x.Id.ToInt(), x => x.Display, x => !string.IsNullOrEmpty(x.Display));
         }
@@ -727,7 +736,7 @@ namespace EM.Entities.Repositories
             }).ToList();
             return entities.ToSafeDictionary(x => x.Id.ToInt(), x => x.Category, x => !string.IsNullOrEmpty(x.Category));
         }
-        
+
         //package codes
         [Trace]
         public Dictionary<int, string> GetAvailableGrantPackageCodes(int companyId, string type)
@@ -736,13 +745,14 @@ namespace EM.Entities.Repositories
                                     .Join(context.EMS_LOOKUP_CATEGORY_TYPES.Where(ct => ct.TYPE == type),
                                     lv => lv.LOOKUPID,
                                     ct => ct.LOOKUPID,
-                                    (lv, ct) => new {
+                                    (lv, ct) => new
+                                    {
                                         Id = lv.LOOKUPID,
                                         Value = lv.VALUE
                                     }).OrderBy(lv => lv.Value).ToList();
             return entities.ToSafeDictionary(x => x.Id.ToInt(), x => x.Value, x => !string.IsNullOrEmpty(x.Value));
         }
-        
+
         //exercise package codes
         [Trace]
         public Dictionary<int, string> GetAvailableExercisePackageCodes(int companyId)
@@ -754,7 +764,7 @@ namespace EM.Entities.Repositories
 
             return entities.ToSafeDictionary(x => x.Id.ToInt(), x => x.Value, x => !string.IsNullOrEmpty(x.Value));
         }
-        
+
         //plans
         [Trace]
         public Dictionary<int, string> GetAvailablePlans(int companyId)
@@ -776,7 +786,7 @@ namespace EM.Entities.Repositories
         public Dictionary<string, Dictionary<int, string>> GetAvailableOptions(int companyId, string type = "LTIP")
         {
             var options = new Dictionary<string, Dictionary<int, string>>();
-            
+
             options.Add("categories", GetAvailableCategories());
             options.Add("grantPkgCode", GetAvailableGrantPackageCodes(companyId, type));
             options.Add("exercisePkgCode", GetAvailableExercisePackageCodes(companyId));
@@ -798,7 +808,7 @@ namespace EM.Entities.Repositories
             var d = c.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().ToList();
 
             var e = context.DOCUMENT_PACKAGES.OfType<DocumentPackageSignature>()
-                .SelectMany(x => x.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>()
+                    .SelectMany(x => x.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>()
                     .SelectMany(y => y.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkEquityHolder>())).ToList();
             var f = e.First().EMS_EQUITYHOLDER;
         }
