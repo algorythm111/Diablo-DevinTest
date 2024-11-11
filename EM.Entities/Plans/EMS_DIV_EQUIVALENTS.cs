@@ -49,6 +49,12 @@ namespace EM.Entities.Plans
 
         public decimal? VESTINGSCHEDULEID { get; set; }
 
+        public decimal? RESIDUALAMOUNT { get; set; }
+
+        public decimal? RESIDUALSHARE { get; set; }
+
+        public decimal? RESIDUALADJUSTEDDIVEQSID { get; set; }
+
         public virtual ICollection<EMS_DEU_CANCELLATION> EMS_DEU_CANCELLATION { get; set; }
 
         public virtual EMS_DIV_EQUIV_PAYMENT EMS_DIV_EQUIV_PAYMENT { get; set; }
