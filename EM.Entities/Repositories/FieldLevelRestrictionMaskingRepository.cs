@@ -12,6 +12,7 @@ using EM.DTO.FieldLevelRestriction;
 using EM.Entities.Results;
 using EM.Entities.Helpers;
 using System.Text.RegularExpressions;
+using EM.Entities.EquityHolderAttribute;
 
 namespace EM.Entities.Repositories
 {
@@ -362,6 +363,14 @@ namespace EM.Entities.Repositories
                 "FROM EMS_EQUITYHOLDER_MASK_USER_MAPPING MUM JOIN EMS_EQUITYHOLDER_MASK_FIELD_VALUE MFV ON MFV.MASKID = MUM.MASKID " +
                 "JOIN EMS_EQUITYHOLDER_MASK_FIELD MF ON MFV.FIELDID = MF.FIELDID JOIN EMS_EQUITYHOLDER_MASK_ENTITY EM ON EM.MASKID = MFV.MASKID " +
                 "WHERE MUM.USERID = "+userId+" AND EM.COMPANYID = "+companyId).ToListAsync();
+
+
+            result.AddRange(await context.Database
+                .SqlQuery<string>("SELECT 'PA' || '-' || MA.ATTRIBUTENAME "+
+                "FROM EMS_EQUITYHOLDER_MASK_USER_MAPPING MUM JOIN EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE MAV ON MAV.MASKID = MUM.MASKID "+
+                "JOIN EMS_EQUITYHOLDER_ATTRIBUTE MA ON MAV.EQUITYHOLDERATTRIBUTEID = MA.ID JOIN EMS_EQUITYHOLDER_MASK_ENTITY EM ON EM.MASKID = MAV.MASKID "+
+                "WHERE MUM.USERID = "+userId+" AND EM.COMPANYID = " + companyId).ToListAsync());
+
             return result;
         }
 
