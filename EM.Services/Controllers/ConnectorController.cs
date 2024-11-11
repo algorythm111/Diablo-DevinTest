@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Connectors;
 using EM.BusinessLogic.Connectors.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
@@ -11,7 +12,7 @@ using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Services.Attributes;
 using EM.Services.Helpers;
-using Datadog.Trace.Annotations;
+using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -417,7 +418,14 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage EsppExportNowByFileId(int brokerId, string exportType, DateTime asOfDate, bool includePrevious, DateTime? startDate, DateTime? endDate, [FromBody] List<int> fileIds)
         {
-            fileIds = fileIds ?? new List<int>();
+            if(fileIds == null || fileIds.Count == 0)
+            {
+                Log.Error("No files are selected for export");
+                var errorResult = new SaveResult();
+                errorResult.AddError("No files are selected for export") ;
+                return CreateResponseFromResult(errorResult);
+            }
+
             var trans = new ConnectorEnumTranslator();
             var exportCode = trans.TranslateExportType(exportType);
             var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Broker);

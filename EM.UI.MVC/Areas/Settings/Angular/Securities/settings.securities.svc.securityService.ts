@@ -77,6 +77,7 @@
 
         public isInitialized = { initialized: false };
         public securityDetail = {} as ISecurity;
+        public securityCurrencyUpdateFlag = true;
         /** we track which security ID we are on */
         public securityId = 0;
         public securityOptions = {} as any;
@@ -505,6 +506,7 @@
                     this.securityDetail = result.data;
                     this.securityDetail.minConversionPrice = this.securityDetail.securityType === SecurityType.PreferredStockConvertible ? 0.000001 : 0;
                     this.securityDetail.closedDate = this.securityDetail.closedDate === undefined ? this.securityDetail.dateCreated : this.securityDetail.closedDate;
+                    this.securityCurrencyUpdateFlag = result.data.stockExchangeCurrency == undefined;
                 }).catch(error => {
                     this.uiAlertsService.clearAndError(null, 'Error loading security data');
                 });

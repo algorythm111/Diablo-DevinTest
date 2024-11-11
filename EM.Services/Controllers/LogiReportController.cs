@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Interfaces.Logi;
 using EM.BusinessLogic.Interfaces.Persistence;
@@ -10,8 +11,8 @@ using EM.DTO.Reports;
 using EM.Entities.Results;
 using EM.Services.Attributes;
 using EM.Services.Helpers;
+using EM.Services.Security;
 using EM.Utilities.Extensions;
-using Datadog.Trace.Annotations;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Linq;
@@ -83,19 +84,19 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(string))]
         [SkipURLCheck]
         [Trace]
+        [ReportRestrictionFilter]
         public HttpResponseMessage GetInfoForLogiReport(string logiReportId)
         {
             if (!string.IsNullOrEmpty(logiReportId))
             {
-                LogiReport response = new LogiReport();
+                LogiReport response = _logiReportRepository.GetLogiReportDetails(logiReportId, SessionVars.CompanyID, SessionVars.RoleID, SessionVars.UserID);
+                //Assigning basic things like session id and url etc. which is not coming from DB.
                 response.SessionId = SessionVars.SUID;
                 response.CompanyId = SessionVars.CompanyID;
                 response.LogiBaseUrl = ConfigurationManager.AppSettings.Get(LOGI_BASE_URL);
                 response.LogiTokenTimeout = (!string.IsNullOrEmpty(ConfigurationManager.AppSettings.Get(LOGI_TOKEN_TIMEOUT)) ?
                           ConfigurationManager.AppSettings.Get(LOGI_TOKEN_TIMEOUT).ToInt() :
                           300) * 1000;
-
-                response = _logiReportRepository.GetLogiReportDetails(logiReportId, SessionVars.CompanyID, SessionVars.RoleID, SessionVars.UserID);
 
                 return Request.CreateResponse(response);
             }

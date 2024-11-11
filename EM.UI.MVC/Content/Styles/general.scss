@@ -927,7 +927,7 @@ div[id="reports.audit"] {
 }
 
 .custom-columns {
-    height: calc(100vh - 192px);
+    height: calc(100vh - 197px);
     overflow: scroll;
     padding-bottom: 0;
 }
@@ -939,7 +939,7 @@ div[id="reports.audit"] {
             &.list-group {
                 max-width: 98%; // prevent right-most border on li items from overflowing parent container
                 padding-bottom: 1px; // prevent vertical scroll bar on last item hover & drag-n-drop
-                max-height: calc(100vh - 278px);
+                max-height: calc(100vh - 289px);
                 overflow-y: scroll;
             }
         }
@@ -992,7 +992,7 @@ div[id="reports.audit"] {
 }
 
 .modal-header {
-    padding: 25px;
+    padding: 20px;
     background-color: $isw-dark-navy;
     color: #ffffff;
     border-radius: 7px 7px 0 0;

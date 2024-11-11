@@ -1,0 +1,45 @@
+﻿using EM.Entities.Companies;
+using EM.Entities.Connectors;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace EM.Entities.CustomImports
+{
+    [Table("EMS_CIMP_LAYOUT")]
+    public class EMS_CIMP_LAYOUT
+    {
+        [Key, Column(Order = 0)]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public decimal CIMPLAYOUTID { get; set; }
+
+        [Key, Column(Order = 1)]
+        [Required]
+        public decimal CIMPFILETYPEID { get; set; }
+
+        [Required]
+        public decimal CONNECTORFILEID { get; set; }
+
+        [Required]
+        public decimal COMPANYID { get; set; }
+
+        [Required, MaxLength(200)]
+        public string NAME { get; set; }
+
+        public int? HEADERROWCOUNT { get; set; }
+
+        [Required]
+        public DateTime LASTMODDATETIME { get; set; }
+
+        public decimal? LASTMODUSERID { get; set; }
+
+        public virtual EMS_CIMP_FILE_TYPE EMS_CIMP_FILE_TYPE { get; set; }
+
+        public virtual EMS_CONNECTOR_FILE EMS_CONNECTOR_FILE { get; set; }
+
+        public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
+
+        public virtual ICollection<EMS_CIMP_LAYOUT_COLUMN> EMS_CIMP_LAYOUT_COLUMNS { get; set; }
+    }
+}

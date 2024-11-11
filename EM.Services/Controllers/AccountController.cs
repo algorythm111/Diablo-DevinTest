@@ -139,7 +139,6 @@ namespace EM.Services.Controllers
                 var packagedResult = new SSOSignInResultDTO();
                 var ssoSession = new SSOSession(_userRepo, _companyRepo, _legacyRepository, _schemaPropertiesRepository);
 
-                ssoSession.SetSessionIdentifier(ssoLogId, messageCount);
                 var result = ssoSession.SAMLSignIn(parsedXml, clientIpWithoutPort, ssoLogId);
                 if (result != SSOSignInResult.SUCCESS)
                 {

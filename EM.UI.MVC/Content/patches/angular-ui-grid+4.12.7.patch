@@ -1,5 +1,5 @@
 diff --git a/node_modules/angular-ui-grid/ui-grid.core.js b/node_modules/angular-ui-grid/ui-grid.core.js
-index 56667de..f5560a8 100644
+index 06ba539..6100c32 100644
 --- a/node_modules/angular-ui-grid/ui-grid.core.js
 +++ b/node_modules/angular-ui-grid/ui-grid.core.js
 @@ -621,7 +621,7 @@ function ( i18nService, uiGridConstants, gridUtil ) {
@@ -20,16 +20,7 @@ index 56667de..f5560a8 100644
              }
            }
  
-@@ -3766,7 +3766,7 @@ function uiGridDirective($window, gridUtil, uiGridConstants) {
-             row: 'Row'
-           },
-           selectAll: 'Select All',
--          displayName: 'Row Selection Checkbox'
-+          displayName: '' // PATCHED!
-         },
-         menu: {
-           text: 'Choose Columns:'
-@@ -12674,9 +12674,13 @@ angular.module('ui.grid').run(['$templateCache', function($templateCache) {
+@@ -12679,9 +12679,13 @@ angular.module('ui.grid').run(['$templateCache', function($templateCache) {
      "    .ui-grid[dir=rtl] .ui-grid-viewport {\n" +
      "      padding-left: {{ grid.verticalScrollbarWidth }}px;\n" +
      "    }\n" +
@@ -49,7 +40,7 @@ similarity index 100%
 rename from node_modules/angular-ui-grid/ui-grid.core.min.js
 rename to node_modules/angular-ui-grid/ui-grid.core.min.js.bak
 diff --git a/node_modules/angular-ui-grid/ui-grid.exporter.js b/node_modules/angular-ui-grid/ui-grid.exporter.js
-index 4ed3ab4..6c9fee6 100644
+index b74b9c6..423a7ff 100644
 --- a/node_modules/angular-ui-grid/ui-grid.exporter.js
 +++ b/node_modules/angular-ui-grid/ui-grid.exporter.js
 @@ -1262,7 +1262,7 @@

@@ -3,10 +3,12 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Logi;
 using Datadog.Trace.Annotations;
 using System;
+using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
+using EM.DTO.Logi.Datasource;
 
 namespace EM.Services.Controllers.LogiApiControllers
 {
@@ -128,6 +130,26 @@ namespace EM.Services.Controllers.LogiApiControllers
         {
             var result = await _logiGroupService.AssignReportRolePrivileges(SessionVars.UserID);
             return Request.CreateResponse(result.StatusCode, result);
+        }
+
+
+        /// <summary>
+        /// Add/Update Logi Datasource mapping
+        /// </summary>
+        /// <param name="sourceId"></param>
+        /// <param name="datasourceDto"></param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="400">Request is invalid.</response>
+        /// <response code="403">The user doesn't have privilege to do the operation.</response>
+        /// <response code="500">Unhandled exception occurred.</response>
+        [HttpPut]
+        [Route("UpdateGroupDatasourcePermission")]
+        [Trace]
+        public async Task<HttpResponseMessage> SetGroupDatasourcePermissionAsync(string sourceId, [FromBody] List<LogiDatasourceDto> datasourceDto)
+        {
+            var res = await _logiGroupService.SetGroupDatasourcePermissionAsync(sourceId, datasourceDto, SessionVars.UserID, SessionVars.RoleID);
+            return Request.CreateResponse(res);
         }
     }
 }

@@ -618,6 +618,7 @@
     <Compile Include="Controllers\FeatureFlagController.cs" />
     <Compile Include="Controllers\GrantAttributeController.cs" />
     <Compile Include="Controllers\InvestorFirmsController.cs" />
+    <Compile Include="Controllers\LogiApiControllers\LogiDatasourceController.cs" />
     <Compile Include="Controllers\LogiApiControllers\LogiGroupController.cs" />
     <Compile Include="Controllers\LongSharesController.cs" />
     <Compile Include="Controllers\EquityHolderAttributeMappingController.cs" />
@@ -683,6 +684,7 @@
     <Compile Include="Providers\NewRelicConfigurationProvider.cs" />
     <Compile Include="Providers\SessionProvider.cs" />
     <Compile Include="Security\BaseAuthenticationFilter.cs" />
+    <Compile Include="Security\ReportRestrictionFilter.cs" />
     <Compile Include="Security\FieldLevelRestrictionFilterAttribute.cs" />
     <Compile Include="Security\MachineKeyDataProtector.cs" />
     <Compile Include="Security\SecurityResponseHeadersFilter.cs" />
@@ -738,6 +740,7 @@
     <Folder Include="Views\FxRate\" />
     <Folder Include="Views\GrantAttribute\" />
     <Folder Include="Views\InvestorFirms\" />
+    <Folder Include="Views\LogiDatasource\" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="$(SolutionDir)\EM.Entities\EM.Entities.csproj">
@@ -813,7 +816,7 @@
     <None Include="packages.config">
       <SubType>Designer</SubType>
     </None>
-	<Content Include="serilog*.json" />
+    <Content Include="serilog*.json" />
   </ItemGroup>
   <ProjectExtensions>
     <VisualStudio>

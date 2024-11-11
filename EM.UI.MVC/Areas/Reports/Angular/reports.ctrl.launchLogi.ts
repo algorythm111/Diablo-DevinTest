@@ -16,6 +16,7 @@
         ctrl.changed = true;
         const myReportsCategoryId = 13;
         const updateSuccess = "Updated successfully.";
+        const generateReportPageUrl = "/em/Reports/GenerateReport";
 
         //For logi session alive
         ctrl.waitingTime = 15 * 60 * 1000;
@@ -62,9 +63,11 @@
             } else {
                 uiAlertsService.danger(errorOccured);
             }
-        });
-        promise.catch(function (error) {
-            if (angular.isDefined(error.data)) {
+        }).catch(function (error) {
+            if (error.status == "401") {
+                window.location.href = generateReportPageUrl;
+            }
+            else if (angular.isDefined(error.data)) {
                 uiAlertsService.danger(error);
             }
         });

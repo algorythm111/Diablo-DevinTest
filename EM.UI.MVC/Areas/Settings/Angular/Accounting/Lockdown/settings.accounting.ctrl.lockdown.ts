@@ -32,7 +32,7 @@
                     enableCellEdit: false,
                     type: 'text',
                     width: '300',
-                    cellTemplate: '<div class="ui-grid-cell-contents" style="width:100%" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
+                    cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
                     
                 },
                 {
@@ -60,15 +60,22 @@
         
         vm.formatGridDataToShow = function (data) {
             data.forEach(function (item) {
-                if (item.reported == true) {
-                    item.reported = 'YES';
-                }
-                else {
-                    item.reported = 'NO';
-                }
+                item.asOfDate = setTimeIfDateOnly(item.asOfDate)
             });
             return data;
         }
+
+        function setTimeIfDateOnly(dateString) {
+            // Regular expression to check if the format is MM/DD/YYYY
+            const datePattern = /^(0[1-9]|1[0-2]|[1-9])\/(0[1-9]|[12][0-9]|3[01]|[1-9])\/\d{4}$/;
+
+            if (datePattern.test(dateString)) {
+                return `${dateString} 00:00:00`;
+            } else {
+                return dateString; // Return the original string if it doesn't match the format
+            }
+        }
+
         
 
         vm.loadGrid = function () {

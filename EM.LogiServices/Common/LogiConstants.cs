@@ -13,7 +13,10 @@ namespace EM.LogiServices.Common
         public const string SESSIONID = "sessionId";
         public const string LOGISESSIONID = "LogiSessionId";
         public const string LOGISESSIONTOKEN = "LogiSessionToken";
+        public const string DATADISCOVERYSESSIONID = "DataDiscoverySessionId";
+        public const string DATADISCOVERYSESSIONTOKEN = "DataDiscoverySessionToken";
         public const string APPLICATION_TYPE_JSON = "application/json";
+        public const string APPLICATION_TYPE_VND = "application/vnd.composer.v3+json";
         public const string LOGIADMINUSERNAME = "LogiAdmnUserName";
         public const string LOGIADMINPWD = "LogiAdmnPwd";
         public const string DEFAULT_ACCOUNT_TYPE = "LocalUser";
@@ -21,6 +24,7 @@ namespace EM.LogiServices.Common
         public const string CUSTOM_ATTRIBUTE_COMPANY_ID = "CompanyID";
         public const string EXPECTED_EXCEPTION_NOT_FOUND = "Dundas.BI.NotFoundException";
         public const string EXPECTED_ACCOUNT_CREATION_ERROR = "Account Creation Failed.";
+        public const string EXPECTED_GROUP_DATASOURCE_PERMISSION_ERROR = "Datasource permission Failed.";
         public const string EXPECTED_TOKEN_ERROR = "Error getting Token.";
         public const string EXPECTED_ADMIN_SESSION_ERROR = "Error in Admin session on Logi Symphony.";
         public static readonly string SERVER_ERROR = "Server Error";

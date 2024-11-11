@@ -135,6 +135,18 @@
                 columnDefs.splice(idx, 1)
             }
         }
+        
+        vm.maskingRestrictions = $localStorage.userProfileLocal.maskingRestrictions;
+
+        if(this.maskingRestrictions.includes('f_OWNER NAME') || this.maskingRestrictions.includes('f_FIRST NAME') || this.maskingRestrictions.includes('f_MIDDLE NAME') || this.maskingRestrictions.includes('f_LAST NAME'))
+        {
+            removeMulticurrencyFields('equityHolder.displayName');
+        }
+
+        if(this.maskingRestrictions.includes('f_PARTICIPANT ID'))
+        {
+            removeMulticurrencyFields('equityHolder.equityHolderCode');
+        }
 
         if (!$localStorage.userProfileLocal.companyCurrencySettings?.allowMultiCurrency) {
             removeMulticurrencyFields('grantPriceInput.value');

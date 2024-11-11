@@ -558,11 +558,11 @@
             return resource.set(periodEndClose).$promise;
         }
 
-        me.reportPeriodEndClosePromise = function (id) {
+        me.reportPeriodEndClosePromise = function (id, reported) {
             var resource = gatewaySvc.createResourceWithParams('/EM/api/accounting/PeriodEndClose/:id', { id: id });
-            return resource.update(id).$promise;
+            return resource.update(reported).$promise;
         }
-        me.inactivatePeriodEndClosePromise = function (id) {
+        me.ToggleActivePeriodEndClosePromise = function (id) {
             var resource = gatewaySvc.createResourceWithParams('/EM/api/accounting/PeriodEndClose/:id', { id: id });
             return resource.delete(id).$promise;
         }

@@ -537,6 +537,14 @@
     <Compile Include="Connectors\EMS_TRANSFER_QUEUE.cs" />
     <Compile Include="Companies\Configurations\EMS_COMPANY_FILE_FILTER_Configuration.cs" />
     <Compile Include="Companies\EMS_COMPANY_FILE_FILTER.cs" />
+    <Compile Include="CustomImports\Configurations\EMS_CIMP_COLUMN_Configuration.cs" />
+    <Compile Include="CustomImports\Configurations\EMS_CIMP_FILE_TYPE_Configuration.cs" />
+    <Compile Include="CustomImports\Configurations\EMS_CIMP_LAYOUT_COLUMN_Configuration.cs" />
+    <Compile Include="CustomImports\Configurations\EMS_CIMP_LAYOUT_Configuration.cs" />
+    <Compile Include="CustomImports\EMS_CIMP_COLUMN.cs" />
+    <Compile Include="CustomImports\EMS_CIMP_FILE_TYPE.cs" />
+    <Compile Include="CustomImports\EMS_CIMP_LAYOUT.cs" />
+    <Compile Include="CustomImports\EMS_CIMP_LAYOUT_COLUMN.cs" />
     <Compile Include="DataAccess\CompanyContactDal.cs" />
     <Compile Include="DataAccess\ContactInfoDal.cs" />
     <Compile Include="DataAccess\DocumentManagementDal.cs" />
@@ -1361,6 +1369,7 @@
     <Compile Include="Reports\EMS_REPORT_COMPANY.cs" />
     <Compile Include="Reports\EMS_REPORT_ERROR_LOG.cs" />
     <Compile Include="Reports\EMS_REPORT_JSON_DATA.cs" />
+    <Compile Include="Repositories\CustomImportsRepository.cs" />
     <Compile Include="Repositories\Logi\EMSAppGlobalCacheRepository.cs" />
     <Compile Include="Users\Configurations\EMS_GLOBAL_CACHE_Configuration.cs" />
     <Compile Include="Reports\Logi\Configurations\LOGI_EMS_REPORT_SUBCATEGORY_Configuration.cs" />

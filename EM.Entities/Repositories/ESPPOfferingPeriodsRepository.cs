@@ -2771,7 +2771,7 @@ namespace EM.Entities.Repositories
         [Trace]
         private void truncateEsppXmlParams()
         {
-            context.Database.Truncate("ESPP_XML_PARAMS");
+            context.Database.ExecuteSqlCommand("DELETE FROM ESPP_XML_PARAMS");
         }
 
         [Trace]

@@ -1,5 +1,6 @@
 ﻿
 using EM.DTO.Logi;
+using EM.DTO.Logi.Datasource;
 using System;
 using System.Collections.Generic;
 using System.Net.Http;
@@ -31,5 +32,13 @@ namespace EM.LogiServices.Group.Interfaces
         /// <param name="groupName"></param>
         /// <returns>LogiGroupDataDto</returns>
         Task<LogiAPIResponseDTO<List<LogiGroupDataDto>>> GetAllGroups();
+
+        /// <summary>
+        /// Set permission for Group Datasource
+        /// </summary>
+        /// <param name="sourceId"></param>
+        /// <param name="datasourceDto"></param>
+        /// <returns></returns>
+        Task<LogiAPIResponseDTO<HttpResponseMessage>> SetGroupDatasourcePermissionAsync(string sourceId, List<LogiDatasourceDto> datasourceDto);
     }
 }

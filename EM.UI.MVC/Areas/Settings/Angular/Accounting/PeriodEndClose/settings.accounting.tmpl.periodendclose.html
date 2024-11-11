@@ -53,6 +53,20 @@
                                                     </div>
                                                 </div>
 
+                                                <div class="col-lg-2" ng-show="true">
+                                                    <div class="form form-group">
+                                                        <label class="control-label" for="lifeToDate">Life To Date (LTD)</label>
+                                                        <select id="lifeToDate" ng-model="ctrl.newPeriodEndClose.lifeToDate" class="form-control input-sm"
+                                                                ng-disabled="ctrl.isDropdownLifeToDateDisabled"
+                                                                element-modifier="inputValModifier"
+                                                                ng-required="true"
+                                                                name="lifeToDate">
+                                                            <option value="true">YES</option>
+                                                            <option value="false">NO</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+
                                                 <div class="col-lg-2">
                                                     <div class="form form-group">
                                                         <label class="control-label" for="snapShotName">NAME</label>
@@ -87,6 +101,11 @@
                                                     </div>
                                                 </div>
 
+
+                                            </div>
+                                            
+                                            <div class="row">
+
                                                 <div class="col-lg-2" ng-show="true">
                                                     <div class="form form-group">
                                                         <label class="control-label" for="reported">REPORTED</label>
@@ -99,9 +118,7 @@
                                                         </select>
                                                     </div>
                                                 </div>
-                                            </div>
-                                            
-                                            <div class="row">
+
                                                 <div class="col-lg-2" ng-show="true">
                                                     <div class="form form-group">
                                                         <label class="control-label" for="futureProjection">FUTURE PROJECTION</label>
@@ -117,7 +134,7 @@
                                             </div>
 
                                             <div class="row">
-                                                <div class="col-sm-12 col-sm-offset-6">
+                                                <div class="col-sm-12 col-sm-offset-8">
                                                     <div class="col-sm-2">
                                                         <div class="form form-group">
                                                             <label></label>
@@ -128,20 +145,10 @@
                                                     <div class="col-sm-2">
                                                         <div class="form form-group">
                                                             <label></label>
-                                                            <button type="button" class="form-control input-sm btn btn-destructive" ng-disabled="ctrl.gridSelectedItems.length === 0" ng-click="ctrl.markAsInactive()">
+                                                            <button type="button" class="form-control input-sm btn btn-destructive" 
+                                                                    ng-disabled="ctrl.gridSelectedItems.length === 0" 
+                                                                    ng-click="ctrl.ToggleActive(true)">
                                                                 MARK AS INACTIVE
-                                                            </button>
-                                                        </div>
-                                                    </div>
-
-                                                    <div class="col-sm-2">
-                                                        <div class="form form-group">
-                                                            <label></label>
-                                                            <button type="button" class="form-control input-sm btn"
-                                                                    ng-disabled="ctrl.gridSelectedItems.length === 0"
-                                                                    ng-class="{'btn-secondary': ctrl.gridSelectedItems.length === 0, 'btn-info': ctrl.gridSelectedItems.length > 0}"
-                                                                    ng-click="ctrl.reportSelected()">
-                                                                REPORT SELECTED
                                                             </button>
                                                         </div>
                                                     </div>
@@ -157,15 +164,36 @@
                             <!--Table-->
                             <div class="row">
                                 <div class="col-sm-12">
-                                    <accounting-list options="ctrl.gridPeriodEndCloseOptions" selected="ctrl.gridSelectedItems" savechanges="ctrl.saveChangesFn"></accounting-list>
+                                    <accounting-list options="ctrl.gridPeriodEndCloseOptions" 
+                                                     selected="ctrl.gridSelectedItems"
+                                                     savechanges="ctrl.saveChangesFn"></accounting-list>
                                 </div>
                             </div>
 
                         </div>
 
                         <div ng-if="ctrl.activeTab == 2">
-                            <br />
-                            <accounting-list options="ctrl.gridPeriodEndCloseInactiveOptions" selected="" savechanges="ctrl.saveFn"></accounting-list>
+                            
+                            <div class="row">
+                                <div class="col-sm-12 col-sm-offset-10">
+
+                                    <div class="col-sm-2">
+                                        <div class="form form-group">
+                                            <label></label>
+                                            <button type="button"  class="form-control input-sm btn"
+                                                    ng-disabled="ctrl.gridSelectedInactiveItems.length === 0"
+                                                    ng-class="{'btn-secondary': ctrl.gridSelectedInactiveItems.length === 0, 'btn-info': ctrl.gridSelectedInactiveItems.length > 0}"
+                                                    ng-click="ctrl.ToggleActive(false)">
+                                                MARK AS ACTIVE
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <br/>
+                            <accounting-list options="ctrl.gridPeriodEndCloseInactiveOptions" selected="ctrl.gridSelectedInactiveItems" savechanges="ctrl.saveFn"></accounting-list>
                         </div>
 
                     </treasure-overlay-spinner>

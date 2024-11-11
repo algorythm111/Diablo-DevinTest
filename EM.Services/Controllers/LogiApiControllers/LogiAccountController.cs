@@ -120,9 +120,22 @@ namespace EM.Services.Controllers.LogiApiControllers
         {
             LogiAccountDto account = new LogiAccountDto(SessionVars.LoginID, SessionVars.UserID, SessionVars.CompanyID,
                 SessionVars.RoleID, SessionVars.SecurityLevel, SessionVars.SUID);
-            var result = await _logiAccountService.DataDiscoveryToken(account);
-            return !result.IsSuccess ? Request.CreateErrorResponse(System.Net.HttpStatusCode.BadRequest, result.Result) :
-                 Request.CreateResponseMessage(result.Result);
+            var result = await _logiAccountService.DataDiscoveryToken(account, SessionVars.DataDiscoverySessionId);
+            string dataDiscoverySessionId = string.Empty;
+            string dataDiscoverySessionToken = string.Empty;
+            if (result.IsSuccess)
+            {
+                SetHttpContextItems(LogiConstants.DATADISCOVERYSESSIONID, result.Result.TryGetValue(LogiConstants.DATADISCOVERYSESSIONID, out dataDiscoverySessionId) ? dataDiscoverySessionId : "");
+                SetHttpContextItems(LogiConstants.DATADISCOVERYSESSIONTOKEN, result.Result.TryGetValue(LogiConstants.DATADISCOVERYSESSIONTOKEN, out dataDiscoverySessionToken) ? dataDiscoverySessionToken : "");
+                
+                if (!string.IsNullOrWhiteSpace(dataDiscoverySessionId))
+                {
+                    var dbresult = await sessionProvider.UpdateDbSessionAttributes(new List<KeyValuePair<string, object>> { new KeyValuePair<string, object>(LogiConstants.DATADISCOVERYSESSIONID, dataDiscoverySessionId), }, SessionVars.SessionID);
+                    RequestContext.Principal.Identity.CreateSessionValues();
+                }
+            }
+            return result.IsSuccess && !string.IsNullOrWhiteSpace(dataDiscoverySessionToken) ? Request.CreateResponseMessage(dataDiscoverySessionToken) :
+               Request.CreateErrorResponse(System.Net.HttpStatusCode.BadRequest, result.ValidationMessages.FirstOrDefault());
         }
 
         /// <summary>

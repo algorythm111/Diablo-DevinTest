@@ -150,6 +150,15 @@
                         // Stop observing after options are found
                         visualTypeobserver.disconnect();
                         editVisualTypes();
+                        var backButton = document.querySelector('[data-testid="back"]');
+                        if (backButton) {
+                            backButton.removeEventListener("click", (e) => {
+                                visualTypeobserver = observeDOMChanges(onVisualTypesDOMChange);
+                            });
+                            backButton.addEventListener("click", (e) => {
+                                visualTypeobserver = observeDOMChanges(onVisualTypesDOMChange);
+                            });
+                        }
                         return;
                     }
                 }

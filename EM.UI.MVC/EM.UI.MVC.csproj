@@ -37,7 +37,7 @@
     <WarningLevel>4</WarningLevel>
     <NoWarn>CS1685</NoWarn>
     <NpmInstallCommand>npm i</NpmInstallCommand>
-</PropertyGroup>
+  </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <DebugType>pdbonly</DebugType>
     <Optimize>true</Optimize>
@@ -485,14 +485,14 @@
     </Content>
     <Content Include="Areas\SessionProfile\Content\styles.css" />
     <None Include="Areas\Settings\Content\_customimport.scss" />
-    <None Include="Areas\Settings\Content\_demographic.scss" />
+    <None Include="Areas\Settings\Content\_customImportMapping.scss" />
     <Content Include="Areas\Reports\Views\Reports\LaunchCustomReport.cshtml" />
     <Content Include="Areas\Settings\Content\grantAttribute.scss" />
     <None Include="Areas\Settings\Content\retirementEligibility.scss" />
     <Content Include="Areas\Settings\Angular\Utilities\CustomImport\settings.util.customimport.tmpl.html" />
     <Content Include="Areas\Settings\Angular\Utilities\GrantAttribute\settings.util.grantattribute.tmpl.detail.html" />
     <Content Include="Areas\Settings\Angular\Utilities\GrantAttribute\settings.util.grantattribute.tmpl.list.html" />
-    <Content Include="Areas\Settings\Angular\Utilities\CustomImport\Demographic\settings.util.customimport.tmpl.demographic.html" />
+    <Content Include="Areas\Settings\Angular\Utilities\CustomImport\Mapping\settings.util.customimport.tmpl.mapping.html" />
     <Content Include="Areas\Settings\Content\styles.css">
       <DependentUpon>styles.scss</DependentUpon>
     </Content>
@@ -538,10 +538,9 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.nextgenimpbrokerinterface.errormodal.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.retirementEligibility.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\CustomImport\settings.util.customimport.svc.gateway.ts" />
-    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\CustomImport\Demographic\settings.util.customimport.types.demographic.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\CustomImport\settings.util.customimport.types.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\CustomImport\settings.util.customimport.ctrl.ts" />
-    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\CustomImport\Demographic\settings.util.customimport.ctrl.demographic.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\CustomImport\Mapping\settings.util.customimport.ctrl.mapping.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.ctrl.ruleDetail.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.svc.Service.ts" />
@@ -932,7 +931,6 @@
     <None Include="Content\Styles\bootstrap\_dropdowns.scss" />
     <None Include="Content\Styles\bootstrap\_form.scss" />
     <None Include="Content\Styles\bootstrap\_modals.scss" />
-    <None Include="Content\Styles\bootstrap\_popovers.scss" />
     <None Include="Content\Styles\bootstrap\_type.scss" />
     <None Include="Content\Styles\bootstrap\index.scss" />
     <None Include="Content\Styles\Brand\_baml.scss" />
@@ -1106,7 +1104,7 @@
     <Content Include="Views\DocumentResult\DocumentDecline.cshtml" />
     <Content Include="Views\DocumentResult\DocumentLater.cshtml" />
     <Content Include="Views\DocumentResult\DocumentError.cshtml" />
-	<Content Include="serilog*.json" />
+    <Content Include="serilog*.json" />
     <TypeScriptCompile Include="Areas\AdminHeader\Angular\adminHeader.ctrl.adminHeaderCtrl.ts" />
     <TypeScriptCompile Include="Areas\AdminHeader\Angular\adminHeader.module.ts" />
     <Content Include="Areas\AdminHeader\Angular\adminHeader.tmpl.main.html" />
@@ -2385,9 +2383,9 @@
     <TypeScriptCompile Include="Scripts\Angular\modules\account\account.module.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\account\account.svc.accountSvc.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\uic.module.ts" />
-    <Content Include="Scripts\Angular\modules\gateway\gateway.config.httpinterceptor.js" />
-    <Content Include="Scripts\Angular\modules\gateway\gateway.constants.js" />
-    <Content Include="Scripts\Angular\modules\gateway\gateway.module.js" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\gateway\gateway.config.httpinterceptor.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\gateway\gateway.constants.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\gateway\gateway.module.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\listpage.ts" />
     <Content Include="Scripts\Angular\modules\uicomponents\listpage.template.html" />
     <Content Include="Scripts\Angular\modules\userprofile\userprofile.dir.masker.js" />
