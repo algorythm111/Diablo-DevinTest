@@ -58,6 +58,15 @@ namespace EM.Entities.Plans.Configurations
             
                 Property(e => e.VESTINGSCHEDULEID)
                 .HasPrecision(38, 0);
+
+                Property(e => e.RESIDUALAMOUNT)
+                .HasPrecision(38, 0);
+
+                Property(e => e.RESIDUALSHARE)
+                .HasPrecision(38, 0);
+
+                Property(e => e.RESIDUALADJUSTEDDIVEQSID)
+                .HasPrecision(38, 0);
         }
     }
 }

@@ -146,9 +146,12 @@ namespace EM.Services.Controllers
                 }
 
                 // Performing Masking
-                _maskingHelper.Mask<EquityHolderDTO>(awardDtos.Last().EquityHolder, SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
-                _maskingHelper.Mask<EquityHolderInfoDTO>(awardDtos.Last().EquityHolder.EquityHolderInfo, SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
-                _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(awardDtos.Last().EquityHolder.EquityHolderCompanyInfo, SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+
+                _maskingHelper.FetchConfiguration(SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+
+                _maskingHelper.Mask<EquityHolderDTO>(awardDtos.Last().EquityHolder);
+                _maskingHelper.Mask<EquityHolderInfoDTO>(awardDtos.Last().EquityHolder.EquityHolderInfo);
+                _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(awardDtos.Last().EquityHolder.EquityHolderCompanyInfo);
             }
 
             var response = Request.CreateResponseMessage(awardDtos, totalCount);
@@ -231,9 +234,12 @@ namespace EM.Services.Controllers
             dto.GrantAttributes = grantAttibutesDto;
 
             // Performing Masking
-            _maskingHelper.Mask<EquityHolderDTO>(dto.EquityHolder, SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
-            _maskingHelper.Mask<EquityHolderInfoDTO>(dto.EquityHolder.EquityHolderInfo, SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
-            _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(dto.EquityHolder.EquityHolderCompanyInfo, SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+
+            _maskingHelper.Mask<EquityHolderDTO>(dto.EquityHolder);
+            _maskingHelper.Mask<EquityHolderInfoDTO>(dto.EquityHolder.EquityHolderInfo);
+            _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(dto.EquityHolder.EquityHolderCompanyInfo);
 
             response = Request.CreateResponse(dto);
             return response;
@@ -1002,9 +1008,12 @@ namespace EM.Services.Controllers
             dto.GrantAttributes = grantAttibutesDto;
 
             // Performing Masking
-            _maskingHelper.Mask<EquityHolderDTO>(dto.EquityHolder, SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
-            _maskingHelper.Mask<EquityHolderInfoDTO>(dto.EquityHolder.EquityHolderInfo, SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
-            _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(dto.EquityHolder.EquityHolderCompanyInfo, SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+
+            _maskingHelper.Mask<EquityHolderDTO>(dto.EquityHolder);
+            _maskingHelper.Mask<EquityHolderInfoDTO>(dto.EquityHolder.EquityHolderInfo);
+            _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(dto.EquityHolder.EquityHolderCompanyInfo);
 
             response = Request.CreateResponse(dto);
             return response;
@@ -1351,9 +1360,12 @@ namespace EM.Services.Controllers
             dto.GrantAttributes = grantAttibutesDto;
 
             // Performing Masking
-            _maskingHelper.Mask<EquityHolderDTO>(dto.EquityHolder, SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
-            _maskingHelper.Mask<EquityHolderInfoDTO>(dto.EquityHolder.EquityHolderInfo, SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
-            _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(dto.EquityHolder.EquityHolderCompanyInfo, SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+
+            _maskingHelper.Mask<EquityHolderDTO>(dto.EquityHolder);
+            _maskingHelper.Mask<EquityHolderInfoDTO>(dto.EquityHolder.EquityHolderInfo);
+            _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(dto.EquityHolder.EquityHolderCompanyInfo);
 
             response = Request.CreateResponse(dto);
             return response;
@@ -2297,9 +2309,12 @@ namespace EM.Services.Controllers
             dto.GrantAttributes = grantAttibutesDto;
 
             // Performing Masking
-            _maskingHelper.Mask<EquityHolderDTO>(dto.EquityHolder, SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
-            _maskingHelper.Mask<EquityHolderInfoDTO>(dto.EquityHolder.EquityHolderInfo, SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
-            _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(dto.EquityHolder.EquityHolderCompanyInfo, SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+
+            _maskingHelper.Mask<EquityHolderDTO>(dto.EquityHolder);
+            _maskingHelper.Mask<EquityHolderInfoDTO>(dto.EquityHolder.EquityHolderInfo);
+            _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(dto.EquityHolder.EquityHolderCompanyInfo);
 
             response = Request.CreateResponse(dto);
             return response;
