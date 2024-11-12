@@ -110,11 +110,14 @@ namespace EM.Services.Controllers
             var dtos = Mapper.Map<List<ExerciseAndEventDTO>>(transactions);
 
             // Performing Masking
+
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+
             foreach (var equityholder in dtos.Select(x=>x.EquityHolder))
             {
-                _maskingHelper.Mask<EquityHolderDTO>(equityholder, SessionVars.CompanyID, SessionVars.UserID);
-                _maskingHelper.Mask<EquityHolderInfoDTO>(equityholder.EquityHolderInfo, SessionVars.CompanyID, SessionVars.UserID);
-                _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(equityholder.EquityHolderCompanyInfo, SessionVars.CompanyID, SessionVars.UserID);
+                _maskingHelper.Mask<EquityHolderDTO>(equityholder);
+                _maskingHelper.Mask<EquityHolderInfoDTO>(equityholder.EquityHolderInfo);
+                _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(equityholder.EquityHolderCompanyInfo);
             }
             return Request.CreateResponseMessage(dtos, count);
         }
