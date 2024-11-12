@@ -23,6 +23,7 @@ namespace EM.Entities.Repositories
     {
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<FxRateRepository>();
         private const int PARTICIPANT_ATTRIBUTE_GROUP_ID = 14;
+        private const string EQUITYHOLDER_ATTRIBUTE_PREFIX = "PA-";
         private const string MaskEntityNotFound = "Could not find the mask entity to delete.";
 
         public FieldLevelRestrictionMaskingRepository(IOracleContext dbContext) : base(dbContext)
@@ -365,11 +366,23 @@ namespace EM.Entities.Repositories
                 "WHERE MUM.USERID = "+userId+" AND EM.COMPANYID = "+companyId).ToListAsync();
 
 
-            result.AddRange(await context.Database
-                .SqlQuery<string>("SELECT 'PA' || '-' || MA.ATTRIBUTENAME "+
-                "FROM EMS_EQUITYHOLDER_MASK_USER_MAPPING MUM JOIN EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE MAV ON MAV.MASKID = MUM.MASKID "+
-                "JOIN EMS_EQUITYHOLDER_ATTRIBUTE MA ON MAV.EQUITYHOLDERATTRIBUTEID = MA.ID JOIN EMS_EQUITYHOLDER_MASK_ENTITY EM ON EM.MASKID = MAV.MASKID "+
-                "WHERE MUM.USERID = "+userId+" AND EM.COMPANYID = " + companyId).ToListAsync());
+            result.AddRange(await context.EMS_EQUITYHOLDER_MASK_USER_MAPPING
+                                        .Where(mum => mum.USERID == userId)
+                                        .Join(context.EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE,
+                                                mum => mum.MASKID,
+                                                mav => mav.MASKID,
+                                                (mum, mav) => new { mum, mav })
+                                        .Join(context.EMS_EQUITYHOLDER_ATTRIBUTE,
+                                                temp => temp.mav.EQUITYHOLDERATTRIBUTEID,
+                                                ma => ma.ID,
+                                                (temp, ma) => new { temp.mum, temp.mav, ma })
+                                        .Join(context.EMS_EQUITYHOLDER_MASK_ENTITY,
+                                                temp => temp.mav.MASKID,
+                                                em => em.MASKID,
+                                                (temp, em) => new { temp.mum, temp.ma, em })
+                                        .Where(temp => temp.em.COMPANYID == companyId)
+                                        .Select(temp => EQUITYHOLDER_ATTRIBUTE_PREFIX + temp.ma.ATTRIBUTENAME)
+                                        .ToListAsync());
 
             return result;
         }
