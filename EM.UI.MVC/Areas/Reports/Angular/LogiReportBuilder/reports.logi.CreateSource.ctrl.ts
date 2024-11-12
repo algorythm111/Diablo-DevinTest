@@ -215,7 +215,8 @@
                             popupCancel.click();
                         var selectFolder = document.querySelector('.zdView-Input .zd-input') as HTMLElement;
                         if (selectFolder)
-                        setTimeout(() => { selectFolder.click(); }, 400);
+                            setTimeout(() => { selectFolder.click(); }, 400);
+                        break;
                     }
                 }
             }
