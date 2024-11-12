@@ -16,7 +16,6 @@ using EM.DTO.Dividend;
 using EM.Services.Helpers;
 using Newtonsoft.Json;
 using Datadog.Trace.Annotations;
-using EM.Entities.Repositories;
 
 namespace EM.Services.Controllers
 {
@@ -118,6 +117,7 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage GetDividendDetails(int id)
         {
+            _dividendRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var dividend = _dividendRepository.GetDividendDetails(id, SessionVars.CompanyID);
             var dto = Mapper.Map<DividendDTO>(dividend);
             var response = Request.CreateResponse(dto);
@@ -135,6 +135,7 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage GetDividendEquivalentDetails(int id)
         {
+            _dividendRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var dividend = _dividendRepository.GetDividendEquivalentDetails(id, SessionVars.CompanyID);
             var dto = Mapper.Map<DEUDTO>(dividend);
             var response = Request.CreateResponse(dto);

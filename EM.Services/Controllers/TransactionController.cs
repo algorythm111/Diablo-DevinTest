@@ -1350,6 +1350,7 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage GetWarrant(int id)
         {
+            _transactionRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var warrant = _transactionRepository.GetWarrant(SessionVars.CompanyID, id);
             var dto = Mapper.Map<WarrantDTO>(warrant);
             var response = Request.CreateResponse(dto);
