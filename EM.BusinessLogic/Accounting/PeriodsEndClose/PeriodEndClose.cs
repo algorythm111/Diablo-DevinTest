@@ -55,6 +55,11 @@ namespace EM.BusinessLogic.Accounting.PeriodsEndClose
             Active = true;
             RunTimeStart = DateTime.Now;
 
+            if (LifeToDate)
+            {
+                StartDate = new DateTime(1900, 1, 1);
+            }
+
             PeriodEndClose predecessor = null;
             if (PredecessorId.HasValue)
             {
@@ -109,16 +114,37 @@ namespace EM.BusinessLogic.Accounting.PeriodsEndClose
 
         public ISaveResult ToggleActive(IAccountingRepository accountingRepository)
         {
-            //Marking a Period End Close as Inactive/Delete is done in sequence, in chronological order to
-            // maintain the integrity and continuity of the data chain
-            if (NextId.HasValue)
+            var newActive = !Active;
+            if (newActive == false)//Activate = false
             {
-                return ResultErrorFactory.GetErrorResult(@"This record cannot be marked as inactive as it has a successor.
-                                                            Marking a Period End Close as Inactive has to be done in sequence, in chronological order to
-                                                            maintain the integrity and continuity of the data chain.");
+                if(Reported)
+                    return ResultErrorFactory.GetErrorResult($"The record (Name: {Name}) marked as ‘Reported - Yes’ cannot be marked as Inactive. If you want to deactivate please first set ‘Reported - No’.");
+
+                //Marking a Period End Close as Inactive/Delete is done in sequence, in chronological order to
+                // maintain the integrity and continuity of the data chain
+                if (NextId.HasValue)
+                {
+                    var nextPeriodEndClose = accountingRepository.GetPeriodEndCloseOrDefault(NextId.Value);
+                    if (nextPeriodEndClose != null)
+                    {
+                        var saveResult = nextPeriodEndClose.ToggleActive(accountingRepository);
+                        if (saveResult.Successful == false)
+                            return saveResult;
+                    }
+                }
+
+                // Once a PEC is marked as Inactive, all related daisy chains will be removed.
+                NextId = null;
+                if (PredecessorId.HasValue)
+                {
+                    var predecessor = accountingRepository.GetPeriodEndCloseOrDefault(PredecessorId.Value);
+                    predecessor.NextId = null;
+                    accountingRepository.UpdatePeriodEndClose(predecessor);
+                    PredecessorId = null;
+                }
             }
 
-            Active = !Active;
+            Active = newActive;
             return accountingRepository.UpdatePeriodEndClose(this);
         }
 

@@ -4059,6 +4059,7 @@ namespace EM.Entities.Repositories
                 dbPec.REPORTED = periodEndClose.Reported == true ? "Y" : "N";
 
                 dbPec.NEXTID = periodEndClose.NextId;
+                dbPec.PRIORID = periodEndClose.PredecessorId;
 
                 context.Entry(dbPec).State = EntityState.Modified;
 
