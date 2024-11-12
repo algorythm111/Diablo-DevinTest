@@ -238,9 +238,14 @@ namespace EM.Services.Controllers
             dto.EquityHolderAttributes = participantAttributesDto;
 
             // Performing Masking
-            _maskingHelper.Mask<EquityHolderDTO>(dto, SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
-            _maskingHelper.Mask<EquityHolderInfoDTO>(dto.EquityHolderInfo, SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
-            _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(dto.EquityHolderCompanyInfo, SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+
+            _maskingHelper.Mask<EquityHolderDTO>(dto);
+            _maskingHelper.Mask<EquityHolderInfoDTO>(dto.EquityHolderInfo);
+            _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(dto.EquityHolderCompanyInfo);
+            _maskingHelper.MaskUserDefinedFields(dto.EquityHolderBrokerData.UserCodes);
+            _maskingHelper.MaskEquityHolderAttributes(dto.EquityHolderAttributes);
 
             var response = Request.CreateResponse(dto);
             return response;
