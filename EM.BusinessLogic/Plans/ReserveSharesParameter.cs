@@ -16,6 +16,7 @@ namespace EM.BusinessLogic.Plans
         public RoundingRule RoundingRule { get; set; }
         public bool ApplyMaximumPerformanceFactor { get; set; }
         public bool ReturnPerformanceCancellations { get; set; }
+        public bool DoNotDrawSharesFromReservePool { get; set; }
 
         [Transaction]
         public ValidationResult Validate()

@@ -11,5 +11,6 @@ namespace EM.DTO.Plans
         public string RoundingRule { get; set; } // enum
         public bool ApplyMaximumPerformanceFactor { get; set; }
         public bool ReturnPerformanceCancellations { get; set; }
+        public bool DoNotDrawSharesFromReservePool { get; set; }
     }
 }

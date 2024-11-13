@@ -815,10 +815,11 @@ namespace EM.Entities.Repositories
                     Id = x.PLANRESERVEFACTORID,
                     AwardCode = x.EMS_AWARD_TYPE.EMSAWARDTYPECODE ?? x.EMS_AWARD_TYPE.SECONDARYCODE,
                     AsOfDate = x.ASOFDATE,
-                    ReserveFactor = x.RESERVEFACTOR,
+                    ReserveFactor = x.RESERVEFACTOR, 
                     RoundRuleCode = x.ROUNDINGCHOICE,
                     ApplyMaxPerf = x.APPLYMAXPERFORMANCEFACTOR == "Y",
-                    ReturnPerfCalc = x.RETURNPERFCANCELLEDSHARES == "Y"
+                    ReturnPerfCalc = x.RETURNPERFCANCELLEDSHARES == "Y",
+                    DoNotDrawSharesFromReservePool = x.DONOTDRAWSHARESFROMRESERVEPOOL == "Y"
                 })
                 : context.EMS_PLAN_RESERVE_FACTORS.Where(x => x.STOCKOPTIONPLANID == planId
                    && x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId)
@@ -830,7 +831,8 @@ namespace EM.Entities.Repositories
                     ReserveFactor = x.RESERVEFACTOR,
                     RoundRuleCode = x.ROUNDINGCHOICE,
                     ApplyMaxPerf = x.APPLYMAXPERFORMANCEFACTOR == "Y",
-                    ReturnPerfCalc = x.RETURNPERFCANCELLEDSHARES == "Y"
+                    ReturnPerfCalc = x.RETURNPERFCANCELLEDSHARES == "Y",
+                    DoNotDrawSharesFromReservePool = x.DONOTDRAWSHARESFROMRESERVEPOOL == "Y"
                 });
 
             var awardTranslator = new AwardEnumTranslator();
@@ -846,6 +848,7 @@ namespace EM.Entities.Repositories
                 parameter.RoundingRule = planTranslator.TranslateRoundingRule(entity.RoundRuleCode);
                 parameter.ApplyMaximumPerformanceFactor = entity.ApplyMaxPerf;
                 parameter.ReturnPerformanceCancellations = entity.ReturnPerfCalc;
+                parameter.DoNotDrawSharesFromReservePool = entity.DoNotDrawSharesFromReservePool;
 
                 parameters.Add(parameter);
             }
@@ -1674,6 +1677,7 @@ namespace EM.Entities.Repositories
                     "EMS_PLAN_RESERVE_FACTOR");
                 entity.APPLYMAXPERFORMANCEFACTOR = item.ApplyMaximumPerformanceFactor ? "Y" : "N";
                 entity.RETURNPERFCANCELLEDSHARES = item.ReturnPerformanceCancellations ? "Y" : "N";
+                entity.DONOTDRAWSHARESFROMRESERVEPOOL = item.DoNotDrawSharesFromReservePool ? "Y" : "N";
                 entity.RETURNSHARESONMEASUREMENTDATE = "Y";
             }
         }
@@ -2373,6 +2377,7 @@ namespace EM.Entities.Repositories
                     "EMS_PLAN_RESERVE_FACTOR");
                 entity.APPLYMAXPERFORMANCEFACTOR = item.ApplyMaximumPerformanceFactor ? "Y" : "N";
                 entity.RETURNPERFCANCELLEDSHARES = item.ReturnPerformanceCancellations ? "Y" : "N";
+                entity.DONOTDRAWSHARESFROMRESERVEPOOL = item.DoNotDrawSharesFromReservePool ? "Y" : "N";
                 entity.RETURNSHARESONMEASUREMENTDATE = "Y";
             }
         }
@@ -3129,6 +3134,28 @@ namespace EM.Entities.Repositories
             var max = planQry.Union(propPlanQry)
                 .Max(x => x);
             return max;
+        }
+
+        [Trace]
+        public bool DoNotDrawSharesFromReservePoolEnabled(int companyId, int planId, bool isProposed)
+        {
+            var drawSharesFromReservePool = isProposed
+                ? context.EMS_PROP_PLAN_RESERVE_FACTORS.Where(x => x.PROPOSEDPLANID == planId
+                    && x.EMS_PROPOSED_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId)
+                .Select(x => new
+                {
+                    DrawSharesFromReservePool = x.DONOTDRAWSHARESFROMRESERVEPOOL == "Y"
+                })
+                .FirstOrDefault()
+                : context.EMS_PLAN_RESERVE_FACTORS.Where(x => x.STOCKOPTIONPLANID == planId
+                   && x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId)
+                .Select(x => new
+                {
+                    DrawSharesFromReservePool = x.DONOTDRAWSHARESFROMRESERVEPOOL == "Y"
+                })
+                .FirstOrDefault();
+
+            return drawSharesFromReservePool?.DrawSharesFromReservePool ?? false;
         }
     }
 }

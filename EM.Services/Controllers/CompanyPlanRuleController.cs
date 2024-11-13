@@ -5,7 +5,6 @@ using EM.DTO;
 using EM.DTO.Awards;
 using EM.DTO.Companies;
 using EM.DTO.Plans;
-using EM.Entities.Results;
 using EM.Services.Attributes;
 using EM.Services.Helpers;
 using NewRelic.Api.Agent;

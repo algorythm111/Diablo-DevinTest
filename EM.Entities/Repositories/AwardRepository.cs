@@ -10257,6 +10257,6 @@ namespace EM.Entities.Repositories
                                      "Y".Equals(f.IssuerEnabled, StringComparison.OrdinalIgnoreCase) &&
                                      "Y".Equals(f.PPT_PRT_SHOWLONGSHARES, StringComparison.OrdinalIgnoreCase) &&
                                      f.FEATURECODE.Equals("longshares", StringComparison.OrdinalIgnoreCase));
-        }
+        }       
     }
 }

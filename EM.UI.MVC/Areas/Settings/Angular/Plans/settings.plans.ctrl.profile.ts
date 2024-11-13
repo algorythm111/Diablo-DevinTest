@@ -30,6 +30,7 @@
         rspRoundingChoice = 'Down';
         rspApplyMaxPerf = false;
         rspReturnPerfCanc = false;
+        rspDoNotDrawSharesFromReservePool = false;
         rshareAsOfDate: Date;
         rshareComment: string;
         rshareShares: number;
@@ -37,7 +38,7 @@
         currencySettings = {} as CurrencySettings;
         //#region ng-options
 
-        rspTypeOptions = ["ISO", "NQSO", "CSAR", "SSAR", "RSA", "RSP", "RSU", "PSU", "PSS", "PNQ", "CRSU", "SPSU", "DIV"];
+        rspTypeOptions = ["ISO", "NQSO", "CSAR", "SSAR", "RSA", "RSP", "RSU", "PSU", "PSS", "PNQ", "CRSU", "CPSU", "DIV"];
         rspRoundingChoiceOptions = ["Down", "Standard 5/4", "Up"];
 
         //#endregion
@@ -153,13 +154,14 @@
         }
 
         addReserveShareParameter() {
-            const rsp = {
+            let rsp = {
                 awardType: this.rspAwardType,
                 asOfDate: this.rspAsOfDate,
                 reserveFactor: this.rspReserveFactor,
                 roundingRule: this.rspRoundingChoice,
                 applyMaximumPerformanceFactor: this.rspApplyMaxPerf,
-                returnPerformanceCancellations: this.rspReturnPerfCanc
+                returnPerformanceCancellations: this.rspReturnPerfCanc,
+                doNotDrawSharesFromReservePool: this.rspDoNotDrawSharesFromReservePool
             }
 
             if (!this.isPerformanceAward(rsp.awardType)) {
@@ -167,6 +169,8 @@
                 rsp.returnPerformanceCancellations = false;
             }
 
+            rsp.doNotDrawSharesFromReservePool = this.isCashBasedGrant(rsp.awardType);
+           
             let isDupe = false;
             this.planService.planReserveShareParameters.forEach(function (item) {
                 if (item.awardType === rsp.awardType && item.asOfDate === rsp.asOfDate) {
@@ -193,6 +197,14 @@
             if (awardType === 'CRSU') { return false; }
             if (awardType === 'DIV') { return false; }
             return true;
+        }
+
+        isCashBasedGrant(awardType) {            
+            if (awardType === 'CSAR') { return true; }           
+            if (awardType === 'CRSU') { return true; }
+            if (awardType === 'CPSUB') { return true; }
+            if (awardType === 'CPSUM') { return true; }
+            return false;
         }
 
         isReserveShareCommentInvalid() {
