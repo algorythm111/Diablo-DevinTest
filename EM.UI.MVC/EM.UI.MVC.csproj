@@ -2467,8 +2467,6 @@
     <Content Include="Scripts\jquery-ui-1.8.10.custom.min.js" />
     <Content Include="Scripts\jquery.shortcut.2.01.B.js" />
     <Content Include="Scripts\navsearch.js" />
-    <Content Include="Scripts\ngStorage-master\ngStorage.js" />
-    <Content Include="Scripts\ngStorage-master\ngStorage.min.js" />
     <Content Include="Scripts\clear-url-hash.js" />
     <Content Include="Scripts\suppress-login-error.js" />
     <Content Include="Tests\Areas\Dashboard\dashboard.service.spec.js" />
@@ -2773,8 +2771,6 @@
     <Content Include="Views\Shared\_LegacyBaseLayout.cshtml" />
     <Content Include="Views\Shared\_LegacyLayoutStaticMenu.cshtml" />
     <Content Include="Views\Shared\_LegacyLayoutStaticMenuAngular.cshtml" />
-    <Content Include="Scripts\ngStorage-master\LICENSE" />
-    <Content Include="Scripts\ngStorage-master\README.md" />
     <Content Include="Views\Shared\_LegacyLayoutDynamicMenuMVC.cshtml" />
     <Content Include="Views\Shared\_LegacyLayoutDynamicMenuAngular.cshtml" />
     <Content Include="Views\Account\legacyChangePassword.cshtml" />
