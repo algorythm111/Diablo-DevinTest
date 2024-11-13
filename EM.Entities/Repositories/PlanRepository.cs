@@ -3141,14 +3141,18 @@ namespace EM.Entities.Repositories
         {
             var doNotDrawSharesFromReservePool = isProposed
                 ? context.EMS_PROP_PLAN_RESERVE_FACTORS.Where(x => x.PROPOSEDPLANID == planId
-                    && x.EMS_PROPOSED_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId)
+                                                                    && x.EMS_PROPOSED_PLAN != null
+                                                                    && x.EMS_PROPOSED_PLAN.BS__EMS_SECURITIES != null
+                                                                    && x.EMS_PROPOSED_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId)
                 .Select(x => new
                 {
                     DoNotDrawSharesFromReservePool = x.DONOTDRAWSHARESFROMRESERVEPOOL == "Y"
                 })
                 .FirstOrDefault()
                 : context.EMS_PLAN_RESERVE_FACTORS.Where(x => x.STOCKOPTIONPLANID == planId
-                   && x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId)
+                                                             && x.BS__EMS_STOCK_OPTION_PLAN != null
+                                                             && x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES != null
+                                                             && x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId)
                 .Select(x => new
                 {
                     DoNotDrawSharesFromReservePool = x.DONOTDRAWSHARESFROMRESERVEPOOL == "Y"
