@@ -46,7 +46,6 @@ namespace EM.Entities.Plans
         [Required]
         [StringLength(1)] 
         public string DONOTDRAWSHARESFROMRESERVEPOOL { get; set; }
-
         public virtual EMS_PROPOSED_PLAN EMS_PROPOSED_PLAN { get; set; }
 
         public virtual EMS_AWARD_TYPE EMS_AWARD_TYPE { get; set; }
