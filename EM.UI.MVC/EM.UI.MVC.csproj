@@ -2444,7 +2444,6 @@
     <Content Include="Scripts\jquery.unobtrusive-ajax.min.js" />
     <Content Include="Scripts\jquery.validate.unobtrusive.js" />
     <Content Include="Scripts\jquery.validate.unobtrusive.min.js" />
-    <Content Include="Scripts\modernizr-2.8.3.js" />
     <Content Include="Scripts\pendo.io.js" />
     <TypeScriptCompile Include="Scripts\EditDocument\index.d.ts" />
     <TypeScriptCompile Include="Scripts\EditDocument\script.ts" />
