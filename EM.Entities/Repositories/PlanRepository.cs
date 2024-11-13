@@ -3139,23 +3139,23 @@ namespace EM.Entities.Repositories
         [Trace]
         public bool DoNotDrawSharesFromReservePoolEnabled(int companyId, int planId, bool isProposed)
         {
-            var drawSharesFromReservePool = isProposed
+            var doNotDrawSharesFromReservePool = isProposed
                 ? context.EMS_PROP_PLAN_RESERVE_FACTORS.Where(x => x.PROPOSEDPLANID == planId
                     && x.EMS_PROPOSED_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId)
                 .Select(x => new
                 {
-                    DrawSharesFromReservePool = x.DONOTDRAWSHARESFROMRESERVEPOOL == "Y"
+                    DoNotDrawSharesFromReservePool = x.DONOTDRAWSHARESFROMRESERVEPOOL == "Y"
                 })
                 .FirstOrDefault()
                 : context.EMS_PLAN_RESERVE_FACTORS.Where(x => x.STOCKOPTIONPLANID == planId
                    && x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId)
                 .Select(x => new
                 {
-                    DrawSharesFromReservePool = x.DONOTDRAWSHARESFROMRESERVEPOOL == "Y"
+                    DoNotDrawSharesFromReservePool = x.DONOTDRAWSHARESFROMRESERVEPOOL == "Y"
                 })
                 .FirstOrDefault();
 
-            return drawSharesFromReservePool?.DrawSharesFromReservePool ?? false;
+            return doNotDrawSharesFromReservePool?.DoNotDrawSharesFromReservePool ?? false;
         }
     }
 }
