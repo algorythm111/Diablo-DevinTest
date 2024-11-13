@@ -2397,7 +2397,9 @@ namespace EM.Entities.Repositories
                 sharesIncrementalUnit = context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(y => y.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID && DateTime.Now <= y.VESTDATE
                                            && y.VESTDATE <= dateInFarFuture
                                            && y.ASOFDATE == context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(z => z.VESTINGSCHEDULEID == y.VESTINGSCHEDULEID
-                                                               && z.ASOFDATE >= DateTime.Now && z.ASOFDATE <= dateInFarFuture).Max(z => z.ASOFDATE)).Sum(y => (decimal?)y.INCREMENTALSHARES)
+                                                               && z.ASOFDATE >= DateTime.Now && z.ASOFDATE <= dateInFarFuture).Max(z => z.ASOFDATE)).Sum(y => (decimal?)y.INCREMENTALSHARES),
+
+                ResidualAmount = x.RESIDUALAMOUNT
 
             })
                 .OrderBy(x => x.equityHolderId)
@@ -2420,7 +2422,8 @@ namespace EM.Entities.Repositories
                     VestedUnits = (entity.vestedUnits ?? 0) - (entity.cancelledUnitsWithCanpReason ?? 0) + (entity.sharesIncrementalUnit ?? 0),
                     UnvestedUnits = (entity.unvestedUnits ?? 0) - (entity.cancelledUnitsWithCantReason ?? 0),
                     CancelledShares = entity.cancelledUnits ?? 0,
-                    SecurityCurrency = entity.securityCurrency
+                    SecurityCurrency = entity.securityCurrency,
+                    ResidualAmount = entity.ResidualAmount ?? 0
                 });
             transactions = entities.ToList();
             return transactions;
