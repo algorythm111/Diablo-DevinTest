@@ -57,12 +57,15 @@
             </div>
         </div>
         <div ng-switch-default>
-            <list-page name="{{ctrl.pageName}}" class="tabbedList"
+            <list-page name="{{ctrl.pageName}}" 
+                       class="tabbedList"
                        columndefs="ctrl.columnDefs"
                        onclickfunc="ctrl.onclickfunc"
                        actionlist="ctrl.actionList"
                        datapager="ctrl.dataPager"
-                       spinnerstatus="ctrl.spinner">
+                       spinnerstatus="ctrl.spinner"
+                       enableReloadButton="ctrl.enableReloadButton"
+                       >
             </list-page>
         </div>
     </div>
