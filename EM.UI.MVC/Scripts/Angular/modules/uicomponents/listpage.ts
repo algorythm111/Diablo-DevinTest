@@ -1160,7 +1160,6 @@
             }
         };
 
-
         vm.callingDataPagerToFresh = (): void => {
             vm.pagesLoaded = 0;
             $scope.getMoreData();
