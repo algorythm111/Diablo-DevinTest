@@ -2609,7 +2609,7 @@ namespace EM.Entities.Repositories
            
           //  var minVestDate = vestingScheduleAward.ToList().Min(s => s.VestDate);
 
-            var result = vestingScheduleAward
+            var vestingScheduleMinVestList = vestingScheduleAward
                .GroupBy(v => new { v.RSAWARDID, v.VestingScheduleId })
                .Select(g => new
                {
@@ -2630,9 +2630,9 @@ namespace EM.Entities.Repositories
                 join vestingSchedule in vestingScheduleAward on new { A = award.RSAWARDID, B = award.VESTINGSCHEDULEID }
                 equals
                 new { A = vestingSchedule.RSAWARDID, B = vestingSchedule.VestingScheduleId }
-                join vestingSchedule1 in result on new { A = vestingSchedule.RSAWARDID, B = vestingSchedule.VestingScheduleId, C= vestingSchedule.VestDate}
+                join vestingScheduleVestList in vestingScheduleMinVestList on new { A = vestingSchedule.RSAWARDID, B = vestingSchedule.VestingScheduleId, C= vestingSchedule.VestDate}
                 equals
-                new { A = vestingSchedule1.RSAWARDID, B = vestingSchedule1.VestingScheduleId, C = vestingSchedule1.MinVestDate }
+                new { A = vestingScheduleVestList.RSAWARDID, B = vestingScheduleVestList.VestingScheduleId, C = vestingScheduleVestList.MinVestDate }
                 join segment in context.BS__EMS_VESTING_SCHED_SEGMENTS on award.VESTINGSCHEDULEID equals
                 segment.VESTINGSCHEDULEID
                 join ed in equityhoderData on award.EQUITYHOLDERID equals ed.EQUITYHOLDERID
