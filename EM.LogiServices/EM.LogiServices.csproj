@@ -69,6 +69,8 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Datasource\Interfaces\ILogiApiDatasourceService.cs" />
+    <Compile Include="Datasource\Services\LogiApiDatasourceService.cs" />
     <Compile Include="File\Interfaces\ILogiApiFileService.cs" />
     <Compile Include="File\Services\LogiApiFileService.cs" />
     <Compile Include="Report\Interfaces\ILogiAPIReportService.cs" />

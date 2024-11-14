@@ -4059,6 +4059,7 @@ namespace EM.Entities.Repositories
                 dbPec.REPORTED = periodEndClose.Reported == true ? "Y" : "N";
 
                 dbPec.NEXTID = periodEndClose.NextId;
+                dbPec.PRIORID = periodEndClose.PredecessorId;
 
                 context.Entry(dbPec).State = EntityState.Modified;
 
@@ -4100,16 +4101,29 @@ namespace EM.Entities.Repositories
 
         public List<LockDown> GetLockDownList(int companyId)
         {
-            var dbLockdowns = context.LOCKDOWN_MASTERS.Where(x => x.COMPANYID == companyId).ToList();
+            var dbLockdowns = context.LOCKDOWN_MASTERS.Where(x => x.COMPANYID == companyId)
+                .Include(x => x.CREATEDBYUSER)
+                .Include("CREATEDBYUSER.BS__EMS_CONTACT_INFO").ToList();
 
-            return dbLockdowns.Select(x => new LockDown
+            var results = new List<LockDown>();
+            foreach (var x in dbLockdowns)
             {
-                Id = x.LOCKDOWNID,
-                AsOfDate = x.ASOFDATE,
-                Name = x.NAME,
-                CompanyId = x.COMPANYID,
-                CreatedBy = x.CREATEDBYUSER.LOGINID,
-            }).ToList();
+                var name = x.CREATEDBYUSER.LOGINID;
+                if (x.CREATEDBYUSER.BS__EMS_CONTACT_INFO != null)
+                {
+                    name = $"{x.CREATEDBYUSER.BS__EMS_CONTACT_INFO.FIRSTNAME} {x.CREATEDBYUSER.BS__EMS_CONTACT_INFO.LASTNAME}";
+                }
+                    
+                results.Add(new LockDown
+                {
+                    Id = x.LOCKDOWNID,
+                    AsOfDate = x.ASOFDATE,
+                    Name = x.NAME,
+                    CompanyId = x.COMPANYID,
+                    CreatedBy = name
+                });
+            }
+            return results;
         }
 
         public bool ExistsLockDownName(string name)

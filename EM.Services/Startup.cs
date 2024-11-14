@@ -110,6 +110,8 @@ using System.Web.Http.Dependencies;
 using System.Web.Http.Dispatcher;
 using System.Web.Mvc;
 using ConfigurationManager = System.Configuration.ConfigurationManager;
+using EM.LogiServices.Datasource.Interfaces;
+using EM.LogiServices.Datasource.Services;
 
 [assembly: OwinStartup("SECURE", typeof(EM.Services.Startup))]
 namespace EM.Services
@@ -418,6 +420,7 @@ namespace EM.Services
             collection.AddScoped<MaskingHelper>();
             collection.AddScoped<ILogiUserRepository, LogiUserRepository>();
             collection.AddScoped<ILogiGroupRepository, LogiGroupRepository>();
+            collection.AddScoped<ICustomImportsRepository, CustomImportsRepository>();
             // Register Partner API client and factory
             collection.AddSingleton<PartnerApiHttpClient>();
             collection.AddSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
@@ -606,6 +609,8 @@ namespace EM.Services
             collection.AddScoped<ILogiProjectService, LogiProjectService>();
             collection.AddScoped<ILogiApiFileService, LogiApiFileService>();
             collection.AddScoped<ILogiFileService, LogiFileService>();
+            collection.AddScoped<ILogiDatasourceService, LogiDatasourceService>();
+            collection.AddScoped<ILogiApiDatasourceService, LogiApiDatasourceService>();
             #endregion
 
             var serviceProvider = collection.BuildServiceProvider(true);

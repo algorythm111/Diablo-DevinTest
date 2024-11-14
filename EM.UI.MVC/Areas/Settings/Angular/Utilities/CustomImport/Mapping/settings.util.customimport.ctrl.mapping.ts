@@ -1,0 +1,163 @@
+﻿namespace settings.utilities {
+    class SettingsUtilitiesCustomImportMappingController implements ng.IController {
+
+        fileType: FileType;
+        fields: string[];
+        mappingFields: MappingField[];
+        tableRows: TableRow[];
+        layoutName: string;
+        file: Uint8Array;
+
+        public static readonly $inject = [
+            '$stateParams',
+            'utilitiesMainSvc',
+            '$state',
+            '$scope',
+            'customImportGateway',
+            '$confirm',
+            'uiAlertsService',
+        ];
+
+        constructor(
+            private $stateParams: StateParams,
+            private utilitiesMainSvc: utilities.MainUtilitiesService,
+            private $state: ng.ui.IStateService,
+            private $scope: ng.IScope,
+            private customImportGateway: ISettingsUtilitiesCustomImportGateway,
+            private $confirm: IConfirmFactory,
+            private uiAlertsService: uic.UiAlertsService,
+        ) {
+            this.fields = this.$stateParams.fields;
+            this.tableRows = this.fields.map(field => ({
+                fieldName: field,
+                selectedMappingField: null,
+                updateWithNull: false
+            } as TableRow));
+            this.fileType = this.$stateParams.fileType;
+            this.file = this.$stateParams.file;
+            this.init();
+        }
+
+        //#region Methods: Public
+
+        public async continue(): Promise<void> {
+            try {
+                this.utilitiesMainSvc.isInitialized.intialized = false;
+
+                if (this.layoutName) {
+                    const layout = this.buildLayout();
+
+                    const saveLayoutResult = await this.customImportGateway.saveLayout(layout);
+
+                    if (saveLayoutResult && saveLayoutResult.successful) {
+                        const layoutId = saveLayoutResult.createdIds[0];
+
+                        const issuerImportResult = await this.customImportGateway.issuerImport(layoutId, this.file);
+
+                        if (issuerImportResult.successful) {
+                            this.uiAlertsService.createSavedAlert();
+
+                            window.location.href = '/em/Administration/Status/Index#/Integrations';
+                        }
+                    } else {
+                        this.showAlerts(saveLayoutResult.errors);
+                    }
+                }
+                else {
+                    this.uiAlertsService.createWarningAlerts(["Layout Name is empty"]);
+                    return null;
+                }
+            } catch (e) {
+                this.uiAlertsService.createErrorAlert(e);
+            } finally {
+                this.utilitiesMainSvc.isInitialized.intialized = true;
+                await this.$scope.$applyAsync();
+            }
+        }
+
+        public async saveForLater(): Promise<void> {
+            try {
+                this.utilitiesMainSvc.isInitialized.intialized = false;
+
+                if (this.layoutName) {
+                    const layout = this.buildLayout();
+
+                    const result = await this.customImportGateway.saveLayout(layout);
+
+                    if (result && result.successful) {
+                        this.uiAlertsService.createSavedAlert();
+                        this.$state.go("CustomImport", null, { reload: true });
+                    } else {
+                        result.errors.forEach(error => this.uiAlertsService.createErrorAlert(error));
+                    }
+                }
+                else {
+                    this.uiAlertsService.createWarningAlerts(["Layout Name is empty"]);
+                    return null;
+                }
+            } catch (e) {
+                this.uiAlertsService.createErrorAlert(e);
+            } finally {
+                this.utilitiesMainSvc.isInitialized.intialized = true;
+                await this.$scope.$applyAsync();
+            }
+        }
+
+        public cancel($event): void {
+            this.$confirm({ text: 'There are unsaved changes, continue?' }, { size: 'sm' })
+                .then(() => {
+                    this.$state.go("CustomImport", null, {reload: true});
+                }, () => {
+                    $event.preventDefault();
+                });
+        }
+
+        //#endregion
+
+        //#region Methods: Private
+
+        private async init(): Promise<void> {
+            setTimeout(async () => {
+                try {
+                    this.utilitiesMainSvc.isInitialized.intialized = false;
+                    let getMappingFieldsResponse = await this.customImportGateway.getMappingFields(this.fileType.id);
+                    this.mappingFields = getMappingFieldsResponse.value;
+                } catch (e) {
+                    this.uiAlertsService.createErrorAlert(e);
+                } finally {
+                    this.utilitiesMainSvc.isInitialized.intialized = true;
+                    this.$scope.$apply();
+                }
+            }, 0);
+        }
+
+        private showAlerts(errors: string[]): void {
+            errors.forEach(error => {
+                this.uiAlertsService.createErrorAlert(error)
+            });
+        }
+
+        private buildLayout(): CustomImportLayout {
+            return {
+                fileTypeId: this.fileType.id,
+                layoutName: this.layoutName,
+                connectorFileDataTypeId: this.fileType.connectorFileDataTypeId,
+                layoutColumns: this.tableRows.filter(x => x.selectedMappingField).map((x, index) => {
+                    return {
+                        columnId: x.selectedMappingField.id,
+                        columnOrder: index + 1,
+                        title: x.fieldName,
+                        updateWithNull: x.updateWithNull
+                    };
+                }),
+            } as CustomImportLayout;
+        }
+
+        //#endregion
+
+    }
+    (function () {
+        angular.module('settings.util')
+            .controller('settingsUtilitiesCustomImportMappingController', SettingsUtilitiesCustomImportMappingController);
+    })();
+}

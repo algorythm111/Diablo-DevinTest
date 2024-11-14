@@ -283,7 +283,7 @@ namespace EM.LogiServices.Common
             result.StatusCode = response.StatusCode;
             var jsonStringRes = response.Content?.ReadAsStringAsync().Result;
 
-            if (response.StatusCode != HttpStatusCode.OK)
+            if (response.StatusCode != HttpStatusCode.OK && response.StatusCode != HttpStatusCode.Created)
             {
                 LogiAPIErrorResponseDto error;
                 if (jsonStringRes != null && TryParseJson(jsonStringRes, out error))

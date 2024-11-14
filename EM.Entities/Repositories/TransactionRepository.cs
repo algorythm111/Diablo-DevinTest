@@ -3940,6 +3940,12 @@ namespace EM.Entities.Repositories
             var predicate = PredicateBuilder.True<BS__EMS_WARRANT>();
             predicate = predicate.And(x => x.COMPANYID == companyId);
             predicate = predicate.And(x => x.STATUS != null);
+
+            if (restrictionPredicate != null)
+            {
+                predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_EQUITYHOLDER));
+            }
+
             if (warrantId.HasValue)
             {
                 predicate = predicate.And(x => x.WARRANTID == warrantId.Value);

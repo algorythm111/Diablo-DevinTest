@@ -238,9 +238,16 @@ namespace EM.Services.Controllers
             dto.EquityHolderAttributes = participantAttributesDto;
 
             // Performing Masking
-            _maskingHelper.Mask<EquityHolderDTO>(dto, SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
-            _maskingHelper.Mask<EquityHolderInfoDTO>(dto.EquityHolderInfo, SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
-            _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(dto.EquityHolderCompanyInfo, SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+
+            _maskingHelper.Mask<EquityHolderDTO>(dto);
+            _maskingHelper.Mask<EquityHolderInfoDTO>(dto.EquityHolderInfo);
+            _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(dto.EquityHolderCompanyInfo);
+            _maskingHelper.Mask<AddressDTO>(dto.ResidentialAddress);
+            _maskingHelper.Mask<AddressDTO>(dto.BusinessAddress);
+            _maskingHelper.MaskUserDefinedFields(dto.EquityHolderBrokerData.UserCodes);
+            _maskingHelper.MaskEquityHolderAttributes(dto.EquityHolderAttributes);
 
             var response = Request.CreateResponse(dto);
             return response;
@@ -348,6 +355,10 @@ namespace EM.Services.Controllers
         {
             var objs = _equityHolderRepository.GetCompensationHistory(id, SessionVars.CompanyID.ToInt());
             var dto = Mapper.Map<List<CompensationEntryDTO>>(objs);
+
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+
+            _maskingHelper.Mask<IList<CompensationEntryDTO>>(dto);
             var response = Request.CreateResponseMessage(dto);
             return response;
         }
@@ -478,6 +489,9 @@ namespace EM.Services.Controllers
         {
             var objs = _taxRepository.GetTaxWithholdings(id, SessionVars.CompanyID.ToInt());
             var dto = Mapper.Map<List<TaxWithholdingDTO>>(objs);
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+
+            _maskingHelper.Mask<IList<TaxWithholdingDTO>>(dto);
             var response = Request.CreateResponseMessage(dto);
             return response;
         }

@@ -2170,7 +2170,7 @@ namespace EM.Services.Controllers
         [Route("PeriodEndClose/{id}")]
         [ResponseType(typeof(int))]
         [Trace]
-        public HttpResponseMessage ReportPeriodEndClose(int id)
+        public HttpResponseMessage ReportPeriodEndClose(int id, PeriodEndCloseDto newFiscalPeriodDto)
         {
             var bo = _accountingRepository.GetPeriodEndCloseOrDefault(id);
             if (bo == null)
@@ -2178,7 +2178,7 @@ namespace EM.Services.Controllers
                 return Request.CreateResponse(HttpStatusCode.NotFound, id);
             }
 
-            var result = bo.SetAsReported(_accountingRepository);
+            var result = bo.SetReported(_accountingRepository, newFiscalPeriodDto.Reported);
             if (!result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
@@ -2191,7 +2191,7 @@ namespace EM.Services.Controllers
         [Route("PeriodEndClose/{id}")]
         [ResponseType(typeof(int))]
         [Trace]
-        public HttpResponseMessage InactivatePeriodEndClose(int id)
+        public HttpResponseMessage ToggleActivePeriodEndClose(int id)
         {
             var bo = _accountingRepository.GetPeriodEndCloseOrDefault(id);
             if (bo == null)
@@ -2199,7 +2199,7 @@ namespace EM.Services.Controllers
                 return Request.CreateResponse(HttpStatusCode.NotFound, id);
             }
 
-            var result = bo.SetAsInactive(_accountingRepository);
+            var result = bo.ToggleActive(_accountingRepository);
             if (!result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);

@@ -60,6 +60,7 @@ namespace EM.Services.Controllers
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
                                       new Dictionary<string, List<string>>();
+            _dividendRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var (dividendsAndDeus, totalCount) = _dividendRepository.GetDividendsAndDeus(SessionVars.CompanyID, pageSize, pageNum,
                 deserializedFilters, dataAsOfDate, sortDto.SortColumn, sortDto.SortDescending, loadAll);
 
@@ -116,6 +117,7 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage GetDividendDetails(int id)
         {
+            _dividendRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var dividend = _dividendRepository.GetDividendDetails(id, SessionVars.CompanyID);
             var dto = Mapper.Map<DividendDTO>(dividend);
             var response = Request.CreateResponse(dto);
@@ -133,6 +135,7 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage GetDividendEquivalentDetails(int id)
         {
+            _dividendRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var dividend = _dividendRepository.GetDividendEquivalentDetails(id, SessionVars.CompanyID);
             var dto = Mapper.Map<DEUDTO>(dividend);
             var response = Request.CreateResponse(dto);

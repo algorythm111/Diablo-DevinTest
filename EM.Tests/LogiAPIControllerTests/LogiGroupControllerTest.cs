@@ -1,6 +1,7 @@
 ﻿using EM.BusinessLogic.Interfaces.Logi;
 using EM.BusinessLogic.Users;
 using EM.DTO.Logi;
+using EM.DTO.Logi.Datasource;
 using EM.Services.Controllers.LogiApiControllers;
 using EM.Tests.Helpers;
 using NSubstitute;

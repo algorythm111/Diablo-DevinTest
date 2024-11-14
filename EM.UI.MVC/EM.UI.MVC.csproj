@@ -485,14 +485,14 @@
     </Content>
     <Content Include="Areas\SessionProfile\Content\styles.css" />
     <None Include="Areas\Settings\Content\_customimport.scss" />
-    <None Include="Areas\Settings\Content\_demographic.scss" />
+    <None Include="Areas\Settings\Content\_customImportMapping.scss" />
     <Content Include="Areas\Reports\Views\Reports\LaunchCustomReport.cshtml" />
     <Content Include="Areas\Settings\Content\grantAttribute.scss" />
     <None Include="Areas\Settings\Content\retirementEligibility.scss" />
     <Content Include="Areas\Settings\Angular\Utilities\CustomImport\settings.util.customimport.tmpl.html" />
     <Content Include="Areas\Settings\Angular\Utilities\GrantAttribute\settings.util.grantattribute.tmpl.detail.html" />
     <Content Include="Areas\Settings\Angular\Utilities\GrantAttribute\settings.util.grantattribute.tmpl.list.html" />
-    <Content Include="Areas\Settings\Angular\Utilities\CustomImport\Demographic\settings.util.customimport.tmpl.demographic.html" />
+    <Content Include="Areas\Settings\Angular\Utilities\CustomImport\Mapping\settings.util.customimport.tmpl.mapping.html" />
     <Content Include="Areas\Settings\Content\styles.css">
       <DependentUpon>styles.scss</DependentUpon>
     </Content>
@@ -538,10 +538,9 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.nextgenimpbrokerinterface.errormodal.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.retirementEligibility.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\CustomImport\settings.util.customimport.svc.gateway.ts" />
-    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\CustomImport\Demographic\settings.util.customimport.types.demographic.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\CustomImport\settings.util.customimport.types.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\CustomImport\settings.util.customimport.ctrl.ts" />
-    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\CustomImport\Demographic\settings.util.customimport.ctrl.demographic.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\CustomImport\Mapping\settings.util.customimport.ctrl.mapping.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.ctrl.ruleDetail.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.svc.Service.ts" />
@@ -2445,7 +2444,6 @@
     <Content Include="Scripts\jquery.unobtrusive-ajax.min.js" />
     <Content Include="Scripts\jquery.validate.unobtrusive.js" />
     <Content Include="Scripts\jquery.validate.unobtrusive.min.js" />
-    <Content Include="Scripts\modernizr-2.8.3.js" />
     <Content Include="Scripts\pendo.io.js" />
     <TypeScriptCompile Include="Scripts\EditDocument\index.d.ts" />
     <TypeScriptCompile Include="Scripts\EditDocument\script.ts" />
@@ -2468,8 +2466,6 @@
     <Content Include="Scripts\jquery-ui-1.8.10.custom.min.js" />
     <Content Include="Scripts\jquery.shortcut.2.01.B.js" />
     <Content Include="Scripts\navsearch.js" />
-    <Content Include="Scripts\ngStorage-master\ngStorage.js" />
-    <Content Include="Scripts\ngStorage-master\ngStorage.min.js" />
     <Content Include="Scripts\clear-url-hash.js" />
     <Content Include="Scripts\suppress-login-error.js" />
     <Content Include="Tests\Areas\Dashboard\dashboard.service.spec.js" />
@@ -2774,8 +2770,6 @@
     <Content Include="Views\Shared\_LegacyBaseLayout.cshtml" />
     <Content Include="Views\Shared\_LegacyLayoutStaticMenu.cshtml" />
     <Content Include="Views\Shared\_LegacyLayoutStaticMenuAngular.cshtml" />
-    <Content Include="Scripts\ngStorage-master\LICENSE" />
-    <Content Include="Scripts\ngStorage-master\README.md" />
     <Content Include="Views\Shared\_LegacyLayoutDynamicMenuMVC.cshtml" />
     <Content Include="Views\Shared\_LegacyLayoutDynamicMenuAngular.cshtml" />
     <Content Include="Views\Account\legacyChangePassword.cshtml" />

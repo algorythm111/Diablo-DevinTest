@@ -103,6 +103,8 @@ using EM.Entities.Datacube;
 using EM.Entities.Datasource;
 using EM.Entities.Datasource.Configuration;
 using EM.Entities.Datacube.Configuration;
+using EM.Entities.CustomImports.Configurations;
+using EM.Entities.CustomImports;
 
 [assembly: InternalsVisibleTo("EM.Tests")]
 [assembly: InternalsVisibleTo("Newtonsoft.Json")]
@@ -947,6 +949,12 @@ namespace EM.Entities
 
         #endregion
 
+        #region Custom Imports
+        public DbSet<EMS_CIMP_FILE_TYPE> EMS_CIMP_FILE_TYPES { get; set; }
+        public DbSet<EMS_CIMP_COLUMN> EMS_CIMP_COLUMNS { get; set; }
+        public DbSet<EMS_CIMP_LAYOUT> EMS_CIMP_LAYOUTS { get; set; }
+        public DbSet<EMS_CIMP_LAYOUT_COLUMN> EMS_CIMP_LAYOUT_COLUMNS { get; set; }
+        #endregion
 
         public DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS { get; set; }
         public DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT { get; set; }
@@ -1780,6 +1788,13 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new IMP_UPLOAD_DOCUMENTS_STAGING_Configuration());
             modelBuilder.Configurations.Add(new IMP_LSSALES_STAGING_Configuration());
             modelBuilder.Configurations.Add(new IMP_PPT_CONTACTS_STAGING_Configuration());
+            #endregion
+
+            #region Custom Imports
+            modelBuilder.Configurations.Add(new EMS_CIMP_FILE_TYPE_Configuration());
+            modelBuilder.Configurations.Add(new EMS_CIMP_COLUMN_Configuration());
+            modelBuilder.Configurations.Add(new EMS_CIMP_LAYOUT_Configuration());
+            modelBuilder.Configurations.Add(new EMS_CIMP_LAYOUT_COLUMN_Configuration());
             #endregion
 
             // Logi

@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Runtime.Serialization;
 
-namespace EM.DTO.Logi
+namespace EM.DTO.Logi.Datasource
 {
     public class LogiDatasourceDto
     {

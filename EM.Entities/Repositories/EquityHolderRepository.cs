@@ -7238,7 +7238,7 @@ namespace EM.Entities.Repositories
         [Trace]
         private void TruncateTemporaryTables()
         {
-            context.Database.Truncate("EMS_REPORT_XML_Params");
+            context.Database.ExecuteSqlCommand("DELETE FROM EMS_REPORT_XML_Params");
         }
 
         /// <summary>
