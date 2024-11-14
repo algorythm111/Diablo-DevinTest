@@ -1,12 +1,13 @@
 ﻿(function () {
     angular.module("admin.transactions").controller("adminTransactionsBankingCycleMainController", serviceFn);
 
-    serviceFn.$inject = ["bankingCycleService", "$window", "$scope", "uiAlertsService", "$confirm", "$state", "$q"];
+    serviceFn.$inject = ["bankingCycleService", "$window", "$scope", "uiAlertsService", "$confirm", "$state", "$q", "$localStorage"];
 
-    function serviceFn(bankingCycleService, $window, $scope, uiAlertsService, $confirm, $state, $q) {
+    function serviceFn(bankingCycleService, $window, $scope, uiAlertsService, $confirm, $state, $q, $localStorage) {
         var vm = this;
         vm.bankingCycleService = bankingCycleService;
         vm.pageName = "Events";
+        vm.localStorage = $localStorage;
 
         vm.datasourcepromise = getDataSourcePromise();
 
@@ -22,9 +23,11 @@
             $window.open(url, '_blank');
         }
 
+        vm.maskingRestrictions = vm.localStorage.userProfileLocal.maskingRestrictions;
+
         vm.columnDefs = [
-            { field: 'name', displayName: 'NAME', visible: true },
-            { field: 'equityholderCode', displayName: 'PARTICIPANT ID', visible: true },
+            ...(!(vm.maskingRestrictions.includes('f_FIRST NAME') || vm.maskingRestrictions.includes('f_LAST NAME')) ? [{ field: 'name', displayName: 'NAME', visible: true }] : []),
+            ...(!vm.maskingRestrictions.includes('f_PARTICIPANT ID') ? [{ field: 'equityholderCode', displayName: 'PARTICIPANT ID', visible: true }] : []),
             { field: 'grantNumberWithPrefixAndSuffix', displayName: 'GRANT NUMBER', visible: true },
             { field: 'awardType', displayName: 'GRANT TYPE', visible: true, filter: { type: 'select' } },
             { field: 'awardDate', displayName: 'GRANT DATE', visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },

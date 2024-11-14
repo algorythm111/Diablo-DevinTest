@@ -3355,6 +3355,16 @@ namespace EM.Services.Controllers
             _awardRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var bankingEvents = _awardRepository.GetProcessedBankingCycles(SessionVars.CompanyID);
             var dtos = Mapper.Map<List<ProcessedBankingEventDTO>>(bankingEvents);
+
+            // Performing Masking
+
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+
+            foreach (var dto in dtos)
+            {
+                _maskingHelper.Mask<ProcessedBankingEventDTO>(dto);
+            }
+
             return Request.CreateResponseMessage(dtos);
         }
 
