@@ -3445,6 +3445,18 @@ namespace EM.Services.Controllers
             var count = _awardRepository.CountPerformanceStockOptionVestedEvents(SessionVars.CompanyID, deserializedFilters);
 
             var dtos = Mapper.Map<List<PerformanceStockOptionDTO>>(pnqEvents);
+
+            // Performing Masking
+
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+
+            foreach (var dto in dtos)
+            {
+                _maskingHelper.Mask<EquityHolderDTO>(dto.EquityHolder);
+            }
+
+
+
             var response = Request.CreateResponseMessage(dtos, count);
             return response;
         }
