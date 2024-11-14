@@ -68,7 +68,7 @@
                                         <label class="control-label" for="planDetail.enablePiu">Enable PIU</label>
                                     </div>
                                 </div>
-                            </div>
+                            </div>                            
                             <div ng-if="ctrl.planService.isProposed" class="col-sm-2">
                                 <div class="form form-group">
                                     <label class="control-label" for="grantPrice">ASSUMED GRANT PRICE</label>
@@ -287,7 +287,15 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-sm-1 col-sm-offset-1">
+                            <div class="col-sm-1">
+                                <div class="form form-group">
+                                    <div class="checkbox checkbox-primary">
+                                        <input type="checkbox" id="rspDoNotDrawSharesFromReservePool" ng-model="ctrl.rspDoNotDrawSharesFromReservePool" ng-disabled="!ctrl.isCashBasedGrant(ctrl.rspAwardType)">
+                                        <label class="control-label" for="rspDoNotDrawSharesFromReservePool">DO NOT DRAW/RETURN SHARES</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-1">
                                 <div class="form form-group">
                                     <button type="button" class="form-control input-sm btn btn-primary" id="addParameterButton"
                                             ng-click="ctrl.addReserveShareParameter()">
@@ -354,7 +362,17 @@
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-sm-1 col-sm-offset-1">
+                                <div class="col-sm-1">
+                                    <div class="form form-group">
+                                        <label></label>
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="rspDoNotDrawSharesFromReservePool-{{$index}}" ng-model="reserveShareParam.doNotDrawSharesFromReservePool"
+                                                   ng-disabled="!ctrl.isCashBasedGrant(reserveShareParam.awardType)">
+                                            <label class="control-label" for="rspDoNotDrawSharesFromReservePool-{{$index}}">DO NOT DRAW/RETURN SHARES</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-1">
                                     <div class="form form-group">
                                         <label></label>
                                         <button type="button" class="form-control input-sm btn btn-destructive" ng-click="ctrl.deleteReserveShareParameter($index)">DELETE</button>

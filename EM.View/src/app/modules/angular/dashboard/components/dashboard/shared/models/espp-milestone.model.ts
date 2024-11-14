@@ -10,13 +10,13 @@ export class EsppMilestoneModel {
         this.category = category;
         this.name = name;
         this.offeringPeriodId = offeringPeriodId;
-        this.pPEPId = pPEPId;
+        this.ppepId = pPEPId;
         this.milestoneDate = milestoneDate;
     }
 
     public category: string;
     public name: string;
     public offeringPeriodId: number;
-    public pPEPId?: number;
+    public ppepId?: number;
     public milestoneDate?: Date;
 }

@@ -41,7 +41,10 @@ namespace EM.Entities.Plans.Configurations
                 .IsFixedLength()
                 .IsUnicode(false);
 
-            
+                Property(e => e.DONOTDRAWSHARESFROMRESERVEPOOL)
+               .IsFixedLength()
+               .IsUnicode(false);
+
                 Property(e => e.RETURNSHARESONMEASUREMENTDATE)
                 .IsFixedLength()
                 .IsUnicode(false);

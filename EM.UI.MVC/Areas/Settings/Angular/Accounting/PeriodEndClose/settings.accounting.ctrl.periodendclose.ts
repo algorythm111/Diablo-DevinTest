@@ -26,7 +26,7 @@
         vm.newPeriodEndClose.reported = "false";
         vm.newPeriodEndClose.futureProjection = "false";
         vm.newPeriodEndClose.lifeToDate = "true";
-        vm.isDropdownLifeToDateDisabled = true;
+        vm.isDropdownLifeToDateDisabled = false;
 
         vm.gridSelectedItems = [];
         vm.gridSelectedInactiveItems = [];
@@ -519,7 +519,7 @@
             }
             else {
                 vm.loadDropDownFiscalPeriodWithAll();
-                vm.isDropdownLifeToDateDisabled = true;
+                vm.isDropdownLifeToDateDisabled = false;
                 vm.newPeriodEndClose.lifeToDate = "true";
             }
 

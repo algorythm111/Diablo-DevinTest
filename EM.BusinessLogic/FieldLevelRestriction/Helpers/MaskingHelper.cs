@@ -1,5 +1,9 @@
-﻿using EM.BusinessLogic.Interfaces.Persistence;
+﻿using Datadog.Trace.Annotations;
+using EM.BusinessLogic.Interfaces.Persistence;
 using EM.DTO;
+using EM.DTO.EquityHolderAttribute;
+using EM.DTO.Equityholders;
+using EM.Utilities.Extensions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,6 +15,9 @@ namespace EM.BusinessLogic.FieldLevelRestriction.Processors
 {
     public class MaskingHelper
     {
+
+        private const string EQUITYHOLDER_ATTRIBUTE_PREFIX = "PA-";
+
         private IFieldLevelRestrictionMaskingRepository _fieldLevelRestrictionMaskingRepository;
         private int selectedCompanyId { get; set; }
         private int selectedUserId { get; set; }
@@ -21,7 +28,8 @@ namespace EM.BusinessLogic.FieldLevelRestriction.Processors
             _fieldLevelRestrictionMaskingRepository = fieldLevelRestrictionMaskingRepository ?? throw new ArgumentNullException(nameof(fieldLevelRestrictionMaskingRepository));
         }
 
-        private void FetchConfiguration(int companyId, int userId)
+        [Trace]
+        public void FetchConfiguration(int companyId, int userId)
         {
             if (selectedCompanyId == companyId && selectedUserId == userId)
             { return; }
@@ -31,24 +39,34 @@ namespace EM.BusinessLogic.FieldLevelRestriction.Processors
             maskingConfiguration = _fieldLevelRestrictionMaskingRepository.GetMaskingConfiguration(companyId, userId).Result;
         }
 
-        public object Mask<T>(T value, int companyId, int userId)
+        /// <summary>
+        /// FetchConfiguration method should be called before calling this method
+        /// </summary>
+        /// <typeparam name="T"></typeparam>
+        /// <param name="value"></param>
+        /// <returns></returns>
+        [Trace]
+        public void Mask<T>(T value)
         {
-            //if (value is IList)
-            //{
-            //    MaskList<T>(value);
-            //}
-            //else
-            //{
-            //    MaskObject(value);
-            //}
 
-            MaskObject(value, companyId, userId);
-            return value;
+            if (maskingConfiguration == null) return;
+
+            if (value is IEnumerable<object>)
+            {
+                foreach(var item in (IEnumerable<object>)value)
+                {
+                    MaskObject(item);
+                }
+            }
+            else
+            {
+                MaskObject(value);
+            }
         }
 
-        private void MaskObject<T>(T value, int companyId, int userId)
+        [Trace]
+        private void MaskObject<T>(T value)
         {
-            FetchConfiguration(companyId, userId);
             PropertyInfo[] properties = value.GetType().GetProperties();
             
             foreach (var propertyInfo in properties)
@@ -94,6 +112,50 @@ namespace EM.BusinessLogic.FieldLevelRestriction.Processors
             }
         }
 
+        /// <summary>
+        /// FetchConfiguration method should be called before calling this method
+        /// </summary>
+        /// <param name="value"></param>
+        [Trace]
+        public void MaskEquityHolderAttributes(IList<EquityHolderAttributeMappingDto> value)
+        {
+            if (maskingConfiguration == null) return;
+
+            foreach (var att in value)
+            {
+                if (IsEquityHolderAttributeMasked(att.Name))
+                {
+                    att.Value = string.Empty;
+                    att.AsOfDate = DateTime.MinValue;
+                }
+
+            }
+        }
+
+        /// <summary>
+        /// FetchConfiguration method should be called before calling this method
+        /// </summary>
+        /// <param name="userCodesDTOs"></param>
+        [Trace]
+        public void MaskUserDefinedFields(IList<UserCodesDTO> userCodesDTOs) 
+        {
+            if (maskingConfiguration == null) return;
+
+            foreach (var uc in userCodesDTOs)
+            {
+                foreach (var conf in maskingConfiguration.Where(mc => mc.Contains("USERCODE")))
+                {
+                    var confName = conf.Split('-')[0];
+                    if(uc.ObjectKey == confName)
+                    {
+                        uc.ValueFromCode = string.Empty;
+                    }
+                }
+            }
+
+        }
+
+        [Trace]
         private bool IsMasked(MaskableProperty maskableProperty, IList<string> maskingConfiguration)
         {
             switch(maskableProperty)
@@ -121,6 +183,12 @@ namespace EM.BusinessLogic.FieldLevelRestriction.Processors
 
             }
             return false;
+        }
+
+        [Trace]
+        private bool IsEquityHolderAttributeMasked(string name)
+        {
+            return maskingConfiguration.Contains(EQUITYHOLDER_ATTRIBUTE_PREFIX + name);
         }
     }
 }

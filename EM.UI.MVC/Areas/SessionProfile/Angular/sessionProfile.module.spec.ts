@@ -4,7 +4,6 @@
 
 /////<reference path="~/Scripts/angular-cookies.min.js"/>
 /////<reference path="~/Scripts/angular-resource.min.js"/>
-/////<reference path="~/Scripts/ngStorage-master/ngStorage.min.js"/>
 /////<reference path="~/Scripts/angular-animate.min.js"/>
 /////<reference path="~/Scripts/angular-ui-router.min.js"/>
 /////<reference path="~/Content/node_modules/angular-treasure-overlay-spinner/src/treasure-overlay-spinner.js"/>
