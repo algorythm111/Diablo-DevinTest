@@ -11,7 +11,9 @@ namespace EM.DTO.Awards
         public int Id { get; set; }
         public int AwardId { get; set; }
         public int EquityholderId { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.ParticipantId)]
         public string EquityholderCode { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.DisplayName)]
         public string Name { get; set; }
         public DateTime? AwardDate { get; set; }
         public string AwardNumber { get; set; }

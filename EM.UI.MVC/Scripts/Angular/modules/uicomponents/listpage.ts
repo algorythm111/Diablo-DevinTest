@@ -58,6 +58,7 @@
             }
 
             vm.currentSelectedDate = new Date();
+            vm.enableReloadButton = $scope.enableReloadButton;
             vm.enableServerFiltering = $scope.enableServerFiltering;
             vm.filteredRows = 0;
             vm.filterObj = null;
