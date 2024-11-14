@@ -128,6 +128,11 @@ namespace EM.Services.Controllers
             var equityholders = tuple.Item2;
 
             var dtos = Mapper.Map<List<EquityHolderDTO>>(equityholders);
+            // Performing Masking
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+            _maskingHelper.Mask(dtos);
+            _maskingHelper.Mask(dtos.Select(x => x.EquityHolderInfo));
+            _maskingHelper.Mask(dtos.Select(x => x.EquityHolderCompanyInfo));
 
             var response = Request.CreateResponseMessage(dtos, count);
             return response;

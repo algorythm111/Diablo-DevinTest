@@ -281,18 +281,12 @@ namespace EM.Entities.Repositories
         [Trace]
         public Tuple<int, List<EquityHolder>> GetEquityholdersWithSprocNew(int userId, int companyId, int pageSize, int page, DateTime asOfDate, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false)
         {
-            var count = 0;
-            var equityholders = new List<EquityHolder>();
+            BuildFilterPredicateForProc(filters, asOfDate, companyId, userId);
+            var count = GetEquityholderCountUsingProc(companyId, asOfDate);
 
-            using (var ctx = context.Database.Connection)
-            {
-                ctx.Open();
-                BuildFilterPredicateForProc(filters, asOfDate, companyId, userId);
-                count = GetEquityholderCountUsingProc(companyId, asOfDate);
+            var sort = ParseEqhSortColumn(sortColumn);
+            List<EquityHolder> equityholders = QueryEquityHoldersWithSproc(asOfDate, pageSize, page, companyId, sort, sortDescending);
 
-                var sort = ParseEqhSortColumn(sortColumn);
-                equityholders = QueryEquityHoldersWithSproc(asOfDate, pageSize, page, companyId, sort, sortDescending);
-            }
 
             var tuple = Tuple.Create(count, equityholders);
             return tuple;
