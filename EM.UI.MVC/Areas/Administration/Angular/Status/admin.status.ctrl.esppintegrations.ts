@@ -318,7 +318,7 @@
                 alert.message = "Submitting Import File...";
                 uiAlertsService.addNewAlert(alert);
 
-                var importPromise = vm.gateway.esppIntegrationImport(result.connectorId, result.fileTypeDiplayName.id, result.file);
+                var importPromise = vm.gateway.esppIntegrationImport(result.connectorId, result.fileType.id, result.file);
                 importPromise.then(function () {
                     $window.location.reload();
                 })
