@@ -217,7 +217,7 @@
             private commsMainSvc: any,
             private docLibSvc: any,
             private $state: ng.ui.IStateService,
-            private uiAlertsService: any,
+            private uiAlertsService: any ,
             private documentId: any,
             private filterifyObjService: any,
             private profileState: any,
@@ -228,7 +228,8 @@
             private $q: IQService,
             private docLibGatewaySvc: any,
             private gatewaySvc: GatewayService,
-            private $scope: ng.IScope) {
+            private $scope: ng.IScope)
+        {
             this.uiAlertsService.clearAlerts();
 
             this.safeForReadOnly = this.$localStorage.userProfileLocal.securityLevel >= 2;
@@ -272,7 +273,7 @@
 
             var defer = this.$q.defer();
             var pptOptionsPromise = this.docLibGatewaySvc.getParticipantFilterOptions();
-
+            
             pptOptionsPromise.then((result) => {
                 var filterOptionsObj = [
                     {
@@ -385,7 +386,7 @@
                 this.search();
             }
         };
-
+        
         public showDocument = () => {
             var promise = this.docLibSvc.showDocument(this.documentId);
             return promise;
@@ -480,28 +481,20 @@
                     });
                 });
             }
-        }
+        } 
 
         public addSelected = (id, objList) => {
-            if (objList.length == 0) {
-                this.uiAlertsService.addNew('error', undefined, 'select an item from the list.');
-                return;
-            };
             var type: any = this.getTypeForId(id);
 
             _.each(objList, (item: any) => {
-
-                if (!this.docLibSvc.document.links.some(el => el.id === item.id)) {
-
-                    var link = {
-                        type: type,
-                        name: id == 1 ? item.displayName + "(" + item.equityHolderCode + ")" : item.displayValue,
-                        description: id == 1 ? item.displayName + "(" + item.equityHolderCode + ")" : item.id,
-                        id: item.id,
-                        isValid: false
-                    };
-                    this.docLibSvc.document.links.push(link);
-                }
+                var link = {
+                    type: type,
+                    name: id == 1 ? item.displayName + "(" + item.equityHolderCode + ")" : item.displayValue,
+                    description: id == 1 ? item.displayName + "(" + item.equityHolderCode + ")" : item.id,
+                    id: item.id,
+                    isValid: false
+                };
+                this.docLibSvc.document.links.push(link);
             });
 
             this.uiAlertsService.addNew("success", null, type.capitalize() + "(s) added successfully.");
