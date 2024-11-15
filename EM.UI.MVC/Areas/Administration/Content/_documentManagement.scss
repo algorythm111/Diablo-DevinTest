@@ -37,7 +37,6 @@
 .documentmanagement-envelope-voidreason textarea {
     height: 125px;
     resize: none;
-    line-height: normal;
 }
 
 .modal-header-row-container {
@@ -128,15 +127,6 @@
 
     .actions-column i {
         margin-right: 2rem;
-    }
-
-    .input-group-btn {
-        // fine tune the input group button, not sure why it's off
-        // TODO revisit this solution
-        a.btn {
-            font-size: 14px;
-            height: 40px;
-        }
     }
 }
 

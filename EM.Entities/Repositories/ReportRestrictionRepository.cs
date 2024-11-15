@@ -6,7 +6,7 @@ using EM.Entities.Reports.Logi;
 using EM.Entities.Results;
 using FluentValidation;
 using LinqKit;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Data.Entity;
@@ -33,7 +33,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="IReportRestrictionRepository.CreateReportRestrictionAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> CreateReportRestrictionAsync(ReportRestrictionToCreate newReportRestriction, int companyId, int userId)
         {
             var result = new SaveResult();
@@ -190,7 +190,7 @@ namespace EM.Entities.Repositories
         }
 
         ///  <inheritdoc cref="=IReportRestrictionRepository.GetAllReportRestrictionsAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<IList<ReportRestrictionResult>> GetAllReportRestrictionsAsync(int companyId)
         {
             var restrictions = await context.EMS_REPORT_RESTRICTION_ENTITY
@@ -212,7 +212,7 @@ namespace EM.Entities.Repositories
         }
 
         ///  <inheritdoc cref="=IReportRestrictionRepository.GetReportRestrictionCategoriesAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<IList<ReportRestrictionCategory>> GetReportRestrictionCategoriesAsync(decimal restrictionId, int companyId)
         {
             var categories = await context.LOGI_EMS_REPORT_CATEGORY
@@ -280,7 +280,7 @@ namespace EM.Entities.Repositories
             return reportRestrictionCategories;
         }
         ///  <inheritdoc cref="=IReportRestrictionRepository.DeleteReportRestrictionAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> DeleteReportRestrictionAsync(decimal[] restrictionIds)
         {
             List<string> failedEntityNames = new List<string>();

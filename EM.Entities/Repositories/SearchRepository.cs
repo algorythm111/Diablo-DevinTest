@@ -15,7 +15,7 @@ using LinqKit;
 using EM.Entities.Exercises;
 using EM.Entities.Views;
 using EM.Entities.Securities;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Repositories
 {
@@ -29,7 +29,7 @@ namespace EM.Entities.Repositories
         }
 
 
-        [Transaction]
+        [Trace]
         public List<SearchResult> SearchRestrictedAwards(int companyId, string searchText, Dictionary<string, List<string>> filters)
         {
             var predicate = PredicateBuilder.True<EMS_RS_AWARD>();
@@ -98,7 +98,7 @@ namespace EM.Entities.Repositories
             return results;
         }
 
-        [Transaction]
+        [Trace]
         public List<SearchResult> SearchOptions(int companyId, string searchText, Dictionary<string, List<string>> filters)
         {
             var predicate = PredicateBuilder.True<BS__EMS_OPTION_GRANT>();
@@ -152,7 +152,7 @@ namespace EM.Entities.Repositories
             return results;
         }
 
-        [Transaction]
+        [Trace]
         public List<SearchResult> SearchEquityholders(int companyId, string searchText, Dictionary<string, List<string>> filters)
         {
             var predicate = PredicateBuilder.True<EMS_EQUITYHOLDER>();
@@ -198,7 +198,7 @@ namespace EM.Entities.Repositories
             return results;
         }
 
-        [Transaction]
+        [Trace]
         public List<SearchResult> SearchReports(int companyId, string searchText, Dictionary<string, List<string>> filters, int roleId, int userId, bool capAnalyticsRelativeFlag = false)
         {
             //update the object below when userid level control is implemented for ems_report_company
@@ -286,7 +286,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyID"></param>
         /// <param name="searchText"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public List<SearchResult> SearchGrants(int companyID, string searchText)
         {
             return QueryAwardOrGrant(companyID, searchText, "o");
@@ -297,7 +297,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyID"></param>
         /// <param name="searchText"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public List<SearchResult> SearchAwards(int companyID, string searchText)
         {
             return QueryAwardOrGrant(companyID, searchText, "r");
@@ -358,7 +358,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyID"></param>
         /// <param name="searchText"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public List<SearchResult> SearchExercises(int companyID, string searchText)
         {
             var searchItems = searchText.ToLower().Split(',');
@@ -412,7 +412,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyID"></param>
         /// <param name="searchText"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public List<SearchResult> SearchSecurityIssues(int companyID, string searchText)
         {
             var searchItems = searchText.ToLower().Split(',');
@@ -459,7 +459,7 @@ namespace EM.Entities.Repositories
             return results;
         }
 
-        [Transaction]
+        [Trace]
         public List<SearchResult> GetAllSecurities(int companyId, string searchText)
         {
             var searchWords = searchText.Split(',');

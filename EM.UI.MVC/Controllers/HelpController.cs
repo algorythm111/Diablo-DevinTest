@@ -4,7 +4,7 @@ using System.Linq;
 using System.Web;
 using System.Web.Mvc;
 using EM.UI.MVC.Helpers;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.UI.MVC.Controllers
 {
@@ -13,7 +13,7 @@ namespace EM.UI.MVC.Controllers
     {
         [Route("")]
         [HttpGet]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult HelpHtml()
         {
             var token = HttpContext.GetBearerToken();

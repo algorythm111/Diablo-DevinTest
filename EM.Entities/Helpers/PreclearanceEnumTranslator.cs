@@ -1,12 +1,12 @@
 ﻿using System;
 using EM.BusinessLogic.Preclearance.Enums;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Helpers
 {
     public class PreclearanceEnumTranslator
     {
-        [Transaction]
+        [Trace]
         public string TranslatePreclearanceRequestStatus(PreclearanceRequestStatus code)
         {
             switch (code)
@@ -20,7 +20,7 @@ namespace EM.Entities.Helpers
             }
         }
 
-        [Transaction]
+        [Trace]
         public PreclearanceRequestStatus TranslatePreclearanceRequestStatus(string code)
         {
             switch (code.Trim().ToUpper())

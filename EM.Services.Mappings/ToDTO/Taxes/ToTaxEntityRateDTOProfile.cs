@@ -2,7 +2,7 @@
 using EM.BusinessLogic.Taxes;
 using EM.DTO.Taxes;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Mappings.ToDTO.Taxes
 {

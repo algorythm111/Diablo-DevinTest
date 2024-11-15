@@ -1,7 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Awards.Enums;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Mappings.ToDTO.Awards.Enums
 {

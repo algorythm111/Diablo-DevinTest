@@ -1,13 +1,13 @@
 ﻿using EM.BusinessLogic.Interfaces.Translators;
 using EM.BusinessLogic.Transactions.Enums;
 using System;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Helpers
 {
     public class ExerciseEnumTranslator : IExerciseEnumTranslator
     {
-        [Transaction]
+        [Trace]
         public ExerciseStatus TranslateExerciseStatus(string code)
         {
             if (code.ToUpper().Trim() == "E") return ExerciseStatus.Elected;
@@ -20,7 +20,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a ExerciseStatus enum");
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateExerciseStatus(ExerciseStatus code)
         {
             if (code == ExerciseStatus.Elected) return "E";
@@ -33,7 +33,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
-        [Transaction]
+        [Trace]
         public ExerciseCancellationReason TranslateExerciseCancellationReason(int code)
         {
             if (code == 0) return ExerciseCancellationReason.NotCancelled;
@@ -53,7 +53,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a ExerciseCancellationReason enum");
         }
 
-        [Transaction]
+        [Trace]
         public int TranslateExerciseCancellationReason(ExerciseCancellationReason code)
         {
             if (code == ExerciseCancellationReason.NotCancelled) return 0;
@@ -73,7 +73,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
-        [Transaction]
+        [Trace]
         public CommissionBasis TranslateCommissionBasis(string code)
         {
             if (code.ToUpper().Trim() == "A") return CommissionBasis.PerOneDollarOfSaleAmount;
@@ -81,7 +81,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a CommissionBasis enum");
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateCommissionBasis(CommissionBasis code)
         {
             if (code == CommissionBasis.PerOneDollarOfSaleAmount) return "A";
@@ -89,7 +89,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
-        [Transaction]
+        [Trace]
         public StockSwapMethod TranslateStockSwapMethod(string code)
         {
             if (code.ToUpper().Trim() == "") return StockSwapMethod.None;
@@ -98,7 +98,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a StockSwapMethod enum");
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateStockSwapMethod(StockSwapMethod code)
         {
             if (code == StockSwapMethod.None) return "";
@@ -107,13 +107,13 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateExerciseFunding(ExerciseFunding? exerciseFunding)
         {
             return exerciseFunding.HasValue ? exerciseFunding.Value.ToString().ToUpper() : null;
         }
 
-        [Transaction]
+        [Trace]
         public ExerciseFunding? TranslateExerciseFunding(string exerciseFunding)
         {
             return Enum.TryParse(exerciseFunding, true, out ExerciseFunding funding) ?

@@ -6,7 +6,7 @@ using EM.BusinessLogic.DomainServices.XIgnite.Models;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.xiBATSRealTime;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using static EM.BusinessLogic.Securities.StockExchange;
 
 namespace EM.BusinessLogic.DomainServices.XIgnite
@@ -20,7 +20,7 @@ namespace EM.BusinessLogic.DomainServices.XIgnite
             _xigniteClient = xigniteClient;
         }
 
-        [Transaction]
+        [Trace]
         public bool IsTickerSymbolValid(string tickerSymbol, string exchangeId, ref string tickerName, ref string marketName)
         {
             var strTickerSymbol = Combine(tickerSymbol, exchangeId);
@@ -46,7 +46,7 @@ namespace EM.BusinessLogic.DomainServices.XIgnite
             return false;
         }
 
-        [Transaction]
+        [Trace]
         public TickerExchange GetTickerExchange(string tickerSymbol, string exchangeId = null)
         {
             var strTickerSymbol = Combine(tickerSymbol, exchangeId);
@@ -77,7 +77,7 @@ namespace EM.BusinessLogic.DomainServices.XIgnite
             return null;
         }
 
-        [Transaction]
+        [Trace]
         public bool IsISINValid(string isin, string exchangeId, ref string tickerName, ref string marketName)
         {
             return true; // TODO although the below validation works fine as of Dec 7, 2023, we are short-circuiting it to prevent potential failures until Xignite license is upgraded.
@@ -104,7 +104,7 @@ namespace EM.BusinessLogic.DomainServices.XIgnite
             return false;
         }
 
-        [Transaction]
+        [Trace]
         public bool IsTickerISINComboValid(string tickerSymbol, string isin, string exchangeId, ref string tickerName, ref string marketName)
         {
             return true; // TODO fix Ticker/ISIN validation and remove
@@ -133,7 +133,7 @@ namespace EM.BusinessLogic.DomainServices.XIgnite
             return false;
         }
 
-        [Transaction]
+        [Trace]
         public string Combine(string tickerSymbol, string exchangeId)
         {
             string symbol = tickerSymbol.Trim();
@@ -149,7 +149,7 @@ namespace EM.BusinessLogic.DomainServices.XIgnite
             return symbol.ToUpper();
         }
 
-        [Transaction]
+        [Trace]
         public XigniteGlobalHistoricalQuotes GetPricesForTickerUsingV3(string tickerSymbol, DateTime beginDate, DateTime endDate)
         {
             var globalHistoricalQuotes =
@@ -164,7 +164,7 @@ namespace EM.BusinessLogic.DomainServices.XIgnite
             return globalHistoricalQuotes;
         }
 
-        [Transaction]
+        [Trace]
         public RealQuote GetRealQuote(string xigniteUsername, string xignitePassword, string tickerSymbol)
         {
             var header = new xiBATSRealTime.Header
@@ -177,7 +177,7 @@ namespace EM.BusinessLogic.DomainServices.XIgnite
             return rtQuote.GetRealQuote(tickerSymbol);
         }
 
-        [Transaction]
+        [Trace]
         public bool ValidateTickerSymbols(string xigniteUsername, string xignitePassword, ref List<StockExchange.TickerExchange> tickerSymbols)
         {
             var symbols = string.Empty;

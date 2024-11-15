@@ -264,16 +264,17 @@
                 }
             });
 
-        $stateProvider.state("CustomImport.Demographic", {
-            url: "/Demographic",
+        $stateProvider.state("CustomImport.Mapping", {
+            url: "/Mapping",
             params: {
                 fields: [],
-                fileName: ''
+                fileType: null,
+                file: []
             },
             views: {
                 "main@CustomImport": {
-                    templateUrl: "/EM/Areas/Settings/Angular/Utilities/CustomImport/Demographic/settings.util.customimport.tmpl.demographic.html",
-                    controller: "settingsUtilitiesCustomImportDemographicController as ctrl",
+                    templateUrl: "/EM/Areas/Settings/Angular/Utilities/CustomImport/Mapping/settings.util.customimport.tmpl.mapping.html",
+                    controller: "settingsUtilitiesCustomImportMappingController as ctrl",
                 },
             },
         });

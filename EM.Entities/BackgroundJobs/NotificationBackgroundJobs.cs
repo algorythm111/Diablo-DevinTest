@@ -6,7 +6,7 @@ using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.LongShares;
 using EM.BusinessLogic.Notifications.Enums;
 using Microsoft.Extensions.Logging;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.BackgroundJobs
 {
@@ -30,7 +30,7 @@ namespace EM.Entities.BackgroundJobs
         }
 
         // This method moved here from NotificationRepository
-        [Transaction]
+        [Trace]
         public void ProcessNotificationQueueItems()
         {
             try

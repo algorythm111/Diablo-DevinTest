@@ -2,7 +2,7 @@ using AutoMapper;
 using EM.BusinessLogic.SchemaProperties;
 using EM.DTO.SchemaProperties;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Mappings.ToDTO.SchemaProperties
 {

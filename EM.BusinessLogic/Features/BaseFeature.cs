@@ -5,7 +5,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Lookup;
 using EM.BusinessLogic.Notifications;
 using EM.DTO.Users;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -19,31 +19,31 @@ namespace EM.BusinessLogic.Features
             _featureFilterRepository = featureFilterRepository;
         }
 
-        [Transaction]
+        [Trace]
         public virtual IEnumerable<string> FilterAccessibleMenus(int companyId, IEnumerable<string> accessibleMenus, List<FeatureCode> feaCodes)
         {
             return accessibleMenus;
         }
 
-        [Transaction]
+        [Trace]
         public virtual IEnumerable<LookupCategoryDomain> FilterLookupTableCategories(int companyId, IEnumerable<LookupCategoryDomain> categories)
         {
             return categories;
         }
 
-        [Transaction]
+        [Trace]
         public virtual IEnumerable<NotificationConfiguration> FilterNotifications(decimal companyId, IEnumerable<NotificationConfiguration> notificationConfigurations)
         {
             return notificationConfigurations;
         }
 
-        [Transaction]
+        [Trace]
         public virtual IEnumerable<UserProfileFeatures> FilterUserProfileFeatures(decimal companyId, IEnumerable<UserProfileFeatures> features, List<FeatureCode> feaCodes)
         {
             return features;
         }
 
-        [Transaction]
+        [Trace]
         public virtual void HandleNotificationWebhook(INotificationWebHookBodyReader bodyReader)
         {
             // NO-OP

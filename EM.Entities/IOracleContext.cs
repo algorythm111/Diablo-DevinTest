@@ -8,6 +8,9 @@ using EM.Entities.Communications;
 using EM.Entities.Companies;
 using EM.Entities.CompanyContacts;
 using EM.Entities.Connectors;
+using EM.Entities.Datacube;
+using EM.Entities.Datasource;
+using EM.Entities.CustomImports;
 using EM.Entities.Documents;
 using EM.Entities.EquityHolderAttribute;
 using EM.Entities.Equityholders;
@@ -588,6 +591,10 @@ namespace EM.Entities
         DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_FAILURE_RECORDS> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_FAILURE_RECORDS { get; set; }
         DbSet<LOGI_EMS_USER_MAPPING> LOGI_EMS_USER_MAPPING { get; set; }
         DbSet<LOGI_EMS_ROLE_GROUP_MAPPING> LOGI_EMS_ROLE_GROUP_MAPPING { get; set; }
+        DbSet<LOGI_EMS_DATASOURCE_MAPPING> LOGI_EMS_DATASOURCE_MAPPING { get; set; }
+        DbSet<EMS_DATASOURCE> EMS_DATASOURCE { get; set; }
+        DbSet<EMS_DATACUBE> EMS_DATACUBE { get; set; }
+        DbSet<LOGI_EMS_DATACUBE_MAPPING> LOGI_EMS_DATACUBE_MAPPING { get; set; }
 
         #endregion
 
@@ -657,7 +664,15 @@ namespace EM.Entities
         DbSet<LOGI_EMS_REPORT_SUBCATEGORY> LOGI_EMS_REPORT_SUBCATEGORY { get; set; }
         #endregion
 
+        #region Custom Imports
+        DbSet<EMS_CIMP_FILE_TYPE> EMS_CIMP_FILE_TYPES { get; set; }
+        DbSet<EMS_CIMP_COLUMN> EMS_CIMP_COLUMNS { get; set; }
+        DbSet<EMS_CIMP_LAYOUT> EMS_CIMP_LAYOUTS { get; set; }
+        DbSet<EMS_CIMP_LAYOUT_COLUMN> EMS_CIMP_LAYOUT_COLUMNS { get; set; }
+        #endregion
+
         DbSet<LOCKDOWN_MASTER> LOCKDOWN_MASTERS { get; set; }
+        DbSet<PEC_MASTER> PEC_MASTERS { get; set; }
 
         // brought over from IdentityDbContext
         int SaveChanges();

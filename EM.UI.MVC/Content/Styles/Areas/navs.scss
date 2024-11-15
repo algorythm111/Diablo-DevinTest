@@ -178,6 +178,22 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px;
     & .certent-navbar-active {
         border-bottom-color: $isw-brand-green !important;
     }
+
+    & .refresh-label, 
+    & .refresh-label-sm {
+        float: left;
+            margin-right: 10px;
+            font-weight: normal;
+            font-size: .85em;
+            padding: 7px 10px 10px 20px;
+            margin-top: 11px;
+            color: #ffffff;
+    }
+
+    .refresh-label-sm {
+        display: none;
+    }
+
 }
 
 // this block of css is for non-production theme
@@ -211,10 +227,28 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px;
             -moz-osx-font-smoothing: grayscale;
             font-size: 1.75em;
             position: relative;
-            top: 5px;
+            top: 3px;
             margin-right: 5px;
         }
+    } 
+
+    @media (min-width: 1278px) and (max-width: 1570px) {
+        & .nav-env-label,
+        & .nav-env-label-sm {
+            display: none;
+        }
     }
+
+    & .refresh-label, 
+    & .refresh-label-sm {
+        float: left;
+            margin-right: 10px;
+            font-weight: normal;
+            font-size: .85em;
+            padding: 7px 10px 10px 20px;
+            margin-top: 11px;
+            color: #ffffff;
+    } 
 
     & .search-box > input, & .search-box-input-btn {
         background-color: $isw-green-dark; // this is to overwrite interactive report actuate css
@@ -239,6 +273,9 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px;
     }
 
     .nav-env-label-sm {
+        display: none;
+    }
+    .refresh-label-sm {
         display: none;
     }
     // end of non-proudction css
@@ -325,6 +362,13 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px;
             }
         }
 
+        .refresh-label-sm {
+            display: inline-block;
+        }
+        
+        .refresh-label {
+            display: none;
+        }
 
         & .navbar-brand {
             margin: 10px 0 0 0 !important;
@@ -401,7 +445,15 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px;
             display: inline-block;
         }
 
+        .refresh-label-sm {
+            display: inline-block;
+        }
+
         .nav-env-label {
+            display: none;
+        }
+        
+        .refresh-label {
             display: none;
         }
     }

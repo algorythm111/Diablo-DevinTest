@@ -25,6 +25,8 @@ namespace EM.Entities.Connectors
         [StringLength(250)]
         public string DESCRIPTION { get; set; }
 
+        public string DISPLAYNAME { get; set; }
+
         [StringLength(1)]
         public string TRANSFERTYPECODE { get; set; }
 

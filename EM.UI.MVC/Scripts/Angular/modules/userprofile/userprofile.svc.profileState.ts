@@ -41,6 +41,7 @@
     public legacyHRPC = false;
     public showBrokerJurisdiction = false;
     public showClassicExperienceSwitcher = false;
+    public refreshTimestamp = "";
     public showChangePasswordLink = false;
     public readOnlyMenusPerRole = null;
     public deuPrecision;
@@ -148,6 +149,7 @@
         this.legacyHRPC = false;
         this.showBrokerJurisdiction = false;
         this.showClassicExperienceSwitcher = false;
+        this.refreshTimestamp = "";
         this.showChangePasswordLink = false;
         this.readOnlyMenusPerRole = null;
         this.companyCity = "";
@@ -243,6 +245,7 @@
                 this.legacyHRPC = result.company.legacyHRPC;
                 this.showBrokerJurisdiction = result.company.showBrokerJurisdiction;
                 this.showClassicExperienceSwitcher = result.showClassicExperienceSwitcher;
+                this.refreshTimestamp = !!result.refreshTimestamp ? new Date(Date.parse(result.refreshTimestamp)).toLocaleString() : '';
                 this.showChangePasswordLink = result.showChangePasswordLink;
                 this.readOnlyMenusPerRole = result.readonlyMenusForRole;
                 this.deuPrecision = result.company.deuPrecision;
@@ -328,6 +331,7 @@
         this.version = this.storage["version"];
         this.securityLevel = this.storage["securityLevel"];
         this.showClassicExperienceSwitcher = this.storage["showClassicExperienceSwitcher"];
+        this.refreshTimestamp = this.storage["refreshTimestamp"];
         this.showChangePasswordLink = this.storage["showChangePasswordLink"];
         this.readOnlyMenusPerRole = this.storage["readOnlyMenusPerRole"];
         this.deuPrecision = this.storage["deuPrecision"];
@@ -402,6 +406,7 @@
         this.storage["legacyHRPC"] = this.legacyHRPC;
         this.storage["showBrokerJurisdiction"] = this.showBrokerJurisdiction;
         this.storage["showClassicExperienceSwitcher"] = this.showClassicExperienceSwitcher;
+        this.storage["refreshTimestamp"] = this.refreshTimestamp;
         this.storage["showChangePasswordLink"] = this.showChangePasswordLink;
         this.storage["readOnlyMenusPerRole"] = this.readOnlyMenusPerRole;
         this.storage["deuPrecision"] = this.deuPrecision;

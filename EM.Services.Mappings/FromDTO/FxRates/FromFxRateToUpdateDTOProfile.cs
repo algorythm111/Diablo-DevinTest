@@ -1,7 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.FxRates;
 using EM.DTO.FxRates;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Mappings.FromDTO.FxRates
 {

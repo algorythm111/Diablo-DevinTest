@@ -3,7 +3,7 @@ using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Validation;
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Awards
 {
@@ -19,7 +19,7 @@ namespace EM.BusinessLogic.Awards
         /// </summary>
         public decimal Dividend { get; set; }
 
-        [Transaction]
+        [Trace]
         public override ValidationResult Validate(IAwardValidationRepository repo)
         {
             var validator = new RSPValidator(repo);
@@ -28,25 +28,25 @@ namespace EM.BusinessLogic.Awards
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public override void Release()
         {
             throw new NotImplementedException();
         }
 
-        [Transaction]
+        [Trace]
         public override void Forfeit()
         {
             throw new NotImplementedException();
         }
 
-        [Transaction]
+        [Trace]
         public override void Transfer()
         {
             throw new NotImplementedException();
         }
 
-        [Transaction]
+        [Trace]
         public override void Replace()
         {
             throw new NotImplementedException();

@@ -1,0 +1,12 @@
+﻿using System.Collections.Generic;
+
+namespace EM.BusinessLogic.CustomImport
+{
+    public class CustomImportLayout
+    {
+        public int FileTypeId { get; set; }
+        public string LayoutName { get; set; }
+        public int ConnectorFileDataTypeId { get; set; }
+        public List<CustomImportLayoutColumn> LayoutColumns { get; set; }
+    }
+}

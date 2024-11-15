@@ -10,12 +10,32 @@
 
         }
 
-        public async getDemographicMappingFields(): Promise<GetMappingFieldResponse<DemographicMappingField>> {
-            var demographicMappingFieldsListResource = this.gatewaySvc.createResourceWithParams('/em/api/customimport/demographicMappingFields');
+        public async getMappingFields(fileTypeId: number): Promise<Primitive<MappingField[]>> {
+            var mappingFieldsListResource = this.gatewaySvc.createResourceWithParams('/em/api/customimport/mappingFields/:fileTypeId', { fileTypeId: fileTypeId });
 
-            return demographicMappingFieldsListResource.query().$promise;
+            return mappingFieldsListResource.query().$promise;
+        }
+
+        public async getFileTypes(): Promise<Primitive<FileType[]>> {
+            var fileTypesListResource = this.gatewaySvc.createResourceWithParams('/em/api/customimport/fileTypes');
+
+            return fileTypesListResource.query().$promise;
+        }
+
+        public async saveLayout(layout: CustomImportLayout): Promise<ISaveResult> {
+            var fileTypesListResource = this.gatewaySvc.createResourceWithParams('/em/api/customimport/layout');
+
+            return fileTypesListResource.set(layout).$promise;
+        }
+
+        public async issuerImport(layoutId: number, file: Uint8Array): Promise<ISaveResult> {
+
+            var issuerResource = this.gatewaySvc.basicFilePostResource('/em/api/customimport/import/:layoutId', { layoutId });
+
+            return issuerResource.set(file).$promise;
         }
     }
+
     (function () {
         angular.module('settings.util')
             .service('customImportGateway', CustomImportemographicGatewayService);

@@ -5,7 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Web.Http.Filters;
 using EM.BusinessLogic.Interfaces.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 
 namespace EM.Services.Attributes
@@ -17,7 +17,7 @@ namespace EM.Services.Attributes
     {
         private static readonly Serilog.ILogger Logger = Serilog.Log.ForContext<SaveResultErrorHandlerFilter>();
 
-        [Transaction]
+        [Trace]
         public override async Task OnActionExecutedAsync(HttpActionExecutedContext context, CancellationToken cancellationToken)
         {
             try

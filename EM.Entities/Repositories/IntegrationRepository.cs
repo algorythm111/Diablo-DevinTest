@@ -9,7 +9,7 @@ using EM.Entities.Helpers;
 using EM.Entities.Integrations;
 using EM.Utilities.Extensions;
 using LinqKit;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Repositories
 {
@@ -19,7 +19,7 @@ namespace EM.Entities.Repositories
         {
         }
 
-        [Transaction]
+        [Trace]
         public List<IssuerIntegrationTransferStatus> GetIssuerIntegrationTransferStatus(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters, string sortColumn = "timestamp", bool sortDescending = false)
         {
             var predicate = PredicateBuilder.True<EMS_INTG_EVENT_LOG>();
@@ -165,7 +165,7 @@ namespace EM.Entities.Repositories
             return predicate;
         }
 
-        [Transaction]
+        [Trace]
         public List<IssuerIntegrationTransferStatusError> GetIssuerIntegrationTransferStatusErrors(int companyId, string runId)
         {
             var entities =
@@ -194,14 +194,14 @@ namespace EM.Entities.Repositories
             return errs;
         }
 
-        [Transaction]
+        [Trace]
         public int GetIssuerIntegrationTransferJobCount(int companyId)
         {
             int count = context.EMS_INTG_EVENT_LOGS.Count(x => x.EMS_INTG.COMPANYID == companyId);
             return count;
         }
 
-        [Transaction]
+        [Trace]
         public IssuerIntegrationImportFilterOptions GetIssuerIntegrationImportFilterOptions(int companyId)
         {
             var providers = context.EMS_INTG_EVENT_LOGS.Where(x => x.EMS_INTG.COMPANYID == companyId)

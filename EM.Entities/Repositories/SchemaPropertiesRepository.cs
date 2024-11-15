@@ -1,6 +1,6 @@
 ﻿using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.SchemaProperties;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,7 +16,7 @@ namespace EM.Entities.Repositories
             _schemaProperties = new Lazy<IDictionary<string, string>>(InitializeSchemaPropertyCache, true);
         }
 
-        [Transaction]
+        [Trace]
         public List<SchemaProperty> GetSchemaProperties(string schemaName)
         {
             var subQuery = from master in context.EMS_SCHEMA_PROPERTY_MAST_NAME
@@ -65,18 +65,29 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="name"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public string GetSchemaPropertyValueByName(string name)
         {
             return GetSchemaPropertyValueByName(name, "OFF");
         }
 
-        [Transaction]
+        [Trace]
         public string GetSchemaPropertyValueByName(string name, string defaultValue)
         {
             return _schemaProperties.Value.TryGetValue(name, out var value)
                 ? value
                 : defaultValue;
+        }
+
+        /// <summary>
+        /// get DB environment
+        /// </summary>
+        /// <returns></returns>
+        public string GetDbaEnvironment()
+        {
+            var sql = "select F_DBA_GET_EMENVIRONMENT from dual";
+            var environment = context.Database.SqlQuery<string>(sql).FirstOrDefault();
+            return environment ?? string.Empty;
         }
 
         private IDictionary<string, string> InitializeSchemaPropertyCache()

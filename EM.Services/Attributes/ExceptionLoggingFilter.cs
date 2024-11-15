@@ -2,7 +2,7 @@
 using Certent.EM.Logging;
 using EM.BusinessLogic.Users;
 using EM.Services.Helpers;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Attributes
 {
@@ -18,7 +18,7 @@ namespace EM.Services.Attributes
         /// Automatic exception logging
         /// </summary>
         /// <param name="actionExecutedContext"></param>
-        [Transaction]
+        [Trace]
         public override void OnException(HttpActionExecutedContext actionExecutedContext)
         {
             // ignore cancellation errors as these fire when a browser moves on without waiting for a response

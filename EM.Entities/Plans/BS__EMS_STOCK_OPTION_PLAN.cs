@@ -26,6 +26,7 @@ namespace EM.Entities.Plans
             EMS_TRANCHE_ACCELERATION = new HashSet<EMS_TRANCHE_ACCELERATION>();
             EMS_PLAN_FMV_DEFINITION = new HashSet<EMS_PLAN_FMV_DEFINITION>();
             EMS_PLAN_TERM_ACTION = new HashSet<EMS_PLAN_TERM_ACTION>();
+            EMS_PLAN_TERM_PROVISION = new HashSet<EMS_PLAN_TERM_PROVISION>();
             EMS_PERF_SCHEDULE_2_PLAN = new HashSet<EMS_PERF_SCHEDULE_2_PLAN>();
             EMS_PLAN_RESERVE_FACTOR = new HashSet<EMS_PLAN_RESERVE_FACTOR>();
             EMS_DIV_EQUIV_PAYMENT = new HashSet<EMS_DIV_EQUIV_PAYMENT>();
@@ -225,6 +226,9 @@ namespace EM.Entities.Plans
 
         [StringLength(3)]
         public string PLANCURRENCY { get; set; }
+
+        [StringLength(1)]
+        public string ENABLERESIDUALCARRYFORWARD { get; set; } //Y/N
 
         public virtual ICollection<BS__EMS_OPTION_GRANT> BS__EMS_OPTION_GRANT { get; set; }
 

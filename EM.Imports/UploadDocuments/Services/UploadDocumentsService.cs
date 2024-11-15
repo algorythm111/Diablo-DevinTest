@@ -12,7 +12,7 @@ using EM.Imports.UploadDocuments.DataAccess.Interfaces;
 using EM.Imports.UploadDocuments.DataAccess.Models;
 using EM.Imports.UploadDocuments.Services.Interfaces;
 using Microsoft.Extensions.Logging;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -88,7 +88,7 @@ namespace EM.Imports.UploadDocuments.Services
             if (Categories == null || !Categories.Any()) throw new InvalidOperationException("Document categories not found.");
         }
 
-        [Transaction]
+        [Trace]
         public void Import(decimal runLogId, string clientCompanyId)
         {
             ProcessUnassociatedAttachments(runLogId);

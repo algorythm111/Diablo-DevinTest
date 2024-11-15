@@ -2,7 +2,7 @@
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Helpers
 {
@@ -13,7 +13,7 @@ namespace EM.BusinessLogic.Helpers
             return Decrypt(InCipherText, InKey, InIV, PaddingMode.Zeros, CipherMode.CBC);
         }
 
-        [Transaction]
+        [Trace]
         public static string Decrypt(string InCipherText, string InKey, string InIV, PaddingMode PaddingMode, CipherMode CipherMode)
         {
             // Check arguments.
@@ -80,13 +80,13 @@ namespace EM.BusinessLogic.Helpers
 
         }
 
-        [Transaction]
+        [Trace]
         public static string Encrypt(string plainText, string InKey, string InIV)
         {
             return Encrypt(plainText, InKey, InIV, PaddingMode.Zeros, CipherMode.CBC);
         }
 
-        [Transaction]
+        [Trace]
         public static string Encrypt(string plainText, string InKey, string InIV, PaddingMode PaddingMode, CipherMode CipherMode)
         {
             // Check arguments.

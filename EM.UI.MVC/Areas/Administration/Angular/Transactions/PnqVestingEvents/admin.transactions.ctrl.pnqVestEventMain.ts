@@ -1,19 +1,21 @@
 ﻿(function () {
     angular.module("admin.transactions").controller("adminTransactionspnqVestEventMainController", serviceFn);
 
-    serviceFn.$inject = ["pnqVestEventService", "$window", "$scope", "uiAlertsService", "$confirm", "$state", "$q"];
+    serviceFn.$inject = ["pnqVestEventService", "$window", "$scope", "uiAlertsService", "$confirm", "$state", "$q", "$localStorage"];
 
-    function serviceFn(pnqVestEventService, $window, $scope, uiAlertsService, $confirm, $state, $q) {
+    function serviceFn(pnqVestEventService, $window, $scope, uiAlertsService, $confirm, $state, $q, $localStorage) {
         var vm = this;
         vm.pageName = "Events";
         vm.pnqVestEventService = pnqVestEventService;
+        vm.localStorage = $localStorage;
         vm.selectedEvents = [];
         vm.spinnerStatus = {
             active: false
         }
+        vm.maskingRestrictions = vm.localStorage.userProfileLocal.maskingRestrictions;
         vm.columnDefs = [
-            { field: 'equityHolder.displayName', displayName: 'NAME', visible: true },
-            { field: 'equityHolder.equityHolderCode', displayName: 'PARTICIPANT ID', visible: true },
+            ...(!(vm.maskingRestrictions.includes('f_FIRST NAME') || vm.maskingRestrictions.includes('f_LAST NAME')) ? [{ field: 'equityHolder.displayName', displayName: 'NAME', visible: true }] : []),
+            ...(!vm.maskingRestrictions.includes('f_PARTICIPANT ID') ? [{ field: 'equityHolder.equityHolderCode', displayName: 'PARTICIPANT ID', visible: true }] : []),
             { field: 'awardNumber', displayName: 'GRANT NUMBER', visible: true },
             { field: 'planName', displayName: 'PLAN', visible: true, type: 'text' },
             { field: 'grantDate', displayName: 'GRANT DATE', visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },

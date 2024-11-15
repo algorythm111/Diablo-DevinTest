@@ -2,7 +2,7 @@
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -21,14 +21,14 @@ namespace EM.BusinessLogic.Services
         }
 
         /// <inheritdoc cref="IEquityHolderAttributeService.CreateEquityHolderAttributeAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> CreateEquityHolderAttributeAsync(EquityHolderAttributeToCreate newEquityHolderAttribute, int companyId, int userId)
         {
             var result = await _equityHolderAttributeRepo.CreateEquityHolderAttributeAsync(userId, companyId, newEquityHolderAttribute);
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> UpdateEquityHolderAttributeAsync(EquityHolderAttributeToUpdate newEquityHolderAttribute, int companyId, int userId)
         {
             var result = await _equityHolderAttributeRepo.UpdateEquityHolderAttributeAsync(userId, companyId, newEquityHolderAttribute);
@@ -36,7 +36,7 @@ namespace EM.BusinessLogic.Services
         }
 
         /// <inheritdoc cref="IEquityHolderAttributeService.UpdateEquityHolderAttributeDisplayOrderAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> UpdateEquityHolderAttributeDisplayOrderAsync(IList<EquityHolderAttributeDisplayOrderToUpdate> equityHolderAttributeDisplayOrderToUpdate, int companyId, int userId)
         {
             var result = await _equityHolderAttributeRepo.UpdateEquityHolderAttributeDisplayOrderAsync(equityHolderAttributeDisplayOrderToUpdate, companyId, userId);
@@ -44,7 +44,7 @@ namespace EM.BusinessLogic.Services
         }
 
         /// <inheritdoc cref="IEquityHolderAttributeService.GetEquityHolderAttributesAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<IList<EquityHolderAttributeResult>> GetEquityHolderAttributesAsync(int companyId)
         {
             var attributes = await _equityHolderAttributeRepo.GetAllEquityHolderAttributesAsync(companyId);
@@ -52,21 +52,21 @@ namespace EM.BusinessLogic.Services
         }
 
         /// <inheritdoc cref="IEquityHolderAttributeService.GetEquityHolderAttributeByIdAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<EquityHolderAttributeResult> GetEquityHolderAttributeByIdAsync(decimal id, int companyId)
         {
             var attribute = await _equityHolderAttributeRepo.GetEquityHolderAttributeByIdAsync(id, companyId);
             return attribute;
         }
 
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> DeleteEquityHolderAttributeAsync(decimal id, int companyId)
         {
             var result = await _equityHolderAttributeRepo.DeleteEquityHolderAttributeAsync(id, companyId);
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public async Task<IList<EquityHolderAttributeNameResult>> GetParticipantAttributeNamesAsync(decimal companyId)
         {
             var attributes = await _equityHolderAttributeRepo.GetParticipantAttributeNamesAsync(companyId);

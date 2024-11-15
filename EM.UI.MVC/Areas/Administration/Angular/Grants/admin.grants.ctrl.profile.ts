@@ -202,7 +202,20 @@
         }
 
         me.grantTypeAheadTextDataSource = function (name) {
-            return me.AutoCompleteResult?.find(x => x.name === name)?.attributeValues;
+            const attributeValues = me.AutoCompleteResult?.find(x => x.name === name)?.attributeValues;
+
+            if (attributeValues) {
+                return attributeValues.sort((a, b) => {
+                    if (a > b) {
+                        return 1;
+                    } else if (a < b) {
+                        return -1;
+                    }
+                    return 0;
+                });
+            }
+
+            return [];
         }
         me.grantTypeAheadNumericDataSource = function (name) {
             const attributeValues = me.AutoCompleteResult?.find(x => x.name === name)?.attributeValues;

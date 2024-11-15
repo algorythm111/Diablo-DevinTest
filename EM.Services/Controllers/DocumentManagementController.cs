@@ -14,7 +14,7 @@ using EM.DTO.Lookup;
 using EM.Services.Attributes;
 using EM.Services.Helpers;
 using Microsoft.Extensions.Logging;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -67,7 +67,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("package/options")]
         [ResponseType(typeof(MetaData<PackageOptions>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetPackageOptions()
         {
             var options = _documentManagementService.GetPackageOptions(this.SessionVars.CompanyID);
@@ -81,7 +81,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("packages")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage CreatePackage()
         {
             System.Net.Http.Formatting.JsonMediaTypeFormatter formatter = _httpConfiguration.Formatters.JsonFormatter;
@@ -99,7 +99,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("packages")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage UpdatePackage()
         {
             System.Net.Http.Formatting.JsonMediaTypeFormatter formatter = _httpConfiguration.Formatters.JsonFormatter;
@@ -121,7 +121,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("packages")]
         [ResponseType(typeof(MetaData<List<PackageDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetPackages(int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
         {
             Dictionary<string, List<string>> filterDict = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters);
@@ -139,7 +139,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("packages/{id:int}/summary")]
         [ResponseType(typeof(MetaData<List<PackageDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetPackageSummary(int id)
         {
             PackageDTO package = _documentManagementService.GetPackageSummary(this.SessionVars.CompanyID, id);
@@ -154,7 +154,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("packages/{id:int}/template")]
         [ResponseType(typeof(MetaData<PackageDetailDTO>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetPackageTemplate(int id)
         {
             PackageDetailDTO package = _documentManagementService.GetPackageTemplate(this.SessionVars.CompanyID, id);
@@ -174,7 +174,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("packages/{id:int}/linkedEquityHolders")]
         [ResponseType(typeof(MetaData<List<LinkedEquityHolderEnvelopeDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetLinkedEquityHolderEnvelopes(int id, int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
         {
             (List<LinkedEquityHolderEnvelopeDTO> data, int totalCount) = _documentManagementService.GetLinkedEquityHoldersEnvelopes(this.SessionVars.CompanyID,
@@ -197,7 +197,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("package/{id:int}/release")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage ReleaseEnvelopes(int id, IList<ReleaseSubmissionItemDTO> dto, [FromUri] RecipientDynamicType recipientDynamicType)
         {
             var links = Mapper.Map<List<ReleaseSubmissionItem>>(dto);
@@ -225,7 +225,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("package/release")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage ReleasePackages(IList<int> packageIds)
         {
             var result = _documentManagementService.EnqueuePackageRelease(packageIds, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID);
@@ -241,7 +241,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("packages/{id:int}/releaseequityholders")]
         [ResponseType(typeof(MetaData<List<LinkedEquityHolderEnvelopeDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         [Obsolete]
         public async Task<HttpResponseMessage> ReleaseEquityholderEnvelopes(int id, List<LinkedEquityHolderEnvelopeDTO> linkedEquityHolderEnvelopeDTOs)
         {
@@ -252,7 +252,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("packages/{packageId:int}/linkedEquityHolders/{equityHolderId}/validation")]
         [ResponseType(typeof(MetaData<List<LinkedEnvelopeValidationDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetLinkedEquityHolderEnvelopeValidations(int packageId, int equityHolderId)
         {
             List<LinkedEnvelopeValidationDTO> validationDTOs = _documentManagementService.GetLinkedEquityHolderEnvelopeValidations(SessionVars.CompanyID, packageId, equityHolderId);
@@ -272,7 +272,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("packages/{id:int}/linkedAwards")]
         [ResponseType(typeof(MetaData<List<LinkedGrantEnvelopeDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetLinkedAwardEnvelopes(int id, int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
         {
             (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedAwardEnvelopes(SessionVars.CompanyID,
@@ -294,7 +294,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("packages/{id:int}/releasegrants")]
         [ResponseType(typeof(MetaData<ISaveResult>))]
-        [Transaction(Web = true)]
+        [Trace]
         [Obsolete]
         public async Task<HttpResponseMessage> ReleaseGrantEnvelopes(int id, List<LinkedGrantEnvelopeDTO> linkedAwards)
         {
@@ -305,7 +305,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("packages/{packageId:int}/linkedAwards/{grantId:int}/validation")]
         [ResponseType(typeof(MetaData<List<LinkedEnvelopeValidationDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetLinkedAwardEnvelopeValidations(int packageId, int grantId, RecipientLinkType linkType)
         {
             List<LinkedEnvelopeValidationDTO> validationDTOs = _documentManagementService.GetLinkedAwardEnvelopeValidations(SessionVars.CompanyID, packageId, grantId, linkType);
@@ -327,7 +327,7 @@ namespace EM.Services.Controllers
         [Route("packages/{id:int}/linkedPlans")]
         [ResponseType(typeof(MetaData<List<LinkedPlanEnvelopeDTO>>))]
         [ResponseType(typeof(MetaData<List<LinkedTransactionEnvelopeDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetLinkedPlanEnvelopes(int id, int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
         {
             (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedPlanEnvelopes(SessionVars.CompanyID,
@@ -349,7 +349,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("packages/{id:int}/releaseplans")]
         [ResponseType(typeof(MetaData<ISaveResult>))]
-        [Transaction(Web = true)]
+        [Trace]
         [Obsolete]
         public async Task<HttpResponseMessage> ReleasePlanEnvelopes(int id, List<LinkedPlanEnvelopeDTO> linkedPlans)
         {
@@ -360,7 +360,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("packages/{packageId:int}/linkedPlans/{grantId:int}/validation")]
         [ResponseType(typeof(MetaData<List<LinkedEnvelopeValidationDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetLinkedPlanEnvelopeValidations(int packageId, int grantId, RecipientLinkType linkType)
         {
             List<LinkedEnvelopeValidationDTO> validationDTOs = _documentManagementService.GetLinkedPlanEnvelopeValidations(SessionVars.CompanyID, packageId, grantId, linkType);
@@ -382,7 +382,7 @@ namespace EM.Services.Controllers
         [Route("packages/{id:int}/linkedGrantPackageCodes")]
         [ResponseType(typeof(MetaData<List<LinkedGrantPackageCodeEnvelopeDTO>>))]
         [ResponseType(typeof(MetaData<List<LinkedGrantEnvelopeDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetLinkedGrantPackageCodeEnvelopes(int id, int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
         {
             (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedGrantPackageCodeEnvelopes(SessionVars.CompanyID,
@@ -404,7 +404,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("packages/{id:int}/releasegrantPackageCodes")]
         [ResponseType(typeof(MetaData<ISaveResult>))]
-        [Transaction(Web = true)]
+        [Trace]
         [Obsolete]
         public async Task<HttpResponseMessage> ReleaseGrantPackageCodeEnvelopes(int id, List<LinkedGrantPackageCodeEnvelopeDTO> linkedGrantPackageCodeDTOs)
         {
@@ -415,7 +415,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("packages/{packageId:int}/linkedGrantPackageCodes/{grantId:int}/validation")]
         [ResponseType(typeof(MetaData<List<LinkedEnvelopeValidationDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetLinkedGrantPackageCodeEnvelopeValidations(int packageId, int grantId, RecipientLinkType linkType)
         {
             List<LinkedEnvelopeValidationDTO> validationDTOs = _documentManagementService.GetLinkedGrantPackageCodeEnvelopeValidations(SessionVars.CompanyID, packageId, grantId, linkType);
@@ -434,7 +434,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("packages/{id:int}/linkedDistributionGroups")]
         [ResponseType(typeof(MetaData<List<LinkedDistributionGroupEnvelopeDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetLinkedDistributionGroupEnvelopes(int id, int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
         {
             (List<LinkedDistributionGroupEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedDistributionGroupEnvelopes(SessionVars.CompanyID,
@@ -456,7 +456,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("packages/{id:int}/releaseDistributionGroups")]
         [ResponseType(typeof(MetaData<ISaveResult>))]
-        [Transaction(Web = true)]
+        [Trace]
         [Obsolete]
         public async Task<HttpResponseMessage> ReleaseDistributionGroupEnvelopes(int id, List<LinkedDistributionGroupEnvelopeDTO> linkedDistributionGroupEnvelopes)
         {
@@ -473,7 +473,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("packages/{packageId:int}/linkedDistributionGroups/{companyContactId:int}/validation")]
         [ResponseType(typeof(MetaData<List<LinkedEnvelopeValidationDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetLinkedDistributionGroupEnvelopeValidations(int packageId, int companyContactId)
         {
             List<LinkedEnvelopeValidationDTO> validationDTOs = _documentManagementService.GetLinkedDistributionGroupEnvelopeValidations(SessionVars.CompanyID, packageId, companyContactId);
@@ -492,7 +492,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("packages/{id:int}/linkedTransactions")]
         [ResponseType(typeof(MetaData<List<LinkedTransactionEnvelopeDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetLinkedTransactionEnvelopes(int id, int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
         {
             (List<LinkedTransactionEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedTransactionEnvelopes(SessionVars.CompanyID,
@@ -514,7 +514,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("packages/{id:int}/releaseTransactions")]
         [ResponseType(typeof(MetaData<ISaveResult>))]
-        [Transaction(Web = true)]
+        [Trace]
         [Obsolete]
         public async Task<HttpResponseMessage> ReleaseTransactionEnvelopes(int id, List<LinkedTransactionEnvelopeDTO> linkedTransactionEnvelopes)
         {
@@ -532,7 +532,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("packages/{packageId:int}/linkedTransactions/{transactionId:int}/validation")]
         [ResponseType(typeof(MetaData<List<LinkedEnvelopeValidationDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetLinkedTransactionEnvelopeValidations(int packageId, int transactionId, RecipientLinkType linkType)
         {
             List<LinkedEnvelopeValidationDTO> validationDTOs = _documentManagementService.GetLinkedTransactionEnvelopeValidations(SessionVars.CompanyID, packageId, transactionId, linkType);
@@ -551,7 +551,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("packages/{id:int}/linkedSeedCapitalAcceptanceGrantPackageCode")]
         [ResponseType(typeof(MetaData<List<LinkedSeedCapitalIssuanceEnvelopeDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopes(int id, int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
         {
             (List<LinkedSeedCapitalIssuanceEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopes(SessionVars.CompanyID,
@@ -573,7 +573,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("packages/{id:int}/releaseSeedCapitalAcceptanceGrantPackageCode")]
         [ResponseType(typeof(MetaData<ISaveResult>))]
-        [Transaction(Web = true)]
+        [Trace]
         [Obsolete]
         public async Task<HttpResponseMessage> ReleaseSeedCapitalAcceptanceGrantPackageCodeEnvelopes(int id, List<LinkedSeedCapitalIssuanceEnvelopeDTO> linkedEnvelopes)
         {
@@ -590,7 +590,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("packages/{packageId:int}/linkedSeedCapitalAcceptanceGrantPackageCode/{securityIssuanceId:int}/validation")]
         [ResponseType(typeof(MetaData<List<LinkedEnvelopeValidationDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(int packageId, int securityIssuanceId)
         {
             List<LinkedEnvelopeValidationDTO> validationDTOs = _documentManagementService.GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(SessionVars.CompanyID, packageId, securityIssuanceId);
@@ -605,7 +605,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("packages/{packageId:int}/linkedNone")]
         [ResponseType(typeof(MetaData<List<LinkedRecipientEnvelopeDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetPackageLinkedNoneEnvelope(int packageId)
         {
             (List<LinkedRecipientEnvelopeDTO> PagedDataSource, int totalCount) = _documentManagementService.GetLinkedNoneEnvelopes(SessionVars.CompanyID, packageId);
@@ -620,7 +620,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("packages/{packageId:int}/releaseLinkedNone")]
         [ResponseType(typeof(MetaData<ISaveResult>))]
-        [Transaction(Web = true)]
+        [Trace]
         [Obsolete]
         public async Task<HttpResponseMessage> ReleaseLinkedNoneEnvelopes(int packageId)
         {
@@ -636,7 +636,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("packages/{packageId:int}/linkedNone/validation")]
         [ResponseType(typeof(MetaData<List<LinkedEnvelopeValidationDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetLinkedNoneEnvelopeEnvelopeValidations(int packageId)
         {
             List<LinkedEnvelopeValidationDTO> validationDTOs = _documentManagementService.GetLinkedNoneEnvelopeValidations(SessionVars.CompanyID, packageId);
@@ -652,7 +652,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("packages/{id:int}/packageLinkedEquityHolders")]
         [ResponseType(typeof(MetaData<List<EquityHolderDetailLinkDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetPackageLinkedEquityHolders(int id)
         {
             List<EquityHolderDetailLinkDTO> dtos = _documentManagementService.GetPackageLinkedEquityHolders(this.SessionVars.CompanyID, id);
@@ -667,7 +667,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("packages/{id:int}/packageLinkedPlans")]
         [ResponseType(typeof(MetaData<List<PlanDetailLinkDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetPackageLinkedPlans(int id)
         {
             List<PlanDetailLinkDTO> dtos = _documentManagementService.GetPackageLinkedPlans(this.SessionVars.CompanyID, id);
@@ -682,7 +682,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("packages/{id:int}/packageLinkedGrantPackageCodes")]
         [ResponseType(typeof(MetaData<List<GrantPackageCodeLinkDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetPackageLinkedGrantPackageCodes(int id)
         {
             List<GrantPackageCodeLinkDTO> dtos = _documentManagementService.GetPackageLinkedGrantPackageCodes(this.SessionVars.CompanyID, id);
@@ -697,7 +697,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("packages/{id:int}/packageLinkedDistributionGroup")]
         [ResponseType(typeof(MetaData<DTO.Lookup.LookupValueDTO>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetPackageLinkedDistributionGroup(int id)
         {
             DTO.Lookup.LookupValueDTO dto = _documentManagementService.GetPackageLinkedDistributionGroup(this.SessionVars.CompanyID, id);
@@ -712,7 +712,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("packages/{id:int}/packageLinkedGrants")]
         [ResponseType(typeof(MetaData<List<GrantDetailLinkDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetPackageLinkedGrants(int id)
         {
             List<GrantDetailLinkDTO> dtos = _documentManagementService.GetPackageLinkedGrants(this.SessionVars.CompanyID, id);
@@ -727,7 +727,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("packages/{id:int}/packageLinkedSecurities")]
         [ResponseType(typeof(MetaData<List<SecurityDetailLinkDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetPackageLinkedSecurities(int id)
         {
             List<SecurityDetailLinkDTO> dtos = _documentManagementService.GetPackageLinkedSecurities(this.SessionVars.CompanyID, id);
@@ -742,7 +742,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("packages/{id:int}/packageLinkedSecurityIssues")]
         [ResponseType(typeof(MetaData<List<SecurityIssueDetailLinkDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetPackageLinkedSecurityIssues(int id)
         {
             List<SecurityIssueDetailLinkDTO> dtos = _documentManagementService.GetPackageLinkedSecurityIssues(this.SessionVars.CompanyID, id);
@@ -757,7 +757,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("packages/{id:int}/packageLinkedTransactions")]
         [ResponseType(typeof(MetaData<List<TransactionDetailLinkDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetPackageLinkedTransactions(int id)
         {
             List<LinkedTransactionDetailDTO> dtos = _documentManagementService.GetPackageLinkedTransactions(this.SessionVars.CompanyID, id);
@@ -772,7 +772,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("packages/{id:int}/clone")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage ClonePackage(int id)
         {
             var package = Mapper.Map<IPackage>(_documentManagementService.ClonePackage(id, this.SessionVars.CompanyID));
@@ -788,7 +788,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("packages/{id:int}")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage DeletePackage(int id)
         {
             ISaveResult saveResult = _documentManagementService.DeletePackage(id, this.SessionVars.CompanyID);
@@ -803,7 +803,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("packages/document/{id:int}")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage DeleteDocument(int id)
         {
             ISaveResult saveResult = _documentManagementService.DeleteDocument(id, this.SessionVars.CompanyID);
@@ -819,7 +819,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("packages/recipient/{id:int}")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage DeleteRecipient(int id)
         {
             ISaveResult saveResult = _documentManagementService.DeleteRecipient(id, this.SessionVars.CompanyID);
@@ -835,7 +835,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("packages/link")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage DeleteLink(List<int> ids)
         {
             ISaveResult saveResult = _documentManagementService.DeleteLinks(ids, this.SessionVars.CompanyID);
@@ -852,7 +852,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("envelopes/{id:int}/event")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage CreateEnvelopeEvent(int id, EnvelopeEventDTO dto)
         {
             var bo = Mapper.Map<EnvelopeEvent>(dto);
@@ -868,7 +868,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [AllowAnonymous]
         [Route("webhook")]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage EnvelopeStatusWebhook(string signature)
         {
             var body = Request.Content.ReadAsStringAsync().Result;
@@ -893,7 +893,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("envelopes/{envelopeId:int}/details")]
         [ResponseType(typeof(MetaData<EnvelopeDetailDTO>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetEnvelopeDetail(int envelopeId)
         {
             EnvelopeDetailDTO envelopeDetailDTO = _documentManagementService.GetEnvelopeDetail(SessionVars.CompanyID, envelopeId);
@@ -908,7 +908,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("envelopes/{envelopeId:int}/documents")]
         [ResponseType(typeof(MetaData<List<EnvelopeDocumentDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetEnvelopeDocuments(int envelopeId)
         {
             List<EnvelopeDocumentDTO> data = _documentManagementService.GetEnvelopeDocuments(SessionVars.CompanyID, envelopeId);
@@ -923,7 +923,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [SkipReadOnlyCheck]
         [Route("documents/file")]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetDocumentContents(List<int> documentIds)
         {
             List<(byte[] data, string fileName, string contentType)> files = _documentManagementService.GetDocumentContents(this.SessionVars.CompanyID, documentIds);
@@ -950,7 +950,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("envelopes/{envelopeId:int}/recipients")]
         [ResponseType(typeof(MetaData<List<EnvelopeRecipientDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetEnvelopeRecipients(int envelopeId)
         {
             List<EnvelopeRecipientDTO> data = _documentManagementService.GetEnvelopeRecipients(SessionVars.CompanyID, envelopeId);
@@ -965,7 +965,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("envelopes/{envelopeId:int}/events")]
         [ResponseType(typeof(MetaData<List<EnvelopeEventDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetEnvelopeEvents(int envelopeId)
         {
             List<EnvelopeEventDTO> data = _documentManagementService.GetEnvelopeEvents(SessionVars.CompanyID, envelopeId);
@@ -981,7 +981,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("packages/{packageId:int}/envelopes/void")]
         [ResponseType(typeof(MetaData<ISaveResult>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage VoidEnvelopes(int packageId, [FromBody] VoidEnvelopesDTO voidDto)
         {
             ISaveResult saveResult = _documentManagementService.VoidEnvelopes(packageId, voidDto.EnvelopeIds, voidDto.UserMessage, SessionVars.CompanyID, SessionVars.UserID);
@@ -997,7 +997,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("packages/remind")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage EnqueuePackageReminderNotifications(List<int> packageIds)
         {
             var result = _documentManagementService.EnqueueReminderNotifications(packageIds, null, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID);
@@ -1012,7 +1012,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("envelopes/remind")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage EnqueueReminderNotifications(List<int> envelopeIds)
         {
             var result = _documentManagementService.EnqueueReminderNotifications(null, envelopeIds, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID);
@@ -1030,7 +1030,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("documentList")]
         [ResponseType(typeof(MetaData<List<EnvelopeDocumentLibraryDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetDocumentLibraryList(int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
         {
             (int count, List<EnvelopeDocumentLibraryDTO> data) = _documentManagementService.GetDocumentLibraryList(SessionVars.CompanyID,
@@ -1049,7 +1049,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("securities")]
         [ResponseType(typeof(MetaData<IList<SecuritySliceDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> GetSecurities(CancellationToken cancellationToken)
         {
             var result = await _documentManagementService.GetSecurities(SessionVars.CompanyID, cancellationToken);
@@ -1066,7 +1066,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("gpc")]
         [ResponseType(typeof(MetaData<IList<GrantPackageCodeDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> GrantPackageCodes([FromUri] PackageType packageType, CancellationToken cancellationToken)
         {
             var result = await _documentManagementService.GetGrantPackageCodes(SessionVars.CompanyID, packageType, cancellationToken);
@@ -1082,7 +1082,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("plans")]
         [ResponseType(typeof(MetaData<IList<PlanSliceDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> GetPlans(CancellationToken cancellationToken)
         {
             var result = await _documentManagementService.GetPlans(SessionVars.CompanyID, cancellationToken);
@@ -1102,7 +1102,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("securitytransactions")]
         [ResponseType(typeof(MetaData<IList<SecurityTransactionSliceDTO>>))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> GetSecurityTransactions(int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "", CancellationToken cancellationToken = default)
         {
             var (data, count) = await _documentManagementService.GetSecurityTransactions(

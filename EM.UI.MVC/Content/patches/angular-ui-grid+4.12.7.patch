@@ -1,0 +1,66 @@
+diff --git a/node_modules/angular-ui-grid/ui-grid.core.js b/node_modules/angular-ui-grid/ui-grid.core.js
+index 06ba539..6100c32 100644
+--- a/node_modules/angular-ui-grid/ui-grid.core.js
++++ b/node_modules/angular-ui-grid/ui-grid.core.js
+@@ -621,7 +621,7 @@ function ( i18nService, uiGridConstants, gridUtil ) {
+       // between the render container and the grid
+       var renderContainerElm = gridUtil.closestElm($columnElement, '.ui-grid-render-container'),
+         renderContainerOffset = renderContainerElm.getBoundingClientRect().left - $scope.grid.element[0].getBoundingClientRect().left,
+-        containerScrollLeft = renderContainerElm.querySelectorAll('.ui-grid-viewport')[0].scrollLeft;
++        containerScrollLeft = renderContainerElm.querySelectorAll('.ui-grid-viewport')[0].style.marginLeft; // PATCHED!
+ 
+       // repositionMenu is now always called after it's visible in the DOM,
+       // allowing us to simply get the width every time the menu is opened
+@@ -3206,7 +3206,7 @@ function ($compile, $timeout, $window, $document, gridUtil, uiGridConstants, i18
+             var newScrollLeft = scrollEvent.getNewScrollLeft(colContainer, containerCtrl.viewport);
+ 
+             if (containerCtrl.headerViewport) {
+-              containerCtrl.headerViewport.scrollLeft = gridUtil.denormalizeScrollLeft(containerCtrl.viewport,newScrollLeft, grid);
++              containerCtrl.headerViewport.style.marginLeft = -gridUtil.denormalizeScrollLeft(containerCtrl.viewport, newScrollLeft, grid) + 'px'; // PATCHED!
+             }
+           }
+ 
+@@ -12679,9 +12679,13 @@ angular.module('ui.grid').run(['$templateCache', function($templateCache) {
+     "    .ui-grid[dir=rtl] .ui-grid-viewport {\n" +
+     "      padding-left: {{ grid.verticalScrollbarWidth }}px;\n" +
+     "    }\n" +
++    "    /*\n" + // PATCHED!
++    "    .ui-grid-w-0 {\n" +
++    "      width: 0px;\n" +
++    "    }\n" +
+     "    */\n" +
+     "\n" +
+-    "    {{ grid.customStyles }}</style><div class=\"ui-grid-contents-wrapper\" role=\"grid\"><div ui-grid-menu-button ng-if=\"grid.options.enableGridMenu\"></div><div ng-if=\"grid.hasLeftContainer()\" style=\"width: 0\" ui-grid-pinned-container=\"'left'\"></div><div ui-grid-render-container container-id=\"'body'\" col-container-name=\"'body'\" row-container-name=\"'body'\" bind-scroll-horizontal=\"true\" bind-scroll-vertical=\"true\" enable-horizontal-scrollbar=\"grid.options.enableHorizontalScrollbar\" enable-vertical-scrollbar=\"grid.options.enableVerticalScrollbar\"></div><div ng-if=\"grid.hasRightContainer()\" style=\"width: 0\" ui-grid-pinned-container=\"'right'\"></div><div ui-grid-grid-footer ng-if=\"grid.options.showGridFooter\"></div><div ui-grid-column-menu ng-if=\"grid.options.enableColumnMenus\"></div><div ng-transclude></div></div></div>"
++    "    {{ grid.customStyles }}</style><div class=\"ui-grid-contents-wrapper\" role=\"grid\"><div ui-grid-menu-button ng-if=\"grid.options.enableGridMenu\"></div><div ng-if=\"grid.hasLeftContainer()\" class=\"ui-grid-w-0\" ui-grid-pinned-container=\"'left'\"></div><div ui-grid-render-container container-id=\"'body'\" col-container-name=\"'body'\" row-container-name=\"'body'\" bind-scroll-horizontal=\"true\" bind-scroll-vertical=\"true\" enable-horizontal-scrollbar=\"grid.options.enableHorizontalScrollbar\" enable-vertical-scrollbar=\"grid.options.enableVerticalScrollbar\"></div><div ng-if=\"grid.hasRightContainer()\" class=\"ui-grid-w-0\" ui-grid-pinned-container=\"'right'\"></div><div ui-grid-grid-footer ng-if=\"grid.options.showGridFooter\"></div><div ui-grid-column-menu ng-if=\"grid.options.enableColumnMenus\"></div><div ng-transclude></div></div></div>"
+   );
+ 
+ 
+diff --git a/node_modules/angular-ui-grid/ui-grid.core.min.js b/node_modules/angular-ui-grid/ui-grid.core.min.js.bak
+similarity index 100%
+rename from node_modules/angular-ui-grid/ui-grid.core.min.js
+rename to node_modules/angular-ui-grid/ui-grid.core.min.js.bak
+diff --git a/node_modules/angular-ui-grid/ui-grid.exporter.js b/node_modules/angular-ui-grid/ui-grid.exporter.js
+index b74b9c6..423a7ff 100644
+--- a/node_modules/angular-ui-grid/ui-grid.exporter.js
++++ b/node_modules/angular-ui-grid/ui-grid.exporter.js
+@@ -1262,7 +1262,7 @@
+           }
+ 
+           a.href = rawFile;
+-          a.setAttribute('style', 'display:none;');
++          a.style.display = 'none'; // PATCHED!
+           D.body.appendChild(a);
+           setTimeout(function() {
+             if (a.click) {
+@@ -1695,6 +1695,7 @@
+       }
+ 
+       function defaultExporterFieldCallback(grid, row, col, value) {
++        return value; // PATCHED!
+         // fix to handle cases with 'number : 1' or 'date:"MM-dd-YYYY HH:mm"', etc.. We needed to split the string
+         if (col.cellFilter) {
+           var args, filter, arg1, arg2;
+diff --git a/node_modules/angular-ui-grid/ui-grid.exporter.min.js b/node_modules/angular-ui-grid/ui-grid.exporter.min.js.bak
+similarity index 100%
+rename from node_modules/angular-ui-grid/ui-grid.exporter.min.js
+rename to node_modules/angular-ui-grid/ui-grid.exporter.min.js.bak

@@ -7,7 +7,7 @@ using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Users;
 using EM.Identity.Claims;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Helpers
 {
@@ -21,7 +21,7 @@ namespace EM.Services.Helpers
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static SessionValues LoadSessionValues(this HttpRequestMessage request)
         {
 
@@ -39,7 +39,7 @@ namespace EM.Services.Helpers
         /// </summary>
         /// <param name="actionContext"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static SessionValues CreateSessionValues(this HttpActionContext actionContext)
         {
             var id = actionContext.RequestContext.Principal.Identity as ClaimsIdentity;
@@ -61,7 +61,7 @@ namespace EM.Services.Helpers
         /// </summary>
         /// <param name="sessionValues"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static SessionValues StripPii(this SessionValues sessionValues)
         {
             return new SessionValues
@@ -93,7 +93,7 @@ namespace EM.Services.Helpers
         /// </summary>
         /// <param name="id"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static SessionValues CreateSessionValues(this IIdentity id)
         {
             var claimsIdentity = id as ClaimsIdentity;

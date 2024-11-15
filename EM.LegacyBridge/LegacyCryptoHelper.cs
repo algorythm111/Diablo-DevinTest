@@ -1,4 +1,4 @@
-﻿using NewRelic.Api.Agent;
+﻿using Datadog.Trace.Annotations;
 using System;
 using System.Security.Cryptography;
 using System.Text;
@@ -23,7 +23,7 @@ namespace EM.LegacyBridge
             }
         }
 
-        [Transaction]
+        [Trace]
         public static string Encrypt(string input)
         {
             string result = string.Empty;
@@ -47,7 +47,7 @@ namespace EM.LegacyBridge
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public static string Decrypt(string input)
         {
             string result = string.Empty;

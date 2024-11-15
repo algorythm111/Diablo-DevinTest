@@ -5,7 +5,7 @@ using EM.Entities.Helpers;
 using EM.Entities.LongShares;
 using LinqKit;
 using System.Linq;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.DataAccess
 {
@@ -20,7 +20,7 @@ namespace EM.Entities.DataAccess
             this.lsEnumTranslator = lsEnumTranslator;
         }
 
-        [Transaction]
+        [Trace]
         public IQueryable<HasLongShareLotDetails> GetHasLsLotsQry(LotSource? lotSourceCode = null)
         {
             var createLotStatus = lsEnumTranslator.TranslateLotStatus(LotStatus.Created).ToUpper();

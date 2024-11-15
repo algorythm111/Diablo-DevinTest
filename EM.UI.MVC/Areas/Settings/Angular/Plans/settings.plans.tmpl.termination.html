@@ -10,48 +10,52 @@
                     <div ng-repeat="termConfig in ctrl.filterPiusFromTermSettings() track by termConfig.awardType">
                         <h4>{{::termConfig.awardType}}</h4>
 
-                        <div class="row">
-                            <div class="col-sm-2">
+                        <div class="row hidden-sm hidden-xs">
+                            <div class="col-md-4 col-lg-3">
                                 <label>TERMINATION</label>
                             </div>
-                            <div class="col-sm-2">
+                            <div class="col-md-3 col-lg-2">
                                 <label>ACTION</label>
                             </div>
-                            <div class="col-sm-4" ng-if="['ISO', 'NQSO', 'CSAR', 'SSAR', 'PNQ'].indexOf(termConfig.awardType) > -1">
+                            <div class="col-md-5 col-lg-3" ng-if="['ISO', 'NQSO', 'CSAR', 'SSAR', 'PNQ'].indexOf(termConfig.awardType) > -1">
                                 <label>EXERCISE PERIOD</label>
-                            </div>
-                            <div class="col-sm-1">
                             </div>
                         </div>
 
                         <div ng-repeat="config in termConfig.terminationConfigurations track by $index">
+                            <hr class="visible-sm visible-xs" ng-if="$index" />
 
-                            <div class="row bottom-buffer">
-                                <div class="col-sm-2">
-                                    <label>{{config.terminationReason}}</label>
-                                </div>
-                                <div class="col-sm-2">
+                            <div class="row">
+                                <div class="col-md-4 col-lg-3">
                                     <div class="form form-group">
-                                        <select class="form-control input-sm" id="{{termConfig.awardType}}{{config.terminationTypeId}}Action"
+                                        <label class="visible-sm visible-xs" for="{{::termConfig.awardType}}{{::config.terminationTypeId}}Reason">TERMINATION</label>
+                                        <input type="text" class="form-control input-sm" name="{{::termConfig.awardType}}{{::config.terminationTypeId}}Reason" id="{{::termConfig.awardType}}{{::config.terminationTypeId}}Reason"
+                                               ng-model="config.terminationReason" readonly />
+                                    </div>
+                                </div>
+                                <div class="col-md-3 col-lg-2">
+                                    <div class="form form-group">
+                                        <label class="visible-sm visible-xs" for="{{::termConfig.awardType}}{{::config.terminationTypeId}}Action">ACTION</label>
+                                        <select class="form-control input-sm" id="{{::termConfig.awardType}}{{::config.terminationTypeId}}Action"
                                                 ng-model="config.terminationAction" ng-change="prorateContinueVestAlert(config.terminationAction)"
                                                 ng-options="option for option in ctrl.getTerminationActionOptions(termConfig)">
                                         </select>
                                     </div>
                                 </div>
                                 <div ng-if="['ISO', 'NQSO', 'CSAR', 'SSAR', 'PNQ'].indexOf(termConfig.awardType) > -1 && config.terminationAction !== 'Continue Vest'">
-                                    <div class="col-sm-1 no-padding-right form form-group">
-                                        <input type="number" class="form-control input-sm" id="{{termConfig.awardType}}{{config.terminationTypeId}}PeriodNumber" ng-model="config.terminationExercisePeriodUnits"
-                                               name="{{termConfig.awardType}}{{config.terminationTypeId}}PeriodNumber" min="0" ng-max="99999999" element-modifier="inputValModifier">
+                                    <div class="col-md-2 col-lg-1 no-padding-right form form-group">
+                                        <label class="visible-sm visible-xs" for="{{::termConfig.awardType}}{{::config.terminationTypeId}}PeriodNumber">EXERCISE PERIOD</label>
+                                        <input type="number" class="form-control input-sm" id="{{::termConfig.awardType}}{{::config.terminationTypeId}}PeriodNumber" ng-model="config.terminationExercisePeriodUnits"
+                                               name="{{::termConfig.awardType}}{{::config.terminationTypeId}}PeriodNumber" min="0" ng-max="99999999" element-modifier="inputValModifier">
                                     </div>
-                                    <div class="col-sm-2">
-                                        <select class="form-control input-sm" id="{{termConfig.awardType}}{{config.terminationTypeId}}PeriodType"
+                                    <div class="col-md-3 col-lg-2">
+                                        <select class="form-control input-sm" id="{{::termConfig.awardType}}{{::config.terminationTypeId}}PeriodType"
                                                 ng-model="config.terminationExercisePeriod"
                                                 ng-options="option for option in ctrl.terminationExercisePeriodOptions">
                                         </select>
                                     </div>
                                 </div>
                             </div>
-
                         </div>
                         <hr />
                     </div>
@@ -73,7 +77,7 @@
                                     <div class="form form-group input-group">
                                         <span class="input-group-addon">add</span>
                                         <input type="number" class="form-control input-sm z-index-default" id="accelerateVestingCalendarYears" ng-model="ctrl.planService.planDetail.terminationAccelerationYears"
-                                               ng-min="ctrl.planService.planDetail.terminationShouldAccelerateVesting ? 1 : 0" element-modifier="inputValModifier"/>
+                                               ng-min="ctrl.planService.planDetail.terminationShouldAccelerateVesting ? 1 : 0" element-modifier="inputValModifier" />
                                         <span class="input-group-addon">years</span>
                                     </div>
                                 </div>

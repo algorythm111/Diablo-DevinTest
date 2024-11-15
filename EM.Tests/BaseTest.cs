@@ -29,6 +29,7 @@ using EM.BusinessLogic.Merge;
 using EM.BusinessLogic.Services;
 using EM.BusinessLogic.Services.Interfaces;
 using EM.BusinessLogic.Services.Logi;
+using EM.DTO.GlobalCacheContracts;
 using EM.Entities;
 using EM.Entities.BackgroundJobs;
 using EM.Entities.DataAccess;
@@ -59,6 +60,8 @@ using EM.Imports.UploadDocuments.Services.Interfaces;
 using EM.LogiServices.Account.Interfaces;
 using EM.LogiServices.Account.Services;
 using EM.LogiServices.Common;
+using EM.LogiServices.Datasource.Interfaces;
+using EM.LogiServices.Datasource.Services;
 using EM.LogiServices.Group.Interfaces;
 using EM.LogiServices.Group.Services;
 using EM.LogiServices.Report.Interfaces;
@@ -230,16 +233,21 @@ namespace EM.Tests
         public INotificationService NotificationService => _scope.ServiceProvider.GetService<INotificationService>();
         public INotificationBackgroundJobs NotificationBackgroundJobs => _scope.ServiceProvider.GetService<INotificationBackgroundJobs>();
         #region Logi Symphony
+        public ILogiReportRepository LogiReportRepository => _scope.ServiceProvider.GetService<ILogiReportRepository>();
         public ILogiGroupService LogiGroupService => _scope.ServiceProvider.GetService<ILogiGroupService>();
         public ILogiApiGroupService LogiGroupPostService => _scope.ServiceProvider.GetService<ILogiApiGroupService>();
         public ILogiAPICallHelper LogiAPICallHelper => _scope.ServiceProvider.GetService<ILogiAPICallHelper>();
         public ILogiAccountService LogiAccountService => _scope.ServiceProvider.GetService<ILogiAccountService>();
+        public ILogiApiAccountService LogiApiAccountService => _scope.ServiceProvider.GetService<ILogiApiAccountService>();
         public ILogiUserRepository LogiUserRepository => _scope.ServiceProvider.GetService<ILogiUserRepository>();
         public ILogiApiSessionService LogiApiSessionService => _scope.ServiceProvider.GetService<ILogiApiSessionService>();
         public ILogiAPIUserSessionManagement LogiAPIUsersSessionManagement => _scope.ServiceProvider.GetService<ILogiAPIUserSessionManagement>();
         public ILogiReportService LogiReportService => _scope.ServiceProvider.GetService<ILogiReportService>();
         public ILogiApiReportService LogiApiReportService => _scope.ServiceProvider.GetService<ILogiApiReportService>();
+        public IEMSGlobalCache EMSGlobalCache => _scope.ServiceProvider.GetService<IEMSGlobalCache>();
         public IEMSAppGlobalCacheRepository EMSAppGlobalCacheRepository => _scope.ServiceProvider.GetService<IEMSAppGlobalCacheRepository>();
+        public ILogiDatasourceService LogiDatasourceService => _scope.ServiceProvider.GetService<ILogiDatasourceService>();
+        public ILogiApiDatasourceService LogiAPIDatasourceService => _scope.ServiceProvider.GetService<ILogiApiDatasourceService>();
         #endregion
 
         public SessionScaffolder SessionScaffolder { get; private set; }
@@ -278,6 +286,7 @@ namespace EM.Tests
             //session providers
             collection.AddScoped<ISessionProvider, SessionProvider>(); 
             collection.AddScoped<IEMSAppGlobalCacheRepository, EMSAppGlobalCacheRepository>();
+            collection.AddScoped<IEMSGlobalCache, EMSGlobalCacheProvider>();
 
             // database mappings
             collection.AddScoped<IEquityHolderAttributeMappingRepository, EquityHolderAttributeMappingRepository>();
@@ -525,6 +534,8 @@ namespace EM.Tests
             collection.AddScoped<ILogiUserRepository, LogiUserRepository>();
             collection.AddScoped<ILogiApiSessionService, LogiApiSessionService>();
             collection.AddScoped<ILogiAPIUserSessionManagement, LogiAPIUserSessionManagement>();
+            collection.AddScoped<ILogiDatasourceService, LogiDatasourceService>();
+            collection.AddScoped<ILogiApiDatasourceService, LogiApiDatasourceService>();
             #endregion
 
             //Add .Net Core Style Configuration

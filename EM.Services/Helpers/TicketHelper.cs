@@ -1,6 +1,6 @@
 ﻿using Microsoft.Owin.Security;
 using Microsoft.Owin.Security.DataHandler.Serializer;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Helpers
 {
@@ -14,7 +14,7 @@ namespace EM.Services.Helpers
         /// </summary>
         /// <param name="ticket"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static byte[] SerializeTicket(AuthenticationTicket ticket)
         {
             var serializer = new TicketSerializer();
@@ -27,7 +27,7 @@ namespace EM.Services.Helpers
         /// </summary>
         /// <param name="serializedTicket"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static AuthenticationTicket DeserializeTicket(byte[] serializedTicket)
         {
             var serializer = new TicketSerializer();

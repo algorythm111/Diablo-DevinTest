@@ -2,7 +2,7 @@
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Workflow.Validation;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Workflow
 {
@@ -22,7 +22,7 @@ namespace EM.BusinessLogic.Workflow
         public TimeSpan Duration => EndTime?.Subtract(StartTime ?? EndTime.Value) ?? new TimeSpan();
 
 
-        [Transaction]
+        [Trace]
         public ValidationResult Validate()
         {
             var validator = new ImportRunLogValidator();

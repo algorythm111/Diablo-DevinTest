@@ -13,7 +13,7 @@ using EM.BusinessLogic.Securities.Enums;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.BusinessLogic.Transactions.SeedCapital.Validation;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Transactions.SeedCapital
 {
@@ -109,7 +109,7 @@ namespace EM.BusinessLogic.Transactions.SeedCapital
         public bool                           WarrantCoverage           { get; set; }
         public decimal?                       WarrantCoveragePercentage { get; set; }
 
-        [Transaction]
+        [Trace]
         public ISaveResult Save(ISeedCapitalTransactionRepository repository, int userId, int roleId)
         {
             var result = SaveAsync(repository, userId, roleId, CancellationToken.None)
@@ -119,7 +119,7 @@ namespace EM.BusinessLogic.Transactions.SeedCapital
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> SaveAsync(ISeedCapitalTransactionRepository repository, int userId,
             int roleId, CancellationToken token)
         {
@@ -136,13 +136,13 @@ namespace EM.BusinessLogic.Transactions.SeedCapital
             }
         }
 
-        [Transaction]
+        [Trace]
         public override string ToString()
         {
             return string.IsNullOrWhiteSpace(SeedCapitalIdNumber) ? string.Empty : SeedCapitalIdNumber;
         }
 
-        [Transaction]
+        [Trace]
         public ValidationResult Validate()
         {
             var result = new SeedCapitalIssuanceValidator().Validate(this);

@@ -2,7 +2,7 @@
 using EM.BusinessLogic.Companies;
 using EM.DTO.Companies;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Mappings.FromDTO.Companies
 {

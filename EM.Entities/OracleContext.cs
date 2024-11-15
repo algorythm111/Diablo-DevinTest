@@ -91,7 +91,7 @@ using EM.Entities.Workflow;
 using EM.Entities.Workflow.Configurations;
 using EntityFramework.Functions;
 using Microsoft.AspNet.Identity.EntityFramework;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Oracle.ManagedDataAccess.Client;
 using System.Configuration;
 using System.Data;
@@ -99,6 +99,12 @@ using System.Data.Common;
 using System.Data.Entity;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
+using EM.Entities.Datacube;
+using EM.Entities.Datasource;
+using EM.Entities.Datasource.Configuration;
+using EM.Entities.Datacube.Configuration;
+using EM.Entities.CustomImports.Configurations;
+using EM.Entities.CustomImports;
 
 [assembly: InternalsVisibleTo("EM.Tests")]
 [assembly: InternalsVisibleTo("Newtonsoft.Json")]
@@ -200,7 +206,7 @@ namespace EM.Entities
         /// Used by OWIN as part of ASP Identity to generate a new context. Doesn't need to be used outside of OWIN generally.
         /// </summary>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static OracleContext Create()
         {
             return new OracleContext();
@@ -214,7 +220,7 @@ namespace EM.Entities
         /// <param name="userId"></param>
         /// <param name="roleId"></param>
         /// <param name="ipAddress"></param>
-        [Transaction]
+        [Trace]
         public void SetSession(int sessionId, int companyId, int userId, int roleId, string ipAddress)
         {
             _sessionId = sessionId;
@@ -287,6 +293,10 @@ namespace EM.Entities
         public DbSet<EMS_VIEW_ROUTE_SECURITY> EMS_VIEW_ROUTE_SECURITY { get; set; }
         public DbSet<LOGI_EMS_USER_MAPPING> LOGI_EMS_USER_MAPPING { get; set; }
         public DbSet<LOGI_EMS_ROLE_GROUP_MAPPING> LOGI_EMS_ROLE_GROUP_MAPPING { get; set; }
+        public DbSet<LOGI_EMS_DATASOURCE_MAPPING> LOGI_EMS_DATASOURCE_MAPPING { get; set; }
+        public DbSet<EMS_DATASOURCE> EMS_DATASOURCE { get; set; }
+        public DbSet<EMS_DATACUBE> EMS_DATACUBE { get; set; }
+        public DbSet<LOGI_EMS_DATACUBE_MAPPING> LOGI_EMS_DATACUBE_MAPPING { get; set; }
         public DbSet<EMS_GLOBAL_CACHE> EMS_GLOBAL_CACHE { get; set; }
 
         #endregion
@@ -939,6 +949,12 @@ namespace EM.Entities
 
         #endregion
 
+        #region Custom Imports
+        public DbSet<EMS_CIMP_FILE_TYPE> EMS_CIMP_FILE_TYPES { get; set; }
+        public DbSet<EMS_CIMP_COLUMN> EMS_CIMP_COLUMNS { get; set; }
+        public DbSet<EMS_CIMP_LAYOUT> EMS_CIMP_LAYOUTS { get; set; }
+        public DbSet<EMS_CIMP_LAYOUT_COLUMN> EMS_CIMP_LAYOUT_COLUMNS { get; set; }
+        #endregion
 
         public DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS { get; set; }
         public DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT { get; set; }
@@ -955,6 +971,7 @@ namespace EM.Entities
 
 
         public DbSet<LOCKDOWN_MASTER> LOCKDOWN_MASTERS { get; set; }
+        public DbSet<PEC_MASTER> PEC_MASTERS { get; set; }
 
         /// <summary>
         /// All entity wiring happens here. Convention will be to create a separate configuration file that contains the entity
@@ -1067,6 +1084,7 @@ namespace EM.Entities
             modelBuilder.Conventions.Add(new F_WRAP_GET_MARKET_PRICE_Convention());
             modelBuilder.Conventions.Add(new F_GET_CONNECTOR_COMPANY_PROP_Convention());
             modelBuilder.Conventions.Add(new F_EMS_GET_NEXT_SCHEDULE_TIME_Convention());
+            modelBuilder.Conventions.Add(new F_EMS_GET_LAST_REFRESH_TIMESTAMP_Convention());
             modelBuilder.Conventions.Add(new F_EMS_TO_NUMBER_Convention());
             modelBuilder.Conventions.Add(new F_WRAP_PKG_EJQ_REPORTJOB_PATH_Convention());
             modelBuilder.Conventions.Add(new F_WRAP_IS_DEU_PAYMENT_PROCESSED_Convention());
@@ -1131,6 +1149,10 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_EMPLOYEE_FORM_TO_ROLE_Configuration());
             modelBuilder.Configurations.Add(new LOGI_EMS_USER_MAPPING_Configuration());
             modelBuilder.Configurations.Add(new LOGI_EMS_ROLE_GROUP_MAPPING_Configuration());
+            modelBuilder.Configurations.Add(new LOGI_EMS_DATASOURCE_MAPPING_Configuration());
+            modelBuilder.Configurations.Add(new EMS_DATASOURCE_Configuration());
+            modelBuilder.Configurations.Add(new LOGI_EMS_DATACUBE_Configuration());
+            modelBuilder.Configurations.Add(new LOGI_EMS_DATACUBE_MAPPING_Configuration());
             modelBuilder.Configurations.Add(new EMS_GLOBAL_CACHE_Configuration());
             #endregion
 
@@ -1768,6 +1790,13 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new IMP_PPT_CONTACTS_STAGING_Configuration());
             #endregion
 
+            #region Custom Imports
+            modelBuilder.Configurations.Add(new EMS_CIMP_FILE_TYPE_Configuration());
+            modelBuilder.Configurations.Add(new EMS_CIMP_COLUMN_Configuration());
+            modelBuilder.Configurations.Add(new EMS_CIMP_LAYOUT_Configuration());
+            modelBuilder.Configurations.Add(new EMS_CIMP_LAYOUT_COLUMN_Configuration());
+            #endregion
+
             // Logi
             #region Logi
             modelBuilder.Configurations.Add(new LOGI_EMS_REPORT_Configuration());
@@ -1782,21 +1811,22 @@ namespace EM.Entities
             modelBuilder.Conventions.Add(new FunctionConvention(typeof(OracleFunctions)));
 
             modelBuilder.Configurations.Add(new LOCKDOWN_MASTER_Configuration());
+            modelBuilder.Configurations.Add(new PEC_MASTER_Configuration());
         }
 
-        [Transaction]
+        [Trace]
         public ISequence GetSequence(string sequenceName)
         {
             return new Sequence(this, sequenceName);
         }
 
-        [Transaction]
+        [Trace]
         public IDbTransaction BeginTransaction()
         {
             return new OracleTransaction(this, IsolationLevel.Unspecified);
         }
 
-        [Transaction]
+        [Trace]
         public IDbTransaction BeginTransaction(IsolationLevel isolationLevel)
         {
             return new OracleTransaction(this, isolationLevel);

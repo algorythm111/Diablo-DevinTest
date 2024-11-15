@@ -8,5 +8,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<SchemaProperty> GetSchemaProperties(string schemaName);
         string GetSchemaPropertyValueByName(string name);
         string GetSchemaPropertyValueByName(string name, string defaultValue);
+        string GetDbaEnvironment();
     }
 }

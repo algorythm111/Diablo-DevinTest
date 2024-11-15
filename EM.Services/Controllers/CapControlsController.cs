@@ -17,7 +17,7 @@ using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Services.Helpers;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Controllers
 {
@@ -53,7 +53,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("lastTransferData")]
         [ResponseType(typeof(CapTableInfoDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetCapTableAnalyticsLastTransferData()
         {
             var bo = _capControlsRepository.GetLastUpdateInfo(SessionVars.CompanyID);
@@ -68,7 +68,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("isUserSA")]
         [ResponseType(typeof(SaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage IsUserSA()
         {
             SaveResult result = new SaveResult();
@@ -99,7 +99,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("resetData")]
         [ResponseType(typeof(SaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> ResetData()
         {
             SaveResult result = new SaveResult();
@@ -122,7 +122,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("transferCapData")]
         [ResponseType(typeof(TransferDataResultDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> TransferCapData()
         {
             var timeOut = ConfigurationManager.AppSettings["CapControlsTimeout"].ToInt();
@@ -183,7 +183,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("runCapTableAnalytics")]
         [ResponseType(typeof(string))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage RunCapTableAnalytics()
         {
             try
@@ -210,7 +210,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("downloadDataObjects")]
         [ResponseType(typeof(IList<DownloadDataResult>))]
-        [Transaction(Web = true)]
+        [Trace]
         public async Task<HttpResponseMessage> DownloadDataObjectsAsync(string selection)
         {
             try
@@ -301,7 +301,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("personalOutcomeReport")]
         [ResponseType(typeof(PersonalOutcomeReportDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage PersonalOutcomeReport(int scenarioId,bool showAll=true, List<string> investors=null)
         {
             try
@@ -380,7 +380,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("PIUExitReport")]
         [ResponseType(typeof(PIUExitReportDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage PIUExitReport(IReportRequest req) //DateTime exitDate, bool summary
         {
             var report = _capControlsRepository.GetPIUExitReport(SessionVars.CompanyID, req.ExitDate, req.IncProfitInterest, req.IncSeedCapital, req.Summary);

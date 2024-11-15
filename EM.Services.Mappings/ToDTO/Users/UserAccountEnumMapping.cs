@@ -1,6 +1,6 @@
 ﻿using EM.BusinessLogic.Users.Enums;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Mappings.ToDTO.Users
 {
@@ -14,7 +14,7 @@ namespace EM.Services.Mappings.ToDTO.Users
         /// </summary>
         /// <param name="input"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static string MapUserAccountYesNo(UserAccountsYesNo input)
         {
             return input.GetDescription();
@@ -25,7 +25,7 @@ namespace EM.Services.Mappings.ToDTO.Users
         /// </summary>
         /// <param name="input"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static string MapuUserAccountStatus(UserAccountStatus input)
         {
             return input.GetDescription();

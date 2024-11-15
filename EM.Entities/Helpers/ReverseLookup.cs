@@ -1,7 +1,7 @@
 ﻿using System.Linq;
 using EM.Entities.Enums;
 using EM.Entities.Lookups;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Helpers
 {
@@ -18,7 +18,7 @@ namespace EM.Entities.Helpers
             _context = databaseContext;
         }
 
-        [Transaction]
+        [Trace]
         public IQueryable<BS__LOOKUP_VALUE> LookupUsingValue(string lookupValueDesc, LookupCategory lookupCategory, bool useValue, int companyId = 0)
         {
             var lookupCategoryTransaltor = new LookUpCategoryTranslator();

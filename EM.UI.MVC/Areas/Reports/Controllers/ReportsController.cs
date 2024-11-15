@@ -12,7 +12,7 @@ using Serilog;
 using Newtonsoft.Json;
 using System.Configuration;
 using Oracle.ManagedDataAccess.Client;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.UI.MVC.Areas.Reports.Controllers
 {
@@ -31,7 +31,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
         { }
 
         [Route("Index")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult Index()
         {
             var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
@@ -46,21 +46,21 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
         }
 
         [Route("Favorites")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult Favorites()
         {
             return View();
         }
 
         [Route("Recents")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult Recents()
         {
             return View();
         }
 
         [Route("LaunchReport/{reportCode}")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult LaunchReport(string reportCode)
         {
             var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
@@ -75,7 +75,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
         }
 
         [Route("LaunchFormReport/{formReportCode}")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult LaunchFormReport(string formReportCde)
         {
             var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
@@ -90,7 +90,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
         }
 
         [Route("form")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult FormReport(FormReportFilterDTO filterGraph)
         {
             var dto = new ReportResultDTO();
@@ -140,7 +140,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
 
         //Mehtod added by Shravan 22-Oct-18 for pooling standard report from FTP
         [Route("standard/{batchID}/{reportFormat}")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult StandardReport(int batchID, string reportFormat)
         {
             var dto = new ReportPoolingResultDTO();
@@ -179,7 +179,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
             }
         }
         [Route("standard/cancel/{batchID}")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult CancelStandardReport(int batchID)
         {
             var dto = new ReportPoolingResultDTO();
@@ -204,7 +204,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
         }
 
         [Route("standard")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult StandardReport(ReportFilterGraphDTO filterGraph)
         {
             var dto = new ReportResultDTO();
@@ -234,7 +234,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
         }
 
         [Route("standardv1")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult StandardReportV1(ReportFilterGraphDTO filterGraph)
         {
             var dto = new ReportResultDTO();
@@ -329,7 +329,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
 
         //Method added by Shravan 19-Sep-18
         [Route("interactive")]
-        [Transaction(Web = true)]
+        [Trace]
         public JsonResult InteractiveReport(ReportFilterGraphDTO filterGraph)
         {
             var dto = new InteractiveReportResultDTO();
@@ -363,7 +363,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
         }
 
         [Route("interactivev1")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult InteractiveReportV1(ReportFilterGraphDTO filterGraph)
         {
             var dto = new ReportResultDTO();
@@ -394,7 +394,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
         }
 
         [Route("loader")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult Loader()
         {
 
@@ -419,7 +419,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
         }
 
         [Route("loaderV1")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult LoaderV1()
         {
             var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
@@ -444,7 +444,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
 
 
         [Route("launcher")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult Launcher()
         {
             var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
@@ -467,7 +467,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
         }
 
         [Route("launcherV1")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult LauncherV1()
         {
             var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
@@ -491,7 +491,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
 
 
         [Route("formlauncher")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult FormLauncher()
         {
             var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
@@ -506,7 +506,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
         }
 
         [Route("ReportsBuilder")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult ReportsBuilder()
         {
             var companyId = UserSession.Company.Id;
@@ -556,7 +556,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
         #region "Logi Changes"
 
         [Route("CustomReportBuilder")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult CustomReportBuilder()
         {
             ViewBag.LogiVddEmbedScript = ConfigurationManager.AppSettings.Get("LogiBaseUrl") + "/discovery/embed/embed.js";
@@ -564,7 +564,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
         }
 
         [Route("GenerateReport")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult GenerateReport()
         {
             return View("~/Areas/Reports/Views/GenerateReport/Index.cshtml");
@@ -572,14 +572,14 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
 
 
         [Route("LaunchLogiReport/{reportCode}")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult LaunchLogiReport(string reportCode)
         {
             return View();
         }
 
         [Route("LaunchCustomReport/{reportCode}")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult LaunchCustomReport()
         {
             ViewBag.LogiVddEmbedScript = ConfigurationManager.AppSettings.Get("LogiBaseUrl") + "/discovery/embed/embed.js";

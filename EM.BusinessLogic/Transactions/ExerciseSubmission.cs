@@ -14,7 +14,7 @@ using EM.BusinessLogic.Transactions.Enums;
 using EM.BusinessLogic.Transactions.Validation;
 using EM.Utilities.Extensions;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Transactions
 {
@@ -62,7 +62,7 @@ namespace EM.BusinessLogic.Transactions
         /// Creates a new exercise
         /// </summary>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ISaveResult CreateExercise(ITransactionRepository repo, ITransactionValidationRepository valRepo, IEquityHolderRepository eqHolderRepo,
             IAwardRepository awardRepository, ILongSharesRepository lsRepo, int companyId, int userId, int roleId)
         {
@@ -99,7 +99,7 @@ namespace EM.BusinessLogic.Transactions
             return errFac.GetErrorResult(result);
         }
 
-        [Transaction]
+        [Trace]
         public ValidationResult Validate(ITransactionValidationRepository valRepo, IEquityHolderRepository eqHolderRepo, IAwardRepository awardRepository)
         {
             var validator = new ExerciseSubmissionValidator(valRepo, eqHolderRepo, awardRepository);
@@ -108,7 +108,7 @@ namespace EM.BusinessLogic.Transactions
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public (bool shouldCreateLot, ISaveResult lotResult) TryCreateExerciseLot(ILongSharesRepository lsRepo, int companyId, int roleId, int equityHolderId, int exerciseId,
             TaxPaymentMethod taxPm, AwardPaymentMethod grantPm, ExerciseStatus exerciseStatus)
         {

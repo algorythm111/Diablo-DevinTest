@@ -1,4 +1,4 @@
-﻿using NewRelic.Api.Agent;
+﻿using Datadog.Trace.Annotations;
 using System.Web.Mvc;
 
 namespace EM.UI.MVC.Areas.Administration.Controllers
@@ -8,35 +8,35 @@ namespace EM.UI.MVC.Areas.Administration.Controllers
     public class AnalyticsController : Controller
     {
         [Route("Index")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult Index()
         {
             return View();
         }
 
         [Route("OutcomeScenario")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult NewOutcomeScenario()
         {
             return View("OutcomeScenario");
         }
 
         [Route("CarveOut")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult NewCarveOut()
         {
             return View("CarveOut");
         }
 
         [Route("CarveOutAllocation")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult CarveOutAllocation()
         {
             return View("CarveOutAllocation");
         }
 
         [Route("CarveOutAllocationDetail")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult CarveOutAllocationDetail()
         {
             return View("CarveOutAllocationDetail");

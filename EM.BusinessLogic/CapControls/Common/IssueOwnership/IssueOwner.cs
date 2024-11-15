@@ -7,7 +7,7 @@ using EM.BusinessLogic.CapControls.Enum;
 using EM.BusinessLogic.CapControls.ClientData;
 using EM.BusinessLogic.CapControls.Common.Auditing;
 using EM.BusinessLogic.CapControls.Schedules;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using EM.BusinessLogic.CapControls.DataProcedures;
 
 namespace EM.BusinessLogic.CapControls.Common
@@ -67,7 +67,7 @@ namespace EM.BusinessLogic.CapControls.Common
         }
 
         /*
-        [Transaction]
+        [Trace]
         public void Save(Guid userID, int capTableVersionId, AllClientData issueOwnerData = null, bool auditVesting = true)
         {
             bool forCreate = true;
@@ -254,7 +254,7 @@ namespace EM.BusinessLogic.CapControls.Common
         }
         */
 
-        [Transaction]
+        [Trace]
         public void Load(Guid? issueGuid, int capTableVersionId, AllClientData clientData = null)
         {
             DataAccess da = new DataAccess();
@@ -481,7 +481,7 @@ namespace EM.BusinessLogic.CapControls.Common
         }
 
         /*
-        [Transaction]
+        [Trace]
         public void Delete(Guid userId, int capTableVersionId, bool updatePlaceholderOwnership = false)
         {
             DataAccess da = new DataAccess();
@@ -499,7 +499,7 @@ namespace EM.BusinessLogic.CapControls.Common
         }
         */
 
-        [Transaction]
+        [Trace]
         public void Cancel(int capTableVersionId, string issueHolder = null)
         {
             DataAccess da = new DataAccess();
@@ -560,7 +560,7 @@ namespace EM.BusinessLogic.CapControls.Common
             AuditLogHelper.AddAuditLog(log.ClientId, log.AuditUserId, log);
         }
 
-        [Transaction]
+        [Trace]
         public void Activate()
         {
             DataAccess da = new DataAccess();
@@ -581,7 +581,7 @@ namespace EM.BusinessLogic.CapControls.Common
         /// <summary>
         /// Used to determine if the issue is a placeholder
         /// </summary>
-        [Transaction]
+        [Trace]
         public static bool IsSeriesIssuePlaceholder(int clientId, string issueId, Guid? issueGuid)
         {
             Dictionary<string, object> paramList = new Dictionary<string, object>();
@@ -598,7 +598,7 @@ namespace EM.BusinessLogic.CapControls.Common
         /// Returns an IssueOwner object based on the passed in security series.  This is used to set the properties
         /// based on the security series for the ownership
         /// </summary>
-        [Transaction]
+        [Trace]
         public static IssueOwner BuildIssueOwnerFromSecuritySeries(int clientId, SecuritySeriesInformation seriesInfo, string issueId, int placeholderInvestorId)
         {
             // We do not create an issuance for carve out
@@ -663,7 +663,7 @@ namespace EM.BusinessLogic.CapControls.Common
             return owner;
         } //BuildIssueOwnerFromSecuritySeries
 
-        [Transaction]
+        [Trace]
         public static IssueOwner GetSeriesIssuePlaceholder(int clientId, string securitySeriesId)
         {
             Dictionary<string, object> paramList = new Dictionary<string, object>();
@@ -697,7 +697,7 @@ namespace EM.BusinessLogic.CapControls.Common
         /// <param name="securitySeriesId"></param>
         /// <param name="originalOutstanding"></param>
         /// <param name="newOutstanding"></param>
-        [Transaction]
+        [Trace]
         public static void UpdateSecuritySeriesPlaceholderOwnership(int clientId, string securitySeriesId, decimal? unitsIssued, Guid userId, int capTableVersionId)
         {
             Dictionary<string, object> paramList = new Dictionary<string, object>();
@@ -729,7 +729,7 @@ namespace EM.BusinessLogic.CapControls.Common
 
         */
 
-        [Transaction]
+        [Trace]
         public static int GetIssueIdFromGuid(int clientId, Guid issueGuid)
         {
             Dictionary<string, object> paramList = new Dictionary<string, object>();
@@ -741,7 +741,7 @@ namespace EM.BusinessLogic.CapControls.Common
         /// <summary>
         /// Returns the affiliate name associated with a given client and issue id
         /// </summary>
-        [Transaction]
+        [Trace]
         public static string GetIssueAffiliateName(int clientId, int issueId)
         {
             if (clientId == 0 || issueId == 0)
@@ -759,7 +759,7 @@ namespace EM.BusinessLogic.CapControls.Common
             } //using DataTable
         } //GetIssueAffiliateName
 
-        [Transaction]
+        [Trace]
         public static void UpdateInvestorOwnershipLegalName(int clientId, int affiliateId, string legalName, Guid userId)
         {
             if (!string.IsNullOrEmpty(legalName))
@@ -794,7 +794,7 @@ namespace EM.BusinessLogic.CapControls.Common
             } //using DataTable
         } //UpdateInvestorOwnershipLegalName
 
-        [Transaction]
+        [Trace]
         public static List<DebtDetail> GetDebtIssued(int clientId, int capTableVersionId)
         {
             Dictionary<string, object> paramList = new Dictionary<string, object>();
@@ -827,7 +827,7 @@ namespace EM.BusinessLogic.CapControls.Common
             } //using DataTable
         } //GetDebtIssued
 
-        [Transaction]
+        [Trace]
         public static List<DebtDetail> GetOutstandingDebt(int clientId, DateTime calcDate, int capTableVersionId)
         {
             Dictionary<string, object> paramList = new Dictionary<string, object>();
@@ -883,7 +883,7 @@ namespace EM.BusinessLogic.CapControls.Common
             } //using DataTable
         } //GetOutstandingDebt
 
-        [Transaction]
+        [Trace]
         public static SeriesIssueLeadInvestorMapping GetSeriesLeadInvestors(int clientId, List<int> issues, int capTableVersionId)
         {
             Dictionary<string, object> paramList = new Dictionary<string, object>();

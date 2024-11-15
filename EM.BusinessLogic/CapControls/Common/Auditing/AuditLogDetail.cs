@@ -3,7 +3,7 @@ using System.Data;
 using System.Globalization;
 using System.IO;
 using System.Xml;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.CapControls.Common.Auditing
 {
@@ -54,7 +54,7 @@ namespace EM.BusinessLogic.CapControls.Common.Auditing
 			IsVisibleOnUI = Convert.ToBoolean(detailRow["isVisibleOnUI"]);
 		} //AuditLogDetail
 
-		[Transaction]
+		[Trace]
 		public void SetValues(decimal? oldDecimal, decimal? newDecimal)
 		{
 			string oldValue = (oldDecimal.HasValue ? oldDecimal.Value.ToString("#,###.############") : string.Empty);
@@ -62,7 +62,7 @@ namespace EM.BusinessLogic.CapControls.Common.Auditing
 			SetValues(oldValue, newValue);
 		}
 
-		[Transaction]
+		[Trace]
 		public void SetValues(DateTime? oldDateTime, DateTime? newDateTime)
 		{
 			string oldValue = (oldDateTime.HasValue ? oldDateTime.Value.ToShortDateString() : string.Empty);
@@ -70,7 +70,7 @@ namespace EM.BusinessLogic.CapControls.Common.Auditing
 			SetValues(oldValue, newValue);
 		} //SetValues
 
-		[Transaction]
+		[Trace]
 		public void SetValues(int? oldInt, int? newInt)
 		{
 			string oldValue = (oldInt.HasValue ? oldInt.Value.ToString() : string.Empty);
@@ -78,7 +78,7 @@ namespace EM.BusinessLogic.CapControls.Common.Auditing
 			SetValues(oldValue, newValue);
 		}
 
-		[Transaction]
+		[Trace]
 		public void SetValues(string oldValue, string newValue)
 		{
 			OldValue = (oldValue == null ? string.Empty : oldValue);
@@ -91,7 +91,7 @@ namespace EM.BusinessLogic.CapControls.Common.Auditing
 			}
 		} //SetValues
 
-		[Transaction]
+		[Trace]
 		public void SetCurrencyValues(decimal? oldDecimal, decimal? newDecimal)
 		{
 			string oldValue = (oldDecimal.HasValue ? oldDecimal.Value.ToString("C") : string.Empty);
@@ -99,7 +99,7 @@ namespace EM.BusinessLogic.CapControls.Common.Auditing
 			SetValues(oldValue, newValue);
 		}
 
-		[Transaction]
+		[Trace]
 		public void SetCurrencyValues(double? oldDouble, double? newDouble)
 		{
 			string oldValue = (oldDouble.HasValue ? oldDouble.Value.ToString("C") : string.Empty);
@@ -107,7 +107,7 @@ namespace EM.BusinessLogic.CapControls.Common.Auditing
 			SetValues(oldValue, newValue);
 		}
 
-		[Transaction]
+		[Trace]
 		public void SetPercentValues(double? oldDouble, double? newDouble, bool valueIsPercentage, int decimalPlaces = 2)
 		{
 			double o = oldDouble.GetValueOrDefault(0);
@@ -124,7 +124,7 @@ namespace EM.BusinessLogic.CapControls.Common.Auditing
 			SetValues(oldValue, newValue);
 		}
 
-		[Transaction]
+		[Trace]
 		public void SetPercentValues(double oldDouble, double newDouble, bool valueIsPercentage, int decimalPlaces = 2)
 		{
 			if (!valueIsPercentage)
@@ -137,13 +137,13 @@ namespace EM.BusinessLogic.CapControls.Common.Auditing
 			SetValues(oldDouble.ToString(format), newDouble.ToString(format));
 		}
 
-		[Transaction]
+		[Trace]
 		public void SetPercentValues(decimal? oldDecimal, decimal? newDecimal, bool valueIsPercentage, int decimalPlaces = 2)
 		{
 			SetPercentValues((double?)oldDecimal, (double?)newDecimal, valueIsPercentage, decimalPlaces);
 		}
 
-		[Transaction]
+		[Trace]
 		public void SetMultiplesValues(double? oldDouble, double? newDouble, string oldStat, string newStat)
 		{
 			string oldValue = (oldDouble.HasValue ? oldDouble.Value.ToString() + "x" : string.Empty);
@@ -155,7 +155,7 @@ namespace EM.BusinessLogic.CapControls.Common.Auditing
 			SetValues(oldValue, newValue);
 		}
 
-		[Transaction]
+		[Trace]
 		public void SetBooleanValues(bool oldBoolean, bool newBoolean, string trueString = "Yes", string falseString = "No")
 		{
 			string oldValue = (oldBoolean ? trueString : falseString);
@@ -163,7 +163,7 @@ namespace EM.BusinessLogic.CapControls.Common.Auditing
 			SetValues(oldValue, newValue);
 		}
 
-		[Transaction]
+		[Trace]
 		public void SetBooleanValues(bool? oldBoolean, bool? newBoolean, string trueString = "Yes", string falseString = "No")
 		{
 			string oldValue = string.Empty;
@@ -175,7 +175,7 @@ namespace EM.BusinessLogic.CapControls.Common.Auditing
 			SetValues(oldValue, newValue);
 		}
 
-		[Transaction]
+		[Trace]
 		public string ToXml()
 		{
 			using (var sw = new StringWriter())

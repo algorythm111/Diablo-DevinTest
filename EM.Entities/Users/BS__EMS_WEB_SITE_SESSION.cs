@@ -24,6 +24,8 @@ namespace EM.Entities.Users
         public decimal SESSIONID { get; set; }
 
         public Guid? LOGISESSIONID { get; set; }
+        public Guid? DATADISCOVERYSESSIONID { get; set; }
+
 
         [Required]
         [StringLength(32)]

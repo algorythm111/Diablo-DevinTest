@@ -93,7 +93,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.Owin;
 using Microsoft.Owin.Security.DataHandler;
 using Microsoft.Owin.Security.OAuth;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 using Owin;
@@ -110,6 +110,8 @@ using System.Web.Http.Dependencies;
 using System.Web.Http.Dispatcher;
 using System.Web.Mvc;
 using ConfigurationManager = System.Configuration.ConfigurationManager;
+using EM.LogiServices.Datasource.Interfaces;
+using EM.LogiServices.Datasource.Services;
 
 [assembly: OwinStartup("SECURE", typeof(EM.Services.Startup))]
 namespace EM.Services
@@ -130,7 +132,7 @@ namespace EM.Services
         /// OWIN configuration
         /// </summary>
         /// <param name="app">Piped in from OWIN</param>
-        [Transaction]
+        [Trace]
         public virtual void Configuration(IAppBuilder app)
         {
             _logger.Information("OWIN is starting...");
@@ -418,6 +420,7 @@ namespace EM.Services
             collection.AddScoped<MaskingHelper>();
             collection.AddScoped<ILogiUserRepository, LogiUserRepository>();
             collection.AddScoped<ILogiGroupRepository, LogiGroupRepository>();
+            collection.AddScoped<ICustomImportsRepository, CustomImportsRepository>();
             // Register Partner API client and factory
             collection.AddSingleton<PartnerApiHttpClient>();
             collection.AddSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
@@ -606,6 +609,8 @@ namespace EM.Services
             collection.AddScoped<ILogiProjectService, LogiProjectService>();
             collection.AddScoped<ILogiApiFileService, LogiApiFileService>();
             collection.AddScoped<ILogiFileService, LogiFileService>();
+            collection.AddScoped<ILogiDatasourceService, LogiDatasourceService>();
+            collection.AddScoped<ILogiApiDatasourceService, LogiApiDatasourceService>();
             #endregion
 
             var serviceProvider = collection.BuildServiceProvider(true);
@@ -635,7 +640,7 @@ namespace EM.Services
         /// <summary>
         /// Override for container ActivateJob
         /// </summary>
-        [Transaction]
+        [Trace]
         public override object ActivateJob(Type type)
         {
             return _container.GetService(type);
@@ -644,7 +649,7 @@ namespace EM.Services
         /// <summary>
         /// Override for container BeginScope
         /// </summary>
-        [Transaction]
+        [Trace]
         public override JobActivatorScope BeginScope()
         {
             IServiceScope scope = _container.CreateScope();
@@ -664,13 +669,13 @@ namespace EM.Services
             this._scope = scope;
         }
 
-        [Transaction]
+        [Trace]
         public override object Resolve(Type type)
         {
             return _scope.ServiceProvider.GetService(type);
         }
 
-        [Transaction]
+        [Trace]
         public override void DisposeScope()
         {
             _scope.Dispose();
@@ -686,25 +691,25 @@ namespace EM.Services
             _serviceProvider = serviceProvider;
         }
 
-        [Transaction]
+        [Trace]
         public IDependencyScope BeginScope()
         {
             return new DependencyScope(_serviceProvider.CreateScope());
         }
 
-        [Transaction]
+        [Trace]
         public void Dispose()
         {
             _serviceProvider.Dispose();
         }
 
-        [Transaction]
+        [Trace]
         public object GetService(Type serviceType)
         {
             return _serviceProvider.GetService(serviceType);
         }
 
-        [Transaction]
+        [Trace]
         public IEnumerable<object> GetServices(Type serviceType)
         {
             return _serviceProvider.GetServices(serviceType);
@@ -720,19 +725,19 @@ namespace EM.Services
             _serviceScope = serviceScope;
         }
 
-        [Transaction]
+        [Trace]
         public void Dispose()
         {
             _serviceScope.Dispose();
         }
 
-        [Transaction]
+        [Trace]
         public object GetService(Type serviceType)
         {
             return _serviceScope.ServiceProvider.GetService(serviceType);
         }
 
-        [Transaction]
+        [Trace]
         public IEnumerable<object> GetServices(Type serviceType)
         {
             return _serviceScope.ServiceProvider.GetServices(serviceType);

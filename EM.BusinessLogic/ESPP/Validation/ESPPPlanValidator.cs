@@ -1,6 +1,6 @@
 ﻿using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 
 namespace EM.BusinessLogic.ESPP.Validation
@@ -27,7 +27,7 @@ namespace EM.BusinessLogic.ESPP.Validation
 
         }
 
-        [Transaction]
+        [Trace]
         public bool IsPlanNumberUnique(int planNumber, int securityId, int planId, IESPPValidationRepository repo)
         {
             return repo.IsPlanNumberUnique(planNumber, securityId, planId);

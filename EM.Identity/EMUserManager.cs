@@ -4,7 +4,7 @@ using EM.Entities;
 using Microsoft.AspNet.Identity;
 using Microsoft.AspNet.Identity.Owin;
 using Microsoft.Owin;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Identity
 {
@@ -19,7 +19,7 @@ namespace EM.Identity
             this.PasswordHasher = new OraclePasswordHasher();
         }
 
-        [Transaction]
+        [Trace]
         public static EMUserManager Create(IdentityFactoryOptions<EMUserManager> options, IOwinContext context)
         {
             var manager = new EMUserManager(new EMUserStore(context.Get<OracleContext>()))
@@ -40,7 +40,7 @@ namespace EM.Identity
             return manager;
         }
 
-        [Transaction]
+        [Trace]
         public override Task<EMUser> FindAsync(string userName, string password)
         {
             var user = base.FindAsync(userName, password);

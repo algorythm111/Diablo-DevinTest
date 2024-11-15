@@ -1,12 +1,12 @@
 ﻿using System;
 using EM.BusinessLogic.Companies.Enums;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Helpers
 {
     public static class TreasuryStockAcctMethodTranslator
     {
-        [Transaction]
+        [Trace]
         public static TreasuryStockAcctMethod TranslateTreasuryStock(string acctMethod)
         {
             if (acctMethod.ToUpper().Trim() == "C") return TreasuryStockAcctMethod.Cost;
@@ -15,7 +15,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + acctMethod + " to a TreasuryStockAcctMethod enum");
         }
 
-        [Transaction]
+        [Trace]
         public static string TranslateTreasuryStock(TreasuryStockAcctMethod acctMethod)
         {
             if (acctMethod == TreasuryStockAcctMethod.Cost) return "C";

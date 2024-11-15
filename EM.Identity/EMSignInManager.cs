@@ -6,7 +6,7 @@ using Microsoft.AspNet.Identity.Owin;
 using Microsoft.Owin;
 using Microsoft.Owin.Security;
 using Microsoft.Owin.Security.OAuth;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Identity
 {
@@ -17,13 +17,13 @@ namespace EM.Identity
         {
         }
 
-        [Transaction]
+        [Trace]
         public override Task<ClaimsIdentity> CreateUserIdentityAsync(EMUser user)
         {
             return user.GenerateUserIdentityAsync((EMUserManager)UserManager, OAuthDefaults.AuthenticationType);
         }
 
-        [Transaction]
+        [Trace]
         public override async Task<SignInStatus> PasswordSignInAsync(string userName, string password, bool isPersistent, bool shouldLockout)
         {
             if (UserManager == null)
@@ -89,7 +89,7 @@ namespace EM.Identity
         }
 
 
-        [Transaction]
+        [Trace]
         public static EMSignInManager Create(IdentityFactoryOptions<EMSignInManager> options, IOwinContext context)
         {
             return new EMSignInManager(context.GetUserManager<EMUserManager>(), context.Authentication);

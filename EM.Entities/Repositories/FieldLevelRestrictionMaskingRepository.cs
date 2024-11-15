@@ -1,7 +1,7 @@
 ﻿using EM.BusinessLogic.Interfaces.Persistence;
 using LinqKit;
 using EM.BusinessLogic.Interfaces.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -12,6 +12,7 @@ using EM.DTO.FieldLevelRestriction;
 using EM.Entities.Results;
 using EM.Entities.Helpers;
 using System.Text.RegularExpressions;
+using EM.Entities.EquityHolderAttribute;
 
 namespace EM.Entities.Repositories
 {
@@ -22,6 +23,7 @@ namespace EM.Entities.Repositories
     {
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<FxRateRepository>();
         private const int PARTICIPANT_ATTRIBUTE_GROUP_ID = 14;
+        private const string EQUITYHOLDER_ATTRIBUTE_PREFIX = "PA-";
         private const string MaskEntityNotFound = "Could not find the mask entity to delete.";
 
         public FieldLevelRestrictionMaskingRepository(IOracleContext dbContext) : base(dbContext)
@@ -29,7 +31,7 @@ namespace EM.Entities.Repositories
 
         }
         /// <inheritdoc cref="IFieldLevelRestrictionMaskingRepository.GetAllMaskingEntitiesAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<IList<MaskEntitiesDTO>> GetAllMaskingEntitiesAsync(int companyId)
         {
             var entities = await context.EMS_EQUITYHOLDER_MASK_ENTITY
@@ -49,7 +51,7 @@ namespace EM.Entities.Repositories
             return entities;
         }
 
-        [Transaction]
+        [Trace]
         public async Task<IList<MaskMemberDTO>> GetMaskMembers(decimal maskId, int companyId)
         {
             List<MaskMemberDTO> result = new List<MaskMemberDTO>();
@@ -132,7 +134,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> SaveMasking(SaveMaskingDTO masking, int userId)
         {
             var result = new SaveResult();
@@ -217,7 +219,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> CreateEntity(MaskEntitiesDTO MaskEntitiesDTO, int userId)
         {
             var result = new SaveResult();
@@ -244,7 +246,7 @@ namespace EM.Entities.Repositories
             }
             return result;
         }
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> UpdateEntity(MaskEntitiesDTO maskEntitiesDTO, int userId)
         {
             var result = new SaveResult();
@@ -330,7 +332,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public async Task<(decimal, string)> GetMaskEntityAsync(int companyId, decimal maskId)
         {
             var mask = await GetMaskEntityQuery(companyId, maskId).AsNoTracking()
@@ -344,7 +346,7 @@ namespace EM.Entities.Repositories
             return mask == default ? (0m, string.Empty) : (mask.maskId, string.Join(", ", mask.maskName));
         }
 
-        [Transaction]
+        [Trace]
         public async Task<IList<string>> GetMaskValuesByParticipantAttributeId(decimal participantAttributeId)
         {
             var maskNamesResult = await context.EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE.AsExpandable()
@@ -354,7 +356,7 @@ namespace EM.Entities.Repositories
             return maskNamesResult;
         }
 
-        [Transaction]
+        [Trace]
         public async Task<IList<string>> GetMaskingConfiguration(int companyId, int userId)
         {
             var result = await context.Database
@@ -362,6 +364,26 @@ namespace EM.Entities.Repositories
                 "FROM EMS_EQUITYHOLDER_MASK_USER_MAPPING MUM JOIN EMS_EQUITYHOLDER_MASK_FIELD_VALUE MFV ON MFV.MASKID = MUM.MASKID " +
                 "JOIN EMS_EQUITYHOLDER_MASK_FIELD MF ON MFV.FIELDID = MF.FIELDID JOIN EMS_EQUITYHOLDER_MASK_ENTITY EM ON EM.MASKID = MFV.MASKID " +
                 "WHERE MUM.USERID = "+userId+" AND EM.COMPANYID = "+companyId).ToListAsync();
+
+
+            result.AddRange(await context.EMS_EQUITYHOLDER_MASK_USER_MAPPING
+                                        .Where(mum => mum.USERID == userId)
+                                        .Join(context.EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE,
+                                                mum => mum.MASKID,
+                                                mav => mav.MASKID,
+                                                (mum, mav) => new { mum, mav })
+                                        .Join(context.EMS_EQUITYHOLDER_ATTRIBUTE,
+                                                temp => temp.mav.EQUITYHOLDERATTRIBUTEID,
+                                                ma => ma.ID,
+                                                (temp, ma) => new { temp.mum, temp.mav, ma })
+                                        .Join(context.EMS_EQUITYHOLDER_MASK_ENTITY,
+                                                temp => temp.mav.MASKID,
+                                                em => em.MASKID,
+                                                (temp, em) => new { temp.mum, temp.ma, em })
+                                        .Where(temp => temp.em.COMPANYID == companyId)
+                                        .Select(temp => EQUITYHOLDER_ATTRIBUTE_PREFIX + temp.ma.ATTRIBUTENAME)
+                                        .ToListAsync());
+
             return result;
         }
 

@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System.Security.Cryptography.X509Certificates;
 
 namespace EM.Entities
@@ -11,7 +11,7 @@ namespace EM.Entities
     internal static class IQueryableExtension
     {
 
-        [Transaction]
+        [Trace]
         public static IQueryable<TResult> FullOuterJoin<TOuter, TInner, TKey, TResult>(this IQueryable<TOuter> outer,
             IQueryable<TInner> inner,
             Expression<Func<TOuter, TKey>> outerKey,

@@ -1,12 +1,12 @@
 ﻿using System;
 using EM.BusinessLogic.Companies.Enums;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Helpers
 {
     public class FeeDescriptionTranslator
     {
-        [Transaction]
+        [Trace]
         public FeeDescription TranslateFeeDescription(string feeDescription)
         {
             switch (feeDescription.Trim())
@@ -26,7 +26,7 @@ namespace EM.Entities.Helpers
             }
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateFeeDescription(FeeDescription feeDescription)
         {
             switch (feeDescription)

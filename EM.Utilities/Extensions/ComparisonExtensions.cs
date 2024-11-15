@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Utilities.Extensions
 {
@@ -15,7 +15,7 @@ namespace EM.Utilities.Extensions
         /// <typeparam name="T">Any type</typeparam>
         /// <param name="value">The value you want to inspect to see if it's default</param>
         /// <returns>True if default value</returns>
-        [Transaction]
+        [Trace]
         public static bool IsDefaultValue<T>(this T value)
         {
             return EqualityComparer<T>.Default.Equals(value, default(T));
@@ -33,7 +33,7 @@ namespace EM.Utilities.Extensions
         /// <param name="to">Comparison class</param>
         /// <param name="ignore">Properties to ignore</param>
         /// <returns>True if ALL public instance members are equal</returns>
-        [Transaction]
+        [Trace]
         public static bool PublicInstancePropertiesEqual<T>(this T self, T to, params string[] ignore) where T : class
         {
             if (self != null && to != null)
@@ -52,7 +52,7 @@ namespace EM.Utilities.Extensions
             return self == to;
         }
 
-        [Transaction]
+        [Trace]
         public static bool Compare<T1, T2>(this Tuple<T1, T2> value, T1 tupleVal1, T2 tupleVal2)
         {
             return value.Item1.Equals(tupleVal1) && value.Item2.Equals(tupleVal2);

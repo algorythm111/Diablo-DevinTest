@@ -7,7 +7,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.ESPP
 {
@@ -55,7 +55,7 @@ namespace EM.BusinessLogic.ESPP
         //    EnrollmentPeriods = new List<ESPPEnrollmentPeriod>();
         //}
 
-        [Transaction]
+        [Trace]
         public ISaveResult Save(int companyId, IESPPValidationRepository validatonRepo, IESPPOfferingPeriodsRepository repo)
         {
             var validationResult = Validate(validatonRepo);
@@ -68,7 +68,7 @@ namespace EM.BusinessLogic.ESPP
             return errFac.GetErrorResult(validationResult);
         }
 
-        [Transaction]
+        [Trace]
         public ValidationResult Validate(IESPPValidationRepository repo)
         {
             var validator = new ESPPOfferingPeriodValidator(repo);

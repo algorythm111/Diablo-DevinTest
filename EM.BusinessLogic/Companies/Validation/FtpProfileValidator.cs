@@ -1,7 +1,7 @@
 ﻿using System.Linq;
 using EM.BusinessLogic.Common;
 using FluentValidation;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Companies.Validation
 {

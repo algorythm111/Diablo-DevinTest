@@ -8,7 +8,7 @@ using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.EquityHolderAttribute;
 using EM.DTO.FieldLevelRestriction;
 using FluentValidation;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -55,20 +55,20 @@ namespace EM.BusinessLogic.Services
             return errResult.GetErrorResult(result);
         }
 
-        [Transaction]
+        [Trace]
         public async Task<IList<MaskEntitiesDTO>> GetMaskEntitiesAsync(int companyId)
         {
             var entities = await _fieldLevelRestrictionRepo.GetAllMaskingEntitiesAsync(companyId);
             return entities;
         }
 
-        [Transaction]
+        [Trace]
         public async Task<IList<MaskMemberDTO>> GetMaskMembers(decimal maskId, int companyId)
         {
             return await _fieldLevelRestrictionRepo.GetMaskMembers(maskId, companyId);
         }
 
-        [Transaction]
+        [Trace]
         public async Task<ISaveResult> SaveMasking(SaveMaskingDTO masking, int userId)
         {
             return await _fieldLevelRestrictionRepo.SaveMasking(masking, userId);

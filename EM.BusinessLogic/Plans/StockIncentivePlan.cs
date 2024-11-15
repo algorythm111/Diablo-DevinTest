@@ -10,7 +10,7 @@ using EM.BusinessLogic.Plans.Validation;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Taxes;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Plans
 {
@@ -107,6 +107,7 @@ namespace EM.BusinessLogic.Plans
         public decimal? AccelerationPercent { get; set; }
         public decimal? AssumedGrantPrice { get; set; }
         public bool EnablePiu { get; set; }
+        public bool EnableResidualCarryForward { get; set; }
         // sub components of a plan that need to be retrieved as needed
         public List<ReserveShares> ReserveShares { get; set; }
         public List<ReserveSharesParameter> ReserveSharesParameters { get; set; }
@@ -142,7 +143,7 @@ namespace EM.BusinessLogic.Plans
             ExercisePaymentShareElections = new List<ExercisePaymentShareElectionConfiguration>();
         }
 
-        [Transaction]
+        [Trace]
         public ValidationResult Validate(IPlanValidationRepository planValidationRepository)
         {
             CorrectNamingLevel();

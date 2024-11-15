@@ -1,5 +1,5 @@
 ﻿using System.Web.Mvc;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.UI.MVC.Areas.Edit.Controllers
 {
@@ -8,7 +8,7 @@ namespace EM.UI.MVC.Areas.Edit.Controllers
     public class DocumentController : Controller
     {
         [Route("")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult Index()
         {
             return View();

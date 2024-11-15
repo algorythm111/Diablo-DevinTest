@@ -25,7 +25,7 @@ using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using LinqKit;
 using Oracle.ManagedDataAccess.Client;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Repositories
 {
@@ -423,7 +423,7 @@ namespace EM.Entities.Repositories
         /// <param name="processEventsFilters"></param>
         /// <param name="isPiuDistribution"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ProcessInterimAward GetRestrictedAwards(int companyId, int pageSize, int page, ProcessEventsFilters processEventsFilters, bool isPiuDistribution = false)
         {
             //create process award
@@ -468,7 +468,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ProcessAwardOptions GetRestictedAwardOptions(int companyId)
         {
             //get options for user accounts
@@ -710,7 +710,7 @@ namespace EM.Entities.Repositories
         /// <param name="processAward"></param>
         /// <param name="isPiuDistribution"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ISaveAwardsProcessingResult ProcessRestrictedAwards(int companyId, int userId, ProcessInterimSelectedAward processAward, bool isPiuDistribution = false)
         {
             var result = new SaveAwardsProcessingResult();
@@ -943,7 +943,7 @@ namespace EM.Entities.Repositories
         /// <summary>
         /// Delete taxable events
         /// </summary>
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteTaxableEvents(int companyId, int userId, int taxableEventId)
         {
 
@@ -987,7 +987,7 @@ namespace EM.Entities.Repositories
         /// <param name="userId"></param>
         /// <param name="perfAwardFilters"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ProcessInterimPerformanceAward GetPerformanceAwards(int companyId, int userId, ProcessPerfAwardFilters perfAwardFilters)
         {
             var result = new ProcessInterimPerformanceAward();
@@ -1157,7 +1157,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ProcessPerformanceAwardOptions GetPerformanceAwardOptions(int companyId)
         {
             //get options for user accounts
@@ -2504,6 +2504,7 @@ namespace EM.Entities.Repositories
         /// <param name="grantNumber"></param>
         /// <param name="predicate"></param>
         /// <returns></returns>
+        /// 
         [Trace]
         private List<InterimPerformanceAward> GetBankingAwardsToProcess(int companyId, decimal? performanceFactor, DateTime? beginDate, DateTime? endDate, Expression<Func<EMS_RS_AWARD, bool>> predicate, Expression<Func<BS__EMS_OPTION_GRANT, bool>> optionPredicate)
         {
@@ -2534,13 +2535,13 @@ namespace EM.Entities.Repositories
             var bankingAwards = from bank in (from bank in context.EMS_RS_AWARD_BANKING
                                               join award in context.EMS_RS_AWARDS on new { A = (decimal)bank.RSAWARDID } equals
                                               new { A = award.RSAWARDID }
-                                              where award.COMPANYID == companyId && bank.DATEPROCESSED == null
+                                              where award.COMPANYID == companyId 
                                               group bank by bank.RSAWARDID
                     into grp
                                               select new { RSAWARDID = grp.Key, CycleEndDate = grp.Min(a => a.CYCLEENDDATE) })
                                 join bank1 in context.EMS_RS_AWARD_BANKING on new { A = bank.RSAWARDID, B = bank.CycleEndDate } equals
                                 new { A = bank1.RSAWARDID, B = bank1.CYCLEENDDATE }
-                                where bank1.DATEPROCESSED == null
+                                
                                 select
                                 new
                                 {
@@ -2551,22 +2552,31 @@ namespace EM.Entities.Repositories
                                     bank1.MAXPERFFACTOR,
                                     bank1.SEGMENTMETRICID,
                                     bank1.TARGETSHARESFORMETRIC,
+                                    bank1.DATEPROCESSED,
                                     TargetSharesRemaining = context.EMS_RS_AWARD_BANKING.Where(a =>
                                         a.RSAWARDID == bank1.RSAWARDID
                                         && a.SEGMENTMETRICID > bank1.SEGMENTMETRICID
-                                        //&& a.CYCLEENDDATE > bank1.CYCLEENDDATE
+                                        && a.CYCLEENDDATE > bank1.CYCLEENDDATE
+
                                         ).Sum(b => (decimal?)b.TARGETSHARESFORMETRIC)
                                 };
 
             var vestingScheduleAward = from award in context.EMS_RS_AWARDS.AsExpandable().Where(predicate)
-                                       join segment in context.BS__EMS_VESTING_SCHED_SEGMENTS on award.VESTINGSCHEDULEID equals
-                                       segment.VESTINGSCHEDULEID
+                                           
+
+                                       join segment in context.BS__EMS_VESTING_SCHED_SEGMENTS
+                                                        .Where(a => a.ASOFDATE == context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(b => b.VESTINGSCHEDULEID == a.VESTINGSCHEDULEID).Max(b => b.ASOFDATE))
+                                       on award.VESTINGSCHEDULEID equals segment.VESTINGSCHEDULEID
+
                                        join banking in bankingAwards on award.RSAWARDID equals banking.RSAWARDID
                                        join cancel in context.EMS_RS_AWARD_CANCELLATIONS on
                                            new { award.RSAWARDID, segment.VESTDATE } equals new { cancel.RSAWARDID, cancel.VESTDATE }
                                            into cancelJoin
                                        from c in cancelJoin.DefaultIfEmpty()
                                        where segment.VESTDATE >= banking.CYCLEENDDATE
+                                       && segment.DATEPERFORMANCEFACTORAPPLIED == null && segment.DATEPERFORMANCETRUEUPPROCESSED == null
+
+
                                        group new
                                        {
                                            award.RSAWARDID,
@@ -2592,29 +2602,48 @@ namespace EM.Entities.Repositories
                                            VestDate = grp.Min(a => a.VESTDATE),
                                            ManualCancels = context.EMS_RS_AWARD_CANCELLATIONS.Where(a =>
                                                a.RSAWARDID == grp.Key.RSAWARDID
-                                               // && a.VESTDATE == grp.Min(b => b.VESTDATE)
+                                               && a.VESTDATE == grp.Min(b => b.VESTDATE)
                                                && a.CANCELLATIONCOMMENT == "Manual Cancellation").Sum(a => a.SHARESCANCELLED)
                                        };
+
+           
+          //  var minVestDate = vestingScheduleAward.ToList().Min(s => s.VestDate);
+
+            var vestingScheduleMinVestList = vestingScheduleAward
+               .GroupBy(v => new { v.RSAWARDID, v.VestingScheduleId })
+               .Select(g => new
+               {
+                   RSAWARDID = g.Key.RSAWARDID,
+                   VestingScheduleId = g.Key.VestingScheduleId,
+                   MinVestDate = g.Min(s => s.VestDate)
+               });
+
 
             var performanceAwards =
                 from award in context.EMS_RS_AWARDS.AsExpandable().Where(predicate)
                 join plan in context.BS__EMS_STOCK_OPTION_PLANS on award.STOCKOPTIONPLANID equals plan.STOCKOPTIONPLANID
                 join banking in bankingAwards on award.RSAWARDID equals banking.RSAWARDID
+                
                 join segmentMetric in context.EMS_PERF_SEGMENT_METRICS on banking.SEGMENTMETRICID equals
                 segmentMetric.SEGMENTMETRICID
                 join schedule in context.EMS_PERF_SCHEDULES on award.PERFSCHEDULEID equals schedule.PERFSCHEDULEID
                 join vestingSchedule in vestingScheduleAward on new { A = award.RSAWARDID, B = award.VESTINGSCHEDULEID }
                 equals
                 new { A = vestingSchedule.RSAWARDID, B = vestingSchedule.VestingScheduleId }
+                join vestingScheduleVestList in vestingScheduleMinVestList on new { A = vestingSchedule.RSAWARDID, B = vestingSchedule.VestingScheduleId, C= vestingSchedule.VestDate}
+                equals
+                new { A = vestingScheduleVestList.RSAWARDID, B = vestingScheduleVestList.VestingScheduleId, C = vestingScheduleVestList.MinVestDate }
                 join segment in context.BS__EMS_VESTING_SCHED_SEGMENTS on award.VESTINGSCHEDULEID equals
                 segment.VESTINGSCHEDULEID
                 join ed in equityhoderData on award.EQUITYHOLDERID equals ed.EQUITYHOLDERID
                 join equityholder in context.EMS_EQUITYHOLDERS on award.EQUITYHOLDERID equals equityholder.EQUITYHOLDERID
-                join ta in context.EMS_RS_AWARD_TERM_ACTIONS on new {A = award.RSAWARDID, B = ed.TERMINATIONTYPELOOKUPID} equals new { A = ta.RSAWARDID, B = (decimal?)ta.TERMINATIONTYPELOOKUPID } into actions
+                join ta in context.EMS_RS_AWARD_TERM_ACTIONS on new { A = award.RSAWARDID, B = ed.TERMINATIONTYPELOOKUPID } equals new { A = ta.RSAWARDID, B = (decimal?)ta.TERMINATIONTYPELOOKUPID } into actions
                 from action in actions.DefaultIfEmpty()
                 where award.PERFAWARDTYPEID == 2
                       && !schedule.AUTOGENERATED.Equals("Y")
-                      && segment.VESTDATE == vestingSchedule.VestDate
+
+                      && banking.DATEPROCESSED == null
+                       && segment.VESTDATE == vestingSchedule.VestDate 
                       && (!beginDate.HasValue || !endDate.HasValue || DbFunctions.TruncateTime(banking.CYCLEBEGINDATE) >= DbFunctions.TruncateTime(beginDate) && DbFunctions.TruncateTime(banking.CYCLEENDDATE) <= DbFunctions.TruncateTime(endDate))
                       && (action == null || action != null && (ed.STATUSCODE != "T" || ed.STATUSCODE == "T" && action.TERMINATIONACTION != "F"))
                 select new
@@ -2647,7 +2676,7 @@ namespace EM.Entities.Repositories
                     DeuIncrementalShares = 0,
                     MinPerformanceFactor = banking.MINPERFFACTOR,
                     MaxPerformanceFactor = banking.MAXPERFFACTOR,
-                    ManualCancels = vestingSchedule.ManualCancels == null? 0 : vestingSchedule.ManualCancels,
+                    ManualCancels = vestingSchedule.ManualCancels == null ? 0 : vestingSchedule.ManualCancels,
                     TargetSharesRemaining = banking.TargetSharesRemaining == null ? 0 : banking.TargetSharesRemaining
                 };
 
@@ -2946,7 +2975,7 @@ namespace EM.Entities.Repositories
 
             });
 
-            return awards.OrderBy(a => a.AwardDate).ThenBy(a=>a.SegmentMetricId).ToList();
+            return awards.OrderBy(a => a.AwardDate).ThenBy(a => a.SegmentMetricId).ToList();
         }
 
         /// <summary>
@@ -3005,7 +3034,7 @@ namespace EM.Entities.Repositories
         /// <param name="userId"></param>
         /// <param name="performanceFactor"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ISavePerformanceEventsProcessingResult ProcessPerformanceEvents(ProcessInterimPerformanceAward processAward,
             PerformanceEventType performanceEventType, PerformanceAwardType? performanceAwardType, int companyId,
             int userId, decimal? performanceFactor = 100)
@@ -3774,7 +3803,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ProcessPerformanceAwardOptions GetPiuAwardOptions(int companyId)
         {
             //get options for user accounts
@@ -3797,7 +3826,7 @@ namespace EM.Entities.Repositories
         /// <param name="page"></param>
         /// <param name="processEventsFilters"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ProcessInterimAward GetPiuAwards(int companyId, int pageSize, int page,  ProcessEventsFilters processEventsFilters)
         {
             var awards = GetRestrictedAwards(companyId, pageSize, page, processEventsFilters, true);
@@ -3811,7 +3840,7 @@ namespace EM.Entities.Repositories
         /// <param name="userId"></param>
         /// <param name="perfAwardFilters"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ProcessInterimPerformanceAward GetPerformanceBasedPiuAwards(int companyId, int userId, ProcessPiuAwardFilters perfAwardFilters)
         {
             //TODO: Not complete. Just the piu banking will work
@@ -3827,7 +3856,7 @@ namespace EM.Entities.Repositories
         /// <param name="userId"></param>
         /// <param name="processAward"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ISaveAwardsProcessingResult ProcessPIUAwards(int companyId, int userId, ProcessInterimSelectedAward processAward)
         {
             processAward.EventsFilters.TaxEventTypeCode = "PIU";
@@ -3849,7 +3878,7 @@ namespace EM.Entities.Repositories
         /// <param name="sortColumn"></param>
         /// <param name="sortDescending"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ProcessInterimAward GetPiuAwardsForRepurchase(int companyId, ProcessEventsFilters processEventsFilters)
         {
             var processAward = new ProcessInterimAward();
@@ -3873,7 +3902,7 @@ namespace EM.Entities.Repositories
         /// <param name="processEventsFilters"></param>
         /// <param name="filters"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public int CountAllPiuAwardsForRepurchase(int companyId, ProcessEventsFilters processEventsFilters, Dictionary<string, List<string>> filters = null)
         {
             var predicate = PredicateBuilder.True<EMS_RS_AWARD>();
@@ -4193,7 +4222,7 @@ namespace EM.Entities.Repositories
             return awards;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult ProcessPiuRepurchase(int companyId, int userId, ProcessInterimAward  processAward)
         {
             var result = new SaveResult();
@@ -4236,7 +4265,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="repurchaseEventId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ISaveResult DeletePiuRepurchaseEvent(int repurchaseEventId)
         {
             var result = new SaveResult();

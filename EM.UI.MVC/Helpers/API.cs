@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 using System.Web;
 using EM.DTO;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Newtonsoft.Json;
 using RestSharp;
 using Serilog;
@@ -45,7 +45,7 @@ namespace EM.UI.MVC.Helpers
             }
         }
 
-        [Transaction]
+        [Trace]
         public async Task<MetaData<T>> PostDataAsync<T>(string route, List<KeyValuePair<string, string>> queryStringParams = null,
             List<KeyValuePair<string, string>> postValues = null, CancellationToken cancelToken = new CancellationToken()) where T : class
         {
@@ -61,7 +61,7 @@ namespace EM.UI.MVC.Helpers
             }
         }
 
-        [Transaction]
+        [Trace]
         public async Task<MetaData<T>> PutDataAsync<T>(string route, List<KeyValuePair<string, string>> queryStringParams = null,
             List<KeyValuePair<string, string>> putValues = null, CancellationToken cancelToken = new CancellationToken()) where T : class
         {
@@ -77,7 +77,7 @@ namespace EM.UI.MVC.Helpers
             }
         }
 
-        [Transaction]
+        [Trace]
         public async Task<MetaData<T>> GetDataAsync<T>(string route, List<KeyValuePair<string, string>> queryStringParams = null, 
             CancellationToken cancelToken = new CancellationToken()) where T : class
         {
@@ -92,7 +92,7 @@ namespace EM.UI.MVC.Helpers
             }
         }
 
-        [Transaction]
+        [Trace]
         public T PostData<T>(string route, List<KeyValuePair<string, string>> queryStringParams,
             List<KeyValuePair<string, string>> postValues, out HttpStatusCode statusCode) 
         {
@@ -110,7 +110,7 @@ namespace EM.UI.MVC.Helpers
             }
         }
 
-        [Transaction]
+        [Trace]
         public TOut SharpPost<TOut>(string resource, string dto)
         {
             var client = new RestClient { BaseUrl = _baseURL };
@@ -127,7 +127,7 @@ namespace EM.UI.MVC.Helpers
             return response;
         }
 
-        [Transaction]
+        [Trace]
         public T PutData<T>(string route, List<KeyValuePair<string, string>> queryStringParams, List<KeyValuePair<string, string>> putValues,
             out HttpStatusCode statusCode) 
         {
@@ -145,7 +145,7 @@ namespace EM.UI.MVC.Helpers
             }
         }
 
-        [Transaction]
+        [Trace]
         public T GetData<T>(string route, List<KeyValuePair<string, string>> queryStringParams, out HttpStatusCode statusCode)
         {
             var queriedRoute = route + BuildQueryString(queryStringParams);
@@ -170,7 +170,7 @@ namespace EM.UI.MVC.Helpers
         /// <param name="statusCode">HTTP status code</param>
         /// <param name="parameters">Optional list of parameters.</param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public T CallMethod<T>(string route, HttpMethod method, out HttpStatusCode statusCode, List<KeyValuePair<string, string>> parameters = null)
         {
             if (method == HttpMethod.Get)
@@ -197,7 +197,7 @@ namespace EM.UI.MVC.Helpers
         /// <param name="route">path relative to /api</param>
         /// <param name="method">GET/POST/PUT/DELETE</param>
         /// <param name="parameters">Optional list of parameters.</param>
-        [Transaction]
+        [Trace]
         public HttpStatusCode CallMethod(string route, HttpMethod method, List<KeyValuePair<string, string>> parameters = null)
         {
             HttpStatusCode statusCode = HttpStatusCode.Unused;

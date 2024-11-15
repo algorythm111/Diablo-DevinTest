@@ -1,6 +1,6 @@
 ﻿using System.Web;
 using EM.BusinessLogic.Interfaces;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.DomainServices
 {
@@ -14,7 +14,7 @@ namespace EM.BusinessLogic.DomainServices
         /// </summary>
         /// <param name="path"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public string MapPath(string path)
         {
             return HttpContext.Current.Server.MapPath(path);

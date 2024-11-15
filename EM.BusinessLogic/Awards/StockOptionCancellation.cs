@@ -1,12 +1,12 @@
 ﻿using EM.BusinessLogic.Awards.Validation;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Awards
 {
     public class StockOptionCancellation : BaseCancellation
     {
-        [Transaction]
+        [Trace]
         public ValidationResult Validate()
         {
             var validator = new StockOptionCancellationValidator();

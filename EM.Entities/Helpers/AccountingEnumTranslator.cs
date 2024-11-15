@@ -1,13 +1,13 @@
 ﻿using System;
 using EM.BusinessLogic.Accounting.Enums;
 using EM.BusinessLogic.Enums;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Helpers
 {
     public class AccountingEnumTranslator
     {
-        [Transaction]
+        [Trace]
         public VolatilityCalculationFrequency TranslateVolatilityCalculationFrequency(string frequency)
         {
             if (frequency.ToUpper().Trim() == "D")
@@ -37,7 +37,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + frequency + " to a VolatilityCalulationFrequency enum");
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateVolatilityCalculationFrequency(VolatilityCalculationFrequency frequency)
         {
             if (frequency == VolatilityCalculationFrequency.Daily)
@@ -67,7 +67,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Could not translate the code to a string");
         }
 
-        [Transaction]
+        [Trace]
         public string TranslatePre123RForfeitureMethod(Pre123RForfeitureMethod? code)
         {
             if (code == Pre123RForfeitureMethod.Actual)
@@ -81,7 +81,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Could not translate the code to a string.");
         }
 
-        [Transaction]
+        [Trace]
         public Pre123RForfeitureMethod TranslatePre123RForfeitureMethod(string code)
         {
             if (code == "A")
@@ -95,7 +95,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Could not find the enum for the corresponding string.");
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateTransitionMethod(TransitionMethod? code)
         {
             if (code == TransitionMethod.ModifiedRetrospectiveApplication)
@@ -113,7 +113,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Could not find code for the corresponding enum.");
         }
 
-        [Transaction]
+        [Trace]
         public TransitionMethod TranslateTransitionMethod(string code)
         {
             if (code == "MRA")
@@ -131,7 +131,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Could not find the enum for corresponding string");
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateAdoptionExpenseMethod(PreAdoptionExpenseMethod? code)
         {
             if (code == PreAdoptionExpenseMethod.APB25)
@@ -145,7 +145,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Could not find the code for the corresponding enum.");
         }
 
-        [Transaction]
+        [Trace]
         public PreAdoptionExpenseMethod TranslateAdoptionExpenseMethod(string code)
         {
             if (code == "APB")
@@ -159,7 +159,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Could not find the enum for corresponding string.");
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateAPICPoolCalculationMethod(APICPoolCalculationMethod? code)
         {
             if (code == APICPoolCalculationMethod.Regular)
@@ -173,7 +173,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Could not find the code for the corresponding enum.");
         }
 
-        [Transaction]
+        [Trace]
         public APICPoolCalculationMethod TranslateAPICPoolCalculationMethod(string code)
         {
             if (code == "R")
@@ -187,7 +187,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Could not find the enum for corresponding string.");
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateDTAReversalCalculation(DTAReversalCalculation? code)
         {
             if (code == DTAReversalCalculation.TaxRateAsOfPeriodEndDate)
@@ -201,7 +201,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Could not find the code for corresponding enum.");
         }
 
-        [Transaction]
+        [Trace]
         public DTAReversalCalculation TranslateDTAReversalCalculation(string code)
         {
             if (code == "P")
@@ -215,7 +215,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Could not find the enum for corresponding code.");
         }
 
-        [Transaction]
+        [Trace]
         public FiscalPeriodFrequency TranslateFiscalPeriodFrequency(string code)
         {
             if (code == "M")
@@ -233,7 +233,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Could not find the enum for the corresponding code");
         }
 
-        [Transaction]
+        [Trace]
         public string TranslateFiscalPeriodFrequency(FiscalPeriodFrequency code)
         {
             if (code == FiscalPeriodFrequency.Monthly)
@@ -251,7 +251,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Could not find the code for the enum.");
         }
 
-        [Transaction]
+        [Trace]
         public string TranslatePerformanceFlagType(PerformanceFlagType code)
         {
             if (code == PerformanceFlagType.Probable) return "P";
@@ -260,7 +260,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Could not find the code for Performance Flag Enum");
         }
 
-        [Transaction]
+        [Trace]
         public PerformanceFlagType TranslatePerformanceFlagType(string code)
         {
             if (code == "P") return PerformanceFlagType.Probable;

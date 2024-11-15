@@ -4,7 +4,7 @@ using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 
 namespace EM.BusinessLogic.Accounting.LockDowns
@@ -17,7 +17,7 @@ namespace EM.BusinessLogic.Accounting.LockDowns
 
         public int CompanyId { get; set; }
 
-        [Transaction]
+        [Trace]
         public ISaveResult Save(IAccountingRepository accountingRepository)
         {
             var result = Validate(accountingRepository);
@@ -32,7 +32,7 @@ namespace EM.BusinessLogic.Accounting.LockDowns
             }
         }
 
-        [Transaction]
+        [Trace]
         private ValidationResult Validate(IAccountingRepository accountingRepository)
         {
             var validator = new LockdownValidator(accountingRepository);

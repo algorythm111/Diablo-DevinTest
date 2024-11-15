@@ -12,7 +12,7 @@ using EM.Services.Attributes;
 using EM.Services.Helpers;
 using EM.Services.Providers;
 using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Security
 {

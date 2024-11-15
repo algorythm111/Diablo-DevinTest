@@ -5,6 +5,15 @@ using System.Linq;
 using Xunit;
 using AutoFixture;
 using EM.Tests.Fixtures;
+using EM.BusinessLogic.Equityholders;
+using EM.Entities;
+using NSubstitute;
+using EM.Services.Controllers;
+using EM.Tests.Helpers;
+using EM.Entities.Repositories;
+using System.ComponentModel.DataAnnotations;
+using System.Data.Entity;
+using System.Data.SqlClient;
 
 namespace EM.Tests.RepositoryTests
 {
@@ -12,7 +21,7 @@ namespace EM.Tests.RepositoryTests
     public class ConnectorRepositoryTests : BaseTest
     {
 
-        private readonly Fixture _fixture; 
+        private readonly Fixture _fixture;
         public ConnectorRepositoryTests() 
         { 
             _fixture = AutoFixtureHelper.GetFixture();

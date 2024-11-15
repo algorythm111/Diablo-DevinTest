@@ -4,13 +4,13 @@ using System.Linq;
 using EM.Entities.Results;
 using Oracle.ManagedDataAccess.Client;
 using Oracle.ManagedDataAccess.Types;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Repositories
 {
     public class OwnershipPercentRepository : IVBRepository
     {
-        [Transaction]
+        [Trace]
         public DataSet GetReportData(IOracleContext context, ReportResult result)
         {
             // Start by grabbing a bunch of info from the context/result

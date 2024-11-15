@@ -5,7 +5,7 @@ using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Reports.Enums;
 using EM.BusinessLogic.Reports.Validation;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Reports
 {
@@ -158,7 +158,7 @@ namespace EM.BusinessLogic.Reports
         // not using base entity as the ID is a string (report code)
         public bool IsValid { get; set; }
 
-        [Transaction]
+        [Trace]
         public ValidationResult Validate()
         {
             var validator = new ReportValidator();

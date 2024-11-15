@@ -132,6 +132,7 @@
             }
         }
 
+        // This Handles selecting the Custom Data sources by defualt when user enter the entity creation page.
         function loadSelectFolderPopup() {
             var folderList = document.querySelectorAll('.bp3-tree-root li');
             folderList.forEach(item => {
@@ -199,13 +200,23 @@
         function onSelectFolderDOMChange(mutations) {
             for (let mutation of mutations) {
                 if (mutation.addedNodes.length) {
-                    // Check if the options list or the popup is present
-                    var optionsList = document.querySelector('.bp3-tree-root');
-                    if (optionsList) {
+                    var folderList = document.querySelectorAll('.bp3-tree-root li');
+                    if (folderList && folderList.length > 0) {
                         // Stop observing after options are found
                         selectFolderobserver.disconnect();
                         loadSelectFolderPopup();
                         return;
+                    }
+                    else {
+                        // Added retrace mechanism - if the popup opens with empty data close the popup and retry opening popup in 400 milliseconds.
+                        selectFolderobserver.disconnect();
+                        var popupCancel = document.querySelector('[data-testid="folder-select-cancel-button"]') as HTMLElement;
+                        if (popupCancel)
+                            popupCancel.click();
+                        var selectFolder = document.querySelector('.zdView-Input .zd-input') as HTMLElement;
+                        if (selectFolder)
+                            setTimeout(() => { selectFolder.click(); }, 400);
+                        break;
                     }
                 }
             }

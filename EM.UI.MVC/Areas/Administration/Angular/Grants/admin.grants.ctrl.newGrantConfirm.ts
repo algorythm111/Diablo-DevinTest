@@ -93,15 +93,15 @@
             promise.then((result) => {
                 this.uiAlertsService.clearAlerts();
                 let ids = result.createdIds;
-                this.grantService.newGrants.forEach((newGrant) => {
-                    newGrant.validationMessage = null;
-                });
 
-                if (isValidateOnly) {
+                if (isValidateOnly) {                
                     this.grantService.isValidNewGrants = true;
                 }
 
                 else {
+                    this.grantService.newGrants.forEach((newGrant) => {
+                        newGrant.validationMessage = null;
+                    });
                     var selectedGranteesNum = newGrants.length;
                     alert.type = 'success';
                     alert.message = selectedGranteesNum + ' grant(s) have been created in Pending Status. ';

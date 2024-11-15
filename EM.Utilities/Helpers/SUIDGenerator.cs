@@ -1,11 +1,11 @@
 ﻿using System;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Utilities.Helpers
 {
     public static class SUIDGenerator
     {
-        [Transaction]
+        [Trace]
         public static string GenerateSuid()
         {
             byte[] b = null;

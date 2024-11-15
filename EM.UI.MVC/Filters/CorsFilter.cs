@@ -1,4 +1,4 @@
-﻿using NewRelic.Api.Agent;
+﻿using Datadog.Trace.Annotations;
 using Serilog;
 using System.Web.Mvc;
 
@@ -23,7 +23,7 @@ namespace EM.UI.MVC.Filters
         /// If in web.config CORS_ALLOWED_HOSTS setting is not null allowed hosts takes from this settings (empty string will turn off CORS header for all requests)
         ///</summary>
         ///<param name="filterContext"></param>
-        [Transaction]
+        [Trace]
         public override void OnActionExecuted(ActionExecutedContext filterContext)
         {
             var corsAllowed = Helpers.CorsHelper.IsCorsAllowed(_logger);

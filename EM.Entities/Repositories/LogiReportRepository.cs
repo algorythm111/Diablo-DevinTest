@@ -34,6 +34,7 @@
 //                                                                                       ~~
 //
 #endregion
+using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
@@ -44,7 +45,6 @@ using EM.Entities.Reports.Logi;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using LinqKit;
-using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
 using System.Data.Entity;
@@ -76,7 +76,7 @@ namespace EM.Entities.Repositories
         /// <param name="roleId"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public LogiReport GetLogiReportDetails(string logiReportId, int companyId, int roleId, int userId)
         {
             var report = QueryReport(logiReportId, companyId, roleId, userId);
@@ -90,7 +90,7 @@ namespace EM.Entities.Repositories
         /// <param name="roleId"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public List<LogiReport> GetAllLogiReports(int companyId, int roleId, int userId)
         {
             var reports = QueryReports(companyId, roleId, userId, false);
@@ -104,7 +104,7 @@ namespace EM.Entities.Repositories
         /// <param name="roleId"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public List<LogiReport> GetFavoriteReports(int companyId, int roleId, int userId)
         {
             var reports = QueryReports(companyId, roleId, userId, true);
@@ -116,11 +116,10 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="categoryId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public List<ReportCategory> GetLogiReportCatSubCat(int? categoryId)
         {
-            var categories = new List<ReportCategory>();
-            categories = context.LOGI_EMS_REPORT_CATEGORY
+            var categories = context.LOGI_EMS_REPORT_CATEGORY
                 .Include(cat => cat.LOGI_EMS_REPORT_SUBCATEGORY)
                 .Select(cat => new ReportCategory
                 {
@@ -144,7 +143,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="logiReport"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ISaveResult CreateorUpdateCustomReports(List<LogiReport> logiReports)
         {
             ISaveResult result = null;
@@ -160,7 +159,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="logiReport"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ISaveResult CreateorUpdateCustomReport(LogiReport logiReport)
         {
             var result = new SaveResult();
@@ -348,7 +347,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="logiReport"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateCustomReportCatSubcat(LogiReport logiReport)
         {
             var result = new SaveResult();
@@ -397,6 +396,7 @@ namespace EM.Entities.Repositories
             var userReportRestrictions = GetUserReportRestrictions(companyId, roleId, userId);
             if (userReportRestrictions != null)
                 predicate = predicate.And(report => userReportRestrictions.Invoke(report));
+            predicate = predicate.And(x => x.LOGIREPORTID.Equals(logiReportId, StringComparison.OrdinalIgnoreCase));
             var entity = context.LOGI_EMS_REPORT.AsExpandable().Where(predicate).Select(x => new
             {
                 ReportId = x.REPORTID,
@@ -542,7 +542,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="ILogiReportRepository.GetSystemGeneratedRoleReportsAsync"/>
-        [Transaction]
+        [Trace]
         public async Task<IList<LogiRoleReportResult>> GetSystemGeneratedRoleReportsAsync()
         {
             var roleReports = await context.LOGI_EMS_REPORT_COMPANY
@@ -560,7 +560,7 @@ namespace EM.Entities.Repositories
             return roleReports;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateFavoriteReport(int companyId, int roleId, int userId, int reportId, bool isFavorite)
         {
             var result = new SaveResult();
@@ -690,7 +690,6 @@ namespace EM.Entities.Repositories
             // Apply Predicate for Allowed Report Codes
             if (allowedReportCodesQuery.Any())
             {
-                //TODO: For now, display all the reports created by the user under the "My Reports" category (Category ID 13).
                 var userCreatedReports = context.LOGI_EMS_REPORT_COMPANY
                     .Where(x => x.ROLEID == roleId
                                 && (x.COMPANYID == 0 || x.COMPANYID == companyId)
@@ -703,6 +702,23 @@ namespace EM.Entities.Repositories
             }
 
             return predicate;
+        }
+        [Trace]
+        public async Task<bool> ValidateUserReportRestrictions(int companyId, int roleId, int userId, string logiReportId)
+        {
+            var userReportRestrictions = GetUserReportRestrictions(companyId, roleId, userId);
+            if (userReportRestrictions == null)
+                return false;
+
+            var predicate = PredicateBuilder.True<LOGI_EMS_REPORT>()
+                .And(report => userReportRestrictions.Invoke(report)
+                               && report.LOGIREPORTID == logiReportId);
+
+            return await context
+                .LOGI_EMS_REPORT
+                .AsExpandable()
+                .Where(predicate)
+                .AnyAsync();
         }
     }
 }

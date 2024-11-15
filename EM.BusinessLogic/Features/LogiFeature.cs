@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Features
 {
@@ -16,7 +16,7 @@ namespace EM.BusinessLogic.Features
             _featureRepository = featureRepository;
         }
 
-        [Transaction]
+        [Trace]
         public override IEnumerable<string> FilterAccessibleMenus(int companyId, IEnumerable<string> accessibleMenus, List<FeatureCode> feaCodes)
         {
             // Checking if EnableLogiReporting is enabled in ems_feature_company

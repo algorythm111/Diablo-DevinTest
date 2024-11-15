@@ -1,6 +1,6 @@
 ﻿using System;
 using EM.BusinessLogic.Users.Enums;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Entities.Helpers
 {
@@ -10,7 +10,7 @@ namespace EM.Entities.Helpers
         /// translate the string input to Yes No Enum
         /// </summary>
         /// <param name="input"></param>
-        [Transaction] /// <returns></returns>
+        [Trace] /// <returns></returns>
         public UserAccountsYesNo TranslateUserAccountsYesNo(string input)
         {
             if(input.ToUpper().Trim() == "N") return UserAccountsYesNo.No;
@@ -23,7 +23,7 @@ namespace EM.Entities.Helpers
         /// </summary>
         /// <param name="input"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public string TranslateUserAccountsYesNo(UserAccountsYesNo input)
         {
             if (input == UserAccountsYesNo.No) return "N";

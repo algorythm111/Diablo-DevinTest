@@ -13,7 +13,7 @@ using System.Net;
 using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Description;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Controllers
 {
@@ -46,7 +46,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [ResponseType(typeof(SaveResult))]
         [Route("sharesdepositconfirmed")]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage SharesDepositConfirmed(SharesDepositConfirmedDTO dto)
         {
             var bo = Mapper.Map<SharesDepositConfirmed>(dto);
@@ -65,7 +65,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("lot")]
         [ResponseType(typeof(TransferIntoOrOutOfLotResponse))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage UpdateLot(LotDTO dto)
         {
             var bo = Mapper.Map<Lot>(dto);
@@ -84,7 +84,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("lot")]
         [ResponseType(typeof(LotDetailsDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage LotsDetail(string accountNumber)
         {
             var lotDetail = _longSharesRepository.GetLotDetail(SessionVars.CompanyID, accountNumber, SessionVars.RoleID);
@@ -100,7 +100,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{equityholderId:int}/getequityholderlongshares")]
         [ResponseType(typeof(List<LongShareDTO>))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetEquityHolderLongshares(int equityHolderId)
         {
             //This is a endpoint used by the partner API which does not set the company ID in the session so we need to check if the user has access to the company
@@ -121,7 +121,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [ResponseType(typeof(SaveResult))]
         [Route("rssaleconfirmed")]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage RSSaleConfirmed(RSSalesConfirmationRequestsDTO dto)
         {
             var bo = Mapper.Map<RSSalesConfirmationRequests>(dto);
@@ -138,7 +138,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("cover")]
         [ResponseType(typeof(CoverResponseDTO))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage GetCoverData([FromUri] string depositIds)
         {
             var result = _longSharesRepository.GetCoverResponse(SessionVars.UserID, depositIds);
@@ -155,7 +155,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("lot")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage CreateLot(int equityholderId, int sourceId, string sourceEvent)
         {
             var result = _longSharesRepository.CreateLot(SessionVars.CompanyID, equityholderId, sourceId, sourceEvent);
@@ -171,7 +171,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("hasActiveLots")]
         [ResponseType(typeof(bool))]
-        [Transaction(Web = true)]
+        [Trace]
         public HttpResponseMessage HasActiveLots(int equityholderId, int sourceId)
         {
             int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;

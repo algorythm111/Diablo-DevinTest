@@ -15,7 +15,7 @@ using EM.Entities.Results;
 using EM.Entities.XmlEntities;
 using EM.Utilities.Extensions;
 using LinqKit;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using Oracle.ManagedDataAccess.Client;
 using Oracle.ManagedDataAccess.Types;
 using System;
@@ -50,7 +50,7 @@ namespace EM.Entities.Repositories
             _featureRepository = featureRepository ?? throw new ArgumentNullException(nameof(featureRepository));
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPOfferingPeriod> GetEsppOfferingPeriodsList(int companyId)
         {
             var predicate = PredicateBuilder.True<ESPP_OFFERING_PERIOD>();
@@ -58,7 +58,7 @@ namespace EM.Entities.Repositories
             return QueryEsppOfferingPeriods(predicate);
         }
 
-        [Transaction]
+        [Trace]
         public string GetCompensationCountryCurrency(int equityHolderId, int companyId)
         {
             var compensationCurrencyCode = context.EMS_EQUITYHOLDER_DATA.Where(x => x.EQUITYHOLDERID == equityHolderId).OrderByDescending(x => x.ASOFDATE).Select(x => x.COMPENSATIONSOURCECOUNTRYCODE).FirstOrDefault();
@@ -75,7 +75,7 @@ namespace EM.Entities.Repositories
             isoCurrencyCode = !string.IsNullOrEmpty(isoCurrencyCode) ? isoCurrencyCode.Split('|')[1] : "";
             return isoCurrencyCode;
         }
-        [Transaction]
+        [Trace]
         public ESPPOfferingPeriod GetEsppOfferingPeriod(int companyId, int offeringPeriodId)
         {
             var predicate = PredicateBuilder.True<ESPP_OFFERING_PERIOD>();
@@ -84,7 +84,7 @@ namespace EM.Entities.Repositories
             return QueryEsppOfferingPeriods_1(predicate, companyId).FirstOrDefault();
         }
 
-        [Transaction]
+        [Trace]
         public ESPPOfferingPeriod GetEsppOfferingPeriod(int companyId, string offeringPeriodNumber)
         {
             var predicate = PredicateBuilder.True<ESPP_OFFERING_PERIOD>();
@@ -93,7 +93,7 @@ namespace EM.Entities.Repositories
             return QueryEsppOfferingPeriods_1(predicate, companyId).FirstOrDefault();
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPOfferingPeriod> GetEsppOfferingPeriodsListbyPlanId(int companyId, int planId)
         {
             var predicate = PredicateBuilder.True<ESPP_OFFERING_PERIOD>();
@@ -102,7 +102,7 @@ namespace EM.Entities.Repositories
             return QueryEsppOfferingPeriods_1(predicate, companyId);
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPOfferingPeriod> GetEsppOfferingPeriodsListByEquityHolderId(int companyId, int equityHolderId)
         {
             HashSet<decimal> offeringPeriodIds = new HashSet<decimal>(
@@ -113,7 +113,7 @@ namespace EM.Entities.Repositories
             return QueryEsppOfferingPeriods_1(predicate, companyId);
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPOfferingPeriodShallow> GetEsppOfferingPeriodsListByEquityHolderIdShallow(int companyId, int equityHolderId)
         {
             var begin = DateTime.Now;
@@ -136,7 +136,7 @@ namespace EM.Entities.Repositories
             return offeringPeriods;
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPOfferingPeriodShallow> GetEsppOfferingPeriodsListByEquityHolderCode(int companyId, string equityHolderCode)
         {
             var begin = DateTime.Now;
@@ -401,55 +401,55 @@ namespace EM.Entities.Repositories
             return offeringPeriods;
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPPurchasePeriod> GetPurchasePeriods(int companyId, int offeringPeriodId)
         {
             return QueryPurchasePeriods(companyId, offeringPeriodId);
         }
 
-        [Transaction]
+        [Trace]
         public ESPPPurchasePeriod GetPurchasePeriod(int companyId, int offeringPeriodId, int purchasePeriodId)
         {
             return QueryPurchasePeriods(companyId, offeringPeriodId, purchasePeriodId).FirstOrDefault();
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPEnrollmentPeriod> GetEnrollmentPeriods(int companyId, int offeringPeriodId)
         {
             return QueryEnrollmentPeriods(companyId, offeringPeriodId);
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPEnrollment> GetOfferingPeriodEnrollments(int companyId, int offeringPeriodId, int? enrollmentId)
         {
             return QueryOfferingPeriodEnrollments(companyId, offeringPeriodId, enrollmentId);
         }
 
-        [Transaction]
+        [Trace]
         public ESPPEnrollment GetEnrollment(int companyId, int offeringPeriodId, int enrollmentId)
         {
             return QueryOfferingPeriodEnrollments(companyId, offeringPeriodId, enrollmentId).FirstOrDefault();
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPEligibility> GetOfferingPeriodEligibilities(int companyId, int offeringPeriodId)
         {
             return QueryOfferingPeriodEligibilities(companyId, offeringPeriodId, null);
         }
 
-        [Transaction]
+        [Trace]
         public ESPPEligibility GetEligibilityDetails(int companyId, int eligibilityId)
         {
             return QueryOfferingPeriodEligibilities(companyId, null, eligibilityId).FirstOrDefault();
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult SaveOfferingPeriod(int companyId, ESPPOfferingPeriod period)
         {
             return PersistOfferingPeriod(companyId, period, period.Id == 0);
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteOfferingPeriod(int companyId, int offeringPeriodId)
         {
             var result = new SaveResult();
@@ -537,7 +537,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteEnrollmentPeriod(int companyId, int offeringPeriodId, int enrollmentPeriodId)
         {
             var result = new SaveResult();
@@ -572,7 +572,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult SavePurchasePeriod(int companyId, int offeringPeriodId, ESPPPurchasePeriod purchasePeriod)
         {
             var result = new SaveResult();
@@ -606,7 +606,7 @@ namespace EM.Entities.Repositories
             return _featureRepository.IsMulticurrencyEnabled(companyId);
         }
         // create enrollment~
-        [Transaction]
+        [Trace]
         public ISaveResult CreateEnrollment(int companyId, int offeringPeriodId, ESPPEnrollment enrollment, int userId, int sessionId)
         {
             var offeringPeriod = GetEsppOfferingPeriod(companyId, enrollment.OfferingPeriodId);
@@ -1046,7 +1046,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteEnrollment(int companyId, int enrollmentId)
         {
             var enrollmentIdParam = new OracleParameter("InEnrollmentID", OracleDbType.Int32);
@@ -1076,7 +1076,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteEnrollmentBatch(int companyId, int[] enrollmentIds, SessionValues session)
         {
             var result = new SaveResult();
@@ -1172,7 +1172,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult AddMidCyleElection(int companyId, int offeringPeriodId, int enrollmentId, ESPPElection election, int userId, int sessionId, bool isDateChanged, string type)
         {
             //var eligibilities = GetOfferingPeriodEligibilities(companyId, offeringPeriodId).Where(x => x.Equityholdercode = election.EquityHolderId)
@@ -1345,7 +1345,7 @@ namespace EM.Entities.Repositories
             return results;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteElection(int enrollmentId, DateTime electionDate, char electionType)
         {
 
@@ -1389,7 +1389,7 @@ namespace EM.Entities.Repositories
 
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteMidCycleElection(int enrollmentId, DateTime electionDate)
         {
             var result = new SaveResult();
@@ -1439,13 +1439,13 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult AddMidCyleElection(int offeringPeriodId, int enrollmentPeriodId, int enrollmentId, ESPPElection election)
         {
             throw new NotImplementedException();
         }
 
-        [Transaction]
+        [Trace]
         public ESPPEligibilityOptions GetEsppEligibilityOptions(int companyId)
         {
             var esppEligibilityOptions = new ESPPEligibilityOptions();
@@ -1527,7 +1527,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="eligibility"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ISaveResult AddEligibility(int companyId, int userId, ESPPEligibility eligibility)
         {
             return PersistEligbility(companyId, userId, eligibility, true);
@@ -1540,7 +1540,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="eligibility"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ISaveResult UpdateEligibilty(int companyId, int userId, ESPPEligibility eligibility)
         {
             return PersistEligbility(companyId, userId, eligibility, false);
@@ -1552,7 +1552,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="eligibilityId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteEligibilty(int companyId, int eligibilityId)
         {
 
@@ -1586,7 +1586,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="eligibilityId"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteEligibiltyOld(int companyId, int eligibilityId)
         {
             var result = new SaveResult();
@@ -1614,7 +1614,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public int CountContributions(int companyId, int purchasePeriodId, Dictionary<string, List<string>> filters = null)
         {
             var goodContributionTypes = new List<string>()
@@ -1699,7 +1699,7 @@ namespace EM.Entities.Repositories
             return predicate;
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPContribution> GetPurchasePeriodContributions(int companyId, int purchasePeriodId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false)
         {
             var goodContributionTypes = new List<string>()
@@ -1790,13 +1790,13 @@ namespace EM.Entities.Repositories
             return "LastName";
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult SavePurchasePeriodContribution(int companyId, ESPPContribution contribution, int userId)
         {
             return PersistContribution(companyId, contribution, contribution.Id == 0, userId);
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeletePurchasePeriodContribution(int companyId, int transactionId)
         {
             using (Log.CreateContext(cb => cb.WithProperty("TransactionId", transactionId)))
@@ -1895,7 +1895,7 @@ namespace EM.Entities.Repositories
             return predicate;
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPPurchase> GetPurchasePeriodPurchases(int companyId, int purchasePeriodId, int pageSize, int page,
             Dictionary<string, List<string>> filters = null, string sortColumn = "approved", bool sortDescending = true)
         {
@@ -1975,7 +1975,7 @@ namespace EM.Entities.Repositories
             return purchases;
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPPurchase> GetPurchasePeriodMasterPurchases(int companyId)
         {
             var purchases = new List<ESPPPurchase>();
@@ -2003,7 +2003,7 @@ namespace EM.Entities.Repositories
             return purchases;
         }
 
-        [Transaction]
+        [Trace]
         public Tuple<int, List<ESPPPurchase>> GetPurchasePeriodPurchasesWithSprocNew(int companyId, int purchasePeriodId, int includetemptable, int pageSize, int page,
             Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false)
         {
@@ -2384,7 +2384,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult SavePurchase(int companyId, int planId, int offeringPeriodId, int purchasePeriodId, DateTime purchaseDate, decimal purchasePrice, int userId, int isTrial, DateTime? settlementDate, int[] equityholderIds)
         {
             var result = new SaveResult();
@@ -2542,7 +2542,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public Tuple<int, List<ESPPPurchase>> PreviewPurchase(int companyId, int planId, int offeringPeriodId, int purchasePeriodId, DateTime purchaseDate, decimal purchasePrice,
             int userId, int isTrial, DateTime? settlementDate, DateTime? availableForSaleDate, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false)
         {
@@ -2658,7 +2658,7 @@ namespace EM.Entities.Repositories
                 select el.Element("Value")).FirstOrDefault();
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult UndoActivateOfferingPeriod(int companyId, int offeringPeriodId)
         {
             var p0 = new OracleParameter("inopid", offeringPeriodId);
@@ -2719,7 +2719,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult setGrantDateMVForEnrollments(int inOfferingPeriodId)
         {
             var result = new SaveResult();
@@ -2743,7 +2743,7 @@ namespace EM.Entities.Repositories
 
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult updateResidualSettingToPlan(int inOfferingPeriodId)
         {
             var result = new SaveResult();
@@ -2771,7 +2771,7 @@ namespace EM.Entities.Repositories
         [Trace]
         private void truncateEsppXmlParams()
         {
-            context.Database.Truncate("ESPP_XML_PARAMS");
+            context.Database.ExecuteSqlCommand("DELETE FROM ESPP_XML_PARAMS");
         }
 
         [Trace]
@@ -2843,7 +2843,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult SaveActivateOfferingPeriod(int inFromOpId, int inActivateOpId, string inRollFwdType, int inInclude, int inWithdraw, int userId, List<EquityHolder> equityholders = null)
         {
             var result = new SaveResult();
@@ -2856,7 +2856,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public Tuple<int, List<ESPPActivationResult>> PreviewActivationResult(int inFromOpId, int inActivateOpId, string inRollFwdType, int inInclude, int inWithdraw, int userId, int pageSize, int page, List<EquityHolder> equityholders = null)
         {
             Tuple<int, List<ESPPActivationResult>> tuple;
@@ -2957,7 +2957,7 @@ namespace EM.Entities.Repositories
             return tuple;
         }
 
-        [Transaction]
+        [Trace]
         public Tuple<int, List<ESPPActivationRefund>> PreviewActivationRefund(int inFromOpId, int inActivateOpId, string inRollFwdType, int inInclude, int inWithdraw, int userId, int pageSize, int page, List<EquityHolder> equityholders = null)
         {
             Tuple<int, List<ESPPActivationRefund>> tuple;
@@ -3009,7 +3009,7 @@ namespace EM.Entities.Repositories
             return tuple;
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPOfferingPeriod> GetOfferingPeriodsListForActivation(int offeringPeriodId)
         {
             var offeringperiod = context.ESPP_OFFERING_PERIODS.Where(x => x.OFFERINGPERIODID == offeringPeriodId).FirstOrDefault();
@@ -3030,7 +3030,7 @@ namespace EM.Entities.Repositories
             return OPs;
         }
 
-        [Transaction]
+        [Trace]
         public int GetAvailableShares(int planId, DateTime purchaseDate)
         {
             var p0 = new OracleParameter("InPlanID", planId);
@@ -3040,7 +3040,7 @@ namespace EM.Entities.Repositories
             return shares;
         }
 
-        [Transaction]
+        [Trace]
         public bool AreResidualsUsedInNextPurchase(int purchasePeriodId)
         {
             var p0 = new OracleParameter("InPurchasePeriodID", purchasePeriodId);
@@ -3050,7 +3050,7 @@ namespace EM.Entities.Repositories
             return false;
         }
 
-        [Transaction]
+        [Trace]
         public DateTime? GetFiscalCalendarYear(int offeringPeriodId, DateTime purchaseDate)
         {
             var p0 = new OracleParameter("InOfferingPeriodId", offeringPeriodId);
@@ -3080,7 +3080,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult SaveIndividualPurchase(int companyId, ESPPPurchase purchase, int userId)
         {
             var p0 = new OracleParameter("intxnid", purchase.Id);
@@ -3119,7 +3119,7 @@ namespace EM.Entities.Repositories
         }
 
         /*This method is not used anymore when deleting selected purchase transactions from Diablo UI.  But leaving this method here,  just in case it is called from somewhere else.*/
-        [Transaction]
+        [Trace]
         public ISaveResult DeletePurchase(int companyId, int transactionId, int userId)
         {
 
@@ -3156,7 +3156,7 @@ namespace EM.Entities.Repositories
 
         /* This method is called when few purchase transactions are chosen for deletion in Diablo UI in the purchases list page.
          */
-        [Transaction]
+        [Trace]
         public ISaveResult DeletePurchaseBatch(int[] purchaseTransactionIds, int userId)
         {
             var result = new SaveResult();
@@ -3252,7 +3252,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteEntirePurchase(int companyId, int purchasePeriodId, int userId)
         {
             var result = new SaveResult();
@@ -3395,7 +3395,7 @@ namespace EM.Entities.Repositories
             return returnstr;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult DeleteAllContributions(int purchasePeriodId)
         {
             var result = new SaveResult();
@@ -3562,7 +3562,7 @@ namespace EM.Entities.Repositories
             return returnstr;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult SaveEnrollmentPeriod(int companyId, int offeringPeriod, ESPPEnrollmentPeriod enrollmentPeriod)
         {
             return PersistEnrollmentPeriod(companyId, offeringPeriod, enrollmentPeriod);
@@ -3859,7 +3859,7 @@ namespace EM.Entities.Repositories
             return offeringPeriods;
         }
 
-        [Transaction]
+        [Trace]
         public decimal GetMarketPriceForESPP(DateTime asOfDate, int esppPlanId, string priceType, int companyId)
         {
             decimal marketPrice = 0;
@@ -4123,7 +4123,7 @@ namespace EM.Entities.Repositories
             return period;
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPElection> GetOfferingPeriodEnrollmentHistory(int companyId, int offeringPeriodId, int enrollmentId, int pageSize, int pageNum, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false)
         {
             var elections = new List<ESPPElection>();
@@ -4220,7 +4220,7 @@ namespace EM.Entities.Repositories
             return elections;
         }
 
-        [Transaction]
+        [Trace]
         public int CountOfferingPeriodEnrollmentHistory(int companyId, int offeringPeriodId, int enrollmentId, Dictionary<string, List<string>> filters = null)
         {
             var elections = new List<ESPPElection>();
@@ -4551,7 +4551,7 @@ namespace EM.Entities.Repositories
         /// <param name="sortColumn"></param>
         /// <param name="sortDescending"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public Tuple<int, List<TempEnrollments>> GetEnrollmentsWithSprocNew(int companyId, int offeringPeriodId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false)
         {
             var count = 0;
@@ -4950,7 +4950,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public List<ESPPEligibility> GetOfferingPeriodEligibilitiesWithPaging(int companyId, int offeringPeriodId, int pageSize, int pageNum, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false)
         {
             var eligibilities = new List<ESPPEligibility>();
@@ -5014,7 +5014,7 @@ namespace EM.Entities.Repositories
             return eligibilities;
         }
 
-        [Transaction]
+        [Trace]
         public int CountOfferingPeriodEligibilities(int companyId, int offeringPeriodId, Dictionary<string, List<string>> filters = null)
         {
             var predicate = PredicateBuilder.True<ESPP_ELIGIBILITY>();
@@ -5249,7 +5249,7 @@ namespace EM.Entities.Repositories
             return eligibilities;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult PersistOfferingPeriod(int companyId, ESPPOfferingPeriod offeringPeriod, bool CreateNew)
         {
             var result = new SaveResult();
@@ -5456,7 +5456,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public ISaveResult SaveEnrollmentResidualHandling(int offeringPeriodId, ESPPEnrollment enrollment)
         {
 
@@ -5743,7 +5743,7 @@ namespace EM.Entities.Repositories
             return elections;
         }
 
-        [Transaction]
+        [Trace]
         public List<EquityHolder> GetEnrollmentParticipantList(int companyId, int offeringPeriodId, int enrollmentPeriodId, string searchTerm)
         {
             var equityholders = new List<EquityHolder>();
@@ -5800,7 +5800,7 @@ namespace EM.Entities.Repositories
         }
 
         //37294  
-        [Transaction]
+        [Trace]
         public List<ESPPEligibility> GetEligibilityParticipantList(int companyId, string searchTerm, int enrollmentPeriodId)
         //public List<ESPPEligibility> GetEligibilityParticipantList(int companyId, string searchTerm)
         {
@@ -5880,7 +5880,7 @@ namespace EM.Entities.Repositories
             return equityHolders;
         }
 
-        [Transaction]
+        [Trace]
         public string GetEnrollmentCurrencyForEquityHolder(int companyId, int offeringPeriodId, int purchasePeriodId, int equityHolderId)
         {
             var ppBeginDate =
@@ -5903,7 +5903,7 @@ namespace EM.Entities.Repositories
             return result?.Currency ?? string.Empty;
         }
 
-        [Transaction]
+        [Trace]
         public List<EquityHolder> GetEquityholderListForContribution(int companyId, int offeringPeriodId, int purchasePeriodId, string searchTerm, int page, int pageSize)
         {
             var eqhlist = new List<EquityHolder>();
@@ -5945,7 +5945,7 @@ namespace EM.Entities.Repositories
             return result.ToList();
         }
 
-        [Transaction]
+        [Trace]
         public int CountEquityholderListForContribution(int companyId, int offeringPeriodId, int purchasePeriodId, string searchTerm)
         {
             var ppBeginDate =
@@ -5964,7 +5964,7 @@ namespace EM.Entities.Repositories
 
         }
 
-        [Transaction]
+        [Trace]
         public int GetActiveEnrollmentPeriod(int offeringPeriodId)
         {
             var currentDate = DateTime.Now.Date;
@@ -5975,7 +5975,7 @@ namespace EM.Entities.Repositories
 
         }
 
-        [Transaction]
+        [Trace]
         public int GetActiveEnrollmentPeriodId(int offeringPeriodId)
         {
             var currentDate = DateTime.Now.Date;
@@ -5985,7 +5985,7 @@ namespace EM.Entities.Repositories
             else return 0;
         }
 
-        [Transaction]
+        [Trace]
         public Tuple<int, List<ESPPEnrollmentList>> GetESPPEnrollmentList(int companyId, int pageSize, int page,
             Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false)
         {
@@ -6306,7 +6306,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        [Transaction]
+        [Trace]
         public string GetContinueWithPurchase(int purchasePeriodId)
         {
 
@@ -6331,7 +6331,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public string CheckForOverlappingOPs(int companyId, int enrollmentPeriodId, int equityHolderId)
         {
             //NOTE: this code is duplicated in pkg_espp_offering_period.f_espp_eqh_has_overlapping_ops.

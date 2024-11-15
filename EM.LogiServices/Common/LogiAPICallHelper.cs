@@ -30,7 +30,7 @@ namespace EM.LogiServices.Common
             string logiBaseUrl = string.Empty;
             if (serviceType == LogiServiceTypeEnum.Dundas)
                 logiBaseUrl = ConfigurationManager.AppSettings[LogiConstants.LOGI_BASE_URL_KEY] + LogiConstants.LOGI_DUNDAS_ROUTE;
-            else if(serviceType == LogiServiceTypeEnum.Composer)
+            else if (serviceType == LogiServiceTypeEnum.Composer)
                 logiBaseUrl = ConfigurationManager.AppSettings[LogiConstants.LOGI_BASE_URL_KEY] + LogiConstants.LOGI_COMPOSER_ROUTE;
             return logiBaseUrl;
         }
@@ -113,7 +113,7 @@ namespace EM.LogiServices.Common
         public async Task<LogiAPIResponseDTO<TResult>> PostAsync<TInput, TResult>(TInput postData, string resourcePath, Dictionary<string, IEnumerable<string>> headers = null, LogiServiceTypeEnum serviceType = LogiServiceTypeEnum.Dundas)
         {
             LogiAPIResponseDTO<TResult> returnResult = new LogiAPIResponseDTO<TResult>();
-            StringContent httpContent = GetHttpContent(postData);
+            StringContent httpContent = GetHttpContent(postData, serviceType);
             if (headers != null)
             {
                 AddHeaders(headers, _httpClient);
@@ -164,7 +164,7 @@ namespace EM.LogiServices.Common
         {
             LogiAPIResponseDTO<TResult> returnResult = new LogiAPIResponseDTO<TResult>();
             HttpResponseMessage httpResponse = null;
-            StringContent httpContent = GetHttpContent(postData);
+            StringContent httpContent = GetHttpContent(postData, serviceType);
             if (headers != null)
             {
                 AddHeaders(headers, _httpClient);
@@ -242,11 +242,17 @@ namespace EM.LogiServices.Common
         /// </summary>
         /// <param name="postData">Payload which is to be converted to string content</param>
         /// <returns>StringContent</returns>
-        private StringContent GetHttpContent(object postData)
+        private StringContent GetHttpContent(object postData, LogiServiceTypeEnum serviceType = LogiServiceTypeEnum.Dundas)
         {
             string json = JsonConvert.SerializeObject(postData);
             var httpContent = new StringContent(json, Encoding.UTF8,
                     LogiConstants.APPLICATION_TYPE_JSON);
+            if (serviceType == LogiServiceTypeEnum.Composer)
+            {
+                httpContent = new StringContent(json, Encoding.UTF8,
+                     LogiConstants.APPLICATION_TYPE_VND);
+
+            }
             return httpContent;
         }
 
@@ -277,7 +283,7 @@ namespace EM.LogiServices.Common
             result.StatusCode = response.StatusCode;
             var jsonStringRes = response.Content?.ReadAsStringAsync().Result;
 
-            if (response.StatusCode != HttpStatusCode.OK)
+            if (response.StatusCode != HttpStatusCode.OK && response.StatusCode != HttpStatusCode.Created)
             {
                 LogiAPIErrorResponseDto error;
                 if (jsonStringRes != null && TryParseJson(jsonStringRes, out error))

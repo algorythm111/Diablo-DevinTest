@@ -7,7 +7,7 @@ using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Awards
 {
@@ -52,10 +52,7 @@ namespace EM.BusinessLogic.Awards
                     select new
                     {
                         grp.Key.VestDate,
-                        BankedSharesForCycle = grp.Sum(a =>
-                            a.BankedSharesForCycle + (PerformanceAwardType == PerformanceAwardType.Multiplier
-                                ? 0
-                                : 0)),
+                        BankedSharesForCycle = grp.Sum(a => a.BankedSharesForCycle),
                         //a.BankedSharesForCycle + (PerformanceAwardType == PerformanceAwardType.Multiplier
                         //    ? 0
                         //    : a.CycleSharesCancelled)),
@@ -92,7 +89,7 @@ namespace EM.BusinessLogic.Awards
             PerformanceCycleSegments = new List<PerformanceCycleSegment>();
         }
 
-        [Transaction]
+        [Trace]
         public override ISaveResult Delete(IAwardRepository repo, int companyId, int userId)
         {
             // unwind modification if this is a re-grant
@@ -102,7 +99,7 @@ namespace EM.BusinessLogic.Awards
             return result;
         }
 
-        [Transaction]
+        [Trace]
         public override ISaveResult Save(IAwardRepository repo, IAwardValidationRepository valRepo, IPlanRepository planRepo, int userId, int companyId)
         {
             if (IsValid)

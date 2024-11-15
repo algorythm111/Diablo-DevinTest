@@ -20,7 +20,7 @@ namespace EM.BusinessLogic.Interfaces.Logi
         /// Creates a logi account if not exist. Returns a data discovery trusted access token for the current user session.
         /// </summary>
         /// <returns>data discovery token</returns>
-        Task<LogiAPIResponseDTO<string>> DataDiscoveryToken(LogiAccountDto account);
+        Task<LogiAPIResponseDTO<IDictionary<string, string>>> DataDiscoveryToken(LogiAccountDto account, string dataDiscoverySessionId = null);
         /// <summary>
         /// Get Default Project Details
         /// </summary>

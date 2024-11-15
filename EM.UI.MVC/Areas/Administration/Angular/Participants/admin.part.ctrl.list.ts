@@ -338,7 +338,7 @@
             },
             {
                 displayName: "Delete Selected",
-                action: vm.deleteSelected,                
+                action: vm.deleteSelected,
                 safeForReadOnly: false,
                 disabled: () => !$scope.selectedParticipants?.length
             },
@@ -369,8 +369,7 @@
         //var dataPromise = vm.participantService.getParticipantList(pageSize, pageNum, vm.asOfDate);
         //vm.datasourcePromise = dataPromise;
 
-        vm.dataPager = function (pageSize, pageNum, theDate, filters, sort) {
-            var deferredValue = $q.defer();
+        vm.dataPager = (pageSize, pageNum, theDate, filters, sort) => {
             if (angular.isUndefined(theDate)) {
                 if (angular.isUndefined(vm.asOfDate)) {
                     theDate = new Date();
@@ -378,22 +377,22 @@
                     theDate = vm.asOfDate;
                 }
             }
-            var promise = vm.participantService.getParticipantList(pageSize, pageNum, theDate, filters, sort);
-            promise.then(function (result) {
 
-                // hide participant ID if flag is set
-                if (!vm.eqhCodeVisible) {
-                    result.data.forEach(function (item) {
-                        item.equityHolderCodeActual = item.equityHolderCode;
-                        item.equityHolderCode = vm.listpageSvc.EqhBuffer;
-                    });
-                }
+            return vm.participantService.getParticipantList(pageSize, pageNum, theDate, filters, sort)
+                .then((result) => {
+                    // hide participant ID if flag is set
+                    // TODO this must be done via a directive or a filter, but not here!
+                    if (!vm.eqhCodeVisible) {
+                        result.data.forEach(function (item) {
+                            item.equityHolderCodeActual = item.equityHolderCode;
+                            item.equityHolderCode = vm.listpageSvc.EqhBuffer;
+                        });
+                    }
 
-                deferredValue.resolve(result);
-            });
-            return deferredValue.promise;
+                    return result;
+                });
         }
-        
+
         function storeSelectedIds() {
             if ($scope.selectedParticipants.length > 0) {
                 vm.storage["participant_ids"] = _.pluck($scope.selectedParticipants, "id");

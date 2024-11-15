@@ -16,6 +16,7 @@ namespace EM.DTO.Equityholders
         public string MiddleName { get; set; }
         [MaskAttribute(PropertyName = MaskableProperty.LastName)]
         public string LastName { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.DisplayName)]
         public string DisplayName { get; set; }
         [MaskAttribute(PropertyName = MaskableProperty.ParticipantId)]
         public string EquityHolderCode { get; set; }
@@ -25,6 +26,7 @@ namespace EM.DTO.Equityholders
         public string NickName { get; set; }
         [MaskAttribute(PropertyName = MaskableProperty.TaxID)]
         public string TaxID { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.Email)]
         public string EmailAddress { get; set; }
         [MaskAttribute(PropertyName = MaskableProperty.ReferenceField)]
         public string ReferenceField { get; set; }
@@ -32,7 +34,7 @@ namespace EM.DTO.Equityholders
         public DateTime? DateOfBirth { get; set; }
         [MaskAttribute(PropertyName = MaskableProperty.RetirementEligibilityDate)]
         public DateTime? RetirementEligibilityDate { get; set; }
-        [MaskAttribute(PropertyName = MaskableProperty.TransferAgentAccountNumber)]
+        [MaskAttribute(PropertyName = MaskableProperty.TransferAgentAccount)]
         public string TransferAgentAccountNumber { get; set; }
         [MaskAttribute(PropertyName = MaskableProperty.Comments)]
         public string Comments { get; set; }
@@ -49,7 +51,6 @@ namespace EM.DTO.Equityholders
         public bool ProhibitRsLongShares { get; set; }
 
         #endregion
-
         public AddressDTO ResidentialAddress { get; set; }
         public AddressDTO BusinessAddress { get; set; }
         public ParticipantAdvisorDTO ParticipantAdvisor { get; set; }

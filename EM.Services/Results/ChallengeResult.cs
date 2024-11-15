@@ -3,7 +3,7 @@ using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Web.Http;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 
 namespace EM.Services.Results
 {
@@ -38,7 +38,7 @@ namespace EM.Services.Results
         /// </summary>
         /// <param name="cancellationToken"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public Task<HttpResponseMessage> ExecuteAsync(CancellationToken cancellationToken)
         {
             Request.GetOwinContext().Authentication.Challenge(LoginProvider);

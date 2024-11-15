@@ -3,7 +3,7 @@ using EM.BusinessLogic.FxRates.Validation;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using FluentValidation.Results;
-using NewRelic.Api.Agent;
+using Datadog.Trace.Annotations;
 using System;
 using System.Threading.Tasks;
 
@@ -22,7 +22,7 @@ namespace EM.BusinessLogic.FxRates
             return errorFactor.GetErrorResult(validationResult);
         }
 
-        [Transaction]
+        [Trace]
         private ValidationResult Validate()
         {
             var validator = new FxRateCreateValidator();

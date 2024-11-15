@@ -1,4 +1,4 @@
-﻿using NewRelic.Api.Agent;
+﻿using Datadog.Trace.Annotations;
 
 namespace EM.Utilities.Extensions
 {
@@ -9,7 +9,7 @@ namespace EM.Utilities.Extensions
         /// </summary>
         /// <param name="value"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static decimal ClampToZero(this decimal value)
         {
             decimal output = value;
@@ -22,7 +22,7 @@ namespace EM.Utilities.Extensions
         /// </summary>
         /// <param name="value"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static int ClampToZero(this int value)
         {
             int output = value;
@@ -37,7 +37,7 @@ namespace EM.Utilities.Extensions
         /// <param name="value2"></param>
         /// <param name="epsilon"></param>
         /// <returns></returns>
-        [Transaction]
+        [Trace]
         public static bool CompareDouble(this double value1, double value2, double epsilon = 0.0001d)
         {
             return System.Math.Abs(value2 - value1) < epsilon;

@@ -290,7 +290,7 @@
 
 
                 vm.exercise.transaction.grantPaymentMethod = vm.exercise.transaction.paymentMethod;
-
+                vm.exercise.transaction.sharesWithheldOrSwapValueOfShares = vm.exercise.transaction.sharesWithheldOrSwapValueOfShares ?? 0;
                 vm.exercise.transaction.lockSwapField = false;
                 //PaymentMethod == AwardPaymentMethod.StockSwap || PaymentMethod != AwardPaymentMethod.WithholdToCover && PaymentMethod != AwardPaymentMethod.StockSwap && TaxPayment == TaxPaymentMethod.StockSwap
                 if (vm.exercise.transaction.grantPaymentMethod === 'Stock Swap' ||
@@ -361,6 +361,9 @@
                 }).finally(function () {
                     vm.isInitialized.initialized = true;
                 });
+            })
+            .catch((error) => {
+                if (error.status == "401") { vm.exit(); }
             });
         };
 
@@ -567,6 +570,10 @@
 
             });
         };
+        
+        vm.exit = function () {
+            window.location.href = '/em/Administration/Transactions/Index#/Transactions';
+        }
 
         vm.initializeRSEventDetail = function () {
             vm.isInitialized.initialized = false;
@@ -673,7 +680,10 @@
                         vm.isInitialized.initialized = true;
                         setupDataEvent();
                     });
-            });
+            })
+            .catch((error) => {
+                if (error.status == "401") { vm.exit(); }
+            });;
         };
 
         vm.deleteTaxableEvents = function (eventId) {
