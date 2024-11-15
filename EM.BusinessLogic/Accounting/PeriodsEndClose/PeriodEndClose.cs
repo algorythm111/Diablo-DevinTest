@@ -67,7 +67,7 @@ namespace EM.BusinessLogic.Accounting.PeriodsEndClose
                 if (predecessor is null)
                     throw new Exception($"Predecessor {PredecessorId} does not exist");
 
-                StartDate = predecessor.EndDate;
+                StartDate = predecessor.EndDate.AddDays(1);
             }
 
             var result = Validate(accountingRepository);
@@ -93,23 +93,24 @@ namespace EM.BusinessLogic.Accounting.PeriodsEndClose
         [Trace]
         public ISaveResult SetReported(IAccountingRepository accountingRepository, bool reported)
         {
-            //Only one snapshot can be marked as final/reported (changing existing to non-final/not reported) per
-            // Accounting Methodology (US GAAP vs IFRS
-            //Only one record can be marked as ‘reported - Yes’ for each reporting period per Accounting Methodology
-            var duplicateReported = accountingRepository.GetPeriodEndCloseList(CompanyId).FirstOrDefault(x => x.FiscalPeriodId == FiscalPeriodId 
-                                                                                                              && x.Reported == true
-                                                                                                              && x.AccountingStandard == AccountingStandard 
-                                                                                                              && x.Id != Id);
-            if (duplicateReported == null)
+            if (reported == true)
             {
-                //save as reported
-                Reported = reported;
-                return accountingRepository.UpdatePeriodEndClose(this);
+                //Only one snapshot can be marked as final/reported (changing existing to non-final/not reported) per
+                // Accounting Methodology (US GAAP vs IFRS
+                //Only one record can be marked as ‘reported - Yes’ for each reporting period per Accounting Methodology
+                var duplicateReported = accountingRepository.GetPeriodEndCloseList(CompanyId).FirstOrDefault(x => x.FiscalPeriodId == FiscalPeriodId
+                                                                                                                  && x.Reported == true
+                                                                                                                  && x.AccountingStandard == AccountingStandard
+                                                                                                                  && x.Id != Id);
+                if (duplicateReported != null)
+                {
+                    return ResultErrorFactory.GetErrorResult($"Only one record can be marked as ‘Reported - Yes’ for each reporting period per Accounting Methodology. Record '{duplicateReported.Name}' is already set as ‘Reported - Yes’.");
+                }
             }
-            else
-            {
-                return ResultErrorFactory.GetErrorResult("Only one record can be marked as ‘Reported - Yes’ for each reporting period per Accounting Methodology. An existing record is already set as ‘Reported - Yes’.");
-            }
+
+            //save as reported
+            Reported = reported;
+            return accountingRepository.UpdatePeriodEndClose(this);
         }
 
         public ISaveResult ToggleActive(IAccountingRepository accountingRepository)

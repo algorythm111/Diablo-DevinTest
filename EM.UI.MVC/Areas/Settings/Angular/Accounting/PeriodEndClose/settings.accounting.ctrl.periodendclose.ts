@@ -139,71 +139,56 @@
                     displayName: 'Name',
                     enableColumnMenu: false,
                     enableCellEdit: false,
-                    type: 'text',
                     width: '300',
-                    cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
                 },
                 {
                     field: 'predecessorName',
                     displayName: 'Prior Period End Close',
                     enableColumnMenu: false,
                     enableCellEdit: false,
-                    type: 'text',
                     width: '300',
-                    cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
                 },
                 {
                     field: 'startDate',
                     displayName: 'Start Date',
                     enableColumnMenu: false,
                     filterCellFiltered: false,
-                    type: 'text',
                     width: '*',
-                    cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
                 },
                 {
                     field: 'endDate',
                     displayName: 'End Date',
                     enableColumnMenu: false,
                     filterCellFiltered: false,
-                    type: 'text',
-                    width: '*',       cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
+                    width: '*',
                 },
                 {
                     field: 'runTimeStart',
                     displayName: 'Run Time Start',
                     enableColumnMenu: false,
                     filterCellFiltered: false,
-                    type: 'text',
                     width: '*',
-                    cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
                 },
                 {
                     field: 'runTimeEnd',
                     displayName: 'Run Time End',
                     enableColumnMenu: false,
                     filterCellFiltered: false,
-                    type: 'text',
                     width: '*',
-                    cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
                 },
                 {
                     field: 'createdBy',
                     displayName: 'Created By',
                     enableColumnMenu: false,
                     enableCellEdit: false,
-                    type: 'text',
                     width: '*',
-                    cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
                 },
                 {
                     field: 'lockDownName',
                     displayName: 'LockDown Used',
                     enableColumnMenu: false,
                     enableCellEdit: false,
-                    type: 'text',
                     width: '*',
-                    cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
                 },
                 {
                     field: 'accountingStandard',
@@ -220,7 +205,6 @@
                         "</div>",
                     filter: { type: 'select' },
                     width: '*',
-                    cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
                 },
                 {
                     field: 'reported',
@@ -256,7 +240,6 @@
                         "</div>",
                     filter: { type: 'select' },
                     width: '*',
-                    cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
                 }
             ]
         };
@@ -443,6 +426,10 @@
                 if (vm.newPeriodEndClose.prevSnapShot && vm.newPeriodEndClose.prevSnapShot.id > 0) {
                     vm.newPeriodEndClose.predecessorId = vm.newPeriodEndClose.prevSnapShot.id;
                     vm.newPeriodEndClose.predecessorName = vm.newPeriodEndClose.prevSnapShot.value;
+                }
+                else {
+                    vm.newPeriodEndClose.predecessorId = null;
+                    vm.newPeriodEndClose.predecessorName = null;
                 }
 
                 if (vm.newPeriodEndClose.lockDown && vm.newPeriodEndClose.lockDown.id > 0) {
