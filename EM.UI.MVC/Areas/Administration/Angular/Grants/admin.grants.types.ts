@@ -233,6 +233,7 @@
         originialPerformanceScheduleId: number | "",
         performanceAwardType: any;
         performanceCycleSegments: Array<any>;
+        performanceCycleSegmentsHybridCopy: Array<any>;
         performanceMetricSegments: Array<any>;
         performanceSchedule: any;
         performanceScheduleId: number | "",

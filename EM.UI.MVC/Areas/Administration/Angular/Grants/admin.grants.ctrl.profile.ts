@@ -302,6 +302,19 @@
                     } else {
                         me.grantService.piuPlanDistributionMethod = null;
                     }
+                    if (me.grantService.grant.isHybridModel) {
+                        if (me.grantService.grant.performanceCycleSegmentsHybridCopy) {
+                            me.grantService.grant.performanceCycleSegmentsHybridCopy.forEach((value) => {
+                                value.performanceScheduleId = 0;
+                            });
+                        }
+                        else {
+                            me.grantService.grant.performanceCycleSegments.forEach((value) => {
+                                value.performanceScheduleId = 0;
+                            });
+                        }
+                    }
+
                 });
             }
         }
