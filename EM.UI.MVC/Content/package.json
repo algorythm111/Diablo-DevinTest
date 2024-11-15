@@ -14,7 +14,7 @@
     "angular-animate": "npm:@xlts.dev/angular-animate@1.9.3",
     "angular-aria": "npm:@xlts.dev/angular-aria@1.9.3",
     "angular-auto-validate": "1.19.0",
-    "angular-confirm": "1.2.5",
+    "angular-confirm": "^1.2.6",
     "angular-cookies": "npm:@xlts.dev/angular-cookies@1.9.3",
     "angular-input-masks": "4.4.1",
     "angular-material": "1.1.10",
