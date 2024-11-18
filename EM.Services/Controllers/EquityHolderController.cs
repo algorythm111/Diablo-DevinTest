@@ -110,6 +110,7 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage GetEquityholders(int pageSize, int page, DateTime asOfDate, [FromUri] string filters = "", [FromUri] string sort = "")
         {
+            _maskingHelper.FetchConfiguration(SessionVars.UserID, SessionVars.CompanyID);
 
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
                                       new Dictionary<string, List<string>>();
@@ -122,7 +123,7 @@ namespace EM.Services.Controllers
             if (pageSize > maxPageSize) pageSize = maxPageSize;
 
             var tuple = _equityHolderRepository.GetEquityholdersWithSprocNew(SessionVars.UserID, SessionVars.CompanyID, pageSize, page,
-                asOfDate, deserializedFilters, deserializedSort.SortColumn, deserializedSort.SortDescending, _maskingHelper);
+                asOfDate, deserializedFilters, deserializedSort.SortColumn, deserializedSort.SortDescending);
 
             var count = tuple.Item1;
             var equityholders = tuple.Item2;
