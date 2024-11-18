@@ -443,6 +443,7 @@
                     uiAlertsService.createSavedAlert();
                     vm.loadGrid();
                     vm.LoadDropDownPrevSnapShot();
+                    vm.newPeriodEndClose.reported = "false";
                 });
                 promise.catch(function (err) {
                     console.log(err);
