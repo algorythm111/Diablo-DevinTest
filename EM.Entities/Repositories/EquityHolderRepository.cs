@@ -290,7 +290,6 @@ namespace EM.Entities.Repositories
                 count = GetEquityholderCountUsingProc(companyId, asOfDate);
                 var sort = ParseEqhSortColumn(sortColumn);
                 equityholders = QueryEquityHoldersWithSproc(asOfDate, pageSize, page, companyId, sort, sortDescending);
-               
             }
             var tuple = Tuple.Create(count, equityholders);
             return tuple;
