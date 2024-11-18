@@ -68,13 +68,7 @@ namespace EM.Entities.Equityholders
         public string ISRESTRICTED { get; set; }
 
         [StringLength(300)]
-        
         public string EXTSVC_EXTID { get; set; }
-        [StringLength(1)]
-        public string ISSECURITYCERTIFICATE { get; set; }
-
-        [StringLength(1)]
-        public string ISSECURITYISSUECERTIFICATE { get; set; }
 
         public decimal? EXTSVC_VENDOR_SERVICE_ID { get; set; }
 
