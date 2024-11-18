@@ -77,8 +77,8 @@ namespace EM.BusinessLogic.FieldLevelRestriction.Processors
                     MaskAttribute myAttribute = (MaskAttribute)attribute[0];
 
                     if (myAttribute.PropertyName == MaskableProperty.DisplayName &&
-                        (IsMasked(MaskableProperty.OwnerName, maskingConfiguration) || IsMasked(MaskableProperty.FirstName, maskingConfiguration) ||
-                        IsMasked(MaskableProperty.MiddleName, maskingConfiguration) || IsMasked(MaskableProperty.LastName, maskingConfiguration)))
+                        (IsMasked(MaskableProperty.FirstName, maskingConfiguration) ||
+                        IsMasked(MaskableProperty.LastName, maskingConfiguration)))
                     {
                         try { propertyInfo.SetValue(value, string.Empty); } catch (Exception ex) { }
                     }
@@ -117,12 +117,12 @@ namespace EM.BusinessLogic.FieldLevelRestriction.Processors
                             maskingConfiguration.Add(myAttribute.PropertyName + "ASOFDATE");
                         }
 
+                        try { propertyInfo.SetValue(value, null); } catch (Exception ex) { }
                         try { propertyInfo.SetValue(value, string.Empty); } catch(Exception ex) { }
                         try { propertyInfo.SetValue(value, (decimal)0); } catch(Exception ex) { }
                         try { propertyInfo.SetValue(value, 0); } catch(Exception ex) { }
                         try { propertyInfo.SetValue(value, DateTime.MinValue); } catch(Exception ex) { }
                         try { propertyInfo.SetValue(value, false); } catch(Exception ex) { }
-                        try { propertyInfo.SetValue(value, null); } catch(Exception ex) { }
                     }
                 }
             }

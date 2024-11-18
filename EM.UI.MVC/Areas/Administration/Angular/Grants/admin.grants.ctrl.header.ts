@@ -1231,6 +1231,44 @@
                 else if (grantType === 'PIU' && (grant.marketPriceAtAward < 0 || grant.marketPriceAtAward >= 999999)) {
                     alert.message = "Market Price at Grant must be greater than or equal to 0 and less than 999999.";
                 }
+                if (me.isHybridModel()) {
+                    grant.performanceCycleSegments = angular.copy(grant.performanceCycleSegmentsHybridCopy);
+                    if (!grant.performanceCycleSegments || grant.performanceCycleSegments.length === 0) {
+                        alert.message = "There must be at least one performance cycle.";
+                    }
+                    else {
+                        let totalCycleShares = 0;
+                        let totalCyclePercentShares = 0;
+                        grant.performanceCycleSegments.forEach((cycle, idx, cycles) => {
+                            totalCycleShares += cycle.cycleTargetShares;
+                            totalCyclePercentShares += cycle.percentSharesGranted;
+                            cycle.performanceMetricSegments.forEach(metric => {
+                                if (!metric.metricTargetShares || metric.metricTargetShares <= 0) {
+                                    alert.message = "Metric shares must be more than 0.";
+                                    return;
+                                }
+                            });
+                            if (!cycle.vestDate) {
+                                alert.message = "Vest date must be selected for each segment.";
+                            }
+                            else if (!cycle.performanceScheduleId || cycle.performanceScheduleId <= 0) {
+                                alert.message = "Performance cycle must be selected for each segment.";
+                            }                            
+                            else if (cycle.percentSharesGranted <= 0 || cycle.percentSharesGranted > 100) {
+                                alert.message = "% of Granted Shares should be between 0 and 100.";
+                            }
+                            else if (idx === cycles.length - 1) {
+                                if (Math.round(totalCyclePercentShares) !== 100) {
+                                    alert.message = "Total % of Granted Shares must be 100%.";
+                                }
+                                else if (totalCycleShares !== grant.sharesGranted) {
+                                    alert.message = "Total cycle shares must be equal granted shares.";
+                                }
+                            }
+                        });
+                    }
+
+                }
 
                 if (alert.message.length === 0 && grant.awardComment.length > 250) {
 
@@ -1271,7 +1309,10 @@
 
             }
 
+        }
 
+        me.isHybridModel = function () {
+            return $localStorage.userProfileLocal.enabledHybridModel && me.grantService.grant.isHybridModel;
         }
 
         function validateGrantAttributes(originalGrantAttributes : admin.grants.GrantAttribute[], modifiedGrantAttributes : admin.grants.GrantAttribute[]){

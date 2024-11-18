@@ -19,7 +19,8 @@ namespace EM.Tests.BusinessObjectTests.Awards
             {
                 CycleNumber = 1,
                 Time = 5,
-                Unit = "D"
+                Unit = "D",
+                PercentSharesGranted = 55,
             };
             var met1 = new PerformanceMetricSegment
             {
