@@ -289,7 +289,21 @@ namespace EM.Entities.Repositories
             var dividendTranslator = new DividendEnumTranslator();
             var awardTypeTranslator = new AwardEnumTranslator();
 
-            var div = context.EMS_DIVIDENDS.Where(x => x.DIVIDENDID == dividendId).Select(x => new
+            var divPredicate = PredicateBuilder.True<EMS_DIVIDEND>();
+            divPredicate.And(x => x.DIVIDENDID == dividendId);
+
+            if (restrictionPredicate != null)
+            {
+                divPredicate.And(x => x.BS__EMS_SECURITIES.BS__EMS_STOCK_OPTION_PLAN
+                .Any(plan => plan.BS__EMS_OPTION_GRANT
+                    .Any(o => o.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(o.EMS_EQUITYHOLDER))));
+
+                divPredicate.And(x => x.BS__EMS_SECURITIES.BS__EMS_STOCK_OPTION_PLAN
+                .Any(plan => plan.EMS_RS_AWARD
+                    .Any(a => a.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(a.EMS_EQUITYHOLDER))));
+            }
+
+            var div = context.EMS_DIVIDENDS.Where(divPredicate).Select(x => new
             {
                 id = x.DIVIDENDID,
                 planId = x.STOCKOPTIONPLANID,
@@ -416,7 +430,20 @@ namespace EM.Entities.Repositories
         {
             var dividend = new DEU();
             var awardTypeTranslator = new AwardEnumTranslator();
-            var div = context.EMS_DIV_EQUIV_PAYMENTS.FirstOrDefault(x => x.DIVEQUIVPAYMENTID == dividendId);
+
+            var divEquivPredicate = PredicateBuilder.True<EMS_DIV_EQUIV_PAYMENT>();
+
+            divEquivPredicate.And(x => x.DIVEQUIVPAYMENTID == dividendId);
+            if (restrictionPredicate != null)
+            {
+                divEquivPredicate = divEquivPredicate.And(x => x.BS__EMS_STOCK_OPTION_PLAN
+                .BS__EMS_OPTION_GRANT.Any(o => o.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(o.EMS_EQUITYHOLDER)));
+
+                divEquivPredicate = divEquivPredicate.And(x => x.BS__EMS_STOCK_OPTION_PLAN
+                .EMS_RS_AWARD.Any(a => a.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(a.EMS_EQUITYHOLDER)));
+            }
+
+            var div = context.EMS_DIV_EQUIV_PAYMENTS.FirstOrDefault(divEquivPredicate);
             if (div != null)
             {
                 dividend.Id = div.DIVEQUIVPAYMENTID.ToInt();
@@ -1827,6 +1854,17 @@ namespace EM.Entities.Repositories
             divPredicate = divPredicate.And(x => x.BS__EMS_SECURITIES.COMPANYID == companyId);
 
             var divFiltersPredicate = BuildDividendFilterPredicate(filters);
+            if (restrictionPredicate != null)
+            {
+                divFiltersPredicate = divFiltersPredicate.And(x => x.BS__EMS_SECURITIES.BS__EMS_STOCK_OPTION_PLAN
+                .Any(plan => plan.BS__EMS_OPTION_GRANT
+                    .Any(o => o.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(o.EMS_EQUITYHOLDER))));
+
+                divFiltersPredicate = divFiltersPredicate.And(x => x.BS__EMS_SECURITIES.BS__EMS_STOCK_OPTION_PLAN
+                .Any(plan => plan.EMS_RS_AWARD
+                    .Any(a => a.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(a.EMS_EQUITYHOLDER))));
+            }
+
             divPredicate = divPredicate.And(divFiltersPredicate);
 
             var awardTranslator = new AwardEnumTranslator();
@@ -2068,6 +2106,15 @@ namespace EM.Entities.Repositories
             var divEquivPredicate = PredicateBuilder.True<EMS_DIV_EQUIV_PAYMENT>();
             divEquivPredicate =
                 divEquivPredicate.And(x => x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId);
+
+            if (restrictionPredicate != null)
+            {
+                divEquivPredicate = divEquivPredicate.And(x => x.BS__EMS_STOCK_OPTION_PLAN
+                .BS__EMS_OPTION_GRANT.Any(o => o.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(o.EMS_EQUITYHOLDER)));
+
+                divEquivPredicate = divEquivPredicate.And(x => x.BS__EMS_STOCK_OPTION_PLAN
+                .EMS_RS_AWARD.Any(a => a.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(a.EMS_EQUITYHOLDER)));
+            }
 
             var divFiltersPredicate = BuildDEFilterPredicate(filters);
             divEquivPredicate = divEquivPredicate.And(divFiltersPredicate);

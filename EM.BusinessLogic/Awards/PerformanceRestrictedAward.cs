@@ -104,15 +104,8 @@ namespace EM.BusinessLogic.Awards
         {
             if (IsValid)
             {
-
                 if (Id == 0)
                 {
-                    // get the next grant number
-                    AwardNumber = repo.GetNextGrantNumber(PlanId, AwardType, userId, companyId);
-
-                    // load the default termination overrides from the plan for a new grant
-                    LoadPlanTerminationSettings(planRepo);
-
                     if (IsHybridModel)
                     {
                         var performanceCycleParameter = new PerformanceCycleParameter();
@@ -124,6 +117,11 @@ namespace EM.BusinessLogic.Awards
                         var resultPSP = repo.SavePerformanceCycleParameter(performanceCycleParameter, companyId, userId, true);
                         PerformanceScheduleId = resultPSP.CreatedIds.FirstOrDefault();
                     }
+                    // get the next grant number
+                    AwardNumber = repo.GetNextGrantNumber(PlanId, AwardType, userId, companyId);
+
+                    // load the default termination overrides from the plan for a new grant
+                    LoadPlanTerminationSettings(planRepo);
 
                     var saveResult = repo.CreateRestrictedAward(companyId, userId, this);
                     if (saveResult.Successful)
@@ -156,6 +154,56 @@ namespace EM.BusinessLogic.Awards
 
                 //get original award
                 var original = repo.GetPerformanceRestrictedAward(companyId, Id);
+
+                if (IsHybridModel)
+                {
+                    //delete prev PerformanceSchedule and EMS_RS_PERFHYBRID_SCHEDULE
+                    var originalVestingSchedule = original.VestingSchedules[original.VestingSchedules.Count - 1];
+                    var currentVestingSchedule = VestingSchedules[VestingSchedules.Count - 1];
+                    var deletedVestingSchedules = original.VestingSchedules.Where(o => !VestingSchedules.Any(v=>v.VestingStart == o.VestingStart));
+                    foreach(var deletedVestingSchedule in deletedVestingSchedules){
+                        repo.DeleteVestingSchedule(deletedVestingSchedule.Id, deletedVestingSchedule.VestingStart, userId);
+                    }
+                    var isModifiedVestingSchedule = false;
+                    var isModifiedPerformanceCycle = false;
+                    if (originalVestingSchedule.VestingSegments.Count != currentVestingSchedule.VestingSegments.Count ||
+                        originalVestingSchedule.VestingStart != currentVestingSchedule.VestingStart)
+                    {
+                        isModifiedVestingSchedule = true;
+                        isModifiedPerformanceCycle = true;
+                    }
+                    for (var i = 0; i < originalVestingSchedule.VestingSegments.Count && !isModifiedVestingSchedule; i++)
+                    {
+                        if (originalVestingSchedule.VestingSegments[i].Shares != currentVestingSchedule.VestingSegments[i].Shares ||
+                        originalVestingSchedule.VestingSegments[i].VestDate != currentVestingSchedule.VestingSegments[i].VestDate)
+                        {
+                            isModifiedVestingSchedule = true;
+                            isModifiedPerformanceCycle = true;
+                        }
+                    }
+                    for (var i = 0; i < PerformanceCycleSegments.Count && !isModifiedPerformanceCycle; i++)
+                    {
+                        if (PerformanceCycleSegments[i].PerformanceScheduleId != original.PerformanceCycleSegments[i].PerformanceScheduleId)
+                        {
+                            isModifiedPerformanceCycle = true;
+                        }
+                    }
+                    if (isModifiedVestingSchedule)
+                    {
+                        currentVestingSchedule.ModifyVestingSchedule(repo, companyId, userId);
+                    }
+                    if (isModifiedPerformanceCycle)
+                    {
+                        var performanceCycleParameter = new PerformanceCycleParameter();
+                        performanceCycleParameter.PerformanceCycleSegments = PerformanceCycleSegments;
+                        performanceCycleParameter.CycleScheduleName = "Hybrid Cycle";
+                        performanceCycleParameter.PerformanceAwardType = this.PerformanceAwardType;
+                        performanceCycleParameter.UseGrantDateForCycleStartFlag = "Y";
+                        performanceCycleParameter.IsHybridModel = true;
+                        var resultPSP = repo.SavePerformanceCycleParameter(performanceCycleParameter, companyId, userId, true);
+                        PerformanceScheduleId = resultPSP.CreatedIds.FirstOrDefault();
+                    }
+                }
 
                 // persist their updated data
                 var updateResult = repo.UpdatePerformanceRestrictedAward(companyId, userId, this);
@@ -204,7 +252,7 @@ namespace EM.BusinessLogic.Awards
             var result = Validate(valRepo);
             if (result.IsValid)
             {
-                var saveResult = Save(repo, valRepo,planRepo,userId, companyId);
+                var saveResult = Save(repo, valRepo, planRepo, userId, companyId);
                 return saveResult;
             }
             var errFac = new ResultErrorFactory();

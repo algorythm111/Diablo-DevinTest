@@ -447,6 +447,7 @@
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\Grants\admin.comms.tmpl.grantsList.html" />
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.tmpl.seedCapitalList.html" />
     <Content Include="Areas\Administration\Angular\Communications\PreclearanceAttestation\admin.comms.tmpl.preclearanceAttestation.main.html" />
+    <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.hybridPerformanceCycles.html" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.modal.enabledisablefiletransferMode.html" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.modalImportExportOption.html" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.tmpl.batchstatus.html" />
@@ -455,6 +456,7 @@
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\mergeFieldHelp.modal.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\runOptions.modal.tmpl.html" />
     <Content Include="Scripts\Angular\modules\util\util.filter.customMulticurrency.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.hybridPerformanceCycles.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\reports.ctrl.launchCustomReport.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\reports.types.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\LogiReportBuilder\reports.logi.builder.ctrl.ts" />
@@ -2444,7 +2446,6 @@
     <Content Include="Scripts\jquery.unobtrusive-ajax.min.js" />
     <Content Include="Scripts\jquery.validate.unobtrusive.js" />
     <Content Include="Scripts\jquery.validate.unobtrusive.min.js" />
-    <Content Include="Scripts\modernizr-2.8.3.js" />
     <Content Include="Scripts\pendo.io.js" />
     <TypeScriptCompile Include="Scripts\EditDocument\index.d.ts" />
     <TypeScriptCompile Include="Scripts\EditDocument\script.ts" />
@@ -2467,8 +2468,6 @@
     <Content Include="Scripts\jquery-ui-1.8.10.custom.min.js" />
     <Content Include="Scripts\jquery.shortcut.2.01.B.js" />
     <Content Include="Scripts\navsearch.js" />
-    <Content Include="Scripts\ngStorage-master\ngStorage.js" />
-    <Content Include="Scripts\ngStorage-master\ngStorage.min.js" />
     <Content Include="Scripts\clear-url-hash.js" />
     <Content Include="Scripts\suppress-login-error.js" />
     <Content Include="Tests\Areas\Dashboard\dashboard.service.spec.js" />
@@ -2773,8 +2772,6 @@
     <Content Include="Views\Shared\_LegacyBaseLayout.cshtml" />
     <Content Include="Views\Shared\_LegacyLayoutStaticMenu.cshtml" />
     <Content Include="Views\Shared\_LegacyLayoutStaticMenuAngular.cshtml" />
-    <Content Include="Scripts\ngStorage-master\LICENSE" />
-    <Content Include="Scripts\ngStorage-master\README.md" />
     <Content Include="Views\Shared\_LegacyLayoutDynamicMenuMVC.cshtml" />
     <Content Include="Views\Shared\_LegacyLayoutDynamicMenuAngular.cshtml" />
     <Content Include="Views\Account\legacyChangePassword.cshtml" />

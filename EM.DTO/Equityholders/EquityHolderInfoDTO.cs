@@ -6,9 +6,11 @@ namespace EM.DTO.Equityholders
     {
         [MaskAttribute(PropertyName = MaskableProperty.SecurityOwnerGroup)]
         public string SecurityHolderGroup { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.SecurityOwnerGroupAsOfDate)]
         public DateTime SecurityHolderGroupAsOf { get; set; }
         [MaskAttribute(PropertyName = MaskableProperty.SecurityOwnerCategory)]
         public string SecurityHolderCategory { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.SecurityOwnerCategoryAsOfDate)]
         public DateTime SecurityHolderCategoryAsOf { get; set; }
         [MaskAttribute(PropertyName = MaskableProperty.AnnualSalary)]
         public decimal AnnualSalary { get; set; }
