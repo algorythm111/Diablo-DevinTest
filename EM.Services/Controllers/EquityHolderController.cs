@@ -122,14 +122,13 @@ namespace EM.Services.Controllers
             if (pageSize > maxPageSize) pageSize = maxPageSize;
 
             var tuple = _equityHolderRepository.GetEquityholdersWithSprocNew(SessionVars.UserID, SessionVars.CompanyID, pageSize, page,
-                asOfDate, deserializedFilters, deserializedSort.SortColumn, deserializedSort.SortDescending);
+                asOfDate, deserializedFilters, deserializedSort.SortColumn, deserializedSort.SortDescending, _maskingHelper);
 
             var count = tuple.Item1;
             var equityholders = tuple.Item2;
 
             var dtos = Mapper.Map<List<EquityHolderDTO>>(equityholders);
             // Performing Masking
-            _maskingHelper.FetchConfiguration(SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
             _maskingHelper.Mask(dtos);
             _maskingHelper.Mask(dtos.Select(x => x.EquityHolderInfo));
             _maskingHelper.Mask(dtos.Select(x => x.EquityHolderCompanyInfo));

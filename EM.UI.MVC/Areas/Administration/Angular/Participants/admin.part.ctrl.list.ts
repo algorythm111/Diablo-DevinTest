@@ -3,8 +3,8 @@
         .controller("adminParticipantListController", ctrlFn);
 
     //Injection notation needed for proper minification
-    ctrlFn.$inject = ["participantSvc", "$uibModal", "$scope", "$q", "participantGatewaySvc", "gatewaySvc", "$window", "$sessionStorage", "deleteService", "uiAlertsService", "uiGridConstants", "$localStorage", "listpageSvc", "roleEnum", "uiMessageProvider", "$confirm"];
-    function ctrlFn(participantSvc, $uibModal, $scope, $q, participantGatewaySvc, gatewaySvc, $window, $sessionStorage, deleteService, uiAlertsService: uic.UiAlertsService, uiGridConstants, $localStorage, listpageSvc, roleEnum, uiMessageProvider: util.interfaces.IUiMessageProvider, $confirm: IConfirmFactory,) {
+    ctrlFn.$inject = ["participantSvc", "$uibModal", "$scope", "$q", "participantGatewaySvc", "gatewaySvc", "$window", "$sessionStorage", "deleteService", "uiAlertsService", "uiGridConstants", "$localStorage", "listpageSvc", "roleEnum", "uiMessageProvider", "$confirm", "maskingParticipantListColumnsSvc"];
+    function ctrlFn(participantSvc, $uibModal, $scope, $q, participantGatewaySvc, gatewaySvc, $window, $sessionStorage, deleteService, uiAlertsService: uic.UiAlertsService, uiGridConstants, $localStorage, listpageSvc, roleEnum, uiMessageProvider: util.interfaces.IUiMessageProvider, $confirm: IConfirmFactory, maskingParticipantListColumnsSvc: admin.participants.MaskingParticipantListColumns) {
         var vm = this;
         currentContext.set("ADMINISTRATION.PARTICIPANTS.PARTICIPANTLIST");
 
@@ -63,58 +63,58 @@
         // all list page data
         vm.listPageData = [];
 
-        // Masking Restrictions
-        vm.maskingRestrictions = $localStorage.userProfileLocal.maskingRestrictions;
-
         // column definitions to be passed into the list page directive
         vm.columnDefs = [
-            ...(!(vm.maskingRestrictions.includes('f_FIRST NAME') || vm.maskingRestrictions.includes('f_LAST NAME')) ? [{ field: 'displayName', displayName: 'NAME', visible: true, minWidth: 200, sort: { direction: uiGridConstants.ASC } }] : []),
-            ...(!vm.maskingRestrictions.includes('f_PARTICIPANT ID') ? [{ field: 'equityHolderCode', displayName: 'PARTICIPANT ID', visible: true }] : []),
-            ...(!vm.maskingRestrictions.includes('f_BIRTH DATE') ? [{ field: 'dateOfBirth', displayName: 'DATE OF BIRTH', cellFilter: 'datetimeformat', type: 'date', filterCellFiltered: true, visible: false, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' }] : []),
-            ...(!vm.maskingRestrictions.includes('f_RETIREMENT ELIGIBILITY DATE') ? [{ field: 'retirementEligibilityDate', displayName: 'RETIREMENT ELIGIBILITY DATE', cellFilter: 'datetimeformat', type: 'date', filterCellFiltered: true, visible: false, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' }] : []),
-            ...(!vm.maskingRestrictions.includes('f_RELATIONSHIP') ? [{ field: 'equityHolderCompanyInfo.relationship', displayName: 'RELATIONSHIP', visible: true, filter: { type: 'select' } }] : []),
-            ...(!vm.maskingRestrictions.includes('f_STATUS') ? [{ field: 'equityHolderCompanyInfo.status', displayName: 'STATUS', visible: true, filter: { type: 'select' } }] : []),
-            ...(!vm.maskingRestrictions.includes('g_Employment') ? [{ field: 'equityHolderCompanyInfo.department', displayName: 'DEPARTMENT', visible: true, filter: { type: 'select' } }] : []),
+            { field: 'displayName', displayName: 'NAME', visible: true, minWidth: 200, sort: { direction: uiGridConstants.ASC } },
+            { field: 'equityHolderCode', displayName: 'PARTICIPANT ID', visible: true },
+            { field: 'dateOfBirth', displayName: 'DATE OF BIRTH', cellFilter: 'datetimeformat', type: 'date', filterCellFiltered: true, visible: false, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+            { field: 'retirementEligibilityDate', displayName: 'RETIREMENT ELIGIBILITY DATE', cellFilter: 'datetimeformat', type: 'date', filterCellFiltered: true, visible: false, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+            { field: 'equityHolderCompanyInfo.relationship', displayName: 'RELATIONSHIP', visible: true, filter: { type: 'select' } },
+            { field: 'equityHolderCompanyInfo.status', displayName: 'STATUS', visible: true, filter: { type: 'select' } },
+            { field: 'equityHolderCompanyInfo.department', displayName: 'DEPARTMENT', visible: true, filter: { type: 'select' } },
             { field: 'equityHolderCompanyInfo.hireDate', displayName: 'HIRE DATE', cellFilter: 'datetimeformat', type: 'date', filterCellFiltered: true, visible: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             { field: 'equityHolderCompanyInfo.terminationDate', displayName: 'TERMINATION DATE', cellFilter: 'datetimeformat', type: 'date', filterCellFiltered: true, visible: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-            ...(!vm.maskingRestrictions.includes('g_Employment') ? [{ field: 'equityHolderCompanyInfo.isSection16Insider', displayName: 'SECTION 16 INSIDER', visible: true, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true }] : []),
-            ...(!vm.maskingRestrictions.includes('f_FIRST NAME') ? [{ field: 'firstName', displayName: 'FIRST NAME', visible: false }] : []),
-            ...(!vm.maskingRestrictions.includes('f_MIDDLE NAME') ? [{ field: 'middleName', displayName: 'MIDDLE NAME', visible: false }] : []),
-            ...(!vm.maskingRestrictions.includes('f_LAST NAME') ? [{ field: 'lastName', displayName: 'LAST NAME', visible: false }] : []),
-            ...(!vm.maskingRestrictions.includes('f_OWNER NAME') ? [{ field: 'ownerName', displayName: 'OWNER NAME', visible: false }] : []),
-            ...(!vm.maskingRestrictions.includes('f_NICKNAME') ? [{ field: 'nickName', displayName: 'NICK NAME', visible: false }] : []),
-            ...(!vm.maskingRestrictions.includes('g_Contact') ? [{ field: 'emailAddress', displayName: 'EMAIL ADDRESS', visible: false }] : []),
-            ...(!vm.maskingRestrictions.includes('f_REFERENCE FIELD') ? [{ field: 'referenceField', displayName: 'REFERENCE FIELD', visible: false }] : []),
-            ...(!vm.maskingRestrictions.includes('f_TRANSFER AGENT ACCOUNT #') ? [{ field: 'transferAgentAccountNumber', displayName: 'TRANSFER AGENT ACCOUNT NUMBER', visible: false }] : []),
-            ...(!vm.maskingRestrictions.includes('f_COMMENTS') ? [{ field: 'comments', displayName: 'COMMENTS', visible: false }] : []),
-            ...(!vm.maskingRestrictions.includes('f_SECURITY OWNER GROUP') ? [{ field: 'equityHolderInfo.securityHolderGroup', displayName: 'SECURITY HOLDER GROUP', visible: false }] : []),
-            ...(!vm.maskingRestrictions.includes('f_SECURITY OWNER CATEGORY') ? [{ field: 'equityHolderInfo.securityHolderCategory', displayName: 'SECURITY HOLDER CATEGORY', visible: false, filter: { type: 'select' } }] : []),
-            ...(!vm.maskingRestrictions.includes('f_ANNUAL SALARY') ? [{ field: 'equityHolderInfo.annualSalary', displayName: 'ANNUAL SALARY', type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency', visible: false }] : []),
-            ...(!vm.maskingRestrictions.includes('f_COMPENSATION SOURCE') ? [{ field: 'equityHolderInfo.compensationSource', displayName: 'COMPENSATION SOURCE', visible: false, filter: { type: 'select' } }] : []),
-            ...(!vm.maskingRestrictions.includes('f_CITIZENSHIP') ? [{ field: 'equityHolderInfo.citizenship', displayName: 'CITIZENSHIP', visible: false, filter: { type: 'select' } }] : []),
-            ...(!vm.maskingRestrictions.includes('f_EXERCISE TAX TREATMENT') ? [{ field: 'equityHolderInfo.exerciseTaxTreatment', displayName: 'EXERCISE TAX TREATMENT', visible: false, filter: { type: 'select' } }] : []),
-            ...(!vm.maskingRestrictions.includes('f_EXPATRIATE TAX STATUS') ? [{ field: 'equityHolderInfo.expatriateTaxStatus', displayName: 'EXPATRIATE TAX STATUS', visible: false, filter: { type: 'select' } }] : []),
-            ...(!vm.maskingRestrictions.includes('f_HOME COUNTRY') ? [{ field: 'equityHolderInfo.homeCountry', displayName: 'HOME COUNTRY', visible: false, filter: { type: 'select' } }] : []),
-            ...(!vm.maskingRestrictions.includes('f_HOST COUNTRY') ? [{ field: 'equityHolderInfo.hostCountry', displayName: 'HOST COUNTRY', visible: false, filter: { type: 'select' } }] : []),
-            ...(!vm.maskingRestrictions.includes('g_Employment') ? [{ field: 'equityHolderCompanyInfo.title', displayName: 'TITLE', visible: false, filter: { type: 'select' } }] : []),
-            ...(!vm.maskingRestrictions.includes('g_Employment') ? [{ field: 'equityHolderCompanyInfo.branch', displayName: 'BRANCH', visible: false, filter: { type: 'select' } }] : []),
-            ...(!vm.maskingRestrictions.includes('g_Employment') ? [{ field: 'equityHolderCompanyInfo.section', displayName: 'SECTION', visible: false, filter: { type: 'select' } }] : []),
-            ...(!vm.maskingRestrictions.includes('g_Employment') ? [{ field: 'equityHolderCompanyInfo.subsidiary', displayName: 'SUBSIDIARY', visible: false, filter: { type: 'select' } }] : []),
-            ...(!vm.maskingRestrictions.includes('g_Employment') ? [{ field: 'equityHolderCompanyInfo.taxEntityID', displayName: 'TAX ENTITY CODE', visible: false }] : []),
-            ...(!vm.maskingRestrictions.includes('g_Employment') ? [{ field: 'equityHolderCompanyInfo.experienceGroup', displayName: 'EXPERIENCE GROUP', visible: false, filter: { type: 'select' } }] : []),
+            { field: 'equityHolderCompanyInfo.isSection16Insider', displayName: 'SECTION 16 INSIDER', visible: true, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true },
+            { field: 'firstName', displayName: 'FIRST NAME', visible: false },
+            { field: 'middleName', displayName: 'MIDDLE NAME', visible: false },
+            { field: 'lastName', displayName: 'LAST NAME', visible: false },
+            { field: 'ownerName', displayName: 'OWNER NAME', visible: false },
+            { field: 'nickName', displayName: 'NICK NAME', visible: false },
+            { field: 'emailAddress', displayName: 'EMAIL ADDRESS', visible: false },
+            { field: 'referenceField', displayName: 'REFERENCE FIELD', visible: false },
+            { field: 'transferAgentAccountNumber', displayName: 'TRANSFER AGENT ACCOUNT NUMBER', visible: false },
+            { field: 'comments', displayName: 'COMMENTS', visible: false },
+            { field: 'equityHolderInfo.securityHolderGroup', displayName: 'SECURITY HOLDER GROUP', visible: false },
+            { field: 'equityHolderInfo.securityHolderCategory', displayName: 'SECURITY HOLDER CATEGORY', visible: false, filter: { type: 'select' } },
+            { field: 'equityHolderInfo.annualSalary', displayName: 'ANNUAL SALARY', type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency', visible: false },
+            { field: 'equityHolderInfo.compensationSource', displayName: 'COMPENSATION SOURCE', visible: false, filter: { type: 'select' } },
+            { field: 'equityHolderInfo.citizenship', displayName: 'CITIZENSHIP', visible: false, filter: { type: 'select' } },
+            { field: 'equityHolderInfo.exerciseTaxTreatment', displayName: 'EXERCISE TAX TREATMENT', visible: false, filter: { type: 'select' } },
+            { field: 'equityHolderInfo.expatriateTaxStatus', displayName: 'EXPATRIATE TAX STATUS', visible: false, filter: { type: 'select' } },
+            { field: 'equityHolderInfo.homeCountry', displayName: 'HOME COUNTRY', visible: false, filter: { type: 'select' } },
+            { field: 'equityHolderInfo.hostCountry', displayName: 'HOST COUNTRY', visible: false, filter: { type: 'select' } },
+            { field: 'equityHolderCompanyInfo.title', displayName: 'TITLE', visible: false, filter: { type: 'select' } },
+            { field: 'equityHolderCompanyInfo.branch', displayName: 'BRANCH', visible: false, filter: { type: 'select' } },
+            { field: 'equityHolderCompanyInfo.section', displayName: 'SECTION', visible: false, filter: { type: 'select' } },
+            { field: 'equityHolderCompanyInfo.subsidiary', displayName: 'SUBSIDIARY', visible: false, filter: { type: 'select' } },
+            { field: 'equityHolderCompanyInfo.taxEntityID', displayName: 'TAX ENTITY CODE', visible: false },
+            { field: 'equityHolderCompanyInfo.experienceGroup', displayName: 'EXPERIENCE GROUP', visible: false, filter: { type: 'select' } },
             { field: 'equityHolderCompanyInfo.terminationType', displayName: 'TERMINATION TYPE', visible: false, filter: { type: 'select' } },
-            ...(!vm.maskingRestrictions.includes('g_Employment') ? [{ field: 'equityHolderCompanyInfo.isBlackoutInsider', displayName: 'BLACKOUT INSIDER', visible: false, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true }] : []),
-            ...(!vm.maskingRestrictions.includes('g_Employment') ? [{ field: 'equityHolderCompanyInfo.isOfficer', displayName: 'OFFICER', visible: false, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true }] : []),
-            ...(!vm.maskingRestrictions.includes('g_Employment') ? [{ field: 'equityHolderCompanyInfo.isNamedExecutive', displayName: 'NAMED EXECUTIVE', visible: false, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true }] : []),
-            ...(!vm.maskingRestrictions.includes('g_Employment') ? [{ field: 'equityHolderCompanyInfo.isOver10PercentOwner', displayName: 'OVER 10% OWNER', visible: false, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true }] : []),
-            ...(!vm.maskingRestrictions.includes('g_Employment') ? [{ field: 'equityHolderCompanyInfo.isDirector', displayName: 'DIRECTOR', visible: false, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true }] : []),
-            ...(!vm.maskingRestrictions.includes('g_Employment') ? [{ field: 'equityHolderCompanyInfo.suspendAwardVestUponTerm', displayName: 'SUSPEND VESTING ON TERM', visible: false, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true, filter: { type: 'select' } }] : []),
-            ...(!vm.maskingRestrictions.includes('g_Employment') ? [{ field: 'equityHolderCompanyInfo.ownershipPercent', displayName: 'OWNERSHIP PERCENT', type: 'number', visible: false }] : []),
+            { field: 'equityHolderCompanyInfo.isBlackoutInsider', displayName: 'BLACKOUT INSIDER', visible: false, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true },
+            { field: 'equityHolderCompanyInfo.isOfficer', displayName: 'OFFICER', visible: false, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true },
+            { field: 'equityHolderCompanyInfo.isNamedExecutive', displayName: 'NAMED EXECUTIVE', visible: false, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true },
+            { field: 'equityHolderCompanyInfo.isOver10PercentOwner', displayName: 'OVER 10% OWNER', visible: false, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true },
+            { field: 'equityHolderCompanyInfo.isDirector', displayName: 'DIRECTOR', visible: false, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true },
+            { field: 'equityHolderCompanyInfo.suspendAwardVestUponTerm', displayName: 'SUSPEND VESTING ON TERM', visible: false, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true, filter: { type: 'select' } },
+            { field: 'equityHolderCompanyInfo.ownershipPercent', displayName: 'OWNERSHIP PERCENT', type: 'number', visible: false },
             { field: "payrollSiteId", displayName: "PAYROLL SITE ID", visible: false },
             { field: "payrollLocation", displayName: "PAYROLL LOCATION", visible: false },
-            ...(!vm.maskingRestrictions.includes('f_10b5-1') ? [{ field: "equityHolderInfo.is10b51", displayName: "10b5-1 ", visible: false, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true }] : []),
+            { field: "equityHolderInfo.is10b51", displayName: "10b5-1 ", visible: false, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true },
             { field: "preClearanceRequired", displayName: "PRECLEARANCE", visible: false, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true }
         ];
+
+        //Apply Masking
+        vm.columnDefs = maskingParticipantListColumnsSvc.applyMaskingOnParticipantList(vm.columnDefs);
 
         if (enableLongShares) {
             vm.columnDefs.push(

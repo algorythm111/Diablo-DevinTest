@@ -42,6 +42,7 @@ using System.Threading.Tasks;
 using Z.EntityFramework.Plus;
 using EM.Utilities;
 using System.Web.UI.WebControls;
+using EM.BusinessLogic.FieldLevelRestriction.Processors;
 
 namespace EM.Entities.Repositories
 {
@@ -279,15 +280,24 @@ namespace EM.Entities.Repositories
         /// <param name="sortDescending"></param>
         /// <returns></returns>
         [Trace]
-        public Tuple<int, List<EquityHolder>> GetEquityholdersWithSprocNew(int userId, int companyId, int pageSize, int page, DateTime asOfDate, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false)
+        public Tuple<int, List<EquityHolder>> GetEquityholdersWithSprocNew(int userId, int companyId, int pageSize, int page, DateTime asOfDate, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false, MaskingHelper maskingHelper = null)
         {
-            BuildFilterPredicateForProc(filters, asOfDate, companyId, userId);
-            var count = GetEquityholderCountUsingProc(companyId, asOfDate);
-
-            var sort = ParseEqhSortColumn(sortColumn);
-            List<EquityHolder> equityholders = QueryEquityHoldersWithSproc(asOfDate, pageSize, page, companyId, sort, sortDescending);
-
-
+            var count = 0;
+            var equityholders = new List<EquityHolder>();
+            using (var ctx = context.Database.Connection)
+            {
+                ctx.Open();
+                BuildFilterPredicateForProc(filters, asOfDate, companyId, userId);
+                count = GetEquityholderCountUsingProc(companyId, asOfDate);
+                var sort = ParseEqhSortColumn(sortColumn);
+                equityholders = QueryEquityHoldersWithSproc(asOfDate, pageSize, page, companyId, sort, sortDescending);
+                // Performing Masking
+                if (maskingHelper != null)
+                {
+                    maskingHelper.FetchConfiguration(companyId, userId);
+                   
+                }
+            }
             var tuple = Tuple.Create(count, equityholders);
             return tuple;
         }
