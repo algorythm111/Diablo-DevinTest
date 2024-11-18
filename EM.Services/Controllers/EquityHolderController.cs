@@ -246,6 +246,7 @@ namespace EM.Services.Controllers
             _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(dto.EquityHolderCompanyInfo);
             _maskingHelper.Mask<AddressDTO>(dto.ResidentialAddress);
             _maskingHelper.Mask<AddressDTO>(dto.BusinessAddress);
+            _maskingHelper.Mask(dto.Beneficiaries);
             _maskingHelper.MaskUserDefinedFields(dto.EquityHolderBrokerData.UserCodes);
             _maskingHelper.MaskEquityHolderAttributes(dto.EquityHolderAttributes);
 
