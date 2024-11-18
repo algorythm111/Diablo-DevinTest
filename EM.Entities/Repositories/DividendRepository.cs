@@ -1,8 +1,9 @@
-﻿using EM.BusinessLogic.Awards;
+﻿using Datadog.Trace.Annotations;
+using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Dividends;
 using EM.BusinessLogic.Dividends.Enums;
-using EM.BusinessLogic.Helpers;
+using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Plans.Enums;
@@ -14,18 +15,19 @@ using EM.Entities.Results;
 using EM.Entities.Securities;
 using EM.Utilities.Extensions;
 using LinqKit;
-using Datadog.Trace.Annotations;
 using Oracle.ManagedDataAccess.Client;
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Data.Entity;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Text;
+using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
-    public class DividendRepository : SessionInfoRepository, IDividendRepository
+    public class DividendRepository : SessionInfoRepository, IDividendRepository, IFieldLevelRestrictionFilter
     {
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<DividendRepository>();
 
@@ -2385,7 +2387,7 @@ namespace EM.Entities.Repositories
             var transactions = new List<DividendTransaction>();
             var dateInFarFuture = DateTime.Now.AddYears(4000);
             var multicurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
-            
+
             var predicate = PredicateBuilder.True<EMS_DIV_EQUIVALENTS>();
 
             if (restrictionPredicate != null)
@@ -2495,6 +2497,59 @@ namespace EM.Entities.Repositories
                 : new PlanEnumTranslator().TranslateRoundingRule(ruleCode);
 
             return rule;
+        }
+
+        [Trace]
+        private async Task<bool> ValidateDividents(int id)
+        {
+            var predicateDiv = PredicateBuilder.True<EMS_DIVIDEND>();
+            predicateDiv = predicateDiv.And(x => x.DIVIDENDID == id);
+            if (restrictionPredicate != null)
+            {
+                predicateDiv.And(x => x.BS__EMS_SECURITIES.BS__EMS_STOCK_OPTION_PLAN
+                .Any(plan => plan.BS__EMS_OPTION_GRANT
+                    .Any(o => o.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(o.EMS_EQUITYHOLDER))));
+
+                predicateDiv.And(x => x.BS__EMS_SECURITIES.BS__EMS_STOCK_OPTION_PLAN
+                .Any(plan => plan.EMS_RS_AWARD
+                    .Any(a => a.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(a.EMS_EQUITYHOLDER))));
+
+            }
+            return await context.EMS_DIVIDENDS.AsExpandable().AnyAsync(predicateDiv);
+        }
+
+        [Trace]
+        private async Task<bool> ValidateDividentEquivalents(int id)
+        {
+            var predicateDeu = PredicateBuilder.True<EMS_DIV_EQUIV_PAYMENT>();
+            predicateDeu = predicateDeu.And(x => x.DIVEQUIVPAYMENTID == id);
+
+            if (restrictionPredicate != null)
+            {
+                predicateDeu = predicateDeu.And(x => x.BS__EMS_STOCK_OPTION_PLAN
+                .BS__EMS_OPTION_GRANT.Any(o => o.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(o.EMS_EQUITYHOLDER)));
+
+                predicateDeu = predicateDeu.And(x => x.BS__EMS_STOCK_OPTION_PLAN
+                .EMS_RS_AWARD.Any(a => a.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(a.EMS_EQUITYHOLDER)));
+            }
+            return await context.EMS_DIV_EQUIV_PAYMENTS.AsExpandable().AnyAsync(predicateDeu);
+        }
+
+        [Trace]
+        public async Task<bool> ValidateFilter(int id, int userId, int companyId, EquityHolderFilterLevel level)
+        {
+            restrictionPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
+
+            switch (level)
+            {
+                case EquityHolderFilterLevel.Div:
+                    return await ValidateDividents(id);
+
+                case EquityHolderFilterLevel.Deu:
+                    return await ValidateDividentEquivalents(id);
+            }
+
+            return true;
         }
     }
 }

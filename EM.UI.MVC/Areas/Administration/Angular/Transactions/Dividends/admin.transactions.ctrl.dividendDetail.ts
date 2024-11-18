@@ -237,7 +237,8 @@
 
             }
         });
-        dataPromise.catch(function(err) {
+        dataPromise.catch(function (err) {
+            if (err.status == "401") { vm.exit(); }
             uiAlertsService.clearAlerts();
             uiAlertsService.addNewAlert(alert);
             vm.transactionSvc.isInitialized.initialized = true;
