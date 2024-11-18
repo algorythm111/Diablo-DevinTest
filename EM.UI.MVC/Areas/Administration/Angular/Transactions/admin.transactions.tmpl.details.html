@@ -18,18 +18,24 @@
                         <div class="form-group col-sm-3">
                             <label for="participantId" class="form-label">PARTICIPANT ID</label>
                             <input type="text" name="participantId" id="participantId" class="form-control input-sm"
-                                disabled ng-value="ctrl.transactionSvc.exercise.equityholder.equityHolderCode" />
+                                disabled ng-value="ctrl.transactionSvc.exercise.equityholder.equityHolderCode"
+                                ng-class="{'blur-field': ctrl.isComponentMasked('f_PARTICIPANT ID')}" />
                         </div>
                         <div class="form-group col-sm-3">
                             <label for="participantName" class="form-label">PARTICIPANT NAME</label>
                             <input type="text" name="participantName" id="participantName" class="form-control input-sm"
-                                disabled ng-value="ctrl.transactionSvc.exercise.equityholder.displayName" />
+                                disabled ng-value="ctrl.transactionSvc.exercise.equityholder.displayName"
+                                ng-class="{'blur-field': ctrl.isComponentMasked('f_OWNER NAME') || 
+                                    ctrl.isComponentMasked('f_FIRST NAME') || 
+                                    ctrl.isComponentMasked('f_MIDDLE NAME') || 
+                                    ctrl.isComponentMasked('f_LAST NAME')}" />
                         </div>
                         <div class="form-group col-sm-3">
                             <label for="participantStatus" class="form-label">STATUS </label>
                             <input type="text" name="participantStatus" id="participantStatus"
                                 class="form-control input-sm" disabled
-                                ng-value="ctrl.transactionSvc.exercise.equityholder.equityHolderCompanyInfo.status" />
+                                ng-value="ctrl.transactionSvc.exercise.equityholder.equityHolderCompanyInfo.status"
+                                ng-class="{'blur-field': ctrl.isComponentMasked('g_Status')}" />
                         </div>
                         <div class="form-group col-sm-3">
                             <label for="terminationDate" class="form-label">TERMINATION DATE</label>
@@ -43,19 +49,22 @@
                             <label for="participantRelationship" class="form-label">PARTICIPANT RELATIONSHIP</label>
                             <input type="text" name="participantRelationship" id="participantRelationship"
                                 class="form-control input-sm" disabled
-                                ng-value="ctrl.transactionSvc.exercise.equityholder.equityHolderCompanyInfo.relationship" />
+                                ng-value="ctrl.transactionSvc.exercise.equityholder.equityHolderCompanyInfo.relationship"
+                                ng-class="{'blur-field': ctrl.isComponentMasked('f_RELATIONSHIP')}" />
                         </div>
                         <div class="form-group col-sm-3">
                             <label for="participantTaxId" class="form-label">PARTICIPANT TAX ID</label>
                             <input type="text" name="participantTaxId" id="participantTaxId"
                                 class="form-control input-sm" disabled
-                                ng-value="ctrl.transactionSvc.exercise.equityholder.taxID" />
+                                ng-value="ctrl.transactionSvc.exercise.equityholder.taxID"
+                                ng-class="{'blur-field': ctrl.isComponentMasked('f_TAX ID')}" />
                         </div>
                         <div class="form-group col-sm-3">
                             <label for="participantAccountNumber" class="form-label">PARTICIPANT ACCOUNT NUMBER</label>
                             <input type="text" name="participantAccountNumber" id="participantAccountNumber"
                                 class="form-control input-sm" disabled
-                                ng-value="ctrl.transactionSvc.exercise.equityholder.transferAgentAccountNumber" />
+                                ng-value="ctrl.transactionSvc.exercise.equityholder.transferAgentAccountNumber"
+                                ng-class="{'blur-field': ctrl.isComponentMasked('f_TRANSFER AGENT ACCOUNT #')}" />
                         </div>
                     </div>
                 </div>

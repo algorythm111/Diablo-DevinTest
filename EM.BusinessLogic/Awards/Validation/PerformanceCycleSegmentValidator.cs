@@ -12,6 +12,8 @@ namespace EM.BusinessLogic.Awards.Validation
             RuleFor(x => x.CycleNumber).GreaterThan(0);
             RuleFor(x => x.Time).GreaterThanOrEqualTo(0);
             RuleFor(x => x.Unit).NotEmpty();
+            RuleFor(x => x.PercentSharesGranted).GreaterThan(0);
+            RuleFor(x => x.PercentSharesGranted).LessThanOrEqualTo(100);
             RuleFor(x => x.PerformanceScheduleId).GreaterThan(0).When(x => isHybridModel).WithMessage("Performance Cycles must be assigned");
             RuleForEach(x => x.PerformanceMetricSegments).SetValidator(new PerformanceMetricSegmentValidator());
         }

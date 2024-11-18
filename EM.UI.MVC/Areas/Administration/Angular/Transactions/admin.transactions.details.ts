@@ -13,7 +13,11 @@
         }
 
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
-
+        vm.maskingRestrictions = $localStorage.userProfileLocal.maskingRestrictions;
+        vm.isComponentMasked = function(key)
+        {
+            return this.maskingRestrictions.includes(key);
+        }
 
         var storage = $localStorage["userProfileLocal"];
         vm.isReadonlyForARole = window.angular.isDefined(storage) &&

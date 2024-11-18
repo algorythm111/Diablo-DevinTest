@@ -376,6 +376,7 @@
         vm.changeApllyToHybridModel = function () {
             if (vm.applyToHybridModel) {
                 vm.performanceCycles = [];
+                vm.perfcycleTotalPerecent = 0;
                 vm.performanceCycleSegment.cycleNumber = 1;
                 vm.performanceCycleSegment.percentSharesGranted = 100;
                 vm.performanceCycleSegment.time = 1;

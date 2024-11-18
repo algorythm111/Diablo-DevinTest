@@ -241,7 +241,16 @@
                     return;
                 }
 
-                if (vm.grantService.schedule.vestingSchedules.length === 1) {
+                if (vm.grantService.grant.isHybridModel) {
+                    vm.actionList.forEach(function (item) {
+                        if (item.displayName === "NEW VESTING SCHEDULE") {
+                            item.disabled = false;
+                        } else {
+                            item.disabled = true;
+                        }
+                    });
+                }
+                else if (vm.grantService.schedule.vestingSchedules.length === 1) {
                     vm.actionList.forEach(function (item) {
                         if (item.displayName === "DELETE SCHEDULE") {
                             item.disabled = true;
@@ -249,7 +258,8 @@
                             item.disabled = false;
                         }
                     });
-                } else if (vm.selectedScheduleIndex === vm.grantService.schedule.vestingSchedules.length - 1) {
+                }
+                else if (vm.selectedScheduleIndex === vm.grantService.schedule.vestingSchedules.length - 1) {
                     vm.actionList.forEach(function (item) {
                         if (item.displayName === "DELETE SCHEDULE") {
                             var segment = _.find(vm.grantService.schedule.vestingSchedules[vm.selectedScheduleIndex - 1]
