@@ -58,6 +58,9 @@
                     let vestDate = new Date(this.grantService.grant.vestingStartDate);
                     let vestingSegmentsCount = 0;
                     let totalShares = 0;
+                    let totalSharesDraw = 0;
+                    let totalPercentShares = 0;
+
                     vestingSegments.forEach((value) => {
                         vestingSegmentsCount++;
                         let prevSegmentNumber = this.grantService.grant.performanceCycleSegments.length;
@@ -79,8 +82,6 @@
                         let segments = value.vestFrequency === 'Once at End' ? 1 : value.periodicUnits;
                         let vestingPercent = (value.vestingPercent / segments).toFixed(2);
                         let lastVestingPercent = (100 - Number(vestingPercent) * (segments - 1)).toFixed(2);
-                        let totalSharesDraw = 0;
-                        let totalPercentShares = 0;
 
 
                         for (var i = 0; i < segments; i++) {

@@ -596,6 +596,26 @@ namespace EM.UI.MVC.Controllers
                 Action = "CustomReportBuilder",
                 ElementId = "customReportBuilderNavLink"
             };
+            var reportReportingStudio = new NavigationLinkViewModel()
+            {
+                Caption = "REPORTING STUDIO",
+                SortOrder = 8,
+                IsVisible = whiteList.Contains("REPORTS.REPORTINGSTUDIO"),
+                Area = "Reports",
+                Controller = "Reports",
+                Action = "ReportingStudioReport",
+                ElementId = "reportingStudioReportNavLink"
+            };
+            var reportDataDiscovery = new NavigationLinkViewModel()
+            {
+                Caption = "DATA DISCOVERY",
+                SortOrder = 9,
+                IsVisible = whiteList.Contains("REPORTS.DATADISCOVERY"),
+                Area = "Reports",
+                Controller = "Reports",
+                Action = "DataDiscovery",
+                ElementId = "dataDiscoveryReportBuilderNavLink"
+            };
             //var batchReportConsole = new NavigationLinkViewModel()
             //{
             //    Caption = "BATCH REPORTING CONSOLE",
@@ -613,6 +633,9 @@ namespace EM.UI.MVC.Controllers
             //Logi Report Links
             reports.SubLinks.Add(reportGenerate);
             reports.SubLinks.Add(reportCustom);
+            //Complete Logi Integration under Report Links
+            reports.SubLinks.Add(reportReportingStudio);
+            reports.SubLinks.Add(reportDataDiscovery);
 
             // Settings
             var settings = new NavigationLinkViewModel
