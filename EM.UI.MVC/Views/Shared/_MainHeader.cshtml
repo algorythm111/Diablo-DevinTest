@@ -27,7 +27,7 @@
                 </button>
             }
             <div class="float-left">
-                <a class="navbar-brand header-branding-logo" href="">
+                <a class="navbar-brand header-branding-logo" href="#">
                     @if (isTdaEnv)
                     {
                         <img src="~/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/logo-black.svg" />
@@ -66,13 +66,13 @@
                         <li uib-dropdown>
                             @if (Request.Url.ToString().Contains(item.Caption))
                             {
-                                <a href="" class="navbar-item certent-navbar-active" role="button" uib-dropdown-toggle id="@item.ElementId">
+                                <a href="#" class="navbar-item certent-navbar-active" role="button" uib-dropdown-toggle id="@item.ElementId">
                                     @item.Caption.ToLower() <span class="caret"></span>
                                 </a>
                             }
                             else
                             {
-                                <a href="" class="navbar-item" role="button" uib-dropdown-toggle id="@item.ElementId">
+                                <a href="#" class="navbar-item" role="button" uib-dropdown-toggle id="@item.ElementId">
                                     @item.Caption.ToLower() <span class="caret"></span>
                                 </a>
                             }
@@ -195,7 +195,7 @@
 
             @* Notifications *@
             <li uib-dropdown>
-                <a href="" id="notifications-toggle" class="navbar-item" role="button" uib-dropdown-toggle>
+                <a href="#" id="notifications-toggle" class="navbar-item" role="button" uib-dropdown-toggle>
                     <img ng-if="ctrl.pendingApprovals &gt; 0 || ctrl.showPreclearanceNotification()" src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-alert-copy-white.svg" alt="alert-on" />
                     <img ng-if="ctrl.pendingApprovals === 0 && !ctrl.showPreclearanceNotification()" src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-alert-hover.svg" alt="alert-normal" />
                 </a>
@@ -215,7 +215,7 @@
 
             @* Help *@
             <li uib-dropdown>
-                <a href="" id="help-toggle" class="navbar-item dropdown-toggle" role="button" uib-dropdown-toggle>
+                <a href="#" id="help-toggle" class="navbar-item dropdown-toggle" role="button" uib-dropdown-toggle>
                     <img src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-help-on.svg" alt="help" />
                 </a>
                 <ul class="dropdown-menu dropdown-menu-custom dropdown-menu-custom-leftarrow" aria-labelledby="help-toggle" id="helpMenuBox" uib-dropdown-menu>
@@ -257,7 +257,7 @@
 
             @* Account *@
             <li uib-dropdown>
-                <a href="" id="account-toggle" class="navbar-item dropdown-toggle" role="button" uib-dropdown-toggle>
+                <a href="#" id="account-toggle" class="navbar-item dropdown-toggle" role="button" uib-dropdown-toggle>
                     <img src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-user-on.svg" alt="user" />
                 </a>
                 <ul class="dropdown-menu pull-right dropdown-menu-custom dropdown-menu-custom-rightarrow" uib-dropdown-menu aria-labelledby="account-toggle" id="userMenuBox">
