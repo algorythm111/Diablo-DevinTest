@@ -19,6 +19,7 @@
 
         const storagePrefix = `ui-grid-${$location.absUrl()}`;
         const pageSetting = "listPageSettings";
+        const maskingRestrictions = $localStorage.userProfileLocal.maskingRestrictions;
 
         // Session storage will maintain filters and Local Storage will keep 
         // custom column data so they persist when browser is closed. 
@@ -1400,6 +1401,10 @@
             return col.sort.direction === uiGridConstants.ASC || col.sort.direction === uiGridConstants.DESC
                 ? "certent-underline"
                 : "";
+        }
+        function maskColumn(columnName: string) {
+            if (maskingRestrictions.includes(columnName))
+                vm.columnDefs = vm.columnDefs.filter(item => item.field !== columnName);
         }
 
         function getFromLocalStorage<TResult>(key: string): TResult {
