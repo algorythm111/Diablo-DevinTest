@@ -29,6 +29,6 @@ namespace EM.BusinessLogic.Dividends
         public bool IsProcessed { get; set; }
         public decimal? CancelledShares { get; set; }
         public string SecurityCurrency { get; set; }
-        public decimal? ResidualAmount { get; set; }
+        public decimal? CurrentResidualAmount { get; set; }
     }
 }

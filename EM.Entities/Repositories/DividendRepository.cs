@@ -2470,7 +2470,7 @@ namespace EM.Entities.Repositories
                     UnvestedUnits = (entity.unvestedUnits ?? 0) - (entity.cancelledUnitsWithCantReason ?? 0),
                     CancelledShares = entity.cancelledUnits ?? 0,
                     SecurityCurrency = entity.securityCurrency,
-                    ResidualAmount = entity.ResidualAmount ?? 0
+                    CurrentResidualAmount = entity.ResidualAmount
                 });
             transactions = entities.ToList();
             return transactions;
