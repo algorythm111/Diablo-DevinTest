@@ -240,8 +240,12 @@
                 }
             });
             dataPromise.catch(function (response) {
-                if (response.status == "401") { vm.exit(); }
-                uiAlertsService.createErrorAlert(response);
+                if (response.status == 401)
+                {
+                    vm.exit();
+                }
+                else
+                    uiAlertsService.createErrorAlert(response);
             });
             dataPromise.finally(function () {
                 vm.transactionSvc.isInitialized.initialized = true;

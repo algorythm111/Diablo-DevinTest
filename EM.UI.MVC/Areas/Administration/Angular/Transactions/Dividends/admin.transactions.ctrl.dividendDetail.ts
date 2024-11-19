@@ -238,10 +238,12 @@
             }
         });
         dataPromise.catch(function (err) {
-            if (err.status == "401") { vm.exit(); }
-            uiAlertsService.clearAlerts();
-            uiAlertsService.addNewAlert(alert);
-            vm.transactionSvc.isInitialized.initialized = true;
+            if (err.status == 401) { vm.exit(); }
+            else {
+                uiAlertsService.clearAlerts();
+                uiAlertsService.addNewAlert(alert);
+                vm.transactionSvc.isInitialized.initialized = true;
+            }
         });
 
         $scope.$watch(function() {
