@@ -433,7 +433,7 @@ namespace EM.Entities.Repositories
 
             var divEquivPredicate = PredicateBuilder.True<EMS_DIV_EQUIV_PAYMENT>();
 
-            divEquivPredicate.And(x => x.DIVEQUIVPAYMENTID == dividendId);
+            divEquivPredicate = divEquivPredicate.And(x => x.DIVEQUIVPAYMENTID == dividendId);
             if (restrictionPredicate != null)
             {
                 divEquivPredicate = divEquivPredicate.And(x => x.BS__EMS_STOCK_OPTION_PLAN
@@ -443,7 +443,7 @@ namespace EM.Entities.Repositories
                 .EMS_RS_AWARD.Any(a => a.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(a.EMS_EQUITYHOLDER)));
             }
 
-            var div = context.EMS_DIV_EQUIV_PAYMENTS.FirstOrDefault(divEquivPredicate);
+            var div = context.EMS_DIV_EQUIV_PAYMENTS.AsExpandable().FirstOrDefault(divEquivPredicate);
             if (div != null)
             {
                 dividend.Id = div.DIVEQUIVPAYMENTID.ToInt();
