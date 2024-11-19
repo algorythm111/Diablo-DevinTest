@@ -1405,7 +1405,7 @@
         }
         function performMasking() {
             vm.columnDefs = vm.columnDefs.filter(item =>
-                !(item.maskColumns?.split('|').some(m => m.includes('#') || maskingRestrictions.includes(m)))
+                !(item.maskColumns?.split('|').some(m => maskingRestrictions.includes(m)))
             );
         }
 
