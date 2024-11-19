@@ -36,6 +36,7 @@ using Newtonsoft.Json;
 using NHibernate.Util;
 using EM.DTO.Equityholders;
 using EM.BusinessLogic.FieldLevelRestriction.Processors;
+using EM.BusinessLogic.Equityholders;
 
 namespace EM.Services.Controllers
 {
@@ -293,6 +294,12 @@ namespace EM.Services.Controllers
         {
             var exercises = _transactionRepository.GetExercise(SessionVars.CompanyID, id);
             var dtos = Mapper.Map<OptionExerciseDTO>(exercises);
+
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            _maskingHelper.Mask<EquityHolderDTO>(dtos.EquityHolder);
+            _maskingHelper.Mask<EquityHolderInfoDTO>(dtos.EquityHolder.EquityHolderInfo);
+            _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(dtos.EquityHolder.EquityHolderCompanyInfo);
+
             return Request.CreateResponseMessage(dtos);
         }
 
@@ -767,6 +774,12 @@ namespace EM.Services.Controllers
         {
             var bos = _transactionRepository.GetRestrictedStockEvent(SessionVars.CompanyID, id);
             var dto = Mapper.Map<RestrictedStockEventDTO>(bos);
+
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            _maskingHelper.Mask<EquityHolderDTO>(dto.EquityHolder);
+            _maskingHelper.Mask<EquityHolderInfoDTO>(dto.EquityHolder.EquityHolderInfo);
+            _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(dto.EquityHolder.EquityHolderCompanyInfo);
+
             return Request.CreateResponse(dto);
         }
 
@@ -1285,6 +1298,12 @@ namespace EM.Services.Controllers
         {
             var bos = _transactionRepository.GetPiuRepurchaseEvent(SessionVars.CompanyID, id);
             var dto = Mapper.Map<PiuRepurchaseEventDTO>(bos);
+
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            _maskingHelper.Mask<EquityHolderDTO>(dto.EquityHolder);
+            _maskingHelper.Mask<EquityHolderInfoDTO>(dto.EquityHolder.EquityHolderInfo);
+            _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(dto.EquityHolder.EquityHolderCompanyInfo);
+
             return Request.CreateResponse(dto);
         }
 

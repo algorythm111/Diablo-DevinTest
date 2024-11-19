@@ -5390,7 +5390,7 @@ namespace EM.Entities.Repositories
                     StatusCode = OracleFunctions.F_EMS_EQH_LAST_VAL(x.EMS_EQUITYHOLDER.EQUITYHOLDERID, asOfDate, "STATUSCODE")
                 },
                 //ExercisableShares = OracleFunctions.F_EMS_GET_EXERCISABLE_SHARES(x.GRANTID, asOfDate),
-                ExercisableShares = OracleFunctions.F_EMS_GET_EXERCISABLE_SHARES(x.GRANTID, asOfDate, "N"),
+                ExercisableShares = OracleFunctions.F_EMS_GET_EXERCISABLE_SHARES(x.GRANTID, asOfDate, "Y"),
                 SharesPendingExercise = (decimal?)x.BS__EMS_STOCK_OPTION_EXERCISE.Where(
                     e => e.EXERCISEDATE > asOfDate
                          && context.EMS_ORDERS.Any(
