@@ -168,6 +168,7 @@
 
             // external parameter - default columns to show
             vm.columnDefs = $scope.columndefs;
+            performMasking();
 
             // set up column onClicks if defined
             vm.onClickColumns = vm.columnDefs
@@ -1402,9 +1403,10 @@
                 ? "certent-underline"
                 : "";
         }
-        function maskColumn(columnName: string) {
-            if (maskingRestrictions.includes(columnName))
-                vm.columnDefs = vm.columnDefs.filter(item => item.field !== columnName);
+        function performMasking() {
+            vm.columnDefs = vm.columnDefs.filter(item =>
+                !(item.maskColumns?.split('|').some(m => m.includes('#') || maskingRestrictions.includes(m)))
+            );
         }
 
         function getFromLocalStorage<TResult>(key: string): TResult {
