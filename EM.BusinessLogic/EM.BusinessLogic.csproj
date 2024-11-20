@@ -382,6 +382,7 @@
     <Compile Include="FieldLevelRestriction\Validation\MaskEntitiesValidator.cs" />
     <Compile Include="Features\SecurityAdminRestrictionFeature.cs" />
     <Compile Include="FieldLevelRestriction\Validation\UserRestrictionsToSaveValidator.cs" />
+    <Compile Include="Features\EnableDividendProcessingNextgenFeature.cs" />
     <Compile Include="FxRates\FxRateViewResult.cs" />
     <Compile Include="FxRates\FxRateBase.cs" />
     <Compile Include="FxRates\FxRateToCreate.cs" />
