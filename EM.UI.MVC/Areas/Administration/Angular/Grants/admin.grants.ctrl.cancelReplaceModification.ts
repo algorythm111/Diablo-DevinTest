@@ -89,12 +89,22 @@
             }
         }
 
-        vm.persistAward = (shouldExitAfterSave) => {
+        vm.persistAward = (shouldExitAfterSave: boolean): void => {
             vm.alertsService.clearAlerts();
             let alert: IAlert;
 
             const isValid = vm.validationContext.isValid();
-            if (isValid) {
+                if (!isValid) {
+                    alert = {
+                        type: "danger",
+                        message: "There are missing fields required for save. See fields indicated below."
+                    }
+                    vm.alertsService.addNewAlert(alert);
+
+                    $scope.$broadcast("manualValidation", true);
+                    return;
+                }
+
                 if (vm.grantSvc.grant.shareBalance == 0) {
                     alert = {
                         type: "danger",
@@ -124,33 +134,42 @@
                     message: "Saving changes..."
                 }
                 vm.alertsService.addNewAlert(alert);
+
+                // Here we make a copy of vm.newGrant so massaging data will not cause
+                // changes to the UI after we Save and Exit
+                const modifiedGrant = angular.copy(vm.newGrant);
+
                 if (vm.newGrant.useOriginalVestingSchedule) {
-                    vm.newGrant.vestingTemplateId = vm.grantSvc.grant.vestingTemplateId;
+                    modifiedGrant.vestingTemplateId = vm.grantSvc.grant.vestingTemplateId;
                 }
-                vm.newGrant.equityHolder = vm.grantSvc.grant.equityHolder;
+                modifiedGrant.equityHolder = vm.grantSvc.grant.equityHolder;
                 if (["ISO", "NQSO", "PNQ", "CSAR", "SSAR"].indexOf(vm.grantSvc.grant.awardType) >= 0) {
-                    vm.newGrant.grantTypeModified = "O";
+                    modifiedGrant.grantTypeModified = "O";
                 } else {
-                    vm.newGrant.grantTypeModified = "R";
+                    modifiedGrant.grantTypeModified = "R";
                 }
 
                 if (vm.newGrant.awardType !== "PIU") {
-                    vm.newGrant.marketPriceAtAward = vm.newGrant.grantPrice;
+                    modifiedGrant.marketPriceAtAward = vm.newGrant.grantPrice;
                 }
 
                 if (vm.newGrant.awardType === "PIU" && !vm.newGrant.grantPrice) {
-                    vm.newGrant.grantPrice = 0;
+                    modifiedGrant.grantPrice = 0;
                 }
 
-                vm.newGrant.id = vm.grantSvc.grant.id;
-                vm.newGrant.grantPriceInput = vm.grantPriceInput;
-                vm.grantsList = [vm.newGrant];
+                if ((vm.newGrant.awardType === "CPSU" || vm.newGrant.awardType === "PSS" || vm.newGrant.awardType === "PSU") && vm.grantSvc.grant.isHybridModel && vm.newGrant.performanceAwardType === "Hybrid") {
+                    modifiedGrant.performanceAwardType = "Banking";
+                }
 
-                let promise;
-                if (vm.newGrant.awardType !== "ISO" || vm.isIRC422Validated) {
+                modifiedGrant.id = vm.grantSvc.grant.id;
+                modifiedGrant.grantPriceInput = vm.grantPriceInput;
+                vm.grantsList = [modifiedGrant];
+
+                let promise: Promise<any>;
+                if (modifiedGrant.awardType !== "ISO" || vm.isIRC422Validated) {
                     // if award type is not ISO or it was ISO but has been validated once, we do the normal cancel/replace.
                     // set isValidateOnly false, isCancelReplace true, alsoValidateIRC422 false
-                    promise = createMethodCaller(vm.newGrant.awardType, vm.grantsList, false, true, false);
+                    promise = createMethodCaller(modifiedGrant.awardType, vm.grantsList, false, true, false);
                     promise.then(function () {
                         vm.alertsService.clearAlerts();
                         vm.aNewGrantCreated = true;
@@ -168,13 +187,13 @@
 
                 } else { // award type is ISO
                     // set isValidateOnly true, isCancelReplace true, alsoValidateIRC422 true
-                    promise = createMethodCaller(vm.newGrant.awardType, vm.grantsList, true, true, true);
+                    promise = createMethodCaller(modifiedGrant.awardType, vm.grantsList, true, true, true);
                     promise.then(function () {
 
                         // if it is successful, auto create the ISO
                         // set isValidateOnly false, isCancelReplace true, alsoValidateIRC422 true
                         const isoCreatePromise =
-                            createMethodCaller(vm.newGrant.awardType, vm.grantsList, false, true, false);
+                            createMethodCaller(modifiedGrant.awardType, vm.grantsList, false, true, false);
 
                         isoCreatePromise.then(function () {
                             vm.alertsService.clearAlerts();
@@ -215,18 +234,7 @@
                         }
                     });
                 }
-
-
-            } else {
-                alert = {
-                    type: "danger",
-                    message: "There are missing fields required for save. See fields indicated below."
-                }
-                vm.alertsService.addNewAlert(alert);
-
-                $scope.$broadcast("manualValidation", true);
             }
-        }
 
 
         vm.changeGrantPriceInputCurrency = (isoSymbol: string) => {
@@ -551,6 +559,14 @@
                 return false;
             }
         }
+        vm.filterForSelectedPlan = () => {
+            return (cycle) => {
+                if (!vm.newGrant.planId) {
+                    return true;
+                }
+                return Object.keys(cycle.stockOptionPlans).indexOf(vm.newGrant.planId.toString()) > -1;
+            }
+        }
 
         vm.getCycleEndDate = (cycleBeginDate: Date, unit: string, time: number) => {
             var cycleEndDate = new Date(cycleBeginDate);
@@ -669,12 +685,8 @@
             if (vm.newGrant.awardType === "PIU" && vm.newGrant.marketPriceAtAward === 0) {
                 $confirm({ text: "If the market price = 0 at grant, then the expense reports could be incorrect. A Fair Value Override setting should be used.", title: "Warning" }, { size: "sm" }).then(function () {
                     vm.persistAward(shouldExitAfterSave);
-                });
+                    });
                 }
-                // else if ((vm.newGrant.awardType === "CPSU" || vm.newGrant.awardType === "PSS" || vm.newGrant.awardType === "PSU") && vm.grantSvc.grant.isHybridModel && vm.newGrant.performanceAwardType === "Hybrid") {
-                //     vm.newGrant.performanceAwardType = "Banking";
-                //     vm.persistAward(shouldExitAfterSave);
-                // }
             else {
                 vm.persistAward(shouldExitAfterSave);
             }
@@ -805,13 +817,7 @@
         });
 
         function createMethodCaller(grantType, newGrants, isValidateOnly, isCancelReplace, alsoValidateIRC422) {
-            if ((vm.newGrant.awardType === "CPSU" || vm.newGrant.awardType === "PSS" || vm.newGrant.awardType === "PSU") && vm.grantSvc.grant.isHybridModel && vm.newGrant.performanceAwardType === "Hybrid") {
-                if (angular.isArray(newGrants) && newGrants.length > 0) {
-                    const uiGrant = newGrants[0];
-                    const grantCopy = Object.assign({}, uiGrant);
-                    grantCopy.performanceAwardType = 'Banking';
-                    newGrants = [grantCopy];
-                }}
+            const modifiedGrant = newGrants[0];
 
             if (grantType === "ISO") return grantService.createISO(newGrants, isValidateOnly, isCancelReplace, alsoValidateIRC422);
             if (grantType === 'NQSO') return grantService.createNQSO(newGrants, isValidateOnly, isCancelReplace);
@@ -824,49 +830,49 @@
 
             if (grantType === 'CPSU') {
                 if (!vm.newGrant.newGrantUseBankingModel) {
-                    vm.newGrant.performanceAwardType = "Multiplier";
-                    vm.newGrant.performanceScheduleId = vm.newGrant.vestingTemplateId;
+                    modifiedGrant.performanceAwardType = "Multiplier";
+                    modifiedGrant.performanceScheduleId = vm.newGrant.vestingTemplateId;
                     return grantService.createCPSUM(newGrants, isValidateOnly, isCancelReplace);
                 } else {
-                    vm.newGrant.performanceAwardType = "Banking";
+                    modifiedGrant.performanceAwardType = "Banking";
                     return grantService.createCPSUB(newGrants, isValidateOnly, isCancelReplace);
                 }
             }
 
             if (grantType === 'PSS') {
                 if (!vm.newGrant.newGrantUseBankingModel) {
-                    vm.newGrant.performanceAwardType = "Multiplier";
-                    vm.newGrant.performanceScheduleId = vm.newGrant.vestingTemplateId;
+                    modifiedGrant.performanceAwardType = "Multiplier";
+                    modifiedGrant.performanceScheduleId = vm.newGrant.vestingTemplateId;
                     return grantService.createPSSM(newGrants, isValidateOnly, isCancelReplace);
                 } else {
-                    vm.newGrant.performanceAwardType = "Banking";
+                    modifiedGrant.performanceAwardType = "Banking";
                     return grantService.createPSSB(newGrants, isValidateOnly, isCancelReplace);
                 }
             }
 
             if (grantType === 'PSU') {
                 if (!vm.newGrant.newGrantUseBankingModel) {
-                    vm.newGrant.performanceAwardType = "Multiplier";
-                    vm.newGrant.performanceScheduleId = vm.newGrant.vestingTemplateId;
+                    modifiedGrant.performanceAwardType = "Multiplier";
+                    modifiedGrant.performanceScheduleId = vm.newGrant.vestingTemplateId;
                     return grantService.createPSUM(newGrants, isValidateOnly, isCancelReplace);
                 } else {
-                    vm.newGrant.performanceAwardType = "Banking";
+                    modifiedGrant.performanceAwardType = "Banking";
                     return grantService.createPSUB(newGrants, isValidateOnly, isCancelReplace);
                 }
             }
 
             if (grantType === 'PNQ') {
-                vm.newGrant.performanceAwardType = "Banking";
+                modifiedGrant.performanceAwardType = "Banking";
                 return grantService.createPNQ(newGrants, isValidateOnly, isCancelReplace);
             }
 
             if (grantType === 'PIU') {
                 if (vm.newGrant.piuVestingType === "Performance Based") {
                     if (!vm.newGrant.newGrantUseBankingModel) {
-                        vm.newGrant.performanceAwardType = "Multiplier";
-                        vm.newGrant.performanceScheduleId = vm.newGrant.vestingTemplateId;
+                        modifiedGrant.performanceAwardType = "Multiplier";
+                        modifiedGrant.performanceScheduleId = vm.newGrant.vestingTemplateId;
                     } else {
-                        vm.newGrant.performanceAwardType = "Banking";
+                        modifiedGrant.performanceAwardType = "Banking";
                     }
                     return grantService.createPPIU(newGrants, isValidateOnly, isCancelReplace);
                 } else {
