@@ -2352,7 +2352,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public List<DividendEquivalent> GetDividendEquivalents(int companyId, int awardId)
+        public DividendEquivalentsData GetDividendEquivalents(int companyId, int awardId)
         {
             var asOfDate = DateTime.Now.Date;
             var entities =
@@ -2371,11 +2371,18 @@ namespace EM.Entities.Repositories
                         PayType = x.EMS_DIV_EQUIV_PAYMENT.DIVEQUIV,
                         SharesAwarded = x.NRSHARES,
                         SharesCancelled = OracleFunctions.F_WRAP_DEU_CANCELLED(x.DIVEQUIVALENTSID, asOfDate),
-                        Unvested = x.UNVESTEDUNITS
+                        Unvested = x.UNVESTEDUNITS,
+                        ResidualAmount = x.RESIDUALAMOUNT,
+                        PlanId = x.EMS_RS_AWARD.STOCKOPTIONPLANID
                     });
-
+         
             var translator = new AwardEnumTranslator();
             var divequivs = new List<DividendEquivalent>();
+            var divEquivData = new DividendEquivalentsData();
+     
+            divEquivData.EnableResidualCarryForward = context.BS__EMS_STOCK_OPTION_PLANS.Where(x => x.STOCKOPTIONPLANID == entities.FirstOrDefault().PlanId)
+               .Select(x => x.ENABLERESIDUALCARRYFORWARD).ToString() == "Y";
+
             foreach (var entity in entities.ToList())
             {
                 var divequiv = new DividendEquivalent();
@@ -2388,14 +2395,17 @@ namespace EM.Entities.Repositories
                 divequiv.PayoutType = translator.TranslateDividendEquivalentType(entity.PayType);
                 divequiv.RecordDate = entity.DIVDATE.Value;
                 divequiv.SharesAwarded = entity.SharesAwarded ?? 0;
-                divequiv.SharesCancelled = entity.SharesCancelled;
+                divequiv.SharesCancelled = entity.SharesCancelled;               
+                if(divEquivData.EnableResidualCarryForward) 
+                    divequiv.ResidualAmount = entity.ResidualAmount;
                 divequiv.UnvestedAwardSharesOnRecordDate = entity.Unvested ?? 0;
                 divequiv.PaymentRate = divequiv.PayoutType == DividendEquivalentType.Cash
                     ? entity.CashPayRate.ToDecimal()
                     : entity.SharePayRate.ToDecimal();
                 divequivs.Add(divequiv);
             }
-            return divequivs;
+            divEquivData.DividendEquivalents = divequivs;
+            return divEquivData;
         }
 
         [Trace]

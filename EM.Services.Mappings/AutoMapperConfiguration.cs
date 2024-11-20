@@ -407,6 +407,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToRestrictedAwardCancellationDTOProfile());
                 config.AddProfile(new ToRestrictedAwardRepurchaseDTOProfile());
                 config.AddProfile(new ToDividendEquivalentDTOProfile());
+                config.AddProfile(new ToDividendEquivalentsDataDTOProfile());
                 config.AddProfile(new ToVestingScheduleDTOProfile());
                 config.AddProfile(new ToVestingScheduleSegmentDTOProfile());
                 config.AddProfile(new ToVestingTemplateSegmentDTOProfile());

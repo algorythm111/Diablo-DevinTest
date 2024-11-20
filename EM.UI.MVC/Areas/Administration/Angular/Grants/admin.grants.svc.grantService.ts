@@ -17,6 +17,8 @@
     public originalGrantAttributes = Array<admin.grants.GrantAttribute>;
     public grantAttributeDataType = settings.utilities.GrantAttributeDataTypeEnum;
     public grantId = 0;
+    public enableResidualCarryForward = false;
+
     public isInitialized = {
         /**
          * @deprecated THIS PROPERTY IS SPELLED INCORRECTLY! Use 'initialized' instead.
@@ -504,7 +506,8 @@
 
             // store dividend 
             if (results.dividendEquivalents) {
-                this.grant.dividendEquivalents = results.dividendEquivalents.data;
+                this.grant.dividendEquivalents = results.dividendEquivalents.data.dividendEquivalents;
+                this.enableResidualCarryForward = results.dividendEquivalents.data.enableResidualCarryForward;
             }
 
             if (results.dividendEquivalentsCashAccrued) {
