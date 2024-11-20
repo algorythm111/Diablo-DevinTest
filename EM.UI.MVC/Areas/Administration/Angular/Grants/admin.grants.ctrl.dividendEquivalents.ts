@@ -125,7 +125,7 @@
                     cellFilter: 'companyDeu'
                 },
                 {
-                    field: "ResidualAmount",
+                    field: "residualAmount",
                     displayName: "Current Residual Amount",
                     enableColumnMenu: false,
                     enableCellEdit: false,

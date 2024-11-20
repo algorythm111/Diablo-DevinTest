@@ -2378,10 +2378,10 @@ namespace EM.Entities.Repositories
          
             var translator = new AwardEnumTranslator();
             var divequivs = new List<DividendEquivalent>();
-            var divEquivData = new DividendEquivalentsData();
-     
+            var divEquivData = new DividendEquivalentsData();            
+
             divEquivData.EnableResidualCarryForward = context.BS__EMS_STOCK_OPTION_PLANS.Where(x => x.STOCKOPTIONPLANID == entities.FirstOrDefault().PlanId)
-               .Select(x => x.ENABLERESIDUALCARRYFORWARD).ToString() == "Y";
+               .Select(x => x.ENABLERESIDUALCARRYFORWARD).FirstOrDefault() == "Y";
 
             foreach (var entity in entities.ToList())
             {
