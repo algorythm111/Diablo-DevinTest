@@ -26,6 +26,7 @@ namespace EM.BusinessLogic.Services.Logi
         const string READ_WRITE_GROUP_NAME_DESCRIPTION = "{0} Read-Write Role Group";
         const string GROUP_CREATION_FAILED_MESSAGE = "Group creation failed for: {0}";
         const string GROUP_DELETION_FAILED_MESSAGE = "Group deletion failed for: {0}";
+        const string NO = "N";
 
         private readonly ILogiApiGroupService _logiGroupService;
         private readonly ILogiGroupRepository _logiGroupRepo;
@@ -237,7 +238,8 @@ namespace EM.BusinessLogic.Services.Logi
             {
                 RoleId = logiGroup.RoleId,
                 GroupName = logiReadOnlyGroupCreateData.Name,
-                SecurityLevel = (short)LegacySecurityLevel.Read
+                SecurityLevel = (short)LegacySecurityLevel.Read,
+                ComposerPrivilegesAdded= NO
             };
             if (allDundasGroup.IsSuccess && !allDundasGroup.Result.Any(x => x.Name == logiReadOnlyGroupCreateData.Name))
             {

@@ -18,6 +18,7 @@ namespace EM.Entities.Repositories.Logi
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<LogiUserRepository>();
         private const string ERROR_MESSAGE = "Error during updating logi symphony user mapping on EM database.";
         private const int SECURITYLEVEL_READ_WRITE = 2;
+        private const string YES = "Y";
         public LogiUserRepository(IOracleContext databaseContext) : base(databaseContext)
         {
 
@@ -45,7 +46,7 @@ namespace EM.Entities.Repositories.Logi
         /// <param name="roleId"></param>
         /// <returns></returns>
         [Trace]
-        public async Task<Guid> GetLogiGroupId(int roleId, int securityLevel)
+        public async Task<LogiGroupComposerPrivilegesAddedDto> GetLogiGroupIdAndPrivilegeFlag(int roleId, int securityLevel)
         {
             //As per the discussion with SME and Team, recently we are only maintaining security level 1(Read only) and
             //2(Read Write) but in legacy we were also maintain securitylevel=10 which can come in few scenarios. 
@@ -60,7 +61,11 @@ namespace EM.Entities.Repositories.Logi
                 await context.LOGI_EMS_ROLE_GROUP_MAPPING
                     .Where(x => x.RoleId == roleId &&
                             x.SecurityLevel == securityLevel)
-                    .Select(x => x.LogiGroupId)
+                    .Select(s => new LogiGroupComposerPrivilegesAddedDto()
+                    {
+                        GroupId = s.LogiGroupId,
+                        IsComposerGroupPrivilegesAdded = s.ComposerPrivilegesAdded == YES
+                    })
                     .FirstOrDefaultAsync();
             return result;
         }
