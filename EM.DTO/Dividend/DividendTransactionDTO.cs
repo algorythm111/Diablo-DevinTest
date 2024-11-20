@@ -5,6 +5,7 @@ namespace EM.DTO.Dividend
     public class DividendTransactionDTO
     {
         public int Id { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.FirstName)]
         public string Name { get; set; }
         public string StockOptionPlanName { get; set; }
         public decimal? StockOptionPlanId { get; set; }
@@ -12,7 +13,9 @@ namespace EM.DTO.Dividend
         public string RestrictedStockTypeCode { get; set; }
         public decimal? AwardId { get; set; }
         public string GrantType { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.ParticipantId)]
         public decimal? EquityHolderId { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.ParticipantId)]
         public string EquityHolderCode { get; set; }
         public DateTime? AwardDate { get; set; }
         public DateTime? PaymentDate { get; set; }
