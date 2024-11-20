@@ -15,6 +15,15 @@ $(document).ready(function () {
             //        //$("#fatalError-container .fatalError-messageTitle")[0].innerHTML = "Error occured, please retry. <br/><br/>" + $("#fatalError-container .fatalError-messageTitle")[0].innerHTML;
             //    }
             //}
+
+            if (dundas.context.currentSession != null && dundas.context.currentSession.seatKind === 'PowerUser') {
+                $("#mainMenu-content #listMenuHome").hide();
+                $("#mainMenu-content #listMenuData").hide();
+                $("#mainMenu-footer").hide();
+                if (window.dundas.context._currentPage == 'Home/') {
+                    $("#title section h1").hide();
+                }
+            }
             let handleProviderChange = function (providerId) {
                 if (providerId == dundas.constants.STANDARD_EXCEL_EXPORT_PROVIDER_ID) {
                     let element = $('#parameterValuesLocationSetting')[0]; // Get the DOM element
