@@ -30,5 +30,6 @@ namespace EM.DTO.Dividend
         public decimal? CancelledShares { get; set; }
         public string SecurityCurrency { get; set; }
         public decimal? CurrentResidualAmount { get; set; }
+        public decimal? PreviousResidualAmount { get; set; }
     }
 }

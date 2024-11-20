@@ -477,13 +477,17 @@ namespace EM.Entities.Repositories
                     nrshares = x.NRSHARES,
                     perfAwardTypeId = x.EMS_RS_AWARD.PERFAWARDTYPEID,
                     perfScheduleId = x.EMS_RS_AWARD.PERFSCHEDULEID,
-                    securityCurrency = x.EMS_DIV_EQUIV_PAYMENT.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY
+                    securityCurrency = x.EMS_DIV_EQUIV_PAYMENT.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
+                    residualAmount = x.RESIDUALAMOUNT,
+                    prevResidualAmount = x.RESIDUALAMOUNT+ x.RESIDUALAMOUNT
 
                 });
                 var multicurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
                 foreach (var entity in entities)
                 {
                     var transaction = new DividendTransaction();
+                    transaction.CurrentResidualAmount = entity.residualAmount;
+                    transaction.PreviousResidualAmount = entity.prevResidualAmount;
                     transaction.Id = entity.divEquivalentsId.ToInt();
                     transaction.AwardId = entity.rsawardId;
                     transaction.EquityHolderId = entity.equityHolderId.ToInt();
@@ -1301,6 +1305,7 @@ namespace EM.Entities.Repositories
             entity.RSAWARDID = transaction.AwardId.ToDecimal();
             entity.DIVEQUIVALENTSID = key.ToInt();
             entity.DIVEQUIVPAYMENTID = dividend.Id;
+            entity.RESIDUALAMOUNT = transaction.CurrentResidualAmount;
             if (dividend.PaymentMethod == DividendEquivalentType.Cash || dividend.PaymentMethod == DividendEquivalentType.CashAccrued)
             {
                 entity.NRSHARES = 0;
@@ -1633,9 +1638,9 @@ namespace EM.Entities.Repositories
         private string GetDividendEquivalentInfoCommandText(DEU dividend)
         {
             var cmd = new StringBuilder();
-            cmd.Append(" select NAME, rsawardid, STOCKOPTIONPLANNAME, SECURITYCURRENCY, STOCKOPTIONPLANID, RSTYPECODE, RESTRICTEDSTOCKTYPECODE, EQUITYHOLDERID,");
+            cmd.Append(" select currentResidualAmount, previousResidualAmount,NAME, rsawardid, STOCKOPTIONPLANNAME, SECURITYCURRENCY, STOCKOPTIONPLANID, RSTYPECODE, RESTRICTEDSTOCKTYPECODE, EQUITYHOLDERID,");
             cmd.Append(" AWARDNUMBER, awarddate, PAYMENTDATE, CALCPRICE, to_char(CALCPRICE, '9,990.000000') as CALCPRICEFORMATTED, SHARESHELD, UNVESTEDUNITS, vestedunits, TOTALPAYMENT, SHARESPAID from  ");
-            cmd.Append(" ( select F_EMS_EQUITYHOLDER_NAME(r.equityholderid,'F') AS NAME,  ");
+            cmd.Append(" ( select null as currentResidualAmount, 160 as previousResidualAmount, F_EMS_EQUITYHOLDER_NAME(r.equityholderid,'F') AS NAME,  ");
             cmd.Append(" r.rsawardid, ");
             cmd.Append(" pl.STOCKOPTIONPLANNAME, ");
             cmd.Append(" se.STOCKEXCHANGECURRENCY as SECURITYCURRENCY, ");
@@ -1779,6 +1784,8 @@ namespace EM.Entities.Repositories
             transaction.PaymentDate = reader["PaymentDate"]?.ToDateTime();
             transaction.CalcPrice = reader["CalcPrice"]?.ToDecimal();
             transaction.TotalPayment = reader["TotalPayment"]?.ToDecimal();
+            transaction.CurrentResidualAmount = reader["currentResidualAmount"] != DBNull.Value ? reader["currentResidualAmount"]?.ToDecimal() : null;
+            transaction.PreviousResidualAmount = reader["previousResidualAmount"] != DBNull.Value ? reader["previousResidualAmount"]?.ToDecimal() : null;
             if (multiCurrencyEnabled)
             {
                 transaction.SecurityCurrency = reader["SECURITYCURRENCY"]?.ToString();
