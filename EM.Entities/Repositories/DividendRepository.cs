@@ -479,7 +479,7 @@ namespace EM.Entities.Repositories
                     perfScheduleId = x.EMS_RS_AWARD.PERFSCHEDULEID,
                     securityCurrency = x.EMS_DIV_EQUIV_PAYMENT.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
                     residualAmount = x.RESIDUALAMOUNT,
-                    prevResidualAmount = x.RESIDUALAMOUNT+ x.RESIDUALAMOUNT
+                    prevResidualAmount = 0 //To Do: previousResidualAmount logic to be implemented 
 
                 });
                 var multicurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
@@ -1640,7 +1640,8 @@ namespace EM.Entities.Repositories
             var cmd = new StringBuilder();
             cmd.Append(" select currentResidualAmount, previousResidualAmount,NAME, rsawardid, STOCKOPTIONPLANNAME, SECURITYCURRENCY, STOCKOPTIONPLANID, RSTYPECODE, RESTRICTEDSTOCKTYPECODE, EQUITYHOLDERID,");
             cmd.Append(" AWARDNUMBER, awarddate, PAYMENTDATE, CALCPRICE, to_char(CALCPRICE, '9,990.000000') as CALCPRICEFORMATTED, SHARESHELD, UNVESTEDUNITS, vestedunits, TOTALPAYMENT, SHARESPAID from  ");
-            cmd.Append(" ( select null as currentResidualAmount, 160 as previousResidualAmount, F_EMS_EQUITYHOLDER_NAME(r.equityholderid,'F') AS NAME,  ");
+            //To Do: currentResidualAmount & previousResidualAmount logic to be implemented
+            cmd.Append(" ( select null as currentResidualAmount, null as previousResidualAmount, F_EMS_EQUITYHOLDER_NAME(r.equityholderid,'F') AS NAME,  ");
             cmd.Append(" r.rsawardid, ");
             cmd.Append(" pl.STOCKOPTIONPLANNAME, ");
             cmd.Append(" se.STOCKEXCHANGECURRENCY as SECURITYCURRENCY, ");
