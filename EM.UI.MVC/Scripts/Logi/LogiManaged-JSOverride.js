@@ -3,16 +3,25 @@
 $(document).ready(function () {
     dundas.context.ready(() => {
         window.dundas.context.ready(function () {
+            //if (dundas.context.currentSession != null && dundas.context.currentSession.seatKind === 'PowerUser') {
+            //    let element = document.getElementById('applicationCore-mainMenu');
+            //    element.style.display = 'none';
+            //    //$("#rightDockbarContainer div.dockable-area-expanded-area div.dockable-content-container div.fileExplorer div.explorer div.childList div.node:contains('Dashboards')").hide();
+            //    $("#rightDockbarContainer div.dockable-area-expanded-area div.dockable-content-container div.fileExplorer div.explorer div.childList div.node:contains('Reports')").hide();
+            //    //Hiding the "Take me home" and 3 dots button for power user and when current page is error page.
+            //    if (window.dundas.context._currentPage == 'Error/') {
+            //        $("#fatalError-container div.buttonContainer").hide();
+            //        //Below code can be update to reframe the error message on the screen.
+            //        //$("#fatalError-container .fatalError-messageTitle")[0].innerHTML = "Error occured, please retry. <br/><br/>" + $("#fatalError-container .fatalError-messageTitle")[0].innerHTML;
+            //    }
+            //}
+
             if (dundas.context.currentSession != null && dundas.context.currentSession.seatKind === 'PowerUser') {
-                let element = document.getElementById('applicationCore-mainMenu');
-                element.style.display = 'none';
-                //$("#rightDockbarContainer div.dockable-area-expanded-area div.dockable-content-container div.fileExplorer div.explorer div.childList div.node:contains('Dashboards')").hide();
-                $("#rightDockbarContainer div.dockable-area-expanded-area div.dockable-content-container div.fileExplorer div.explorer div.childList div.node:contains('Reports')").hide();
-                //Hiding the "Take me home" and 3 dots button for power user and when current page is error page.
-                if (window.dundas.context._currentPage == 'Error/') {
-                    $("#fatalError-container div.buttonContainer").hide();
-                    //Below code can be update to reframe the error message on the screen.
-                    //$("#fatalError-container .fatalError-messageTitle")[0].innerHTML = "Error occured, please retry. <br/><br/>" + $("#fatalError-container .fatalError-messageTitle")[0].innerHTML;
+                $("#mainMenu-content #listMenuHome").hide();
+                $("#mainMenu-content #listMenuData").hide();
+                $("#mainMenu-footer").hide();
+                if (window.dundas.context._currentPage == 'Home/') {
+                    $("#title section h1").hide();
                 }
             }
             let handleProviderChange = function (providerId) {
@@ -42,34 +51,34 @@ $(document).ready(function () {
                 }
             });
 
-            //Diego's code changes to hide check-in button on My Project of power user.
-            let parentProjectID;
-            if (window.dundas.context.baseViewService && window.dundas.context.baseViewService.currentView && window.dundas.context.baseViewService.currentView.control) {
-                parentProjectID = window.dundas.context.baseViewService.currentView.control.projectId;
-            }
-            let fileSystemService;
-            if (window.dundas && window.dundas.context && typeof window.dundas.context.getService === "function") {
-                fileSystemService = window.dundas.context.getService("FileSystemService");
-                if (fileSystemService) {
-                    fileSystemService = new dundas.filesystem.FileSystemService();
-                }
-            }
-            if (parentProjectID !== undefined && fileSystemService !== undefined) {
-                let projectId = parentProjectID;
-                if (fileSystemService.getEntryById !== undefined) {
-                    fileSystemService.getEntryById(projectId)
-                        .then(function (entry) {
-                            if (entry && entry.friendlyName === "My Project") {
-                                const toolbar = dundas.context.getService("ViewService").toolbar;
-                                const checkinItem = toolbar.toolbarItems.find(toolbarItem => toolbarItem.command.caption === "Check In");
-                                if (checkinItem !== undefined) {
-                                    toolbar.removeToolbarItem(checkinItem);
-                                    toolbar.resetPosition();
-                                }
-                            }
-                        });
-                }
-            }
+            ////Diego's code changes to hide check-in button on My Project of power user.
+            //let parentProjectID;
+            //if (window.dundas.context.baseViewService && window.dundas.context.baseViewService.currentView && window.dundas.context.baseViewService.currentView.control) {
+            //    parentProjectID = window.dundas.context.baseViewService.currentView.control.projectId;
+            //}
+            //let fileSystemService;
+            //if (window.dundas && window.dundas.context && typeof window.dundas.context.getService === "function") {
+            //    fileSystemService = window.dundas.context.getService("FileSystemService");
+            //    if (fileSystemService) {
+            //        fileSystemService = new dundas.filesystem.FileSystemService();
+            //    }
+            //}
+            //if (parentProjectID !== undefined && fileSystemService !== undefined) {
+            //    let projectId = parentProjectID;
+            //    if (fileSystemService.getEntryById !== undefined) {
+            //        fileSystemService.getEntryById(projectId)
+            //            .then(function (entry) {
+            //                if (entry && entry.friendlyName === "My Project") {
+            //                    const toolbar = dundas.context.getService("ViewService").toolbar;
+            //                    const checkinItem = toolbar.toolbarItems.find(toolbarItem => toolbarItem.command.caption === "Check In");
+            //                    if (checkinItem !== undefined) {
+            //                        toolbar.removeToolbarItem(checkinItem);
+            //                        toolbar.resetPosition();
+            //                    }
+            //                }
+            //            });
+            //    }
+            //}
         });
     });
 });

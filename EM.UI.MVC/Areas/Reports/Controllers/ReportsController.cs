@@ -585,6 +585,13 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
             ViewBag.LogiVddEmbedScript = ConfigurationManager.AppSettings.Get("LogiBaseUrl") + "/discovery/embed/embed.js";
             return View();
         }
+
+        [Route("ReportingStudio")]
+        [Trace]
+        public ActionResult ReportingStudio()
+        {
+            return View("~/Areas/Reports/Views/ReportingStudio/Index.cshtml");
+        }
         #endregion
     }
 }

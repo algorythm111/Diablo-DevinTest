@@ -20,6 +20,7 @@ namespace EM.BusinessLogic.Awards
         public decimal FairMarketValue { get; set; }
         public decimal SharesAwarded { get; set; }
         public decimal SharesCancelled { get; set; }
+        public decimal? ResidualAmount { get; set; }
 
         [Trace]
         public ValidationResult Validate()

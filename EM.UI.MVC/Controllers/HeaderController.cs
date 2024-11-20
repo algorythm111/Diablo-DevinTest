@@ -603,8 +603,8 @@ namespace EM.UI.MVC.Controllers
                 IsVisible = whiteList.Contains("REPORTS.REPORTINGSTUDIO"),
                 Area = "Reports",
                 Controller = "Reports",
-                Action = "ReportingStudioReport",
-                ElementId = "reportingStudioReportNavLink"
+                Action = "ReportingStudio",
+                ElementId = "reportingStudioNavLink"
             };
             var reportDataDiscovery = new NavigationLinkViewModel()
             {

@@ -16,6 +16,9 @@ using EM.DTO.Dividend;
 using EM.Services.Helpers;
 using Newtonsoft.Json;
 using Datadog.Trace.Annotations;
+using EM.BusinessLogic.FieldLevelRestriction.Processors;
+using EM.DTO.Equityholders;
+using EM.Utilities.Extensions;
 
 namespace EM.Services.Controllers
 {
@@ -27,15 +30,17 @@ namespace EM.Services.Controllers
     {
         private readonly IDividendRepository _dividendRepository;
         private readonly IDividendValidationRepository _dividendValidationRepository;
+        private readonly MaskingHelper _maskingHelper;
         /// <summary>
         /// Default constructor
         /// </summary>
         /// <param name="dividendRepository"></param>
         /// <param name="validationRepo"></param>
-        public DividendController(IDividendRepository dividendRepository, IDividendValidationRepository validationRepo)
+        public DividendController(IDividendRepository dividendRepository, IDividendValidationRepository validationRepo, MaskingHelper maskingHelper)
         {
             _dividendRepository = dividendRepository;
             _dividendValidationRepository = validationRepo;
+            _maskingHelper = maskingHelper;
         }
 
         /// <summary>
@@ -83,6 +88,8 @@ namespace EM.Services.Controllers
             var transactions = _dividendRepository.GetDivTransactions(SessionVars.CompanyID, pageSize, page);
             var count = _dividendRepository.GetDividendTransactionsCount(SessionVars.CompanyID);
             var dtos = Mapper.Map<List<DividendTransactionDTO>>(transactions);
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+            _maskingHelper.Mask<IList<DividendTransactionDTO>>(dtos);
             var response = Request.CreateResponseMessage(dtos, count);
             return response;
         }
@@ -102,6 +109,8 @@ namespace EM.Services.Controllers
             var transactions = _dividendRepository.GetDivEquivTransactions(SessionVars.CompanyID, pageSize, page);
             var count = _dividendRepository.GetDividendEquivalentTransactionsCount(SessionVars.CompanyID);
             var dtos = Mapper.Map<List<DividendTransactionDTO>>(transactions);
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+            _maskingHelper.Mask<IList<DividendTransactionDTO>>(dtos);
             var response = Request.CreateResponseMessage(dtos, count);
             return response;
         }
@@ -120,6 +129,8 @@ namespace EM.Services.Controllers
             _dividendRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var dividend = _dividendRepository.GetDividendDetails(id, SessionVars.CompanyID);
             var dto = Mapper.Map<DividendDTO>(dividend);
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+            _maskingHelper.Mask<IList<DividendTransactionDTO>>(dto.Transactions);
             var response = Request.CreateResponse(dto);
             return response;
         }
