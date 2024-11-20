@@ -99,9 +99,7 @@ namespace EM.DTO
         Country,
         HomePhone,
         HomeCellPhone,
-        AddressType,
-        Residential,
-        Business,
         HomeAddressLine2,
+        EmailAddress,
     }
 }

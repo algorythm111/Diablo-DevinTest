@@ -117,12 +117,12 @@ namespace EM.BusinessLogic.FieldLevelRestriction.Processors
                             maskingConfiguration.Add(myAttribute.PropertyName + "ASOFDATE");
                         }
 
+                        try { propertyInfo.SetValue(value, null); } catch (Exception ex) { }
                         try { propertyInfo.SetValue(value, string.Empty); } catch(Exception ex) { }
                         try { propertyInfo.SetValue(value, (decimal)0); } catch(Exception ex) { }
                         try { propertyInfo.SetValue(value, 0); } catch(Exception ex) { }
                         try { propertyInfo.SetValue(value, DateTime.MinValue); } catch(Exception ex) { }
                         try { propertyInfo.SetValue(value, false); } catch(Exception ex) { }
-                        try { propertyInfo.SetValue(value, null); } catch(Exception ex) { }
                     }
                 }
             }

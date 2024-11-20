@@ -290,20 +290,20 @@ namespace EM.Entities.Repositories
             var awardTypeTranslator = new AwardEnumTranslator();
 
             var divPredicate = PredicateBuilder.True<EMS_DIVIDEND>();
-            divPredicate.And(x => x.DIVIDENDID == dividendId);
+            divPredicate = divPredicate.And(x => x.DIVIDENDID == dividendId);
 
             if (restrictionPredicate != null)
             {
-                divPredicate.And(x => x.BS__EMS_SECURITIES.BS__EMS_STOCK_OPTION_PLAN
+                divPredicate = divPredicate.And(x => x.BS__EMS_SECURITIES.BS__EMS_STOCK_OPTION_PLAN
                 .Any(plan => plan.BS__EMS_OPTION_GRANT
                     .Any(o => o.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(o.EMS_EQUITYHOLDER))));
 
-                divPredicate.And(x => x.BS__EMS_SECURITIES.BS__EMS_STOCK_OPTION_PLAN
+                divPredicate = divPredicate.And(x => x.BS__EMS_SECURITIES.BS__EMS_STOCK_OPTION_PLAN
                 .Any(plan => plan.EMS_RS_AWARD
                     .Any(a => a.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(a.EMS_EQUITYHOLDER))));
             }
 
-            var div = context.EMS_DIVIDENDS.Where(divPredicate).Select(x => new
+            var div = context.EMS_DIVIDENDS.AsExpandable().Where(divPredicate).Select(x => new
             {
                 id = x.DIVIDENDID,
                 planId = x.STOCKOPTIONPLANID,
@@ -433,7 +433,7 @@ namespace EM.Entities.Repositories
 
             var divEquivPredicate = PredicateBuilder.True<EMS_DIV_EQUIV_PAYMENT>();
 
-            divEquivPredicate.And(x => x.DIVEQUIVPAYMENTID == dividendId);
+            divEquivPredicate = divEquivPredicate.And(x => x.DIVEQUIVPAYMENTID == dividendId);
             if (restrictionPredicate != null)
             {
                 divEquivPredicate = divEquivPredicate.And(x => x.BS__EMS_STOCK_OPTION_PLAN
@@ -443,7 +443,7 @@ namespace EM.Entities.Repositories
                 .EMS_RS_AWARD.Any(a => a.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(a.EMS_EQUITYHOLDER)));
             }
 
-            var div = context.EMS_DIV_EQUIV_PAYMENTS.FirstOrDefault(divEquivPredicate);
+            var div = context.EMS_DIV_EQUIV_PAYMENTS.AsExpandable().FirstOrDefault(divEquivPredicate);
             if (div != null)
             {
                 dividend.Id = div.DIVEQUIVPAYMENTID.ToInt();
