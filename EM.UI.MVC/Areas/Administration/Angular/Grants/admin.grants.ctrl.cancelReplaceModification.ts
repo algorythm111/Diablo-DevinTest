@@ -57,10 +57,10 @@
             }
             vm.newGrant.newGrantUseBankingModel = null;
             vm.newGrant.employeeAwardAccountingMethod = "Fixed";
-            vm.grantSvc.grant.performanceAwardType = null;
-            vm.grantSvc.grant.performanceScheduleId = null;
-            vm.grantSvc.grant.vestingTemplateId = null;
-            vm.grantSvc.grant.isHybridModel = false;
+            vm.newGrant.performanceAwardType = null;
+            vm.newGrant.performanceScheduleId = null;
+            vm.newGrant.vestingTemplateId = null;
+            vm.newGrant.isHybridModel = false;
             vm.updateGrantPrice();
         }
 
@@ -253,17 +253,26 @@
 
 // begin Hybrid model grant logic block
         vm.prepareCycles = () => {
-                vm.vestingTemplate = vm.grantSvc.awardOptions.vestingTemplates.find(x => x.id == vm.newGrant.vestingTemplateId);
+                if (vm.allValidValues === false) {
+                    return;
+                }
+                vm.newGrant.performanceCycleSegments = [];
+                if (vm.newGrant.useOriginalVestingSchedule) {
+                    vm.vestingTemplate = vm.grantSvc.awardOptions.vestingTemplates.find(x => x.id == vm.grantSvc.grant.vestingTemplateId);
+                } else {
+                    vm.vestingTemplate = vm.grantSvc.awardOptions.vestingTemplates.find(x => x.id == vm.newGrant.vestingTemplateId);
+                };
                 if (vm.vestingTemplate !== null && vm.vestingTemplate !== undefined) {
                     let vestingSegments = vm.vestingTemplate.vestingTemplateSegments;
-                    let vestDate = new Date(vm.newGrant.vestingStartDate);
+                    let vestDate = vm.newGrant.useOriginalVestingSchedule ? new Date(vm.grantSvc.grant.vestingStartDate) : new Date(vm.newGrant.vestingStartDate);
                     let vestingSegmentsCount = 0;
                     let totalShares = 0;
+                    let totalSharesDraw = 0;
+                    let totalPercentShares = 0;
                     if (!vm.vestingTemplate.vestingTemplateSegments){
                         return;
                     }
                     vestingSegments.forEach((value) => {
-                        console.log(value);
                         vestingSegmentsCount++;
                         let prevSegmentNumber = vm.newGrant.performanceCycleSegments.length;
                         let months = 0;
@@ -284,8 +293,6 @@
                         let segments = value.vestFrequency === 'Once at End' ? 1 : value.periodicUnits;
                         let vestingPercent = (value.vestingPercent / segments).toFixed(2);
                         let lastVestingPercent = (100 - Number(vestingPercent) * (segments - 1)).toFixed(2);
-                        let totalSharesDraw = 0;
-                        let totalPercentShares = 0;
 
                         for (var i = 0; i < segments; i++) {
                             let cycleSegment = {} as any;
@@ -356,10 +363,28 @@
             });
         }
 
-        vm.getPerformanceCycleSegmentsTemp = () => {
-            const result = vm.getPerformanceCycleSegments();
-            return result;
+        vm.handlePrepareCycles = () => {
+            if (vm.newGrant.isHybridModel === true) {
+                vm.prepareCycles();
+            }
         }
+            vm.allValidValues = false;
+            $scope.$watchCollection(
+                () => { const watchedValues = [
+                    vm.newGrant.awardType,
+                    vm.newGrant.performanceAwardType,
+                    vm.newGrant.planId,
+                    vm.newGrant.grantDate,
+                    vm.newGrant.sharesGranted,
+                    vm.newGrant.vestingStartDate,
+                    vm.newGrant.vestingTemplateId
+                ];
+                return watchedValues;
+            },
+                (newValues) => {
+                    vm.allValidValues = newValues.every(value => value !== null && value !== "" && value !== 0);
+                });
+
 
         vm.roundShares = (shares: number, roundingRule: string) => {
             switch (roundingRule) {
@@ -514,8 +539,7 @@
                 if (!vm.newGrant.planId) {
                     return true;
                 }
-                // the below logic was changed from (applytohybridmodel)
-                if (vm.newGrant.isHybridModel) {
+                if (cycle.applyToHybridModel) {
                     var cycleEndDate = new Date(segment.cycleBeginDate);
                     for (var i = 0; i < cycle.performanceCycleSegments.length; i++) {
                         cycleEndDate = vm.getCycleEndDate(cycleEndDate, cycle.performanceCycleSegments[i].unit, cycle.performanceCycleSegments[i].time);
@@ -646,11 +670,11 @@
                 $confirm({ text: "If the market price = 0 at grant, then the expense reports could be incorrect. A Fair Value Override setting should be used.", title: "Warning" }, { size: "sm" }).then(function () {
                     vm.persistAward(shouldExitAfterSave);
                 });
-            }
-            else if ((vm.newGrant.awardType === "CPSU" || vm.newGrant.awardType === "PSS" || vm.newGrant.awardType === "PSU") && vm.grantSvc.grant.isHybridModel && vm.newGrant.performanceAwardType === "Hybrid") {
-                vm.newGrant.performanceAwardType = "Banking";
-                vm.persistAward(shouldExitAfterSave);
-            }
+                }
+                // else if ((vm.newGrant.awardType === "CPSU" || vm.newGrant.awardType === "PSS" || vm.newGrant.awardType === "PSU") && vm.grantSvc.grant.isHybridModel && vm.newGrant.performanceAwardType === "Hybrid") {
+                //     vm.newGrant.performanceAwardType = "Banking";
+                //     vm.persistAward(shouldExitAfterSave);
+                // }
             else {
                 vm.persistAward(shouldExitAfterSave);
             }
@@ -739,8 +763,11 @@
         vm.updateVestingStartDate = () => {
             if (vm.newGrant.useOriginalVestingSchedule) {
                 vm.newGrant.vestingStartDate = new Date(vm.grantSvc.grant.vestingStartDate);
-                vm.newGrant.vestingTemplateId = null;
+                vm.newGrant.vestingTemplateId = vm.newGrant.isHybridModel ? vm.grantSvc.grant.vestingTemplateId : null;
             } else {
+                if (vm.newGrant.isHybridModel === true) {
+                    vm.newGrant.vestingTemplateId = null;
+                }
                 vm.newGrant.vestingStartDate = null;
             }
         }
@@ -778,6 +805,13 @@
         });
 
         function createMethodCaller(grantType, newGrants, isValidateOnly, isCancelReplace, alsoValidateIRC422) {
+            if ((vm.newGrant.awardType === "CPSU" || vm.newGrant.awardType === "PSS" || vm.newGrant.awardType === "PSU") && vm.grantSvc.grant.isHybridModel && vm.newGrant.performanceAwardType === "Hybrid") {
+                if (angular.isArray(newGrants) && newGrants.length > 0) {
+                    const uiGrant = newGrants[0];
+                    const grantCopy = Object.assign({}, uiGrant);
+                    grantCopy.performanceAwardType = 'Banking';
+                    newGrants = [grantCopy];
+                }}
 
             if (grantType === "ISO") return grantService.createISO(newGrants, isValidateOnly, isCancelReplace, alsoValidateIRC422);
             if (grantType === 'NQSO') return grantService.createNQSO(newGrants, isValidateOnly, isCancelReplace);
