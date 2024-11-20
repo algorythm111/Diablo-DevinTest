@@ -133,22 +133,36 @@ namespace EM.Services.Controllers.LogiApiControllers
         }
 
 
+        ///// <summary>
+        ///// Add/Update Logi Datasource mapping
+        ///// </summary>
+        ///// <param name="sourceId"></param>
+        ///// <param name="datasourceDto"></param>
+        ///// <returns></returns>
+        ///// <response code="200">OK</response>
+        ///// <response code="400">Request is invalid.</response>
+        ///// <response code="403">The user doesn't have privilege to do the operation.</response>
+        ///// <response code="500">Unhandled exception occurred.</response>
+        //[HttpPut]
+        //[Route("UpdateGroupDatasourcePermission")]
+        //[Trace]
+        //public async Task<HttpResponseMessage> SetGroupDatasourcePermissionAsync(string sourceId, [FromBody] List<LogiDatasourceDto> datasourceDto)
+        //{
+        //    var res = await _logiGroupService.SetGroupDatasourcePermissionAsync(sourceId, datasourceDto, SessionVars.UserID, SessionVars.RoleID);
+        //    return Request.CreateResponse(res);
+        //}
+
         /// <summary>
-        /// Add/Update Logi Datasource mapping
+        /// 
         /// </summary>
-        /// <param name="sourceId"></param>
-        /// <param name="datasourceDto"></param>
+        /// <param name=""></param>
         /// <returns></returns>
-        /// <response code="200">OK</response>
-        /// <response code="400">Request is invalid.</response>
-        /// <response code="403">The user doesn't have privilege to do the operation.</response>
-        /// <response code="500">Unhandled exception occurred.</response>
         [HttpPut]
         [Route("UpdateGroupDatasourcePermission")]
         [Trace]
-        public async Task<HttpResponseMessage> SetGroupDatasourcePermissionAsync(string sourceId, [FromBody] List<LogiDatasourceDto> datasourceDto)
+        public async Task<HttpResponseMessage> UpdateComposerGroup([FromBody] LogiComposerGroupDTO logiComposerGroupDTO)
         {
-            var res = await _logiGroupService.SetGroupDatasourcePermissionAsync(sourceId, datasourceDto, SessionVars.UserID, SessionVars.RoleID);
+            var res = await _logiGroupService.UpdateComposerGroupAsync(logiComposerGroupDTO);
             return Request.CreateResponse(res);
         }
     }

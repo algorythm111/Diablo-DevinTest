@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace EM.LogiServices.Group.Services
 {
-    public class LogiApiGroupService : ILogiApiGroupService
+    public class LogiApiGroupService : ILogiApiGroupService, ILogiComposerAPIGroupService
     {
         private const string LOGI_GROUP_ROUTE = "Group/";
         private const string LOGI_ADD_GROUPMEMBERS = "Group/AddMembers/";
@@ -22,6 +22,7 @@ namespace EM.LogiServices.Group.Services
         private const string LOGI_GET_GROUP_QUERY = "Group/Query/";
         private const string LOGI_DATA_DISCOVERY_URL = "Session/DataDiscoveryToken/";
         private readonly string LOGI_DATASOURCE_PERMISSION = "/sources/{0}/acls/bulk";
+        private readonly string LOGI_COMPOSER_GROUPS = "api/groups";
         private const string LOGI_GROUP_REMOVE_GROUP_MEMBERS_SUCCESS = "Group Members deleted successfully";
         private const string LOGI_REMOVE_MEMBER_FROM_ALL_GROUP_SUCCESS = "Member deleted successfully from all the given groups";
         private const string LOGI_GROUP_ADD_GROUP_MEMBERS_SUCCESS = "Group Members added successfully";
@@ -179,6 +180,20 @@ namespace EM.LogiServices.Group.Services
             return response;
         }
 
+        public async Task<LogiAPIResponseDTO<LogiComposerGroupDTO>> UpdateComposerGroup(LogiComposerGroupDTO groupData)
+        {
+            LogiAPIResponseDTO<LogiComposerGroupDTO> response = new LogiAPIResponseDTO<LogiComposerGroupDTO>();
+            var headers = await GenerateHeader();
+            var result = await _logiAPICallHelper.GetAsync<string>(LOGI_DATA_DISCOVERY_URL, headers);
+
+            var token = new Dictionary<string, IEnumerable<string>>() {
+                        { LogiConstants.AUTHORIZATION, new string[] { $"{LogiConstants.BEARER} {result.Result}" } }
+                    };
+            response = await _logiAPICallHelper.PutAsync<LogiComposerGroupDTO, LogiComposerGroupDTO>(groupData, LOGI_COMPOSER_GROUPS, token, LogiServiceTypeEnum.Composer);
+           
+            return response;
+        }
+
         private async Task<Dictionary<string, IEnumerable<string>>> GenerateHeader()
         {
             var token = await _logiAPIUserSessionManagement.GetAdminSessionIdAsync();
@@ -186,5 +201,6 @@ namespace EM.LogiServices.Group.Services
             return headers;
         }
 
+       
     }
 }

@@ -3,6 +3,7 @@ using EM.BusinessLogic.Interfaces.Logi;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Logi;
 using EM.BusinessLogic.Users.Enums;
+using EM.DTO.Documents.Enums;
 using EM.DTO.Logi;
 using EM.DTO.Logi.Datasource;
 using EM.DTO.Logi.Enums;
@@ -30,12 +31,14 @@ namespace EM.BusinessLogic.Services.Logi
         private readonly ILogiApiGroupService _logiGroupService;
         private readonly ILogiGroupRepository _logiGroupRepo;
         private readonly ILogiReportService _logiReportService;
+        private readonly ILogiComposerAPIGroupService _logiComposerAPIGroupService;
 
-        public LogiGroupService(ILogiApiGroupService groupService, ILogiGroupRepository logiGroupRepo, ILogiReportService logiReportService)
+        public LogiGroupService(ILogiApiGroupService groupService, ILogiGroupRepository logiGroupRepo, ILogiReportService logiReportService, ILogiComposerAPIGroupService logiComposerAPIGroupService)
         {
             this._logiGroupService = groupService;
             _logiGroupRepo = logiGroupRepo;
             _logiReportService = logiReportService;
+            _logiComposerAPIGroupService = logiComposerAPIGroupService;
         }
 
         public async Task<LogiAPIResponseDTO<LogiGroupDataPostDTO>> CreatGroup(LogiGroupDataPostDTO data)
@@ -154,6 +157,24 @@ namespace EM.BusinessLogic.Services.Logi
             {
                 return GetError<HttpResponseMessage>(log, new List<string>() {  errorMessage });
             }
+            return response;
+        }
+
+
+        public async Task<LogiAPIResponseDTO<LogiComposerGroupDTO>> UpdateComposerGroupAsync(LogiComposerGroupDTO groupData)
+        {
+            var response = await _logiComposerAPIGroupService.UpdateComposerGroup(groupData);
+            var errorMessage = LogiConstants.EXPECTED_GROUP_DATASOURCE_PERMISSION_ERROR;
+
+            if (response.IsSuccess)
+            {
+                // Save Data in EM DB
+            }
+            else
+            {
+                return GetError<LogiComposerGroupDTO>(log, new List<string>() { errorMessage });
+            }
+
             return response;
         }
 
@@ -305,5 +326,6 @@ namespace EM.BusinessLogic.Services.Logi
             log.Error("Validation Error: {ValidationMessages}", validationMessages);
             return new LogiAPIResponseDTO<Type>() { ValidationMessages = validationMessages, IsSuccess = false };
         }
+
     }
 }
