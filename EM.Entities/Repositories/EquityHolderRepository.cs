@@ -283,17 +283,14 @@ namespace EM.Entities.Repositories
         {
             var count = 0;
             var equityholders = new List<EquityHolder>();
-
             using (var ctx = context.Database.Connection)
             {
                 ctx.Open();
                 BuildFilterPredicateForProc(filters, asOfDate, companyId, userId);
                 count = GetEquityholderCountUsingProc(companyId, asOfDate);
-
                 var sort = ParseEqhSortColumn(sortColumn);
                 equityholders = QueryEquityHoldersWithSproc(asOfDate, pageSize, page, companyId, sort, sortDescending);
             }
-
             var tuple = Tuple.Create(count, equityholders);
             return tuple;
         }

@@ -18,8 +18,8 @@
         }
 
         vm.columnDefs = [
-                { field: "name", displayName: "NAME", enableColumnMenu: false, minWidth: 150, visible: true },
-                { field: "equityHolderCode", displayName: "PARTICIPANT ID", enableColumnMenu: false, minWidth: 150 , visible: true },
+            { field: "name", displayName: "NAME", enableColumnMenu: false, minWidth: 150, visible: true, maskColumns: 'f_FIRST NAME|f_LAST NAME' },
+            { field: "equityHolderCode", displayName: "PARTICIPANT ID", enableColumnMenu: false, minWidth: 150, visible: true, maskColumns: 'f_PARTICIPANT ID' },
                 { field: "awardDate", displayName: "GRANT DATE", enableColumnMenu: false, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', minWidth: 150 , visible: true },
                 { field: "awardNumber", displayName: "GRANT NUMBER", enableColumnMenu: false, minWidth: 150 , visible: true },
                 { field: "sequenceNumber", displayName: "SEQUENCE NUMBER", enableColumnMenu: false, minWidth: 150 , visible: true },
@@ -29,7 +29,8 @@
                 { field: "sharesPaid", displayName: "DIV/DE SHARES", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: formatNumber() , visible: true },
                 { field: "vestedUnits", displayName: "VESTED DE SHARES", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: formatNumber() , visible: true },
                 { field: "unvestedUnits", displayName: "UNVESTED DE SHARES", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: formatNumber(), visible: true },
-                { field: "cancelledShares", displayName: "CANCELLED DE SHARES", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: formatNumber(), visible: true }
+                { field: "cancelledShares", displayName: "CANCELLED DE SHARES", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: formatNumber(), visible: true },
+                { field: "currentResidualAmount", displayName: "CURRENT RESIDUAL AMOUNT", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:(row.entity.securityCurrency || entity.securityCurrency)', visible: true }
         ];
 
         // When multi-currency is off, take out related columns.

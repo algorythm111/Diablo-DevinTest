@@ -148,8 +148,8 @@
             vm.gridOptions = {
                 columnDefs: [
                     { field: "sequenceNumber", displayName: "Sequence Number", enableColumnMenu: false, cellEditableCondition: false, minWidth: 150 },
-                    { field: "name", displayName: "Name", enableColumnMenu: false, cellEditableCondition: false, minWidth: 150 },
-                    { field: "equityHolderCode", displayName: "Participant ID", enableColumnMenu: false, cellEditableCondition: false, minWidth: 150 },
+                    { field: "name", displayName: "Name", enableColumnMenu: false, cellEditableCondition: false, minWidth: 150, maskColumns: 'f_FIRST NAME|f_LAST NAME' },
+                    { field: "equityHolderCode", displayName: "Participant ID", enableColumnMenu: false, cellEditableCondition: false, minWidth: 150, maskColumns: 'f_PARTICIPANT ID' },
                     { field: "grantType", displayName: "Grant Type", enableColumnMenu: false, cellEditableCondition: false, minWidth: 150 },
                     { field: "sharesHeld", displayName: "Shares/Units Held", enableColumnMenu: false, cellEditableCondition: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 150, cellFilter: formatNumber()},
                     { field: "totalPayment", displayName: "Cash Value", enableColumnMenu: false, cellEditableCondition: false, cellClass: 'grid-align-number-right', cellFilter: "number: 2 | suffix:(row.entity.securityCurrency || entity.securityCurrency)", type: "number", minWidth: 150, filterCellFiltered: true },
@@ -164,8 +164,8 @@
             vm.gridOptions = { // if it is not secuirty, it is grant. Then it could be dividend or deu
                 columnDefs: [
                     { field: "sequenceNumber", displayName: "Sequence Number", enableColumnMenu: false, cellEditableCondition: false, minWidth: 150 },
-                    { field: "name", displayName: "Name", enableColumnMenu: false, cellEditableCondition: false, minWidth: 150 },
-                    { field: "equityHolderCode", displayName: "Participant ID", enableColumnMenu: false, cellEditableCondition: false, minWidth: 150 },
+                    { field: "name", displayName: "Name", enableColumnMenu: false, cellEditableCondition: false, minWidth: 150, maskColumns: 'f_FIRST NAME|f_LAST NAME' },
+                    { field: "equityHolderCode", displayName: "Participant ID", enableColumnMenu: false, cellEditableCondition: false, minWidth: 150, maskColumns: 'f_PARTICIPANT ID' },
                     { field: "grantType", displayName: "Grant Type", enableColumnMenu: false, cellEditableCondition: false, minWidth: 150 },
                     { field: "awardDate", displayName: "Grant Date", enableColumnMenu: false, cellEditableCondition: false, cellFilter: "date: 'MM/dd/yyy'", cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150 },
                     { field: "awardNumber", displayName: "Grant Number", enableColumnMenu: false, cellEditableCondition: false, minWidth: 150 },
@@ -174,7 +174,9 @@
                     { field: "sharesPaid", displayName: "Div/DE Shares", enableColumnMenu: false, cellEditableCondition: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 150, cellFilter: formatNumber() },
                     { field: "vestedUnits", displayName: "Vested DE Shares", enableColumnMenu: false, cellEditableCondition: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 150, cellFilter: formatNumber() },
                     { field: "unvestedUnits", displayName: "Unvested DE Shares", enableColumnMenu: false, cellEditableCondition: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 150, cellFilter: formatNumber() },
-                    { field: "cancelledShares", displayName: "Cancelled DE Shares", enableColumnMenu: false, cellEditableCondition: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 150, cellFilter: formatNumber() }
+                    { field: "cancelledShares", displayName: "Cancelled DE Shares", enableColumnMenu: false, cellEditableCondition: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 150, cellFilter: formatNumber() },
+                    { field: "previousResidualAmount", displayName: "Previous Residual Amount", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:(row.entity.securityCurrency || entity.securityCurrency)', visible: true },
+                    { field: "currentResidualAmount", displayName: "Current Residual Amount", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:(row.entity.securityCurrency || entity.securityCurrency)', visible: true }
                 ]
             }
         }

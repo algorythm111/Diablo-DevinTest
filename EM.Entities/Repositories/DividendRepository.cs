@@ -296,13 +296,8 @@ namespace EM.Entities.Repositories
 
             if (restrictionPredicate != null)
             {
-                divPredicate = divPredicate.And(x => x.BS__EMS_SECURITIES.BS__EMS_STOCK_OPTION_PLAN
-                .Any(plan => plan.BS__EMS_OPTION_GRANT
-                    .Any(o => o.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(o.EMS_EQUITYHOLDER))));
-
-                divPredicate = divPredicate.And(x => x.BS__EMS_SECURITIES.BS__EMS_STOCK_OPTION_PLAN
-                .Any(plan => plan.EMS_RS_AWARD
-                    .Any(a => a.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(a.EMS_EQUITYHOLDER))));
+                divPredicate = divPredicate.And(x=> x.EMS_DIVIDEND_TRANSACT.Any(
+                    t=> t.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(t.EMS_EQUITYHOLDER)));
             }
 
             var div = context.EMS_DIVIDENDS.AsExpandable().Where(divPredicate).Select(x => new
@@ -435,17 +430,14 @@ namespace EM.Entities.Repositories
 
             var divEquivPredicate = PredicateBuilder.True<EMS_DIV_EQUIV_PAYMENT>();
 
-            divEquivPredicate.And(x => x.DIVEQUIVPAYMENTID == dividendId);
+            divEquivPredicate = divEquivPredicate.And(x => x.DIVEQUIVPAYMENTID == dividendId);
             if (restrictionPredicate != null)
             {
-                divEquivPredicate = divEquivPredicate.And(x => x.BS__EMS_STOCK_OPTION_PLAN
-                .BS__EMS_OPTION_GRANT.Any(o => o.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(o.EMS_EQUITYHOLDER)));
-
-                divEquivPredicate = divEquivPredicate.And(x => x.BS__EMS_STOCK_OPTION_PLAN
-                .EMS_RS_AWARD.Any(a => a.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(a.EMS_EQUITYHOLDER)));
+                divEquivPredicate = divEquivPredicate.And(x => x.EMS_DIV_EQUIVALENTS.Any(
+                    d => d.EMS_RS_AWARD.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(d.EMS_RS_AWARD.EMS_EQUITYHOLDER)));
             }
 
-            var div = context.EMS_DIV_EQUIV_PAYMENTS.FirstOrDefault(divEquivPredicate);
+            var div = context.EMS_DIV_EQUIV_PAYMENTS.AsExpandable().FirstOrDefault(divEquivPredicate);
             if (div != null)
             {
                 dividend.Id = div.DIVEQUIVPAYMENTID.ToInt();
@@ -479,13 +471,17 @@ namespace EM.Entities.Repositories
                     nrshares = x.NRSHARES,
                     perfAwardTypeId = x.EMS_RS_AWARD.PERFAWARDTYPEID,
                     perfScheduleId = x.EMS_RS_AWARD.PERFSCHEDULEID,
-                    securityCurrency = x.EMS_DIV_EQUIV_PAYMENT.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY
+                    securityCurrency = x.EMS_DIV_EQUIV_PAYMENT.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
+                    residualAmount = x.RESIDUALAMOUNT,
+                    prevResidualAmount = 0 //To Do: previousResidualAmount logic to be implemented 
 
                 });
                 var multicurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
                 foreach (var entity in entities)
                 {
                     var transaction = new DividendTransaction();
+                    transaction.CurrentResidualAmount = entity.residualAmount;
+                    transaction.PreviousResidualAmount = entity.prevResidualAmount;
                     transaction.Id = entity.divEquivalentsId.ToInt();
                     transaction.AwardId = entity.rsawardId;
                     transaction.EquityHolderId = entity.equityHolderId.ToInt();
@@ -1303,6 +1299,7 @@ namespace EM.Entities.Repositories
             entity.RSAWARDID = transaction.AwardId.ToDecimal();
             entity.DIVEQUIVALENTSID = key.ToInt();
             entity.DIVEQUIVPAYMENTID = dividend.Id;
+            entity.RESIDUALAMOUNT = transaction.CurrentResidualAmount;
             if (dividend.PaymentMethod == DividendEquivalentType.Cash || dividend.PaymentMethod == DividendEquivalentType.CashAccrued)
             {
                 entity.NRSHARES = 0;
@@ -1635,9 +1632,10 @@ namespace EM.Entities.Repositories
         private string GetDividendEquivalentInfoCommandText(DEU dividend)
         {
             var cmd = new StringBuilder();
-            cmd.Append(" select NAME, rsawardid, STOCKOPTIONPLANNAME, SECURITYCURRENCY, STOCKOPTIONPLANID, RSTYPECODE, RESTRICTEDSTOCKTYPECODE, EQUITYHOLDERID,");
+            cmd.Append(" select currentResidualAmount, previousResidualAmount,NAME, rsawardid, STOCKOPTIONPLANNAME, SECURITYCURRENCY, STOCKOPTIONPLANID, RSTYPECODE, RESTRICTEDSTOCKTYPECODE, EQUITYHOLDERID,");
             cmd.Append(" AWARDNUMBER, awarddate, PAYMENTDATE, CALCPRICE, to_char(CALCPRICE, '9,990.000000') as CALCPRICEFORMATTED, SHARESHELD, UNVESTEDUNITS, vestedunits, TOTALPAYMENT, SHARESPAID from  ");
-            cmd.Append(" ( select F_EMS_EQUITYHOLDER_NAME(r.equityholderid,'F') AS NAME,  ");
+            //To Do: currentResidualAmount & previousResidualAmount logic to be implemented
+            cmd.Append(" ( select null as currentResidualAmount, null as previousResidualAmount, F_EMS_EQUITYHOLDER_NAME(r.equityholderid,'F') AS NAME,  ");
             cmd.Append(" r.rsawardid, ");
             cmd.Append(" pl.STOCKOPTIONPLANNAME, ");
             cmd.Append(" se.STOCKEXCHANGECURRENCY as SECURITYCURRENCY, ");
@@ -1781,6 +1779,8 @@ namespace EM.Entities.Repositories
             transaction.PaymentDate = reader["PaymentDate"]?.ToDateTime();
             transaction.CalcPrice = reader["CalcPrice"]?.ToDecimal();
             transaction.TotalPayment = reader["TotalPayment"]?.ToDecimal();
+            transaction.CurrentResidualAmount = reader["currentResidualAmount"] != DBNull.Value ? reader["currentResidualAmount"]?.ToDecimal() : null;
+            transaction.PreviousResidualAmount = reader["previousResidualAmount"] != DBNull.Value ? reader["previousResidualAmount"]?.ToDecimal() : null;
             if (multiCurrencyEnabled)
             {
                 transaction.SecurityCurrency = reader["SECURITYCURRENCY"]?.ToString();
@@ -1856,18 +1856,12 @@ namespace EM.Entities.Repositories
             divPredicate = divPredicate.And(x => x.BS__EMS_SECURITIES.COMPANYID == companyId);
 
             var divFiltersPredicate = BuildDividendFilterPredicate(filters);
+            divPredicate = divPredicate.And(divFiltersPredicate);
             if (restrictionPredicate != null)
             {
-                divFiltersPredicate = divFiltersPredicate.And(x => x.BS__EMS_SECURITIES.BS__EMS_STOCK_OPTION_PLAN
-                .Any(plan => plan.BS__EMS_OPTION_GRANT
-                    .Any(o => o.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(o.EMS_EQUITYHOLDER))));
-
-                divFiltersPredicate = divFiltersPredicate.And(x => x.BS__EMS_SECURITIES.BS__EMS_STOCK_OPTION_PLAN
-                .Any(plan => plan.EMS_RS_AWARD
-                    .Any(a => a.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(a.EMS_EQUITYHOLDER))));
+                divPredicate = divPredicate.And(x => x.EMS_DIVIDEND_TRANSACT.Any(
+                    t => t.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(t.EMS_EQUITYHOLDER)));
             }
-
-            divPredicate = divPredicate.And(divFiltersPredicate);
 
             var awardTranslator = new AwardEnumTranslator();
             var dividendTranslator = new DividendEnumTranslator();
@@ -2106,16 +2100,14 @@ namespace EM.Entities.Repositories
         private List<DividendAndDeu> QueryDividendEquivalents(int companyId, Dictionary<string, List<string>> filters)
         {
             var divEquivPredicate = PredicateBuilder.True<EMS_DIV_EQUIV_PAYMENT>();
+
             divEquivPredicate =
                 divEquivPredicate.And(x => x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId);
 
             if (restrictionPredicate != null)
             {
-                divEquivPredicate = divEquivPredicate.And(x => x.BS__EMS_STOCK_OPTION_PLAN
-                .BS__EMS_OPTION_GRANT.Any(o => o.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(o.EMS_EQUITYHOLDER)));
-
-                divEquivPredicate = divEquivPredicate.And(x => x.BS__EMS_STOCK_OPTION_PLAN
-                .EMS_RS_AWARD.Any(a => a.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(a.EMS_EQUITYHOLDER)));
+                divEquivPredicate = divEquivPredicate.And(x => x.EMS_DIV_EQUIVALENTS.Any(
+                    d => d.EMS_RS_AWARD.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(d.EMS_RS_AWARD.EMS_EQUITYHOLDER)));
             }
 
             var divFiltersPredicate = BuildDEFilterPredicate(filters);
@@ -2446,7 +2438,9 @@ namespace EM.Entities.Repositories
                 sharesIncrementalUnit = context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(y => y.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID && DateTime.Now <= y.VESTDATE
                                            && y.VESTDATE <= dateInFarFuture
                                            && y.ASOFDATE == context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(z => z.VESTINGSCHEDULEID == y.VESTINGSCHEDULEID
-                                                               && z.ASOFDATE >= DateTime.Now && z.ASOFDATE <= dateInFarFuture).Max(z => z.ASOFDATE)).Sum(y => (decimal?)y.INCREMENTALSHARES)
+                                                               && z.ASOFDATE >= DateTime.Now && z.ASOFDATE <= dateInFarFuture).Max(z => z.ASOFDATE)).Sum(y => (decimal?)y.INCREMENTALSHARES),
+
+                ResidualAmount = x.RESIDUALAMOUNT
 
             })
                 .OrderBy(x => x.equityHolderId)
@@ -2469,7 +2463,8 @@ namespace EM.Entities.Repositories
                     VestedUnits = (entity.vestedUnits ?? 0) - (entity.cancelledUnitsWithCanpReason ?? 0) + (entity.sharesIncrementalUnit ?? 0),
                     UnvestedUnits = (entity.unvestedUnits ?? 0) - (entity.cancelledUnitsWithCantReason ?? 0),
                     CancelledShares = entity.cancelledUnits ?? 0,
-                    SecurityCurrency = entity.securityCurrency
+                    SecurityCurrency = entity.securityCurrency,
+                    CurrentResidualAmount = entity.ResidualAmount
                 });
             transactions = entities.ToList();
             return transactions;
