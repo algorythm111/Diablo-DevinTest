@@ -473,7 +473,7 @@ namespace EM.Entities.Repositories
                 }
 
 
-                    var entities = context.EMS_DIV_EQUIVALENTS.AsExpandable().Where(predicateDeu).Select(x => new
+                var entities = context.EMS_DIV_EQUIVALENTS.AsExpandable().Where(predicateDeu).Select(x => new
                 {
                     divEquivalentsId = x.DIVEQUIVALENTSID,
                     rsawardId = x.RSAWARDID,
@@ -2522,14 +2522,8 @@ namespace EM.Entities.Repositories
             predicateDiv = predicateDiv.And(x => x.DIVIDENDID == id);
             if (restrictionPredicate != null)
             {
-                predicateDiv.And(x => x.BS__EMS_SECURITIES.BS__EMS_STOCK_OPTION_PLAN
-                .Any(plan => plan.BS__EMS_OPTION_GRANT
-                    .Any(o => o.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(o.EMS_EQUITYHOLDER))));
-
-                predicateDiv.And(x => x.BS__EMS_SECURITIES.BS__EMS_STOCK_OPTION_PLAN
-                .Any(plan => plan.EMS_RS_AWARD
-                    .Any(a => a.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(a.EMS_EQUITYHOLDER))));
-
+                predicateDiv = predicateDiv.And(x => x.EMS_DIVIDEND_TRANSACT.Any(
+                    t => t.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(t.EMS_EQUITYHOLDER)));
             }
             return await context.EMS_DIVIDENDS.AsExpandable().AnyAsync(predicateDiv);
         }
@@ -2542,11 +2536,8 @@ namespace EM.Entities.Repositories
 
             if (restrictionPredicate != null)
             {
-                predicateDeu = predicateDeu.And(x => x.BS__EMS_STOCK_OPTION_PLAN
-                .BS__EMS_OPTION_GRANT.Any(o => o.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(o.EMS_EQUITYHOLDER)));
-
-                predicateDeu = predicateDeu.And(x => x.BS__EMS_STOCK_OPTION_PLAN
-                .EMS_RS_AWARD.Any(a => a.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(a.EMS_EQUITYHOLDER)));
+                predicateDeu = predicateDeu.And(x => x.EMS_DIV_EQUIVALENTS.Any(
+                   d => d.EMS_RS_AWARD.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(d.EMS_RS_AWARD.EMS_EQUITYHOLDER)));
             }
             return await context.EMS_DIV_EQUIV_PAYMENTS.AsExpandable().AnyAsync(predicateDeu);
         }
