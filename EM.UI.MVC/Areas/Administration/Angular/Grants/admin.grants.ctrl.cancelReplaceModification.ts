@@ -21,6 +21,7 @@
         vm.perfRoundingRule = "";
         vm.vestRoundingRule = "";
         vm.employeeAwardAccountingMethods = ["Fixed", "Variable"];
+        vm.filteredPerformanceAwardTypes = vm.grantSvc.awardOptions.performanceAwardTypes;
 
 
         vm.useMulticurrencyLayout = () => {
@@ -50,14 +51,20 @@
             if (vm.newGrant.awardType === 'PIU') {
                 vm.grantSvc.awardOptions.crmPlans = vm.grantSvc.awardOptions.basePlans.filter(plan => plan.enablePiu == 'Y');
                 vm.isPIULast = true;
+                vm.filteredPerformanceAwardTypes = vm.grantSvc.awardOptions.performanceAwardTypes.filter((item: any) => item !== "Hybrid");
+                console.log(vm.newGrant.performanceAwardType);
             }
             else if (vm.isPIULast) {
+                console.log(vm.isPIULast);
                 vm.grantSvc.awardOptions.crmPlans = vm.grantSvc.awardOptions.basePlans;
                 vm.isPIULast = false;
+                vm.filteredPerformanceAwardTypes = [...vm.grantSvc.awardOptions.performanceAwardTypes]
+            }
+            else {
+                vm.filteredPerformanceAwardTypes = [...vm.grantSvc.awardOptions.performanceAwardTypes];
             }
             vm.newGrant.newGrantUseBankingModel = null;
             vm.newGrant.employeeAwardAccountingMethod = "Fixed";
-            vm.newGrant.performanceAwardType = null;
             vm.newGrant.performanceScheduleId = null;
             vm.newGrant.vestingTemplateId = null;
             vm.newGrant.isHybridModel = false;
@@ -962,7 +969,7 @@
             grant.vestingScheduleId = 0;
             grant.vestingStartDate = null;
             grant.vestingTemplateId = ""; // this needs to set empty to trigger select validation
-            grant.performanceAwardType = ""; // for new grant
+            grant.performanceAwardType = "Multiplier"; // for new grant
             grant.validationMessage = "";
             grant.piuVestingType = "";
             grant.piuReq100PctVesting = false;
