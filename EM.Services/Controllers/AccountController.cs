@@ -996,6 +996,7 @@ namespace EM.Services.Controllers
             dto.PreClearanceEnabled = features.Contains(FeatureCode.EnablePreClearance);
             dto.ForeignExchangeRateEnabled = features.Contains(FeatureCode.EnableForeignExchangeRate);
             dto.EsppTradeRestrictionsEnabled = features.Contains(FeatureCode.EnableEsppTradeRestrictions);
+            dto.DividendProcessingNextgenEnabled = features.Contains(FeatureCode.EnableDividendProcessingNextgen);
             dto.CapTableAnalyticsEnabled &= features.Contains(FeatureCode.EnableCapTableAnalytics);
             dto.UtxEnabled = features.Contains(FeatureCode.UniversalTransactionInterface);
             dto.FasOrIrsfExpenseRewrite = features.Contains(FeatureCode.FAS_IFRS_EXPENSE_REWRITE);
