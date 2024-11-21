@@ -25,8 +25,11 @@
         vm.performanceVestWithReleaseTypes = ["PSS", "PSU"];
         vm.bankingGridOptions = {};
         vm.bankingGridOptions.data = [];
+        vm.hybridBankingGridOptions = {};
+        vm.hybridBankingGridOptions.data = [];
         vm.awardsOutsideRange = [];
         vm.actionList = [];
+        vm.perfromanceModelTypes = angular.copy(this.grantService.awardOptions.performanceAwardTypes);
 
         window.currentContext.set('ADMINISTRATION.GRANTS.VIEWPROCESSEVENTS.PERFORMANCE');
 
@@ -61,9 +64,9 @@
             { field: 'equityholderCode', displayName: 'PARTICIPANT ID', visible: true, enableColumnMenu: false, minWidth: 150 },
             { field: 'awardNumber', displayName: 'GRANT NUMBER', visible: true, enableColumnMenu: false, minWidth: 150 },
             { field: 'awardType', displayName: 'GRANT TYPE', visible: true, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 150 },
-            { field: 'awardDate', displayName: 'GRANT DATE', visible: true, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true,  minWidth: 150 },
-            { field: 'beginDate', displayName: 'BEGIN DATE', visible: true, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center'  ,filterCellFiltered: true,  minWidth: 150 },
-            { field: 'endDate', displayName: 'END DATE', visible: true, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center',  minWidth: 150 },
+            { field: 'awardDate', displayName: 'GRANT DATE', visible: true, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150 },
+            { field: 'beginDate', displayName: 'BEGIN DATE', visible: true, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150 },
+            { field: 'endDate', displayName: 'END DATE', visible: true, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', minWidth: 150 },
             { field: 'metricName', displayName: 'METRIC NAME', visible: true, enableColumnMenu: false, minWidth: 150 },
             { field: 'eventTargetShares', displayName: 'EVENT TARGET SHARES', visible: true, enableColumnMenu: false, cellClass: 'grid-align-number-right-18', minWidth: 150, cellFilter: vm.grantService.formatShareNumber() },
             { field: 'cancelledShares', displayName: 'SHARES TO CANCEL', visible: true, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 150, cellFilter: vm.grantService.formatShareNumber() },
@@ -71,6 +74,21 @@
             { field: 'actualPerformanceFactor', displayName: "ACTUAL PERFORMANCE FACTOR", visible: true, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 220, cellFilter: "number" },
             { field: 'factoredShares', displayName: "FACTORED SHARES", visible: true, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 150, cellFilter: vm.grantService.formatShareNumber() }
 
+        ];
+
+        vm.hybridBankingGridOptions.columnDefs = [
+            { field: 'name', displayName: 'NAME', visible: true, enableColumnMenu: false, minWidth: 150 }, // participant name
+            { field: 'equityholderCode', displayName: 'PARTICIPANT ID', visible: true, enableColumnMenu: false, minWidth: 150 },
+            { field: 'awardNumber', displayName: 'GRANT NUMBER', visible: true, enableColumnMenu: false, minWidth: 150 },
+            { field: 'awardType', displayName: 'GRANT TYPE', visible: true, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 150 },
+            { field: 'awardDate', displayName: 'GRANT DATE', visible: true, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150 },
+            { field: 'eventDate', displayName: 'VEST DATE', visible: true, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', cellClass: 'grid-align-center', minWidth: 150 },
+            { field: 'metricName', displayName: 'METRIC NAME', visible: true, enableColumnMenu: false, minWidth: 150 },
+            { field: 'eventTargetShares', displayName: 'EVENT TARGET SHARES', visible: true, enableColumnMenu: false, cellClass: 'grid-align-number-right-18', minWidth: 150, cellFilter: vm.grantService.formatShareNumber() },
+            { field: 'cancelledShares', displayName: 'SHARES TO CANCEL', visible: true, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 150, cellFilter: vm.grantService.formatShareNumber() },
+            { field: 'incrementalShares', displayName: "INCREMENTAL SHARES", visible: true, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 200, cellFilter: vm.grantService.formatShareNumber() },
+            { field: 'actualPerformanceFactor', displayName: "ACTUAL PERFORMANCE FACTOR", visible: true, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 220, cellFilter: "number" },
+            { field: 'factoredShares', displayName: "FACTORED SHARES", visible: true, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 150, cellFilter: vm.grantService.formatShareNumber() }
         ];
 
         var columnDefSet1 = [
@@ -184,6 +202,12 @@
             vm.filteredRows = 0;
 
             vm.isViewButtonClicked = false;
+            if (vm.grantService.selectedEventType === 0) {
+                vm.perfromanceModelTypes = this.grantService.awardOptions.performanceAwardTypes.filter(el => el.value !== "Multiplier");
+            }
+            else {
+                vm.perfromanceModelTypes = this.grantService.awardOptions.performanceAwardTypes.filter(el => el.value !== "Hybrid");
+            }
             if ([0, 1, 5, 7].indexOf(vm.grantService.selectedEventType) >= 0) {
                 if ([0, 1].indexOf(vm.grantService.selectedEventType) >= 0) {
                     // Banking, NQ Vesting
@@ -192,7 +216,7 @@
                     // Deferred Release, DEU Vested Not Released
                     vm.grantService.selectedModel = null;
                 }
-                vm.isPerfModelSelectDisabled = true;
+                vm.isPerfModelSelectDisabled = vm.grantService.selectedEventType !== 0;
                 vm.isPerformanceFactorDisabled = vm.grantService.selectedEventType !== 0;
                 vm.grantService.performanceFactor = null;
             } else {
@@ -231,6 +255,7 @@
         vm.generateEventGrid = function () {
 
             vm.bankingGridOptions.data = [];
+            vm.hybridBankingGridOptions.data = [];
             vm.NQVestingGridOptions.data = [];
             vm.eventGridOptions.data = [];
 
@@ -338,7 +363,9 @@
 
                 if (vm.grantService.selectedEventType === 0) {
                     //banking
-                    vm.bankingGridOptions.data = modifiedRecords;
+                    if (vm.grantService.selectedModel === 2) vm.bankingGridOptions.data = modifiedRecords;
+                    //hybrid
+                    if (vm.grantService.selectedModel === 3) vm.hybridBankingGridOptions.data = modifiedRecords;
                 }
                 else if (vm.grantService.selectedEventType === 1) {
                     //NQ

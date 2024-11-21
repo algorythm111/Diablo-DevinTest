@@ -4,6 +4,7 @@
     {
         None,
         Multiplier,
-        Banking
+        Banking,
+        Hybrid
     }
 }
