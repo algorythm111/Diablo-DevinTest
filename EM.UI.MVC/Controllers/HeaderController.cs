@@ -614,7 +614,7 @@ namespace EM.UI.MVC.Controllers
                 Area = "Reports",
                 Controller = "Reports",
                 Action = "DataDiscovery",
-                ElementId = "dataDiscoveryReportBuilderNavLink"
+                ElementId = "dataDiscoveryNavLink"
             };
             //var batchReportConsole = new NavigationLinkViewModel()
             //{

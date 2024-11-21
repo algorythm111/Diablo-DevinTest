@@ -592,6 +592,13 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
         {
             return View("~/Areas/Reports/Views/ReportingStudio/Index.cshtml");
         }
+
+        [Route("DataDiscovery")]
+        [Trace]
+        public ActionResult DataDiscovery()
+        {
+            return View("~/Areas/Reports/Views/VisualDataDiscovery/Index.cshtml");
+        }
         #endregion
     }
 }
