@@ -337,9 +337,9 @@ namespace EM.Tests.LogiSymphonyServiceTest
             Assert.False(result.IsSuccess);
         }
 
-        private static LogiGroupService CreateSubjectUnderTest(ILogiApiGroupService logiApiGroupService = null, ILogiGroupRepository logiGroupRepo = null, ILogiReportService logiReportService = null)
+        private static LogiGroupService CreateSubjectUnderTest(ILogiApiGroupService logiApiGroupService = null, ILogiGroupRepository logiGroupRepo = null, ILogiReportService logiReportService = null, ILogiComposerAPIGroupService logiComposerAPIGroupService = null)
         {
-            return new LogiGroupService(logiApiGroupService, logiGroupRepo, logiReportService);
+            return new LogiGroupService(logiApiGroupService, logiGroupRepo, logiReportService, logiComposerAPIGroupService);
         }
     }
 }
