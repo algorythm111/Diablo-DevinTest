@@ -70,6 +70,7 @@
     public capTableAnalyticsEnabled = false;
     public esppTradeRestrictionsEnabled = false;
     public preClearanceEnabled = false;
+    public dividendProcessingNextgenEnabled = false;
     public enableStatisticalVolatality = false;
     public exerciseAgreementType = "";
     public utxEnabled = false;
@@ -174,6 +175,7 @@
         this.foreignExchangeRateEnabled = false;
         this.capTableAnalyticsEnabled = false;
         this.esppTradeRestrictionsEnabled = false;
+        this.dividendProcessingNextgenEnabled = false;
         this.exerciseAgreementType = "";
         this.utxEnabled = false;
         this.onBoardingEnabled = false;
@@ -278,6 +280,7 @@
                 this.foreignExchangeRateEnabled = result.foreignExchangeRateEnabled;
                 this.capTableAnalyticsEnabled = result.capTableAnalyticsEnabled;
                 this.esppTradeRestrictionsEnabled = result.esppTradeRestrictionsEnabled;
+                this.dividendProcessingNextgenEnabled = result.dividendProcessingNextgenEnabled;
                 this.exerciseAgreementType = result.exerciseAgreementType;
                 this.utxEnabled = result.utxEnabled;
                 this.onBoardingEnabled = result.onBoardingEnabled;
@@ -361,6 +364,7 @@
         this.foreignExchangeRateEnabled = this.storage["foreignExchangeRateEnabled"];
         this.capTableAnalyticsEnabled = this.storage["capTableAnalyticsEnabled"];
         this.esppTradeRestrictionsEnabled = this.storage["esppTradeRestrictionsEnabled"];
+        this.dividendProcessingNextgenEnabled = this.storage["dividendProcessingNextgenEnabled"];
         this.exerciseAgreementType = this.storage["exerciseAgreementType"];
         this.utxEnabled = this.storage["utxEnabled"];
         this.onBoardingEnabled = this.storage["onBoardingEnabled"];
@@ -436,6 +440,7 @@
         this.storage["foreignExchangeRateEnabled"] = this.foreignExchangeRateEnabled;
         this.storage["capTableAnalyticsEnabled"] = this.capTableAnalyticsEnabled;
         this.storage["esppTradeRestrictionsEnabled"] = this.esppTradeRestrictionsEnabled;
+        this.storage["dividendProcessingNextgenEnabled"] = this.dividendProcessingNextgenEnabled;
         this.storage["exerciseAgreementType"] = this.exerciseAgreementType;
         this.storage["utxEnabled"] = this.utxEnabled;
         this.storage["onBoardingEnabled"] = this.onBoardingEnabled;
