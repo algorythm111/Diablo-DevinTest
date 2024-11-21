@@ -524,6 +524,15 @@ namespace EM.Services.Controllers
             var bos = _transactionRepository.GetSecurityTransactions(SessionVars.CompanyID, pageSize, page, deserializedFilters, sortDto?.SortColumn, sortDto?.SortDescending ?? false);
             var dtos = Mapper.Map<List<SecurityTransactionDTO>>(bos);
             var count = _transactionRepository.GetSecurityTransactionsCount(SessionVars.CompanyID);
+
+            // Perform Masking
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            foreach (var equityholder in dtos.Select(x => x.RegisteredOwner))
+            {
+                _maskingHelper.Mask<EquityHolderDTO>(equityholder);
+                _maskingHelper.Mask<EquityHolderInfoDTO>(equityholder.EquityHolderInfo);
+                _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(equityholder.EquityHolderCompanyInfo);
+            }
             return Request.CreateResponseMessage(dtos, count);
         }
 
