@@ -127,7 +127,8 @@
                     enableColumnMenu: false,
                     enableCellEdit: false,
                     cellClass: 'grid-align-right',
-                    cellFilter: 'number: 4'
+                    cellFilter: 'number: 4',
+                    filterCellFiltered: true
                 },
                 {
                     field: 'frequency',
