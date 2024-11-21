@@ -1382,6 +1382,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("warrants/{id}")]
         [ResponseType(typeof(WarrantDTO))]
+        [FieldLevelRestrictionFilter(typeof(ITransactionRepository), EquityHolderFilterLevel.Warrants)]
         [Trace]
         public HttpResponseMessage GetWarrant(int id)
         {
