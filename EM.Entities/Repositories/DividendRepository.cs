@@ -4,6 +4,7 @@ using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Dividends;
 using EM.BusinessLogic.Dividends.Enums;
 using EM.BusinessLogic.Enums;
+using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Plans.Enums;
@@ -2400,6 +2401,7 @@ namespace EM.Entities.Repositories
             var transactions = new List<DividendTransaction>();
             var dateInFarFuture = DateTime.Now.AddYears(4000);
             var multicurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
+            bool enableDividendProcessingNextgen = _featureRepository.IsFeatureEnabled(FeatureCode.EnableDividendProcessingNextgen, companyId).Enabled;
 
             var predicate = PredicateBuilder.True<EMS_DIV_EQUIVALENTS>();
 
@@ -2461,7 +2463,7 @@ namespace EM.Entities.Repositories
                                            && y.ASOFDATE == context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(z => z.VESTINGSCHEDULEID == y.VESTINGSCHEDULEID
                                                                && z.ASOFDATE >= DateTime.Now && z.ASOFDATE <= dateInFarFuture).Max(z => z.ASOFDATE)).Sum(y => (decimal?)y.INCREMENTALSHARES),
 
-                ResidualAmount = x.RESIDUALAMOUNT
+                ResidualAmount = enableDividendProcessingNextgen ? x.RESIDUALAMOUNT : null
 
             })
                 .OrderBy(x => x.equityHolderId)
