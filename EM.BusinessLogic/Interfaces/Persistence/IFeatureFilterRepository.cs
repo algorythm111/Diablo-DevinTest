@@ -14,7 +14,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         EnableLogiReportingAccessibleMenus = 8,
         SecurityAdminAccessibleMenus = 9,
         RetirementEligibilityRuleAccessibleMenus = 10,
-        CustomImport = 11
+        CustomImport = 11,
+        EnableDividendProcessingNextgenAccessibleMenus = 12
     }
 
     public interface IFeatureFilterRepository

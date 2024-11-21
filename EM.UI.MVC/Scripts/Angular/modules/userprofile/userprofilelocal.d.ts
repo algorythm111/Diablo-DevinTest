@@ -73,6 +73,7 @@ interface UserProfileDTO {
     preClearanceEnabled: boolean;
     esppTradeRestrictionsEnabled: boolean;
     capTableAnalyticsEnabled: boolean;
+    dividendProcessingNextgenEnabled: boolean;
     exerciseAgreementType: string;
     utxEnabled: boolean;
     onBoardingEnabled: boolean;
