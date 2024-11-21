@@ -1,12 +1,13 @@
 ﻿(function() {
     angular.module("admin.transactions").service("dividendsService", serviceFn);
 
-    serviceFn.$inject = ["dividendsGateway"];
+    serviceFn.$inject = ["dividendsGateway", "$localStorage"];
 
-    function serviceFn(dividendsGateway) {
+    function serviceFn(dividendsGateway, $localStorage) {
         var vm = this;
         vm.dividendsGateway = dividendsGateway;
-        
+        vm.enableDividendProcessingNextgen = $localStorage.userProfileLocal.dividendProcessingNextgenEnabled;
+
         vm.getDividendAndDeuListPromise = function (pageSize, pageNum, asOfDate, filters, sort, loadAll) {
             var promise = vm.dividendsGateway.getDividendAndDeuListResource(pageSize, pageNum, asOfDate, filters, sort, loadAll);
             return promise;
