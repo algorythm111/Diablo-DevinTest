@@ -31,5 +31,7 @@ namespace EM.BusinessLogic.Dividends
         public string SecurityCurrency { get; set; }
         public decimal? CurrentResidualAmount { get; set; }
         public decimal? PreviousResidualAmount { get; set; }
+        public decimal? ResidualShare { get; set; }
+        public decimal? ResidualAdjustedDIVEQSID { get; set; }
     }
 }

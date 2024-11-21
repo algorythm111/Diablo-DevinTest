@@ -1316,6 +1316,8 @@ namespace EM.Entities.Repositories
             entity.DIVEQUIVALENTSID = key.ToInt();
             entity.DIVEQUIVPAYMENTID = dividend.Id;
             entity.RESIDUALAMOUNT = transaction.CurrentResidualAmount;
+            entity.RESIDUALSHARE = transaction.ResidualShare;
+            entity.RESIDUALADJUSTEDDIVEQSID = transaction.ResidualAdjustedDIVEQSID;
             if (dividend.PaymentMethod == DividendEquivalentType.Cash || dividend.PaymentMethod == DividendEquivalentType.CashAccrued)
             {
                 entity.NRSHARES = 0;
@@ -1807,6 +1809,8 @@ namespace EM.Entities.Repositories
             transaction.TotalPayment = reader["TotalPayment"]?.ToDecimal();
             transaction.CurrentResidualAmount = reader["currentResidualAmount"] != DBNull.Value ? reader["currentResidualAmount"]?.ToDecimal() : null;
             transaction.PreviousResidualAmount = reader["previousResidualAmount"] != DBNull.Value ? reader["previousResidualAmount"]?.ToDecimal() : null;
+            transaction.ResidualShare = reader["RESIDUALSHARE"] != DBNull.Value ? reader["RESIDUALSHARE"]?.ToDecimal() : null;
+            transaction.ResidualAdjustedDIVEQSID = reader["RESIDUALADJUSTEDDIVEQSID"] != DBNull.Value ? reader["RESIDUALADJUSTEDDIVEQSID"]?.ToInt() : null;
             if (multiCurrencyEnabled)
             {
                 transaction.SecurityCurrency = reader["SECURITYCURRENCY"]?.ToString();
