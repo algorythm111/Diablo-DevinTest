@@ -1648,7 +1648,7 @@ namespace EM.Entities.Repositories
         private string GetDividendEquivalentInfoCommandText(DEU dividend)
         {
             var cmd = new StringBuilder();
-            cmd.Append(" select currentResidualAmount, previousResidualAmount, totalResidualAmount, NAME, rsawardid, STOCKOPTIONPLANNAME, SECURITYCURRENCY, STOCKOPTIONPLANID, RSTYPECODE, RESTRICTEDSTOCKTYPECODE, EQUITYHOLDERID, ");
+            cmd.Append(" select currentResidualAmount, previousResidualAmount, NAME, rsawardid, STOCKOPTIONPLANNAME, SECURITYCURRENCY, STOCKOPTIONPLANID, RSTYPECODE, RESTRICTEDSTOCKTYPECODE, EQUITYHOLDERID, ");
             cmd.Append(" AWARDNUMBER, awarddate, PAYMENTDATE, CALCPRICE, to_char(CALCPRICE, '9,990.000000') as CALCPRICEFORMATTED, SHARESHELD, UNVESTEDUNITS, vestedunits, TOTALPAYMENT, SHARESPAID, RESIDUALSHARE, RESIDUALADJUSTEDDIVEQSID from ");
             cmd.Append(" ( select ");
             cmd.Append(" CASE ");
@@ -1657,7 +1657,6 @@ namespace EM.Entities.Repositories
             cmd.Append("    ELSE MOD(u.UNVESTEDUNITS * :PAYMENTRATE, :FMV) "); 
             cmd.Append(" END as currentResidualAmount, "); //Adjusted residual amount with the same name
             cmd.Append(" pkg_ems_deu.F_EMS_DEU_GetPreviousResidualAmount(r.rsawardid) as previousResidualAmount, "); //Sum of previous residuals
-            cmd.Append(" (MOD(u.UNVESTEDUNITS * :PAYMENTRATE, :FMV) + pkg_ems_deu.F_EMS_DEU_GetPreviousResidualAmount(r.rsawardid)) as totalResidualAmount, "); //Total residuals across cycles
             cmd.Append(" F_EMS_EQUITYHOLDER_NAME(r.equityholderid,'F') AS NAME, ");
             cmd.Append(" r.rsawardid, ");
             cmd.Append(" pl.STOCKOPTIONPLANNAME, ");
@@ -1672,8 +1671,8 @@ namespace EM.Entities.Repositories
             cmd.Append(" :FMV as CALCPRICE, ");
             cmd.Append(" u.UNVESTEDUNITS as SHARESHELD, ");
             cmd.Append(" to_char(u.UNVESTEDUNITS * :PAYMENTRATE, '9,999,999,990.00') as TOTALPAYMENT, ");
-            cmd.Append(" decode(:DIVEQUIV, 'A', null, 'C', '', 'S', F_EMS_ROUND_VALUE(r.STOCKOPTIONPLANID, 7, ((u.UNVESTEDUNITS * :PAYMENTRATE / :FMV) + (totalResidualAmount / :FMV)) * (power(10, c.DEUPrecision)) ) / power(10, c.DEUPrecision) ) as SHARESPAID, ");
-            cmd.Append(" F_EMS_ROUND_VALUE(r.STOCKOPTIONPLANID, c.DEUPrecision, (totalResidualAmount / :FMV)) as RESIDUALSHARE, "); //Calculate and round shares using total residual amount
+            cmd.Append(" decode(:DIVEQUIV, 'A', null, 'C', '', 'S', F_EMS_ROUND_VALUE(r.STOCKOPTIONPLANID, 7, ((u.UNVESTEDUNITS * :PAYMENTRATE / :FMV) + ((MOD(u.UNVESTEDUNITS * :PAYMENTRATE, :FMV) + pkg_ems_deu.F_EMS_DEU_GetPreviousResidualAmount(r.rsawardid)) / :FMV)) * (power(10, c.DEUPrecision)) ) / power(10, c.DEUPrecision) ) as SHARESPAID, ");
+            cmd.Append(" F_EMS_ROUND_VALUE(r.STOCKOPTIONPLANID, c.DEUPrecision, ((MOD(u.UNVESTEDUNITS * :PAYMENTRATE, :FMV) + pkg_ems_deu.F_EMS_DEU_GetPreviousResidualAmount(r.rsawardid)) / :FMV)) as RESIDUALSHARE, "); //Calculate and round shares using total residual amount
             cmd.Append(" listagg(d.DIVEQUIVALENTSID, ',') within group (order by d.DIVEQUIVALENTSID) over (partition by r.rsawardid) as RESIDUALADJUSTEDDIVEQSID "); //Aggregate IDs used in residual calculation
             cmd.Append(" from ems_rs_award r ");
             cmd.Append(" join BS__EMS_STOCK_OPTION_PLAN pl on r.STOCKOPTIONPLANID = pl.STOCKOPTIONPLANID ");
