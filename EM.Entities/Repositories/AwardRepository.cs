@@ -1795,6 +1795,24 @@ namespace EM.Entities.Repositories
                 parameters);
         }
 
+        /// <summary>
+        /// update hybrid banking records for performance award. PSSB, PSUB, CPSUB
+        /// </summary>
+        /// <param name="awardId"></param>
+        /// <param name="userId"></param>
+        [Trace]
+        public void UpdateHybridAwardBankingSchedule(int awardId, int userId)
+        {
+
+            // create the banking schedule
+            var p1 = new OracleParameter("INRSAWARDID", awardId);
+            var p2 = new OracleParameter("INUSERID", userId);
+            var parameters = new object[] { p1, p2 };
+            context.Database.ExecuteSqlCommand(
+                "BEGIN PKG_EMS_RS_AWARD.UPDATE_HYBRID_BANKING_SCHEDULE(INRSAWARDID => :INRSAWARDID,INUSERID => :INUSERID);END;",
+                parameters);
+        }
+
         [Trace]
         public void UpdateOptionFairValueOverride(int companyId, int userId, int awardId,
             OptionFairValueOverride optionOverride)
@@ -2777,6 +2795,8 @@ namespace EM.Entities.Repositories
 
                 else
                 {
+                    var perfSchedule = context.EMS_PERF_SCHEDULES.FirstOrDefault(sch => sch.PERFSCHEDULEID == performanceCycleParameter.Id);
+                    perfSchedule.APPLYTOHYBRIDMODEL = performanceCycleParameter.ApplyToHybridModel ? "Y" : "N";
                     var awardTranslator = new AwardEnumTranslator();
                     performanceCycleParameter.PerformanceCycleSegments.ForEach(
                         performanceCycleSegment => performanceCycleSegment.PerformanceMetricSegments.ForEach(

@@ -24,7 +24,7 @@
                                 <div class="col-sm-2">
                                     <div class="form form-group">
                                         <label class="control-label" for="sharesgranted">SHARES</label>
-                                        <input type="text" class="form-control input-sm" name="sharesgranted" id="sharesgranted" ng-model="ctrl.vestSchedule.shares" ng-disabled="true" valuetype="shares" format-numbers />
+                                        <input type="text" class="form-control input-sm" name="sharesgranted" id="sharesgranted" ng-model="ctrl.grantService.grant.sharesGranted" ng-disabled="true" valuetype="shares" format-numbers />
                                     </div>
                                 </div>
                                 <div class="col-sm-2">
@@ -40,7 +40,17 @@
                                         <label class="form-label">
                                             AS OF DATE
                                         </label>
-                                        <date-picker-input input-name="vestingasofdate"is-readonly="true" date-model="ctrl.vestSchedule.vestingStart"></date-picker-input>
+                                        <date-picker-input input-name="vestingasofdate" is-readonly="true" date-model="ctrl.vestSchedule.vestingStart"></date-picker-input>
+                                    </div>
+                                </div>
+                                <div class="col-sm-2">
+                                    <div class="form form-group">
+                                        <label></label>
+                                        <div class="checkbox checkbox-primary ">
+                                            <input type="checkbox" id="isGAAPModified"
+                                                   class="form-control" ng-model="ctrl.vestSchedule.isGAAPModified" element-modifier="inputValModifier" />
+                                            <label for="isGAAPModified" class="form-label">GAAP Modification</label>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -103,7 +113,7 @@
                                             <date-picker-input input-id="segmentVestDate-{{$index}}"
                                                                input-name="segmentVestDate-{{$index}}"
                                                                date-model="segment.vestDate"
-                                                               is-readonly ="!ctrl.isCycleChangeable(segment.cycleNumber)"
+                                                               is-readonly="!ctrl.isCycleChangeable(segment.cycleNumber)"
                                                                is-required="true"></date-picker-input>
                                         </div>
                                     </div>
@@ -132,7 +142,7 @@
                                     </div>
                                     <div class="col-sm-2">
                                         <div class="form form-group">
-                                            <button class="form-control input-sm btn btn-destructive" type="button" id="deleteCycle-{{$index}}" ng-if="ctrl.grantService.grant.performanceCycleSegmentsHybridCopy.length > 1 && ctrl.isCycleChangeable(segment.cycleNumber)" ng-click="ctrl.deleteCycle(segment.cycleNumber)">Delete Cycle</button>
+                                            <button class="form-control input-sm btn btn-destructive" type="button" id="deleteCycle-{{$index}}" ng-if="ctrl.isDeleteEnabled(segment.cycleNumber) && ctrl.isCycleChangeable(segment.cycleNumber)" ng-click="ctrl.deleteCycle(segment.cycleNumber)">Delete Cycle</button>
                                         </div>
                                     </div>
                                 </div>
