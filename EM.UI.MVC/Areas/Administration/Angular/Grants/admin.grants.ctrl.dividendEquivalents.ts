@@ -132,7 +132,7 @@
                     type: "number",
                     cellClass: "grid-align-number-right",
                     minWidth: 150,
-                    visible: this.grantService.enableResidualCarryForward,
+                    visible: this.grantService.enableDividendProcessingNextgen && this.grantService.enableResidualCarryForward,
                 }
             ];
         }
