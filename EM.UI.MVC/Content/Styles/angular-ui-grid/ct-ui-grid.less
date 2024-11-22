@@ -174,7 +174,16 @@ list-page .custom-grid,
     padding-left: 20px;
     padding-right: 20px;
     line-height: 1;
+
+    .checkbox, .radio {
+        label {
+            &::after, &::before {
+                margin-top: -3px;
+            }
+        }
+    }
 }
+
 /* used when the list page is in a tabbed list*/
 .tabbedList .ui-grid-container {
     padding-top: 20px;

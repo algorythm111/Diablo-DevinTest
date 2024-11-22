@@ -14,6 +14,9 @@ namespace EM.BusinessLogic.Enums
         SecurityTransaction = 3,
         PIU = 4,
         Seedcapital = 5,
-        OptionGrant = 6
+        OptionGrant = 6,
+        Warrants = 7,
+        Div = 8,
+        Deu = 9
     }
 }
