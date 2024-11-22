@@ -17,6 +17,8 @@
     public originalGrantAttributes = Array<admin.grants.GrantAttribute>;
     public grantAttributeDataType = settings.utilities.GrantAttributeDataTypeEnum;
     public grantId = 0;
+    public enableResidualCarryForward = false;
+
     public isInitialized = {
         /**
          * @deprecated THIS PROPERTY IS SPELLED INCORRECTLY! Use 'initialized' instead.
@@ -114,6 +116,8 @@
     public perfGrantNumber = null;
 
     public enableRetirementEligibilityRule = this.$localStorage.userProfileLocal.enableRetirementEligibilityRule;
+
+    public enableDividendProcessingNextgen = this.$localStorage.userProfileLocal.dividendProcessingNextgenEnabled;
 
     public maskingRestrictions = this.$localStorage.userProfileLocal.maskingRestrictions;
 
@@ -504,7 +508,8 @@
 
             // store dividend 
             if (results.dividendEquivalents) {
-                this.grant.dividendEquivalents = results.dividendEquivalents.data;
+                this.grant.dividendEquivalents = results.dividendEquivalents.data.dividendEquivalents;
+                this.enableResidualCarryForward = results.dividendEquivalents.data.enableResidualCarryForward;
             }
 
             if (results.dividendEquivalentsCashAccrued) {

@@ -1,8 +1,10 @@
 ﻿module uic {
 
-    const controller = ($timeout: ng.ITimeoutService, uiGridConstants: uiGrid.IUiGridConstants, $scope: any): void => {
+    const controller = ($timeout: ng.ITimeoutService, uiGridConstants: uiGrid.IUiGridConstants, $scope: any, $localStorage: LocalStorageService): void => {
 
             const vm = $scope.vm;
+            const maskingRestrictions = $localStorage.userProfileLocal.maskingRestrictions;
+
 
             vm.$onInit = (): void => {
 
@@ -13,7 +15,7 @@
                 vm.gridOptions.enableRowSelection = true;
                 vm.gridOptions.enableSelectAll = true;
                 vm.gridOptions.enableFiltering = true;
-
+                performMasking();
                 vm.gridOptions.exporterFieldCallback = function(grid, row, col, value) {
                     if (col.colDef.type === "date") {
                         return value.formatMMDDYYYY();
@@ -241,6 +243,12 @@
                 }
                 return true;
             }
+
+        function performMasking() {
+            vm.gridOptions.columnDefs = vm.gridOptions.columnDefs.filter(item =>
+                !(item.maskColumns?.split('|').some(m => maskingRestrictions.includes(m)))
+            );
+        }
         };
 
     uicModule.directive("simpleListPage",
@@ -262,7 +270,7 @@
                         "=?dirfunctionexporter", // use this export the directive functions to controller
                     selectRows: "&?selectRows" //use this to select rows by data object
                 },
-                controller: ["$timeout", "uiGridConstants", "$scope", controller],
+                controller: ["$timeout", "uiGridConstants", "$scope","$localStorage", controller],
                 controllerAs: 'vm',
                 template: (element, attrs) => {
                     if (attrs.rowclick === "enabled") { // why check this? We don't need this.

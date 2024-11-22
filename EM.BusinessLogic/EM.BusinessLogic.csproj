@@ -340,6 +340,7 @@
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRateCalculationValues.cs" />
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRatePricingDetails.cs" />
     <Compile Include="Awards\CurrencyInput.cs" />
+    <Compile Include="Awards\DividendEquivalentsData.cs" />
     <Compile Include="Awards\Validation\GrantPriceInputValidator.cs" />
     <Compile Include="Awards\Validation\PlanProvisionOverrideValidator.cs" />
     <Compile Include="Companies\Validation\CompanyRuleValidator.cs" />
@@ -382,6 +383,7 @@
     <Compile Include="FieldLevelRestriction\Validation\MaskEntitiesValidator.cs" />
     <Compile Include="Features\SecurityAdminRestrictionFeature.cs" />
     <Compile Include="FieldLevelRestriction\Validation\UserRestrictionsToSaveValidator.cs" />
+    <Compile Include="Features\EnableDividendProcessingNextgenFeature.cs" />
     <Compile Include="FxRates\FxRateViewResult.cs" />
     <Compile Include="FxRates\FxRateBase.cs" />
     <Compile Include="FxRates\FxRateToCreate.cs" />

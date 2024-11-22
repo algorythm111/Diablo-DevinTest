@@ -1,8 +1,10 @@
-﻿using EM.BusinessLogic.Awards;
+﻿using Datadog.Trace.Annotations;
+using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Dividends;
 using EM.BusinessLogic.Dividends.Enums;
-using EM.BusinessLogic.Helpers;
+using EM.BusinessLogic.Enums;
+using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Plans.Enums;
@@ -14,20 +16,21 @@ using EM.Entities.Results;
 using EM.Entities.Securities;
 using EM.Utilities.Extensions;
 using LinqKit;
-using Datadog.Trace.Annotations;
 using Oracle.ManagedDataAccess.Client;
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Data.Entity;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Text;
+using System.Threading.Tasks;
 using static EM.BusinessLogic.CapControls.PersonalOutcomeReport.PersonalOutcomeReportResult;
 using System.Data.Entity.Core.Common.CommandTrees;
 
 namespace EM.Entities.Repositories
 {
-    public class DividendRepository : SessionInfoRepository, IDividendRepository
+    public class DividendRepository : SessionInfoRepository, IDividendRepository, IFieldLevelRestrictionFilter
     {
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<DividendRepository>();
 
@@ -296,13 +299,8 @@ namespace EM.Entities.Repositories
 
             if (restrictionPredicate != null)
             {
-                divPredicate = divPredicate.And(x => x.BS__EMS_SECURITIES.BS__EMS_STOCK_OPTION_PLAN
-                .Any(plan => plan.BS__EMS_OPTION_GRANT
-                    .Any(o => o.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(o.EMS_EQUITYHOLDER))));
-
-                divPredicate = divPredicate.And(x => x.BS__EMS_SECURITIES.BS__EMS_STOCK_OPTION_PLAN
-                .Any(plan => plan.EMS_RS_AWARD
-                    .Any(a => a.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(a.EMS_EQUITYHOLDER))));
+                divPredicate = divPredicate.And(x => x.EMS_DIVIDEND_TRANSACT.Any(
+                    t => t.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(t.EMS_EQUITYHOLDER)));
             }
 
             var div = context.EMS_DIVIDENDS.AsExpandable().Where(divPredicate).Select(x => new
@@ -360,7 +358,17 @@ namespace EM.Entities.Repositories
                 dividend.AppliesTo = dividendTranslator.TranslateDividendAppliesTo(div.appliesTo);
                 dividend.RestrictedStockTypeCode = !string.IsNullOrEmpty(div.RSTypeCode) ? awardTypeTranslator.TranslateAwardType(div.RSTypeCode) : (AwardType?)null;
                 dividend.Identifier = div.identifier;
-                var entities = context.EMS_DIVIDEND_TRANSACTS.Where(x => x.DIVIDENDID == dividendId).Select(x => new
+
+                var predicateTran = PredicateBuilder.True<EMS_DIVIDEND_TRANSACT>();
+                predicateTran = predicateTran.And(tran => tran.DIVIDENDID == dividendId);
+
+                if (restrictionPredicate != null)
+                {
+                    predicateTran = predicateTran.And(x => x.EMS_EQUITYHOLDER != null
+                        && restrictionPredicate.Invoke(x.EMS_EQUITYHOLDER));
+                }
+
+                var entities = context.EMS_DIVIDEND_TRANSACTS.AsExpandable().Where(predicateTran).Select(x => new
                 {
                     transactId = x.DIVIDENDXACTID,
                     equityHolderId = x.EMS_EQUITYHOLDER.EQUITYHOLDERID,
@@ -438,11 +446,8 @@ namespace EM.Entities.Repositories
             divEquivPredicate = divEquivPredicate.And(x => x.DIVEQUIVPAYMENTID == dividendId);
             if (restrictionPredicate != null)
             {
-                divEquivPredicate = divEquivPredicate.And(x => x.BS__EMS_STOCK_OPTION_PLAN
-                .BS__EMS_OPTION_GRANT.Any(o => o.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(o.EMS_EQUITYHOLDER)));
-
-                divEquivPredicate = divEquivPredicate.And(x => x.BS__EMS_STOCK_OPTION_PLAN
-                .EMS_RS_AWARD.Any(a => a.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(a.EMS_EQUITYHOLDER)));
+                divEquivPredicate = divEquivPredicate.And(x => x.EMS_DIV_EQUIVALENTS.Any(
+                    d => d.EMS_RS_AWARD.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(d.EMS_RS_AWARD.EMS_EQUITYHOLDER)));
             }
 
             var div = context.EMS_DIV_EQUIV_PAYMENTS.AsExpandable().FirstOrDefault(divEquivPredicate);
@@ -461,36 +466,43 @@ namespace EM.Entities.Repositories
                     ? div.CASHPAYMENTRATE
                     : div.SHAREPAYMENTRATE;
 
-                var entities = context.EMS_DIV_EQUIVALENTS
-                .Where(x => x.DIVEQUIVPAYMENTID == dividendId)
-                .GroupJoin(
+                var predicateDeu = PredicateBuilder.True<EMS_DIV_EQUIVALENTS>();
+                predicateDeu = predicateDeu.And(deu => deu.DIVEQUIVPAYMENTID == dividendId);
+
+                if (restrictionPredicate != null)
+                {
+                    predicateDeu = predicateDeu.And(x => x.EMS_RS_AWARD.EMS_EQUITYHOLDER != null
+                        && restrictionPredicate.Invoke(x.EMS_RS_AWARD.EMS_EQUITYHOLDER));
+                }
+
+
+                var entities = context.EMS_DIV_EQUIVALENTS.AsExpandable().Where(predicateDeu).GroupJoin(
                     context.EMS_DIV_EQUIVALENTS
                         .Where(e => e.RESIDUALADJUSTEDDIVEQSID == null),
                     x => x.RSAWARDID,
                     e => e.RSAWARDID,
                     (x, residuals) => new
-                    {
-                        divEquivalentsId = x.DIVEQUIVALENTSID,
-                        rsawardId = x.RSAWARDID,
-                        equityHolderId = x.EMS_RS_AWARD.EQUITYHOLDERID,
-                        equityHolderCode = x.EMS_RS_AWARD.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
-                        awardDate = x.EMS_RS_AWARD.AWARDDATE,
-                        awardNumber = x.EMS_RS_AWARD.AWARDNUMBER,
-                        seqNumber = x.DESEQUENCENUMBER,
-                        rsTypeCode = x.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE,
-                        unvestedUnits = x.UNVESTEDUNITS,
-                        payout = x.DIVIDEND,
-                        cancelled = x.DECANCELLED,
-                        taxableCompt = x.DIVIDEND,
-                        divididendEquivId = x.DIVEQUIVALENTSID,
-                        divEquiv = x.EMS_DIV_EQUIV_PAYMENT.DIVEQUIV,
-                        nrshares = x.NRSHARES,
-                        perfAwardTypeId = x.EMS_RS_AWARD.PERFAWARDTYPEID,
-                        perfScheduleId = x.EMS_RS_AWARD.PERFSCHEDULEID,
-                        securityCurrency = x.EMS_DIV_EQUIV_PAYMENT.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
-                        residualAmount = x.RESIDUALAMOUNT,
-                        prevResidualAmount = residuals.Sum(r => r.RESIDUALAMOUNT ?? 0)
-                    });
+                {
+                    divEquivalentsId = x.DIVEQUIVALENTSID,
+                    rsawardId = x.RSAWARDID,
+                    equityHolderId = x.EMS_RS_AWARD.EQUITYHOLDERID,
+                    equityHolderCode = x.EMS_RS_AWARD.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                    awardDate = x.EMS_RS_AWARD.AWARDDATE,
+                    awardNumber = x.EMS_RS_AWARD.AWARDNUMBER,
+                    seqNumber = x.DESEQUENCENUMBER,
+                    rsTypeCode = x.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE,
+                    unvestedUnits = x.UNVESTEDUNITS,
+                    payout = x.DIVIDEND,
+                    cancelled = x.DECANCELLED,
+                    taxableCompt = x.DIVIDEND,
+                    divididendEquivId = x.DIVEQUIVALENTSID,
+                    divEquiv = x.EMS_DIV_EQUIV_PAYMENT.DIVEQUIV,
+                    nrshares = x.NRSHARES,
+                    perfAwardTypeId = x.EMS_RS_AWARD.PERFAWARDTYPEID,
+                    perfScheduleId = x.EMS_RS_AWARD.PERFSCHEDULEID,
+                    securityCurrency = x.EMS_DIV_EQUIV_PAYMENT.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
+                    residualAmount = x.RESIDUALAMOUNT,
+                    prevResidualAmount = 0 //To Do: previousResidualAmount logic to be implemented 
 
                 var multicurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
                 foreach (var entity in entities)
@@ -1902,18 +1914,12 @@ namespace EM.Entities.Repositories
             divPredicate = divPredicate.And(x => x.BS__EMS_SECURITIES.COMPANYID == companyId);
 
             var divFiltersPredicate = BuildDividendFilterPredicate(filters);
+            divPredicate = divPredicate.And(divFiltersPredicate);
             if (restrictionPredicate != null)
             {
-                divFiltersPredicate = divFiltersPredicate.And(x => x.BS__EMS_SECURITIES.BS__EMS_STOCK_OPTION_PLAN
-                .Any(plan => plan.BS__EMS_OPTION_GRANT
-                    .Any(o => o.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(o.EMS_EQUITYHOLDER))));
-
-                divFiltersPredicate = divFiltersPredicate.And(x => x.BS__EMS_SECURITIES.BS__EMS_STOCK_OPTION_PLAN
-                .Any(plan => plan.EMS_RS_AWARD
-                    .Any(a => a.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(a.EMS_EQUITYHOLDER))));
+                divPredicate = divPredicate.And(x => x.EMS_DIVIDEND_TRANSACT.Any(
+                    t => t.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(t.EMS_EQUITYHOLDER)));
             }
-
-            divPredicate = divPredicate.And(divFiltersPredicate);
 
             var awardTranslator = new AwardEnumTranslator();
             var dividendTranslator = new DividendEnumTranslator();
@@ -2152,16 +2158,14 @@ namespace EM.Entities.Repositories
         private List<DividendAndDeu> QueryDividendEquivalents(int companyId, Dictionary<string, List<string>> filters)
         {
             var divEquivPredicate = PredicateBuilder.True<EMS_DIV_EQUIV_PAYMENT>();
+
             divEquivPredicate =
                 divEquivPredicate.And(x => x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId);
 
             if (restrictionPredicate != null)
             {
-                divEquivPredicate = divEquivPredicate.And(x => x.BS__EMS_STOCK_OPTION_PLAN
-                .BS__EMS_OPTION_GRANT.Any(o => o.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(o.EMS_EQUITYHOLDER)));
-
-                divEquivPredicate = divEquivPredicate.And(x => x.BS__EMS_STOCK_OPTION_PLAN
-                .EMS_RS_AWARD.Any(a => a.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(a.EMS_EQUITYHOLDER)));
+                divEquivPredicate = divEquivPredicate.And(x => x.EMS_DIV_EQUIVALENTS.Any(
+                    d => d.EMS_RS_AWARD.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(d.EMS_RS_AWARD.EMS_EQUITYHOLDER)));
             }
 
             var divFiltersPredicate = BuildDEFilterPredicate(filters);
@@ -2433,6 +2437,7 @@ namespace EM.Entities.Repositories
             var transactions = new List<DividendTransaction>();
             var dateInFarFuture = DateTime.Now.AddYears(4000);
             var multicurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
+            bool enableDividendProcessingNextgen = _featureRepository.IsFeatureEnabled(FeatureCode.EnableDividendProcessingNextgen, companyId).Enabled;
 
             var predicate = PredicateBuilder.True<EMS_DIV_EQUIVALENTS>();
 
@@ -2494,7 +2499,7 @@ namespace EM.Entities.Repositories
                                            && y.ASOFDATE == context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(z => z.VESTINGSCHEDULEID == y.VESTINGSCHEDULEID
                                                                && z.ASOFDATE >= DateTime.Now && z.ASOFDATE <= dateInFarFuture).Max(z => z.ASOFDATE)).Sum(y => (decimal?)y.INCREMENTALSHARES),
 
-                ResidualAmount = x.RESIDUALAMOUNT
+                ResidualAmount = enableDividendProcessingNextgen ? x.RESIDUALAMOUNT : null
 
             })
                 .OrderBy(x => x.equityHolderId)
@@ -2546,6 +2551,50 @@ namespace EM.Entities.Repositories
                 : new PlanEnumTranslator().TranslateRoundingRule(ruleCode);
 
             return rule;
+        }
+
+        [Trace]
+        private async Task<bool> ValidateDividents(int id)
+        {
+            var predicateDiv = PredicateBuilder.True<EMS_DIVIDEND>();
+            predicateDiv = predicateDiv.And(x => x.DIVIDENDID == id);
+            if (restrictionPredicate != null)
+            {
+                predicateDiv = predicateDiv.And(x => x.EMS_DIVIDEND_TRANSACT.Any(
+                    t => t.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(t.EMS_EQUITYHOLDER)));
+            }
+            return await context.EMS_DIVIDENDS.AsExpandable().AnyAsync(predicateDiv);
+        }
+
+        [Trace]
+        private async Task<bool> ValidateDividentEquivalents(int id)
+        {
+            var predicateDeu = PredicateBuilder.True<EMS_DIV_EQUIV_PAYMENT>();
+            predicateDeu = predicateDeu.And(x => x.DIVEQUIVPAYMENTID == id);
+
+            if (restrictionPredicate != null)
+            {
+                predicateDeu = predicateDeu.And(x => x.EMS_DIV_EQUIVALENTS.Any(
+                   d => d.EMS_RS_AWARD.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(d.EMS_RS_AWARD.EMS_EQUITYHOLDER)));
+            }
+            return await context.EMS_DIV_EQUIV_PAYMENTS.AsExpandable().AnyAsync(predicateDeu);
+        }
+
+        [Trace]
+        public async Task<bool> ValidateFilter(int id, int userId, int companyId, EquityHolderFilterLevel level)
+        {
+            restrictionPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
+
+            switch (level)
+            {
+                case EquityHolderFilterLevel.Div:
+                    return await ValidateDividents(id);
+
+                case EquityHolderFilterLevel.Deu:
+                    return await ValidateDividentEquivalents(id);
+            }
+
+            return true;
         }
     }
 }

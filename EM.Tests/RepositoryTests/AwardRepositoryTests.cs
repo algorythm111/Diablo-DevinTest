@@ -301,8 +301,8 @@ namespace EM.Tests.RepositoryTests
             int awardId = 4757608;
 
             var divequivs = AwardRepository.GetDividendEquivalents(companyId, awardId);
-            Assert.NotEmpty(divequivs);
-            var divequiv = divequivs.First();
+            Assert.NotEmpty(divequivs.DividendEquivalents);
+            var divequiv = divequivs.DividendEquivalents.First();
 
             Assert.Equal(awardId, divequiv.AwardId);
             Assert.Equal(398938, divequiv.Id);

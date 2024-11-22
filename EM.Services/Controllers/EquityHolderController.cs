@@ -110,7 +110,7 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage GetEquityholders(int pageSize, int page, DateTime asOfDate, [FromUri] string filters = "", [FromUri] string sort = "")
         {
-            _maskingHelper.FetchConfiguration(SessionVars.UserID, SessionVars.CompanyID);
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
 
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
                                       new Dictionary<string, List<string>>();

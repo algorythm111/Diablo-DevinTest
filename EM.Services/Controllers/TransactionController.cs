@@ -524,6 +524,15 @@ namespace EM.Services.Controllers
             var bos = _transactionRepository.GetSecurityTransactions(SessionVars.CompanyID, pageSize, page, deserializedFilters, sortDto?.SortColumn, sortDto?.SortDescending ?? false);
             var dtos = Mapper.Map<List<SecurityTransactionDTO>>(bos);
             var count = _transactionRepository.GetSecurityTransactionsCount(SessionVars.CompanyID);
+
+            // Perform Masking
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            foreach (var equityholder in dtos.Select(x => x.RegisteredOwner))
+            {
+                _maskingHelper.Mask<EquityHolderDTO>(equityholder);
+                _maskingHelper.Mask<EquityHolderInfoDTO>(equityholder.EquityHolderInfo);
+                _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(equityholder.EquityHolderCompanyInfo);
+            }
             return Request.CreateResponseMessage(dtos, count);
         }
 
@@ -1370,6 +1379,13 @@ namespace EM.Services.Controllers
             _transactionRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var warrants = _transactionRepository.GetWarrants(SessionVars.CompanyID);
             var dtos = Mapper.Map<List<WarrantDTO>>(warrants);
+
+            // Perform Masking
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            foreach (var warrant in dtos)
+            {
+                _maskingHelper.Mask<WarrantDTO>(warrant);
+            }
             var response = Request.CreateResponseMessage(dtos);
             return response;
         }
@@ -1382,6 +1398,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("warrants/{id}")]
         [ResponseType(typeof(WarrantDTO))]
+        [FieldLevelRestrictionFilter(typeof(ITransactionRepository), EquityHolderFilterLevel.Warrants)]
         [Trace]
         public HttpResponseMessage GetWarrant(int id)
         {
