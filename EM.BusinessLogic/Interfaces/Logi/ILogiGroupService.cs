@@ -57,5 +57,12 @@ namespace EM.BusinessLogic.Interfaces.Logi
         /// </summary>
         /// <param name="groupId"></param>
         Task<ISaveResult> UpdateComposerGroupPrivilegeFlag(Guid groupId);
+
+        /// <summary>
+        /// Assign Common Privileges To Composer Group
+        /// </summary>
+        /// <param name="groupId"></param>
+        /// <returns></returns>
+        Task<LogiAPIResponseDTO<bool>> AssignCommonPrivilegesToComposerGroupAsync(string groupId);
     }
 }

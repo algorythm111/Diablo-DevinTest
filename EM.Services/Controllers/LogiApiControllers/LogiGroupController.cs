@@ -151,5 +151,19 @@ namespace EM.Services.Controllers.LogiApiControllers
             var res = await _logiGroupService.SetGroupDatasourcePermissionAsync(sourceId, datasourceDto, SessionVars.UserID, SessionVars.RoleID);
             return Request.CreateResponse(res);
         }
+
+        /// <summary>
+        /// Assign ComposerGroup Priviledges
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [HttpPut]
+        [Route("AssignComposerGroupPrivileges")]
+        [Trace]
+        public async Task<HttpResponseMessage> AssignComposerGroupPrivileges([FromUri] string id)
+        {
+            var res = await _logiGroupService.AssignCommonPrivilegesToComposerGroupAsync(id);
+            return Request.CreateResponse(res);
+        }
     }
 }

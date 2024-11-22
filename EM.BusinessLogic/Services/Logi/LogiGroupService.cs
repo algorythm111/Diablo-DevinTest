@@ -3,6 +3,7 @@ using EM.BusinessLogic.Interfaces.Logi;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Logi;
 using EM.BusinessLogic.Users.Enums;
+using EM.DTO.Documents.Enums;
 using EM.DTO.Logi;
 using EM.DTO.Logi.Datasource;
 using EM.DTO.Logi.Enums;
@@ -27,16 +28,35 @@ namespace EM.BusinessLogic.Services.Logi
         const string GROUP_CREATION_FAILED_MESSAGE = "Group creation failed for: {0}";
         const string GROUP_DELETION_FAILED_MESSAGE = "Group deletion failed for: {0}";
         const string NO = "N";
+        private static readonly string[] Roles = {
+              "ROLE_CREATE_SOURCES",
+              "ROLE_ADMINISTER_VISUALS",
+              "ROLE_PERMISSION_DASHBOARDS",
+              "ROLE_SAVE_FILTERS",
+              "ROLE_EXPORT_VISUALS",
+              "ROLE_PERMISSION_VISUALS",
+              "ROLE_ADMINISTER_SOURCES",
+              "ROLE_CREATE_VISUALS",
+              "ROLE_EXPORT_DASHBOARDS",
+              "ROLE_PERMISSION_SOURCES",
+              "ROLE_MANAGE_ACTION_TEMPLATES",
+              "ROLE_EDIT_FORMULAS",
+              "ROLE_ADMINISTER_DASHBOARDS",
+              "ROLE_CREATE_DASHBOARDS"
+        };
 
+        private const string EXPECTED_DATA_DISCOVERY_GROUP_PERMISSION_ERROR = "Data Discovery Group's  permission assignment failed.";
         private readonly ILogiApiGroupService _logiGroupService;
         private readonly ILogiGroupRepository _logiGroupRepo;
         private readonly ILogiReportService _logiReportService;
+        private readonly ILogiComposerAPIGroupService _logiComposerAPIGroupService;
 
-        public LogiGroupService(ILogiApiGroupService groupService, ILogiGroupRepository logiGroupRepo, ILogiReportService logiReportService)
+        public LogiGroupService(ILogiApiGroupService groupService, ILogiGroupRepository logiGroupRepo, ILogiReportService logiReportService, ILogiComposerAPIGroupService logiComposerAPIGroupService)
         {
             this._logiGroupService = groupService;
             _logiGroupRepo = logiGroupRepo;
             _logiReportService = logiReportService;
+            _logiComposerAPIGroupService = logiComposerAPIGroupService;
         }
 
         public async Task<LogiAPIResponseDTO<LogiGroupDataPostDTO>> CreatGroup(LogiGroupDataPostDTO data)
@@ -163,8 +183,41 @@ namespace EM.BusinessLogic.Services.Logi
             }
             else
             {
-                return GetError<HttpResponseMessage>(log, new List<string>() {  errorMessage });
+                return GetError<HttpResponseMessage>(log, new List<string>() { errorMessage });
             }
+            return response;
+        }
+
+        /// <summary>
+        /// Assign Common Privileges To ComposerGroup
+        /// </summary>
+        /// <param name="groupID"></param>
+        /// <returns></returns>
+        public async Task<LogiAPIResponseDTO<bool>> AssignCommonPrivilegesToComposerGroupAsync(string groupID)
+        {
+            var response = new LogiAPIResponseDTO<bool>();
+            var composerGroupResult = await _logiComposerAPIGroupService.GetComposerGroup(groupID);
+            var errorMessage = EXPECTED_DATA_DISCOVERY_GROUP_PERMISSION_ERROR;
+
+            if (composerGroupResult.IsSuccess  && composerGroupResult.Result !=null)
+            {
+                composerGroupResult.Result.Group.Roles = Roles;
+                var res = await _logiComposerAPIGroupService.UpdateComposerGroupAsync(composerGroupResult.Result);
+                if (res.IsSuccess && res.StatusCode == System.Net.HttpStatusCode.NoContent)
+                {
+                    response.IsSuccess = true;
+                    response.Result = true;
+                }
+                else
+                {
+                    return GetError<bool>(log, new List<string>() { errorMessage });
+                }
+            }
+            else
+            {
+                return GetError<bool>(log, new List<string>() { errorMessage });
+            }
+
             return response;
         }
 
@@ -317,7 +370,5 @@ namespace EM.BusinessLogic.Services.Logi
             log.Error("Validation Error: {ValidationMessages}", validationMessages);
             return new LogiAPIResponseDTO<Type>() { ValidationMessages = validationMessages, IsSuccess = false };
         }
-
-       
     }
 }

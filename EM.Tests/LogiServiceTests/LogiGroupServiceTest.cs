@@ -1,5 +1,4 @@
 ﻿using EM.BusinessLogic.Interfaces.Logi;
-using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Logi;
 using EM.BusinessLogic.Services.Logi;
 using EM.DTO.Logi;
@@ -356,7 +355,7 @@ namespace EM.Tests.LogiSymphonyServiceTest
 
         private static LogiGroupService CreateSubjectUnderTest(ILogiApiGroupService logiApiGroupService = null, ILogiGroupRepository logiGroupRepo = null, ILogiReportService logiReportService = null)
         {
-            return new LogiGroupService(logiApiGroupService, logiGroupRepo, logiReportService);
+            return new LogiGroupService(logiApiGroupService, logiGroupRepo, logiReportService, logiComposerAPIGroupService);
         }
     }
 }
