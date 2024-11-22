@@ -155,14 +155,14 @@ namespace EM.Services.Controllers.LogiApiControllers
         /// <summary>
         /// Assign ComposerGroup Priviledges
         /// </summary>
-        /// <param name=""></param>
+        /// <param name="id"></param>
         /// <returns></returns>
         [HttpPut]
-        [Route("AssignComposerGroupPriviledges")]
+        [Route("AssignComposerGroupPrivileges")]
         [Trace]
-        public async Task<HttpResponseMessage> AssignComposerGroupPriviledges([FromUri] string id)
+        public async Task<HttpResponseMessage> AssignComposerGroupPrivileges([FromUri] string id)
         {
-            var res = await _logiGroupService.AssignCommonPriviledgesToComposerGroupAsync(id);
+            var res = await _logiGroupService.AssignCommonPrivilegesToComposerGroupAsync(id);
             return Request.CreateResponse(res);
         }
     }
