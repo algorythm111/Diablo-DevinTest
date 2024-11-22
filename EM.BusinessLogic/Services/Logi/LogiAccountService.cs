@@ -31,6 +31,7 @@ namespace EM.BusinessLogic.Services.Logi
         private const string CREATE_LOGI_LOGIN_TOKEN_MESSAGE = "Logging to Logi Symphony...";
         private const string CREATE_LOGI_USER_SESSION_MESSAGE = "Create Logi Symphony user session.";
         private const string DEFAULT_PROJECT_SETUP_ERROR_MESSAGE = "Default Project not setup for this user.";
+        private const string COMPOSER_PRIVILEGE_FLAG_ERROR_MESSAGE = "Composer Group Privilege flag not updated for {0}";
         private const string ROLE_GROUP_NAME_INITIAL = "Role_";
         public LogiAccountService(
             ILogiUserRepository logiUserRepository,
@@ -318,7 +319,15 @@ namespace EM.BusinessLogic.Services.Logi
 
         private void AssignComposerGroupPrivilege(Guid groupId)
         {
-            throw new NotImplementedException();
+            var updateComposerGroupPrivilege = _groupService.AssignCommonPrivilegesToComposerGroupAsync(groupId).Result;
+            if (updateComposerGroupPrivilege.IsSuccess)
+            {
+                var composerGroupPrvilegeUpdate = _groupService.UpdateComposerGroupPrivilegeFlag(groupId).Result;
+                if (!composerGroupPrvilegeUpdate.Successful)
+                    log.Error(COMPOSER_PRIVILEGE_FLAG_ERROR_MESSAGE, groupId);
+            }
+            else
+                log.Error(COMPOSER_PRIVILEGE_FLAG_ERROR_MESSAGE, groupId);
         }
 
         /// <summary>

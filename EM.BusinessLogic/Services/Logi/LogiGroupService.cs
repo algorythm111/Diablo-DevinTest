@@ -122,6 +122,16 @@ namespace EM.BusinessLogic.Services.Logi
             return response;
 
         }
+        /// <summary>
+        /// Update Composer Group Privilege Flag
+        /// </summary>
+        /// <param name="groupId"></param>
+        /// <returns></returns>
+        /// <exception cref="NotImplementedException"></exception>
+        public Task<ISaveResult> UpdateComposerGroupPrivilegeFlag(Guid groupId)
+        {
+            return _logiGroupRepo.UpdateComposerGroupPrivilegeFlag(groupId);
+        }
 
         /// <summary>
         /// Set Group Datasource permission
@@ -307,5 +317,7 @@ namespace EM.BusinessLogic.Services.Logi
             log.Error("Validation Error: {ValidationMessages}", validationMessages);
             return new LogiAPIResponseDTO<Type>() { ValidationMessages = validationMessages, IsSuccess = false };
         }
+
+       
     }
 }

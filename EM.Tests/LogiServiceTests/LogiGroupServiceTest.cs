@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.Interfaces.Logi;
+using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Logi;
 using EM.BusinessLogic.Services.Logi;
 using EM.DTO.Logi;
@@ -327,7 +328,7 @@ namespace EM.Tests.LogiSymphonyServiceTest
             {
                 IsSuccess = false
             });
-           
+
             // Act
             var subjectUnderTest = CreateSubjectUnderTest(_logiApiGroupService, _logiGroupRepo, _logiReportService);
             var result = await subjectUnderTest.SetGroupDatasourcePermissionAsync(sourceId, dataSourcedtoList, USER_ID, 22);
@@ -335,6 +336,22 @@ namespace EM.Tests.LogiSymphonyServiceTest
             // Assert
             Assert.NotNull(result);
             Assert.False(result.IsSuccess);
+        }
+
+        [Fact]
+        public async Task UpdateComposerGroupPrivilegeFlag_ShouldReturnSuccessResponse()
+        {
+            // Arrange
+            var groupId = Guid.NewGuid();
+            _logiGroupRepo.UpdateComposerGroupPrivilegeFlag(groupId).Returns(new SaveResult());
+
+            // Act
+            var subjectUnderTest = CreateSubjectUnderTest(_logiApiGroupService, _logiGroupRepo, _logiReportService);
+            var result = await subjectUnderTest.UpdateComposerGroupPrivilegeFlag(groupId);
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.True(result.Successful);
         }
 
         private static LogiGroupService CreateSubjectUnderTest(ILogiApiGroupService logiApiGroupService = null, ILogiGroupRepository logiGroupRepo = null, ILogiReportService logiReportService = null)
