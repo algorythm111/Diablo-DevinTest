@@ -17,6 +17,7 @@ $(document).ready(function () {
             //}
 
             if (dundas.context.currentSession != null && dundas.context.currentSession.seatKind === 'PowerUser') {
+                $("#mainMenu-header #mainMenu-searchContainer").hide();
                 $("#mainMenu-content #listMenuHome").hide();
                 $("#mainMenu-content #listMenuData").hide();
                 $("#mainMenu-footer").hide();
