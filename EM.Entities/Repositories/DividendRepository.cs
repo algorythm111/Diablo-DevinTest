@@ -502,7 +502,8 @@ namespace EM.Entities.Repositories
                     perfScheduleId = x.EMS_RS_AWARD.PERFSCHEDULEID,
                     securityCurrency = x.EMS_DIV_EQUIV_PAYMENT.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
                     residualAmount = x.RESIDUALAMOUNT,
-                    prevResidualAmount = 0 //To Do: previousResidualAmount logic to be implemented 
+                    prevResidualAmount = residuals.Sum(r => r.RESIDUALAMOUNT ?? 0)
+                });
 
                 var multicurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
                 foreach (var entity in entities)
