@@ -257,7 +257,7 @@
         }
         vm.checkSuspend = function () {
             if (vm.payrollElection.esppContributionStatus != "Election Changes") {
-                vm.payrollElection.electionContributionMethod = "None";
+                vm.payrollElection.electionContributionMethod = vm.enrollment.electionType;
                 vm.payrollElection.electionAmount = null;
                 vm.payrollElection.enrollmentCurrency = null;
             }

@@ -4527,10 +4527,12 @@ namespace EM.Entities.Repositories
                     if (InitElec.percentordollar == "%")
                     {
                         enrollment.InitialElection = InitElec.electionamt + InitElec.percentordollar;
+                        enrollment.ElectionType = ElectionContributionMethod.Percentage;
                     }
                     else if (InitElec.percentordollar == "$")
                     {
                         enrollment.InitialElection = InitElec.percentordollar + InitElec.electionamt;
+                        enrollment.ElectionType = ElectionContributionMethod.Dollar;
                         enrollment.EnrollmentCurrency = IsMulticurrencyEnabled(companyId) ? InitElec.enrollmentCurrency ?? string.Empty : null;
                     }
 
