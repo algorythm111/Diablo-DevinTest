@@ -105,7 +105,7 @@
             <div class="col-sm-4">
                 <div class="form-group">
                     <label for="grantDate" class="form-label">MODIFICATION (NEW GRANT) DATE</label>
-                    <date-picker-input input-name="grantDate" input-id="grantDate" date-model="ctrl.newGrant.grantDate" is-required="true" date-change="ctrl.newGrantDateChanged(); ctrl.handlePrepareCycles();" restrict-year-format="true"></date-picker-input>
+                    <date-picker-input input-name="grantDate" input-id="grantDate" date-model="ctrl.newGrant.grantDate" is-required="true" date-change="ctrl.newGrantDateChanged(); ctrl.handlePrepareHybridCycles();" restrict-year-format="true"></date-picker-input>
                 </div>
             </div>
         </div>
@@ -113,7 +113,7 @@
         <div class="row">
             <div class="col-sm-4">
                 <div class="checkbox checkbox-primary">
-                    <input type="checkbox" id="useOriginalVestingSchedule" element-modifier="inputValModifier" ng-change="ctrl.updateVestingStartDate(); ctrl.handlePrepareCycles()"
+                    <input type="checkbox" id="useOriginalVestingSchedule" element-modifier="inputValModifier" ng-change="ctrl.updateVestingStartDate(); ctrl.handlePrepareHybridCycles()"
                             ng-model="ctrl.newGrant.useOriginalVestingSchedule" ng-disabled="ctrl.grantSvc.grant.sharesVested !== 0" />
                     <label class="form-label" for="useOriginalVestingSchedule">USE ORIGINAL VESTING SCHEDULE</label>
                 </div>
@@ -122,7 +122,7 @@
                 <div class="form-group">
                     <label class="form-label" for="newVestingScheduleDate">NEW VESTING SCHEDULE START DATE</label>
                     <date-picker-input input-name="newVestingScheduleDate" input-id="newVestingScheduleDate"
-                                        date-model="ctrl.newGrant.vestingStartDate" is-required="true" date-change="ctrl.handlePrepareCycles()"></date-picker-input>
+                                        date-model="ctrl.newGrant.vestingStartDate" is-required="true" date-change="ctrl.handlePrepareHybridCycles()"></date-picker-input>
                 </div>
 
             </div>
@@ -133,7 +133,7 @@
             <div class="col-sm-4">
                 <div class="form-group">
                     <label class="form-label" for="plan">PLAN</label>
-                    <select class="form-control input-sm" id="plan" name="plan" element-modifier="inputValModifier" ng-model="ctrl.newGrant.planId" ng-change="ctrl.loadDefaultGrantAction(); ctrl.handlePrepareCycles()"
+                    <select class="form-control input-sm" id="plan" name="plan" element-modifier="inputValModifier" ng-model="ctrl.newGrant.planId" ng-change="ctrl.loadDefaultGrantAction(); ctrl.handlePrepareHybridCycles()"
                             required ng-options="option.id as option.name for option in ctrl.grantSvc.awardOptions.crmPlans"></select>
                 </div>
             </div>
@@ -144,7 +144,7 @@
                 <div class="form form-group">
                     <label class="control-label" for="vestingTemplate">VESTING TEMPLATE</label>
                     <select id="vestingTemplate" class="form-control input-sm" name="vestingTemplate" element-modifier="inputValModifier" ng-required="!ctrl.newGrant.useOriginalVestingSchedule"
-                            ng-model="ctrl.newGrant.vestingTemplateId" ng-change="ctrl.grantTypeCheck()" ng-options="item.id as item.scheduleName for item in ctrl.grantSvc.awardOptions.nonBankingVestingTemplates" ng-disabled="ctrl.newGrant.useOriginalVestingSchedule">
+                            ng-model="ctrl.newGrant.vestingTemplateId" ng-change="ctrl.performanceAwardTypeCheck()" ng-options="item.id as item.scheduleName for item in ctrl.grantSvc.awardOptions.nonBankingVestingTemplates" ng-disabled="ctrl.newGrant.useOriginalVestingSchedule">
                         <option value=""></option>
                     </select>
                 </div>
@@ -239,7 +239,7 @@
                 <div class="form form-group">
                     <label class="control-label" for="performanceAwardType">PERFORMANCE AWARD TYPE</label>
                     <select id="performanceAwardType" class="form-control input-sm" name="performanceAwardType" element-modifier="inputValModifier" required
-                            ng-model="ctrl.newGrant.performanceAwardType" ng-change="ctrl.grantTypeCheck()"
+                            ng-model="ctrl.newGrant.performanceAwardType" ng-change="ctrl.performanceAwardTypeCheck()"
                             ng-options="item as item for item in ctrl.filteredPerformanceAwardTypes"></select>
                 </div>
             </div>
@@ -267,7 +267,7 @@
                 <div class="form form-group">
                     <label class="control-label" for="performanceCycleForBanking">PERFORMANCE CYCLE</label>
                     <select id="performanceCycleForBanking" class="form-control input-sm" name="performanceCycleForBanking" element-modifier="inputValModifier" required
-                            ng-model="ctrl.newGrant.performanceScheduleId" ng-disabled="ctrl.newGrant.awardType !== 'PNQ' && (ctrl.grantTypeCheck() || ctrl.isPerformanceCycleDisabled)"
+                            ng-model="ctrl.newGrant.performanceScheduleId" ng-disabled="ctrl.newGrant.awardType !== 'PNQ' && (ctrl.performanceAwardTypeCheck() || ctrl.isPerformanceCycleDisabled)"
                             ng-options="item.id as item.value for item in ctrl.grantSvc.awardOptions.performanceSchedules | filter : ctrl.filterForSelectedPlan()">
                         <option value=""></option>
                     </select>
@@ -316,7 +316,7 @@
         <div class="form-group">
             <label class="form-label" for="newSharesGranted">NEW SHARES GRANTED</label>
             <input type="number" class="form-control input-sm text-right" id="newSharesGranted" name="newSharesGranted" element-modifier="inputValModifier"
-                    required="required" ng-model="ctrl.newGrant.sharesGranted" step="{{ctrl.newGrant.planShareStep}}" min="{{ctrl.newGrant.planShareMin}}" ng-change="ctrl.handlePrepareCycles()"/>
+                    required="required" ng-model="ctrl.newGrant.sharesGranted" step="{{ctrl.newGrant.planShareStep}}" min="{{ctrl.newGrant.planShareMin}}" ng-change="ctrl.handlePrepareHybridCycles()"/>
         </div>
     </div>
     <span ng-if="ctrl.newGrant.awardType === 'PNQ' || ctrl.newGrant.awardType === 'ISO' || ctrl.newGrant.awardType === 'NQSO' || ctrl.newGrant.awardType === 'SSAR' || ctrl.newGrant.awardType === 'CSAR'">
@@ -469,8 +469,9 @@
                 </div>
             </div>
         </div>
-<hr/>
+
 <div ng-if="ctrl.newGrant.isHybridModel && ctrl.allValidValues" ng-repeat="segment in ctrl.getPerformanceCycleSegments() track by $index">
+<hr/>
     <div class="row">
         <div class="col-sm-2">
             <div class="form-group">

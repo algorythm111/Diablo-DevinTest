@@ -52,10 +52,8 @@
                 vm.grantSvc.awardOptions.crmPlans = vm.grantSvc.awardOptions.basePlans.filter(plan => plan.enablePiu == 'Y');
                 vm.isPIULast = true;
                 vm.filteredPerformanceAwardTypes = vm.grantSvc.awardOptions.performanceAwardTypes.filter((item: any) => item !== "Hybrid");
-                console.log(vm.newGrant.performanceAwardType);
             }
             else if (vm.isPIULast) {
-                console.log(vm.isPIULast);
                 vm.grantSvc.awardOptions.crmPlans = vm.grantSvc.awardOptions.basePlans;
                 vm.isPIULast = false;
                 vm.filteredPerformanceAwardTypes = [...vm.grantSvc.awardOptions.performanceAwardTypes]
@@ -143,7 +141,7 @@
                 vm.alertsService.addNewAlert(alert);
 
                 // Here we make a copy of vm.newGrant so massaging data will not cause
-                // changes to the UI after we Save and Exit
+                // visible changes to the UI after we Save and Exit
                 const modifiedGrant = angular.copy(vm.newGrant);
 
                 if (vm.newGrant.useOriginalVestingSchedule) {
@@ -267,7 +265,7 @@
         }
 
 // begin Hybrid model grant logic block
-        vm.prepareCycles = () => {
+        vm.prepareHybridCycles = () => {
                 if (vm.allValidValues === false) {
                     return;
                 }
@@ -378,9 +376,9 @@
             });
         }
 
-        vm.handlePrepareCycles = () => {
+        vm.handlePrepareHybridCycles = () => {
             if (vm.newGrant.isHybridModel === true) {
-                vm.prepareCycles();
+                vm.prepareHybridCycles();
             }
         }
             vm.allValidValues = false;
@@ -661,7 +659,7 @@
             }
         }
 
-        vm.grantTypeCheck = () => {
+        vm.performanceAwardTypeCheck = () => {
             const templateId = vm.newGrant.vestingTemplateId as number;
                 if (vm.newGrant.performanceAwardType === "Multiplier" && templateId == null) {
                     vm.newGrant.newGrantUseBankingModel = false;
@@ -683,7 +681,7 @@
                 } else if (vm.newGrant.performanceAwardType === "Hybrid") {
                     vm.newGrant.newGrantUseBankingModel = true;
                     vm.newGrant.isHybridModel = true;
-                    vm.prepareCycles();
+                    vm.prepareHybridCycles();
                 }
         }
 // end Hybrid model grant logic block
