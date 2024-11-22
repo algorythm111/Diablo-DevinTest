@@ -319,7 +319,7 @@
                             totalPercentShares += Number(cycleSegment.vestingPercent);
                             totalSharesDraw = totalPercentShares * vm.newGrant.sharesGranted / 100;
                             cycleSegment.vestingShares = i == segments - 1 && (i != 0 || vestingSegmentsCount === vm.vestingTemplate.vestingTemplateSegments.length) ?
-                                vm.roundShares(vm.newGrant.sharesGranted - totalShares, vm.vestRoundingRule) :
+                                vm.roundShares(totalSegmentsShares - totalShares, vm.vestRoundingRule) :
                                 vm.roundShares(totalSharesDraw - totalShares, vm.vestRoundingRule);
                             totalShares += cycleSegment.vestingShares;
                             cycleSegment.percentSegmentGranted = 100;
