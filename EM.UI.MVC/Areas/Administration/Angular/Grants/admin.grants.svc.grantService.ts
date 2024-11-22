@@ -117,6 +117,8 @@
 
     public enableRetirementEligibilityRule = this.$localStorage.userProfileLocal.enableRetirementEligibilityRule;
 
+    public enableDividendProcessingNextgen = this.$localStorage.userProfileLocal.dividendProcessingNextgenEnabled;
+
     public maskingRestrictions = this.$localStorage.userProfileLocal.maskingRestrictions;
 
     static readonly $inject = [
