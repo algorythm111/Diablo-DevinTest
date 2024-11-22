@@ -72,7 +72,8 @@ namespace EM.BusinessLogic.FieldLevelRestriction.Processors
                 (IsMasked(MaskableProperty.DisplayName, maskingConfiguration) ||
                 IsMasked(MaskableProperty.FirstName, maskingConfiguration) ||
                 IsMasked(MaskableProperty.LastName, maskingConfiguration) ||
-                IsMasked(MaskableProperty.MiddleName, maskingConfiguration)))
+                IsMasked(MaskableProperty.MiddleName, maskingConfiguration) ||
+                IsMasked(MaskableProperty.OwnerName, maskingConfiguration)))
             {
                 warrant.OwnerName = string.Empty;
             }
