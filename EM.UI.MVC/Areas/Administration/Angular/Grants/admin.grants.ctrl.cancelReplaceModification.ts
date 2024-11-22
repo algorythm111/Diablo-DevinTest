@@ -282,6 +282,7 @@
                     let totalShares = 0;
                     let totalSharesDraw = 0;
                     let totalPercentShares = 0;
+                    let totalSegmentsShares = 0;
                     if (!vm.vestingTemplate.vestingTemplateSegments){
                         return;
                     }
@@ -305,7 +306,8 @@
                         }
                         let segments = value.vestFrequency === 'Once at End' ? 1 : value.periodicUnits;
                         let vestingPercent = (value.vestingPercent / segments).toFixed(2);
-                        let lastVestingPercent = (100 - Number(vestingPercent) * (segments - 1)).toFixed(2);
+                        let lastVestingPercent = (value.vestingPercent - Number(vestingPercent) * (segments - 1)).toFixed(2);
+                        totalSegmentsShares += vm.newGrant.sharesGranted * value.vestingPercent / 100;
 
                         for (var i = 0; i < segments; i++) {
                             let cycleSegment = {} as any;
