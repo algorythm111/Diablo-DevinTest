@@ -177,7 +177,11 @@ namespace EM.BusinessLogic.Services.Logi
             return response;
         }
 
-
+        /// <summary>
+        /// Assign Common Privileges To ComposerGroup
+        /// </summary>
+        /// <param name="groupID"></param>
+        /// <returns></returns>
         public async Task<LogiAPIResponseDTO<bool>> AssignCommonPrivilegesToComposerGroupAsync(string groupID)
         {
             var response = new LogiAPIResponseDTO<bool>();

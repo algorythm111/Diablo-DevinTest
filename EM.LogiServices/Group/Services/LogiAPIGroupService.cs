@@ -181,30 +181,30 @@ namespace EM.LogiServices.Group.Services
             return response;
         }
 
+        /// <summary>
+        /// Update Composer Group
+        /// </summary>
+        /// <param name="groupData"></param>
+        /// <returns></returns>
         public async Task<LogiAPIResponseDTO<HttpResponseMessage>> UpdateComposerGroupAsync(LogiComposerGroupDTO groupData)
         {
             LogiAPIResponseDTO<HttpResponseMessage> response = new LogiAPIResponseDTO<HttpResponseMessage>();
-            var headers = await GenerateHeader();
-            var result = await _logiAPICallHelper.GetAsync<string>(LOGI_DATA_DISCOVERY_URL, headers);
-
-            var token = new Dictionary<string, IEnumerable<string>>() {
-                        { LogiConstants.AUTHORIZATION, new string[] { $"{LogiConstants.BEARER} {result.Result}" } }
-                    };
+            Dictionary<string, IEnumerable<string>> token = await GetDataDiscoveryToken();
             response = await _logiAPICallHelper.PutAsync<LogiComposerGroupDTO, HttpResponseMessage>(groupData, LOGI_DATA_DISCOVERY_GROUPS, token, LogiServiceTypeEnum.Composer);
-           
+
             return response;
         }
 
+        /// <summary>
+        /// Get Composer Group
+        /// </summary>
+        /// <param name="groupId"></param>
+        /// <returns></returns>
         public async Task<LogiAPIResponseDTO<LogiComposerGroupDTO>> GetComposerGroup(string groupId)
         {
-            var headers = await GenerateHeader();
-            var result = await _logiAPICallHelper.GetAsync<string>(LOGI_DATA_DISCOVERY_URL, headers);
 
-            var token = new Dictionary<string, IEnumerable<string>>() {
-                        { LogiConstants.AUTHORIZATION, new string[] { $"{LogiConstants.BEARER} {result.Result}" } }
-                    };
+            Dictionary<string, IEnumerable<string>> token = await GetDataDiscoveryToken();
             var response = await _logiAPICallHelper.GetAsync<LogiComposerGroupDTO>(LOGI_DATA_DISCOVERY_GROUPS + $"{groupId}", token, LogiServiceTypeEnum.Composer);
-
             return response;
         }
 
@@ -214,6 +214,17 @@ namespace EM.LogiServices.Group.Services
             var headers = _logiAPICallHelper.GetAuthHeader(token);
             return headers;
         }
-       
+
+        private async Task<Dictionary<string, IEnumerable<string>>> GetDataDiscoveryToken()
+        {
+            var headers = await GenerateHeader();
+            var result = await _logiAPICallHelper.GetAsync<string>(LOGI_DATA_DISCOVERY_URL, headers);
+
+            var token = new Dictionary<string, IEnumerable<string>>() {
+                        { LogiConstants.AUTHORIZATION, new string[] { $"{LogiConstants.BEARER} {result.Result}" } }
+                    };
+            return token;
+        }
+
     }
 }
