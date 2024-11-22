@@ -3,7 +3,6 @@ using EM.BusinessLogic.Interfaces.Logi;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Logi;
 using EM.BusinessLogic.Users.Enums;
-using EM.DTO.Documents.Enums;
 using EM.DTO.Logi;
 using EM.DTO.Logi.Datasource;
 using EM.DTO.Logi.Enums;
@@ -29,20 +28,18 @@ namespace EM.BusinessLogic.Services.Logi
         const string GROUP_DELETION_FAILED_MESSAGE = "Group deletion failed for: {0}";
         const string NO = "N";
         private static readonly string[] Roles = {
-              "ROLE_CREATE_SOURCES",
-              "ROLE_ADMINISTER_VISUALS",
-              "ROLE_PERMISSION_DASHBOARDS",
-              "ROLE_SAVE_FILTERS",
-              "ROLE_EXPORT_VISUALS",
-              "ROLE_PERMISSION_VISUALS",
-              "ROLE_ADMINISTER_SOURCES",
-              "ROLE_CREATE_VISUALS",
-              "ROLE_EXPORT_DASHBOARDS",
-              "ROLE_PERMISSION_SOURCES",
-              "ROLE_MANAGE_ACTION_TEMPLATES",
-              "ROLE_EDIT_FORMULAS",
-              "ROLE_ADMINISTER_DASHBOARDS",
-              "ROLE_CREATE_DASHBOARDS"
+               "ROLE_CREATE_SOURCES",
+                "ROLE_PERMISSION_DASHBOARDS",
+                "ROLE_EXPORT_VISUALS",
+                "ROLE_PERMISSION_VISUALS",
+                "ROLE_CREATE_VISUALS",
+                "ROLE_EXPORT_DASHBOARDS",
+                "ROLE_PERMISSION_SOURCES",
+                "ROLE_EDIT_FORMULAS",
+                "ROLE_CREATE_DASHBOARDS",
+                "ROLE_CREATE_DASHBOARD_REPORTS",
+                "ROLE_CREATE_TAGS",
+                "ROLE_CREATE_ALERTS"
         };
 
         private const string EXPECTED_DATA_DISCOVERY_GROUP_PERMISSION_ERROR = "Data Discovery Group's  permission assignment failed.";
@@ -148,9 +145,9 @@ namespace EM.BusinessLogic.Services.Logi
         /// <param name="groupId"></param>
         /// <returns></returns>
         /// <exception cref="NotImplementedException"></exception>
-        public Task<ISaveResult> UpdateComposerGroupPrivilegeFlag(Guid groupId)
+        public async Task<ISaveResult> UpdateComposerGroupPrivilegeFlag(Guid groupId)
         {
-            return _logiGroupRepo.UpdateComposerGroupPrivilegeFlag(groupId);
+            return await _logiGroupRepo.UpdateComposerGroupPrivilegeFlag(groupId);
         }
 
         /// <summary>
@@ -191,15 +188,15 @@ namespace EM.BusinessLogic.Services.Logi
         /// <summary>
         /// Assign Common Privileges To ComposerGroup
         /// </summary>
-        /// <param name="groupID"></param>
+        /// <param name="groupId"></param>
         /// <returns></returns>
-        public async Task<LogiAPIResponseDTO<bool>> AssignCommonPrivilegesToComposerGroupAsync(string groupID)
+        public async Task<LogiAPIResponseDTO<bool>> AssignCommonPrivilegesToComposerGroupAsync(string groupId)
         {
             var response = new LogiAPIResponseDTO<bool>();
-            var composerGroupResult = await _logiComposerAPIGroupService.GetComposerGroup(groupID);
+            var composerGroupResult = await _logiComposerAPIGroupService.GetComposerGroup(groupId);
             var errorMessage = EXPECTED_DATA_DISCOVERY_GROUP_PERMISSION_ERROR;
 
-            if (composerGroupResult.IsSuccess  && composerGroupResult.Result !=null)
+            if (composerGroupResult.IsSuccess && composerGroupResult.Result != null)
             {
                 composerGroupResult.Result.Group.Roles = Roles;
                 var res = await _logiComposerAPIGroupService.UpdateComposerGroupAsync(composerGroupResult.Result);
@@ -302,7 +299,7 @@ namespace EM.BusinessLogic.Services.Logi
                 RoleId = logiGroup.RoleId,
                 GroupName = logiReadOnlyGroupCreateData.Name,
                 SecurityLevel = (short)LegacySecurityLevel.Read,
-                ComposerPrivilegesAdded= NO
+                ComposerPrivilegesAdded = NO
             };
             if (allDundasGroup.IsSuccess && !allDundasGroup.Result.Any(x => x.Name == logiReadOnlyGroupCreateData.Name))
             {

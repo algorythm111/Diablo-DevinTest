@@ -22,6 +22,8 @@ namespace EM.Tests.LogiSymphonyServiceTest
         private readonly ILogiGroupRepository _logiGroupRepo;
         private readonly ILogiReportService _logiReportService;
         private readonly ILogiApiGroupService _logiApiGroupService;
+        private readonly ILogiComposerAPIGroupService _logiComposerAPIGroupService;
+
         private const string GROUP_ID = "a63d43b6-efc2-40c0-bb18-4d443ca8560e";
 
         public LogiGroupServiceTest()
@@ -30,6 +32,7 @@ namespace EM.Tests.LogiSymphonyServiceTest
             _logiApiGroupService = Substitute.For<ILogiApiGroupService>();
             _logiGroupRepo = Substitute.For<ILogiGroupRepository>();
             _logiReportService = Substitute.For<ILogiReportService>();
+            _logiComposerAPIGroupService = Substitute.For<ILogiComposerAPIGroupService>();
         }
 
         [Fact]
@@ -345,7 +348,7 @@ namespace EM.Tests.LogiSymphonyServiceTest
             _logiGroupRepo.UpdateComposerGroupPrivilegeFlag(groupId).Returns(new SaveResult());
 
             // Act
-            var subjectUnderTest = CreateSubjectUnderTest(_logiApiGroupService, _logiGroupRepo, _logiReportService);
+            var subjectUnderTest = CreateSubjectUnderTest(_logiApiGroupService, _logiGroupRepo, _logiReportService, _logiComposerAPIGroupService);
             var result = await subjectUnderTest.UpdateComposerGroupPrivilegeFlag(groupId);
 
             // Assert
@@ -353,9 +356,9 @@ namespace EM.Tests.LogiSymphonyServiceTest
             Assert.True(result.Successful);
         }
 
-        private static LogiGroupService CreateSubjectUnderTest(ILogiApiGroupService logiApiGroupService = null, ILogiGroupRepository logiGroupRepo = null, ILogiReportService logiReportService = null)
+        private static LogiGroupService CreateSubjectUnderTest(ILogiApiGroupService logiApiGroupService = null, ILogiGroupRepository logiGroupRepo = null, ILogiReportService logiReportService = null, ILogiComposerAPIGroupService logiComposerReportService = null)
         {
-            return new LogiGroupService(logiApiGroupService, logiGroupRepo, logiReportService, logiComposerAPIGroupService);
+            return new LogiGroupService(logiApiGroupService, logiGroupRepo, logiReportService, logiComposerReportService);
         }
     }
 }

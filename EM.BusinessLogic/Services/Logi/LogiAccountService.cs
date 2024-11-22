@@ -281,8 +281,8 @@ namespace EM.BusinessLogic.Services.Logi
                     return false;
             }
             //Update Composer Role Privilege if Group privilege not synced
-            if (loggedInRoleGroup.IsComposerGroupPrivilegesAdded)
-                AssignComposerGroupPrivilege(loggedInRoleGroup.GroupId);
+            if (!loggedInRoleGroup.IsComposerGroupPrivilegesAdded)
+                await AssignComposerGroupPrivilege(loggedInRoleGroup.GroupId);
 
             //Sync Report Role privileges
             var allReportRolePrivilegesSync = await _groupService.AssignReportRolePrivileges(account.UserId);
@@ -317,12 +317,12 @@ namespace EM.BusinessLogic.Services.Logi
             return true;
         }
 
-        private void AssignComposerGroupPrivilege(Guid groupId)
+        private async Task AssignComposerGroupPrivilege(Guid groupId)
         {
-            var updateComposerGroupPrivilege = _groupService.AssignCommonPrivilegesToComposerGroupAsync(groupId).Result;
+            var updateComposerGroupPrivilege = await _groupService.AssignCommonPrivilegesToComposerGroupAsync(groupId.ToString());
             if (updateComposerGroupPrivilege.IsSuccess)
             {
-                var composerGroupPrvilegeUpdate = _groupService.UpdateComposerGroupPrivilegeFlag(groupId).Result;
+                var composerGroupPrvilegeUpdate = await _groupService.UpdateComposerGroupPrivilegeFlag(groupId);
                 if (!composerGroupPrvilegeUpdate.Successful)
                     log.Error(COMPOSER_PRIVILEGE_FLAG_ERROR_MESSAGE, groupId);
             }
