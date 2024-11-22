@@ -33,5 +33,6 @@ namespace EM.BusinessLogic.Dividends
         public decimal? PreviousResidualAmount { get; set; }
         public decimal? ResidualShare { get; set; }
         public decimal? ResidualAdjustedDIVEQSID { get; set; }
+        public string ResidualAdjustedDIVEQSIDSREF { get; set; }
     }
 }
