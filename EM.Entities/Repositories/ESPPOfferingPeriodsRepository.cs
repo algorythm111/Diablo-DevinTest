@@ -1802,7 +1802,7 @@ namespace EM.Entities.Repositories
             using (Log.CreateContext(cb => cb.WithProperty("TransactionId", transactionId)))
             {
                 var result = new SaveResult();
-                var goodTransactionCode = new List<string> { "PURCHASE", "TOREFUND", "TOREFUNDF", "TOREFUNDL", "LIMITRESID" };
+                var goodTransactionCode = new List<string> { "PURCHASE", "TOREFUND", "TOREFUNDF", "TOREFUNDL", "LIMITRESID", "FRCTNRESID" };
 
                 var entity = context.ESPP_EMPLOYEE_TRANSACTIONS.FirstOrDefault(x =>
                     x.EMPLOYEETRANSACTIONID == transactionId &&
@@ -3381,8 +3381,8 @@ namespace EM.Entities.Repositories
         private string OkToDeleteContributions(int purchasePeriodId)
         {
             var returnstr = "OK";
-            //Check if there are any transactions with "PURCHASE', 'REFUND'  for the purchaseperiod
-            var goodTransactionCode = new List<string> { "PURCHASE", "REFUND" };
+            //Check if there are any transactions with "PURCHASE', 'REFUND', "FRCTNRESID" for the purchaseperiod
+            var goodTransactionCode = new List<string> { "PURCHASE", "REFUND", "FRCTNRESID" };
             var transactions = context.ESPP_EMPLOYEE_TRANSACTIONS.Where(x =>
                 x.PURCHASEPERIODID == purchasePeriodId && goodTransactionCode.Contains(x.TRANSACTIONTYPECODE)).ToList();
 
