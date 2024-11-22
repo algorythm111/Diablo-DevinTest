@@ -19,6 +19,8 @@ using Datadog.Trace.Annotations;
 using EM.BusinessLogic.FieldLevelRestriction.Processors;
 using EM.DTO.Equityholders;
 using EM.Utilities.Extensions;
+using EM.BusinessLogic.Enums;
+using EM.Services.Security;
 
 namespace EM.Services.Controllers
 {
@@ -123,6 +125,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{id}/dividend")]
         [ResponseType(typeof(DividendDTO))]
+        [FieldLevelRestrictionFilter(typeof(IDividendRepository), EquityHolderFilterLevel.Div)]
         [Trace]
         public HttpResponseMessage GetDividendDetails(int id)
         {
@@ -143,6 +146,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{id}/dividendEquivalent")]
         [ResponseType(typeof(DEUDTO))]
+        [FieldLevelRestrictionFilter(typeof(IDividendRepository), EquityHolderFilterLevel.Deu)]
         [Trace]
         public HttpResponseMessage GetDividendEquivalentDetails(int id)
         {

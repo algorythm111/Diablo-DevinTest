@@ -1,5 +1,5 @@
 ﻿(() => {
-angular.module('admin.comms').service('docLibSvc', docLibSvcFn);
+    angular.module('admin.comms').service('docLibSvc', docLibSvcFn);
 
     docLibSvcFn.$inject = ["docLibGatewaySvc", "profileState", "$q", "downloadFileSvc"];
     function docLibSvcFn(docLibGatewaySvc, profileState, $q, downloadFileSvc) {
@@ -25,9 +25,9 @@ angular.module('admin.comms').service('docLibSvc', docLibSvcFn);
                 mergeTypeDocument: false,
                 restrictDocument: false,
                 isSecurityCertificate: false,
-                isSecurityIssueCertificate:false,
+                isSecurityIssueCertificate: false,
                 effectiveDate: new Date(),
-                lastModified:null,
+                lastModified: null,
                 category: {
                     category: "",
                     prefix: ""
@@ -53,8 +53,8 @@ angular.module('admin.comms').service('docLibSvc', docLibSvcFn);
                 //    me.document = document;
                 //}
                 //else {
-                    // always get it via api call to avoid UI problems
-                    promises.push(me.getDocumentDetails(docId));
+                // always get it via api call to avoid UI problems
+                promises.push(me.getDocumentDetails(docId));
                 //}
             }
 
@@ -70,7 +70,7 @@ angular.module('admin.comms').service('docLibSvc', docLibSvcFn);
         // DOC LIST
         me.getDocList = function () {
             var promise = me.gateway.getDocList();
-            promise.then(function(response){
+            promise.then(function (response) {
                 me.documents = response.data;
             });
             return promise;
@@ -109,7 +109,7 @@ angular.module('admin.comms').service('docLibSvc', docLibSvcFn);
                         };
                     });
                 }
-                
+
             });
             return promise;
         };
@@ -121,7 +121,7 @@ angular.module('admin.comms').service('docLibSvc', docLibSvcFn);
 
                 if (me.options.plans !== undefined)
                     me.options.plans = me.gateway.propToArray(me.options.plans);
-              });
+            });
             return optionsPromise;
         };
 
@@ -132,7 +132,7 @@ angular.module('admin.comms').service('docLibSvc', docLibSvcFn);
         me.updateDocument = function (docId) {
             return me.gateway.updateDocument(docId, me.document);
         };
-        
+
         me.showDocument = function (documentId) {
             // can we convert the string to byte[] and then to array buffer? this step seems broken.
             //if (me.document.documentData !== undefined) {
@@ -147,13 +147,13 @@ angular.module('admin.comms').service('docLibSvc', docLibSvcFn);
             //    }
             //    me.downloadFileSvc.downloadFile(buf, fileName, contentType);
             //};
-            
+
             var promise = me.gateway.showDocument(documentId);
             promise.then(function (data) {
                 var headers = data.headers;
                 var fileName = headers["content-disposition"].split("=").splice(-1)[0];
                 var contentType = headers["content-type"];
-                
+
                 me.downloadFileSvc.downloadFile(data.data, fileName, contentType);
             });
             return promise;
@@ -177,4 +177,5 @@ angular.module('admin.comms').service('docLibSvc', docLibSvcFn);
             var promise = me.gateway.runSearch(selection, searchText);
             return promise;
         };
-    }})();
+    }
+})();
