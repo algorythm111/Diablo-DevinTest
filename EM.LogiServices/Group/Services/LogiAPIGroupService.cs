@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace EM.LogiServices.Group.Services
 {
-    public class LogiApiGroupService : ILogiApiGroupService
+    public class LogiApiGroupService : ILogiApiGroupService, ILogiComposerAPIGroupService
     {
         private const string LOGI_GROUP_ROUTE = "Group/";
         private const string LOGI_ADD_GROUPMEMBERS = "Group/AddMembers/";
@@ -21,6 +21,8 @@ namespace EM.LogiServices.Group.Services
         private const string LOGI_REMOVE_MEMBER_FROM_GROUPS = "Group/RemoveMemberFromGroups/";
         private const string LOGI_GET_GROUP_QUERY = "Group/Query/";
         private const string LOGI_DATA_DISCOVERY_URL = "Session/DataDiscoveryToken/";
+        private const string LOGI_DATA_DISCOVERY_GROUPS = "groups/";
+
         private readonly string LOGI_DATASOURCE_PERMISSION = "/sources/{0}/acls/bulk";
         private const string LOGI_GROUP_REMOVE_GROUP_MEMBERS_SUCCESS = "Group Members deleted successfully";
         private const string LOGI_REMOVE_MEMBER_FROM_ALL_GROUP_SUCCESS = "Member deleted successfully from all the given groups";
@@ -179,11 +181,49 @@ namespace EM.LogiServices.Group.Services
             return response;
         }
 
+        /// <summary>
+        /// Update Composer Group
+        /// </summary>
+        /// <param name="groupData"></param>
+        /// <returns></returns>
+        public async Task<LogiAPIResponseDTO<HttpResponseMessage>> UpdateComposerGroupAsync(LogiComposerGroupDTO groupData)
+        {
+            LogiAPIResponseDTO<HttpResponseMessage> response = new LogiAPIResponseDTO<HttpResponseMessage>();
+            Dictionary<string, IEnumerable<string>> token = await GetDataDiscoveryToken();
+            response = await _logiAPICallHelper.PutAsync<LogiComposerGroupDTO, HttpResponseMessage>(groupData, LOGI_DATA_DISCOVERY_GROUPS, token, LogiServiceTypeEnum.Composer);
+
+            return response;
+        }
+
+        /// <summary>
+        /// Get Composer Group
+        /// </summary>
+        /// <param name="groupId"></param>
+        /// <returns></returns>
+        public async Task<LogiAPIResponseDTO<LogiComposerGroupDTO>> GetComposerGroup(string groupId)
+        {
+
+            Dictionary<string, IEnumerable<string>> token = await GetDataDiscoveryToken();
+            var response = await _logiAPICallHelper.GetAsync<LogiComposerGroupDTO>(LOGI_DATA_DISCOVERY_GROUPS + $"{groupId}", token, LogiServiceTypeEnum.Composer);
+            return response;
+        }
+
         private async Task<Dictionary<string, IEnumerable<string>>> GenerateHeader()
         {
             var token = await _logiAPIUserSessionManagement.GetAdminSessionIdAsync();
             var headers = _logiAPICallHelper.GetAuthHeader(token);
             return headers;
+        }
+
+        private async Task<Dictionary<string, IEnumerable<string>>> GetDataDiscoveryToken()
+        {
+            var headers = await GenerateHeader();
+            var result = await _logiAPICallHelper.GetAsync<string>(LOGI_DATA_DISCOVERY_URL, headers);
+
+            var token = new Dictionary<string, IEnumerable<string>>() {
+                        { LogiConstants.AUTHORIZATION, new string[] { $"{LogiConstants.BEARER} {result.Result}" } }
+                    };
+            return token;
         }
 
     }
