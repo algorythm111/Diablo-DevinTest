@@ -2535,7 +2535,7 @@ namespace EM.Entities.Repositories
             var bankingAwards = from bank in (from bank in context.EMS_RS_AWARD_BANKING
                                               join award in context.EMS_RS_AWARDS on new { A = (decimal)bank.RSAWARDID } equals
                                               new { A = award.RSAWARDID }
-                                              where award.COMPANYID == companyId 
+                                              where award.COMPANYID == companyId   && bank.DATEPROCESSED == null
                                               group bank by bank.RSAWARDID
                     into grp
                                               select new { RSAWARDID = grp.Key, CycleEndDate = grp.Min(a => a.CYCLEENDDATE) })
