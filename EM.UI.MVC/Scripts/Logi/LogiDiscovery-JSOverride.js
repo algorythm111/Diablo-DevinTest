@@ -1,15 +1,17 @@
-﻿function removeItems() {
+﻿//This script should not be converted into Angular as this will not be used by EM and only this code will used in Logi App Styling JS Override file only.
+function removeItems() {
     const routeContainer = document.querySelector(
         '[data-testid="platform-sidebar-routes"]',
     );
 
     if (routeContainer) {
         // Remove the Logi Symphony 'Home'
-        Array.from(routeContainer.children).forEach((child) => {
+        for (let i = 0; i < routeContainer.children.length; i++) {
+            const child = routeContainer.children[i];
             if (child.textContent.trim() === "Home") {
                 routeContainer.removeChild(child);
             }
-        });
+        }
 
         const bottomMenuItems = document.querySelector(
             '[data-testid="platform-sidebar-menus"]',
