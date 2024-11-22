@@ -2378,7 +2378,8 @@ namespace EM.Entities.Repositories
          
             var translator = new AwardEnumTranslator();
             var divequivs = new List<DividendEquivalent>();
-            var divEquivData = new DividendEquivalentsData();            
+            var divEquivData = new DividendEquivalentsData();
+            bool enableDividendProcessingNextgen = _featureRepository.IsFeatureEnabled(FeatureCode.EnableDividendProcessingNextgen, companyId).Enabled;
 
             divEquivData.EnableResidualCarryForward = context.BS__EMS_STOCK_OPTION_PLANS.Where(x => x.STOCKOPTIONPLANID == entities.FirstOrDefault().PlanId)
                .Select(x => x.ENABLERESIDUALCARRYFORWARD).FirstOrDefault() == "Y";
@@ -2396,7 +2397,7 @@ namespace EM.Entities.Repositories
                 divequiv.RecordDate = entity.DIVDATE.Value;
                 divequiv.SharesAwarded = entity.SharesAwarded ?? 0;
                 divequiv.SharesCancelled = entity.SharesCancelled;               
-                if(divEquivData.EnableResidualCarryForward) 
+                if(enableDividendProcessingNextgen && divEquivData.EnableResidualCarryForward) 
                     divequiv.ResidualAmount = entity.ResidualAmount;
                 divequiv.UnvestedAwardSharesOnRecordDate = entity.Unvested ?? 0;
                 divequiv.PaymentRate = divequiv.PayoutType == DividendEquivalentType.Cash
