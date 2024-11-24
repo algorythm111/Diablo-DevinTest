@@ -57,10 +57,17 @@
     }
   },
   {
+    "outputFile": "Content/Styles/baml.css",
+    "inputFile": "Content/Styles/baml.scss",
+    "minify": {
+      "enabled": true
+    }
+  },
+  {
     "outputFile": "Content/Styles/tda.css",
     "inputFile": "Content/Styles/tda.scss",
     "minify": {
-      "enabled": false
+      "enabled": true
     }
   },
   {

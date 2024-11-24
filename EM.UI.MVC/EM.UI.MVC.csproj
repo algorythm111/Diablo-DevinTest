@@ -455,6 +455,15 @@
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.PerformanceCycles.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\mergeFieldHelp.modal.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\runOptions.modal.tmpl.html" />
+    <Content Include="Content\Styles\baml.css">
+      <DependentUpon>baml.scss</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\baml.min.css">
+      <DependentUpon>baml.css</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\tda.min.css">
+      <DependentUpon>tda.css</DependentUpon>
+    </Content>
     <Content Include="Scripts\Angular\modules\util\util.filter.customMulticurrency.js" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.hybridPerformanceCycles.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\ReportingStudio\reports.ctrl.studio.ts" />
@@ -2700,6 +2709,7 @@
     <Compile Include="Controllers\DocumentResultController.cs" />
     <Compile Include="Controllers\HeaderController.cs" />
     <Compile Include="Controllers\HelpController.cs" />
+    <Compile Include="Helpers\BundleExtensions.cs" />
     <Compile Include="Helpers\DatabaseHelper.cs" />
     <Compile Include="Helpers\BrandingHelper.cs" />
     <Compile Include="Filters\CorsFilter.cs" />

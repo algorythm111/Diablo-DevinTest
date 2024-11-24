@@ -1,4 +1,5 @@
 ﻿using Datadog.Trace.Annotations;
+using EM.UI.MVC.Helpers;
 using Serilog;
 using System.Web.Optimization;
 
@@ -254,6 +255,7 @@ namespace EM.UI.MVC
             // Minified file primary.min.css is used automatically when EnableOptimizations = true.
             bundles.Add(new Bundle("~/Content/primaryCss")
                 .Include("~/Content/primary.css")
+                .IncludeBrandingStyles()
             );
 
             bundles.Add(new StyleBundle("~/Content/legacyCss")

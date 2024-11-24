@@ -47,8 +47,7 @@ namespace EM.UI.MVC.CustomHtmlHelper
             if (htmlHelper == null) throw new ArgumentNullException(nameof(htmlHelper));
             if (assetPath == null) throw new ArgumentNullException(nameof(assetPath));
 
-            string companyName = ConfigurationManager.AppSettings["CompanyName"] ?? "";
-            string brandClass = BrandingHelper.GetBrandClass(companyName.ToLower());
+            string brandClass = BrandingHelper.GetBrandClass();
             string virtualPath = "~/Content/assets/" + brandClass + "/" + assetPath.TrimStart('/');
 
             if (HostingEnvironment.VirtualPathProvider.FileExists(virtualPath) && htmlHelper.ViewContext != null)
