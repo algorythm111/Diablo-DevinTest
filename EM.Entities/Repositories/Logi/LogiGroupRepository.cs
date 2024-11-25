@@ -20,6 +20,7 @@ namespace EM.Entities.Repositories.Logi
     /// </summary>
     public class LogiGroupRepository : SessionInfoRepository, ILogiGroupRepository
     {
+        private const string YES = "Y";
         public LogiGroupRepository(IOracleContext dbContext) : base(dbContext)
         {
         }
@@ -133,6 +134,21 @@ namespace EM.Entities.Repositories.Logi
 
                 }
 
+            }
+            int recordsChanged = await context.SaveChangesAsync();
+            return new SaveResult(recordsChanged);
+        }
+        /// <summary>
+        /// Add/Update Logi Datasource mapping
+        /// </summary>
+        /// <param name="datasourceToCreate"></param>
+        /// <returns></returns>
+        public async Task<ISaveResult> UpdateComposerGroupPrivilegeFlag(Guid logiGroupId)
+        {
+            var group = context.LOGI_EMS_ROLE_GROUP_MAPPING.FirstOrDefault(x => x.LogiGroupId == logiGroupId);
+            if (group != null) //Group should exist
+            {
+                group.ComposerPrivilegesAdded = YES;
             }
             int recordsChanged = await context.SaveChangesAsync();
             return new SaveResult(recordsChanged);

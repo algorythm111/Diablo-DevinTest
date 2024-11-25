@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Logi;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -42,5 +43,12 @@ namespace EM.BusinessLogic.Interfaces.Logi
         /// <param name="datasourceToCreate"></param>
         /// <returns></returns>
         Task<ISaveResult> AddUpdateDatasourceMapping(IEnumerable<LogiDatasourceMappingModel> datasourceToCreate);
+
+        /// <summary>
+        /// Update Composer Group Privileged Flag
+        /// </summary>
+        /// <param name="logiGroupId"></param>
+        /// <returns></returns>
+        Task<ISaveResult> UpdateComposerGroupPrivilegeFlag(Guid logiGroupId);
     }
 }
