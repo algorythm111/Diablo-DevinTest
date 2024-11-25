@@ -205,6 +205,35 @@
                 "src/styles.less",
                 "src/styles/type-5/style.scss"
               ]
+            },
+            "nextgen": {
+              "buildOptimizer": false,
+              "optimization": false,
+              "vendorChunk": true,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "namedChunks": true,
+              "outputPath": "../EM.UI.MVC/Content/Angular/dist/nextgen",
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.nextgen.ts"
+                }
+              ],
+              "stylePreprocessorOptions": {
+                "includePaths": [
+                  "src/styles/type-6/include"
+                ]
+              },
+              "assets": [
+                "src/favicon.ico",
+                "src/assets/images/type-6"
+              ],
+              "styles": [
+                "src/styles.scss",
+                "src/styles.less",
+                "src/styles/type-6/style.scss"
+              ]
             }
           },
           "defaultConfiguration": "certent"
@@ -226,6 +255,9 @@
             },
             "siebert": {
               "browserTarget": "DiabloAngular:build:siebert"
+            },
+            "nextgen": {
+              "browserTarget": "DiabloAngular:build:nextgen"
             }
           },
           "defaultConfiguration": "certent"
