@@ -5756,6 +5756,17 @@ namespace EM.Entities.Repositories
                     }
 
                     return await context.BS__EMS_SECURITY_ISSUES.AsExpandable().AnyAsync(predicateSecurity);
+
+                case EquityHolderFilterLevel.Warrants:
+                    var predicateWarrant = PredicateBuilder.True<BS__EMS_WARRANT>();
+                    predicateWarrant = predicateWarrant.And(x => x.WARRANTID == id);
+
+                    if (restrictionPredicate != null)
+                    {
+                        predicateWarrant = predicateWarrant.And(x => x.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_EQUITYHOLDER));
+                    }
+                    return await context.BS__EMS_WARRANTS.AsExpandable().AnyAsync(predicateWarrant);
+
             }
 
             return true;

@@ -186,8 +186,7 @@
         isCashBasedGrant(awardType) {            
             if (awardType === 'CSAR') { return true; }           
             if (awardType === 'CRSU') { return true; }
-            if (awardType === 'CPSUB') { return true; }
-            if (awardType === 'CPSUM') { return true; }
+            if (awardType === 'CPSU') { return true; }
             return false;
         }
 

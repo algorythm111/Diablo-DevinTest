@@ -18,7 +18,7 @@
         <div ng-if="ctrl.restrictedDocAvailable" class="col-sm-12">
             <div class="form form-group vertical-align-checkbox">
                 <div class="checkbox checkbox-primary">
-                    <input type="checkbox" id="restrictDoc" ng-model="ctrl.docLibSvc.document.restrictDocuments"/>
+                    <input type="checkbox" id="restrictDoc" ng-model="ctrl.docLibSvc.document.restrictDocuments" />
                     <label class="control-label" for="restrictDoc">Restrict downloading of the document via the Participant Portal.</label>
                 </div>
             </div>
@@ -45,7 +45,7 @@
         <div class="col-sm-4">
             <div class="form form-group report-multiselect-group">
                 <label class="control-label">PLAN(S) LINKED</label>
-                <multiselect ng-disabled="ctrl.docLibSvc.document.publicFlag" class="multiselect" 
+                <multiselect ng-disabled="ctrl.docLibSvc.document.publicFlag" class="multiselect"
                              ng-model="ctrl.docLibSvc.document.plans.selectedFilterItems"
                              options="p.id as p.value for p in ctrl.docLibSvc.options.plans" show-all="true"
                              header="-- All --" selected-header="options selected" multiple="true" complex-models="true"
@@ -59,7 +59,7 @@
             <label class="control-label">PARTICIPANTS LINKED</label><i ng-click="ctrl.clearLinks('equityholder')" class="pull-right glyphicon glyphicon-trash"></i>
             <div class="link-block">
                 <div ng-repeat="link in ctrl.docLibSvc.document.links | filter:'equityholder':true">
-                    <p class="block bg-primary">{{link.name}}<i class="glyphicon glyphicon-remove pull-right" ng-click="ctrl.deleteLink(link.type, link.id)" >&nbsp;</i></p>
+                    <p class="block bg-primary">{{link.name}}<i class="glyphicon glyphicon-remove pull-right" ng-click="ctrl.deleteLink(link.type, link.id)">&nbsp;</i></p>
                 </div>
             </div>
         </div>
@@ -67,7 +67,7 @@
             <label class="control-label">GRANTS LINKED</label><i ng-click="ctrl.clearLinks('grant')" class="pull-right glyphicon glyphicon-trash"></i>
             <div class="link-block">
                 <div ng-repeat="link in ctrl.docLibSvc.document.links | filter:'grant':true">
-                    <p class="block bg-primary">{{link.name}}<i class="glyphicon glyphicon-remove pull-right" ng-click="ctrl.deleteLink(link.type, link.id)" >&nbsp;</i></p>
+                    <p class="block bg-primary">{{link.name}}<i class="glyphicon glyphicon-remove pull-right" ng-click="ctrl.deleteLink(link.type, link.id)">&nbsp;</i></p>
                 </div>
             </div>
         </div>
@@ -75,7 +75,7 @@
             <label class="control-label">AWARDS LINKED</label><i ng-click="ctrl.clearLinks('rsaward')" class="pull-right glyphicon glyphicon-trash"></i>
             <div class="link-block">
                 <div ng-repeat="link in ctrl.docLibSvc.document.links | filter:'rsaward':true">
-                    <p class="block bg-primary">{{link.name}}<i class="glyphicon glyphicon-remove pull-right" ng-click="ctrl.deleteLink(link.type, link.id)" >&nbsp;</i></p>
+                    <p class="block bg-primary">{{link.name}}<i class="glyphicon glyphicon-remove pull-right" ng-click="ctrl.deleteLink(link.type, link.id)">&nbsp;</i></p>
                 </div>
             </div>
         </div>
@@ -92,17 +92,17 @@
         <div class="col-sm-4">
             <label class="control-label">SECURITIES LINKED</label><i ng-click="ctrl.clearLinks('securitytype')" class="pull-right glyphicon glyphicon-trash"></i>
             <div class="link-block">
-                <div ng-repeat="link in ctrl.docLibSvc.document.links | filter:'securitytype':true">
-                    <p class="block bg-primary">{{link.name}}<i class="glyphicon glyphicon-remove pull-right" ng-click="ctrl.deleteLink(link.type, link.id)" >&nbsp;</i></p>
+                <div ng-repeat="link in ctrl.docLibSvc.document.links" ng-if="link.type=='securitycertificate' || link.type=='securitytype'">
+                    <p class="block bg-primary">{{link.name}}<i class="glyphicon glyphicon-remove pull-right" ng-click="ctrl.deleteLink(link.type, link.id)">&nbsp;</i></p>
                 </div>
             </div>
         </div>
         <div class="col-sm-4">
             <label class="control-label">SECURITY ISSUES LINKED</label><i ng-click="ctrl.clearLinks('security')" class="pull-right glyphicon glyphicon-trash"></i>
             <div class="link-block">
-                <!--<div ng-repeat="link in ctrl.docLibSvc.document.links | filter:filterSecurities:true">-->
-                <div ng-repeat="link in ctrl.docLibSvc.document.links | filter:'security':true">
-                    <p class="block bg-primary">{{link.name}}<i class="glyphicon glyphicon-remove pull-right" ng-click="ctrl.deleteLink(link.type, link.id)">&nbsp;</i>
+                <div ng-repeat="link in ctrl.docLibSvc.document.links" ng-if="link.type=='securityissuecertificate' || link.type=='security'">
+                    <p class="block bg-primary">
+                        {{link.name}}<i class="glyphicon glyphicon-remove pull-right" ng-click="ctrl.deleteLink(link.type, link.id)">&nbsp;</i>
                     </p>
                 </div>
             </div>
@@ -112,7 +112,7 @@
         <div class="col-sm-4 col-sm-offset-4">
             <div class="form form-group vertical-align-checkbox">
                 <div class="checkbox checkbox-primary">
-                    <input type="checkbox" id="securityCertificate" ng-model="ctrl.docLibSvc.document.securityCertificate" />
+                    <input type="checkbox" id="securityCertificate" ng-model="ctrl.docLibSvc.document.isSecurityCertificate" />
                     <label class="control-label" for="securityCertificate">This document is a representation of a stock certificate.</label>
                 </div>
             </div>
@@ -120,7 +120,7 @@
         <div class="col-sm-4">
             <div class="form form-group vertical-align-checkbox">
                 <div class="checkbox checkbox-primary">
-                    <input type="checkbox" id="securityIssueCertificate" ng-model="ctrl.docLibSvc.document.securityIssueCertificate" />
+                    <input type="checkbox" id="securityIssueCertificate" ng-model="ctrl.docLibSvc.document.isSecurityIssueCertificate" />
                     <label class="control-label" for="securityIssueCertificate">This document is a representation of a stock certificate.</label>
                 </div>
             </div>
@@ -146,7 +146,7 @@
                         <div class="col-sm-6">
                             <div class="form form-group">
                                 <label class="control-label" for="searchText">ENTER {{ctrl.nps.searchTextLabel | uppercase}} <span class="small">(separated by commas)</span></label>
-                                <input type="text" class="form-control input-sm" name="searchText" id="searchText" element-modifier="inputValModifier" 
+                                <input type="text" class="form-control input-sm" name="searchText" id="searchText" element-modifier="inputValModifier"
                                        ng-model="ctrl.nps.searchText" />
                             </div>
                         </div>

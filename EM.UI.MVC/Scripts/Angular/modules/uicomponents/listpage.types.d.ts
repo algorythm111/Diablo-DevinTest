@@ -264,6 +264,7 @@ declare module uic {
         headerCellClass?: string | ((grid: UiGrid, row: UiGridRow, column: UiGridColumn, rowRenderIndex: number, colRenderIndex: number) => string);
         onClick?: boolean;
         removeFromAvailable?: boolean;
+        maskColumns?: string;
     }
 
     interface UiGridEditConstants {

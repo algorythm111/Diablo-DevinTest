@@ -17,6 +17,8 @@
     public originalGrantAttributes = Array<admin.grants.GrantAttribute>;
     public grantAttributeDataType = settings.utilities.GrantAttributeDataTypeEnum;
     public grantId = 0;
+    public enableResidualCarryForward = false;
+
     public isInitialized = {
         /**
          * @deprecated THIS PROPERTY IS SPELLED INCORRECTLY! Use 'initialized' instead.
@@ -115,6 +117,8 @@
 
     public enableRetirementEligibilityRule = this.$localStorage.userProfileLocal.enableRetirementEligibilityRule;
 
+    public enableDividendProcessingNextgen = this.$localStorage.userProfileLocal.dividendProcessingNextgenEnabled;
+
     public maskingRestrictions = this.$localStorage.userProfileLocal.maskingRestrictions;
 
     static readonly $inject = [
@@ -158,6 +162,25 @@
 
     public isComponentMasked(componentName) {
         return this.maskingRestrictions.includes(componentName);
+    }
+
+    public translateLongTimeUnit(code: string) {
+        switch (code) {
+            case 'D':
+                code = "DAY(S)";
+                break;
+            case 'M':
+                code = "MONTH(S)";
+                break;
+            case 'Q':
+                code = "QUARTER(S)";
+                break;
+            case 'Y':
+                code = "YEAR(S)"
+                break;
+        }
+
+        return code;
     }
 
     public initOptionsFn(isNew) {
@@ -311,6 +334,15 @@
                     }
 
                 });
+                if (this.grant.isHybridModel && !this.grant.performanceCycleSegmentsHybridCopy) {
+                    this.grant.performanceCycleSegmentsHybridCopy = angular.copy(this.grant.performanceCycleSegments);
+                    this.grant.performanceCycleSegmentsHybridCopy.forEach(value => {
+                        value.vestDate = new Date(value.vestDate);
+                        value.unit = this.translateLongTimeUnit(value.unit);
+                        value.cycleBeginDate = new Date(value.cycleBeginDate);
+                        value.cycleBeginDate.setDate(value.cycleBeginDate.getDate() - 1);
+                    });
+                }
             }
             this.grant.accountingCreateDate = new Date(this.grant.accountingCreateDate);
             if (this.grant.piuPerformanceTrueUpProcessedDate) {
@@ -504,7 +536,8 @@
 
             // store dividend 
             if (results.dividendEquivalents) {
-                this.grant.dividendEquivalents = results.dividendEquivalents.data;
+                this.grant.dividendEquivalents = results.dividendEquivalents.data.dividendEquivalents;
+                this.enableResidualCarryForward = results.dividendEquivalents.data.enableResidualCarryForward;
             }
 
             if (results.dividendEquivalentsCashAccrued) {

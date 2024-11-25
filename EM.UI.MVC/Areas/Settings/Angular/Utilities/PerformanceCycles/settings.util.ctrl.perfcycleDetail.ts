@@ -1,4 +1,4 @@
-﻿(function() {
+﻿(function () {
 
     'use strict';
 
@@ -22,7 +22,7 @@
         vm.cycleSegmentDetailSection = { open: true };
         vm.toggleAllText = "Collapse All";
         vm.performanceTreatmentTypes = ["Market", "Performance"];
-        vm.toggleAll = function() {
+        vm.toggleAll = function () {
             if (vm.toggleAllText === "Collapse All") {
                 vm.cycleDetailSection.open = vm.cycleSegmentDetailSection.open = false;
                 vm.toggleAllText = "Expand All";
@@ -48,7 +48,7 @@
                     perfcycleSegmentObj.timePeriod = cycle.time + " " + cycle.unit;
 
                     cycle.performanceMetricSegments.forEach(function (metric) {
-                        
+
                         perfcycleSegmentObj.metricNumber = metric.metricNumber;
                         perfcycleSegmentObj.metricName = metric.metricName;
                         perfcycleSegmentObj.percentOfCycleSegmentShares = metric.percentOfCycleSegmentShares;
@@ -63,34 +63,34 @@
                 vm.perfcycle.cycleScheduleName = result.cycleScheduleName;
                 vm.perfcycle.applyToHybridModel = result.applyToHybridModel;
                 vm.perfcycle.isAssignedToGrant = result.isAssignedToGrant;
-                
+
                 vm.perfcycle.appliesToPlans = [];
                 for (var prop in result.stockOptionPlans) {
                     if (result.stockOptionPlans.hasOwnProperty(prop)) {
                         vm.perfcycle.appliesToPlans.push(result.stockOptionPlans[prop]);
                     }
                 }
-                
+
                 vm.isInitialized = true;
 
             });
-            getPromise.catch(function(err) {
+            getPromise.catch(function (err) {
                 uiAlertsService.clearAlerts();
                 uiAlertsService.createErrorAlert(err);
             });
 
-            getPromise.finally(function() {
+            getPromise.finally(function () {
                 vm.isInitialized = true;
             });
         }
 
         loadData();
 
-        vm.saveSchedule = function() {
+        vm.saveSchedule = function () {
             vm.persistSchedule(false);
         }
 
-        vm.saveAndExitSchedule = function() {
+        vm.saveAndExitSchedule = function () {
             vm.persistSchedule(true);
         }
 
@@ -124,6 +124,12 @@
                 alert.type = "danger";
                 alert.message = "Minimum Performance Factor must be less than Maximum Performance Factor.";
                 uiAlertsService.addNewAlert(alert);
+            }
+            else if (vm.perfcycle.applyToHybridModel && checkPerformanceTreatmentType(vm.convertedCycleSegments)) {
+                uiAlertsService.clearAlerts();
+                alert.type = "danger";
+                alert.message = "Performance Treatment Type must be selected for hybrid model.";
+                uiAlertsService.addNewAlert(alert);
             } else {
 
                 vm.isInitialized = false;
@@ -132,7 +138,7 @@
 
                 var curIndex = 0;
                 var currentMaxLength = vm.perfcycle.performanceCycleSegments[0].performanceMetricSegments.length;
-                vm.perfcycle.performanceCycleSegments.forEach(function(cycleSegment) {
+                vm.perfcycle.performanceCycleSegments.forEach(function (cycleSegment) {
 
                     for (var i = 0; i < currentMaxLength; i++) {
                         var performanceMetricSegment = cycleSegment.performanceMetricSegments[i];
@@ -145,19 +151,19 @@
                 });
 
                 var updatePromise = perfcyclesSvc.updatePerfcycleParameter(vm.perfcycle, vm.perfcycle.id);
-                updatePromise.then(function(result) {
+                updatePromise.then(function (result) {
                     if (result.successful) {
                         uiAlertsService.clearAlerts();
                         uiAlertsService.createSavedAlert();
                     }
                 });
-                updatePromise.catch(function(err) {
+                updatePromise.catch(function (err) {
                     uiAlertsService.clearAlerts();
                     uiAlertsService.createErrorAlert(err);
                 });
-                updatePromise.finally(function() {
+                updatePromise.finally(function () {
                     if (exitAfterSave) {
-                        $state.go("PerformanceCycles", {}, {reload: true});
+                        $state.go("PerformanceCycles", {}, { reload: true });
                     }
                     vm.isInitialized = true;
                 });
@@ -175,6 +181,17 @@
         vm.enabledHybridModelFeature = function () {
             return $localStorage.userProfileLocal.enabledHybridModel;
         }
+
+        vm.enableApplyToHybrid = function () {
+            return vm.perfcycle.performanceCycleSegments ? !vm.perfcycle.isAssignedToGrant && vm.perfcycle.performanceCycleSegments.length === 1 : false;
+        }
+
+        function checkPerformanceTreatmentType(segments) {
+            return segments.some(function (segment) {
+                return segment.performanceTreatmentType != 'Market' && segment.performanceTreatmentType != 'Performance';
+            });
+        }
+
         function checkForMinAndMaxFactors(segments) {
 
             return segments.some(function (segment) {
@@ -195,7 +212,7 @@
                 return segment.maximumPerformanceFactor > 9999;
             });
         }
-        
+
         // delete schedules TODO: currently remove delete function, wait for Brad direction
         //vm.deleteSchedule = function () {
         //    $confirm({ text: 'Are you sure you want to delete this schedule? This cannot be reversed.' },
@@ -242,7 +259,7 @@
         //}
 
         vm.exit = function () {
-            $state.go("PerformanceCycles", {}, {reload: true});
+            $state.go("PerformanceCycles", {}, { reload: true });
         }
 
         vm.actionList = [
@@ -270,7 +287,7 @@
         $scope.$on("manualValidation", function (event, data) {
             validationService.setFormDirty($scope.scheduleDetailForm.segmentForm);
         });
-        
+
     };
 
 

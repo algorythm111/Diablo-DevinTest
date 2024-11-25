@@ -69,6 +69,13 @@ namespace EM.BusinessLogic.Accounting.PeriodsEndClose
 
                 StartDate = predecessor.EndDate.AddDays(1);
             }
+            
+            if (Reported == true)
+            {
+                var errorMsg = CheckDuplicatedReported(accountingRepository);
+                if (errorMsg != null)
+                    return ResultErrorFactory.GetErrorResult(errorMsg);
+            }
 
             var result = Validate(accountingRepository);
             if (result.IsValid)
@@ -95,22 +102,32 @@ namespace EM.BusinessLogic.Accounting.PeriodsEndClose
         {
             if (reported == true)
             {
-                //Only one snapshot can be marked as final/reported (changing existing to non-final/not reported) per
-                // Accounting Methodology (US GAAP vs IFRS
-                //Only one record can be marked as ‘reported - Yes’ for each reporting period per Accounting Methodology
-                var duplicateReported = accountingRepository.GetPeriodEndCloseList(CompanyId).FirstOrDefault(x => x.FiscalPeriodId == FiscalPeriodId
-                                                                                                                  && x.Reported == true
-                                                                                                                  && x.AccountingStandard == AccountingStandard
-                                                                                                                  && x.Id != Id);
-                if (duplicateReported != null)
-                {
-                    return ResultErrorFactory.GetErrorResult($"Only one record can be marked as ‘Reported - Yes’ for each reporting period per Accounting Methodology. Record '{duplicateReported.Name}' is already set as ‘Reported - Yes’.");
-                }
+                var errorMsg = CheckDuplicatedReported(accountingRepository);
+                if (errorMsg != null)
+                    return ResultErrorFactory.GetErrorResult(errorMsg);
             }
 
             //save as reported
             Reported = reported;
             return accountingRepository.UpdatePeriodEndClose(this);
+        }
+
+        private string CheckDuplicatedReported(IAccountingRepository accountingRepository)
+        {
+            //Only one snapshot can be marked as final/reported (changing existing to non-final/not reported) per
+            // Accounting Methodology (US GAAP vs IFRS
+            //Only one record can be marked as ‘reported - Yes’ for each reporting period per Accounting Methodology
+            var duplicateReported = accountingRepository.GetPeriodEndCloseList(CompanyId).FirstOrDefault(x => x.FiscalPeriodId == FiscalPeriodId
+                                                                                                             && x.Reported == true
+                                                                                                             && x.AccountingStandard == AccountingStandard
+                                                                                                             && x.Active == true
+                                                                                                             && x.Id != Id);
+            if (duplicateReported != null)
+            {
+                return $"Only one record can be marked as ‘Reported - Yes’ for each reporting period per Accounting Methodology. Record '{duplicateReported.Name}' is already set as ‘Reported - Yes’.";
+            }
+
+            return null;
         }
 
         public ISaveResult ToggleActive(IAccountingRepository accountingRepository)

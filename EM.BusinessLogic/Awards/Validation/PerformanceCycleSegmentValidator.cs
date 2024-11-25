@@ -6,7 +6,7 @@ namespace EM.BusinessLogic.Awards.Validation
 {
     public class PerformanceCycleSegmentValidator : AbstractValidator<PerformanceCycleSegment>
     {
-        public PerformanceCycleSegmentValidator(bool isHybridModel = false)
+        public PerformanceCycleSegmentValidator(bool isHybridModel = false, bool applyToHybrid = false)
         {
             RuleFor(x => x).Must(Totals100).WithMessage("Metric cycle segment percentages must tally to 100");
             RuleFor(x => x.CycleNumber).GreaterThan(0);
@@ -15,7 +15,7 @@ namespace EM.BusinessLogic.Awards.Validation
             RuleFor(x => x.PercentSharesGranted).GreaterThan(0);
             RuleFor(x => x.PercentSharesGranted).LessThanOrEqualTo(100);
             RuleFor(x => x.PerformanceScheduleId).GreaterThan(0).When(x => isHybridModel).WithMessage("Performance Cycles must be assigned");
-            RuleForEach(x => x.PerformanceMetricSegments).SetValidator(new PerformanceMetricSegmentValidator());
+            RuleForEach(x => x.PerformanceMetricSegments).SetValidator(x => new PerformanceMetricSegmentValidator(isHybridModel || applyToHybrid));
         }
 
         [Trace]

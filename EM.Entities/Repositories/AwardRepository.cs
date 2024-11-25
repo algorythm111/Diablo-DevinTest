@@ -1795,6 +1795,24 @@ namespace EM.Entities.Repositories
                 parameters);
         }
 
+        /// <summary>
+        /// update hybrid banking records for performance award. PSSB, PSUB, CPSUB
+        /// </summary>
+        /// <param name="awardId"></param>
+        /// <param name="userId"></param>
+        [Trace]
+        public void UpdateHybridAwardBankingSchedule(int awardId, int userId)
+        {
+
+            // create the banking schedule
+            var p1 = new OracleParameter("INRSAWARDID", awardId);
+            var p2 = new OracleParameter("INUSERID", userId);
+            var parameters = new object[] { p1, p2 };
+            context.Database.ExecuteSqlCommand(
+                "BEGIN PKG_EMS_RS_AWARD.UPDATE_HYBRID_BANKING_SCHEDULE(INRSAWARDID => :INRSAWARDID,INUSERID => :INUSERID);END;",
+                parameters);
+        }
+
         [Trace]
         public void UpdateOptionFairValueOverride(int companyId, int userId, int awardId,
             OptionFairValueOverride optionOverride)
@@ -2352,7 +2370,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public List<DividendEquivalent> GetDividendEquivalents(int companyId, int awardId)
+        public DividendEquivalentsData GetDividendEquivalents(int companyId, int awardId)
         {
             var asOfDate = DateTime.Now.Date;
             var entities =
@@ -2371,11 +2389,34 @@ namespace EM.Entities.Repositories
                         PayType = x.EMS_DIV_EQUIV_PAYMENT.DIVEQUIV,
                         SharesAwarded = x.NRSHARES,
                         SharesCancelled = OracleFunctions.F_WRAP_DEU_CANCELLED(x.DIVEQUIVALENTSID, asOfDate),
-                        Unvested = x.UNVESTEDUNITS
+                        Unvested = x.UNVESTEDUNITS,
+                        ResidualAmount = x.RESIDUALAMOUNT
                     });
-
+         
             var translator = new AwardEnumTranslator();
             var divequivs = new List<DividendEquivalent>();
+            var divEquivData = new DividendEquivalentsData();
+            bool enableDividendProcessingNextgen = _featureRepository.IsFeatureEnabled(FeatureCode.EnableDividendProcessingNextgen, companyId).Enabled;
+
+            var planDetails = (from award in context.EMS_RS_AWARDS
+                               join plan in context.BS__EMS_STOCK_OPTION_PLANS
+                               on award.STOCKOPTIONPLANID equals plan.STOCKOPTIONPLANID
+                               where award.RSAWARDID == awardId
+                               select new
+                               {
+                                   PlanId = award.STOCKOPTIONPLANID,
+                                   EnableResidualCarryForward = plan.ENABLERESIDUALCARRYFORWARD
+                               }).FirstOrDefault();
+
+            if (planDetails != null)
+            {
+                divEquivData.EnableResidualCarryForward = planDetails.EnableResidualCarryForward == "Y";
+            }
+            else
+            {
+                divEquivData.EnableResidualCarryForward = false;
+            }
+
             foreach (var entity in entities.ToList())
             {
                 var divequiv = new DividendEquivalent();
@@ -2388,14 +2429,17 @@ namespace EM.Entities.Repositories
                 divequiv.PayoutType = translator.TranslateDividendEquivalentType(entity.PayType);
                 divequiv.RecordDate = entity.DIVDATE.Value;
                 divequiv.SharesAwarded = entity.SharesAwarded ?? 0;
-                divequiv.SharesCancelled = entity.SharesCancelled;
+                divequiv.SharesCancelled = entity.SharesCancelled;               
+                if(enableDividendProcessingNextgen && divEquivData.EnableResidualCarryForward) 
+                    divequiv.ResidualAmount = entity.ResidualAmount;
                 divequiv.UnvestedAwardSharesOnRecordDate = entity.Unvested ?? 0;
                 divequiv.PaymentRate = divequiv.PayoutType == DividendEquivalentType.Cash
                     ? entity.CashPayRate.ToDecimal()
                     : entity.SharePayRate.ToDecimal();
                 divequivs.Add(divequiv);
             }
-            return divequivs;
+            divEquivData.DividendEquivalents = divequivs;
+            return divEquivData;
         }
 
         [Trace]
@@ -2777,6 +2821,8 @@ namespace EM.Entities.Repositories
 
                 else
                 {
+                    var perfSchedule = context.EMS_PERF_SCHEDULES.FirstOrDefault(sch => sch.PERFSCHEDULEID == performanceCycleParameter.Id);
+                    perfSchedule.APPLYTOHYBRIDMODEL = performanceCycleParameter.ApplyToHybridModel ? "Y" : "N";
                     var awardTranslator = new AwardEnumTranslator();
                     performanceCycleParameter.PerformanceCycleSegments.ForEach(
                         performanceCycleSegment => performanceCycleSegment.PerformanceMetricSegments.ForEach(
@@ -5390,7 +5436,7 @@ namespace EM.Entities.Repositories
                     StatusCode = OracleFunctions.F_EMS_EQH_LAST_VAL(x.EMS_EQUITYHOLDER.EQUITYHOLDERID, asOfDate, "STATUSCODE")
                 },
                 //ExercisableShares = OracleFunctions.F_EMS_GET_EXERCISABLE_SHARES(x.GRANTID, asOfDate),
-                ExercisableShares = OracleFunctions.F_EMS_GET_EXERCISABLE_SHARES(x.GRANTID, asOfDate, "N"),
+                ExercisableShares = OracleFunctions.F_EMS_GET_EXERCISABLE_SHARES(x.GRANTID, asOfDate, "Y"),
                 SharesPendingExercise = (decimal?)x.BS__EMS_STOCK_OPTION_EXERCISE.Where(
                     e => e.EXERCISEDATE > asOfDate
                          && context.EMS_ORDERS.Any(

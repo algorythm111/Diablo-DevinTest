@@ -45,19 +45,22 @@
             {
                 displayName: "MODIFY ENROLLMENT",
                 action: modifyEnrollment,
-                safeForReadOnly: false
+                safeForReadOnly: false,
+                disabled: () => vm.spinner.active,
             },
             {
                 displayName: "NEW MID-CYCLE ELECTION",
                 action: newMidCycleElection,
-                safeForReadOnly: false
+                safeForReadOnly: false,
+                disabled: () => vm.spinner.active,
             },
             {
                 displayName: "DELETE SELECTED",
                 action: deleteSelected,
-                safeForReadOnly: false
+                safeForReadOnly: false,
+                disabled: () => vm.spinner.active || !vm.selectedRows?.length,
             }
-        ];
+        ] as uic.types.ICallbackAction[];
 
         vm.columnDefs = [
             { field: "electionDate", displayName: "ELECTION DATE", visible: true, cellFilter: 'datetimeformat', filterCellFiltered: true, type: "date", cellClass: "grid-align-center" },
@@ -347,20 +350,6 @@
                         });
                 });
         }
-
-
-        $scope.$watch(function () {
-            return vm.selectedRows;
-        },
-            function (newVal, oldVal) {
-                vm.actionList.forEach(function (action) {
-                    if (action.displayName === "DELETE SELECTED") {
-                        action.disabled = newVal.length === 0;
-                    }
-                });
-            });
-
-
     }
 
 })();

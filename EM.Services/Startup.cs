@@ -380,6 +380,7 @@ namespace EM.Services
             collection.AddScoped<IFeature, EnableRetirementEligibilityRule>();
             collection.AddScoped<IFeature, CustomImportFeature>();
             collection.AddScoped<IFeature, LogiFeature>();
+            collection.AddScoped<IFeature, EnableDividendProcessingNextgen>();
             collection.AddScoped<IFeatureFilterRepository, FeatureFilterRepository>();
             collection.AddScoped<IFeatureDal, FeatureDal>();
             collection.AddScoped<ICompanyContactService, CompanyContactService>();
@@ -611,6 +612,7 @@ namespace EM.Services
             collection.AddScoped<ILogiFileService, LogiFileService>();
             collection.AddScoped<ILogiDatasourceService, LogiDatasourceService>();
             collection.AddScoped<ILogiApiDatasourceService, LogiApiDatasourceService>();
+            collection.AddScoped<ILogiComposerAPIGroupService, LogiApiGroupService>();
             #endregion
 
             var serviceProvider = collection.BuildServiceProvider(true);

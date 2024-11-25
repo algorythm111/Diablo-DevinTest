@@ -1,9 +1,9 @@
 ﻿(function () {
     angular.module("admin.transactions").controller("adminTransactionsWarrantListController", ctrlFn);
 
-    ctrlFn.$inject = ["transactionSvc", "$state", "$scope", "deleteService", "uiAlertsService", "$q"];
+    ctrlFn.$inject = ["transactionSvc", "$state", "$scope", "deleteService", "uiAlertsService", "$q", "$localStorage"];
 
-    function ctrlFn(transactionSvc, $state, $scope, deleteService, uiAlertsService, $q) {
+    function ctrlFn(transactionSvc, $state, $scope, deleteService, uiAlertsService, $q, $localStorage: LocalStorageService) {
         var vm = this;
         vm.transactionSvc = transactionSvc;
         vm.selectedWarrants = [];
@@ -16,6 +16,13 @@
             { displayName: "EXPIRATION DATE", field: "expirationDate", cellFilter: "date: 'MM/dd/yyyy'", filterCellFilter: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', type: "date", visible: true },
             { displayName: "STATUS", field: "warrantStatus", visible: true }
         ];
+
+        const columnDefs = vm.columnDefs as uiGrid.IColumnDef[];
+        vm.maskingRestrictions = $localStorage.userProfileLocal?.maskingRestrictions;
+        if (this.maskingRestrictions.includes('f_OWNER NAME') || this.maskingRestrictions.includes('f_FIRST NAME') || this.maskingRestrictions.includes('f_MIDDLE NAME') || this.maskingRestrictions.includes('f_LAST NAME')) {
+            const index = columnDefs.findIndex(x => x.field === 'ownerName');
+            if (index >= 0) columnDefs.splice(index, 1);
+        }
 
         vm.onclickfunc = function (rowEntity) {
             $state.go("Transactions.Warrants.Detail", { id: rowEntity.id });

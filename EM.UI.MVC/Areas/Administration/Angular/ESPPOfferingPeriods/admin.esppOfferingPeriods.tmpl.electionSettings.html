@@ -26,7 +26,7 @@
                             </div>
 
                             <!-- Enable Percent-Based Contributions -->
-                            <div class="col-sm-4">
+                            <div class="col-sm-6 col-lg-4">
                                 <div class="form form-group">
                                     <div class="checkbox checkbox-primary">
                                         <input type="checkbox" id="enablePercentBasedContributions"
@@ -41,7 +41,7 @@
                             </div>
 
                             <!-- Enable Amount-Based Contributions -->
-                            <div class="col-sm-4">
+                            <div class="col-sm-6 col-lg-4">
                                 <div class="form form-group">
                                     <label></label>
                                     <div class="checkbox checkbox-primary">
@@ -59,7 +59,7 @@
                         <div class="row">
 
                             <!-- Percent-based Minimum -->
-                            <div class="col-sm-1">
+                            <div class="col-sm-2 col-lg-1">
                                 <div class="form form-group">
                                     <label class="control-label" for="percentBasedMinimum">MINIMUM(%)</label>
                                     <input type="number" min="0" max="100" class="form-control input-sm text-right"
@@ -73,7 +73,7 @@
                             </div>
 
                             <!-- Percent-based Maximum -->
-                            <div class="col-sm-1">
+                            <div class="col-sm-2 col-lg-1">
                                 <div class="form form-group">
                                     <label class="control-label" for="percentBasedMaximum">MAXIMUM(%)</label>
                                     <input type="number" min="0" max="100" class="form-control input-sm text-right"
@@ -88,7 +88,7 @@
                             <div class="col-sm-2">
                             </div>
                             <!-- Amount-based Minimum -->
-                            <div class="col-sm-1">
+                            <div class="col-sm-2 col-lg-1">
                                 <div class="form form-group">
                                     <label class="control-label" for="amountBasedMinimum">
                                         {{ctrl.isMultipleCurrencyEnabled ? "MINIMUM("+ ctrl.offeringPeriodsSvc.planSecurityCurrency +")" : "MINIMUM($)" }}
@@ -104,7 +104,7 @@
                             </div>
 
                             <!-- Amount-based Maximum -->
-                            <div class="col-sm-1">
+                            <div class="col-sm-2 col-lg-1">
                                 <div class="form form-group">
                                     <label class="control-label" for="amountBasedMaximum">
                                         {{ctrl.isMultipleCurrencyEnabled ? "MAXIMUM("+ ctrl.offeringPeriodsSvc.planSecurityCurrency +")" : "MAXIMUM($)" }}

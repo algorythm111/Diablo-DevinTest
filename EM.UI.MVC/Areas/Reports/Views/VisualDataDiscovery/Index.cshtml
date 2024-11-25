@@ -1,0 +1,19 @@
+﻿@{
+    ViewBag.Title = "Custom Report Builder";
+    Layout = "~/Areas/Reports/Views/Shared/_ReportLayout.cshtml";
+}
+<style>
+    .report-logi {
+        display: flex;
+        flex-direction: column;
+        height: 91.1vh;
+        width: 100%;
+    }
+
+ </style>
+<div id="reports">
+    <div class="row" ng-controller="logiDataDiscoveryController as ctrl">
+        <div id="DataDiscoveryEmbed" class="col-sm-12 report-logi">
+        </div>
+    </div> 
+</div>
