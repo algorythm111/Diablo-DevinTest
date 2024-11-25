@@ -105,10 +105,13 @@
                     </div>
                 </div>
                 <div class="col-sm-4">
-                    <div class="form form-group">
+                    <div class="form time-picker">
                         <label class="control-label" for="lookBackTime">LOOKBACK TIME</label>
-                        <div class="time-picker-button">
-                            <md-time-picker disable-autovalidate-message ng-model="ctrl.filterConfig.lookBackTime" message="{ hour: 'Hour is required', minute: 'Minute is required'}" mandatory="true"></md-time-picker>
+                        <div>
+                            <uib-timepicker ng-model="ctrl.filterConfig.lookBackTime" hour-step="1" minute-step="1" 
+                                    show-meridian="true" show-spinners="false" message="{ hour: 'Hour is required', minute: 'Minute is required'}"  is-required="true">
+                            </uib-timepicker>
+                                
                         </div>
                     </div>
                 </div>
@@ -144,10 +147,12 @@
                 </div>
             </div>
             <div class="col-sm-4">
-                <div class="form form-group">
+                <div class="form time-picker">
                     <label class="control-label" for="startTime">START TIME</label>
-                    <div class="time-picker-button">
-                        <md-time-picker disable-autovalidate-message ng-model="ctrl.filterConfig.startTime" message="{ hour: 'Hour is required', minute: 'Minute is required'}" mandatory="true"></md-time-picker>
+                    <div>
+                        <uib-timepicker ng-model="ctrl.filterConfig.startTime" hour-step="1" minute-step="1" 
+                            show-meridian="true" show-spinners="false" message="{ hour: 'Hour is required', minute: 'Minute is required'}"  is-required="true">
+                        </uib-timepicker>
                     </div>
                 </div>
             </div>
