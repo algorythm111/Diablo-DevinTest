@@ -66,7 +66,7 @@ namespace EM.Entities.Repositories.Logi
                         GroupId = s.LogiGroupId,
                         IsComposerGroupPrivilegesAdded = s.ComposerPrivilegesAdded == YES
                     })
-                    .FirstOrDefaultAsync();
+                    .FirstOrDefaultAsync() ?? new LogiGroupComposerPrivilegesAddedDto();
             return result;
         }
 
