@@ -103,8 +103,6 @@
       <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\@syncfusion\**\styles\**" />
       <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\@syncfusion\*\*.*" />
       <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\angular-input-masks\src\**\*.*" />
-      <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\angular-material\layouts\**\*.*" />
-      <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\angular-material\modules\**\*.*" />
       <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\angular-ui-bootstrap\src\**\*.*" />
       <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\angular-ui-grid\node_modules\**\*.*" />
       <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\core-js\**\*.*" />

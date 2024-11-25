@@ -925,8 +925,6 @@
     <Content Include="Areas\Edit\Content\styles.css" />
     <Content Include="Areas\Reports\Views\GenerateReport\Index.cshtml" />
     <None Include="Areas\Administration\Content\styles.scss" />
-    <None Include="Content\Styles\angular-material\_variables.scss" />
-    <None Include="Content\Styles\angular-material\index.scss" />
     <None Include="Content\Styles\angular-ui-grid\_ui-grid-variables.less" />
     <None Include="Content\Styles\angular-ui-grid\ct-ui-grid.less" />
     <None Include="Content\Styles\angular-ui-grid\index.less" />
@@ -966,7 +964,6 @@
       <Link>compilerconfig.json.bindings</Link>
     </None>
     <None Include="Content\Styles\font-awesome\index.scss" />
-    <None Include="Content\Styles\material-icons\index.scss" />
     <None Include="Content\Styles\remixicon\index.less" />
     <Content Include="datadog.json" />
     <None Include="Content\Styles\_fileupload.scss" />
@@ -1982,7 +1979,6 @@
     <Content Include="Scripts\Angular\modules\util\util.filter.formatCurrencyLocale.js" />
     <Content Include="Scripts\Angular\modules\util\util.filter.formatDeuFilter.js" />
     <Content Include="Scripts\Angular\modules\util\util.filter.formatNumberLocale.js" />
-    <Content Include="Scripts\Angular\modules\util\util.disableAutovalidateMessage.js" />
     <Content Include="Scripts\Angular\modules\util\util.filter.yesNo.js" />
     <Content Include="Scripts\Angular\modules\util\util.listpageSvc.js" />
     <Content Include="Scripts\Angular\modules\util\util.isReadOnly.js" />
