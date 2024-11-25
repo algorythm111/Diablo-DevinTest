@@ -52,6 +52,7 @@ namespace EM.BusinessLogic.Interfaces.Logi
         /// <param name="roleId"></param>
         /// <returns></returns>
         Task<LogiAPIResponseDTO<HttpResponseMessage>> SetGroupDatasourcePermissionAsync(string sourceId, List<LogiDatasourceDto> datasourceDto, decimal userId, int roleId);
+       
         /// <summary>
         /// Update Composer Group Privilege Flag
         /// </summary>
