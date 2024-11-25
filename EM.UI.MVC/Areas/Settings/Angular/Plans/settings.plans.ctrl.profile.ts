@@ -152,8 +152,6 @@
                 rsp.applyMaximumPerformanceFactor = false;
                 rsp.returnPerformanceCancellations = false;
             }
-
-            rsp.doNotDrawSharesFromReservePool = this.isCashBasedGrant(rsp.awardType);
            
             let isDupe = false;
             this.planService.planReserveShareParameters.forEach((item) => {
