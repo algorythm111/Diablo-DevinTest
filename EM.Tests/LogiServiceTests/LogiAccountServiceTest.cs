@@ -1,6 +1,5 @@
 ﻿using EM.BusinessLogic.Interfaces.Logi;
 using EM.BusinessLogic.Interfaces.Persistence;
-using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Services.Logi;
 using EM.DTO.Logi;
 using EM.Entities.Results;
