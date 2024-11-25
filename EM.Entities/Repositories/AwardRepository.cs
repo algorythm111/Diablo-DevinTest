@@ -2390,8 +2390,7 @@ namespace EM.Entities.Repositories
                         SharesAwarded = x.NRSHARES,
                         SharesCancelled = OracleFunctions.F_WRAP_DEU_CANCELLED(x.DIVEQUIVALENTSID, asOfDate),
                         Unvested = x.UNVESTEDUNITS,
-                        ResidualAmount = x.RESIDUALAMOUNT,
-                        PlanId = x.EMS_RS_AWARD.STOCKOPTIONPLANID
+                        ResidualAmount = x.RESIDUALAMOUNT
                     });
          
             var translator = new AwardEnumTranslator();
@@ -2399,8 +2398,24 @@ namespace EM.Entities.Repositories
             var divEquivData = new DividendEquivalentsData();
             bool enableDividendProcessingNextgen = _featureRepository.IsFeatureEnabled(FeatureCode.EnableDividendProcessingNextgen, companyId).Enabled;
 
-            divEquivData.EnableResidualCarryForward = context.BS__EMS_STOCK_OPTION_PLANS.Where(x => x.STOCKOPTIONPLANID == entities.FirstOrDefault().PlanId)
-               .Select(x => x.ENABLERESIDUALCARRYFORWARD).FirstOrDefault() == "Y";
+            var planDetails = (from award in context.EMS_RS_AWARDS
+                               join plan in context.BS__EMS_STOCK_OPTION_PLANS
+                               on award.STOCKOPTIONPLANID equals plan.STOCKOPTIONPLANID
+                               where award.RSAWARDID == awardId
+                               select new
+                               {
+                                   PlanId = award.STOCKOPTIONPLANID,
+                                   EnableResidualCarryForward = plan.ENABLERESIDUALCARRYFORWARD
+                               }).FirstOrDefault();
+
+            if (planDetails != null)
+            {
+                divEquivData.EnableResidualCarryForward = planDetails.EnableResidualCarryForward == "Y";
+            }
+            else
+            {
+                divEquivData.EnableResidualCarryForward = false;
+            }
 
             foreach (var entity in entities.ToList())
             {
