@@ -51,7 +51,7 @@
                             <div class="col-sm-4" ng-if="ctrl.enabledHybridModelFeature()">
                                 <div class="checkbox checkbox-primary">
                                     <input type="checkbox" id="applyToHybridModel"
-                                           class="form-control" ng-model="ctrl.perfcycle.applyToHybridModel" ng-disabled="ctrl.perfcycle.isAssignedToGrant" element-modifier="inputValModifier" />
+                                           class="form-control" ng-model="ctrl.perfcycle.applyToHybridModel" ng-disabled="!ctrl.enableApplyToHybrid()" element-modifier="inputValModifier" />
                                     <label for="applyToHybridModel" class="form-label">Apply to Hybrid model</label>
                                 </div>
                             </div>
@@ -172,7 +172,7 @@
                     <div class="form form-group col-sm-2" ng-if="ctrl.perfcycle.applyToHybridModel">
                         <select id="performanceTreatmentType-{{$index}}" class="form-control input-sm" name="performanceTreatmentType-{{$index}}" element-modifier="inputValModifier" required
                                 ng-model="segment.performanceTreatmentType"
-                                ng-disabled="true"
+                                ng-disabled="!ctrl.enableApplyToHybrid()"
                                 ng-change="ctrl.performanceTreatmentTypeChange(segment.cycleNumber)"
                                 ng-options="item as item + ' based' for item in ctrl.performanceTreatmentTypes"></select>
                     </div>

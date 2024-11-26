@@ -60,11 +60,13 @@
                     let totalShares = 0;
                     let totalSharesDraw = 0;
                     let totalPercentShares = 0;
+                    let totalSegementsShares = 0;
 
                     vestingSegments.forEach((value) => {
                         vestingSegmentsCount++;
                         let prevSegmentNumber = this.grantService.grant.performanceCycleSegments.length;
                         let months = 0;
+
                         switch (value.periodicUnitType) {
                             case 'years': {
                                 months = 12;
@@ -80,9 +82,9 @@
                             }
                         }
                         let segments = value.vestFrequency === 'Once at End' ? 1 : value.periodicUnits;
-                        let vestingPercent = (value.vestingPercent / segments).toFixed(2);
-                        let lastVestingPercent = (100 - Number(vestingPercent) * (segments - 1)).toFixed(2);
-
+                        let vestingPercent = value.vestingPercent / segments;
+                        let lastVestingPercent = value.vestingPercent - Number(vestingPercent) * (segments - 1);
+                        totalSegementsShares += this.grantService.grant.sharesGranted * value.vestingPercent / 100;
 
                         for (var i = 0; i < segments; i++) {
                             let cycleSegment = {} as any;
@@ -90,11 +92,12 @@
                             cycleSegment.segmentNumber = prevSegmentNumber + i + 1;
                             cycleSegment.percentSharesGranted = i != 0 && i == segments - 1 ? lastVestingPercent : vestingPercent;
                             cycleSegment.vestingPercent = i != 0 && i == segments - 1 ? lastVestingPercent : vestingPercent;
+                            cycleSegment.percentSharesGrantedDisplayed = cycleSegment.vestingPercent.toFixed(2);
 
                             totalPercentShares += Number(cycleSegment.vestingPercent);
                             totalSharesDraw = totalPercentShares * this.grantService.grant.sharesGranted / 100;
                             cycleSegment.vestingShares = i == segments - 1 && (i != 0 || vestingSegmentsCount === this.vestingTemplate.vestingTemplateSegments.length) ?
-                                this.roundShares(this.grantService.grant.sharesGranted - totalShares, this.vestRoundingRule) :
+                                this.roundShares(totalSegementsShares - totalShares, this.vestRoundingRule) :
                                 this.roundShares(totalSharesDraw - totalShares, this.vestRoundingRule);
                             totalShares += cycleSegment.vestingShares;
                             cycleSegment.percentSegmentGranted = 100;

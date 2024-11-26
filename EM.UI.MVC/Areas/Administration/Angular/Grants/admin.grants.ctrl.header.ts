@@ -1232,7 +1232,7 @@
                     alert.message = "Market Price at Grant must be greater than or equal to 0 and less than 999999.";
                 }
                 if (me.isHybridModel()) {
-                    grant.performanceCycleSegments = angular.copy(grant.performanceCycleSegmentsHybridCopy);
+                    if (grant.performanceCycleSegmentsHybridCopy) grant.performanceCycleSegments = angular.copy(grant.performanceCycleSegmentsHybridCopy);
                     if (!grant.performanceCycleSegments || grant.performanceCycleSegments.length === 0) {
                         alert.message = "There must be at least one performance cycle.";
                     }

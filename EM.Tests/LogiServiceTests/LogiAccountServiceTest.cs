@@ -2,9 +2,9 @@
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Services.Logi;
 using EM.DTO.Logi;
+using EM.Entities.Results;
 using EM.LogiServices.Account.Interfaces;
 using EM.LogiServices.Common;
-using EM.LogiServices.Group.Interfaces;
 using EM.Tests.Fixtures;
 using NSubstitute;
 using System;
@@ -74,7 +74,7 @@ namespace EM.Tests.LogiServiceTests
                 IsSuccess = true,
                 Result = new LogiAccountDataDTO { Id = Id, Name = LoginName }
             });
-            _logiUserRepository.GetLogiGroupId(RoleId, SecurityLevel).Returns(Id);
+            _logiUserRepository.GetLogiGroupIdAndPrivilegeFlag(RoleId, SecurityLevel).Returns(new LogiGroupComposerPrivilegesAddedDto() { GroupId = Id, IsComposerGroupPrivilegesAdded = true });
             _groupService.AssignReportRolePrivileges(Arg.Any<decimal>()).Returns(new LogiAPIResponseDTO<bool>() { IsSuccess = true, Result = true });
             _groupService.GetMemberOf(Arg.Any<LogiMemberOfOptionsDto>()).Returns(new LogiAPIResponseDTO<List<LogiMemberOfDataDto>>
             {
@@ -97,6 +97,8 @@ namespace EM.Tests.LogiServiceTests
                 IsSuccess = true,
                 Result = "Group Members added successfully"
             });
+            _groupService.AssignCommonPrivilegesToComposerGroupAsync(Arg.Any<string>()).Returns(new LogiAPIResponseDTO<bool>() { Result = true, IsSuccess = true });
+            _groupService.UpdateComposerGroupPrivilegeFlag(Arg.Any<Guid>()).Returns(new SaveResult());
             _logiApiAccountService.UpdateCustomAttribute(Arg.Any<Guid>(), CompanyId, UserId, showParamsOnReports).Returns(true);
             _logiApiAccountService.GetAllProjects().Returns(new LogiAPIResponseDTO<List<LogiProjectDataDto>>
             {

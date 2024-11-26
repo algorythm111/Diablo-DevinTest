@@ -35,7 +35,7 @@
 
                 }
                 this.grantService.grant.vestingStartDate = new Date(this.grantService.grant.vestingStartDate);
-               
+
                 this.setScopeWatcher();
             }
             let plan = this.grantService.awardOptions.plans.find(plan => plan.id === this.grantService.grant.planId);
@@ -59,7 +59,7 @@
                         cycle.cycleBeginDate = new Date(cycle.cycleBeginDate);
                         cycle.cycleBeginDate.setDate(cycle.cycleBeginDate.getDate() - 1);
                     });
-                    if (!this.grantService.grant.performanceCycleSegmentsHybridCopy) 
+                    if (!this.grantService.grant.performanceCycleSegmentsHybridCopy)
                         this.grantService.grant.performanceCycleSegmentsHybridCopy = angular.copy(this.grantService.grant.performanceCycleSegments);
                     this.recalculateMetricShares(1);
                 }
@@ -125,6 +125,7 @@
                     cycleNumber: value.segmentNumber,
                     cycleTargetShares: value.shares,
                     percentSharesGranted: Math.ceil(value.shares * 100 / this.grantService.grant.sharesGranted * 100) / 100,
+                    percentOfSegmentShares: Math.ceil(value.shares * 100 / this.grantService.grant.sharesGranted * 100) / 100,
                     vestDate: new Date(value.vestDate),
                 }
                 this.grantService.grant.performanceCycleSegmentsHybridCopy.push(cycle);
@@ -138,15 +139,19 @@
             cyclesBefore.forEach(cycle => {
                 remainingPersent -= cycle.percentSharesGranted;
             });
+            remainingPersent = remainingPersent < 0 ? 0 : remainingPersent;
             var cycle = this.getPerfCycle(cycleNumber);
             if (cycle.percentSharesGranted > remainingPersent) {
                 cycle.percentSharesGranted = Math.ceil(remainingPersent * 100) / 100;
+                cycle.percentOfSegmentShares = cycle.percentSharesGranted
             }
             remainingPersent -= cycle.percentSharesGranted;
             cyclesAfter.forEach(c => {
                 c.percentSharesGranted = Math.ceil(c.cycleTargetShares * 100 / this.grantService.grant.sharesGranted * 100) / 100;
+                cycle.percentOfSegmentShares = cycle.percentSharesGranted
                 if (c.percentSharesGranted > remainingPersent) {
                     c.percentSharesGranted = Math.ceil(remainingPersent * 100) / 100;
+                    cycle.percentOfSegmentShares = cycle.percentSharesGranted
                     remainingPersent = 0;
                 }
                 else {
@@ -167,14 +172,16 @@
                     totalPercentShares += cycle.percentSharesGranted;
                     aggregateShares = cycle.aggregateShares ?? totalCycleShares;
                 });
-                
+
                 var cyclesAfter = this.grantService.grant.performanceCycleSegmentsHybridCopy.filter(cycle => cycle.cycleNumber >= cycleNumber);
                 var lastCycleNumber = Math.max(...cyclesAfter.map(o => o.cycleNumber));
                 cyclesAfter.forEach((cycle) => {
                     var totalMetricShares = 0;
                     var remainingShares = this.grantService.grant.sharesGranted - totalCycleShares;
                     if (cycle.cycleNumber === lastCycleNumber) {
+                        totalPercentShares = totalPercentShares > 100 ? 100 : totalPercentShares;
                         cycle.percentSharesGranted = Math.ceil((100 - totalPercentShares) * 100) / 100;
+                        cycle.percentOfSegmentShares = cycle.percentSharesGranted
                         cycle.cycleTargetShares = remainingShares;
                         totalPercentShares = 100;
                     }
@@ -192,7 +199,7 @@
                                 totalCycleShares += value.metricTargetShares;
                                 return;
                             }
-                            var cycleShares = this.grantService.grant.sharesGranted * cycle.percentSharesGranted/100;
+                            var cycleShares = this.grantService.grant.sharesGranted * cycle.percentSharesGranted / 100;
                             aggregateShares += Number((cycleShares * value.percentOfCycleSegmentShares / 100).toFixed(6));
                             value.metricTargetShares = this.roundShares(aggregateShares - totalCycleShares, this.perfRoundingRule);
                             totalCycleShares += value.metricTargetShares;
@@ -234,14 +241,20 @@
             return true;
         }
 
+        public isDeleteEnabled(cycleNumber) {
+            var cyclesBefore = this.grantService.grant.performanceCycleSegmentsHybridCopy.filter(cycle => cycle.cycleNumber < cycleNumber && this.isCycleChangeable(cycle.cycleNumber));
+            return cyclesBefore && cyclesBefore.length > 0;
+        }
+
         public addCycles() {
             if (!this.additionalSegments)
                 this.additionalSegments = 1;
             for (let i = 0; i < this.additionalSegments; i++) {
-                let newCycle = { cycleNumber: this.grantService.grant.performanceCycleSegmentsHybridCopy.length + 1, cycleTargetShares: 0, percentSharesGranted: 0 };
+                let newCycle = { cycleNumber: this.grantService.grant.performanceCycleSegmentsHybridCopy.length + 1, cycleTargetShares: 0, percentSharesGranted: 0, percentOfSegmentShares: 0 };
                 if (this.grantService.grant.performanceCycleSegmentsHybridCopy.length === 0) {
                     newCycle.cycleTargetShares = this.grantService.grant.sharesGranted;
                     newCycle.percentSharesGranted = 100;
+                    newCycle.percentOfSegmentShares = 100;
                 }
                 this.grantService.grant.performanceCycleSegmentsHybridCopy.push(newCycle);
             }
@@ -269,7 +282,8 @@
             var cycle = this.getPerfCycle(cycleNumber);
             if (cycle.cycleTargetShares < 0)
                 cycle.cycleTargetShares = -cycle.cycleTargetShares;
-            cycle.percentSharesGranted = Math.ceil(cycle.cycleTargetShares * 100 / this.grantService.grant.sharesGranted*100)/100;
+            cycle.percentSharesGranted = Math.ceil(cycle.cycleTargetShares * 100 / this.grantService.grant.sharesGranted * 100) / 100;
+            cycle.percentOfSegmentShares = cycle.percentSharesGranted;
             this.recalculatePersent(cycleNumber);
             this.recalculateMetricShares(cycleNumber);
             this.prepareVestingSegments();
@@ -277,8 +291,10 @@
 
         public recalculateShares(cycleNumber) {
             var cycle = this.getPerfCycle(cycleNumber);
-            if (cycle && cycle.percentSharesGranted < 0)
+            if (cycle && cycle.percentSharesGranted < 0) {
                 cycle.percentSharesGranted = -cycle.percentSharesGranted;
+                cycle.percentOfSegmentShares = cycle.percentSharesGranted;
+            }
             this.recalculatePersent(cycleNumber);
             this.recalculateMetricShares(cycleNumber);
             this.prepareVestingSegments();

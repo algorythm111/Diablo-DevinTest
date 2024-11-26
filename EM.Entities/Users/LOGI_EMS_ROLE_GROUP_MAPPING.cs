@@ -1,4 +1,5 @@
 ﻿using System;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EM.Entities.Users
@@ -15,6 +16,9 @@ namespace EM.Entities.Users
         public string GroupName { get; set; }
 
         public short SecurityLevel { get; set; }
+
+        [StringLength(1)]
+        public string ComposerPrivilegesAdded { get; set; }
 
         public DateTime? LastModDateTime { get; set; }
 

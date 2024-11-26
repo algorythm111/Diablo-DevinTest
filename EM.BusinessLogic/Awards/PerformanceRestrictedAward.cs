@@ -164,8 +164,8 @@ namespace EM.BusinessLogic.Awards
                     foreach(var deletedVestingSchedule in deletedVestingSchedules){
                         repo.DeleteVestingSchedule(deletedVestingSchedule.Id, deletedVestingSchedule.VestingStart, userId);
                     }
-                    var isModifiedVestingSchedule = false;
-                    var isModifiedPerformanceCycle = false;
+                    var isModifiedVestingSchedule = originalVestingSchedule.IsGAAPModified != currentVestingSchedule.IsGAAPModified;
+                    var isModifiedPerformanceCycle = PerformanceCycleSegments.Count != original.PerformanceCycleSegments.Count;
                     if (originalVestingSchedule.VestingSegments.Count != currentVestingSchedule.VestingSegments.Count ||
                         originalVestingSchedule.VestingStart != currentVestingSchedule.VestingStart)
                     {
@@ -223,7 +223,15 @@ namespace EM.BusinessLogic.Awards
                 }
 
                 // update performance schedule
-                if (original.PerformanceScheduleId != PerformanceScheduleId) repo.CreateRestrictedAwardBankingSchedule(Id, userId);
+                if (original.PerformanceScheduleId != PerformanceScheduleId)
+                {
+                    if (IsHybridModel){
+                        repo.UpdateHybridAwardBankingSchedule(Id, userId);
+                    }
+                    else{
+                        repo.CreateRestrictedAwardBankingSchedule(Id, userId);
+                    }
+                }
 
                 if (vestingScheduleUpdated)
                 {
