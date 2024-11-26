@@ -137,6 +137,10 @@
             this.planService.planReserveShares.splice(index, 1);
         }
 
+        resetDoNotDrawShares() {
+            this.rspDoNotDrawSharesFromReservePool = false;
+        }
+
         addReserveShareParameter() {
             let rsp = {
                 awardType: this.rspAwardType,
@@ -152,8 +156,6 @@
                 rsp.applyMaximumPerformanceFactor = false;
                 rsp.returnPerformanceCancellations = false;
             }
-
-            rsp.doNotDrawSharesFromReservePool = this.isCashBasedGrant(rsp.awardType);
            
             let isDupe = false;
             this.planService.planReserveShareParameters.forEach((item) => {

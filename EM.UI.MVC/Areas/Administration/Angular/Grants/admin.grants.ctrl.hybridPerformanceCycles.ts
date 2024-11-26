@@ -139,6 +139,7 @@
             cyclesBefore.forEach(cycle => {
                 remainingPersent -= cycle.percentSharesGranted;
             });
+            remainingPersent = remainingPersent < 0 ? 0 : remainingPersent;
             var cycle = this.getPerfCycle(cycleNumber);
             if (cycle.percentSharesGranted > remainingPersent) {
                 cycle.percentSharesGranted = Math.ceil(remainingPersent * 100) / 100;
@@ -178,6 +179,7 @@
                     var totalMetricShares = 0;
                     var remainingShares = this.grantService.grant.sharesGranted - totalCycleShares;
                     if (cycle.cycleNumber === lastCycleNumber) {
+                        totalPercentShares = totalPercentShares > 100 ? 100 : totalPercentShares;
                         cycle.percentSharesGranted = Math.ceil((100 - totalPercentShares) * 100) / 100;
                         cycle.percentOfSegmentShares = cycle.percentSharesGranted
                         cycle.cycleTargetShares = remainingShares;

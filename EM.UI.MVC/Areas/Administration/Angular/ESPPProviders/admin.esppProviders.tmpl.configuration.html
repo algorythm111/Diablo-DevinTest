@@ -53,19 +53,17 @@
                                 </div>
                             </div>
                             <div class="col-sm-3">
-                                <div class="form form-group">
-                                    <label ng-class="['control-label', {'highlight': ctrl.importStartError}]" for="start">Start Time</label>
-                                    <md-time-picker ng-model="ctrl.importStartTime" message="message"></md-time-picker>
-                                    <!--<div uib-timepicker id="importScheduleStart" id="start"
-                             ng-model="ctrl.time.twelve"
-                             hour-step="1" minute-step="1"
-                             show-meridian="true" show-spinners="false" />-->
+                                <div class="form bootstrap-timepicker-container">
+                                    <label ng-class="['control-label', {'highlight': ctrl.importStartError}]" for="start">Start Time</label>                                   
+                                    <div uib-timepicker ng-model="ctrl.importStartTime" hour-step="1" minute-step="1"
+                                    show-meridian="true" show-spinners="false" ng-disabled="false"></div>                               
                                 </div>
                             </div>
                             <div class="col-sm-3">
-                                <div class="form form-group">
+                                <div class="form bootstrap-timepicker-container">
                                     <label ng-class="['control-label', {'highlight': ctrl.importEndError}]" for="end">End Time</label>
-                                    <md-time-picker ng-model="ctrl.importEndTime" message="message"></md-time-picker>
+                                    <div uib-timepicker ng-model="ctrl.importEndTime" hour-step="1" minute-step="1" 
+                                    show-meridian="true" show-spinners="false"></div>
                                 </div>
                             </div>
                             <div class="col-sm-3">
@@ -92,19 +90,17 @@
                                 </div>
                             </div>
                             <div class="col-sm-3">
-                                <div class="form form-group">
+                                <div class="form bootstrap-timepicker-container">
                                     <label ng-class="['control-label', {'highlight': ctrl.exportStartError}]" for="start">Start Time</label>
-                                    <md-time-picker ng-model="ctrl.exportStartTime" message="message"></md-time-picker>
-                                    <!--<div uib-timepicker id="importScheduleStart" id="start"
-                             ng-model="ctrl.time.twelve"
-                             hour-step="1" minute-step="1"
-                             show-meridian="true" show-spinners="false" />-->
+                                    <div uib-timepicker ng-model="ctrl.exportStartTime" hour-step="1" minute-step="1"
+                                    show-meridian="true" show-spinners="false" ng-disabled="false"></div>
                                 </div>
                             </div>
                             <div class="col-sm-3">
-                                <div class="form form-group">
+                                <div class="form bootstrap-timepicker-container">
                                     <label ng-class="['control-label', {'highlight': ctrl.exportEndError}]" for="end">End Time</label>
-                                    <md-time-picker ng-model="ctrl.exportEndTime" message="message"></md-time-picker>
+                                     <div uib-timepicker ng-model="ctrl.exportEndTime" hour-step="1" minute-step="1"    
+                                     show-meridian="true" show-spinners="false" ng-disabled="false"></div>
                                 </div>
                             </div>
                             <div class="col-sm-3">

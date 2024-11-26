@@ -82,8 +82,8 @@
                             }
                         }
                         let segments = value.vestFrequency === 'Once at End' ? 1 : value.periodicUnits;
-                        let vestingPercent = (value.vestingPercent / segments).toFixed(2);
-                        let lastVestingPercent = (value.vestingPercent - Number(vestingPercent) * (segments - 1)).toFixed(2);
+                        let vestingPercent = value.vestingPercent / segments;
+                        let lastVestingPercent = value.vestingPercent - Number(vestingPercent) * (segments - 1);
                         totalSegementsShares += this.grantService.grant.sharesGranted * value.vestingPercent / 100;
 
                         for (var i = 0; i < segments; i++) {
@@ -92,6 +92,7 @@
                             cycleSegment.segmentNumber = prevSegmentNumber + i + 1;
                             cycleSegment.percentSharesGranted = i != 0 && i == segments - 1 ? lastVestingPercent : vestingPercent;
                             cycleSegment.vestingPercent = i != 0 && i == segments - 1 ? lastVestingPercent : vestingPercent;
+                            cycleSegment.percentSharesGrantedDisplayed = cycleSegment.vestingPercent.toFixed(2);
 
                             totalPercentShares += Number(cycleSegment.vestingPercent);
                             totalSharesDraw = totalPercentShares * this.grantService.grant.sharesGranted / 100;

@@ -158,9 +158,8 @@
     }
 }
 
-.time-picker-button {
-    margin-top: -10px;
-    margin-left: -15px;
+.time-picker {
+    line-height: 20px;
 }
 
 .radio.radio-primary.form-inline.form-group {
@@ -175,4 +174,9 @@
 
 .release-term-selection {
     position: inherit;
+}
+
+.bootstrap-timepicker-container {
+    line-height: 30px;
+    margin-left: 15px;
 }

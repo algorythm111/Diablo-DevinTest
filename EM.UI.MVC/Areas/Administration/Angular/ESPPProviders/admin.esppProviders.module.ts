@@ -22,8 +22,6 @@
             "ui.grid.selection",
             "userprofile",
             "angular-confirm",
-            "ngMaterial",
-            "md.time.picker"
         ]);
 
     $(() => {

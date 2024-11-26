@@ -59,8 +59,6 @@ namespace EM.UI.MVC
                 .Include("~/Content/node_modules/angular-auto-validate/dist/jcs-auto-validate.js")
                 .Include("~/Content/node_modules/angular-ui-sortable/src/sortable.js")
                 .Include("~/Content/node_modules/angular-confirm/angular-confirm.js")
-                .Include("~/Content/node_modules/angular-material/angular-material.js")
-                .Include("~/Content/node_modules/angular-material-time-picker/dist/md-time-picker.js")
                 .Include("~/Content/node_modules/underscore/underscore.js")
                 .Include("~/Content/node_modules/angular-input-masks/releases/angular-input-masks-standalone.js")
                 .Include("~/Content/node_modules/jquery-ui/dist/jquery-ui.js")

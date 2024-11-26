@@ -11,6 +11,7 @@
         var vm = this;
         vm.grantService = grantService;
         vm.precision = $localStorage.userProfileLocal.deuPrecision;
+        vm.isHybridModelEnabled = $localStorage.userProfileLocal.enabledHybridModel;
         vm.higherFixedHeight = true;
         vm.isPerfModelSelectDisabled = true;
         vm.isPerformanceFactorDisabled = true;
@@ -189,8 +190,6 @@
             { field: 'cancelledShares', displayName: 'CANCELLED SHARES', visible: true, enableColumnMenu: false, cellClass: 'grid-align-number-right-18', minWidth: 250, cellFilter: vm.grantService.formatShareNumber() }
         ];
 
-
-
         vm.settingModelAndFactorFields = function () {
 
             vm.grantService.grantTypes = [];
@@ -202,7 +201,7 @@
             vm.filteredRows = 0;
 
             vm.isViewButtonClicked = false;
-            if (vm.grantService.selectedEventType === 0) {
+            if (vm.grantService.selectedEventType === 0 && vm.isHybridModelEnabled) {
                 vm.perfromanceModelTypes = this.grantService.awardOptions.performanceAwardTypes.filter(el => el.value !== "Multiplier");
             }
             else {
@@ -216,7 +215,7 @@
                     // Deferred Release, DEU Vested Not Released
                     vm.grantService.selectedModel = null;
                 }
-                vm.isPerfModelSelectDisabled = vm.grantService.selectedEventType !== 0;
+                vm.isPerfModelSelectDisabled = !(vm.isHybridModelEnabled && vm.grantService.selectedEventType === 0);
                 vm.isPerformanceFactorDisabled = vm.grantService.selectedEventType !== 0;
                 vm.grantService.performanceFactor = null;
             } else {

@@ -197,7 +197,7 @@ namespace EM.Tests.RepositoryTests.Logi
             _dbContextMock.WithMockData(x =>
                x.LOGI_EMS_DATASOURCE_MAPPING, new LOGI_EMS_DATASOURCE_MAPPING());
             _dbContextMock.SaveChangesAsync().Returns(1);
-            
+
             // Act
             var subjectUnderTest = CreateSubjectUnderTest(_dbContextMock);
             var result = await subjectUnderTest.AddUpdateDatasourceMapping(lstDatasourceDto);
@@ -248,6 +248,38 @@ namespace EM.Tests.RepositoryTests.Logi
             // Act
             var subjectUnderTest = CreateSubjectUnderTest(_dbContextMock);
             var result = await subjectUnderTest.AddUpdateDatasourceMapping(lstDatasourceDto);
+
+            //Assert.
+            result.Successful
+                 .Should()
+                 .BeTrue();
+
+            result.Errors.Count
+                .Should()
+                .Be(0);
+            result.RecordsChanged.Equals(1);
+        }
+
+        [Fact]
+        public async Task UpdateComposerGroupPrivilegeFlag_Test()
+        {
+            //Arrange.
+            var logiGroupId = Guid.NewGuid();
+            _dbContextMock.WithMockData(x =>
+               x.LOGI_EMS_ROLE_GROUP_MAPPING, new LOGI_EMS_ROLE_GROUP_MAPPING
+               {
+                   Id = 1,
+                   LogiGroupId = logiGroupId,
+                   ComposerPrivilegesAdded = "N",
+                   SecurityLevel = (short)LegacySecurityLevel.ReadWrite,
+                   LastModDateTime = DateTime.UtcNow,
+                   LastModUserId = USER_ID
+               });
+            _dbContextMock.SaveChangesAsync().Returns(1);
+
+            // Act
+            var subjectUnderTest = CreateSubjectUnderTest(_dbContextMock);
+            var result = await subjectUnderTest.UpdateComposerGroupPrivilegeFlag(logiGroupId);
 
             //Assert.
             result.Successful

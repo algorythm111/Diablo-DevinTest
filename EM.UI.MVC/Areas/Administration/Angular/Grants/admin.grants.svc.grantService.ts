@@ -116,6 +116,7 @@
     public perfGrantNumber = null;
 
     public enableRetirementEligibilityRule = this.$localStorage.userProfileLocal.enableRetirementEligibilityRule;
+    public isHybridModelEnabled = this.$localStorage.userProfileLocal.enabledHybridModel;
 
     public enableDividendProcessingNextgen = this.$localStorage.userProfileLocal.dividendProcessingNextgenEnabled;
 
@@ -769,6 +770,7 @@
             const eventItems = this.gatewaySvc.propToArray(result.eventTypes);
             eventItems.forEach((item) => {
                 item.id = Number(item.id);
+                if (!this.isHybridModelEnabled && item.id === 0) item.value = 'Performance Banking'
                 this.awardOptions.performanceEventTypes.push(item);
             });
 

@@ -20,25 +20,22 @@
         //Calling api to get Logi session and setting it in session storage.
         let promiseLogiLogonSession = ctrl.reportService.getLogiLogonSession();
         promiseLogiLogonSession.then(function (response) {
-
+            let promiseGetInfoForLogiReport = ctrl.reportService.getInfoForLogiReport();
+            promiseGetInfoForLogiReport.then(function (response) {
+                reportSvc.isInitialized.initialized = true;
+                if (!ctrl.reportService.isNullOrEmptyOrUndefined(response.logiBaseUrl) &&
+                    !ctrl.reportService.isNullOrEmptyOrUndefined($sessionStorage[LogiLogonSession].toString())) {
+                    ctrl.listenLogiReport(response.logiBaseUrl);
+                } else {
+                    uiAlertsService.danger(errorOccured);
+                }
+            }).catch(function (error) {
+                uiAlertsService.danger(error);
+            });
         }).catch(function (error) {
             uiAlertsService.danger(error);
         });
-
-        let promise = ctrl.reportService.getInfoForLogiReport();
-        promise.then(function (response) {
-            reportSvc.isInitialized.initialized = true;
-            if (!ctrl.reportService.isNullOrEmptyOrUndefined(response.logiBaseUrl) &&
-                !ctrl.reportService.isNullOrEmptyOrUndefined($sessionStorage[LogiLogonSession].toString())) {
-                ctrl.listenLogiReport(response.logiBaseUrl);
-            } else {
-                uiAlertsService.danger(errorOccured);
-            }
-        }).catch(function (error) {
-            uiAlertsService.danger(error);
-        });
-
-
+        
         document.addEventListener("DOMContentLoaded", function (event) { });
         ctrl.listenLogiReport = function (logiBaseUrl) {
             let embedOptions = {
