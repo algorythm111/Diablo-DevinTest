@@ -137,6 +137,10 @@
             this.planService.planReserveShares.splice(index, 1);
         }
 
+        resetDoNotDrawShares() {
+            this.rspDoNotDrawSharesFromReservePool = false;
+        }
+
         addReserveShareParameter() {
             let rsp = {
                 awardType: this.rspAwardType,

@@ -30,9 +30,12 @@
         function initVestingScheduleData() {
             vm.isLoadingModal = true;
             vm.showCashColumn = false;
-            var getPromise = grantService.getDEUVestingScheduleDetails(divEquivId);
-            getPromise.then(function (result) {
+            vm.showResiduals = grantService.enableDividendProcessingNextgen && grantService.enableResidualCarryForward;
 
+            vm.stockExchangeCurrency = grantService.grant.stockExchangeCurrency;
+            var getPromise = grantService.getDEUVestingScheduleDetails(divEquivId);
+            getPromise.then(function (result) { 
+                
                 vm.deuVestingScheduleDetails = result.data;
                 if (vm.deuVestingScheduleDetails.recordDate) {
                     vm.deuVestingScheduleDetails.recordDate = new Date(vm.deuVestingScheduleDetails.recordDate);
@@ -181,8 +184,8 @@
         vm.onVestingScheduleSharesChange = function (index) {
             vm.deuVestingScheduleDetails.deVestingSegments[index].shares =
                 +vm.deuVestingScheduleDetails.deVestingSegments[index].shares.toFixed(vm.precision);
-        };
-
+        };  
+        
     }
 
 
