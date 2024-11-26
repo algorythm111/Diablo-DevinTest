@@ -2641,7 +2641,7 @@ namespace EM.Entities.Repositories
                 join vestingScheduleVestList in vestingScheduleMinVestList on new { A = vestingSchedule.RSAWARDID, B = vestingSchedule.VestingScheduleId, C = vestingSchedule.VestDate }
                 equals
                 new { A = vestingScheduleVestList.RSAWARDID, B = vestingScheduleVestList.VestingScheduleId, C = vestingScheduleVestList.MinVestDate }
-                join segment in context.BS__EMS_VESTING_SCHED_SEGMENTS on award.VESTINGSCHEDULEID equals
+                join segment in context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(a => a.ASOFDATE == context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(b => b.VESTINGSCHEDULEID == a.VESTINGSCHEDULEID).Max(b => b.ASOFDATE)) on award.VESTINGSCHEDULEID equals
                 segment.VESTINGSCHEDULEID
                 join ed in equityhoderData on award.EQUITYHOLDERID equals ed.EQUITYHOLDERID
                 join equityholder in context.EMS_EQUITYHOLDERS on award.EQUITYHOLDERID equals equityholder.EQUITYHOLDERID
