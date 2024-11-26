@@ -1162,7 +1162,7 @@ namespace EM.Entities.Repositories
                             result.Errors.Add("There was an error trying to create deu.");
                             return result;
                         }
-                        else if (!string.IsNullOrWhiteSpace(transaction.ResidualAdjustedDIVEQSIDSREF))
+                        else if (transaction.ResidualShare > 0 && !string.IsNullOrWhiteSpace(transaction.ResidualAdjustedDIVEQSIDSREF))
 {
                             // Split the ResidualAdjustedDIVEQSIDSREF string and convert to a list of decimals
                             var residualAdjustedDIVEQSIDS = transaction.ResidualAdjustedDIVEQSIDSREF
