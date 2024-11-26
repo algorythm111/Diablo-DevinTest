@@ -2537,7 +2537,7 @@ namespace EM.Entities.Repositories
             var bankingAwards = from bank in (from bank in context.EMS_RS_AWARD_BANKING
                                               join award in context.EMS_RS_AWARDS on new { A = (decimal)bank.RSAWARDID } equals
                                               new { A = award.RSAWARDID }
-                                              where award.COMPANYID == companyId && bank.DATEPROCESSED == null
+                                              where award.COMPANYID == companyId && ((bank.DATEPROCESSED == null && hybridModel == "N") ||  (hybridModel == "Y"))
                                               group bank by bank.RSAWARDID
                     into grp
                                               select new { RSAWARDID = grp.Key, CycleEndDate = grp.Min(a => a.CYCLEENDDATE) })
@@ -2605,7 +2605,7 @@ namespace EM.Entities.Repositories
                                            VestingScheduleId = grp.Key.VESTINGSCHEDULEID,
                                            CycleEndDate = grp.Key.CYCLEENDDATE,
                                            VestDate = grp.Min(a => a.VESTDATE),
-                                           DatePerformanceFactorApplied=grp.Key.DATEPERFORMANCEFACTORAPPLIED,
+                                           DatePerformanceFactorApplied = grp.Key.DATEPERFORMANCEFACTORAPPLIED,
                                            ManualCancels = context.EMS_RS_AWARD_CANCELLATIONS.Where(a =>
                                                a.RSAWARDID == grp.Key.RSAWARDID
                                                && a.VESTDATE == grp.Min(b => b.VESTDATE)
@@ -2615,16 +2615,16 @@ namespace EM.Entities.Repositories
 
             //  var minVestDate = vestingScheduleAward.ToList().Min(s => s.VestDate);
 
-                            var vestingScheduleMinVestList = vestingScheduleAward
-                   .Where(v => v.VestDate >= v.CycleEndDate)
-                    .GroupBy(v => new { v.RSAWARDID, v.VestingScheduleId })
-                    .Select(g => new
-                    {
-                        RSAWARDID = g.Key.RSAWARDID,
-                        VestingScheduleId = g.Key.VestingScheduleId, 
-                        MinVestDate = g.Min(s => s.VestDate)
-                    });
-
+            var vestingScheduleMinVestList = vestingScheduleAward
+   .Where(v => v.VestDate >= v.CycleEndDate && v.DatePerformanceFactorApplied == null)
+    .GroupBy(v => new { v.RSAWARDID, v.VestingScheduleId })
+    .Select(g => new
+    {
+        RSAWARDID = g.Key.RSAWARDID,
+        VestingScheduleId = g.Key.VestingScheduleId,
+        MinVestDate = g.Min(s => s.VestDate)
+    });
+            
 
 
             var performanceAwards =
