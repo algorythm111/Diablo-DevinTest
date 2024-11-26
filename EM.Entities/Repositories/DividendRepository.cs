@@ -25,6 +25,8 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
+using static EM.BusinessLogic.CapControls.PersonalOutcomeReport.PersonalOutcomeReportResult;
+using System.Data.Entity.Core.Common.CommandTrees;
 
 namespace EM.Entities.Repositories
 {
@@ -474,7 +476,12 @@ namespace EM.Entities.Repositories
                 }
 
 
-                var entities = context.EMS_DIV_EQUIVALENTS.AsExpandable().Where(predicateDeu).Select(x => new
+                var entities = context.EMS_DIV_EQUIVALENTS.AsExpandable().Where(predicateDeu).GroupJoin(
+                    context.EMS_DIV_EQUIVALENTS
+                        .Where(e => e.RESIDUALADJUSTEDDIVEQSID == null),
+                    x => x.RSAWARDID,
+                    e => e.RSAWARDID,
+                    (x, residuals) => new
                 {
                     divEquivalentsId = x.DIVEQUIVALENTSID,
                     rsawardId = x.RSAWARDID,
@@ -495,15 +502,15 @@ namespace EM.Entities.Repositories
                     perfScheduleId = x.EMS_RS_AWARD.PERFSCHEDULEID,
                     securityCurrency = x.EMS_DIV_EQUIV_PAYMENT.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
                     residualAmount = x.RESIDUALAMOUNT,
-                    prevResidualAmount = 0 //To Do: previousResidualAmount logic to be implemented 
-
+                    prevResidualAmount = residuals.Sum(r => r.RESIDUALAMOUNT ?? 0)
                 });
+
                 var multicurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
                 foreach (var entity in entities)
                 {
                     var transaction = new DividendTransaction();
                     transaction.CurrentResidualAmount = entity.residualAmount;
-                    transaction.PreviousResidualAmount = entity.prevResidualAmount;
+                    transaction.PreviousResidualAmount = entity.prevResidualAmount > 0 ? entity.prevResidualAmount - entity.residualAmount : entity.prevResidualAmount;
                     transaction.Id = entity.divEquivalentsId.ToInt();
                     transaction.AwardId = entity.rsawardId;
                     transaction.EquityHolderId = entity.equityHolderId.ToInt();
@@ -1172,6 +1179,29 @@ namespace EM.Entities.Repositories
                             result.Errors.Add("There was an error trying to create deu.");
                             return result;
                         }
+                        else if (transaction.ResidualShare > 0 && !string.IsNullOrWhiteSpace(transaction.ResidualAdjustedDIVEQSIDSREF))
+{
+                            // Split the ResidualAdjustedDIVEQSIDSREF string and convert to a list of decimals
+                            var residualAdjustedDIVEQSIDS = transaction.ResidualAdjustedDIVEQSIDSREF
+                                .Split(',')
+                                .Select(decimal.Parse)
+                                .ToList();
+
+                            // Update the residual reference for matching records
+                            var matchingRecords = context.EMS_DIV_EQUIVALENTS
+                                .Where(x => residualAdjustedDIVEQSIDS.Contains(x.DIVEQUIVALENTSID))
+                                .ToList();
+
+                            // Update the ResidualAdjustedDIVEQSID for each matching record
+                            foreach (var record in matchingRecords)
+                            {
+                                record.RESIDUALADJUSTEDDIVEQSID = newDeuKey;
+                            }
+
+                            // Save changes to the context
+                            result.RecordsChanged += context.SaveChanges();
+                        }
+
 
                         var p1 = new OracleParameter("InDEUID", OracleDbType.Int32).Value = newDeuKey;
                         var p2 = new OracleParameter("InUserID", OracleDbType.Int32).Value = userId;
@@ -1339,6 +1369,8 @@ namespace EM.Entities.Repositories
             entity.DIVEQUIVALENTSID = key.ToInt();
             entity.DIVEQUIVPAYMENTID = dividend.Id;
             entity.RESIDUALAMOUNT = transaction.CurrentResidualAmount;
+            entity.RESIDUALSHARE = transaction.ResidualShare;
+            entity.RESIDUALADJUSTEDDIVEQSID = transaction.ResidualAdjustedDIVEQSID;
             if (dividend.PaymentMethod == DividendEquivalentType.Cash || dividend.PaymentMethod == DividendEquivalentType.CashAccrued)
             {
                 entity.NRSHARES = 0;
@@ -1349,7 +1381,7 @@ namespace EM.Entities.Repositories
                 entity.NRSHARES =
                     context.Database.SqlQuery<Decimal>(
                         "select F_EMS_ROUND_VALUE(:STOCKOPTIONPLANID, 7, :VALUE)/ power(10, :DEUPrecision) from dual",
-                        nrSharesParams).FirstOrDefault();
+                        nrSharesParams).FirstOrDefault() + transaction.ResidualShare;
                 entity.DECANCELLED = "No";
             }
             entity.DIVIDEND = transaction.SharesHeld * dividend.PaymentAmountPerUnit;
@@ -1672,9 +1704,9 @@ namespace EM.Entities.Repositories
         {
             var cmd = new StringBuilder();
             cmd.Append(" select currentResidualAmount, previousResidualAmount,NAME, rsawardid, STOCKOPTIONPLANNAME, SECURITYCURRENCY, STOCKOPTIONPLANID, RSTYPECODE, RESTRICTEDSTOCKTYPECODE, EQUITYHOLDERID,");
-            cmd.Append(" AWARDNUMBER, awarddate, PAYMENTDATE, CALCPRICE, to_char(CALCPRICE, '9,990.000000') as CALCPRICEFORMATTED, SHARESHELD, UNVESTEDUNITS, vestedunits, TOTALPAYMENT, SHARESPAID from  ");
+            cmd.Append(" AWARDNUMBER, awarddate, PAYMENTDATE, CALCPRICE, to_char(CALCPRICE, '9,990.000000') as CALCPRICEFORMATTED, SHARESHELD, UNVESTEDUNITS, vestedunits, TOTALPAYMENT, SHARESPAID, RESIDUALSHARE, RESIDUALADJUSTEDDIVEQSIDSREF from  ");
             //To Do: currentResidualAmount & previousResidualAmount logic to be implemented
-            cmd.Append(" ( select null as currentResidualAmount, null as previousResidualAmount, F_EMS_EQUITYHOLDER_NAME(r.equityholderid,'F') AS NAME,  ");
+            cmd.Append(" ( select pkg_ems_deu.F_EMS_DEU_CalculateCurrentResidualAmount(r.rsawardid, u.UNVESTEDUNITS, :PAYMENTRATE, :FMV) AS currentResidualAmount, pkg_ems_deu.F_EMS_DEU_GetPreviousResidualAmount(r.rsawardid) AS previousResidualAmount, F_EMS_EQUITYHOLDER_NAME(r.equityholderid,'F') AS NAME,  ");
             cmd.Append(" r.rsawardid, ");
             cmd.Append(" pl.STOCKOPTIONPLANNAME, ");
             cmd.Append(" se.STOCKEXCHANGECURRENCY as SECURITYCURRENCY, ");
@@ -1688,7 +1720,9 @@ namespace EM.Entities.Repositories
             cmd.Append(" :FMV as CALCPRICE, ");
             cmd.Append(" u.UNVESTEDUNITS as SHARESHELD, ");
             cmd.Append(" to_char(u.UNVESTEDUNITS * :PAYMENTRATE, '9,999,999,990.00') as TOTALPAYMENT, ");
-            cmd.Append(" decode(:DIVEQUIV, 'A', null, 'C', '', 'S', F_EMS_ROUND_VALUE(r.STOCKOPTIONPLANID, 7, (u.UNVESTEDUNITS * :PAYMENTRATE / :FMV) * (power(10, c.DEUPrecision)) ) / power(10, c.DEUPrecision) ) as SHARESPAID ");
+            cmd.Append("        pkg_ems_deu.F_EMS_DEU_CalculateResidualShare(r.rsawardid, u.UNVESTEDUNITS, :PAYMENTRATE, :FMV) AS RESIDUALSHARE, ");
+            cmd.Append(" (decode(:DIVEQUIV, 'A', null, 'C', '', 'S', F_EMS_ROUND_VALUE(r.STOCKOPTIONPLANID, 7, (u.UNVESTEDUNITS * :PAYMENTRATE / :FMV) * (power(10, c.DEUPrecision)) ) / power(10, c.DEUPrecision) ) + pkg_ems_deu.F_EMS_DEU_CalculateResidualShare(r.rsawardid, u.UNVESTEDUNITS, :PAYMENTRATE, :FMV)) as SHARESPAID, ");
+            cmd.Append("        pkg_ems_deu.F_EMS_DEU_ListResidualAdjustedDivEqIds(r.rsawardid) AS RESIDUALADJUSTEDDIVEQSIDSREF ");
             cmd.Append(" from ems_rs_award r, BS__EMS_STOCK_OPTION_PLAN pl, BS__EMS_SECURITIES se, EMS_TEMP_RS_DIVEQ_UNVESTED u, BS__EMS_COMPANY c ");
             cmd.Append(" where r.rsawardid not in ");
             cmd.Append("    (select E.rsawardid from EMS_DIV_EQUIVALENTS E, EMS_DIV_EQUIV_PAYMENT P ");
@@ -1736,6 +1770,7 @@ namespace EM.Entities.Repositories
             cmd.Append(" ) where SHARESHELD > 0 order by NAME, awarddate, RSTYPECODE, STOCKOPTIONPLANNAME ");
             return cmd.ToString();
         }
+        
 
         [Trace]
         private List<DividendTransaction> GetDividendSecurityInfo(Dividend dividend, int companyId, OracleConnection conn)
@@ -1820,6 +1855,8 @@ namespace EM.Entities.Repositories
             transaction.TotalPayment = reader["TotalPayment"]?.ToDecimal();
             transaction.CurrentResidualAmount = reader["currentResidualAmount"] != DBNull.Value ? reader["currentResidualAmount"]?.ToDecimal() : null;
             transaction.PreviousResidualAmount = reader["previousResidualAmount"] != DBNull.Value ? reader["previousResidualAmount"]?.ToDecimal() : null;
+            transaction.ResidualShare = reader["RESIDUALSHARE"] != DBNull.Value ? reader["RESIDUALSHARE"]?.ToDecimal() : null;
+            transaction.ResidualAdjustedDIVEQSIDSREF = reader["RESIDUALADJUSTEDDIVEQSIDSREF"] != DBNull.Value ? reader["RESIDUALADJUSTEDDIVEQSIDSREF"]?.ToString() : null;
             if (multiCurrencyEnabled)
             {
                 transaction.SecurityCurrency = reader["SECURITYCURRENCY"]?.ToString();
