@@ -2624,7 +2624,7 @@ namespace EM.Entities.Repositories
         VestingScheduleId = g.Key.VestingScheduleId,
         MinVestDate = g.Min(s => s.VestDate)
     });
-            var item = vestingScheduleMinVestList.ToList();
+            
 
 
             var performanceAwards =
