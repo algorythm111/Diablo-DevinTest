@@ -2738,7 +2738,7 @@ namespace EM.Entities.Repositories
                                           award.DeuIncrementalShares,
                                           award.MinPerformanceFactor,
                                           award.MaxPerformanceFactor
-                                      }).ToList();
+                                      }).Distinct().ToList();
 
 
             performanceAwards1.ForEach(a =>
