@@ -736,7 +736,9 @@ namespace EM.Entities.Repositories
                                  de.RSAWARDID,
                                  rs.AWARDNUMBER,
                                  p.DEVESTINGMETHOD,
-                                 p.DIVEQUIV
+                                 p.DIVEQUIV,
+                                 de.RESIDUALAMOUNT,
+                                 rs.STOCKOPTIONPLANID
                              }).FirstOrDefault();
 
             if (deuEntity.DEVESTINGMETHOD == "E")
@@ -759,6 +761,21 @@ namespace EM.Entities.Repositories
             deuVestingScheduleDetails.RecordDate = deuEntity.DIVDATE;
 
             var p1 = new OracleParameter("InDEUID", OracleDbType.Int64).Value = divEquivId;
+
+            bool enableDividendProcessingNextgen = _featureRepository.IsFeatureEnabled(FeatureCode.EnableDividendProcessingNextgen, companyId).Enabled;
+            bool enableResidualCarryForward = context.BS__EMS_STOCK_OPTION_PLANS.Where(x => x.STOCKOPTIONPLANID == deuEntity.STOCKOPTIONPLANID)
+               .Select(x => x.ENABLERESIDUALCARRYFORWARD).FirstOrDefault() == "Y";
+
+            if (enableDividendProcessingNextgen && enableResidualCarryForward)
+            {
+                deuVestingScheduleDetails.CurrentResidual = deuEntity.RESIDUALAMOUNT;
+
+                var p2 = new OracleParameter("InRsAwardId", OracleDbType.Int64).Value = deuEntity.RSAWARDID;
+
+                var parameter = new[] { p2, p1 };
+                deuVestingScheduleDetails.PreviousResidual = context.Database.SqlQuery<decimal>("SELECT PKG_EMS_DEU.F_EMS_DEU_GETPREVIOUSRESIDUALAMOUNT(:rsawardid, :divequivalentsid) FROM DUAL", parameter).FirstOrDefault();
+            }
+
             var parameters = new[] { p1 };
             deuVestingScheduleDetails.Vested =
                 context.Database
