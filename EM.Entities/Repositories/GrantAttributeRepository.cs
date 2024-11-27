@@ -190,13 +190,13 @@ namespace EM.Entities.Repositories
 
             var grantAttributeAwardMappingIds = data.EMS_GRANT_ATTRIBUTE_RS_AWARD
                                                 .Where(x => x.EMS_GRANT_ATTRIBUTE.Disable.ToUpper().Equals("N"))
-                                                .Select(x => x.RSAwardId).ToList();
+                                                .Select(x => x.EMS_RS_AWARD.AWARDNUMBER).ToList();
 
             var grantAttributeOptionMappingIds = data.EMS_GRANT_ATTRIBUTE_OPTION_GRANT
                                                  .Where(x => x.EMS_GRANT_ATTRIBUTE.Disable.ToUpper().Equals("N"))
-                                                 .Select(x => x.GrantId).ToList();
+                                                 .Select(x => x.BS__EMS_OPTION_GRANT.GRANTNUMBER).ToList();
 
-            var grantIdsArr = new List<decimal>();
+            var grantIdsArr = new List<string>();
 
             grantIdsArr.AddRange(grantAttributeAwardMappingIds);
             grantIdsArr.AddRange(grantAttributeOptionMappingIds);
