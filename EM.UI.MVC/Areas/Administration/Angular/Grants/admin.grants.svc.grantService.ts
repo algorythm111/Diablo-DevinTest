@@ -711,6 +711,11 @@
             ? `customCurrency | suffix:'${this.grant.stockExchangeCurrency}'`
             : 'customCurrency';
     }
+    public get priceCellFilterwithdecimalPrecision() {
+        return this.grant.stockExchangeCurrency
+            ? `number: 2 | customCurrency | suffix:'${this.grant.stockExchangeCurrency}'`
+            : 'number: 2 | customCurrency';
+    }
 
     // get participant list
     public getParticipantList(pageSize, pageNum, asOfDate, filters, sort) {

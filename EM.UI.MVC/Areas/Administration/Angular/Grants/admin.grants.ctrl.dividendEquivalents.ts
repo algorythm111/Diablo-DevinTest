@@ -131,6 +131,7 @@
                     enableCellEdit: false,
                     type: "number",
                     cellClass: "grid-align-number-right",
+                    cellFilter: this.grantService.priceCellFilterwithdecimalPrecision,
                     minWidth: 150,
                     visible: this.grantService.enableDividendProcessingNextgen && this.grantService.enableResidualCarryForward,
                 }

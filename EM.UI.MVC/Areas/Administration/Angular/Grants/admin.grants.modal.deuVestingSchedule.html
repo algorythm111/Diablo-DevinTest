@@ -113,7 +113,7 @@
                     <label class="control-label" for="previousResidual">PREVIOUS RESIDUAL</label>
                     <div ng-class="{'input-group': ctrl.stockExchangeCurrency}">
                         <input type="text" class="form-control input-sm" name="previousResidual" id="previousResidual" element-modifier="inputValModifier"
-                               ng-model="ctrl.deuVestingScheduleDetails.previousResidual" readonly />
+                               ng-value="ctrl.deuVestingScheduleDetails.previousResidual | number : 2" readonly />
                         <span class="input-group-addon">{{ctrl.stockExchangeCurrency}}</span>
                     </div>
                 </div>
@@ -125,7 +125,7 @@
                     <label class="control-label" for="currentResidual">CURRENT RESIDUAL</label>
                     <div ng-class="{'input-group': ctrl.stockExchangeCurrency}">
                         <input type="text" class="form-control input-sm" name="currentResidual" id="currentResidual" element-modifier="inputValModifier"
-                               ng-model="ctrl.deuVestingScheduleDetails.currentResidual" readonly />
+                               ng-value="ctrl.deuVestingScheduleDetails.currentResidual | number : 2" readonly />
                         <span class="input-group-addon">{{ctrl.stockExchangeCurrency}}</span>
                     </div>
                 </div>
