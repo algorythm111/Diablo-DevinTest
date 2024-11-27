@@ -1242,12 +1242,17 @@
                         grant.performanceCycleSegments.forEach((cycle, idx, cycles) => {
                             totalCycleShares += cycle.cycleTargetShares;
                             totalCyclePercentShares += cycle.percentSharesGranted;
-                            cycle.performanceMetricSegments.forEach(metric => {
-                                if (!metric.metricTargetShares || metric.metricTargetShares <= 0) {
-                                    alert.message = "Metric shares must be more than 0.";
-                                    return;
-                                }
-                            });
+                            if (cycle.performanceMetricSegments) {
+                                cycle.performanceMetricSegments.forEach(metric => {
+                                    if (!metric.metricTargetShares || metric.metricTargetShares <= 0) {
+                                        alert.message = "Metric shares must be more than 0.";
+                                        return;
+                                    }
+                                });
+                            }
+                            else {
+                                alert.message = "Performance cycle must be selected for each segment.";
+                            }
                             if (!cycle.vestDate) {
                                 alert.message = "Vest date must be selected for each segment.";
                             }

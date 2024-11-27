@@ -12,6 +12,7 @@
             "$scope",
             "$state",
             "$localStorage",
+            "$confirm",
         ];
 
         constructor(
@@ -19,6 +20,7 @@
             private readonly $scope,
             private readonly $state,
             private readonly $localStorage,
+            private readonly $confirm,
         ) {
             if (!($localStorage.userProfileLocal.enabledHybridModel && this.grantService.grant.isHybridModel)) {
                 this.$state.go("Profile");
@@ -268,14 +270,20 @@
         }
 
         public deleteVestingSchedules() {
-            if (this.grantService.grant.vestingSchedules.length > 1) {
-                this.grantService.grant.vestingSchedules.pop();
-                this.vestSchedule = this.grantService.grant.vestingSchedules[this.grantService.grant.vestingSchedules.length - 1];
-                this.vestSchedule.vestingStart = new Date(this.vestSchedule.vestingStart);
+            this.$confirm({ text: 'Deleting the vesting schedule(s) cannot be reversed. Continue?' }, { size: 'sm' })
+                .then(() =>
+                {
+                    if (this.grantService.grant.vestingSchedules.length > 1) {
+                        this.grantService.grant.vestingSchedules.pop();
+                        this.vestSchedule = this.grantService.grant.vestingSchedules[this.grantService.grant.vestingSchedules.length - 1];
+                        this.vestSchedule.vestingStart = new Date(this.vestSchedule.vestingStart);
 
-                this.preparePerformanceCycles();
-                this.recalculatePersentShares(1);
-            }
+                        this.preparePerformanceCycles();
+                        this.recalculatePersentShares(1);
+                        //
+                        this.grantService.grant.performanceCycleSegmentsHybridCopy.forEach((value) => { value.performanceScheduleId = null });
+                    }
+                });
         }
 
         public recalculatePersentShares(cycleNumber) {
