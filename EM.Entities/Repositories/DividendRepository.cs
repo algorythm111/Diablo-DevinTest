@@ -778,7 +778,7 @@ namespace EM.Entities.Repositories
                 var p2 = new OracleParameter("InRsAwardId", OracleDbType.Int64).Value = deuEntity.RSAWARDID;
 
                 var parameter = new[] { p2, p1 };
-                deuVestingScheduleDetails.PreviousResidual = context.Database.SqlQuery<decimal>("SELECT PKG_EMS_DEU.F_EMS_DEU_GETPREVIOUSRESIDUALAMOUNT(:rsawardid, :divequivalentsid) FROM DUAL", parameter).FirstOrDefault();
+                deuVestingScheduleDetails.PreviousResidual = context.Database.SqlQuery<decimal?>("SELECT PKG_EMS_DEU.F_EMS_DEU_GETPREVIOUSRESIDUALAMOUNT(:rsawardid, :divequivalentsid) FROM DUAL", parameter).FirstOrDefault();
             }
 
             var parameters = new[] { p1 };
@@ -1703,7 +1703,6 @@ namespace EM.Entities.Repositories
             var cmd = new StringBuilder();
             cmd.Append(" select currentResidualAmount, previousResidualAmount,NAME, rsawardid, STOCKOPTIONPLANNAME, SECURITYCURRENCY, STOCKOPTIONPLANID, RSTYPECODE, RESTRICTEDSTOCKTYPECODE, EQUITYHOLDERID,");
             cmd.Append(" AWARDNUMBER, awarddate, PAYMENTDATE, CALCPRICE, to_char(CALCPRICE, '9,990.000000') as CALCPRICEFORMATTED, SHARESHELD, UNVESTEDUNITS, vestedunits, TOTALPAYMENT, SHARESPAID, RESIDUALSHARE, RESIDUALADJUSTEDDIVEQSIDSREF from  ");
-            //To Do: currentResidualAmount & previousResidualAmount logic to be implemented
             cmd.Append(" ( select pkg_ems_deu.F_EMS_DEU_CalculateCurrentResidualAmount(r.rsawardid, u.UNVESTEDUNITS, :PAYMENTRATE, :FMV) AS currentResidualAmount, pkg_ems_deu.F_EMS_DEU_GetPreviousResidualAmount(r.rsawardid) AS previousResidualAmount, F_EMS_EQUITYHOLDER_NAME(r.equityholderid,'F') AS NAME,  ");
             cmd.Append(" r.rsawardid, ");
             cmd.Append(" pl.STOCKOPTIONPLANNAME, ");
