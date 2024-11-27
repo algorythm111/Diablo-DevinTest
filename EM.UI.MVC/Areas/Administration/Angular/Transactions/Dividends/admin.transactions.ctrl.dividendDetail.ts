@@ -205,13 +205,12 @@
                 dividend.paymentMethod = vm.constants.paymentMethod.cash;
             }
             if (angular.isDefined(dividend.paymentAmountPerUnit)) {
-                dividend.paymentAmountPerUnit = parseFloat(dividend.paymentAmountPerUnit.toString().match(/^-?\d+(?:\.\d{0,6})?/)[0]);//will show only upto 6 decimals
+                dividend.paymentAmountPerUnit = parseFloat(dividend.paymentAmountPerUnit);
             }
             vm.dividend = dividend;
             if (angular.isDefined(vm.dividend.fmvForRecordDate)) {
                 if (vm.dividend.fmvForRecordDate.toString().indexOf('.') !== -1) {
-                    var decimalPart = vm.dividend.fmvForRecordDate.toString().split('.')[1].length;
-                    vm.calculateDecimalPrecision = decimalPart > 6 ? 6 : decimalPart;
+                    vm.calculateDecimalPrecision = vm.dividend.fmvForRecordDate.toString().split('.')[1].length;
                 }
             }
             result.transactions.forEach(function (transaction) {
