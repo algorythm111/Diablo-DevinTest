@@ -205,7 +205,7 @@
                 dividend.paymentMethod = vm.constants.paymentMethod.cash;
             }
             if (angular.isDefined(dividend.paymentAmountPerUnit)) {
-                dividend.paymentAmountPerUnit = parseFloat(dividend.paymentAmountPerUnit);//.toFixed(2);
+                dividend.paymentAmountPerUnit = parseFloat(dividend.paymentAmountPerUnit.toString().match(/^-?\d+(?:\.\d{0,6})?/)[0]);//will show only upto 6 decimals
             }
             vm.dividend = dividend;
             if (angular.isDefined(vm.dividend.fmvForRecordDate)) {
