@@ -64,6 +64,13 @@
     }
   },
   {
+    "outputFile": "Content/Styles/nextgen.css",
+    "inputFile": "Content/Styles/nextgen.scss",
+    "minify": {
+      "enabled": true
+    }
+  },
+  {
     "outputFile": "Content/Styles/tda.css",
     "inputFile": "Content/Styles/tda.scss",
     "minify": {

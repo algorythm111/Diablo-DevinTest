@@ -1,0 +1,362 @@
+﻿$nextgen-1: #000000;
+$nextgen-2: #BD000C;
+$nextgen-3: #FFFFFF;
+$nextgen-4: #620004;
+$nextgen-5: #B60000;
+
+@font-face {
+    font-family: 'nextgen-font';
+    src: url("/em/Content/assets/nextgen/FrutigerforUBSWeb.woff") format('woff'), url("/em/Content/assets/nextgen/FrutigerforUBSWeb-Bd.woff") format('woff'), url("/em/Content/assets/nextgen/FrutigerforUBSWeb-Lt.woff") format('woff'), url("/em/Content/assets/nextgen/FrutigerforUBSWeb-It.woff") format('woff'), url("/em/Content/assets/nextgen/FrutigerforUBSWeb-LtIt.woff") format('woff'), url("/em/Content/assets/nextgen/FrutigerforUBSWeb-Md.woff") format('woff');
+}
+
+
+* {
+    font-family: "nextgen-font";
+}
+
+.nextgen {
+
+    a {
+        color: $nextgen-2;
+    }
+
+    .login-center {
+        border: solid 4px $nextgen-1;
+        background-color: white;
+        width: 425px;
+        padding: 0 45px 45px 45px;
+
+        .login-content-text {
+            color: $nextgen-2;
+        }
+
+        .login-btn-link {
+            color: $nextgen-1;
+        }
+    }
+
+
+    .navbar-prod,
+    .navbar-non-prod {
+        background-color: #ffffff;
+        border-color: #ffffff;
+        border-left: none;
+        border-right: none;
+        border-bottom: 1px solid #ffffff;
+
+        .nav-env-label {
+            border-left: 1px solid $nextgen-2;
+            color: $nextgen-2 !important;
+        }
+
+        .navbar-company-name {
+            color: $nextgen-2 !important;
+        }
+
+        .navbar-brand {
+            margin: -5px 0 0 0 !important;
+        }
+
+        .header-branding-logo {
+            img {
+                width: 200px;
+                height: 81px;
+            }
+        }
+
+        .nav-env-label {
+            margin-right: 15px;
+
+            > span {
+                position: relative;
+                top: 38px;
+                font-weight: bold;
+                font-size: 12px;
+            }
+        }
+
+        .form-control {
+            box-shadow: inset 0 0 0;
+        }
+
+        .search-box > input {
+            background-color: $nextgen-3 !important;
+            color: $nextgen-1 !important;
+        }
+
+        .search-box-input-btn {
+            background-color: $nextgen-3 !important;
+
+            i {
+                color: $nextgen-1 !important;
+            }
+        }
+
+        .navbar-item {
+            color: $nextgen-2 !important;
+
+            &:hover {
+                color: $nextgen-3 !important;
+                background-color: $nextgen-2 !important;
+            }
+        }
+
+        .dropdown-menu > li > a, .dropdown-menu > li > a {
+            color: $nextgen-1 !important;
+
+            &:focus, &:hover {
+                background-color: rgba($nextgen-2, 0.2) !important;
+            }
+        }
+
+        .certent-navbar-active {
+            border-bottom: 4px solid $nextgen-2 !important;
+            color: $nextgen-2 !important;
+
+            &:focus, &:hover {
+                color: $nextgen-3 !important;
+                background-color: $nextgen-2 !important;
+            }
+        }
+    }
+
+    .title-bar {
+        background-color: $nextgen-1 !important;
+
+        .company-name, h1 {
+            color: $nextgen-3 !important;
+        }
+    }
+
+    .btn-primary,
+    .btn-primary-inverse {
+        background-color: $nextgen-2 !important;
+        border-color: $nextgen-2 !important;
+        color: $nextgen-3;
+
+        &:hover {
+            background-color: rgba( $nextgen-2, .8 ) !important;
+        }
+
+        i {
+            color: $nextgen-3;
+        }
+    }
+
+    .form-control {
+        &:focus, &:hover {
+            border-color: $nextgen-2;
+            outline: 0;
+            box-shadow: 4px 4px 4px .25rem rgba($nextgen-2, .25);
+        }
+    }
+
+    .header-branding-logo > img {
+        padding: 9px 12px !important;
+    }
+
+    #dashboad i {
+        color: $nextgen-2;
+    }
+
+    .tab-title-active {
+        color: $nextgen-1 !important;
+        border-bottom: 1px solid $nextgen-1 !important;
+    }
+
+    .selected-item {
+        background-color: $nextgen-2 !important;
+    }
+
+    .btn-link {
+        color: $nextgen-4 !important;
+    }
+
+    .highlight {
+        color: $nextgen-4 !important;
+    }
+
+    .certent-color {
+        color: $nextgen-5 !important;
+    }
+
+
+    .date-picker button.btn.btn-default.active {
+        background-color: $nextgen-4;
+    }
+
+    .actions-dropdown-menu > li > a {
+        &:hover {
+            background-color: rgba( $nextgen-2, .2 ) !important;
+        }
+    }
+
+    .nav-tabs > li a:hover {
+        color: $nextgen-1 !important;
+    }
+
+    .ui-grid-all-selected {
+        background-color: $nextgen-2 !important;
+    }
+
+    .ui-grid-selection-row-header-buttons.ui-grid-row-selected {
+        background-color: $nextgen-2;
+    }
+
+    input[type="text"].ui-grid-filter-input:focus {
+        background-color: #ffffff;
+        border-color: #cccccc;
+    }
+
+    .ui-grid-cell-contents a.btn {
+        color: $nextgen-2 !important;
+    }
+
+    .ui-grid-row:hover > [ui-grid-row] > .ui-grid-cell:hover .ui-grid-cell,
+    .ui-grid-row:nth-child(odd):hover .ui-grid-cell,
+    .ui-grid-row:nth-child(even):hover .ui-grid-cell,
+    .ui-grid-row.ui-grid-row-selected > [ui-grid-row] > .ui-grid-cell {
+        background-color: rgba( $nextgen-2, .2 ) !important;
+    }
+
+    .ui-grid-row .ui-grid-cell.ui-grid-row-header-cell, .ui-grid-row .ui-grid-cell {
+        border-bottom: rgba( #cccccc, .5 ) solid 1px !important;
+    }
+
+    .ui-grid-header-row-container .filter-picker.filtered {
+        border-color: #cccccc;
+    }
+
+    .ui-grid-header-row-container .icon-custom-cols-background .btn-secondary {
+        color: $nextgen-2 !important;
+    }
+
+    .ui-grid-filter-container {
+
+        .multiselect .multi-select-popup {
+            background-color: #ffffff;
+        }
+
+        .btn-link,
+        .btn-link:hover,
+        .btn-link:focus {
+            color: $nextgen-2;
+        }
+
+        .dropdown-menu > li > a:hover,
+        .dropdown-menu > li > a:focus {
+            color: $nextgen-1;
+            background-color: $nextgen-5;
+        }
+    }
+    /* modal */
+    .modal-header {
+        background-color: $nextgen-1;
+
+        &::after {
+            width: 0;
+            height: 0;
+            border-left: none;
+            border-right: none;
+            border-bottom: none;
+            display: none;
+        }
+    }
+    /* column chooser */
+    .modal-body.col-chooser {
+        li {
+            text-transform: capitalize;
+
+
+            &:hover, &:active, &:focus {
+                border-color: $nextgen-4 !important;
+                background-color: $nextgen-5 !important;
+                color: $nextgen-3 !important;
+            }
+        }
+
+        .list-group-item.active, .list-group-item.active:hover, .list-group-item.active:focus {
+            border-color: $nextgen-4 !important;
+            background-color: $nextgen-5 !important;
+            color: $nextgen-3 !important;
+        }
+    }
+
+    .btn-ghost:hover,
+    .btn-ghost:active,
+    .btn-secondary:hover,
+    .btn-secondary:active {
+        border: 1px solid $nextgen-1;
+        background-color: rgba( $nextgen-2, .2 ) !important;
+        color: $nextgen-1 !important;
+    }
+
+    .search-icon, a.navbar-item > img {
+        width: 22px !important;
+        height: 22px !important;
+    }
+
+    .treasure-overlay-spinner-active .treasure-overlay-spinner, .treasure-overlay-spinner-active .treasure-overlay-spinner:after {
+        border-bottom-color: $nextgen-1;
+        border-left-color: $nextgen-1;
+        border-right-color: $nextgen-1;
+        border-top-color: $nextgen-3;
+    }
+
+    multiselect {
+        button.btn-default,
+        button.btn-default:hover,
+        .btn-default:active:hover,
+        .btn-default:active:focus,
+        .btn-default:active.focus,
+        .btn-default.active:hover,
+        .btn-default.active:focus,
+        .btn-default.active.focus,
+        .open > .btn-default.dropdown-toggle:hover,
+        .open > .btn-default.dropdown-toggle:focus,
+        .open > .btn-default.dropdown-toggle.focus {
+            background-color: #ffffff;
+            border-color: #cccccc;
+            color: #000000;
+        }
+    }
+
+    .pagination > .active > a,
+    .pagination > .active > a:hover,
+    .pagination > .active > a:focus,
+    .pagination > .active > span,
+    .pagination > .active > span:hover,
+    .pagination > .active > span:focus {
+        background-color: $nextgen-2;
+        border-color: $nextgen-2;
+    }
+
+    .master-detail .master .master-item.selected-item {
+        background-color: $nextgen-2 !important;
+        color: white !important;
+    }
+
+    input[type="radio"]:checked + label {
+
+        &::after {
+            background-color: $nextgen-2;
+        }
+    }
+
+    input[type="checkbox"]:checked + label::before {
+        background-color: $nextgen-2 !important;
+    }
+
+    .has-success .help-block, 
+    .has-success .control-label, 
+    .has-success .radio, 
+    .has-success .checkbox, 
+    .has-success .radio-inline, 
+    .has-success .checkbox-inline, 
+    .has-success.radio label, 
+    .has-success.checkbox label, 
+    .has-success.radio-inline label, 
+    .has-success.checkbox-inline label {
+        color: $nextgen-4 !important;
+    }
+}

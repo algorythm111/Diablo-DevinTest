@@ -15,10 +15,10 @@ namespace EM.UI.MVC.Helpers
                     return bundle.Include("~/Content/Styles/baml.css");
                 case "tda":
                     return bundle.Include("~/Content/Styles/tda.css");
+                case "nextgen":
+                    return bundle.Include("~/Content/Styles/nextgen.css");
                 //case "siebert":
                 //    return bundle.Include("~/Content/Styles/siebert.css");
-                //case "nextgen":
-                //    return bundle.Include("~/Content/Styles/nextgen.css");
             }
 
             return bundle;
