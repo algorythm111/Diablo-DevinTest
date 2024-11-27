@@ -73,8 +73,8 @@
                                         </div>
                                     </div>
                                     <div class="blank form-group checkbox checkbox-default" ng-show="tableRow.selectedMappingField && !tableRow.selectedMappingField.isRequired">
-                                        <input type="checkbox" ng-model="tableRow.updateWithNull" name="blank" id="blank">
-                                        <label for="blank">If blank, overwrite existing data with blank values</label>
+                                        <input type="checkbox" ng-model="tableRow.updateWithNull" name="blank-{{$index}}" id="blank-{{$index}}">
+                                        <label for="blank-{{$index}}">If blank, overwrite existing data with blank values</label>
                                     </div>
                                     <div class="row form-group" ng-show="tableRow.selectedMappingField && tableRow.selectedMappingField.isParticipantAttribute">
                                         <div class="col-xs-4 col-md-3">
