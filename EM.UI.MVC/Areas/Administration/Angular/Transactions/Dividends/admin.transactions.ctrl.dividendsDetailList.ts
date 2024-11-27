@@ -30,7 +30,7 @@
                 { field: "vestedUnits", displayName: "VESTED DE SHARES", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: formatNumber() , visible: true },
                 { field: "unvestedUnits", displayName: "UNVESTED DE SHARES", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: formatNumber(), visible: true },
                 { field: "cancelledShares", displayName: "CANCELLED DE SHARES", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: formatNumber(), visible: true },
-                { field: "currentResidualAmount", displayName: "CURRENT RESIDUAL AMOUNT", enableColumnMenu: true, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:(row.entity.securityCurrency || entity.securityCurrency)', visible: vm.dividendsService.enableDividendProcessingNextgen }
+                { field: "currentResidualAmount", displayName: "CURRENT RESIDUAL AMOUNT", enableColumnMenu: true, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'number: 2 | customCurrency | suffix:(row.entity.securityCurrency || entity.securityCurrency)', visible: vm.dividendsService.enableDividendProcessingNextgen }
         ];
 
         // When multi-currency is off, take out related columns.

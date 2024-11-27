@@ -28,6 +28,10 @@
             }
         };
 
+        vm.adjustDecimalPrecision = function () {
+            vm.dividend.paymentAmountPerUnit = parseFloat(vm.dividend.paymentAmountPerUnit.toString().match(/^-?\d+(?:\.\d{0,6})?/)[0]);
+        }
+
         vm.getSecurityCurrency = function (securityId) {
             dividendsService.getSecurityCurrency(securityId)
                 .then(result => {

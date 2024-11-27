@@ -475,13 +475,11 @@ namespace EM.Entities.Repositories
                         && restrictionPredicate.Invoke(x.EMS_RS_AWARD.EMS_EQUITYHOLDER));
                 }
 
-
                 var entities = context.EMS_DIV_EQUIVALENTS.AsExpandable().Where(predicateDeu).GroupJoin(
-                    context.EMS_DIV_EQUIVALENTS
-                        .Where(e => e.RESIDUALADJUSTEDDIVEQSID == null),
+                    context.EMS_DIV_EQUIVALENTS,
                     x => x.RSAWARDID,
                     e => e.RSAWARDID,
-                    (x, residuals) => new
+                    (x, e) => new
                 {
                     divEquivalentsId = x.DIVEQUIVALENTSID,
                     rsawardId = x.RSAWARDID,
@@ -502,7 +500,7 @@ namespace EM.Entities.Repositories
                     perfScheduleId = x.EMS_RS_AWARD.PERFSCHEDULEID,
                     securityCurrency = x.EMS_DIV_EQUIV_PAYMENT.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
                     residualAmount = x.RESIDUALAMOUNT,
-                    prevResidualAmount = residuals.Sum(r => r.RESIDUALAMOUNT ?? 0)
+                    perviousResidualAmount = e.Where(r => r.RSAWARDID == x.RSAWARDID && r.DIVEQUIVALENTSID < x.DIVEQUIVALENTSID).Select(r => r.RESIDUALAMOUNT).Sum()
                 });
 
                 var multicurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
@@ -510,7 +508,7 @@ namespace EM.Entities.Repositories
                 {
                     var transaction = new DividendTransaction();
                     transaction.CurrentResidualAmount = entity.residualAmount;
-                    transaction.PreviousResidualAmount = entity.prevResidualAmount > 0 ? entity.prevResidualAmount - entity.residualAmount : entity.prevResidualAmount;
+                    transaction.PreviousResidualAmount = entity.perviousResidualAmount;
                     transaction.Id = entity.divEquivalentsId.ToInt();
                     transaction.AwardId = entity.rsawardId;
                     transaction.EquityHolderId = entity.equityHolderId.ToInt();

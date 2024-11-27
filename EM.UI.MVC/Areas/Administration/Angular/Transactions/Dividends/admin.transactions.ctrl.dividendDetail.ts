@@ -16,6 +16,7 @@
         vm.selectedRows = [];
         vm.dividendsService = dividendsService;
         vm.dividend = {};
+        vm.calculateDecimalPrecision = 0;
         vm.save = function () {
             vm.persistDividend(false);
         }
@@ -175,8 +176,8 @@
                     { field: "vestedUnits", displayName: "Vested DE Shares", enableColumnMenu: false, cellEditableCondition: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 150, cellFilter: formatNumber() },
                     { field: "unvestedUnits", displayName: "Unvested DE Shares", enableColumnMenu: false, cellEditableCondition: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 150, cellFilter: formatNumber() },
                     { field: "cancelledShares", displayName: "Cancelled DE Shares", enableColumnMenu: false, cellEditableCondition: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 150, cellFilter: formatNumber() },
-                    { field: "previousResidualAmount", displayName: "Previous Residual Amount", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:(row.entity.securityCurrency || entity.securityCurrency)', visible: false },
-                    { field: "currentResidualAmount", displayName: "Current Residual Amount", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:(row.entity.securityCurrency || entity.securityCurrency)', visible: false }
+                    { field: "previousResidualAmount", displayName: "Previous Residual Amount", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'number: 2 | customCurrency | suffix:(row.entity.securityCurrency || entity.securityCurrency)', visible: false },
+                    { field: "currentResidualAmount", displayName: "Current Residual Amount", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'number: 2 | customCurrency | suffix:(row.entity.securityCurrency || entity.securityCurrency)', visible: false }
                 ]
             }
         }
@@ -207,7 +208,12 @@
                 dividend.paymentAmountPerUnit = parseFloat(dividend.paymentAmountPerUnit);//.toFixed(2);
             }
             vm.dividend = dividend;
-
+            if (angular.isDefined(vm.dividend.fmvForRecordDate)) {
+                if (vm.dividend.fmvForRecordDate.toString().indexOf('.') !== -1) {
+                    var decimalPart = vm.dividend.fmvForRecordDate.toString().split('.')[1].length;
+                    vm.calculateDecimalPrecision = decimalPart > 6 ? 6 : decimalPart;
+                }
+            }
             result.transactions.forEach(function (transaction) {
                 if (angular.isDefined(transaction.totalPayment)) {
                     transaction.totalPayment = parseFloat(transaction.totalPayment.toString().match(/^-?\d+(?:\.\d{0,2})?/)[0]);
