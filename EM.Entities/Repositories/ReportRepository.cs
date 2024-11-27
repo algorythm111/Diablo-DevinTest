@@ -2117,72 +2117,72 @@ namespace EM.Entities.Repositories
 
                 if (fileType == 1)
                 {
-                    if (File.Exists(batchReport.Path.FirstOrDefault() + "\\" + PdfFileName))
+                    if (File.Exists(Path.Combine(deploymentInfo.KeyValue, ftpInfo.ClientCompanyId, PdfFileName)))
                     {
-                        File.Delete(batchReport.Path.FirstOrDefault() + "\\" + PdfFileName);
+                        File.Delete(Path.Combine(deploymentInfo.KeyValue, ftpInfo.ClientCompanyId, PdfFileName));
                     }
                 }
                 else if (fileType == 2)
                 {
-                    if (File.Exists(batchReport.Path.FirstOrDefault() + "\\" + CsvFileName))
+                    if (File.Exists(Path.Combine(deploymentInfo.KeyValue, ftpInfo.ClientCompanyId, CsvFileName)))
                     {
-                        File.Delete(batchReport.Path.FirstOrDefault() + "\\" + CsvFileName);
+                        File.Delete(Path.Combine(deploymentInfo.KeyValue, ftpInfo.ClientCompanyId, CsvFileName));
                     }
                 }
                 else if (fileType == 3)
                 {
-                    if (File.Exists(batchReport.Path.FirstOrDefault() + "\\" + HtmlFileName))
+                    if (File.Exists(Path.Combine(deploymentInfo.KeyValue, ftpInfo.ClientCompanyId, HtmlFileName)))
                     {
-                        File.Delete(batchReport.Path.FirstOrDefault() + "\\" + HtmlFileName);
+                        File.Delete(Path.Combine(deploymentInfo.KeyValue, ftpInfo.ClientCompanyId, HtmlFileName));
                     }
                 }
                 else if (fileType == 4)
                 {
-                    if (File.Exists(batchReport.Path.FirstOrDefault() + "\\" + XlsxFileName))
+                    if (File.Exists(Path.Combine(deploymentInfo.KeyValue, ftpInfo.ClientCompanyId, XlsxFileName)))
                     {
-                        File.Delete(batchReport.Path.FirstOrDefault() + "\\" + XlsxFileName);
+                        File.Delete(Path.Combine(deploymentInfo.KeyValue, ftpInfo.ClientCompanyId, XlsxFileName));
                     }
                 }
                 else if (fileType == 5)
                 {
-                    if (File.Exists(batchReport.Path.FirstOrDefault() + "\\" + TsvFileName))
+                    if (File.Exists(Path.Combine(deploymentInfo.KeyValue, ftpInfo.ClientCompanyId, TsvFileName)))
                     {
-                        File.Delete(batchReport.Path.FirstOrDefault() + "\\" + TsvFileName);
+                        File.Delete(Path.Combine(deploymentInfo.KeyValue, ftpInfo.ClientCompanyId, TsvFileName));
                     }
                 }
                 else if (fileType == 6)
                 {
-                    if (File.Exists(batchReport.Path.FirstOrDefault() + "\\" + CcsvFileName))
+                    if (File.Exists(Path.Combine(deploymentInfo.KeyValue, ftpInfo.ClientCompanyId, CcsvFileName)))
                     {
-                        File.Delete(batchReport.Path.FirstOrDefault() + "\\" + CcsvFileName);
+                        File.Delete(Path.Combine(deploymentInfo.KeyValue, ftpInfo.ClientCompanyId, CcsvFileName));
                     }
                 }
                 else if (fileType == 7)
                 {
-                    if (File.Exists(batchReport.Path.FirstOrDefault() + "\\" + XxlsxFileName))
+                    if (File.Exists(Path.Combine(deploymentInfo.KeyValue, ftpInfo.ClientCompanyId, XxlsxFileName)))
                     {
-                        File.Delete(batchReport.Path.FirstOrDefault() + "\\" + XxlsxFileName);
+                        File.Delete(Path.Combine(deploymentInfo.KeyValue, ftpInfo.ClientCompanyId, XxlsxFileName));
                     }
                 }
                 else if (fileType == 8)
                 {
-                    if (File.Exists(batchReport.Path.FirstOrDefault() + "\\" + CsvZipFileName))
+                    if (File.Exists(Path.Combine(deploymentInfo.KeyValue, ftpInfo.ClientCompanyId, CsvZipFileName)))
                     {
-                        File.Delete(batchReport.Path.FirstOrDefault() + "\\" + CsvZipFileName);
+                        File.Delete(Path.Combine(deploymentInfo.KeyValue, ftpInfo.ClientCompanyId, CsvZipFileName));
                     }
                 }
                 else if (fileType == 9)
                 {
-                    if (File.Exists(batchReport.Path.FirstOrDefault() + "\\" + TsvZipFileName))
+                    if (File.Exists(Path.Combine(deploymentInfo.KeyValue, ftpInfo.ClientCompanyId, TsvZipFileName)))
                     {
-                        File.Delete(batchReport.Path.FirstOrDefault() + "\\" + TsvZipFileName);
+                        File.Delete(Path.Combine(deploymentInfo.KeyValue, ftpInfo.ClientCompanyId, TsvZipFileName));
                     }
                 }
                 else if (fileType == 10)
                 {
-                    if (File.Exists(batchReport.Path.FirstOrDefault() + "\\" + CcsvZipFileName))
+                    if (File.Exists(Path.Combine(deploymentInfo.KeyValue, ftpInfo.ClientCompanyId, CcsvZipFileName)))
                     {
-                        File.Delete(batchReport.Path.FirstOrDefault() + "\\" + CcsvZipFileName);
+                        File.Delete(Path.Combine(deploymentInfo.KeyValue, ftpInfo.ClientCompanyId, CcsvZipFileName));
                     }
                 }
                 else
@@ -2190,16 +2190,16 @@ namespace EM.Entities.Repositories
                     outMsg = "Unable to delete file.";
                 }
 
-                if (!File.Exists(batchReport.Path.FirstOrDefault() + "\\" + PdfFileName)
-                    && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + CsvFileName)
-                    && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + HtmlFileName)
-                    && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + XlsxFileName)
-                    && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + TsvFileName)
-                    && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + CcsvFileName)
-                    && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + XxlsxFileName)
-                    && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + CsvZipFileName)
-                    && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + CcsvZipFileName)
-                    && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + TsvZipFileName))
+                if ((PdfFileName == null || !File.Exists(Path.Combine(deploymentInfo.KeyValue, ftpInfo.ClientCompanyId, PdfFileName)))
+                    && (CsvFileName == null || !File.Exists(Path.Combine(deploymentInfo.KeyValue, ftpInfo.ClientCompanyId, CsvFileName)))
+                    && (HtmlFileName == null || !File.Exists(Path.Combine(deploymentInfo.KeyValue, ftpInfo.ClientCompanyId, HtmlFileName)))
+                    && (XlsxFileName == null || !File.Exists(Path.Combine(deploymentInfo.KeyValue, ftpInfo.ClientCompanyId, XlsxFileName)))
+                    && (TsvFileName == null || !File.Exists(Path.Combine(deploymentInfo.KeyValue, ftpInfo.ClientCompanyId, TsvFileName)))
+                    && (CcsvFileName == null || !File.Exists(Path.Combine(deploymentInfo.KeyValue, ftpInfo.ClientCompanyId, CcsvFileName)))
+                    && (XxlsxFileName == null || !File.Exists(Path.Combine(deploymentInfo.KeyValue, ftpInfo.ClientCompanyId, XxlsxFileName)))
+                    && (CsvZipFileName == null || !File.Exists(Path.Combine(deploymentInfo.KeyValue, ftpInfo.ClientCompanyId, CsvZipFileName)))
+                    && (CcsvZipFileName == null || !File.Exists(Path.Combine(deploymentInfo.KeyValue, ftpInfo.ClientCompanyId, CcsvZipFileName)))
+                    && (TsvZipFileName == null || !File.Exists(Path.Combine(deploymentInfo.KeyValue, ftpInfo.ClientCompanyId, TsvZipFileName))))
                 {
                     //if all files don't exist then set the status to D
 

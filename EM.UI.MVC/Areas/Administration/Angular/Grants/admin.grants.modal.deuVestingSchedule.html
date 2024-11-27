@@ -114,7 +114,7 @@
                     <div ng-class="{'input-group': ctrl.stockExchangeCurrency}">
                         <input type="text" class="form-control input-sm" name="previousResidual" id="previousResidual" element-modifier="inputValModifier"
                                ng-value="ctrl.deuVestingScheduleDetails.previousResidual | number : 2" readonly />
-                        <span class="input-group-addon">{{ctrl.stockExchangeCurrency}}</span>
+                        <span ng-if="ctrl.stockExchangeCurrency" class="input-group-addon">{{ctrl.stockExchangeCurrency}}</span>
                     </div>
                 </div>
             </div>

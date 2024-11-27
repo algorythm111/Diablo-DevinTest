@@ -176,8 +176,8 @@
                     { field: "vestedUnits", displayName: "Vested DE Shares", enableColumnMenu: false, cellEditableCondition: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 150, cellFilter: formatNumber() },
                     { field: "unvestedUnits", displayName: "Unvested DE Shares", enableColumnMenu: false, cellEditableCondition: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 150, cellFilter: formatNumber() },
                     { field: "cancelledShares", displayName: "Cancelled DE Shares", enableColumnMenu: false, cellEditableCondition: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 150, cellFilter: formatNumber() },
-                    { field: "previousResidualAmount", displayName: "Previous Residual Amount", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'number: 2 | customCurrency | suffix:(row.entity.securityCurrency || entity.securityCurrency)', visible: vm.dividendsService.enableDividendProcessingNextgen },
-                    { field: "currentResidualAmount", displayName: "Current Residual Amount", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'number: 2 | customCurrency | suffix:(row.entity.securityCurrency || entity.securityCurrency)', visible: vm.dividendsService.enableDividendProcessingNextgen }
+                    { field: "previousResidualAmount", displayName: "Previous Residual Amount", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'number: 2 | customCurrency | suffix:(row.entity.securityCurrency || entity.securityCurrency)', visible: false },
+                    { field: "currentResidualAmount", displayName: "Current Residual Amount", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'number: 2 | customCurrency | suffix:(row.entity.securityCurrency || entity.securityCurrency)', visible: false }
                 ]
             }
         }
@@ -221,6 +221,14 @@
                 transaction.isCheckboxRemoved = transaction.isProcessed;
             });
             vm.gridOptions.data = result.transactions;
+            if (vm.appliesTo !== "Security" && vm.divOrDe === "DE") {
+                vm.gridOptions.columnDefs.forEach((each) => {
+                    if (each.displayName === "Previous Residual Amount" || each.displayName === "Current Residual Amount")
+                    {
+                        each.visible = vm.dividendsService.enableDividendProcessingNextgen && vm.dividend.paymentMethod == "Stock"; 
+                    }
+                });
+            }
 
             var plansOptionPromise = dividendsService.getPlanList();
             plansOptionPromise.then(function (result) {
