@@ -641,6 +641,15 @@
         return dataPromises;
     }
 
+    public showResidualsForDEU = () => {
+        if (this.grant.awardType === admin.grants.AwardType.CRSU || this.grant.awardType === admin.grants.AwardType.RSU
+            || this.grant.awardType === admin.grants.AwardType.PSU || this.grant.awardType === admin.grants.AwardType.PSUM
+            || this.grant.awardType === admin.grants.AwardType.PSUB)
+            return true;
+        else
+            return false;
+    }
+
     public assignAwardType(awardType, isPerformance) {
         switch (awardType) {
             case 'CPSUB':

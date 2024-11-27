@@ -68,7 +68,7 @@
             getPromise.finally(function () {
                 vm.totalShares = +vm.totalShares.toFixed(vm.precision);
                 vm.showResiduals = grantService.enableDividendProcessingNextgen && grantService.enableResidualCarryForward
-                    && vm.deuVestingScheduleDetails.divEquivType === "S";
+                    && grantService.showResidualsForDEU() && vm.deuVestingScheduleDetails.divEquivType === "S";
                 vm.isLoadingModal = false;
             });
         }
