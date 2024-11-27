@@ -203,6 +203,7 @@ namespace EM.Entities.Repositories
 
             string errorMessage = "";
 
+#pragma warning disable S2583 // Conditionally executed code should be reachable
             if (grantIdsArr.Count > 0)
             {
                 if (grantIdsArr.Count > 3)
@@ -219,6 +220,7 @@ namespace EM.Entities.Repositories
                 }
                 return ResultErrorFactory.GetErrorResult(errorMessage);
             }
+#pragma warning restore S2583 // Conditionally executed code should be reachable
 
             //update the display orders of the Grant Attributes listed after the attribute which is deleted,
             //to keep the display orders consistent, as the display order is used in dragging functionality                        
