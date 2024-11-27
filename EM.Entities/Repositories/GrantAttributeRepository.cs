@@ -29,7 +29,9 @@ namespace EM.Entities.Repositories
         private const string NameAlreadyExists = "Grant Attribute name already exists.";
         private const string LimitReachedMessage = "Only 150 grant attributes can be defined.";
         private const int GrantAttributeLimitReached = 150;
-        private const string GrantAttributeExistInMapping = "The Grant Attribute cannot be deleted as it contains grant data.";
+        private const string GrantAttributeExistInMapping = "The Grant Attribute cannot be deleted as it contains grant data : {0}";
+        private const string TwoGrantAttributesExistInMapping = "The Grant Attribute cannot be deleted as it contains grant data : {0}, {1}...";
+        private const string MultipleGrantAttributesExistInMapping = "The Grant Attribute cannot be deleted as it contains grant data : {0}, {1}, {2}...";
         private const string GrantAttributeDataTypeCantUpdate = "Can not change Data type as values exists.";
         private const string GrantAttributeDataTypeCantUpdateClearList = "Can not change Data type. Please clear list of values to change Data type.";
         
@@ -186,14 +188,39 @@ namespace EM.Entities.Repositories
 
             if (data == null) return result;
 
-            var grantAttributeAwardMapping = data.EMS_GRANT_ATTRIBUTE_RS_AWARD.
-                Any(x => x.EMS_GRANT_ATTRIBUTE.Disable.ToUpper().Equals("N"));
+            var grantAttributeAwardMappingIds = data.EMS_GRANT_ATTRIBUTE_RS_AWARD
+                                                .Where(x => x.EMS_GRANT_ATTRIBUTE.Disable.ToUpper().Equals("N"))
+                                                .Select(x => x.RSAwardId).ToList();
 
-            var grantAttributeOptionMapping = data.EMS_GRANT_ATTRIBUTE_OPTION_GRANT.
-                Any(x => x.EMS_GRANT_ATTRIBUTE.Disable.ToUpper().Equals("N"));
+            var grantAttributeOptionMappingIds = data.EMS_GRANT_ATTRIBUTE_OPTION_GRANT
+                                                 .Where(x => x.EMS_GRANT_ATTRIBUTE.Disable.ToUpper().Equals("N"))
+                                                 .Select(x => x.GrantId).ToList();
 
-            if (grantAttributeAwardMapping || grantAttributeOptionMapping)
-                return ResultErrorFactory.GetErrorResult(GrantAttributeExistInMapping);
+            var grantIdsArr = new List<decimal>();
+
+            grantIdsArr.AddRange(grantAttributeAwardMappingIds);
+            grantIdsArr.AddRange(grantAttributeOptionMappingIds);
+
+            string errorMessage = "";
+
+#pragma warning disable S2583 // Conditionally executed code should be reachable
+            if (grantIdsArr.Count > 0)
+            {
+                if (grantIdsArr.Count > 3)
+                {
+                    errorMessage = string.Format(MultipleGrantAttributesExistInMapping, grantIdsArr[0], grantIdsArr[1], grantIdsArr[2]);
+                }
+                else if (grantIdsArr.Count == 2)
+                {
+                    errorMessage = string.Format(TwoGrantAttributesExistInMapping, grantIdsArr[0], grantIdsArr[1]);
+                }
+                else
+                {
+                    errorMessage = string.Format(GrantAttributeExistInMapping, string.Join(", ", grantIdsArr));
+                }
+                return ResultErrorFactory.GetErrorResult(errorMessage);
+            }
+#pragma warning restore S2583 // Conditionally executed code should be reachable
 
             //update the display orders of the Grant Attributes listed after the attribute which is deleted,
             //to keep the display orders consistent, as the display order is used in dragging functionality                        
