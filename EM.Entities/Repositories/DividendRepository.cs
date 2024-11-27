@@ -475,7 +475,11 @@ namespace EM.Entities.Repositories
                         && restrictionPredicate.Invoke(x.EMS_RS_AWARD.EMS_EQUITYHOLDER));
                 }
 
-                var entities = context.EMS_DIV_EQUIVALENTS.AsExpandable().Where(predicateDeu).Select(x => new
+                var entities = context.EMS_DIV_EQUIVALENTS.AsExpandable().Where(predicateDeu).GroupJoin(
+                    context.EMS_DIV_EQUIVALENTS,
+                    x => x.RSAWARDID,
+                    e => e.RSAWARDID,
+                    (x, e) => new
                 {
                     divEquivalentsId = x.DIVEQUIVALENTSID,
                     rsawardId = x.RSAWARDID,
@@ -495,20 +499,16 @@ namespace EM.Entities.Repositories
                     perfAwardTypeId = x.EMS_RS_AWARD.PERFAWARDTYPEID,
                     perfScheduleId = x.EMS_RS_AWARD.PERFSCHEDULEID,
                     securityCurrency = x.EMS_DIV_EQUIV_PAYMENT.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
-                    residualAmount = x.RESIDUALAMOUNT
-            });
+                    residualAmount = x.RESIDUALAMOUNT,
+                    perviousResidualAmount = e.Where(r => r.RSAWARDID == x.RSAWARDID && r.DIVEQUIVALENTSID < x.DIVEQUIVALENTSID).Select(r => r.RESIDUALAMOUNT).Sum()
+                });
 
                 var multicurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
                 foreach (var entity in entities)
                 {
-                    var p1 = new OracleParameter("InDEUID", OracleDbType.Int64).Value = entity.divEquivalentsId;
-                    var p2 = new OracleParameter("InRsAwardId", OracleDbType.Int64).Value = entity.rsawardId;
-                    var parameterNew = new[] { p2, p1 };
-                    var previousresidual = context.Database.SqlQuery<decimal>("SELECT PKG_EMS_DEU.F_EMS_DEU_GETPREVIOUSRESIDUALAMOUNT(:rsawardid, :divequivalentsid) FROM DUAL", parameterNew).FirstOrDefault();
-
                     var transaction = new DividendTransaction();
                     transaction.CurrentResidualAmount = entity.residualAmount;
-                    transaction.PreviousResidualAmount = previousresidual;
+                    transaction.PreviousResidualAmount = entity.perviousResidualAmount;
                     transaction.Id = entity.divEquivalentsId.ToInt();
                     transaction.AwardId = entity.rsawardId;
                     transaction.EquityHolderId = entity.equityHolderId.ToInt();

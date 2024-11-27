@@ -35,6 +35,11 @@
                         if (isValid) {
                             var viewValue = void 0;
                             if (valueAfterDot) {
+                                var decimalprecision = null;
+                                if (angular.isDefined(attrs['alloweddecimals'])) {
+                                    decimalprecision = Number(attrs['alloweddecimals']);
+                                }
+                                if (decimalprecision > 0) { valueAfterDot = valueAfterDot.slice(0, decimalprecision); }
                                 viewValue = ($filter('number')(numberValue)).toString() + '.' + valueAfterDot;
                             }
                             else {

@@ -117,7 +117,7 @@
                         <div class="form-group">
                             <label class="form-label" for="calculationPrice">CALCULATION PRICE</label>
                             <div ng-class="{ 'input-group' : ctrl.isMulticurrencyEnabled() && ctrl.dividend.securityCurrency}">
-                                <input type="text" readonly ng-value="ctrl.dividend.fmvForRecordDate | number" class="form-control input-sm text-right" id="calculationPrice" />
+                                <input type="text" readonly ng-value="ctrl.dividend.fmvForRecordDate | number: ctrl.calculateDecimalPrecision " class="form-control input-sm text-right" id="calculationPrice" />
                                 <span ng-if="ctrl.isMulticurrencyEnabled() && ctrl.dividend.securityCurrency"
                                       class="input-group-addon ng-binding ng-scope border-left-0">{{ctrl.dividend.securityCurrency}}</span>
                             </div>

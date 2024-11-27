@@ -16,6 +16,7 @@
         vm.selectedRows = [];
         vm.dividendsService = dividendsService;
         vm.dividend = {};
+        vm.calculateDecimalPrecision = 0;
         vm.save = function () {
             vm.persistDividend(false);
         }
@@ -207,7 +208,12 @@
                 dividend.paymentAmountPerUnit = parseFloat(dividend.paymentAmountPerUnit);//.toFixed(2);
             }
             vm.dividend = dividend;
-
+            if (angular.isDefined(vm.dividend.fmvForRecordDate)) {
+                if (vm.dividend.fmvForRecordDate.toString().indexOf('.') !== -1) {
+                    var decimalPart = vm.dividend.fmvForRecordDate.toString().split('.')[1].length;
+                    vm.calculateDecimalPrecision = decimalPart > 6 ? 6 : decimalPart;
+                }
+            }
             result.transactions.forEach(function (transaction) {
                 if (angular.isDefined(transaction.totalPayment)) {
                     transaction.totalPayment = parseFloat(transaction.totalPayment.toString().match(/^-?\d+(?:\.\d{0,2})?/)[0]);
