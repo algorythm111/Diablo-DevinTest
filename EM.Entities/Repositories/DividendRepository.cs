@@ -500,7 +500,7 @@ namespace EM.Entities.Repositories
                     perfScheduleId = x.EMS_RS_AWARD.PERFSCHEDULEID,
                     securityCurrency = x.EMS_DIV_EQUIV_PAYMENT.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
                     residualAmount = x.RESIDUALAMOUNT,
-                    perviousResidualAmount = x.RESIDUALAMOUNT == null ? null : e.Where(r => r.RSAWARDID == x.RSAWARDID && r.DIVEQUIVALENTSID < x.DIVEQUIVALENTSID).Select(r => r.RESIDUALAMOUNT).DefaultIfEmpty(0).Sum()
+                    perviousResidualAmount = x.PREVIOUSRESIDUALAMOUNT
                 });
 
                 var multicurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
@@ -743,6 +743,7 @@ namespace EM.Entities.Repositories
                                  p.DEVESTINGMETHOD,
                                  p.DIVEQUIV,
                                  de.RESIDUALAMOUNT,
+                                 de.PREVIOUSRESIDUALAMOUNT,
                                  rs.STOCKOPTIONPLANID
                              }).FirstOrDefault();
 
@@ -774,11 +775,7 @@ namespace EM.Entities.Repositories
             if (enableDividendProcessingNextgen && enableResidualCarryForward)
             {
                 deuVestingScheduleDetails.CurrentResidual = deuEntity.RESIDUALAMOUNT;
-
-                var p2 = new OracleParameter("InRsAwardId", OracleDbType.Int64).Value = deuEntity.RSAWARDID;
-
-                var parameter = new[] { p2, p1 };
-                deuVestingScheduleDetails.PreviousResidual = deuEntity.RESIDUALAMOUNT == null ? null : context.Database.SqlQuery<decimal?>("SELECT PKG_EMS_DEU.F_EMS_DEU_GETPREVIOUSRESIDUALAMOUNT(:rsawardid, :divequivalentsid) FROM DUAL", parameter).FirstOrDefault();
+                deuVestingScheduleDetails.PreviousResidual = deuEntity.PREVIOUSRESIDUALAMOUNT;
             }
 
             var parameters = new[] { p1 };
@@ -1366,6 +1363,7 @@ namespace EM.Entities.Repositories
             entity.RSAWARDID = transaction.AwardId.ToDecimal();
             entity.DIVEQUIVALENTSID = key.ToInt();
             entity.DIVEQUIVPAYMENTID = dividend.Id;
+            entity.PREVIOUSRESIDUALAMOUNT = transaction.PreviousResidualAmount;
             entity.RESIDUALAMOUNT = transaction.CurrentResidualAmount;
             entity.RESIDUALSHARE = transaction.ResidualShare;
             entity.RESIDUALADJUSTEDDIVEQSID = transaction.ResidualAdjustedDIVEQSID;
