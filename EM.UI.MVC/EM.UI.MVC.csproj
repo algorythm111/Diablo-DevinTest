@@ -455,7 +455,6 @@
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.PerformanceCycles.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\mergeFieldHelp.modal.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\runOptions.modal.tmpl.html" />
-    <Content Include="Content\assets\nextgen\core_icon.png" />
     <Content Include="Content\assets\nextgen\favicon.ico" />
     <Content Include="Content\assets\nextgen\icon-alert-copy-white.svg" />
     <Content Include="Content\assets\nextgen\icon-alert-hover.svg" />
