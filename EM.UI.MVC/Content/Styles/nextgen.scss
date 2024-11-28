@@ -6,8 +6,41 @@ $nextgen-5: #B60000;
 
 @font-face {
     font-family: 'Frutiger for UBS Web';
-    src: url("/em/Content/assets/nextgen/FrutigerforUBSWeb.woff") format('woff'), url("/em/Content/assets/nextgen/FrutigerforUBSWeb-Bd.woff") format('woff'), url("/em/Content/assets/nextgen/FrutigerforUBSWeb-Lt.woff") format('woff'), url("/em/Content/assets/nextgen/FrutigerforUBSWeb-It.woff") format('woff'), url("/em/Content/assets/nextgen/FrutigerforUBSWeb-LtIt.woff") format('woff'), url("/em/Content/assets/nextgen/FrutigerforUBSWeb-Md.woff") format('woff');
+    src: url("/em/Content/assets/nextgen/FrutigerforUBSWeb.woff") format('woff'); 
 }
+
+@font-face {
+    font-family: 'Frutiger for UBS Web';
+    src: url("/em/Content/assets/nextgen/FrutigerforUBSWeb-Bd.woff") format('woff');
+    font-weight: bold;
+}
+
+@font-face {
+    font-family: 'Frutiger for UBS Web';
+    src: url("/em/Content/assets/nextgen/FrutigerforUBSWeb-Lt.woff") format('woff');
+    font-weight: lighter;
+}
+
+@font-face {
+    font-family: 'Frutiger for UBS Web';
+    src: url("/em/Content/assets/nextgen/FrutigerforUBSWeb-It.woff") format('woff');
+    font-style: italic;
+}
+
+@font-face {
+    font-family: 'Frutiger for UBS Web';
+    src: url("/em/Content/assets/nextgen/FrutigerforUBSWeb-LtIt.woff") format('woff');
+    font-weight: lighter;
+    font-style: italic;
+}
+
+@font-face {
+    font-family: 'Frutiger for UBS Web';
+    src: url("/em/Content/assets/nextgen/FrutigerforUBSWeb-Md.woff") format('woff');
+    font-weight: normal;
+}
+
+
 
 
 * {
