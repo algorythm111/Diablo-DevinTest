@@ -96,8 +96,8 @@ $nextgen-5: #B60000;
             color: $nextgen-2 !important;
 
             &:hover {
-                color: $nextgen-3 !important;
-                background-color: $nextgen-2 !important;
+                background-color: $nextgen-3 !important;
+                border-bottom: 4px solid $nextgen-2 !important;
             }
         }
 
