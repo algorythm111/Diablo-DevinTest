@@ -29,9 +29,7 @@ namespace EM.Entities.Repositories
         private const string NameAlreadyExists = "Grant Attribute name already exists.";
         private const string LimitReachedMessage = "Only 150 grant attributes can be defined.";
         private const int GrantAttributeLimitReached = 150;
-        private const string GrantAttributeExistInMapping = "The Grant Attribute cannot be deleted as it contains grant data : {0}";
-        private const string TwoGrantAttributesExistInMapping = "The Grant Attribute cannot be deleted as it contains grant data : {0}, {1}...";
-        private const string MultipleGrantAttributesExistInMapping = "The Grant Attribute cannot be deleted as it contains grant data : {0}, {1}, {2}...";
+        private const string GrantAttributesExistInMapping = "The Grant Attribute cannot be deleted as it contains grant data: {0}";
         private const string GrantAttributeDataTypeCantUpdate = "Can not change Data type as values exists.";
         private const string GrantAttributeDataTypeCantUpdateClearList = "Can not change Data type. Please clear list of values to change Data type.";
         
@@ -206,18 +204,11 @@ namespace EM.Entities.Repositories
 #pragma warning disable S2583 // Conditionally executed code should be reachable
             if (grantIdsArr.Count > 0)
             {
-                if (grantIdsArr.Count > 3)
-                {
-                    errorMessage = string.Format(MultipleGrantAttributesExistInMapping, grantIdsArr[0], grantIdsArr[1], grantIdsArr[2]);
-                }
-                else if (grantIdsArr.Count == 2)
-                {
-                    errorMessage = string.Format(TwoGrantAttributesExistInMapping, grantIdsArr[0], grantIdsArr[1]);
-                }
-                else
-                {
-                    errorMessage = string.Format(GrantAttributeExistInMapping, string.Join(", ", grantIdsArr));
-                }
+                string idsPart = grantIdsArr.Count > 3
+                    ? $"{grantIdsArr[0]}, {grantIdsArr[1]}, {grantIdsArr[2]}..."
+                    : string.Join(", ", grantIdsArr);
+
+                errorMessage = string.Format(GrantAttributesExistInMapping, idsPart);
                 return ResultErrorFactory.GetErrorResult(errorMessage);
             }
 #pragma warning restore S2583 // Conditionally executed code should be reachable
