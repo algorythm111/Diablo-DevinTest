@@ -988,7 +988,7 @@
       <Link>compilerconfig.json.bindings</Link>
     </None>
     <None Include="Content\Styles\font-awesome\index.scss" />
-    <Content Include="Content\Styles\nextgen.scss" />
+    <None Include="Content\Styles\nextgen.scss" />
     <None Include="Content\Styles\remixicon\index.less" />
     <Content Include="datadog.json" />
     <None Include="Content\Styles\_fileupload.scss" />
