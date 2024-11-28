@@ -205,7 +205,7 @@ namespace EM.Entities.Repositories
             if (grantIdsArr.Count > 0)
             {
                 string idsPart = grantIdsArr.Count > 3
-                    ? $"{grantIdsArr[0]}, {grantIdsArr[1]}, {grantIdsArr[2]}..."
+                    ? $"{grantIdsArr[0]}, {grantIdsArr[1]}, {grantIdsArr[2]}, ..."
                     : string.Join(", ", grantIdsArr);
 
                 errorMessage = string.Format(GrantAttributesExistInMapping, idsPart);
