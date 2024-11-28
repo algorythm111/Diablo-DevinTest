@@ -1,4 +1,7 @@
-﻿$nextgen-1: #000000;
+﻿@import "Mixins/_buttons.scss";
+@import "Mixins/_inverse-button.scss";
+
+$nextgen-1: #000000;
 $nextgen-2: #BD000C;
 $nextgen-3: #FFFFFF;
 $nextgen-4: #620004;
@@ -161,19 +164,12 @@ $nextgen-5: #B60000;
         }
     }
 
-    .btn-primary,
+    .btn-primary {
+        @include button-variant($nextgen-3, $nextgen-2, $nextgen-2);
+    }
+
     .btn-primary-inverse {
-        background-color: $nextgen-2 !important;
-        border-color: $nextgen-2 !important;
-        color: $nextgen-3;
-
-        &:hover {
-            background-color: rgba( $nextgen-2, .8 ) !important;
-        }
-
-        i {
-            color: $nextgen-3;
-        }
+        @include button-inverse($nextgen-3, $nextgen-2, darken($nextgen-2, 5%),lighten($nextgen-3,10%));
     }
 
     .form-control {
@@ -380,15 +376,15 @@ $nextgen-5: #B60000;
         background-color: $nextgen-2 !important;
     }
 
-    .has-success .help-block, 
-    .has-success .control-label, 
-    .has-success .radio, 
-    .has-success .checkbox, 
-    .has-success .radio-inline, 
-    .has-success .checkbox-inline, 
-    .has-success.radio label, 
-    .has-success.checkbox label, 
-    .has-success.radio-inline label, 
+    .has-success .help-block,
+    .has-success .control-label,
+    .has-success .radio,
+    .has-success .checkbox,
+    .has-success .radio-inline,
+    .has-success .checkbox-inline,
+    .has-success.radio label,
+    .has-success.checkbox label,
+    .has-success.radio-inline label,
     .has-success.checkbox-inline label {
         color: $nextgen-4 !important;
     }
