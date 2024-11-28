@@ -51,6 +51,8 @@ namespace EM.Entities.Plans
 
         public decimal? RESIDUALAMOUNT { get; set; }
 
+        public decimal? PREVIOUSRESIDUALAMOUNT { get; set; }
+
         public decimal? RESIDUALSHARE { get; set; }
 
         public decimal? RESIDUALADJUSTEDDIVEQSID { get; set; }
