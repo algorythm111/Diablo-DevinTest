@@ -500,7 +500,7 @@ namespace EM.Entities.Repositories
                     perfScheduleId = x.EMS_RS_AWARD.PERFSCHEDULEID,
                     securityCurrency = x.EMS_DIV_EQUIV_PAYMENT.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
                     residualAmount = x.RESIDUALAMOUNT,
-                    perviousResidualAmount = e.Where(r => r.RSAWARDID == x.RSAWARDID && r.DIVEQUIVALENTSID < x.DIVEQUIVALENTSID).Select(r => r.RESIDUALAMOUNT).Sum()
+                    perviousResidualAmount = x.RESIDUALAMOUNT == null ? null : e.Where(r => r.RSAWARDID == x.RSAWARDID && r.DIVEQUIVALENTSID < x.DIVEQUIVALENTSID).Select(r => r.RESIDUALAMOUNT).DefaultIfEmpty(0).Sum()
                 });
 
                 var multicurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
@@ -778,7 +778,7 @@ namespace EM.Entities.Repositories
                 var p2 = new OracleParameter("InRsAwardId", OracleDbType.Int64).Value = deuEntity.RSAWARDID;
 
                 var parameter = new[] { p2, p1 };
-                deuVestingScheduleDetails.PreviousResidual = context.Database.SqlQuery<decimal?>("SELECT PKG_EMS_DEU.F_EMS_DEU_GETPREVIOUSRESIDUALAMOUNT(:rsawardid, :divequivalentsid) FROM DUAL", parameter).FirstOrDefault();
+                deuVestingScheduleDetails.PreviousResidual = deuEntity.RESIDUALAMOUNT == null ? null : context.Database.SqlQuery<decimal?>("SELECT PKG_EMS_DEU.F_EMS_DEU_GETPREVIOUSRESIDUALAMOUNT(:rsawardid, :divequivalentsid) FROM DUAL", parameter).FirstOrDefault();
             }
 
             var parameters = new[] { p1 };
