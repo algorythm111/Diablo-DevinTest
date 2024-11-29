@@ -86,6 +86,14 @@
     }
   },
   {
+    "outputFile": "Content/Styles/ej2/nextgen.css",
+    "inputFile": "Content/Styles/ej2/nextgen.scss",
+    "minify": {
+      "enabled": true,
+      "commentMode": "hacks"
+    }
+  },
+  {
     "outputFile": "Content/Styles/ej2/baml.css",
     "inputFile": "Content/Styles/ej2/baml.scss",
     "minify": {
