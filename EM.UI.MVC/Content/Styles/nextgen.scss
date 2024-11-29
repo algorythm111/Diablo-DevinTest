@@ -1,5 +1,5 @@
-﻿@import "Mixins/_buttons.scss";
-@import "Mixins/_inverse-button.scss";
+﻿@import "../node_modules/bootstrap-sass/assets/stylesheets/bootstrap/mixins/buttons";
+@import "Mixins/inverse-button";
 
 $nextgen-1: #000000;
 $nextgen-2: #BD000C;
