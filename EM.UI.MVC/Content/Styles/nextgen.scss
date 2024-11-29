@@ -150,7 +150,7 @@ label,
         .navbar-item {
             color: $nextgen-2 !important;
 
-            &:hover {
+            &:hover, &:focus {
                 background-color: $nextgen-3 !important;
                 border-bottom: 4px solid $nextgen-2 !important;
             }
@@ -185,6 +185,14 @@ label,
 
     .btn-primary {
         @include button-variant($nextgen-3, $nextgen-2, $nextgen-2);
+
+        &:hover, &:focus {
+            background-color: rgba( $nextgen-2, .8 ) !important;
+        }
+
+        i {
+            color: $nextgen-3;
+        }
     }
 
     .btn-primary-inverse {
@@ -399,16 +407,25 @@ label,
         background-color: $nextgen-2 !important;
     }
 
-    .has-success .help-block,
-    .has-success .control-label,
-    .has-success .radio,
-    .has-success .checkbox,
-    .has-success .radio-inline,
-    .has-success .checkbox-inline,
-    .has-success.radio label,
-    .has-success.checkbox label,
-    .has-success.radio-inline label,
-    .has-success.checkbox-inline label {
-        color: $nextgen-4 !important;
+    .ui-grid-selection-row-header-buttons {
+        &:focus, &:hover {
+            border-color: $nextgen-2 !important;
+            box-shadow: none;
+        }
+    }
+
+    .has-success {
+        .help-block,
+        .control-label,
+        .radio,
+        .checkbox,
+        .radio-inline,
+        .checkbox-inline,
+        .radio label,
+        .checkbox label,
+        .radio-inline label,
+        .checkbox-inline label {
+            color: $nextgen-4 !important;
+        }
     }
 }

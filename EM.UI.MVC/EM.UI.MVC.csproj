@@ -469,6 +469,13 @@
     <Content Include="Content\Styles\baml.min.css">
       <DependentUpon>baml.css</DependentUpon>
     </Content>
+    <Content Include="Content\Styles\ej2\nextgen.css">
+      <DependentUpon>nextgen.scss</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\ej2\nextgen.min.css">
+      <DependentUpon>nextgen.css</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\ej2\nextgen.scss" />
     <Content Include="Content\Styles\nextgen.css">
       <DependentUpon>nextgen.scss</DependentUpon>
     </Content>
