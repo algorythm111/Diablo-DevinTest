@@ -2,8 +2,8 @@
 
     angular.module("reports").controller("reportingStudioController", ctrlFn);
 
-    ctrlFn.$inject = ["reportSvc", "reportGatewaySvc", "$scope", "uiAlertsService", "$sessionStorage"];
-    function ctrlFn(reportSvc, reportGatewaySvc, $scope, uiAlertsService, $sessionStorage) {
+    ctrlFn.$inject = ["reportSvc", "reportGatewaySvc", "uiAlertsService", "$sessionStorage"];
+    function ctrlFn(reportSvc, reportGatewaySvc, uiAlertsService, $sessionStorage) {
         let ctrl = this;
         ctrl.reportService = reportSvc;
         ctrl.gateway = reportGatewaySvc;
@@ -19,7 +19,7 @@
         reportSvc.isInitialized.initialized = false;
         //Calling api to get Logi session and setting it in session storage.
         let promiseLogiLogonSession = ctrl.reportService.getLogiLogonSession();
-        promiseLogiLogonSession.then(function (response) {
+        promiseLogiLogonSession.then(function () {
             let promiseGetInfoForLogiReport = ctrl.reportService.getInfoForLogiReport();
             promiseGetInfoForLogiReport.then(function (response) {
                 reportSvc.isInitialized.initialized = true;
@@ -40,11 +40,7 @@
         ctrl.listenLogiReport = function (logiBaseUrl) {
             let embedOptions = {
                 dundasBIUrl: logiBaseUrl + "/managed",
-                //controllerType: dundas.embed.ControllerType.DASHBOARD,
-                //fileSystemId: logiReportId,
-                sessionToken: $sessionStorage[LogiLogonSession],
-                //viewOptions: dundas.embed.ViewOptions.VIEW_ONLY,
-                //otherUrlParameterOptions: [new dundas.embed.UrlParameterOption("e", "false"), new dundas.embed.UrlParameterOption("vo", "viewonly")],
+                sessionToken: $sessionStorage[LogiLogonSession]
             };
 
             let dundasApp = dundas.embed.create(document.getElementById('ReportingStudioEmbed'), embedOptions);
