@@ -226,6 +226,7 @@ namespace EM.UI.MVC
             // Minified file certent.min.css, baml.min.css, etc, is used automatically when EnableOptimizations = true.
             bundles.Add(new Bundle("~/Content/css/ej2").IncludeDirectory("~/Content/Styles/ej2", "certent.css"));
             bundles.Add(new Bundle("~/Content/css/baml/ej2").IncludeDirectory("~/Content/Styles/ej2", "baml.css"));
+            bundles.Add(new Bundle("~/Content/css/nextgen/ej2").IncludeDirectory("~/Content/Styles/ej2", "nextgen.css"));
 
             bundles.Add(new ScriptBundle("~/bundles/js/Hotkeys/")
                 .Include("~/Scripts/jquery.shortcut.2.01.B.js")

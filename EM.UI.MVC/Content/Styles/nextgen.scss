@@ -1,6 +1,7 @@
 ﻿@import "../node_modules/bootstrap-sass/assets/stylesheets/bootstrap/mixins/buttons";
 @import "Mixins/inverse-button";
 
+$font-family: -apple-system, "Frutiger for UBS Web", sans-serif;
 $nextgen-1: #000000;
 $nextgen-2: #BD000C;
 $nextgen-3: #FFFFFF;
@@ -9,7 +10,7 @@ $nextgen-5: #B60000;
 
 @font-face {
     font-family: 'Frutiger for UBS Web';
-    src: url("/em/Content/assets/nextgen/FrutigerforUBSWeb.woff") format('woff'); 
+    src: url("/em/Content/assets/nextgen/FrutigerforUBSWeb.woff") format('woff');
 }
 
 @font-face {
@@ -43,11 +44,29 @@ $nextgen-5: #B60000;
     font-weight: 600;
 }
 
+@font-face {
+    font-family: 'Frutiger for UBS Web';
+    src: url("/em/Content/assets/nextgen/FrutigerforUBSWebCond-Lt.woff") format('woff');
+    font-stretch: condensed;
+    font-weight: 200;
+}
 
 
 
-* {
-    font-family: "Frutiger for UBS Web", serif;
+body,
+.popover,
+.tooltip,
+.txt-page-title,
+.txt-page-title-inactive,
+.txt-section-title, .section-header,
+.txt_tab_title_active,
+.txt_section_sub_title, .sub-section-header,
+.txt-tab-title-inactive,
+label,
+.card-header, .card-heading,
+.wizard__header-title,
+.dropdown-menu-custom > li > a {
+    font-family: $font-family;
 }
 
 .nextgen {
@@ -159,7 +178,7 @@ $nextgen-5: #B60000;
     .title-bar {
         background-color: $nextgen-1 !important;
 
-        .company-name, h1 {
+        .company-name, h1, .breadcrumb > .active {
             color: $nextgen-3 !important;
         }
     }
