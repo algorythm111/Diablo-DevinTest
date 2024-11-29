@@ -10,6 +10,7 @@ export enum StyleEnum {
     type3 = 3,
     type4 = 4,
     type5 = 5,
+    type6 = 6
 }
 
 export const BaseEnvironment = {
