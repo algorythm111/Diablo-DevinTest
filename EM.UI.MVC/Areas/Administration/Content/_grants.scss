@@ -1,4 +1,6 @@
-﻿.grants-multiselect button.dropdown-toggle {
+﻿@import '../../../Content/Styles/bootstrapvariables';
+
+.grants-multiselect button.dropdown-toggle {
     margin-top: 0px;
 }
 
@@ -175,7 +177,7 @@
     font-size: 11px;
     color: #FF0000;
     font-weight: 400;
-    font-family: 'Inter', sans-serif;
+    font-family: $font-family-base;
     text-align: center;
 }
 
@@ -183,14 +185,14 @@
     font-size: 14px;
     color: #FF0000;
     font-weight: 400;
-    font-family: 'Inter', sans-serif;
+    font-family: $font-family-base;
 }
 
 .grant-body-market-price-zero-message {
     font-size: 12px;
     /*color: #FF0000;*/
     font-weight: 400;
-    font-family: 'Inter', sans-serif;
+    font-family: $font-family-base;
     text-align: center;
 }
 
@@ -198,7 +200,7 @@
     font-size: 12px;
     color: #FF0000;
     font-weight: 400;
-    font-family: 'Inter', sans-serif;
+    font-family: $font-family-base;
     text-align: center;
 }
 
@@ -206,7 +208,7 @@
     font-size: 12px;
     color: #FF0000;
     font-weight: 400;
-    font-family: 'Inter', sans-serif;
+    font-family: $font-family-base;
 }
 
 .grant-grid-align-number-header {
