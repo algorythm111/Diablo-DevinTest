@@ -80,6 +80,7 @@ namespace EM.Tests.LogiServiceTests
                     IsSuccess = true,
                     Result = logiGroupData
                 });
+            _logiAPIUserSessionManagement.GenerateHeaderWithAdminToken().Returns(new Dictionary<string, IEnumerable<string>>());
             var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
 
             // Act 
@@ -144,6 +145,7 @@ namespace EM.Tests.LogiServiceTests
                     IsSuccess = true,
                     Result = new LogiGroupMemberResponseDTO() { Success = true }
                 });
+            _logiAPIUserSessionManagement.GenerateHeaderWithAdminToken().Returns(new Dictionary<string, IEnumerable<string>>());
             var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
 
             // Act 
@@ -200,6 +202,7 @@ namespace EM.Tests.LogiServiceTests
                     IsSuccess = true,
                     Result = new HttpResponseMessage() { ReasonPhrase = "OK" }
                 });
+            _logiAPIUserSessionManagement.GenerateHeaderWithAdminToken().Returns(new Dictionary<string, IEnumerable<string>>());
             var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
 
             // Act 
@@ -253,6 +256,7 @@ namespace EM.Tests.LogiServiceTests
                     IsSuccess = true,
                     Result = "Group Members deleted successfully"
                 });
+            _logiAPIUserSessionManagement.GenerateHeaderWithAdminToken().Returns(new Dictionary<string, IEnumerable<string>>());
             var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
 
             // Act 
@@ -319,6 +323,7 @@ namespace EM.Tests.LogiServiceTests
                     IsSuccess = true,
                     Result = logiGroupMembers
                 });
+            _logiAPIUserSessionManagement.GenerateHeaderWithAdminToken().Returns(new Dictionary<string, IEnumerable<string>>());
             var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
 
             // Act 
@@ -351,6 +356,7 @@ namespace EM.Tests.LogiServiceTests
                     IsSuccess = false,
                     Result = new List<List<LogiGetMemberInfoDto>>()
                 });
+            _logiAPIUserSessionManagement.GenerateHeaderWithAdminToken().Returns(new Dictionary<string, IEnumerable<string>>());
             var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
 
             // Act 
@@ -382,6 +388,7 @@ namespace EM.Tests.LogiServiceTests
                     IsSuccess = true,
                     Result = groupData
                 });
+            _logiAPIUserSessionManagement.GenerateHeaderWithAdminToken().Returns(new Dictionary<string, IEnumerable<string>>());
             var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
 
             // Act 
@@ -412,6 +419,7 @@ namespace EM.Tests.LogiServiceTests
                     IsSuccess = true,
                     Result = new LogiGroupDataPutDto()
                 });
+            _logiAPIUserSessionManagement.GenerateHeaderWithAdminToken().Returns(new Dictionary<string, IEnumerable<string>>());
             var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
 
             // Act 
@@ -442,6 +450,7 @@ namespace EM.Tests.LogiServiceTests
                     IsSuccess = true,
                     Result = new LogiGroupMemberResponseDTO() { Success = true }
                 });
+            _logiAPIUserSessionManagement.GenerateHeaderWithAdminToken().Returns(new Dictionary<string, IEnumerable<string>>());
             var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
 
             // Act 
@@ -496,6 +505,7 @@ namespace EM.Tests.LogiServiceTests
                     IsSuccess = true,
                     Result = new List<LogiGroupDataDto> { }
                 });
+            _logiAPIUserSessionManagement.GenerateHeaderWithAdminToken().Returns(new Dictionary<string, IEnumerable<string>>());
             var svc = CreateServiceInstance(_logiAPICallHelper, _logiAPIUserSessionManagement);
 
             // Act 
