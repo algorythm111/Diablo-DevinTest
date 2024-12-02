@@ -6,8 +6,6 @@
     var environment = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["ENV"]) ? ConfigurationManager.AppSettings["ENV"] : "";
     var colorScheme = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["ColorScheme"]) ?
         "navbar-" + ConfigurationManager.AppSettings["ColorScheme"].ToLower() : "navbar-prod";
-    var companyName = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) ? ConfigurationManager.AppSettings["CompanyName"] : "";
-    var isBamlEnv = companyName.ToLower() == "baml";
     var isTdaEnv = BrandingHelper.IsTdaBrand();
     bool displayLatestRefreshTimestamp;
     bool.TryParse(ConfigurationManager.AppSettings["LastRefreshTimestampEnabled"], out displayLatestRefreshTimestamp);
@@ -17,7 +15,7 @@
     <div class="container-fluid" ng-controller="navController as ctrl">
         @* header *@
         <div class="navbar-header">
-            @if (isTdaEnv || isBamlEnv)
+            @if (isTdaEnv || BrandingHelper.IsBamlBrand())
             {
                 <button ng-cloak type="button" class="navbar-toggle float-left top-buffer5" ng-click="isNavCollapsed = !isNavCollapsed">
                     @foreach (var item in Model.NavigationLinks)
@@ -30,15 +28,15 @@
                 <a class="navbar-brand header-branding-logo" href="#">
                     @if (isTdaEnv)
                     {
-                        <img src="~/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/logo-black.svg" />
+                        <img src="~/Content/assets/@BrandingHelper.GetBrandClass()/logo-black.svg" />
                     }
-                    else if (isBamlEnv)
+                    else if (BrandingHelper.IsBamlBrand())
                     {
-                        <img src="~/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/logo.png" />
+                        <img src="~/Content/assets/@BrandingHelper.GetBrandClass()/logo.png" />
                     }
                     else
                     {
-                        <img src="~/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/logo.png" ng-click="isNavCollapsed = !isNavCollapsed"/>
+                        <img src="~/Content/assets/@BrandingHelper.GetBrandClass()/logo.png" ng-click="isNavCollapsed = !isNavCollapsed"/>
                     }
                 </a>
 
@@ -158,7 +156,7 @@
 
                     <div class="input-group-addon search-box-input-btn">
                         <i class="cancel-icon" ng-if="ctrl.searchText" ng-class="ctrl.searchSvc.isLoading? 'fa fa-circle-o-notch fa-spin fa-fw' : 'fa fa-times-circle'" ng-click="ctrl.clearSearchText()" aria-hidden="true"></i>
-                        <img ng-if="!ctrl.searchText" src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-search-on.svg" alt="search" class="search-icon" />
+                        <img ng-if="!ctrl.searchText" src="/em/Content/assets/@BrandingHelper.GetBrandClass()/icon-search-on.svg" alt="search" class="search-icon" />
                     </div>
                 </div>
 
@@ -167,7 +165,7 @@
             <li ng-show="ctrl.isSmallWindow">
                 <div class="nav-search-icon-no-input" ng-if="!ctrl.shouldShowInputBox">
                     <i class="cancel-icon" ng-if="ctrl.searchText" ng-class="ctrl.searchSvc.isLoading? 'fa fa-circle-o-notch fa-spin fa-fw' : 'fa fa-times-circle'" ng-click="ctrl.clearSearchText()" aria-hidden="true"></i>
-                    <img ng-if="!ctrl.searchText" src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-search-on.svg" ng-click="ctrl.clearSearchText()" alt="search" class="search-icon" />
+                    <img ng-if="!ctrl.searchText" src="/em/Content/assets/@BrandingHelper.GetBrandClass()/icon-search-on.svg" ng-click="ctrl.clearSearchText()" alt="search" class="search-icon" />
                 </div>
                 <div class="search-box search-box-dropdown input-group" ng-if="ctrl.shouldShowInputBox">
                     <input type="text" id="searchBox-sm"
@@ -187,7 +185,7 @@
 
                     <div class="input-group-addon search-box-input-btn">
                         <i class="cancel-icon" ng-if="ctrl.searchText" ng-class="ctrl.searchSvc.isLoading? 'fa fa-circle-o-notch fa-spin fa-fw' : 'fa fa-times-circle'" ng-click="ctrl.clearSearchText()" aria-hidden="true"></i>
-                        <img ng-if="!ctrl.searchText" src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-search-on.svg" alt="search" class="search-icon" ng-click="ctrl.clearSearchText()" />
+                        <img ng-if="!ctrl.searchText" src="/em/Content/assets/@BrandingHelper.GetBrandClass()/icon-search-on.svg" alt="search" class="search-icon" ng-click="ctrl.clearSearchText()" />
                     </div>
                 </div>
 
@@ -196,8 +194,8 @@
             @* Notifications *@
             <li uib-dropdown>
                 <a href="#" id="notifications-toggle" class="navbar-item" role="button" uib-dropdown-toggle>
-                    <img ng-if="ctrl.pendingApprovals &gt; 0 || ctrl.showPreclearanceNotification()" src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-alert-copy-white.svg" alt="alert-on" />
-                    <img ng-if="ctrl.pendingApprovals === 0 && !ctrl.showPreclearanceNotification()" src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-alert-hover.svg" alt="alert-normal" />
+                    <img ng-if="ctrl.pendingApprovals &gt; 0 || ctrl.showPreclearanceNotification()" src="/em/Content/assets/@BrandingHelper.GetBrandClass()/icon-alert-copy-white.svg" alt="alert-on" />
+                    <img ng-if="ctrl.pendingApprovals === 0 && !ctrl.showPreclearanceNotification()" src="/em/Content/assets/@BrandingHelper.GetBrandClass()/icon-alert-hover.svg" alt="alert-normal" />
                 </a>
                 <ul class="dropdown-menu dropdown-menu-custom dropdown-menu-custom-leftarrow" ng-if="ctrl.pendingApprovals > 0 || ctrl.showPreclearanceNotification()" uib-dropdown-menu aria-labelledby="notifications-toggle">
                     <li ng-if="ctrl.pendingApprovals > 0" role="menuitem">
@@ -216,7 +214,7 @@
             @* Help *@
             <li uib-dropdown>
                 <a href="#" id="help-toggle" class="navbar-item dropdown-toggle" role="button" uib-dropdown-toggle>
-                    <img src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-help-on.svg" alt="help" />
+                    <img src="/em/Content/assets/@BrandingHelper.GetBrandClass()/icon-help-on.svg" alt="help" />
                 </a>
                 <ul class="dropdown-menu dropdown-menu-custom dropdown-menu-custom-leftarrow" aria-labelledby="help-toggle" id="helpMenuBox" uib-dropdown-menu>
                     <li role="menuitem" ng-if="[250].indexOf(ctrl.profileState.storage.roleId) <= -1">
@@ -224,7 +222,7 @@
                             <i class="ri-question-fill"></i><span>Help</span>
                         </a>
                     </li>
-                    @if (companyName.ToLower() != "baml")
+                    @if (!BrandingHelper.IsBamlBrand())
                     {
                         <li role="menuitem">
                             <a id="openSupportCaseNavLink" ng-click="ctrl.showHelp('@Url.Action("OpenCase", "Header")', '@ConfigurationManager.AppSettings["ColorScheme"].ToLower()')">
@@ -258,7 +256,7 @@
             @* Account *@
             <li uib-dropdown>
                 <a href="#" id="account-toggle" class="navbar-item dropdown-toggle" role="button" uib-dropdown-toggle>
-                    <img src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-user-on.svg" alt="user" />
+                    <img src="/em/Content/assets/@BrandingHelper.GetBrandClass()/icon-user-on.svg" alt="user" />
                 </a>
                 <ul class="dropdown-menu pull-right dropdown-menu-custom dropdown-menu-custom-rightarrow" uib-dropdown-menu aria-labelledby="account-toggle" id="userMenuBox">
                     <li ng-if="false" role="menuitem">

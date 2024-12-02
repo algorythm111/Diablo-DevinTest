@@ -493,6 +493,7 @@
       <DependentUpon>tda.css</DependentUpon>
     </Content>
     <Content Include="Scripts\Angular\modules\util\util.filter.customMulticurrency.js" />
+    <Content Include="Views\Shared\_RemoteFonts.cshtml" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.hybridPerformanceCycles.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\ReportingStudio\reports.ctrl.studio.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\LogiDataDiscovery\reports.ctrl.datadiscovery.ts" />

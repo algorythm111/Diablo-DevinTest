@@ -20,10 +20,10 @@ namespace EM.UI.MVC.Helpers
 
         private static readonly ILogger Logger = Log.Logger.ForContext(typeof(BrandingHelper));
 
+        private const string CERTENT_BRAND_CLASS = "certent";
         private const string TDA_BRAND_CLASS = "tda";
         private const string BAML_BRAND_CLASS = "baml";
         private const string SIEBERT_BRAND_CLASS = "siebert";
-        private const string TDA_BRAND_COMPANY = "TD Ameritrade";
         private const string NEXTGEN_BRAND = "nextgen";
 
 
@@ -31,11 +31,11 @@ namespace EM.UI.MVC.Helpers
         private static readonly object LockNextGenObj = new object();
 
         [Trace]
-        public static string GetBrandClass(string companyName = null)
+        public static string GetBrandClass()
         {
             return IsTdaBrand() ? TDA_BRAND_CLASS :
                    IsSiebertBrand() ? SIEBERT_BRAND_CLASS :
-                   companyName ?? ConfigurationManager.AppSettings["CompanyName"]?.ToLowerInvariant() ?? "";
+                   ConfigurationManager.AppSettings["CompanyName"]?.ToLowerInvariant() ?? CERTENT_BRAND_CLASS;
         }
 
         [Trace]
@@ -83,8 +83,8 @@ namespace EM.UI.MVC.Helpers
 
         public static bool IsBamlBrand()
         {
-            var companyName = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) ? ConfigurationManager.AppSettings["CompanyName"] : string.Empty;
-            return companyName.ToLower() == BAML_BRAND_CLASS;
+            return string.Equals(BAML_BRAND_CLASS, ConfigurationManager.AppSettings["CompanyName"], 
+                StringComparison.OrdinalIgnoreCase);
         }
 
         public static bool IsNextGenBrand()
