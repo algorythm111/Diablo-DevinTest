@@ -4,7 +4,7 @@ namespace EM.BusinessLogic.Transactions.Enums
 {
     public enum PerformanceEventType
     {
-        [Description("Performance Banking")]
+        [Description("Performance Banking/Hybrid")]
         PerformanceBanking,
         [Description("Performance NQ Vesting")]
         PerformanceNqVesting,

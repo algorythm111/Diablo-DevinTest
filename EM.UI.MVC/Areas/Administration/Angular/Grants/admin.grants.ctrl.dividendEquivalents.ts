@@ -123,6 +123,18 @@
                     cellClass: "grid-align-number-right",
                     minWidth: 150,
                     cellFilter: 'companyDeu'
+                },
+                {
+                    field: "residualAmount",
+                    displayName: "Current Residual Amount",
+                    enableColumnMenu: false,
+                    enableCellEdit: false,
+                    type: "number",
+                    cellClass: "grid-align-number-right",
+                    cellFilter: this.grantService.priceCellFilterwithdecimalPrecision,
+                    minWidth: 150,
+                    visible: this.grantService.enableDividendProcessingNextgen && this.grantService.enableResidualCarryForward
+                        && this.grantService.showResidualsForDEU(),
                 }
             ];
         }

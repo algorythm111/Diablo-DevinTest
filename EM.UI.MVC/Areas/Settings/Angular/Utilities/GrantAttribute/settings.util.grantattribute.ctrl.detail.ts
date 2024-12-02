@@ -346,7 +346,6 @@ namespace settings.utilities {
                 this.removeValueForUpdate(data);
             }
             this.grantAttribute.listOfValues.splice(index, 1);
-            this.uiAlertsService.success(`'${data}' deleted from the list of values.`);
             this.toggleBtnFlag();
             this.clearValueBox();
         }

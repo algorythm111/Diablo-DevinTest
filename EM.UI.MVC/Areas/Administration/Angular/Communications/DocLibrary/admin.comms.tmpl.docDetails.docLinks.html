@@ -92,7 +92,7 @@
         <div class="col-sm-4">
             <label class="control-label">SECURITIES LINKED</label><i ng-click="ctrl.clearLinks('securitytype')" class="pull-right glyphicon glyphicon-trash"></i>
             <div class="link-block">
-                <div ng-repeat="link in ctrl.docLibSvc.document.links" | ng-if="link.type=='securitycertificate' || link.type=='security'">
+                <div ng-repeat="link in ctrl.docLibSvc.document.links" ng-if="link.type=='securitycertificate' || link.type=='securitytype'">
                     <p class="block bg-primary">{{link.name}}<i class="glyphicon glyphicon-remove pull-right" ng-click="ctrl.deleteLink(link.type, link.id)">&nbsp;</i></p>
                 </div>
             </div>
@@ -100,7 +100,7 @@
         <div class="col-sm-4">
             <label class="control-label">SECURITY ISSUES LINKED</label><i ng-click="ctrl.clearLinks('security')" class="pull-right glyphicon glyphicon-trash"></i>
             <div class="link-block">
-                <div ng-repeat="link in ctrl.docLibSvc.document.links" | ng-if="link.type=='securityissuecertificate' || link.type=='security'">
+                <div ng-repeat="link in ctrl.docLibSvc.document.links" ng-if="link.type=='securityissuecertificate' || link.type=='security'">
                     <p class="block bg-primary">
                         {{link.name}}<i class="glyphicon glyphicon-remove pull-right" ng-click="ctrl.deleteLink(link.type, link.id)">&nbsp;</i>
                     </p>
@@ -112,8 +112,7 @@
         <div class="col-sm-4 col-sm-offset-4">
             <div class="form form-group vertical-align-checkbox">
                 <div class="checkbox checkbox-primary">
-                    <input type="checkbox" id="securityCertificate" ng-model="ctrl.docLibSvc.document.isSecurityCertificate"
-                           ng-checked="ctrl.docLibSvc.document.isSecurityCertificate" />
+                    <input type="checkbox" id="securityCertificate" ng-model="ctrl.docLibSvc.document.isSecurityCertificate" />
                     <label class="control-label" for="securityCertificate">This document is a representation of a stock certificate.</label>
                 </div>
             </div>
@@ -121,8 +120,7 @@
         <div class="col-sm-4">
             <div class="form form-group vertical-align-checkbox">
                 <div class="checkbox checkbox-primary">
-                    <input type="checkbox" id="securityIssueCertificate" ng-model="ctrl.docLibSvc.document.isSecurityIssueCertificate"
-                           ng-checked="ctrl.docLibSvc.document.isSecurityIssueCertificate">
+                    <input type="checkbox" id="securityIssueCertificate" ng-model="ctrl.docLibSvc.document.isSecurityIssueCertificate" />
                     <label class="control-label" for="securityIssueCertificate">This document is a representation of a stock certificate.</label>
                 </div>
             </div>

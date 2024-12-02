@@ -105,6 +105,33 @@
                 </div>
             </div>
         </div>
+
+        <div class="row" ng-hide="!ctrl.showResiduals">
+            <!-- Previous Residual -->
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="previousResidual">PREVIOUS RESIDUAL AMOUNT</label>
+                    <div ng-class="{'input-group': ctrl.stockExchangeCurrency}">
+                        <input type="text" class="form-control input-sm" name="previousResidual" id="previousResidual" element-modifier="inputValModifier"
+                               ng-value="ctrl.deuVestingScheduleDetails.previousResidual | number : 2" readonly />
+                        <span ng-if="ctrl.stockExchangeCurrency" class="input-group-addon">{{ctrl.stockExchangeCurrency}}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Current Residual -->
+            <div class="col-sm-4">
+                <div class="form form-group">
+                    <label class="control-label" for="currentResidual">CURRENT RESIDUAL AMOUNT</label>
+                    <div ng-class="{'input-group': ctrl.stockExchangeCurrency}">
+                        <input type="text" class="form-control input-sm" name="currentResidual" id="currentResidual" element-modifier="inputValModifier"
+                               ng-value="ctrl.deuVestingScheduleDetails.currentResidual | number : 2" readonly />
+                        <span class="input-group-addon">{{ctrl.stockExchangeCurrency}}</span>
+                    </div>
+                </div>
+            </div>            
+        </div>
+
         <div class="row">
             <!-- Cancelled Cash -->
             <div class="col-sm-4" ng-hide="!ctrl.showCashColumn">

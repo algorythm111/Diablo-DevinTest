@@ -24,18 +24,18 @@ namespace EM.UI.MVC.Helpers
         private const string BAML_BRAND_CLASS = "baml";
         private const string SIEBERT_BRAND_CLASS = "siebert";
         private const string TDA_BRAND_COMPANY = "TD Ameritrade";
-        private const string NEXTGEN_BRAND = "nextgen";  
-        
+        private const string NEXTGEN_BRAND = "nextgen";
+
 
         private static readonly object LockUrlObj = new object();
         private static readonly object LockNextGenObj = new object();
 
         [Trace]
-        public static string GetBrandClass(string companyName)
+        public static string GetBrandClass(string companyName = null)
         {
             return IsTdaBrand() ? TDA_BRAND_CLASS :
                    IsSiebertBrand() ? SIEBERT_BRAND_CLASS :
-                   companyName;
+                   companyName ?? ConfigurationManager.AppSettings["CompanyName"]?.ToLowerInvariant() ?? "";
         }
 
         [Trace]
@@ -90,7 +90,7 @@ namespace EM.UI.MVC.Helpers
         public static bool IsNextGenBrand()
         {
             var isNextGenBrand = false;
-            
+
             try
             {
                 lock (LockNextGenObj)
@@ -109,7 +109,7 @@ namespace EM.UI.MVC.Helpers
                         {
                             Logger.Error(e, "[BrandingHelper] Error while getting NextGen Brand Info");
                         }
-                        
+
                         if (!string.IsNullOrEmpty(brandingValue))
                         {
                             Cache.Set(NextGenBrandingKey, brandingValue, new CacheItemPolicy());
@@ -124,7 +124,7 @@ namespace EM.UI.MVC.Helpers
             {
                 Logger.Error(e, "[BrandingHelper] Error while getting NextGen Brand Info");
             }
-            
+
             return isNextGenBrand;
         }
 

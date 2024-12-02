@@ -1,5 +1,6 @@
 ﻿
 using EM.DTO.Logi;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace EM.LogiServices.Common
@@ -46,5 +47,16 @@ namespace EM.LogiServices.Common
         /// <returns></returns>
         LogiServiceResponseDTO<string> CheckLogiSessionIdFromEMSessionValues();
 
+        /// <summary>
+        /// Generate a header key value pair for Admin Session Token
+        /// </summary>
+        /// <returns></returns>
+        Task<Dictionary<string, IEnumerable<string>>> GenerateHeaderWithAdminToken();
+
+        /// <summary>
+        /// Get the Composer/Visual Data Discovery Token
+        /// </summary>
+        /// <returns></returns>
+        Task<Dictionary<string, IEnumerable<string>>> GetDataDiscoveryToken();
     }
 }

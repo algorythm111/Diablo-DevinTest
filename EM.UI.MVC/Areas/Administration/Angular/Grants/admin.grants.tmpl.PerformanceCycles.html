@@ -60,7 +60,7 @@
                 </div>
                 <div class="col-sm-2">
                     <div class="form form-group">
-                        <input class="form-control input-sm" type="text" ng-model="segment.vestingPercent" ng-disabled="true" id="segmentVestingPercent-{{$index}}" />
+                        <input class="form-control input-sm" type="text" ng-model="segment.percentSharesGrantedDisplayed" ng-disabled="true" id="segmentVestingPercent-{{$index}}" />
                     </div>
                 </div>
                 <div class="col-sm-2">
@@ -82,13 +82,6 @@
                 </div>
             </div>
             <div class="row" ng-if="segment.performanceScheduleId">
-                <div class="col-sm-1">
-                    <div class="form-group">
-                        <label class="form-label">
-                            Cycle Number
-                        </label>
-                    </div>
-                </div>
                 <div class="col-sm-1">
                     <div class="form-group">
                         <label class="form-label">
@@ -127,20 +120,6 @@
                 <div class="col-sm-1">
                     <div class="form-group">
                         <label class="form-label">
-                            % of Cycle Shares
-                        </label>
-                    </div>
-                </div>
-                <div class="col-sm-1">
-                    <div class="form-group">
-                        <label class="form-label">
-                            Cycle Shares
-                        </label>
-                    </div>
-                </div>
-                <div class="col-sm-1">
-                    <div class="form-group">
-                        <label class="form-label">
                             % of Metric Shares
                         </label>
                     </div>
@@ -154,11 +133,6 @@
                 </div>
             </div>
             <div class="row" ng-if="segment.performanceScheduleId" ng-repeat="cycle in ctrl.getPerformanceMetricSegments(segment.segmentNumber) track by $index">
-                <div class="col-sm-1">
-                    <div class="form form-group">
-                        <input class="form-control input-sm" type="number" ng-model="cycle.cycleNumber" ng-focus="ctrl.addNewCycle(segment, cycle.cycleNumber)" ng-disabled="segment.performanceScheduleId || !$last" id="cycleNumber-{{$index}}" />
-                    </div>
-                </div>
                 <div class="col-sm-1">
                     <div class="form form-group">
                         <input class="form-control input-sm" type="number" ng-model="cycle.metricNumber" ng-focus="ctrl.addNewMetric(segment.segmentNumber, cycle.cycleNumber, cycle.metricNumber)" ng-disabled="segment.performanceScheduleId || !ctrl.isLastMetricInCycle(segment.segmentNumber, cycle.cycleNumber, cycle.metricNumber)" id="metricNumber-{{$index}}" />
@@ -184,16 +158,6 @@
                         <select id="performanceTreatmentType-{{$indexForCycle}}" class="form-control input-sm" name="performanceTreatmentType-{{$index}}" element-modifier="inputValModifier" required
                                 ng-model="cycle.performanceTreatmentType" ng-disabled="segment.performanceScheduleId"
                                 ng-options="item as item + ' based' for item in ctrl.grantService.awardOptions.performanceTreatmentTypes"></select>
-                    </div>
-                </div>
-                <div class="col-sm-1">
-                    <div class="form form-group">
-                        <input class="form-control input-sm" type="text" ng-model="cycle.percentOfSegmentShares" min="0" ng-change="ctrl.percentOfSegmentSharesChange(segment.segmentNumber, cycle.cycleNumber, cycle.percentOfSegmentShares)" ng-disabled="segment.performanceScheduleId || !ctrl.isLastMetricInCycle(segment.segmentNumber, cycle.cycleNumber, cycle.metricNumber)" id="percentOfSegmentShares-{{$index}}" required />
-                    </div>
-                </div>
-                <div class="col-sm-1">
-                    <div class="form form-group">
-                        <input class="form-control input-sm" type="text" ng-model="cycle.cycleShares" min="0" ng-disabled="segment.performanceScheduleId || !ctrl.isLastMetricInCycle(segment.segmentNumber, cycle.cycleNumber, cycle.metricNumber)" id="cycleShares-{{$index}}" required />
                     </div>
                 </div>
                 <div class="col-sm-1">

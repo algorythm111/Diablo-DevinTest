@@ -22,7 +22,7 @@
                         </div>
                     </div>
 
-                    <!-- Banking or multiplier Type -->
+                    <!-- Banking or multiplier or Hybrid Type -->
                     <div class="col-sm-3">
                         <div class="form form-group">
                             <label class="control-label" for="performanceModel" ng-class="{'label-disabled': ctrl.useValidLabel}">PERFORMANCE MODEL</label>
@@ -31,7 +31,7 @@
                                     element-modifier="inputValModifier"
                                     ng-disabled="ctrl.isPerfModelSelectDisabled"
                                     ng-change="ctrl.resettingPerformanceFactor()"
-                                    ng-options="item.id as item.value for item in ctrl.grantService.awardOptions.performanceAwardTypes">
+                                    ng-options="item.id as item.value for item in ctrl.perfromanceModelTypes">
                             </select>
                         </div>
                     </div>
@@ -230,7 +230,7 @@
                         </div>
 
                         <!-- Performance Banking Section -->
-                        <div class="col-sm-12" ng-if="ctrl.grantService.selectedEventType === 0 && ctrl.bankingGridOptions.data.length > 0">
+                        <div class="col-sm-12" ng-if="ctrl.grantService.selectedEventType === 0 && ctrl.grantService.selectedModel === 2 && ctrl.bankingGridOptions.data.length > 0">
 
 
 
@@ -239,6 +239,22 @@
                                        actionlist="ctrl.actionList"
                                        totalavailablerows="ctrl.bankingGridOptions.data.length"
                                        columndefs="ctrl.bankingGridOptions.columnDefs"
+                                       selectedrows="selectedRecords.rows"
+                                       enablecheckboxremoved="true"
+                                       preventrowclick="true">
+                            </list-page>
+                        </div>
+
+                        <!-- Performance Hybrid Banking Section -->
+                        <div class="col-sm-12" ng-if="ctrl.isHybridModelEnabled && ctrl.grantService.selectedEventType === 0 && ctrl.grantService.selectedModel === 3 && ctrl.hybridBankingGridOptions.data.length > 0">
+
+
+
+                            <list-page name="Records"
+                                       staticdata="ctrl.hybridBankingGridOptions.data"
+                                       actionlist="ctrl.actionList"
+                                       totalavailablerows="ctrl.hybridBankingGridOptions.data.length"
+                                       columndefs="ctrl.hybridBankingGridOptions.columnDefs"
                                        selectedrows="selectedRecords.rows"
                                        enablecheckboxremoved="true"
                                        preventrowclick="true">

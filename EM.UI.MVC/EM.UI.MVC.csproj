@@ -1,6 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="14.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <Import Project="..\packages\Microsoft.TypeScript.MSBuild.5.1.3\build\Microsoft.TypeScript.MSBuild.props" Condition="Exists('..\packages\Microsoft.TypeScript.MSBuild.5.1.3\build\Microsoft.TypeScript.MSBuild.props')" />
+  <Import Project="..\packages\Microsoft.TypeScript.MSBuild.5.6.2\build\Microsoft.TypeScript.MSBuild.props" Condition="Exists('..\packages\Microsoft.TypeScript.MSBuild.5.6.2\build\Microsoft.TypeScript.MSBuild.props')" />
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
@@ -447,6 +447,7 @@
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\Grants\admin.comms.tmpl.grantsList.html" />
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.tmpl.seedCapitalList.html" />
     <Content Include="Areas\Administration\Angular\Communications\PreclearanceAttestation\admin.comms.tmpl.preclearanceAttestation.main.html" />
+    <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.hybridPerformanceCycles.html" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.modal.enabledisablefiletransferMode.html" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.modalImportExportOption.html" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.tmpl.batchstatus.html" />
@@ -454,7 +455,47 @@
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.PerformanceCycles.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\mergeFieldHelp.modal.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\runOptions.modal.tmpl.html" />
+    <Content Include="Content\assets\nextgen\favicon.ico" />
+    <Content Include="Content\assets\nextgen\icon-alert-copy-white.svg" />
+    <Content Include="Content\assets\nextgen\icon-alert-hover.svg" />
+    <Content Include="Content\assets\nextgen\icon-help-on.svg" />
+    <Content Include="Content\assets\nextgen\icon-search-on.svg" />
+    <Content Include="Content\assets\nextgen\icon-user-on.svg" />
+    <Content Include="Content\assets\nextgen\logo.png" />
+    <Content Include="Content\assets\nextgen\trans-background.png" />
+    <Content Include="Content\Styles\baml.css">
+      <DependentUpon>baml.scss</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\baml.min.css">
+      <DependentUpon>baml.css</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\ej2\nextgen.css">
+      <DependentUpon>nextgen.scss</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\ej2\nextgen.min.css">
+      <DependentUpon>nextgen.css</DependentUpon>
+    </Content>
+    <Content Include="Content\assets\nextgen\FrutigerforUBSWeb-Bd.woff" />
+    <Content Include="Content\assets\nextgen\FrutigerforUBSWeb-It.woff" />
+    <Content Include="Content\assets\nextgen\FrutigerforUBSWeb-Lt.woff" />
+    <Content Include="Content\assets\nextgen\FrutigerforUBSWeb-LtIt.woff" />
+    <Content Include="Content\assets\nextgen\FrutigerforUBSWeb-Md.woff" />
+    <Content Include="Content\assets\nextgen\FrutigerforUBSWeb.woff" />
+    <Content Include="Content\assets\nextgen\FrutigerforUBSWebCond-Lt.woff" />
+    <None Include="Content\Styles\ej2\nextgen.scss" />
+    <Content Include="Content\Styles\nextgen.css">
+      <DependentUpon>nextgen.scss</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\nextgen.min.css">
+      <DependentUpon>nextgen.css</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\tda.min.css">
+      <DependentUpon>tda.css</DependentUpon>
+    </Content>
     <Content Include="Scripts\Angular\modules\util\util.filter.customMulticurrency.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.hybridPerformanceCycles.ts" />
+    <TypeScriptCompile Include="Areas\Reports\Angular\ReportingStudio\reports.ctrl.studio.ts" />
+    <TypeScriptCompile Include="Areas\Reports\Angular\LogiDataDiscovery\reports.ctrl.datadiscovery.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\reports.ctrl.launchCustomReport.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\reports.types.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\LogiReportBuilder\reports.logi.builder.ctrl.ts" />
@@ -484,6 +525,8 @@
       <DependentUpon>styles.scss</DependentUpon>
     </Content>
     <Content Include="Areas\SessionProfile\Content\styles.css" />
+    <Content Include="Areas\Reports\Views\ReportingStudio\Index.cshtml" />
+    <Content Include="Areas\Reports\Views\VisualDataDiscovery\Index.cshtml" />
     <None Include="Areas\Settings\Content\_customimport.scss" />
     <None Include="Areas\Settings\Content\_customImportMapping.scss" />
     <Content Include="Areas\Reports\Views\Reports\LaunchCustomReport.cshtml" />
@@ -524,6 +567,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.svc.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.setup.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.list.ctrl.ts" />
+    <Content Include="Scripts\Logi\LogiDiscovery-JSOverride.js" />
     <Content Include="Scripts\Logi\LogiManaged-JSOverride.js" />
     <Content Include="Views\Angular\Index.cshtml" />
     <Content Include="Views\Angular\_Layout.cshtml" />
@@ -918,8 +962,6 @@
     <Content Include="Areas\Edit\Content\styles.css" />
     <Content Include="Areas\Reports\Views\GenerateReport\Index.cshtml" />
     <None Include="Areas\Administration\Content\styles.scss" />
-    <None Include="Content\Styles\angular-material\_variables.scss" />
-    <None Include="Content\Styles\angular-material\index.scss" />
     <None Include="Content\Styles\angular-ui-grid\_ui-grid-variables.less" />
     <None Include="Content\Styles\angular-ui-grid\ct-ui-grid.less" />
     <None Include="Content\Styles\angular-ui-grid\index.less" />
@@ -959,7 +1001,7 @@
       <Link>compilerconfig.json.bindings</Link>
     </None>
     <None Include="Content\Styles\font-awesome\index.scss" />
-    <None Include="Content\Styles\material-icons\index.scss" />
+    <None Include="Content\Styles\nextgen.scss" />
     <None Include="Content\Styles\remixicon\index.less" />
     <Content Include="datadog.json" />
     <None Include="Content\Styles\_fileupload.scss" />
@@ -1975,7 +2017,6 @@
     <Content Include="Scripts\Angular\modules\util\util.filter.formatCurrencyLocale.js" />
     <Content Include="Scripts\Angular\modules\util\util.filter.formatDeuFilter.js" />
     <Content Include="Scripts\Angular\modules\util\util.filter.formatNumberLocale.js" />
-    <Content Include="Scripts\Angular\modules\util\util.disableAutovalidateMessage.js" />
     <Content Include="Scripts\Angular\modules\util\util.filter.yesNo.js" />
     <Content Include="Scripts\Angular\modules\util\util.listpageSvc.js" />
     <Content Include="Scripts\Angular\modules\util\util.isReadOnly.js" />
@@ -2693,6 +2734,7 @@
     <Compile Include="Controllers\DocumentResultController.cs" />
     <Compile Include="Controllers\HeaderController.cs" />
     <Compile Include="Controllers\HelpController.cs" />
+    <Compile Include="Helpers\BundleExtensions.cs" />
     <Compile Include="Helpers\DatabaseHelper.cs" />
     <Compile Include="Helpers\BrandingHelper.cs" />
     <Compile Include="Filters\CorsFilter.cs" />
@@ -2902,10 +2944,10 @@
     <PropertyGroup>
       <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
     </PropertyGroup>
-    <Error Condition="!Exists('..\packages\Microsoft.TypeScript.MSBuild.5.1.3\build\Microsoft.TypeScript.MSBuild.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.TypeScript.MSBuild.5.1.3\build\Microsoft.TypeScript.MSBuild.props'))" />
-    <Error Condition="!Exists('..\packages\Microsoft.TypeScript.MSBuild.5.1.3\build\Microsoft.TypeScript.MSBuild.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.TypeScript.MSBuild.5.1.3\build\Microsoft.TypeScript.MSBuild.targets'))" />
     <Error Condition="!Exists('..\packages\BuildWebCompiler2022.1.14.10\build\BuildWebCompiler2022.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\BuildWebCompiler2022.1.14.10\build\BuildWebCompiler2022.targets'))" />
+    <Error Condition="!Exists('..\packages\Microsoft.TypeScript.MSBuild.5.6.2\build\Microsoft.TypeScript.MSBuild.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.TypeScript.MSBuild.5.6.2\build\Microsoft.TypeScript.MSBuild.props'))" />
+    <Error Condition="!Exists('..\packages\Microsoft.TypeScript.MSBuild.5.6.2\build\Microsoft.TypeScript.MSBuild.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.TypeScript.MSBuild.5.6.2\build\Microsoft.TypeScript.MSBuild.targets'))" />
   </Target>
-  <Import Project="..\packages\Microsoft.TypeScript.MSBuild.5.1.3\build\Microsoft.TypeScript.MSBuild.targets" Condition="Exists('..\packages\Microsoft.TypeScript.MSBuild.5.1.3\build\Microsoft.TypeScript.MSBuild.targets')" />
   <Import Project="..\packages\BuildWebCompiler2022.1.14.10\build\BuildWebCompiler2022.targets" Condition="Exists('..\packages\BuildWebCompiler2022.1.14.10\build\BuildWebCompiler2022.targets')" />
+  <Import Project="..\packages\Microsoft.TypeScript.MSBuild.5.6.2\build\Microsoft.TypeScript.MSBuild.targets" Condition="Exists('..\packages\Microsoft.TypeScript.MSBuild.5.6.2\build\Microsoft.TypeScript.MSBuild.targets')" />
 </Project>

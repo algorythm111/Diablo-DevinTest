@@ -17,6 +17,8 @@
     public originalGrantAttributes = Array<admin.grants.GrantAttribute>;
     public grantAttributeDataType = settings.utilities.GrantAttributeDataTypeEnum;
     public grantId = 0;
+    public enableResidualCarryForward = false;
+
     public isInitialized = {
         /**
          * @deprecated THIS PROPERTY IS SPELLED INCORRECTLY! Use 'initialized' instead.
@@ -114,6 +116,9 @@
     public perfGrantNumber = null;
 
     public enableRetirementEligibilityRule = this.$localStorage.userProfileLocal.enableRetirementEligibilityRule;
+    public isHybridModelEnabled = this.$localStorage.userProfileLocal.enabledHybridModel;
+
+    public enableDividendProcessingNextgen = this.$localStorage.userProfileLocal.dividendProcessingNextgenEnabled;
 
     public maskingRestrictions = this.$localStorage.userProfileLocal.maskingRestrictions;
 
@@ -158,6 +163,25 @@
 
     public isComponentMasked(componentName) {
         return this.maskingRestrictions.includes(componentName);
+    }
+
+    public translateLongTimeUnit(code: string) {
+        switch (code) {
+            case 'D':
+                code = "DAY(S)";
+                break;
+            case 'M':
+                code = "MONTH(S)";
+                break;
+            case 'Q':
+                code = "QUARTER(S)";
+                break;
+            case 'Y':
+                code = "YEAR(S)"
+                break;
+        }
+
+        return code;
     }
 
     public initOptionsFn(isNew) {
@@ -311,6 +335,15 @@
                     }
 
                 });
+                if (this.grant.isHybridModel && !this.grant.performanceCycleSegmentsHybridCopy) {
+                    this.grant.performanceCycleSegmentsHybridCopy = angular.copy(this.grant.performanceCycleSegments);
+                    this.grant.performanceCycleSegmentsHybridCopy.forEach(value => {
+                        value.vestDate = new Date(value.vestDate);
+                        value.unit = this.translateLongTimeUnit(value.unit);
+                        value.cycleBeginDate = new Date(value.cycleBeginDate);
+                        value.cycleBeginDate.setDate(value.cycleBeginDate.getDate() - 1);
+                    });
+                }
             }
             this.grant.accountingCreateDate = new Date(this.grant.accountingCreateDate);
             if (this.grant.piuPerformanceTrueUpProcessedDate) {
@@ -504,7 +537,8 @@
 
             // store dividend 
             if (results.dividendEquivalents) {
-                this.grant.dividendEquivalents = results.dividendEquivalents.data;
+                this.grant.dividendEquivalents = results.dividendEquivalents.data.dividendEquivalents;
+                this.enableResidualCarryForward = results.dividendEquivalents.data.enableResidualCarryForward;
             }
 
             if (results.dividendEquivalentsCashAccrued) {
@@ -607,6 +641,15 @@
         return dataPromises;
     }
 
+    public showResidualsForDEU = () => {
+        if (this.grant.awardType === admin.grants.AwardType.CRSU || this.grant.awardType === admin.grants.AwardType.RSU
+            || this.grant.awardType === admin.grants.AwardType.PSU || this.grant.awardType === admin.grants.AwardType.PSUM
+            || this.grant.awardType === admin.grants.AwardType.PSUB)
+            return true;
+        else
+            return false;
+    }
+
     public assignAwardType(awardType, isPerformance) {
         switch (awardType) {
             case 'CPSUB':
@@ -677,6 +720,11 @@
             ? `customCurrency | suffix:'${this.grant.stockExchangeCurrency}'`
             : 'customCurrency';
     }
+    public get priceCellFilterwithdecimalPrecision() {
+        return this.grant.stockExchangeCurrency
+            ? `number: 2 | customCurrency | suffix:'${this.grant.stockExchangeCurrency}'`
+            : 'number: 2 | customCurrency';
+    }
 
     // get participant list
     public getParticipantList(pageSize, pageNum, asOfDate, filters, sort) {
@@ -736,6 +784,7 @@
             const eventItems = this.gatewaySvc.propToArray(result.eventTypes);
             eventItems.forEach((item) => {
                 item.id = Number(item.id);
+                if (!this.isHybridModelEnabled && item.id === 0) item.value = 'Performance Banking'
                 this.awardOptions.performanceEventTypes.push(item);
             });
 

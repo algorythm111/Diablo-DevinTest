@@ -110,6 +110,7 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage GetEquityholders(int pageSize, int page, DateTime asOfDate, [FromUri] string filters = "", [FromUri] string sort = "")
         {
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
 
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
                                       new Dictionary<string, List<string>>();
@@ -128,6 +129,10 @@ namespace EM.Services.Controllers
             var equityholders = tuple.Item2;
 
             var dtos = Mapper.Map<List<EquityHolderDTO>>(equityholders);
+            // Performing Masking
+            _maskingHelper.Mask(dtos);
+            _maskingHelper.Mask(dtos.Select(x => x.EquityHolderInfo));
+            _maskingHelper.Mask(dtos.Select(x => x.EquityHolderCompanyInfo));
 
             var response = Request.CreateResponseMessage(dtos, count);
             return response;
@@ -244,6 +249,9 @@ namespace EM.Services.Controllers
             _maskingHelper.Mask<EquityHolderDTO>(dto);
             _maskingHelper.Mask<EquityHolderInfoDTO>(dto.EquityHolderInfo);
             _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(dto.EquityHolderCompanyInfo);
+            _maskingHelper.Mask<AddressDTO>(dto.ResidentialAddress);
+            _maskingHelper.Mask<AddressDTO>(dto.BusinessAddress);
+            _maskingHelper.Mask(dto.Beneficiaries);
             _maskingHelper.MaskUserDefinedFields(dto.EquityHolderBrokerData.UserCodes);
             _maskingHelper.MaskEquityHolderAttributes(dto.EquityHolderAttributes);
 
@@ -353,6 +361,10 @@ namespace EM.Services.Controllers
         {
             var objs = _equityHolderRepository.GetCompensationHistory(id, SessionVars.CompanyID.ToInt());
             var dto = Mapper.Map<List<CompensationEntryDTO>>(objs);
+
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+
+            _maskingHelper.Mask<IList<CompensationEntryDTO>>(dto);
             var response = Request.CreateResponseMessage(dto);
             return response;
         }
@@ -483,6 +495,9 @@ namespace EM.Services.Controllers
         {
             var objs = _taxRepository.GetTaxWithholdings(id, SessionVars.CompanyID.ToInt());
             var dto = Mapper.Map<List<TaxWithholdingDTO>>(objs);
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+
+            _maskingHelper.Mask<IList<TaxWithholdingDTO>>(dto);
             var response = Request.CreateResponseMessage(dto);
             return response;
         }

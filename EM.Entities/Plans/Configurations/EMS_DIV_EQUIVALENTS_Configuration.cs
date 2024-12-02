@@ -62,6 +62,9 @@ namespace EM.Entities.Plans.Configurations
                 Property(e => e.RESIDUALAMOUNT)
                 .HasPrecision(38, 0);
 
+                Property(e => e.PREVIOUSRESIDUALAMOUNT)
+               .HasPrecision(38, 0);
+
                 Property(e => e.RESIDUALSHARE)
                 .HasPrecision(38, 0);
 

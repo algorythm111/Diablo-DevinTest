@@ -4,7 +4,6 @@
     const modules = [
         "jcs-autoValidate",
         "ngAnimate",
-        "ngMaterial",
         "treasure-overlay-spinner",
         "ui.grid",
         "ui.grid.selection",
@@ -27,12 +26,11 @@
 
     const nonce = window.CSP_NONCE;
     if (nonce) {
-        // add current nonce to mdTheme
+        // add current nonce to Ui-Grid styles
         var nonceAttr = nonce ? `nonce="${nonce}"` : '';
-        uicModule.config(["$mdThemingProvider", $mdThemingProvider => $mdThemingProvider.setNonce(nonce)]);
 
         // Add nonce to Ui-Grid styles
-        uicModule.run(['$templateCache', ($templateCache: ng.ITemplateCacheService) => {
+         uicModule.run(['$templateCache', ($templateCache: ng.ITemplateCacheService) => {
             for (const tplName of ['ui-grid/ui-grid', 'ui-grid/uiGridMenu']) {
                 let tplString: string = $templateCache.get(tplName);
                 if (!tplString) continue;

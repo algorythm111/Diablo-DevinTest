@@ -16,6 +16,7 @@
         vm.selectedRows = [];
         vm.dividendsService = dividendsService;
         vm.dividend = {};
+        vm.calculateDecimalPrecision = 0;
         vm.save = function () {
             vm.persistDividend(false);
         }
@@ -148,8 +149,8 @@
             vm.gridOptions = {
                 columnDefs: [
                     { field: "sequenceNumber", displayName: "Sequence Number", enableColumnMenu: false, cellEditableCondition: false, minWidth: 150 },
-                    { field: "name", displayName: "Name", enableColumnMenu: false, cellEditableCondition: false, minWidth: 150 },
-                    { field: "equityHolderCode", displayName: "Participant ID", enableColumnMenu: false, cellEditableCondition: false, minWidth: 150 },
+                    { field: "name", displayName: "Name", enableColumnMenu: false, cellEditableCondition: false, minWidth: 150, maskColumns: 'f_FIRST NAME|f_LAST NAME' },
+                    { field: "equityHolderCode", displayName: "Participant ID", enableColumnMenu: false, cellEditableCondition: false, minWidth: 150, maskColumns: 'f_PARTICIPANT ID' },
                     { field: "grantType", displayName: "Grant Type", enableColumnMenu: false, cellEditableCondition: false, minWidth: 150 },
                     { field: "sharesHeld", displayName: "Shares/Units Held", enableColumnMenu: false, cellEditableCondition: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 150, cellFilter: formatNumber()},
                     { field: "totalPayment", displayName: "Cash Value", enableColumnMenu: false, cellEditableCondition: false, cellClass: 'grid-align-number-right', cellFilter: "number: 2 | suffix:(row.entity.securityCurrency || entity.securityCurrency)", type: "number", minWidth: 150, filterCellFiltered: true },
@@ -164,8 +165,8 @@
             vm.gridOptions = { // if it is not secuirty, it is grant. Then it could be dividend or deu
                 columnDefs: [
                     { field: "sequenceNumber", displayName: "Sequence Number", enableColumnMenu: false, cellEditableCondition: false, minWidth: 150 },
-                    { field: "name", displayName: "Name", enableColumnMenu: false, cellEditableCondition: false, minWidth: 150 },
-                    { field: "equityHolderCode", displayName: "Participant ID", enableColumnMenu: false, cellEditableCondition: false, minWidth: 150 },
+                    { field: "name", displayName: "Name", enableColumnMenu: false, cellEditableCondition: false, minWidth: 150, maskColumns: 'f_FIRST NAME|f_LAST NAME' },
+                    { field: "equityHolderCode", displayName: "Participant ID", enableColumnMenu: false, cellEditableCondition: false, minWidth: 150, maskColumns: 'f_PARTICIPANT ID' },
                     { field: "grantType", displayName: "Grant Type", enableColumnMenu: false, cellEditableCondition: false, minWidth: 150 },
                     { field: "awardDate", displayName: "Grant Date", enableColumnMenu: false, cellEditableCondition: false, cellFilter: "date: 'MM/dd/yyy'", cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150 },
                     { field: "awardNumber", displayName: "Grant Number", enableColumnMenu: false, cellEditableCondition: false, minWidth: 150 },
@@ -174,7 +175,9 @@
                     { field: "sharesPaid", displayName: "Div/DE Shares", enableColumnMenu: false, cellEditableCondition: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 150, cellFilter: formatNumber() },
                     { field: "vestedUnits", displayName: "Vested DE Shares", enableColumnMenu: false, cellEditableCondition: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 150, cellFilter: formatNumber() },
                     { field: "unvestedUnits", displayName: "Unvested DE Shares", enableColumnMenu: false, cellEditableCondition: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 150, cellFilter: formatNumber() },
-                    { field: "cancelledShares", displayName: "Cancelled DE Shares", enableColumnMenu: false, cellEditableCondition: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 150, cellFilter: formatNumber() }
+                    { field: "cancelledShares", displayName: "Cancelled DE Shares", enableColumnMenu: false, cellEditableCondition: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 150, cellFilter: formatNumber() },
+                    { field: "previousResidualAmount", displayName: "Previous Residual Amount", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'number: 2 | customCurrency | suffix:(row.entity.securityCurrency || entity.securityCurrency)', visible: false },
+                    { field: "currentResidualAmount", displayName: "Current Residual Amount", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'number: 2 | customCurrency | suffix:(row.entity.securityCurrency || entity.securityCurrency)', visible: false }
                 ]
             }
         }
@@ -202,10 +205,14 @@
                 dividend.paymentMethod = vm.constants.paymentMethod.cash;
             }
             if (angular.isDefined(dividend.paymentAmountPerUnit)) {
-                dividend.paymentAmountPerUnit = parseFloat(dividend.paymentAmountPerUnit);//.toFixed(2);
+                dividend.paymentAmountPerUnit = parseFloat(dividend.paymentAmountPerUnit);
             }
             vm.dividend = dividend;
-
+            if (angular.isDefined(vm.dividend.fmvForRecordDate)) {
+                if (vm.dividend.fmvForRecordDate.toString().indexOf('.') !== -1) {
+                    vm.calculateDecimalPrecision = vm.dividend.fmvForRecordDate.toString().split('.')[1].length;
+                }
+            }
             result.transactions.forEach(function (transaction) {
                 if (angular.isDefined(transaction.totalPayment)) {
                     transaction.totalPayment = parseFloat(transaction.totalPayment.toString().match(/^-?\d+(?:\.\d{0,2})?/)[0]);
@@ -213,6 +220,14 @@
                 transaction.isCheckboxRemoved = transaction.isProcessed;
             });
             vm.gridOptions.data = result.transactions;
+            if (vm.appliesTo !== "Security" && vm.divOrDe === "DE") {
+                vm.gridOptions.columnDefs.forEach((each) => {
+                    if (each.displayName === "Previous Residual Amount" || each.displayName === "Current Residual Amount")
+                    {
+                        each.visible = vm.dividendsService.enableDividendProcessingNextgen && vm.dividend.paymentMethod == "Stock"; 
+                    }
+                });
+            }
 
             var plansOptionPromise = dividendsService.getPlanList();
             plansOptionPromise.then(function (result) {
@@ -237,10 +252,13 @@
 
             }
         });
-        dataPromise.catch(function(err) {
-            uiAlertsService.clearAlerts();
-            uiAlertsService.addNewAlert(alert);
-            vm.transactionSvc.isInitialized.initialized = true;
+        dataPromise.catch(function (err) {
+            if (err.status == 401) { vm.exit(); }
+            else {
+                uiAlertsService.clearAlerts();
+                uiAlertsService.addNewAlert(alert);
+                vm.transactionSvc.isInitialized.initialized = true;
+            }
         });
 
         $scope.$watch(function() {

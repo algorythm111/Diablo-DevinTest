@@ -73,6 +73,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         void CreateRestrictedAwardPerformanceSchedules(int awardId, int userId, decimal minPossibleMultiplier, decimal maxPossibleMultiplier, string metricName);
         void CreateOptionBankingSchedule(int awardId, int userId);
         void CreateRestrictedAwardBankingSchedule(int awardId, int userId);
+        void UpdateHybridAwardBankingSchedule(int awardId, int userId);
         void UpdateOptionFairValueOverride(int companyId, int userId, int awardId, OptionFairValueOverride optionOverride);
         void UpdateOptionExpenseOverride(int companyId, int userId, int awardId, ExpenseOverride expOverride);
         void UpdateOptionForfeitureOverride(int companyId, int userId, int awardId, ForfeitureRateOverride forfOverride);
@@ -94,7 +95,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
         AwardOptions GetAwardOptions(int companyId);
         List<ISODisqualifyingDisposition> GetISODisqualifyingDispositions(int companyId, int grantId);
-        List<DividendEquivalent> GetDividendEquivalents(int companyId, int awardId);
+        DividendEquivalentsData GetDividendEquivalents(int companyId, int awardId);
         IEnumerable<DividendEquivalentCashAccrued> GetDividendEquivalentsCashAccrued(int companyId, int awardId);
         PerformanceFactorCash GetPerformanceFactorCash(decimal performanceFactor, decimal targetCash);
         string GetNextGrantNumber(int planId, AwardType awardType, int userId, int companyId);

@@ -147,7 +147,7 @@
             var activeForm = $scope.midCycleElectionForm;
             var electionAmount = $scope.midCycleElectionForm.electionAmount;
             var electionDate = $scope.midCycleElectionForm.electionDate;
-            if (vm.payrollElection.electionContributionMethod == "Percentage" &&
+            if (vm.payrollElection.esppContributionStatus === "Election Changes" && vm.payrollElection.electionContributionMethod == "Percentage" &&
                 vm.op.electionSettings.allowPercentBasedContributions) {
                 if (vm.payrollElection.electionAmount > vm.op.electionSettings.maximumPercentBasedContribution ||
                     vm.payrollElection.electionAmount < vm.op.electionSettings.minimumPercentBasedContribution) {
@@ -160,7 +160,7 @@
                     valid = false;
                 }
             }
-            if (vm.payrollElection.electionContributionMethod == "Dollar" && vm.op.electionSettings.allowAmountBasedContributions) {
+            if (vm.payrollElection.esppContributionStatus === "Election Changes" && vm.payrollElection.electionContributionMethod == "Dollar" && vm.op.electionSettings.allowAmountBasedContributions) {
                 if (vm.payrollElection.electionAmount > vm.op.electionSettings.maximumAmountBasedContribution ||
                     vm.payrollElection.electionAmount < vm.op.electionSettings.minimumAmountBasedContribution) {
                     var alert2 = {} as IAlert;
@@ -257,7 +257,7 @@
         }
         vm.checkSuspend = function () {
             if (vm.payrollElection.esppContributionStatus != "Election Changes") {
-                vm.payrollElection.electionContributionMethod = "None";
+                vm.payrollElection.electionContributionMethod = vm.enrollment.electionType;
                 vm.payrollElection.electionAmount = null;
                 vm.payrollElection.enrollmentCurrency = null;
             }

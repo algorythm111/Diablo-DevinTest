@@ -34,8 +34,8 @@
             if (vm.dividend.appliesTo === vm.constants.appliesTo.grant) {
                 vm.gridOptions = {
                     columnDefs: [
-                        { field: "name", displayName: "Name", enableColumnMenu: false, minWidth: 150 },
-                        { field: "equityHolderCode", displayName: "Participant ID", enableColumnMenu: false, minWidth: 150 },
+                        { field: "name", displayName: "Name", enableColumnMenu: false, minWidth: 150, maskColumns: 'f_FIRST NAME|f_LAST NAME' },
+                        { field: "equityHolderCode", displayName: "Participant ID", enableColumnMenu: false, minWidth: 150, maskColumns: 'f_PARTICIPANT ID' },
                         { field: "stockIncentivePlan", displayName: "Stock Incentive Plan", enableColumnMenu: false, minWidth: 150 },
                         { field: "rsTypeCode", displayName: "Grant Type", enableColumnMenu: false, minWidth: 150 },
                         { field: "awardDate", displayName: "Grant Date", enableColumnMenu: false, cellFilter: "date: 'MM/dd/yyy'", cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150 },
@@ -52,7 +52,7 @@
             else {
                 vm.gridOptions = {
                     columnDefs: [
-                        { field: "name", displayName: "Name", enableColumnMenu: false, minWidth: 150 },
+                        { field: "name", displayName: "Name", enableColumnMenu: false, minWidth: 150, maskColumns: 'f_FIRST NAME|f_LAST NAME' },
                         { field: "sharesHeld", displayName: "Shares/Units Held", enableColumnMenu: false, minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: "number", type: "number" },
                         { field: "calcPrice", displayName: "Calculation Price", enableColumnMenu: false, type: "number", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:(row.entity.securityCurrency || entity.securityCurrency)', minWidth: 150, filterCellFiltered: true },
                         { field: "securityCurrency", displayName: "Calculation Price Currency", visible: false },
@@ -67,8 +67,8 @@
             // for deu, putting it separately as it may be changed later
             vm.gridOptions = {
                 columnDefs: [
-                    { field: "name", displayName: "Name", enableColumnMenu: false, minWidth: 150 },
-                    { field: "equityHolderCode", displayName: "Participant ID", enableColumnMenu: false, minWidth: 150 },
+                    { field: "name", displayName: "Name", enableColumnMenu: false, minWidth: 150, maskColumns: 'f_FIRST NAME|f_LAST NAME' },
+                    { field: "equityHolderCode", displayName: "Participant ID", enableColumnMenu: false, minWidth: 150, maskColumns: 'f_PARTICIPANT ID' },
                     { field: "stockIncentivePlan", displayName: "Stock Incentive Plan", enableColumnMenu: false, minWidth: 150 },
                     { field: "rsTypeCode", displayName: "Grant Type", enableColumnMenu: false, minWidth: 150 },
                     { field: "awardDate", displayName: "Grant Date", enableColumnMenu: false, cellFilter: "date: 'MM/dd/yyy'", cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150 },
@@ -78,7 +78,9 @@
                     { field: "sharesHeld", displayName: "Shares/Units Held", enableColumnMenu: false, minWidth: 150, cellClass: 'grid-align-number-right', type: "number", cellFilter: formatNumber() },
                     { field: "totalPayment", displayName: "Cash Value", enableColumnMenu: false, type: "number", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:(row.entity.securityCurrency || entity.securityCurrency)', minWidth: 150, filterCellFiltered: true },
                     { field: "securityCurrency", displayName: "Cash Value Currency", visible: false },
-                    { field: "sharesPaid", displayName: "Div/DE Shares", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: formatNumber() }
+                    { field: "sharesPaid", displayName: "Div/DE Shares", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: formatNumber() },
+                    { field: "previousResidualAmount", displayName: "Previous Residual Amount", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'number: 2 | customCurrency | suffix:(row.entity.securityCurrency || entity.securityCurrency)', visible: vm.dividendsService.enableDividendProcessingNextgen && vm.dividend.paymentMethod === "Stock" },
+                    { field: "currentResidualAmount", displayName: "Current Residual Amount", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'number: 2 | customCurrency | suffix:(row.entity.securityCurrency || entity.securityCurrency)', visible: vm.dividendsService.enableDividendProcessingNextgen && vm.dividend.paymentMethod === "Stock" }
                     //{ field: "unvestedUnits", displayName: "Unvested DE Shares", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' }
                 ]
             }

@@ -36,6 +36,7 @@ using Newtonsoft.Json;
 using NHibernate.Util;
 using EM.DTO.Equityholders;
 using EM.BusinessLogic.FieldLevelRestriction.Processors;
+using EM.BusinessLogic.Equityholders;
 
 namespace EM.Services.Controllers
 {
@@ -293,6 +294,12 @@ namespace EM.Services.Controllers
         {
             var exercises = _transactionRepository.GetExercise(SessionVars.CompanyID, id);
             var dtos = Mapper.Map<OptionExerciseDTO>(exercises);
+
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            _maskingHelper.Mask<EquityHolderDTO>(dtos.EquityHolder);
+            _maskingHelper.Mask<EquityHolderInfoDTO>(dtos.EquityHolder.EquityHolderInfo);
+            _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(dtos.EquityHolder.EquityHolderCompanyInfo);
+
             return Request.CreateResponseMessage(dtos);
         }
 
@@ -517,6 +524,15 @@ namespace EM.Services.Controllers
             var bos = _transactionRepository.GetSecurityTransactions(SessionVars.CompanyID, pageSize, page, deserializedFilters, sortDto?.SortColumn, sortDto?.SortDescending ?? false);
             var dtos = Mapper.Map<List<SecurityTransactionDTO>>(bos);
             var count = _transactionRepository.GetSecurityTransactionsCount(SessionVars.CompanyID);
+
+            // Perform Masking
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            foreach (var equityholder in dtos.Select(x => x.RegisteredOwner))
+            {
+                _maskingHelper.Mask<EquityHolderDTO>(equityholder);
+                _maskingHelper.Mask<EquityHolderInfoDTO>(equityholder.EquityHolderInfo);
+                _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(equityholder.EquityHolderCompanyInfo);
+            }
             return Request.CreateResponseMessage(dtos, count);
         }
 
@@ -767,6 +783,12 @@ namespace EM.Services.Controllers
         {
             var bos = _transactionRepository.GetRestrictedStockEvent(SessionVars.CompanyID, id);
             var dto = Mapper.Map<RestrictedStockEventDTO>(bos);
+
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            _maskingHelper.Mask<EquityHolderDTO>(dto.EquityHolder);
+            _maskingHelper.Mask<EquityHolderInfoDTO>(dto.EquityHolder.EquityHolderInfo);
+            _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(dto.EquityHolder.EquityHolderCompanyInfo);
+
             return Request.CreateResponse(dto);
         }
 
@@ -1285,6 +1307,12 @@ namespace EM.Services.Controllers
         {
             var bos = _transactionRepository.GetPiuRepurchaseEvent(SessionVars.CompanyID, id);
             var dto = Mapper.Map<PiuRepurchaseEventDTO>(bos);
+
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            _maskingHelper.Mask<EquityHolderDTO>(dto.EquityHolder);
+            _maskingHelper.Mask<EquityHolderInfoDTO>(dto.EquityHolder.EquityHolderInfo);
+            _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(dto.EquityHolder.EquityHolderCompanyInfo);
+
             return Request.CreateResponse(dto);
         }
 
@@ -1348,8 +1376,16 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage GetWarrants()
         {
+            _transactionRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var warrants = _transactionRepository.GetWarrants(SessionVars.CompanyID);
             var dtos = Mapper.Map<List<WarrantDTO>>(warrants);
+
+            // Perform Masking
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            foreach (var warrant in dtos)
+            {
+                _maskingHelper.Mask<WarrantDTO>(warrant);
+            }
             var response = Request.CreateResponseMessage(dtos);
             return response;
         }
@@ -1362,9 +1398,11 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("warrants/{id}")]
         [ResponseType(typeof(WarrantDTO))]
+        [FieldLevelRestrictionFilter(typeof(ITransactionRepository), EquityHolderFilterLevel.Warrants)]
         [Trace]
         public HttpResponseMessage GetWarrant(int id)
         {
+            _transactionRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var warrant = _transactionRepository.GetWarrant(SessionVars.CompanyID, id);
             var dto = Mapper.Map<WarrantDTO>(warrant);
             var response = Request.CreateResponse(dto);

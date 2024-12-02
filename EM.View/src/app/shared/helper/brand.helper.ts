@@ -9,6 +9,7 @@ export class BrandHelper {
         [StyleEnum.type3]: 'type-3',
         [StyleEnum.type4]: 'type-4',
         [StyleEnum.type5]: 'type-5',
+        [StyleEnum.type6]: 'type-6'
     };
 
     public static getBrandingModel(): BrandingModel {

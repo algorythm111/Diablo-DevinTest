@@ -1,4 +1,5 @@
 ﻿using Datadog.Trace.Annotations;
+using EM.UI.MVC.Helpers;
 using Serilog;
 using System.Web.Optimization;
 
@@ -58,8 +59,6 @@ namespace EM.UI.MVC
                 .Include("~/Content/node_modules/angular-auto-validate/dist/jcs-auto-validate.js")
                 .Include("~/Content/node_modules/angular-ui-sortable/src/sortable.js")
                 .Include("~/Content/node_modules/angular-confirm/angular-confirm.js")
-                .Include("~/Content/node_modules/angular-material/angular-material.js")
-                .Include("~/Content/node_modules/angular-material-time-picker/dist/md-time-picker.js")
                 .Include("~/Content/node_modules/underscore/underscore.js")
                 .Include("~/Content/node_modules/angular-input-masks/releases/angular-input-masks-standalone.js")
                 .Include("~/Content/node_modules/jquery-ui/dist/jquery-ui.js")
@@ -227,6 +226,7 @@ namespace EM.UI.MVC
             // Minified file certent.min.css, baml.min.css, etc, is used automatically when EnableOptimizations = true.
             bundles.Add(new Bundle("~/Content/css/ej2").IncludeDirectory("~/Content/Styles/ej2", "certent.css"));
             bundles.Add(new Bundle("~/Content/css/baml/ej2").IncludeDirectory("~/Content/Styles/ej2", "baml.css"));
+            bundles.Add(new Bundle("~/Content/css/nextgen/ej2").IncludeDirectory("~/Content/Styles/ej2", "nextgen.css"));
 
             bundles.Add(new ScriptBundle("~/bundles/js/Hotkeys/")
                 .Include("~/Scripts/jquery.shortcut.2.01.B.js")
@@ -254,6 +254,7 @@ namespace EM.UI.MVC
             // Minified file primary.min.css is used automatically when EnableOptimizations = true.
             bundles.Add(new Bundle("~/Content/primaryCss")
                 .Include("~/Content/primary.css")
+                .IncludeBrandingStyles()
             );
 
             bundles.Add(new StyleBundle("~/Content/legacyCss")

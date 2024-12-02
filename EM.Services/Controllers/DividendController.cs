@@ -16,6 +16,11 @@ using EM.DTO.Dividend;
 using EM.Services.Helpers;
 using Newtonsoft.Json;
 using Datadog.Trace.Annotations;
+using EM.BusinessLogic.FieldLevelRestriction.Processors;
+using EM.DTO.Equityholders;
+using EM.Utilities.Extensions;
+using EM.BusinessLogic.Enums;
+using EM.Services.Security;
 
 namespace EM.Services.Controllers
 {
@@ -27,15 +32,17 @@ namespace EM.Services.Controllers
     {
         private readonly IDividendRepository _dividendRepository;
         private readonly IDividendValidationRepository _dividendValidationRepository;
+        private readonly MaskingHelper _maskingHelper;
         /// <summary>
         /// Default constructor
         /// </summary>
         /// <param name="dividendRepository"></param>
         /// <param name="validationRepo"></param>
-        public DividendController(IDividendRepository dividendRepository, IDividendValidationRepository validationRepo)
+        public DividendController(IDividendRepository dividendRepository, IDividendValidationRepository validationRepo, MaskingHelper maskingHelper)
         {
             _dividendRepository = dividendRepository;
             _dividendValidationRepository = validationRepo;
+            _maskingHelper = maskingHelper;
         }
 
         /// <summary>
@@ -60,6 +67,7 @@ namespace EM.Services.Controllers
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
                                       new Dictionary<string, List<string>>();
+            _dividendRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var (dividendsAndDeus, totalCount) = _dividendRepository.GetDividendsAndDeus(SessionVars.CompanyID, pageSize, pageNum,
                 deserializedFilters, dataAsOfDate, sortDto.SortColumn, sortDto.SortDescending, loadAll);
 
@@ -82,6 +90,8 @@ namespace EM.Services.Controllers
             var transactions = _dividendRepository.GetDivTransactions(SessionVars.CompanyID, pageSize, page);
             var count = _dividendRepository.GetDividendTransactionsCount(SessionVars.CompanyID);
             var dtos = Mapper.Map<List<DividendTransactionDTO>>(transactions);
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+            _maskingHelper.Mask<IList<DividendTransactionDTO>>(dtos);
             var response = Request.CreateResponseMessage(dtos, count);
             return response;
         }
@@ -101,6 +111,8 @@ namespace EM.Services.Controllers
             var transactions = _dividendRepository.GetDivEquivTransactions(SessionVars.CompanyID, pageSize, page);
             var count = _dividendRepository.GetDividendEquivalentTransactionsCount(SessionVars.CompanyID);
             var dtos = Mapper.Map<List<DividendTransactionDTO>>(transactions);
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+            _maskingHelper.Mask<IList<DividendTransactionDTO>>(dtos);
             var response = Request.CreateResponseMessage(dtos, count);
             return response;
         }
@@ -113,11 +125,15 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{id}/dividend")]
         [ResponseType(typeof(DividendDTO))]
+        [FieldLevelRestrictionFilter(typeof(IDividendRepository), EquityHolderFilterLevel.Div)]
         [Trace]
         public HttpResponseMessage GetDividendDetails(int id)
         {
+            _dividendRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var dividend = _dividendRepository.GetDividendDetails(id, SessionVars.CompanyID);
             var dto = Mapper.Map<DividendDTO>(dividend);
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+            _maskingHelper.Mask<IList<DividendTransactionDTO>>(dto.Transactions);
             var response = Request.CreateResponse(dto);
             return response;
         }
@@ -130,9 +146,11 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{id}/dividendEquivalent")]
         [ResponseType(typeof(DEUDTO))]
+        [FieldLevelRestrictionFilter(typeof(IDividendRepository), EquityHolderFilterLevel.Deu)]
         [Trace]
         public HttpResponseMessage GetDividendEquivalentDetails(int id)
         {
+            _dividendRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var dividend = _dividendRepository.GetDividendEquivalentDetails(id, SessionVars.CompanyID);
             var dto = Mapper.Map<DEUDTO>(dividend);
             var response = Request.CreateResponse(dto);

@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace EM.LogiServices.Group.Services
 {
-    public class LogiApiGroupService : ILogiApiGroupService
+    public class LogiApiGroupService : ILogiApiGroupService, ILogiComposerAPIGroupService
     {
         private const string LOGI_GROUP_ROUTE = "Group/";
         private const string LOGI_ADD_GROUPMEMBERS = "Group/AddMembers/";
@@ -21,6 +21,8 @@ namespace EM.LogiServices.Group.Services
         private const string LOGI_REMOVE_MEMBER_FROM_GROUPS = "Group/RemoveMemberFromGroups/";
         private const string LOGI_GET_GROUP_QUERY = "Group/Query/";
         private const string LOGI_DATA_DISCOVERY_URL = "Session/DataDiscoveryToken/";
+        private const string LOGI_DATA_DISCOVERY_GROUPS = "groups/";
+
         private readonly string LOGI_DATASOURCE_PERMISSION = "/sources/{0}/acls/bulk";
         private const string LOGI_GROUP_REMOVE_GROUP_MEMBERS_SUCCESS = "Group Members deleted successfully";
         private const string LOGI_REMOVE_MEMBER_FROM_ALL_GROUP_SUCCESS = "Member deleted successfully from all the given groups";
@@ -37,7 +39,7 @@ namespace EM.LogiServices.Group.Services
         public async Task<LogiAPIResponseDTO<LogiGroupDataPostDTO>> CreateGroup(LogiGroupDataPostDTO groupData)
         {
             LogiAPIResponseDTO<LogiGroupDataPostDTO> response = new LogiAPIResponseDTO<LogiGroupDataPostDTO>();
-            var headers = await GenerateHeader();
+            var headers = await _logiAPIUserSessionManagement.GenerateHeaderWithAdminToken();
             if (headers != null)
             {
                 response = await _logiAPICallHelper.PostAsync<LogiGroupDataPostDTO, LogiGroupDataPostDTO>(groupData, LOGI_GROUP_ROUTE, headers);
@@ -49,7 +51,7 @@ namespace EM.LogiServices.Group.Services
         public async Task<LogiAPIResponseDTO<string>> AddGroupMember(Guid groupId, LogiAddGroupMemberDTO groupData)
         {
             LogiAPIResponseDTO<string> response = new LogiAPIResponseDTO<string>();
-            var headers = await GenerateHeader();
+            var headers = await _logiAPIUserSessionManagement.GenerateHeaderWithAdminToken();
             if (headers != null)
             {
                 var result = await _logiAPICallHelper.PostAsync<LogiAddGroupMemberDTO, LogiGroupMemberResponseDTO>(groupData, LOGI_ADD_GROUPMEMBERS + $"/{groupId}/", headers);
@@ -65,7 +67,7 @@ namespace EM.LogiServices.Group.Services
         public async Task<LogiAPIResponseDTO<HttpResponseMessage>> DeleteGroup(string groupId)
         {
             LogiAPIResponseDTO<HttpResponseMessage> response = new LogiAPIResponseDTO<HttpResponseMessage>();
-            var headers = await GenerateHeader();
+            var headers = await _logiAPIUserSessionManagement.GenerateHeaderWithAdminToken();
             if (headers != null)
             {
                 response = await _logiAPICallHelper.DeleteAsync<HttpResponseMessage>(LOGI_GROUP_ROUTE + $"/{groupId}/", headers);
@@ -76,7 +78,7 @@ namespace EM.LogiServices.Group.Services
         public async Task<LogiAPIResponseDTO<string>> RemoveGroupMembers(string groupId, LogiModifyGroupOptionsDTO deleteOptions)
         {
             LogiAPIResponseDTO<string> response = new LogiAPIResponseDTO<string>();
-            var headers = await GenerateHeader();
+            var headers = await _logiAPIUserSessionManagement.GenerateHeaderWithAdminToken();
             if (headers != null)
             {
                 response = await _logiAPICallHelper.PostAsync<LogiModifyGroupOptionsDTO, string>(deleteOptions, LOGI_REMOVE_GROUPMEMBERS + $"/{groupId}/", headers);
@@ -91,7 +93,7 @@ namespace EM.LogiServices.Group.Services
         public async Task<LogiAPIResponseDTO<List<List<LogiGetMemberInfoDto>>>> GetGroupMembersAsync(string groupId)
         {
             var response = new LogiAPIResponseDTO<List<List<LogiGetMemberInfoDto>>>();
-            var headers = await GenerateHeader();
+            var headers = await _logiAPIUserSessionManagement.GenerateHeaderWithAdminToken();
             if (headers != null)
             {
                 response = await _logiAPICallHelper.GetAsync<List<List<LogiGetMemberInfoDto>>>(LOGI_FETCH_GROUPMEMBERS + $"/{groupId}/", headers);
@@ -102,7 +104,7 @@ namespace EM.LogiServices.Group.Services
         public async Task<LogiAPIResponseDTO<LogiGroupDataPutDto>> UpdateGroup(LogiGroupDataPutDto groupData)
         {
             LogiAPIResponseDTO<LogiGroupDataPutDto> response = new LogiAPIResponseDTO<LogiGroupDataPutDto>();
-            var headers = await GenerateHeader();
+            var headers = await _logiAPIUserSessionManagement.GenerateHeaderWithAdminToken();
             if (headers != null)
             {
                 response = await _logiAPICallHelper.PutAsync<LogiGroupDataPutDto, LogiGroupDataPutDto>(groupData, LOGI_GROUP_ROUTE + $"/{groupData.Id}/", headers);
@@ -114,7 +116,7 @@ namespace EM.LogiServices.Group.Services
         public async Task<LogiAPIResponseDTO<string>> RemoveMemberFromGroups(string id, LogiModifyGroupOptionsDTO groupDetails)
         {
             LogiAPIResponseDTO<string> response = new LogiAPIResponseDTO<string>();
-            var headers = await GenerateHeader();
+            var headers = await _logiAPIUserSessionManagement.GenerateHeaderWithAdminToken();
             if (headers != null)
             {
                 var result = await _logiAPICallHelper.PostAsync<LogiModifyGroupOptionsDTO, LogiGroupMemberResponseDTO>(groupDetails, LOGI_REMOVE_MEMBER_FROM_GROUPS + $"/{id}/", headers);
@@ -134,7 +136,7 @@ namespace EM.LogiServices.Group.Services
         public async Task<LogiAPIResponseDTO<List<LogiMemberOfDataDto>>> GetMemberOf(LogiMemberOfOptionsDto memberOfOptionsDto)
         {
             var response = new LogiAPIResponseDTO<List<LogiMemberOfDataDto>>();
-            var headers = await GenerateHeader();
+            var headers = await _logiAPIUserSessionManagement.GenerateHeaderWithAdminToken();
             if (headers != null)
             {
                 response = await _logiAPICallHelper.PostAsync<LogiMemberOfOptionsDto, List<LogiMemberOfDataDto>>(memberOfOptionsDto, LOGI_FETCH_GROUPMEMBEROF, headers);
@@ -158,7 +160,7 @@ namespace EM.LogiServices.Group.Services
                     PageSize = 500
                 }
             };
-            var headers = await GenerateHeader();
+            var headers = await _logiAPIUserSessionManagement.GenerateHeaderWithAdminToken();
             if (headers != null)
             {
                 response = await _logiAPICallHelper.PostAsync<LogiGetGroupsOptionsDto, List<LogiGroupDataDto>>(input, LOGI_GET_GROUP_QUERY, headers);
@@ -168,7 +170,7 @@ namespace EM.LogiServices.Group.Services
 
         public async Task<LogiAPIResponseDTO<HttpResponseMessage>> SetGroupDatasourcePermissionAsync(string sourceId, List<LogiDatasourceDto> datasourceDto)
         {
-            var headers = await GenerateHeader();
+            var headers = await _logiAPIUserSessionManagement.GenerateHeaderWithAdminToken();
             var result = await _logiAPICallHelper.GetAsync<string>(LOGI_DATA_DISCOVERY_URL, headers);
 
             var token = new Dictionary<string, IEnumerable<string>>() {
@@ -179,12 +181,30 @@ namespace EM.LogiServices.Group.Services
             return response;
         }
 
-        private async Task<Dictionary<string, IEnumerable<string>>> GenerateHeader()
+        /// <summary>
+        /// Update Composer Group
+        /// </summary>
+        /// <param name="groupData"></param>
+        /// <returns></returns>
+        public async Task<LogiAPIResponseDTO<HttpResponseMessage>> UpdateComposerGroupAsync(LogiComposerGroupDTO groupData)
         {
-            var token = await _logiAPIUserSessionManagement.GetAdminSessionIdAsync();
-            var headers = _logiAPICallHelper.GetAuthHeader(token);
-            return headers;
+            LogiAPIResponseDTO<HttpResponseMessage> response = new LogiAPIResponseDTO<HttpResponseMessage>();
+            Dictionary<string, IEnumerable<string>> token = await _logiAPIUserSessionManagement.GetDataDiscoveryToken();
+            response = await _logiAPICallHelper.PutAsync<LogiComposerGroupDTO, HttpResponseMessage>(groupData, LOGI_DATA_DISCOVERY_GROUPS, token, LogiServiceTypeEnum.Composer);
+
+            return response;
         }
 
+        /// <summary>
+        /// Get Composer Group
+        /// </summary>
+        /// <param name="groupId"></param>
+        /// <returns></returns>
+        public async Task<LogiAPIResponseDTO<LogiComposerGroupDTO>> GetComposerGroup(string groupId)
+        {
+            Dictionary<string, IEnumerable<string>> token = await _logiAPIUserSessionManagement.GetDataDiscoveryToken();
+            var response = await _logiAPICallHelper.GetAsync<LogiComposerGroupDTO>(LOGI_DATA_DISCOVERY_GROUPS + $"{groupId}", token, LogiServiceTypeEnum.Composer);
+            return response;
+        }
     }
 }

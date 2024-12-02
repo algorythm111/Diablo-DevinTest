@@ -1,14 +1,10 @@
 ﻿
 using EM.DTO.GlobalCacheContracts;
 using EM.DTO.Logi;
-using EM.DTO.Users;
 using Microsoft.Extensions.Caching.Memory;
 using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 using System;
-using System.Configuration;
-using System.Net.Http;
-using System.Runtime.Caching;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Web;
 
@@ -24,6 +20,7 @@ namespace EM.LogiServices.Common
         private const string KEEPALIVE_ROUTE = "Session/KeepAlive/";
         private const string GETSESSION_ROUTE = "Session/GetSession/";
         private const string DELETESESSION_ROUTE = "Session/Current/";
+        private const string LOGI_DATA_DISCOVERY_URL = "Session/DataDiscoveryToken/";
 
         public string SetKey
         {
@@ -166,6 +163,30 @@ namespace EM.LogiServices.Common
             }
 
             return token;
+        }
+
+        /// <summary>
+        /// Generate Header With AdminToken
+        /// </summary>
+        /// <returns></returns>
+        public async Task<Dictionary<string, IEnumerable<string>>> GenerateHeaderWithAdminToken()
+        {
+            var token = await this.GetAdminSessionIdAsync();
+            return _logiAPICallHelper.GetAuthHeader(token);
+        }
+
+        /// <summary>
+        /// Get DataDiscovery Token
+        /// </summary>
+        /// <returns></returns>
+        public async Task<Dictionary<string, IEnumerable<string>>> GetDataDiscoveryToken()
+        {
+            var headers = await GenerateHeaderWithAdminToken();
+            var result = await _logiAPICallHelper.GetAsync<string>(LOGI_DATA_DISCOVERY_URL, headers);
+
+            return new Dictionary<string, IEnumerable<string>>() {
+                        { LogiConstants.AUTHORIZATION, new string[] { $"{LogiConstants.BEARER} {result.Result}" } }
+                    };
         }
     }
 }

@@ -1,6 +1,4 @@
-﻿@import "_bootstrapvariables.scss";
-
-$baml-1: #012169;
+﻿$baml-1: #012169;
 $baml-2: #0052c2;
 $baml-3: #ece6dd;
 $baml-4: #d1c9c0;
@@ -53,7 +51,6 @@ $baml-header-bottom-border: #cccccc;
 body.baml {
     color: $baml-text1 !important;
     background-color: $baml-7;
-    font-family: "Inter", sans-serif;
 }
 
 .baml {
@@ -88,7 +85,7 @@ body.baml {
 
         .search-box > input, .search-box-input-btn {
             background-color: #F9F7F4 !important; // this is to overwrite interactive report actuate css
-            color: $certent-text;
+            color: $baml-text1;
 
             .search-box-input-btn {
                 fill: $baml-1 !important;
@@ -258,7 +255,7 @@ body.baml {
     }
 
     .panel-title i {
-        color: $certent-text;
+        color: $baml-text1;
     }
 
     i.ri-star-fill {
@@ -266,7 +263,7 @@ body.baml {
     }
 
     .sortable i {
-        color: $certent-text;
+        color: $baml-text1;
     }
 
     .treasure-overlay-spinner-active .treasure-overlay-spinner, .treasure-overlay-spinner-active .treasure-overlay-spinner:after {

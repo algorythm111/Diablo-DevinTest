@@ -29,10 +29,20 @@
             { field: "certificateLocation", displayName: "CERTIFICATE LOCATION", visible: true }
         ];
 
+        const columnDefs = vm.columnDefs as uiGrid.IColumnDef[];
         // When multi-currency is off, take out related columns.
         if (!allowMultiCurrency) {
-            const columnDefs = vm.columnDefs as uiGrid.IColumnDef[];
             const index = columnDefs.findIndex(x => x.field === 'security.stockExchangeCurrency');
+            if (index >= 0) columnDefs.splice(index, 1);
+        }
+
+        vm.maskingRestrictions = userLocalProfile?.maskingRestrictions;
+        if (this.maskingRestrictions.includes('f_OWNER NAME') || this.maskingRestrictions.includes('f_FIRST NAME') || this.maskingRestrictions.includes('f_MIDDLE NAME') || this.maskingRestrictions.includes('f_LAST NAME')) {
+            const index = columnDefs.findIndex(x => x.field === 'registeredOwner.displayName');
+            if (index >= 0) columnDefs.splice(index, 1);
+        }
+        if (this.maskingRestrictions.includes('f_PARTICIPANT ID')) {
+            const index = columnDefs.findIndex(x => x.field === 'registeredOwner.equityHolderCode');
             if (index >= 0) columnDefs.splice(index, 1);
         }
 

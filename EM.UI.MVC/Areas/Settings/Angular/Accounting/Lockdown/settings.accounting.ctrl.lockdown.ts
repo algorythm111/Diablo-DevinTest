@@ -30,7 +30,6 @@
                     displayName: 'Name',
                     enableColumnMenu: false,
                     enableCellEdit: false,
-                    type: 'text',
                     width: '300',
                     cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
                     
@@ -40,7 +39,6 @@
                     displayName: 'As Of Date - (UTC Time)',
                     enableColumnMenu: false,
                     filterCellFiltered: false,
-                    type: 'text',
                     width: '*',
                     cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
                 },
@@ -49,7 +47,6 @@
                     displayName: 'Created By',
                     enableColumnMenu: false,
                     enableCellEdit: false,
-                    type: 'text',
                     width: '*',
                     cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
                 }

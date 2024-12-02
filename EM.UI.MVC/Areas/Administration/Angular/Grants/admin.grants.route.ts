@@ -48,6 +48,17 @@
                 }
             });
 
+        $stateProvider.state("HybridPerformance",
+            {
+                url: "/HybridPerformance",
+                templateUrl: "/EM/Areas/Administration/Angular/Grants/admin.grants.tmpl.hybridPerformanceCycles.html",
+                controller: "adminGrantsHybridPerformanceCyclesController as ctrl",
+                onEnter: () => {
+                    currentContext.set("ADMINISTRATION.GRANTS.GRANTDETAILS.HYBRIDPERFORMANCE");
+                }
+
+            });
+
         $stateProvider.state("PerformanceEarning",
             {
                 url: "/PerformanceEarning",

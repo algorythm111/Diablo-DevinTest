@@ -246,7 +246,7 @@
                         <div class="row">
                             <div class="col-sm-2">
                                 <label class="control-label" for="rspAwardType">TYPE</label>
-                                <select ng-model="ctrl.rspAwardType" class="form-control input-sm" id="rspAwardType"
+                                <select ng-model="ctrl.rspAwardType" class="form-control input-sm" id="rspAwardType" ng-change="ctrl.resetDoNotDrawShares()"
                                         ng-options="item for item in ctrl.rspTypeOptions">
                                 </select>
                             </div>

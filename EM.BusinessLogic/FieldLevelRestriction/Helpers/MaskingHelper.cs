@@ -3,6 +3,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.DTO;
 using EM.DTO.EquityHolderAttribute;
 using EM.DTO.Equityholders;
+using EM.DTO.Transactions;
 using EM.Utilities.Extensions;
 using System;
 using System.Collections.Generic;
@@ -67,6 +68,16 @@ namespace EM.BusinessLogic.FieldLevelRestriction.Processors
         [Trace]
         private void MaskObject<T>(T value)
         {
+            if ((value is WarrantDTO warrant) && 
+                (IsMasked(MaskableProperty.DisplayName, maskingConfiguration) ||
+                IsMasked(MaskableProperty.FirstName, maskingConfiguration) ||
+                IsMasked(MaskableProperty.LastName, maskingConfiguration) ||
+                IsMasked(MaskableProperty.MiddleName, maskingConfiguration) ||
+                IsMasked(MaskableProperty.OwnerName, maskingConfiguration)))
+            {
+                warrant.OwnerName = string.Empty;
+            }
+            
             PropertyInfo[] properties = value.GetType().GetProperties();
             
             foreach (var propertyInfo in properties)
@@ -77,12 +88,12 @@ namespace EM.BusinessLogic.FieldLevelRestriction.Processors
                     MaskAttribute myAttribute = (MaskAttribute)attribute[0];
 
                     if (myAttribute.PropertyName == MaskableProperty.DisplayName &&
-                        (IsMasked(MaskableProperty.OwnerName, maskingConfiguration) || IsMasked(MaskableProperty.FirstName, maskingConfiguration) ||
-                        IsMasked(MaskableProperty.MiddleName, maskingConfiguration) || IsMasked(MaskableProperty.LastName, maskingConfiguration)))
+                        (IsMasked(MaskableProperty.FirstName, maskingConfiguration) ||
+                        IsMasked(MaskableProperty.LastName, maskingConfiguration)))
                     {
                         try { propertyInfo.SetValue(value, string.Empty); } catch (Exception ex) { }
                     }
-
+                    
                     if (
                         IsMasked(myAttribute.PropertyName, maskingConfiguration)
                     )
@@ -95,13 +106,29 @@ namespace EM.BusinessLogic.FieldLevelRestriction.Processors
                             || myAttribute.PropertyName == MaskableProperty.ExerciseTaxTreatment
                             || myAttribute.PropertyName == MaskableProperty.Relationship
                             || myAttribute.PropertyName == MaskableProperty.HomeCountry
+                            || myAttribute.PropertyName == MaskableProperty.HostCountry
                             || myAttribute.PropertyName == MaskableProperty.ExpatriateTaxStatus
                             || myAttribute.PropertyName == MaskableProperty.AnnualSalary
+                            || myAttribute.PropertyName == MaskableProperty.Title
+                            || myAttribute.PropertyName == MaskableProperty.Department
+                            || myAttribute.PropertyName == MaskableProperty.Section
+                            || myAttribute.PropertyName == MaskableProperty.Subsidiary
+                            || myAttribute.PropertyName == MaskableProperty.ExperienceGroup
+                            || myAttribute.PropertyName == MaskableProperty.SecurityOwnerCategory
+                            || myAttribute.PropertyName == MaskableProperty.SecurityOwnerGroup
+                            || myAttribute.PropertyName == MaskableProperty.TerminationReason
+                            || myAttribute.PropertyName == MaskableProperty.BlackoutInsider
+                            || myAttribute.PropertyName == MaskableProperty.Section16Insider
+                            || myAttribute.PropertyName == MaskableProperty.Officer
+                            || myAttribute.PropertyName == MaskableProperty.Director
+                            || myAttribute.PropertyName == MaskableProperty.NamedExecutive
+                            || myAttribute.PropertyName == MaskableProperty.IsOver10PercentOwner
                         )
                         {
                             maskingConfiguration.Add(myAttribute.PropertyName + "ASOFDATE");
                         }
 
+                        try { propertyInfo.SetValue(value, null); } catch (Exception ex) { }
                         try { propertyInfo.SetValue(value, string.Empty); } catch(Exception ex) { }
                         try { propertyInfo.SetValue(value, (decimal)0); } catch(Exception ex) { }
                         try { propertyInfo.SetValue(value, 0); } catch(Exception ex) { }
@@ -170,6 +197,26 @@ namespace EM.BusinessLogic.FieldLevelRestriction.Processors
                     return maskingConfiguration.Contains("HOMECOUNTRY-EMS_EQUITYHOLDER_DATA-12");
                 case MaskableProperty.Is10b51:
                     return maskingConfiguration.Contains("10B5-1-EMS_EQUITYHOLDER_DATA-12");
+                case MaskableProperty.Branch:
+                    return maskingConfiguration.Contains("BRANCH/LOCATION-EMS_EQUITYHOLDER_LOOKUP_CATEG-21");
+                case MaskableProperty.TaxYearWithHolding:
+                    return maskingConfiguration.Contains("TAXYEAR-EMS_TAX_ITEM_WITHHOLDING-41");
+                case MaskableProperty.YTDAmountWithHolding:
+                    return maskingConfiguration.Contains("YTDAMOUNT-EMS_TAX_ITEM_WITHHOLDING-41");
+                case MaskableProperty.TaxYear:
+                    return maskingConfiguration.Contains("TAXYEAR-EMS_EQUITYHOLDER_YTD_COMP-51");
+                case MaskableProperty.YTDAmount:
+                    return maskingConfiguration.Contains("YTDAMOUNT-EMS_EQUITYHOLDER_YTD_COMP-51");
+                case MaskableProperty.IsOver10PercentOwner:
+                    return maskingConfiguration.Contains(">10%SHAREHOLDER-EMS_EQUITYHOLDER_DATA-21");
+                case MaskableProperty.TransferAgentAccount:
+                    return maskingConfiguration.Contains("TRANSFERAGENTACCOUNT#-EMS_EQUITYHOLDER-11");
+                case MaskableProperty.Country:
+                    return maskingConfiguration.Contains("HOMECOUNTRY-EMS_EQUITYHOLDER_LOCATION-31");
+                case MaskableProperty.HomeDistrict:
+                    return maskingConfiguration.Contains("HOMEDISTRICT/REGION-EMS_EQUITYHOLDER_LOCATION-31");
+                
+
                 default:
                     foreach(var conf in maskingConfiguration)
                     {

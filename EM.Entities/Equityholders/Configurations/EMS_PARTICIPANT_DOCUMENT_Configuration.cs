@@ -75,17 +75,8 @@ namespace EM.Entities.Equityholders.Configurations
             .IsFixedLength()
             .IsUnicode(false);
 
-            Property(e => e.ISSECURITYCERTIFICATE)
-                .IsFixedLength()
-                .IsUnicode(false);
-
-            Property(e => e.ISSECURITYISSUECERTIFICATE)
-                .IsFixedLength()
-                .IsUnicode(false);
-
             Property(e => e.EXTSVC_EXTID)
                 .IsUnicode(false);
-
 
             Property(e => e.EXTSVC_VENDOR_SERVICE_ID)
             .HasPrecision(38, 0);

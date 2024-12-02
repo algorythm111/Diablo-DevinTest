@@ -3,7 +3,6 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.DTO.Logi;
 using EM.LogiServices.Account.Interfaces;
 using EM.LogiServices.Common;
-using EM.LogiServices.Group.Interfaces;
 using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
@@ -32,6 +31,7 @@ namespace EM.BusinessLogic.Services.Logi
         private const string CREATE_LOGI_LOGIN_TOKEN_MESSAGE = "Logging to Logi Symphony...";
         private const string CREATE_LOGI_USER_SESSION_MESSAGE = "Create Logi Symphony user session.";
         private const string DEFAULT_PROJECT_SETUP_ERROR_MESSAGE = "Default Project not setup for this user.";
+        private const string COMPOSER_PRIVILEGE_FLAG_ERROR_MESSAGE = "Composer Group Privilege flag not updated for {0}";
         private const string ROLE_GROUP_NAME_INITIAL = "Role_";
         public LogiAccountService(
             ILogiUserRepository logiUserRepository,
@@ -82,8 +82,15 @@ namespace EM.BusinessLogic.Services.Logi
                 }
             }
             //User Role Group Management
-            var isRoleGroupProcessCompleted = await UserRoleAndAttibuteManagement(logiId, account, showParametersOnReports);
+            var isRoleGroupProcessCompleted = await UserRoleGroupManagement(logiId, account);
             if (!isRoleGroupProcessCompleted)
+            {
+                return GetError(errorMessage, new List<string>() { errorMessage });
+            }
+
+            //User Attribute Management
+            var isAttibuteManagementProcessCompleted = await UserAttibuteManagement(logiId, account, showParametersOnReports);
+            if (!isAttibuteManagementProcessCompleted)
             {
                 return GetError(errorMessage, new List<string>() { errorMessage });
             }
@@ -257,22 +264,26 @@ namespace EM.BusinessLogic.Services.Logi
         /// Allocate group access to created user as per the role
         /// </summary>
         /// <param name="account"></param>
-        private async Task<bool> UserRoleAndAttibuteManagement(Guid logiAccountId, LogiAccountDto account, int showParametersOnReports)
+        private async Task<bool> UserRoleGroupManagement(Guid logiAccountId, LogiAccountDto account)
         {
             //Get all user role groups
             var userGroups = await _groupService.GetMemberOf(new LogiMemberOfOptionsDto() { Id = logiAccountId, IncludeInherited = true });
             if (!userGroups.IsSuccess)
                 return false;
             //Get Logged in role group
-            var loggedInRoleGroupId = await _logiUserRepository.GetLogiGroupId(account.RoleId, account.SecurityLevel);
-            if (loggedInRoleGroupId == Guid.Empty)
+            var loggedInRoleGroup = await _logiUserRepository.GetLogiGroupIdAndPrivilegeFlag(account.RoleId, account.SecurityLevel);
+            if (loggedInRoleGroup.GroupId == Guid.Empty)
             {
                 var isRoleSynched = await _groupService.SyncRoleToGroupAsync(account.UserId);
                 if (isRoleSynched.Successful)
-                    loggedInRoleGroupId = await _logiUserRepository.GetLogiGroupId(account.RoleId, account.SecurityLevel);
+                    loggedInRoleGroup = await _logiUserRepository.GetLogiGroupIdAndPrivilegeFlag(account.RoleId, account.SecurityLevel);
                 else
                     return false;
             }
+            //Update Composer Role Privilege if Group privilege not synced
+            if (!loggedInRoleGroup.IsComposerGroupPrivilegesAdded)
+                await AssignComposerGroupPrivilege(loggedInRoleGroup.GroupId);
+
             //Sync Report Role privileges
             var allReportRolePrivilegesSync = await _groupService.AssignReportRolePrivileges(account.UserId);
             if (!allReportRolePrivilegesSync.IsSuccess)
@@ -288,7 +299,7 @@ namespace EM.BusinessLogic.Services.Logi
             //If Role changed from Logged in Role then Delete from role groups
             if (modifyGroupOptions.AccountIds.Count() > 0)
             {
-                if (modifyGroupOptions.AccountIds.Contains(loggedInRoleGroupId)
+                if (modifyGroupOptions.AccountIds.Contains(loggedInRoleGroup.GroupId)
                     && modifyGroupOptions.AccountIds.Count() == 1)
                     alreadyAdded = true;
                 else
@@ -298,20 +309,38 @@ namespace EM.BusinessLogic.Services.Logi
             var groupMember = new LogiAddGroupMemberDTO() { AccountIds = new Guid[] { logiAccountId } };
             if (!alreadyAdded)
             {
-                var isGroupAdded = await _groupService.AddGroupMember(loggedInRoleGroupId, groupMember);
+                var isGroupAdded = await _groupService.AddGroupMember(loggedInRoleGroup.GroupId, groupMember);
                 if (!isGroupAdded.IsSuccess)
                     return false;
             }
-            //Update Custom Attribute
-            var isCustomAttributeProccesed = await UpdateCustomAttribute(logiAccountId, account.CompanyId, account.UserId, showParametersOnReports);
-            if (!isCustomAttributeProccesed)
-                return false;
+
             return true;
         }
 
-        private async Task<bool> UpdateCustomAttribute(Guid logiAccountId, int companyId, int userId, int showParametersOnReports)
+        private async Task AssignComposerGroupPrivilege(Guid groupId)
         {
-            return await _accountService.UpdateCustomAttribute(logiAccountId, companyId, userId, showParametersOnReports);
+            var updateComposerGroupPrivilege = await _groupService.AssignCommonPrivilegesToComposerGroupAsync(groupId.ToString());
+            if (updateComposerGroupPrivilege.IsSuccess)
+            {
+                var composerGroupPrvilegeUpdate = await _groupService.UpdateComposerGroupPrivilegeFlag(groupId);
+                if (!composerGroupPrvilegeUpdate.Successful)
+                    log.Error(COMPOSER_PRIVILEGE_FLAG_ERROR_MESSAGE, groupId);
+            }
+            else
+                log.Error(COMPOSER_PRIVILEGE_FLAG_ERROR_MESSAGE, groupId);
+        }
+
+        /// <summary>
+        /// User custom attribute management
+        /// </summary>
+        /// <param name="account"></param>
+        private async Task<bool> UserAttibuteManagement(Guid logiAccountId, LogiAccountDto account, int showParametersOnReports)
+        {
+            //Update Custom Attribute
+            var isCustomAttributeProccesed = await _accountService.UpdateCustomAttribute(logiAccountId, account.CompanyId, account.UserId, showParametersOnReports);
+            if (!isCustomAttributeProccesed)
+                return false;
+            return true;
         }
 
         /// <summary>

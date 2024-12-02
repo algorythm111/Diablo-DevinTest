@@ -124,7 +124,7 @@
             { displayName: "SECURITY/GRANT TYPE", field: "awardOrSecurityType", visible: true, filter: { type: 'select' } },
             { displayName: "CASH OR STOCK", field: "paymentMethod", visible: true, filter: { type: 'select' } },
             { displayName: "PAYMENT RATE", field: "dividendRate", visible: true },
-            { displayName: "CASH PER SHARE", field: "paymentAmountPerUnit", visible: true, cellClass: 'grid-align-number-right', type: "number", cellFilter: 'number: 4 | suffix:(row.entity.securityCurrency || entity.securityCurrency) ', filterCellFiltered: true },
+            { displayName: "CASH PER SHARE", field: "paymentAmountPerUnit", visible: true, cellClass: 'grid-align-number-right', type: "number", cellFilter: 'suffix:(row.entity.securityCurrency || entity.securityCurrency) ', filterCellFiltered: true },
             { displayName: "CASH PER SHARE CURRENCY", field: "securityCurrency", visible: false },
             { displayName: "UNDERLYING SHARES HELD", field: "unvestedShares", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', visible: true, cellFilter: formatNumber() },
             { displayName: "CASH VALUE", field: "totalPayment", visible: true, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:(row.entity.securityCurrency || entity.securityCurrency)', filterCellFiltered: true },
