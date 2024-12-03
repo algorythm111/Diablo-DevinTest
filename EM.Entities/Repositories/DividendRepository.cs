@@ -1089,6 +1089,7 @@ namespace EM.Entities.Repositories
             entity.DIVIDENDIDENTIFIER = dividend.Identifier;
             entity.DIVIDENDROUNDINGRULE = planEnumTranslator.TranslateRoundingRule(dividend.DividendRoundingRule, "EMS_ROUNDING");
             entity.AWARDORSECURITY = dividendTranslator.TranslateDividendAppliesTo(dividend.AppliesTo);
+            entity.ISINPREVIEW = dividend.IsSavePreview != null && (bool)dividend.IsSavePreview ? "Y" : null;
             entity.TAXABLECOMPFMV = dividend.TaxableCompFMV;
             try
             {
@@ -1146,6 +1147,7 @@ namespace EM.Entities.Repositories
                             {
                                 entity.RESTRICTEDSTOCKTYPECODE = awardTranslator.TranslateAwardType(awardType, "EMS_RS_AWARD");
                             }
+                            entity.ISINPREVIEW = dividend.IsSavePreview != null && (bool)dividend.IsSavePreview ? "Y" : null;
                             entity.DIVDATE = dividend.RecordDate.Date;
                             entity.DIVEQUIV = awardTranslator.TranslateDividendEquivalentType(dividend.PaymentMethod);
                             entity.PAYMENTDATE = dividend.PaymentDate?.Date;
@@ -1280,6 +1282,7 @@ namespace EM.Entities.Repositories
                             entity.RESTRICTEDSTOCKTYPECODE = awardTranslator.TranslateAwardType(awardType, "EMS_RS_AWARD");
                             entity.AWARDORSECURITY = dividendTranslator.TranslateDividendAppliesTo(dividend.AppliesTo);
                             entity.TAXABLECOMPFMV = dividend.TaxableCompFMV;
+                            entity.ISINPREVIEW = dividend.IsSavePreview != null && (bool)dividend.IsSavePreview ? "Y" : null;
 
                             dividend.Id = key.ToInt();
                             result.RecordsChanged += context.SaveChanges();
@@ -1367,6 +1370,7 @@ namespace EM.Entities.Repositories
             entity.RESIDUALAMOUNT = transaction.CurrentResidualAmount;
             entity.RESIDUALSHARE = transaction.ResidualShare;
             entity.RESIDUALADJUSTEDDIVEQSID = transaction.ResidualAdjustedDIVEQSID;
+            entity.ISINPREVIEW = dividend.IsSavePreview != null && (bool)dividend.IsSavePreview ? "Y" : null;
             if (dividend.PaymentMethod == DividendEquivalentType.Cash || dividend.PaymentMethod == DividendEquivalentType.CashAccrued)
             {
                 entity.NRSHARES = 0;

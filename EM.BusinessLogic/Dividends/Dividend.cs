@@ -41,6 +41,7 @@ namespace EM.BusinessLogic.Dividends
         public DividendOrDividendEquivalent DividendOrDividendEquivalent { get; set; }
         public bool IsProcessed { get; set; }
         public string SecurityCurrency { get; set; }
+        public bool? IsSavePreview { get; set; }
         public Dividend()
         {
             Transactions = new List<DividendTransaction>();

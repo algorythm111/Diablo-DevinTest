@@ -57,6 +57,9 @@ namespace EM.Entities.Plans
 
         public decimal? RESIDUALADJUSTEDDIVEQSID { get; set; }
 
+        [StringLength(1)]
+        public string ISINPREVIEW { get; set; }
+
         public virtual ICollection<EMS_DEU_CANCELLATION> EMS_DEU_CANCELLATION { get; set; }
 
         public virtual EMS_DIV_EQUIV_PAYMENT EMS_DIV_EQUIV_PAYMENT { get; set; }

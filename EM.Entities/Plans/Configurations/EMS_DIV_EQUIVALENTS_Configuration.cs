@@ -70,6 +70,10 @@ namespace EM.Entities.Plans.Configurations
 
                 Property(e => e.RESIDUALADJUSTEDDIVEQSID)
                 .HasPrecision(38, 0);
+
+                Property(e => e.ISINPREVIEW)
+                    .IsFixedLength()
+                    .IsUnicode(false);
         }
     }
 }

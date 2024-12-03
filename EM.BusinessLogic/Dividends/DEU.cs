@@ -39,6 +39,7 @@ namespace EM.BusinessLogic.Dividends
         public List<DividendTransaction> Transactions;
         public bool IsProcessed { get; set; }
         public string SecurityCurrency { get; set; }
+        public bool? IsSavePreview { get; set; }
         public DEU()
         {
             DividendOrDividendEquivalent = DividendOrDividendEquivalent.DividendEquivalent;
