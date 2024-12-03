@@ -2,9 +2,9 @@
 
     angular.module("admin.transactions").controller("adminTransactionsWarrantDetailController", ctrlFn);
 
-    ctrlFn.$inject = ["transactionSvc", "$stateParams", "uiAlertsService", "$scope", "validationService", "$state", "$uibModal"];
+    ctrlFn.$inject = ["transactionSvc", "$stateParams", "uiAlertsService", "$scope", "validationService", "$state", "$uibModal", "$localStorage"];
 
-    function ctrlFn(transactionSvc, $stateParams, uiAlertsService, $scope, validationService, $state, $uibModal) {
+    function ctrlFn(transactionSvc, $stateParams, uiAlertsService, $scope, validationService, $state, $uibModal, $localStorage) {
         var vm = this;
         vm.loadingTransaction =
             vm.transactionSvc = transactionSvc;
@@ -12,6 +12,11 @@
         vm.warrantId = Number($stateParams.id);
         vm.warrant = {};
         uiAlertsService.clearAlerts();
+
+        vm.maskingRestrictions = $localStorage.userProfileLocal.maskingRestrictions;
+        vm.isComponentMasked = function (key) {
+            return this.maskingRestrictions.includes(key);
+        }
 
         vm.validationContext = {
             warrantDetailForm: true

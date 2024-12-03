@@ -143,7 +143,11 @@
                 <div class="col-sm-4">
                     <div class="form-group">
                         <label class="form-label">REGISTERED OWNER</label>
-                        <input type="text" class="form-control input-sm" id="registeredOwner" ng-value="ctrl.warrant.ownerName" disabled="disabled"/>
+                        <input type="text" class="form-control input-sm" id="registeredOwner" ng-value="ctrl.warrant.ownerName" disabled="disabled" 
+                               ng-class="{'blur-field': ctrl.isComponentMasked('f_OWNER NAME') || 
+                                                        ctrl.isComponentMasked('f_FIRST NAME') || 
+                                                        ctrl.isComponentMasked('f_MIDDLE NAME') || 
+                                                        ctrl.isComponentMasked('f_LAST NAME')}" />
                     </div>
                 </div>
             </div>
@@ -151,7 +155,8 @@
                 <div class="col-sm-4">
                     <div class="form-group">
                         <label class="form-label">TAX ID OR SSN</label>
-                        <input type="text" class="form-control input-sm" id="taxIdOrSsn" ng-value="ctrl.warrant.equityHolder.taxId" disabled="disabled"/>
+                        <input type="text" class="form-control input-sm" id="taxIdOrSsn" ng-value="ctrl.warrant.equityHolder.taxID" disabled="disabled"
+                               ng-class="{'blur-field': ctrl.isComponentMasked('f_TAX ID')}" />
                     </div>
                 </div>
             </div>
@@ -159,21 +164,24 @@
                 <div class="col-sm-4">
                     <div class="form-group">
                         <label class="form-label">ADDRESS</label>
-                        <input type="text" class="form-control input-sm" id="address1" ng-value="ctrl.warrant.equityHolder.BusinessAddress.addressLine1" disabled="disabled"/>
+                        <input type="text" class="form-control input-sm" id="address1" ng-value="ctrl.warrant.equityHolder.businessAddress.addressLine1" disabled="disabled"
+                               ng-class="{'blur-field': ctrl.isComponentMasked('g_Contact')}" />
                     </div>
                 </div>
             </div>
             <div class="row">
                 <div class="col-sm-4">
                     <div class="form-group">
-                        <input type="text" class="form-control input-sm" id="address2" ng-value="ctrl.warrant.equityHolder.BusinessAddress.addressLine2" disabled="disabled"/>
+                        <input type="text" class="form-control input-sm" id="address2" ng-value="ctrl.warrant.equityHolder.businessAddress.addressLine2" disabled="disabled"
+                               ng-class="{'blur-field': ctrl.isComponentMasked('g_Contact')}" />
                     </div>
                 </div>
             </div>
             <div class="row">
                 <div class="col-sm-4">
                     <div class="form-group">
-                        <input type="text" class="form-control input-sm" id="address3" ng-value="ctrl.warrant.equityHolder.BusinessAddress.addressLine3" disabled="disabled"/>
+                        <input type="text" class="form-control input-sm" id="address3" ng-value="ctrl.warrant.equityHolder.businessAddress.addressLine3" disabled="disabled"
+                               ng-class="{'blur-field': ctrl.isComponentMasked('g_Contact')}" />
                     </div>
                 </div>
             </div>
@@ -181,25 +189,29 @@
                 <div class="col-sm-3">
                     <div class="form-group">
                         <label class="form-label">CITY</label>
-                        <input type="text" class="form-control input-sm" id="city" ng-value="ctrl.warrant.equityHolder.BusinessAddress.city" disabled="disabled"/>
+                        <input type="text" class="form-control input-sm" id="city" ng-value="ctrl.warrant.equityHolder.businessAddress.city" disabled="disabled"
+                               ng-class="{'blur-field': ctrl.isComponentMasked('g_Contact')}" />
                     </div>
                 </div>
                 <div class="col-sm-3">
                     <div class="form-group">
                         <label class="form-label">STATE</label>
-                        <input type="text" class="form-control input-sm" id="state" ng-value="ctrl.warrant.equityHolder.BusinessAddress.state" disabled="disabled"/>
+                        <input type="text" class="form-control input-sm" id="state" ng-value="ctrl.warrant.equityHolder.businessAddress.state" disabled="disabled"
+                               ng-class="{'blur-field': ctrl.isComponentMasked('g_Contact')}" />
                     </div>
                 </div>
                 <div class="col-sm-3">
                     <div class="form-group">
                         <label class="form-label">ZIP CODE / POSTAL CODE</label>
-                        <input type="text" class="form-control input-sm" id="zipCode" ng-value="ctrl.warrant.equityHolder.postalCode" disabled="disabled"/>
+                        <input type="text" class="form-control input-sm" id="zipCode" ng-value="ctrl.warrant.equityHolder.businessAddress.postalCode" disabled="disabled"
+                               ng-class="{'blur-field': ctrl.isComponentMasked('g_Contact')}" />
                     </div>
                 </div>
                 <div class="col-sm-3">
                     <div class="form-group">
                         <label class="form-label">COUNTRY</label>
-                        <input type="text" class="form-control input-sm" id="country" ng-value="ctrl.warrant.equityHolder.country" disabled="disabled"/>
+                        <input type="text" class="form-control input-sm" id="country" ng-value="ctrl.warrant.equityHolder.businessAddress.country" disabled="disabled"
+                               ng-class="{'blur-field': ctrl.isComponentMasked('g_Contact')}" />
                     </div>
                 </div>
             </div>
@@ -207,7 +219,8 @@
                 <div class="col-sm-4">
                     <div class="form-group">
                         <label class="form-label">PHONE</label>
-                        <input type="text" class="form-control input-sm" id="phoneNumber" ng-value="ctrl.warrant.equityHolder.BusinessAddress.Phone" disabled="disabled"/>
+                        <input type="text" class="form-control input-sm" id="phoneNumber" ng-value="ctrl.warrant.equityHolder.businessAddress.phone" disabled="disabled"
+                               ng-class="{'blur-field': ctrl.isComponentMasked('g_Contact')}" />
                     </div>
                 </div>
             </div>
@@ -216,7 +229,8 @@
                     <div class="form-group">
                         <label class="form-label">SECURITY OWNER CATEGORY</label>
                         <input type="text" class="form-control input-sm" id="securityOwnerCategory"
-                               ng-value="ctrl.warrant.equityHolder.equityHolderInfo.SecurityHolderCategory" disabled="disabled"/>
+                               ng-value="ctrl.warrant.equityHolder.equityHolderInfo.securityHolderCategory" disabled="disabled"
+                               ng-class="{'blur-field': ctrl.isComponentMasked('f_SECURITY OWNER CATEGORY')}" />
                     </div>
                 </div>
             </div>
