@@ -1405,6 +1405,14 @@ namespace EM.Services.Controllers
             _transactionRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var warrant = _transactionRepository.GetWarrant(SessionVars.CompanyID, id);
             var dto = Mapper.Map<WarrantDTO>(warrant);
+
+            // Perform Masking
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            _maskingHelper.Mask<WarrantDTO>(dto);
+            _maskingHelper.Mask<EquityHolderDTO>(dto.equityHolder);
+            _maskingHelper.Mask<AddressDTO>(dto.equityHolder.BusinessAddress);
+            _maskingHelper.Mask<EquityHolderInfoDTO>(dto.equityHolder.EquityHolderInfo);
+            _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(dto.equityHolder.EquityHolderCompanyInfo);
             var response = Request.CreateResponse(dto);
             return response;
         }
