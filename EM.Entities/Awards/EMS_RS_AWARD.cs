@@ -4,6 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using EM.Entities.Companies;
 using EM.Entities.Equityholders;
+using EM.Entities.Lookups;
 using EM.Entities.Plans;
 using EM.Entities.Securities;
 using EM.Entities.Taxes;
@@ -279,6 +280,9 @@ namespace EM.Entities.Awards
 
         public virtual BS__EMS_COMPANY_RULE BS__EMS_COMPANY_RULE_RETIREMENTELIGIBILITY { get; set; }
         public virtual BS__EMS_COMPANY_RULE BS__EMS_COMPANY_RULE_TAXATIONRETIREMENTELIGIBILITY { get; set; }
+
+        [ForeignKey(nameof(GRANTPACKAGECODEID))]
+        public virtual BS__LOOKUP_VALUE BS__LOOKUP_VALUE { get; set; }
 
     }
 }

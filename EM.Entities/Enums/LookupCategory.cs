@@ -38,6 +38,7 @@
         ReportFrequency = 34,
         CertificateLocation = 35,
         DistributionGroup = 36,
-        Beneficiary = 37
+        Beneficiary = 37,
+        TaxGroup = 38,
     }
 }

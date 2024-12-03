@@ -3,7 +3,6 @@
     class SettingsLookupCategoryListController {
         categories = [];
         selectedCategoryIndex = -1;
-        safeForReadOnly: boolean;
 
         // column definitions to be passed into the list page directive
         gridOptions = {
@@ -21,7 +20,7 @@
             {
                 displayName: "NEW LOOKUP",
                 action: () => this.addNew(),
-                safeForReadOnly: false
+                safeForReadOnly: false,
             }, {
                 displayName: "DELETE SELECTED",
                 action: () => this.deleteSelected(),
@@ -48,7 +47,6 @@
             "$scope",
             "$confirm",
             "uiAlertsService",
-            "$localStorage"
         ];
 
         constructor(
@@ -58,9 +56,7 @@
             private readonly $scope: { selectedValues: { rows: any; }; },
             private readonly $confirm: IConfirmFactory,
             private readonly uiAlertsService: uic.UiAlertsService,
-            private readonly $localStorage: LocalStorageService,
         ) {
-            this.safeForReadOnly = this.$localStorage.userProfileLocal.securityLevel >= 2;
             this.$scope.selectedValues = { rows: [] };
 
             this.loadData();
@@ -77,10 +73,10 @@
         };
 
         loadLookupValues = (id: number, index: number) => {
-            this.lookupService.utilitiesMainService.isInitialized.intialized = false;
             this.selectedCategoryIndex = index;
 
             if (this.categories[index].lookupValues.length === 0) {
+                this.lookupService.utilitiesMainService.isInitialized.intialized = false;
                 this.lookupService.getlookupListByCategoryId(id).then((result: { data: any; }) => {
                     this.categories[index] = result.data;
                     this.gridOptions.data = this.categories[index].lookupValues;
@@ -117,47 +113,27 @@
         };
 
         deleteSelected = () => {
+            if (!this.$scope.selectedValues?.rows?.length) return;
             this.uiAlertsService.clearAlerts();
             this.$confirm({
                 text: 'Deleting the selected lookups cannot be reversed. Depending on the number of lookups it may take a long time to delete. Continue?'
             }, { size: 'sm' }).then(() => {
+                const catId = this.categories[this.selectedCategoryIndex].id;
+                const lookupIds = this.$scope.selectedValues.rows.map((lookup) => lookup.id) as number[];
+                this.uiAlertsService.info('Deleting ' + this.$scope.selectedValues.rows.length + ' lookup(s)\u2026');
                 this.lookupService.utilitiesMainService.isInitialized.intialized = false;
-                this.uiAlertsService.addInfo('Deleting ' + this.$scope.selectedValues.rows.length + ' lookup(s).');
-
-                const promises = [];
-                const lookupIds = [];
-
-                this.$scope.selectedValues.rows.forEach((lookup) => {
-                    lookupIds.push(lookup.id);
-                });
-
-                this.lookupService.lookupsValidation(lookupIds).then((result) => {
-                    this.$scope.selectedValues.rows.forEach((lookup) => {
-                        promises.push(this.lookupService.deleteLookupChanges(lookup.id));
-                    });
-                    this.$q.all(promises).then((results: any[]) => {
-                        let successCount = 0;
-
-                        results.forEach((result: { successful: boolean; }) => {
-                            if (result.successful) successCount++;
-                        });
-
-                        if (successCount === this.$scope.selectedValues.rows.length) {
-                            this.uiAlertsService.success('Deleted ' + successCount + ' lookup(s).');
-                        }
+                this.lookupService.deleteLookupValues(catId, lookupIds)
+                    .then((results: any[]) => {
+                        this.uiAlertsService.success(`Deleted ${lookupIds.length} lookup(s).`);
                         this.$scope.selectedValues = { rows: [] };
                         this.categories[this.selectedCategoryIndex].lookupValues = [];
-                        this.loadLookupValues(this.categories[this.selectedCategoryIndex].id, this.selectedCategoryIndex);
-                    }, (err: any) => {
+                        this.loadLookupValues(catId, this.selectedCategoryIndex);
+                    })
+                    .catch((err) => {
+                        this.lookupService.utilitiesMainService.isInitialized.intialized = true;
                         this.uiAlertsService.clearAlerts();
                         this.uiAlertsService.createErrorAlert(err);
-                        this.lookupService.utilitiesMainService.isInitialized.intialized = true;
                     });
-                }, (err: { data: any; }) => {
-                    this.uiAlertsService.clearAlerts();
-                    this.uiAlertsService.createErrorAlert(err.data);
-                    this.lookupService.utilitiesMainService.isInitialized.intialized = true;
-                });
             });
         };
     }

@@ -1,4 +1,12 @@
-﻿using EM.BusinessLogic.Enums;
+﻿using System;
+using System.Collections.Generic;
+using System.Data.Entity;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Datadog.Trace.Annotations;
+using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Lookup;
@@ -8,10 +16,7 @@ using EM.Entities.Enums;
 using EM.Entities.Lookups;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
-using Datadog.Trace.Annotations;
-using System;
-using System.Collections.Generic;
-using System.Linq;
+using LinqKit;
 using Z.EntityFramework.Plus;
 
 namespace EM.Entities.Repositories
@@ -58,38 +63,37 @@ namespace EM.Entities.Repositories
                     });
                 }
 
-                context.BS__LOOKUP_VALUES.Where(
+                foreach (var country in context.BS__LOOKUP_VALUES.Where(
                     country =>
                         country.COMPANYID == companyId && country.LOOKUPCATEGORYID == 6 &&
                         !context.BS__LOOKUP_VALUES.Any(
                             currency =>
                                 currency.LOOKUPCATEGORYID == 21 && currency.COMPANYID == companyId &&
-                                currency.VALUE == country.VALUE)).ForEach(
-                    country =>
+                                currency.VALUE == country.VALUE)))
+                {
+
+                    var defaultCountry =
+                        context.BS__LOOKUP_VALUES.FirstOrDefault(
+                            a => a.COMPANYID == null && a.LOOKUPCATEGORYID == 21 && a.VALUE == country.VALUE);
+
+                    var key =
+                        context.Database.SqlQuery<long>("SELECT SEQ_BS__LOOKUP_VALUE.NextVal FROM DUAL")
+                            .FirstOrDefault();
+
+                    var entity = new BS__LOOKUP_VALUE
                     {
+                        LOOKUPID = key,
+                        COMPANYID = companyId,
+                        LOOKUPCATEGORYID = 21,
+                        VALUE = country.VALUE,
+                        DESCRIPTION = defaultCountry?.DESCRIPTION,
+                        PARENTLOOKUPID = null,
+                        LASTMODDATETIME = DateTime.Now,
+                        LASTMODUSERID = userId
+                    };
+                    context.BS__LOOKUP_VALUES.Add(entity);
 
-                        var defaultCountry =
-                            context.BS__LOOKUP_VALUES.FirstOrDefault(
-                                a => a.COMPANYID == null && a.LOOKUPCATEGORYID == 21 && a.VALUE == country.VALUE);
-
-                        var key =
-                            context.Database.SqlQuery<long>("SELECT SEQ_BS__LOOKUP_VALUE.NextVal FROM DUAL")
-                                .FirstOrDefault();
-
-                        var entity = new BS__LOOKUP_VALUE
-                        {
-                            LOOKUPID = key,
-                            COMPANYID = companyId,
-                            LOOKUPCATEGORYID = 21,
-                            VALUE = country.VALUE,
-                            DESCRIPTION = defaultCountry?.DESCRIPTION,
-                            PARENTLOOKUPID = null,
-                            LASTMODDATETIME = DateTime.Now,
-                            LASTMODUSERID = userId
-                        };
-                        context.BS__LOOKUP_VALUES.Add(entity);
-
-                    });
+                }
 
                 context.SaveChanges();
 
@@ -119,11 +123,13 @@ namespace EM.Entities.Repositories
                                                        });
                     var esppCategories = new List<LookupCategoryDomain>();
 
-                    esppLookup.OrderBy(a => a.Category).ForEach(a => esppCategories.Add(new LookupCategoryDomain
+                    foreach (var a in esppLookup.OrderBy(a => a.Category))
                     {
-                        Id = a.Id,
-                        Category = a.Category,
-                        ParentLookupCategory =
+                        esppCategories.Add(new LookupCategoryDomain
+                        {
+                            Id = a.Id,
+                            Category = a.Category,
+                            ParentLookupCategory =
                             a.ParentCategory == null
                                 ? null
                                 : new LookupCategoryDomain
@@ -131,8 +137,9 @@ namespace EM.Entities.Repositories
                                     Id = (int)a.ParentCategory.LOOKUPCATEGORYID,
                                     Category = a.ParentCategory.LOOKUPCATEGORY
                                 },
-                        LookupValues = new List<LookupValueDomain>()
-                    }));
+                            LookupValues = new List<LookupValueDomain>()
+                        });
+                    }
 
                     return esppCategories;
                 }
@@ -147,11 +154,13 @@ namespace EM.Entities.Repositories
             });
             var categories = new List<LookupCategoryDomain>();
 
-            lookup.OrderBy(a => a.Category).ForEach(a => categories.Add(new LookupCategoryDomain
+            foreach (var a in lookup.OrderBy(a => a.Category))
             {
-                Id = a.Id,
-                Category = a.Category,
-                ParentLookupCategory =
+                categories.Add(new LookupCategoryDomain
+                {
+                    Id = a.Id,
+                    Category = a.Category,
+                    ParentLookupCategory =
                     a.ParentCategory == null
                         ? null
                         : new LookupCategoryDomain
@@ -159,8 +168,9 @@ namespace EM.Entities.Repositories
                             Id = (int)a.ParentCategory.LOOKUPCATEGORYID,
                             Category = a.ParentCategory.LOOKUPCATEGORY
                         },
-                LookupValues = new List<LookupValueDomain>()
-            }));
+                    LookupValues = new List<LookupValueDomain>()
+                });
+            }
 
             return categories;
 
@@ -187,11 +197,13 @@ namespace EM.Entities.Repositories
 
             var categories = new List<LookupCategoryDomain>();
 
-            lookup.OrderBy(a => a.Category).ForEach(a => categories.Add(new LookupCategoryDomain
+            foreach (var a in lookup.OrderBy(a => a.Category))
             {
-                Id = a.Id,
-                Category = a.Category,
-                ParentLookupCategory =
+                categories.Add(new LookupCategoryDomain
+                {
+                    Id = a.Id,
+                    Category = a.Category,
+                    ParentLookupCategory =
                     a.ParentCategory == null
                         ? null
                         : new LookupCategoryDomain
@@ -199,8 +211,9 @@ namespace EM.Entities.Repositories
                             Id = (int)a.ParentCategory.LOOKUPCATEGORYID,
                             Category = a.ParentCategory.LOOKUPCATEGORY
                         },
-                LookupValues = new List<LookupValueDomain>()
-            }));
+                    LookupValues = new List<LookupValueDomain>()
+                });
+            }
 
             return categories;
         }
@@ -515,7 +528,7 @@ namespace EM.Entities.Repositories
                 using (var trans = context.Database.BeginTransaction())
                 {
 
-                    exchangeRates.Data.Where(a => !a.ExchangeRate.HasValue).ForEach(invalidRate =>
+                    foreach (var invalidRate in exchangeRates.Data.Where(a => !a.ExchangeRate.HasValue))
                     {
                         var entity =
                             context.EMS_CURRENCY_EXCHANGE_RATES.FirstOrDefault(
@@ -524,11 +537,11 @@ namespace EM.Entities.Repositories
                                     currency.COUNTRYCODE == invalidRate.CountryCode &&
                                     currency.ASOFDATE == invalidRate.AsOf);
 
-                        if (entity == null) return;
+                        if (entity == null) continue;
                         context.EMS_CURRENCY_EXCHANGE_RATES.Remove(entity);
-                    });
+                    };
 
-                    exchangeRates.Data.Where(a => a.ExchangeRate.HasValue).ForEach(rate =>
+                    foreach (var rate in exchangeRates.Data.Where(a => a.ExchangeRate.HasValue))
                     {
                         var entity =
                             context.EMS_CURRENCY_EXCHANGE_RATES.FirstOrDefault(
@@ -548,13 +561,13 @@ namespace EM.Entities.Repositories
                                 LASTMODUSERID = userId
 
                             });
-                            return;
+                            continue;
                         }
-                        if (entity.EXCHANGERATE == rate.ExchangeRate.GetValueOrDefault()) return;
+                        if (entity.EXCHANGERATE == rate.ExchangeRate.GetValueOrDefault()) continue;
                         entity.EXCHANGERATE = rate.ExchangeRate.GetValueOrDefault();
                         entity.LASTMODDATETIME = DateTime.Now;
                         entity.LASTMODUSERID = userId;
-                    });
+                    }
 
                     try
                     {
@@ -1471,131 +1484,141 @@ namespace EM.Entities.Repositories
 
         }
 
-
         [Trace]
-        public LookupsValidationResult LookupsValidation(int[] lookupValueIds, int companyId)
+        public async Task<ISaveResult> DeleteLookups(int companyId, int lookupCategoryId, int[] lookupValueIds, CancellationToken ct = default)
         {
-            var validationResult = new LookupsValidationResult();
+            if (lookupValueIds == null) throw new ArgumentNullException(nameof(lookupValueIds));
 
-            foreach (var lookupValueId in lookupValueIds)
+            var predicate = PredicateBuilder.True<BS__LOOKUP_VALUE>()
+                .And(x => x.COMPANYID == companyId)
+                .And(x => x.LOOKUPCATEGORYID == lookupCategoryId)
+                .And(x => lookupValueIds.Contains((int)x.LOOKUPID));
+            var query = context.BS__LOOKUP_VALUES.AsExpandable().Where(predicate);
+
+            if (lookupCategoryId == (int)LookupCategory.GrantPackageCode)
             {
-                var entity = context.BS__LOOKUP_VALUES.FirstOrDefault(
-                a => a.LOOKUPID == lookupValueId && a.COMPANYID == companyId);
-                if (entity.LOOKUPCATEGORYID == (int)LookupCategory.GrantPackageCode)
+                // Grant and Award grant package codes
+                var any = await query.AnyAsync(x => x.GrantPackageCode.Any() || x.AwardPackageCode.Any(), ct);
+                if (any)
                 {
-                    var grantsWithGrantPackageCode =
-                        context.BS__EMS_OPTION_GRANTS.Where(x => x.COMPANYID == companyId && x.GRANTPACKAGECODEID == lookupValueId);
-                    var awardsWithGrantPackageCode =
-                        context.EMS_RS_AWARDS.Where(x => x.COMPANYID == companyId && x.GRANTPACKAGECODEID == lookupValueId);
-                    if (grantsWithGrantPackageCode.Any() || awardsWithGrantPackageCode.Any())
+                    var message = "The selected Grant Package Code(s) you are attempting to delete are currently in use. " +
+                        "To view which grants are attached to a Grant Package Code, go to Administration > COMMUNICATIONS > Online Grant Communications.";
+                    return ResultErrorFactory.GetErrorResult(message);
+                }
+            }
+            else if (lookupCategoryId == (int)LookupCategory.CountryCurrency)
+            {
+                if (_featureRepository.IsMulticurrencyEnabled(companyId))
+                {
+                    // Multicurrency list
+                    var currenciesInUse = await query.Where(x => x.BS__EMS_COMPANY.EMS_COMPANY_CURRENCIES.Any(c => x.DESCRIPTION.Substring(2, 3).ToUpper().Equals(c.ISOCURRENCYSYMBOL.ToUpper())))
+                    .Select(x => x.VALUE)
+                    .ToListAsync(ct);
+                    if (currenciesInUse.Any())
                     {
-                        var message = "The selected Grant Package Code(s) you are attempting to delete are currently in use. " +
-                            "To view which grants are attached to a Grant Package Code, go to Administration > COMMUNICATIONS > Online Grant Communications.";
-                        validationResult = new LookupsValidationResult(message);
-                        return validationResult;
+                        var message = $"The selected Currency(ies) you are attempting to delete ({string.Join(", ", currenciesInUse)}) are currently in use. " +
+                            "To view the Multicurrency list, go to Setting > Company > General Settings > Multicurrency.";
+                        return ResultErrorFactory.GetErrorResult(message);
                     }
                 }
             }
-            return validationResult;
-        }
-
-        [Trace]
-        public ISaveResult DeleteLookup(int lookupValueId, int companyId)
-        {
-            var result = new SaveResult();
-            var entity = context.BS__LOOKUP_VALUES.FirstOrDefault(
-                a => a.LOOKUPID == lookupValueId && a.COMPANYID == companyId);
-
-            if (entity == null)
+            else if (lookupCategoryId == (int)LookupCategory.Country)
             {
-                result.Errors.Add("Could not find the lookup to delete.");
-                return result;
+                // Company country currency (aka base currency)
+                var baseCountryCurrency = await query.Where(
+                    x => x.BS__EMS_COMPANY.BS__LOOKUP_VALUE.Any(
+                        lv => lv.LOOKUPCATEGORYID == (int)LookupCategory.BaseCurrency && lv.VALUE.ToUpper().Equals(x.VALUE.ToUpper())))
+                    .Select(x => x.VALUE)
+                    .Distinct()
+                    .ToListAsync(ct);
+                if (baseCountryCurrency.Any())
+                {
+                    var message = $"The selected Country you are attempting to delete ({string.Join(", ", baseCountryCurrency)}) is currently in use. " +
+                        "To view the Company Country Currency, go to Settings > Company > General Settings > Company Currency.";
+                    return ResultErrorFactory.GetErrorResult(message);
+                }
+
+                // Tax Item countries
+                var taxItemCountries = await query.Where(x => x.EMS_TAX_ITEM.Any()).Select(x => x.VALUE).ToListAsync(ct);
+                if (taxItemCountries.Any())
+                {
+                    var message = $"The selected Country(ies) you are attempting to delete ({string.Join(", ", taxItemCountries)}) are currently in use. " +
+                        "To view the Tax Item country, go to Settings > Utilities > Tax Items > Country.";
+                    return ResultErrorFactory.GetErrorResult(message);
+                }
+
+                if (_featureRepository.IsMulticurrencyEnabled(companyId))
+                {
+                    // Multicurrency list
+                    var multicurrencyCountries = await query.Join(
+                            context.BS__LOOKUP_VALUES.Where(
+                                x => x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.CountryCurrency),
+                            x => x.VALUE,
+                            x => x.VALUE,
+                            (country, currency) => new { country, currency })
+                        .Where(x => x.country.BS__EMS_COMPANY.EMS_COMPANY_CURRENCIES.Any(
+                            c => c.ISOCURRENCYSYMBOL.ToUpper().Equals(x.currency.DESCRIPTION.Substring(2, 3).ToUpper())))
+                        .Select(x => x.country.DESCRIPTION)
+                        .Distinct()
+                        .ToListAsync(ct);
+                    if (multicurrencyCountries.Any())
+                    {
+                        var message = $"The selected Country(ies) you are attempting to delete ({string.Join(", ", multicurrencyCountries)}) are currently in use. " +
+                            "To view the Multicurrency list, go to Setting > Company > General Settings > Multicurrency.";
+                        return ResultErrorFactory.GetErrorResult(message);
+                    }
+                }
+            }
+            else if (lookupCategoryId == (int)LookupCategory.TerminationReason)
+            {
+                // Terminated equity holders
+                var termReasons = await query.Where(x => x.EMS_EQUITYHOLDER_DATA2.Any() || x.TerminationHistory.Any())
+                    .Select(x => x.VALUE).ToListAsync(ct);
+                if (termReasons.Any())
+                {
+                    var message = $"The selected Termination Reason(s) you are attempting to delete ({string.Join(", ", termReasons)}) are currently in use. " +
+                        "To view participant termination, go to Administration > Participants > Profile > Status > Termination Reason.";
+                    return ResultErrorFactory.GetErrorResult(message);
+                }
             }
 
-            using (var trans = context.Database.BeginTransaction())
+            using (var tr = context.BeginTransaction())
             {
-                try
+                var deleted = context.BS__LOOKUP_VALUES.RemoveRange(query);
+                var deletedIds = deleted.Select(x => x.LOOKUPID).ToList();
+
+                if (lookupCategoryId == (int)LookupCategory.TerminationReason)
                 {
-                    string errorMsg = string.Empty;
-                    if (entity.LOOKUPCATEGORYID == (int)LookupCategory.CountryCurrency)
-                    {
-                        errorMsg = CheckDeleteCountryValidation(companyId, entity.DESCRIPTION, entity.VALUE, (int)LookupCategory.CountryCurrency);
-                        if (!string.IsNullOrWhiteSpace(errorMsg))
-                        {
+                    // no foreign keys in these tables, thus deleting manually
+                    var q0 = context.EMS_RS_AWARD_TERM_ACTIONS.Where(x => deletedIds.Contains(x.TERMINATIONTYPELOOKUPID));
+                    var q1 = context.EMS_OPTION_TERM_ACTIONS.Where(x => deletedIds.Contains(x.TERMINATIONTYPELOOKUPID));
+                    var q2 = context.EMS_PLAN_TERM_ACTIONS.Where(x => deletedIds.Contains(x.TERMINATIONTYPELOOKUPID));
+                    var q3 = context.EMS_PROP_PLAN_TERM_ACTIONS.Where(x => deletedIds.Contains(x.TERMINATIONTYPELOOKUPID));
 
-                            result.Errors.Add(errorMsg);
-                            return result;
-                        }
-                    }
-                    else if (entity.LOOKUPCATEGORYID == (int)LookupCategory.Country)
-                    {
-                        var currency =
-                            context.BS__LOOKUP_VALUES.FirstOrDefault(
-                                a => a.LOOKUPCATEGORYID == (int)LookupCategory.CountryCurrency
-                                && a.COMPANYID == companyId
-                                && a.VALUE == entity.VALUE);
+                    context.EMS_RS_AWARD_TERM_ACTIONS.RemoveRange(q0);
+                    context.EMS_OPTION_TERM_ACTIONS.RemoveRange(q1);
+                    context.EMS_PLAN_TERM_ACTIONS.RemoveRange(q2);
+                    context.EMS_PROP_PLAN_TERM_ACTIONS.RemoveRange(q3);
+                }
 
-                        if (currency != null)
-                        {
-                            errorMsg = CheckDeleteCountryValidation(companyId, currency.DESCRIPTION, currency.VALUE, (int)LookupCategory.Country);
+                var result = new SaveResult();
+                result.RecordsChanged += await context.SaveChangesAsync(ct);
 
-                            if (!string.IsNullOrWhiteSpace(errorMsg))
-                            {
-                                result.Errors.Add(errorMsg);
-                                return result;
-                            }
-                            context.BS__LOOKUP_VALUES.Remove(currency);
-                        }
-                    }
-                    else if (entity.LOOKUPCATEGORYID == (int)LookupCategory.TerminationReason)
-                    {
-                        // no foreign keys in these tables, thus deleting manually
-                        var q0 = context.EMS_RS_AWARD_TERM_ACTIONS.Where(x => x.TERMINATIONTYPELOOKUPID == entity.LOOKUPID);
-                        var q1 = context.EMS_OPTION_TERM_ACTIONS.Where(x => x.TERMINATIONTYPELOOKUPID == entity.LOOKUPID);
-                        var q2 = context.EMS_PLAN_TERM_ACTIONS.Where(x => x.TERMINATIONTYPELOOKUPID == entity.LOOKUPID);
-                        var q3 = context.EMS_PROP_PLAN_TERM_ACTIONS.Where(x => x.TERMINATIONTYPELOOKUPID == entity.LOOKUPID);
-
-                        context.EMS_RS_AWARD_TERM_ACTIONS.RemoveRange(q0);
-                        context.EMS_OPTION_TERM_ACTIONS.RemoveRange(q1);
-                        context.EMS_PLAN_TERM_ACTIONS.RemoveRange(q2);
-                        context.EMS_PROP_PLAN_TERM_ACTIONS.RemoveRange(q3);
-                    }
-
-                    context.BS__LOOKUP_VALUES.Remove(entity);
-                    result.RecordsChanged += context.SaveChanges();
-
-                    if (entity.LOOKUPCATEGORYID == (int)LookupCategory.GrantPackageCode)
+                if (lookupCategoryId == (int)LookupCategory.GrantPackageCode)
+                {
+                    foreach (var lookupValueId in deletedIds)
                     {
                         var deleteResult = documentManagementRepository
-                            .DeleteDocumentPackageRecipientLinks(RecipientLinkType.GrantPackageCode, lookupValueId, companyId);
+                            .DeleteDocumentPackageRecipientLinks(RecipientLinkType.GrantPackageCode, (int)lookupValueId, companyId);
                         result.RecordsChanged += deleteResult;
                         Log.Information("Automatically deleted {deleteResult} document package link(s) to GrantPackageCode ID: {lookupValueId} for Company ID: {companyId}",
                             deleteResult, lookupValueId, companyId);
                     }
                 }
-                catch (Exception ex)
-                {
-                    if (ex.InnerException?.InnerException != null)
-                    {
-                        if (
-                            ex.InnerException.InnerException.Message.Contains(
-                                "States / Provinces must have Countries as parents.  PARENTLOOKUPID cannot be NULL"))
-                        {
-                            Log.Error(ex, "Error deleting the lookup. State exists for this country. Please delete the state before deleting the country.");
-                            result.Errors.Add("Error deleting the lookup. State exists for this country. Please delete the state before deleting the country.");
-                            trans.Rollback();
-                            return result;
-                        }
-                    }
 
-                    Log.Error(ex, "Error deleting the lookup");
-                    result.Errors.Add("Error deleting the lookup");
-                    trans.Rollback();
-                    return result;
-                }
-                trans.Commit();
+                tr.Commit();
+                return result;
             }
-            return result;
         }
 
         [Trace]

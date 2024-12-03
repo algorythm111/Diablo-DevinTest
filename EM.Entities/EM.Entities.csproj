@@ -667,6 +667,7 @@
     <Compile Include="EquityHolderAttribute\EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING.cs" />
     <Compile Include="EquityHolderAttribute\EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA.cs" />
     <Compile Include="EquityHolderAttribute\EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_HISTORY.cs" />
+    <Compile Include="Equityholders\EMS_EQUITYHOLDER_TERMINATION_HISTORY.cs" />
     <Compile Include="Equityholders\EQUITYHOLDER_COMPANY_CONTACT.cs" />
     <Compile Include="Equityholders\EMS_EQUITYHOLDER_GROUP.cs" />
     <Compile Include="Equityholders\EMS_EQUITYHOLDER_GROUP_MEMBER.cs" />
@@ -746,7 +747,7 @@
     <Compile Include="Functions\F_EMS_GET_MARKET_PRICE2_Convention.cs" />
     <Compile Include="Functions\F_EMS_GET_NEXT_AS_OF_DATE_Convention.cs" />
     <Compile Include="Functions\F_EMS_GET_NEXT_SCHEDULE_TIME_Convention.cs" />
-    <Compile Include="Functions\F_EMS_GET_LAST_REFRESH_TIMESTAMP_Convention.cs"/>
+    <Compile Include="Functions\F_EMS_GET_LAST_REFRESH_TIMESTAMP_Convention.cs" />
     <Compile Include="Functions\F_EMS_GET_SCHEDULE_FREQ_Convention.cs" />
     <Compile Include="Functions\F_EMS_GET_SCHEDULE_NEXTRUNTIME_Convention.cs" />
     <Compile Include="Functions\F_EMS_GET_SCHEDULE_STATUS_Convention.cs" />

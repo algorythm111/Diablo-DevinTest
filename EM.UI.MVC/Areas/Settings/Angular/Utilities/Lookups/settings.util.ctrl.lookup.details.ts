@@ -181,18 +181,14 @@
             this.$confirm({
                 text: 'Deleting this lookup cannot be reversed. Continue?'
             }, { size: 'sm' }).then(() => {
-                this.uiAlertsService.info('Deleting ...');
-
+                this.uiAlertsService.info('Deleting\u2026'); // Unicode Character 'HORIZONTAL ELLIPSIS' (U+2026)
                 this.isLoading = true;
-                this.lookupService.deleteLookupChanges(this.lookupService.lookupDetail.lookupValueId).then(function result() {
+                const catId = this.lookupService.lookupDetail.categorySelection as number;
+                const lookupValueId = this.lookupService.lookupDetail.lookupValueId as number;
+                this.lookupService.deleteLookupValues(catId, [lookupValueId]).then(() => {
                     this.lookupService.lookupDetail = {};
                     this.$state.go("LookupTables", null, { reload: true });
-                    this.uiAlertsService.clearAlerts();
-                    var alert = {
-                        type: 'success',
-                        message: 'Deleted ...'
-                    };
-                    this.uiAlertsService.addNewAlert(alert);
+                    this.uiAlertsService.success('Lookup entry deleted successfully.');
                 }).catch((err) => {
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createErrorAlert(err);
@@ -237,17 +233,17 @@
             this.lookupService.lookupDetail.parentLookupValue = this.lookupService.lookupDetail.stateCountrySelection.value;
         };
 
-        getStateLookupValue = function () {
+        getStateLookupValue = () => {
             this.lookupService.lookupDetail.value = this.lookupService.lookupDetail.stateSelection.id.toUpperCase();
             this.lookupService.lookupDetail.description = this.lookupService.lookupDetail.stateSelection.value;
         };
 
-        getDistrictStateCountryValue = function () {
+        getDistrictStateCountryValue = () => {
             this.lookupService.lookupDetail.parentLookupValueId = this.lookupService.lookupDetail.districtSelection.id;
             this.lookupService.lookupDetail.parentLookupValue = this.lookupService.lookupDetail.districtSelection.value;
         };
 
-        getStockExchangeValue = function () {
+        getStockExchangeValue = () => {
             this.lookupService.lookupDetail.value = this.lookupService.lookupDetail.stockExchangeSelection.id.toUpperCase();
             this.lookupService.lookupDetail.description = this.lookupService.lookupDetail.stockExchangeSelection.value;
         };
