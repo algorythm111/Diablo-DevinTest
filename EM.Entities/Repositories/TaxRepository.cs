@@ -306,7 +306,7 @@ namespace EM.Entities.Repositories
                 var tax = new ExerciseTaxItem();
                 tax.TransactionType = trans.TranslateTransactionType(entity.TRANSACTIONTYPECODE, true);
                 tax.TaxItemName = entity.TAXITEMNAME;
-                tax.ApplyTo = entity.ApplyTo == null ? TaxAddressApplication.Work : entity.ApplyTo == "RESI" ? TaxAddressApplication.Residence : TaxAddressApplication.Work;
+                tax.ApplyTo = entity.ApplyTo == null ? TaxAddressApplication.Work : entity.ApplyTo.ToUpper() == "RESI" ? TaxAddressApplication.Residence : TaxAddressApplication.Work;
                 tax.AnnualSalaryLimit = entity.ANNUALSALARYLIMIT;
                 tax.IsRate = entity.RATEORAMOUNTCODE == "R";
                 tax.Rate = entity.RATEORAMOUNT;
