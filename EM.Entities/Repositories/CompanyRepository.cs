@@ -34,13 +34,7 @@
                           ,'             `---------'
                         ,'
 *****************************************************************************/
-using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Data.Entity;
-using System.Linq;
-using System.Security.Cryptography;
-using System.Text;
+using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Brokers;
 using EM.BusinessLogic.Brokers.Enums;
 using EM.BusinessLogic.Common;
@@ -65,8 +59,14 @@ using EM.Entities.Users;
 using EM.Utilities.Extensions;
 using Isopoh.Cryptography.Argon2;
 using LinqKit;
-using Datadog.Trace.Annotations;
 using Oracle.ManagedDataAccess.Client;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.Entity;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace EM.Entities.Repositories
 {
@@ -1400,9 +1400,10 @@ namespace EM.Entities.Repositories
                 }
                 else if (companyBrokerSettings.BrokerFees.Any())
                 {
-                    var key = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_COBRKR_FEES_ID.NEXTVAL FROM DUAL").First();
                     foreach (var brokerFee in companyBrokerSettings.BrokerFees)
                     {
+                        var key = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_COBRKR_FEES_ID.NEXTVAL FROM DUAL").First();
+
                         var brokerFeeEntity = new EMS_COMPANY_BROKER_FEE()
                         {
                             COMPANYBROKERFEEID = key,
