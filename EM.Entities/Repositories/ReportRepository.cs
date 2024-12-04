@@ -5571,7 +5571,7 @@ namespace EM.Entities.Repositories
                 batchParam.REPORTBATCHPARAMID = key.FirstOrDefault();
 
                 batchParam.REPORTBATCHENTRYID = batchReportEntryId;
-                batchParam.PARAMCODE = param.ParamCode;
+                batchParam.PARAMCODE = (param.ParamCode == "TerminationType") ? "TerminationReason" : param.ParamCode;
                 batchParam.LASTMODUSERID = userId;
                 batchParam.LASTMODDATETIME = DateTime.Now;
 
@@ -5593,7 +5593,9 @@ namespace EM.Entities.Repositories
                 }
                 else
                 {
-                    batchParam.PARAMVALUE = param.ParamId?.ToString() ?? param.ParamValue ?? "";
+                    batchParam.PARAMVALUE = (param.ParamCode == "TerminationType")
+                        ? param.ParamValue ?? ""
+                        : param.ParamId?.ToString() ?? param.ParamValue ?? "";
                 }
 
                 if (!string.IsNullOrEmpty(batchParam.PARAMVALUE))
