@@ -297,7 +297,8 @@
                     currentContext.set("ADMINISTRATION.TRANSACTIONS.DIVIDENDSUMMARY");
                 },
                 params: {
-                    successfulCreate: null
+                    successfulCreate: null,
+                    isPreview: false
                 }
             })
             .state("Transactions.Dividends.Detail", {
@@ -313,6 +314,23 @@
                     currentContext.set("ADMINISTRATION.TRANSACTIONS.DIVIDENDSANDDEUS.DIVIDENDANDDEUDETAILLIST");
                 }
             })
+            .state("Transactions.Dividends.Preview", {
+                url: "/Preview",
+                views: {
+                    "main@Transactions.Dividends": {
+                        templateUrl:
+                            "/EM/Areas/Administration/Angular/Transactions/Dividends/admin.transactions.tmpl.dividends.html",
+                        controller: "adminTransactionsDividendsListController as ctrl"
+                    }
+                },
+                onEnter: () => {
+                    currentContext.set("ADMINISTRATION.TRANSACTIONS.DIVIDENDSUMMARY");
+                },
+                params: {
+                    successfulCreate: null,
+                    isPreview: true
+                }
+                })
             .state("Transactions.NewDividend", {
                 url: "/NewDividend",
                 views: {

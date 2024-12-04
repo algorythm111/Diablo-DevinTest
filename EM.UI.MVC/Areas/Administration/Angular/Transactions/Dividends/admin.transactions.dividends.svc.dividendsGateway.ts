@@ -6,10 +6,10 @@
     function serviceFn($resource, gatewaySvc, $q) {
         var vm = this;
 
-        vm.getDividendAndDeuListResource = function (pageSize, pageNum, asOfDate, filters, sort, loadAll) {
+        vm.getDividendAndDeuListResource = function (pageSize, pageNum, asOfDate, filters, sort, loadAll, isPreview) {
             var resource = gatewaySvc.createResourceWithParams("/em/api/dividends/dividendsanddeus",
                 {
-                    pageSize: pageSize, pageNum: pageNum, asOfDate: asOfDate, filters: filters, sort: sort, loadAll: loadAll
+                    pageSize: pageSize, pageNum: pageNum, asOfDate: asOfDate, filters: filters, sort: sort, loadAll: loadAll, isPreview: isPreview
                 });
             return resource.query().$promise;
         }

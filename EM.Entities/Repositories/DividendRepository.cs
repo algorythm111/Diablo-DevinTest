@@ -50,12 +50,12 @@ namespace EM.Entities.Repositories
 
         [Trace]
         public (List<DividendAndDeu> dividendsAndDeus, int totalCount) GetDividendsAndDeus(int companyId, int pageSize, int pageNum, Dictionary<string, List<string>> filters,
-            DateTime asOfDate, string sortColumn = "RecordDate", bool sortDescending = false, bool loadAll = false)
+            DateTime asOfDate, string sortColumn = "RecordDate", bool sortDescending = false, bool loadAll = false, bool isPreview = false)
         {
             var dividendsAndDeus = new List<DividendAndDeu>();
-
-            var dividends = QueryDividends(companyId, filters);
-            var deus = QueryDividendEquivalents(companyId, filters);
+            var isInPreview = isPreview == true ? "Y" : "N";
+            var dividends = QueryDividends(companyId, filters, isInPreview);
+            var deus = QueryDividendEquivalents(companyId, filters, isInPreview);
 
             dividendsAndDeus.AddRange(dividends);
             dividendsAndDeus.AddRange(deus);
@@ -1924,13 +1924,13 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private List<DividendAndDeu> QueryDividends(int companyId, Dictionary<string, List<string>> filters)
+        private List<DividendAndDeu> QueryDividends(int companyId, Dictionary<string, List<string>> filters, string isInPreview)
         {
             var divPredicate = PredicateBuilder.True<EMS_DIVIDEND>();
-
-            divPredicate = divPredicate.And(x => x.BS__EMS_SECURITIES.COMPANYID == companyId);
-
+            
+            divPredicate = divPredicate.And(x => x.BS__EMS_SECURITIES.COMPANYID == companyId && x.ISINPREVIEW == isInPreview);
             var divFiltersPredicate = BuildDividendFilterPredicate(filters);
+            
             divPredicate = divPredicate.And(divFiltersPredicate);
             if (restrictionPredicate != null)
             {
@@ -2172,12 +2172,11 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private List<DividendAndDeu> QueryDividendEquivalents(int companyId, Dictionary<string, List<string>> filters)
+        private List<DividendAndDeu> QueryDividendEquivalents(int companyId, Dictionary<string, List<string>> filters, string isInPreview)
         {
             var divEquivPredicate = PredicateBuilder.True<EMS_DIV_EQUIV_PAYMENT>();
-
             divEquivPredicate =
-                divEquivPredicate.And(x => x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId);
+               divEquivPredicate.And(x => x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId && x.ISINPREVIEW == isInPreview);
 
             if (restrictionPredicate != null)
             {
