@@ -46,32 +46,29 @@
                                 headerText: 'Modified',
                                 template: (data) => {
                                     const dateModified = new Date(data.dateModified);
+
                                     if (isNaN(dateModified.getTime())) {
                                         return "Invalid Date";
                                     }
-                                    const options: Intl.DateTimeFormatOptions = { 
-                                        year: 'numeric', 
-                                        month: 'long', 
-                                        day: 'numeric', 
-                                        hour: '2-digit', 
-                                        minute: '2-digit', 
-                                        second: '2-digit' 
+
+                                    const options: Intl.DateTimeFormatOptions = {
+                                        year: 'numeric',
+                                        month: 'long',
+                                        day: '2-digit',
+                                        hour: '2-digit',
+                                        minute: '2-digit'
                                     };
+
                                     return dateModified.toLocaleString('en-US', options);
                                 },
                                 sortComparer: (a, b) => {
-                                    const isFolderA = a.isFolder;
-                                    const isFolderB = b.isFolder;
+                                    if (a.type === 'folder' && b.type !== 'folder') return -1;
+                                    if (a.type !== 'folder' && b.type === 'folder') return 1;
 
-                                    if (isFolderA && !isFolderB) {
-                                        return -1;
-                                    } else if (!isFolderA && isFolderB) {
-                                        return 1;
-                                    } else {
-                                        const dateA = new Date(a.dateModified);
-                                        const dateB = new Date(b.dateModified);
-                                        return dateA.getTime() - dateB.getTime();
-                                    }
+                                    const dateA = new Date(a.dateModified);
+                                    const dateB = new Date(b.dateModified);
+
+                                    return dateA.getTime() - dateB.getTime();
                                 }
                             },
                             {
