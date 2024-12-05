@@ -18,6 +18,8 @@ namespace EM.BusinessLogic.Equityholders
         public DateTime CitizenshipAsOf { get; set; }
         public string ExerciseTaxTreatment { get; set; }
         public DateTime ExerciseTaxTreatmentAsOf { get; set; }
+        public string TaxGroup { get; set; }
+        public DateTime TaxGroupAsOf { get; set; }
         public string ExpatriateTaxStatus { get; set; }
         public DateTime ExpatriateTaxStatusAsOf { get; set; }
         public string HomeCountry { get; set; }

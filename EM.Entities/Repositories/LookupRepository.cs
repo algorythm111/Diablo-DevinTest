@@ -349,54 +349,70 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="lookupCategoryId"></param>
         /// <param name="companyId"></param>
+        /// <param name="searchText"></param>
+        /// 
         /// <returns></returns>
         [Trace]
-        public LookupCategoryDomain GetLookupCategoriesByLookupId(int lookupCategoryId, int companyId)
+        public LookupCategoryDomain GetLookupCategoriesByLookupId(int lookupCategoryId, int companyId, string searchText = null, int? limit = null)
         {
-
-            var lookup =
-                context.BS__LOOKUP_CATEGORIES.Where(x => x.LOOKUPCATEGORYID == lookupCategoryId).Select(a => new
+            var lookup = context.BS__LOOKUP_CATEGORIES
+                .Where(x => x.LOOKUPCATEGORYID == lookupCategoryId)
+                .Select(a => new
                 {
                     Id = (int)a.LOOKUPCATEGORYID,
                     Category = a.LOOKUPCATEGORY,
-                    ParentCategories = a.BS__LOOKUP_CATEGORY1.ToList(),
                     ParentCategory = a.BS__LOOKUP_CATEGORY2,
-                    LookupValues = a.BS__LOOKUP_VALUE.Where(b => b.COMPANYID == companyId).ToList(),
-                }).First();
+                }).FirstOrDefault(); // materialize
 
-            var category = lookup == null
-                 ? new LookupCategoryDomain()
-                 : new LookupCategoryDomain
-                 {
-                     Id = lookup.Id,
-                     Category = lookup.Category,
-                     ParentLookupCategory = lookup.ParentCategory == null
-                         ? null
-                         : new LookupCategoryDomain
-                         {
-                             Id = (int)lookup.ParentCategory.LOOKUPCATEGORYID,
-                             Category = lookup.ParentCategory.LOOKUPCATEGORY
-                         },
-                     LookupValues =
-                         lookup.LookupValues == null || !lookup.LookupValues.Any()
-                             ? new List<LookupValueDomain>()
-                             : lookup.LookupValues.Select(
-                                 b =>
-                                     new LookupValueDomain
-                                     {
-                                         Id = (int)b.LOOKUPID,
-                                         Value = b.VALUE,
-                                         Description = b.DESCRIPTION,
-                                         ParentLookupValue = b.BS__LOOKUP_VALUE2 == null
-                                             ? null
-                                             : new LookupValueDomain
-                                             {
-                                                 Id = (int)b.BS__LOOKUP_VALUE2.LOOKUPID,
-                                                 Value = b.BS__LOOKUP_VALUE2.VALUE,
-                                                 Description = b.BS__LOOKUP_VALUE2.DESCRIPTION
-                                             }
-                                     }).ToList()
-                 };
+            if (lookup == null) return null;
+
+            var predicate = PredicateBuilder.True<BS__LOOKUP_VALUE>()
+                .And(x => x.COMPANYID == companyId)
+                .And(x => x.LOOKUPCATEGORYID == lookupCategoryId);
+
+            if (searchText != null)
+            {
+                searchText = searchText.ToUpperInvariant();
+                string likeExpression = $"%{searchText}%";
+                predicate = predicate.And(x => DbFunctions.Like(x.VALUE.ToUpper(), likeExpression));
+            }
+
+            var query = context.BS__LOOKUP_VALUES.AsExpandable().Where(predicate);
+
+            if (limit.HasValue)
+            {
+                query = query.OrderByDescending(x => x.LOOKUPID).Take(limit.Value);
+            }
+
+            // materialize
+            var lookupValues = query.ToList();
+
+            var category = new LookupCategoryDomain()
+            {
+                Id = lookup.Id,
+                Category = lookup.Category,
+                ParentLookupCategory = lookup.ParentCategory == null
+                    ? null
+                    : new LookupCategoryDomain
+                    {
+                        Id = (int)lookup.ParentCategory.LOOKUPCATEGORYID,
+                        Category = lookup.ParentCategory.LOOKUPCATEGORY
+                    },
+                LookupValues = lookupValues.Select(b => new LookupValueDomain()
+                {
+                    Id = (int)b.LOOKUPID,
+                    Value = b.VALUE,
+                    Description = b.DESCRIPTION,
+                    ParentLookupValue = b.BS__LOOKUP_VALUE2 == null
+                        ? null
+                        : new LookupValueDomain()
+                        {
+                            Id = (int)b.BS__LOOKUP_VALUE2.LOOKUPID,
+                            Value = b.BS__LOOKUP_VALUE2.VALUE,
+                            Description = b.BS__LOOKUP_VALUE2.DESCRIPTION
+                        }
+                }).ToList(),
+            };
 
             return category;
         }
@@ -1622,42 +1638,6 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private string CheckDeleteCountryValidation(int companyId, string description, string value, int lookupCategoryId)
-        {
-            if (lookupCategoryId == (int)LookupCategory.Country)
-            {
-                // Check in Tax Item for Country in use
-                if (context.EMS_TAX_ITEMS.Any(x => x.COMPANYID == companyId && x.BS__LOOKUP_VALUE.VALUE == value))
-                {
-                    Log.Information("{value} is set for Tax Item Country[Settings>Utilities>Tax Items>Country]", value);
-                    return $"{value} is set for Tax Item Country[Settings>Utilities>Tax Items>Country]";
-                }
-
-                // Check Country is used in Company Currency at company level
-                var countryCode = context.BS__LOOKUP_VALUES.Where(lv => lv.COMPANYID == companyId && lv.LOOKUPCATEGORYID == (int)LookupCategory.BaseCurrency).Max(lv => lv.VALUE);
-                if (!string.IsNullOrWhiteSpace(countryCode) && countryCode.Equals(value))
-                {
-                    Log.Information("{countryCode} is set for Company Country Currency[Settings>Company>General Settings>Company Currency]", countryCode);
-                    return $"{countryCode} is set for Company Country Currency[Settings>Company>General Settings>Company Currency]";
-                }
-            }
-
-            // Check Currency of the country is already in use or not
-            if (_featureRepository.IsMulticurrencyEnabled(companyId))
-            {
-                var currencyCode = description?.Split('|')[1];
-                var currencyInUse = context.EMS_COMPANY_CURRENCIES.Where(x => x.COMPANYID == companyId && x.ISOCURRENCYSYMBOL == currencyCode);
-                if (currencyInUse.Any())
-                {
-                    Log.Information("Currency {value} is in Multicurrency list [Setting>Company>General Settings>Multicurrency]", value);
-                    return $"Currency {value} is in Multicurrency list [Setting>Company>General Settings>Multicurrency]";
-                }
-            }
-
-            return string.Empty;
-        }
-
-        [Trace]
         public ISaveResult DeleteAllLookup(int lookupId, int companyId)
         {
             var result = new SaveResult();
@@ -1687,24 +1667,6 @@ namespace EM.Entities.Repositories
                 trans.Commit();
             }
             return result;
-        }
-
-        [Trace]
-        public LookupCategoryDomain GetJobTitleOptions(int companyId)
-        {
-            return this.GetLookupCategoriesByLookupId((int)LookupCategory.JobTitle, companyId);
-        }
-
-        [Trace]
-        public LookupCategoryDomain GetDepartmentOptions(int companyId)
-        {
-            return this.GetLookupCategoriesByLookupId((int)LookupCategory.Department, companyId);
-        }
-
-        [Trace]
-        public LookupCategoryDomain GetExperienceGroups(int companyId)
-        {
-            return this.GetLookupCategoriesByLookupId((int)LookupCategory.ExperienceGroup, companyId);
         }
     }
 }

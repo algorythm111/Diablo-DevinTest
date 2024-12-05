@@ -8,10 +8,10 @@
         var vm = this;
 
         vm.allowOriginalDeleteItems = [
-            "TITLE", "DEPARTMENT", "BRANCH/LOCATION", "SECTION", "SUBSIDIARY", "TAX ENTITY CODE", "EXPERIENCE GROUP"
+            "TITLE", "DEPARTMENT", "BRANCH/LOCATION", "SECTION", "SUBSIDIARY", "TAX ENTITY CODE", "EXPERIENCE GROUP", "TAX GROUP"
         ];
 
-        if (angular.isDefined(availableOptions)) {
+        if (angular.isArray(availableOptions)) {
             availableOptions.forEach(function (item) {
                 if (item.id && item.id.length === 1 && typeof item.id === "string") {
                     item.id = item.id.toUpperCase();
@@ -78,6 +78,7 @@
         vm.isCheckbox = vm.controlType === 'checkbox';
         vm.isNumberInput = vm.controlType === 'numberInput';
         vm.isTextInput = vm.controlType === 'textInput';
+        vm.isTypeahead = vm.controlType === 'typeahead';
 
         $q.when(vm.historicalItemsPromise).then(function (result) {
             vm.historicalItems = result.data;
@@ -145,6 +146,10 @@
             vm.isRequired = _.first(availableOptions)?.isRequired;
         }
 
+        vm.typeaheadSelect = function ($item, $model, $label, $event, item) {
+            vm.changedItems.push({ asOfDate: item.asOfDate, identifier: item.value.id });
+        }
+
         vm.delete = function (item) {
             var index = _.findLastIndex(vm.historicalItems, { asOfDate: item.asOfDate });
             vm.deletedItems.push(item);
@@ -152,6 +157,7 @@
         }
 
         vm.save = function () {
+            if (vm.typeaheadLoading) return;
             modalAlertService.clearAlerts();
             // get status history to compare changes against
             var origStatuspromise = vm.participantGateway.getStatusHistory(vm.participantService.equityHolderId);
@@ -203,7 +209,7 @@
                             return;
                         }
                     }
-                }        
+                }
                 result.changedItems = _.sortBy(vm.changedItems, 'asOfDate');
                 const allItemsSorted = _.sortBy(vm.historicalItems, 'asOfDate');
                 result.currentItem = _.last(allItemsSorted);
@@ -220,7 +226,7 @@
                 if (vm.isParticipantAttribute) {
                     vm.historicalItems = filterSkipNextIfSame(allItemsSorted, 'value');
                 }
-              
+
                 if (vm.label === "RELATIONSHIP" && result.currentItem.value === "Non-Employee" && vm.isoCount > 0) {
                     result.isoCount = vm.isoCount;
                 }

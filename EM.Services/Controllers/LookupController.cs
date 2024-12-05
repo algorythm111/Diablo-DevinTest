@@ -128,9 +128,9 @@ namespace EM.Services.Controllers
         [Route("category/{lookupCategoryId:int}")]
         [ResponseType(typeof(LookupCategoryDTO))]
         [Trace]
-        public HttpResponseMessage GetLookupByLookupCategory(int lookupCategoryId)
+        public HttpResponseMessage GetLookupByLookupCategory(int lookupCategoryId, string searchText = null, int? limit = null)
         {
-            var categoryDomain = _lookupRepository.GetLookupCategoriesByLookupId(lookupCategoryId, SessionVars.CompanyID);
+            var categoryDomain = _lookupRepository.GetLookupCategoriesByLookupId(lookupCategoryId, SessionVars.CompanyID, searchText, limit);
             if (categoryDomain == null)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest);

@@ -104,6 +104,9 @@ namespace EM.Entities.Lookups
 
         public virtual ICollection<EMS_EQUITYHOLDER_DATA> EMS_EQUITYHOLDER_DATA3 { get; set; }
 
+        [InverseProperty(nameof(EM.Entities.Equityholders.EMS_EQUITYHOLDER_DATA.TaxGroup))]
+        public virtual ICollection<EMS_EQUITYHOLDER_DATA> TaxGroups { get; set; } = new HashSet<EMS_EQUITYHOLDER_DATA>();
+
         public virtual ICollection<EMS_FORFEITURE_EXP_PERCENTAGE> EMS_FORFEITURE_EXP_PERCENTAGE { get; set; }
 
         public virtual ICollection<EMS_OPTION_EXPECTED_LIFE> EMS_OPTION_EXPECTED_LIFE { get; set; }

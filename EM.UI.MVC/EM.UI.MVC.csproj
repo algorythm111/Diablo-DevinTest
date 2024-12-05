@@ -603,8 +603,6 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\settings.restrictions.svc.restrictionService.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\settings.restrictions.svc.restrictionsGateway.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\settings.restrictions.types.ts" />
-    <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.participantattributemapping.svc.Gateway.ts" />
-    <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.participantattributemapping.svc.Service.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\EquityHolderAttribute\settings.util.equityholderattribute.ctrl.detail.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\EquityHolderAttribute\settings.util.equityholderattribute.ctrl.list.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\EquityHolderAttribute\settings.util.equityholderattribute.svc.Gateway.ts" />
