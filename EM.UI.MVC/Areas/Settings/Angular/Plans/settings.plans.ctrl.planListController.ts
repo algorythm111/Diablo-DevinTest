@@ -57,7 +57,7 @@
                 displayName: 'NEW PROPOSED PLAN',
                 action: () => this.newProposedPlan(),
                 hide: () => !this.capTableAnalyticsEnabled,
-                safeForReadOnly: this.roleId == this.roleEnum.Stock_Option_Admin
+                safeForReadOnly: false
             },
             {
                 displayName: 'CONVERT PROPOSED PLAN',
