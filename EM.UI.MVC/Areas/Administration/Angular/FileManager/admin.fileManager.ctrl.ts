@@ -41,16 +41,28 @@
                     detailsViewSettings: {
                         columns: [
                             { field: 'name', headerText: 'Name' },
-                            { field: 'size', headerText: 'Size'},
                             {
                                 field: 'dateModified',
                                 headerText: 'Modified',
+                                template: (data) => {
+                                    return new Date(data.dateModified).toLocaleString('en-US');
+                                },
                                 sortComparer: (a, b) => {
                                     const dateA = new Date(a);
                                     const dateB = new Date(b);
                                     return dateA.getTime() - dateB.getTime();
                                 }
-                            }
+                            },
+                            {
+                                field: 'size',
+                                headerText: 'Size',
+                                template: (data) => {
+                                    const size = data.size;
+                                    if (size === 0) return "0 KB";
+                                    const i = Math.floor(Math.log(size) / Math.log(1024));
+                                    return (size / Math.pow(1024, i)).toFixed(2) + " " + ['Bytes', 'KB', 'MB', 'GB', 'TB'][i];
+                                }
+                            },
                         ]
                     },
                     created: (args) => {
