@@ -60,15 +60,6 @@
                                     };
 
                                     return dateModified.toLocaleString('en-US', options);
-                                },
-                                sortComparer: (a, b) => {
-                                    if (a.type === 'folder' && b.type !== 'folder') return -1;
-                                    if (a.type !== 'folder' && b.type === 'folder') return 1;
-
-                                    const dateA = new Date(a.dateModified);
-                                    const dateB = new Date(b.dateModified);
-
-                                    return dateA.getTime() - dateB.getTime();
                                 }
                             },
                             {
