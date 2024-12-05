@@ -38,6 +38,21 @@
                     uploadSettings: { minFilesize: 0, maxFileSize: 1e+8 },
                     view: 'Details',
                     showThumbnail: false,
+                    detailsViewSettings: {
+                        columns: [
+                            { field: 'name', headerText: 'Name' },
+                            { field: 'size', headerText: 'Size'},
+                            {
+                                field: 'dateModified',
+                                headerText: 'Modified',
+                                sortComparer: (a, b) => {
+                                    const dateA = new Date(a);
+                                    const dateB = new Date(b);
+                                    return dateA.getTime() - dateB.getTime();
+                                }
+                            }
+                        ]
+                    },
                     created: (args) => {
                         window.addEventListener("resize", this.resizeHandler);
                         vm.filemanagerInstance.uploadObj.removing = function (args) {
@@ -66,7 +81,7 @@
                         args.cancel = true;
                         this.downloadHanlder(args);
                     },
-                    toolbarClick: (args) => {
+                    toolbarClicktoolbarClick: (args) => {
                         if (args.item.text === "Upload") {
                             args.cancel = true;
 
