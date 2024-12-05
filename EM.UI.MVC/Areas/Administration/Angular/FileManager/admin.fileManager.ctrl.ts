@@ -45,12 +45,33 @@
                                 field: 'dateModified',
                                 headerText: 'Modified',
                                 template: (data) => {
-                                    return new Date(data.dateModified).toLocaleString('en-US');
+                                    const dateModified = new Date(data.dateModified);
+                                    if (isNaN(dateModified.getTime())) {
+                                        return "Invalid Date";
+                                    }
+                                    const options: Intl.DateTimeFormatOptions = { 
+                                        year: 'numeric', 
+                                        month: 'long', 
+                                        day: 'numeric', 
+                                        hour: '2-digit', 
+                                        minute: '2-digit', 
+                                        second: '2-digit' 
+                                    };
+                                    return dateModified.toLocaleString('en-US', options);
                                 },
                                 sortComparer: (a, b) => {
-                                    const dateA = new Date(a);
-                                    const dateB = new Date(b);
-                                    return dateA.getTime() - dateB.getTime();
+                                    const isFolderA = a.isFolder;
+                                    const isFolderB = b.isFolder;
+
+                                    if (isFolderA && !isFolderB) {
+                                        return -1;
+                                    } else if (!isFolderA && isFolderB) {
+                                        return 1;
+                                    } else {
+                                        const dateA = new Date(a.dateModified);
+                                        const dateB = new Date(b.dateModified);
+                                        return dateA.getTime() - dateB.getTime();
+                                    }
                                 }
                             },
                             {
