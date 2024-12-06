@@ -9,9 +9,9 @@
         vm.enableDividendProcessingNextgen = $localStorage.userProfileLocal.dividendProcessingNextgenEnabled;
         vm.enableResidualCarryForward = $localStorage.userProfileLocal.enableResidualCarryForward;
 
-        vm.getDividendAndDeuListPromise = function (pageSize, pageNum, asOfDate, filters, sort, loadAll) {
-            var promise = vm.dividendsGateway.getDividendAndDeuListResource(pageSize, pageNum, asOfDate, filters, sort, loadAll);
-            return promise;
+        vm.getDividendAndDeuListPromise = function (pageSize, pageNum, asOfDate, filters, sort, loadAll, isPreview) {
+            var promise = vm.dividendsGateway.getDividendAndDeuListResource(pageSize, pageNum, asOfDate, filters, sort, loadAll, isPreview);
+             return promise;
         }
 
         vm.getDividendDetails = function(id) {
