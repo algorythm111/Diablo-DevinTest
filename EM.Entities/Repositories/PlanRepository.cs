@@ -1121,7 +1121,6 @@ namespace EM.Entities.Repositories
                 entity.ENABLEPIU = plan.EnablePiu ? "Y" : "N";
                 entity.PLANCURRENCY = plan.PlanCurrency;
                 entity.LASTMODDATETIME = DateTime.Now;
-                entity.ENABLERESIDUALCARRYFORWARD = plan.EnableResidualCarryForward ? "Y" : "N";
 
                 // vesting rounding rules have special handling
                 var vestingRule =
@@ -2063,12 +2062,14 @@ namespace EM.Entities.Repositories
                     VestingOccurs = x.VESTINGOCCURS,
                     VestingAccelerates = x.VESTINGACCELERATES,
                     AccelerationPercent = x.ACCELERATIONPERCENT,
-                    EnablePiu = x.ENABLEPIU == "Y",
-                    EnableResidualCarryForward = x.ENABLERESIDUALCARRYFORWARD == "Y"
+                    EnablePiu = x.ENABLEPIU == "Y"
                 }).ToList();
 
             var translator = new PlanEnumTranslator();
             var awardTranslator = new AwardEnumTranslator();
+
+            bool enableResidualCarryForward = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId)
+                          .Select(x => x.ENABLERESIDUALCARRYFORWARD).FirstOrDefault() == "Y";
 
             var plans = new List<StockIncentivePlan>();
             foreach (var entity in entities)
@@ -2132,7 +2133,7 @@ namespace EM.Entities.Repositories
                 plan.VestingAccelerates = entity.VestingAccelerates.ToBoolean();
                 plan.AccelerationPercent = entity.AccelerationPercent;
                 plan.EnablePiu = entity.EnablePiu;
-                plan.EnableResidualCarryForward = entity.EnableResidualCarryForward;
+                plan.EnableResidualCarryForward = enableResidualCarryForward;
                 // only get Grant Naming Rules if getting a specific plan
                 if (planId.ToInt() != 0)
                 {
