@@ -96,8 +96,8 @@
         ];
 
         vm.columnDefs = [
-            { field: 'displayName', displayName: 'NAME', visible: true, minWidth: 200, name: 'NAME' },
-            { field: 'equityHolderCode', displayName: 'PARTICIPANT ID', visible: true, name: 'equityHolderCode' }
+            { field: 'displayName', displayName: 'NAME', visible: true, minWidth: 200, name: 'NAME', maskColumns: 'f_FIRST NAME|f_OWNER NAME|f_LAST NAME|f_MIDDLE NAME' },
+            { field: 'equityHolderCode', displayName: 'PARTICIPANT ID', visible: true, name: 'equityHolderCode', maskColumns: 'f_PARTICIPANT ID' }
         ];
 
 

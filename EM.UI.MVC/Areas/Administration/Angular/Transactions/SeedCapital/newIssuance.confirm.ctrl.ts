@@ -1,7 +1,7 @@
 (function() {
     "use strict";
 
-    newIssuanceConfirmController.$inject = ["newIssuanceService", "$scope", "$state"];
+    newIssuanceConfirmController.$inject = ["newIssuanceService", "$scope", "$state", "$localStorage"];
     angular.module("admin.transactions.seedcapital").controller("newIssuanceConfirmController", newIssuanceConfirmController);
 
     var constants = {
@@ -20,7 +20,7 @@
         this.name = name;
     }
 
-    function newIssuanceConfirmController(newIssuanceService, $scope, $state) {
+    function newIssuanceConfirmController(newIssuanceService, $scope, $state, $localStorage: LocalStorageService) {
         this.$scope = $scope;
         this.service = newIssuanceService;
         this.service.validator.context.activeForm = constants.formName;
@@ -28,6 +28,11 @@
         if (this.service.model.selectedParticipants.length === 0) {
             $state.go("Issuance.Participants", null, { reload: false });
             return;
+        }
+
+        this.maskingRestrictions = $localStorage.userProfileLocal.maskingRestrictions;
+        this.isComponentMasked = function (key: string) {
+            return this.maskingRestrictions.includes(key);
         }
 
         this.service.model.participantIssuanceDetails = 

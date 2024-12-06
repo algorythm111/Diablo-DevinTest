@@ -95,7 +95,12 @@
                 <div class="col-xs-6 col-md-2 md-col-negmargin-leftright">
                   <div class="form-group">
                     <label class="visible-xs visible-sm control-label" for="name_{{::$index}}">NAME</label>
-                    <input class="form-control input-sm" disabled id="name_{{::$index}}" ng-model="details.name" type="text" />
+                    <input class="form-control input-sm" disabled id="name_{{::$index}}" ng-model="details.name" 
+                           ng-class="{'blur-field': confirm.isComponentMasked('f_OWNER NAME') ||
+                              confirm.isComponentMasked('f_FIRST NAME') ||
+                              confirm.isComponentMasked('f_MIDDLE NAME') ||
+                              confirm.isComponentMasked('f_LAST NAME')}"
+                           type="text" />
                   </div>
                 </div>
 

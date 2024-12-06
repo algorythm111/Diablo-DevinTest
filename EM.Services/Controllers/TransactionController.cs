@@ -1428,7 +1428,18 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage CreateWarrant(WarrantDTO dto)
         {
+            /*
+                for FLR when masking applied on equity holder relationship then mapper.map throws exception.
+                To fix this issue we need unmasked equityholder from repository, but here we only need equityholder id to create or update
+                warrant, therefore I made equityholder null and re-assign equityholder id to warrant.equityholder 
+             */
+            var equityHolderId = dto.equityHolder.Id;
+            dto.equityHolder = null;
             var warrant = Mapper.Map<Warrant>(dto);
+            warrant.EquityHolder = new EquityHolder
+            {
+                Id = equityHolderId
+            };
             var result = warrant.Save(_transactionRepository, SessionVars.CompanyID, SessionVars.RoleID, SessionVars.UserID);
             if (!result.Successful)
             {

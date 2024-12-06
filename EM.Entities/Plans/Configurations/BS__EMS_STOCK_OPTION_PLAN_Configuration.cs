@@ -269,11 +269,7 @@ namespace EM.Entities.Plans.Configurations
             Property(e => e.ENABLEPIU)
                 .IsFixedLength()
                 .IsUnicode(false);
-
-            Property(e => e.ENABLERESIDUALCARRYFORWARD)
-                .IsFixedLength()
-                .IsUnicode(false);
-
+         
             HasMany(e => e.BS__EMS_OPTION_GRANT)
             .WithOptional(e => e.BS__EMS_STOCK_OPTION_PLAN)
             .WillCascadeOnDelete();
