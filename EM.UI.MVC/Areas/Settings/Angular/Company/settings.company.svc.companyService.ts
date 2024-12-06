@@ -7,6 +7,7 @@
     public isInitialized = { initialized: false };
     public selectedBroker = {} as any;
     public removedBrokers = [];
+    public previousCarryForwardResidual: boolean;
 
     public options = {
         useBankingForIncremental: [
@@ -144,6 +145,7 @@
             if (this.company.participantPortalConfiguration.participantPortalLabels != null) {
                 this.company.participantPortalConfiguration.participantPortalLabels = JSON.parse(this.company.participantPortalConfiguration.participantPortalLabels);
             }
+            this.previousCarryForwardResidual = this.company.enableResidualCarryForward;
         });
 
         return getCompanyPromise;

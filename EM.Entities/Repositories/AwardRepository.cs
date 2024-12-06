@@ -2398,25 +2398,9 @@ namespace EM.Entities.Repositories
             var divEquivData = new DividendEquivalentsData();
             bool enableDividendProcessingNextgen = _featureRepository.IsFeatureEnabled(FeatureCode.EnableDividendProcessingNextgen, companyId).Enabled;
 
-            var planDetails = (from award in context.EMS_RS_AWARDS
-                               join plan in context.BS__EMS_STOCK_OPTION_PLANS
-                               on award.STOCKOPTIONPLANID equals plan.STOCKOPTIONPLANID
-                               where award.RSAWARDID == awardId
-                               select new
-                               {
-                                   PlanId = award.STOCKOPTIONPLANID,
-                                   EnableResidualCarryForward = plan.ENABLERESIDUALCARRYFORWARD
-                               }).FirstOrDefault();
-
-            if (planDetails != null)
-            {
-                divEquivData.EnableResidualCarryForward = planDetails.EnableResidualCarryForward == "Y";
-            }
-            else
-            {
-                divEquivData.EnableResidualCarryForward = false;
-            }
-
+            divEquivData.EnableResidualCarryForward = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId)
+                          .Select(x => x.ENABLERESIDUALCARRYFORWARD).FirstOrDefault() == "Y";
+           
             foreach (var entity in entities.ToList())
             {
                 var divequiv = new DividendEquivalent();

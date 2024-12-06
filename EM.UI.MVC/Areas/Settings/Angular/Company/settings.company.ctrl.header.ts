@@ -128,6 +128,8 @@
                     }
                     this.uiAlertsService.success("Update successful");
                     this.$scope.$broadcast("companySettings.save.success");
+                    this.companySvc.previousCarryForwardResidual = company.enableResidualCarryForward;
+
                 }).catch(err => {
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createErrorAlert(err);

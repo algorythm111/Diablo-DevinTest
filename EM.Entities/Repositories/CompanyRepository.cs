@@ -442,6 +442,7 @@ namespace EM.Entities.Repositories
                         SetupPeriodEndDate = x.SETUPPERIODENDDATE,
                         ReportParametersOnCSV = x.REPORTPARAMETERSONCSV,
                         ShowParametersOnReports = x.SHOWPARAMETERSONREPORTS,
+                        EnableResidualCarryForward = x.ENABLERESIDUALCARRYFORWARD == "Y",
                         DeuPrecision = x.DEUPRECISION,
                         C_AddressLine1 = x.ADDRESSLINE1,
                         C_AddressLine2 = x.ADDRESSLINE2,
@@ -526,6 +527,7 @@ namespace EM.Entities.Repositories
                         //IsProxyCompany = entity.ProxyCompany ???
                         ReportParametersOnCsv = entity.ReportParametersOnCSV,
                         ShowParametersOnReports = entity.ShowParametersOnReports == "Y",
+                        EnableResidualCarryForward = entity.EnableResidualCarryForward,
 
                         // sub-objects
                         CompanyAddress = CreateCompanyAddress(entity),
@@ -1139,6 +1141,7 @@ namespace EM.Entities.Repositories
                 }
                 entity.REPORTPARAMETERSONCSV = company.ReportParametersOnCsv;
                 entity.SHOWPARAMETERSONREPORTS = company.ShowParametersOnReports ? "Y" : "N";
+                entity.ENABLERESIDUALCARRYFORWARD = company.EnableResidualCarryForward ? "Y" : "N";
                 // fix settings
                 entity.PARTICIPANTTAXLOCATIONCODE = ParticipantTaxLocationTranslator.TranslateTaxLocation(company.FixSettings.ParticipantTaxLocation);
                 //entity.TICKERSYMBOL = company.FixSettings.FixTickerSymbol.HasValue ? FixTickerSymbolTranslator.TranslateFixTickerSymbol(company.FixSettings.FixTickerSymbol.Value) : null;

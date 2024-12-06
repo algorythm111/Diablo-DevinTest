@@ -47,6 +47,7 @@
         hasStockOptions = false;
         hasPerformanceAwards = false;
         hasRestrictedAwards = false;
+        enableResidualCarryForward = false;
 
         // shared validation context
         validationContext = {
@@ -107,7 +108,7 @@
             'planGatewaySvc',
             '$q',
             '$localStorage',
-            '$timeout',
+            '$timeout'
         ];
 
         constructor(
@@ -250,7 +251,7 @@
 
                         planRoundingRule.roundingRule = roundingParams[1] as RoundingRule;
                         planRoundingRule.roundingResidualTreatment = roundingTreatment as RoundingResidualTreatment;
-                    }
+                    }                  
                 });
                 plan.roundingRuleDefinitions = this.planRoundingRules;
                 plan.fairMarketValueDefinitions = this.planFMVDefinitions;
@@ -283,7 +284,8 @@
                 roundingRule: RoundingRule.Standard54,
                 roundingCategory: RoundingCategory.ShareCalculation,
                 roundingResidualTreatment: RoundingResidualTreatment.Ignore,
-                displayName: ''
+                displayName: '',
+                isDisabled: false
             }];
             this.planTaxPaymentConfigs = [];
             this.planDEUConfigs = [];
@@ -396,24 +398,24 @@
                 this.planFMVDefinitions = planFMVDefinitions;
 
                 const planRoundingRules: IRoundingRuleDefinition[] = [
-                    { roundingPurpose: 'Vesting', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.ShareCalculation, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '' },
-                    { roundingPurpose: 'Performance - Cancelled Shares', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.ShareCalculation, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '' },
-                    { roundingPurpose: 'Performance - Incremental Shares', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.ShareCalculation, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '' },
-                    { roundingPurpose: 'Performance Banking Model w/out Carry Forward', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.ShareCalculation, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '' },
-                    { roundingPurpose: 'Dividend Equivalent Shares', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.ShareCalculation, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '' },
-                    { roundingPurpose: 'SAR Appreciation Shares', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.ShareCalculation, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '' },
-                    { roundingPurpose: 'Taxable Events with Fractional Shares/Units/DEUs', roundingRule: RoundingRule.Standard54, roundingCategory: RoundingCategory.ShareCalculation, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '' },
-                    { roundingPurpose: 'PIU Stock Distribution', roundingRule: RoundingRule.Standard54, roundingCategory: RoundingCategory.ShareCalculation, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '' },
-                    { roundingPurpose: 'Option Grant Price Payment:  Withhold to Cover', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.SharePayment, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '' },
-                    { roundingPurpose: 'Option/SARs Tax Payment: Withhold to Cover', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.SharePayment, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '' },
-                    { roundingPurpose: 'Option Grant Price Payment: Stock Swap', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.SharePayment, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '' },
-                    { roundingPurpose: 'Option Tax Payment:  Stock Swap', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.SharePayment, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '' },
-                    { roundingPurpose: 'Handling of DOWN Exercise Residual Amounts', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.SharePayment, roundingResidualTreatment: RoundingResidualTreatment.Collect, displayName: 'Round Down and Collect' },
-                    { roundingPurpose: 'Handling of UP Exercise Residual Amounts', roundingRule: RoundingRule.Up, roundingCategory: RoundingCategory.SharePayment, roundingResidualTreatment: RoundingResidualTreatment.PayOut, displayName: 'Round Up and Pay Out' },
-                    { roundingPurpose: 'Restricted Awards Tax Payment: Withhold to Cover', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.SharePayment, roundingResidualTreatment: RoundingResidualTreatment.Collect, displayName: 'Round Down and Collect' }
+                    { roundingPurpose: 'Vesting', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.ShareCalculation, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '', isDisabled: false },
+                    { roundingPurpose: 'Performance - Cancelled Shares', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.ShareCalculation, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '', isDisabled: false },
+                    { roundingPurpose: 'Performance - Incremental Shares', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.ShareCalculation, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '', isDisabled: false },
+                    { roundingPurpose: 'Performance Banking Model w/out Carry Forward', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.ShareCalculation, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '', isDisabled: false },
+                    { roundingPurpose: 'Dividend Equivalent Shares', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.ShareCalculation, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '', isDisabled: false },
+                    { roundingPurpose: 'SAR Appreciation Shares', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.ShareCalculation, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '', isDisabled: false },
+                    { roundingPurpose: 'Taxable Events with Fractional Shares/Units/DEUs', roundingRule: RoundingRule.Standard54, roundingCategory: RoundingCategory.ShareCalculation, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '', isDisabled: false },
+                    { roundingPurpose: 'PIU Stock Distribution', roundingRule: RoundingRule.Standard54, roundingCategory: RoundingCategory.ShareCalculation, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '', isDisabled: false },
+                    { roundingPurpose: 'Option Grant Price Payment:  Withhold to Cover', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.SharePayment, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '', isDisabled: false },
+                    { roundingPurpose: 'Option/SARs Tax Payment: Withhold to Cover', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.SharePayment, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '', isDisabled: false },
+                    { roundingPurpose: 'Option Grant Price Payment: Stock Swap', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.SharePayment, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '', isDisabled: false },
+                    { roundingPurpose: 'Option Tax Payment:  Stock Swap', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.SharePayment, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '', isDisabled: false },
+                    { roundingPurpose: 'Handling of DOWN Exercise Residual Amounts', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.SharePayment, roundingResidualTreatment: RoundingResidualTreatment.Collect, displayName: 'Round Down and Collect', isDisabled: false },
+                    { roundingPurpose: 'Handling of UP Exercise Residual Amounts', roundingRule: RoundingRule.Up, roundingCategory: RoundingCategory.SharePayment, roundingResidualTreatment: RoundingResidualTreatment.PayOut, displayName: 'Round Up and Pay Out', isDisabled: false },
+                    { roundingPurpose: 'Restricted Awards Tax Payment: Withhold to Cover', roundingRule: RoundingRule.Down, roundingCategory: RoundingCategory.SharePayment, roundingResidualTreatment: RoundingResidualTreatment.Collect, displayName: 'Round Down and Collect', isDisabled: false }
                 ];
 
-                this.planRoundingRules = planRoundingRules;
+                this.planRoundingRules = planRoundingRules;              
 
                 this.planDEUConfigs = [
                     { awardType: 'RSU', dividendEquivalentType: 'N/A', dividendEquivalentVestingMethod: 'Entire Schedule' },
@@ -490,6 +492,7 @@
                     this.planDetail.releaseTerm.releaseDate = this.planDetail.releaseTerm.releaseTermType === 'Date' ? new Date(result.releaseTerm.releaseDate) : new Date();
                     this.planDetail.releaseTerm.releaseYears = this.planDetail.releaseTerm.releaseTermType === 'Years' ? this.planDetail.releaseTerm.releaseYears : 0;
                 }
+                this.enableResidualCarryForward = this.planDetail.enableResidualCarryForward;
             });
             return promise;
         }
@@ -594,11 +597,19 @@
                         roundingRule: RoundingRule.Standard54,
                         roundingCategory: RoundingCategory.ShareCalculation,
                         roundingResidualTreatment: RoundingResidualTreatment.Ignore,
-                        displayName: ''
+                        displayName: '',
+                        isDisabled: false
                     });
                 }
-
                 this.planRoundingRules = result.data;
+                result.data.forEach((rule) => {
+                    rule.isDisabled = false;
+                    if (rule.roundingPurpose === 'Dividend Equivalent Shares' && this.enableResidualCarryForward) {
+                        rule.roundingRule = RoundingRule.Down;
+                        rule.isDisabled = true;
+                    }
+                });              
+               
             });
         }
 

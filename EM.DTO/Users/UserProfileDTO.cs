@@ -59,6 +59,8 @@ namespace EM.DTO.Users
         public bool SetFMVWithDBJob { get; set; }
         public bool EnabledHybridModel { get; set; }
         public bool EnableRetirementEligibilityRule { get; set; }
+        public bool EnableResidualCarryForward { get; set; }
+
         [JsonProperty(ItemConverterType = typeof(StringEnumConverter))]
         public List<UserProfileFeatures> EnabledFeatures { get; set; }
         public List<string> MaskingRestrictions { get; set; }
