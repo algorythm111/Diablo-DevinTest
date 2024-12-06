@@ -110,6 +110,7 @@ interface BasicCompanyDTO {
     hideInteractiveV1: string;
     enablePGV: boolean;
     enableLongShares: boolean;
+    enableResidualCarryForward: boolean;
 }
 
 /** EM.DTO.Common.AddressDTO */

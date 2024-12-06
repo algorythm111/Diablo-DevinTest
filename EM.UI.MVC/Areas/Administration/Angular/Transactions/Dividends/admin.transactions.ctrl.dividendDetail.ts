@@ -224,7 +224,7 @@
                 vm.gridOptions.columnDefs.forEach((each) => {
                     if (each.displayName === "Previous Residual Amount" || each.displayName === "Current Residual Amount")
                     {
-                        each.visible = vm.dividendsService.enableDividendProcessingNextgen && vm.dividend.paymentMethod == "Stock"; 
+                        each.visible = vm.dividendsService.enableDividendProcessingNextgen && vm.dividendsService.enableResidualCarryForward && vm.dividend.paymentMethod == "Stock"; 
                     }
                 });
             }
