@@ -4,7 +4,7 @@
             <div class="col-sm-3 pull-left">
                 <h1>
                     <a class="disabled-gray" ui-sref="Transactions.EquityTransactions"
-                        ui-sref-opts="{reload: true}">Transactions</a>
+                       ui-sref-opts="{reload: true}">Transactions</a>
                     <i class="fa fa-angle-right disabled-gray"></i>
                     <span>Stock Option Exercise</span>
                 </h1>
@@ -29,19 +29,19 @@
                     <div class="form-group">
                         <label class="control-label profile-label" for="participants"></label>
                         <input type="text" id="participants" ng-model="ctrl.participantSearchName"
-                            placeholder="Search Participant IDs or Names"
-                            uib-typeahead="eq.id as (eq.firstName + ' ' + eq.lastName + ' (' +eq.equityHolderCode+')' | sanitizeString) for eq in ctrl.transactionSvc.getparticipantList($viewValue)"
-                            typeahead-loading="ctrl.loadingparticipant" typeahead-no-results="ctrl.noparticipantFound"
-                            typeahead-wait-ms="500" typeahead-min-length="1" typeahead-append-to-body="true"
-                            typeahead-select-on-blur="false"
-                            typeahead-on-select="ctrl.pickparticipant($item, $model, $label, $event)"
-                            typeahead-input-formatter="ctrl.participantTypeAheadFormat($model)"
-                            ng-focus="ctrl.isOnFocus = true" ng-blur="ctrl.resetToSuccessfulSearch()"
-                            class="form-control" tabindex="1" autofocus ng-if="ctrl.isParticipantEditable">
+                               placeholder="Search Participant IDs or Names"
+                               uib-typeahead="eq.id as (eq.firstName + ' ' + eq.lastName + ' (' +eq.equityHolderCode+')' | sanitizeString) for eq in ctrl.transactionSvc.getparticipantList($viewValue)"
+                               typeahead-loading="ctrl.loadingparticipant" typeahead-no-results="ctrl.noparticipantFound"
+                               typeahead-wait-ms="500" typeahead-min-length="1" typeahead-append-to-body="true"
+                               typeahead-select-on-blur="false"
+                               typeahead-on-select="ctrl.pickparticipant($item, $model, $label, $event)"
+                               typeahead-input-formatter="ctrl.participantTypeAheadFormat($model)"
+                               ng-focus="ctrl.isOnFocus = true" ng-blur="ctrl.resetToSuccessfulSearch()"
+                               class="form-control" tabindex="1" autofocus ng-if="ctrl.isParticipantEditable">
                         <div ng-if="!ctrl.isParticipantEditable">
                             {{ctrl.participantSearchName}}
                             <i class="fa fa-pencil-square-o" aria-hidden="true"
-                                ng-click="ctrl.startEditingParticipant()"></i>
+                               ng-click="ctrl.startEditingParticipant()"></i>
                         </div>
                         <div>
                             <div ng-show="ctrl.isOnFocus && ctrl.loadingparticipant">
@@ -61,29 +61,35 @@
                     <div class="form form-group">
                         <label class="control-label" for="participantId">PARTICIPANT ID</label>
                         <input type="text" class="form-control input-sm" name="participantId" id="participantId"
-                            ng-model="ctrl.participant.equityHolderCode" readonly />
+                               ng-class="{'blur-field': ctrl.isComponentMasked('f_PARTICIPANT ID')}"
+                               ng-model="ctrl.participant.equityHolderCode" readonly />
                     </div>
                 </div>
                 <div class="col-sm-2">
                     <div class="form form-group">
                         <label class="control-label" for="participantName">PARTICIPANT NAME</label>
                         <input type="text" class="form-control input-sm" name="participantName" id="participantName"
-                            ng-model="ctrl.participant.displayName" readonly />
+                               ng-class="{'blur-field': ctrl.isComponentMasked('f_OWNER NAME') ||
+                                             ctrl.isComponentMasked('f_FIRST NAME') ||
+                                             ctrl.isComponentMasked('f_MIDDLE NAME') ||
+                                             ctrl.isComponentMasked('f_LAST NAME')}"
+                               ng-model="ctrl.participant.displayName" readonly />
                     </div>
                 </div>
                 <div class="col-sm-2">
                     <div class="form form-group">
                         <label class="control-label" for="participantStatus">PARTICIPANT STATUS</label>
                         <input type="text" class="form-control input-sm" name="participantStatus" id="participantStatus"
-                            ng-model="ctrl.participant.equityHolderCompanyInfo.status" readonly />
+                               ng-class="{'blur-field': ctrl.isComponentMasked('f_STATUS')}"
+                               ng-model="ctrl.participant.equityHolderCompanyInfo.status" readonly />
                     </div>
                 </div>
                 <div class="col-sm-2">
                     <div class="form form-group">
                         <label class="control-label" for="terminationDate">TERMINATION DATE</label>
                         <date-picker-input input-name="terminationDate" input-id="terminationDate"
-                            date-model="ctrl.participant.equityHolderCompanyInfo.terminationDate"
-                            is-readonly="true"></date-picker-input>
+                                           date-model="ctrl.participant.equityHolderCompanyInfo.terminationDate"
+                                           is-readonly="true"></date-picker-input>
                     </div>
                 </div>
             </div>
@@ -151,13 +157,13 @@
                                 </div>
                             </div>
                             <div class="row" ng-if="ctrl.participant && !ctrl.exercisingFromStorage"
-                                ng-repeat="grant in ctrl.grantOptions track by $index">
+                                 ng-repeat="grant in ctrl.grantOptions track by $index">
 
                                 <!-- SELECT -->
                                 <div class="form-group col-sm-1 radio radio-primary transactions-exercise-selectbox">
                                     <input type="radio" id="select-{{::$index}}" name="select-{{::$index}}"
-                                        ng-value="true" class="form-control input-sm"
-                                        ng-model="grant.isSelectedToCreate" ng-change="ctrl.setSelectGrant($index)" />
+                                           ng-value="true" class="form-control input-sm"
+                                           ng-model="grant.isSelectedToCreate" ng-change="ctrl.setSelectGrant($index)" />
                                     <label for="select-{{::$index}}"></label>
 
                                 </div>
@@ -230,7 +236,7 @@
                                 <!-- SELECT -->
                                 <div class="form-group col-sm-1 radio radio-primary transactions-exercise-selectbox">
                                     <input type="radio" id="select" ng-value="true" name="select"
-                                        class="form-control input-sm" ng-model="ctrl.grant.isSelectedToCreate" />
+                                           class="form-control input-sm" ng-model="ctrl.grant.isSelectedToCreate" />
                                     <label for="select"></label>
 
                                 </div>
@@ -310,17 +316,17 @@
                             <div class="form-group">
                                 <label for="exerciseDate" class="form-label">EXERCISE DATE</label>
                                 <date-picker-input input-id="exerciseDate" input-name="exerciseDate"
-                                    date-model="ctrl.exercise.exerciseDate" is-required="true" is-readonly="false"
-                                    date-change="ctrl.getQuote(); ctrl.getSharesExercisable()"></date-picker-input>
+                                                   date-model="ctrl.exercise.exerciseDate" is-required="true" is-readonly="false"
+                                                   date-change="ctrl.getQuote(); ctrl.getSharesExercisable()"></date-picker-input>
                             </div>
                         </div>
                         <div class="col-sm-3">
                             <div class="form-group">
                                 <label for="sharesToExercise">SHARES TO EXERCISE</label>
                                 <input type="text" id="sharesToExercise" name="sharesToExercise"
-                                    class="form-control input-sm" ng-model="ctrl.exercise.sharesToExercise"
-                                    max="{{ctrl.grant.exercisableShares}}" format-numbers valuetype="shares"
-                                    required="required" element-modifier="inputValModifier" />
+                                       class="form-control input-sm" ng-model="ctrl.exercise.sharesToExercise"
+                                       max="{{ctrl.grant.exercisableShares}}" format-numbers valuetype="shares"
+                                       required="required" element-modifier="inputValModifier" />
                             </div>
                         </div>
 
@@ -330,14 +336,14 @@
                                 <div class="form-inline">
                                     <div class="radio radio-primary">
                                         <input type="radio" id="transacted" name="transacted" value="transacted"
-                                            ng-model="ctrl.exercise.exerciseStatus" required="required"
-                                            element-modifier="inputValModifier" ng-change="ctrl.getQuote()" />
+                                               ng-model="ctrl.exercise.exerciseStatus" required="required"
+                                               element-modifier="inputValModifier" ng-change="ctrl.getQuote()" />
                                         <label for="transacted">Transacted</label>
                                     </div>
                                     <div class="radio radio-primary">
                                         <input type="radio" id="settled" name="settled" value="settled"
-                                            ng-model="ctrl.exercise.exerciseStatus" required="required"
-                                            element-modifier="inputValModifier" ng-change="ctrl.getQuote()" />
+                                               ng-model="ctrl.exercise.exerciseStatus" required="required"
+                                               element-modifier="inputValModifier" ng-change="ctrl.getQuote()" />
                                         <label for="settled">Settled</label>
                                     </div>
                                 </div>
@@ -351,9 +357,9 @@
                                     GRANT PRICE PAYMENT METHOD
                                 </label>
                                 <select class="input-sm form-control" ng-model="ctrl.exercise.awardPaymentMethod"
-                                    ng-options="paymentMethod as paymentMethod for paymentMethod in ctrl.grantPaymentOptions"
-                                    ng-change="ctrl.updateVisibility()" required="required"
-                                    element-modifier="inputValModifier" id="grantPricePaymentMethod"></select>
+                                        ng-options="paymentMethod as paymentMethod for paymentMethod in ctrl.grantPaymentOptions"
+                                        ng-change="ctrl.updateVisibility()" required="required"
+                                        element-modifier="inputValModifier" id="grantPricePaymentMethod"></select>
                             </div>
                         </div>
                         <div class="col-sm-3" ng-if="ctrl.exercise.awardPaymentMethod != 'Cashless'">
@@ -362,9 +368,9 @@
                                     TAXES DUE PAYMENT METHOD
                                 </label>
                                 <select class="input-sm form-control" ng-model="ctrl.exercise.taxPaymentMethod"
-                                    ng-options="paymentMethod as paymentMethod for paymentMethod in ctrl.taxPaymentOptions"
-                                    ng-change="ctrl.updateVisibility()" required="required"
-                                    element-modifier="inputValModifier" id="taxesDuePaymentMethod"></select>
+                                        ng-options="paymentMethod as paymentMethod for paymentMethod in ctrl.taxPaymentOptions"
+                                        ng-change="ctrl.updateVisibility()" required="required"
+                                        element-modifier="inputValModifier" id="taxesDuePaymentMethod"></select>
                             </div>
                         </div>
                     </div>
@@ -448,11 +454,11 @@
                                     EXERCISE{{ctrl.grant.stockExchangeCurrency ? ' (' + ctrl.grant.stockExchangeCurrency
                                     + ')' : ''}}</label>
                                 <input type="text" id="fmvForExerciseDate" name="fmvForExerciseDate"
-                                    class="form-control input-sm" ng-model="ctrl.exercise.fmvForExerciseDate"
-                                    format-numbers required="required" element-modifier="inputValModifier"
-                                    ng-change="vm.getQuote" />
+                                       class="form-control input-sm" ng-model="ctrl.exercise.fmvForExerciseDate"
+                                       format-numbers required="required" element-modifier="inputValModifier"
+                                       ng-change="vm.getQuote" />
                                 <i class="fa fa-spin fa-refresh" aria-hidden="true"
-                                    ng-show="ctrl.loadingFmvForExerciseDate"></i>
+                                   ng-show="ctrl.loadingFmvForExerciseDate"></i>
                             </div>
                         </div>
                         <div class="col-sm-2" ng-if="ctrl.visibility.fmvForSharePayment">
@@ -460,8 +466,8 @@
                                 <label for="sharesToExercise">FMV FOR SHARE PAYMENT{{ctrl.grant.stockExchangeCurrency ?
                                     ' (' + ctrl.grant.stockExchangeCurrency + ')' : ''}}</label>
                                 <input type="text" id="fmvForSharePayment" name="fmvForSharePayment"
-                                    class="form-control input-sm" ng-model="ctrl.exercise.fmvForSharePayment"
-                                    format-numbers />
+                                       class="form-control input-sm" ng-model="ctrl.exercise.fmvForSharePayment"
+                                       format-numbers />
                             </div>
                         </div>
                         <!-- Only for advisor role -->
@@ -485,8 +491,8 @@
                                 <label for="salePrice" class="form-label">SALE PRICE{{ctrl.grant.stockExchangeCurrency ?
                                     ' (' + ctrl.grant.stockExchangeCurrency + ')' : ''}}</label>
                                 <input type="text" class="form-control input-sm" id="salePrice" name="salePrice"
-                                    ng-required="['Sell to Cover', 'Sell All'].indexOf(ctrl.exercise.awardPaymentMethod) > -1 || ['Sell to Cover', 'Sell All'].indexOf(ctrl.exercise.taxPaymentMethod) > -1 || ctrl.exercise.sellRemaining"
-                                    ng-model="ctrl.exercise.salePrice" />
+                                       ng-required="['Sell to Cover', 'Sell All'].indexOf(ctrl.exercise.awardPaymentMethod) > -1 || ['Sell to Cover', 'Sell All'].indexOf(ctrl.exercise.taxPaymentMethod) > -1 || ctrl.exercise.sellRemaining"
+                                       ng-model="ctrl.exercise.salePrice" />
                             </div>
                         </div>
                         <div class="col-sm-6">
@@ -516,7 +522,7 @@
                             <div class="form-group">
                                 <div class="checkbox checkbox-primary">
                                     <input type="checkbox" id="sellRemaining" ng-model="ctrl.exercise.sellRemaining"
-                                        ng-change="ctrl.updateVisibility()" />
+                                           ng-change="ctrl.updateVisibility()" />
                                     <label for="sellRemaining">Sell Remaining</label>
                                 </div>
                             </div>
@@ -528,14 +534,14 @@
                             <div class="form-group">
                                 <div class="radio radio-primary">
                                     <input type="radio" name="actionType" id="attestation" value="Attestation"
-                                        ng-required="ctrl.visibility.attestationOrSurrender"
-                                        ng-model="ctrl.exercise.stockSwapMethod" />
+                                           ng-required="ctrl.visibility.attestationOrSurrender"
+                                           ng-model="ctrl.exercise.stockSwapMethod" />
                                     <label class="form-label" for="attestation">Attestation</label>
                                 </div>
                                 <div class="radio radio-primary">
                                     <input type="radio" name="actionType" id="surrender" value="Surrender"
-                                        ng-required="ctrl.visibility.attestationOrSurrender"
-                                        ng-model="ctrl.exercise.stockSwapMethod" />
+                                           ng-required="ctrl.visibility.attestationOrSurrender"
+                                           ng-model="ctrl.exercise.stockSwapMethod" />
                                     <label class="form-label" for="surrender">Surrender</label>
                                 </div>
                             </div>
@@ -544,8 +550,8 @@
                             <div class="form-group">
                                 <label for="sharesToExercise">SHARES TO SURRENDER</label>
                                 <input type="text" id="sharesToSurrender" name="sharesToSurrender"
-                                    class="form-control input-sm" ng-model="ctrl.exercise.surrenderedShares"
-                                    format-numbers element-modifier="inputValModifier" />
+                                       class="form-control input-sm" ng-model="ctrl.exercise.surrenderedShares"
+                                       format-numbers element-modifier="inputValModifier" />
                             </div>
                         </div>
                     </div>
@@ -572,8 +578,8 @@
                             <div class="form-group">
                                 <label for="electionDate" class="form-label">ELECTION DATE</label>
                                 <date-picker-input input-id="electionDate" input-name="electionDate"
-                                    date-model="ctrl.exercise.electionDateFor83b" is-readonly="false"
-                                    is-required="ctrl.exercise.take83bElection"></date-picker-input>
+                                                   date-model="ctrl.exercise.electionDateFor83b" is-readonly="false"
+                                                   is-required="ctrl.exercise.take83bElection"></date-picker-input>
                             </div>
                         </div>
                     </div>
@@ -587,7 +593,7 @@
                             <div class="form-group">
                                 <div class="checkbox checkbox-primary">
                                     <input type="checkbox" id="trade10b51" class="input-sm form-control"
-                                        ng-model="ctrl.exercise.is10b51Trade" />
+                                           ng-model="ctrl.exercise.is10b51Trade" />
                                     <label class="form-label" for="trade10b51">10b5-1 Exercise</label>
                                 </div>
                             </div>

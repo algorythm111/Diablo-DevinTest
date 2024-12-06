@@ -7,6 +7,8 @@ interface Company {
     participantPortalConfiguration: any;
     brokerId: any;
     companybrokers: Array<any>;
+    enableResidualCarryForward: boolean;
+    deuPrecision: any;
 }
 
 interface CurrencySettings {

@@ -744,7 +744,6 @@ namespace EM.Entities.Repositories
                                  p.DIVEQUIV,
                                  de.RESIDUALAMOUNT,
                                  de.PREVIOUSRESIDUALAMOUNT,
-                                 rs.STOCKOPTIONPLANID
                              }).FirstOrDefault();
 
             if (deuEntity.DEVESTINGMETHOD == "E")
@@ -769,7 +768,7 @@ namespace EM.Entities.Repositories
             var p1 = new OracleParameter("InDEUID", OracleDbType.Int64).Value = divEquivId;
 
             bool enableDividendProcessingNextgen = _featureRepository.IsFeatureEnabled(FeatureCode.EnableDividendProcessingNextgen, companyId).Enabled;
-            bool enableResidualCarryForward = context.BS__EMS_STOCK_OPTION_PLANS.Where(x => x.STOCKOPTIONPLANID == deuEntity.STOCKOPTIONPLANID)
+            bool enableResidualCarryForward = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId)
                .Select(x => x.ENABLERESIDUALCARRYFORWARD).FirstOrDefault() == "Y";
 
             if (enableDividendProcessingNextgen && enableResidualCarryForward)

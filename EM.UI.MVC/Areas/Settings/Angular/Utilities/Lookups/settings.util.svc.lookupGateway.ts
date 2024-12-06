@@ -1,13 +1,11 @@
 ﻿class LookupGatewaySvc {
 
     static readonly $inject = [
-        "$resource",
-        "gatewaySvc"
+        "gatewaySvc",
     ];
 
     constructor(
-        private readonly $resource,
-        private readonly gatewaySvc,
+        private readonly gatewaySvc: GatewayService,
     ) {
     }
 
@@ -21,7 +19,7 @@
         return promise.query().$promise as IPromise<any>;
     }
 
-    getLookupByCategoryId = (lookupValueId) => {
+    getLookupByCategoryId = (lookupValueId: number) => {
         var lookupDetailsPromise = this.gatewaySvc
             .createResourceWithParams('/EM/api/lookup/detail/:id', { id: lookupValueId });
         return lookupDetailsPromise.query().$promise as IPromise<any>;
@@ -42,19 +40,13 @@
         return saveResource.set(lookup).$promise as IPromise<any>;
     };
 
-    lookupsValidation = (lookupIds) => {
-        var lookupsValidationResource = this.gatewaySvc
-            .createResource('/EM/api/lookup/lookupsvalidation');
-        return lookupsValidationResource.set(lookupIds).$promise as IPromise<any>;
-    }
-
-    deleteLookupChanges = (lookupValueId) => {
-        var deleteLookupResource = this.gatewaySvc
-            .createResourceWithParams('/EM/api/lookup/detail/:id', { id: lookupValueId }, false);
-        return deleteLookupResource.delete().$promise as IPromise<any>;
+    deleteLookupValues = (lookupCatId: number, lookupValueIds: number[]) => {
+        var resource = this.gatewaySvc.createResourceWithParams('/EM/api/lookup/category/:id/delete', { id: lookupCatId });
+        return resource.set(lookupValueIds).$promise as IPromise<any>;
     };
 
-    deleteAllLookupChanges = (lookupId) => {
+
+    deleteAllLookupChanges = (lookupId: number) => {
         var deleteLookupResource = this.gatewaySvc
             .createResourceWithParams('/EM/api/lookup/details/:id', { id: lookupId }, false);
         return deleteLookupResource.delete().$promise as IPromise<any>;

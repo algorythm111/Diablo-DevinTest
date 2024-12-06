@@ -953,6 +953,34 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
+        public List<DateSensitivePrimitive> GetTaxGroupHistory(int equityHolderId, int companyId)
+        {
+            var entities = context.EMS_EQUITYHOLDER_DATA.Where(x => x.EQUITYHOLDERID == equityHolderId && x.EMS_EQUITYHOLDER.COMPANYID == companyId).Select(x => new
+            {
+                Identifier = context.BS__LOOKUP_VALUES.Where(y => y.LOOKUPID == x.TAXGROUPLOOKUPID.Value).Select(y => y.VALUE),
+                Value = context.BS__LOOKUP_VALUES.Where(y => y.LOOKUPID == x.TAXGROUPLOOKUPID.Value).Select(y => y.VALUE),
+                AsOfDate = x.ASOFDATE
+            });
+
+            var items = new List<DateSensitivePrimitive>();
+            foreach (var entity in entities.ToList())
+            {
+                var item = new DateSensitivePrimitive();
+                item.Identifier = entity.Identifier.ToList().FirstOrDefault();
+                item.Value = entity.Value.ToList().FirstOrDefault();
+                item.AsOfDate = entity.AsOfDate;
+
+                if (item.Identifier == null && item.Value == null && item.AsOfDate.Year > 1920)
+                {
+                    item.Identifier = "";
+                    item.Value = "";
+                }
+                items.Add(item);
+            }
+            return CondenseAsOfPrimitives(items);
+        }
+
+        [Trace]
         public List<DateSensitivePrimitive> GetHomeCountryHistory(int equityHolderId, int companyId)
         {
             var entities = context.EMS_EQUITYHOLDER_DATA.Where(x => x.EQUITYHOLDERID == equityHolderId && x.EMS_EQUITYHOLDER.COMPANYID == companyId).Select(x => new
@@ -1832,6 +1860,12 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
+        public ISaveResult UpdateTaxGroupHistory(int equityHolderId, int companyId, DateTime asOfDate, int lookupId, int userId)
+        {
+            return UpdateLookupColumn(equityHolderId, companyId, lookupId, asOfDate, LookupCategory.TaxGroup, "TAXGROUPLOOKUPID", userId);
+        }
+
+        [Trace]
         public ISaveResult UpdateExerciseTaxTreatmentHistory(int equityHolderId, int companyId, DateTime asOfDate, int lookupId, int userId)
         {
             return UpdateLookupColumn(equityHolderId, companyId, lookupId, asOfDate, LookupCategory.ExerciseTaxTreatment, "EXERCISETAXTREATMENTLOOKUPID", userId);
@@ -2615,6 +2649,12 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Trace]
+        public ISaveResult DeleteTaxGroupHistory(int equityHolderId, int companyId, DateTime asOfDate)
+        {
+            return DeleteDataLookup(equityHolderId, companyId, asOfDate, "TAXGROUPLOOKUPID");
+        }
+        
         [Trace]
         public ISaveResult DeleteHomeCountryHistory(int equityHolderId, int companyId, DateTime asOfDate)
         {
@@ -3819,6 +3859,7 @@ namespace EM.Entities.Repositories
                     existingEntity.COMPENSATIONSOURCECOUNTRYCODE = priorEntity.COMPENSATIONSOURCECOUNTRYCODE;
                     existingEntity.HOMECOUNTRYLOOKUPID = priorEntity.HOMECOUNTRYLOOKUPID;
                     existingEntity.HOSTCOUNTRYLOOKUPID = priorEntity.HOSTCOUNTRYLOOKUPID;
+                    existingEntity.TAXGROUPLOOKUPID = priorEntity.TAXGROUPLOOKUPID;
 
                     existingEntity.LASTMODUSERID = userId;
                     existingEntity.LASTMODDATETIME = DateTime.Now;
@@ -3983,6 +4024,13 @@ namespace EM.Entities.Repositories
                     UpdateLookupColumnForEquityholder(settingValue, hasRollfwd, ref existingEntity, ref rollForward, "HOSTCOUNTRYLOOKUPID", userId);
                 }
 
+                hasRollfwd = rollForward.TAXGROUPLOOKUPID != null && rollForward.TAXGROUPLOOKUPID != -1;
+                if (equityHolder.EquityHolderInfo.TaxGroupAsOf.Date == comparisonDate || hasRollfwd)
+                {
+                    decimal? settingValue = ReverseGeneralLookup(equityHolder.EquityHolderInfo.TaxGroup, LookupCategory.TaxGroup, true, companyId).Select(x => (int)x.LOOKUPID).FirstOrDefault();
+                    UpdateLookupColumnForEquityholder(settingValue, hasRollfwd, ref existingEntity, ref rollForward, "TAXGROUPLOOKUPID", userId);
+                }
+
                 hasRollfwd = rollForward.ANNUALSALARY != -2 && rollForward.ANNUALSALARY != -1;
                 if (equityHolder.EquityHolderInfo.AnnualSalaryAsOf.Date == comparisonDate || hasRollfwd)
                 {
@@ -4115,6 +4163,7 @@ namespace EM.Entities.Repositories
                     && currentEntity.EXERCISETAXTREATMENTLOOKUPID == priorEntity.EXERCISETAXTREATMENTLOOKUPID
                     && currentEntity.TAXJURISDICTIONID == priorEntity.TAXJURISDICTIONID
                     && currentEntity.TAXSTATUSLOOKUPID == priorEntity.TAXSTATUSLOOKUPID
+                    && currentEntity.TAXGROUPLOOKUPID == priorEntity.TAXGROUPLOOKUPID
                     && currentEntity.CITIZENSHIPCOUNTRYCODE == priorEntity.CITIZENSHIPCOUNTRYCODE
                     && currentEntity.COMPENSATIONSOURCECOUNTRYCODE == priorEntity.COMPENSATIONSOURCECOUNTRYCODE
                     && currentEntity.EXPATRIATETAXSTATUSLOOKUPID == priorEntity.EXPATRIATETAXSTATUSLOOKUPID
@@ -4147,6 +4196,7 @@ namespace EM.Entities.Repositories
                     && currentEntity.EXERCISETAXTREATMENTLOOKUPID == null
                     && currentEntity.TAXJURISDICTIONID == null
                     && currentEntity.TAXSTATUSLOOKUPID == null
+                    && currentEntity.TAXGROUPLOOKUPID == null
                     && currentEntity.CITIZENSHIPCOUNTRYCODE == null
                     && currentEntity.COMPENSATIONSOURCECOUNTRYCODE == null
                     && currentEntity.EXPATRIATETAXSTATUSLOOKUPID == null
@@ -4170,6 +4220,7 @@ namespace EM.Entities.Repositories
                         if (currentEntity.EXERCISETAXTREATMENTLOOKUPID == null) currentEntity.EXERCISETAXTREATMENTLOOKUPID = priorEntity.EXERCISETAXTREATMENTLOOKUPID;
                         if (currentEntity.TAXJURISDICTIONID == null) currentEntity.TAXJURISDICTIONID = priorEntity.TAXJURISDICTIONID;
                         if (currentEntity.TAXSTATUSLOOKUPID == null) currentEntity.TAXSTATUSLOOKUPID = priorEntity.TAXSTATUSLOOKUPID;
+                        if (currentEntity.TAXGROUPLOOKUPID == null) currentEntity.TAXGROUPLOOKUPID = priorEntity.TAXGROUPLOOKUPID;
                         if (currentEntity.CITIZENSHIPCOUNTRYCODE == null) currentEntity.CITIZENSHIPCOUNTRYCODE = priorEntity.CITIZENSHIPCOUNTRYCODE;
                         if (currentEntity.COMPENSATIONSOURCECOUNTRYCODE == null) currentEntity.COMPENSATIONSOURCECOUNTRYCODE = priorEntity.COMPENSATIONSOURCECOUNTRYCODE;
                         if (currentEntity.EXPATRIATETAXSTATUSLOOKUPID == null) currentEntity.EXPATRIATETAXSTATUSLOOKUPID = priorEntity.EXPATRIATETAXSTATUSLOOKUPID;
@@ -5784,6 +5835,7 @@ namespace EM.Entities.Repositories
                                 CompensationSource = OracleFunctions.F_EMS_EQH_LAST_VAL_LOOKUP_NULL(e.EQUITYHOLDERID, comparisonDate, "COMPENSATIONSOURCECOUNTRYCODE", "N"),
                                 ExpatriateTaxStatus = OracleFunctions.F_EMS_EQH_LAST_VAL_LOOKUP(e.EQUITYHOLDERID, comparisonDate, "EXPATRIATETAXSTATUSLOOKUPID", "N"),
                                 ExerciseTaxTreatment = OracleFunctions.F_EMS_EQH_LAST_VAL_LOOKUP(e.EQUITYHOLDERID, comparisonDate, "EXERCISETAXTREATMENTLOOKUPID", "Y"),
+                                TaxGroup = OracleFunctions.F_EMS_EQH_LAST_VAL_LOOKUP(e.EQUITYHOLDERID, comparisonDate, "TAXGROUPLOOKUPID", "Y"),
                                 SecurityHolderCategory = context.BS__LOOKUP_VALUES.Where(x => x.LOOKUPID == e.SECURITYHOLDERCATEGORYID).Max(x => x.VALUE),
 
                                 IsSection16Insider = OracleFunctions.F_EMS_EQH_LAST_VAL(e.EQUITYHOLDERID, comparisonDate, "SECTION16INSIDER"),
@@ -5997,6 +6049,13 @@ namespace EM.Entities.Repositories
                 if (exerciseTaxTreatment != null)
                 {
                     eqh.EquityHolderInfo.ExerciseTaxTreatmentAsOf = exerciseTaxTreatment.AsOfDate;
+                }
+
+                eqh.EquityHolderInfo.TaxGroup = entity.TaxGroup ?? "";
+                var taxGroup = GetTaxGroupHistory(eqh.Id, eqh.CompanyId).LastOrDefault();
+                if (taxGroup != null)
+                {
+                    eqh.EquityHolderInfo.TaxGroupAsOf = taxGroup.AsOfDate;
                 }
 
                 eqh.EquityHolderInfo.ExpatriateTaxStatus = entity.ExpatriateTaxStatus ?? "";

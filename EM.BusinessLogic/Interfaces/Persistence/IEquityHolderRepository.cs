@@ -35,6 +35,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<DateSensitivePrimitive> GetCompensationSourcesHistory(int equityHolderId, int companyId);
         List<DateSensitivePrimitive> GetCitizenshipHistory(int equityHolderId, int companyId);
         List<DateSensitivePrimitive> GetExerciseTaxTreatmentHistory(int equityHolderId, int companyId);
+        List<DateSensitivePrimitive> GetTaxGroupHistory(int equityHolderId, int companyId);
         List<DateSensitivePrimitive> GetHomeCountryHistory(int equityHolderId, int companyId);
         List<DateSensitivePrimitive> GetHostCountryHistory(int equityHolderId, int companyId);
         List<DateSensitivePrimitive> GetExpatriateTaxStatusHistory(int equityHolderId, int companyId);
@@ -65,6 +66,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult UpdateCompensationSourceHistory(int equityHolderId, int companyId, DateTime asOfDate, int lookupId, int userId);
         ISaveResult UpdateCitizenshipHistory(int equityHolderId, int companyId, DateTime asOfDate, int lookupId, int userId);
         ISaveResult UpdateExerciseTaxTreatmentHistory(int equityHolderId, int companyId, DateTime asOfDate, int lookupId, int userId);
+        ISaveResult UpdateTaxGroupHistory(int equityHolderId, int companyId, DateTime asOfDate, int lookupId, int userId);
         ISaveResult UpdateHomeCountryHistory(int equityHolderId, int companyId, DateTime asOfDate, int lookupId, int userId);
         ISaveResult UpdateHostCountryHistory(int equityHolderId, int companyId, DateTime asOfDate, int lookupId, int userId);
         ISaveResult UpdateExpatriateTaxStatusHistory(int equityHolderId, int companyId, DateTime asOfDate, int lookupId, int userId);
@@ -93,6 +95,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult DeleteCompensationSourceHistory(int equityHolderId, int companyId, DateTime asOfDate, int userId);
         ISaveResult DeleteCitizenshipHistory(int equityHolderId, int companyId, DateTime asOfDate);
         ISaveResult DeleteExerciseTaxTreatmentHistory(int equityHolderId, int companyId, DateTime asOfDate);
+        ISaveResult DeleteTaxGroupHistory(int equityHolderId, int companyId, DateTime asOfDate);
         ISaveResult DeleteHomeCountryHistory(int equityHolderId, int companyId, DateTime asOfDate);
         ISaveResult DeleteHostCountryHistory(int equityHolderId, int companyId, DateTime asOfDate);
         ISaveResult DeleteExpatriateTaxStatusHistory(int equityHolderId, int companyId, DateTime asOfDate);
