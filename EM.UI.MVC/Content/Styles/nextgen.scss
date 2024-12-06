@@ -428,4 +428,9 @@ label,
             color: $nextgen-4 !important;
         }
     }
+
+    .open > .btn-primary.dropdown-toggle {
+        background-color: $nextgen-2 !important;
+        border-color: $nextgen-2 !important;
+    }
 }
