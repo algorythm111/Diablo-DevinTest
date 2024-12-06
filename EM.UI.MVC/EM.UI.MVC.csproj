@@ -451,6 +451,9 @@
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.tmpl.seedCapitalList.html" />
     <Content Include="Areas\Administration\Angular\Communications\PreclearanceAttestation\admin.comms.tmpl.preclearanceAttestation.main.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.hybridPerformanceCycles.html" />
+    <Content Include="Areas\Administration\Angular\Grants\Transfer\admin.grants.tmpl.confirmTransfer.html" />
+    <Content Include="Areas\Administration\Angular\Grants\Transfer\admin.grants.tmpl.transferDetails.html" />
+    <Content Include="Areas\Administration\Angular\Grants\Transfer\admin.grants.tmpl.transferees.html" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.modal.enabledisablefiletransferMode.html" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.modalImportExportOption.html" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.tmpl.batchstatus.html" />
@@ -458,6 +461,8 @@
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.PerformanceCycles.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\mergeFieldHelp.modal.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\runOptions.modal.tmpl.html" />
+    <Content Include="Areas\Administration\Angular\Transactions\Transfer\admin.transactions.transfers.tmpl.detail.html" />
+    <Content Include="Areas\Administration\Angular\Transactions\Transfer\dmin.transactions.transfers.tmpl.list.html" />
     <Content Include="Content\assets\nextgen\favicon.ico" />
     <Content Include="Content\assets\nextgen\icon-alert-copy-white.svg" />
     <Content Include="Content\assets\nextgen\icon-alert-hover.svg" />
@@ -502,6 +507,10 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Transfer\admin.grants.ctrl.confirmTransfer.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Transfer\admin.grants.ctrl.transfer.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Transfer\admin.grants.ctrl.transferDetails.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Transfer\admin.grants.ctrl.transferees.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Transfer\admin.transactions.transfers.ctrl.detail.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Transfer\admin.transactions.transfers.ctrl.header.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Transfer\admin.transactions.transfers.ctrl.list.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\ReportingStudio\reports.ctrl.studio.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\LogiDataDiscovery\reports.ctrl.datadiscovery.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\reports.ctrl.launchCustomReport.ts" />
