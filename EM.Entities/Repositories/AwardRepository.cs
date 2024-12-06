@@ -2370,7 +2370,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public DividendEquivalentsData GetDividendEquivalents(int companyId, int awardId)
+        public List<DividendEquivalent> GetDividendEquivalents(int companyId, int awardId)
         {
             var asOfDate = DateTime.Now.Date;
             var entities =
@@ -2395,10 +2395,9 @@ namespace EM.Entities.Repositories
          
             var translator = new AwardEnumTranslator();
             var divequivs = new List<DividendEquivalent>();
-            var divEquivData = new DividendEquivalentsData();
             bool enableDividendProcessingNextgen = _featureRepository.IsFeatureEnabled(FeatureCode.EnableDividendProcessingNextgen, companyId).Enabled;
 
-            divEquivData.EnableResidualCarryForward = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId)
+            bool enableResidualCarryForward = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId)
                           .Select(x => x.ENABLERESIDUALCARRYFORWARD).FirstOrDefault() == "Y";
            
             foreach (var entity in entities.ToList())
@@ -2414,7 +2413,7 @@ namespace EM.Entities.Repositories
                 divequiv.RecordDate = entity.DIVDATE.Value;
                 divequiv.SharesAwarded = entity.SharesAwarded ?? 0;
                 divequiv.SharesCancelled = entity.SharesCancelled;               
-                if(enableDividendProcessingNextgen && divEquivData.EnableResidualCarryForward) 
+                if(enableDividendProcessingNextgen && enableResidualCarryForward) 
                     divequiv.ResidualAmount = entity.ResidualAmount;
                 divequiv.UnvestedAwardSharesOnRecordDate = entity.Unvested ?? 0;
                 divequiv.PaymentRate = divequiv.PayoutType == DividendEquivalentType.Cash
@@ -2422,8 +2421,7 @@ namespace EM.Entities.Repositories
                     : entity.SharePayRate.ToDecimal();
                 divequivs.Add(divequiv);
             }
-            divEquivData.DividendEquivalents = divequivs;
-            return divEquivData;
+            return divequivs;
         }
 
         [Trace]

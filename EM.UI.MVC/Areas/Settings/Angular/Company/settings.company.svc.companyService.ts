@@ -144,8 +144,8 @@
             //ppc labels hack as it comes as a string from the DB
             if (this.company.participantPortalConfiguration.participantPortalLabels != null) {
                 this.company.participantPortalConfiguration.participantPortalLabels = JSON.parse(this.company.participantPortalConfiguration.participantPortalLabels);
-            }
-            this.previousCarryForwardResidual = this.company.enableResidualCarryForward;
+            }            
+            this.previousCarryForwardResidual = this.company.enableResidualCarryForward;          
         });
 
         return getCompanyPromise;

@@ -129,6 +129,7 @@ namespace EM.Entities.Repositories
                 FxRatesEnabled = isFxRatesEnabled.Invoke(c),
                 EnableLongShares = LongSharesEnabled.Invoke(c),
                 ShowParametersOnReports = c.SHOWPARAMETERSONREPORTS,
+                EnableResidualCarryForward = c.ENABLERESIDUALCARRYFORWARD == "Y",
                 c.ALLOWMULTICURRENCY,
                 c.EXCHANGERATEBASIS,
                 CompanyCurrencies = c.EMS_COMPANY_CURRENCIES.Select(x => x.ISOCURRENCYSYMBOL).ToList(),
@@ -191,6 +192,7 @@ namespace EM.Entities.Repositories
                 HideInteractiveV1 = entity.HideInteractiveV1,
                 EnablePGV = entity.EnablePGV,
                 EnableLongShares = entity.EnableLongShares,
+                EnableResidualCarryForward = entity.EnableResidualCarryForward,
             };
         }
 

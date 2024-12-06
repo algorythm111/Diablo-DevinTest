@@ -47,7 +47,7 @@
         hasStockOptions = false;
         hasPerformanceAwards = false;
         hasRestrictedAwards = false;
-        enableResidualCarryForward = false;
+        enableResidualCarryForward = this.$localStorage.userProfileLocal.enableResidualCarryForward;
 
         // shared validation context
         validationContext = {
@@ -492,7 +492,6 @@
                     this.planDetail.releaseTerm.releaseDate = this.planDetail.releaseTerm.releaseTermType === 'Date' ? new Date(result.releaseTerm.releaseDate) : new Date();
                     this.planDetail.releaseTerm.releaseYears = this.planDetail.releaseTerm.releaseTermType === 'Years' ? this.planDetail.releaseTerm.releaseYears : 0;
                 }
-                this.enableResidualCarryForward = this.planDetail.enableResidualCarryForward;
             });
             return promise;
         }
