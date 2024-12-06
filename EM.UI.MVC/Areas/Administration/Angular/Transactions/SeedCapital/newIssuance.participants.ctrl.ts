@@ -114,28 +114,32 @@
                 field: "displayName",
                 minWidth: 200,
                 name: "name",
-                visible: true
+                visible: true,
+                maskColumns: 'f_FIRST NAME|f_OWNER NAME|f_LAST NAME|f_MIDDLE NAME'
             },
             {
                 defaultSort: { direction: uiGridConstants.ASC, priority: 0 },
                 displayName: "PARTICIPANT ID",
                 field: "equityHolderCode",
                 name: "equityHolderCode",
-                visible: true
+                visible: true,
+                maskColumns: 'f_PARTICIPANT ID'
             },
             {
                 displayName: "RELATIONSHIP",
                 field: "equityHolderCompanyInfo.relationship",
                 filter: { type: "select" },
                 name: "equityHolderCompanyInfo.relationship",
-                visible: true
+                visible: true,
+                maskColumns: 'f_RELATIONSHIP'
             },
             {
                 displayName: "STATUS",
                 field: "equityHolderCompanyInfo.status",
                 filter: { type: "select" },
                 name: "equityHolderCompanyInfo.status",
-                visible: true
+                visible: true,
+                maskColumns: 'f_STATUS'
             },
             {
                 displayName: "DEPARTMENT",
