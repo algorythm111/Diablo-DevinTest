@@ -83,6 +83,16 @@
             return transactionDetailPromise;
         };
 
+        vm.getTransferDetail = function (transactionId) {
+            var transferDetailPromise = vm.transactionsGateway.getTransferDetail(transactionId);
+            return transferDetailPromise;
+        };
+
+        vm.getTransfersList = function (pageSize, pageNum, filters, sort) {
+            var transfersListPromise = vm.transactionsGateway.getTransfersList(pageSize, pageNum, filters, sort);
+            return transfersListPromise;
+        }
+
         vm.updateExerciseStatus = function (status) {
             var updateExerciseStatus = vm.transactionsGateway.updateExerciseStatus(vm.exerciseId, status);
             return updateExerciseStatus;
@@ -290,7 +300,7 @@
 
 
                 vm.exercise.transaction.grantPaymentMethod = vm.exercise.transaction.paymentMethod;
-                vm.exercise.transaction.sharesWithheldOrSwapValueOfShares = vm.exercise.transaction.sharesWithheldOrSwapValueOfShares ?? 0;
+
                 vm.exercise.transaction.lockSwapField = false;
                 //PaymentMethod == AwardPaymentMethod.StockSwap || PaymentMethod != AwardPaymentMethod.WithholdToCover && PaymentMethod != AwardPaymentMethod.StockSwap && TaxPayment == TaxPaymentMethod.StockSwap
                 if (vm.exercise.transaction.grantPaymentMethod === 'Stock Swap' ||

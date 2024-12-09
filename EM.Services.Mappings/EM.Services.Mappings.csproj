@@ -505,7 +505,6 @@
     <Compile Include="ToDTO\Awards\ToCSARDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToDeuCancellationDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToDividendEquivalentConfigurationDTOProfile.cs" />
-    <Compile Include="ToDTO\Awards\ToDividendEquivalentsDataDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToDividendEquivalentDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToEquityHolderESPPPurchaseDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToEquityHolderOptionDTOProfile.cs" />

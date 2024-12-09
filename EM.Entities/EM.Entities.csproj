@@ -1646,6 +1646,7 @@
     <Compile Include="Taxes\EMS_RS_TAXABLE_EVENT.cs" />
     <Compile Include="Taxes\EMS_TAX_ITEM.cs" />
     <Compile Include="Taxes\EMS_TAX_ITEM_DETAIL.cs" />
+    <Compile Include="Taxes\EMS_TAX_ITEM_GROUP.cs" />
     <Compile Include="Taxes\EMS_TAX_ITEM_TRANSACTIONS.cs" />
     <Compile Include="Taxes\EMS_TAX_ITEM_WITHHOLDING.cs" />
     <Compile Include="Taxes\EMS_TRANSACTION_TAX_LIST.cs" />

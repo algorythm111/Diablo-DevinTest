@@ -82,6 +82,7 @@
     public enableRetirementEligibilityRule = false;
     public enabledHybridModel = false;
     public maskingRestrictions = [];
+    public enableResidualCarryForward = false;
 
     private userSession = {} as UserSession;
 
@@ -185,6 +186,7 @@
         this.enableRetirementEligibilityRule = false;
         this.enabledHybridModel = false;
         this.maskingRestrictions = [];
+        this.enableResidualCarryForward = false;
     }
 
     public reload(forceReload: boolean) {
@@ -223,7 +225,7 @@
                 //this.userEmail = result.userEmail;
                 //this.userId = result.userId;
                 //this.userName = result.userName;
-
+                console.log(result.company);
                 this.roleId = result.roleId;
                 this.roleName = result.roleName;
                 this.brokerId = result.brokerId;
@@ -291,6 +293,7 @@
                 this.enableRetirementEligibilityRule = result.enableRetirementEligibilityRule;
                 this.maskingRestrictions = result.maskingRestrictions;
                 this.enabledHybridModel = result.enabledHybridModel;
+                this.enableResidualCarryForward = result.company.enableResidualCarryForward;
 
                 this.saveToCache();
                 this.initializing = false;
@@ -374,6 +377,7 @@
         this.setFMVWithDBJob = this.storage["setFMVWithDBJob"];
         this.enableRetirementEligibilityRule = this.storage["enableRetirementEligibilityRule"];
         this.enabledHybridModel = this.storage["enabledHybridModel"];
+        this.enableResidualCarryForward = this.storage["enableResidualCarryForward"];
     }
 
     public saveToCache() {
@@ -451,6 +455,7 @@
         this.storage["enableRetirementEligibilityRule"] = this.enableRetirementEligibilityRule;
         this.storage["maskingRestrictions"] = this.maskingRestrictions;
         this.storage["enabledHybridModel"] = this.enabledHybridModel;
+        this.storage["enableResidualCarryForward"] = this.enableResidualCarryForward;
     }
 
     public getUserSession() {

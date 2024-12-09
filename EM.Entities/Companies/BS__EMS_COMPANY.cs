@@ -465,6 +465,10 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string SHOWPARAMETERSONREPORTS { get; set; }
+        
+        [StringLength(1)]
+        public string ENABLERESIDUALCARRYFORWARD { get; set; } //Y/N
+
 
         [Required]
         [StringLength(1)]

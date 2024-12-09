@@ -266,6 +266,7 @@
         roundingCategory: RoundingCategory;
         roundingResidualTreatment: RoundingResidualTreatment;
         displayName: string;
+        isDisabled: boolean;
     }
 
     export interface IPlanRuleMetaData {

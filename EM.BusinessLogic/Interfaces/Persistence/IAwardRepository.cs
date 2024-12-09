@@ -95,7 +95,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
         AwardOptions GetAwardOptions(int companyId);
         List<ISODisqualifyingDisposition> GetISODisqualifyingDispositions(int companyId, int grantId);
-        DividendEquivalentsData GetDividendEquivalents(int companyId, int awardId);
+        List<DividendEquivalent> GetDividendEquivalents(int companyId, int awardId);
         IEnumerable<DividendEquivalentCashAccrued> GetDividendEquivalentsCashAccrued(int companyId, int awardId);
         PerformanceFactorCash GetPerformanceFactorCash(decimal performanceFactor, decimal targetCash);
         string GetNextGrantNumber(int planId, AwardType awardType, int userId, int companyId);

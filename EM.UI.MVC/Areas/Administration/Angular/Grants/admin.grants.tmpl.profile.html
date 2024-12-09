@@ -388,6 +388,21 @@
 
                         <!-- row 7 : Some Types -->
                         <div class="row">
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="transferIn">TRANSFER IN</label>
+                                    <input type="text" class="form-control input-sm text-right" id="transferIn"
+                                           ng-model="ctrl.grantService.grant.transferIn" readonly valuetype="shares" format-numbers />
+                                </div>
+                            </div>
+
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="transferOut">TRANSFER OUT</label>
+                                    <input type="text" class="form-control input-sm text-right" id="transferOut"
+                                           ng-model="ctrl.grantService.grant.transferOut" readonly valuetype="shares" format-numbers />
+                                </div>
+                            </div>
 
                             <!-- SYSTEM ENTRY DATE -->
                             <div class="col-sm-3">
