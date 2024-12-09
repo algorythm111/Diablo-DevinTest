@@ -517,14 +517,24 @@ namespace EM.Services.Controllers
             {
                 foreach (var bo in boList)
                 {
-
                     var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
                         SessionVars.CompanyID);
 
                     if (result.Successful)
                     {
+                        if (bo.TransferData != null)
+                        {
+                            var award = _awardRepository.GetStockOption(SessionVars.CompanyID, bo.TransferData.ParentOptionId.ToInt());
+                            var cancelResult = award.Cancel(_awardRepository, SessionVars.CompanyID, SessionVars.UserID, bo.TransferData.Cancellation);
+                            VerifyAndUpdateVestingSchedule(award);
+
+                            //Modifying vesting schedule after transfering to child grant.
+                            var stockOptionData = _awardRepository.GetStockOption(SessionVars.CompanyID, bo.TransferData.OptionId.ToInt());
+                            //UpdateShareAtTrancheLevel(bo.TransferData, stockOptionData.VestingScheduleId, stockOptionData.Id, VestGrantType.StockOptions);
+                        }
                         masterResult.Messages.Add("");
                         masterResult.CreatedIds.Add(result.CreatedIds[0]);
+
                     }
                     else
                     {
@@ -3622,7 +3632,14 @@ namespace EM.Services.Controllers
             }
             return masterResult;
         }
+        private void VerifyAndUpdateVestingSchedule(IStockOption award)
+        {
+            if (!award.VestingSchedules.Any())
+            {
+                var verifiedSchedule = _awardRepository.VerifyAndUpdateVestingSchedule(award.Id, SessionVars.UserID, VestGrantType.StockOptions);
 
+            }
+        }
         [Trace]
         private ISaveResult CheckIfOriginalGrantCancelled(int awardId, string awardType)
         {

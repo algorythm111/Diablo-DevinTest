@@ -4279,6 +4279,22 @@ namespace EM.Entities.Repositories
         [Trace]
         private ISaveResult PersistStockOption(IStockOption model, int companyId, int userId, bool createNew)
         {
+            if (model.TransferData != null && createNew)
+            {
+                var grantAttributes = _grantAttributeMappingRepository.GetAllOptionGrantAttributeLabels(model.CompanyId.ToInt(), model.TransferData.ParentOptionId.ToInt());
+                model.GrantAttributes = grantAttributes.Where(item => item.Value != null).ToList();
+                if (model.AwardType == AwardType.PNQ)
+                {
+                    var pnqaward = GetPerformanceStockOption(companyId, model.TransferData.ParentOptionId.ToInt());
+                    UpdateOptionOverrides(pnqaward, model);
+                }
+                else
+                {
+                    var award = GetStockOption(companyId, model.TransferData.ParentOptionId.ToInt());
+                    UpdateOptionOverrides(award, model);
+                }
+
+            }
             var result = new SaveResult();
             using (var trans = context.Database.BeginTransaction())
             {
@@ -4443,7 +4459,10 @@ namespace EM.Entities.Repositories
                 var termConfigs = FilterTerminationConfigs(companyId, model.PlanProvisionOverride.TerminationOverrides);
                 UpdateTerminationActions(entity, termConfigs);
                 UpdateTerminationExerciseExpiration(entity, termConfigs);
-
+                if (model.TransferData != null)
+                {
+                    model.TransferData.OptionId = model.Id;
+                }
                 bool retirementEligibilityRuleEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnableRetirementEligibilityRule, companyId).Enabled;
                 if (retirementEligibilityRuleEnabled)
                 {
@@ -4609,6 +4628,11 @@ namespace EM.Entities.Repositories
                 {
                     result.RecordsChanged += context.SaveChanges();
                     trans.Commit();
+                    if (model.TransferData != null && createNew == true)
+                    {
+                        ActivatePendingGrant(model.Id, userId, companyId);
+                        CreateTransferRelation(model.TransferData, companyId);
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -10275,6 +10299,80 @@ namespace EM.Entities.Repositories
                                      "Y".Equals(f.IssuerEnabled, StringComparison.OrdinalIgnoreCase) &&
                                      "Y".Equals(f.PPT_PRT_SHOWLONGSHARES, StringComparison.OrdinalIgnoreCase) &&
                                      f.FEATURECODE.Equals("longshares", StringComparison.OrdinalIgnoreCase));
-        }       
+        }
+        [Trace]
+        public void CreateTransferRelation(TransferData transferData, int companyId)
+        {
+            var result = new SaveResult();
+            var entity = new EMS_GRANT_TRANSFER();
+            entity.OPTIONID = transferData.OptionId;
+            entity.PARENTOPTIONID = transferData.ParentOptionId;
+            entity.AWARDID = transferData.AwardId;
+            entity.PARENTAWARDID = transferData.ParentAwardId;
+            entity.TRANSFERDATE = transferData.TransferDate;
+            entity.TRANSFERREASON = transferData.TransferReason;
+            entity.SHARESTRANSFERRED = transferData.SharesTransferred;
+            entity.TOTALSHARESTRANSFERRED = transferData.TotalSharesTransferred;
+            entity.TOTALDIVIDENDSTRANSFERRED = transferData.TotalDividendsTransferred;
+            entity.DIVIDENDSTRANSFERRED = transferData.DividendsTransferred;
+            entity.TRANSACTIONID = transferData.TransactionId;
+            entity.COMPANYID = companyId;
+            entity.TRANSFERTYPE = transferData.TransferType ? "Full" : "Partial";
+            context.EMS_GRANT_TRANSFERS.Add(entity);
+
+            try
+            {
+                result.RecordsChanged += context.SaveChanges();
+                result.CreatedIds.Add(entity.TRANSFERID.ToInt());
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Failed to save transfer relation");
+                result.Errors.Add("Database error during save operation");
+                return; // might need to return result
+            }
+
+            int transferId = entity.TRANSFERID.ToInt();
+            var vestingSegmentList = new List<EMS_TRANSFER_VESTING_SEGEMENTS>();
+            foreach (var vestingSegment in transferData.Cancellation.VestingSegments)
+            {
+                var vestingSegmentEntity = new EMS_TRANSFER_VESTING_SEGEMENTS();
+                vestingSegmentEntity.TRANSFERID = transferId;
+                vestingSegmentEntity.SHARESTRANSFERRED = vestingSegment.CancelShares;
+                vestingSegmentEntity.VESTINGSEGMENTID = vestingSegment.SegmentNumber;
+                vestingSegmentEntity.VESTINGDATE = vestingSegment.VestDate;
+                vestingSegmentEntity.DIVIDENDSSHARES = transferData.DeuCancellationSegments.First(s => s.SegmentNumber == vestingSegment.SegmentNumber).CancelShares;
+
+                var awardTranslator = new AwardEnumTranslator();
+                var frequency = awardTranslator.TranslateVestFrequency(transferData.VestingSchedules[0].VestingSegments.Find(v => v.SegmentNumber == vestingSegment.SegmentNumber).VestFrequency);
+                vestingSegmentEntity.FREQUENCY = frequency;
+                vestingSegmentList.Add(vestingSegmentEntity);
+            }
+
+            try
+            {
+                context.EMS_TRANSFER_VESTING_SEGEMENTS.AddRange(vestingSegmentList);
+                result.RecordsChanged += context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Failed to save transfer relation");
+                result.Errors.Add("Database error during save operation");
+            }
+        }
+        [Trace]
+        private static void UpdateOptionOverrides(IStockOption model, IStockOption childModel)
+        {
+            childModel.PlanProvisionOverride = model.PlanProvisionOverride;
+            childModel.FairValueOverrides = model.FairValueOverrides;
+            childModel.ExpenseOverrides = model.ExpenseOverrides;
+            childModel.ServicePeriodOverrides = model.ServicePeriodOverrides;
+            childModel.ForfeitureRateOverrides = model.ForfeitureRateOverrides;
+            childModel.GrantCodes = model.GrantCodes;
+            childModel.AwardLabels = model.AwardLabels;
+            childModel.FairValueOverrides.ForEach(o => o.Id = 0);
+            childModel.ServicePeriodOverrides.ForEach(o => o.Id = 0);
+            childModel.ForfeitureRateOverrides.ForEach(o => o.Id = 0);
+        }
     }
 }

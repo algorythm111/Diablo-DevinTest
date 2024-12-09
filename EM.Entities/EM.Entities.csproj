@@ -372,6 +372,7 @@
     <Compile Include="Awards\Configurations\EMS_AWARD_LABEL_Configuration.cs" />
     <Compile Include="Awards\Configurations\EMS_FVO_FROM_AWARDS_FILE_Configuration.cs" />
     <Compile Include="Awards\Configurations\EMS_GRANT_DOCUMENT_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_GRANT_TRANSFER_Configuration.cs" />
     <Compile Include="Awards\Configurations\EMS_ISO_DD_Configuration.cs" />
     <Compile Include="Awards\Configurations\EMS_LOAN_Configuration.cs" />
     <Compile Include="Awards\Configurations\EMS_LOAN_PAYMENT_Configuration.cs" />
@@ -400,11 +401,13 @@
     <Compile Include="Awards\Configurations\EMS_RS_FAIR_VALUE_DETAILS_Configuration.cs" />
     <Compile Include="Awards\Configurations\EMS_SERVICE_PERIOD_OVERRIDE_Configuration.cs" />
     <Compile Include="Awards\Configurations\EMS_STOCK_REPURCHASE_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_TRANSFER_VESTING_SEGEMENTS_Configuration.cs" />
     <Compile Include="Awards\Configurations\EMS_VIEW_ROUTE_SECURITY_Configuration.cs" />
     <Compile Include="Awards\EMS_AWARD_GRANT_CODE.cs" />
     <Compile Include="Awards\EMS_AWARD_LABEL.cs" />
     <Compile Include="Awards\EMS_FVO_FROM_AWARDS_FILE.cs" />
     <Compile Include="Awards\EMS_GRANT_DOCUMENT.cs" />
+    <Compile Include="Awards\EMS_GRANT_TRANSFER.cs" />
     <Compile Include="Awards\EMS_ISO_DD.cs" />
     <Compile Include="Awards\EMS_LOAN.cs" />
     <Compile Include="Awards\EMS_LOAN_PAYMENT.cs" />
@@ -434,6 +437,7 @@
     <Compile Include="Awards\EMS_RS_FAIR_VALUE_DETAILS.cs" />
     <Compile Include="Awards\EMS_SERVICE_PERIOD_OVERRIDE.cs" />
     <Compile Include="Awards\EMS_STOCK_REPURCHASE.cs" />
+    <Compile Include="Awards\EMS_TRANSFER_VESTING_SEGEMENTS.cs" />
     <Compile Include="Awards\Proposed\Configurations\EMS_PROP_RS_TAX_PMNT_METHOD_Configuration.cs" />
     <Compile Include="BackgroundJobs\TaLetterBackgroundJobs.cs" />
     <Compile Include="BackgroundJobs\DeltaFilesBackgroundJobs.cs" />

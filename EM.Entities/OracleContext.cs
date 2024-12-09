@@ -474,6 +474,8 @@ namespace EM.Entities
         public DbSet<EMS_LOAN> EMS_LOANS { get; set; }
         public DbSet<EMS_LOAN_WINDOW> EMS_LOAN_WINDOWS { get; set; }
         public DbSet<EMS_LOAN_WINDOW_INTEREST_RATE> EMS_LOAN_WINDOW_INTEREST_RATES { get; set; }
+        public DbSet<EMS_GRANT_TRANSFER> EMS_GRANT_TRANSFERS { get; set; }
+        public DbSet<EMS_TRANSFER_VESTING_SEGEMENTS> EMS_TRANSFER_VESTING_SEGEMENTS { get; set; }
         public DbSet<EMS_LOAN_PAYMENT> EMS_LOAN_PAYMENTS { get; set; }
         public DbSet<EMS_FVO_FROM_AWARDS_FILE> EMS_FVO_FROM_AWARDS_FILES { get; set; }
         public DbSet<EMS_GRANT_DOCUMENT> EMS_GRANT_DOCUMENTS { get; set; }
@@ -1345,6 +1347,8 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_SERVICE_PERIOD_OVERRIDE_Configuration());
             modelBuilder.Configurations.Add(new EMS_OPTION_GRANT_BROKER_CODES_Configuration());
             modelBuilder.Configurations.Add(new EMS_RS_AWARD_BROKER_CODES_Configuration());
+            modelBuilder.Configurations.Add(new EMS_GRANT_TRANSFER_Configuration());
+            modelBuilder.Configurations.Add(new EMS_TRANSFER_VESTING_SEGEMENTS_Configuration());
             #endregion
 
             // securities
