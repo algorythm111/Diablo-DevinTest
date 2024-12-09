@@ -14,7 +14,6 @@ namespace EM.Services.Security
         /// <inheritdoc/>
         protected override bool IsAuthorized(HttpActionContext context)
         {
-            return true;
             Log.Verbose("Validating Anti Forgery Token");
             var headers = context.Request.Headers;
             if (!headers.Contains("Authorization"))
