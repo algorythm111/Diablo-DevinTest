@@ -287,7 +287,7 @@
             this.isInitialized.initialized = true;
             return null;
         }
-        //dataPromises.transfers = this.grantGateway.getTransferGrants(this.grantId);
+       // dataPromises.transfers = this.grantGateway.getTransferGrants(this.grantId);
 
         const getListOfValues = (grantAttribute) => {
             let listOfValues = grantAttribute.listOfValues;
