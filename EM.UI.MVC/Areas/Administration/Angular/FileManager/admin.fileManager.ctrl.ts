@@ -102,7 +102,7 @@
                         args.cancel = true;
                         this.downloadHanlder(args);
                     },
-                    toolbarClicktoolbarClick: (args) => {
+                    toolbarClick: (args) => {
                         if (args.item.text === "Upload") {
                             args.cancel = true;
 
