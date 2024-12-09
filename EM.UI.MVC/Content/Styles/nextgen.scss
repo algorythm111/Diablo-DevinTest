@@ -90,7 +90,42 @@ label,
         }
     }
 
+    .logo-wrapper {
+        padding: 35px 5px;
+        margin-left: 3rem;
+    
+        .login-form-logo {
+            display: block;
+            width: 250px;
+        }
+    
+        @media(max-width: 450px) {
+            padding: 35px 5px;
+    
+            .login-form-logo {
+                width: 250px;
+            }
+        }
+    }
 
+    @media screen and (max-width: 1279px) {
+        .navbar-default .refresh-label, .navbar-non-prod .refresh-label {
+            display: none;
+        }
+    }
+    @media screen and (max-width: 1279px) {
+        .responsive-nav .refresh-label {
+            display: none;
+        }
+    }
+
+    @media screen and (max-width: 1279px) {
+        .navbar-default .refresh-label-sm, .navbar-non-prod .refresh-label-sm {
+            display: inline-block;
+        }
+    }
+
+    
     .navbar-prod,
     .navbar-non-prod {
         background-color: #ffffff;
@@ -104,6 +139,10 @@ label,
             color: $nextgen-2 !important;
         }
 
+        .nav-env-label-sm {
+            color: $nextgen-2;
+        }
+
         .navbar-company-name {
             color: $nextgen-2 !important;
         }
@@ -114,10 +153,16 @@ label,
 
         .header-branding-logo {
             img {
-                width: 200px;
-                height: 81px;
+                width: auto;
+                height: 70px;
+                margin-top: 1px;
             }
         }
+
+        & .refresh-label, 
+        & .refresh-label-sm {
+            color: $nextgen-2;
+        } 
 
         .nav-env-label {
             margin-right: 15px;
