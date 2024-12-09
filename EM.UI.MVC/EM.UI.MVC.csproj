@@ -449,6 +449,7 @@
     <Content Include="Areas\Administration\Angular\Communications\PreclearanceAttestation\admin.comms.tmpl.preclearanceAttestation.main.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.hybridPerformanceCycles.html" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.modal.enabledisablefiletransferMode.html" />
+    <Content Include="Areas\Administration\Angular\Status\admin.status.modal.issuerrowerrordetail.html" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.modalImportExportOption.html" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.tmpl.batchstatus.html" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.modal.nextgenexpbrokererrordetail.html" />
@@ -495,6 +496,7 @@
     <Content Include="Scripts\Angular\modules\util\util.filter.customMulticurrency.js" />
     <Content Include="Views\Shared\_RemoteFonts.cshtml" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.hybridPerformanceCycles.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.issuerinterface.rowerrormodal.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\ReportingStudio\reports.ctrl.studio.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\LogiDataDiscovery\reports.ctrl.datadiscovery.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\reports.ctrl.launchCustomReport.ts" />

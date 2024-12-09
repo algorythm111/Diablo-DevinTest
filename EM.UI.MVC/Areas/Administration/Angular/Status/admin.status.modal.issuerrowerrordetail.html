@@ -1,0 +1,30 @@
+﻿<div class="modal-header">
+    <h3 class="modal-title">Issuer Error Detail</h3>
+</div>
+<div class="modal-body" ng-form="issuerRowErrorDetailForm">
+    <treasure-overlay-spinner active="!ctrl.initialized">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th ng-repeat="col in ctrl.columns">{{col.displayName}}</th>
+                </tr>
+            </thead>
+            <tbody>
+            <tr ng-repeat="row in ctrl.data">
+                <td ng-repeat="col in ctrl.columns">
+                    <input type="text" ng-value="row[col.key]" ng-if="col.isEditable"/>
+                    <span ng-if="!col.isEditable">{{row[col.key]}}</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </treasure-overlay-spinner>
+</div>
+<div class="modal-footer">
+    <button type="button" class="btn btn-primary">Submit</button>
+    <button type="button" class="btn btn-primary">Verify</button>
+    <button type="button" class="btn btn-primary">Cancel</button>
+    <button class="btn btn-secondary pull-right" type="button" ng-click="ctrl.ok()">
+        Close
+    </button>
+</div>

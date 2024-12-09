@@ -328,6 +328,11 @@
             var issuerResource = gatewaySvc.createResourceWithParams('/em/api/connector/issuer/transfers/:transferId/:connectorFileId/errors', { transferId: transferId, connectorFileId: connectorFileId });
             return issuerResource.query().$promise;
         };
+
+        me.getIssuerTransferErrorRows = function(transferId, connectorFileId) {
+            var issuerResource = gatewaySvc.createResourceWithParams('/em/api/connector/issuer/transfers/:transferId/errorrows', { transferId: transferId });
+            return issuerResource.query().$promise;
+        }
         // End Issuer
     }
 

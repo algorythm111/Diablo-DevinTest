@@ -1132,6 +1132,47 @@ namespace EM.Entities.Repositories
             }
         }
 
+        public TransferErrorRows GetTransferErrorRows(int companyId, int transferId)
+        {
+            var errRowList = new TransferErrorRows();
+            errRowList.Columns = new List<ColumnMeta>
+            {
+                new ColumnMeta { DisplayName = "RecNum", IsEditable = false, Key = "recNum" },
+                new ColumnMeta { DisplayName = "Error", IsEditable = false, Key = "error" },
+                new ColumnMeta { DisplayName = "Field 1", IsEditable = true, Key = "field1" },
+                new ColumnMeta { DisplayName = "Field 2", IsEditable = true, Key = "field2" },
+                new ColumnMeta { DisplayName = "Field 3", IsEditable = true, Key = "field3" },
+            };
+            errRowList.Rows = new List<Dictionary<string,string>>
+            {
+                new Dictionary<string, string>
+                {
+                    {"RecNum", "1"},
+                    {"Error", "Error In f1 and f2 \n error2 in f3 "},
+                    {"Field1", "f1"},
+                    {"Field2", "f2"},
+                    {"Field3", "f3"}
+                },
+                new Dictionary<string, string>
+                {
+                    {"RecNum", "2"},
+                    {"Error", "Error In f2"},
+                    {"Field1", "f1"},
+                    {"Field2", "f2"},
+                    {"Field3", "f3"}
+                },
+                new Dictionary<string, string>
+                {
+                    {"RecNum", "3"},
+                    {"Error", "Error In f3 and f2"},
+                    {"Field1", "f1"},
+                    {"Field2", "f2"},
+                    {"Field3", "f3"}
+                },
+            };
+            return errRowList;
+        }
+
         private List<EMS_BROKER_VALIDATION_KEYNAME> GetExportKeyNames()
         {
             return context.EMS_BROKER_VALIDATION_KEYNAME.ToList();
