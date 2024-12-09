@@ -72,15 +72,15 @@
             columnDefs: [
                 {
                     field: 'effectiveDate',
-                    displayName: 'EFFECTIVE DATE',
+                    displayName: 'Effective Date',
                     type: 'date',
                     enableColumnMenu: false,
-                    cellFilter: 'date:"MM/dd/yyyy"',
+                    cellFilter: 'companyDate',
                     filterCellFiltered: true,
                     cellClass: 'grid-align-center'
                 },
-                { field: 'rate', displayName: 'RATE / AMOUNT', enableColumnMenu: false },
-                { field: 'annualSalaryLimit', displayName: 'ANNUAL SALARY LIMIT', enableColumnMenu: false, type: 'number', cellClass: 'grid-align-number-right', cellFilter: 'customCurrency' }
+                { field: 'rate', displayName: 'Rate / Amount', enableColumnMenu: false },
+                { field: 'annualSalaryLimit', displayName: 'Annual Salary Limit', enableColumnMenu: false, type: 'number', cellClass: 'grid-align-number-right', cellFilter: 'customCurrency' }
             ],
             data: vm.taxItem.taxItemRates
         }
@@ -296,18 +296,20 @@
             {
                 displayName: "Save",
                 action: vm.saveChanges,
-                safeForReadOnly: false
+                safeForReadOnly: false,
+                disabled: () => !vm.utilitiesMainService.isInitialized.intialized,
             },
             {
                 displayName: "Save & Exit",
                 action: vm.saveChangesAndExit,
-                safeForReadOnly: false
+                safeForReadOnly: false,
+                disabled: () => !vm.utilitiesMainService.isInitialized.intialized,
             },
             {
                 displayName: "Exit Without Saving",
-                action: vm.exitWithoutSaving
-            }
-        ];
+                action: vm.exitWithoutSaving,
+            },
+        ] as uic.types.ICallbackAction[];
 
 
         // validation

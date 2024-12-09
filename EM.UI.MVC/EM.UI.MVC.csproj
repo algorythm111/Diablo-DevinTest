@@ -550,8 +550,8 @@
     <None Include="Areas\Settings\Content\_customimport.scss" />
     <None Include="Areas\Settings\Content\_customImportMapping.scss" />
     <Content Include="Areas\Reports\Views\Reports\LaunchCustomReport.cshtml" />
-    <Content Include="Areas\Settings\Content\grantAttribute.scss" />
-    <None Include="Areas\Settings\Content\retirementEligibility.scss" />
+    <Content Include="Areas\Settings\Content\_grantAttribute.scss" />
+    <None Include="Areas\Settings\Content\_retirementEligibility.scss" />
     <Content Include="Areas\Settings\Angular\Utilities\CustomImport\settings.util.customimport.tmpl.html" />
     <Content Include="Areas\Settings\Angular\Utilities\GrantAttribute\settings.util.grantattribute.tmpl.detail.html" />
     <Content Include="Areas\Settings\Angular\Utilities\GrantAttribute\settings.util.grantattribute.tmpl.list.html" />
@@ -1050,6 +1050,7 @@
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\subgrid.dir.list.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\wizard.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\index.d.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.join.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.companyDeu.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.companyShare.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.formatAttributesArraytoString.ts" />

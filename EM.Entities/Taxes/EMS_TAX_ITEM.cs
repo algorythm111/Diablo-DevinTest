@@ -83,5 +83,8 @@ namespace EM.Entities.Taxes
         public virtual ICollection<EMS_TAX_ITEM_WITHHOLDING> EMS_TAX_ITEM_WITHHOLDING { get; set; }
 
         public virtual ICollection<EMS_TRANSACTION_TAX_LIST> EMS_TRANSACTION_TAX_LIST { get; set; }
+
+        [InverseProperty(nameof(EMS_TAX_ITEM_GROUP.EMS_TAX_ITEM))]
+        public virtual ICollection<EMS_TAX_ITEM_GROUP> TaxGroups { get; set; }
     }
 }

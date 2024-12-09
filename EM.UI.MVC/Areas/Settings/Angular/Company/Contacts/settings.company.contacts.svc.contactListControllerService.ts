@@ -48,7 +48,7 @@ namespace settings.company.contacts {
                         displayName: "Distribution Groups",
                         visible: true,
                         filter: { type: "select" },
-                        cellFilter: "lookupsFilter",
+                        cellFilter: "join:', ':'value'",
                         cellTooltip: true,
                     },
                     {

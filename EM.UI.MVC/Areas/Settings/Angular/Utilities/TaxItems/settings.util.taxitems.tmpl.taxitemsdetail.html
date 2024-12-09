@@ -19,7 +19,7 @@
                         <label class="form-label">
                             TAX ITEM NAME
                         </label>
-                        <input type="text" id="taxitem.name" name="taxitem.name" class="input-sm form-control" ng-model="ctrl.taxItem.name" required="required" element-modifier="inputValModifier" />
+                        <input type="text" id="taxitem.name" name="taxitem.name" class="input-sm form-control" ng-model="ctrl.taxItem.name" ng-maxlength="200" required="required" element-modifier="inputValModifier" />
                     </div>
                 </div>
                 <div class="col-sm-4">
@@ -27,7 +27,7 @@
                         <label class="form-label">
                             TAX ITEM CODE
                         </label>
-                        <input type="text" id="taxitem.code" name="taxitem.code" class="input-sm form-control" ng-model="ctrl.taxItem.code" required="required" element-modifier="inputValModifier" />
+                        <input type="text" id="taxitem.code" name="taxitem.code" class="input-sm form-control" ng-model="ctrl.taxItem.code" ng-maxlength="25" required="required" element-modifier="inputValModifier" />
                     </div>
                 </div>
             </div>
@@ -107,7 +107,7 @@
                 </div>
             </div>
             <div class="row">
-                <div class="col-sm-4">
+                <div class="col-sm-7 col-md-6 col-lg-5">
                     <div class="form-group">
                         <label class="form-label">
                             APPLY TO
@@ -140,7 +140,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-sm-4">
+                <div class="col-sm-5">
                     <div class="form-group">
                         <label class="form-label">
                             ROUNDING
@@ -169,35 +169,35 @@
                 </div>
             </div>
             <div class="row">
-                <div class="col-sm-1">
+                <div class="col-sm-2 col-lg-1">
                     <div class="form-group">
                         <label class="form-label">
-                            PRECISION
+                            Precision
                         </label>
                         <select ng-model="ctrl.taxItem.precision" class="input input-sm form-control" ng-options="value as value for value in [0, 1,2,3,4,5,6]" required="required"
                                 element-modifier="inputValModifier"
                                 id="taxItem.Precision"></select>
                     </div>
                 </div>
-                <div class="col-sm-3 ">
+                <div class="col-sm-5 col-md-4 col-lg-3">
                     <div class="form-group">
                         <label class="form-label" ng-if="ctrl.taxItem.isFICAMedicare">
-                            MIN ANNUAL TOTAL COMPENSATION
+                            Min Annual Total Compensation
                         </label>
                         <label class="form-label" ng-if="!ctrl.taxItem.isFICAMedicare">
-                            MIN ANNUAL SUPPLEMENTAL COMPENSATION
+                            Min Annual Supplemental Compensation
                         </label>
                         <input type="number" ng-model="ctrl.taxItem.minAnnualSupplementalCompensation" class="input-sm form-control" min="0" id="taxItem.MinAnnualSupplementalCompensation"
                                element-modifier="inputValModifier" />
                     </div>
                 </div>
-                <div class="col-sm-3 ">
+                <div class="col-sm-5 col-md-4 col-lg-3">
                     <div class="form-group">
                         <label class="form-label" ng-if="ctrl.taxItem.isFICAMedicare">
-                            MAX ANNUAL TOTAL COMPENSATION
+                            Max Annual Total Compensation
                         </label>
                         <label class="form-label" ng-if="!ctrl.taxItem.isFICAMedicare">
-                            MAX ANNUAL SUPPLEMENTAL COMPENSATION
+                            Max Annual Supplemental Compensation
                         </label>
                         <input type="number" ng-model="ctrl.taxItem.maxAnnualSupplementalCompensation" min="{{ctrl.taxItem.minAnnualSupplementalCompensation || 0}}"
                                class="input-sm form-control" id="taxItem.MaxAnnualSupplementalCompensation" element-modifier="inputValModifier" />
@@ -212,10 +212,10 @@
         </div>
         <div class="card-body">
             <div class="row">
-                <div class="col-sm-3">
+                <div class="col-sm-3 col-md-2">
                     <div class="form-group">
                         <label class="form-label">
-                            EFFECTIVE DATE
+                            Effective Date
                         </label>
                         <date-picker-input input-id="effectiveDate" input-name="effectiveDate" is-required="true" date-model="ctrl.newTaxItemRate.effectiveDate"></date-picker-input>
                     </div>
@@ -223,7 +223,7 @@
                 <div class="col-sm-2">
                     <div class="form-group">
                         <label class="form-label">
-                            TYPE
+                            Type
                         </label>
                         <div class="form-inline">
                             <div class="radio radio-primary">
@@ -244,37 +244,33 @@
                 <div class="col-sm-2">
                     <div class="form-group">
                         <label class="form-label">
-                            RATE(%) / Amount
+                            Rate (%) / Amount
                         </label>
                         <input type="number" id="newTaxItemRate.rate" ng-model="ctrl.newTaxItemRate.rate" class="input-sm form-control" required="required" element-modifier="inputValModifier" />
                     </div>
                 </div>
-                <div class="col-sm-2">
+                <div class="col-sm-3 col-md-2">
                     <div class="form-group">
                         <label class="form-label">
-                            WITHHOLDING SALARY LIMIT
+                            Withholding Salary Limit
                         </label>
                         <input type="number" ng-model="ctrl.newTaxItemRate.annualSalaryLimit" class="input-sm form-control" min="0" id="newTaxItemRate.AnnualSalaryLimit" />
                     </div>
                 </div>
                 <div class="col-sm-2">
-                    <div class="form-group no-margin-bottom">
+                    <div class="form-group">
                         <label></label>
                         <button type="button" class="btn btn-primary form-control" id="AddNew" ng-click="ctrl.addTaxItemRate()">Add New</button>
                     </div>
                 </div>
-            </div>
-            <div class="row ">
-                <div class="col-sm-2 col-sm-offset-9">
-                    <div class="form-group no-margin-top">
+                <div class="col-sm-3 col-md-2">
+                    <div class="form-group">
                         <label></label>
-                        <button type="button" class="btn btn-destructive form-control" id="DeleteSelected" ng-click="ctrl.deleteSelected()">Delete Selected</button>
+                        <button type="button" class="btn btn-destructive form-control" id="DeleteSelected" ng-click="ctrl.deleteSelected()" ng-disabled="!ctrl.selectedTaxItemRates.length">Delete Selected</button>
                     </div>
                 </div>
             </div>
-            <div class="row">
-                <div ui-grid="ctrl.taxItemRateGridOptions" ui-grid-selection class="accounting-grid"></div>
-            </div>
+            <div ui-grid="ctrl.taxItemRateGridOptions" ui-grid-selection class="accounting-grid"></div>
         </div>
     </div>
 </div>

@@ -1,4 +1,4 @@
-﻿(function() {
+﻿(function () {
     'use strict';
 
     angular.module('settings.util').controller('utilTaxItemsListController', ctrlFn);
@@ -15,18 +15,18 @@
             active: true
         };
         vm.columnDefs = [
-            { field: 'name', displayName: 'TAX ITEM NAME', visible: true },
-            { field: 'code', displayName: 'TAX ITEM CODE', visible: true },
+            { field: 'name', displayName: 'Tax Item Name', visible: true },
+            { field: 'code', displayName: 'Tax Item Code', visible: true },
             { field: 'country', displayName: 'Country', visible: true },
-            { field: 'stateOrProvince', displayName: 'STATE/PROVINCE', visible: true },
-            { field: 'district', displayName: 'DISTRICT/REGION', visible: true },
-            { field: 'city', displayName: 'CITY', visible: true },
-            { field: 'applyTo', displayName: 'APPLY TO', visible: true },
+            { field: 'stateOrProvince', displayName: 'State/Province', visible: true },
+            { field: 'district', displayName: 'District/Region', visible: true },
+            { field: 'city', displayName: 'City', visible: true },
+            { field: 'applyTo', displayName: 'Apply To', visible: true },
             {
                 field: 'taxItemEffectiveDate',
-                displayName: 'EFFECTIVE DATE',
+                displayName: 'Effective Date',
                 visible: true,
-                cellFilter: "date:'MM/dd/yyyy'",
+                cellFilter: "companyDate",
                 filterCellFiltered: true,
                 type: 'date',
                 cellClass: 'grid-align-center',
@@ -34,31 +34,39 @@
             },
             {
                 field: 'mostRecentRateOrAmount',
-                displayName: 'RATE/AMOUNT',
+                displayName: 'Rate/Amount',
                 visible: true,
                 cellClass: 'grid-align-center',
                 headerCellClass: 'grid-align-center'
             },
             {
                 field: 'withholdingSalaryLimit',
-                displayName: 'WITHHOLDING LIMIT',
+                displayName: 'Withholding Limit',
                 visible: true,
                 type: 'number',
                 cellClass: 'grid-align-number-right',
                 cellFilter: 'customCurrency'
+            },
+            {
+                field: 'taxGroups',
+                displayName: 'Tax Groups',
+                visible: false,
+                cellFilter: "join:', ':'value'",
+                cellTooltip: true,
+                filterCellFiltered: true,
             }
-        ];
+        ] as uiGrid.IColumnDef[];
 
-        vm.viewDetail = function(rowEntity) {
+        vm.viewDetail = function (rowEntity) {
             $state.go("TaxItems.Details", { id: rowEntity.id });
         }
 
         vm.utilitiesMainService.isInitialized.intialized = true;
-        vm.addNew = function() {
+        vm.addNew = function () {
             $state.go("TaxItems.Details");
         }
 
-        vm.goToTransactions = function() {
+        vm.goToTransactions = function () {
             $state.go("TaxItems.Transactions");
         }
 
@@ -74,51 +82,51 @@
                         '<button class="btn btn-secondary" ng-click="cancel()">{{data.cancel}}</button>' +
                         '</div>'
                 }).then(function () {
-                uiAlertsService.clearAlerts();
-                vm.spinner.active = true;
-
-                var alert = {
-                    type: 'info',
-                    message: 'Deleting ' + vm.selectedTaxItems.length + ' tax item(s).'
-                }
-                uiAlertsService.addNewAlert(alert);
-
-                var promises = [];
-                vm.selectedTaxItems.forEach(function (taxItem) {
-                    promises.push(taxItemsSvc.deleteTaxItem(taxItem.id));
-                });
-
-                $q.all(promises).then(function (results) {
-                    var successfulCount = 0;
-
-                    results.forEach(function (result) {
-                        if (result.successful) {
-                            successfulCount++;
-                        }
-                    });
-
-                    if (successfulCount === vm.selectedTaxItems.length) {
-                        alert.type = 'success';
-                        alert.message = 'Deleted ' + successfulCount + ' tax item(s).';
-                    }
-                    else {
-                        alert.type = 'warning';
-                        alert.message = 'Unable to delete all tax items(s).';
-                    }
                     uiAlertsService.clearAlerts();
+                    vm.spinner.active = true;
+
+                    var alert = {
+                        type: 'info',
+                        message: 'Deleting ' + vm.selectedTaxItems.length + ' tax item(s).'
+                    }
                     uiAlertsService.addNewAlert(alert);
 
-                    vm.refreshAfterDelDirFn();
+                    var promises = [];
+                    vm.selectedTaxItems.forEach(function (taxItem) {
+                        promises.push(taxItemsSvc.deleteTaxItem(taxItem.id));
+                    });
 
-                    vm.spinner.active = false;
+                    $q.all(promises).then(function (results) {
+                        var successfulCount = 0;
 
-                }, function (err) {
-                    uiAlertsService.clearAlerts(alert);
-                    uiAlertsService.createErrorAlert(err);
-                    vm.spinner.active = false;
+                        results.forEach(function (result) {
+                            if (result.successful) {
+                                successfulCount++;
+                            }
+                        });
 
+                        if (successfulCount === vm.selectedTaxItems.length) {
+                            alert.type = 'success';
+                            alert.message = 'Deleted ' + successfulCount + ' tax item(s).';
+                        }
+                        else {
+                            alert.type = 'warning';
+                            alert.message = 'Unable to delete all tax items(s).';
+                        }
+                        uiAlertsService.clearAlerts();
+                        uiAlertsService.addNewAlert(alert);
+
+                        vm.refreshAfterDelDirFn();
+
+                        vm.spinner.active = false;
+
+                    }, function (err) {
+                        uiAlertsService.clearAlerts(alert);
+                        uiAlertsService.createErrorAlert(err);
+                        vm.spinner.active = false;
+
+                    });
                 });
-            });
         }
 
         vm.setRefreshAfterDelFn = function (directiveFn) {
@@ -126,38 +134,22 @@
         };
 
         vm.actionList = [
-                {
-                    displayName: "Create New",
-                    action: vm.addNew,
-                    safeForReadOnly: false
-                },
-                {
-                    displayName: "Transactions",
-                    action: vm.goToTransactions
-                },
-                {
-                    displayName: "Delete Selected",
-                    action: vm.deleteSelected,
-                    disabled: true,
-                    safeForReadOnly: false
-                }
-        ];
-
-        $scope.$watch('ctrl.selectedTaxItems', function () {
-            if (vm.selectedTaxItems.length === 0) {
-                vm.actionList.forEach(function (item) {
-                    if (item.displayName === 'DELETE SELECTED')
-                        item.disabled = true;
-                });
+            {
+                displayName: "Create New",
+                action: vm.addNew,
+                safeForReadOnly: false,
+            },
+            {
+                displayName: "Transactions",
+                action: vm.goToTransactions,
+            },
+            {
+                displayName: "Delete Selected",
+                action: vm.deleteSelected,
+                disabled: () => !vm.selectedTaxItems?.length,
+                safeForReadOnly: false,
             }
-            else {
-                vm.actionList.forEach(function (item) {
-                    if (item.displayName === "DELETE SELECTED") {
-                        item.disabled = false;
-                    }
-                });
-            }
-        });
+        ] as uic.types.ICallbackAction[];
     }
 
 })();

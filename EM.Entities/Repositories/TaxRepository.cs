@@ -27,10 +27,13 @@ namespace EM.Entities.Repositories
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<TaxRepository>();
         private readonly ILongSharesQueryFactory lsQuery;
         private readonly IFeatureRepository featureRepository;
-        public TaxRepository(IOracleContext dbContext, ILongSharesQueryFactory lsQuery, IFeatureRepository featureRepository) : base(dbContext)
+        private readonly ILookupDal _lookupDal;
+
+        public TaxRepository(IOracleContext dbContext, ILongSharesQueryFactory lsQuery, IFeatureRepository featureRepository, ILookupDal lookupDal) : base(dbContext)
         {
             this.lsQuery = lsQuery;
             this.featureRepository = featureRepository;
+            this._lookupDal = lookupDal;
         }
 
         [Trace]
@@ -172,7 +175,7 @@ namespace EM.Entities.Repositories
                     lookup.LookupUsingValue(taxItem.StateOrProvince, LookupCategory.State, false, companyId)
                         .Select(x => x.LOOKUPID)
                         .FirstOrDefault() : null;
-                entity.DISTRICTORREGIONLOOKUPID = !string.IsNullOrEmpty(taxItem.District) ? (decimal?) lookup.LookupUsingValue(taxItem.District, LookupCategory.DistrictOrRegion, true, companyId)
+                entity.DISTRICTORREGIONLOOKUPID = !string.IsNullOrEmpty(taxItem.District) ? (decimal?)lookup.LookupUsingValue(taxItem.District, LookupCategory.DistrictOrRegion, true, companyId)
                         .Select(x => x.LOOKUPID)
                         .FirstOrDefault() : null;
                 entity.APPLYTO = translator.TranslateTaxAddressApplication(taxItem.ApplyTo);
@@ -225,7 +228,7 @@ namespace EM.Entities.Repositories
                         x => x.EFFECTIVEDATE == rate.EffectiveDate && x.TAXITEMID == taxItemId);
                 if (entity == null)
                 {
-                    entity = new EMS_TAX_ITEM_DETAIL {TAXITEMID = taxItemId};
+                    entity = new EMS_TAX_ITEM_DETAIL { TAXITEMID = taxItemId };
                     context.EMS_TAX_ITEM_DETAILS.Add(entity);
                 }
                 effectiveDates.Add(rate.EffectiveDate);
@@ -294,7 +297,7 @@ namespace EM.Entities.Repositories
                                       x.ANNUALSALARYLIMIT,
                                       x.RATEORAMOUNT,
                                       x.RATEORAMOUNTCODE,
-                                      ApplyTo = context.EMS_TAX_ITEMS.Where(a=>a.COMPANYID == companyId && a.ITEMNAME == x.TAXITEMNAME).Max(a=>a.APPLYTO),
+                                      ApplyTo = context.EMS_TAX_ITEMS.Where(a => a.COMPANYID == companyId && a.ITEMNAME == x.TAXITEMNAME).Max(a => a.APPLYTO),
                                       x.ADDITIONALTAX,
                                       Cost = OracleFunctions.F_EMS_TRANSACTION_TAXITEM_COST(x.TRANSACTIONID, x.TRANSACTIONTYPECODE, x.SEQUENCENUM, taxableGain)
                                   });
@@ -357,9 +360,10 @@ namespace EM.Entities.Repositories
         [Trace]
         public ISaveResult SetTaxWithholding(int companyId, TaxWithholding taxWithholding, int equityHolderId, int userId, string columnField, string oldValue)
         {
-            int taxyear = 0 ; int taxItemId = 0;
+            int taxyear = 0; 
+            int taxItemId = 0;
             //To handle update to existing entity
-            if(columnField == null && oldValue == null)
+            if (columnField == null && oldValue == null)
             {
                 taxyear = taxWithholding.TaxYear;
                 taxItemId = taxWithholding.TaxItem.Id;
@@ -569,6 +573,8 @@ namespace EM.Entities.Repositories
                 predicate = predicate.And(x => x.TAXITEMID == taxItemId.Value);
             }
 
+            var lookupValueSelector = _lookupDal.GetLookupValueSelector();
+
             var entities = context.EMS_TAX_ITEMS.AsExpandable().Where(predicate).Select(x => new
             {
                 TaxItemId = x.TAXITEMID,
@@ -586,7 +592,8 @@ namespace EM.Entities.Repositories
                 MaxAnnualSupplementalCompensation = x.MAXYTDCOMP,
                 MinAnnualSupplementalCompensation = x.MINYTDCOMP,
                 ApplyTo = x.APPLYTO,
-                EffectiveDate = (DateTime?)x.EMS_TAX_ITEM_DETAIL.Max(y => y.EFFECTIVEDATE)
+                EffectiveDate = (DateTime?)x.EMS_TAX_ITEM_DETAIL.Max(y => y.EFFECTIVEDATE),
+                TaxGroups = x.TaxGroups.Select(a => lookupValueSelector.Invoke(a.BS__LOOKUP_VALUE)).ToList(),
             }).OrderBy(x => x.Name);
 
             var planTranslator = new PlanEnumTranslator();
@@ -610,6 +617,7 @@ namespace EM.Entities.Repositories
                 item.ApplyTo = string.IsNullOrEmpty(entity.ApplyTo) ? TaxAddressApplication.Residence : taxTranslator.TranslateTaxAddressApplication(entity.ApplyTo);
                 item.Id = entity.TaxItemId.ToInt();
                 item.TaxItemEffectiveDate = entity.EffectiveDate;
+                item.TaxGroups = entity.TaxGroups;
                 if (taxItemId.HasValue)
                 {
                     item.TaxItemRates = GetTaxItemRates(entity.TaxItemId.ToInt());
