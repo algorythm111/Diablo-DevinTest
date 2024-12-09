@@ -43,20 +43,19 @@ $isw-yellow-lighter: #fffacf;
 
 
 // == Certent Colors
+// TODO: Variables starting from $certent- are deprecated. Do not use them in new code. 
+// TODO: Refactor and remove $certent- variables.
 $certent-primary:       $isw-dark-navy;
 $certent-secondary:     $isw-primary-green;
 $certent-contrast:      $isw-primary !default;
 $certent-background:    $isw-background-light-gray !default;
 
 $certent-btn-primary: $isw-success-green;
-$certent-btn-primary-hover: $isw-green-dark;
 $certent-btn-primary-pressed: $isw-green-darker;
 
 $certent-text:          $certent-contrast !default;
 $certent-text-light:    $isw-tertiary !default;
 $certent-text-lighter:  #C6CFD4 !default;
-
-$certent-card: $isw-line-gray !default;
 
 
 $bootstrap-sass-asset-helper: false !default;

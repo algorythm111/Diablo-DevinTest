@@ -1589,11 +1589,22 @@ namespace EM.Entities.Repositories
             {
                 // Terminated equity holders
                 var termReasons = await query.Where(x => x.EMS_EQUITYHOLDER_DATA2.Any() || x.TerminationHistory.Any())
-                    .Select(x => x.VALUE).ToListAsync(ct);
+                    .Select(x => x.VALUE).Take(5).ToListAsync(ct);
                 if (termReasons.Any())
                 {
                     var message = $"The selected Termination Reason(s) you are attempting to delete ({string.Join(", ", termReasons)}) are currently in use. " +
                         "To view participant termination, go to Administration > Participants > Profile > Status > Termination Reason.";
+                    return ResultErrorFactory.GetErrorResult(message);
+                }
+            }
+            else if (lookupCategoryId == (int)LookupCategory.TaxGroup)
+            {
+                var taxGroups = await query.Where(x => x.EquityHolderTaxGroups.Any())
+                    .Select(x => x.VALUE).Take(5).ToListAsync(ct);
+                if (taxGroups.Any())
+                {
+                    var message = $"The selected Tax Group(s) you are attempting to delete ({string.Join(", ", taxGroups)}) are currently in use. " +
+                        "To view participant Tax Group, go to Administration > Participants > Profile > Status > Tax Group.";
                     return ResultErrorFactory.GetErrorResult(message);
                 }
             }
