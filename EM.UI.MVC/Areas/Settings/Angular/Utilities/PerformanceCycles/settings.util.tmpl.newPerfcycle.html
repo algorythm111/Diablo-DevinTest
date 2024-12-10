@@ -174,7 +174,7 @@
 
                                     <!-- Quantity -->
                                     <div class="form-group col-sm-2">
-                                        <input type="number" name="quantity{{::$index}}" class="form-control input-sm" ng-model="perfcycle.time" required element-modifier="inputValModifier" />
+                                        <input type="number" name="quantity{{::$index}}" class="form-control input-sm" ng-model="perfcycle.time" required element-modifier="inputValModifier" min="0" step="1" integer/>
                                     </div>
 
                                     <!-- Unit -->
