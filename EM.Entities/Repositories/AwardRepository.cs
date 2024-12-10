@@ -2289,7 +2289,7 @@ namespace EM.Entities.Repositories
                         PerformanceOption = context.BS__EMS_OPTION_GRANTS
                                             .Where(a => a.PERFSCHEDULEID == x.PERFSCHEDULEID && a.COMPANYID == companyId).ToList(),
                         HybridBanking = context.EMS_RS_PERFHYBRID_SCHEDULES.Where(
-                                a => a.PARENTPERFSCHEDULEID == x.PERFSCHEDULEID).ToList(),
+                                a => a.PERFSCHEDULEID == x.PERFSCHEDULEID).ToList(),
                         ApplyToHybridModel = x.APPLYTOHYBRIDMODEL,
                     });
             foreach (var entity in perfSchedules.ToList())
@@ -3128,7 +3128,7 @@ namespace EM.Entities.Repositories
                     a => a.PERFSCHEDULEID == x.PERFSCHEDULEID && a.COMPANYID == companyId).ToList(),
                 HybridBanking =
                 context.EMS_RS_PERFHYBRID_SCHEDULES.Where(
-                    a => a.PARENTPERFSCHEDULEID == x.PERFSCHEDULEID).ToList(),
+                    a => a.PERFSCHEDULEID == x.PERFSCHEDULEID).ToList(),
                 ApplyToHybridModel = x.APPLYTOHYBRIDMODEL,
             });
 
@@ -7520,7 +7520,7 @@ namespace EM.Entities.Repositories
 
 
         [Trace]
-        private List<PerformanceCycleSegment> GetPerformanceCycleSegments(int awardId, bool isOption,
+        public List<PerformanceCycleSegment> GetPerformanceCycleSegments(int awardId, bool isOption,
             AwardType awardType)
         {
 
