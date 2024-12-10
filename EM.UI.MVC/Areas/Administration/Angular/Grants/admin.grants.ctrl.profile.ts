@@ -190,14 +190,14 @@
         }
 
         me.GetAutocompleteValues = function () {
-            if (!me.grantAttributeSection.open) {                
+            if (!me.grantAttributeSection.open) {
                 me.grantService.isInitialized.initialized = false;
 
                 const autocompletePromise = me.grantService.getGrantAttributesForAutocomplete();
                 autocompletePromise.then((gaMapping) => {
                     me.grantService.isInitialized.initialized = true;
                     me.AutoCompleteResult = gaMapping.data;
-                });                               
+                });
             }
         }
 
@@ -438,7 +438,7 @@
                     }
                 });
             }
-            
+
         };
 
         me.calculateREDate = () => {
@@ -517,6 +517,94 @@
 
         me.setDirty = (grantAttribute) => {
             grantAttribute.isDirty = true;
+        }
+
+        me.isVestingStartDateDisabled = function () {
+            let status = me.grantService.grant.isHybridModel ?
+                me.grantService.grant.performanceCycleSegmentsHybridCopy.some(cycle => cycle.performanceMetricSegments.some(metric => metric.processedDate)) :
+                me.grantService.grant.awardType === 'PIU' && (me.grantService.grant.sharesReleased + me.grantService.grant.sharesRepurchased) > 0;
+            return status;
+        }
+
+        me.changedVestingStartDate = function () {
+            $timeout(function () {
+                if (me.grantService.grant.isHybridModel && me.grantService.grant.vestingStartDate) {
+                    let firstCycle = me.grantService.grant.performanceCycleSegmentsHybridCopy.find(cycle => cycle.cycleNumber === 1);
+                    let isDownVestingStartDate = firstCycle.cycleBeginDate > me.grantService.grant.vestingStartDate;
+                    let leapYearCount = isDownVestingStartDate ?
+                        me.calculateLeapYears(me.grantService.grant.vestingStartDate, firstCycle.cycleBeginDate) :
+                        me.calculateLeapYears(firstCycle.cycleBeginDate, me.grantService.grant.vestingStartDate);
+                    let diffVestDate = firstCycle.cycleBeginDate.getTime() - me.grantService.grant.vestingStartDate.getTime() + (isDownVestingStartDate ? - leapYearCount * 86400000 : leapYearCount * 86400000);
+                    me.grantService.grant.performanceCycleSegmentsHybridCopy.forEach(segment => {
+                        segment.cycleBeginDate = me.getPrevVestDate(segment.cycleNumber);
+                        segment.cycleEndDate = me.getCycleEndDate(segment.cycleBeginDate, segment.unit, segment.time);
+                        let newDate = new Date(segment.vestDate);
+                        newDate.setTime(newDate.getTime() - diffVestDate);
+                        leapYearCount = isDownVestingStartDate ?
+                            me.calculateLeapYears(newDate, segment.vestDate) :
+                            me.calculateLeapYears(segment.vestDate, newDate);
+                        isDownVestingStartDate ? segment.vestDate.setTime(newDate.getTime() - leapYearCount * 86400000) :
+                            segment.vestDate.setTime(newDate.getTime() + leapYearCount * 86400000);
+                    });
+                    me.prepareVestingSegments();
+                }
+            }, 0);
+        }
+        me.calculateLeapYears = function (startDate, endDate) {
+            let yearStart = startDate.getFullYear();
+            let yearEnd = endDate.getFullYear();
+            let leapCount = 0;
+            for (let i = yearStart + 1; i <= yearEnd; i++) {
+                if (me.isLeap(i))
+                    leapCount++;
+            }
+            return leapCount;
+
+        }
+        me.getPrevVestDate = function (cycleNumber) {
+            let prevCycle = me.grantService.grant.performanceCycleSegmentsHybridCopy.find(x => x.cycleNumber === cycleNumber - 1);
+            if (prevCycle)
+                return new Date(prevCycle.vestDate);
+            return new Date(me.grantService.grant.vestingStartDate);
+        }
+
+        me.getCycleEndDate = function (cycleBeginDate: Date, unit: string, time: number) {
+            var cycleEndDate = new Date(cycleBeginDate);
+            switch (unit.toUpperCase()) {
+                case 'DAY(S)':
+                    cycleEndDate = new Date(cycleEndDate.setDate(cycleEndDate.getDate() + time));
+                    break;
+                case 'MONTH(S)':
+                    cycleEndDate = new Date(cycleEndDate.setMonth(cycleEndDate.getMonth() + time));
+                    break;
+                case 'QUARTER(S)':
+                    cycleEndDate = new Date(cycleEndDate.setMonth(cycleEndDate.getMonth() + time * 3));
+                    break;
+                case 'YEAR(S)':
+                    cycleEndDate = new Date(cycleEndDate.setMonth(cycleEndDate.getMonth() + time * 12));
+                    break;
+            }
+            return cycleEndDate;
+        }
+
+        me.prepareVestingSegments = function () {
+            me.vestSchedule = me.grantService.grant.vestingSchedules[me.grantService.grant.vestingSchedules.length - 1];
+            me.vestSchedule.vestingSegments = [];
+            me.grantService.grant.performanceCycleSegmentsHybridCopy.forEach((value) => {
+                var segment = {
+                    cancelledShares: 0,
+                    processed: false,
+                    segmentNumber: value.cycleNumber,
+                    shares: value.cycleTargetShares,
+                    vestDate: new Date(value.vestDate),
+                    vestFrequency: "Once at End",
+                }
+                me.vestSchedule.vestingSegments.push(segment);
+            });
+            me.grantService.grant.vestingSchedules[me.grantService.grant.vestingSchedules.length - 1] = me.vestSchedule;
+        }
+        me.isLeap = function (year) {
+            return new Date(year, 1, 29).getDate() === 29;
         }
     }
 })();
