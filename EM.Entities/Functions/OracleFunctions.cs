@@ -909,6 +909,12 @@ namespace EM.Entities.Functions
         [Function(FunctionType.BuiltInFunction, "TO_CHAR")]
         public static string ToChar(this decimal value) => Function.CallNotSupported<string>();
 
+        [Function(FunctionType.BuiltInFunction, "CONCAT")]
+        public static string CONCAT(string char1, string char2) => Function.CallNotSupported<string>();
+        
+        [Function(FunctionType.BuiltInFunction, "RTRIM")]
+        public static string RTRIM(string @char, string set) => Function.CallNotSupported<string>();
+
         /// <summary>
         /// Gets next schedule time for import/export
         /// </summary>

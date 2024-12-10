@@ -351,6 +351,16 @@ namespace EM.Entities.Helpers
         }
 
         [Trace]
+        public static Expression<Func<string, RoundingRule>> TranslateRoundingRule()
+        {
+            return code =>
+                code.ToUpper().Equals("D") || code.ToUpper().Equals("DOWN") || code.ToUpper().Equals("FLOOR") ? RoundingRule.Down :
+                code.ToUpper().Equals("U") || code.ToUpper().Equals("UP") || code.ToUpper().Equals("CEIL") ? RoundingRule.Up :
+                code.ToUpper().Equals("FIVE4") || code.ToUpper().Equals("5") ? RoundingRule.Standard54 :
+                default;
+        }
+
+        [Trace]
         public string TranslateRoundingRule(RoundingRule code, string oracleTable)
         {
             if (oracleTable == "EMS_PLAN_RESERVE_FACTOR")

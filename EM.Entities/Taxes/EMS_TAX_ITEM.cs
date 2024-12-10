@@ -70,10 +70,19 @@ namespace EM.Entities.Taxes
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
+        /// <summary>
+        /// Country
+        /// </summary>
         public virtual BS__LOOKUP_VALUE BS__LOOKUP_VALUE { get; set; }
 
+        /// <summary>
+        /// DISTRICT OR REGION 
+        /// </summary>
         public virtual BS__LOOKUP_VALUE BS__LOOKUP_VALUE1 { get; set; }
 
+        /// <summary>
+        /// STATE OR PROVINCE
+        /// </summary>
         public virtual BS__LOOKUP_VALUE BS__LOOKUP_VALUE2 { get; set; }
 
         public virtual ICollection<EMS_TAX_ITEM_DETAIL> EMS_TAX_ITEM_DETAIL { get; set; }
