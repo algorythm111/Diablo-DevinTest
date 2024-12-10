@@ -594,11 +594,11 @@ namespace EM.Entities.Repositories
                 TaxGroups = x.TaxGroups.Select(a => lookupValueSelector.Invoke(a.BS__LOOKUP_VALUE)).ToList(),
                 MostRecentRateOrAmount = x.EMS_TAX_ITEM_DETAIL.OrderByDescending(d => d.EFFECTIVEDATE).Select(
                     d => d.RATEORAMOUNTCODE.ToUpper().Equals("R")
-                        ? d.RATEORAMOUNT.TO_CHAR("FM999999999999999999990.99999999999999999").RTRIM(".").CONCAT("%")
-                        : d.RATEORAMOUNT.TO_CHAR("FM$999,999,999,999,999,999,990.99999999999999999").RTRIM("."))
+                        ? OracleFunctions.CONCAT(OracleFunctions.RTRIM(OracleFunctions.F_TO_CHAR(d.RATEORAMOUNT, "FM999999999999999999990.99999999999999999"), "."), "%")
+                        : OracleFunctions.RTRIM(OracleFunctions.F_TO_CHAR(d.RATEORAMOUNT, "FM$999,999,999,999,999,999,990.99999999999999999"), "."))
                     .FirstOrDefault(),
                 WithholdingSalaryLimit = x.EMS_TAX_ITEM_DETAIL.OrderByDescending(d => d.EFFECTIVEDATE).Select(
-                    d => d.ANNUALSALARYLIMIT.Value.TO_CHAR("$999,999,999,999,999,999,990.00")).FirstOrDefault(),
+                    d => OracleFunctions.F_TO_CHAR(d.ANNUALSALARYLIMIT.Value, "$999,999,999,999,999,999,990.00")).FirstOrDefault(),
             }).OrderBy(x => x.Name);
 
             // materialize the query
