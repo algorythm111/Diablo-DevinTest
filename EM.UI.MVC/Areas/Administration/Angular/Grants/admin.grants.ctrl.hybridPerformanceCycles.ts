@@ -265,14 +265,18 @@
         public deleteCycle(cycleNumber) {
             let index = this.grantService.grant.performanceCycleSegmentsHybridCopy.findIndex(x => x.cycleNumber === cycleNumber);
             this.grantService.grant.performanceCycleSegmentsHybridCopy.splice(index, 1);
-            this.reorderCyclesNumber();
-            this.recalculateShares(1);
+            let segment = this.grantService.grant.performanceCycleSegmentsHybridCopy.find(x => x.cycleNumber === cycleNumber + 1);
+            if (segment) {
+                segment.cycleBeginDate = this.getPrevVestDate(segment.cycleNumber - 1);
+                segment.cycleEndDate = this.getCycleEndDate(segment.cycleBeginDate, segment.unit, segment.time);
+                this.reorderCyclesNumber();
+                this.recalculateShares(1);
+            }
         }
 
         public deleteVestingSchedules() {
             this.$confirm({ text: 'Deleting the vesting schedule(s) cannot be reversed. Continue?' }, { size: 'sm' })
-                .then(() =>
-                {
+                .then(() => {
                     if (this.grantService.grant.vestingSchedules.length > 1) {
                         this.grantService.grant.vestingSchedules.pop();
                         this.vestSchedule = this.grantService.grant.vestingSchedules[this.grantService.grant.vestingSchedules.length - 1];
