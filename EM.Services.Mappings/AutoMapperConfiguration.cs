@@ -270,6 +270,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToDEVestingSegmentDTOProfile());
                 config.AddProfile(new ToCancellationSegmentDTOProfile());
                 config.AddProfile(new ToDeuCancellationDTOProfile());
+                config.AddProfile(new ToDEUTransferVestingScheduleDTOProfile());
 
                 // espp
                 config.AddProfile(new ToESPPContributionDTOProfile());
@@ -823,6 +824,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromDEUVestingScheduleDetailsDTOProfile());
                 config.AddProfile(new FromDEVestingSegmentDTOProfile());
                 config.AddProfile(new FromDeuCancellationDTOProfile());
+                config.AddProfile(new FromDEUTransferVestingScheduleDTOProfile());
 
                 // awards
                 config.AddProfile(new FromBaseAwardDTOProfile());

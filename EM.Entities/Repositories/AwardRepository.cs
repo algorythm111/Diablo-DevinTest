@@ -1672,6 +1672,13 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
+        public decimal GetNextTransactionId()
+        {
+            var nextTransactionId = context.Database.SqlQuery<decimal>("select SEQ_TRANSACTION_ID_TRANSFERS.nextval from dual").FirstOrDefault();
+            return nextTransactionId;
+        }
+
+        [Trace]
         public void LinkModifiedRestrictedAward(int originalAwardId, string originalAwardType, int newAwardId, DateTime modificationDate)
         {
             var p1 = new OracleParameter("in_cancelledawardid", originalAwardId);
@@ -7318,6 +7325,41 @@ namespace EM.Entities.Repositories
                 return grantType + "B";
             }
             return grantType;
+        }
+
+        [Trace]
+        public List<VestingSchedule> GetVestingSchedulesById(int scheduleId)
+        {
+            var result = new List<VestingSchedule>();
+            var awardEnumTranslator = new AwardEnumTranslator();
+
+            var schedules =
+                context.BS__EMS_VESTING_SCHEDULES.Where(a => a.VESTINGSCHEDULEID == scheduleId)
+                    .OrderByDescending(a => a.ASOFDATE).AsExpandable()
+                    .ToList();
+            foreach (var s in schedules)
+            {
+                var schedule = new VestingSchedule();
+                schedule.VestingStart = s.ASOFDATE;
+                schedule.Id = scheduleId;
+                s.BS__EMS_VESTING_SCHED_SEGMENT.OrderBy(a => a.SEGMENTID).ToList().ForEach(a =>
+                {
+                    var segment = new VestingScheduleSegment
+                    {
+                        SegmentNumber = (int)a.SEGMENTID,
+                        Shares = a.SHARESVESTED ?? 0,
+                        VestDate = a.VESTDATE ?? DateTime.Now,
+                        VestFrequency = awardEnumTranslator.TranslateVestFrequency(a.FREQUENCY),
+                        DatePerformanceFactorApplied = a.DATEPERFORMANCEFACTORAPPLIED,
+                        IncrementalShares = a.INCREMENTALSHARES,
+                        CancelledShares = a.SHARESCANCELLED
+                    };
+
+                    schedule.VestingSegments.Add(segment);
+                });
+                result.Add(schedule);
+            }
+            return result;
         }
 
         [Trace]

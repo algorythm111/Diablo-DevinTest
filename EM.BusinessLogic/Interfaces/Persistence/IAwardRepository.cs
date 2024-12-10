@@ -154,5 +154,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult DeleteAwardCancellation(int id, int cancellationId, int userId);
         ISaveResult DeleteOptionCancellation(int id, int cancellationId);
         void SetRestrictionPredicate(int userId, int companyId);
+        List<VestingSchedule> GetVestingSchedulesById(int scheduleId);
+        decimal GetNextTransactionId();
     }
 }

@@ -212,11 +212,13 @@
     <Compile Include="FromDTO\Connectors\FromTransferJobDTOProfile.cs" />
     <Compile Include="FromDTO\Connectors\ReverseConnectorEnumMapping.cs" />
     <Compile Include="FromDTO\Dividend\FromDEUDTOProfile.cs" />
+    <Compile Include="FromDTO\Dividend\FromDEUTransferVestingScheduleDTOProfile.cs" />
     <Compile Include="FromDTO\Dividend\FromDEUVestingScheduleDetailsDTOProfile.cs" />
     <Compile Include="FromDTO\Dividend\FromDEVestingSegmentDTOProfile.cs" />
     <Compile Include="FromDTO\Dividend\FromDividendDTOProfile.cs" />
     <Compile Include="FromDTO\Dividend\FromDividendTransactionDTOProfile.cs" />
     <Compile Include="FromDTO\Dividend\ReverseDividendEnumMapping.cs" />
+    <Compile Include="FromDTO\Dividend\ToDEUTransferVestingScheduleDTOProfile.cs" />
     <Compile Include="FromDTO\Documents\FromEnvelopeEventDTOProfile.cs" />
     <Compile Include="FromDTO\Documents\FromDocumentDTOProfile.cs" />
     <Compile Include="FromDTO\Documents\FromLinkDTO\LinkTypeConverter.cs" />
@@ -418,6 +420,7 @@
     <Compile Include="FromDTO\Transactions\FromSeedCapitalIssuanceDtoProfile.cs" />
     <Compile Include="FromDTO\Transactions\FromTaLetterLogDTOProfile.cs" />
     <Compile Include="FromDTO\Transactions\FromTaLetterDTOProfile.cs" />
+    <Compile Include="FromDTO\Transactions\FromTransferDetailsDTOProfile.cs" />
     <Compile Include="FromDTO\Transactions\FromWarrantDTOProfile.cs" />
     <Compile Include="FromDTO\Transactions\ReverseTransactionEnumMapping.cs" />
     <Compile Include="FromDTO\Users\FromFederationMapDTOProfile.cs" />
@@ -970,6 +973,7 @@
     <Compile Include="ToDTO\Transasctions\ToSeedCapitalPaymentDtoProfile.cs" />
     <Compile Include="ToDTO\Transasctions\ToSeedCapitalSecurityTransactionDTOProfile.cs" />
     <Compile Include="ToDTO\Transasctions\ToSeedCapitalSecurityTransactionWithOptionsDTOProfile.cs" />
+    <Compile Include="ToDTO\Transasctions\ToTransferDetailsDTOProfile.cs" />
     <Compile Include="ToDTO\Transasctions\ToWarrantDTOProfile.cs" />
     <Compile Include="ToDTO\Users\ToFederationMapDTOProfile.cs" />
     <Compile Include="ToDTO\Users\ToProxyEquityHolderDTOProfile.cs" />

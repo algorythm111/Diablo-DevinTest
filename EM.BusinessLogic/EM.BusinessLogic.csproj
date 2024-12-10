@@ -351,6 +351,7 @@
     <Compile Include="CustomImport\CustomImportLayoutColumn.cs" />
     <Compile Include="CustomImport\FileType.cs" />
     <Compile Include="CustomImport\MappingField.cs" />
+    <Compile Include="Dividends\DEUTransferVestingSchedule.cs" />
     <Compile Include="DomainServices\ErrorResultGeneric.cs" />
     <Compile Include="BackgroundJobs\ITaLetterBackgroundJobs.cs" />
     <Compile Include="BackgroundJobs\IDeltaFilesBackgroundJobs.cs" />
@@ -494,6 +495,8 @@
     <Compile Include="Services\GrantAttributeService.cs" />
     <Compile Include="Transactions\TaLetterLog.cs" />
     <Compile Include="Transactions\TaLetter.cs" />
+    <Compile Include="Transactions\TransferDetails.cs" />
+    <Compile Include="Transactions\TransfersListDetails.cs" />
     <Compile Include="Transactions\Validation\TaLetterFieldsValidator.cs" />
     <Compile Include="Transactions\Validation\WordDocumentValidator.cs" />
     <Compile Include="Transactions\Validation\TaLetterValidators.cs" />
