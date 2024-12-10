@@ -313,6 +313,16 @@ label,
 
     .ui-grid-header-row-container .icon-custom-cols-background .btn-secondary {
         color: $nextgen-2 !important;
+        &:hover {
+            border-color: white;
+        }
+    }
+
+    .btn-default:not(:disabled):focus, 
+    .btn-default:not(:disabled):hover, 
+    .btn-secondary:not(:disabled):focus {
+        background-color: rgba(189, 0, 12, 0.2) !important;
+        border-color: white;
     }
 
     .ui-grid-filter-container {
@@ -370,7 +380,7 @@ label,
     .btn-ghost:active,
     .btn-secondary:hover,
     .btn-secondary:active {
-        border: 1px solid $nextgen-1;
+        border: 1px solid $nextgen-3;
         background-color: rgba( $nextgen-2, .2 ) !important;
         color: $nextgen-1 !important;
     }
