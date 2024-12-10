@@ -551,6 +551,12 @@ namespace EM.Services.Controllers
         {
             var bo = _transactionRepository.GetSecurityTransaction(SessionVars.CompanyID, id);
             var dto = Mapper.Map<SecurityTransactionDTO>(bo);
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            _maskingHelper.Mask<SecurityTransactionDTO>(dto);
+            _maskingHelper.Mask<EquityHolderDTO>(dto.RegisteredOwner);
+            _maskingHelper.Mask<EquityHolderInfoDTO>(dto.RegisteredOwner.EquityHolderInfo);
+            _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(dto.RegisteredOwner.EquityHolderCompanyInfo);
+            _maskingHelper.Mask<AddressDTO>(dto.RegisteredOwner.BusinessAddress);
             return Request.CreateResponseMessage(dto);
         }
 
