@@ -50,7 +50,7 @@
 
         public prepareCycles() {
             if (this.grantService.grant.performanceCycleSegments === undefined || this.grantService.grant.performanceCycleSegments.length < 1 ||
-                this.grantService.grant.performanceCycleSegments.find(cycle => cycle.segmentNumber === 1).cycleBeginDate.getTime() != this.grantService.grant.vestingStartDate.getTime()) {
+                this.grantService.grant.performanceCycleSegments.find(cycle => cycle.segmentNumber === 1).cycleBeginDate.getTime() != new Date(this.grantService.grant.vestingStartDate).getTime()) {
                 this.grantService.grant.performanceCycleSegments = [];
 
                 this.vestingTemplate = this.grantService.awardOptions.vestingTemplates.find(x => x.id == this.grantService.grant.vestingTemplateId);
