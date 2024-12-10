@@ -483,7 +483,37 @@ label,
         }
     }
 
-    .multiselect-filter {
-        border: 1px solid #ccc !important;
+    .ui-grid-filter-container .multiselect .btn.dropdown-toggle {
+        border-color: #b8c5d5 !important;
     }
+    // list page styles 
+    .ui-grid-header-cell-primary-focus:hover {
+        .ui-grid-header-cell-label {
+            color: $nextgen-2;
+        }
+    }
+    input[type=text].ui-grid-filter-input:hover {
+        border-color: $nextgen-2;
+    }
+    input[type=text].ui-grid-filter-input:focus {
+        outline: 2px solid  rgba(189, 0, 12, 0.2);
+    }
+
+    .ui-grid-filter-container .multiselect .btn.dropdown-toggle:focus {
+        outline: 2px solid  rgba(189, 0, 12, 0.2);
+    }
+
+    .btn-secondary:not(:disabled):focus {
+        color: $nextgen-1 !important;
+    }
+
+    .ui-grid-filter-container .multiselect input[type=text]:hover {
+        border-color: $nextgen-2;
+    }
+    .ui-grid-filter-container .multiselect input[type=text]:focus {
+        border-color: $nextgen-2;
+        outline: 2px solid  rgba(189, 0, 12, 0.2);
+    }
+
 }
+
