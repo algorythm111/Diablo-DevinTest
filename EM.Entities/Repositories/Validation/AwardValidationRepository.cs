@@ -363,6 +363,13 @@ namespace EM.Entities.Repositories.Validation
                 .Where(x => x.STOCKOPTIONPLANID == planId && x.BS__EMS_SECURITIES.COMPANYID == companyId)
                 .Any(x => x.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY != null);
         }
+
+
+        [Trace]
+        public List<PerformanceCycleSegment> GetOriginalPerformanceCycles(int awardId, AwardType awardType)
+        {
+            return _awardRepository.GetPerformanceCycleSegments(awardId, false, awardType);
+        }
     }
 }
 

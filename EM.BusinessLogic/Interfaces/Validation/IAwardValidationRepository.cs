@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Interfaces.Results;
@@ -27,5 +28,6 @@ namespace EM.BusinessLogic.Interfaces.Validation
         bool IsCompanyCurrency(int companyId, string isoCurrencySymbol);
         bool IsMulticurrencyEnabled(int companyId);
         bool HasSecurityCurrency(int companyId, int planId);
+        List<PerformanceCycleSegment> GetOriginalPerformanceCycles(int awardId, AwardType awardType);
     }
 }

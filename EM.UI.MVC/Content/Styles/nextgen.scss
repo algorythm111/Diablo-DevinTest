@@ -456,4 +456,24 @@ label,
             color: $nextgen-4 !important;
         }
     }
+
+    .open > .btn-primary.dropdown-toggle {
+        background-color: $nextgen-2 !important;
+        border-color: $nextgen-2 !important;
+    }
+
+    .btn-secondary {
+        background-color: $nextgen-3 !important;
+        border-color: $nextgen-3 !important;
+        color: $nextgen-2 !important;
+
+        &:hover, &:active {
+            background-color: rgba($nextgen-3, 0.6) !important;
+            border-color: rgba($nextgen-3, 0.6) !important;
+        }
+    }
+
+    .multiselect-filter {
+        border: 1px solid #ccc !important;
+    }
 }
