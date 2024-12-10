@@ -164,7 +164,11 @@
                 uiAlertsService.clearAlerts();
                 uiAlertsService.createSavedAlert();
 
-                $state.go("Transactions.Dividends.Summary", { successfulCreate: true });
+                if (savePreview) {
+                    $state.go("Transactions.Dividends.Preview", { successfulPreviewCreate: true, identifierName: vm.dividend.identifier });
+                } else {
+                    $state.go("Transactions.Dividends.Summary", { successfulCreate: true, identifierName: vm.dividend.identifier });
+                }
 
             });
             processPromise.catch(function (response) {

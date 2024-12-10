@@ -298,7 +298,8 @@
                 },
                 params: {
                     successfulCreate: null,
-                    isPreview: false
+                    isPreview: false,
+                    identifierName: null 
                 }
             })
             .state("Transactions.Dividends.Detail", {
@@ -327,8 +328,9 @@
                     currentContext.set("ADMINISTRATION.TRANSACTIONS.DIVIDENDSUMMARY");
                 },
                 params: {
-                    successfulCreate: null,
-                    isPreview: true
+                    successfulPreviewCreate: null,
+                    isPreview: true,
+                    identifierName: null 
                 }
                 })
             .state("Transactions.NewDividend", {

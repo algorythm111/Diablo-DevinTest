@@ -212,7 +212,11 @@
                     listPromise.resolve(results);
 
                     if ($stateParams.successfulCreate) {
-                        uiAlertsService.createSavedAlert();
+                        uiAlertsService.success(`Saved successfully for ${$stateParams.identifierName}`);
+;
+                    }
+                    if ($stateParams.successfulPreviewCreate) {
+                        uiAlertsService.success(`Preview saved successfully for ${$stateParams.identifierName}`);
                     }
                 });
                 return listPromise.promise;
