@@ -42,6 +42,22 @@
         me.grantService = grantService;
         me.storage = $sessionStorage;
 
+        if ($localStorage["createdchildIdsPostTransfer"]) {
+            var getChildgrantnumbersPromise = this.grantService.getGrantNumbersPostTransfer($localStorage["createdchildIdsPostTransfer"]);
+            getChildgrantnumbersPromise.then((response) => {
+                if (response.data) {
+                    const grantNumbers = response.data.map(grant => {
+                        return `Transaction ID : ${grant.transactionId} ; New transferee grant created : ${grant.grantnumber.join(', ')}`
+                    }).join('\n');
+                    uiAlertsService.success(`Transfer Process Completed Successfully ; \n${grantNumbers}`);
+                }
+            }).catch(error => {
+                uiAlertsService.createErrorAlert(error)
+            });
+
+            $localStorage["createdchildIdsPostTransfer"] = null;
+        }
+
         if ($localStorage["userProfileLocal"] == null) {
             $localStorage["userProfileLocal"] = {};
         }
@@ -71,6 +87,38 @@
         me.createGrant = function () {
             window.location.href = '/em/Administration/Grants/Detail#/Grantees';
         }
+        me.transferGrant = function () {
+            const equityHolder = $scope.selectedGrants.map(g => g.equityHolder);
+            const equityHolderCodes = new Set($scope.selectedGrants.map(g => g.equityHolder.equityHolderCode));
+            if (equityHolderCodes.size > 1) {
+                uiAlertsService.clearAlerts();
+                uiAlertsService.createErrorAlert('Please select grants of same participant for transfer');
+                return;
+            }
+            const transferor = equityHolder[0];
+            const transferorDetails = {
+                participantId: transferor.equityHolderCode,
+                firstName: transferor.firstName,
+                lastName: transferor.lastName,
+                middleName: transferor.middleName
+            };
+            const grantDetails = $scope.selectedGrants.map(g => ({
+                grantNumber: g.awardNumber,
+                grantType: g.awardType,
+                grantDate: g.grantDate,
+                shareBalance: g.shareBalance,
+                vestingScheduleId: g.vestingScheduleId,
+                sharesGranted: g.sharesGranted,
+                vestingSchedules: [],
+                deuVestingSchedules: [],
+                ...g
+            }));
+
+            me.storage["transferor_details"] = transferorDetails;
+            me.storage["transferor_grants_detail"] = grantDetails;
+            window.location.href = '/em/Administration/Grants/TransferDetail#/Transferees';
+        }
+
         me.grantsLoaded = 0;
         me.awardsLoaded = 0;
         // transforms the list page data after it has been received by the list page directive
@@ -357,7 +405,14 @@
             {
                 displayName: "VIEW TRANSACTIONS",
                 action: me.viewTransactions
+            },
+            {
+                displayName: "TRANSFER",
+                action: me.transferGrant,
+                disabled: true,
+                hide: !grantService.isGrantTransferEnabled
             }
+
 
         ];
 
@@ -477,6 +532,8 @@
             { field: 'stockExchangeCurrency', displayName: 'GRANT PRICE CURRENCY', visible: false, }, // for export
             { field: 'grantStatus', displayName: 'GRANT STATUS', visible: true, filter: { type: 'select' } },
             { field: 'sharesGranted', displayName: 'SHARES GRANTED', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: me.grantService.formatShareNumber() },
+            { field: 'transferIn', displayName: 'TRANSFER IN', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: me.grantService.formatShareNumber() },
+            { field: 'transferOut', displayName: 'TRANSFER OUT', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: me.grantService.formatShareNumber() },
             { field: 'planName', displayName: 'PLAN', visible: true, type: 'text' },
             { field: 'sharesVested', displayName: 'SHARES VESTED', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: me.grantService.formatShareNumber() },
             { field: 'exercisedShares', displayName: 'OPTIONS EXERCISED', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: me.grantService.formatShareNumber() },
@@ -553,7 +610,7 @@
                         return element.awardType === "ISO" && element.relatedISOSplitGrantPresent && !$scope.selectedGrants.find(x => x.id === element.isO422ID);
                     });
                 }
-                if (item.displayName === 'ACTIVATE SELECTED PENDING') {
+                if (item.displayName === 'ACTIVATE SELECTED PENDING' || item.displayName === 'TRANSFER') {
                     item.disabled = $scope.selectedGrants.length === 0;
                 }
                 if (item.displayName === "VIEW PARTICIPANT RECORD") {
