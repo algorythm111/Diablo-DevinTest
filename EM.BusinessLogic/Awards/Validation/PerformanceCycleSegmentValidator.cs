@@ -16,7 +16,7 @@ namespace EM.BusinessLogic.Awards.Validation
             RuleFor(x => x.PercentSharesGranted).GreaterThan(0);
             RuleFor(x => x.PercentSharesGranted).LessThanOrEqualTo(100);
             RuleFor(x => x.PerformanceScheduleId).GreaterThan(0).When(x => isHybridModel).WithMessage("Performance Cycles must be assigned");
-            RuleFor(x => x).Must(x => CheckProcessedCycle(x, originalPerformanceCycleSegments)).When(x => isHybridModel).WithMessage("You may not edit a vesting tranche where a metric that has been processed");
+            RuleFor(x => x).Must(x => CheckProcessedCycle(x, originalPerformanceCycleSegments)).When(x => isHybridModel).WithMessage("You cannot edit a vesting tranche where a metric has been processed");
             RuleForEach(x => x.PerformanceMetricSegments).SetValidator(x => new PerformanceMetricSegmentValidator(isHybridModel || applyToHybrid));
         }
 
