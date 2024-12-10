@@ -34,6 +34,9 @@ namespace EM.Entities.CustomImports
 
         public decimal? LASTMODUSERID { get; set; }
 
+        [Required, MaxLength(1)]
+        public string ACTIONTYPE { get; set; }
+
         public virtual EMS_CIMP_FILE_TYPE EMS_CIMP_FILE_TYPE { get; set; }
 
         public virtual EMS_CONNECTOR_FILE EMS_CONNECTOR_FILE { get; set; }

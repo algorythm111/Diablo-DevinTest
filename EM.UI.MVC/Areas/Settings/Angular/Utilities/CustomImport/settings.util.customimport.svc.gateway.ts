@@ -28,11 +28,10 @@
             return fileTypesListResource.set(layout).$promise;
         }
 
-        public async issuerImport(layoutId: number, file: Uint8Array): Promise<ISaveResult> {
+        public async issuerImport(fileInfo: ImportFileInfo): Promise<ISaveResult> {
+            var issuerResource = this.gatewaySvc.createResourceWithParams('/em/api/customimport/import', {});
 
-            var issuerResource = this.gatewaySvc.basicFilePostResource('/em/api/customimport/import/:layoutId', { layoutId });
-
-            return issuerResource.set(file).$promise;
+            return issuerResource.set(fileInfo).$promise;
         }
     }
 
