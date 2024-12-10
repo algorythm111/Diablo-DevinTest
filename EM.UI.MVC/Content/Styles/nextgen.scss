@@ -108,24 +108,6 @@ label,
         }
     }
 
-    @media screen and (max-width: 1279px) {
-        .navbar-default .refresh-label, .navbar-non-prod .refresh-label {
-            display: none;
-        }
-    }
-    @media screen and (max-width: 1279px) {
-        .responsive-nav .refresh-label {
-            display: none;
-        }
-    }
-
-    @media screen and (max-width: 1279px) {
-        .navbar-default .refresh-label-sm, .navbar-non-prod .refresh-label-sm {
-            display: inline-block;
-        }
-    }
-
-    
     .navbar-prod,
     .navbar-non-prod {
         background-color: #ffffff;
