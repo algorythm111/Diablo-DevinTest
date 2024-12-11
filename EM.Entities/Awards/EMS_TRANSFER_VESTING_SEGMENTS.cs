@@ -5,8 +5,8 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EM.Entities.Awards
 {
-    [Table("EMS_TRANSFER_VESTING_SEGEMENTS")]
-    public partial class EMS_TRANSFER_VESTING_SEGEMENTS
+    [Table("EMS_TRANSFER_VESTING_SEGMENTS")]
+    public partial class EMS_TRANSFER_VESTING_SEGMENTS
     {
         [Key]
         public decimal TRANSVESTINGSEGID { get; set; }

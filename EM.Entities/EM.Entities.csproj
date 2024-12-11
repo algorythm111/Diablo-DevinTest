@@ -401,7 +401,7 @@
     <Compile Include="Awards\Configurations\EMS_RS_FAIR_VALUE_DETAILS_Configuration.cs" />
     <Compile Include="Awards\Configurations\EMS_SERVICE_PERIOD_OVERRIDE_Configuration.cs" />
     <Compile Include="Awards\Configurations\EMS_STOCK_REPURCHASE_Configuration.cs" />
-    <Compile Include="Awards\Configurations\EMS_TRANSFER_VESTING_SEGEMENTS_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_TRANSFER_VESTING_SEGMENTS_Configuration.cs" />
     <Compile Include="Awards\Configurations\EMS_VIEW_ROUTE_SECURITY_Configuration.cs" />
     <Compile Include="Awards\EMS_AWARD_GRANT_CODE.cs" />
     <Compile Include="Awards\EMS_AWARD_LABEL.cs" />
@@ -437,7 +437,7 @@
     <Compile Include="Awards\EMS_RS_FAIR_VALUE_DETAILS.cs" />
     <Compile Include="Awards\EMS_SERVICE_PERIOD_OVERRIDE.cs" />
     <Compile Include="Awards\EMS_STOCK_REPURCHASE.cs" />
-    <Compile Include="Awards\EMS_TRANSFER_VESTING_SEGEMENTS.cs" />
+    <Compile Include="Awards\EMS_TRANSFER_VESTING_SEGMENTS.cs" />
     <Compile Include="Awards\Proposed\Configurations\EMS_PROP_RS_TAX_PMNT_METHOD_Configuration.cs" />
     <Compile Include="BackgroundJobs\TaLetterBackgroundJobs.cs" />
     <Compile Include="BackgroundJobs\DeltaFilesBackgroundJobs.cs" />

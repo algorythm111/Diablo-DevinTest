@@ -3,9 +3,9 @@ using System.Data.Entity.ModelConfiguration;
 
 namespace EM.Entities.Awards.Configurations
 {
-    public class EMS_TRANSFER_VESTING_SEGEMENTS_Configuration : EntityTypeConfiguration<EMS_TRANSFER_VESTING_SEGEMENTS>
+    public class EMS_TRANSFER_VESTING_SEGMENTS_Configuration : EntityTypeConfiguration<EMS_TRANSFER_VESTING_SEGMENTS>
     {
-        public EMS_TRANSFER_VESTING_SEGEMENTS_Configuration()
+        public EMS_TRANSFER_VESTING_SEGMENTS_Configuration()
         {
             Property(e => e.TRANSVESTINGSEGID).HasDatabaseGeneratedOption(DatabaseGeneratedOption.Identity).IsRequired();
 

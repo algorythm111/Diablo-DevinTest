@@ -154,6 +154,7 @@
     <Compile Include="FromDTO\Awards\FromSSARDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromStockOptionCancellationDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromStockOptionDTOProfile.cs" />
+    <Compile Include="FromDTO\Awards\FromTransferDataDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromVestingScheduleDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromVestingScheduleSegmentDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromVestingTemplateDTOProfile.cs" />
@@ -398,6 +399,7 @@
     <Compile Include="FromDTO\Transactions\FromAwardTempSecurityIssueDTOProfile.cs" />
     <Compile Include="FromDTO\Transactions\FromAwardTempTaxableEventDTOProfile.cs" />
     <Compile Include="FromDTO\Transactions\FromBaseProcessPerfAwardFiltersDTOProfile.cs" />
+    <Compile Include="FromDTO\Transactions\FromChildTransferDetailsDTOProfile.cs" />
     <Compile Include="FromDTO\Transactions\FromExerciseSubmissionDTOProfile.cs" />
     <Compile Include="FromDTO\Transactions\FromFixOrderDTOProfile.cs" />
     <Compile Include="FromDTO\Transactions\FromInterimAwardDTOProfile.cs" />
@@ -546,6 +548,7 @@
     <Compile Include="ToDTO\Awards\ToSSARDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToStockOptionCancellationDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToStockOptionDTOProfile.cs" />
+    <Compile Include="ToDTO\Awards\ToTransferDataDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToVestingScheduleDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToVestingScheduleSegmentDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToVestingTemplateDTOProfile.cs" />
@@ -943,6 +946,7 @@
     <Compile Include="ToDTO\Transasctions\Enums\ToStockSwapMethodEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Transasctions\Enums\ToTransactionTypeEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Transasctions\Enums\ToWarrantStatusEnumDTOProfile.cs" />
+    <Compile Include="ToDTO\Transasctions\ToChildTransferDetailsDTOProfile.cs" />
     <Compile Include="ToDTO\Transasctions\ToTaLetterLogDTOProfile.cs" />
     <Compile Include="ToDTO\Transasctions\ToTaLetterDTOProfile.cs" />
     <Compile Include="ToDTO\Transasctions\ToAwardTempDataDTOProfile.cs" />

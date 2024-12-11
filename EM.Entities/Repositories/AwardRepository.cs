@@ -10375,10 +10375,10 @@ namespace EM.Entities.Repositories
             }
 
             int transferId = entity.TRANSFERID.ToInt();
-            var vestingSegmentList = new List<EMS_TRANSFER_VESTING_SEGEMENTS>();
+            var vestingSegmentList = new List<EMS_TRANSFER_VESTING_SEGMENTS>();
             foreach (var vestingSegment in transferData.Cancellation.VestingSegments)
             {
-                var vestingSegmentEntity = new EMS_TRANSFER_VESTING_SEGEMENTS();
+                var vestingSegmentEntity = new EMS_TRANSFER_VESTING_SEGMENTS();
                 vestingSegmentEntity.TRANSFERID = transferId;
                 vestingSegmentEntity.SHARESTRANSFERRED = vestingSegment.CancelShares;
                 vestingSegmentEntity.VESTINGSEGMENTID = vestingSegment.SegmentNumber;
@@ -10393,7 +10393,7 @@ namespace EM.Entities.Repositories
 
             try
             {
-                context.EMS_TRANSFER_VESTING_SEGEMENTS.AddRange(vestingSegmentList);
+                context.EMS_TRANSFER_VESTING_SEGMENTS.AddRange(vestingSegmentList);
                 result.RecordsChanged += context.SaveChanges();
             }
             catch (Exception ex)

@@ -58,6 +58,6 @@ namespace EM.Entities.Awards
         [ForeignKey("AWARDID")]
         public virtual EMS_RS_AWARD CHILD_AWARD_GRANT { get; set; }
 
-        public virtual ICollection<EMS_TRANSFER_VESTING_SEGEMENTS> EMS_TRANSFER_VESTING_SEGMENTS { get; set; }
+        public virtual ICollection<EMS_TRANSFER_VESTING_SEGMENTS> EMS_TRANSFER_VESTING_SEGMENTS { get; set; }
     }
 }

@@ -7,6 +7,7 @@ namespace EM.DTO.Awards
 {
     public class TransferDataDTO
     {
+        public decimal? TransferId { get; set; }
         public decimal? ParentOptionId { get; set; }
         public decimal? ParentAwardId { get; set; }
         public decimal SharesTransferred { get; set; }
@@ -20,5 +21,7 @@ namespace EM.DTO.Awards
         public decimal TransactionId { get; set; }
         public decimal TotalSharesTransferred { get; set; }
         public decimal TotalDividendsTransferred { get; set; }
+        public byte[] referenceId { get; set; }
+        public decimal? CancellationTranNumber { get; set; }
     }
 }

@@ -8,6 +8,7 @@ namespace EM.BusinessLogic.Awards
 {
     public class TransferData
     {
+        public decimal? TransferId { get; set; }
         public decimal? OptionId { get; set; }
         public decimal? AwardId { get; set; }
         public decimal? ParentOptionId { get; set; }
@@ -24,5 +25,8 @@ namespace EM.BusinessLogic.Awards
         public decimal CompanyId { get; set; }
         public decimal? TotalSharesTransferred { get; set; }
         public decimal? TotalDividendsTransferred { get; set; }
+        public int RoleId { get; set; }
+        public decimal? CancellationTranNumber { get; set; }
+        public byte[] referenceId { get; set; }
     }
 }
