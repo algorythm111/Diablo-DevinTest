@@ -67,6 +67,7 @@
     margin-right: 5px !important;
 }
 
+/// @deprecated Use the semantic `text-danger` class for consistency with Bootstrap's styling conventions.
 .certent-color {
     color: $brand-danger;
 }
@@ -101,13 +102,6 @@
 
 .no-margin {
     margin: 0;
-}
-
-.label-text {
-    font-family: "Open Sans";
-    font-size: .82em;
-    color: $certent-text-light;
-    font-weight: 600;
 }
 
 //
@@ -159,14 +153,14 @@ input.no-border-input {
 
         & .master-header {
             padding: 15px;
-            border: solid 1px $certent-card;
+            border: solid 1px $list-group-border;
             font-weight: 600;
         }
 
         & .master-body {
-            border-bottom: solid 1px $certent-card;
-            border-left: solid 1px $certent-card;
-            border-right: solid 1px $certent-card;
+            border-bottom: solid 1px $list-group-border;
+            border-left: solid 1px $list-group-border;
+            border-right: solid 1px $list-group-border;
             max-height: 500px;
             min-height: 500px;
             overflow: scroll;
@@ -174,14 +168,14 @@ input.no-border-input {
             & .master-item {
                 padding: 15px;
                 cursor: pointer;
-                border-bottom: solid 1px $certent-card;
+                border-bottom: solid 1px $list-group-border;
 
                 &:hover {
-                    background-color: $certent-card;
+                    background-color: $list-group-hover-bg;
                 }
 
                 &.selected-item {
-                    background-color: $certent-primary;
+                    background-color: $list-group-active-bg;
                     color: white
                 }
             }
@@ -195,9 +189,9 @@ input.no-border-input {
 
         & .detail-header {
             padding: 15px;
-            border-right: solid 1px $certent-card;
-            border-top: solid 1px $certent-card;
-            border-bottom: solid 1px $certent-card;
+            border-right: solid 1px $list-group-border;
+            border-top: solid 1px $list-group-border;
+            border-bottom: solid 1px $list-group-border;
             font-weight: 600;
         }
 
@@ -206,8 +200,8 @@ input.no-border-input {
             overflow: auto;
             max-height: 500px;
             min-height: 500px;
-            border-right: solid 1px $certent-card;
-            border-bottom: solid 1px $certent-card;
+            border-right: solid 1px $list-group-border;
+            border-bottom: solid 1px $list-group-border;
 
             & .detail-item {
                 padding: 0 0 5px 15px;
@@ -226,14 +220,14 @@ input.no-border-input {
 
         & .master-header {
             padding: 15px;
-            border: solid 1px $certent-card;
+            border: solid 1px $list-group-border;
             font-weight: 600;
         }
 
         & .master-body {
-            border-bottom: solid 1px $certent-card;
-            border-left: solid 1px $certent-card;
-            border-right: solid 1px $certent-card;
+            border-bottom: solid 1px $list-group-border;
+            border-left: solid 1px $list-group-border;
+            border-right: solid 1px $list-group-border;
             max-height: 500px;
             min-height: 500px;
             overflow: hidden;
@@ -245,14 +239,14 @@ input.no-border-input {
             & .master-item {
                 padding: 15px;
                 cursor: pointer;
-                border-bottom: solid 1px $certent-card;
+                border-bottom: solid 1px $list-group-border;
 
                 &:hover {
-                    background-color: $certent-card;
+                    background-color: $list-group-hover-bg;
                 }
 
                 &.selected-item {
-                    background-color: $certent-primary;
+                    background-color: $list-group-active-bg;
                     color: white
                 }
             }
@@ -266,9 +260,9 @@ input.no-border-input {
 
         & .detail-header {
             padding: 15px;
-            border-right: solid 1px $certent-card;
-            border-top: solid 1px $certent-card;
-            border-bottom: solid 1px $certent-card;
+            border-right: solid 1px $list-group-border;
+            border-top: solid 1px $list-group-border;
+            border-bottom: solid 1px $list-group-border;
             font-weight: 600;
 
             & button {
@@ -281,8 +275,8 @@ input.no-border-input {
             overflow: scroll;
             max-height: 500px;
             min-height: 500px;
-            border-right: solid 1px $certent-card;
-            border-bottom: solid 1px $certent-card;
+            border-right: solid 1px $list-group-border;
+            border-bottom: solid 1px $list-group-border;
 
             & .detail-item {
                 padding: 0 0 5px 15px;
@@ -346,10 +340,6 @@ div.form.vertical-align-checkbox {
 
 .padding-right10 {
     padding-right: 10px;
-}
-
-.padding-left5 {
-    padding-left: 5px;
 }
 
 .font-size16 {

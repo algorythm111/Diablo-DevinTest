@@ -95,11 +95,17 @@ namespace EM.Entities.Lookups
 
         public virtual ICollection<EMS_EQUITYHOLDER_DATA> EMS_EQUITYHOLDER_DATA1 { get; set; }
 
+        /// <summary>
+        ///  Termination reason.
+        /// </summary>
         public virtual ICollection<EMS_EQUITYHOLDER_DATA> EMS_EQUITYHOLDER_DATA2 { get; set; }
 
         public virtual ICollection<EMS_EQUITYHOLDER_LOOKUP_CATEG> EMS_EQUITYHOLDER_LOOKUP_CATEG { get; set; }
 
         public virtual ICollection<EMS_EQUITYHOLDER_DATA> EMS_EQUITYHOLDER_DATA3 { get; set; }
+
+        [InverseProperty(nameof(EM.Entities.Equityholders.EMS_EQUITYHOLDER_DATA.TaxGroup))]
+        public virtual ICollection<EMS_EQUITYHOLDER_DATA> EquityHolderTaxGroups { get; set; } = new HashSet<EMS_EQUITYHOLDER_DATA>();
 
         public virtual ICollection<EMS_FORFEITURE_EXP_PERCENTAGE> EMS_FORFEITURE_EXP_PERCENTAGE { get; set; }
 
@@ -119,8 +125,14 @@ namespace EM.Entities.Lookups
 
         public virtual ICollection<EMS_TAX_ITEM> EMS_TAX_ITEM1 { get; set; }
 
+        /// <summary>
+        /// Child lookups
+        /// </summary>
         public virtual ICollection<BS__LOOKUP_VALUE> BS__LOOKUP_VALUE1 { get; set; }
 
+        /// <summary>
+        /// Parent lookup
+        /// </summary>
         public virtual BS__LOOKUP_VALUE BS__LOOKUP_VALUE2 { get; set; }
 
         public virtual ICollection<EMS_TAX_ITEM> EMS_TAX_ITEM2 { get; set; }
@@ -131,5 +143,17 @@ namespace EM.Entities.Lookups
 
         public virtual ICollection<EMS_TRANSACTION_TAX_LIST> EMS_TRANSACTION_TAX_LIST2 { get; set; }
         public virtual ICollection<BS__EMS_SECURITY_ISSUE> BS__EMS_SECURITY_ISSUE2 { get; set; }
+
+        [InverseProperty(nameof(BS__EMS_OPTION_GRANT.BS__LOOKUP_VALUE))]
+        public virtual ICollection<BS__EMS_OPTION_GRANT> GrantPackageCode { get; set; } = new HashSet<BS__EMS_OPTION_GRANT>();
+
+        [InverseProperty(nameof(EMS_RS_AWARD.BS__LOOKUP_VALUE))]
+        public virtual ICollection<EMS_RS_AWARD> AwardPackageCode { get; set; } = new HashSet<EMS_RS_AWARD>();
+
+        [InverseProperty(nameof(EMS_EQUITYHOLDER_TERMINATION_HISTORY.TerminationReason))]
+        public virtual ICollection<EMS_EQUITYHOLDER_TERMINATION_HISTORY> TerminationHistory { get; set; } = new HashSet<EMS_EQUITYHOLDER_TERMINATION_HISTORY>();
+   
+        [InverseProperty(nameof(EMS_TAX_ITEM_GROUP.BS__LOOKUP_VALUE))]
+        public virtual ICollection<EMS_TAX_ITEM_GROUP> TaxGroupItems { get; set; } = new HashSet<EMS_TAX_ITEM_GROUP>();
     }
 }

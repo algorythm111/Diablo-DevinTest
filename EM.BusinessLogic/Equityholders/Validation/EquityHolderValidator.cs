@@ -11,16 +11,32 @@ namespace EM.BusinessLogic.Equityholders.Validation
     {
         public EquityHolderValidator(IEquityHolderValidationRepository repo, bool neverBeenTerminated = false)
         {
-            RuleFor(x => x.FirstName).NotEmpty().When(x => string.IsNullOrEmpty(x.OwnerName));
-            RuleFor(x => x.LastName).NotEmpty().When(x => string.IsNullOrEmpty(x.OwnerName));
+            RuleFor(x => x.FirstName).MaximumLength(50);
+            RuleFor(x => x.MiddleName).MaximumLength(25);
+            RuleFor(x => x.LastName).MaximumLength(50);
+            RuleFor(x => x.OwnerName).MaximumLength(250);
+            RuleFor(x => x.NickName).MaximumLength(50);
+            RuleFor(x => x.TransferAgentAccountNumber).MaximumLength(50);
+            RuleFor(x => x.ReferenceField).MaximumLength(250);
+            RuleFor(x => x.Comments).MaximumLength(1000);
+
+            When(x => string.IsNullOrEmpty(x.OwnerName), () =>
+            {
+                RuleFor(x => x.FirstName).NotEmpty();
+                RuleFor(x => x.LastName).NotEmpty();
+            });
+            When(x => string.IsNullOrEmpty(x.FirstName) || string.IsNullOrEmpty(x.LastName), () =>
+            {
+                RuleFor(x => x.OwnerName).NotEmpty();
+            });
 
             //RuleFor(x => x.GetUniqueAsOfDates().Min(y=>y.Date))
             //    .GreaterThanOrEqualTo(x => x.EquityHolderCompanyInfo.HireDate.Value.Date)
             //    .When(x=>x.GetUniqueAsOfDates().Count > 1)
             //    .WithMessage("Hire date must be less or equal to the lowest 'As Of' date");
 
-            RuleFor(x => x.EquityHolderCode).NotEmpty();
-            RuleFor(x => x.EquityHolderCode).Length(1, 25).WithMessage("Participant ID cannot exceed 25 characters.");
+            RuleFor(x => x.EquityHolderCode).NotEmpty().MaximumLength(25);
+
             RuleFor(x => x)
                 .Must(x => IsUniqueEquityholderCode(repo, x.EquityHolderCode, x.CompanyId, x.Id))
                 .WithMessage("Participant ID must be unique per participant.");

@@ -272,7 +272,7 @@
                                 }
                             }
                         });
-                    }                                       
+                    }
                 });
             }
 
@@ -473,12 +473,14 @@
             {
                 displayName: "Save",
                 action: vm.saveParticipant,
-                safeForReadOnly: false
+                safeForReadOnly: false,
+                disabled: () => !vm.participantService.isInitialized.initialized,
             },
             {
                 displayName: "Save & Exit",
                 action: vm.saveParticipantAndExit,
-                safeForReadOnly: false
+                safeForReadOnly: false,
+                disabled: () => !vm.participantService.isInitialized.initialized,
             },
             {
                 displayName: "Exit without Saving",
@@ -489,7 +491,6 @@
                 action: vm.viewGrants,
                 disabled: isNaN(equityholderId),
                 hide: vm.hideAction
-
             },
             {
                 displayName: "View Transactions",
@@ -497,7 +498,7 @@
                 disabled: isNaN(equityholderId),
                 hide: vm.hideAction
             }
-        ];
+        ] as uic.types.ICallbackAction[];
 
         function isValidAsOfDates(equityHolder, fieldTitles) {
 

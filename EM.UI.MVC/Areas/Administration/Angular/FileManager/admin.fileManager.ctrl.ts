@@ -38,6 +38,42 @@
                     uploadSettings: { minFilesize: 0, maxFileSize: 1e+8 },
                     view: 'Details',
                     showThumbnail: false,
+                    detailsViewSettings: {
+                        columns: [
+                            { field: 'name', headerText: 'Name' },
+                            {
+                                field: 'dateModified',
+                                headerText: 'Modified',
+                                template: (data) => {
+                                    const dateModified = new Date(data.dateModified);
+
+                                    if (isNaN(dateModified.getTime())) {
+                                        return "Invalid Date";
+                                    }
+
+                                    const options: Intl.DateTimeFormatOptions = {
+                                        year: 'numeric',
+                                        month: 'long',
+                                        day: '2-digit',
+                                        hour: '2-digit',
+                                        minute: '2-digit'
+                                    };
+
+                                    return dateModified.toLocaleString('en-US', options);
+                                }
+                            },
+                            {
+                                field: 'size',
+                                headerText: 'Size',
+                                template: (data) => {
+                                    const size = data.size;
+                                    if (size === 0) return "0 KB";
+                                    const i = Math.floor(Math.log(size) / Math.log(1024));
+                                    return (size / Math.pow(1024, i)).toFixed(2) + " " + ['Bytes', 'KB', 'MB', 'GB', 'TB'][i];
+                                }
+                            },
+                        ]
+                    },
                     created: (args) => {
                         window.addEventListener("resize", this.resizeHandler);
                         vm.filemanagerInstance.uploadObj.removing = function (args) {

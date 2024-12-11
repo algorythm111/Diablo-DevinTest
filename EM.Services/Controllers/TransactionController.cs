@@ -551,6 +551,12 @@ namespace EM.Services.Controllers
         {
             var bo = _transactionRepository.GetSecurityTransaction(SessionVars.CompanyID, id);
             var dto = Mapper.Map<SecurityTransactionDTO>(bo);
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            _maskingHelper.Mask<SecurityTransactionDTO>(dto);
+            _maskingHelper.Mask<EquityHolderDTO>(dto.RegisteredOwner);
+            _maskingHelper.Mask<EquityHolderInfoDTO>(dto.RegisteredOwner.EquityHolderInfo);
+            _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(dto.RegisteredOwner.EquityHolderCompanyInfo);
+            _maskingHelper.Mask<AddressDTO>(dto.RegisteredOwner.BusinessAddress);
             return Request.CreateResponseMessage(dto);
         }
 
@@ -1405,6 +1411,14 @@ namespace EM.Services.Controllers
             _transactionRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var warrant = _transactionRepository.GetWarrant(SessionVars.CompanyID, id);
             var dto = Mapper.Map<WarrantDTO>(warrant);
+
+            // Perform Masking
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            _maskingHelper.Mask<WarrantDTO>(dto);
+            _maskingHelper.Mask<EquityHolderDTO>(dto.equityHolder);
+            _maskingHelper.Mask<AddressDTO>(dto.equityHolder.BusinessAddress);
+            _maskingHelper.Mask<EquityHolderInfoDTO>(dto.equityHolder.EquityHolderInfo);
+            _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(dto.equityHolder.EquityHolderCompanyInfo);
             var response = Request.CreateResponse(dto);
             return response;
         }
@@ -1420,7 +1434,18 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage CreateWarrant(WarrantDTO dto)
         {
+            /*
+                for FLR when masking applied on equity holder relationship then mapper.map throws exception.
+                To fix this issue we need unmasked equityholder from repository, but here we only need equityholder id to create or update
+                warrant, therefore I made equityholder null and re-assign equityholder id to warrant.equityholder 
+             */
+            var equityHolderId = dto.equityHolder.Id;
+            dto.equityHolder = null;
             var warrant = Mapper.Map<Warrant>(dto);
+            warrant.EquityHolder = new EquityHolder
+            {
+                Id = equityHolderId
+            };
             var result = warrant.Save(_transactionRepository, SessionVars.CompanyID, SessionVars.RoleID, SessionVars.UserID);
             if (!result.Successful)
             {

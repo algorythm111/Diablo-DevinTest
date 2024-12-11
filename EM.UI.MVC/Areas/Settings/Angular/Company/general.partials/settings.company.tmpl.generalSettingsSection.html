@@ -113,7 +113,7 @@
             <div class="form form-group">
                 <label class="control-label" for="cusip">DECIMAL PRECISION FOR FRACTIONAL DEs</label>
                 <input class="form-control input-sm" name="deuPrecision" id="deuPrecision" type="number" min="0" max="6" step="1" integer
-                       ng-disabled="headerCtrl.isNewAdvisorRole()"
+                       ng-disabled="headerCtrl.isNewAdvisorRole() || ctrl.disableDEUPrecisionOnResidual()"
                        ng-model="ctrl.companySvc.company.deuPrecision" element-modifier="inputValModifier" required />
             </div>
         </div>
@@ -149,7 +149,7 @@
         </div>
     </div>
     <div class="row" ng-if="ctrl.companySvc.company.currencySettings">
-        <div class="col-sm-12">
+        <div class="col-sm-3">
             <div class="form form-group">
                 <div class="checkbox checkbox-primary">
                     <input type="checkbox"
@@ -158,6 +158,17 @@
                            ng-change="ctrl.changeAllowMultiCurrency()"
                            ng-model="ctrl.companySvc.company.currencySettings.allowMultiCurrency" />
                     <label class="control-label" for="allowMultiCurrency">ALLOW MULTIPLE CURRENCY</label>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-3">
+            <div class="form form-group">
+                <div class="checkbox checkbox-primary">
+                    <input type="checkbox"
+                           id="carryForwardResidual"
+                           ng-change="ctrl.changeCarryForwardResidual()"
+                           ng-model="ctrl.companySvc.company.enableResidualCarryForward" />
+                    <label class="control-label" for="carryForwardResidual">CARRY FORWARD RESIDUAL</label>
                 </div>
             </div>
         </div>

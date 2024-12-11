@@ -49,6 +49,7 @@ namespace EM.BusinessLogic.Companies
         public string FiscalYearEnd { get; set; }
         public string ReportParametersOnCsv { get; set; }
         public bool ShowParametersOnReports { get; set; }
+        public bool EnableResidualCarryForward { get; set; }
 
         public Address CompanyAddress { get; set; }
         public ContactInfo PrimaryContactInfo { get; set; }

@@ -3,41 +3,29 @@
 @using EM.UI.MVC.Helpers
 @{
     Layout = null;
-    var companyName = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) ? ConfigurationManager.AppSettings["CompanyName"] : "";
-    var colorScheme = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["ColorScheme"]) ? ConfigurationManager.AppSettings["ColorScheme"].ToLower() : "prod";
-    var isBamlEnv = companyName.ToLower() == "baml";
-    var isTdaEnv = BrandingHelper.IsTdaBrand();
+    var colorScheme = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["ColorScheme"]) 
+        ? ConfigurationManager.AppSettings["ColorScheme"].ToLowerInvariant() : "prod";
 }
 
 <!DOCTYPE html>
 
 <html>
 <head>
+    <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
-    @if (isBamlEnv)
+    @if (BrandingHelper.IsBamlBrand())
     {
         <meta http-equiv="X-UA-Compatible" content="IE=9; IE=10; IE=11; IE=edge">
     }
-    <meta charset="utf-8" />
     <title>@ViewBag.Title</title>
-    @if (isTdaEnv)
-    {
-        <link rel="stylesheet" type="text/css" href="https://media.tdameritrade.com/media/css/tdasans_remote.css">
-    }
-    else
-    {
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    }
-
     @Html.RenderBrandedFavicon()
-
+    @Html.Partial("_RemoteFonts")
     @Styles.Render("~/Content/primaryCss")
     @RenderSection("AddStyles", required: false)
 
     @RenderSection("AddHeadScripts", required: false)
 </head>
-<body class="@(BrandingHelper.GetBrandClass(companyName.ToLower())) @(colorScheme.ToLower())">
+<body class="@(BrandingHelper.GetBrandClass()) @(colorScheme)">
     @RenderBody()
     @RenderSection("AddScripts", required: false)
 </body>

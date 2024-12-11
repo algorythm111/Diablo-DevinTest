@@ -126,6 +126,9 @@ namespace EM.Entities.Brokers.Configurations
             HasMany(e => e.EMS_COMP_BROKER_REL_SETTING)
                 .WithOptional(e => e.EMS_COMPANY_BROKER)
                 .WillCascadeOnDelete();
+
+            HasMany(e => e.EMS_COMPANY_BROKER_FEE)
+                .WithRequired(e => e.EMS_COMPANY_BROKER);
         }
     }
 }

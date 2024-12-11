@@ -2289,7 +2289,7 @@ namespace EM.Entities.Repositories
                         PerformanceOption = context.BS__EMS_OPTION_GRANTS
                                             .Where(a => a.PERFSCHEDULEID == x.PERFSCHEDULEID && a.COMPANYID == companyId).ToList(),
                         HybridBanking = context.EMS_RS_PERFHYBRID_SCHEDULES.Where(
-                                a => a.PARENTPERFSCHEDULEID == x.PERFSCHEDULEID).ToList(),
+                                a => a.PERFSCHEDULEID == x.PERFSCHEDULEID).ToList(),
                         ApplyToHybridModel = x.APPLYTOHYBRIDMODEL,
                     });
             foreach (var entity in perfSchedules.ToList())
@@ -2370,7 +2370,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public DividendEquivalentsData GetDividendEquivalents(int companyId, int awardId)
+        public List<DividendEquivalent> GetDividendEquivalents(int companyId, int awardId)
         {
             var asOfDate = DateTime.Now.Date;
             var entities =
@@ -2395,28 +2395,11 @@ namespace EM.Entities.Repositories
          
             var translator = new AwardEnumTranslator();
             var divequivs = new List<DividendEquivalent>();
-            var divEquivData = new DividendEquivalentsData();
             bool enableDividendProcessingNextgen = _featureRepository.IsFeatureEnabled(FeatureCode.EnableDividendProcessingNextgen, companyId).Enabled;
 
-            var planDetails = (from award in context.EMS_RS_AWARDS
-                               join plan in context.BS__EMS_STOCK_OPTION_PLANS
-                               on award.STOCKOPTIONPLANID equals plan.STOCKOPTIONPLANID
-                               where award.RSAWARDID == awardId
-                               select new
-                               {
-                                   PlanId = award.STOCKOPTIONPLANID,
-                                   EnableResidualCarryForward = plan.ENABLERESIDUALCARRYFORWARD
-                               }).FirstOrDefault();
-
-            if (planDetails != null)
-            {
-                divEquivData.EnableResidualCarryForward = planDetails.EnableResidualCarryForward == "Y";
-            }
-            else
-            {
-                divEquivData.EnableResidualCarryForward = false;
-            }
-
+            bool enableResidualCarryForward = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId)
+                          .Select(x => x.ENABLERESIDUALCARRYFORWARD).FirstOrDefault() == "Y";
+           
             foreach (var entity in entities.ToList())
             {
                 var divequiv = new DividendEquivalent();
@@ -2430,7 +2413,7 @@ namespace EM.Entities.Repositories
                 divequiv.RecordDate = entity.DIVDATE.Value;
                 divequiv.SharesAwarded = entity.SharesAwarded ?? 0;
                 divequiv.SharesCancelled = entity.SharesCancelled;               
-                if(enableDividendProcessingNextgen && divEquivData.EnableResidualCarryForward) 
+                if(enableDividendProcessingNextgen && enableResidualCarryForward) 
                     divequiv.ResidualAmount = entity.ResidualAmount;
                 divequiv.UnvestedAwardSharesOnRecordDate = entity.Unvested ?? 0;
                 divequiv.PaymentRate = divequiv.PayoutType == DividendEquivalentType.Cash
@@ -2438,8 +2421,7 @@ namespace EM.Entities.Repositories
                     : entity.SharePayRate.ToDecimal();
                 divequivs.Add(divequiv);
             }
-            divEquivData.DividendEquivalents = divequivs;
-            return divEquivData;
+            return divequivs;
         }
 
         [Trace]
@@ -3146,7 +3128,7 @@ namespace EM.Entities.Repositories
                     a => a.PERFSCHEDULEID == x.PERFSCHEDULEID && a.COMPANYID == companyId).ToList(),
                 HybridBanking =
                 context.EMS_RS_PERFHYBRID_SCHEDULES.Where(
-                    a => a.PARENTPERFSCHEDULEID == x.PERFSCHEDULEID).ToList(),
+                    a => a.PERFSCHEDULEID == x.PERFSCHEDULEID).ToList(),
                 ApplyToHybridModel = x.APPLYTOHYBRIDMODEL,
             });
 
@@ -7538,7 +7520,7 @@ namespace EM.Entities.Repositories
 
 
         [Trace]
-        private List<PerformanceCycleSegment> GetPerformanceCycleSegments(int awardId, bool isOption,
+        public List<PerformanceCycleSegment> GetPerformanceCycleSegments(int awardId, bool isOption,
             AwardType awardType)
         {
 

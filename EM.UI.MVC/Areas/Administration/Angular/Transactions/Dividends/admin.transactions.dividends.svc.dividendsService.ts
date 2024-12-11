@@ -7,6 +7,7 @@
         var vm = this;
         vm.dividendsGateway = dividendsGateway;
         vm.enableDividendProcessingNextgen = $localStorage.userProfileLocal.dividendProcessingNextgenEnabled;
+        vm.enableResidualCarryForward = $localStorage.userProfileLocal.enableResidualCarryForward;
 
         vm.getDividendAndDeuListPromise = function (pageSize, pageNum, asOfDate, filters, sort, loadAll) {
             var promise = vm.dividendsGateway.getDividendAndDeuListResource(pageSize, pageNum, asOfDate, filters, sort, loadAll);

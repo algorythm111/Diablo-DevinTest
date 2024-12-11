@@ -9,7 +9,7 @@ namespace EM.DTO.Logi
         public string Id { get; set; }
 
         [JsonProperty("externalId")]
-        public string ExternalId { get; set; } = string.Empty;
+        public string ExternalId { get; set; }
 
         [JsonProperty("accountId")]
         public string AccountId { get; set; }

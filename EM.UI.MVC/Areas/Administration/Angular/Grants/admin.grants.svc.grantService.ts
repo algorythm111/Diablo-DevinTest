@@ -17,7 +17,6 @@
     public originalGrantAttributes = Array<admin.grants.GrantAttribute>;
     public grantAttributeDataType = settings.utilities.GrantAttributeDataTypeEnum;
     public grantId = 0;
-    public enableResidualCarryForward = false;
 
     public isInitialized = {
         /**
@@ -117,6 +116,7 @@
 
     public enableRetirementEligibilityRule = this.$localStorage.userProfileLocal.enableRetirementEligibilityRule;
     public isHybridModelEnabled = this.$localStorage.userProfileLocal.enabledHybridModel;
+    public enableResidualCarryForward = this.$localStorage.userProfileLocal.enableResidualCarryForward;
 
     public enableDividendProcessingNextgen = this.$localStorage.userProfileLocal.dividendProcessingNextgenEnabled;
 
@@ -127,6 +127,7 @@
         "gatewaySvc",
         "$q",
         "$localStorage",
+        "$sessionStorage",
     ];
 
     constructor(
@@ -134,6 +135,7 @@
         private readonly gatewaySvc: GatewayService,
         private readonly $q: ng.IQService,
         private readonly $localStorage: LocalStorageService,
+        private readonly $sessionStorage: ngStorage.StorageService
     ) {
         if (this.showPIU) {
             this.awardOptions.grantTypes.push("PIU");
@@ -159,6 +161,9 @@
         return this.$localStorage.userProfileLocal.foreignExchangeRateEnabled
             && this.$localStorage.userProfileLocal.companyCurrencySettings?.allowMultiCurrency
             && this.$localStorage.userProfileLocal.companyCurrencySettings.currencies?.length > 0;
+    }
+    public get isGrantTransferEnabled() {
+        return this.$localStorage.userProfileLocal.grantTransfersEnabled;
     }
 
     public isComponentMasked(componentName) {
@@ -281,7 +286,8 @@
             this.createDefaultGrant();
             this.isInitialized.initialized = true;
             return null;
-        }       
+        }
+       // dataPromises.transfers = this.grantGateway.getTransferGrants(this.grantId);
 
         const getListOfValues = (grantAttribute) => {
             let listOfValues = grantAttribute.listOfValues;
@@ -537,8 +543,7 @@
 
             // store dividend 
             if (results.dividendEquivalents) {
-                this.grant.dividendEquivalents = results.dividendEquivalents.data.dividendEquivalents;
-                this.enableResidualCarryForward = results.dividendEquivalents.data.enableResidualCarryForward;
+                this.grant.dividendEquivalents = results.dividendEquivalents.data;
             }
 
             if (results.dividendEquivalentsCashAccrued) {
@@ -553,6 +558,11 @@
             // store exercise
             if (results.exercises) {
                 this.grant.exercises = results.exercises.data;
+            }
+
+            // store transfers
+            if (results.transfers) {
+                this.grant.transfers = results.transfers.data;
             }
 
             // store ISODDs
@@ -1673,6 +1683,15 @@
 
         const getREForGrantsPromise = this.grantGateway.getCalculatedGrantREDate(grantRetirementEligibility);
         return getREForGrantsPromise;
+    }
+    public getGrantNumbersPostTransfer(data) {
+        const getGrantNumbersPostTransferPromise = this.grantGateway.getCreatedChildGrantNumbersPostTransfer(data);
+        return getGrantNumbersPostTransferPromise;
+    }
+
+    public getNewTransferTransactionId() {
+        const getPromise = this.grantGateway.getTransferTransactionId();
+        return getPromise;
     }
 
     //As grantTypes are defined in FE so setting isAward accordingly

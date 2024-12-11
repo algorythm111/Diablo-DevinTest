@@ -25,6 +25,18 @@
     -moz-animation: spinm .7s infinite linear;
 }
 
+.vesting-schedule {
+    td {
+        color: #ccc;
+        font-size: 12px;
+        padding: 4px;
+    }
+
+    th {
+        padding: 4px;
+    }
+}
+
 @keyframes spin {
     from {
         transform: scale(1) rotate(0deg);
@@ -380,4 +392,42 @@ input[type="text"].grants-new-errorinfo {
 .readonly-enabled {
     cursor: not-allowed;
     opacity: 0.5
+}
+
+.accordion-label-text {
+    color: #8392a5;
+    font-size: 12px;
+}
+
+.accordion-value-text {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.grant-accordion {
+    padding-right: 64px;
+}
+
+.flex-container {
+    display: flex;
+}
+
+.accordion-heading {
+    justify-content: space-between;
+}
+
+.accordion-dropdown-glyphicon {
+    justify-content: right;
+}
+
+.accordion-heading-left-content {
+    padding-right: 24px;
+}
+
+.accordion-heading-right-content {
+    padding-right: 132px;
+}
+
+.vesting-segment-header {
+    padding-bottom: 25px;
 }

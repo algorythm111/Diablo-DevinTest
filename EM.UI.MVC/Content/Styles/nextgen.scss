@@ -90,6 +90,23 @@ label,
         }
     }
 
+    .logo-wrapper {
+        padding: 35px 5px;
+        margin-left: 3rem;
+    
+        .login-form-logo {
+            display: block;
+            width: 250px;
+        }
+    
+        @media(max-width: 450px) {
+            padding: 35px 5px;
+    
+            .login-form-logo {
+                width: 250px;
+            }
+        }
+    }
 
     .navbar-prod,
     .navbar-non-prod {
@@ -104,6 +121,10 @@ label,
             color: $nextgen-2 !important;
         }
 
+        .nav-env-label-sm {
+            color: $nextgen-2;
+        }
+
         .navbar-company-name {
             color: $nextgen-2 !important;
         }
@@ -114,10 +135,17 @@ label,
 
         .header-branding-logo {
             img {
-                width: 200px;
-                height: 81px;
+                width: auto;
+                height: 70px;
+                margin-top: 1px;
+                margin-right: 10px;
             }
         }
+
+        & .refresh-label, 
+        & .refresh-label-sm {
+            color: $nextgen-2;
+        } 
 
         .nav-env-label {
             margin-right: 15px;
@@ -285,6 +313,16 @@ label,
 
     .ui-grid-header-row-container .icon-custom-cols-background .btn-secondary {
         color: $nextgen-2 !important;
+        &:hover {
+            border-color: white;
+        }
+    }
+
+    .btn-default:not(:disabled):focus, 
+    .btn-default:not(:disabled):hover, 
+    .btn-secondary:not(:disabled):focus {
+        background-color: rgba(189, 0, 12, 0.2) !important;
+        border-color: white;
     }
 
     .ui-grid-filter-container {
@@ -342,7 +380,7 @@ label,
     .btn-ghost:active,
     .btn-secondary:hover,
     .btn-secondary:active {
-        border: 1px solid $nextgen-1;
+        border: 1px solid $nextgen-3;
         background-color: rgba( $nextgen-2, .2 ) !important;
         color: $nextgen-1 !important;
     }
@@ -428,4 +466,54 @@ label,
             color: $nextgen-4 !important;
         }
     }
+
+    .open > .btn-primary.dropdown-toggle {
+        background-color: $nextgen-2 !important;
+        border-color: $nextgen-2 !important;
+    }
+
+    .btn-secondary {
+        background-color: $nextgen-3 !important;
+        border-color: $nextgen-3 !important;
+        color: $nextgen-2 !important;
+
+        &:hover, &:active {
+            background-color: rgba($nextgen-3, 0.6) !important;
+            border-color: rgba($nextgen-3, 0.6) !important;
+        }
+    }
+
+    .ui-grid-filter-container .multiselect .btn.dropdown-toggle {
+        border-color: #b8c5d5 !important;
+    }
+    // list page styles 
+    .ui-grid-header-cell-primary-focus:hover {
+        .ui-grid-header-cell-label {
+            color: $nextgen-2;
+        }
+    }
+    input[type=text].ui-grid-filter-input:hover {
+        border-color: $nextgen-2;
+    }
+    input[type=text].ui-grid-filter-input:focus {
+        outline: 2px solid  rgba(189, 0, 12, 0.2);
+    }
+
+    .ui-grid-filter-container .multiselect .btn.dropdown-toggle:focus {
+        outline: 2px solid  rgba(189, 0, 12, 0.2);
+    }
+
+    .btn-secondary:not(:disabled):focus {
+        color: $nextgen-1 !important;
+    }
+
+    .ui-grid-filter-container .multiselect input[type=text]:hover {
+        border-color: $nextgen-2;
+    }
+    .ui-grid-filter-container .multiselect input[type=text]:focus {
+        border-color: $nextgen-2;
+        outline: 2px solid  rgba(189, 0, 12, 0.2);
+    }
+
 }
+

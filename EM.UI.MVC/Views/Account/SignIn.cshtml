@@ -6,12 +6,8 @@
 @{
     Layout = "";
     var environment = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["ENV"]) ? ConfigurationManager.AppSettings["ENV"] : "";
-    var companyName = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) ? ConfigurationManager.AppSettings["CompanyName"] : "";
     var colorScheme = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["ColorScheme"]) ?
         "navbar-" + ConfigurationManager.AppSettings["ColorScheme"].ToLower() : "navbar-prod";
-    var isBamlEnv = companyName.ToLower() == "baml";
-    var isSiebertEnv = BrandingHelper.IsSiebertBrand();
-    var isTdaEnv = BrandingHelper.IsTdaBrand();
     var versionInfo = "";
     if (Model != null)
     {
@@ -23,29 +19,21 @@
 
 <html>
 <head>
+    <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
-    @if (isBamlEnv)
+    @if (BrandingHelper.IsBamlBrand())
     {
         <meta http-equiv="X-UA-Compatible" content="IE=9; IE=10; IE=11; IE=edge">
     }
     <title>Login</title>
-
-    @if (isTdaEnv)
-    {
-        <link rel="stylesheet" type="text/css" href="https://media.tdameritrade.com/media/css/tdasans_remote.css">
-    }
-    else
-    {
-        <link href='https://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700,800' rel='stylesheet' type='text/css'>
-    }
-
     @Html.RenderBrandedFavicon()
+    @Html.Partial("_RemoteFonts")
     @Html.Partial("_HeaderCommon")
     @Styles.Render("~/Content/primaryCss")
     @Scripts.Render("~/bundles/angular")
     <link rel="stylesheet" href="@Url.Content("~/content/styles/areas/login/login.min.css")" />
 </head>
-<body class="@(BrandingHelper.GetBrandClass(companyName.ToLower()))">
+<body class="@(BrandingHelper.GetBrandClass())">
     <div class="login-page">
         <div class="login-page-wrapper">
             <div class="container">
@@ -53,13 +41,13 @@
                     <div class="row">
                         <div class="col-md-12 login-center">
                             <div class="logo-wrapper">
-                                @if (isTdaEnv)
+                                @if (BrandingHelper.IsTdaBrand())
                                 {
-                                    <img class="login-form-logo" src="@Url.Content("~/content/assets/" + BrandingHelper.GetBrandClass(companyName.ToLower()) + "/logo-black.svg")">
+                                    <img class="login-form-logo" src="@Url.Content("~/content/assets/" + BrandingHelper.GetBrandClass() + "/logo-black.svg")">
                                 }
                                 else
                                 {
-                                    <img class="login-form-logo" src="@Url.Content("~/content/assets/" + BrandingHelper.GetBrandClass(companyName.ToLower()) + "/trans-background.png")">
+                                    <img class="login-form-logo" src="@Url.Content("~/content/assets/" + BrandingHelper.GetBrandClass() + "/trans-background.png")">
                                 }
                             </div>
                             <form action="" method="POST">
@@ -78,7 +66,7 @@
                                 </div>
                             </form>
 
-                            @if (!isBamlEnv && !isTdaEnv && !isSiebertEnv)
+                            @if (!BrandingHelper.IsBamlBrand() && !BrandingHelper.IsTdaBrand() && !BrandingHelper.IsSiebertBrand())
                             {
                                 <div class="login-content-text">
                                     Versions: @versionInfo
@@ -92,7 +80,7 @@
                             {
                                 <div class="text-center login-content-text">
                                     <p class="login-content-text">Versions: @versionInfo</p>
-                                    @if (colorScheme.ToLower().Contains("non-prod") || isBamlEnv)
+                                    @if (colorScheme.ToLower().Contains("non-prod") || BrandingHelper.IsBamlBrand())
                                     {
                                         <small> Environment - @environment.ToUpper()</small><br />
                                     }

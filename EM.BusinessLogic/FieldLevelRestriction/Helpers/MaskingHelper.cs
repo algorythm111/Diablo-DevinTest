@@ -3,7 +3,6 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.DTO;
 using EM.DTO.EquityHolderAttribute;
 using EM.DTO.Equityholders;
-using EM.DTO.Transactions;
 using EM.Utilities.Extensions;
 using System;
 using System.Collections.Generic;
@@ -68,16 +67,6 @@ namespace EM.BusinessLogic.FieldLevelRestriction.Processors
         [Trace]
         private void MaskObject<T>(T value)
         {
-            if ((value is WarrantDTO warrant) && 
-                (IsMasked(MaskableProperty.DisplayName, maskingConfiguration) ||
-                IsMasked(MaskableProperty.FirstName, maskingConfiguration) ||
-                IsMasked(MaskableProperty.LastName, maskingConfiguration) ||
-                IsMasked(MaskableProperty.MiddleName, maskingConfiguration) ||
-                IsMasked(MaskableProperty.OwnerName, maskingConfiguration)))
-            {
-                warrant.OwnerName = string.Empty;
-            }
-            
             PropertyInfo[] properties = value.GetType().GetProperties();
             
             foreach (var propertyInfo in properties)

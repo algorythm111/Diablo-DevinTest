@@ -18,6 +18,7 @@ namespace EM.DTO.Transactions
         public DateTime? ExerciseDate { get; set; }
         public string CertificateNumber { get; set; }
         public string Comment { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.DisplayName)]
         public string OwnerName { get; set; }
         public EquityHolderDTO equityHolder { get; set; }
 
