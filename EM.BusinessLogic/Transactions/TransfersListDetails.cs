@@ -14,6 +14,8 @@ namespace EM.BusinessLogic.Transactions
         public decimal TransactionId { get; set; }
         public decimal? SharesTransferred { get; set; }
         public decimal? TotalSharesTransferred { get; set; }
+        public decimal? DividendsTransferred { get; set; }
+        public decimal? TotalDividendsTransferred { get; set; }
         public DateTime TransferDate { get; set; }
         public string TransferReason { get; set; }
         public decimal? ParentOptionId { get; set; }

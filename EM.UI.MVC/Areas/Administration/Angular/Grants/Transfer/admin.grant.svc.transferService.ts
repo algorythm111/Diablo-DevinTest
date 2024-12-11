@@ -420,6 +420,7 @@ class TransferService {
         grant.grantDate = newGrant.grantDate;
         grant.grantPackageCode = null;
         grant.grantPrice = newGrant.grantPrice;
+        grant.grantPriceInput = newGrant.grantPriceInput;
         grant.grantStatus = "Pending";
         grant.id = 0;
         grant.grantIdModified = newGrant.grantIdModified;
