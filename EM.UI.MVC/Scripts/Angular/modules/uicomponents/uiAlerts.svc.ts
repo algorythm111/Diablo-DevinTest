@@ -140,7 +140,7 @@
         }
 
         public createSavingAlert() {
-            this.addInfo("Saving changes...");
+            this.addInfo("Saving changes\u2026");
         }
 
         public createSavedAlert() {
