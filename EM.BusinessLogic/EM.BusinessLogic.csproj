@@ -371,6 +371,7 @@
     <Compile Include="EquityHolderAttribute\EquityHolderAttributeEquityHolderMappingResult.cs" />
     <Compile Include="EquityHolderAttribute\EquityHolderAttributeNameResult.cs" />
     <Compile Include="ESPP\Validation\ESPPElectionSettingsValidator.cs" />
+    <Compile Include="Features\EnableGrantTransferFeature.cs" />
     <Compile Include="Features\EnableRetirementEligibilityRuleFeature.cs" />
     <Compile Include="Features\LogiFeature.cs" />
     <Compile Include="Features\CustomImportFeature.cs" />
