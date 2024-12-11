@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.CapControls;
+﻿using Datadog.Trace.Annotations;
+using EM.BusinessLogic.CapControls;
 using EM.BusinessLogic.Companies;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Enums;
@@ -9,6 +10,7 @@ using EM.BusinessLogic.Users;
 using EM.BusinessLogic.Users.Enums;
 using EM.DTO.Brokers;
 using EM.DTO.Companies;
+using EM.DTO.FieldLevelRestriction.Enums;
 using EM.DTO.Users;
 using EM.Entities.Companies;
 using EM.Entities.DataAccess;
@@ -19,7 +21,6 @@ using EM.Entities.Users;
 using EM.Utilities.Extensions;
 using EM.Utilities.Helpers;
 using LinqKit;
-using Datadog.Trace.Annotations;
 using Oracle.ManagedDataAccess.Client;
 using System;
 using System.Collections.Generic;
@@ -278,7 +279,7 @@ namespace EM.Entities.Repositories
 
         public async Task<UserProfileDTO> GetUserProfileInfoAsync(int userId, int roleId, int companyId, string suid, CancellationToken token = default)
         {
-            var dto =  await context.BS__EMS_USERS.AsNoTracking()
+            var dto = await context.BS__EMS_USERS.AsNoTracking()
                 .Where(u => u.USERID == userId)
                 .Select(u => new UserProfileDTO
                 {
@@ -378,7 +379,7 @@ namespace EM.Entities.Repositories
                             x => x.mum.MASKID,
                             fv => fv.MASKID,
                             (x, fv) => new { x.mum, x.me, fv })
-                        .Join(context.EMS_EQUITYHOLDER_MASK_FIELD.Where(x => x.GROUPID == 11 || x.GROUPID == 12 || x.GROUPID == 13 || x.GROUPID == 14),
+                        .Join(context.EMS_EQUITYHOLDER_MASK_FIELD.Where(x => x.GROUPID == MaskingSetting.ProfileNode.PersonalInfoNode.PersonalInfo || x.GROUPID == MaskingSetting.ProfileNode.PersonalInfoNode.Status || x.GROUPID == MaskingSetting.ProfileNode.PersonalInfoNode.ParticipantLevelUDF || x.GROUPID == MaskingSetting.ProfileNode.PersonalInfoNode.ParticipantAttribute || x.GROUPID == MaskingSetting.ProfileNode.PersonalInfoNode.NameNode.Name),
                             x => x.fv.FIELDID,
                             f => f.FIELDID,
                             (x, f) => "f_" + f.DISPLAYNAME)
