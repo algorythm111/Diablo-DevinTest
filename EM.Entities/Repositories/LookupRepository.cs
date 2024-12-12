@@ -350,10 +350,10 @@ namespace EM.Entities.Repositories
         /// <param name="lookupCategoryId"></param>
         /// <param name="companyId"></param>
         /// <param name="searchText"></param>
-        /// 
+        /// <param name="exclude"></param>
         /// <returns></returns>
         [Trace]
-        public LookupCategoryDomain GetLookupCategoriesByLookupId(int lookupCategoryId, int companyId, string searchText = null, int? limit = null)
+        public LookupCategoryDomain GetLookupCategoriesByLookupId(int lookupCategoryId, int companyId, string searchText = null, int? limit = null, int[] exclude = null)
         {
             var lookup = context.BS__LOOKUP_CATEGORIES
                 .Where(x => x.LOOKUPCATEGORYID == lookupCategoryId)
@@ -375,6 +375,11 @@ namespace EM.Entities.Repositories
                 searchText = searchText.ToUpperInvariant();
                 string likeExpression = $"%{searchText}%";
                 predicate = predicate.And(x => DbFunctions.Like(x.VALUE.ToUpper(), likeExpression));
+            }
+
+            if (exclude != null)
+            {
+                predicate = predicate.And(x => !exclude.Contains((int)x.LOOKUPID));
             }
 
             var query = context.BS__LOOKUP_VALUES.AsExpandable().Where(predicate);

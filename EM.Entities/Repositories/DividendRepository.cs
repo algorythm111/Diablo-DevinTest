@@ -27,6 +27,7 @@ using System.Text;
 using System.Threading.Tasks;
 using static EM.BusinessLogic.CapControls.PersonalOutcomeReport.PersonalOutcomeReportResult;
 using System.Data.Entity.Core.Common.CommandTrees;
+using EM.DTO.Awards;
 using EM.BusinessLogic.Users;
 
 namespace EM.Entities.Repositories
@@ -2610,6 +2611,46 @@ namespace EM.Entities.Repositories
             }
 
             return true;
+        }
+        public List<ChildGrantResponseDTO> GetCreatedChildGrantNumbers(ChildGrantNumberDTO data)
+        {
+            var createdChildOptions = context.BS__EMS_OPTION_GRANTS
+                .Where(record => data.OptionIds.Contains(record.GRANTID))
+                .Join(context.EMS_GRANT_TRANSFERS,
+                    op => op.GRANTID,
+                    tr => tr.OPTIONID,
+                    (op, tr) => new
+                    {
+                        TransactionId = tr.TRANSACTIONID,
+                        Grantnumber = op.GRANTNUMBER
+                    })
+                .GroupBy(grp => grp.TransactionId)
+                .Select(each => new ChildGrantResponseDTO
+                {
+                    TransactionId = each.Key,
+                    Grantnumber = each.Select(grant => grant.Grantnumber).OrderBy(eachGrant => eachGrant).ToList()
+                }).ToList();
+            var createdChildAwards = context.EMS_RS_AWARDS
+                .Where(record => data.AwardIds.Contains(record.RSAWARDID))
+                .Join(context.EMS_GRANT_TRANSFERS,
+                    rs => rs.RSAWARDID,
+                    tr => tr.AWARDID,
+                    (rs, tr) => new
+                    {
+                        TransactionId = tr.TRANSACTIONID,
+                        Grantnumber = rs.AWARDNUMBER
+                    })
+                .GroupBy(grp => grp.TransactionId)
+                .Select(each => new ChildGrantResponseDTO
+                {
+                    TransactionId = each.Key,
+                    Grantnumber = each.Select(grant => grant.Grantnumber).OrderBy(eachGrant => eachGrant).ToList()
+                }).ToList();
+
+            var resultData = new List<ChildGrantResponseDTO>();
+            resultData.AddRange(createdChildAwards);
+            resultData.AddRange(createdChildOptions);
+            return resultData;
         }
 
         [Trace]

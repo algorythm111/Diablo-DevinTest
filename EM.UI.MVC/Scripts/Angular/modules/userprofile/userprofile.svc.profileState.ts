@@ -67,6 +67,7 @@
     public enableAuditUI = false;
     public showPIU = false;
     public foreignExchangeRateEnabled = false;
+    public grantTransfersEnabled = false;
     public capTableAnalyticsEnabled = false;
     public esppTradeRestrictionsEnabled = false;
     public preClearanceEnabled = false;
@@ -174,6 +175,7 @@
         this.preClearanceEnabled = false;
         this.enableStatisticalVolatality = false;
         this.foreignExchangeRateEnabled = false;
+        this.grantTransfersEnabled = false;
         this.capTableAnalyticsEnabled = false;
         this.esppTradeRestrictionsEnabled = false;
         this.dividendProcessingNextgenEnabled = false;
@@ -280,6 +282,7 @@
                 this.preClearanceEnabled = result.preClearanceEnabled;
                 this.enableStatisticalVolatality = result.enableStatisticalVolatality;
                 this.foreignExchangeRateEnabled = result.foreignExchangeRateEnabled;
+                this.grantTransfersEnabled = result.grantTransfersEnabled;
                 this.capTableAnalyticsEnabled = result.capTableAnalyticsEnabled;
                 this.esppTradeRestrictionsEnabled = result.esppTradeRestrictionsEnabled;
                 this.dividendProcessingNextgenEnabled = result.dividendProcessingNextgenEnabled;
@@ -365,6 +368,7 @@
         this.preClearanceEnabled = this.storage["preClearanceEnabled"];
         this.enableStatisticalVolatality = this.storage["enableStatisticalVolatality"];
         this.foreignExchangeRateEnabled = this.storage["foreignExchangeRateEnabled"];
+        this.grantTransfersEnabled = this.storage["grantTransfersEnabled"];
         this.capTableAnalyticsEnabled = this.storage["capTableAnalyticsEnabled"];
         this.esppTradeRestrictionsEnabled = this.storage["esppTradeRestrictionsEnabled"];
         this.dividendProcessingNextgenEnabled = this.storage["dividendProcessingNextgenEnabled"];
@@ -442,6 +446,7 @@
         this.storage["preClearanceEnabled"] = this.preClearanceEnabled;
         this.storage["enableStatisticalVolatality"] = this.enableStatisticalVolatality;
         this.storage["foreignExchangeRateEnabled"] = this.foreignExchangeRateEnabled;
+        this.storage["grantTransfersEnabled"] = this.grantTransfersEnabled;
         this.storage["capTableAnalyticsEnabled"] = this.capTableAnalyticsEnabled;
         this.storage["esppTradeRestrictionsEnabled"] = this.esppTradeRestrictionsEnabled;
         this.storage["dividendProcessingNextgenEnabled"] = this.dividendProcessingNextgenEnabled;
