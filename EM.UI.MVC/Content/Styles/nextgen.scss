@@ -340,7 +340,7 @@ label,
         .dropdown-menu > li > a:hover,
         .dropdown-menu > li > a:focus {
             color: $nextgen-1;
-            background-color: $nextgen-5;
+            background-color: rgba(189, 0, 12, 0.2);
         }
     }
     /* modal */
@@ -504,7 +504,7 @@ label,
     }
 
     .btn-secondary:not(:disabled):focus {
-        color: $nextgen-1 !important;
+        color: $nextgen-2 !important;
     }
 
     .ui-grid-filter-container .multiselect input[type=text]:hover {
@@ -514,6 +514,16 @@ label,
         border-color: $nextgen-2;
         outline: 2px solid  rgba(189, 0, 12, 0.2);
     }
+    .has-success .form-control {
+        border-color: $nextgen-2;
+    }
 
+    select.ui-grid-filter-select:hover {
+        border-color: $nextgen-2;
+    }
+    select.ui-grid-filter-select:focus {
+        border-color: $nextgen-2;
+        outline: 2px solid rgba(189, 0, 12, 0.2);
+    }
 }
 

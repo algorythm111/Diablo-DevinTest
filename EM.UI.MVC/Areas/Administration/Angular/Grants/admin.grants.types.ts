@@ -375,12 +375,12 @@
     export const enum TransferDetailStatus {
         ValidTransfer = "ValidTransfer",
         InvalidSegment = "InvalidSegment",
+        InvalidDividendSegment = "InvalidDividendSegment",
         InvalidOutstanding = "InvalidOutstanding",
         ValidFullGrantTransfer = "ValidFullGrantTransfer",
         NegativeShareTransfer = "NegativeShareTransfer",
         NegativeDividendTransfer = "NegativeDividendTransfer",
-        NoSharesTransfer = "NoSharesTransfer",
-        NoDividendsTransfer = "NoDividendsTransfer"
+        NoSharesTransfer = "NoSharesTransfer"
     }
 
     export interface TransferDetails {

@@ -1,10 +1,12 @@
 ﻿using System;
 using EM.BusinessLogic.Interfaces;
+using EM.DTO;
 
 namespace EM.BusinessLogic.Dividends
 {
     public class DividendTransaction : BaseEntity
     {
+        [MaskAttribute(PropertyName = MaskableProperty.DisplayName)]
         public string Name { get; set; }
         public string StockOptionPlanName { get; set; }
         public decimal? StockOptionPlanId { get; set; }
@@ -13,6 +15,7 @@ namespace EM.BusinessLogic.Dividends
         public decimal? AwardId { get; set; }
         public string GrantType { get; set; }
         public decimal? EquityHolderId { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.ParticipantId)]
         public string EquityHolderCode { get; set; }
         public DateTime? AwardDate { get; set; }
         public DateTime? PaymentDate { get; set; }

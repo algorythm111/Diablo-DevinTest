@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Dividends;
 using EM.BusinessLogic.Dividends.Enums;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.DTO.Awards;
 using System;
 using System.Collections.Generic;
 
@@ -34,5 +35,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
         List<DeuCancellation> GetDeuDetailsForCancellations(int awardId, DateTime asOfDate, int companyId);
         void SetRestrictionPredicate(int userId, int companyId);
+       
     }
 }

@@ -85,18 +85,29 @@ namespace admin.grants {
         // Returns Alert Message for Invalid Grant Transfer
         private getAlertMessage(isFullGrantTransfer, invalidReason): string {
             const fullGrantTransferSegmentErrorMessage = "Total segment shares must be equal to available segment shares";
+            const fullGrantTransferDividendErrorMessage = "Total segment dividends must be equal to available segment dividends";
             const partialGrantTransferSegmentErrorMessage = "Total segment shares must not exceed available segment shares";
-            const negativeShareTransferErrorMessage = "Number of shares to be transferred must be more than zero";
-            const negativeDividendsTransferErrorMessage = "Number of dividends to be transferred must be more than zero";
+            const partialGrantTransferDividendErrorMessage = "Total segment dividend must not exceed available segment dividends";
+            const zeroTransferErrorMessage = "Number of dividends or shares to be transferred must be more than zero";
+            const negativeDividendsErrorMessage = "Number of dividends to be transferred must be more than zero";
+            const negativeSharesErrorMessage = "Number of shares to be transferred must be more than zero";
 
             // Happens when segment shares is greater than outstanding shares
             const fullGrantTransferOutstandingErrorMessage = "The shares to be transfered are not equal to outstanding shares";
             const partialGrantTransferOutstandingErrorMessage = "The shares to be transfered are more than outstanding shares";
 
-            if (invalidReason == TransferDetailStatus.NegativeShareTransfer || invalidReason == TransferDetailStatus.NoSharesTransfer)
-                return negativeShareTransferErrorMessage;
-            if (invalidReason == TransferDetailStatus.NegativeDividendTransfer || invalidReason == TransferDetailStatus.NoDividendsTransfer)
-                return negativeDividendsTransferErrorMessage;
+            if (invalidReason == TransferDetailStatus.NoSharesTransfer)
+                return zeroTransferErrorMessage;
+
+            if (invalidReason == TransferDetailStatus.NegativeShareTransfer)
+                return negativeSharesErrorMessage;
+
+            if (invalidReason == TransferDetailStatus.NegativeDividendTransfer)
+                return negativeDividendsErrorMessage;
+
+            if (invalidReason == TransferDetailStatus.InvalidDividendSegment)
+                return isFullGrantTransfer ? fullGrantTransferDividendErrorMessage : partialGrantTransferDividendErrorMessage;
+
             if (isFullGrantTransfer)
                 return invalidReason == TransferDetailStatus.InvalidSegment ? fullGrantTransferSegmentErrorMessage : fullGrantTransferOutstandingErrorMessage;
             else
@@ -137,9 +148,9 @@ namespace admin.grants {
                         }
 
                         // Calculating Dividends to transfer and comparing with total dividends in segment
-                        if ((transferDetails.fullGrantTransfer && dividendsToTransfer != segment.totalDividends) || (!transferDetails.fullGrantTransfer && sharesToTransfer > segment.totalDividends)) {
+                        if (segment.totalDividends != 0 && (transferDetails.fullGrantTransfer && dividendsToTransfer != segment.totalDividends) || (!transferDetails.fullGrantTransfer && dividendsToTransfer > segment.totalDividends)) {
                             if (validator == TransferDetailStatus.ValidTransfer)
-                                validator = TransferDetailStatus.InvalidSegment;
+                                validator = TransferDetailStatus.InvalidDividendSegment;
                             for (let index = 0; index < segment.transferees.length; index++) {
                                 const transferDividends = this.currentState.$current.locals["@"].$scope.transferDetailsForm['ppt_dividendsToTransfer_' + grant.grantNumber + '_' + segment.segmentNumber + '_' + index];
                                 if (transferDividends.$valid)
@@ -159,12 +170,8 @@ namespace admin.grants {
             });
 
             // Validate if transfer is being done with 0 shares being transferred
-            if (validator == TransferDetailStatus.ValidTransfer && totalSharesTransferredAllGrants == 0)
+            if (validator == TransferDetailStatus.ValidTransfer && totalSharesTransferredAllGrants == 0 && totalDividendsTransferredAllGrants == 0)
                 validator = TransferDetailStatus.NoSharesTransfer;
-
-            // Validate if transfer is being done with 0 dividends being transferred
-            if (validator == TransferDetailStatus.ValidTransfer && totalDividendsTransferredAllGrants == 0)
-                validator = TransferDetailStatus.NoDividendsTransfer;
 
             // Check to set flag to enable Full Grant Transfer if the checkbox value isnt true
             else if (validator == TransferDetailStatus.ValidTransfer && isFullGrantTransfer)

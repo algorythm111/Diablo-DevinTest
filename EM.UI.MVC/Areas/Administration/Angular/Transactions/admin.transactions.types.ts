@@ -48,6 +48,7 @@
     export interface ISecurity {
         displaySecurityName: string;
     }
+
     export interface TransferorDetails {
         participantId: string;
         firstName: string,
@@ -59,7 +60,8 @@
         grantId: string,
         participantId: string;
         participantName: string,
-        sharesTransferred: number
+        sharesTransferred: number,
+        dividendsTransferred: number
     }
 
     export interface TransferDetails {
@@ -79,7 +81,8 @@
         vestFrequency: string,
         vestDate: string,
         segmentNumber: number,
-        totalShares: number
+        totalShares: number,
+        totalDividends: number,
         transferees: Array<TransfereeDetails>,
         isAccordianOpen: boolean
     }

@@ -132,12 +132,15 @@
             const promise = this.gateway.setProxyCompany(proxyCompanyId);
             this.continueButtonSpinner.active = true;
             promise.then(() => {
-                if (!this.selectedRole.proxyEquityHolderRequired) {
-                    this.continueButtonSpinner.active = false;
-                    this.isValid = true;
-                }
-                this.proxyEquityholderSpinner.active = false;
-                defer.resolve();
+                const stateReloadPromise = this.state.reload(true);
+                stateReloadPromise.finally(() => {
+                    if (!this.selectedRole.proxyEquityHolderRequired) {
+                        this.continueButtonSpinner.active = false;
+                        this.isValid = true;
+                    }
+                    this.proxyEquityholderSpinner.active = false;
+                    defer.resolve();
+                });
             });
             promise.catch(err => {
                 this.state.proxyCompanyId = 0;

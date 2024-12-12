@@ -70,6 +70,7 @@ interface UserProfileDTO {
     showPIU: boolean;
     enableStatisticalVolatality: boolean;
     foreignExchangeRateEnabled: boolean;
+    grantTransfersEnabled: boolean;
     preClearanceEnabled: boolean;
     esppTradeRestrictionsEnabled: boolean;
     capTableAnalyticsEnabled: boolean;
