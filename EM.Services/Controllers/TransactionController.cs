@@ -37,6 +37,9 @@ using NHibernate.Util;
 using EM.DTO.Equityholders;
 using EM.BusinessLogic.FieldLevelRestriction.Processors;
 using EM.BusinessLogic.Equityholders;
+using EM.BusinessLogic.Awards;
+using EM.DTO.Awards;
+using EM.Entities.Repositories;
 
 namespace EM.Services.Controllers
 {
@@ -114,7 +117,7 @@ namespace EM.Services.Controllers
 
             _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
 
-            foreach (var equityholder in dtos.Select(x=>x.EquityHolder))
+            foreach (var equityholder in dtos.Select(x => x.EquityHolder))
             {
                 _maskingHelper.Mask<EquityHolderDTO>(equityholder);
                 _maskingHelper.Mask<EquityHolderInfoDTO>(equityholder.EquityHolderInfo);
@@ -1874,6 +1877,97 @@ namespace EM.Services.Controllers
         {
             var result = await _transactionRepository.HasTransactionImport(SessionVars.CompanyID, ct);
             return Request.CreateResponse(new PrimitiveDTO() { Value = result });
+        }
+
+        #endregion
+
+        #region Transfers
+
+        /// <summary>
+        /// Gets the specified transfer grant details
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("TransferDetails/{id:int}")]
+        [ResponseType(typeof(TransferDetailsDTO))]
+        [Trace]
+        public HttpResponseMessage GetTransferDetails(int id)
+        {
+            var transferDetails = _transactionRepository.GetTransferDetails(SessionVars.CompanyID, id);
+            var dto = Mapper.Map<TransferDetailsDTO>(transferDetails);
+
+            var awardDtos = new List<BaseAwardDTO>();
+            if (transferDetails.ParentGrant.AwardType == AwardType.ISO)
+            {
+                var optionDto = Mapper.Map<ISODTO>(transferDetails.ParentGrant);
+                dto.ParentGrant = optionDto;
+            }
+            else if (transferDetails.ParentGrant.AwardType == AwardType.NQSO ||
+                transferDetails.ParentGrant.AwardType == AwardType.SSAR || transferDetails.ParentGrant.AwardType == AwardType.CSAR)
+            {
+                var optionDto = Mapper.Map<StockOptionDTO>(transferDetails.ParentGrant);
+                dto.ParentGrant = optionDto;
+            }
+            else if (transferDetails.ParentGrant.AwardType == AwardType.PSSB || transferDetails.ParentGrant.AwardType == AwardType.PSSM ||
+                transferDetails.ParentGrant.AwardType == AwardType.CPSUM || transferDetails.ParentGrant.AwardType == AwardType.CPSUB ||
+                transferDetails.ParentGrant.AwardType == AwardType.PSUM || transferDetails.ParentGrant.AwardType == AwardType.PSUB)
+            {
+                var perfAwardDto = Mapper.Map<PerformanceRestrictedAwardDTO>(transferDetails.ParentGrant);
+                dto.ParentGrant = perfAwardDto;
+            }
+            else if (transferDetails.ParentGrant.AwardType == AwardType.PNQ)
+            {
+                var perfOption = Mapper.Map<PerformanceStockOptionDTO>(transferDetails.ParentGrant);
+                dto.ParentGrant = perfOption;
+            }
+            else if (transferDetails.ParentGrant.AwardType == AwardType.PIU && transferDetails.ParentGrant is IPerformanceProfitInterest)
+            {
+                var ppiuOption = Mapper.Map<PerformanceProfitInterestDTO>(transferDetails.ParentGrant);
+                dto.ParentGrant = ppiuOption;
+            }
+            else if (transferDetails.ParentGrant.AwardType == AwardType.PIU)
+            {
+                var piuOption = Mapper.Map<ProfitInterestDTO>(transferDetails.ParentGrant);
+                dto.ParentGrant = piuOption;
+            }
+            else
+            {
+                var award = Mapper.Map<RestrictedAwardDTO>(transferDetails.ParentGrant);
+                dto.ParentGrant = award;
+            }
+
+
+            return Request.CreateResponseMessage(dto);
+        }
+
+        /// <summary>
+        /// Gets all the transfer grants list
+        /// </summary>
+        /// <param name="pageSize">records to return each time</param>
+        /// <param name="page">page number</param>
+        /// <param name="filters">filters</param>
+        /// <param name="sort">sorting column</param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("TransfersList")]
+        [ResponseType(typeof(MetaData<List<TransferDetailsDTO>>))]
+        [Trace]
+        public HttpResponseMessage GetTransfersList(int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = null)
+        {
+            var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
+
+            var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
+            new Dictionary<string, List<string>>();
+
+            var transfersList = _transactionRepository.GetTransfersList(SessionVars.CompanyID, pageSize, page, deserializedFilters, sortDto?.SortColumn, sortDto?.SortDescending ?? true);
+            var count = _transactionRepository.GetTransfersListCount(SessionVars.CompanyID, deserializedFilters);
+            var dtos = Mapper.Map<List<TransferDetailsDTO>>(transfersList);
+            return Request.CreateResponseMessage(dtos, count);
         }
 
         #endregion
