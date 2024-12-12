@@ -207,15 +207,15 @@ namespace EM.Entities.Repositories
                     "in_exportsentitems => :in_exportsentitems, " +
                     "in_isdelta => :in_isdelta, " +
                     "in_includeFilters => :in_includeFilters, " +
-                    "out_runid => :out_runid, "+
-                    "out_filecount => :out_filecount "+
+                    "out_runid => :out_runid, " +
+                    "out_filecount => :out_filecount " +
                     "); END;", parameters);
 
                 if (p12.Value != null && p12.Value.ToInt() == 0)
                 {
                     Log.Error("No files are selected for export");
                     result.AddError("No files are selected for export");
-                } 
+                }
                 else if (p11.Value != null)
                 {
                     result.CreatedIds.Add(p11.Value.ToInt());
@@ -1135,6 +1135,7 @@ namespace EM.Entities.Repositories
         public TransferErrorRows GetTransferErrorRows(int companyId, int transferId)
         {
             var errRowList = new TransferErrorRows();
+            errRowList.IsVerifiedOrSubmitted = false;
             errRowList.Columns = new List<ColumnMeta>
             {
                 new ColumnMeta { DisplayName = "RecNum", IsEditable = false, Key = "recNum" },
@@ -1142,8 +1143,20 @@ namespace EM.Entities.Repositories
                 new ColumnMeta { DisplayName = "Field 1", IsEditable = true, Key = "field1" },
                 new ColumnMeta { DisplayName = "Field 2", IsEditable = true, Key = "field2" },
                 new ColumnMeta { DisplayName = "Field 3", IsEditable = true, Key = "field3" },
+                new ColumnMeta { DisplayName = "Field 4", IsEditable = true, Key = "field4" },
+                new ColumnMeta { DisplayName = "Field 5", IsEditable = true, Key = "field5" },
+                new ColumnMeta { DisplayName = "Field 6", IsEditable = true, Key = "field6" },
+                new ColumnMeta { DisplayName = "Field 7", IsEditable = true, Key = "field7" },
+                new ColumnMeta { DisplayName = "Field 8", IsEditable = true, Key = "field8" },
+                new ColumnMeta { DisplayName = "Field 9", IsEditable = true, Key = "field9" },
+                new ColumnMeta { DisplayName = "Field 10", IsEditable = true, Key = "field10" },
+                new ColumnMeta { DisplayName = "Field 11", IsEditable = true, Key = "field11" },
+                new ColumnMeta { DisplayName = "Field 12", IsEditable = true, Key = "field12" },
+                new ColumnMeta { DisplayName = "Field 13", IsEditable = true, Key = "field13" },
+                new ColumnMeta { DisplayName = "Field 14", IsEditable = true, Key = "field14" },
+                new ColumnMeta { DisplayName = "Field 15", IsEditable = true, Key = "field15" }
             };
-            errRowList.Rows = new List<Dictionary<string,string>>
+            errRowList.Rows = new List<Dictionary<string, string>>
             {
                 new Dictionary<string, string>
                 {
@@ -1151,7 +1164,19 @@ namespace EM.Entities.Repositories
                     {"Error", "Error In f1 and f2 \n error2 in f3 "},
                     {"Field1", "f1"},
                     {"Field2", "f2"},
-                    {"Field3", "f3"}
+                    {"Field3", "f3"},
+                    {"Field4", "f4"},
+                    {"Field5", "f5"},
+                    {"Field6", "f6"},
+                    {"Field7", "f7"},
+                    {"Field8", "f8"},
+                    {"Field9", "f9"},
+                    {"Field10", "f10"},
+                    {"Field11", "f11"},
+                    {"Field12", "f12"},
+                    {"Field13", "f13"},
+                    {"Field14", "f14"},
+                    {"Field15", "f15"}
                 },
                 new Dictionary<string, string>
                 {
@@ -1159,7 +1184,19 @@ namespace EM.Entities.Repositories
                     {"Error", "Error In f2"},
                     {"Field1", "f1"},
                     {"Field2", "f2"},
-                    {"Field3", "f3"}
+                    {"Field3", "f3"},
+                    {"Field4", "f4"},
+                    {"Field5", "f5"},
+                    {"Field6", "f6"},
+                    {"Field7", "f7"},
+                    {"Field8", "f8"},
+                    {"Field9", "f9"},
+                    {"Field10", "f10"},
+                    {"Field11", "f11"},
+                    {"Field12", "f12"},
+                    {"Field13", "f13"},
+                    {"Field14", "f14"},
+                    {"Field15", "f15"}
                 },
                 new Dictionary<string, string>
                 {
@@ -1167,7 +1204,199 @@ namespace EM.Entities.Repositories
                     {"Error", "Error In f3 and f2"},
                     {"Field1", "f1"},
                     {"Field2", "f2"},
-                    {"Field3", "f3"}
+                    {"Field3", "f3"},
+                    {"Field4", "f4"},
+                    {"Field5", "f5"},
+                    {"Field6", "f6"},
+                    {"Field7", "f7"},
+                    {"Field8", "f8"},
+                    {"Field9", "f9"},
+                    {"Field10", "f10"},
+                    {"Field11", "f11"},
+                    {"Field12", "f12"},
+                    {"Field13", "f13"},
+                    {"Field14", "f14"},
+                    {"Field15", "f15"}
+                },
+                new Dictionary<string, string>
+                {
+                    {"RecNum", "1"},
+                    {"Error", "Error In f1 and f2 \n error2 in f3 "},
+                    {"Field1", "f1"},
+                    {"Field2", "f2"},
+                    {"Field3", "f3"},
+                    {"Field4", "f4"},
+                    {"Field5", "f5"},
+                    {"Field6", "f6"},
+                    {"Field7", "f7"},
+                    {"Field8", "f8"},
+                    {"Field9", "f9"},
+                    {"Field10", "f10"},
+                    {"Field11", "f11"},
+                    {"Field12", "f12"},
+                    {"Field13", "f13"},
+                    {"Field14", "f14"},
+                    {"Field15", "f15"}
+                },
+                new Dictionary<string, string>
+                {
+                    {"RecNum", "2"},
+                    {"Error", "Error In f2"},
+                    {"Field1", "f1"},
+                    {"Field2", "f2"},
+                    {"Field3", "f3"},
+                    {"Field4", "f4"},
+                    {"Field5", "f5"},
+                    {"Field6", "f6"},
+                    {"Field7", "f7"},
+                    {"Field8", "f8"},
+                    {"Field9", "f9"},
+                    {"Field10", "f10"},
+                    {"Field11", "f11"},
+                    {"Field12", "f12"},
+                    {"Field13", "f13"},
+                    {"Field14", "f14"},
+                    {"Field15", "f15"}
+                },
+                new Dictionary<string, string>
+                {
+                    {"RecNum", "3"},
+                    {"Error", "Error In f3 and f2"},
+                    {"Field1", "f1"},
+                    {"Field2", "f2"},
+                    {"Field3", "f3"},
+                    {"Field4", "f4"},
+                    {"Field5", "f5"},
+                    {"Field6", "f6"},
+                    {"Field7", "f7"},
+                    {"Field8", "f8"},
+                    {"Field9", "f9"},
+                    {"Field10", "f10"},
+                    {"Field11", "f11"},
+                    {"Field12", "f12"},
+                    {"Field13", "f13"},
+                    {"Field14", "f14"},
+                    {"Field15", "f15"}
+                },
+                new Dictionary<string, string>
+                {
+                    {"RecNum", "1"},
+                    {"Error", "Error In f1 and f2 \n error2 in f3 "},
+                    {"Field1", "f1"},
+                    {"Field2", "f2"},
+                    {"Field3", "f3"},
+                    {"Field4", "f4"},
+                    {"Field5", "f5"},
+                    {"Field6", "f6"},
+                    {"Field7", "f7"},
+                    {"Field8", "f8"},
+                    {"Field9", "f9"},
+                    {"Field10", "f10"},
+                    {"Field11", "f11"},
+                    {"Field12", "f12"},
+                    {"Field13", "f13"},
+                    {"Field14", "f14"},
+                    {"Field15", "f15"}
+                },
+                new Dictionary<string, string>
+                {
+                    {"RecNum", "2"},
+                    {"Error", "Error In f2"},
+                    {"Field1", "f1"},
+                    {"Field2", "f2"},
+                    {"Field3", "f3"},
+                    {"Field4", "f4"},
+                    {"Field5", "f5"},
+                    {"Field6", "f6"},
+                    {"Field7", "f7"},
+                    {"Field8", "f8"},
+                    {"Field9", "f9"},
+                    {"Field10", "f10"},
+                    {"Field11", "f11"},
+                    {"Field12", "f12"},
+                    {"Field13", "f13"},
+                    {"Field14", "f14"},
+                    {"Field15", "f15"}
+                },
+                new Dictionary<string, string>
+                {
+                    {"RecNum", "3"},
+                    {"Error", "Error In f3 and f2"},
+                    {"Field1", "f1"},
+                    {"Field2", "f2"},
+                    {"Field3", "f3"},
+                    {"Field4", "f4"},
+                    {"Field5", "f5"},
+                    {"Field6", "f6"},
+                    {"Field7", "f7"},
+                    {"Field8", "f8"},
+                    {"Field9", "f9"},
+                    {"Field10", "f10"},
+                    {"Field11", "f11"},
+                    {"Field12", "f12"},
+                    {"Field13", "f13"},
+                    {"Field14", "f14"},
+                    {"Field15", "f15"}
+                },
+                new Dictionary<string, string>
+                {
+                    {"RecNum", "1"},
+                    {"Error", "Error In f1 and f2 \n error2 in f3 "},
+                    {"Field1", "f1"},
+                    {"Field2", "f2"},
+                    {"Field3", "f3"},
+                    {"Field4", "f4"},
+                    {"Field5", "f5"},
+                    {"Field6", "f6"},
+                    {"Field7", "f7"},
+                    {"Field8", "f8"},
+                    {"Field9", "f9"},
+                    {"Field10", "f10"},
+                    {"Field11", "f11"},
+                    {"Field12", "f12"},
+                    {"Field13", "f13"},
+                    {"Field14", "f14"},
+                    {"Field15", "f15"}
+                },
+                new Dictionary<string, string>
+                {
+                    {"RecNum", "2"},
+                    {"Error", "Error In f2"},
+                    {"Field1", "f1"},
+                    {"Field2", "f2"},
+                    {"Field3", "f3"},
+                    {"Field4", "f4"},
+                    {"Field5", "f5"},
+                    {"Field6", "f6"},
+                    {"Field7", "f7"},
+                    {"Field8", "f8"},
+                    {"Field9", "f9"},
+                    {"Field10", "f10"},
+                    {"Field11", "f11"},
+                    {"Field12", "f12"},
+                    {"Field13", "f13"},
+                    {"Field14", "f14"},
+                    {"Field15", "f15"}
+                },
+                new Dictionary<string, string>
+                {
+                    {"RecNum", "3"},
+                    {"Error", "Error In f3 and f2"},
+                    {"Field1", "f1"},
+                    {"Field2", "f2"},
+                    {"Field3", "f3"},
+                    {"Field4", "f4"},
+                    {"Field5", "f5"},
+                    {"Field6", "f6"},
+                    {"Field7", "f7"},
+                    {"Field8", "f8"},
+                    {"Field9", "f9"},
+                    {"Field10", "f10"},
+                    {"Field11", "f11"},
+                    {"Field12", "f12"},
+                    {"Field13", "f13"},
+                    {"Field14", "f14"},
+                    {"Field15", "f15"}
                 },
             };
             return errRowList;

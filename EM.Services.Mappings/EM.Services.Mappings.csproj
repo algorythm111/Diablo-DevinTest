@@ -777,7 +777,6 @@
     <Compile Include="ToDTO\Integrations\Enums\ToIntegrationStatusEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Integrations\Enums\ToIntegrationTypeEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Integrations\ToIssuerIntegrationImportFilterOptionsDTOProfile.cs" />
-    <Compile Include="ToDTO\Integrations\ToIssuerIntegrationTransferErrorRowsDTOProfile.cs" />
     <Compile Include="ToDTO\Integrations\ToIssuerIntegrationTransferStatusDTOProfile.cs" />
     <Compile Include="ToDTO\Integrations\ToIssuerIntegrationTransferStatusErrorDTOProfile.cs" />
     <Compile Include="ToDTO\InvestorView\ToInvestorFirmCompanyLinkDtoProfile.cs" />

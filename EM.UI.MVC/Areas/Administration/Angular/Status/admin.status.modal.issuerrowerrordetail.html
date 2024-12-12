@@ -10,21 +10,27 @@
                 </tr>
             </thead>
             <tbody>
-            <tr ng-repeat="row in ctrl.data">
-                <td ng-repeat="col in ctrl.columns">
-                    <input type="text" ng-value="row[col.key]" ng-if="col.isEditable"/>
-                    <span ng-if="!col.isEditable">{{row[col.key]}}</span>
-                </td>
-            </tr>
+                <tr ng-repeat="row in ctrl.data">
+                    <td ng-repeat="col in ctrl.columns">
+                        <input type="text" ng-value="row[col.key]" ng-if="col.isEditable" />
+                        <span ng-if="!col.isEditable">{{row[col.key]}}</span>
+                    </td>
+                </tr>
             </tbody>
         </table>
     </treasure-overlay-spinner>
 </div>
 <div class="modal-footer">
-    <button type="button" class="btn btn-primary">Submit</button>
-    <button type="button" class="btn btn-primary">Verify</button>
-    <button type="button" class="btn btn-primary">Cancel</button>
-    <button class="btn btn-secondary pull-right" type="button" ng-click="ctrl.ok()">
+    <button type="button" class="btn btn-primary" ng-if="!ctrl.isVerifiedOrSubmitted">
+        Verify
+    </button>
+    <button type="button" class="btn btn-primary" ng-if="!ctrl.isVerifiedOrSubmitted">
+        Submit
+    </button>
+    <button type="button" class="btn btn-danger" ng-if="ctrl.isVerifiedOrSubmitted">
+        Cancel
+    </button>
+    <button class="btn btn-secondary pull-right" type="button" ng-click="ctrl.close()">
         Close
     </button>
 </div>

@@ -3,8 +3,8 @@
 
     angular.module("admin.status").controller("statusIntegrationsController", headerControlFunction);
 
-    headerControlFunction.$inject = ["$scope", "statusGateway", "$uibModal", "$q", "$location", "profileState", "uiAlertsService", "$window","$log"];
-    function headerControlFunction($scope, statusGateway, $uibModal, $q, $location, profileState, uiAlertsService, $window,$log) {
+    headerControlFunction.$inject = ["$scope", "statusGateway", "$uibModal", "$q", "$location", "profileState", "uiAlertsService", "$window"];
+    function headerControlFunction($scope, statusGateway, $uibModal, $q, $location, profileState, uiAlertsService, $window) {
         var me = this;
         me.gateway = statusGateway;
         me.profileState = profileState;
@@ -17,6 +17,7 @@
 
         let alert;
         uiAlertsService.clearAlerts();
+
         // initialize our profile
         var profilePromise = me.profileState.reload();
         profilePromise.then(function () {
@@ -146,15 +147,16 @@
 
         me.showErrorRows = function (row) {
 
-            /*if (!row.hasErrors) {
+            if (!row.hasErrors) {
                 return;
-            }*/
-            $log.log(row);
+            }
             var modalInstance = $uibModal.open({
                 templateUrl: errorRowTemplate,
                 controller: 'statusIssuerRowErrModalController',
                 controllerAs: 'ctrl',
                 size: 'bulk-edit',
+                backdrop: 'static',
+                keyboard: false,
                 scope: $scope,
                 // feed these into the controller
                 resolve: {
