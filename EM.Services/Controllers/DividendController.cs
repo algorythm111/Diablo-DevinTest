@@ -171,7 +171,7 @@ namespace EM.Services.Controllers
         {
             var dividend = Mapper.Map<Dividend>(dividendDto);
             _maskingHelper.FetchConfiguration(SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
-            var result = _dividendRepository.CreateDividendPreview(dividend, SessionVars.CompanyID);
+            var result = _dividendRepository.CreateDividendPreview(dividend, SessionVars.CompanyID, SessionVars.UserID);
             var bo = Mapper.Map<List<DividendTransaction>>(result);
 
             // Perform Masking
@@ -196,7 +196,7 @@ namespace EM.Services.Controllers
         {
             var dividend = Mapper.Map<DEU>(dividendDto);
             _maskingHelper.FetchConfiguration(SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
-            var result = _dividendRepository.CreateDividendEquivalentPreview(dividend, SessionVars.CompanyID);
+            var result = _dividendRepository.CreateDividendEquivalentPreview(dividend, SessionVars.CompanyID, SessionVars.UserID);
             var bo = Mapper.Map<List<DividendTransaction>>(result);
 
             // Perform Masking
