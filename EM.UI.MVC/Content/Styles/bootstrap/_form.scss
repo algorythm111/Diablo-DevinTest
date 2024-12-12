@@ -13,10 +13,6 @@ label.dbl_height_label {
     display: table-cell;
 }
 
-.form-group :not(.input-group-btn) > button {
-    margin-top: 5px; // this breaks default bootstrap layouts, consider removing this!
-}
-
 //TODO move to ui-grid styles
 .ui-grid-cell-focus {
     outline: 0;

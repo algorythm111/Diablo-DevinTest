@@ -138,6 +138,8 @@ namespace EM.Entities.Repositories
         [Trace]
         public ISaveResult SaveTaxItem(TaxItem taxItem, int companyId, int userId)
         {
+            if (taxItem == null) throw new ArgumentNullException(nameof(taxItem));
+
             var result = new SaveResult();
             var lookup = new ReverseLookup(context);
             var translator = new TaxEnumTranslator();
@@ -183,24 +185,32 @@ namespace EM.Entities.Repositories
                 entity.MAXYTDCOMP = taxItem.MaxAnnualSupplementalCompensation;
                 entity.BROKERJURISDICTIONID = (taxItem.BrokerJurisdictionId == 0) ? null : taxItem.BrokerJurisdictionId;
 
+                // Filter out invalid lookups coming from the user (e.g. from other company or category)
+                List<decimal> incomingTaxGroupLookupIds = taxItem.TaxGroups.Select(x => (decimal)x.Id).ToList();
+                List<decimal> validTaxGroupLookupIds = context.BS__LOOKUP_VALUES
+                    .Where(x => x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.TaxGroup)
+                    .Select(x => x.LOOKUPID)
+                    .Where(x => incomingTaxGroupLookupIds.Contains(x))
+                    .ToList();
+
                 // delete removed tax groups
                 foreach (var taxGroup in entity.TaxGroups.ToList())
                 {
-                    if (!taxItem.TaxGroups.Any(x => x.Id == taxGroup.TAXGROUPLOOKUPID))
+                    if (!validTaxGroupLookupIds.Contains(taxGroup.TAXGROUPLOOKUPID))
                     {
                         context.Entry(taxGroup).State = System.Data.Entity.EntityState.Deleted;
                     }
                 }
 
                 // add new tax groups
-                foreach (var taxGroup in taxItem.TaxGroups)
+                foreach (decimal id in validTaxGroupLookupIds)
                 {
-                    if (!entity.TaxGroups.Any(x => x.TAXGROUPLOOKUPID == taxGroup.Id))
+                    if (!entity.TaxGroups.Any(x => x.TAXGROUPLOOKUPID == id))
                     {
                         entity.TaxGroups.Add(new EMS_TAX_ITEM_GROUP()
                         {
                             TAXITEMID = entity.TAXITEMID,
-                            TAXGROUPLOOKUPID = taxGroup.Id,
+                            TAXGROUPLOOKUPID = id,
                         });
                     }
                 }

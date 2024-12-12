@@ -444,8 +444,8 @@
             }
         };
 
-        public addTaxGroup = (taxGroup, model, label, event) => {
-            if (!this.taxItem.taxGroups.some(tg => tg.id === taxGroup.id)) {
+        public addTaxGroup = (taxGroup) => {
+            if (taxGroup?.id && !this.taxItem.taxGroups.some(tg => tg.id === taxGroup.id)) {
                 this.taxItem.taxGroups.push(taxGroup);
                 this.$scope.taxItemDetailForm.$setDirty();
                 this.cacheTaxGroupsForEmptySearchTerm();

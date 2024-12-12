@@ -212,17 +212,19 @@
                         <input type="text" class="form-control input-sm" id="addTaxGroup" name="addTaxGroup" element-modifier="inputValModifier"
                                placeholder="Start typing&mldr;" autocomplete="one-time-code"
                                uib-typeahead="taxGroup as (taxGroup.value | sanitizeString) for taxGroup in ctrl.getTaxGroups($viewValue)"
+                               typeahead-editable="false"
                                typeahead-min-length="0"
                                typeahead-wait-ms="150"
                                maxlength="100"
+                               ng-keyup="$event.keyCode == 13 && ctrl.addTaxGroup(ctrl.addTaxGroupTypeaheadModel)"
                                ng-model="ctrl.addTaxGroupTypeaheadModel" />
                     </div>
                 </div>
                 <div class="col-sm-3">
                     <label>&nbsp;</label>
                     <div class="form-group form-inline">
-                        <button class="btn btn-primary btn-lg" ng-click="ctrl.addTaxGroup(ctrl.addTaxGroupTypeaheadModel)">Add Group</button>
-                        <button class="btn btn-danger btn-lg" ng-click="ctrl.deleteSelectedTaxGroups()" ng-if="ctrl.deleteSelectedTaxGroupDisplayed">Delete Selected</button>
+                        <button class="btn btn-primary btn-lg" ng-click="ctrl.addTaxGroup(ctrl.addTaxGroupTypeaheadModel)" ng-disabled="!ctrl.addTaxGroupTypeaheadModel || !ctrl.addTaxGroupTypeaheadModel.id">Add Tax Group</button>
+                        <button class="btn btn-danger btn-lg" ng-click="ctrl.deleteSelectedTaxGroups()" ng-if="ctrl.deleteSelectedTaxGroupDisplayed">Remove Selected</button>
                     </div>
                 </div>
             </div>
@@ -298,7 +300,7 @@
                         <input type="number" id="newTaxItemRate.rate" ng-model="ctrl.newTaxItemRate.rate" class="input-sm form-control" required="required" element-modifier="inputValModifier" />
                     </div>
                 </div>
-                <div class="col-sm-3 col-md-2">
+                <div class="col-sm-2">
                     <div class="form-group">
                         <label class="control-label">
                             Withholding Salary Limit
@@ -306,16 +308,13 @@
                         <input type="number" ng-model="ctrl.newTaxItemRate.annualSalaryLimit" class="input-sm form-control" min="0" id="newTaxItemRate.AnnualSalaryLimit" />
                     </div>
                 </div>
-                <div class="col-sm-2">
+                <div class="col-sm-6 col-md-4">
                     <div class="form-group">
-                        <label></label>
-                        <button type="button" class="btn btn-primary form-control" id="AddNew" ng-click="ctrl.addTaxItemRate()">Add New</button>
-                    </div>
-                </div>
-                <div class="col-sm-3 col-md-2">
-                    <div class="form-group">
-                        <label></label>
-                        <button type="button" class="btn btn-destructive form-control" id="DeleteSelected" ng-click="ctrl.deleteSelected()" ng-disabled="!ctrl.selectedTaxItemRates.length">Delete Selected</button>
+                        <label>&nbsp;</label>
+                        <div class="form-inline">
+                            <button type="button" class="btn btn-lg btn-primary" id="AddNew" ng-click="ctrl.addTaxItemRate()">Add New Rate</button>
+                            <button type="button" class="btn btn-lg btn-danger" id="DeleteSelected" ng-click="ctrl.deleteSelected()" ng-disabled="!ctrl.selectedTaxItemRates.length">Delete Selected</button>
+                        </div>
                     </div>
                 </div>
             </div>
