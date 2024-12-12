@@ -177,11 +177,11 @@ namespace EM.BusinessLogic.FieldLevelRestriction.Processors
             switch(maskableProperty)
             {
                 case MaskableProperty.FirstName:
-                    return maskingConfiguration.Contains("FIRSTNAME-EMS_EQUITYHOLDER-11");
+                    return maskingConfiguration.Contains("FIRSTNAME-EMS_EQUITYHOLDER-82");
                 case MaskableProperty.MiddleName:
-                    return maskingConfiguration.Contains("MIDDLENAME-EMS_EQUITYHOLDER-11");
+                    return maskingConfiguration.Contains("MIDDLENAME-EMS_EQUITYHOLDER-82");
                 case MaskableProperty.LastName:
-                    return maskingConfiguration.Contains("LASTNAME-EMS_EQUITYHOLDER-11");
+                    return maskingConfiguration.Contains("LASTNAME-EMS_EQUITYHOLDER-82");
                 case MaskableProperty.HomeCountry:
                     return maskingConfiguration.Contains("HOMECOUNTRY-EMS_EQUITYHOLDER_DATA-12");
                 case MaskableProperty.Is10b51:
