@@ -1,0 +1,94 @@
+// Colors and fonts as defined in ubs.frontify.com
+
+// Fonts
+
+$font-family: -apple-system, "UBS Frutiger", sans-serif !default;
+
+// Colors
+
+// Primary
+$primary-red: #e60000; // Usages: accent, primary irreversible action (heigh emphasis)
+$primary-white: #fff; // Usages: backgrounds
+$primary-black: #000; // Usages: text
+
+// Text, links and focus
+$ubs-text-primary: #1c1c1c; // Primary text (Neutral90)
+$ubs-text-secondary: #5a5d5c; // Secondary text (Neutral70), Placeholder text
+$ubs-text-disabled: #cccabc; // Disabled text (Neutral30)
+$ubs-text-focus: #0097cc; // Focus (Lagoon50)
+$ubs-text-link: #da0000; // Link text (Red60)
+$ubs-text-white: #ffffff; // White Text (Neutral00)
+
+// Application backgrounds
+$ubs-background: #f9f9f7; // Preferred (Neutral10)
+$ubs-background-alternate: #fff; // Alternative (Neutral00)
+
+// Notifications & Status Tags
+
+$success: #6f7a1a; // Success (Kiwi60)
+$error: #bd000c; // Error (Bordeaux50)
+$warning: #e4a911; // Warning (Amber50)
+$info: #3a5a88; // Info (Plum70)
+
+$status-success: #f3f6da; //status-success (Kiwi10)
+$status-error: #ffebec; // status-error (Bordeaux10
+$status-warning: #fdf6e3; // status-warning (Amber10)
+$status-info: #eff4fb; // status-info (Plum10)
+
+// UI Grays
+
+// Cold Grays (DDS, UDS & MDS)
+// This palette defines grey tones used for fills and strokes within components and layouts.
+// TODO
+
+// Highlighting colors
+// The use of highlight colors is intended to be as limited as possible.
+$hl-lagoon: #009bd2; // Lagoon (Lagoon60) - keyboard focus color for interactive elements, like input.
+$hl-charlotte: #e6f5fb; // Charlotte (Lagoon10) - background color (fill) of an input field.
+$hl-daisy: #fff469; // Daisy (Yellow50) - highlighting one or more characters when returned in a search.
+
+
+@font-face {
+    font-family: 'UBS Frutiger';
+    src: url("/em/Content/assets/nextgen/FrutigerforUBSWeb-Lt.woff") format('woff');
+    font-weight: 200;
+}
+
+@font-face {
+    font-family: 'UBS Frutiger';
+    src: url("/em/Content/assets/nextgen/FrutigerforUBSWeb-LtIt.woff") format('woff');
+    font-weight: 200;
+    font-style: italic;
+}
+
+@font-face {
+    font-family: 'UBS Frutiger';
+    src: url("/em/Content/assets/nextgen/FrutigerforUBSWebCond-Lt.woff") format('woff');
+    font-stretch: condensed;
+    font-weight: 200;
+}
+
+@font-face {
+    font-family: 'UBS Frutiger';
+    src: url("/em/Content/assets/nextgen/FrutigerforUBSWeb.woff") format('woff');
+    font-weight: 400;
+}
+
+@font-face {
+    font-family: 'UBS Frutiger';
+    src: url("/em/Content/assets/nextgen/FrutigerforUBSWeb-It.woff") format('woff');
+    font-style: italic;
+    font-weight: 400;
+}
+
+@font-face {
+    font-family: 'UBS Frutiger';
+    src: url("/em/Content/assets/nextgen/FrutigerforUBSWeb-Md.woff") format('woff');
+    font-weight: 600;
+}
+
+@font-face {
+    font-family: 'UBS Frutiger';
+    src: url("/em/Content/assets/nextgen/FrutigerforUBSWeb-Bd.woff") format('woff');
+    font-weight: 700;
+}

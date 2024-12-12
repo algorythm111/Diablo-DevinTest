@@ -33,46 +33,24 @@ $shadow: #000 !default;
 
 
 // Buttons
-$btn-border-radius: 3px;
-$btn-font-weight: 500;
 $btn-flat-bgcolor: #fff;
 
 
 // Radio button
-$radio-btn-height: 17px;
-$radio-btn-width: 17px;
-$radio-btn-icon-height: 9px;
-$radio-btn-icon-width: 9px;
-$radio-btn-icon-left: 4px;
-$radio-btn-icon-top: 4px;
 
 
 // Checkbox
-$cbox-border-radius: 3px;
-$cbox-height: 18px;
-$cbox-width: 18px;
 
 
 // Dialog
-$dialog-border-radius: 5px;
-$dialog-content-padding-top: .5rem;
-$header-content-border-radius: $dialog-border-radius;
-$footer-content-border-radius: $dialog-border-radius;
-$dialog-shadow-color: 0 5px 15px rgba($shadow, .5);
-$dialog-header-font-weight: 400;
-$dialog-overlay-opacity: 0;
-$de-par-dlg-hdr-weight: 300;
 
 
 // Input
-$input-box-border-radius: 2px;
 $input-active-border-color: brand.$color-1;
 $input-group-pressed-bg: lighten($input-active-border-color, 55%);
 
 // Toolbar
 $tbar-default-bg: #fdfcfb;
-$tbar-border-size: 0px;
-$border-size: 0px;
 $tbar-btn-active-bg: brand.$color-4;
 
 
@@ -85,5 +63,4 @@ $de-ruler-background-color: $neutral-quintenaryalt;
 
 
 // Spin
-$spin-fabric-stroke-width: 4px;
 $spin-fabric-stroke-color: $neutral-quintenaryalt;

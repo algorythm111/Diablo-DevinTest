@@ -1,0 +1,61 @@
+﻿// General
+$shadow: #000 !default;
+
+// Messages
+$msg-border-radius: 5px !default;
+
+// Buttons
+$btn-border-radius: 3px !default;
+$btn-font-weight: 500 !default;
+
+// Radio button
+$radio-btn-height: 17px !default;
+$radio-btn-width: 17px !default;
+$radio-btn-icon-height: 9px !default;
+$radio-btn-icon-width: 9px !default;
+$radio-btn-icon-left: 4px !default;
+$radio-btn-icon-top: 4px !default;
+
+// Checkbox
+$cbox-border-radius: 3px !default;
+$cbox-height: 18px !default;
+$cbox-width: 18px !default;
+
+// Dialog
+$dialog-border-radius: 5px !default;
+$dialog-content-padding-top: .5rem !default;
+$header-content-border-radius: $dialog-border-radius;
+$footer-content-border-radius: $dialog-border-radius;
+$dialog-shadow-color: 0 5px 15px rgba($shadow, .5) !default;
+$dialog-header-font-weight: 400 !default;
+$dialog-overlay-opacity: 0 !default;
+$de-par-dlg-hdr-weight: 300 !default;
+$dialog-close-button-width: 33px !default;
+
+// Input
+$input-box-border-radius: 2px !default;
+
+// Toolbar
+$tbar-border-size: 0px !default;
+$tbar-btn-border-radius: 5px !default;
+$tbar-nrml-btn-border-radius: $tbar-btn-border-radius !default;
+$border-size: 0px !default;
+
+// Menu
+
+// Listview
+
+// Dropdown List
+
+// Document Editor
+
+// Spinner
+$spin-fabric-stroke-width: 4px !default;
+
+// Toast
+$toast-position-nrml-distance: 15px !default;
+$toast-nrml-border-radious: 1px !default;
+$toast-nrml-padding: 13px !default;
+$toast-box-shadow: rgba(100, 100, 111, 0.2) 0px 7px 29px 0px !default;
+$toast-warning-hover-box-shadow: $toast-box-shadow !default;
+$toast-danger-hover-box-shadow: $toast-box-shadow !default;
