@@ -158,5 +158,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<VestingSchedule> GetVestingSchedulesById(int scheduleId);
         decimal GetNextTransactionId();
         List<ChildGrantResponseDTO> GetCreatedChildGrantNumbers(ChildGrantNumberDTO data);
+        List<PerformanceCycleSegment> GetPerformanceCycleSegments(int awardId, bool isOption, AwardType awardType);
     }
 }

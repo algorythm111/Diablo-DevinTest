@@ -60,8 +60,8 @@
     <Reference Include="FluentValidation, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7de548da2fbae0f0, processorArchitecture=MSIL">
       <HintPath>..\packages\FluentValidation.11.10.0\lib\netstandard2.0\FluentValidation.dll</HintPath>
     </Reference>
-    <Reference Include="Hangfire.Core, Version=1.8.14.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Hangfire.Core.1.8.14\lib\net46\Hangfire.Core.dll</HintPath>
+    <Reference Include="Hangfire.Core, Version=1.8.17.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Hangfire.Core.1.8.17\lib\net46\Hangfire.Core.dll</HintPath>
     </Reference>
     <Reference Include="HtmlAgilityPack, Version=1.11.46.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a, processorArchitecture=MSIL">
       <HintPath>..\packages\HtmlAgilityPack.1.11.46\lib\Net45\HtmlAgilityPack.dll</HintPath>
@@ -1650,6 +1650,7 @@
     <Compile Include="Taxes\EMS_RS_TAXABLE_EVENT.cs" />
     <Compile Include="Taxes\EMS_TAX_ITEM.cs" />
     <Compile Include="Taxes\EMS_TAX_ITEM_DETAIL.cs" />
+    <Compile Include="Taxes\EMS_TAX_ITEM_GROUP.cs" />
     <Compile Include="Taxes\EMS_TAX_ITEM_TRANSACTIONS.cs" />
     <Compile Include="Taxes\EMS_TAX_ITEM_WITHHOLDING.cs" />
     <Compile Include="Taxes\EMS_TRANSACTION_TAX_LIST.cs" />

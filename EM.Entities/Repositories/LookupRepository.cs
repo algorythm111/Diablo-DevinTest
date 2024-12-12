@@ -350,10 +350,10 @@ namespace EM.Entities.Repositories
         /// <param name="lookupCategoryId"></param>
         /// <param name="companyId"></param>
         /// <param name="searchText"></param>
-        /// 
+        /// <param name="exclude"></param>
         /// <returns></returns>
         [Trace]
-        public LookupCategoryDomain GetLookupCategoriesByLookupId(int lookupCategoryId, int companyId, string searchText = null, int? limit = null)
+        public LookupCategoryDomain GetLookupCategoriesByLookupId(int lookupCategoryId, int companyId, string searchText = null, int? limit = null, int[] exclude = null)
         {
             var lookup = context.BS__LOOKUP_CATEGORIES
                 .Where(x => x.LOOKUPCATEGORYID == lookupCategoryId)
@@ -375,6 +375,11 @@ namespace EM.Entities.Repositories
                 searchText = searchText.ToUpperInvariant();
                 string likeExpression = $"%{searchText}%";
                 predicate = predicate.And(x => DbFunctions.Like(x.VALUE.ToUpper(), likeExpression));
+            }
+
+            if (exclude != null)
+            {
+                predicate = predicate.And(x => !exclude.Contains((int)x.LOOKUPID));
             }
 
             var query = context.BS__LOOKUP_VALUES.AsExpandable().Where(predicate);
@@ -1611,32 +1616,26 @@ namespace EM.Entities.Repositories
 
             using (var tr = context.BeginTransaction())
             {
-                var deleted = context.BS__LOOKUP_VALUES.RemoveRange(query);
-                var deletedIds = deleted.Select(x => x.LOOKUPID).ToList();
+                var result = new SaveResult();
+
+                result.RecordsChanged += await query.DeleteFromQueryAsync(ct);
 
                 if (lookupCategoryId == (int)LookupCategory.TerminationReason)
                 {
                     // no foreign keys in these tables, thus deleting manually
-                    var q0 = context.EMS_RS_AWARD_TERM_ACTIONS.Where(x => deletedIds.Contains(x.TERMINATIONTYPELOOKUPID));
-                    var q1 = context.EMS_OPTION_TERM_ACTIONS.Where(x => deletedIds.Contains(x.TERMINATIONTYPELOOKUPID));
-                    var q2 = context.EMS_PLAN_TERM_ACTIONS.Where(x => deletedIds.Contains(x.TERMINATIONTYPELOOKUPID));
-                    var q3 = context.EMS_PROP_PLAN_TERM_ACTIONS.Where(x => deletedIds.Contains(x.TERMINATIONTYPELOOKUPID));
-
-                    context.EMS_RS_AWARD_TERM_ACTIONS.RemoveRange(q0);
-                    context.EMS_OPTION_TERM_ACTIONS.RemoveRange(q1);
-                    context.EMS_PLAN_TERM_ACTIONS.RemoveRange(q2);
-                    context.EMS_PROP_PLAN_TERM_ACTIONS.RemoveRange(q3);
+                    var ids = lookupValueIds.Select(Convert.ToDecimal).ToList();
+                    result.RecordsChanged += await context.EMS_RS_AWARD_TERM_ACTIONS.Where(x => ids.Contains(x.TERMINATIONTYPELOOKUPID)).DeleteFromQueryAsync(ct);
+                    result.RecordsChanged += await context.EMS_OPTION_TERM_ACTIONS.Where(x => ids.Contains(x.TERMINATIONTYPELOOKUPID)).DeleteFromQueryAsync(ct);
+                    result.RecordsChanged += await context.EMS_PLAN_TERM_ACTIONS.Where(x => ids.Contains(x.TERMINATIONTYPELOOKUPID)).DeleteFromQueryAsync(ct);
+                    result.RecordsChanged += await context.EMS_PROP_PLAN_TERM_ACTIONS.Where(x => ids.Contains(x.TERMINATIONTYPELOOKUPID)).DeleteFromQueryAsync(ct);
                 }
-
-                var result = new SaveResult();
-                result.RecordsChanged += await context.SaveChangesAsync(ct);
 
                 if (lookupCategoryId == (int)LookupCategory.GrantPackageCode)
                 {
-                    foreach (var lookupValueId in deletedIds)
+                    foreach (var lookupValueId in lookupValueIds)
                     {
                         var deleteResult = documentManagementRepository
-                            .DeleteDocumentPackageRecipientLinks(RecipientLinkType.GrantPackageCode, (int)lookupValueId, companyId);
+                            .DeleteDocumentPackageRecipientLinks(RecipientLinkType.GrantPackageCode, lookupValueId, companyId);
                         result.RecordsChanged += deleteResult;
                         Log.Information("Automatically deleted {deleteResult} document package link(s) to GrantPackageCode ID: {lookupValueId} for Company ID: {companyId}",
                             deleteResult, lookupValueId, companyId);
