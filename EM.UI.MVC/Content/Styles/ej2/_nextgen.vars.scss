@@ -1,0 +1,79 @@
+﻿// This file maps UBS brand colors to Synfusion theme variables, e.g.:
+// $syncfusion-theme-var: brand.ubs-theme-var;
+//
+// If you need to customize the appearance of a Syncfusion component, use SASS variables:
+//  - Find the base theme under node_modules\@syncfusion folder;
+//  - See variables in *definition.scss files;
+//  - Set a custom value for that variable in this file;
+// Set variable value only if its default value is unsuitable.
+// Please do NOT override colors with CSS selectors whenever possible!
+
+@use "../Brand/nextgen" as brand;
+
+// General
+$font-family: brand.$font-family;
+$theme-primary: #444444;
+$base-font: brand.$ubs-text-primary;
+$message-font: brand.$ubs-text-primary;
+$theme-light-font: brand.$ubs-text-primary;
+$neutral-light-font: brand.$ubs-text-primary;
+
+$neutral-lighter-alt: #fafafa;
+$neutral-lighter: #f5f5f5;
+$neutral-light: #eeeeee;
+$neutral-quintenaryalt: #e6e6e6;
+$neutral-quintenary: #d7d7d7;
+$neutral-tertiary-alt: #cccccc;
+$neutral-tertiary: #bebebe;
+$neutral-secondary-alt: #aaaaaa;
+$neutral-secondary: #444444;
+$neutral-dark: #1c1c1c;
+
+$alert-bg: brand.$status-info;
+$error-bg: brand.$status-error;
+$success-bg: brand.$status-success;
+$alert-font: brand.$info;
+$error-font: brand.$error;
+$success-font: brand.$success;
+
+// Messages
+$msg-success-bg-color: brand.$status-success;
+$msg-success-border-color: $msg-success-bg-color;
+$msg-success-color-alt1: $success-font;
+$msg-success-icon-color: $success-font;
+$msg-success-icon-color-alt1: $success-font;
+$msg-warning-bg-color: brand.$status-warning;
+$msg-danger-bg-color: brand.$status-error;
+$msg-danger-color-alt1: brand.$ubs-text-link;
+$msg-danger-border-color-alt1: $msg-danger-bg-color;
+$msg-danger-bg-color-alt2: $msg-danger-bg-color;
+$msg-danger-icon-color: $msg-danger-bg-color;
+$msg-danger-icon-color-alt1: $msg-danger-bg-color;
+$msg-info-bg-color: brand.$status-info;
+
+// Buttons
+$btn-border-radius: 2px;
+$btn-focus-outline: brand.$hl-lagoon 2px solid;
+$btn-primary-outline: $btn-focus-outline;
+
+$btn-flat-bgcolor: #EDEDED; // rgba(0, 0, 0, 0.07)
+$btn-flat-border-color: $btn-flat-bgcolor;
+$btn-flat-hover-bgcolor: darken($btn-flat-bgcolor, 5%);
+$btn-flat-hover-border-color: $btn-flat-hover-bgcolor;
+$btn-flat-active-bgcolor: darken($btn-flat-hover-bgcolor, 5%);
+$btn-flat-active-border-color: $btn-flat-active-bgcolor;
+$btn-flat-focus-bgcolor: $btn-flat-bgcolor;
+$btn-flat-focus-border-color: $btn-flat-focus-bgcolor;
+
+// Document Editor
+$de-background: #F5F5F5;
+
+// Toast
+$toast-warning-bg-color: #fff;
+$toast-warning-color: brand.$warning;
+$toast-warning-icon-color: $toast-warning-color !default;
+$toast-warning-hover-bg-color: #fff !default;
+$toast-danger-bg-color: #fff;
+$toast-danger-color: brand.$error;
+$toast-danger-icon-color: $toast-danger-color !default;
+$toast-danger-hover-bg-color: #fff !default;
