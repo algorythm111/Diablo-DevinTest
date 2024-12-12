@@ -67,8 +67,9 @@ namespace EM.Tests.RepositoryTests
             dividend.PaymentMethod = DividendEquivalentType.Cash;
             dividend.CalculationMethod = CalculationMethod.CashPerShare;
             dividend.PaymentAmountPerUnit = 10m;
+            int userId = SessionScaffolder.GetUserId("ENGR");
 
-            var dividendPreview = DividendRepository.CreateDividendPreview(dividend, CompanyId);
+            var dividendPreview = DividendRepository.CreateDividendPreview(dividend, CompanyId, userId);
             Assert.NotNull(dividendPreview);
             Assert.True(dividendPreview.Count > 30);
         }
@@ -91,7 +92,9 @@ namespace EM.Tests.RepositoryTests
             dividend.CalculationMethod = CalculationMethod.Rate;
             dividend.CalculationPrice = CalculationPrice.FMVForPurchaseDate;
             dividend.PaymentAmountPerUnit = 10m;
-            var dividendPreview = DividendRepository.CreateDividendPreview(dividend, CompanyId);
+            int userId = SessionScaffolder.GetUserId("ENGR");
+
+            var dividendPreview = DividendRepository.CreateDividendPreview(dividend, CompanyId, userId);
             Assert.True(dividendPreview.Count > 100);
         }
 
@@ -112,7 +115,9 @@ namespace EM.Tests.RepositoryTests
             dividend.CalculateCashDivEquivOnVestedOnly = false;
             dividend.PaymentAmountPerUnit= 1.35m;
             dividend.FmvForRecordDate = 12.00m;
-            var dividendPreview = DividendRepository.CreateDividendEquivalentPreview(dividend, CompanyId);
+            int userId = SessionScaffolder.GetUserId("ENGR");
+
+            var dividendPreview = DividendRepository.CreateDividendEquivalentPreview(dividend, CompanyId, userId);
             Assert.NotNull(dividendPreview);
         }
 
