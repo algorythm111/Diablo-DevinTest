@@ -68,7 +68,7 @@ namespace EM.BusinessLogic.Awards
         public List<VestingSchedule> VestingSchedules { get; set; }
         public bool IsGrantActionStatusAccepted => GrantActionStatus == GrantActionStatus.Accepted;
         public decimal? SharesVested { get; set; }
-
+        public TransferData TransferData { get; set; }
         public string Prefix { get; set; }
         public bool ShowPrefix => !string.IsNullOrEmpty(Prefix);
         public string Suffix { get; set; }

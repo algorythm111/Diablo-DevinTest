@@ -45,6 +45,7 @@ class TransferService {
     }
 
     public initializeTransferAccordians() {
+        this.isLoading = true;
         this.selectedGrants = this.$sessionStorage["transferor_grants_detail"];
 
         const oldEquityholderCodes = this.selectedGrants[0].transferees ? this.selectedGrants[0].transferees.map(t => t.participantId) : [];
@@ -100,6 +101,7 @@ class TransferService {
                     grant.deuVestingSchedules.push(d);
                 }
             }
+            this.isLoading = false;
         });
     }
 
@@ -181,6 +183,7 @@ class TransferService {
     public async createNewGrants() {
         let newGrants = [];
         let hash = [];
+        let referenceId = this.uuidv4();
         for (let g of this.selectedGrants) {
             try {
                 const transactionResponse = await this.grantService.getNewTransferTransactionId();
@@ -196,18 +199,19 @@ class TransferService {
 
             for (let v of g.vestingSchedules[0].vestingSegments) {
                 for (let t of v.transferees) {
-                    if (t.sharesToTransfer > 0) {
+                    if (t.sharesToTransfer > 0 || t.dividendsToTransfer > 0) {
                         let grant = null;
 
                         if (!hash.includes(g.grantNumber + '-' + t.participantId)) {
-                            grant = this.constructGrant(g, t, t.sharesToTransfer, t.dividendsToTransfer, this.transactionId, totalSharesTransferred, totalDividendsTransferred);
+                            grant = this.constructGrant(g, t, t.sharesToTransfer, t.dividendsToTransfer, this.transactionId, totalSharesTransferred, totalDividendsTransferred, referenceId);
                             grant.transferData.cancellation.vestingAsOfdate = new Date(g.vestingSchedules[g.vestingSchedules.length - 1].vestingStart);
                             hash.push(g.grantNumber + '-' + t.participantId);
                             newGrants.push(grant);
                         }
                         else {
-                            newGrants.find(gr => gr.parentGrantNumber == g.grantNumber && gr.equityHolder.participantId == t.participantId).sharesGranted += t.sharesToTransfer;
+                            newGrants.find(gr => gr.parentGrantNumber == g.grantNumber && gr.equityHolder.participantId == t.participantId).sharesGranted += t.sharesToTransfer + t.dividendsToTransfer;
                             newGrants.find(gr => gr.parentGrantNumber == g.grantNumber && gr.equityHolder.participantId == t.participantId).transferData.sharesTransferred += t.sharesToTransfer;
+                            newGrants.find(gr => gr.parentGrantNumber == g.grantNumber && gr.equityHolder.participantId == t.participantId).transferData.dividendsTransferred += t.dividendsToTransfer;
                         }
 
                         // Adding number of shares to be cancelled from each vesting segment
@@ -223,11 +227,25 @@ class TransferService {
                                 cancellationReason: "Transfer",
                                 expenseTreatment: null
                             }
+                            let dividendCancellation = {
+                                segmentNumber: v.segmentNumber,
+                                shares: v.totalDividends,
+                                vestDate: v.vestDate,
+                                vestFrequency: v.vestFrequency,
+                                processed: v.processed,
+                                cancelledShares: v.cancelledShares,
+                                cancelShares: t.dividendsToTransfer,
+                                cancellationReason: "Transfer",
+                                expenseTreatment: null
+                            }
+
                             newGrants.find(gr => gr.parentGrantNumber == g.grantNumber && gr.equityHolder.participantId == t.participantId).transferData.cancellation.vestingSegments.push(cancellation);
                             newGrants.find(gr => gr.parentGrantNumber == g.grantNumber && gr.equityHolder.participantId == t.participantId).transferData.vestingSchedules.push(g.vestingSchedules[0]);
+                            newGrants.find(gr => gr.parentGrantNumber == g.grantNumber && gr.equityHolder.participantId == t.participantId).transferData.deuCancellationSegments.push(dividendCancellation);
                         }
                         else {
                             newGrants.find(gr => gr.parentGrantNumber == g.grantNumber && gr.equityHolder.participantId == t.participantId).transferData.cancellation.vestingSegments.find(c => c.segmentNumber == v.segmentNumber).cancelShares += t.sharesToTransfer;
+                            newGrants.find(gr => gr.parentGrantNumber == g.grantNumber && gr.equityHolder.participantId == t.participantId).transferData.deuCancellationSegments.find(c => c.segmentNumber == v.segmentNumber).cancelShares += t.dividendsToTransfer;
                         }
                     }
                 }
@@ -371,7 +389,7 @@ class TransferService {
             return originalAwardType
     }
 
-    private constructGrant(newGrant, ppt, sharesTransferred, dividendsTransferred, transactionId, totalSharesTransferred, totalDividendsTransferred) {
+    private constructGrant(newGrant, ppt, sharesTransferred, dividendsTransferred, transactionId, totalSharesTransferred, totalDividendsTransferred, refId) {
         let grant = {} as any;
         grant.stockExchangeCurrency = newGrant.StockExchangeCurrency;
         grant.grantPriceInput = newGrant.grantPriceInput;
@@ -402,6 +420,7 @@ class TransferService {
         grant.grantDate = newGrant.grantDate;
         grant.grantPackageCode = null;
         grant.grantPrice = newGrant.grantPrice;
+        grant.grantPriceInput = newGrant.grantPriceInput;
         grant.grantStatus = "Pending";
         grant.id = 0;
         grant.grantIdModified = newGrant.grantIdModified;
@@ -501,15 +520,17 @@ class TransferService {
             transferDate: this.transferDetails.transferDate,
             transferReason: this.transferDetails.transferReason,
             transferType: this.transferDetails.fullGrantTransfer,
+            referenceId: refId,
             cancellation: {
                 cancellationDate: this.transferDetails.transferDate,
                 effectiveDate: this.transferDetails.transferDate,
                 deuCancellations: [],
                 repurchaseLatestDate: null,
-                vestingAsOfdate: null,
+                vestingAsOfdate: newGrant.vestingSchedules[0].vestingStartDate,
                 vestingSegments: []
             },
             vestingSchedules: [],
+            deuCancellationSegments: [],
             totalSharesTransferred: totalSharesTransferred,
             totalDividendsTransferred: totalDividendsTransferred
         };
@@ -517,7 +538,14 @@ class TransferService {
 
         return grant;
     }
-
+    private uuidv4() {
+        return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'
+            .replace(/[xy]/g, function (c) {
+                const r = Math.random() * 16 | 0,
+                    v = c == 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+    }
 }
 
 angular.module('admin.grants').service('transferService', TransferService);

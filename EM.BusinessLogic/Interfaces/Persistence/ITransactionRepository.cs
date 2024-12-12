@@ -15,6 +15,10 @@ namespace EM.BusinessLogic.Interfaces.Persistence
             Dictionary<string, List<String>> filters = null, string sortColumn = "Id", bool sortDescending = false);
         int GetPendingExerciseByStatusCount(int companyId, string status, DateTime searchStart, DateTime searchEnd);
         List<OptionExercise> GetExercisesForGrant(int companyId, int grantId);
+        List<TransferDetails> GetTransferGrantsForGrant(int companyId, int grantId);
+        TransferDetails GetTransferDetails(int companyId, int transactionId);
+        List<TransferDetails> GetTransfersList(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "TRANSFERID", bool sortDescending = false);
+        int GetTransfersListCount(int companyId, Dictionary<string, List<string>> filters = null);
         List<OptionExercise> GetExercises(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false);
         List<PendingExerciseApproval> GetPendingExerciseApprovals(int companyId);
         int GetExerciseCount(int companyId, Dictionary<string, List<string>> filters = null);

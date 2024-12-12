@@ -183,6 +183,28 @@ namespace EM.Entities.Repositories
                 entity.MAXYTDCOMP = taxItem.MaxAnnualSupplementalCompensation;
                 entity.BROKERJURISDICTIONID = (taxItem.BrokerJurisdictionId == 0) ? null : taxItem.BrokerJurisdictionId;
 
+                // delete removed tax groups
+                foreach (var taxGroup in entity.TaxGroups.ToList())
+                {
+                    if (!taxItem.TaxGroups.Any(x => x.Id == taxGroup.TAXGROUPLOOKUPID))
+                    {
+                        context.Entry(taxGroup).State = System.Data.Entity.EntityState.Deleted;
+                    }
+                }
+
+                // add new tax groups
+                foreach (var taxGroup in taxItem.TaxGroups)
+                {
+                    if (!entity.TaxGroups.Any(x => x.TAXGROUPLOOKUPID == taxGroup.Id))
+                    {
+                        entity.TaxGroups.Add(new EMS_TAX_ITEM_GROUP()
+                        {
+                            TAXITEMID = entity.TAXITEMID,
+                            TAXGROUPLOOKUPID = taxGroup.Id,
+                        });
+                    }
+                }
+
                 try
                 {
                     result.RecordsChanged += context.SaveChanges();
@@ -591,7 +613,8 @@ namespace EM.Entities.Repositories
                 MinAnnualSupplementalCompensation = x.MINYTDCOMP,
                 ApplyTo = translateTaxAddressApplication.Invoke(x.APPLYTO),
                 TaxItemEffectiveDate = (DateTime?)x.EMS_TAX_ITEM_DETAIL.Max(y => y.EFFECTIVEDATE),
-                TaxGroups = x.TaxGroups.Select(a => lookupValueSelector.Invoke(a.BS__LOOKUP_VALUE)).ToList(),
+                TaxGroups = x.TaxGroups.OrderBy(a => a.BS__LOOKUP_VALUE.VALUE).Select(
+                    a => lookupValueSelector.Invoke(a.BS__LOOKUP_VALUE)).ToList(),
                 MostRecentRateOrAmount = x.EMS_TAX_ITEM_DETAIL.OrderByDescending(d => d.EFFECTIVEDATE).Select(
                     d => d.RATEORAMOUNTCODE.ToUpper().Equals("R")
                         ? OracleFunctions.CONCAT(OracleFunctions.RTRIM(OracleFunctions.F_TO_CHAR(d.RATEORAMOUNT, "FM999999999999999999990.99999999999999999"), "."), "%")
