@@ -7,6 +7,8 @@
         tableRows: TableRow[];
         layoutName: string;
         file: Uint8Array;
+        selectedOperationType: CustomImportOperationType;
+        customImportOperations: CustomImportOperationType[];
 
         public static readonly $inject = [
             '$stateParams',
@@ -35,6 +37,8 @@
             } as TableRow));
             this.fileType = this.$stateParams.fileType;
             this.file = this.$stateParams.file;
+            this.customImportOperations = this.getCustomImportOperation();
+            this.selectedOperationType = this.customImportOperations[0];
             this.init();
         }
 
@@ -106,7 +110,7 @@
         public cancel($event): void {
             this.$confirm({ text: 'There are unsaved changes, continue?' }, { size: 'sm' })
                 .then(() => {
-                    this.$state.go("CustomImport", null, {reload: true});
+                    this.$state.go("CustomImport", null, { reload: true });
                 }, () => {
                     $event.preventDefault();
                 });
@@ -142,6 +146,7 @@
                 fileTypeId: this.fileType.id,
                 layoutName: this.layoutName,
                 connectorFileDataTypeId: this.fileType.connectorFileDataTypeId,
+                operationType: this.selectedOperationType.value,
                 layoutColumns: this.tableRows.filter(x => x.selectedMappingField).map((x, index) => {
                     return {
                         columnId: x.selectedMappingField.id,
@@ -151,6 +156,23 @@
                     };
                 }),
             } as CustomImportLayout;
+        }
+
+        private getCustomImportOperation(): CustomImportOperationType[] {
+            return [
+                {
+                    name: "Insert",
+                    value: CustomImportOperation.Insert
+                },
+                {
+                    name: "Update",
+                    value: CustomImportOperation.Update
+                },
+                {
+                    name: "Insert and Update",
+                    value: CustomImportOperation.InsertAndUpdate
+                }
+            ] as CustomImportOperationType[];
         }
 
         //#endregion

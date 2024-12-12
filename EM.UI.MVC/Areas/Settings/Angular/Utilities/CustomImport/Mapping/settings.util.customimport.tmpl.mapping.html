@@ -9,10 +9,8 @@
                             <label class="type-label" for="types">Import Type</label>
                         </div>
                         <div class="col-xs-7 col-sm-8">
-                            <select class="form-control input-sm types" name="types" id="types">
-                                <option value="insert">Insert</option>
-                                <option value="update">Update</option>
-                                <option value="upsert">Insert and Update</option>
+                            <select class="form-control input-sm types" name="types" id="types" ng-model="ctrl.selectedOperationType"
+                                    ng-options="importOperation.name for importOperation in ctrl.customImportOperations">
                             </select>
                         </div>
                     </div>
