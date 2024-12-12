@@ -3779,6 +3779,15 @@ namespace EM.Services.Controllers
 
             return Request.CreateResponse(HttpStatusCode.OK, result);
         }
+        [HttpPost]
+        [Route("GetChildGrantNumbersPostTransfer")]
+        [ResponseType(typeof(MetaData<List<ChildGrantResponseDTO>>))]
+        [Trace]
+        public HttpResponseMessage GetCreatedChildGrantNumbersAfterTransfer(ChildGrantNumberDTO data)
+        {
+            var result = _awardRepository.GetCreatedChildGrantNumbers(data);
+            return Request.CreateResponseMessage(result);
+        }
         #endregion
     }
 }

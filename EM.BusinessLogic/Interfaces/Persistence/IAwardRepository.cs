@@ -6,6 +6,7 @@ using EM.BusinessLogic.Awards.Overrides;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Transactions;
+using EM.DTO.Awards;
 using EquityHolderOption = EM.BusinessLogic.Awards.EquityHolderOption;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
@@ -156,5 +157,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         void SetRestrictionPredicate(int userId, int companyId);
         List<VestingSchedule> GetVestingSchedulesById(int scheduleId);
         decimal GetNextTransactionId();
+        List<ChildGrantResponseDTO> GetCreatedChildGrantNumbers(ChildGrantNumberDTO data);
     }
 }
