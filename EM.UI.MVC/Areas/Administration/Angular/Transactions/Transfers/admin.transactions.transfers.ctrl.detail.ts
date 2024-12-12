@@ -38,37 +38,43 @@ namespace admin.Transactions {
                     this.selectedGrants = [];
                     this.transferDetails.childGrants
                         .forEach(c => {
-                        c.vestingSchedules[0].vestingSegments.forEach(v => {
-                            if (this.selectedGrants.find(gr => gr.segmentNumber == v.segmentNumber) == undefined) {
-                                var vestingSegementDetail: VestingSegmentDetail = {
-                                    vestFrequency: v.vestFrequency,
-                                    vestDate: v.vestDate,
-                                    segmentNumber: v.segmentNumber,
-                                    totalShares: v.shares,
-                                    transferees: [],
-                                    isAccordianOpen: true
+                            c.sharesVestingSchedules[0].vestingSegments.forEach(v => {
+                                if (this.selectedGrants.find(gr => gr.segmentNumber == v.segmentNumber) == undefined) {
+                                    var dividendsInSegment = c.deuVestingSchedules[0].vestingSegments.find(d => d.segmentNumber == v.segmentNumber).shares;
+                                    var vestingSegementDetail: VestingSegmentDetail = {
+                                        vestFrequency: v.vestFrequency,
+                                        vestDate: v.vestDate,
+                                        segmentNumber: v.segmentNumber,
+                                        totalShares: v.shares,
+                                        totalDividends: dividendsInSegment,
+                                        transferees: [],
+                                        isAccordianOpen: true
+                                    }
+                                    var transfereeDetail: TransfereeDetails = {
+                                        grantId: c.awardNumber,
+                                        participantId: c.equityHolder.equityHolderCode,
+                                        participantName: c.equityHolder.displayName,
+                                        sharesTransferred: v.shares,
+                                        dividendsTransferred: dividendsInSegment
+                                    }
+                                    vestingSegementDetail.transferees.push(transfereeDetail);
+                                    this.selectedGrants.push(vestingSegementDetail);
                                 }
-                                var transfereeDetail: TransfereeDetails = {
-                                    grantId: c.awardNumber,
-                                    participantId: c.equityHolder.equityHolderCode,
-                                    participantName: c.equityHolder.displayName,
-                                    sharesTransferred: v.shares,
+                                else {
+                                    var dividendsInSegment = c.deuVestingSchedules[0].vestingSegments.find(d => d.segmentNumber == v.segmentNumber).shares;
+                                    var transfereeDetail: TransfereeDetails = {
+                                        grantId: c.awardNumber,
+                                        participantId: c.equityHolder.equityHolderCode,
+                                        participantName: c.equityHolder.displayName,
+                                        sharesTransferred: v.shares,
+                                        dividendsTransferred: dividendsInSegment
+                                    }
+                                    this.selectedGrants.find(gr => gr.segmentNumber == v.segmentNumber).totalShares += v.shares;
+                                    this.selectedGrants.find(gr => gr.segmentNumber == v.segmentNumber).totalDividends += dividendsInSegment;
+                                    this.selectedGrants.find(gr => gr.segmentNumber == v.segmentNumber).transferees.push(transfereeDetail);
                                 }
-                                vestingSegementDetail.transferees.push(transfereeDetail);
-                                this.selectedGrants.push(vestingSegementDetail);
-                            }
-                            else {
-                                var transfereeDetail: TransfereeDetails = {
-                                    grantId:c.awardNumber,
-                                    participantId: c.equityHolder.equityHolderCode,
-                                    participantName: c.equityHolder.displayName,
-                                    sharesTransferred: v.shares,
-                                }
-                                this.selectedGrants.find(gr => gr.segmentNumber == v.segmentNumber).totalShares += v.shares;
-                                this.selectedGrants.find(gr => gr.segmentNumber == v.segmentNumber).transferees.push(transfereeDetail);
-                            }
+                            })
                         })
-                        }) 
                     this.selectedGrants.sort((a, b) => (a.segmentNumber - b.segmentNumber));
                 })
                 .catch((reason: any) => {

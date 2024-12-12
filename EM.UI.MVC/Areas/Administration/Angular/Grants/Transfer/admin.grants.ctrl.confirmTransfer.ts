@@ -1,7 +1,8 @@
 namespace admin.grants {
     class AdminGrantConfirmTransferController {
         public static $inject = [
-            "transferService"
+            "transferService",
+            "uiAlertsService"
         ];
         transferDetails: TransferDetails;
         toggleAllText: string;
@@ -13,11 +14,13 @@ namespace admin.grants {
         txtExpandAll: string = "Expand All";
         constructor(
             private readonly transferService: TransferService,
+            private readonly uiAlertsService: uic.UiAlertsService
         ) {
             this.init();
         }
 
         private init(): void {
+            this.uiAlertsService.clearAlerts();
             this.toggleAllText = this.txtCollapseAll;
             this.openTransferInfo = this.openTransferFrom = true;
             this.selectedGrants = this.transferService.transferGrantDetails;
