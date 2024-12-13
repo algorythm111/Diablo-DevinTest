@@ -209,7 +209,9 @@
                                                 <div class="form-group">
                                                     <label class="form-label">REGISTERED OWNER</label>
                                                     <input type="text" class="form-control input-sm" id="registeredOwner" disabled="disabled"
-                                                           ng-value="ctrl.securityTransaction.registeredOwner.displayName" />
+                                                           ng-value="ctrl.securityTransaction.registeredOwner.displayName"
+                                                           ng-disabled="ctrl.transactionSvc.isComponentMasked('f_FIRST NAME') || ctrl.transactionSvc.isComponentMasked('f_LAST NAME')"
+                                                           ng-class="{'blur-field': ctrl.transactionSvc.isComponentMasked('f_FIRST NAME') || ctrl.transactionSvc.isComponentMasked('f_LAST NAME')}" />
                                                 </div>
                                             </div>
                                         </div>
@@ -218,7 +220,9 @@
                                                 <div class="form-group">
                                                     <label class="form-label">TAX ID OR SSN</label>
                                                     <input type="text" class="form-control input-sm" id="taxIdOrSsn" disabled="disabled"
-                                                           ng-value="ctrl.securityTransaction.registeredOwner.taxId" />
+                                                           ng-value="ctrl.securityTransaction.registeredOwner.taxId"
+                                                           ng-disabled="ctrl.transactionSvc.isComponentMasked('f_TAX ID')"
+                                                           ng-class="{'blur-field': ctrl.transactionSvc.isComponentMasked('f_TAX ID')}" />
                                                 </div>
                                             </div>
                                         </div>
@@ -227,7 +231,9 @@
                                                 <div class="form-group">
                                                     <label class="form-label">ADDRESS</label>
                                                     <input type="text" class="form-control input-sm" id="address1" disabled="disabled"
-                                                           ng-value="ctrl.securityTransaction.registeredOwner.residentialAddress.addressLine1" />
+                                                           ng-value="ctrl.securityTransaction.registeredOwner.residentialAddress.addressLine1"
+                                                           ng-disabled="ctrl.transactionSvc.isComponentMasked('g_Contact')"
+                                                           ng-class="{'blur-field': ctrl.transactionSvc.isComponentMasked('g_Contact')}" />
                                                 </div>
                                             </div>
                                         </div>
@@ -235,7 +241,9 @@
                                             <div class="col-sm-6">
                                                 <div class="form-group">
                                                     <input type="text" class="form-control input-sm" id="address2" disabled="disabled"
-                                                           ng-value="ctrl.securityTransaction.registeredOwner.addressLine2" />
+                                                           ng-value="ctrl.securityTransaction.registeredOwner.addressLine2"
+                                                           ng-disabled="ctrl.transactionSvc.isComponentMasked('g_Contact')"
+                                                           ng-class="{'blur-field': ctrl.transactionSvc.isComponentMasked('g_Contact')}" />
                                                 </div>
                                             </div>
                                         </div>
@@ -243,7 +251,9 @@
                                             <div class="col-sm-6">
                                                 <div class="form-group">
                                                     <input type="text" class="form-control input-sm" id="address3" disabled="disabled"
-                                                           ng-value="ctrl.securityTransaction.registeredOwner.addressLine3" />
+                                                           ng-value="ctrl.securityTransaction.registeredOwner.addressLine3"
+                                                           ng-disabled="ctrl.transactionSvc.isComponentMasked('g_Contact')"
+                                                           ng-class="{'blur-field': ctrl.transactionSvc.isComponentMasked('g_Contact')}" />
                                                 </div>
                                             </div>
                                         </div>
@@ -252,28 +262,36 @@
                                                 <div class="form-group">
                                                     <label class="form-label">CITY</label>
                                                     <input type="text" class="form-control input-sm" id="city" disabled="disabled"
-                                                           ng-value="ctrl.securityTransaction.registeredOwner.city" />
+                                                           ng-value="ctrl.securityTransaction.registeredOwner.city"
+                                                           ng-disabled="ctrl.transactionSvc.isComponentMasked('g_Contact')"
+                                                           ng-class="{'blur-field': ctrl.transactionSvc.isComponentMasked('g_Contact')}" />
                                                 </div>
                                             </div>
                                             <div class="col-sm-3">
                                                 <div class="form-group">
                                                     <label class="form-label">STATE</label>
                                                     <input type="text" class="form-control input-sm" id="state" disabled="disabled"
-                                                           ng-value="ctrl.securityTransaction.registeredOwner.state" />
+                                                           ng-value="ctrl.securityTransaction.registeredOwner.state"
+                                                           ng-disabled="ctrl.transactionSvc.isComponentMasked('g_Contact')"
+                                                           ng-class="{'blur-field': ctrl.transactionSvc.isComponentMasked('g_Contact')}" />
                                                 </div>
                                             </div>
                                             <div class="col-sm-3">
                                                 <div class="form-group">
                                                     <label class="form-label">ZIP CODE/POSTAL CODE</label>
                                                     <input type="text" class="form-control input-sm" id="zipCode" disabled="disabled"
-                                                           ng-value="ctrl.securityTransaction.registeredOwner.postalCode" />
+                                                           ng-value="ctrl.securityTransaction.registeredOwner.postalCode"
+                                                           ng-disabled="ctrl.transactionSvc.isComponentMasked('g_Contact')"
+                                                           ng-class="{'blur-field': ctrl.transactionSvc.isComponentMasked('g_Contact')}" />
                                                 </div>
                                             </div>
                                             <div class="col-sm-3">
                                                 <div class="form-group">
                                                     <label class="form-label">COUNTRY</label>
                                                     <input type="text" class="form-control input-sm" id="country" disabled="disabled"
-                                                           ng-value="ctrl.securityTransaction.registeredOwner.country" />
+                                                           ng-value="ctrl.securityTransaction.registeredOwner.country"
+                                                           ng-disabled="ctrl.transactionSvc.isComponentMasked('g_Contact')"
+                                                           ng-class="{'blur-field': ctrl.transactionSvc.isComponentMasked('g_Contact')}" />
                                                 </div>
                                             </div>
                                         </div>
@@ -283,7 +301,9 @@
                                                 <div class="form-group">
                                                     <label class="form-label">PHONE</label>
                                                     <input type="text" class="form-control input-sm" id="phone" disabled="disabled"
-                                                           ng-value="ctrl.securityTransaction.registeredOwner.phone" />
+                                                           ng-value="ctrl.securityTransaction.registeredOwner.phone"
+                                                           ng-disabled="ctrl.transactionSvc.isComponentMasked('g_Contact')"
+                                                           ng-class="{'blur-field': ctrl.transactionSvc.isComponentMasked('g_Contact')}" />
                                                 </div>
                                             </div>
                                         </div>
@@ -292,14 +312,18 @@
                                                 <div class="form-group">
                                                     <label class="form-label">SECURITY OWNER CATEGORY</label>
                                                     <input type="text" class="form-control input-sm" id="ownerCategory" disabled="disabled"
-                                                           ng-value="ctrl.securityTransaction.registeredOwner.equityHolderInfo.securityHolderCategory" />
+                                                           ng-value="ctrl.securityTransaction.registeredOwner.equityHolderInfo.securityHolderCategory"
+                                                           ng-disabled="ctrl.transactionSvc.isComponentMasked('f_SECURITY OWNER CATEGORY')"
+                                                           ng-class="{'blur-field': ctrl.transactionSvc.isComponentMasked('f_SECURITY OWNER CATEGORY')}" />
                                                 </div>
                                             </div>
                                             <div class="col-sm-6">
                                                 <div class="form-group">
                                                     <label class="form-label">SECURITY OWNER GROUP</label>
                                                     <input type="text" class="form-control input-sm" id="ownerGroup" disabled="disabled"
-                                                           ng-value="ctrl.securityTransaction.registeredOwner.equityHolderInfo.securityHolderGroup" />
+                                                           ng-value="ctrl.securityTransaction.registeredOwner.equityHolderInfo.securityHolderGroup"
+                                                           ng-disabled="ctrl.transactionSvc.isComponentMasked('f_SECURITY OWNER GROUP')"
+                                                           ng-class="{'blur-field': ctrl.transactionSvc.isComponentMasked('f_SECURITY OWNER GROUP')}" />
                                                 </div>
                                             </div>
                                         </div>

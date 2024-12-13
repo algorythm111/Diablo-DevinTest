@@ -228,10 +228,10 @@ serilog.local.json
 /EM.UI.MVC/Scripts/Angular/modules/util/util.filter.companyDeu.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.filter.companyShare.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.filter.formatAttributesArraytoString.js
+/EM.UI.MVC/Scripts/Angular/modules/util/util.filter.join.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.filter.sanitizeHtml.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.filter.sanitizeString.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.filter.suffix.js
-/EM.UI.MVC/Scripts/Angular/modules/util/util.interfaces.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.quickViewFileSvc.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.types.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.uiMessageProvider.js

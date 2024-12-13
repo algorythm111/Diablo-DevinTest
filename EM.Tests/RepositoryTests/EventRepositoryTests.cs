@@ -9,7 +9,7 @@ namespace EM.Tests.RepositoryTests
 {
     public class EventRepositoryTests : BaseTest
     {
-        private ProcessInterimAward GetProcessAwards(int companyId, string rsTaxEventTypeCode, string processingType)
+        private ProcessInterimAward GetProcessAwards(int userId, int companyId, string rsTaxEventTypeCode, string processingType)
         {
             //filter graph parameter
             //var filterGraph = GetReportFilterGraph(restrictedStockTypeCode, fromDate, toDate, equityholderName);
@@ -21,7 +21,7 @@ namespace EM.Tests.RepositoryTests
                 IsUnsuspended = processingType == "Unsuspended"
             };
 
-            var proccessAward = EventRepository.GetRestrictedAwards(companyId, 100, 1, processEventsFilters);
+            var proccessAward = EventRepository.GetRestrictedAwards(userId, companyId, 100, 1, processEventsFilters);
 
             return proccessAward;
 
@@ -29,7 +29,8 @@ namespace EM.Tests.RepositoryTests
 
         private ProcessInterimAward GetProcessAwards(int companyId, int pageSize, int page, ProcessEventsFilters processEventsFilters)
         {
-            var processAward = EventRepository.GetRestrictedAwards(companyId, pageSize, page, processEventsFilters);
+            var userId = 139135;
+            var processAward = EventRepository.GetRestrictedAwards(userId, companyId, pageSize, page, processEventsFilters);
             return processAward;
         }
 
@@ -55,6 +56,7 @@ namespace EM.Tests.RepositoryTests
         public void GetRestrictedAwardsDeferredRelease001Test()
         {
             var companyId = 106371; //ABCC Sample Compnay
+            var userId = 139135;
             //var companyId = 104131; //10ADtestCompany  
             var rsTaxEventTypeCode = "DR";
             var processingType = "Standard";
@@ -62,7 +64,7 @@ namespace EM.Tests.RepositoryTests
             //var toDate = DateTime.Now;
             //var restrictedStockTypeCode = string.Empty;
             //var equityholderName = string.Empty;
-            var processAward = GetProcessAwards(companyId, rsTaxEventTypeCode, processingType);
+            var processAward = GetProcessAwards(userId, companyId, rsTaxEventTypeCode, processingType);
             Assert.NotNull(processAward);
 
         }

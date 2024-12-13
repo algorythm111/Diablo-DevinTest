@@ -1,18 +1,18 @@
-﻿using System;
-using System.Linq;
-using System.Net;
-using System.Net.Http;
-using System.Threading;
-using System.Web.Http;
-using System.Web.Http.Controllers;
-using Certent.EM.Logging;
+﻿using Certent.EM.Logging;
+using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Users;
 using EM.Services.Attributes;
 using EM.Services.Helpers;
 using EM.Services.Providers;
 using EM.Utilities.Extensions;
-using Datadog.Trace.Annotations;
+using System;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Threading;
+using System.Web.Http;
+using System.Web.Http.Controllers;
 
 namespace EM.Services.Security
 {

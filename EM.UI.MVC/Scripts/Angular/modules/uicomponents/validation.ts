@@ -168,6 +168,7 @@ angular.module('uic').run([
                 errorMessages['noExchangeRate'] = 'No exchange rate available';
                 errorMessages['taxIdPattern'] = 'Please use the following pattern ##-#######';
                 errorMessages['numericOnly'] = 'Please enter valid number';
+                errorMessages['editable'] = 'Please select a value'; // uib-typeahead message when typeahead-editable="false"
             });
         }
     ]);

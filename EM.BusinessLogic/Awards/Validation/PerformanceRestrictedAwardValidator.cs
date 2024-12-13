@@ -11,7 +11,7 @@ namespace EM.BusinessLogic.Awards.Validation
         public PerformanceRestrictedAwardValidator(IAwardValidationRepository repo) : base(repo)
         {
             RuleFor(x => x.PerformanceCycleSegments).NotEmpty().When(x => x.Id != 0);
-            RuleForEach(x => x.PerformanceCycleSegments).SetValidator(x => new PerformanceCycleSegmentValidator(x.IsHybridModel));
+            RuleForEach(x => x.PerformanceCycleSegments).SetValidator(x => new PerformanceCycleSegmentValidator(x.IsHybridModel, originalPerformanceCycleSegments : repo.GetOriginalPerformanceCycles(x.Id, x.AwardType)));
             RuleFor(x => x).Must(y => PerfScheduleNotExceedVestSchedule(repo, y)).When(x => x.AwardType.IsBankingModel(x.PerformanceAwardType) && x.Id == 0 && !x.IsHybridModel).WithMessage("Performance schedule not within the vesting schedule");
             RuleFor(x => x).Must(y => PerfScheduleMatchVestSchedule(y)).When(x => x.IsHybridModel && x.Id != 0).WithMessage("Performance schedule not match the vesting schedule");
         }

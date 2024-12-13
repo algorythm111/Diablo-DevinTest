@@ -136,6 +136,7 @@ namespace EM.Entities.Repositories
                         LASTMODDATETIME = DateTime.Now,
                         LASTMODUSERID = userId,
                         ACTIONTYPE = customImportEnumTranslator.TranslateActionType(customImportLayout.ActionType),
+                        OPERATIONTYPE = customImportLayout.OperationType,
                         EMS_CIMP_LAYOUT_COLUMNS = customImportLayout.LayoutColumns.Select(x => new EMS_CIMP_LAYOUT_COLUMN
                         {
                             CIMPFILETYPEID = customImportLayout.FileTypeId,

@@ -23,6 +23,7 @@
         vm.rsEvent = {};
         vm.rsEventId = 0;
         vm.isPerformancePiu = false;
+        vm.maskingRestrictions = $localStorage.userProfileLocal.maskingRestrictions;
 
         // ng-options arrays for select elements
         vm.upResidualOptions = [{ "value": "", "text": "" }, { "value": "Pay Out", "text": "Round Up and Pay Out" }, { "value": "Place in Taxes", "text": "Round Up and Place in Taxes" }, { "value": "Ignore", "text": "Round Up and Ignore" }];
@@ -34,6 +35,10 @@
             }
             var participantListPromise = vm.transactionsGateway.getparticipantsPromise(searchTerm);
             return participantListPromise;
+        };
+
+        vm.isComponentMasked = (componentName) => {
+            return vm.maskingRestrictions.includes(componentName);
         };
 
         vm.useMulticurrencyLayout = (): boolean => {

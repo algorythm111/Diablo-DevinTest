@@ -10,6 +10,7 @@ interface IAppFilterService extends ng.IFilterService {
     (name: 'customNumberFilter'): IFilterNumber;
     (name: 'floorNumber'): IFilterFloorNumber;
     (name: 'formatNumberLocale'): IFilterNumberLocale;
+    (name: 'join'): IFilterJoin;
     (name: 'percentage'): IFilterPercentage;
     (name: 'removeHTMLTags'): IFilterRemoveHTMLTags;
     (name: 'sanitizeHtml'): IFilterSanitizeHtml;
@@ -73,6 +74,15 @@ interface IFilterNumber {
 
 interface IFilterFloorNumber {
     (input: number | string): string;
+}
+
+interface IFilterJoin {
+    /**
+     * Joins an array of objects into a string separated by the given separator.
+     * @param separator A string used to separate one element of the array from the next in the resulting string. If omitted, the array elements are separated with a comma.
+     * @param prop Optional. Property name.
+     */
+    (input: Array<any>, separator: string, prop?: string): string;
 }
 
 interface IFilterPercentage {

@@ -1802,7 +1802,7 @@ namespace EM.Entities.Repositories
             using (Log.CreateContext(cb => cb.WithProperty("TransactionId", transactionId)))
             {
                 var result = new SaveResult();
-                var goodTransactionCode = new List<string> { "PURCHASE", "TOREFUND", "TOREFUNDF", "TOREFUNDL", "LIMITRESID", "FRCTNRESID" };
+                var goodTransactionCode = new List<string> { "PURCHASE", "TOREFUND", "TOREFUNDF", "TOREFUNDL", "LIMITRESID", "FRCTNRESID", "BALCREDIT" };
 
                 var entity = context.ESPP_EMPLOYEE_TRANSACTIONS.FirstOrDefault(x =>
                     x.EMPLOYEETRANSACTIONID == transactionId &&
@@ -1821,9 +1821,18 @@ namespace EM.Entities.Repositories
                                        entity.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.OFFERINGPERIODID &&
                                    eet.PURCHASEID.HasValue &&
                                    goodTransactionCode.Contains(eet.TRANSACTIONTYPECODE))
-                    .Max(x => x.EMPLOYEETRANSACTIONID);
+                    .Max(x => (int?)x.EMPLOYEETRANSACTIONID);
 
-                var isEditable = maxEmployeeTransactionId == null || transactionId > maxEmployeeTransactionId;
+                var maxBalCreditTransactionId = context.ESPP_EMPLOYEE_TRANSACTIONS
+                    .Where(eet => eet.EQUITYHOLDERID == entity.EQUITYHOLDERID &&
+                                   eet.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.OFFERINGPERIODID ==
+                                       entity.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.OFFERINGPERIODID &&
+                                   !eet.PURCHASEID.HasValue &&
+                                   eet.TRANSACTIONTYPECODE == "BALCREDIT")
+                    .Max(x => (int?)x.EMPLOYEETRANSACTIONID);
+
+                var isEditable = (maxEmployeeTransactionId == null || transactionId > maxEmployeeTransactionId) &&
+                                 (maxBalCreditTransactionId == null || transactionId > maxBalCreditTransactionId);
 
                 if (!isEditable)
                 {
@@ -1844,7 +1853,7 @@ namespace EM.Entities.Repositories
                 }
 
                 return result;
-            }     
+            }
         }
 
         [Trace]
@@ -3382,7 +3391,7 @@ namespace EM.Entities.Repositories
         {
             var returnstr = "OK";
             //Check if there are any transactions with "PURCHASE', 'REFUND', "FRCTNRESID" for the purchaseperiod
-            var goodTransactionCode = new List<string> { "PURCHASE", "REFUND", "FRCTNRESID" };
+            var goodTransactionCode = new List<string> { "PURCHASE", "REFUND", "FRCTNRESID", "BALCREDIT" };
             var transactions = context.ESPP_EMPLOYEE_TRANSACTIONS.Where(x =>
                 x.PURCHASEPERIODID == purchasePeriodId && goodTransactionCode.Contains(x.TRANSACTIONTYPECODE)).ToList();
 

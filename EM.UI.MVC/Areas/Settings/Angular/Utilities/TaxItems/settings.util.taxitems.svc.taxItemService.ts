@@ -1,24 +1,24 @@
-﻿(function() {
-	'use strict';
+﻿(function () {
+    'use strict';
 
-	angular.module('settings.util').service('taxItemsSvc', companySvcFunction);
+    angular.module('settings.util').service('taxItemsSvc', companySvcFunction);
 
-	companySvcFunction.$inject = ["taxItemsGatewaySvc"];
-	function companySvcFunction(taxItemsGatewaySvc) {
-	    var me = this;
-	    me.isInitialized = { intialized: false };
+    companySvcFunction.$inject = ["taxItemsGatewaySvc"];
+    function companySvcFunction(taxItemsGatewaySvc) {
+        var me = this;
+        me.isInitialized = { intialized: false };
 
-        me.getTaxItems = function() {
+        me.getTaxItems = function () {
             var getTaxItemsPromise = taxItemsGatewaySvc.getTaxItems();
             return getTaxItemsPromise;
         }
-        
+
         me.getTaxItemDetails = function (taxItemId) {
             var getTaxItemDetailsPromise = taxItemsGatewaySvc.getTaxItem(taxItemId);
             return getTaxItemDetailsPromise;
         }
 
-        me.createTaxItem = function(taxItem) {
+        me.createTaxItem = function (taxItem) {
             var createTaxItemPromise = taxItemsGatewaySvc.createTaxItem(taxItem);
             return createTaxItemPromise;
         }
@@ -28,7 +28,7 @@
             return updateTaxItemPromise;
         }
 
-        me.deleteTaxItem = function(taxItemid) {
+        me.deleteTaxItem = function (taxItemid) {
             var deleteTaxItemPromise = taxItemsGatewaySvc.deleteTaxItem(taxItemid);
             return deleteTaxItemPromise;
         }
@@ -43,10 +43,9 @@
             return saveTaxItemTransactionsPromise;
         }
 
-        me.getLookUpCategoryValues = function(categoryId) {
-            var getLookUpCategoryValuesPromise = taxItemsGatewaySvc.getLookUpCategoryValues(categoryId);
-            return getLookUpCategoryValuesPromise;
+        me.getLookUpCategoryValues = function (categoryId, searchText?: string, exclude?: number[]) {
+            return taxItemsGatewaySvc.getLookUpCategoryValues(categoryId, searchText, exclude);
         }
-	}
+    }
 
 })();

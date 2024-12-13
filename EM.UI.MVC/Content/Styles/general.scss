@@ -67,6 +67,7 @@
     margin-right: 5px !important;
 }
 
+/// @deprecated Use the semantic `text-danger` class for consistency with Bootstrap's styling conventions.
 .certent-color {
     color: $brand-danger;
 }

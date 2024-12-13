@@ -27,6 +27,8 @@ using System.Text;
 using System.Threading.Tasks;
 using static EM.BusinessLogic.CapControls.PersonalOutcomeReport.PersonalOutcomeReportResult;
 using System.Data.Entity.Core.Common.CommandTrees;
+using EM.DTO.Awards;
+using EM.BusinessLogic.Users;
 
 namespace EM.Entities.Repositories
 {
@@ -1394,7 +1396,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public List<DividendTransaction> CreateDividendPreview(Dividend dividend, int companyId)
+        public List<DividendTransaction> CreateDividendPreview(Dividend dividend, int companyId, int userId = 0)
         {
             var transactions = new List<DividendTransaction>();
             using (var conn = context.Database.Connection as OracleConnection)
@@ -1420,13 +1422,14 @@ namespace EM.Entities.Repositories
                             parameters);
                         transactions = GetDividendSecurityInfo(dividend, companyId, conn);
                     }
+                    transactions = FilterPreviews(transactions, userId, companyId).Result;
                 }
             }
             return transactions;
         }
 
         [Trace]
-        public List<DividendTransaction> CreateDividendEquivalentPreview(DEU dividend, int companyId)
+        public List<DividendTransaction> CreateDividendEquivalentPreview(DEU dividend, int companyId, int userId = 0)
         {
             var transactions = new List<DividendTransaction>();
             using (var conn = context.Database.Connection as OracleConnection)
@@ -1455,6 +1458,7 @@ namespace EM.Entities.Repositories
 
                     context.Database.ExecuteSqlCommand(sql, parameters);
                     transactions = GetDividendEquivalentInfo(dividend, companyId, conn);
+                    transactions = FilterPreviews(transactions, userId, companyId).Result;
                 }
             }
             return transactions;
@@ -2607,6 +2611,67 @@ namespace EM.Entities.Repositories
             }
 
             return true;
+        }
+        public List<ChildGrantResponseDTO> GetCreatedChildGrantNumbers(ChildGrantNumberDTO data)
+        {
+            var createdChildOptions = context.BS__EMS_OPTION_GRANTS
+                .Where(record => data.OptionIds.Contains(record.GRANTID))
+                .Join(context.EMS_GRANT_TRANSFERS,
+                    op => op.GRANTID,
+                    tr => tr.OPTIONID,
+                    (op, tr) => new
+                    {
+                        TransactionId = tr.TRANSACTIONID,
+                        Grantnumber = op.GRANTNUMBER
+                    })
+                .GroupBy(grp => grp.TransactionId)
+                .Select(each => new ChildGrantResponseDTO
+                {
+                    TransactionId = each.Key,
+                    Grantnumber = each.Select(grant => grant.Grantnumber).OrderBy(eachGrant => eachGrant).ToList()
+                }).ToList();
+            var createdChildAwards = context.EMS_RS_AWARDS
+                .Where(record => data.AwardIds.Contains(record.RSAWARDID))
+                .Join(context.EMS_GRANT_TRANSFERS,
+                    rs => rs.RSAWARDID,
+                    tr => tr.AWARDID,
+                    (rs, tr) => new
+                    {
+                        TransactionId = tr.TRANSACTIONID,
+                        Grantnumber = rs.AWARDNUMBER
+                    })
+                .GroupBy(grp => grp.TransactionId)
+                .Select(each => new ChildGrantResponseDTO
+                {
+                    TransactionId = each.Key,
+                    Grantnumber = each.Select(grant => grant.Grantnumber).OrderBy(eachGrant => eachGrant).ToList()
+                }).ToList();
+
+            var resultData = new List<ChildGrantResponseDTO>();
+            resultData.AddRange(createdChildAwards);
+            resultData.AddRange(createdChildOptions);
+            return resultData;
+        }
+
+        [Trace]
+        private async Task<List<DividendTransaction>> FilterPreviews(List<DividendTransaction> transactions, int userId, int companyId)
+        {
+            var filterPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
+            var equityHolderIds = transactions.Where(dt => dt.EquityHolderId != null).Select(dt => dt.EquityHolderId).Distinct().ToList();
+
+            var combinedPredicate = PredicateBuilder.True<EMS_EQUITYHOLDER>();
+            combinedPredicate = combinedPredicate.And(x => equityHolderIds.Contains(x.EQUITYHOLDERID));
+            combinedPredicate = combinedPredicate.And(x => x.COMPANYID == companyId).And(filterPredicate);
+
+            var matchingEquityHolders = await context.EMS_EQUITYHOLDERS.AsExpandable()
+                .Where(combinedPredicate)
+                .Select(x => x.EQUITYHOLDERID)
+                .Distinct()
+                .ToListAsync();
+
+            var filteredTransactions = transactions.Where(dt => matchingEquityHolders.Contains(dt.EquityHolderId.GetValueOrDefault())).ToList();
+
+            return filteredTransactions;
         }
     }
 }
