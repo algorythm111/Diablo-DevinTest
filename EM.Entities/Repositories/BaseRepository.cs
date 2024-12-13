@@ -1,7 +1,12 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
+using System.Linq.Expressions;
 using Datadog.Trace.Annotations;
+using EM.BusinessLogic.com.netsuite.webservices;
+using Superpower.Model;
+using Syncfusion.DocIO.DLS;
 
 namespace EM.Entities.Repositories
 {
@@ -16,7 +21,7 @@ namespace EM.Entities.Repositories
 
 
         private bool disposed;
-        
+
         [Trace]
         private void Dispose(bool disposing)
         {
@@ -57,5 +62,19 @@ namespace EM.Entities.Repositories
             return hasChanges;
         }
 
+        public List<T> GetPagedData<T>(IEnumerable<T> data, Func<T, object> orderBy, int pageSize, int pageNum, out int totalCount)
+        {
+            var queryableData = data.AsQueryable();
+            totalCount = data.Count();
+
+            // Retrieve the paged data
+            var pagedData = data
+                .OrderBy(orderBy)
+                .Skip(pageSize * (pageNum - 1))
+                .Take(pageSize)
+                .ToList();
+
+            return pagedData;
+        }
     }
 }

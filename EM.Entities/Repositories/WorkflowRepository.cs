@@ -1,88 +1,128 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Configuration;
-using System.Data;
-using System.Linq;
-using System.Text;
-using System.Dynamic;
-using System.Linq.Expressions;
-using System.Text.RegularExpressions;
+﻿using Datadog.Trace.Annotations;
+using EM.BusinessLogic.CapControls.Common;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Workflow;
+using EM.DTO.Workflow;
 using EM.Entities.Helpers;
+using EM.Entities.Importer;
 using EM.Entities.Results;
 using EM.Entities.Workflow;
 using EM.Utilities.Extensions;
 using LinqKit;
 using Oracle.ManagedDataAccess.Client;
+using Serilog;
+using System;
+using System.Collections.Generic;
+using System.Configuration;
+using System.Data;
+using System.Dynamic;
 using System.IO;
-using EM.BusinessLogic.CapControls.Common;
-using Datadog.Trace.Annotations;
+using System.Linq;
+using System.Linq.Expressions;
+using System.Text;
+using System.Text.RegularExpressions;
 
 namespace EM.Entities.Repositories
 {
     public class WorkflowRepository : SessionInfoRepository, IWorkflowRepository
     {
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<WorkflowRepository>();
+        private readonly IConnectorRepository _connectorRepository;
 
-        public WorkflowRepository(IOracleContext databaseContext)
+        public WorkflowRepository(IOracleContext databaseContext, IConnectorRepository connectorRepository)
             : base(databaseContext)
         {
+            _connectorRepository = connectorRepository;
         }
 
         [Trace]
         public List<ImportRunLog> GetUploadLogs(int roleId, int companyId, int pageSize, int pageNum, out int totalCount)
         {
-            var runLogs =
-                (from se in context.EMS_IMPORT_SECURITY
-                    join mi in context.IMP_MASTERINPUTS on se.MASTERINPUTID equals mi.MASTERINPUTID
-                    select new { se.ROLEID, mi.FILETYPE })
-                .Where(x => x.ROLEID == roleId)
-                .SelectMany(x => context.IMP_RUNLOG.Where(y => y.COMPANYID == companyId && 
-                                                               y.FILENAME.ToLower().StartsWith((x.FILETYPE + "_").ToLower()) &&
-                                                               y.HIDDENFLAG == "N"));
-            totalCount = runLogs.Count();
+            var runLogs = GetImportRunLogs(companyId, roleId);
+            return GetPagedData(runLogs, e => (DateTime)e.StartTime, pageSize, pageNum, out totalCount);
+        }
 
-            var page = runLogs
-                .OrderByDescending(x => x.RUNLOGID)
-                .Skip(pageSize * (pageNum - 1))
-                .Take(pageSize)
-                .ToList();
-
-            return page.Select(x =>
-                new ImportRunLog
-                {
-                    Id = x.RUNLOGID.ToInt(),
-                    StartTime = x.STARTTIME,
-                    EndTime = x.ENDTIME,
-                    FileName = x.FILENAME,
-                    Source = x.SOURCE ?? "",
-                    RecordsReadFromFile = x.RECORDSREAD?.ToInt() ?? 0,
-                    LoadingErrors = (x.RECORDSREAD?.ToInt() ?? 0) - (x.RECSINSTAGING?.ToInt() ?? 0),
-                    RecordsProcessed = (x.CORRECTRECORDS?.ToInt() ?? 0) + (x.ERRORRECORDS?.ToInt() ?? 0),
-                    RecordsUploaded = x.CORRECTRECORDS?.ToInt() ?? 0,
-                    RecordsRejected = x.ERRORRECORDS?.ToInt() ?? 0,
-                    ErrorTypes = string.IsNullOrWhiteSpace(x.ERRORTYPES) ? "" : x.ERRORTYPES,
-                    // Errors come from either the importer or the process of importing. 
-                    // The error from the importer is not caught in TotalErrors, but is indicated in ErrorTypes.
-                    // So if TotalErrors is 0, but ErrorTypes has an error, set TotalErrors to 1 to show it.
-                    TotalErrors = (x.NOOFERRORS?.ToInt() ?? 0) > 0
-                        ? x.NOOFERRORS.ToInt()
-                        : !string.IsNullOrWhiteSpace(x.ERRORTYPES)
-                            ? 1
-                            : 0
-                }).ToList();
+        public List<ImportStatusQueryLog> GetImportLogs(int roleId, int companyId, int pageSize, int pageNum, out int totalCount)
+        {
+            var runLogs = QueryImportStatusLogs(companyId, roleId);
+            var brokerLogs = _connectorRepository.QueryCImpStatuslogs(companyId, roleId);
+            var allLogs = GetPagedData(runLogs.Concat(brokerLogs), e => (DateTime)e.QueueTimeStamp, pageSize, pageNum, out totalCount);
+            
+            return allLogs;
         }
 
         [Trace]
         public ImportData GetUploadLogData(int companyId, int runlogId)
         {
             this.CleanupCachedUploadLogData(maxAgeInDays: 1);
-
             ImportData importData = this.GetCachedUploadLogData(companyId, runlogId);
-
             return importData;
+        }
+
+        private IQueryable<ImportStatusQueryLog> QueryImportStatusLogs(int companyId, int roleId)
+        {
+            return QueryImportRunLogs(companyId, roleId)
+                .Select(x =>
+                new ImportStatusQueryLog
+                {
+                    Id = x.RUNLOGID,
+                    QueueTimeStamp = x.DATECREATED,
+                    StartTime = x.STARTTIME,
+                    EndTime = x.ENDTIME,
+                    FileName = x.FILENAME,
+                    Source = x.SOURCE ?? "",
+                    RecordsReadFromFile = x.RECORDSREAD,
+                    LoadingErrors = x.RECORDSREAD == null ? 0 : x.RECORDSREAD - x.RECSINSTAGING == null ? 0 : x.RECSINSTAGING,
+                    RecordsProcessed = x.CORRECTRECORDS + x.ERRORRECORDS,
+                    RecordsUploaded = x.CORRECTRECORDS,
+                    RecordsRejected = x.ERRORRECORDS,
+                    TotalErrors = x.NOOFERRORS > 0 ?
+                        x.NOOFERRORS : x.ERRORTYPES != null ?
+                            1 : 0,
+                    UploadedBy = "File Manager",
+                    IsCustomImportFile = false,
+                    Status = x.IMP_RUNLOGSTATE == null ? "" : x.IMP_RUNLOGSTATE.STATECODE,
+                    ErrorTypes = x.ERRORTYPES == null ? "" : x.ERRORTYPES,
+                    //ErrorTypeList = new string[] { }
+                });
+        }
+
+        private IList<ImportRunLog> GetImportRunLogs(int companyId, int roleId)
+        {
+            var runLogs = QueryImportRunLogs(companyId, roleId)
+                .ToList()
+                .Select(x =>
+                new ImportRunLog
+                {
+                    Id = Convert.ToInt32(x.RUNLOGID),
+                    StartTime = x.STARTTIME,
+                    EndTime = x.ENDTIME,
+                    FileName = x.FILENAME,
+                    Source = x.SOURCE ?? "",
+                    RecordsReadFromFile = x.RECORDSREAD.ToInt(),
+                    LoadingErrors = x.RECORDSREAD.ToInt() - x.STAGING.ToInt(),
+                    RecordsProcessed = x.CORRECTRECORDS.ToInt() + x.ERRORRECORDS.ToInt(),
+                    RecordsUploaded = x.CORRECTRECORDS.ToInt(),
+                    RecordsRejected = x.ERRORRECORDS.ToInt(),
+                    ErrorTypes = string.IsNullOrWhiteSpace(x.ERRORTYPES) ? "" : x.ERRORTYPES,
+                    TotalErrors = x.NOOFERRORS.ToInt() > 0 ? 
+                        x.NOOFERRORS.ToInt() : !string.IsNullOrWhiteSpace(x.ERRORTYPES) ?
+                            1: 0
+                });
+
+            return runLogs.ToList();
+        }
+
+        private IQueryable<IMP_RUNLOG> QueryImportRunLogs(int companyId, int roleId)
+        {
+            return (from se in context.EMS_IMPORT_SECURITY
+                    join mi in context.IMP_MASTERINPUTS on se.MASTERINPUTID equals mi.MASTERINPUTID
+                    select new { se.ROLEID, mi.FILETYPE })
+                .Where(x => x.ROLEID == roleId)
+                .SelectMany(x => context.IMP_RUNLOG.Where(y => y.COMPANYID == companyId &&
+                                                               y.FILENAME.ToLower().StartsWith((x.FILETYPE + "_").ToLower()) &&
+                                                               y.HIDDENFLAG == "N"));
         }
 
         [Trace]
@@ -109,7 +149,7 @@ namespace EM.Entities.Repositories
             try
             {
                 var importData = SerializerHelper.BinaryDeserialize<ImportData>(cache.ERRORCACHE);
-                
+
                 if (importData.DataRows == null)
                 {
                     return recreateImportDataCache();
@@ -158,7 +198,7 @@ namespace EM.Entities.Repositories
 
         [Trace]
         private ImportData CreateUploadLogData(int companyId, int runlogId)
-        { 
+        {
             var results = new ImportData();
 
             // Get dynamic sql query to retrieve the data.
@@ -213,7 +253,7 @@ namespace EM.Entities.Repositories
                 // by which we will do best effort at matching error to data based on rownum.
                 var errorData = GetUploadErrorLogs(companyId, runlogId);
 
-                if (errorData.Any() && errorData.All(x => x.FileRecNum != 0 && x.FileRecNum!=null))
+                if (errorData.Any() && errorData.All(x => x.FileRecNum != 0 && x.FileRecNum != null))
                     mapErrorsByFileRecNum = true;
 
                 var errorColumns = errorData.Any()
@@ -231,7 +271,7 @@ namespace EM.Entities.Repositories
                 {
                     var dataRow = new ImportDataRow
                     {
-                        Values = headingsWithData.Select(x => (string) columns[x].Data[i]).ToList(),
+                        Values = headingsWithData.Select(x => (string)columns[x].Data[i]).ToList(),
                         Errors = new List<List<string>>()
                     };
                     results.DataRows.Add(dataRow);
@@ -386,7 +426,7 @@ namespace EM.Entities.Repositories
             var result = new SaveResult();
             try
             {
-                var entities = context.IMP_RUNLOG.Where(x=>x.COMPANYID == companyId && x.RUNLOGID == decId);
+                var entities = context.IMP_RUNLOG.Where(x => x.COMPANYID == companyId && x.RUNLOGID == decId);
                 context.IMP_RUNLOG.RemoveRange(entities);
                 result.RecordsChanged = context.SaveChanges();
             }
@@ -457,10 +497,10 @@ namespace EM.Entities.Repositories
                         y.ERRORCODE,
                         y.ERRORMESSAGE
                     }).ToList();
-            var retVals = new Dictionary<int,string>();
+            var retVals = new Dictionary<int, string>();
             foreach (var kvp in errLookups)
             {
-                retVals.Add(kvp.ERRORCODE.ToInt(),kvp.ERRORMESSAGE);
+                retVals.Add(kvp.ERRORCODE.ToInt(), kvp.ERRORMESSAGE);
             }
             return retVals;
         }
@@ -480,7 +520,7 @@ namespace EM.Entities.Repositories
         [Trace]
         private string GetSmtpServerName()
         {
-            EMS_WORKFLOW_CONFIGURATION configuration=null;
+            EMS_WORKFLOW_CONFIGURATION configuration = null;
             try
             {
                 configuration = context.EMS_WORKFLOW_CONFIGURATIONS.First(a => a.STATUSCODE == "A");
@@ -603,10 +643,10 @@ namespace EM.Entities.Repositories
 
             //parameters
             var paramCompany = new OracleParameter("incompanyid", OracleDbType.Varchar2, ParameterDirection.Input) { Value = companyId };
-            var paramFromAddress = new OracleParameter("infromemailaddress", OracleDbType.Varchar2, ParameterDirection.Input) { Value = fromEmailAddress};
+            var paramFromAddress = new OracleParameter("infromemailaddress", OracleDbType.Varchar2, ParameterDirection.Input) { Value = fromEmailAddress };
             var paramSubject = new OracleParameter("insubject", OracleDbType.Varchar2, ParameterDirection.Input) { Value = subject };
-            var paramTargetGroup = new OracleParameter("intargetgroup", OracleDbType.Varchar2, ParameterDirection.Input) { Value = targetGroup};
-            var paramBody = new OracleParameter("inemailtext", OracleDbType.Varchar2, ParameterDirection.Input) { Value = plainMessage};
+            var paramTargetGroup = new OracleParameter("intargetgroup", OracleDbType.Varchar2, ParameterDirection.Input) { Value = targetGroup };
+            var paramBody = new OracleParameter("inemailtext", OracleDbType.Varchar2, ParameterDirection.Input) { Value = plainMessage };
 
             try
             {
@@ -635,15 +675,15 @@ namespace EM.Entities.Repositories
         /// <param name="sortDescending"></param>
         /// <returns></returns>
         [Trace]
-        public Tuple<int, List<WorkflowEmail>> GetWorkflowEmailHistory(int companyId, int pageSize, int pageNum, 
-            Dictionary<string, List<string>> filters = null, string sortColumn = "LASTMODDATETIME", bool sortDescending = true )
+        public Tuple<int, List<WorkflowEmail>> GetWorkflowEmailHistory(int companyId, int pageSize, int pageNum,
+            Dictionary<string, List<string>> filters = null, string sortColumn = "LASTMODDATETIME", bool sortDescending = true)
         {
             var workflowEmails = new List<WorkflowEmail>();
             var count = 0;
-           
+
             var predicate = PredicateBuilder.True<EMS_WORKFLOW_EMAIL>();
             predicate = predicate.And(x => x.COMPANYID == companyId);
-            
+
             if (filters != null && filters.Count > 0)
             {
                 var filterPredicate = BuildWorkflowEmailFilterPredicate(filters);
@@ -651,16 +691,16 @@ namespace EM.Entities.Repositories
             }
 
             var entities = (from emailhistory in context.EMS_WORKFLOW_EMAILS.AsExpandable().Where(predicate)
-                select new
-                {
-                    emailhistory.EMAILID,
-                    emailhistory.EMAILTO,
-                    emailhistory.EMAILFROM,
-                    emailhistory.EMAILSUBJECT,
-                    emailhistory.STATUSCODE,
-                    emailhistory.LASTATTEMPT,
-                    emailhistory.LASTMODDATETIME
-                }).Sort(sortColumn.ToUpper(), sortDescending);
+                            select new
+                            {
+                                emailhistory.EMAILID,
+                                emailhistory.EMAILTO,
+                                emailhistory.EMAILFROM,
+                                emailhistory.EMAILSUBJECT,
+                                emailhistory.STATUSCODE,
+                                emailhistory.LASTATTEMPT,
+                                emailhistory.LASTMODDATETIME
+                            }).Sort(sortColumn.ToUpper(), sortDescending);
 
             count = entities.Count();
 
@@ -765,7 +805,7 @@ namespace EM.Entities.Repositories
                 {
                     searchItem = "F";
                 }
-                
+
 
                 predicate = predicate.And(x => x.STATUSCODE.Equals(searchItem));
             }
@@ -780,5 +820,6 @@ namespace EM.Entities.Repositories
 
             return predicate;
         }
+
     }
 }

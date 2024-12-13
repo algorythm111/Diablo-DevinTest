@@ -738,6 +738,7 @@
     <Compile Include="FieldLevelRestriction\EMS_EQUITYHOLDER_MASK_GROUP.cs" />
     <Compile Include="FieldLevelRestriction\EMS_EQUITYHOLDER_MASK_GROUP_VALUE.cs" />
     <Compile Include="FieldLevelRestriction\EMS_EQUITYHOLDER_MASK_USER_MAPPING.cs" />
+    <Compile Include="Functions\F_EMS_CONVERTDECIMALTOINTEGER_Convention.cs" />
     <Compile Include="Functions\F_BS__EMS_FMT_AWARD_NUMBER_Convention.cs" />
     <Compile Include="Functions\F_BS__EMS_FMT_AWARD_PREFIX_Convention.cs" />
     <Compile Include="Functions\F_BS__EMS_FMT_AWARD_SUFFIX_Convention.cs" />
@@ -868,6 +869,7 @@
     <Compile Include="Brokers\EMS_COMPANY_BROKER_INTERFACE.cs" />
     <Compile Include="Connectors\EMS_SCHEDULE.cs" />
     <Compile Include="Importer\Configurations\IMP_PPT_CONTACTS_STAGING_Configuration.cs" />
+    <Compile Include="Importer\Configurations\IMP_RUNLOGSTATE_Configuration.cs" />
     <Compile Include="Importer\Configurations\IMP_UPLOAD_DOCUMENTS_STAGING_Configuration.cs" />
     <Compile Include="Importer\Enums\RecordStatus.cs" />
     <Compile Include="Importer\IMP_ATTACHMENTS_STAGING.cs" />
@@ -875,6 +877,7 @@
     <Compile Include="Importer\IMP_DETAILINPUT.cs" />
     <Compile Include="Importer\IMP_ERRORLOG_CACHE.cs" />
     <Compile Include="Importer\IMP_LSSALES_STAGING.cs" />
+    <Compile Include="Importer\IMP_RUNLOGSTATE.cs" />
     <Compile Include="Importer\IMP_MASTERINPUT.cs" />
     <Compile Include="Companies\BS__EMS_WEB_SITE_SESSION_SSO.cs" />
     <Compile Include="Companies\Configurations\BS__EMS_WEB_SITE_SESSION_SSO_Configuration.cs" />

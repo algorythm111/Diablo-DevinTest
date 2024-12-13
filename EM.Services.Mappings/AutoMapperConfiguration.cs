@@ -622,6 +622,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToImportErrorDTOProfile());
                 config.AddProfile(new ToJobPriorityEnumDTOProfile());
                 config.AddProfile(new ToImportErrorTypeEnumDTOProfile());
+                config.AddProfile(new ToImportStatusDTOProfile());
 
                 // taxes
                 config.AddProfile(new ToTaxPaymentConfigurationDTOProfile());

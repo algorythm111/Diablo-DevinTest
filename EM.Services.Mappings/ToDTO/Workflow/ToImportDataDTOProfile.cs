@@ -16,7 +16,7 @@ namespace EM.Services.Mappings.ToDTO.Workflow
         [Trace]
         protected override void Configure()
         {
-            Mapper.CreateMap<ImportData, ImportDataDTO>();
+            Mapper.CreateMap<ImportData, ImportDataLogDTO>();
         }
     }
 }

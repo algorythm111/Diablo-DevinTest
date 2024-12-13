@@ -193,7 +193,7 @@ namespace EM.Services.Providers
                 using (var legacyRepo = new LegacyRepository(oracleContext))
                 using (var userRepo = new UserRepository(oracleContext, new CompanyRepository(oracleContext, new BrokerRepository(oracleContext),
                     new SchemaPropertiesRepository(oracleContext), new FeatureRepository(oracleContext)),
-                    new EquityHolderRepository(oracleContext, new BrokerRepository(oracleContext), new FeatureRepository(oracleContext), new UserManagementRepository(oracleContext), new LongSharesQueryFactory(oracleContext, new LongSharesEnumTranslator())), legacyRepo, new WorkflowRepository(oracleContext)))
+                    new EquityHolderRepository(oracleContext, new BrokerRepository(oracleContext), new FeatureRepository(oracleContext), new UserManagementRepository(oracleContext), new LongSharesQueryFactory(oracleContext, new LongSharesEnumTranslator())), legacyRepo, new WorkflowRepository(oracleContext, new ConnectorRepository(oracleContext))))
                 {
                     var userSession = userRepo.FindUserSessionDetailBySUID(suid);
                     var availableRoles = userRepo.GetAvailableRolesForSignIn(userSession.UserId);
@@ -352,7 +352,7 @@ namespace EM.Services.Providers
                         var userRepository = new UserRepository(oracleContext, companyRepository,
                             new EquityHolderRepository(oracleContext,
                                 new BrokerRepository(oracleContext), new FeatureRepository(oracleContext), new UserManagementRepository(oracleContext), new LongSharesQueryFactory(oracleContext, new LongSharesEnumTranslator())),
-                            new LegacyRepository(oracleContext), new WorkflowRepository(oracleContext));
+                            new LegacyRepository(oracleContext), new WorkflowRepository(oracleContext, new ConnectorRepository(oracleContext)));
                         using (var siteRepo = new SiteRepository(oracleContext, userRepository, new FeatureRepository(oracleContext), new SchemaPropertiesRepository(oracleContext)))
                         {
                             if (!siteRepo.IsNameReserved(vanityUrl))

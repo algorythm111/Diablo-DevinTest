@@ -1090,6 +1090,7 @@ namespace EM.Entities
             modelBuilder.Conventions.Add(new F_EMS_TO_NUMBER_Convention());
             modelBuilder.Conventions.Add(new F_WRAP_PKG_EJQ_REPORTJOB_PATH_Convention());
             modelBuilder.Conventions.Add(new F_WRAP_IS_DEU_PAYMENT_PROCESSED_Convention());
+            modelBuilder.Conventions.Add(new F_EMS_CONVERTDECIMALTOINTEGER_Convention());
             #endregion
 
             // Identity specific entities. Needed since we aren't using the standard ASP identity tables.
@@ -1572,6 +1573,7 @@ namespace EM.Entities
             #region importer
             modelBuilder.Configurations.Add(new IMP_IMPORTERPARAMETERTABLE_Configuration());
             modelBuilder.Configurations.Add(new IMP_RUNLOG_Configuration());
+            modelBuilder.Configurations.Add(new IMP_RUNLOGSTATE_Configuration());
             modelBuilder.Configurations.Add(new IMP_ERRORLOG_Configuration());
             modelBuilder.Configurations.Add(new EMS_IMP_ERROR_CODES_Configuration());
             modelBuilder.Configurations.Add(new EMS_IMPORT_SECURITY_Configuration());

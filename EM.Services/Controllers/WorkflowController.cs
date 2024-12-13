@@ -32,9 +32,9 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// Gets all import logs
+        /// Gets importer template logs
         /// </summary>
-        /// <returns></returns>
+        /// <returns></returns
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]
@@ -52,6 +52,24 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Gets all import logs
+        /// </summary>
+        /// <returns></returns
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("allimportlog")]
+        [ResponseType(typeof(MetaData<List<ImportStatusLogDTO>>))]
+        [Trace]
+        public HttpResponseMessage GetImportLogs2(int pageSize, int page)
+        {
+            var logs = _workflowRepository.GetImportLogs(SessionVars.RoleID, SessionVars.CompanyID, pageSize, page, out int count);
+            var dtos = Mapper.Map<List<ImportStatusLogDTO>>(logs);
+            var response = Request.CreateResponseMessage(dtos, count);
+            return response;
+        }
+
+        /// <summary>
         /// Gets import log data
         /// </summary>
         /// <returns></returns>
@@ -59,12 +77,12 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]
         [Route("importlogdata/{id}")]
-        [ResponseType(typeof(MetaData<ImportDataDTO>))]
+        [ResponseType(typeof(MetaData<ImportDataLogDTO>))]
         [Trace]
         public HttpResponseMessage GetImportLogData(int id)
         {
             ImportData data = _workflowRepository.GetUploadLogData(SessionVars.CompanyID, id);
-            ImportDataDTO dto = Mapper.Map<ImportDataDTO>(data);
+            ImportDataLogDTO dto = Mapper.Map<ImportDataLogDTO>(data);
             int totalRecords = data.DataRows?.Count ?? 0;
 
             HttpResponseMessage response = Request.CreateResponseMessage(

@@ -460,6 +460,7 @@
     <Content Include="Areas\Administration\Angular\Status\admin.status.tmpl.batchstatus.html" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.modal.nextgenexpbrokererrordetail.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.PerformanceCycles.html" />
+    <Content Include="Areas\Administration\Angular\Status\admin.status.tmpl.importstatus.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\mergeFieldHelp.modal.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\runOptions.modal.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\Transfers\admin.transactions.transfers.tmpl.detail.html" />
@@ -511,6 +512,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.issuerinterface.rowerrormodal.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\ReportingStudio\reports.ctrl.studio.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\LogiDataDiscovery\reports.ctrl.datadiscovery.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.importstatus.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\reports.ctrl.launchCustomReport.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\reports.types.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\LogiReportBuilder\reports.logi.builder.ctrl.ts" />

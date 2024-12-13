@@ -7,6 +7,7 @@ namespace EM.Entities.Importer.Configurations
         public IMP_RUNLOG_Configuration()
         {
             HasOptional(x => x.BS__EMS_COMPANY).WithMany().HasForeignKey(x => x.COMPANYID);
+            HasOptional(x => x.IMP_RUNLOGSTATE).WithMany().HasForeignKey(x => x.STATEID);
             Property(e => e.RUNLOGID).HasPrecision(38, 0);
             Property(e => e.FILENAME).IsUnicode(false);
             Property(e => e.CORRECTRECORDS).HasPrecision(38, 0);

@@ -106,6 +106,15 @@
                 currentContext.set("ADMINISTRATION.STATUS.BATCHSTATUS");
             }
         });
+
+        $stateProvider.state("ImportStatus", {
+            url: "/ImportStatus",
+            templateUrl: "/EM/Areas/Administration/Angular/Status/admin.status.tmpl.importstatus.html",
+            controller: "ImportStatusController as ctrl",
+            onEnter: () => {
+                currentContext.set("ADMINISTRATION.STATUS.IMPORTSTATUS");
+            }
+        });
     }
 
     routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];
