@@ -29,8 +29,11 @@ using EM.DTO.GrantAttribute;
 using EM.Services.Security;
 using EM.BusinessLogic.FieldLevelRestriction.Processors;
 using EM.DTO.Equityholders;
+using EM.DTO.Dividend;
 using EM.Utilities.Extensions;
 using EM.BusinessLogic.Enums;
+using EM.BusinessLogic.Dividends;
+using EM.Entities.Repositories;
 
 namespace EM.Services.Controllers
 {
@@ -49,6 +52,7 @@ namespace EM.Services.Controllers
         private readonly IUserRepository _userRepository;
         private readonly IGrantAttributeMappingRepository _grantAttributeMappingRepository;
         private readonly MaskingHelper _maskingHelper;
+        private readonly IDividendRepository _dividendRepository;
 
         /// <summary>
         /// Default ctor for dependency injection
@@ -61,7 +65,7 @@ namespace EM.Services.Controllers
         /// <param name="userRepository"></param>
         /// <param name="grantAttributeMappingRepository"></param>
         public AwardController(IAwardRepository awardRepository, IAwardValidationRepository validationRepo, ITransactionRepository transactionRepository,
-            ITaxRepository taxRepository, IPlanRepository planRepository, IUserRepository userRepository, IGrantAttributeMappingRepository grantAttributeMappingRepository, MaskingHelper maskingHelper)
+             ITaxRepository taxRepository, IPlanRepository planRepository, IUserRepository userRepository, IGrantAttributeMappingRepository grantAttributeMappingRepository, MaskingHelper maskingHelper, IDividendRepository dividendRepository)
         {
             _awardRepository = awardRepository;
             _validationRepository = validationRepo;
@@ -71,8 +75,8 @@ namespace EM.Services.Controllers
             _userRepository = userRepository;
             _grantAttributeMappingRepository = grantAttributeMappingRepository;
             _maskingHelper = maskingHelper;
+            _dividendRepository = dividendRepository;
         }
-
         /// <summary>
         /// Gets every flavor of awards
         /// for paging we replace pagenum with grantsloaded and awardsloaded
@@ -263,6 +267,35 @@ namespace EM.Services.Controllers
             return Request.CreateResponseMessage(dtos);
         }
 
+        [HttpGet]
+        [Route("{id}/transfergrants")]
+        [ResponseType(typeof(MetaData<List<TransferDetailsDTO>>))]
+        [Trace]
+        public HttpResponseMessage GetTransferGrants(int id)
+        {
+            var exercises = _transactionRepository.GetTransferGrantsForGrant(SessionVars.CompanyID, id);
+            var dtos = Mapper.Map<List<TransferDetailsDTO>>(exercises);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Gets a new transaction id for transfer creation process
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("newtransfertransactionid")]
+        [ResponseType(typeof(TransferTransactionDTO))]
+        [Trace]
+        public HttpResponseMessage GetTransferTransactionId()
+        {
+            var transactionId = _awardRepository.GetNextTransactionId();
+            var dto = new TransferTransactionDTO();
+            dto.TransactionId = transactionId;
+            return Request.CreateResponseMessage(dto);
+        }
+
         /// <summary>
         /// Gets all the disqualifying dispositions for an iso
         /// </summary>
@@ -297,6 +330,7 @@ namespace EM.Services.Controllers
         {
             var award = _awardRepository.GetStockOption(SessionVars.CompanyID, id);
             if (award.AwardType != AwardType.ISO)
+
             {
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Only ISO awards may have ISO disqualfiying dispositions");
@@ -517,14 +551,24 @@ namespace EM.Services.Controllers
             {
                 foreach (var bo in boList)
                 {
-
                     var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
                         SessionVars.CompanyID);
 
                     if (result.Successful)
                     {
+                        if (bo.TransferData != null)
+                        {
+                            var award = _awardRepository.GetStockOption(SessionVars.CompanyID, bo.TransferData.ParentOptionId.ToInt());
+                            var cancelResult = award.Cancel(_awardRepository, SessionVars.CompanyID, SessionVars.UserID, bo.TransferData.Cancellation);
+                            VerifyAndUpdateVestingSchedule(award);
+
+                            //Modifying vesting schedule after transfering to child grant.
+                            var stockOptionData = _awardRepository.GetStockOption(SessionVars.CompanyID, bo.TransferData.OptionId.ToInt());
+                            //UpdateShareAtTrancheLevel(bo.TransferData, stockOptionData.VestingScheduleId, stockOptionData.Id, VestGrantType.StockOptions);
+                        }
                         masterResult.Messages.Add("");
                         masterResult.CreatedIds.Add(result.CreatedIds[0]);
+
                     }
                     else
                     {
@@ -1380,12 +1424,12 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]
         [Route("rs/{id}/deu")]
-        [ResponseType(typeof(MetaData<DividendEquivalentsDataDTO>))]
+        [ResponseType(typeof(MetaData<List<DividendEquivalentDTO>>))]
         [Trace]
         public HttpResponseMessage GetDividendEquivalents(int id)
         {
             var deus = _awardRepository.GetDividendEquivalents(SessionVars.CompanyID, id);
-            var dtos = Mapper.Map<DividendEquivalentsDataDTO>(deus);
+            var dtos = Mapper.Map<List<DividendEquivalentDTO>>(deus);
             return Request.CreateResponseMessage(dtos);
         }
 
@@ -3514,6 +3558,22 @@ namespace EM.Services.Controllers
 
         #endregion
 
+        [HttpGet]
+        [Route("getvestingschedulesbyid")]
+        [ResponseType(typeof(List<VestingScheduleDTO>))]
+        [Trace]
+        public HttpResponseMessage GetVestingSchedulesById([FromUri] int[] vestingScheduleIds)
+        {
+            var result = new List<VestingScheduleDTO>();
+            foreach (int id in vestingScheduleIds)
+            {
+                var schedules = _awardRepository.GetVestingSchedulesById(id);
+                var dtos = Mapper.Map<List<VestingScheduleDTO>>(schedules);
+                result.AddRange(dtos);
+            }
+            return Request.CreateResponse(HttpStatusCode.OK, result);
+        }
+
         #endregion pnq vesting events
 
         #region get options, rs grants by EquityHolderID
@@ -3622,7 +3682,14 @@ namespace EM.Services.Controllers
             }
             return masterResult;
         }
+        private void VerifyAndUpdateVestingSchedule(IStockOption award)
+        {
+            if (!award.VestingSchedules.Any())
+            {
+                var verifiedSchedule = _awardRepository.VerifyAndUpdateVestingSchedule(award.Id, SessionVars.UserID, VestGrantType.StockOptions);
 
+            }
+        }
         [Trace]
         private ISaveResult CheckIfOriginalGrantCancelled(int awardId, string awardType)
         {
@@ -3635,5 +3702,92 @@ namespace EM.Services.Controllers
             }
             return masterResult;
         }
+        /// <summary>
+        /// Overriding default algorithm of dividing share in case of transfer to child grant.
+        /// </summary>
+        /// <param name="transferData"></param>
+        /// <param name="vestingScheduleId"></param>
+        /// <param name="awardId"></param>
+        /// <param name="grantType"></param>
+        [Trace]
+        private void UpdateShareAtTrancheLevel(TransferData transferData, int vestingScheduleId, int awardId, VestGrantType grantType)
+        {
+            var vestingSchedule = transferData.VestingSchedules.FirstOrDefault();
+            var transferSegments = transferData.Cancellation.VestingSegments;
+            if (vestingSchedule == null || !transferSegments.Any())
+                return;
+
+            vestingSchedule.Id = vestingScheduleId;
+            vestingSchedule.AwardId = awardId;
+            vestingSchedule.GrantType = grantType;
+            var transferSegmentNumbers = transferSegments.Select(s => s.SegmentNumber);
+            var totalTransferSegments = vestingSchedule.VestingSegments.Where(c => transferSegmentNumbers.Contains(c.SegmentNumber));
+            foreach (var vs in totalTransferSegments)
+            {
+                var ts = transferSegments.First(f => f.SegmentNumber == vs.SegmentNumber);
+                vs.Shares = ts.CancelShares;
+            }
+            vestingSchedule.VestingSegments = totalTransferSegments.ToList();
+            _awardRepository.ModifyVestingSchedule(vestingSchedule, SessionVars.CompanyID, SessionVars.UserID);
+        }
+
+        #region Transfers
+        /// <summary>
+        /// Gets the combined DEU's for a restricted award for Transfer Process
+        /// </summary>
+        /// <param name="awardIds"></param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("gettransferdeuvestingschedulesbyid")]
+        [ResponseType(typeof(MetaData<List<DEUTransferVestingScheduleDTO>>))]
+        [Trace]
+        public HttpResponseMessage GetTransferDividendVestingSchedules([FromUri] int[] awardIds)
+        {
+            var result = new List<DEUTransferVestingScheduleDTO>();
+
+            foreach (var id in awardIds)
+            {
+                List<DEUTransferVestingSchedule> deuTransferVestingSchedules = new List<DEUTransferVestingSchedule>();
+                List<DEVestingSegment> deVestingSegments = new List<DEVestingSegment>();
+                var deus = _awardRepository.GetDividendEquivalents(SessionVars.CompanyID, id);
+
+                foreach (var deu in deus)
+                {
+                    DEUVestingScheduleDetails vestingScheduleDetails = _dividendRepository.GetDeuVestingScheduleDetails(deu.Id, SessionVars.CompanyID);
+                    foreach (var vs in vestingScheduleDetails.DEVestingSegments)
+                    {
+                        if (!deVestingSegments.Any(v => v.Seg == vs.Seg))
+                        {
+                            deVestingSegments.Add(vs);
+                        }
+                        else
+                        {
+                            deVestingSegments.Find(v => v.Seg == vs.Seg).Shares += vs.Shares;
+                        }
+                    }
+                }
+                DEUTransferVestingSchedule deuTransferVestingSchedule = new DEUTransferVestingSchedule();
+                deuTransferVestingSchedule.AwardId = id;
+                deuTransferVestingSchedule.DEVestingSegments = deVestingSegments;
+                deuTransferVestingSchedules.Add(deuTransferVestingSchedule);
+
+                var dto = Mapper.Map<List<DEUTransferVestingScheduleDTO>>(deuTransferVestingSchedules);
+                result.AddRange(dto);
+            }
+
+            return Request.CreateResponse(HttpStatusCode.OK, result);
+        }
+        [HttpPost]
+        [Route("GetChildGrantNumbersPostTransfer")]
+        [ResponseType(typeof(MetaData<List<ChildGrantResponseDTO>>))]
+        [Trace]
+        public HttpResponseMessage GetCreatedChildGrantNumbersAfterTransfer(ChildGrantNumberDTO data)
+        {
+            var result = _awardRepository.GetCreatedChildGrantNumbers(data);
+            return Request.CreateResponseMessage(result);
+        }
+        #endregion
     }
 }

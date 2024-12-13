@@ -33,6 +33,18 @@
                         <label class="control-label" for="{{::ctrl.label}}-{{::$index}}">{{::ctrl.label}}</label>
                         <input id="{{::ctrl.label}}-{{::$index}}" name="{{::ctrl.label}}-{{::$index}}" type="text" ng-maxlength="ctrl.inputMaxLength" ng-required="ctrl.isRequired" ng-KeyPress="ctrl.limitTo($event, ctrl.inputMaxLength)" class="form-control input-sm" element-modifier="inputValModifier" ng-model="item.value" ng-change="ctrl.onChange(item)" />
                     </div>
+                    <div class="form form-group" ng-if="$parent.ctrl.isTypeahead">
+                        <label class="control-label" for="{{::ctrl.label}}-{{::$index}}">{{::ctrl.label}}</label>
+                        <input id="{{::ctrl.label}}-{{::$index}}" name="{{::ctrl.label}}-{{::$index}}" type="text" maxlength="{{ctrl.inputMaxLength}}" ng-required="ctrl.isRequired" class="form-control input-sm" element-modifier="inputValModifier" ng-model="item.value"
+                               autocomplete="one-time-code"
+                               uib-typeahead="x as (x.value | sanitizeString) for x in ctrl.availableOptions($viewValue)"
+                               typeahead-on-select="ctrl.typeaheadSelect($item, $model, $label, $event, item)"
+                               typeahead-loading="ctrl.typeaheadLoading"
+                               typeahead-min-length="0"
+                               typeahead-select-on-blur="true"
+                               typeahead-select-on-exact="true"
+                               typeahead-wait-ms="250" />
+                    </div>
                     <div class="checkbox checkbox-primary" ng-if="$parent.ctrl.isCheckbox">
                         <input type="checkbox" id="{{::ctrl.label}}-{{::$index}}" name="{{::ctrl.label}}-{{::$index}}" ng-model="item.isChecked" ng-change="ctrl.onChange(item)">
                         <label class="control-label" for="{{::ctrl.label}}-{{::$index}}">{{::ctrl.label}}</label>

@@ -1,14 +1,16 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Awards;
 using EM.DTO.Awards;
-using Datadog.Trace.Annotations;
+using NewRelic.Api.Agent;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
 
 namespace EM.Services.Mappings.ToDTO.Awards
 {
-    /// <summary>
-    /// DividendEquivalentData to DividendEquivalentDataDTO
-    /// </summary>
-    public class ToDividendEquivalentsDataDTOProfile : Profile
+    public class ToTransferDataDTOProfile : Profile
     {
         /// <summary>
         /// Automapper configuration
@@ -16,7 +18,7 @@ namespace EM.Services.Mappings.ToDTO.Awards
         [Trace]
         protected override void Configure()
         {
-            Mapper.CreateMap<DividendEquivalentsData, DividendEquivalentsDataDTO>();
+            Mapper.CreateMap<TransferData, TransferDataDTO>();
         }
     }
 }

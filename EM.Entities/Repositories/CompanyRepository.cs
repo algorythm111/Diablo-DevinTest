@@ -34,13 +34,7 @@
                           ,'             `---------'
                         ,'
 *****************************************************************************/
-using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Data.Entity;
-using System.Linq;
-using System.Security.Cryptography;
-using System.Text;
+using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Brokers;
 using EM.BusinessLogic.Brokers.Enums;
 using EM.BusinessLogic.Common;
@@ -65,8 +59,14 @@ using EM.Entities.Users;
 using EM.Utilities.Extensions;
 using Isopoh.Cryptography.Argon2;
 using LinqKit;
-using Datadog.Trace.Annotations;
 using Oracle.ManagedDataAccess.Client;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.Entity;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace EM.Entities.Repositories
 {
@@ -129,6 +129,7 @@ namespace EM.Entities.Repositories
                 FxRatesEnabled = isFxRatesEnabled.Invoke(c),
                 EnableLongShares = LongSharesEnabled.Invoke(c),
                 ShowParametersOnReports = c.SHOWPARAMETERSONREPORTS,
+                EnableResidualCarryForward = c.ENABLERESIDUALCARRYFORWARD == "Y",
                 c.ALLOWMULTICURRENCY,
                 c.EXCHANGERATEBASIS,
                 CompanyCurrencies = c.EMS_COMPANY_CURRENCIES.Select(x => x.ISOCURRENCYSYMBOL).ToList(),
@@ -191,6 +192,7 @@ namespace EM.Entities.Repositories
                 HideInteractiveV1 = entity.HideInteractiveV1,
                 EnablePGV = entity.EnablePGV,
                 EnableLongShares = entity.EnableLongShares,
+                EnableResidualCarryForward = entity.EnableResidualCarryForward,
             };
         }
 
@@ -442,6 +444,7 @@ namespace EM.Entities.Repositories
                         SetupPeriodEndDate = x.SETUPPERIODENDDATE,
                         ReportParametersOnCSV = x.REPORTPARAMETERSONCSV,
                         ShowParametersOnReports = x.SHOWPARAMETERSONREPORTS,
+                        EnableResidualCarryForward = x.ENABLERESIDUALCARRYFORWARD == "Y",
                         DeuPrecision = x.DEUPRECISION,
                         C_AddressLine1 = x.ADDRESSLINE1,
                         C_AddressLine2 = x.ADDRESSLINE2,
@@ -526,6 +529,7 @@ namespace EM.Entities.Repositories
                         //IsProxyCompany = entity.ProxyCompany ???
                         ReportParametersOnCsv = entity.ReportParametersOnCSV,
                         ShowParametersOnReports = entity.ShowParametersOnReports == "Y",
+                        EnableResidualCarryForward = entity.EnableResidualCarryForward,
 
                         // sub-objects
                         CompanyAddress = CreateCompanyAddress(entity),
@@ -1139,6 +1143,7 @@ namespace EM.Entities.Repositories
                 }
                 entity.REPORTPARAMETERSONCSV = company.ReportParametersOnCsv;
                 entity.SHOWPARAMETERSONREPORTS = company.ShowParametersOnReports ? "Y" : "N";
+                entity.ENABLERESIDUALCARRYFORWARD = company.EnableResidualCarryForward ? "Y" : "N";
                 // fix settings
                 entity.PARTICIPANTTAXLOCATIONCODE = ParticipantTaxLocationTranslator.TranslateTaxLocation(company.FixSettings.ParticipantTaxLocation);
                 //entity.TICKERSYMBOL = company.FixSettings.FixTickerSymbol.HasValue ? FixTickerSymbolTranslator.TranslateFixTickerSymbol(company.FixSettings.FixTickerSymbol.Value) : null;
@@ -1400,9 +1405,10 @@ namespace EM.Entities.Repositories
                 }
                 else if (companyBrokerSettings.BrokerFees.Any())
                 {
-                    var key = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_COBRKR_FEES_ID.NEXTVAL FROM DUAL").First();
                     foreach (var brokerFee in companyBrokerSettings.BrokerFees)
                     {
+                        var key = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_COBRKR_FEES_ID.NEXTVAL FROM DUAL").First();
+
                         var brokerFeeEntity = new EMS_COMPANY_BROKER_FEE()
                         {
                             COMPANYBROKERFEEID = key,

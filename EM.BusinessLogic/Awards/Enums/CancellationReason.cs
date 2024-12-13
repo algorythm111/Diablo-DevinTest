@@ -6,6 +6,7 @@
         Performance,
         Expiration,
         Modification,
-        Cancellation
+        Cancellation,
+        Transfer
     }
 }

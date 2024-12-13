@@ -37,11 +37,6 @@
                 return (input: settings.utilities.lookups.services.ILookupValueDto) => {
                     return input?.value;
                 }
-            })
-            .filter('lookupsFilter', () => {
-                return (input: settings.utilities.lookups.services.ILookupValueDto[]) => {
-                    return input?.map(x => x.value).join(', ');
-                }
             });
     })();
 }

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Linq;
+using System.Threading.Tasks;
 using EM.BusinessLogic.Lookup;
 using Xunit;
 
@@ -11,7 +12,7 @@ namespace EM.Tests.RepositoryTests
         [Trait("TestCategory", "IntegrationTest")]
         public void GetEsppLookups()
         {
-            var lookups = LookupRepository.GetEsppLookups(106371,0);
+            var lookups = LookupRepository.GetEsppLookups(106371, 0);
         }
 
         [Fact]
@@ -76,13 +77,13 @@ namespace EM.Tests.RepositoryTests
 
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]
-        public void SaveLookupNewLookupAndDeleteTest()
+        public async Task SaveLookupNewLookupAndDeleteTest()
         {
             var lookupValue = new LookupCategoryValueDomain
             {
                 Id = 4,
                 LookupValueId = null,
-                Value="TestLookValue",
+                Value = "TestLookValue",
                 Description = "TestLookValueDescription"
             };
 
@@ -102,7 +103,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal("TestLookValue", entity.VALUE);
             Assert.Equal("TestLookValueDescription", entity.DESCRIPTION);
 
-            LookupRepository.DeleteLookup((int)entity.LOOKUPID, compnayId);
+            await LookupRepository.DeleteLookups(compnayId, 4, new[] { (int)entity.LOOKUPID });
 
             entity =
                 Database.BS__LOOKUP_VALUES.FirstOrDefault(
@@ -115,13 +116,13 @@ namespace EM.Tests.RepositoryTests
 
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]
-        public void SaveLookupNewDuplicateLookupAndDeleteTest()
+        public async Task SaveLookupNewDuplicateLookupAndDeleteTest()
         {
             var lookupValue = new LookupCategoryValueDomain
             {
                 Id = 4,
                 LookupValueId = null,
-                Value="TestLookValue",
+                Value = "TestLookValue",
                 Description = "TestLookValueDescription"
             };
 
@@ -146,7 +147,7 @@ namespace EM.Tests.RepositoryTests
 
 
 
-            LookupRepository.DeleteLookup((int)entity.LOOKUPID, compnayId);
+            await LookupRepository.DeleteLookups(compnayId, 4, new[] { (int)entity.LOOKUPID });
 
             entity =
                 Database.BS__LOOKUP_VALUES.FirstOrDefault(
@@ -159,13 +160,13 @@ namespace EM.Tests.RepositoryTests
 
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]
-        public void SaveLookupUpdateExistingAndDeleteTest()
+        public async Task SaveLookupUpdateExistingAndDeleteTest()
         {
             var lookupValue = new LookupCategoryValueDomain
             {
                 Id = 4,
                 LookupValueId = null,
-                Value="TestLookValue",
+                Value = "TestLookValue",
                 Description = "TestLookValueDescription"
             };
 
@@ -202,7 +203,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal("TestLookValueDescriptionUpdated", entity.DESCRIPTION);
             Assert.Equal(lookupValue.LookupValueId, (int)entity.LOOKUPID);
 
-            LookupRepository.DeleteLookup((int)entity.LOOKUPID, compnayId);
+            await LookupRepository.DeleteLookups(compnayId, 4, new[] { (int)entity.LOOKUPID });
 
             entity =
                 Database.BS__LOOKUP_VALUES.FirstOrDefault(
@@ -221,7 +222,7 @@ namespace EM.Tests.RepositoryTests
             var data = LookupRepository.GetExchangeRates(compnayId);
             Assert.NotNull(data);
         }
-        
+
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]
         public void GetExchangeRateDetailsTest()

@@ -904,6 +904,33 @@
         const getCalculatedGrantREDateResource = this.gatewaySvc.createResource('/em/api/RetirementEligibility/rules/getCalculatedGrantREDate');
         return getCalculatedGrantREDateResource.set(grantRetirementEligibility).$promise;
     }
+    public getVestingSchedules(vestingScheduleIds) {
+        const apiResource = this.gatewaySvc.createResourceWithParams('/em/api/award/getvestingschedulesbyid', { vestingScheduleIds: vestingScheduleIds }, true);
+        const vsPromise = apiResource.query().$promise;
+        return vsPromise;
+    }
+
+    public getCreatedChildGrantNumbersPostTransfer(data) {
+        const getCreatedChildGrantNumbersPostTransferResource = this.gatewaySvc.createResourceWithParams('/em/api/award/GetChildGrantNumbersPostTransfer');
+        return getCreatedChildGrantNumbersPostTransferResource.set(data).$promise;
+    }
+
+    public getTransferGrants(awardId) {
+        const transferGrantsResource = this.gatewaySvc.createResourceWithParams('/em/api/award/:id/transferGrants', { id: awardId });
+        const transferGrantsPromise = transferGrantsResource.query().$promise;
+        return transferGrantsPromise;
+    }
+
+    public getTransferTransactionId() {
+        const transferTransactionIdResource = this.gatewaySvc.createResource('/em/api/award/newtransfertransactionid');
+        return transferTransactionIdResource.get().$promise;
+    }
+
+    public getDETransferVestingSchedules(awardIds) {
+        const apiResource = this.gatewaySvc.createResourceWithParams('/em/api/award/gettransferdeuvestingschedulesbyid', { awardIds: awardIds }, true);
+        const promise = apiResource.query().$promise;
+        return promise;
+    }
 }
 
 (() => {

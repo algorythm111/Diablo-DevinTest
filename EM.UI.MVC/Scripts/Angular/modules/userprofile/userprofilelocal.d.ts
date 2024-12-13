@@ -70,6 +70,7 @@ interface UserProfileDTO {
     showPIU: boolean;
     enableStatisticalVolatality: boolean;
     foreignExchangeRateEnabled: boolean;
+    grantTransfersEnabled: boolean;
     preClearanceEnabled: boolean;
     esppTradeRestrictionsEnabled: boolean;
     capTableAnalyticsEnabled: boolean;
@@ -110,6 +111,7 @@ interface BasicCompanyDTO {
     hideInteractiveV1: string;
     enablePGV: boolean;
     enableLongShares: boolean;
+    enableResidualCarryForward: boolean;
 }
 
 /** EM.DTO.Common.AddressDTO */

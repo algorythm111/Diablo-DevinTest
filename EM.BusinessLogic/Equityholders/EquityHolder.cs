@@ -202,6 +202,7 @@ namespace EM.BusinessLogic.Equityholders
                 EquityHolderInfo.HomeCountryAsOf.Date,
                 EquityHolderInfo.HostCountryAsOf.Date,
                 EquityHolderInfo.Is10b51AsOf.Date,
+                EquityHolderInfo.TaxGroupAsOf.Date,
                 EquityHolderCompanyInfo.RelationshipAsOf.Date,
                 EquityHolderCompanyInfo.StatusAsOf.Date,
                 EquityHolderCompanyInfo.TerminationTypeAsOf.Date,

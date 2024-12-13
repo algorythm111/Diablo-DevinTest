@@ -9,6 +9,7 @@
         isodds: Promise<any>;
         piuRepurchaseEvents: ng.IHttpPromise<IPiuRepurchaseEventDTO[]>;
         dividendEquivalentsCashAccrued: ng.IHttpPromise<IDividendEquivalentCashAccruedDTO[]>;
+        transfers: Promise<any>;
     }
 
     export interface IVestingSchedule {
@@ -35,6 +36,7 @@
         processed: boolean;
         noDeleteRequired: boolean;
         cancelledShares: number;
+        totalDividends: number;
     }
 
     export interface IVestingTemplateDTO {
@@ -196,6 +198,7 @@
         exerciseExpirationDate: string | Date,
         exerciseRequiresApproval: boolean;
         exercises: any;
+        transfers: any;
         expenseOverrides: Array<any>;
         expenseStartType: string;
         fairValueOverrides: Array<any>;
@@ -213,6 +216,8 @@
         grantIdModified: number,
         grantPackageCode: any;
         grantPrice: number,
+        transferIn: number,
+        transferOut: number,
         grantPriceInput: CurrencyInput,
         grantStatus: string,
         id: number,
@@ -274,15 +279,15 @@
         vestingStartDate: string | Date,
         vestingTemplateId: number | "",
         isHybridModel: boolean;
-        
+
         taxationRetirementEligible: boolean;
         ruleUid: number;
         taxationRuleUid: number;
         retirementEligibilityRuleName: string;
         taxationRetirementEligibilityRuleName: string;
         HasRules: boolean;
+        transferData?: GrantTransferDetail;
     }
-
     export interface GrantAttribute {
         attributeId: number;
         name: string;
@@ -297,6 +302,13 @@
     export interface GrantAttributeListValue {
         id: number;
         value: string;
+    }
+    export interface GrantTransferDetail {
+        parentOptionId: number;
+        parentAwardId: number;
+        sharesTransferred: number;
+        transferDate: Date;
+        transferReason: string;
     }
 
     export interface CurrencyInput {
@@ -329,5 +341,57 @@
         Acknowledgement = "Acknowledgement",
         AcceptanceRequested = "AcceptanceRequested",
         AcceptanceRequired = "AcceptanceRequired"
+    }
+
+    export interface TransferorDetails {
+        participantId: string;
+        firstName: string,
+        middleName: string,
+        lastName: string,
+    }
+
+    export interface TransfereeDetails {
+        participantId: string;
+        participantName: string,
+        sharesToTransfer: number,
+        dividendsToTransfer: number
+    }
+
+    export interface TransferorGrantsDetail {
+        grantNumber: string,
+        grantType: string,
+        grantDate: string,
+        shareBalance: number,
+        vestingScheduleId: number,
+        sharesGranted: number,
+        vestingSchedules: Array<any>,
+        sharesToTransfer: number,
+        dividendsToTransfer: number,
+        transferees: Array<TransfereeDetails>,
+        isAccordianOpen: boolean
+    }
+
+    // Status of Validity of TransferDetails
+    export const enum TransferDetailStatus {
+        ValidTransfer = "ValidTransfer",
+        InvalidSegment = "InvalidSegment",
+        InvalidDividendSegment = "InvalidDividendSegment",
+        InvalidOutstanding = "InvalidOutstanding",
+        ValidFullGrantTransfer = "ValidFullGrantTransfer",
+        NegativeShareTransfer = "NegativeShareTransfer",
+        NegativeDividendTransfer = "NegativeDividendTransfer",
+        NoSharesTransfer = "NoSharesTransfer"
+    }
+
+    export interface TransferDetails {
+        transferDate: Date,
+        transferReason: string,
+        fullGrantTransfer: boolean,
+        transferorDetails: TransferorDetails
+    }
+
+    export const enum TransferType {
+        FullGrantTransfer = "Full Grant Transfer",
+        PartialGrantTransfer = "Partial Grant Transfer"
     }
 }

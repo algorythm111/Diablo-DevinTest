@@ -1,9 +1,9 @@
 ﻿(function () {
     "use strict";
     angular.module("admin.transactions").controller("adminTransactionsNewTransactionsController", vmFn);
-    vmFn.$inject = ["$interval", "transactionSvc", "$state", "uiAlertsService", "validationService", "$scope", "$timeout", "$sessionStorage", "$q", "$confirm", "customModalTemplateProvider"];
+    vmFn.$inject = ["$interval", "transactionSvc", "$state", "uiAlertsService", "validationService", "$scope", "$timeout", "$sessionStorage", "$q", "$confirm", "customModalTemplateProvider", "$localStorage"];
 
-    function vmFn($interval, transactionSvc, $state, uiAlertsService, validationService, $scope, $timeout, $sessionStorage, $q, $confirm, customModalTemplateProvider: util.interfaces.ICustomModalTemplateProvider) {
+    function vmFn($interval, transactionSvc, $state, uiAlertsService, validationService, $scope, $timeout, $sessionStorage, $q, $confirm, customModalTemplateProvider: util.interfaces.ICustomModalTemplateProvider, $localStorage: LocalStorageService) {
         const vm = this;
         vm.grantDetails = {};
         vm.uiAlertsService = uiAlertsService;
@@ -33,6 +33,11 @@
         vm.isOnFocus = true;
         vm.lastSearchedName = "";
         vm.storage = $sessionStorage;
+        vm.maskingRestrictions = $localStorage.userProfileLocal.maskingRestrictions;
+        vm.isComponentMasked = function (key: string) {
+            return this.maskingRestrictions.includes(key);
+        }
+
         window.currentContext.set('ADMINISTRATION.TRANSACTIONS.EQUITYTRANSACTIONS.NEWTRANSACTION');
         if (vm.storage["participant_id"] && vm.storage["grant_id"] && vm.storage["award_type"]) {
             vm.loading = true;

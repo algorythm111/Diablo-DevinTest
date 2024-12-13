@@ -1024,7 +1024,7 @@
                 //validations
                 isValid = me.valService.validationContext.isValidGranteesTab &&
                     me.valService.validationContext.newGrantDetailsForm &&
-                    me.grantService.grant.isHybridModel ? me.valService.validationContext.performanceCyclesForm : true;
+                    (me.grantService.grant.isHybridModel ? me.valService.validationContext.performanceCyclesForm : true);
 
                 //by using setHours(0,0,0,0), we will only compare date month and year, not seconds.
                 if (grant.grantDate) {

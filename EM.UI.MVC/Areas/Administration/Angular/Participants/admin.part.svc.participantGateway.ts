@@ -162,6 +162,11 @@
             return getAnnualSalaryResource.query().$promise;
         }
 
+        me.getTaxGroupHistory = (equityHolderId: number) => {
+            const resource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/taxgroup', { id: equityHolderId });
+            return resource.query().$promise;
+        };
+
         me.getTaxEntityCodeHistory = function (equityHolderId) {
             var getTaxEntityCodeResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/taxentitycode', { id: equityHolderId });
             return getTaxEntityCodeResource.query().$promise;
@@ -298,6 +303,11 @@
             var updateAnnualSalaryResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/annualsalary', { id: equityHolderId, asOfDate: asOfDate, salary: newSalary });
             return updateAnnualSalaryResource.update().$promise;
         }
+
+        me.updateTaxGroupHistory = (equityHolderId: number, asOfDate, lookupId: number) => {
+            const resource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/taxgroup', { id: equityHolderId, asOfDate: asOfDate, newIdentifier: lookupId });
+            return resource.update().$promise;
+        };
 
         me.updateTaxEntityCodeHistory = function (equityHolderId, asOfDate, identifier) {
             var updateTaxEntityCodeResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/taxentitycode', { id: equityHolderId, asOfDate: asOfDate, newIdentifier: identifier });
@@ -446,6 +456,11 @@
             return deleteAnnualSalaryResource.delete().$promise;
         }
 
+        me.deleteTaxGroupHistory = (equityHolderId: number, asOfDate) => {
+            const resource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/taxgroup', { id: equityHolderId, asOfDate: asOfDate });
+            return resource.delete().$promise;
+        };
+
         me.deleteTaxEntityCodeHistory = function (equityHolderId, asOfDate) {
             var deleteTaxEntityCodeResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/taxentitycode', { id: equityHolderId, asOfDate: asOfDate });
             return deleteTaxEntityCodeResource.delete().$promise;
@@ -563,9 +578,10 @@
             return getActiveIsoCountResource.query().$promise;
         }
 
-        me.getLookUpCategoryValues = function (categoryId) {
+        me.getLookUpCategoryValues = function (categoryId: number, searchText: string = void 0) {
             var getLookUpCategoryValuesPromise = gatewaySvc.createResourceWithParams('/EM/api/lookup/category/:id', { id: categoryId });
-            return getLookUpCategoryValuesPromise.query().$promise;
+            const p = angular.isDefined(searchText) ? { searchText: searchText, limit: 10 } : void 0;
+            return getLookUpCategoryValuesPromise.query(p).$promise;
         }
 
         me.getIsFeatureEnabled = function (featureCode) {

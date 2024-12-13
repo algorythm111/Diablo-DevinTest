@@ -270,6 +270,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToDEVestingSegmentDTOProfile());
                 config.AddProfile(new ToCancellationSegmentDTOProfile());
                 config.AddProfile(new ToDeuCancellationDTOProfile());
+                config.AddProfile(new ToDEUTransferVestingScheduleDTOProfile());
 
                 // espp
                 config.AddProfile(new ToESPPContributionDTOProfile());
@@ -407,7 +408,6 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToRestrictedAwardCancellationDTOProfile());
                 config.AddProfile(new ToRestrictedAwardRepurchaseDTOProfile());
                 config.AddProfile(new ToDividendEquivalentDTOProfile());
-                config.AddProfile(new ToDividendEquivalentsDataDTOProfile());
                 config.AddProfile(new ToVestingScheduleDTOProfile());
                 config.AddProfile(new ToVestingScheduleSegmentDTOProfile());
                 config.AddProfile(new ToVestingTemplateSegmentDTOProfile());
@@ -435,6 +435,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToProcessedBankingTrueUpEventDTOProfile());
                 config.AddProfile(new ToGeneralCodesDTOProfile());
                 config.AddProfile(new ToBrokerDataDTOProfile());
+                config.AddProfile(new ToTransferDataDTOProfile());
                 config.AddProfile(new ToEquityHolderOptionDTOProfile());
                 config.AddProfile(new ToEquityHolderRSGrantDTOProfile());
                 config.AddProfile(new ToEquityHolderESPPPurchaseDTOProfile());
@@ -637,6 +638,8 @@ namespace EM.Services.Mappings
 
                 // transactions
                 config.AddProfile(new ToOptionExerciseDTOProfile());
+                config.AddProfile(new ToTransferDetailsDTOProfile());
+                config.AddProfile(new ToChildTransferDetailsDTOProfile());
                 config.AddProfile(new ToOrderDTOProfile());
                 config.AddProfile(new ToExerciseSubmissionDTOProfile());
                 config.AddProfile(new ToExerciseStatusEnumDTOProfile());
@@ -824,6 +827,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromDEUVestingScheduleDetailsDTOProfile());
                 config.AddProfile(new FromDEVestingSegmentDTOProfile());
                 config.AddProfile(new FromDeuCancellationDTOProfile());
+                config.AddProfile(new FromDEUTransferVestingScheduleDTOProfile());
 
                 // awards
                 config.AddProfile(new FromBaseAwardDTOProfile());
@@ -872,6 +876,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromProcessedBankingTrueUpEventDTOProfile());
                 config.AddProfile(new FromGeneralCodesDTOProfile());
                 config.AddProfile(new FromBrokerDataDTOProfile());
+                config.AddProfile(new FromTransferDataDTOProfile());
                 config.AddProfile(new FromCancellationSegmentDTOProfile());
                 config.AddProfile(new FromCancellationDTOProfile());
                 config.AddProfile(new FromBasicCancellationDTOProfile());

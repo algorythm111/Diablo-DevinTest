@@ -32,6 +32,7 @@ namespace EM.DTO.Companies
     
 
         public bool EnableLongShares { get; set; }
+        public bool EnableResidualCarryForward { get; set; }
     }
 
 }

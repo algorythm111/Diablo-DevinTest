@@ -101,8 +101,8 @@
     <Reference Include="Microsoft.AspNet.Identity.Owin, Version=2.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.AspNet.Identity.Owin.2.2.4\lib\net45\Microsoft.AspNet.Identity.Owin.dll</HintPath>
     </Reference>
-    <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=8.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <HintPath>..\packages\Microsoft.Bcl.AsyncInterfaces.8.0.0\lib\net462\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
+    <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=9.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Bcl.AsyncInterfaces.9.0.0\lib\net462\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.CSharp" />
     <Reference Include="Microsoft.Extensions.Caching.Abstractions, Version=3.1.32.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
@@ -308,6 +308,9 @@
       <HintPath>..\packages\System.Formats.Asn1.8.0.1\lib\net462\System.Formats.Asn1.dll</HintPath>
     </Reference>
     <Reference Include="System.IO" />
+    <Reference Include="System.IO.Pipelines, Version=9.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.IO.Pipelines.9.0.0\lib\net462\System.IO.Pipelines.dll</HintPath>
+    </Reference>
     <Reference Include="System.Memory, Version=4.0.1.2, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Memory.4.5.5\lib\net461\System.Memory.dll</HintPath>
     </Reference>
@@ -357,11 +360,11 @@
     <Reference Include="System.Security.Principal.Windows, Version=4.1.3.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Security.Principal.Windows.4.7.0\lib\net461\System.Security.Principal.Windows.dll</HintPath>
     </Reference>
-    <Reference Include="System.Text.Encodings.Web, Version=8.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <HintPath>..\packages\System.Text.Encodings.Web.8.0.0\lib\net462\System.Text.Encodings.Web.dll</HintPath>
+    <Reference Include="System.Text.Encodings.Web, Version=9.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Text.Encodings.Web.9.0.0\lib\net462\System.Text.Encodings.Web.dll</HintPath>
     </Reference>
-    <Reference Include="System.Text.Json, Version=8.0.0.4, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <HintPath>..\packages\System.Text.Json.8.0.4\lib\net462\System.Text.Json.dll</HintPath>
+    <Reference Include="System.Text.Json, Version=9.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Text.Json.9.0.0\lib\net462\System.Text.Json.dll</HintPath>
     </Reference>
     <Reference Include="System.Text.RegularExpressions, Version=4.1.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Text.RegularExpressions.4.3.1\lib\net463\System.Text.RegularExpressions.dll</HintPath>
@@ -448,6 +451,9 @@
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.tmpl.seedCapitalList.html" />
     <Content Include="Areas\Administration\Angular\Communications\PreclearanceAttestation\admin.comms.tmpl.preclearanceAttestation.main.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.hybridPerformanceCycles.html" />
+    <Content Include="Areas\Administration\Angular\Grants\Transfer\admin.grants.tmpl.confirmTransfer.html" />
+    <Content Include="Areas\Administration\Angular\Grants\Transfer\admin.grants.tmpl.transferDetails.html" />
+    <Content Include="Areas\Administration\Angular\Grants\Transfer\admin.grants.tmpl.transferees.html" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.modal.enabledisablefiletransferMode.html" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.modal.issuerrowerrordetail.html" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.modalImportExportOption.html" />
@@ -456,6 +462,8 @@
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.PerformanceCycles.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\mergeFieldHelp.modal.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\runOptions.modal.tmpl.html" />
+    <Content Include="Areas\Administration\Angular\Transactions\Transfers\admin.transactions.transfers.tmpl.detail.html" />
+    <Content Include="Areas\Administration\Angular\Transactions\Transfers\admin.transactions.transfers.tmpl.list.html" />
     <Content Include="Content\assets\nextgen\favicon.ico" />
     <Content Include="Content\assets\nextgen\icon-alert-copy-white.svg" />
     <Content Include="Content\assets\nextgen\icon-alert-hover.svg" />
@@ -470,12 +478,6 @@
     <Content Include="Content\Styles\baml.min.css">
       <DependentUpon>baml.css</DependentUpon>
     </Content>
-    <Content Include="Content\Styles\ej2\nextgen.css">
-      <DependentUpon>nextgen.scss</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\ej2\nextgen.min.css">
-      <DependentUpon>nextgen.css</DependentUpon>
-    </Content>
     <Content Include="Content\assets\nextgen\FrutigerforUBSWeb-Bd.woff" />
     <Content Include="Content\assets\nextgen\FrutigerforUBSWeb-It.woff" />
     <Content Include="Content\assets\nextgen\FrutigerforUBSWeb-Lt.woff" />
@@ -483,7 +485,8 @@
     <Content Include="Content\assets\nextgen\FrutigerforUBSWeb-Md.woff" />
     <Content Include="Content\assets\nextgen\FrutigerforUBSWeb.woff" />
     <Content Include="Content\assets\nextgen\FrutigerforUBSWebCond-Lt.woff" />
-    <None Include="Content\Styles\ej2\nextgen.scss" />
+    <Content Include="Areas\Administration\Views\Grants\TransferDetail.cshtml" />
+    <Content Include="Areas\Administration\Views\Transactions\TransferIndex.cshtml" />
     <Content Include="Content\Styles\nextgen.css">
       <DependentUpon>nextgen.scss</DependentUpon>
     </Content>
@@ -496,6 +499,15 @@
     <Content Include="Scripts\Angular\modules\util\util.filter.customMulticurrency.js" />
     <Content Include="Views\Shared\_RemoteFonts.cshtml" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.hybridPerformanceCycles.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.transfers.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Transfer\admin.grant.svc.transferService.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Transfer\admin.grants.ctrl.confirmTransfer.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Transfer\admin.grants.ctrl.transfer.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Transfer\admin.grants.ctrl.transferDetails.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Transfer\admin.grants.ctrl.transferees.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Transfers\admin.transactions.transfers.ctrl.detail.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Transfers\admin.transactions.transfers.ctrl.header.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Transfers\admin.transactions.transfers.ctrl.list.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.issuerinterface.rowerrormodal.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\ReportingStudio\reports.ctrl.studio.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\LogiDataDiscovery\reports.ctrl.datadiscovery.ts" />
@@ -533,8 +545,8 @@
     <None Include="Areas\Settings\Content\_customimport.scss" />
     <None Include="Areas\Settings\Content\_customImportMapping.scss" />
     <Content Include="Areas\Reports\Views\Reports\LaunchCustomReport.cshtml" />
-    <Content Include="Areas\Settings\Content\grantAttribute.scss" />
-    <None Include="Areas\Settings\Content\retirementEligibility.scss" />
+    <Content Include="Areas\Settings\Content\_grantAttribute.scss" />
+    <None Include="Areas\Settings\Content\_retirementEligibility.scss" />
     <Content Include="Areas\Settings\Angular\Utilities\CustomImport\settings.util.customimport.tmpl.html" />
     <Content Include="Areas\Settings\Angular\Utilities\GrantAttribute\settings.util.grantattribute.tmpl.detail.html" />
     <Content Include="Areas\Settings\Angular\Utilities\GrantAttribute\settings.util.grantattribute.tmpl.list.html" />
@@ -602,8 +614,6 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\settings.restrictions.svc.restrictionService.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\settings.restrictions.svc.restrictionsGateway.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\settings.restrictions.types.ts" />
-    <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.participantattributemapping.svc.Gateway.ts" />
-    <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.participantattributemapping.svc.Service.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\EquityHolderAttribute\settings.util.equityholderattribute.ctrl.detail.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\EquityHolderAttribute\settings.util.equityholderattribute.ctrl.list.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\EquityHolderAttribute\settings.util.equityholderattribute.svc.Gateway.ts" />
@@ -978,15 +988,19 @@
     <None Include="Content\Styles\bootstrap\_modals.scss" />
     <None Include="Content\Styles\bootstrap\_type.scss" />
     <None Include="Content\Styles\bootstrap\index.scss" />
-    <None Include="Content\Styles\Brand\_baml.scss" />
-    <None Include="Content\Styles\Brand\_certent.scss" />
+    <None Include="Content\Styles\Brand\_nextgen.scss" />
     <None Include="Content\Styles\Brand\_easi.scss" />
-    <None Include="Content\Styles\ej2\baml.scss" />
-    <None Include="Content\Styles\ej2\theme\_fabric.scss" />
-    <None Include="Content\Styles\ej2\_certent.vars.scss" />
-    <None Include="Content\Styles\ej2\certent.scss" />
+    <None Include="Content\Styles\Brand\_certent.scss" />
+    <None Include="Content\Styles\Brand\_baml.scss" />
     <None Include="Content\Styles\ej2\_baml.vars.scss" />
+    <None Include="Content\Styles\ej2\_certent.vars.scss" />
+    <None Include="Content\Styles\ej2\_nextgen.vars.scss" />
+    <None Include="Content\Styles\ej2\baml.scss" />
+    <None Include="Content\Styles\ej2\certent.scss" />
+    <None Include="Content\Styles\ej2\nextgen.scss" />
     <None Include="Content\Styles\ej2\theme\_fabric.custom.scss" />
+    <None Include="Content\Styles\ej2\theme\_fabric.scss" />
+    <None Include="Content\Styles\ej2\theme\_fabric.vars.scss" />
     <Content Include="Content\Styles\ej2\baml.css">
       <DependentUpon>baml.scss</DependentUpon>
     </Content>
@@ -998,6 +1012,12 @@
     </Content>
     <Content Include="Content\Styles\ej2\certent.min.css">
       <DependentUpon>certent.css</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\ej2\nextgen.css">
+      <DependentUpon>nextgen.scss</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\ej2\nextgen.min.css">
+      <DependentUpon>nextgen.css</DependentUpon>
     </Content>
     <Content Include="Areas\Settings\Views\Restrictions\Index.cshtml" />
     <None Include="compilerconfig.json.bindings">
@@ -1035,6 +1055,7 @@
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\subgrid.dir.list.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\wizard.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\index.d.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.join.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.companyDeu.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.companyShare.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.formatAttributesArraytoString.ts" />
@@ -2032,7 +2053,7 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ForeignExchangeRates\settings.util.svc.currencyExchangeRatesGateway.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\settings.util.ctrl.useraccounts.main.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\settings.util.ts" />
-    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\settings.util.types.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\index.d.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\UserGroups\settings.util.usergroups.types.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\UserGroups\settings.utl.svc.userGroupsGateway.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\UserGroups\settings.utl.svc.userGroupsService.ts" />

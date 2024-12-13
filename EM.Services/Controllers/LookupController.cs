@@ -1,20 +1,24 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
 using AutoMapper;
+using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Features.Interface;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Lookup;
-using EM.DTO;
 using EM.DTO.Lookup;
 using EM.Entities.Results;
+using EM.Services.Attributes;
 using EM.Services.Helpers;
-using Datadog.Trace.Annotations;
+using EM.Utilities.Extensions;
 
 namespace EM.Services.Controllers
 {
@@ -44,7 +48,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// Get lookups for the compnay id
+        /// Get lookups for the company id
         /// </summary>
         /// <returns></returns>
         /// <response code="200">OK</response>
@@ -126,9 +130,10 @@ namespace EM.Services.Controllers
         [Route("category/{lookupCategoryId:int}")]
         [ResponseType(typeof(LookupCategoryDTO))]
         [Trace]
-        public HttpResponseMessage GetLookupByLookupCategory(int lookupCategoryId)
+        public HttpResponseMessage GetLookupByLookupCategory(int lookupCategoryId, string searchText = null, int? limit = null)
         {
-            var categoryDomain = _lookupRepository.GetLookupCategoriesByLookupId(lookupCategoryId, SessionVars.CompanyID);
+            var exclude = Request.GetQueryNameValuePairs().Where(x => string.Equals(x.Key, "e", StringComparison.InvariantCultureIgnoreCase)).Select(x => x.Value.ToInt()).ToArray();
+            var categoryDomain = _lookupRepository.GetLookupCategoriesByLookupId(lookupCategoryId, SessionVars.CompanyID, searchText, limit, exclude);
             if (categoryDomain == null)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest);
@@ -139,8 +144,19 @@ namespace EM.Services.Controllers
             return response;
         }
 
+        [HttpPost]
+        [Route("category/{lookupCategoryId:int}/delete")]
+        [ResponseType(typeof(ISaveResult))]
+        [Trace]
+        [SaveResultErrorHandlerFilter]
+        public async Task<HttpResponseMessage> DeleteLookupValues([FromUri] int lookupCategoryId, int[] lookupValueIds, CancellationToken ct)
+        {
+            var result = await _lookupRepository.DeleteLookups(SessionVars.CompanyID, lookupCategoryId, lookupValueIds, ct);
+            return Request.CreateResponse(result);
+        }
+
         /// <summary>
-        /// Get lookups for the compnay id and lookup category id
+        /// Get lookups for the company id and lookup category id
         /// </summary>
         /// <returns></returns>
         /// <response code="200">OK</response>
@@ -220,36 +236,6 @@ namespace EM.Services.Controllers
             var result = _lookupRepository.SaveLookups(lookup.Id, SessionVars.CompanyID, SessionVars.UserID);
             return Request.CreateResponse(!result.Successful ? HttpStatusCode.BadRequest : HttpStatusCode.OK, result);
         }
-        /// <summary>
-        /// Lookups Validation
-        /// </summary>
-        /// <param name="lookupValueIds"></param>
-        /// <returns></returns>
-        [HttpPost]
-        [Route("lookupsvalidation")]
-        [ResponseType(typeof(MetaData<string>))]
-        [Trace]
-        public HttpResponseMessage LookupsValidation(int[] lookupValueIds)
-        {
-            var validationResult = _lookupRepository.LookupsValidation(lookupValueIds, SessionVars.CompanyID);
-            return Request.CreateResponse(validationResult.Status == Status.Failed ? HttpStatusCode.BadRequest : HttpStatusCode.OK, validationResult.Message);
-        }
-
-        /// <summary>
-        /// Delete a Lookup
-        /// </summary>
-        /// <returns></returns>
-        [HttpDelete]
-        [Route("detail/{lookupValueId:int}")]
-        [ResponseType(typeof(ISaveResult))]
-        [Trace]
-        public HttpResponseMessage DeleteLookup(int lookupValueId)
-        {
-            var result = _lookupRepository.DeleteLookup(lookupValueId, SessionVars.CompanyID);
-            return Request.CreateResponse(!result.Successful ? HttpStatusCode.BadRequest : HttpStatusCode.OK, result);
-        }
-
-
 
         /// <summary>
         /// Delete a Lookup

@@ -93,9 +93,18 @@ namespace EM.Entities.Helpers
         [Trace]
         public TaxItemType TranslateTaxItemType(string code)
         {
-            if (code.ToUpper().Trim() == "R") return  TaxItemType.Rate;
+            if (code.ToUpper().Trim() == "R") return TaxItemType.Rate;
             if (code.ToUpper().Trim() == "A") return TaxItemType.Amount;
             throw new ArgumentException("Cannot translate " + code + " to a TaxItemType enum");
+        }
+
+        [Trace]
+        public static Expression<Func<string, TaxItemType>> TranslateTaxItemType()
+        {
+            return code =>
+                code.ToUpper().Trim() == "R" ? TaxItemType.Rate :
+                code.ToUpper().Trim() == "A" ? TaxItemType.Amount :
+                default;
         }
 
         [Trace]
@@ -124,6 +133,17 @@ namespace EM.Entities.Helpers
             if (code == TaxAddressApplication.Home) return "HOME";
             if (code == TaxAddressApplication.Host) return "HOST";
             throw new ArgumentException("Unsupported value for " + code);
+        }
+
+        [Trace]
+        public static Expression<Func<string, TaxAddressApplication>> TranslateTaxAddressApplication()
+        {
+            return x =>
+                x.ToUpper().Trim() == "RESI" ? TaxAddressApplication.Residence :
+                x.ToUpper().Trim() == "HOME" ? TaxAddressApplication.Home :
+                x.ToUpper().Trim() == "WORK" ? TaxAddressApplication.Work :
+                x.ToUpper().Trim() == "HOST" ? TaxAddressApplication.Host :
+                default;
         }
     }
 }

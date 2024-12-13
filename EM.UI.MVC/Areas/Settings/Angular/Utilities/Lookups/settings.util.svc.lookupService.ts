@@ -11,12 +11,12 @@
         isValid: () => this.validationContext.lookupDetailForm,
     };
 
-    //Injection notation needed for proper minification
+    // Injection notation needed for proper minification
     static readonly $inject = [
         "utilitiesMainSvc",
         "lookupGatewaySvc",
         "gatewaySvc",
-        "$q"
+        "$q",
     ];
 
     constructor(
@@ -69,14 +69,8 @@
         return createPromise;
     };
 
-    lookupsValidation = (lookupIds) => {
-        var lookupsValidationPromise = this.lookupGatewaySvc.lookupsValidation(lookupIds);
-        return lookupsValidationPromise;
-    };
-
-    deleteLookupChanges = (lookupValueId) => {
-        var deletePromise = this.lookupGatewaySvc.deleteLookupChanges(lookupValueId);
-        return deletePromise;
+    deleteLookupValues = (lookupCatId: number, lookupValueIds: number[]) => {
+        return this.lookupGatewaySvc.deleteLookupValues(lookupCatId, lookupValueIds);
     };
 
     deleteAllLookupChanges = (lookupId) => {

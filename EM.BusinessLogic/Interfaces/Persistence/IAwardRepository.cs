@@ -6,6 +6,7 @@ using EM.BusinessLogic.Awards.Overrides;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Transactions;
+using EM.DTO.Awards;
 using EquityHolderOption = EM.BusinessLogic.Awards.EquityHolderOption;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
@@ -95,7 +96,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
         AwardOptions GetAwardOptions(int companyId);
         List<ISODisqualifyingDisposition> GetISODisqualifyingDispositions(int companyId, int grantId);
-        DividendEquivalentsData GetDividendEquivalents(int companyId, int awardId);
+        List<DividendEquivalent> GetDividendEquivalents(int companyId, int awardId);
         IEnumerable<DividendEquivalentCashAccrued> GetDividendEquivalentsCashAccrued(int companyId, int awardId);
         PerformanceFactorCash GetPerformanceFactorCash(decimal performanceFactor, decimal targetCash);
         string GetNextGrantNumber(int planId, AwardType awardType, int userId, int companyId);
@@ -154,5 +155,9 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult DeleteAwardCancellation(int id, int cancellationId, int userId);
         ISaveResult DeleteOptionCancellation(int id, int cancellationId);
         void SetRestrictionPredicate(int userId, int companyId);
+        List<VestingSchedule> GetVestingSchedulesById(int scheduleId);
+        decimal GetNextTransactionId();
+        List<ChildGrantResponseDTO> GetCreatedChildGrantNumbers(ChildGrantNumberDTO data);
+        List<PerformanceCycleSegment> GetPerformanceCycleSegments(int awardId, bool isOption, AwardType awardType);
     }
 }

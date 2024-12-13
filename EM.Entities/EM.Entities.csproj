@@ -60,8 +60,8 @@
     <Reference Include="FluentValidation, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7de548da2fbae0f0, processorArchitecture=MSIL">
       <HintPath>..\packages\FluentValidation.11.10.0\lib\netstandard2.0\FluentValidation.dll</HintPath>
     </Reference>
-    <Reference Include="Hangfire.Core, Version=1.8.14.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Hangfire.Core.1.8.14\lib\net46\Hangfire.Core.dll</HintPath>
+    <Reference Include="Hangfire.Core, Version=1.8.17.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Hangfire.Core.1.8.17\lib\net46\Hangfire.Core.dll</HintPath>
     </Reference>
     <Reference Include="HtmlAgilityPack, Version=1.11.46.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a, processorArchitecture=MSIL">
       <HintPath>..\packages\HtmlAgilityPack.1.11.46\lib\Net45\HtmlAgilityPack.dll</HintPath>
@@ -84,8 +84,8 @@
     <Reference Include="Microsoft.AspNet.Identity.EntityFramework, Version=2.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.AspNet.Identity.EntityFramework.2.2.1\lib\net45\Microsoft.AspNet.Identity.EntityFramework.dll</HintPath>
     </Reference>
-    <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=8.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <HintPath>..\packages\Microsoft.Bcl.AsyncInterfaces.8.0.0\lib\net462\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
+    <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=9.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Bcl.AsyncInterfaces.9.0.0\lib\net462\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.DotNet.PlatformAbstractions, Version=2.1.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.DotNet.PlatformAbstractions.2.1.0\lib\net45\Microsoft.DotNet.PlatformAbstractions.dll</HintPath>
@@ -213,6 +213,9 @@
       <HintPath>..\packages\System.IO.4.3.0\lib\net462\System.IO.dll</HintPath>
       <Private>False</Private>
     </Reference>
+    <Reference Include="System.IO.Pipelines, Version=9.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.IO.Pipelines.9.0.0\lib\net462\System.IO.Pipelines.dll</HintPath>
+    </Reference>
     <Reference Include="System.Memory, Version=4.0.1.2, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Memory.4.5.5\lib\net461\System.Memory.dll</HintPath>
     </Reference>
@@ -256,11 +259,11 @@
       <HintPath>..\packages\System.Security.Cryptography.X509Certificates.4.3.2\lib\net461\System.Security.Cryptography.X509Certificates.dll</HintPath>
       <Private>False</Private>
     </Reference>
-    <Reference Include="System.Text.Encodings.Web, Version=8.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <HintPath>..\packages\System.Text.Encodings.Web.8.0.0\lib\net462\System.Text.Encodings.Web.dll</HintPath>
+    <Reference Include="System.Text.Encodings.Web, Version=9.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Text.Encodings.Web.9.0.0\lib\net462\System.Text.Encodings.Web.dll</HintPath>
     </Reference>
-    <Reference Include="System.Text.Json, Version=8.0.0.4, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <HintPath>..\packages\System.Text.Json.8.0.4\lib\net462\System.Text.Json.dll</HintPath>
+    <Reference Include="System.Text.Json, Version=9.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Text.Json.9.0.0\lib\net462\System.Text.Json.dll</HintPath>
     </Reference>
     <Reference Include="System.Text.RegularExpressions, Version=4.1.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Text.RegularExpressions.4.3.1\lib\net463\System.Text.RegularExpressions.dll</HintPath>
@@ -369,6 +372,7 @@
     <Compile Include="Awards\Configurations\EMS_AWARD_LABEL_Configuration.cs" />
     <Compile Include="Awards\Configurations\EMS_FVO_FROM_AWARDS_FILE_Configuration.cs" />
     <Compile Include="Awards\Configurations\EMS_GRANT_DOCUMENT_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_GRANT_TRANSFER_Configuration.cs" />
     <Compile Include="Awards\Configurations\EMS_ISO_DD_Configuration.cs" />
     <Compile Include="Awards\Configurations\EMS_LOAN_Configuration.cs" />
     <Compile Include="Awards\Configurations\EMS_LOAN_PAYMENT_Configuration.cs" />
@@ -397,11 +401,13 @@
     <Compile Include="Awards\Configurations\EMS_RS_FAIR_VALUE_DETAILS_Configuration.cs" />
     <Compile Include="Awards\Configurations\EMS_SERVICE_PERIOD_OVERRIDE_Configuration.cs" />
     <Compile Include="Awards\Configurations\EMS_STOCK_REPURCHASE_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_TRANSFER_VESTING_SEGMENTS_Configuration.cs" />
     <Compile Include="Awards\Configurations\EMS_VIEW_ROUTE_SECURITY_Configuration.cs" />
     <Compile Include="Awards\EMS_AWARD_GRANT_CODE.cs" />
     <Compile Include="Awards\EMS_AWARD_LABEL.cs" />
     <Compile Include="Awards\EMS_FVO_FROM_AWARDS_FILE.cs" />
     <Compile Include="Awards\EMS_GRANT_DOCUMENT.cs" />
+    <Compile Include="Awards\EMS_GRANT_TRANSFER.cs" />
     <Compile Include="Awards\EMS_ISO_DD.cs" />
     <Compile Include="Awards\EMS_LOAN.cs" />
     <Compile Include="Awards\EMS_LOAN_PAYMENT.cs" />
@@ -431,6 +437,7 @@
     <Compile Include="Awards\EMS_RS_FAIR_VALUE_DETAILS.cs" />
     <Compile Include="Awards\EMS_SERVICE_PERIOD_OVERRIDE.cs" />
     <Compile Include="Awards\EMS_STOCK_REPURCHASE.cs" />
+    <Compile Include="Awards\EMS_TRANSFER_VESTING_SEGMENTS.cs" />
     <Compile Include="Awards\Proposed\Configurations\EMS_PROP_RS_TAX_PMNT_METHOD_Configuration.cs" />
     <Compile Include="BackgroundJobs\TaLetterBackgroundJobs.cs" />
     <Compile Include="BackgroundJobs\DeltaFilesBackgroundJobs.cs" />
@@ -667,6 +674,7 @@
     <Compile Include="EquityHolderAttribute\EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING.cs" />
     <Compile Include="EquityHolderAttribute\EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA.cs" />
     <Compile Include="EquityHolderAttribute\EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_HISTORY.cs" />
+    <Compile Include="Equityholders\EMS_EQUITYHOLDER_TERMINATION_HISTORY.cs" />
     <Compile Include="Equityholders\EQUITYHOLDER_COMPANY_CONTACT.cs" />
     <Compile Include="Equityholders\EMS_EQUITYHOLDER_GROUP.cs" />
     <Compile Include="Equityholders\EMS_EQUITYHOLDER_GROUP_MEMBER.cs" />
@@ -746,7 +754,7 @@
     <Compile Include="Functions\F_EMS_GET_MARKET_PRICE2_Convention.cs" />
     <Compile Include="Functions\F_EMS_GET_NEXT_AS_OF_DATE_Convention.cs" />
     <Compile Include="Functions\F_EMS_GET_NEXT_SCHEDULE_TIME_Convention.cs" />
-    <Compile Include="Functions\F_EMS_GET_LAST_REFRESH_TIMESTAMP_Convention.cs"/>
+    <Compile Include="Functions\F_EMS_GET_LAST_REFRESH_TIMESTAMP_Convention.cs" />
     <Compile Include="Functions\F_EMS_GET_SCHEDULE_FREQ_Convention.cs" />
     <Compile Include="Functions\F_EMS_GET_SCHEDULE_NEXTRUNTIME_Convention.cs" />
     <Compile Include="Functions\F_EMS_GET_SCHEDULE_STATUS_Convention.cs" />
@@ -1642,6 +1650,7 @@
     <Compile Include="Taxes\EMS_RS_TAXABLE_EVENT.cs" />
     <Compile Include="Taxes\EMS_TAX_ITEM.cs" />
     <Compile Include="Taxes\EMS_TAX_ITEM_DETAIL.cs" />
+    <Compile Include="Taxes\EMS_TAX_ITEM_GROUP.cs" />
     <Compile Include="Taxes\EMS_TAX_ITEM_TRANSACTIONS.cs" />
     <Compile Include="Taxes\EMS_TAX_ITEM_WITHHOLDING.cs" />
     <Compile Include="Taxes\EMS_TRANSACTION_TAX_LIST.cs" />
