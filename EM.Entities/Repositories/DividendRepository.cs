@@ -120,7 +120,7 @@ namespace EM.Entities.Repositories
 
             if (restrictionPredicate != null)
             {
-                predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_EQUITYHOLDER));
+                predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_EQUITYHOLDER) && x.ISINPREVIEW == "N");
             }
 
             return context.EMS_DIVIDEND_TRANSACTS.AsExpandable().Where(predicate).Count(x => x.BS__EMS_SECURITIES.COMPANYID == companyId);
@@ -133,7 +133,7 @@ namespace EM.Entities.Repositories
 
             if (restrictionPredicate != null)
             {
-                predicate = predicate.And(x => x.EMS_RS_AWARD.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_RS_AWARD.EMS_EQUITYHOLDER));
+                predicate = predicate.And(x => x.EMS_RS_AWARD.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_RS_AWARD.EMS_EQUITYHOLDER) && x.ISINPREVIEW == "N");
             }
 
             return context.EMS_DIV_EQUIVALENTS.AsExpandable().Where(predicate).Count(x => x.EMS_DIV_EQUIV_PAYMENT.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId);
@@ -188,7 +188,7 @@ namespace EM.Entities.Repositories
             try
             {
                 // First delete the dividend
-                var entity = context.EMS_DIVIDEND_TRANSACTS.FirstOrDefault(x => x.DIVIDENDXACTID == divTransactionId);
+                var entity = context.EMS_DIVIDEND_TRANSACTS.FirstOrDefault(x => x.DIVIDENDXACTID == divTransactionId && x.ISINPREVIEW == "N");
                 if (entity != null)
                 {
                     context.EMS_DIVIDEND_TRANSACTS.Remove(entity);
@@ -254,20 +254,20 @@ namespace EM.Entities.Repositories
                     "BEGIN pkg_ems_deu.SP_EMS_RemoveDEU_banking(InDEUID => :InDEUID); END;",
                     parameters);
 
-                var vestingScheduleIds = context.EMS_DIV_EQUIVALENTS.Where(x => x.DIVEQUIVALENTSID == dividendEquivId).Select(x => x.VESTINGSCHEDULEID).ToList();
+                var vestingScheduleIds = context.EMS_DIV_EQUIVALENTS.Where(x => x.DIVEQUIVALENTSID == dividendEquivId && x.ISINPREVIEW == "N").Select(x => x.VESTINGSCHEDULEID).ToList();
                 var entities =
                     context.BS__EMS_VESTING_SCHEDULES.Where(x => vestingScheduleIds.Contains(x.VESTINGSCHEDULEID));
                 context.BS__EMS_VESTING_SCHEDULES.RemoveRange(entities);
 
                 var divEntity =
-                    context.EMS_DIV_EQUIVALENTS.Where(x => x.DIVEQUIVALENTSID == dividendEquivId).Select(x => new
+                    context.EMS_DIV_EQUIVALENTS.Where(x => x.DIVEQUIVALENTSID == dividendEquivId && x.ISINPREVIEW == "N").Select(x => new
                     {
                         x.DIVEQUIVPAYMENTID
                     }).FirstOrDefault();
                 var divPayment = divEntity.DIVEQUIVPAYMENTID;
 
                 context.EMS_DIV_EQUIVALENTS.Remove(
-                    context.EMS_DIV_EQUIVALENTS.FirstOrDefault(x => x.DIVEQUIVALENTSID == dividendEquivId));
+                    context.EMS_DIV_EQUIVALENTS.FirstOrDefault(x => x.DIVEQUIVALENTSID == dividendEquivId && x.ISINPREVIEW == "N"));
                 result.RecordsChanged = context.SaveChanges();
 
                 var divPaymentCount = context.EMS_DIV_EQUIVALENTS.Count(x => x.DIVEQUIVPAYMENTID == divPayment);
@@ -275,7 +275,7 @@ namespace EM.Entities.Repositories
                 if (divPaymentCount == 0)
                 {
                     context.EMS_DIV_EQUIV_PAYMENTS.Remove(
-                        context.EMS_DIV_EQUIV_PAYMENTS.FirstOrDefault(x => x.DIVEQUIVPAYMENTID == divPayment));
+                        context.EMS_DIV_EQUIV_PAYMENTS.FirstOrDefault(x => x.DIVEQUIVPAYMENTID == divPayment && x.ISINPREVIEW == "N"));
                 }
                 result.RecordsChanged = context.SaveChanges();
 
@@ -714,7 +714,7 @@ namespace EM.Entities.Repositories
             var asOfDateEntities = (from v in context.BS__EMS_VESTING_SCHEDULES
                                     join d in context.EMS_DIV_EQUIVALENTS
                                         on v.VESTINGSCHEDULEID equals d.VESTINGSCHEDULEID
-                                    where d.DIVEQUIVALENTSID == divEquivId
+                                    where d.DIVEQUIVALENTSID == divEquivId && d.ISINPREVIEW == "N"
                                     select new
                                     {
                                         v.ASOFDATE
@@ -732,7 +732,7 @@ namespace EM.Entities.Repositories
                              on de.DIVEQUIVPAYMENTID equals p.DIVEQUIVPAYMENTID
                              join rs in context.EMS_RS_AWARDS
                              on de.RSAWARDID equals rs.RSAWARDID
-                             where de.DIVEQUIVALENTSID == divEquivId
+                             where de.DIVEQUIVALENTSID == divEquivId && de.ISINPREVIEW == "N" && p.ISINPREVIEW == "N"
                              select new
                              {
                                  de.DESEQUENCENUMBER,
@@ -838,7 +838,7 @@ namespace EM.Entities.Repositories
         {
             var segmentGrp = from vss in context.BS__EMS_VESTING_SCHED_SEGMENTS
                              from de in context.EMS_DIV_EQUIVALENTS
-                             where vss.VESTINGSCHEDULEID == de.VESTINGSCHEDULEID && de.DIVEQUIVALENTSID == divEquivId && vss.ASOFDATE == asOfDate
+                             where vss.VESTINGSCHEDULEID == de.VESTINGSCHEDULEID && de.DIVEQUIVALENTSID == divEquivId && vss.ASOFDATE == asOfDate && de.ISINPREVIEW == "N"
                              select new
                              {
                                  vss.SEGMENTID,
@@ -908,7 +908,7 @@ namespace EM.Entities.Repositories
 
             var entities = context.EMS_DIV_EQUIVALENTS
                 .Where(a => a.RSAWARDID == awardId &&
-                            a.EMS_RS_AWARD.COMPANYID == companyId &&
+                            a.EMS_RS_AWARD.COMPANYID == companyId && a.ISINPREVIEW == "N" &&
                             (a.EMS_DIV_EQUIV_PAYMENT.DIVEQUIV == "S" || a.EMS_DIV_EQUIV_PAYMENT.DIVEQUIV == "A"))
                 .Select(a => new
                 {
@@ -1013,7 +1013,7 @@ namespace EM.Entities.Repositories
             var result = new SaveResult();
 
             // get vesting schedule id
-            var vsId = context.EMS_DIV_EQUIVALENTS.Where(x => x.DIVEQUIVALENTSID == divEquivId).Select(x => x.VESTINGSCHEDULEID).FirstOrDefault();
+            var vsId = context.EMS_DIV_EQUIVALENTS.Where(x => x.DIVEQUIVALENTSID == divEquivId && x.ISINPREVIEW == "N").Select(x => x.VESTINGSCHEDULEID).FirstOrDefault();
             if (vsId == null)
             {
                 result.Errors.Add("There was an error saving deu schedule. Cannot locate dividend equivalent. Please refresh grant details and try again.");
@@ -1088,7 +1088,7 @@ namespace EM.Entities.Repositories
             entity.DIVIDENDIDENTIFIER = dividend.Identifier;
             entity.DIVIDENDROUNDINGRULE = planEnumTranslator.TranslateRoundingRule(dividend.DividendRoundingRule, "EMS_ROUNDING");
             entity.AWARDORSECURITY = dividendTranslator.TranslateDividendAppliesTo(dividend.AppliesTo);
-            entity.ISINPREVIEW = dividend.IsSavePreview != null && (bool)dividend.IsSavePreview ? "Y" : null;
+            entity.ISINPREVIEW = dividend.IsSavePreview != null && (bool)dividend.IsSavePreview ? "Y" : "N";
             entity.TAXABLECOMPFMV = dividend.TaxableCompFMV;
             try
             {
@@ -1097,7 +1097,7 @@ namespace EM.Entities.Repositories
                 dividend.Id = key.ToInt();
                 foreach (var trans in dividend.Transactions)
                 {
-                    CreateDividendTransaction(trans, dividend, userId);
+                    CreateDividendTransaction(trans, dividend, userId, dividend.IsSavePreview != null && (bool)dividend.IsSavePreview);
                     result.RecordsChanged++;
                 }
             }
@@ -1124,6 +1124,7 @@ namespace EM.Entities.Repositories
                     parameters).FirstOrDefault();
 
             var dividendCreated = false;
+            var isinPreview = dividend.IsSavePreview != null && (bool)dividend.IsSavePreview;
             foreach (var transaction in dividend.Transactions)
             {
                 try
@@ -1146,7 +1147,7 @@ namespace EM.Entities.Repositories
                             {
                                 entity.RESTRICTEDSTOCKTYPECODE = awardTranslator.TranslateAwardType(awardType, "EMS_RS_AWARD");
                             }
-                            entity.ISINPREVIEW = dividend.IsSavePreview != null && (bool)dividend.IsSavePreview ? "Y" : null;
+                            entity.ISINPREVIEW = isinPreview ? "Y" : "N";
                             entity.DIVDATE = dividend.RecordDate.Date;
                             entity.DIVEQUIV = awardTranslator.TranslateDividendEquivalentType(dividend.PaymentMethod);
                             entity.PAYMENTDATE = dividend.PaymentDate?.Date;
@@ -1175,7 +1176,7 @@ namespace EM.Entities.Repositories
                             result.Errors.Add("There was an error trying to create deu.");
                             return result;
                         }
-                        else if (transaction.ResidualShare > 0 && !string.IsNullOrWhiteSpace(transaction.ResidualAdjustedDIVEQSIDSREF))
+                        else if (!isinPreview && transaction.ResidualShare > 0 && !string.IsNullOrWhiteSpace(transaction.ResidualAdjustedDIVEQSIDSREF))
 {
                             // Split the ResidualAdjustedDIVEQSIDSREF string and convert to a list of decimals
                             var residualAdjustedDIVEQSIDS = transaction.ResidualAdjustedDIVEQSIDSREF
@@ -1198,7 +1199,8 @@ namespace EM.Entities.Repositories
                             result.RecordsChanged += context.SaveChanges();
                         }
 
-
+                        if (!isinPreview)
+                        {
                         var p1 = new OracleParameter("InDEUID", OracleDbType.Int32).Value = newDeuKey;
                         var p2 = new OracleParameter("InUserID", OracleDbType.Int32).Value = userId;
                         var deuParameters = new[] { p1, p2 };
@@ -1208,6 +1210,7 @@ namespace EM.Entities.Repositories
                         context.Database.ExecuteSqlCommand(
                             "BEGIN PKG_EMS_DEU.SP_EMS_UpdateDEU_banking(InDEUID => :InDEUID, InUserID => :InUserID); END;", deuParameters);
                     }
+                }
                 }
                 catch (Exception e)
                 {
@@ -1281,13 +1284,13 @@ namespace EM.Entities.Repositories
                             entity.RESTRICTEDSTOCKTYPECODE = awardTranslator.TranslateAwardType(awardType, "EMS_RS_AWARD");
                             entity.AWARDORSECURITY = dividendTranslator.TranslateDividendAppliesTo(dividend.AppliesTo);
                             entity.TAXABLECOMPFMV = dividend.TaxableCompFMV;
-                            entity.ISINPREVIEW = dividend.IsSavePreview != null && (bool)dividend.IsSavePreview ? "Y" : null;
+                            entity.ISINPREVIEW = dividend.IsSavePreview != null && (bool)dividend.IsSavePreview ? "Y" : "N";
 
                             dividend.Id = key.ToInt();
                             result.RecordsChanged += context.SaveChanges();
                             dividendCreated = true;
                         }
-                        CreateDividendTransaction(trans, dividend, userId);
+                        CreateDividendTransaction(trans, dividend, userId, dividend.IsSavePreview != null && (bool)dividend.IsSavePreview);
                         result.RecordsChanged = context.SaveChanges();
 
                     }
@@ -1301,7 +1304,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private void CreateDividendTransaction(DividendTransaction transactions, Dividend dividend, int userId)
+        private void CreateDividendTransaction(DividendTransaction transactions, Dividend dividend, int userId, bool InPreview)
         {
             var dividendTranslator = new DividendEnumTranslator();
             var dividendTransactionId =
@@ -1318,10 +1321,11 @@ namespace EM.Entities.Repositories
             var marketPriceParam = new OracleParameter("InMarketPrice", OracleDbType.Decimal).Value = dividend.FmvForRecordDate;
             var calcMethodParam = new OracleParameter("InCalcMethod", OracleDbType.Varchar2).Value = dividendTranslator.TranslateCalculationMethod(dividend.CalculationMethod);
             var userIdParam = new OracleParameter("InUserID", OracleDbType.Int64).Value = userId;
+            var inPreview = new OracleParameter("InPreview", OracleDbType.Boolean).Value = InPreview;
             var parameters = new[]
             {
                 divTransactionParam, dividendIdParam, rsAwardIdParam, equityHolderIdParam, sharesHeldParam, vestedParam,
-                unvestedParam, marketPriceParam, calcMethodParam, userIdParam
+                unvestedParam, marketPriceParam, calcMethodParam, userIdParam, inPreview
             };
             context.Database.ExecuteSqlCommand(
                 "BEGIN PKG_EMS_DIVIDEND.SP_Create_Dividend_Transaction(InDivTransactID => :InDivTransactID," +
@@ -1333,7 +1337,8 @@ namespace EM.Entities.Repositories
                                                                         "InUnvested => :InUnvested," +
                                                                         "InMarketPrice => :InMarketPrice," +
                                                                         "InCalcMethod => :InCalcMethod," +
-                                                                        "InUserID => :InUserID); END;", parameters);
+                                                                        "InUserID => :InUserID," +
+                                                                        "InPreview => :InPreview); END;", parameters);
         }
 
         [Trace]
@@ -1369,7 +1374,7 @@ namespace EM.Entities.Repositories
             entity.RESIDUALAMOUNT = transaction.CurrentResidualAmount;
             entity.RESIDUALSHARE = transaction.ResidualShare;
             entity.RESIDUALADJUSTEDDIVEQSID = transaction.ResidualAdjustedDIVEQSID;
-            entity.ISINPREVIEW = dividend.IsSavePreview != null && (bool)dividend.IsSavePreview ? "Y" : null;
+            entity.ISINPREVIEW = dividend.IsSavePreview != null && (bool)dividend.IsSavePreview ? "Y" : "N";
             if (dividend.PaymentMethod == DividendEquivalentType.Cash || dividend.PaymentMethod == DividendEquivalentType.CashAccrued)
             {
                 entity.NRSHARES = 0;
@@ -2402,7 +2407,7 @@ namespace EM.Entities.Repositories
 
             if (restrictionPredicate != null)
             {
-                predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_EQUITYHOLDER));
+                predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_EQUITYHOLDER) && x.ISINPREVIEW == "N");
             }
 
             var transactions = new List<DividendTransaction>();
@@ -2458,7 +2463,7 @@ namespace EM.Entities.Repositories
 
             if (restrictionPredicate != null)
             {
-                predicate = predicate.And(x => x.EMS_RS_AWARD.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_RS_AWARD.EMS_EQUITYHOLDER));
+                predicate = predicate.And(x => x.EMS_RS_AWARD.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_RS_AWARD.EMS_EQUITYHOLDER) && x.ISINPREVIEW == "N");
             }
 
             var entities = context.EMS_DIV_EQUIVALENTS.AsExpandable().Where(predicate).Where(x => x.EMS_DIV_EQUIV_PAYMENT.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId).Select(x => new

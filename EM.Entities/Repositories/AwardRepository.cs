@@ -1464,6 +1464,7 @@ namespace EM.Entities.Repositories
                     && divEquivalents.EMS_RS_AWARD.COMPANYID == companyId
                     && divEquivalents.RSAWARDID == awardId
                     && vestingSegments.VESTDATE == date
+                    && divEquivalents.ISINPREVIEW == "N"
                  group vestingSegments by vestingSegments.PERFORMANCEFACTOR into newGroup
                  select new
                  {
@@ -2374,7 +2375,7 @@ namespace EM.Entities.Repositories
         {
             var asOfDate = DateTime.Now.Date;
             var entities =
-                context.EMS_DIV_EQUIVALENTS.Where(x => x.EMS_RS_AWARD.COMPANYID == companyId && x.RSAWARDID == awardId)
+                context.EMS_DIV_EQUIVALENTS.Where(x => x.EMS_RS_AWARD.COMPANYID == companyId && x.RSAWARDID == awardId && x.ISINPREVIEW == "N")
                     .Select(x => new
                     {
                         Id = x.DIVEQUIVALENTSID,
@@ -2432,7 +2433,7 @@ namespace EM.Entities.Repositories
                 from divEquivalents in context.EMS_DIV_EQUIVALENTS
                 where vestingSegments.VESTINGSCHEDULEID == divEquivalents.VESTINGSCHEDULEID
                    && divEquivalents.EMS_RS_AWARD.COMPANYID == companyId
-                   && divEquivalents.RSAWARDID == awardId
+                   && divEquivalents.RSAWARDID == awardId && divEquivalents.ISINPREVIEW == "N"
                 select new
                 {
                     Id = divEquivalents.DIVEQUIVALENTSID,
@@ -8675,7 +8676,7 @@ namespace EM.Entities.Repositories
 
                 try
                 {
-                    var deus = context.EMS_DIV_EQUIVALENTS.Where(a => a.RSAWARDID == vestingSchedule.AwardId);
+                    var deus = context.EMS_DIV_EQUIVALENTS.Where(a => a.RSAWARDID == vestingSchedule.AwardId && a.ISINPREVIEW == "N");
                     if (deus.Any())
                     {
                         MakeDEUScheduleChanges(vestingSchedule.AwardId, vestingSchedule.VestingStart.Date, userId, "U");

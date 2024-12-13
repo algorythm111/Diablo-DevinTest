@@ -3619,7 +3619,7 @@ namespace EM.Entities.Repositories
         {
             var result = (from vss in context.BS__EMS_VESTING_SCHED_SEGMENTS
                           from de in context.EMS_DIV_EQUIVALENTS
-                          where vss.VESTINGSCHEDULEID == de.VESTINGSCHEDULEID && de.RSAWARDID == rsawardid && vss.VESTDATE == vestdate
+                          where vss.VESTINGSCHEDULEID == de.VESTINGSCHEDULEID && de.RSAWARDID == rsawardid && vss.VESTDATE == vestdate && de.ISINPREVIEW == "N"
                           select new { vss.CASHDEU, vss.CASHDEUINTEREST }).ToList();
             return result.Sum(d => d.CASHDEU) + result.Sum(d => d.CASHDEUINTEREST);
         }
