@@ -926,7 +926,7 @@ namespace EM.Services.Controllers
             var processEventsFilters = !string.IsNullOrWhiteSpace(eventFilters) ? JsonConvert.DeserializeObject<ProcessEventsFiltersDTO>(eventFilters) : new ProcessEventsFiltersDTO();
 
             var bo = Mapper.Map<ProcessEventsFilters>(processEventsFilters);
-            var processAward = _eventRepository.GetRestrictedAwards(SessionVars.CompanyID, 1, 100, bo);
+            var processAward = _eventRepository.GetRestrictedAwards(SessionVars.UserID, SessionVars.CompanyID, 1, 100, bo);
             var dto = Mapper.Map<ProcessInterimAwardDTO>(processAward);
             return Request.CreateResponse(dto);
         }
@@ -1019,6 +1019,7 @@ namespace EM.Services.Controllers
         {
             var perfAwardFilters = !string.IsNullOrWhiteSpace(processPerfAwardFilters) ? JsonConvert.DeserializeObject<ProcessPerfAwardFiltersDTO>(processPerfAwardFilters) : new ProcessPerfAwardFiltersDTO();
             var bo = Mapper.Map<ProcessPerfAwardFilters>(perfAwardFilters);
+            _eventRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var processPerformanceAward = _eventRepository.GetPerformanceAwards(SessionVars.CompanyID, SessionVars.UserID, bo);
             var dto = Mapper.Map<ProcessInterimPerformanceAwardDTO>(processPerformanceAward);
             return Request.CreateResponse(dto);
@@ -1121,7 +1122,7 @@ namespace EM.Services.Controllers
         {
             var processEventsFilters = !string.IsNullOrWhiteSpace(eventFilters) ? JsonConvert.DeserializeObject<ProcessEventsFiltersDTO>(eventFilters) : new ProcessEventsFiltersDTO();
             var bo = Mapper.Map<ProcessEventsFilters>(processEventsFilters);
-            var processAward = _eventRepository.GetPiuAwards(SessionVars.CompanyID, 1, 100, bo);
+            var processAward = _eventRepository.GetPiuAwards(SessionVars.UserID, SessionVars.CompanyID, 1, 100, bo);
             var dto = Mapper.Map<ProcessInterimAwardDTO>(processAward);
             return Request.CreateResponse(dto);
 
