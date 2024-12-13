@@ -30,6 +30,9 @@ namespace EM.Entities.CustomImports.Configurations
             Property(e => e.LASTMODDATETIME)
                 .IsRequired();
 
+            Property(e => e.OPERATIONTYPE)
+                .IsRequired();
+
             HasRequired(e => e.EMS_CIMP_FILE_TYPE)
                 .WithMany()
                 .HasForeignKey(e => e.CIMPFILETYPEID)
