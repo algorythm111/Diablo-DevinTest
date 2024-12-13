@@ -2380,7 +2380,6 @@ namespace EM.Entities.Repositories
         [Trace]
         public List<DividendEquivalent> GetDividendEquivalents(int companyId, int awardId)
         {
-            var asOfDate = DateTime.Now.Date;
             var entities =
                 context.EMS_DIV_EQUIVALENTS.Where(x => x.EMS_RS_AWARD.COMPANYID == companyId && x.RSAWARDID == awardId)
                     .Select(x => new
@@ -2396,7 +2395,7 @@ namespace EM.Entities.Repositories
                         SharePayRate = x.EMS_DIV_EQUIV_PAYMENT.SHAREPAYMENTRATE,
                         PayType = x.EMS_DIV_EQUIV_PAYMENT.DIVEQUIV,
                         SharesAwarded = x.NRSHARES,
-                        SharesCancelled = OracleFunctions.F_WRAP_DEU_CANCELLED(x.DIVEQUIVALENTSID, asOfDate),
+                        SharesCancelled = OracleFunctions.F_WRAP_DEU_CANCELLED(x.DIVEQUIVALENTSID, null),
                         Unvested = x.UNVESTEDUNITS,
                         ResidualAmount = x.RESIDUALAMOUNT
                     });
