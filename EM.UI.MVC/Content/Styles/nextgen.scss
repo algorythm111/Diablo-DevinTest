@@ -527,3 +527,21 @@ label,
     }
 }
 
+// radio buttons and checkbox styles
+.radio-primary input[type=radio]:checked + label::before {
+    border-color: $nextgen-1;
+}
+.radio-primary input[type=radio]:hover:not(:disabled) + label::before {
+    border-color: $nextgen-1;
+}
+.checkbox-primary input[type=checkbox]:checked + label::before, .checkbox-primary input[type=radio]:checked + label::before {
+    border-color: $nextgen-1;
+}
+.checkbox-primary input[type=checkbox]:not(:disabled):hover + label::before {
+    border-color: $nextgen-1;
+  }
+  .checkbox-primary input[type=checkbox]:not(:disabled):focus + label::before {
+    border-color: $nextgen-1;
+    // to do: find the right outline color
+    outline: 2px solid #a1d1ef; 
+  }
