@@ -1,4 +1,6 @@
-﻿@import 'ej2-base/styles/fabric.scss';
+﻿@import 'fabric.vars';
+
+@import 'ej2-base/styles/fabric.scss';
 @import 'ej2-buttons/styles/fabric.scss';
 @import 'ej2-calendars/styles/fabric.scss';
 @import 'ej2-documenteditor/styles/fabric.scss';
@@ -12,3 +14,5 @@
 @import 'ej2-notifications/styles/fabric.scss';
 @import 'ej2-popups/styles/fabric.scss';
 @import 'ej2-splitbuttons/styles/fabric.scss';
+
+@import 'fabric.custom';

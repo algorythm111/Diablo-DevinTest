@@ -38,6 +38,7 @@ namespace EM.Services.Controllers
         /// </summary>
         /// <param name="dividendRepository"></param>
         /// <param name="validationRepo"></param>
+        /// <param name="maskingHelper"></param>
         public DividendController(IDividendRepository dividendRepository, IDividendValidationRepository validationRepo, MaskingHelper maskingHelper)
         {
             _dividendRepository = dividendRepository;
@@ -170,8 +171,15 @@ namespace EM.Services.Controllers
         public HttpResponseMessage CreateDividendPreview([FromBody]DividendDTO dividendDto)
         {
             var dividend = Mapper.Map<Dividend>(dividendDto);
-            var result = _dividendRepository.CreateDividendPreview(dividend, SessionVars.CompanyID);
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+            var result = _dividendRepository.CreateDividendPreview(dividend, SessionVars.CompanyID, SessionVars.UserID);
             var bo = Mapper.Map<List<DividendTransaction>>(result);
+
+            // Perform Masking
+            foreach (var dividendTranaction in bo)
+            {
+                _maskingHelper.Mask<DividendTransaction>(dividendTranaction);
+            }
             var response = Request.CreateResponseMessage(bo);
             return response;
         }
@@ -188,8 +196,15 @@ namespace EM.Services.Controllers
         public HttpResponseMessage CreateDividendEquivalentPreview([FromBody]DEUDTO dividendDto)
         {
             var dividend = Mapper.Map<DEU>(dividendDto);
-            var result = _dividendRepository.CreateDividendEquivalentPreview(dividend, SessionVars.CompanyID);
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+            var result = _dividendRepository.CreateDividendEquivalentPreview(dividend, SessionVars.CompanyID, SessionVars.UserID);
             var bo = Mapper.Map<List<DividendTransaction>>(result);
+
+            // Perform Masking
+            foreach (var dividendTranaction in bo)
+            {
+                _maskingHelper.Mask<DividendTransaction>(dividendTranaction);
+            }
             var response = Request.CreateResponseMessage(bo);
             return response;
         }

@@ -10,6 +10,12 @@ namespace settings.utilities {
         Text = 1,
     }
 
+    export enum CustomImportOperation {
+        Insert = 1,
+        Update,
+        InsertAndUpdate
+    }
+
     export interface FileType {
         id: number;
         type: string;
@@ -64,5 +70,11 @@ namespace settings.utilities {
         layoutName: string;
         connectorFileDataTypeId: number;
         layoutColumns: CustomImportLayoutColumn[];
+        operationType: CustomImportOperation;
     }
+
+    export interface CustomImportOperationType {
+        name: string;
+        value: CustomImportOperation
+    } 
 }

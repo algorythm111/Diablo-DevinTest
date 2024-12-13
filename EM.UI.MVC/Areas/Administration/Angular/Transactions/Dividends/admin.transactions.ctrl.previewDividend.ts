@@ -86,9 +86,9 @@
             }
         }
 
+         const columnDefs = vm.gridOptions.columnDefs as uiGrid.IColumnDef[];
         // When multi-currency is off, take out related columns.
         if (!vm.isMulticurrencyEnabled()) {
-            const columnDefs = vm.gridOptions.columnDefs as uiGrid.IColumnDef[];
             ['securityCurrency'].forEach(c => {
                 var indices = columnDefs.map((e, i) => e.field === c ? i : -1).filter(Number)
                 for (var i = indices.length - 1; i >= 0; i--) {
@@ -96,6 +96,16 @@
                         columnDefs.splice(indices[i], 1);
                 }
             });
+        }
+
+        vm.maskingRestrictions = $localStorage.userProfileLocal.maskingRestrictions;
+        if (this.maskingRestrictions.includes('g_Name') || this.maskingRestrictions.includes('f_OWNER NAME') || this.maskingRestrictions.includes('f_FIRST NAME') || this.maskingRestrictions.includes('f_MIDDLE NAME') || this.maskingRestrictions.includes('f_LAST NAME')) {
+            const index = columnDefs.findIndex(x => x.field === 'name');
+            if (index >= 0) columnDefs.splice(index, 1);
+        }
+        if (this.maskingRestrictions.includes('f_PARTICIPANT ID')) {
+            const index = columnDefs.findIndex(x => x.field === 'equityHolderCode');
+            if (index >= 0) columnDefs.splice(index, 1);
         }
 
         if (vm.dividend) {

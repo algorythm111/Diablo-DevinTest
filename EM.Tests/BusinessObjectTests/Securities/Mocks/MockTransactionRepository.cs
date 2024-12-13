@@ -146,6 +146,25 @@ namespace EM.Tests.BusinessObjectTests.Securities.Mocks
         {
             throw new NotImplementedException();
         }
+        public List<TransferDetails> GetTransferGrantsForGrant(int companyId, int grantId)
+        {
+            throw new NotImplementedException();
+        }
+
+        public TransferDetails GetTransferDetails(int companyId, int transactionId)
+        {
+            throw new NotImplementedException();
+        }
+
+        public List<TransferDetails> GetTransfersList(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "TRANSFERID", bool sortDescending = false)
+        {
+            throw new NotImplementedException();
+        }
+
+        public int GetTransfersListCount(int companyId, Dictionary<string, List<string>> filters = null)
+        {
+            throw new NotImplementedException();
+        }
 
         public Order GetOrder(int companyId, int orderId)
         {

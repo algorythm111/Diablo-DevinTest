@@ -152,5 +152,8 @@ namespace EM.Entities.Lookups
 
         [InverseProperty(nameof(EMS_EQUITYHOLDER_TERMINATION_HISTORY.TerminationReason))]
         public virtual ICollection<EMS_EQUITYHOLDER_TERMINATION_HISTORY> TerminationHistory { get; set; } = new HashSet<EMS_EQUITYHOLDER_TERMINATION_HISTORY>();
+   
+        [InverseProperty(nameof(EMS_TAX_ITEM_GROUP.BS__LOOKUP_VALUE))]
+        public virtual ICollection<EMS_TAX_ITEM_GROUP> TaxGroupItems { get; set; } = new HashSet<EMS_TAX_ITEM_GROUP>();
     }
 }
