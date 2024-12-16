@@ -39,6 +39,223 @@ namespace EM.BusinessLogic.FieldLevelRestriction.Processors
             maskingConfiguration = _fieldLevelRestrictionMaskingRepository.GetMaskingConfiguration(companyId, userId).Result;
         }
 
+
+        [Trace]
+        public void ReplaceEquityHolderFields(int companyId, int userId, EquityHolderDTO obj, EquityHolderDTO objOld)
+        {
+            var configs = _fieldLevelRestrictionMaskingRepository.GetMaskMembersByUserId(userId, companyId).Result;
+
+            if (configs == null) return;
+
+            var isProfileMasked = configs?.FirstOrDefault(x => x.MemberId == (int)MaskCategroy.Profile)?.IsSelected == true;
+            var isUDFMasked = configs?.FirstOrDefault(x => x.MemberId == (int)MaskCategroy.UDF)?.IsSelected == true;
+            var isPaMasked = configs?.FirstOrDefault(x => x.MemberId == (int)MaskCategroy.ParticipantAttribute)?.IsSelected == true;
+
+
+            foreach (var config in configs
+                .Where(x => x.IsSelected &&
+                (x.ParentMemberId == (int)MaskCategroy.PersonalInfo ||
+                x.ParentMemberId == (int)MaskCategroy.Status ||
+                x.ParentMemberId == (int)MaskCategroy.Name)))
+            {
+                switch (config.DisplayName)
+                {
+                    case "FIRST NAME":
+                        obj.FirstName = objOld.FirstName;
+                        break;
+                    case "LAST NAME":
+                        obj.LastName = objOld.LastName;
+                        break;
+                    case "MIDDLE NAME":
+                        obj.MiddleName = objOld.MiddleName;
+                        break;
+                    case "OWNER NAME":
+                        obj.OwnerName = objOld.OwnerName;
+                        break;
+                    case "PARTICIPANT ID":
+                        obj.EquityHolderCode = objOld.EquityHolderCode;
+                        break;
+                    case "BIRTH DATE":
+                        obj.DateOfBirth = objOld.DateOfBirth;
+                        break;
+                    case "RETIREMENT ELIGIBILITY DATE":
+                        obj.RetirementEligibilityDate = objOld.RetirementEligibilityDate;
+                        break;
+                    //Tax Retirement Eligibility DAte
+                    case "NICKNAME":
+                        obj.NickName = objOld.NickName;
+                        break;
+                    case "TAX ID":
+                        obj.TaxID = objOld.TaxID;
+                        break;
+                    case "TRANSFER AGENT ACCOUNT #":
+                        obj.TransferAgentAccountNumber = objOld.TransferAgentAccountNumber;
+                        break;
+                    case "SECURITY OWNER CATEGORY":
+                        obj.EquityHolderInfo.SecurityHolderCategory = objOld.EquityHolderInfo.SecurityHolderCategory;
+                        obj.EquityHolderInfo.SecurityHolderCategoryAsOf = objOld.EquityHolderInfo.SecurityHolderCategoryAsOf;
+                        break;
+                    case "SECURITY OWNER GROUP":
+                        obj.EquityHolderInfo.SecurityHolderGroup = objOld.EquityHolderInfo.SecurityHolderGroup;
+                        obj.EquityHolderInfo.SecurityHolderGroupAsOf = objOld.EquityHolderInfo.SecurityHolderGroupAsOf;
+                        break;
+                    case "REFERENCE FIELD":
+                        obj.ReferenceField = objOld.ReferenceField;
+                        break;
+
+
+                    case "COMPENSATION SOURCE":
+                        obj.EquityHolderInfo.CompensationSource = objOld.EquityHolderInfo.CompensationSource;
+                        obj.EquityHolderInfo.CompensationSourceAsOf = objOld.EquityHolderInfo.CompensationSourceAsOf;
+                        break;
+                    case "STATUS":
+                        obj.EquityHolderCompanyInfo.Status = objOld.EquityHolderCompanyInfo.Status;
+                        obj.EquityHolderCompanyInfo.StatusAsOf = objOld.EquityHolderCompanyInfo.StatusAsOf;
+                        break;
+                    case "CITIZENSHIP":
+                        obj.EquityHolderInfo.Citizenship = objOld.EquityHolderInfo.Citizenship;
+                        obj.EquityHolderInfo.CitizenshipAsOf = objOld.EquityHolderInfo.CitizenshipAsOf;
+                        break;
+                    case "TERMINATION REASON":
+                        obj.EquityHolderCompanyInfo.TerminationType = objOld.EquityHolderCompanyInfo.TerminationType;
+                        obj.EquityHolderCompanyInfo.TerminationTypeAsOf = objOld.EquityHolderCompanyInfo.TerminationTypeAsOf;
+                        obj.EquityHolderCompanyInfo.TerminationDate = objOld.EquityHolderCompanyInfo.TerminationDate;
+                        obj.EquityHolderCompanyInfo.TerminationDateAsOf = objOld.EquityHolderCompanyInfo.TerminationDateAsOf;
+
+                        break;
+                    case "EXERCISE TAX TREATMENT":
+                        obj.EquityHolderInfo.ExerciseTaxTreatment = objOld.EquityHolderInfo.ExerciseTaxTreatment;
+                        obj.EquityHolderInfo.ExerciseTaxTreatmentAsOf = objOld.EquityHolderInfo.ExerciseTaxTreatmentAsOf;
+                        break;
+                    case "RELATIONSHIP":
+                        obj.EquityHolderCompanyInfo.Relationship = objOld.EquityHolderCompanyInfo.Relationship;
+                        obj.EquityHolderCompanyInfo.RelationshipAsOf = objOld.EquityHolderCompanyInfo.RelationshipAsOf;
+
+                        break;
+                    case "HOME COUNTRY":
+                        obj.EquityHolderInfo.HomeCountry = objOld.EquityHolderInfo.HomeCountry;
+                        obj.EquityHolderInfo.HomeCountryAsOf = objOld.EquityHolderInfo.HomeCountryAsOf;
+                        break;
+                    case "10b5-1":
+                        obj.EquityHolderInfo.Is10b51 = objOld.EquityHolderInfo.Is10b51;
+                        obj.EquityHolderInfo.Is10b51AsOf = objOld.EquityHolderInfo.Is10b51AsOf;
+                        break;
+                    case "HOST COUNTRY":
+                        obj.EquityHolderInfo.HostCountry = objOld.EquityHolderInfo.HostCountry;
+                        obj.EquityHolderInfo.HostCountryAsOf = objOld.EquityHolderInfo.HostCountryAsOf;
+                        break;
+                    case "EXPATRIATE TAX STATUS":
+                        obj.EquityHolderInfo.ExpatriateTaxStatus = objOld.EquityHolderInfo.ExpatriateTaxStatus;
+                        obj.EquityHolderInfo.ExpatriateTaxStatusAsOf = objOld.EquityHolderInfo.ExpatriateTaxStatusAsOf;
+                        break;
+                    case "ANNUAL SALARY":
+                        obj.EquityHolderInfo.AnnualSalary = objOld.EquityHolderInfo.AnnualSalary;
+                        obj.EquityHolderInfo.AnnualSalaryAsOf = objOld.EquityHolderInfo.AnnualSalaryAsOf;
+                        break;
+                    //Tax Group
+                    case "COMMENTS":
+                        obj.Comments = objOld.Comments;
+                        break;
+
+                }
+            }
+
+            if (isProfileMasked || isUDFMasked)
+            {
+                obj.EquityHolderBrokerData = objOld.EquityHolderBrokerData;
+            }
+            else
+            {
+                foreach (var oldCode in objOld.EquityHolderBrokerData.UserCodes)
+                {
+                    var udfSetting = configs
+                        .FirstOrDefault(x => x.ParentMemberId == (int)MaskCategroy.UDF && x.DisplayName == oldCode.ObjectKey);
+                    if (udfSetting?.IsSelected != true) continue;
+
+                    var newCode = obj.EquityHolderBrokerData.UserCodes
+                     .Find(x => x.ObjectKey == oldCode.ObjectKey);
+                    if (newCode == null)
+                    {
+
+                        obj.EquityHolderBrokerData.UserCodes.Add(oldCode);
+                    }
+                    else
+                    {
+                        newCode.ValueFromCode = oldCode.ValueFromCode;
+                    }
+                }
+            }
+
+            if (isProfileMasked || isPaMasked)
+            {
+                obj.EquityHolderAttributes = objOld.EquityHolderAttributes;
+            }
+            else
+            {
+                foreach (var oldAttr in objOld.EquityHolderAttributes)
+                {
+                    var attrSetting = configs
+                        .FirstOrDefault(x => x.ParentMemberId == (int)MaskCategroy.ParticipantAttribute && x.MemberId == oldAttr.AttributeId);
+                    if (attrSetting?.IsSelected != true) continue;
+
+                    var newAttr = obj.EquityHolderAttributes?
+                     .FirstOrDefault(x => x.AttributeId == oldAttr.AttributeId);
+                    if (newAttr == null)
+                    {
+                        obj.EquityHolderAttributes.Add(oldAttr);
+                    }
+                    else
+                    {
+                        newAttr.Value = oldAttr.Value;
+                        newAttr.AsOfDate = oldAttr.AsOfDate;
+                    }
+                }
+            }
+
+            if (configs?.FirstOrDefault(x => x.MemberId == (int)MaskCategroy.Employment)?.IsSelected == true)
+            {
+                var status = obj.EquityHolderCompanyInfo.Status;
+                var statusAsOf = obj.EquityHolderCompanyInfo.StatusAsOf;
+                var relationship = obj.EquityHolderCompanyInfo.Relationship;
+                var relationshipAsOf = obj.EquityHolderCompanyInfo.RelationshipAsOf;
+                var terminationType = obj.EquityHolderCompanyInfo.TerminationType;
+                var terminationAsOf = obj.EquityHolderCompanyInfo.TerminationTypeAsOf;
+                obj.EquityHolderCompanyInfo = objOld.EquityHolderCompanyInfo;
+
+                obj.EquityHolderCompanyInfo.Status = status;
+                obj.EquityHolderCompanyInfo.StatusAsOf = statusAsOf;
+                obj.EquityHolderCompanyInfo.Relationship = relationship;
+                obj.EquityHolderCompanyInfo.RelationshipAsOf = relationshipAsOf;
+                obj.EquityHolderCompanyInfo.TerminationType = terminationType;
+                obj.EquityHolderCompanyInfo.TerminationTypeAsOf = terminationAsOf;
+
+            }
+
+
+            if (configs?.FirstOrDefault(x => x.MemberId == (int)MaskCategroy.Contact)?.IsSelected == true)
+            {
+                obj.EmailAddress = objOld.EmailAddress;
+                obj.BusinessAddress = objOld.BusinessAddress;
+                obj.ResidentialAddress = objOld.ResidentialAddress;
+            }
+
+
+            if (configs?.FirstOrDefault(x => x.MemberId == (int)MaskCategroy.TaxWithholding)?.IsSelected == true)
+            {
+                obj.TaxWithholdings = objOld.TaxWithholdings;
+            }
+
+            if (configs?.FirstOrDefault(x => x.MemberId == (int)MaskCategroy.Compensation)?.IsSelected == true)
+            {
+                obj.CompensationHistory = objOld.CompensationHistory;
+            }
+
+            if (configs?.FirstOrDefault(x => x.MemberId == (int)MaskCategroy.Beneficiaries)?.IsSelected == true)
+            {
+                obj.Beneficiaries = objOld.Beneficiaries;
+            }
+        }
+
         /// <summary>
         /// FetchConfiguration method should be called before calling this method
         /// </summary>
@@ -53,7 +270,7 @@ namespace EM.BusinessLogic.FieldLevelRestriction.Processors
 
             if (value is IEnumerable<object>)
             {
-                foreach(var item in (IEnumerable<object>)value)
+                foreach (var item in (IEnumerable<object>)value)
                 {
                     MaskObject(item);
                 }
@@ -68,7 +285,7 @@ namespace EM.BusinessLogic.FieldLevelRestriction.Processors
         private void MaskObject<T>(T value)
         {
             PropertyInfo[] properties = value.GetType().GetProperties();
-            
+
             foreach (var propertyInfo in properties)
             {
                 object[] attribute = propertyInfo.GetCustomAttributes(typeof(MaskAttribute), true);
@@ -84,7 +301,7 @@ namespace EM.BusinessLogic.FieldLevelRestriction.Processors
                     {
                         try { propertyInfo.SetValue(value, string.Empty); } catch (Exception ex) { }
                     }
-                    
+
                     if (
                         IsMasked(myAttribute.PropertyName, maskingConfiguration)
                     )
@@ -119,15 +336,30 @@ namespace EM.BusinessLogic.FieldLevelRestriction.Processors
                             maskingConfiguration.Add(myAttribute.PropertyName + "ASOFDATE");
                         }
 
-                        try { propertyInfo.SetValue(value, null); } catch (Exception ex) { }
-                        try { propertyInfo.SetValue(value, string.Empty); } catch(Exception ex) { }
-                        try { propertyInfo.SetValue(value, (decimal)0); } catch(Exception ex) { }
-                        try { propertyInfo.SetValue(value, 0); } catch(Exception ex) { }
-                        try { propertyInfo.SetValue(value, DateTime.MinValue); } catch(Exception ex) { }
-                        try { propertyInfo.SetValue(value, false); } catch(Exception ex) { }
+                        if (IsNullable(propertyInfo)) { propertyInfo.SetValue(value, null); }
+                        else if (propertyInfo.PropertyType == typeof(string)) { propertyInfo.SetValue(value, string.Empty); }
+                        else if (propertyInfo.PropertyType == typeof(bool)) { propertyInfo.SetValue(value, false); }
+                        else if (propertyInfo.PropertyType == typeof(int)) { propertyInfo.SetValue(value, 0); }
+                        else if (propertyInfo.PropertyType == typeof(decimal)) { propertyInfo.SetValue(value, (decimal)0); }
+                        else if (propertyInfo.PropertyType == typeof(DateTime)) { propertyInfo.SetValue(value, DateTime.MinValue); }
                     }
                 }
             }
+        }
+
+        private static bool IsNullable(PropertyInfo property)
+        {
+            // Get the type of the property
+            Type propertyType = property.PropertyType;
+
+            // If it's a reference type, it is nullable
+            if (!propertyType.IsValueType)
+            {
+                return true;
+            }
+
+            // If it's a value type, check if it's a nullable value type (Nullable<T>)
+            return Nullable.GetUnderlyingType(propertyType) != null;
         }
 
         /// <summary>
@@ -155,7 +387,7 @@ namespace EM.BusinessLogic.FieldLevelRestriction.Processors
         /// </summary>
         /// <param name="userCodesDTOs"></param>
         [Trace]
-        public void MaskUserDefinedFields(IList<UserCodesDTO> userCodesDTOs) 
+        public void MaskUserDefinedFields(IList<UserCodesDTO> userCodesDTOs)
         {
             if (maskingConfiguration == null) return;
 
@@ -164,7 +396,7 @@ namespace EM.BusinessLogic.FieldLevelRestriction.Processors
                 foreach (var conf in maskingConfiguration.Where(mc => mc.Contains("USERCODE")))
                 {
                     var confName = conf.Split('-')[0];
-                    if(uc.ObjectKey == confName)
+                    if (uc.ObjectKey == confName)
                     {
                         uc.ValueFromCode = string.Empty;
                     }
@@ -176,7 +408,7 @@ namespace EM.BusinessLogic.FieldLevelRestriction.Processors
         [Trace]
         private bool IsMasked(MaskableProperty maskableProperty, IList<string> maskingConfiguration)
         {
-            switch(maskableProperty)
+            switch (maskableProperty)
             {
                 case MaskableProperty.FirstName:
                     return maskingConfiguration.Any(x => x.Contains("FIRSTNAME-EMS_EQUITYHOLDER"));
@@ -206,13 +438,13 @@ namespace EM.BusinessLogic.FieldLevelRestriction.Processors
                     return maskingConfiguration.Contains("HOMECOUNTRY-EMS_EQUITYHOLDER_LOCATION-31");
                 case MaskableProperty.HomeDistrict:
                     return maskingConfiguration.Contains("HOMEDISTRICT/REGION-EMS_EQUITYHOLDER_LOCATION-31");
-                
+
 
                 default:
-                    foreach(var conf in maskingConfiguration)
+                    foreach (var conf in maskingConfiguration)
                     {
                         var confName = conf.Split('-')[0];
-                        if(maskableProperty.ToString().ToUpper() == confName.ToUpper())
+                        if (maskableProperty.ToString().ToUpper() == confName.ToUpper())
                         {
                             return true;
                         }

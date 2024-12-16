@@ -11,6 +11,23 @@ namespace EM.DTO
         public MaskableProperty PropertyName { get; set; }
     }
 
+    public enum MaskCategroy
+    {
+        Profile = 10,
+        PersonalInfo = 11,
+        Status = 12,
+        Name = 82,
+        UDF = 13,
+        ParticipantAttribute = 14,
+        Employment = 20,
+        Contact = 30,
+        TaxWithholding = 40,
+        Compensation = 50,
+        PIUTaxDistributions = 60,
+        Beneficiaries = 70,
+        Documents = 80
+    }
+
     public enum MaskableProperty
     {
         FirstName, LastName,

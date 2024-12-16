@@ -510,88 +510,117 @@
             var earliestHireStatusTime = equityHolderCompanyInfo.earliestHireStatusAsOf.getTime();
 
             // for profile tab
-            var compensationSourceAsOf = equityHolderHolderInfo.compensationSourceAsOf;
-            if (compensationSourceAsOf) {
-                compensationSourceAsOf.setHours(0, 0, 0, 0);
-                if (compensationSourceAsOf.getTime() < earliestHireStatusTime) {
-                    fieldTitles.push("Compensation Source");
-                    isValidAsOfDate = false;
+            if(!vm.participantService.isComponentMasked('f_COMPENSATION SOURCE'))
+            {
+                var compensationSourceAsOf = equityHolderHolderInfo.compensationSourceAsOf;
+                if (compensationSourceAsOf) {
+                    compensationSourceAsOf.setHours(0, 0, 0, 0);
+                    if (compensationSourceAsOf.getTime() < earliestHireStatusTime) {
+                        fieldTitles.push("Compensation Source");
+                        isValidAsOfDate = false;
+                    }
                 }
             }
 
-            var citizenshipAsOf = equityHolderHolderInfo.citizenshipAsOf;
-            if (citizenshipAsOf) {
-                citizenshipAsOf.setHours(0, 0, 0, 0);
-                if (citizenshipAsOf.getTime() < earliestHireStatusTime) {
-                    fieldTitles.push("Citizenship");
-                    isValidAsOfDate = false;
+            if(!vm.participantService.isComponentMasked('f_CITIZENSHIP'))
+            {
+                var citizenshipAsOf = equityHolderHolderInfo.citizenshipAsOf;
+                if (citizenshipAsOf) {
+                    citizenshipAsOf.setHours(0, 0, 0, 0);
+                    if (citizenshipAsOf.getTime() < earliestHireStatusTime) {
+                        fieldTitles.push("Citizenship");
+                        isValidAsOfDate = false;
+                    }
                 }
             }
 
-            var exerciseTaxTreatmentAsOf = equityHolderHolderInfo.exerciseTaxTreatmentAsOf;
-            if (exerciseTaxTreatmentAsOf) {
-                exerciseTaxTreatmentAsOf.setHours(0, 0, 0, 0);
-                if (exerciseTaxTreatmentAsOf.getTime() < earliestHireStatusTime) {
-                    fieldTitles.push("Exercise Tax Treatment");
-                    isValidAsOfDate = false;
+            if(!vm.participantService.isComponentMasked('f_EXERCISE TAX TREATMENT')){
+                var exerciseTaxTreatmentAsOf = equityHolderHolderInfo.exerciseTaxTreatmentAsOf;
+                if (exerciseTaxTreatmentAsOf) {
+                    exerciseTaxTreatmentAsOf.setHours(0, 0, 0, 0);
+                    if (exerciseTaxTreatmentAsOf.getTime() < earliestHireStatusTime) {
+                        fieldTitles.push("Exercise Tax Treatment");
+                        isValidAsOfDate = false;
+                    }
                 }
             }
 
-            var homeCountryAsOf = equityHolderHolderInfo.homeCountryAsOf;
-            if (homeCountryAsOf) {
-                homeCountryAsOf.setHours(0, 0, 0, 0);
-                if (homeCountryAsOf.getTime() < earliestHireStatusTime) {
-                    fieldTitles.push("Home Country");
-                    isValidAsOfDate = false;
+            if(!vm.participantService.isComponentMasked('f_HOME COUNTRY'))
+            {
+                var homeCountryAsOf = equityHolderHolderInfo.homeCountryAsOf;
+                if (homeCountryAsOf) {
+                    homeCountryAsOf.setHours(0, 0, 0, 0);
+                    if (homeCountryAsOf.getTime() < earliestHireStatusTime) {
+                        fieldTitles.push("Home Country");
+                        isValidAsOfDate = false;
+                    }
                 }
             }
 
-            var hostCountryAsOf = equityHolderHolderInfo.hostCountryAsOf;
-            if (hostCountryAsOf) {
-                hostCountryAsOf.setHours(0, 0, 0, 0);
-                if (hostCountryAsOf.getTime() < earliestHireStatusTime) {
-                    fieldTitles.push("Host Country");
-                    isValidAsOfDate = false;
+            if(vm.participantService.isComponentMasked('f_HOST COUNTRY'))
+            {
+                var hostCountryAsOf = equityHolderHolderInfo.hostCountryAsOf;
+                if (hostCountryAsOf) {
+                    hostCountryAsOf.setHours(0, 0, 0, 0);
+                    if (hostCountryAsOf.getTime() < earliestHireStatusTime) {
+                        fieldTitles.push("Host Country");
+                        isValidAsOfDate = false;
+                    }
                 }
             }
 
-            var expatriateTaxStatusAsOf = equityHolderHolderInfo.expatriateTaxStatusAsOf;
-            if (expatriateTaxStatusAsOf) {
-                expatriateTaxStatusAsOf.setHours(0, 0, 0, 0);
-                if (expatriateTaxStatusAsOf.getTime() < earliestHireStatusTime) {
-                    fieldTitles.push("Expatriate Tax Status");
-                    isValidAsOfDate = false;
+            if(!vm.participantService.isComponentMasked('f_EXPATRIATE TAX STATUS'))
+            {
+                var expatriateTaxStatusAsOf = equityHolderHolderInfo.expatriateTaxStatusAsOf;
+                if (expatriateTaxStatusAsOf) {
+                    expatriateTaxStatusAsOf.setHours(0, 0, 0, 0);
+                    if (expatriateTaxStatusAsOf.getTime() < earliestHireStatusTime) {
+                        fieldTitles.push("Expatriate Tax Status");
+                        isValidAsOfDate = false;
+                    }
                 }
             }
 
-            var annualSalaryAsOf = equityHolderHolderInfo.annualSalaryAsOf;
-            if (annualSalaryAsOf) {
-                annualSalaryAsOf.setHours(0, 0, 0, 0);
-                if (annualSalaryAsOf.getTime() < earliestHireStatusTime) {
-                    fieldTitles.push("Annual Salary");
-                    isValidAsOfDate = false;
+            if(!vm.participantService.isComponentMasked('f_ANNUAL SALARY'))
+            {
+                var annualSalaryAsOf = equityHolderHolderInfo.annualSalaryAsOf;
+                if (annualSalaryAsOf) {
+                    annualSalaryAsOf.setHours(0, 0, 0, 0);
+                    if (annualSalaryAsOf.getTime() < earliestHireStatusTime) {
+                        fieldTitles.push("Annual Salary");
+                        isValidAsOfDate = false;
+                    }
                 }
             }
 
-            var statusAsOf = equityHolderCompanyInfo.statusAsOf;
-            statusAsOf.setHours(0, 0, 0, 0);
-            if (statusAsOf.getTime() < earliestHireStatusTime) {
-                if (!(vm.participantService.equityHolder.equityHolderCompanyInfo.status === 'Active' && vm.participantService.neverBeTerminated)) {
-                    fieldTitles.push("Status");
-                    isValidAsOfDate = false;
+            if(!vm.participantService.isComponentMasked('f_STATUS'))
+            {
+                var statusAsOf = equityHolderCompanyInfo.statusAsOf;
+                statusAsOf.setHours(0, 0, 0, 0);
+                if (statusAsOf.getTime() < earliestHireStatusTime) {
+                    if (!(vm.participantService.equityHolder.equityHolderCompanyInfo.status === 'Active' && vm.participantService.neverBeTerminated)) {
+                        fieldTitles.push("Status");
+                        isValidAsOfDate = false;
+                    }
                 }
             }
 
-            var relationshipAsOf = equityHolderHolderInfo.relationshipAsOf;
-            if (relationshipAsOf) {
-                relationshipAsOf.setHours(0, 0, 0, 0);
-                if (relationshipAsOf.getTime() < earliestHireStatusTime) {
-                    fieldTitles.push("Relationship");
-                    isValidAsOfDate = false;
+            if(!vm.participantService.isComponentMasked('f_RELATIONSHIP'))
+            {
+                var relationshipAsOf = equityHolderHolderInfo.relationshipAsOf;
+                if (relationshipAsOf) {
+                    relationshipAsOf.setHours(0, 0, 0, 0);
+                    if (relationshipAsOf.getTime() < earliestHireStatusTime) {
+                        fieldTitles.push("Relationship");
+                        isValidAsOfDate = false;
+                    }
                 }
             }
 
             // for employment tab
+            if(vm.participantService.isComponentMasked('g_Employment'))
+            { return isValidAsOfDate; }
+                
             var isBlackoutInsiderAsOf = equityHolderCompanyInfo.isBlackoutInsiderAsOf;
             if (isBlackoutInsiderAsOf) {
                 isBlackoutInsiderAsOf.setHours(0, 0, 0, 0);

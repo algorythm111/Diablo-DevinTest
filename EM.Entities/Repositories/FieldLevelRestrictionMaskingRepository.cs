@@ -135,6 +135,22 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
+        public async Task<IList<MaskMemberDTO>> GetMaskMembersByUserId(long userId, int companyId)
+        {
+            var maskEntity = context.EMS_EQUITYHOLDER_MASK_ENTITY
+                .Where(x => x.COMPANYID == companyId && 
+                x.EMS_EQUITYHOLDER_MASK_USER_MAPPING.Any(y => y.USERID == userId))
+                .FirstOrDefault();
+
+            if(maskEntity == null)
+            {
+                return null;
+            }
+
+            return await GetMaskMembers(maskEntity.MASKID, companyId).ConfigureAwait(false);
+        }
+
+        [Trace]
         public async Task<ISaveResult> SaveMasking(SaveMaskingDTO masking, int userId)
         {
             var result = new SaveResult();
