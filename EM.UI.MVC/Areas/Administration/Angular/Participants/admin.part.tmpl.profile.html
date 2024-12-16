@@ -19,7 +19,7 @@
                                 <input type="text" class="form-control input-sm" name="firstName" id="firstName" element-modifier="inputValModifier"
                                        ng-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_FIRST NAME')"
                                        ng-model="ctrl.participantService.equityHolder.firstName" ng-maxlength="50"
-                                       ng-required="!ctrl.participantService.equityHolder.ownerName"
+                                       ng-required="!ctrl.participantService.equityHolder.ownerName && !ctrl.participantService.isComponentMasked('f_FIRST NAME')"
                                        ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_FIRST NAME')}" />
                                 <!--<form-input model="ctrl.participantService.equityHolder.firstName" labeltext="FIRST NAME" name="firstName" type="text" isrequired="ctrl.participantService.equityHolder.ownerName === ''"></form-input>-->
                             </div>
@@ -39,7 +39,7 @@
                                 <input type="text" class="form-control input-sm" name="lastName" id="lastName" element-modifier="inputValModifier"
                                        ng-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_LAST NAME')"
                                        ng-model="ctrl.participantService.equityHolder.lastName" ng-maxlength="50"
-                                       ng-required="!ctrl.participantService.equityHolder.ownerName"
+                                       ng-required="!ctrl.participantService.equityHolder.ownerName && !ctrl.participantService.isComponentMasked('f_LAST NAME')"
                                        ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_LAST NAME')}" />
                                 <!--<form-input model="ctrl.participantService.equityHolder.lastName" labeltext="LAST NAME" name="lastName" type="text" isrequired="ctrl.participantService.equityHolder.ownerName === ''"></form-input>-->
                             </div>
@@ -53,7 +53,7 @@
                                 <input type="text" class="form-control input-sm" name="ownerName" id="ownerName" element-modifier="inputValModifier"
                                        ng-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_OWNER NAME')"
                                        ng-model="ctrl.participantService.equityHolder.ownerName" ng-maxlength="250"
-                                       ng-required="!ctrl.participantService.equityHolder.firstName || !ctrl.participantService.equityHolder.lastName"
+                                       ng-required="!(ctrl.participantService.equityHolder.firstName || ctrl.participantService.equityHolder.lastName) && !ctrl.participantService.isComponentMasked('f_OWNER NAME')"
                                        ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_OWNER NAME')}" />
                                 <!--<form-input model="ctrl.participantService.equityHolder.ownerName" labeltext="OWNER NAME (Enter Owner Name only for non-individual entities)" name="ownerName" type="text"></form-input>-->
                             </div>
@@ -66,7 +66,7 @@
                                 <label class="form-label" for="participantId">PARTICIPANT ID</label>
                                 <div class="input-group part-participantid-input-group" ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_PARTICIPANT ID')}">
                                     <input id="participantId" type="text" class="input-sm form-control z-index-default" element-modifier="inputValModifier"
-                                           ng-model="ctrl.latestEqhCodeBuffer" ng-trim="false" ng-required="true" ng-keyup="ctrl.concealEqhCode()" ng-disabled="!ctrl.eqhCodeVisible || ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_PARTICIPANT ID')" />
+                                           ng-model="ctrl.latestEqhCodeBuffer" ng-trim="false" ng-required="!ctrl.participantService.isComponentMasked('f_PARTICIPANT ID')" ng-keyup="ctrl.concealEqhCode()" ng-disabled="!ctrl.eqhCodeVisible || ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_PARTICIPANT ID')" />
                                     <span class="input-group-addon input-sm" ng-class="ctrl.latestEqhCodeBuffer.length > 25 ? 'part-participantid-input' : ''">{{ctrl.latestEqhCodeBuffer.length}}/25</span>
                                     <div class="input-group-addon background-color-white no-border" ng-click="ctrl.revealEqhCode()" ng-if="ctrl.showIcon">
                                         <span ng-class="{'glyphicon glyphicon-eye-open': ctrl.eqhCodeVisible, 'glyphicon glyphicon-eye-close': !ctrl.eqhCodeVisible}"
@@ -419,7 +419,7 @@
                             <div class="form form-group">
                                 <label class="form-label" for="exerciseTaxTreatment">EXERCISE TAX TREATMENT</label>
                                 <select name="exerciseTaxTreatment" id="exerciseTaxTreatment" class="form-control input-sm" element-modifier="inputValModifier"
-                                        ng-required="true"
+                                        ng-required="(ctrl.participantService.isComponentMasked('f_EXERCISE TAX TREATMENT') || ctrl.particiantInfoDisabled)?false:true"
                                         ng-model="ctrl.participantService.equityHolder.equityHolderInfo.exerciseTaxTreatment" ng-change="ctrl.ctSvc.register('exerciseTaxTreatment')"
                                         ng-disabled="ctrl.participantService.isComponentMasked('f_EXERCISE TAX TREATMENT') || ctrl.particiantInfoDisabled"
                                         ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_EXERCISE TAX TREATMENT')}"
@@ -443,7 +443,7 @@
                                 <select name="relationship" id="relationship" class="form-control input-sm" element-modifier="inputValModifier"
                                         ng-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_RELATIONSHIP') "
                                         ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_RELATIONSHIP')}"
-                                        ng-required="ctrl.participantService.equityHolder.equityHolderCompanyInfo.relationshipAsOf"
+                                        ng-required="!(ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_RELATIONSHIP')) && ctrl.participantService.equityHolder.equityHolderCompanyInfo.relationshipAsOf"
                                         ng-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.relationship" ng-change="ctrl.ctSvc.register('relationship')"
                                         ng-options="item.value as item.value for item in ctrl.participantService.options.relationships | orderBy: 'value'"></select>
 
@@ -646,7 +646,7 @@
                             <div class="col-sm-4">
                                 <div class="form form-group" ng-if="userCode.controlType === 'text'">
                                     <label class="form-label" for="userCode.objectKey-{{$index}}">{{userCode.objectValue}}</label>
-                                    <input class="form-control input-sm" type="text" id="userCode.objectKey-{{$index}}" maxlength="250" ng-model="userCode.valueFromCode" ng-required="userCode.isRequired" element-modifier="inputValModifier"
+                                    <input class="form-control input-sm" type="text" id="userCode.objectKey-{{$index}}" maxlength="250" ng-model="userCode.valueFromCode" ng-required="userCode.isRequired && !ctrl.participantService.isComponentMasked('f_USERCODE'+($index+1))" element-modifier="inputValModifier"
                                            ng-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_USERCODE'+($index+1))" ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_USERCODE'+($index+1))}">
                                 </div>
                                 <div class="form form-group" ng-if="userCode.controlType === 'checkbox'">
@@ -708,14 +708,14 @@
                                             <label class="form-label" for="participantValue" title={{ctrl.participantService.equityHolderAttributes[$index].description}}>
                                                 {{ctrl.participantService.equityHolderAttributes[$index].name}}
                                             </label>
-                                            <input type="text" input-id="participantValue" uib-typeahead="group for group in ctrl.participantTypeAheadDataSource(ctrl.participantService.equityHolderAttributes[$index].name) | filter:$viewValue | limitTo:10" input-name="participantValue" ng-required="ctrl.participantService.equityHolderAttributes[$index].asOfDate" class="form-control input-sm" ng-maxlength="ctrl.participantValueMaxLength"
+                                            <input type="text" input-id="participantValue" uib-typeahead="group for group in ctrl.participantTypeAheadDataSource(ctrl.participantService.equityHolderAttributes[$index].name) | filter:$viewValue | limitTo:10" input-name="participantValue" ng-required="ctrl.participantService.equityHolderAttributes[$index].asOfDate && !ctrl.participantService.isComponentMasked('pa_' + ctrl.participantService.equityHolderAttributes[$index].name)" class="form-control input-sm" ng-maxlength="ctrl.participantValueMaxLength"
                                                    ng-KeyPress="ctrl.limitTo($event)" ng-change="ctrl.setDirty(ctrl.participantService.equityHolderAttributes[$index])" ng-model="ctrl.participantService.equityHolderAttributes[$index].value" ng-class="{'blur-field': ctrl.participantService.isComponentMasked('pa_' + ctrl.participantService.equityHolderAttributes[$index].name)}" ng-disabled="ctrl.participantService.isComponentMasked('pa_' + ctrl.participantService.equityHolderAttributes[$index].name)" />
                                         </div>
                                         <div class="col-sm-6">
                                             <div class="form form-group participant-save-as-date" ng-if="ctrl.participantService.equityHolderAttributes[$index].isTracked">
                                                 <label class="form-label" for="participantAttributeAsOf">SAVE AS OF</label>
                                                 <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="ParticipantAttributeHistory" ng-click="ctrl.ParticipantAttributeHistory(ctrl.participantService.equityHolderAttributes[$index])" title="View History" ng-if="!ctrl.participantService.isComponentMasked('pa_' + ctrl.participantService.equityHolderAttributes[$index].name)"></span>
-                                                <date-picker-input input-id="participantAttributeAsOf" input-name="participantAttributeAsOf" is-required="ctrl.participantService.equityHolderAttributes[$index].value"
+                                                <date-picker-input input-id="participantAttributeAsOf" input-name="participantAttributeAsOf" is-required="ctrl.participantService.equityHolderAttributes[$index].value && !ctrl.participantService.isComponentMasked('pa_' + ctrl.participantService.equityHolderAttributes[$index].name)"
                                                                    date-model="ctrl.participantService.equityHolderAttributes[$index].asOfDate" date-change="ctrl.setDirty(ctrl.participantService.equityHolderAttributes[$index])"
                                                                    ng-class="{'blur-field': ctrl.participantService.isComponentMasked('pa_' + ctrl.participantService.equityHolderAttributes[$index].name)}" is-disabled="ctrl.participantService.isComponentMasked('pa_' + ctrl.participantService.equityHolderAttributes[$index].name)"></date-picker-input>
                                             </div>
