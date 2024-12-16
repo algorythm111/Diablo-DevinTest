@@ -7704,6 +7704,7 @@ namespace EM.Entities.Repositories
                         DEUTargetShares = x.TARGETDEUSFORMETRIC,
                         DEUCancelled = x.CANCELLEDDEUS,
                         DEUIncremental = x.INCREMENTALDEUS,
+                        VestDate = x.VESTDATE,
                         VestingScheduleId = (isOption ? x.BS__EMS_OPTION_GRANT.VESTINGSCHEDULEID : x.EMS_RS_AWARD.VESTINGSCHEDULEID),
                         PerformanceTreatmentType = context.EMS_PERF_SEGMENT_METRICS.Where(m => m.SEGMENTMETRICID == x.SEGMENTMETRICID).Select(met => met.PERFTREATMENTTYPEID).FirstOrDefault(),
                         PerformanceScheduleId = context.EMS_RS_PERFHYBRID_SCHEDULES.Where(ps => ps.CYCLENUMBER == x.EMS_PERF_SEGMENT_METRIC.UNIQUECYCLEID && ps.PERFSCHEDULEID == x.EMS_PERF_SEGMENT_METRIC.PERFSCHEDULEID).Select(ps => ps.PARENTPERFSCHEDULEID).FirstOrDefault(),
@@ -7938,6 +7939,7 @@ namespace EM.Entities.Repositories
                 perfSeg.DEUCycleIncrementalShares = sampleEntitySharesData.Sum(x => x.DEUIncremental);
                 perfSeg.Time = sampleEntity.TimeUnitCount;
                 perfSeg.Unit = sampleEntity.TimeUnit;
+                perfSeg.VestDate = sampleEntity.VestDate;
                 perfSeg.PerformanceScheduleId = sampleEntity.PerformanceScheduleId;
                 perfSegs.Add(perfSeg);
             }

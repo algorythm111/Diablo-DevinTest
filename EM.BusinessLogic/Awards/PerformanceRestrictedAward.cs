@@ -213,10 +213,10 @@ namespace EM.BusinessLogic.Awards
                 var vestingScheduleUpdated = false;
 
                 //create vesting schedule
-                if (original.VestingTemplateId != VestingTemplateId ||
+                if (!IsHybridModel && (original.VestingTemplateId != VestingTemplateId ||
                     (original.SharesGranted != SharesGranted && GrantStatus == GrantStatus.Pending &&
                      VestingTemplateId > 0) || original.VestingStartDate != VestingStartDate ||
-                    !original.VestingSchedules[original.VestingSchedules.Count - 1].VestingSegments.Any())
+                    !original.VestingSchedules[original.VestingSchedules.Count - 1].VestingSegments.Any()))
                 {
                     repo.CreateVestingSchedules(Id, userId, "RS");
                     vestingScheduleUpdated = true;
