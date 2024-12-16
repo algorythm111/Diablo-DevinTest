@@ -26,13 +26,13 @@
                 displayName: "Save",
                 action: () => this.persistTaxItem(false),
                 safeForReadOnly: false,
-                disabled: () => !this.utilitiesMainService.isInitialized.intialized,
+                disabled: () => !this.utilitiesMainSvc.isInitialized.intialized,
             },
             {
                 displayName: "Save & Exit",
                 action: () => this.persistTaxItem(true),
                 safeForReadOnly: false,
-                disabled: () => !this.utilitiesMainService.isInitialized.intialized,
+                disabled: () => !this.utilitiesMainSvc.isInitialized.intialized,
             },
             {
                 displayName: "Exit Without Saving",
@@ -47,7 +47,7 @@
         ] as uic.types.ICallbackAction[];
 
         /** Cache of tax groups for empty search term.*/
-        private taxGroups = [] as LookupValue[];
+        private taxGroupsOptionsCache = [] as LookupValue[];
 
         private taxItemId: number;
 
@@ -66,44 +66,44 @@
         };
 
         static readonly $inject = [
-            "$stateParams",
-            "utilitiesMainSvc",
-            "taxItemsSvc",
-            "uiAlertsService",
-            "$state",
+            "$confirm",
+            "$localStorage",
             "$q",
             "$scope",
-            "$confirm",
-            "validationService",
-            "$localStorage",
+            "$state",
+            "$stateParams",
+            "taxItemsSvc",
+            "uiAlertsService",
             "uiGridConstants",
+            "utilitiesMainSvc",
+            "validationService",
         ];
 
         constructor(
-            private readonly $stateParams: ng.ui.IStateParamsService,
-            private readonly utilitiesMainService,
-            private readonly taxItemsSvc,
-            private readonly uiAlertsService: uic.UiAlertsService,
-            private readonly $state,
+            private readonly $confirm: IConfirmFactory,
+            private readonly $localStorage: LocalStorageService,
             private readonly $q: ng.IQService,
             private readonly $scope: IScope,
-            private readonly $confirm: IConfirmFactory,
-            private readonly valSvc: ValidationService,
-            private readonly $localStorage: LocalStorageService,
+            private readonly $state,
+            private readonly $stateParams: ng.ui.IStateParamsService,
+            private readonly taxItemsSvc: TaxItemsSvc,
+            private readonly uiAlertsService: uic.UiAlertsService,
             private readonly uiGridConstants: uiGrid.IUiGridConstants,
+            private readonly utilitiesMainSvc,
+            private readonly validationService: ValidationService,
         ) {
             $scope.stopNavigationOnUnsavedChanges = true;
-            this.taxItemId = $stateParams.id;
-            this.showBrokerJurisdiction = !!$localStorage.userProfileLocal?.showBrokerJurisdiction;
+            this.taxItemId = this.$stateParams.id;
+            this.showBrokerJurisdiction = !!this.$localStorage.userProfileLocal?.showBrokerJurisdiction;
 
             if (this.isCreatingNew) {
                 this.taxItem.brokerJurisdictionDesc = "None";
             }
 
             uiAlertsService.clearAlerts();
-            this.utilitiesMainService.isInitialized.intialized = false;
+            this.utilitiesMainSvc.isInitialized.intialized = false;
             this.initData().finally(() => {
-                this.utilitiesMainService.isInitialized.intialized = true;
+                this.utilitiesMainSvc.isInitialized.intialized = true;
             });
 
             // validation
@@ -120,11 +120,11 @@
             });
 
             $scope.$on("manualValidation", (event, data) => {
-                this.valSvc.setFormDirty($scope.taxItemDetailForm);
+                this.validationService.setFormDirty($scope.taxItemDetailForm);
             });
 
             $scope.$on("newRateFormValidation", (event, data) => {
-                this.valSvc.setFormDirty($scope.newTaxRateForm);
+                this.validationService.setFormDirty($scope.newTaxRateForm);
             });
         }
 
@@ -275,10 +275,10 @@
 
         private persistTaxItem = (exitAfterSaving: boolean) => {
             if (this.taxItem.applyTo === "TaxGroup") {
-                this.taxItem.country = null;
-                this.taxItem.stateOrProvince = null;
-                this.taxItem.district = null;
-                this.taxItem.city = null;
+                this.taxItem.country = void 0;
+                this.taxItem.stateOrProvince = void 0;
+                this.taxItem.district = void 0;
+                this.taxItem.city = void 0;
 
                 if (this.taxItem.taxGroups.length === 0 && this.addTaxGroupTypeaheadModel) {
                     this.taxItem.taxGroups.push(this.addTaxGroupTypeaheadModel);
@@ -298,7 +298,7 @@
 
                 this.uiAlertsService.clearAlerts();
                 this.uiAlertsService.createSavingAlert();
-                this.utilitiesMainService.isInitialized.intialized = false;
+                this.utilitiesMainSvc.isInitialized.intialized = false;
                 const savePromise = this.isCreatingNew
                     ? this.taxItemsSvc.createTaxItem(this.taxItem)
                     : this.taxItemsSvc.updateTaxItem(this.taxItem);
@@ -313,18 +313,18 @@
                     }
 
                     if (exitAfterSaving) {
-                        this.utilitiesMainService.isInitialized.intialized = true;
+                        this.utilitiesMainSvc.isInitialized.intialized = true;
                         this.exit();
                     } else {
                         this.initData().then(() => {
                             this.$scope.taxItemDetailForm.$setPristine();
                             this.$scope.newTaxRateForm.$setPristine();
                         }).finally(() => {
-                            this.utilitiesMainService.isInitialized.intialized = true;
+                            this.utilitiesMainSvc.isInitialized.intialized = true;
                         });
                     }
                 }).catch((err) => {
-                    this.utilitiesMainService.isInitialized.intialized = true;
+                    this.utilitiesMainSvc.isInitialized.intialized = true;
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createErrorAlert(err);
                 });
@@ -365,7 +365,7 @@
                 });
         };
 
-        private GetBrokerJurisdiction = (brokerJurisdictionId) => {
+        private GetBrokerJurisdiction = (brokerJurisdictionId: number) => {
             let brokerJurisdictionDesc = "";
             switch (brokerJurisdictionId) {
                 case 0:
@@ -387,8 +387,8 @@
             return brokerJurisdictionDesc;
         };
 
-        private GetBrokerJurisdictionId = (brokerJurisdictionDesc) => {
-            let brokerJurisdictionId = null;
+        private GetBrokerJurisdictionId = (brokerJurisdictionDesc: string) => {
+            let brokerJurisdictionId: number | null = null;
             switch (brokerJurisdictionDesc) {
                 case "None":
                     brokerJurisdictionId = 0;
@@ -410,13 +410,13 @@
         };
 
         public showTaxGroups = () => {
-            return this.taxGroups?.length || this.taxItem.taxGroups?.length;
+            return this.taxGroupsOptionsCache?.length || this.taxItem.taxGroups?.length;
         };
 
         public getTaxGroups = (searchText: string) => {
             const promise = searchText
                 ? this.getAvailableTaxGroups(searchText)
-                : this.$q.resolve(this.taxGroups);
+                : this.$q.resolve(this.taxGroupsOptionsCache);
 
             return promise.then(g => g.filter(x => !this.taxItem.taxGroups.some(a => a.id === x.id)).slice(0, 10));
         };
@@ -448,10 +448,10 @@
         };
 
         private cacheTaxGroupsForEmptySearchTerm = () => {
-            return this.getAvailableTaxGroups('').then(r => this.taxGroups = r);
+            return this.getAvailableTaxGroups().then(r => this.taxGroupsOptionsCache = r);
         };
 
-        private getAvailableTaxGroups = (searchText: string) => {
+        private getAvailableTaxGroups = (searchText?: string) => {
             const exclude = this.taxItem.taxGroups.map(x => x.id);
             return this.taxItemsSvc.getLookUpCategoryValues(38, searchText, exclude).then(r => r.data.lookupValues);
         };

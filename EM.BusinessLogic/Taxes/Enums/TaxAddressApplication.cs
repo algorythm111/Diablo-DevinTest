@@ -6,6 +6,6 @@
         Work,
         Home,
         Host,
-        TaxGroup
+        TaxGroup,
     }
 }
