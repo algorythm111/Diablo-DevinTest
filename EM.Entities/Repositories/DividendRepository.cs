@@ -1734,6 +1734,7 @@ namespace EM.Entities.Repositories
             cmd.Append(" where r.rsawardid not in ");
             cmd.Append("    (select E.rsawardid from EMS_DIV_EQUIVALENTS E, EMS_DIV_EQUIV_PAYMENT P ");
             cmd.Append("    where P.DIVDATE = :RECORDDATE ");
+            cmd.Append("   and E.IsInPreview = 'N' and P.IsInPreview = 'N' ");
             cmd.Append("    and P.DIVEQUIV = :DIVEQUIV ");
             cmd.Append("    and E.DIVEQUIVPAYMENTID = P.DIVEQUIVPAYMENTID ");
             cmd.Append("    and P.RESTRICTEDSTOCKTYPECODE = r.RESTRICTEDSTOCKTYPECODE) ");
