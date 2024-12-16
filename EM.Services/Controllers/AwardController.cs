@@ -561,10 +561,6 @@ namespace EM.Services.Controllers
                             var award = _awardRepository.GetStockOption(SessionVars.CompanyID, bo.TransferData.ParentOptionId.ToInt());
                             var cancelResult = award.Cancel(_awardRepository, SessionVars.CompanyID, SessionVars.UserID, bo.TransferData.Cancellation);
                             VerifyAndUpdateVestingSchedule(award);
-
-                            //Modifying vesting schedule after transfering to child grant.
-                            var stockOptionData = _awardRepository.GetStockOption(SessionVars.CompanyID, bo.TransferData.OptionId.ToInt());
-                            //UpdateShareAtTrancheLevel(bo.TransferData, stockOptionData.VestingScheduleId, stockOptionData.Id, VestGrantType.StockOptions);
                         }
                         masterResult.Messages.Add("");
                         masterResult.CreatedIds.Add(result.CreatedIds[0]);
@@ -715,6 +711,12 @@ namespace EM.Services.Controllers
 
                     if (result.Successful)
                     {
+                        if (bo.TransferData != null)
+                        {
+                            var award = _awardRepository.GetStockOption(SessionVars.CompanyID, bo.TransferData.ParentOptionId.ToInt());
+                            var cancelResult = award.Cancel(_awardRepository, SessionVars.CompanyID, SessionVars.UserID, bo.TransferData.Cancellation);
+                            VerifyAndUpdateVestingSchedule(award);
+                        }
                         masterResult.Messages.Add("");
                         masterResult.CreatedIds.Add(result.CreatedIds[0]);
                     }
@@ -802,6 +804,12 @@ namespace EM.Services.Controllers
 
                     if (result.Successful)
                     {
+                        if (bo.TransferData != null)
+                        {
+                            var award = _awardRepository.GetStockOption(SessionVars.CompanyID, bo.TransferData.ParentOptionId.ToInt());
+                            var cancelResult = award.Cancel(_awardRepository, SessionVars.CompanyID, SessionVars.UserID, bo.TransferData.Cancellation);
+                            VerifyAndUpdateVestingSchedule(award);
+                        }
                         masterResult.Messages.Add("");
                         masterResult.CreatedIds.Add(result.CreatedIds[0]);
                     }
@@ -888,6 +896,12 @@ namespace EM.Services.Controllers
 
                     if (result.Successful)
                     {
+                        if (bo.TransferData != null)
+                        {
+                            var award = _awardRepository.GetStockOption(SessionVars.CompanyID, bo.TransferData.ParentOptionId.ToInt());
+                            var cancelResult = award.Cancel(_awardRepository, SessionVars.CompanyID, SessionVars.UserID, bo.TransferData.Cancellation);
+                            VerifyAndUpdateVestingSchedule(award);
+                        }
                         masterResult.Messages.Add("");
                         masterResult.CreatedIds.Add(result.CreatedIds[0]);
                     }
@@ -1134,6 +1148,12 @@ namespace EM.Services.Controllers
 
                     if (result.Successful)
                     {
+                        if (bo.TransferData != null)
+                        {
+                            var award = _awardRepository.GetPerformanceStockOption(SessionVars.CompanyID, bo.TransferData.ParentOptionId.ToInt());
+                            var cancelResult = award.Cancel(_awardRepository, SessionVars.CompanyID, SessionVars.UserID, bo.TransferData.Cancellation);
+                            VerifyAndUpdateVestingSchedule(award);                           
+                        }
                         masterResult.Messages.Add("");
                         masterResult.CreatedIds.Add(result.CreatedIds[0]);
                     }
@@ -1576,6 +1596,11 @@ namespace EM.Services.Controllers
 
                     if (result.Successful)
                     {
+                        if (bo.TransferData != null)
+                        {
+                            var award = _awardRepository.GetRestrictedAward(SessionVars.CompanyID, bo.TransferData.ParentAwardId.ToInt());
+                            var cancelResult = award.Cancel(_awardRepository, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, bo.TransferData.Cancellation);
+                        }
                         masterResult.Messages.Add("");
                         masterResult.CreatedIds.Add(result.CreatedIds[0]);
                     }
@@ -1662,6 +1687,11 @@ namespace EM.Services.Controllers
 
                     if (result.Successful)
                     {
+                        if (bo.TransferData != null)
+                        {
+                            var award = _awardRepository.GetRestrictedAward(SessionVars.CompanyID, bo.TransferData.ParentAwardId.ToInt());
+                            var cancelResult = award.Cancel(_awardRepository, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, bo.TransferData.Cancellation);
+                        }
                         masterResult.Messages.Add("");
                         masterResult.CreatedIds.Add(result.CreatedIds[0]);
                     }
@@ -1748,6 +1778,11 @@ namespace EM.Services.Controllers
 
                     if (result.Successful)
                     {
+                        if (bo.TransferData != null)
+                        {
+                            var award = _awardRepository.GetRestrictedAward(SessionVars.CompanyID, bo.TransferData.ParentAwardId.ToInt());
+                            var cancelResult = award.Cancel(_awardRepository, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, bo.TransferData.Cancellation);
+                        }
                         masterResult.Messages.Add("");
                         masterResult.CreatedIds.Add(result.CreatedIds[0]);
                     }
@@ -1834,6 +1869,11 @@ namespace EM.Services.Controllers
 
                     if (result.Successful)
                     {
+                        if (bo.TransferData != null)
+                        {
+                            var award = _awardRepository.GetRestrictedAward(SessionVars.CompanyID, bo.TransferData.ParentAwardId.ToInt());
+                            var cancelResult = award.Cancel(_awardRepository, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, bo.TransferData.Cancellation);
+                        }
                         masterResult.Messages.Add("");
                         masterResult.CreatedIds.Add(result.CreatedIds[0]);
                     }
@@ -2072,6 +2112,11 @@ namespace EM.Services.Controllers
 
                     if (result.Successful)
                     {
+                        if (bo.TransferData != null)
+                        {
+                            var award = _awardRepository.GetRestrictedAward(SessionVars.CompanyID, bo.TransferData.ParentAwardId.ToInt());
+                            var cancelResult = award.Cancel(_awardRepository, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, bo.TransferData.Cancellation);
+                        }
                         masterResult.Messages.Add("");
                         masterResult.CreatedIds.Add(result.CreatedIds[0]);
                     }
@@ -2182,6 +2227,11 @@ namespace EM.Services.Controllers
 
                     if (result.Successful)
                     {
+                        if (bo.TransferData != null)
+                        {
+                            var award = _awardRepository.GetPerformanceRestrictedAward(SessionVars.CompanyID, bo.TransferData.ParentAwardId.ToInt());
+                            var cancelResult = award.Cancel(_awardRepository, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, bo.TransferData.Cancellation);
+                        }
                         masterResult.Messages.Add("");
                         masterResult.CreatedIds.Add(result.CreatedIds[0]);
                     }
@@ -2436,6 +2486,11 @@ namespace EM.Services.Controllers
 
                     if (result.Successful)
                     {
+                        if (bo.TransferData != null)
+                        {
+                            var award = _awardRepository.GetPerformanceRestrictedAward(SessionVars.CompanyID, bo.TransferData.ParentAwardId.ToInt());
+                            var cancelResult = award.Cancel(_awardRepository, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, bo.TransferData.Cancellation);
+                        }
                         masterResult.Messages.Add("");
                         masterResult.CreatedIds.Add(result.CreatedIds[0]);
                     }
@@ -2522,6 +2577,11 @@ namespace EM.Services.Controllers
 
                     if (result.Successful)
                     {
+                        if (bo.TransferData != null)
+                        {
+                            var award = _awardRepository.GetPerformanceRestrictedAward(SessionVars.CompanyID, bo.TransferData.AwardId.ToInt());
+                            var cancelResult = award.Cancel(_awardRepository, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, bo.TransferData.Cancellation);
+                        }
                         masterResult.Messages.Add("");
                         masterResult.CreatedIds.Add(result.CreatedIds[0]);
                     }
@@ -2608,6 +2668,11 @@ namespace EM.Services.Controllers
 
                     if (result.Successful)
                     {
+                        if (bo.TransferData != null)
+                        {
+                            var award = _awardRepository.GetPerformanceRestrictedAward(SessionVars.CompanyID, bo.TransferData.AwardId.ToInt());
+                            var cancelResult = award.Cancel(_awardRepository, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, bo.TransferData.Cancellation);
+                        }
                         masterResult.Messages.Add("");
                         masterResult.CreatedIds.Add(result.CreatedIds[0]);
                     }
@@ -2694,6 +2759,11 @@ namespace EM.Services.Controllers
 
                     if (result.Successful)
                     {
+                        if (bo.TransferData != null)
+                        {
+                            var award = _awardRepository.GetPerformanceRestrictedAward(SessionVars.CompanyID, bo.TransferData.AwardId.ToInt());
+                            var cancelResult = award.Cancel(_awardRepository, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, bo.TransferData.Cancellation);
+                        }
                         masterResult.Messages.Add("");
                         masterResult.CreatedIds.Add(result.CreatedIds[0]);
                     }
@@ -2780,6 +2850,11 @@ namespace EM.Services.Controllers
 
                     if (result.Successful)
                     {
+                        if (bo.TransferData != null)
+                        {
+                            var award = _awardRepository.GetPerformanceRestrictedAward(SessionVars.CompanyID, bo.TransferData.AwardId.ToInt());
+                            var cancelResult = award.Cancel(_awardRepository, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, bo.TransferData.Cancellation);
+                        }
                         masterResult.Messages.Add("");
                         masterResult.CreatedIds.Add(result.CreatedIds[0]);
                     }
@@ -2866,6 +2941,11 @@ namespace EM.Services.Controllers
 
                     if (result.Successful)
                     {
+                        if (bo.TransferData != null)
+                        {
+                            var award = _awardRepository.GetPerformanceRestrictedAward(SessionVars.CompanyID, bo.TransferData.AwardId.ToInt());
+                            var cancelResult = award.Cancel(_awardRepository, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, bo.TransferData.Cancellation);
+                        }
                         masterResult.Messages.Add("");
                         masterResult.CreatedIds.Add(result.CreatedIds[0]);
                     }
