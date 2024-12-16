@@ -43,7 +43,7 @@
                             <input type="number" class="form-control input-sm" id="performanceFactor" name="performanceFactor"
                                    ng-required="([2, 3, 4].indexOf(ctrl.grantService.selectedEventType) >= 0 && ctrl.grantService.selectedModel && ctrl.grantService.selectedModel === 1) || (ctrl.grantService.selectedEventType === 0 && (ctrl.grantService.selectedModel === 2 || ctrl.grantService.selectedModel === 3)) || (ctrl.grantService.selectedEventType && [5, 7].indexOf(ctrl.grantService.selectedEventType) < 0 && !ctrl.grantService.selectedModel)"
                                    element-modifier="inputValModifier" ng-model="ctrl.grantService.performanceFactor"
-                                   ng-disabled="ctrl.isPerformanceFactorDisabled || (ctrl.grantService.selectedModel === 2 && [2, 3, 4].indexOf(ctrl.grantService.selectedEventType) >= 0)"
+                                   ng-disabled="ctrl.isPerformanceFactorDisabled || ((ctrl.grantService.selectedModel === 2 || ctrl.grantService.selectedModel === 3) && [2, 3, 4].indexOf(ctrl.grantService.selectedEventType) >= 0)"
                                    ng-keyup="ctrl.resettingLabel()" />
                         </div>
                     </div>

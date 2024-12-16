@@ -1072,7 +1072,7 @@ namespace EM.Entities.Repositories
                     awards = performanceAwardType == PerformanceAwardType.Multiplier
                         ? GetAwardsToProcessForMultiplierOption(companyId, predicate, performanceFactor, vestBeginDate,
                             vestEndDate, performanceEventType)
-                        : GetAwardsToProcessForBankingOption(companyId, predicate, vestBeginDate, vestEndDate);
+                        : GetAwardsToProcessForBankingOption(companyId, predicate, vestBeginDate, vestEndDate, PerformanceAwardType.Hybrid == performanceAwardType);
                     break;
                 case PerformanceEventType.VestWithDeferral:
                     predicate = predicate.And(a => a.STATUS.Equals("A"));
@@ -1087,7 +1087,7 @@ namespace EM.Entities.Repositories
                     awards = performanceAwardType == PerformanceAwardType.Multiplier
                         ? GetAwardsToProcessForMultiplierOption(companyId, predicate, performanceFactor, vestBeginDate,
                             vestEndDate, performanceEventType)
-                        : GetAwardsToProcessForBankingOption(companyId, predicate, vestBeginDate, vestEndDate);
+                        : GetAwardsToProcessForBankingOption(companyId, predicate, vestBeginDate, vestEndDate, PerformanceAwardType.Hybrid == performanceAwardType);
                     break;
 
                 case PerformanceEventType.DEUVestedNotReleased:
@@ -1123,7 +1123,7 @@ namespace EM.Entities.Repositories
                     awards = performanceAwardType == PerformanceAwardType.Multiplier
                         ? GetAwardsToProcessForMultiplierOption(companyId, predicate, performanceFactor, vestBeginDate,
                             vestEndDate, performanceEventType)
-                        : GetAwardsToProcessForBankingOption(companyId, predicate, vestBeginDate, vestEndDate);
+                        : GetAwardsToProcessForBankingOption(companyId, predicate, vestBeginDate, vestEndDate, PerformanceAwardType.Hybrid == performanceAwardType);
                     break;
 
                 case PerformanceEventType.DeferredRelease:
@@ -1978,9 +1978,10 @@ namespace EM.Entities.Repositories
         /// <param name="vestEndDate"></param>
         /// <returns></returns>
         [Trace]
-        private List<InterimPerformanceAward> GetAwardsToProcessForBankingOption(int companyId, Expression<Func<EMS_RS_AWARD, bool>> predicate, DateTime vestBeginDate, DateTime vestEndDate)
+        private List<InterimPerformanceAward> GetAwardsToProcessForBankingOption(int companyId, Expression<Func<EMS_RS_AWARD, bool>> predicate, DateTime vestBeginDate, DateTime vestEndDate, bool isHybridModel)
         {
             var awards = new List<InterimPerformanceAward>();
+            var hybridModel = isHybridModel ? "Y" : "N";
 
             var equityhoderData = from ed in (from ed in context.EMS_EQUITYHOLDER_DATA
                                               group ed by new { ed.EQUITYHOLDERID }
@@ -2007,17 +2008,18 @@ namespace EM.Entities.Repositories
             var bankingAwards = from bank in context.EMS_RS_AWARD_BANKING
                                 join award in context.EMS_RS_AWARDS.AsExpandable().Where(predicate) on new { A = (decimal)bank.RSAWARDID } equals
                                 new { A = award.RSAWARDID }
+                                where bank.CYCLEENDDATE == context.EMS_RS_AWARD_BANKING.Where(b => b.DATEPROCESSED != null && b.RSAWARDID == bank.RSAWARDID).Max(b => b.CYCLEENDDATE)
                                 group bank by bank.RSAWARDID
                 into grp
                                 select new
                                 {
                                     RSAWARDID = grp.Key,
                                     CYCLEENDDATE = grp.Max(a => a.CYCLEENDDATE),
+                                    VESTDATE = grp.Max(a => a.VESTDATE),
                                     INCREMENTALSHARES = grp.Sum(a => a.INCREMENTALSHARES),
                                     CANCELLEDSHARES = grp.Sum(a => a.CANCELLEDSHARES),
                                     ProcessedCount = grp.Count(a => a.DATEPROCESSED == null)
                                 };
-
 
             var labels = (from label in (from award in context.EMS_RS_AWARDS.AsExpandable().Where(predicate)
                                          join label in context.EMS_AWARD_LABELS.Where(a => a.AWARDTYPE.Equals("R")) on new { A = award.RSAWARDID } equals
@@ -2048,6 +2050,7 @@ namespace EM.Entities.Repositories
                                      join repurchase in context.EMS_STOCK_REPURCHASES on new { A = award.RSAWARDID, B = segment.VESTDATE } equals new { A = repurchase.RSAWARDID, B = repurchase.VESTDATE } into repurchaseJoin
                                      from r in repurchaseJoin.DefaultIfEmpty()
                                      where award.PERFAWARDTYPEID == 2
+                                         && perfSchedule.HYBRIDMODEL.Equals(hybridModel)
                                          && segment.ASOFDATE == vs.AsOfDate
                                          && ((segment.DATEPERFORMANCEFACTORAPPLIED == null && award.RESTRICTEDSTOCKTYPECODE != "PIU")
                                                  || (award.RESTRICTEDSTOCKTYPECODE == "PIU" && segment.DATEPERFORMANCEFACTORAPPLIED == null && segment.DATEPERFORMANCETRUEUPPROCESSED != null))
@@ -2057,7 +2060,7 @@ namespace EM.Entities.Repositories
                                      && award.SHARESORUNITSISSUED > 0
                                      && award.SHARESORUNITSISSUED > bankingAward.CANCELLEDSHARES
                                      && r == null
-                                     && segment.VESTDATE >= bankingAward.CYCLEENDDATE
+                                     && (bankingAward.VESTDATE != null ? segment.VESTDATE == bankingAward.VESTDATE : segment.VESTDATE >= bankingAward.CYCLEENDDATE)
                                      select new
                                      {
                                          Id = award.RSAWARDID,
@@ -2159,7 +2162,7 @@ namespace EM.Entities.Repositories
                     SharesToEarn = a.EventTargetShares - ManualOrTerminationCancels - a.CancelledShares + a.IncrementalShares,
                     DeusToEarn = a.DeusToEarn, // always 0
                     MarketPriceAtVest = GetMarketPriceForPerformanceEventPreProcess(a.VestDate, (int)a.StockOptionPlanId, a.RestrictedStockTypeCode),
-                    BankingFullyProcessed = VerifyAllBankingProcessed((int)a.Id),
+                    BankingFullyProcessed = VerifyAllBankingProcessed((int)a.Id, a.VestDate),
                     MarketPriceDate = GetMarketPriceDateForPerfEventPreProcess(a.VestDate, (int)a.StockOptionPlanId, a.RestrictedStockTypeCode)
                 };
                 if (a.EventTargetShares != 0)
@@ -2537,7 +2540,7 @@ namespace EM.Entities.Repositories
             var bankingAwards = from bank in (from bank in context.EMS_RS_AWARD_BANKING
                                               join award in context.EMS_RS_AWARDS on new { A = (decimal)bank.RSAWARDID } equals
                                               new { A = award.RSAWARDID }
-                                              where award.COMPANYID == companyId && ((bank.DATEPROCESSED == null && hybridModel == "N") ||  (hybridModel == "Y"))
+                                              where award.COMPANYID == companyId && bank.DATEPROCESSED == null
                                               group bank by bank.RSAWARDID
                     into grp
                                               select new { RSAWARDID = grp.Key, CycleEndDate = grp.Min(a => a.CYCLEENDDATE) })
@@ -2624,7 +2627,7 @@ namespace EM.Entities.Repositories
         VestingScheduleId = g.Key.VestingScheduleId,
         MinVestDate = g.Min(s => s.VestDate)
     });
-            
+
 
 
             var performanceAwards =
@@ -3772,13 +3775,14 @@ namespace EM.Entities.Repositories
         /// <param name="rsAwardId"></param>
         /// <returns></returns>
         [Trace]
-        private string VerifyAllBankingProcessed(int rsAwardId)
+        private string VerifyAllBankingProcessed(int rsAwardId, DateTime? vestDate = null)
         {
             var p1 = new OracleParameter("rsAwardId", rsAwardId);
-            var parameters = new object[] { p1 };
+            var p2 = new OracleParameter("vestDate", vestDate);
+            var parameters = new object[] { p1, p2 };
 
             var resultChar = context.Database.SqlQuery<string>(
-                "select PKG_EMS_RS_AWARD.VerifyAllBankingProcessed(:rsAwardId) from dual",
+                "select PKG_EMS_RS_AWARD.VerifyAllBankingProcessed(:rsAwardId, :vestDate) from dual",
                 parameters).FirstOrDefault();
 
             return resultChar;
