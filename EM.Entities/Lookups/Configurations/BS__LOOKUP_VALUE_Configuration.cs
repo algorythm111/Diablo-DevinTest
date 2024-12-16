@@ -138,7 +138,7 @@ namespace EM.Entities.Lookups.Configurations
                 .WillCascadeOnDelete(false);
 
             HasMany(e => e.EMS_TAX_ITEM)
-            .WithRequired(e => e.BS__LOOKUP_VALUE)
+            .WithOptional(e => e.BS__LOOKUP_VALUE)
             .HasForeignKey(e => e.COUNTRYLOOKUPID);
 
 

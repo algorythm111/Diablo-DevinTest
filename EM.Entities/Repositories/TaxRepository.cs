@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
 using Datadog.Trace.Annotations;
+using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.LongShares.Enums;
@@ -140,6 +141,11 @@ namespace EM.Entities.Repositories
         {
             if (taxItem == null) throw new ArgumentNullException(nameof(taxItem));
 
+            if (context.EMS_TAX_ITEMS.Any(x => x.COMPANYID == companyId && x.ITEMNAME == taxItem.Name && x.TAXITEMID != taxItem.Id))
+            {
+                return ResultErrorFactory.GetErrorResult("Tax item name already exists.");
+            }
+
             var result = new SaveResult();
             var lookup = new ReverseLookup(context);
             var translator = new TaxEnumTranslator();
@@ -167,10 +173,10 @@ namespace EM.Entities.Repositories
                 entity.ITEMCODE = taxItem.Code;
                 entity.DEFAULTTAXITEMFLAG = taxItem.DefaultTaxItem ? "Y" : "N";
                 entity.FICAMEDICAREFLAG = taxItem.IsFICAMedicare ? "Y" : "N";
-                entity.COUNTRYLOOKUPID =
+                entity.COUNTRYLOOKUPID = !string.IsNullOrEmpty(taxItem.Country) ? (decimal?)
                     lookup.LookupUsingValue(taxItem.Country, LookupCategory.Country, false, companyId)
                         .Select(x => x.LOOKUPID)
-                        .FirstOrDefault();
+                        .FirstOrDefault() : null;
                 entity.STATEORPROVINCELOOKUPID = !string.IsNullOrEmpty(taxItem.StateOrProvince) ? (decimal?)
                     lookup.LookupUsingValue(taxItem.StateOrProvince, LookupCategory.State, false, companyId)
                         .Select(x => x.LOOKUPID)
@@ -211,6 +217,7 @@ namespace EM.Entities.Repositories
                         {
                             TAXITEMID = entity.TAXITEMID,
                             TAXGROUPLOOKUPID = id,
+                            LASTMODUSERID = userId,
                         });
                     }
                 }

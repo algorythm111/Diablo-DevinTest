@@ -9,8 +9,6 @@
 
     class SettingsUtilTaxItemDetailController {
 
-        public isCreatingNew: boolean;
-
         public countryOptions = [];
         public districtOptions = [];
         public stateOptions = [];
@@ -44,7 +42,7 @@
                 displayName: "Delete Tax Item",
                 action: () => this.deleteTaxItem(),
                 safeForReadOnly: false,
-                hide: () => this.isNewItem(this.taxItemId),
+                hide: () => this.isCreatingNew,
             }
         ] as uic.types.ICallbackAction[];
 
@@ -95,38 +93,28 @@
             private readonly uiGridConstants: uiGrid.IUiGridConstants,
         ) {
             $scope.stopNavigationOnUnsavedChanges = true;
+            this.taxItemId = $stateParams.id;
+            this.showBrokerJurisdiction = !!$localStorage.userProfileLocal?.showBrokerJurisdiction;
+
+            if (this.isCreatingNew) {
+                this.taxItem.brokerJurisdictionDesc = "None";
+            }
 
             uiAlertsService.clearAlerts();
-
-            if ($localStorage["userProfileLocal"] != null) {
-                this.showBrokerJurisdiction = $localStorage.userProfileLocal.showBrokerJurisdiction;
-            }
-
-            this.taxItemId = $stateParams.id;
-            this.isCreatingNew = this.isNewItem(this.taxItemId);
-
-            if (this.isNewItem(this.taxItemId)) {
-                this.taxItem.brokerJurisdictionDesc = "None";
-                this.getOptions();
-            } else {
-                this.loadData();
-            }
-
-            $scope.$watch(() => this.taxItem.isFICAMedicare, (newValue) => {
-                if (newValue && this.newTaxItemRate.rateOrAmountCode) {
-                    this.newTaxItemRate.rateOrAmountCode = "Rate";
-                }
+            this.utilitiesMainService.isInitialized.intialized = false;
+            this.initData().finally(() => {
+                this.utilitiesMainService.isInitialized.intialized = true;
             });
 
             // validation
             $scope.$watch(() => this.$scope.taxItemDetailForm.$valid, (value) => {
-                if (!angular.isUndefined(value)) {
+                if (angular.isDefined(value)) {
                     this.validationContext.taxItemDetailForm = value;
                 }
             });
 
             $scope.$watch(() => this.$scope.newTaxRateForm.$valid, (value) => {
-                if (!angular.isUndefined(value)) {
+                if (angular.isDefined(value)) {
                     this.validationContext.newTaxRateForm = value;
                 }
             });
@@ -138,6 +126,10 @@
             $scope.$on("newRateFormValidation", (event, data) => {
                 this.valSvc.setFormDirty($scope.newTaxRateForm);
             });
+        }
+
+        public get isCreatingNew() {
+            return Number(this.taxItemId) <= 0;
         }
 
         public get ficaMedicareDisabled() {
@@ -209,49 +201,40 @@
             enableFiltering: true,
             onRegisterApi: (gridApi) => {
                 this.$scope.gridApi = gridApi;
-                gridApi.selection.on.rowSelectionChanged(this.$scope,
-                    () => {
-                        this.selectedTaxItemRates = gridApi.selection.getSelectedRows();
-                    });
-                gridApi.selection.on.rowSelectionChangedBatch(this.$scope,
-                    () => {
-                        this.selectedTaxItemRates = gridApi.selection.getSelectedRows();
-                    });
+                gridApi.selection.on.rowSelectionChanged(this.$scope, () => {
+                    this.selectedTaxItemRates = gridApi.selection.getSelectedRows();
+                });
+                gridApi.selection.on.rowSelectionChangedBatch(this.$scope, () => {
+                    this.selectedTaxItemRates = gridApi.selection.getSelectedRows();
+                });
             }
         } as uiGrid.IGridOptions;
 
-        private getOptions = () => {
-            this.utilitiesMainService.isInitialized.intialized = false;
-            const statesPromise = this.taxItemsSvc.getLookUpCategoryValues(1);
-            const countriesPromise = this.taxItemsSvc.getLookUpCategoryValues(6);
-            const districtsPromise = this.taxItemsSvc.getLookUpCategoryValues(22);
-            const taxGroupsPromise = this.cacheTaxGroupsForEmptySearchTerm();
-            this.$q.all([statesPromise, countriesPromise, districtsPromise, taxGroupsPromise]).then((results) => {
+        private initData = () => {
+            const promises = [
+                this.taxItemsSvc.getLookUpCategoryValues(1),
+                this.taxItemsSvc.getLookUpCategoryValues(6),
+                this.taxItemsSvc.getLookUpCategoryValues(22),
+                this.cacheTaxGroupsForEmptySearchTerm(),
+            ];
+
+            if (!this.isCreatingNew) {
+                promises.push(this.taxItemsSvc.getTaxItemDetails(this.taxItemId));
+            }
+
+            return this.$q.all(promises).then((results) => {
                 this.taxItemOptions.states = _.sortBy(results[0].data.lookupValues, 'description');
                 this.taxItemOptions.countries = _.sortBy(results[1].data.lookupValues, 'description');
                 this.taxItemOptions.districts = _.sortBy(results[2].data.lookupValues, 'value');
                 this.districtOptions = angular.copy(this.taxItemOptions.districts);
                 this.stateOptions = angular.copy(this.taxItemOptions.states);
                 this.countryOptions = angular.copy(this.taxItemOptions.countries);
-                this.utilitiesMainService.isInitialized.intialized = true;
-                this.updateDropdownsBasedOnSelection();
-            }, () => {
-                this.utilitiesMainService.isInitialized.intialized = true;
-            });
-        };
 
-        private loadData = () => {
-            this.utilitiesMainService.isInitialized.intialized = false;
-            const getTaxItemDetailsPromise = this.taxItemsSvc.getTaxItemDetails(this.taxItemId);
-
-            getTaxItemDetailsPromise.then((result) => {
-                this.taxItem = result.data;
+                this.taxItem = results[4].data;
                 this.taxItem.brokerJurisdictionDesc = this.GetBrokerJurisdiction(this.taxItem.brokerJurisdictionId);
-                this.taxItemRateGridOptions.data = result.data.taxItemRates;
-                this.getOptions();
-            });
-            getTaxItemDetailsPromise.finally(() => {
-                this.utilitiesMainService.isInitialized.intialized = true;
+                this.taxItemRateGridOptions.data = this.taxItem.taxItemRates;
+
+                this.updateDropdownsBasedOnSelection();
             });
         };
 
@@ -291,18 +274,32 @@
         };
 
         private persistTaxItem = (exitAfterSaving: boolean) => {
+            if (this.taxItem.applyTo === "TaxGroup") {
+                this.taxItem.country = null;
+                this.taxItem.stateOrProvince = null;
+                this.taxItem.district = null;
+                this.taxItem.city = null;
+
+                if (this.taxItem.taxGroups.length === 0 && this.addTaxGroupTypeaheadModel) {
+                    this.taxItem.taxGroups.push(this.addTaxGroupTypeaheadModel);
+                    this.addTaxGroupTypeaheadModel = void 0;
+                }
+            } else {
+                this.taxItem.taxGroups.length = 0; // clear tax groups
+            }
+
             const isValid = this.validationContext.isValid();
             if (isValid) {
                 this.taxItem.brokerJurisdictionId = this.GetBrokerJurisdictionId(this.taxItem.brokerJurisdictionDesc);
-                this.uiAlertsService.clearAlerts();
-                this.uiAlertsService.createSavingAlert();
                 this.$scope.taxItemDetailForm.$setPristine();
                 if (this.taxItem.district === '--None--') {
                     this.taxItem.district = null;
                 }
 
+                this.uiAlertsService.clearAlerts();
+                this.uiAlertsService.createSavingAlert();
                 this.utilitiesMainService.isInitialized.intialized = false;
-                const savePromise = this.isNewItem(this.taxItemId)
+                const savePromise = this.isCreatingNew
                     ? this.taxItemsSvc.createTaxItem(this.taxItem)
                     : this.taxItemsSvc.updateTaxItem(this.taxItem);
 
@@ -311,24 +308,25 @@
 
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createSavedAlert();
-                    if (this.isNewItem(this.taxItemId)) {
+                    if (this.isCreatingNew) {
                         this.taxItemId = result.createdIds[0];
                     }
 
                     if (exitAfterSaving) {
+                        this.utilitiesMainService.isInitialized.intialized = true;
                         this.exit();
                     } else {
-                        this.loadData();
-                        this.$scope.taxItemDetailForm.$setPristine();
-                        this.$scope.newTaxRateForm.$setPristine();
+                        this.initData().then(() => {
+                            this.$scope.taxItemDetailForm.$setPristine();
+                            this.$scope.newTaxRateForm.$setPristine();
+                        }).finally(() => {
+                            this.utilitiesMainService.isInitialized.intialized = true;
+                        });
                     }
-                });
-                savePromise.catch((err) => {
+                }).catch((err) => {
+                    this.utilitiesMainService.isInitialized.intialized = true;
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createErrorAlert(err);
-                });
-                savePromise.finally(() => {
-                    this.utilitiesMainService.isInitialized.intialized = true;
                 });
             } else {
                 this.uiAlertsService.danger("There are fields missing required for save. See the field(s) indicated below.");
@@ -365,10 +363,6 @@
                         this.uiAlertsService.createErrorAlert(resp);
                     });
                 });
-        };
-
-        private isNewItem = (id) => {
-            return Number(id) <= 0;
         };
 
         private GetBrokerJurisdiction = (brokerJurisdictionId) => {

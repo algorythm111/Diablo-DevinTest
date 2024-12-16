@@ -33,7 +33,7 @@ namespace EM.Entities.Taxes
 
         public decimal? COMPANYID { get; set; }
 
-        public decimal COUNTRYLOOKUPID { get; set; }
+        public decimal? COUNTRYLOOKUPID { get; set; }
 
         public decimal? STATEORPROVINCELOOKUPID { get; set; }
 
