@@ -10408,6 +10408,8 @@ namespace EM.Entities.Repositories
         [Trace]
         public void CreateTransferRelation(TransferData transferData, int companyId)
         {
+            //TODO temporary fix
+            if (transferData == null) return;
             var result = new SaveResult();
             var entity = new EMS_GRANT_TRANSFER();
             entity.OPTIONID = transferData.OptionId;
