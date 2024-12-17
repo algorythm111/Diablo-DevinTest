@@ -136,6 +136,10 @@
                 field: 'fileName', onClick: true, displayName: 'FILE NAME', visible: true, minWidth: 250, cellTemplate:
                     '<div class="ui-grid-cell-contents"><span ng-class="{ \'certent-color\': row.entity.totalErrors > 0 }">{{row.entity.fileName}}</span></div>'
             },
+            {
+                field: 'fileType', onClick: true, displayName: 'FILE TYPE', visible: true, minWidth: 250, cellTemplate:
+                    '<div class="ui-grid-cell-contents"><span ng-class="{ \'certent-color\': row.entity.totalErrors > 0 }">{{row.entity.fileType}}</span></div>'
+            },
             { field: 'source', displayName: 'SOURCE', visible: true },
             {
                 field: 'errorTypes', onClick: true, displayName: 'ERROR TYPES', visible: true, cellClass: 'grid-align-center', cellTemplate:
@@ -154,8 +158,8 @@
                     '<div class="ui-grid-cell-contents"><span ng-class="{ \'certent-color\': row.entity.totalErrors > 0 }">{{row.entity.totalErrors}}</span></div>'
             },
             { field: 'duration', displayName: 'DURATION', visible: true, minWidth: 250 },
-            { field: 'UploadedBy', displayName: 'UPLOADED BY', visible: true, minWidth: 250 },
-            { field: 'Status', displayName: 'Status', visible: true, minWidth: 250 }
+            { field: 'uploadedBy', displayName: 'UPLOADED BY', visible: true, minWidth: 250 },
+            { field: 'status', displayName: 'Status', visible: true, minWidth: 250 }
         ];
 
         // this function will be called if any of the above columnDefs define onClick as true

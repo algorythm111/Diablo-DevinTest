@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Communications;
+﻿using Datadog.Trace.Annotations;
+using EM.BusinessLogic.Communications;
 using EM.BusinessLogic.Connectors;
 using EM.BusinessLogic.Connectors.Enums;
 using EM.BusinessLogic.ESPP.Enums;
@@ -6,8 +7,9 @@ using EM.BusinessLogic.ESPPProvider;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Taxes.Enums;
-using EM.DTO.Connectors.Enums;
+using EM.BusinessLogic.Workflow;
 using EM.DTO.Connectors;
+using EM.DTO.Connectors.Enums;
 using EM.Entities.Brokers;
 using EM.Entities.Companies;
 using EM.Entities.Connectors;
@@ -16,7 +18,6 @@ using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using LinqKit;
-using Datadog.Trace.Annotations;
 using Newtonsoft.Json;
 using Oracle.ManagedDataAccess.Client;
 using System;
@@ -28,7 +29,6 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
-using EM.BusinessLogic.Workflow;
 
 namespace EM.Entities.Repositories
 {
@@ -119,8 +119,9 @@ namespace EM.Entities.Repositories
                         QueueTimeStamp = x.QUEUETIMESTAMP,
                         StartTime = x.QUEUETIMESTAMP,
                         EndTime = x.LASTMODDATETIME,
-                        FileName = x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.NAME,
-                        Source = x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.DISPLAYNAME,
+                        FileName = context.CONTIMP_FILES.FirstOrDefault(y => y.QUEUEID == x.TRANSFERQUEUEID).SOURCEFILENAME,
+                        FileType = x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.DISPLAYNAME,
+                        Source = "",
                         RecordsReadFromFile = x.RECORDSREAD,
                         LoadingErrors = x.EMS_BROKER_VALIDATION_ERROR.Count,
                         RecordsProcessed = x.RECORDSTRANSFERRED,

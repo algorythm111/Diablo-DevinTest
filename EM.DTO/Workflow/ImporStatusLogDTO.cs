@@ -8,6 +8,7 @@ namespace EM.DTO.Workflow
         public DateTime? StartTime { get; set; }
         public DateTime? EndTime { get; set; }
         public string FileName { get; set; }
+        public string FileType { get; set; }
         public string Source { get; set; }
         public int RecordsReadFromFile { get; set; }
         public int LoadingErrors { get; set; }

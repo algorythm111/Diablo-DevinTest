@@ -40,15 +40,15 @@ namespace EM.Entities.Repositories
         public List<ImportRunLog> GetUploadLogs(int roleId, int companyId, int pageSize, int pageNum, out int totalCount)
         {
             var runLogs = GetImportRunLogs(companyId, roleId);
-            return GetPagedData(runLogs, e => (DateTime)e.StartTime, pageSize, pageNum, out totalCount);
+            return GetPagedData(runLogs, e => e.StartTime, pageSize, pageNum, out totalCount, true);
         }
 
         public List<ImportStatusQueryLog> GetImportLogs(int roleId, int companyId, int pageSize, int pageNum, out int totalCount)
         {
             var runLogs = QueryImportStatusLogs(companyId, roleId);
             var brokerLogs = _connectorRepository.QueryCImpStatuslogs(companyId, roleId);
-            var allLogs = GetPagedData(runLogs.Concat(brokerLogs), e => (DateTime)e.QueueTimeStamp, pageSize, pageNum, out totalCount);
-            
+            var allLogs = GetPagedData(runLogs.Concat(brokerLogs), e => e.QueueTimeStamp, pageSize, pageNum, out totalCount, true);
+            UpdateErrorListForCimpLogs(allLogs.Where(x => x.IsCustomImportFile));
             return allLogs;
         }
 
@@ -58,6 +58,17 @@ namespace EM.Entities.Repositories
             this.CleanupCachedUploadLogData(maxAgeInDays: 1);
             ImportData importData = this.GetCachedUploadLogData(companyId, runlogId);
             return importData;
+        }
+
+        private void UpdateErrorListForCimpLogs(IEnumerable<ImportStatusQueryLog> logs)
+        {
+            var queueIds = logs.Select(x => x.Id).ToList();
+
+            var errorDict = context.EMS_BROKER_VALIDATION_ERRORS
+                .Where(x => queueIds.Contains((decimal)x.TRANSFERQUEUEID))
+                .ToDictionary(x => x.TRANSFERQUEUEID, x => x);
+
+            //TODO: This is a place to get the error message from the broker validation error table
         }
 
         private IQueryable<ImportStatusQueryLog> QueryImportStatusLogs(int companyId, int roleId)
@@ -71,6 +82,7 @@ namespace EM.Entities.Repositories
                     StartTime = x.STARTTIME,
                     EndTime = x.ENDTIME,
                     FileName = x.FILENAME,
+                    FileType = context.IMP_MASTERINPUTS.FirstOrDefault(y => x.FILENAME.ToLower().StartsWith((y.FILETYPE + "_").ToLower())).DESCRIPTION,
                     Source = x.SOURCE ?? "",
                     RecordsReadFromFile = x.RECORDSREAD,
                     LoadingErrors = x.RECORDSREAD == null ? 0 : x.RECORDSREAD - x.RECSINSTAGING == null ? 0 : x.RECSINSTAGING,

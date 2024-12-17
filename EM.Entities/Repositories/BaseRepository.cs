@@ -62,19 +62,17 @@ namespace EM.Entities.Repositories
             return hasChanges;
         }
 
-        public List<T> GetPagedData<T>(IEnumerable<T> data, Func<T, object> orderBy, int pageSize, int pageNum, out int totalCount)
+        public List<T> GetPagedData<T>(IEnumerable<T> data, Func<T, object> orderBy, int pageSize, int pageNum, out int totalCount, bool orderDescending = false)
         {
             var queryableData = data.AsQueryable();
             totalCount = data.Count();
 
             // Retrieve the paged data
-            var pagedData = data
-                .OrderBy(orderBy)
+            var pagedData = orderDescending ? queryableData.OrderByDescending(orderBy) : queryableData.OrderBy(orderBy);
+            return pagedData
                 .Skip(pageSize * (pageNum - 1))
                 .Take(pageSize)
                 .ToList();
-
-            return pagedData;
         }
     }
 }
