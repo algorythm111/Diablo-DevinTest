@@ -5366,8 +5366,11 @@ namespace EM.Entities.Repositories
                 {
                     result.RecordsChanged += context.SaveChanges();
                     trans.Commit();
-                    ActivatePendingRS(model.Id, companyId, userId);
-                    CreateTransferRelation(model.TransferData, companyId);
+                    if (model.TransferData != null && createNew == true)
+                    {
+                        ActivatePendingRS(model.Id, companyId, userId);
+                        CreateTransferRelation(model.TransferData, companyId);
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -10408,8 +10411,7 @@ namespace EM.Entities.Repositories
         [Trace]
         public void CreateTransferRelation(TransferData transferData, int companyId)
         {
-            //TODO temporary fix
-            if (transferData == null) return;
+                 
             var result = new SaveResult();
             var entity = new EMS_GRANT_TRANSFER();
             entity.OPTIONID = transferData.OptionId;
