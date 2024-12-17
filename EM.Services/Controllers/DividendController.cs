@@ -55,6 +55,7 @@ namespace EM.Services.Controllers
         /// <param name="filters"></param>
         /// <param name="sort"></param>
         /// <param name="loadAll"></param>
+        /// <param name="isPreview"></param>
         /// <returns></returns>
         [HttpGet]
         [Route("dividendsanddeus")]
@@ -62,7 +63,7 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage GetDividendsAndDeus(int pageSize, int pageNum, DateTime? asOfDate,
             [FromUri] string filters = "",
-            [FromUri] string sort = null, [FromUri] bool loadAll = false)
+            [FromUri] string sort = null, [FromUri] bool loadAll = false, [FromUri] bool isPreview = false)
         {
             var dataAsOfDate = asOfDate ?? DateTime.Now.Date;
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
@@ -70,7 +71,7 @@ namespace EM.Services.Controllers
                                       new Dictionary<string, List<string>>();
             _dividendRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var (dividendsAndDeus, totalCount) = _dividendRepository.GetDividendsAndDeus(SessionVars.CompanyID, pageSize, pageNum,
-                deserializedFilters, dataAsOfDate, sortDto.SortColumn, sortDto.SortDescending, loadAll);
+                deserializedFilters, dataAsOfDate, sortDto.SortColumn, sortDto.SortDescending, loadAll, isPreview);
 
             var dtos = Mapper.Map<List<DividendAndDeuDTO>>(dividendsAndDeus);
             var response = Request.CreateResponseMessage(dtos, totalCount);
