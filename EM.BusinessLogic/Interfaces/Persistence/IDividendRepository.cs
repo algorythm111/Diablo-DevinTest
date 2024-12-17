@@ -34,5 +34,13 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
         List<DeuCancellation> GetDeuDetailsForCancellations(int awardId, DateTime asOfDate, int companyId);
         void SetRestrictionPredicate(int userId, int companyId);
+       
+        /// <summary>
+        /// Delete Dividend/Deu Transaction Preview
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="isDeu"></param>
+        /// <returns></returns>
+        ISaveResult DeleteDividendAndDeuTransactionPreview(int id, bool isDeu);
     }
 }

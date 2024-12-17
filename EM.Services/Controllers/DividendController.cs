@@ -380,6 +380,22 @@ namespace EM.Services.Controllers
             return response;
         }
 
+        /// <summary>
+        /// Delete a dividend/deu transaction preview
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="isDeu"></param>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("{id}/dividendanddeutransactionpreview")]
+        [Trace]
+        public HttpResponseMessage DeleteDividendAndDeuTransactionPreview(int id, bool isDeu)
+        {
+            var result = _dividendRepository.DeleteDividendAndDeuTransactionPreview(id, isDeu);
+            var response = ProcessResponse(result);
+            return response;
+        }
+
         [Trace]
         private HttpResponseMessage ProcessResponse(ISaveResult result)
         {

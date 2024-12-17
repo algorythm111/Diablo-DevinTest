@@ -1,0 +1,87 @@
+﻿<div class="modal-header">
+    <button type="button" class="close" data-dismiss="modal" aria-label="Close" ng-click="ctrl.close()">
+        <span aria-hidden="true">&times;</span>
+    </button>
+    <h3 class="modal-title">Updated values</h3>
+</div>
+<div class="modal-body">
+    <div class="row">
+        <div class="col-sm-12">
+            <h2>Dividend/DEU Detail</h2>
+            <hr />
+            <div class="row">
+                <div class="col-sm-3">
+                    <div class="form-group">
+                        <label for="preview.name" class="form-label text-uppercase">
+                            Name
+                        </label>
+                        <input type="text" id="preview.name" readonly="readonly" name="preview.name" class="input-sm form-control" ng-model="preview.sharesPaid" />
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="form-group">
+                        <label for="preview.participantId" class="form-label text-uppercase">
+                            Particpant Id
+                        </label>
+                        <input type="text" id="preview.participantId" readonly="readonly" name="preview.participantId" class="input-sm form-control" ng-model="preview.sharesPaid" />
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="form-group">
+                        <label for="preview.grantNumber" class="form-label text-uppercase">
+                            Grant Number
+                        </label>
+                        <input type="text" id="preview.grantNumber" readonly="readonly" name="preview.grantNumber" class="input-sm form-control" ng-model="preview.sharesPaid" />
+                    </div>
+                </div>
+            </div>
+            <h2>Updated Values</h2>
+            <hr />
+            <div class="row">
+                <div class="col-sm-3">
+                    <div class="form-group">
+                        <label for="preview.previousShares" class="form-label text-uppercase">
+                            Previous Shares/Unit Held
+                        </label>
+                        <input type="text" id="preview.previousShares" readonly="readonly" name="preview.previousShares" class="input-sm form-control" ng-model="preview.sharesPaid" />
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="form-group">
+                        <label for="preview.currentShares" class="form-label text-uppercase">
+                            Current Shares/Unit Held
+                        </label>
+                        <input type="text" id="preview.currentShares" readonly="readonly" name="preview.currentShares" class="input-sm form-control" ng-model="preview.sharesPaid" />
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-3">
+                    <div class="form-group">
+                        <label for="preview.previousCashValue" class="form-label text-uppercase">
+                            Previous Cash Value
+                        </label>
+                        <input type="text" id="preview.previousCashValue" readonly="readonly" name="preview.previousCashValue" class="input-sm form-control" ng-model="preview.sharesPaid" />
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="form-group">
+                        <label for="preview.currentCashValue" class="form-label text-uppercase">
+                            Current Cash Value
+                        </label>
+                        <input type="text" id="preview.currentCashValue" readonly="readonly" name="preview.currentCashValue" class="input-sm form-control" ng-model="preview.sharesPaid" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- modal footer -->
+<div class="modal-footer">
+    <div class="row">
+        <div class="col-sm-12">
+            <button class="btn btn-secondary pull-right" ng-click="ctrl.close()">Close</button>
+        </div>
+    </div>
+</div>

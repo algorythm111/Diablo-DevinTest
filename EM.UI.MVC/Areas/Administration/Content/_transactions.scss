@@ -48,6 +48,14 @@
     pointer-events: none;
 }
 
+.transaction-grid-column-highlight {
+    font-weight: bolder;
+    color: #f2994a;
+}
+i.transaction-grid-column-highlight {
+    zoom:85%;
+} 
+
 @media (min-width: 992px) {
     .form-group > label.visible-sm + date-picker-input .date-picker .date-picker-btn,
     .form-group > label.visible-xs + date-picker-input .date-picker .date-picker-btn {
