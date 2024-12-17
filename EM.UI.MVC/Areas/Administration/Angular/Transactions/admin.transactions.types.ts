@@ -49,4 +49,41 @@
         displaySecurityName: string;
     }
 
+    export interface TransferorDetails {
+        participantId: string;
+        firstName: string,
+        middleName: string,
+        lastName: string,
+    }
+
+    export interface TransfereeDetails {
+        grantId: string,
+        participantId: string;
+        participantName: string,
+        sharesTransferred: number,
+        dividendsTransferred: number
+    }
+
+    export interface TransferDetails {
+        transferDate: Date,
+        transferReason: string,
+        fullGrantTransfer: boolean,
+        transferorDetails: TransferorDetails
+    }
+
+    export const enum TransferType {
+        FullGrantTransfer = "Full Grant Transfer",
+        PartialGrantTransfer = "Partial Grant Transfer"
+    }
+
+    export interface VestingSegmentDetail {
+
+        vestFrequency: string,
+        vestDate: string,
+        segmentNumber: number,
+        totalShares: number,
+        totalDividends: number,
+        transferees: Array<TransfereeDetails>,
+        isAccordianOpen: boolean
+    }
 }

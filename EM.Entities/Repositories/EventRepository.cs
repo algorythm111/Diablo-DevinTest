@@ -26,16 +26,28 @@ using EM.Utilities.Extensions;
 using LinqKit;
 using Oracle.ManagedDataAccess.Client;
 using Datadog.Trace.Annotations;
+using EM.Entities.Equityholders;
 
 namespace EM.Entities.Repositories
 {
     public class EventRepository : SessionInfoRepository, IEventRepository
     {
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<EventRepository>();
+        private readonly IFieldLevelRestrictionFilterRepository _fieldLevelRestrictionFilterRepository;
+        private Expression<Func<EMS_EQUITYHOLDER, bool>> restrictionPredicate;
 
-        public EventRepository(IOracleContext dbContext) : base(dbContext)
+        public EventRepository(IOracleContext dbContext, IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository) : base(dbContext)
         {
+            _fieldLevelRestrictionFilterRepository = fieldLevelRestrictionFilterRepository;
+        }
 
+        [Trace]
+        public void SetRestrictionPredicate(int userId, int companyId)
+        {
+            if (restrictionPredicate == null)
+            {
+                restrictionPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
+            }
         }
 
         #region Process Transaction Awards
@@ -425,7 +437,7 @@ namespace EM.Entities.Repositories
         /// <param name="isPiuDistribution"></param>
         /// <returns></returns>
         [Trace]
-        public ProcessInterimAward GetRestrictedAwards(int companyId, int pageSize, int page, ProcessEventsFilters processEventsFilters, bool isPiuDistribution = false)
+        public ProcessInterimAward GetRestrictedAwards(int userId, int companyId, int pageSize, int page, ProcessEventsFilters processEventsFilters, bool isPiuDistribution = false)
         {
             //create process award
             var processAward = new ProcessInterimAward();
@@ -446,6 +458,7 @@ namespace EM.Entities.Repositories
                 //get the awards to be processed
                 //var awards = context.Database.SqlQuery<InterimAward>(sql).Skip(3000 * (2 - 1)).Take(3000).ToList();
                 var awards = context.Database.SqlQuery<InterimAward>(sql).ToList();
+                awards = FilterPreviews(awards, userId, companyId);
 
 
                 //check whether plans without fmv record exists of not
@@ -463,6 +476,28 @@ namespace EM.Entities.Repositories
             //return awards to process
             return processAward;
         }
+
+        private List<InterimAward> FilterPreviews(List<InterimAward> transactions, int userId, int companyId)
+        {
+            var filterPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
+            var equityHolderIds = transactions.Where(dt => dt.EquityholderId != 0).Select(dt => dt.EquityholderId).Distinct().ToList();
+
+            var combinedPredicate = PredicateBuilder.True<EMS_EQUITYHOLDER>();
+            combinedPredicate = combinedPredicate.And(x => equityHolderIds.Contains((int)x.EQUITYHOLDERID));
+            combinedPredicate = combinedPredicate.And(x => x.COMPANYID == companyId).And(filterPredicate);
+
+            var matchingEquityHolders = context.EMS_EQUITYHOLDERS.AsExpandable()
+                .Where(combinedPredicate)
+                .Select(x => (int)x.EQUITYHOLDERID)
+                .Distinct()
+                .ToList();
+
+            var filteredTransactions = transactions.Where(dt => matchingEquityHolders.Contains(dt.EquityholderId)).ToList();
+
+            return filteredTransactions;
+        }
+
+
 
         /// <summary>
         /// get restriced awards options
@@ -1008,6 +1043,11 @@ namespace EM.Entities.Repositories
             var grantNumber = perfAwardFilters.PerfGrantNumber;
 
             var translatedGrantTypes = new List<string>();
+            if (restrictionPredicate != null)
+            {
+                predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_EQUITYHOLDER));
+                optionPredicate = optionPredicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_EQUITYHOLDER));
+            }
             foreach (var grantType in grantTypes)
             {
                 var code = awardTrans.TranslateAwardType(grantType, "");
@@ -1317,7 +1357,7 @@ namespace EM.Entities.Repositories
                                               cancellation
                                           from c in cancellation.DefaultIfEmpty()
                                           where performanceEvent == PerformanceEventType.VestWithDeferral && deu.DIVDATE <= award.VESTINGSTOPDATE
-                                                || performanceEvent != PerformanceEventType.VestWithDeferral
+                                                || performanceEvent != PerformanceEventType.VestWithDeferral && deu.ISINPREVIEW == "N"
                                           select new
                                           {
                                               award.RSAWARDID,
@@ -1591,7 +1631,7 @@ namespace EM.Entities.Repositories
                 }
                     into cancellation
                 from c in cancellation.DefaultIfEmpty()
-                where deu.DIVDATE > award.VESTINGSTOPDATE
+                where deu.DIVDATE > award.VESTINGSTOPDATE && deu.ISINPREVIEW == "N"
                 select new
                 {
                     award.RSAWARDID,
@@ -3830,15 +3870,16 @@ namespace EM.Entities.Repositories
         /// <summary>
         /// get piu restricted awards
         /// </summary>
+        /// <param name="userId"></param>
         /// <param name="companyId"></param>
         /// <param name="pageSize"></param>
         /// <param name="page"></param>
         /// <param name="processEventsFilters"></param>
         /// <returns></returns>
         [Trace]
-        public ProcessInterimAward GetPiuAwards(int companyId, int pageSize, int page, ProcessEventsFilters processEventsFilters)
+        public ProcessInterimAward GetPiuAwards(int userId, int companyId, int pageSize, int page, ProcessEventsFilters processEventsFilters)
         {
-            var awards = GetRestrictedAwards(companyId, pageSize, page, processEventsFilters, true);
+            var awards = GetRestrictedAwards(userId, companyId, pageSize, page, processEventsFilters, true);
             return awards;
         }
 

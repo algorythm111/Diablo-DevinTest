@@ -9,6 +9,7 @@ namespace EM.DTO.Transactions
     {
         public int Id { get; set; }
         public int AwardId { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.ParticipantId)]
         public int EquityholderId { get; set; }
         public int CompanyId { get; set; }
         public SecurityDTO Security { get; set; }

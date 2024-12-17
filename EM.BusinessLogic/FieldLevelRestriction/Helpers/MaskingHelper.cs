@@ -78,7 +78,9 @@ namespace EM.BusinessLogic.FieldLevelRestriction.Processors
 
                     if (myAttribute.PropertyName == MaskableProperty.DisplayName &&
                         (IsMasked(MaskableProperty.FirstName, maskingConfiguration) ||
-                        IsMasked(MaskableProperty.LastName, maskingConfiguration)))
+                        IsMasked(MaskableProperty.LastName, maskingConfiguration) ||
+                        IsMasked(MaskableProperty.MiddleName, maskingConfiguration) ||
+                        IsMasked(MaskableProperty.OwnerName, maskingConfiguration)))
                     {
                         try { propertyInfo.SetValue(value, string.Empty); } catch (Exception ex) { }
                     }
@@ -177,11 +179,11 @@ namespace EM.BusinessLogic.FieldLevelRestriction.Processors
             switch(maskableProperty)
             {
                 case MaskableProperty.FirstName:
-                    return maskingConfiguration.Contains("FIRSTNAME-EMS_EQUITYHOLDER-11");
+                    return maskingConfiguration.Any(x => x.Contains("FIRSTNAME-EMS_EQUITYHOLDER"));
                 case MaskableProperty.MiddleName:
-                    return maskingConfiguration.Contains("MIDDLENAME-EMS_EQUITYHOLDER-11");
+                    return maskingConfiguration.Any(x => x.Contains("MIDDLENAME-EMS_EQUITYHOLDER"));
                 case MaskableProperty.LastName:
-                    return maskingConfiguration.Contains("LASTNAME-EMS_EQUITYHOLDER-11");
+                    return maskingConfiguration.Any(x => x.Contains("LASTNAME-EMS_EQUITYHOLDER"));
                 case MaskableProperty.HomeCountry:
                     return maskingConfiguration.Contains("HOMECOUNTRY-EMS_EQUITYHOLDER_DATA-12");
                 case MaskableProperty.Is10b51:

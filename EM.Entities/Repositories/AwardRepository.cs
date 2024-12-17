@@ -38,6 +38,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
+using EM.DTO.Awards;
 
 namespace EM.Entities.Repositories
 {
@@ -1464,6 +1465,7 @@ namespace EM.Entities.Repositories
                     && divEquivalents.EMS_RS_AWARD.COMPANYID == companyId
                     && divEquivalents.RSAWARDID == awardId
                     && vestingSegments.VESTDATE == date
+                    && divEquivalents.ISINPREVIEW == "N"
                  group vestingSegments by vestingSegments.PERFORMANCEFACTOR into newGroup
                  select new
                  {
@@ -1669,6 +1671,13 @@ namespace EM.Entities.Repositories
             context.Database.ExecuteSqlCommand(
                 "BEGIN pkg_ems_modification.sp_link_modified_grants(in_cancelledawardid => :in_cancelledawardid,in_cancelledawardtype => :in_cancelledawardtype,in_regrantawardid => :in_regrantawardid,in_regrantawardtype => :in_regrantawardtype,in_modificationdate => :in_modificationdate,in_type => :in_type);END;",
                 parameters);
+        }
+
+        [Trace]
+        public decimal GetNextTransactionId()
+        {
+            var nextTransactionId = context.Database.SqlQuery<decimal>("select SEQ_TRANSACTION_ID_TRANSFERS.nextval from dual").FirstOrDefault();
+            return nextTransactionId;
         }
 
         [Trace]
@@ -2289,7 +2298,7 @@ namespace EM.Entities.Repositories
                         PerformanceOption = context.BS__EMS_OPTION_GRANTS
                                             .Where(a => a.PERFSCHEDULEID == x.PERFSCHEDULEID && a.COMPANYID == companyId).ToList(),
                         HybridBanking = context.EMS_RS_PERFHYBRID_SCHEDULES.Where(
-                                a => a.PARENTPERFSCHEDULEID == x.PERFSCHEDULEID).ToList(),
+                                a => a.PERFSCHEDULEID == x.PERFSCHEDULEID).ToList(),
                         ApplyToHybridModel = x.APPLYTOHYBRIDMODEL,
                     });
             foreach (var entity in perfSchedules.ToList())
@@ -2374,7 +2383,7 @@ namespace EM.Entities.Repositories
         {
             var asOfDate = DateTime.Now.Date;
             var entities =
-                context.EMS_DIV_EQUIVALENTS.Where(x => x.EMS_RS_AWARD.COMPANYID == companyId && x.RSAWARDID == awardId)
+                context.EMS_DIV_EQUIVALENTS.Where(x => x.EMS_RS_AWARD.COMPANYID == companyId && x.RSAWARDID == awardId && x.ISINPREVIEW == "N")
                     .Select(x => new
                     {
                         Id = x.DIVEQUIVALENTSID,
@@ -2432,7 +2441,7 @@ namespace EM.Entities.Repositories
                 from divEquivalents in context.EMS_DIV_EQUIVALENTS
                 where vestingSegments.VESTINGSCHEDULEID == divEquivalents.VESTINGSCHEDULEID
                    && divEquivalents.EMS_RS_AWARD.COMPANYID == companyId
-                   && divEquivalents.RSAWARDID == awardId
+                   && divEquivalents.RSAWARDID == awardId && divEquivalents.ISINPREVIEW == "N"
                 select new
                 {
                     Id = divEquivalents.DIVEQUIVALENTSID,
@@ -3128,7 +3137,7 @@ namespace EM.Entities.Repositories
                     a => a.PERFSCHEDULEID == x.PERFSCHEDULEID && a.COMPANYID == companyId).ToList(),
                 HybridBanking =
                 context.EMS_RS_PERFHYBRID_SCHEDULES.Where(
-                    a => a.PARENTPERFSCHEDULEID == x.PERFSCHEDULEID).ToList(),
+                    a => a.PERFSCHEDULEID == x.PERFSCHEDULEID).ToList(),
                 ApplyToHybridModel = x.APPLYTOHYBRIDMODEL,
             });
 
@@ -4279,6 +4288,22 @@ namespace EM.Entities.Repositories
         [Trace]
         private ISaveResult PersistStockOption(IStockOption model, int companyId, int userId, bool createNew)
         {
+            if (model.TransferData != null && createNew)
+            {
+                var grantAttributes = _grantAttributeMappingRepository.GetAllOptionGrantAttributeLabels(model.CompanyId.ToInt(), model.TransferData.ParentOptionId.ToInt());
+                model.GrantAttributes = grantAttributes.Where(item => item.Value != null).ToList();
+                if (model.AwardType == AwardType.PNQ)
+                {
+                    var pnqaward = GetPerformanceStockOption(companyId, model.TransferData.ParentOptionId.ToInt());
+                    UpdateOptionOverrides(pnqaward, model);
+                }
+                else
+                {
+                    var award = GetStockOption(companyId, model.TransferData.ParentOptionId.ToInt());
+                    UpdateOptionOverrides(award, model);
+                }
+
+            }
             var result = new SaveResult();
             using (var trans = context.Database.BeginTransaction())
             {
@@ -4443,7 +4468,10 @@ namespace EM.Entities.Repositories
                 var termConfigs = FilterTerminationConfigs(companyId, model.PlanProvisionOverride.TerminationOverrides);
                 UpdateTerminationActions(entity, termConfigs);
                 UpdateTerminationExerciseExpiration(entity, termConfigs);
-
+                if (model.TransferData != null)
+                {
+                    model.TransferData.OptionId = model.Id;
+                }
                 bool retirementEligibilityRuleEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnableRetirementEligibilityRule, companyId).Enabled;
                 if (retirementEligibilityRuleEnabled)
                 {
@@ -4609,6 +4637,11 @@ namespace EM.Entities.Repositories
                 {
                     result.RecordsChanged += context.SaveChanges();
                     trans.Commit();
+                    if (model.TransferData != null && createNew == true)
+                    {
+                        ActivatePendingGrant(model.Id, userId, companyId);
+                        CreateTransferRelation(model.TransferData, companyId);
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -7297,6 +7330,41 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
+        public List<VestingSchedule> GetVestingSchedulesById(int scheduleId)
+        {
+            var result = new List<VestingSchedule>();
+            var awardEnumTranslator = new AwardEnumTranslator();
+
+            var schedules =
+                context.BS__EMS_VESTING_SCHEDULES.Where(a => a.VESTINGSCHEDULEID == scheduleId)
+                    .OrderByDescending(a => a.ASOFDATE).AsExpandable()
+                    .ToList();
+            foreach (var s in schedules)
+            {
+                var schedule = new VestingSchedule();
+                schedule.VestingStart = s.ASOFDATE;
+                schedule.Id = scheduleId;
+                s.BS__EMS_VESTING_SCHED_SEGMENT.OrderBy(a => a.SEGMENTID).ToList().ForEach(a =>
+                {
+                    var segment = new VestingScheduleSegment
+                    {
+                        SegmentNumber = (int)a.SEGMENTID,
+                        Shares = a.SHARESVESTED ?? 0,
+                        VestDate = a.VESTDATE ?? DateTime.Now,
+                        VestFrequency = awardEnumTranslator.TranslateVestFrequency(a.FREQUENCY),
+                        DatePerformanceFactorApplied = a.DATEPERFORMANCEFACTORAPPLIED,
+                        IncrementalShares = a.INCREMENTALSHARES,
+                        CancelledShares = a.SHARESCANCELLED
+                    };
+
+                    schedule.VestingSegments.Add(segment);
+                });
+                result.Add(schedule);
+            }
+            return result;
+        }
+
+        [Trace]
         private IQueryable<AwardAndOption> GetStockOptionEntities(Expression<Func<BS__EMS_OPTION_GRANT, bool>> predicate, DateTime asOfDate)
         {
             var grantPriceInputSelector = GrantDal.GrantPriceInputSelector();
@@ -7520,7 +7588,7 @@ namespace EM.Entities.Repositories
 
 
         [Trace]
-        private List<PerformanceCycleSegment> GetPerformanceCycleSegments(int awardId, bool isOption,
+        public List<PerformanceCycleSegment> GetPerformanceCycleSegments(int awardId, bool isOption,
             AwardType awardType)
         {
 
@@ -8675,7 +8743,7 @@ namespace EM.Entities.Repositories
 
                 try
                 {
-                    var deus = context.EMS_DIV_EQUIVALENTS.Where(a => a.RSAWARDID == vestingSchedule.AwardId);
+                    var deus = context.EMS_DIV_EQUIVALENTS.Where(a => a.RSAWARDID == vestingSchedule.AwardId && a.ISINPREVIEW == "N");
                     if (deus.Any())
                     {
                         MakeDEUScheduleChanges(vestingSchedule.AwardId, vestingSchedule.VestingStart.Date, userId, "U");
@@ -10275,6 +10343,120 @@ namespace EM.Entities.Repositories
                                      "Y".Equals(f.IssuerEnabled, StringComparison.OrdinalIgnoreCase) &&
                                      "Y".Equals(f.PPT_PRT_SHOWLONGSHARES, StringComparison.OrdinalIgnoreCase) &&
                                      f.FEATURECODE.Equals("longshares", StringComparison.OrdinalIgnoreCase));
-        }       
+        }
+        [Trace]
+        public void CreateTransferRelation(TransferData transferData, int companyId)
+        {
+            var result = new SaveResult();
+            var entity = new EMS_GRANT_TRANSFER();
+            entity.OPTIONID = transferData.OptionId;
+            entity.PARENTOPTIONID = transferData.ParentOptionId;
+            entity.AWARDID = transferData.AwardId;
+            entity.PARENTAWARDID = transferData.ParentAwardId;
+            entity.TRANSFERDATE = transferData.TransferDate;
+            entity.TRANSFERREASON = transferData.TransferReason;
+            entity.SHARESTRANSFERRED = transferData.SharesTransferred;
+            entity.TOTALSHARESTRANSFERRED = transferData.TotalSharesTransferred;
+            entity.TOTALDIVIDENDSTRANSFERRED = transferData.TotalDividendsTransferred;
+            entity.DIVIDENDSTRANSFERRED = transferData.DividendsTransferred;
+            entity.TRANSACTIONID = transferData.TransactionId;
+            entity.COMPANYID = companyId;
+            entity.TRANSFERTYPE = transferData.TransferType ? "Full" : "Partial";
+            context.EMS_GRANT_TRANSFERS.Add(entity);
+
+            try
+            {
+                result.RecordsChanged += context.SaveChanges();
+                result.CreatedIds.Add(entity.TRANSFERID.ToInt());
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Failed to save transfer relation");
+                result.Errors.Add("Database error during save operation");
+                return; // might need to return result
+            }
+
+            int transferId = entity.TRANSFERID.ToInt();
+            var vestingSegmentList = new List<EMS_TRANSFER_VESTING_SEGMENTS>();
+            foreach (var vestingSegment in transferData.Cancellation.VestingSegments)
+            {
+                var vestingSegmentEntity = new EMS_TRANSFER_VESTING_SEGMENTS();
+                vestingSegmentEntity.TRANSFERID = transferId;
+                vestingSegmentEntity.SHARESTRANSFERRED = vestingSegment.CancelShares;
+                vestingSegmentEntity.VESTINGSEGMENTID = vestingSegment.SegmentNumber;
+                vestingSegmentEntity.VESTINGDATE = vestingSegment.VestDate;
+                vestingSegmentEntity.DIVIDENDSSHARES = transferData.DeuCancellationSegments.First(s => s.SegmentNumber == vestingSegment.SegmentNumber).CancelShares;
+
+                var awardTranslator = new AwardEnumTranslator();
+                var frequency = awardTranslator.TranslateVestFrequency(transferData.VestingSchedules[0].VestingSegments.Find(v => v.SegmentNumber == vestingSegment.SegmentNumber).VestFrequency);
+                vestingSegmentEntity.FREQUENCY = frequency;
+                vestingSegmentList.Add(vestingSegmentEntity);
+            }
+
+            try
+            {
+                context.EMS_TRANSFER_VESTING_SEGMENTS.AddRange(vestingSegmentList);
+                result.RecordsChanged += context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Failed to save transfer relation");
+                result.Errors.Add("Database error during save operation");
+            }
+        }
+        [Trace]
+        private static void UpdateOptionOverrides(IStockOption model, IStockOption childModel)
+        {
+            childModel.PlanProvisionOverride = model.PlanProvisionOverride;
+            childModel.FairValueOverrides = model.FairValueOverrides;
+            childModel.ExpenseOverrides = model.ExpenseOverrides;
+            childModel.ServicePeriodOverrides = model.ServicePeriodOverrides;
+            childModel.ForfeitureRateOverrides = model.ForfeitureRateOverrides;
+            childModel.GrantCodes = model.GrantCodes;
+            childModel.AwardLabels = model.AwardLabels;
+            childModel.FairValueOverrides.ForEach(o => o.Id = 0);
+            childModel.ServicePeriodOverrides.ForEach(o => o.Id = 0);
+            childModel.ForfeitureRateOverrides.ForEach(o => o.Id = 0);
+        }
+        public List<ChildGrantResponseDTO> GetCreatedChildGrantNumbers(ChildGrantNumberDTO data)
+        {
+            var createdChildOptions = context.BS__EMS_OPTION_GRANTS
+                .Where(record => data.OptionIds.Contains(record.GRANTID))
+                .Join(context.EMS_GRANT_TRANSFERS,
+                    op => op.GRANTID,
+                    tr => tr.OPTIONID,
+                    (op, tr) => new
+                    {
+                        TransactionId = tr.TRANSACTIONID,
+                        Grantnumber = op.GRANTNUMBER
+                    })
+                .GroupBy(grp => grp.TransactionId)
+                .Select(each => new ChildGrantResponseDTO
+                {
+                    TransactionId = each.Key,
+                    Grantnumber = each.Select(grant => grant.Grantnumber).OrderBy(eachGrant => eachGrant).ToList()
+                }).ToList();
+            var createdChildAwards = context.EMS_RS_AWARDS
+                .Where(record => data.AwardIds.Contains(record.RSAWARDID))
+                .Join(context.EMS_GRANT_TRANSFERS,
+                    rs => rs.RSAWARDID,
+                    tr => tr.AWARDID,
+                    (rs, tr) => new
+                    {
+                        TransactionId = tr.TRANSACTIONID,
+                        Grantnumber = rs.AWARDNUMBER
+                    })
+                .GroupBy(grp => grp.TransactionId)
+                .Select(each => new ChildGrantResponseDTO
+                {
+                    TransactionId = each.Key,
+                    Grantnumber = each.Select(grant => grant.Grantnumber).OrderBy(eachGrant => eachGrant).ToList()
+                }).ToList();
+
+            var resultData = new List<ChildGrantResponseDTO>();
+            resultData.AddRange(createdChildAwards);
+            resultData.AddRange(createdChildOptions);
+            return resultData;
+        }
     }
 }

@@ -995,6 +995,7 @@ namespace EM.Services.Controllers
             // Features and flags
             dto.PreClearanceEnabled = features.Contains(FeatureCode.EnablePreClearance);
             dto.ForeignExchangeRateEnabled = features.Contains(FeatureCode.EnableForeignExchangeRate);
+            dto.GrantTransfersEnabled = features.Contains(FeatureCode.EnableGrantTransfer);
             dto.EsppTradeRestrictionsEnabled = features.Contains(FeatureCode.EnableEsppTradeRestrictions);
             dto.DividendProcessingNextgenEnabled = features.Contains(FeatureCode.EnableDividendProcessingNextgen);
             dto.CapTableAnalyticsEnabled &= features.Contains(FeatureCode.EnableCapTableAnalytics);

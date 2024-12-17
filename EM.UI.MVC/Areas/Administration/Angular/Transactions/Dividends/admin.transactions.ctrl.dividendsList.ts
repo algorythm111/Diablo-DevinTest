@@ -91,6 +91,7 @@
             }
             if ($stateParams.isPreview) {
                 //TODO: Please add Preview URL here
+                $state.go("Transactions.PreviewDetailDividend", { id: params.id, dividend: rowEntity, isSavePreview: true });
             }
             else {
                 $state.go("Transactions.DividendDetail", params);
@@ -212,7 +213,11 @@
                     listPromise.resolve(results);
 
                     if ($stateParams.successfulCreate) {
-                        uiAlertsService.createSavedAlert();
+                        uiAlertsService.success(`Saved successfully for ${$stateParams.identifierName}`);
+;
+                    }
+                    if ($stateParams.successfulPreviewCreate) {
+                        uiAlertsService.success(`Preview saved successfully for ${$stateParams.identifierName}`);
                     }
                 });
                 return listPromise.promise;

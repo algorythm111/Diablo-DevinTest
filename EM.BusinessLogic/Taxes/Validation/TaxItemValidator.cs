@@ -10,8 +10,8 @@ namespace EM.BusinessLogic.Taxes.Validation
     {
         public TaxItemValidator(ITaxValidationRepository repo)
         {
-            RuleFor(x => x.Name).NotEmpty();
-            RuleFor(x => x.Code).NotEmpty();
+            RuleFor(x => x.Name).MaximumLength(200).NotEmpty();
+            RuleFor(x => x.Code).MaximumLength(25).NotEmpty();
             RuleFor(x => x.Country).NotEmpty();
             RuleFor(x => x).Must(x => IsNameUnique(repo, x.Name, x.companyId)).When(x => x.Id == 0);
             RuleFor(x => x.IsFICAMedicare).Equal(false)

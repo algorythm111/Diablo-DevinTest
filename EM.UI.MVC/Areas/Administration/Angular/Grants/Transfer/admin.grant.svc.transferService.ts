@@ -1,0 +1,551 @@
+class TransferService {
+    public preselectedTransferees = { rows: [] };
+    public totalAvailableRows = 0;
+    public currentDisplayedRows = [];
+    public isLoadingGrid = { active: true };
+    public isGranteeListTouched = false;
+    // TODO:Store the transfer reasons in backend and fetch the values from there.
+    public transferReasons = ["Estate Planning", "Divorce", "Death", "Others"] as string[];
+    public transferDetails = {
+        transferDate: null as Date,
+        transferReason: null as string,
+        fullGrantTransfer: null as boolean,
+        transferorDetails: null as admin.grants.TransferorDetails,
+    };
+    public transferGrantDetails = null;
+    public validationErrorKey = 'invalidShares';
+    public isLoading = false;
+    public selectedGrants = null;
+    public transactionId = 0;
+
+    static readonly $inject = [
+        "grantGateway",
+        "gatewaySvc",
+        "$q",
+        "$localStorage",
+        "$sessionStorage",
+        "grantService",
+        "uiAlertsService"
+    ];
+
+    constructor(
+        private readonly grantGateway: GrantGateway,
+        private readonly gatewaySvc: GatewayService,
+        private readonly $q: ng.IQService,
+        private readonly $localStorage: LocalStorageService,
+        private readonly $sessionStorage: ngStorage.StorageService,
+        private readonly grantService: GrantService,
+        private readonly uiAlertsService: uic.UiAlertsService
+    ) {
+
+    }
+
+    public get isGrantTransferEnabled() {
+        return this.$localStorage.userProfileLocal.grantTransfersEnabled;
+    }
+
+    public initializeTransferAccordians() {
+        this.isLoading = true;
+        this.selectedGrants = this.$sessionStorage["transferor_grants_detail"];
+
+        const oldEquityholderCodes = this.selectedGrants[0].transferees ? this.selectedGrants[0].transferees.map(t => t.participantId) : [];
+        const newEquityholderCodes = this.preselectedTransferees.rows.map(t => t.equityHolderCode);
+
+        if (this.arraysAreEqual(oldEquityholderCodes, newEquityholderCodes)) return;
+
+        this.selectedGrants.forEach(g => {
+            g.vestingSchedules = [];
+            g.sharesToTransfer = 0;
+            g.dividendsToTransfer = 0;
+            g.isAccordianOpen = true;
+        });
+
+        let transferees = this.preselectedTransferees.rows.map(t => ({
+            participantId: t.equityHolderCode,
+            participantName: t.lastName + ', ' + t.firstName,
+            sharesToTransfer: null,
+            dividendsToTransfer: null,
+            ...t
+        }));
+
+        let vestingScheduleIds = this.selectedGrants.map(g => g.vestingScheduleId);
+        this.getVestingSchedules(vestingScheduleIds).then((data) => {
+            for (let d of data) {
+                let grant = this.selectedGrants.filter(g => g.vestingScheduleId == d.id)[0];
+                if (grant.vestingSchedules.length == 0) {
+                    d.vestingSegments.forEach(vs => {
+                        vs.transferees = angular.copy(transferees);
+                        vs.vsSharesToTransfer = 0;
+                        vs.vsDividendTotal = 0;
+                        vs.isAccordianOpen = false;
+                        vs.totalDividends = 0;
+                    });
+                    grant.vestingSchedules.push(d);
+                }
+                grant.transferees = angular.copy(transferees);
+            }
+        });
+
+        let awardIds = this.selectedGrants.map(g => g.id);
+        this.getDETransferVestingSchedules(awardIds).then((data) => {
+            for (let d of data) {
+                let grant = this.selectedGrants.filter(g => g.id == d.awardId)[0];
+                if (grant.deuVestingSchedules.length == 0 && d.deVestingSegments.length != 0) {
+                    d.deVestingSegments.forEach(vs => {
+                        vs.transferees = angular.copy(transferees);
+                        vs.vsSharesToTransfer = 0;
+                        vs.vsDividendTotal = 0;
+                        vs.isAccordianOpen = false;
+                        grant.vestingSchedules[0].vestingSegments.filter(v => v.segmentNumber == vs.seg)[0].totalDividends = vs.shares ?? 0;
+                    });
+                    grant.deuVestingSchedules.push(d);
+                }
+            }
+            this.isLoading = false;
+        });
+    }
+
+    public resetTransferDetails() {
+        this.transferDetails = {
+            transferDate: null,
+            transferReason: null,
+            fullGrantTransfer: false,
+            transferorDetails: null
+        }
+    }
+
+    public getVestingSchedules(vestingScheduleIds) {
+        const promise = this.grantGateway.getVestingSchedules(vestingScheduleIds);
+        return promise;
+    }
+
+    public getDETransferVestingSchedules(awardId) {
+        const promise = this.grantGateway.getDETransferVestingSchedules(awardId);
+        return promise;
+    }
+
+    private arraysAreEqual(arr1, arr2) {
+        if (arr1.length !== arr2.length) {
+            return false;
+        }
+        const sortedArr1 = arr1.slice().sort();
+        const sortedArr2 = arr2.slice().sort();
+        for (let i = 0; i < sortedArr1.length; i++) {
+            if (sortedArr1[i] !== sortedArr2[i]) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // get participant list
+    public getParticipantList(pageSize, pageNum, asOfDate, filters, sort) {
+        const participantListPromise =
+            this.grantService.getParticipantList(pageSize, pageNum, asOfDate, filters, sort);
+        return participantListPromise as Promise<any>;
+    }
+
+    public expandAllSegments() {
+        this.selectedGrants.forEach(g => {
+            g.isAccordianOpen = true;
+            g.vestingSchedules[0].vestingSegments.forEach(vestingSchedule => {
+                vestingSchedule.isAccordianOpen = true;
+            });
+        });
+    }
+
+    public getTotalSharesTransferred(grant) {
+        let totalSharesTransferred = 0;
+        for (let v of grant.vestingSchedules[0].vestingSegments) {
+            for (let t of v.transferees) {
+                if (t.sharesToTransfer > 0) {
+                    totalSharesTransferred += t.sharesToTransfer;
+                }
+            }
+        }
+
+        return totalSharesTransferred;
+    }
+
+    public getTotalDividendsTransferred(grant) {
+        let totalDividendsTransferred = 0;
+        for (let v of grant.vestingSchedules[0].vestingSegments) {
+            for (let t of v.transferees) {
+                if (t.dividendsToTransfer > 0) {
+                    totalDividendsTransferred += t.dividendsToTransfer;
+                }
+            }
+        }
+
+        return totalDividendsTransferred;
+    }
+
+    public async createNewGrants() {
+        let newGrants = [];
+        let hash = [];
+        let referenceId = this.uuidv4();
+        for (let g of this.selectedGrants) {
+            try {
+                const transactionResponse = await this.grantService.getNewTransferTransactionId();
+                if (transactionResponse.data) {
+                    this.transactionId = transactionResponse.data.transactionId;
+                }
+
+            } catch (error) {
+                this.uiAlertsService.createErrorAlert(error);
+            }
+            const totalSharesTransferred = this.getTotalSharesTransferred(g);
+            const totalDividendsTransferred = this.getTotalDividendsTransferred(g);
+
+            for (let v of g.vestingSchedules[0].vestingSegments) {
+                for (let t of v.transferees) {
+                    if (t.sharesToTransfer > 0 || t.dividendsToTransfer > 0) {
+                        let grant = null;
+
+                        if (!hash.includes(g.grantNumber + '-' + t.participantId)) {
+                            grant = this.constructGrant(g, t, t.sharesToTransfer, t.dividendsToTransfer, this.transactionId, totalSharesTransferred, totalDividendsTransferred, referenceId);
+                            grant.transferData.cancellation.vestingAsOfdate = new Date(g.vestingSchedules[g.vestingSchedules.length - 1].vestingStart);
+                            hash.push(g.grantNumber + '-' + t.participantId);
+                            newGrants.push(grant);
+                        }
+                        else {
+                            newGrants.find(gr => gr.parentGrantNumber == g.grantNumber && gr.equityHolder.participantId == t.participantId).sharesGranted += t.sharesToTransfer + t.dividendsToTransfer;
+                            newGrants.find(gr => gr.parentGrantNumber == g.grantNumber && gr.equityHolder.participantId == t.participantId).transferData.sharesTransferred += t.sharesToTransfer;
+                            newGrants.find(gr => gr.parentGrantNumber == g.grantNumber && gr.equityHolder.participantId == t.participantId).transferData.dividendsTransferred += t.dividendsToTransfer;
+                        }
+
+                        // Adding number of shares to be cancelled from each vesting segment
+                        if (newGrants.find(gr => gr.parentGrantNumber == g.grantNumber && gr.equityHolder.participantId == t.participantId).transferData.cancellation.vestingSegments.find(c => c.segmentNumber == v.segmentNumber) == undefined) {
+                            let cancellation = {
+                                segmentNumber: v.segmentNumber,
+                                shares: v.shares,
+                                vestDate: v.vestDate,
+                                vestFrequency: v.vestFrequency,
+                                processed: v.processed,
+                                cancelledShares: v.cancelledShares,
+                                cancelShares: t.sharesToTransfer,
+                                cancellationReason: "Transfer",
+                                expenseTreatment: null
+                            }
+                            let dividendCancellation = {
+                                segmentNumber: v.segmentNumber,
+                                shares: v.totalDividends,
+                                vestDate: v.vestDate,
+                                vestFrequency: v.vestFrequency,
+                                processed: v.processed,
+                                cancelledShares: v.cancelledShares,
+                                cancelShares: t.dividendsToTransfer,
+                                cancellationReason: "Transfer",
+                                expenseTreatment: null
+                            }
+
+                            newGrants.find(gr => gr.parentGrantNumber == g.grantNumber && gr.equityHolder.participantId == t.participantId).transferData.cancellation.vestingSegments.push(cancellation);
+                            newGrants.find(gr => gr.parentGrantNumber == g.grantNumber && gr.equityHolder.participantId == t.participantId).transferData.vestingSchedules.push(g.vestingSchedules[0]);
+                            newGrants.find(gr => gr.parentGrantNumber == g.grantNumber && gr.equityHolder.participantId == t.participantId).transferData.deuCancellationSegments.push(dividendCancellation);
+                        }
+                        else {
+                            newGrants.find(gr => gr.parentGrantNumber == g.grantNumber && gr.equityHolder.participantId == t.participantId).transferData.cancellation.vestingSegments.find(c => c.segmentNumber == v.segmentNumber).cancelShares += t.sharesToTransfer;
+                            newGrants.find(gr => gr.parentGrantNumber == g.grantNumber && gr.equityHolder.participantId == t.participantId).transferData.deuCancellationSegments.find(c => c.segmentNumber == v.segmentNumber).cancelShares += t.dividendsToTransfer;
+                        }
+                    }
+                }
+            }
+        }
+        const promises = [];
+        const grantTypesTobeCreated = [];
+        let nqsos = newGrants.filter(g => g.awardType == 'NQSO');
+        let csar = newGrants.filter(g => g.awardType == 'CSAR');
+        let ssar = newGrants.filter(g => g.awardType == 'SSAR');
+        let iso = newGrants.filter(g => g.awardType == 'ISO');
+        let pnq = newGrants.filter(g => g.awardType == 'PNQ');
+        let rsa = newGrants.filter(g => g.awardType == 'RSA');
+        let rsu = newGrants.filter(g => g.awardType == 'RSU');
+        let rsp = newGrants.filter(g => g.awardType == 'RSP');
+        let crsu = newGrants.filter(g => g.awardType == 'CRSU');
+        let psum = newGrants.filter(g => g.awardType == 'PSUM');
+        let psub = newGrants.filter(g => g.awardType == 'PSUB');
+        let pssm = newGrants.filter(g => g.awardType == 'PSSM');
+        let pssb = newGrants.filter(g => g.awardType == 'PSSB');
+        let cpsum = newGrants.filter(g => g.awardType == 'CPSUM');
+        let cpsub = newGrants.filter(g => g.awardType == 'CPSUB');
+        let piu = newGrants.filter(g => g.awardType == 'PIU');
+
+        if (nqsos.length > 0) {
+            promises.push(this.grantService.createNQSO(nqsos, false));
+            grantTypesTobeCreated.push("NQSO");
+        }
+        if (csar.length > 0) {
+            promises.push(this.grantService.createCSAR(csar, false));
+            grantTypesTobeCreated.push("CSAR");
+        }
+        if (ssar.length > 0) {
+            promises.push(this.grantService.createSSAR(ssar, false));
+            grantTypesTobeCreated.push("SSAR");
+        }
+        if (iso.length > 0) {
+            promises.push(this.grantService.createISO(iso, false, false, false));
+            grantTypesTobeCreated.push("ISO");
+        }
+        if (pnq.length > 0) {
+            promises.push(this.grantService.createPNQ(pnq, false));
+            grantTypesTobeCreated.push("PNQ");
+        }
+        if (rsa.length > 0) {
+            promises.push(this.grantService.createRSA(rsa, false));
+            grantTypesTobeCreated.push("RSA");
+        }
+        if (rsu.length > 0) {
+            promises.push(this.grantService.createRSU(rsu, false));
+            grantTypesTobeCreated.push("RSU");
+        }
+        if (rsp.length > 0) {
+            promises.push(this.grantService.createRSP(rsp, false));
+            grantTypesTobeCreated.push("RSP");
+        }
+        if (crsu.length > 0) {
+            promises.push(this.grantService.createCRSU(crsu, false));
+            grantTypesTobeCreated.push("CRSU");
+        }
+        if (psum.length > 0) {
+            promises.push(this.grantService.createPSUM(psum, false));
+            grantTypesTobeCreated.push("PSU");
+        }
+        if (psub.length > 0) {
+            promises.push(this.grantService.createPSUB(psub, false));
+            grantTypesTobeCreated.push("PSU");
+        }
+        if (pssm.length > 0) {
+            promises.push(this.grantService.createPSSM(pssm, false));
+            grantTypesTobeCreated.push("PSS");
+        }
+        if (pssb.length > 0) {
+            promises.push(this.grantService.createPSSB(pssb, false));
+            grantTypesTobeCreated.push("PSS");
+        }
+        if (cpsum.length > 0) {
+            promises.push(this.grantService.createCPSUM(cpsum, false));
+            grantTypesTobeCreated.push("CPSU");
+        }
+        if (cpsub.length > 0) {
+            promises.push(this.grantService.createCPSUB(cpsub, false));
+            grantTypesTobeCreated.push("CPSU");
+        }
+        if (piu.length > 0) {
+            if (piu.findIndex(x => x.PiuVestingType == "Performance Based") > -1) {
+                promises.push(this.grantService.createPPIU(piu, false, false));
+            } else {
+                promises.push(this.grantService.createPIU(piu, false, false));
+            }
+            grantTypesTobeCreated.push("PIU");
+        }
+
+        this.uiAlertsService.clearAlerts();
+        this.isLoading = true;
+        this.$q.all(promises).then((results) => {
+            let successCount = 0;
+            let creatednewOptionIds = []
+            let creatednewAwardIds = [];
+            let options = ["ISO", "NQSO", "CSAR", "SSAR", "PNQ"];
+            let awards = ["RSU", "RSA", "RSP", "PSU", "PSS", "CRSU", "CPSU", "PIU"];
+            results.forEach((result, index) => {
+                console.log(promises[index])
+                if (result.successful) {
+                    successCount++;
+                    const grantType = grantTypesTobeCreated[index];
+                    if (options.includes(grantType)) {
+                        creatednewOptionIds.push(...result.createdIds);
+                    } else if (awards.includes(grantType)) {
+                        creatednewAwardIds.push(...result.createdIds);
+                    }
+                }
+            })
+
+            let data = {
+                "OptionIds": creatednewOptionIds,
+                "AwardIds": creatednewAwardIds
+            };
+
+            this.$localStorage["createdchildIdsPostTransfer"] = data;
+
+            if (successCount != results.length) {
+                this.grantService.isInitialized.initialized = false;
+                this.uiAlertsService.clearAndError('danger', 'Error while saving! One or more child grant creations failed.');
+            } else {
+                window.location.href = './Index';
+            }
+        }).catch(err => {
+            this.grantService.isInitialized.initialized = false;
+            this.uiAlertsService.createErrorAlert(err);
+        }).finally(() => {
+            this.isLoading = false;
+        });
+    }
+
+    private getAwardType(originalAwardType: string, pptRelationship: string): string {
+        if (originalAwardType === "ISO" && pptRelationship === "Non-Employee") {
+            return "NQSO"
+        }
+        else
+            return originalAwardType
+    }
+
+    private constructGrant(newGrant, ppt, sharesTransferred, dividendsTransferred, transactionId, totalSharesTransferred, totalDividendsTransferred, refId) {
+        let grant = {} as any;
+        grant.stockExchangeCurrency = newGrant.StockExchangeCurrency;
+        grant.grantPriceInput = newGrant.grantPriceInput;
+        grant.accountingCreateDate = newGrant.accountingCreateDate;
+        grant.awardComment = '';
+        grant.awardLabels = newGrant.awardLabels;
+        grant.parentGrantNumber = newGrant.grantNumber;
+        grant.awardNumber = null;
+        grant.awardProcessingDefaults = [];
+        grant.awardStatus = "Pending";
+        grant.awardSuspensionType = newGrant.awardSuspensionType;
+        grant.awardType = this.getAwardType(newGrant.grantType, ppt.equityHolderCompanyInfo?.relationship);
+        grant.cancelledShares = 0;
+        grant.deferCertificateUntilPurchase = false;
+        grant.dividendEquivalentType = '';
+        grant.employeeAwardAccountingMethod = newGrant.employeeAwardAccountingMethod;
+        grant.equityHolder = ppt;
+        grant.exerciseRequiresApproval = false;
+        grant.exercisableSharesVested = 0;
+        grant.expenseOverrides = newGrant.expenseOverrides;
+        grant.expenseStartType = newGrant.expenseStartType;
+        grant.fairValueOverrides = newGrant.fairValueOverrides;
+        grant.filingDate83b = null;
+        grant.fmVatGrant = 0;
+        grant.forfeitureRateOverrides = newGrant.forfeitureRateOverrides;
+        grant.grantActionSetup = "None";
+        grant.grantActionStatus = "None";
+        grant.grantDate = newGrant.grantDate;
+        grant.grantPackageCode = null;
+        grant.grantPrice = newGrant.grantPrice;
+        grant.grantPriceInput = newGrant.grantPriceInput;
+        grant.grantStatus = "Pending";
+        grant.id = 0;
+        grant.grantIdModified = newGrant.grantIdModified;
+        grant.incrementalShares = 0;
+        grant.linkedGAAPModifiedCancelledOptions = [];
+        grant.linkedCancelledGrant = "";
+        grant.linkedRegrant = "";
+        grant.marketPrice = 0;
+        grant.marketPriceAtAward = newGrant.marketPriceAtAward;
+        grant.minimumPerformanceFactor = newGrant.minimumPerformanceFactor;
+        grant.maximumPerformanceFactor = newGrant.maximumPerformanceFactor;
+        grant.opted83bElection = false;
+        grant.optionExpirationDate = newGrant.optionExpirationDate;
+        grant.performanceMetricSegments = [];
+        grant.performanceSchedule = null;
+        grant.PerformanceScheduleId = newGrant.performanceScheduleId;
+        grant.performanceTreatmentType = newGrant.performanceTreatmentType;
+        grant.planId = newGrant.planId;
+        grant.planProvisionOverride = {
+            allowEarlyExercise: newGrant.allowEarlyExercise,
+            requireExerciseApproval: newGrant.requireExerciseApproval,
+            terminationOverrides: newGrant.terminationOverrides
+        };
+        grant.purchasePrice = 0;
+        grant.releaseAtTermination = false;
+        grant.releaseDateAfterDeferral = null;
+        grant.retirementEligibilityDate = null;
+        grant.servicePeriodOverrides = newGrant.servicePeriodOverrides;
+        grant.shareBalance = newGrant.shareBalance;
+        grant.sharesCancelled = newGrant.sharesCancelled;
+        grant.sharesGranted = sharesTransferred + dividendsTransferred;
+        grant.sharesCancelledDueToPerformance = 0;
+        grant.sharesScheduledToVest = 0;
+        grant.sharesWithheldForTaxes = 0;
+        grant.specialInstructions = "None";
+        grant.supportsEarlyExercise = false;
+        grant.suspenseEffectiveDate = null;
+        grant.suspenseReleaseDate = null;
+        grant.systemEntryDate = new Date();
+        grant.targetSharesGranted = 0;
+        grant.treatmentOfUnvestedSharesOnTerm = {};
+
+        grant.vestingStartDate = newGrant.vestingStartDate;
+        grant.vestingTemplateId = newGrant.vestingTemplateId;
+        if (newGrant.grantType == 'PNQ') {
+            grant.performanceAwardType = "Banking"; // for new grant
+            grant.vestingScheduleId = 0;
+        }
+        else if (
+            newGrant.grantType === 'RSA' ||
+            newGrant.grantType === 'RSU' ||
+            newGrant.grantType === 'RSP' ||
+            newGrant.grantType === 'CRSU'
+        ) {
+            grant.vestingScheduleId = 0;
+        }
+        else if (newGrant.grantType === 'PSUM' || newGrant.grantType === 'PSUB' ||
+            newGrant.grantType === 'CPSUM' || newGrant.grantType === 'CPSUB' ||
+            newGrant.grantType === 'PSSM' || newGrant.grantType === 'PSSB'
+        ) {
+            grant.performanceAwardType = newGrant.performanceAwardType;
+            grant.PerformanceSchedule = newGrant.performanceSchedule;
+            grant.PerformanceScheduleId = newGrant.performanceScheduleId;
+            grant.vestingScheduleId = 0;        // For Performance grant types, vesting schedule id should be given 0
+        }
+        else {
+            grant.performanceAwardType = "";
+            grant.vestingScheduleId = newGrant.vestingScheduleId;
+        }
+        grant.validationMessage = "";
+        grant.originalSharesGranted = newGrant.originalSharesGranted;
+        grant.originalSharesAwarded = 0;
+        grant.piuVestingType = "";
+        grant.piuReq100PctVesting = false;
+        grant.piuDistributionMethod = "";
+        grant.taxationRetirementEligible = newGrant.taxationRetirementEligible;
+        grant.ruleUid = null;
+        grant.taxationRuleUid = null;
+        if (newGrant.grantType == 'PIU') {
+            grant.PiuVestingType = newGrant.piuVestingType;
+            grant.PiuDistributionMethod = newGrant.PiuDistributionMethod;
+            grant.PIUREQ100PCTVESTING = newGrant.piureQ100PCTVESTING;
+            grant.PiuSharesRepurchased = newGrant.piuSharesRepurchased;
+            grant.PiuDistributionMethod = newGrant.piuDistributionMethod;
+            grant.vestingScheduleId = 0;
+
+            grant.PerformanceAwardType = newGrant.performanceAwardType;
+            grant.PerformanceSchedule = newGrant.performanceSchedule;
+            grant.PerformanceScheduleId = newGrant.performanceScheduleId;
+        }
+        grant.transferData = {
+            transactionId: transactionId,
+            parentOptionId: (['ISO', 'NQSO', 'CSAR', 'SSAR', 'PNQ'].includes(grant.awardType)) ? newGrant.id : null,
+            parentAwardId: (['RSA', 'RSU', 'RSP', 'CRSU', 'PSUM', 'PSUB', 'CPSUM', 'CPSUB', 'PSSM', 'PSSB', 'PIU'].includes(grant.awardType)) ? newGrant.id : null,
+            sharesTransferred: sharesTransferred,
+            dividendsTransferred: dividendsTransferred,
+            transferDate: this.transferDetails.transferDate,
+            transferReason: this.transferDetails.transferReason,
+            transferType: this.transferDetails.fullGrantTransfer,
+            referenceId: refId,
+            cancellation: {
+                cancellationDate: this.transferDetails.transferDate,
+                effectiveDate: this.transferDetails.transferDate,
+                deuCancellations: [],
+                repurchaseLatestDate: null,
+                vestingAsOfdate: newGrant.vestingSchedules[0].vestingStartDate,
+                vestingSegments: []
+            },
+            vestingSchedules: [],
+            deuCancellationSegments: [],
+            totalSharesTransferred: totalSharesTransferred,
+            totalDividendsTransferred: totalDividendsTransferred
+        };
+
+
+        return grant;
+    }
+    private uuidv4() {
+        return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'
+            .replace(/[xy]/g, function (c) {
+                const r = Math.random() * 16 | 0,
+                    v = c == 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+    }
+}
+
+angular.module('admin.grants').service('transferService', TransferService);

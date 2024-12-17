@@ -403,6 +403,7 @@ namespace EM.Tests
             collection.AddScoped<IFeature, FileManagerFeature>();
             collection.AddScoped<IFeature, EnableDividendProcessingNextgen>();
             collection.AddScoped<IFeature, SecurityAdminRestrictionFeature>();
+            collection.AddScoped<IFeature, EnableGrantTransfers>();
             collection.AddScoped<ICompanyContactRepository, CompanyContactRepository>();
             collection.AddScoped<ICompanyContactService, CompanyContactService>();
             collection.AddScoped<IContactInfoRepository, ContactInfoRepository>();
@@ -572,6 +573,7 @@ namespace EM.Tests
             collection.AddScoped<IGrantDal, GrantDal>();
             collection.AddScoped<IPlanDal, PlanDal>();
             collection.AddScoped<ITransactionDal, TransactionDal>();
+            collection.AddScoped<ILookupDal, LookupDal>();
             collection.AddScoped<IEmConfiguration>(x => new EmConfigurationProvider()
             {
                 EmailDomain = "@certent.com",

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using EM.DTO.Lookup;
 
 namespace EM.DTO.Taxes
 {
@@ -26,6 +27,7 @@ namespace EM.DTO.Taxes
         public string WithholdingSalaryLimit { get; set; }
         public decimal? BrokerJurisdictionId { get; set; }
         public string IsoCurrencyCode { get; set; }
+        public IList<LookupValueDTO> TaxGroups { get; set; }
 
         public TaxItemDTO()
         {

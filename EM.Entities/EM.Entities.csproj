@@ -60,8 +60,8 @@
     <Reference Include="FluentValidation, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7de548da2fbae0f0, processorArchitecture=MSIL">
       <HintPath>..\packages\FluentValidation.11.10.0\lib\netstandard2.0\FluentValidation.dll</HintPath>
     </Reference>
-    <Reference Include="Hangfire.Core, Version=1.8.14.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Hangfire.Core.1.8.14\lib\net46\Hangfire.Core.dll</HintPath>
+    <Reference Include="Hangfire.Core, Version=1.8.17.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Hangfire.Core.1.8.17\lib\net46\Hangfire.Core.dll</HintPath>
     </Reference>
     <Reference Include="HtmlAgilityPack, Version=1.11.46.0, Culture=neutral, PublicKeyToken=bd319b19eaf3b43a, processorArchitecture=MSIL">
       <HintPath>..\packages\HtmlAgilityPack.1.11.46\lib\Net45\HtmlAgilityPack.dll</HintPath>
@@ -372,6 +372,7 @@
     <Compile Include="Awards\Configurations\EMS_AWARD_LABEL_Configuration.cs" />
     <Compile Include="Awards\Configurations\EMS_FVO_FROM_AWARDS_FILE_Configuration.cs" />
     <Compile Include="Awards\Configurations\EMS_GRANT_DOCUMENT_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_GRANT_TRANSFER_Configuration.cs" />
     <Compile Include="Awards\Configurations\EMS_ISO_DD_Configuration.cs" />
     <Compile Include="Awards\Configurations\EMS_LOAN_Configuration.cs" />
     <Compile Include="Awards\Configurations\EMS_LOAN_PAYMENT_Configuration.cs" />
@@ -400,11 +401,13 @@
     <Compile Include="Awards\Configurations\EMS_RS_FAIR_VALUE_DETAILS_Configuration.cs" />
     <Compile Include="Awards\Configurations\EMS_SERVICE_PERIOD_OVERRIDE_Configuration.cs" />
     <Compile Include="Awards\Configurations\EMS_STOCK_REPURCHASE_Configuration.cs" />
+    <Compile Include="Awards\Configurations\EMS_TRANSFER_VESTING_SEGMENTS_Configuration.cs" />
     <Compile Include="Awards\Configurations\EMS_VIEW_ROUTE_SECURITY_Configuration.cs" />
     <Compile Include="Awards\EMS_AWARD_GRANT_CODE.cs" />
     <Compile Include="Awards\EMS_AWARD_LABEL.cs" />
     <Compile Include="Awards\EMS_FVO_FROM_AWARDS_FILE.cs" />
     <Compile Include="Awards\EMS_GRANT_DOCUMENT.cs" />
+    <Compile Include="Awards\EMS_GRANT_TRANSFER.cs" />
     <Compile Include="Awards\EMS_ISO_DD.cs" />
     <Compile Include="Awards\EMS_LOAN.cs" />
     <Compile Include="Awards\EMS_LOAN_PAYMENT.cs" />
@@ -434,6 +437,7 @@
     <Compile Include="Awards\EMS_RS_FAIR_VALUE_DETAILS.cs" />
     <Compile Include="Awards\EMS_SERVICE_PERIOD_OVERRIDE.cs" />
     <Compile Include="Awards\EMS_STOCK_REPURCHASE.cs" />
+    <Compile Include="Awards\EMS_TRANSFER_VESTING_SEGMENTS.cs" />
     <Compile Include="Awards\Proposed\Configurations\EMS_PROP_RS_TAX_PMNT_METHOD_Configuration.cs" />
     <Compile Include="BackgroundJobs\TaLetterBackgroundJobs.cs" />
     <Compile Include="BackgroundJobs\DeltaFilesBackgroundJobs.cs" />
@@ -1646,6 +1650,7 @@
     <Compile Include="Taxes\EMS_RS_TAXABLE_EVENT.cs" />
     <Compile Include="Taxes\EMS_TAX_ITEM.cs" />
     <Compile Include="Taxes\EMS_TAX_ITEM_DETAIL.cs" />
+    <Compile Include="Taxes\EMS_TAX_ITEM_GROUP.cs" />
     <Compile Include="Taxes\EMS_TAX_ITEM_TRANSACTIONS.cs" />
     <Compile Include="Taxes\EMS_TAX_ITEM_WITHHOLDING.cs" />
     <Compile Include="Taxes\EMS_TRANSACTION_TAX_LIST.cs" />

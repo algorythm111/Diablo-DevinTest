@@ -20,6 +20,7 @@
     text-decoration-color: initial;
 }
 
+/// @deprecated Use .btn-lg, .btn-sm, or .btn-xs for additional sizes.
 .btn-big {
     height: 35px;
 }
@@ -59,6 +60,7 @@
     }
 }
 
+/// @deprecated Use .btn-danger instead
 .btn-destructive {
     border-color: $isw-destructive-red;
     background-color: $isw-destructive-red;

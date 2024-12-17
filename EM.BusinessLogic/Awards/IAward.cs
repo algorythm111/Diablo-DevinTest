@@ -92,5 +92,6 @@ namespace EM.BusinessLogic.Awards
         void Forfeit();
         void Transfer();
         ISaveResult Delete(IAwardRepository repo, int companyId, int userId);
+        TransferData TransferData { get; set; }
     }
 }

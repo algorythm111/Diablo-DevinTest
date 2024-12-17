@@ -298,7 +298,8 @@
                 },
                 params: {
                     successfulCreate: null,
-                    isPreview: false
+                    isPreview: false,
+                    identifierName: null 
                 }
             })
             .state("Transactions.Dividends.Detail", {
@@ -327,8 +328,9 @@
                     currentContext.set("ADMINISTRATION.TRANSACTIONS.DIVIDENDSUMMARY");
                 },
                 params: {
-                    successfulCreate: null,
-                    isPreview: true
+                    successfulPreviewCreate: null,
+                    isPreview: true,
+                    identifierName: null 
                 }
                 })
             .state("Transactions.NewDividend", {
@@ -367,9 +369,24 @@
                     }
                 },
                 params: {
-                    dividend: null
+                    dividend: null,
                 }
             })
+                .state("Transactions.PreviewDetailDividend", {
+                    url: "/PreviewDetail",
+                    views: {
+                        "main@Transactions": {
+                            templateUrl:
+                                "/EM/Areas/Administration/Angular/Transactions/Dividends/admin.transactions.tmpl.dividendPreview.html",
+                            controller: "adminTransactionsPreviewDividendController as ctrl"
+                        }
+                    },
+                    params: {
+                        id: 0,
+                        dividend: null,
+                        isSavePreview: false
+                    }
+                })
             .state("Transactions.Warrants", {
                 url: "/Warrants",
                 abstract: true
@@ -565,6 +582,27 @@
                 },
                 onEnter: () => {
                     currentContext.set("ADMINISTRATION.TRANSACTIONS.TALETTERSETUP");
+                }
+            });
+            $stateProvider.state("Transfers", {
+                url: "/Transfers/:id",
+                templateUrl: "/EM/Areas/Administration/Angular/Transactions/Transfers/admin.transactions.transfers.tmpl.detail.html",
+                controller: "adminTransactionTransferDetailsController as ctrl",
+                onEnter: () => {
+                    currentContext.set("ADMINISTRATION.TRANSACTIONS.TRANSFERS");
+                }
+            });
+            $stateProvider.state("Transactions.TransfersList", {
+                url: "/TransfersList",
+                views: {
+                    "innerview@Transactions": {
+                        templateUrl:
+                            "/EM/Areas/Administration/Angular/Transactions/Transfers/admin.transactions.transfers.tmpl.list.html",
+                        controller: "adminTransactionsTransfersListController as ctrl"
+                    }
+                },
+                onEnter: () => {
+                    currentContext.set("ADMINISTRATION.TRANSACTIONS.TRANSFERSLIST");
                 }
             });
         }
