@@ -23,6 +23,7 @@ namespace EM.BusinessLogic.Awards
         public RoundingRule DeferralRoundingRule { get; set; }
         public decimal PercentToDefer { get; set; }
         public bool ReleaseAtTermination { get; set; }
+        public string TaxGroup { get; set; }
         public List<AwardProcessingDefault> AwardProcessingDefaults { get; set; }
         public bool Opted83bElection { get; set; }
         public DateTime? FilingDate83b { get; set; }

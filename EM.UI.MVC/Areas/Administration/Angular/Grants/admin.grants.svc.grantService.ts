@@ -122,6 +122,8 @@
 
     public maskingRestrictions = this.$localStorage.userProfileLocal.maskingRestrictions;
 
+    public taxGroups = [];
+
     static readonly $inject = [
         "grantGateway",
         "gatewaySvc",
@@ -244,6 +246,13 @@
         return optionsPromise;
     }
 
+    private initializeTaxGroups() {
+        return this.loadTaxGroups('').then(x => {
+            this.taxGroups = x;
+            return x;
+        });
+    }
+
     public initialize() {
 
         if (this.isInitialized.initialized === true) {
@@ -269,6 +278,7 @@
             dataPromises.dividendEquivalents = this.grantGateway.getDividendEquivalents(this.grantId);
             dataPromises.piuRepurchaseEvents = this.grantGateway.getPiuRepurchaseEvents(this.grantId);
             dataPromises.dividendEquivalentsCashAccrued = this.grantGateway.getDividendEquivalentsCashAccrued(this.grantId);
+            dataPromises.taxGroups = this.initializeTaxGroups();
 
         } else if (this.isPerformanceOption) {
 
@@ -982,6 +992,29 @@
         this.grant.taxationRetirementEligible = false;
         this.grant.ruleUid = null;
         this.grant.taxationRuleUid = null;
+        this.grant.taxGroup = "";
+    }
+
+    public showTaxGroups = () => {
+        return this.taxGroups?.length;
+    }
+
+    public getTaxGroups = (searchText: string) => {
+        if (!searchText) {
+            return this.$q.resolve(this.taxGroups);
+        }
+        return this.loadTaxGroups(searchText);
+    };
+
+    public loadTaxGroups(searchText: string) {
+        return this.getLookUpCategoryValues(38 /*LookupCategory.TaxGroup*/, searchText).then(res => {
+            return res.data.lookupValues;
+        });
+    };
+
+    public getLookUpCategoryValues = function (categoryId: number, searchText: string = void 0) {
+        var getLookUpCategoryValuesPromise = this.grantGateway.getLookUpCategoryValues(categoryId, searchText);
+        return getLookUpCategoryValuesPromise;
     }
 
     public validateIso422d(grantId) {
