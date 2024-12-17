@@ -7,6 +7,12 @@ $nextgen-2: #BD000C;
 $nextgen-3: #FFFFFF;
 $nextgen-4: #620004;
 $nextgen-5: #B60000;
+$nextgen-focus: #0097cc;
+// Grays
+$nextgen-gray-1: #CCCABC;
+$nextgen-gray-4: #7A7870;
+$nextgen-gray-5: #5A5D5C;
+$nextgen-gray-6: #404040 ;
 
 @font-face {
     font-family: 'Frutiger for UBS Web';
@@ -437,12 +443,12 @@ label,
     input[type="radio"]:checked + label {
 
         &::after {
-            background-color: $nextgen-2;
+            background-color: $nextgen-gray-6;
         }
     }
 
     input[type="checkbox"]:checked + label::before {
-        background-color: $nextgen-2 !important;
+        background-color: $nextgen-gray-6 !important;
     }
 
     .ui-grid-selection-row-header-buttons {
@@ -463,7 +469,7 @@ label,
         .checkbox label,
         .radio-inline label,
         .checkbox-inline label {
-            color: $nextgen-4 !important;
+            color: $nextgen-gray-6 !important;
         }
     }
 
@@ -529,19 +535,30 @@ label,
 
 // radio buttons and checkbox styles
 .radio-primary input[type=radio]:checked + label::before {
-    border-color: $nextgen-1;
+    border-color: $nextgen-gray-4;
 }
 .radio-primary input[type=radio]:hover:not(:disabled) + label::before {
-    border-color: $nextgen-1;
+    border-color: $nextgen-gray-4;
 }
 .checkbox-primary input[type=checkbox]:checked + label::before, .checkbox-primary input[type=radio]:checked + label::before {
-    border-color: $nextgen-1;
+    border-color: $nextgen-gray-4;
 }
 .checkbox-primary input[type=checkbox]:not(:disabled):hover + label::before {
-    border-color: $nextgen-1;
-  }
-  .checkbox-primary input[type=checkbox]:not(:disabled):focus + label::before {
-    border-color: $nextgen-1;
-    // to do: find the right outline color
-    outline: 2px solid #a1d1ef; 
-  }
+    border-color: $nextgen-gray-4;
+    }
+.checkbox-primary input[type=checkbox]:not(:disabled):focus + label::before {
+    border-color: $nextgen-focus;
+    outline: 1px solid $nextgen-focus;
+    }
+.checkbox-primary input[type=checkbox]:not(:disabled):checked:hover + label::before {
+    border-color: $nextgen-gray-4;
+    outline: none;
+}
+.checkbox-primary input[type=checkbox]:not(:disabled):checked:focus + label::before {
+    border-color: $nextgen-gray-6;
+    outline: none;
+}
+
+.radio-primary input[type=radio] + label::after {
+    background-color: $nextgen-gray-6;
+}
