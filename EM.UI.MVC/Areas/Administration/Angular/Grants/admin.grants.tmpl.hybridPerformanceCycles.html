@@ -109,6 +109,7 @@
                                         <date-picker-input input-id="segmentVestDate-{{$index}}"
                                                            input-name="segmentVestDate-{{$index}}"
                                                            date-model="segment.vestDate"
+                                                           date-change="ctrl.changedVestDate(segment.cycleNumber)"
                                                            is-readonly="!ctrl.isCycleChangeable(segment.cycleNumber)"
                                                            is-required="true"></date-picker-input>
                                     </div>

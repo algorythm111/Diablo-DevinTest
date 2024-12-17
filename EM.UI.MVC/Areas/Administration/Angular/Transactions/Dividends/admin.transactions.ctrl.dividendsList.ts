@@ -12,6 +12,7 @@
         vm.precision = $localStorage.userProfileLocal.deuPrecision;
         vm.callingDataPagerDirFn = null;
         vm.constants = divConstants;
+        let actionList: any = [];
 
         uiAlertsService.clearAlerts();
         vm.spinnerStatus = {
@@ -88,22 +89,28 @@
                 params.divOrDe = "DE";
                 params.grantOrSecurity = "Grant";
             }
-            $state.go("Transactions.DividendDetail", params);
+            if ($stateParams.isPreview) {
+                //TODO: Please add Preview URL here
+            }
+            else {
+                $state.go("Transactions.DividendDetail", params);
+            }
 
         }
 
-        vm.actionList = [
-            {
+        if (!$stateParams.isPreview) {
+            actionList.push({
                 displayName: "Add New Record Date Payment",
                 action: vm.addnewRecordDatePayment,
                 safeForReadOnly: false
-            },
-            {
-                displayName: "Delete Selected",
-                action: vm.deleteSelected,
-                safeForReadOnly: false
-            }];
-
+            })
+        }
+        actionList.push({
+            displayName: "Delete Selected",
+            action: vm.deleteSelected,
+            safeForReadOnly: false
+        });
+        vm.actionList = actionList;
         vm.reloadData = function () {
             vm.reloadAfterDelete();
         }
@@ -134,7 +141,7 @@
             { displayName: "TOTAL SHARES PAID", field: "sharesPaid", visible: true, type: "number", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: formatNumber() },
         ];
         // When multi-currency is off, take out related columns.
-        if (! vm.isMulticurrencyEnabled()) {
+        if (!vm.isMulticurrencyEnabled()) {
             const columnDefs = vm.columnDefs as uiGrid.IColumnDef[];
             ['securityCurrency'].forEach(c => {
                 var indices = columnDefs.map((e, i) => e.field === c ? i : -1).filter(Number)
@@ -185,7 +192,7 @@
                     }
                 }
 
-                var dividendAndDeuPromise = dividendsService.getDividendAndDeuListPromise(pageSize, pageNum, asOfDate, filters, sort, loadAll);
+                var dividendAndDeuPromise = dividendsService.getDividendAndDeuListPromise(pageSize, pageNum, asOfDate, filters, sort, loadAll, $stateParams.isPreview);
                 dividendAndDeuPromise.then(function (results) {
 
                     results.data.forEach(function (result) {
@@ -205,7 +212,11 @@
                     listPromise.resolve(results);
 
                     if ($stateParams.successfulCreate) {
-                        uiAlertsService.createSavedAlert();
+                        uiAlertsService.success(`Saved successfully for ${$stateParams.identifierName}`);
+;
+                    }
+                    if ($stateParams.successfulPreviewCreate) {
+                        uiAlertsService.success(`Preview saved successfully for ${$stateParams.identifierName}`);
                     }
                 });
                 return listPromise.promise;

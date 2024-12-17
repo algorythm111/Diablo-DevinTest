@@ -97,8 +97,12 @@ namespace EM.Entities.Securities.Configurations
                 Property(e => e.DIVSEQUENCENUMBER)
                 .HasPrecision(38, 0);
 
-            
-                HasMany(e => e.BS__EMS_SECURITY_ISSUE)
+                Property(e => e.ISINPREVIEW)
+                    .IsFixedLength()
+                    .IsUnicode(false);
+
+
+            HasMany(e => e.BS__EMS_SECURITY_ISSUE)
                 .WithOptional(e => e.EMS_DIVIDEND_TRANSACT)
                 .WillCascadeOnDelete();
         }

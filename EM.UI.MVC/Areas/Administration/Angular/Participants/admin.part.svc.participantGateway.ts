@@ -580,7 +580,7 @@
 
         me.getLookUpCategoryValues = function (categoryId: number, searchText: string = void 0) {
             var getLookUpCategoryValuesPromise = gatewaySvc.createResourceWithParams('/EM/api/lookup/category/:id', { id: categoryId });
-            const p = angular.isDefined(searchText) ? { searchText: searchText, limit: 10 } : void 0;
+            const p = searchText ? { searchText: searchText, limit: 10 } : void 0;
             return getLookUpCategoryValuesPromise.query(p).$promise;
         }
 

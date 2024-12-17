@@ -530,14 +530,17 @@
             $timeout(function () {
                 if (me.grantService.grant.isHybridModel && me.grantService.grant.vestingStartDate) {
                     let firstCycle = me.grantService.grant.performanceCycleSegmentsHybridCopy.find(cycle => cycle.cycleNumber === 1);
-                    let isDownVestingStartDate = firstCycle.cycleBeginDate > me.grantService.grant.vestingStartDate;
+                    let vestStartDate = new Date(me.grantService.grant.vestingStartDate);
+                    vestStartDate.setDate(vestStartDate.getDate() + 1);
+                    let isDownVestingStartDate = firstCycle.cycleBeginDate > vestStartDate;
                     let leapYearCount = isDownVestingStartDate ?
-                        me.calculateLeapYears(me.grantService.grant.vestingStartDate, firstCycle.cycleBeginDate) :
-                        me.calculateLeapYears(firstCycle.cycleBeginDate, me.grantService.grant.vestingStartDate);
-                    let diffVestDate = firstCycle.cycleBeginDate.getTime() - me.grantService.grant.vestingStartDate.getTime() + (isDownVestingStartDate ? - leapYearCount * 86400000 : leapYearCount * 86400000);
+                        me.calculateLeapYears(vestStartDate, firstCycle.cycleBeginDate) :
+                        me.calculateLeapYears(firstCycle.cycleBeginDate, vestStartDate);
+                    let diffVestDate = firstCycle.cycleBeginDate.getTime() - vestStartDate.getTime() + (isDownVestingStartDate ? - leapYearCount * 86400000 : leapYearCount * 86400000);
                     me.grantService.grant.performanceCycleSegmentsHybridCopy.forEach(segment => {
                         segment.cycleBeginDate = me.getPrevVestDate(segment.cycleNumber);
                         segment.cycleEndDate = me.getCycleEndDate(segment.cycleBeginDate, segment.unit, segment.time);
+                        segment.cycleEndDate.setDate(segment.cycleEndDate.getDate() - 1);
                         let newDate = new Date(segment.vestDate);
                         newDate.setTime(newDate.getTime() - diffVestDate);
                         leapYearCount = isDownVestingStartDate ?
@@ -562,10 +565,11 @@
 
         }
         me.getPrevVestDate = function (cycleNumber) {
+            let prevVestDate = new Date(me.grantService.grant.vestingStartDate);
             let prevCycle = me.grantService.grant.performanceCycleSegmentsHybridCopy.find(x => x.cycleNumber === cycleNumber - 1);
-            if (prevCycle)
-                return new Date(prevCycle.vestDate);
-            return new Date(me.grantService.grant.vestingStartDate);
+            if (prevCycle) prevVestDate = new Date(prevCycle.vestDate);
+            prevVestDate.setDate(prevVestDate.getDate() + 1);
+            return prevVestDate       
         }
 
         me.getCycleEndDate = function (cycleBeginDate: Date, unit: string, time: number) {

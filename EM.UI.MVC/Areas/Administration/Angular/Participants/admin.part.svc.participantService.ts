@@ -607,7 +607,7 @@
 
         var taxGroups = [];
         function initializeTaxGroups() {
-            return loadTaxGroups('').then(x => {
+            return loadTaxGroups().then(x => {
                 taxGroups = x;
                 return x;
             });
@@ -791,7 +791,7 @@
             return loadTaxGroups(searchText);
         };
 
-        function loadTaxGroups(searchText: string) {
+        function loadTaxGroups(searchText?: string) {
             return me.getLookUpCategoryValues(38 /*LookupCategory.TaxGroup*/, searchText).then(res => {
                 return res.data.lookupValues;
             });

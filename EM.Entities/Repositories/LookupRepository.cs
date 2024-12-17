@@ -366,6 +366,7 @@ namespace EM.Entities.Repositories
 
             if (lookup == null) return null;
 
+            // build query
             var predicate = PredicateBuilder.True<BS__LOOKUP_VALUE>()
                 .And(x => x.COMPANYID == companyId)
                 .And(x => x.LOOKUPCATEGORYID == lookupCategoryId);

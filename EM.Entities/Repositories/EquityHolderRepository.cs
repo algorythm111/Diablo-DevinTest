@@ -722,7 +722,7 @@ namespace EM.Entities.Repositories
 
                     result.RecordsChanged +=
                         context.Database.ExecuteSqlCommand(
-                            "DELETE FROM EMS_DIVIDEND_TRANSACT WHERE EQUITYHOLDERID = :eqhid", id);
+                            "DELETE FROM EMS_DIVIDEND_TRANSACT WHERE EQUITYHOLDERID = :eqhid AND ISINPREVIEW ='N'", id);
                     // if has seed capital and has been converted, must now remove security issuance before equityholder due to FK references to this table
                     result.RecordsChanged +=
                         context.Database.ExecuteSqlCommand(
