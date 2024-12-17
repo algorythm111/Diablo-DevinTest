@@ -91,6 +91,7 @@
             }
             if ($stateParams.isPreview) {
                 //TODO: Please add Preview URL here
+                $state.go("Transactions.PreviewDetailDividend", { id: params.id, dividend: rowEntity, isSavePreview: true });
             }
             else {
                 $state.go("Transactions.DividendDetail", params);

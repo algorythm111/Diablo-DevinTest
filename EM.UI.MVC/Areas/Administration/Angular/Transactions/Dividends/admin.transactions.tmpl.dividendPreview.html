@@ -147,7 +147,7 @@
                 Dividend/DEU Detail
             </div>
             <div class="card-body">
-                <simple-list-page ng-if="ctrl.dividend.dividendOrDividendEquivalent !== ctrl.constants.type.dividend || ctrl.dividend.appliesTo === ctrl.constants.appliesTo.grant" options="ctrl.gridOptions" selected="ctrl.selectedTransactions" rowactionfn="ctrl.goToGrantDetail" dirfunctionexporter="ctrl.dirFunctionExporter"></simple-list-page>
+                <simple-list-page ng-if="ctrl.dividend.dividendOrDividendEquivalent !== ctrl.constants.type.dividend || ctrl.dividend.appliesTo === ctrl.constants.appliesTo.grant" options="ctrl.gridOptions" selected="ctrl.selectedTransactions" rowactionfn="ctrl.isSavePreview ? null : ctrl.goToGrantDetail" dirfunctionexporter="ctrl.dirFunctionExporter"></simple-list-page>
                 <simple-list-page ng-if="ctrl.dividend.dividendOrDividendEquivalent === ctrl.constants.type.dividend && ctrl.dividend.appliesTo === ctrl.constants.appliesTo.security" options="ctrl.gridOptions" selected="ctrl.selectedTransactions" norowclick="true" noedit="true" dirfunctionexporter="ctrl.dirFunctionExporter"></simple-list-page>
             </div>
         </div>
