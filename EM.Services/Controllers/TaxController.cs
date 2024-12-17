@@ -5,14 +5,14 @@ using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Description;
 using AutoMapper;
+using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Interfaces.Persistence;
-using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Taxes;
 using EM.DTO;
 using EM.DTO.Taxes;
 using EM.Entities.Results;
+using EM.Services.Attributes;
 using EM.Services.Helpers;
-using Datadog.Trace.Annotations;
 
 namespace EM.Services.Controllers
 {
@@ -28,11 +28,10 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Default ctor with DI 
         /// </summary>
-        /// <param name="taxRespository"></param>
-        public TaxController(ITaxRepository taxRespository)
+        /// <param name="taxRepository"></param>
+        public TaxController(ITaxRepository taxRepository)
         {
-            _taxRepository = taxRespository;
-
+            _taxRepository = taxRepository;
         }
 
         /// <summary>
@@ -103,27 +102,12 @@ namespace EM.Services.Controllers
         [Route("items/detail")]
         [ResponseType(typeof(SaveResult))]
         [Trace]
+        [SaveResultErrorHandlerFilter]
         public HttpResponseMessage CreateTaxItem(TaxItemDTO taxItem)
         {
-            TaxItem item;
-            try
-            {
-                item = Mapper.Map<TaxItem>(taxItem);
-            }
-            catch (Exception ex)
-            {
-                log.Error(ex, "Unable to map tax item dto");
-                var errResult = new SaveResult();
-                errResult.Errors.Add("Problem saving tax item");
-                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
-            }
-
+            TaxItem item = Mapper.Map<TaxItem>(taxItem);
             item.companyId = SessionVars.CompanyID;
             var result = item.Save(_taxRepository, SessionVars.UserID);
-            if (!result.Successful)
-            {
-                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
-            }
             return Request.CreateResponse(HttpStatusCode.OK, result);
         }
 
@@ -139,27 +123,13 @@ namespace EM.Services.Controllers
         [Route("items/{id}/detail")]
         [ResponseType(typeof(SaveResult))]
         [Trace]
+        [SaveResultErrorHandlerFilter]
         public HttpResponseMessage SaveTaxItem(TaxItemDTO taxItem, int id)
         {
-            TaxItem item;
-            try
-            {
-                item = Mapper.Map<TaxItem>(taxItem);
-            }
-            catch (Exception ex)
-            {
-                log.Error(ex, "Unable to map tax item dto");
-                var errResult = new SaveResult();
-                errResult.Errors.Add("Problem saving tax item");
-                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
-            }
+            TaxItem item = Mapper.Map<TaxItem>(taxItem);
             item.companyId = SessionVars.CompanyID;
             var result = item.Save(_taxRepository, SessionVars.UserID);
-            if (!result.Successful)
-            {
-                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
-            }
-            return Request.CreateResponse(HttpStatusCode.OK, result);
+            return Request.CreateResponse(result);
         }
 
         /// <summary>
@@ -171,14 +141,11 @@ namespace EM.Services.Controllers
         [Route("items/{id}")]
         [ResponseType(typeof(SaveResult))]
         [Trace]
+        [SaveResultErrorHandlerFilter]
         public HttpResponseMessage DeleteTaxItem(int id)
         {
             var result = _taxRepository.DeleteTaxItem(id, SessionVars.CompanyID, SessionVars.UserID);
-            if (!result.Successful)
-            {
-                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
-            }
-            return Request.CreateResponse(HttpStatusCode.OK, result);
+            return Request.CreateResponse(result);
         }
 
         /// <summary>
@@ -208,28 +175,12 @@ namespace EM.Services.Controllers
         [Route("items/transactions")]
         [ResponseType(typeof(SaveResult))]
         [Trace]
+        [SaveResultErrorHandlerFilter]
         public HttpResponseMessage SaveTaxItemTransactions(List<TaxItemTransactionsDTO> transactions)
         {
-            List<TaxItemTransaction> transactionsList;
-            try
-            {
-                transactionsList = Mapper.Map<List<TaxItemTransaction>>(transactions);
-            }
-            catch (Exception ex)
-            {
-                log.Error(ex, "Unable to map tax item transaction dto");
-                var errResult = new SaveResult();
-                errResult.Errors.Add("Problem saving tax transactions.");
-                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
-            }
-
+            List<TaxItemTransaction> transactionsList = Mapper.Map<List<TaxItemTransaction>>(transactions);
             var result = _taxRepository.SaveTaxItemTransactions(transactionsList, SessionVars.CompanyID, SessionVars.UserID);
-
-            if (!result.Successful)
-            {
-                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
-            }
-            return Request.CreateResponse(HttpStatusCode.OK, result);
+            return Request.CreateResponse(result);
         }
     }
 }
