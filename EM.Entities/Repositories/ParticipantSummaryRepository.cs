@@ -287,7 +287,7 @@ namespace EM.Entities.Repositories
                                          f_ems_rs_get_shares_forf(r.rsawardid, r.awarddate, :todate) +
                                          (select nvl(sum(pkg_ems_deu.F_EMS_DEU_CANCELLED(eq.divequivalentsid, :todate)), 0)
                                             from ems_div_equivalents eq
-                                           where eq.rsawardid = r.rsawardid) as SharesForfeited,
+                                           where eq.rsawardid = r.rsawardid and eq.IsInPreview = 'N') as SharesForfeited,
                                          nvl(pkg_ems_deu.F_EMS_DEU_TOTAL_SHARES_VESTED(r.rsawardid, :todate), 0) DeuVestedShares,
                                          nvl(pkg_ems_deu.F_EMS_DEU_TOTAL_SHARES_AWARDED(r.rsawardid, :todate), 0) DeuTotalShares
                                          , pkg_ems_security_transactions.f_ems_get_repurchased_shares(r.rsawardid, :todate)piusharesrepurchased

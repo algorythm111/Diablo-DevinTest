@@ -1357,7 +1357,7 @@ namespace EM.Entities.Repositories
                                               cancellation
                                           from c in cancellation.DefaultIfEmpty()
                                           where performanceEvent == PerformanceEventType.VestWithDeferral && deu.DIVDATE <= award.VESTINGSTOPDATE
-                                                || performanceEvent != PerformanceEventType.VestWithDeferral
+                                                || performanceEvent != PerformanceEventType.VestWithDeferral && deu.ISINPREVIEW == "N"
                                           select new
                                           {
                                               award.RSAWARDID,
@@ -1631,7 +1631,7 @@ namespace EM.Entities.Repositories
                 }
                     into cancellation
                 from c in cancellation.DefaultIfEmpty()
-                where deu.DIVDATE > award.VESTINGSTOPDATE
+                where deu.DIVDATE > award.VESTINGSTOPDATE && deu.ISINPREVIEW == "N"
                 select new
                 {
                     award.RSAWARDID,

@@ -24,17 +24,14 @@ namespace EM.Services.Controllers
     {
         private static readonly Serilog.ILogger log = Serilog.Log.ForContext<TaxController>();
         private readonly ITaxRepository _taxRepository;
-        private readonly ITaxValidationRepository _taxValidationRepository;
 
         /// <summary>
         /// Default ctor with DI 
         /// </summary>
         /// <param name="taxRespository"></param>
-        /// <param name="taxValidationRepository"></param>
-        public TaxController(ITaxRepository taxRespository, ITaxValidationRepository taxValidationRepository)
+        public TaxController(ITaxRepository taxRespository)
         {
             _taxRepository = taxRespository;
-            _taxValidationRepository = taxValidationRepository;
 
         }
 
@@ -122,7 +119,7 @@ namespace EM.Services.Controllers
             }
 
             item.companyId = SessionVars.CompanyID;
-            var result = item.Save(_taxRepository, _taxValidationRepository, SessionVars.UserID);
+            var result = item.Save(_taxRepository, SessionVars.UserID);
             if (!result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
@@ -157,7 +154,7 @@ namespace EM.Services.Controllers
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
             }
             item.companyId = SessionVars.CompanyID;
-            var result = item.Save(_taxRepository, _taxValidationRepository, SessionVars.UserID);
+            var result = item.Save(_taxRepository, SessionVars.UserID);
             if (!result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);

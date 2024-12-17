@@ -154,9 +154,14 @@
             $state.go("Transactions.Dividends");
         }
 
-        vm.processDividends = function () {
+        vm.savePreview = function () {
+            vm.processDividends(true)
+        }
+
+        vm.processDividends = function (savePreview: boolean = null) {
             vm.loading = true;
             vm.dividend.transactions = vm.selectedTransactions;
+            vm.dividend.isSavePreview = savePreview;
             var processPromise;
             uiAlertsService.clearAlerts();
             uiAlertsService.createSavingAlert();
@@ -169,7 +174,11 @@
                 uiAlertsService.clearAlerts();
                 uiAlertsService.createSavedAlert();
 
-                $state.go("Transactions.Dividends.Summary", { successfulCreate: true });
+                if (savePreview) {
+                    $state.go("Transactions.Dividends.Preview", { successfulPreviewCreate: true, identifierName: vm.dividend.identifier });
+                } else {
+                    $state.go("Transactions.Dividends.Summary", { successfulCreate: true, identifierName: vm.dividend.identifier });
+                }
 
             });
             processPromise.catch(function (response) {
@@ -188,6 +197,15 @@
         }
 
         vm.actionsList = [
+            {
+                displayName: "Save Preview",
+                action: vm.savePreview,
+                disabled: true
+            },
+            {
+                displayName: "Generate Preview Report",
+                disabled: true
+            },
             {
                 displayName: "Process Selected",
                 action: vm.processDividends,
@@ -221,7 +239,7 @@
             },
             function(newVal, oldVal) {
                 vm.actionsList.forEach(function(action) {
-                    if (action.displayName === "PROCESS SELECTED" || action.displayName === "EXPORT SELECTED") {
+                    if (action.displayName === "PROCESS SELECTED" || action.displayName === "EXPORT SELECTED" || action.displayName === "SAVE PREVIEW" || action.displayName === "GENERATE PREVIEW REPORT") {
                         action.disabled = newVal.length === 0;
                     }
                 });

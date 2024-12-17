@@ -1466,6 +1466,7 @@ namespace EM.Entities.Repositories
                     && divEquivalents.EMS_RS_AWARD.COMPANYID == companyId
                     && divEquivalents.RSAWARDID == awardId
                     && vestingSegments.VESTDATE == date
+                    && divEquivalents.ISINPREVIEW == "N"
                  group vestingSegments by vestingSegments.PERFORMANCEFACTOR into newGroup
                  select new
                  {
@@ -2382,7 +2383,7 @@ namespace EM.Entities.Repositories
         public List<DividendEquivalent> GetDividendEquivalents(int companyId, int awardId)
         {
             var entities =
-                context.EMS_DIV_EQUIVALENTS.Where(x => x.EMS_RS_AWARD.COMPANYID == companyId && x.RSAWARDID == awardId)
+                context.EMS_DIV_EQUIVALENTS.Where(x => x.EMS_RS_AWARD.COMPANYID == companyId && x.RSAWARDID == awardId && x.ISINPREVIEW == "N")
                     .Select(x => new
                     {
                         Id = x.DIVEQUIVALENTSID,
@@ -2440,7 +2441,7 @@ namespace EM.Entities.Repositories
                 from divEquivalents in context.EMS_DIV_EQUIVALENTS
                 where vestingSegments.VESTINGSCHEDULEID == divEquivalents.VESTINGSCHEDULEID
                    && divEquivalents.EMS_RS_AWARD.COMPANYID == companyId
-                   && divEquivalents.RSAWARDID == awardId
+                   && divEquivalents.RSAWARDID == awardId && divEquivalents.ISINPREVIEW == "N"
                 select new
                 {
                     Id = divEquivalents.DIVEQUIVALENTSID,
@@ -5366,8 +5367,11 @@ namespace EM.Entities.Repositories
                 {
                     result.RecordsChanged += context.SaveChanges();
                     trans.Commit();
-                    ActivatePendingRS(model.Id, companyId, userId);
-                    CreateTransferRelation(model.TransferData, companyId);
+                    if (model.TransferData != null && createNew == true)
+                    {
+                        ActivatePendingRS(model.Id, companyId, userId);
+                        CreateTransferRelation(model.TransferData, companyId);
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -7704,6 +7708,7 @@ namespace EM.Entities.Repositories
                         DEUTargetShares = x.TARGETDEUSFORMETRIC,
                         DEUCancelled = x.CANCELLEDDEUS,
                         DEUIncremental = x.INCREMENTALDEUS,
+                        VestDate = x.VESTDATE,
                         VestingScheduleId = (isOption ? x.BS__EMS_OPTION_GRANT.VESTINGSCHEDULEID : x.EMS_RS_AWARD.VESTINGSCHEDULEID),
                         PerformanceTreatmentType = context.EMS_PERF_SEGMENT_METRICS.Where(m => m.SEGMENTMETRICID == x.SEGMENTMETRICID).Select(met => met.PERFTREATMENTTYPEID).FirstOrDefault(),
                         PerformanceScheduleId = context.EMS_RS_PERFHYBRID_SCHEDULES.Where(ps => ps.CYCLENUMBER == x.EMS_PERF_SEGMENT_METRIC.UNIQUECYCLEID && ps.PERFSCHEDULEID == x.EMS_PERF_SEGMENT_METRIC.PERFSCHEDULEID).Select(ps => ps.PARENTPERFSCHEDULEID).FirstOrDefault(),
@@ -7938,6 +7943,7 @@ namespace EM.Entities.Repositories
                 perfSeg.DEUCycleIncrementalShares = sampleEntitySharesData.Sum(x => x.DEUIncremental);
                 perfSeg.Time = sampleEntity.TimeUnitCount;
                 perfSeg.Unit = sampleEntity.TimeUnit;
+                perfSeg.VestDate = sampleEntity.VestDate;
                 perfSeg.PerformanceScheduleId = sampleEntity.PerformanceScheduleId;
                 perfSegs.Add(perfSeg);
             }
@@ -8802,7 +8808,7 @@ namespace EM.Entities.Repositories
 
                 try
                 {
-                    var deus = context.EMS_DIV_EQUIVALENTS.Where(a => a.RSAWARDID == vestingSchedule.AwardId);
+                    var deus = context.EMS_DIV_EQUIVALENTS.Where(a => a.RSAWARDID == vestingSchedule.AwardId && a.ISINPREVIEW == "N");
                     if (deus.Any())
                     {
                         MakeDEUScheduleChanges(vestingSchedule.AwardId, vestingSchedule.VestingStart.Date, userId, "U");
@@ -10406,6 +10412,7 @@ namespace EM.Entities.Repositories
         [Trace]
         public void CreateTransferRelation(TransferData transferData, int companyId)
         {
+                 
             var result = new SaveResult();
             var entity = new EMS_GRANT_TRANSFER();
             entity.OPTIONID = transferData.OptionId;

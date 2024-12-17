@@ -18,6 +18,7 @@ namespace EM.Entities.Taxes
         [ForeignKey(nameof(BS__LOOKUP_VALUE))]
         public decimal TAXGROUPLOOKUPID { get; set; }
 
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public DateTime? LASTMODDATETIME { get; set; }
 
         public decimal? LASTMODUSERID { get; set; }

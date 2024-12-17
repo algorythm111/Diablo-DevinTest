@@ -71,6 +71,9 @@ namespace EM.Entities.Securities
 
         public decimal? DIVSEQUENCENUMBER { get; set; }
 
+        [StringLength(1)]
+        public string ISINPREVIEW { get; set; }
+
         public virtual BS__EMS_SECURITIES BS__EMS_SECURITIES { get; set; }
 
         public virtual ICollection<BS__EMS_SECURITY_ISSUE> BS__EMS_SECURITY_ISSUE { get; set; }
