@@ -63,12 +63,15 @@ namespace EM.Services
             // this will enrich all logs within a request with session values 
             config.Filters.Add(new LoggingActionFilter());
 
+            // this will convert mapping exceptions into 400 BadRequest with empty result.
+            config.Filters.Add(new MappingExceptionFilterAttribute());
+
             // this will convert validation exceptions into 400 BadRequest with ISaveResult
             config.Filters.Add(new ValidationExceptionFilterAttribute());
 
             // this will convert user defined oracle exceptions into 400 BadRequest with SaveResult
             config.Filters.Add(new OracleExceptionFilterAttribute());
-            
+
             // this will change HttpStatusCode to 400 for unsuccessful SaveResult.
             // TODO uncomment after testing!
             //config.Filters.Add(new SaveResultErrorHandlerFilter());

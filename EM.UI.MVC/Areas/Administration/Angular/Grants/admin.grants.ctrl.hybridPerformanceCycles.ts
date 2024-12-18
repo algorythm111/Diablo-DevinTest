@@ -272,8 +272,8 @@
                 segment.cycleEndDate = this.getCycleEndDate(segment.cycleBeginDate, segment.unit, segment.time);
                 segment.cycleEndDate.setDate(segment.cycleEndDate.getDate() - 1);
                 this.reorderCyclesNumber();
-                this.recalculateShares(1);
             }
+            this.recalculateShares(1);
         }
 
         public deleteVestingSchedules() {

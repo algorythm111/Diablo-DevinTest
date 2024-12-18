@@ -274,64 +274,69 @@
         };
 
         private persistTaxItem = (exitAfterSaving: boolean) => {
+            // normalize data before saving
             if (this.taxItem.applyTo === "TaxGroup") {
+                // reset location fields if tax item is group-based
                 this.taxItem.country = void 0;
                 this.taxItem.stateOrProvince = void 0;
                 this.taxItem.district = void 0;
                 this.taxItem.city = void 0;
 
+                // add tax group if user forgot to click the add button
                 if (this.taxItem.taxGroups.length === 0 && this.addTaxGroupTypeaheadModel) {
                     this.taxItem.taxGroups.push(this.addTaxGroupTypeaheadModel);
                     this.addTaxGroupTypeaheadModel = void 0;
                 }
             } else {
-                this.taxItem.taxGroups.length = 0; // clear tax groups
+                // clear tax groups if tax item is location-based
+                this.taxItem.taxGroups.length = 0;
             }
 
-            const isValid = this.validationContext.isValid();
-            if (isValid) {
-                this.taxItem.brokerJurisdictionId = this.GetBrokerJurisdictionId(this.taxItem.brokerJurisdictionDesc);
-                this.$scope.taxItemDetailForm.$setPristine();
-                if (this.taxItem.district === '--None--') {
-                    this.taxItem.district = null;
-                }
-
-                this.uiAlertsService.clearAlerts();
-                this.uiAlertsService.createSavingAlert();
-                this.utilitiesMainSvc.isInitialized.intialized = false;
-                const savePromise = this.isCreatingNew
-                    ? this.taxItemsSvc.createTaxItem(this.taxItem)
-                    : this.taxItemsSvc.updateTaxItem(this.taxItem);
-
-                savePromise.then((result) => {
-                    if (!result.successful) this.$q.reject(result);
-
-                    this.uiAlertsService.clearAlerts();
-                    this.uiAlertsService.createSavedAlert();
-                    if (this.isCreatingNew) {
-                        this.taxItemId = result.createdIds[0];
-                    }
-
-                    if (exitAfterSaving) {
-                        this.utilitiesMainSvc.isInitialized.intialized = true;
-                        this.exit();
-                    } else {
-                        this.initData().then(() => {
-                            this.$scope.taxItemDetailForm.$setPristine();
-                            this.$scope.newTaxRateForm.$setPristine();
-                        }).finally(() => {
-                            this.utilitiesMainSvc.isInitialized.intialized = true;
-                        });
-                    }
-                }).catch((err) => {
-                    this.utilitiesMainSvc.isInitialized.intialized = true;
-                    this.uiAlertsService.clearAlerts();
-                    this.uiAlertsService.createErrorAlert(err);
-                });
-            } else {
+            // validation form
+            if (!this.validationContext.isValid()) {
                 this.uiAlertsService.danger("There are fields missing required for save. See the field(s) indicated below.");
                 this.$scope.$broadcast("manualValidation", true);
+                return;
             }
+
+            this.taxItem.brokerJurisdictionId = this.GetBrokerJurisdictionId(this.taxItem.brokerJurisdictionDesc);
+            if (this.taxItem.district === '--None--') {
+                this.taxItem.district = null;
+            }
+
+            this.uiAlertsService.clearAlerts();
+            this.uiAlertsService.createSavingAlert();
+            this.utilitiesMainSvc.isInitialized.intialized = false;
+            const savePromise = this.isCreatingNew
+                ? this.taxItemsSvc.createTaxItem(this.taxItem)
+                : this.taxItemsSvc.updateTaxItem(this.taxItem);
+
+            savePromise.then((result) => {
+                if (!result.successful) this.$q.reject(result);
+
+                this.uiAlertsService.clearAlerts();
+                this.uiAlertsService.createSavedAlert();
+                if (this.isCreatingNew) {
+                    this.taxItemId = result.createdIds[0];
+                }
+
+                if (exitAfterSaving) {
+                    this.$scope.taxItemDetailForm.$setPristine();
+                    this.utilitiesMainSvc.isInitialized.intialized = true;
+                    this.exit();
+                } else {
+                    this.initData().then(() => {
+                        this.$scope.taxItemDetailForm.$setPristine();
+                        this.$scope.newTaxRateForm.$setPristine();
+                    }).finally(() => {
+                        this.utilitiesMainSvc.isInitialized.intialized = true;
+                    });
+                }
+            }).catch((err) => {
+                this.utilitiesMainSvc.isInitialized.intialized = true;
+                this.uiAlertsService.clearAlerts();
+                this.uiAlertsService.createErrorAlert(err);
+            });
         };
 
         private exit = () => {
