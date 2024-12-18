@@ -32,8 +32,8 @@ class TaxItemsGatewaySvc {
         return this.gatewaySvc.createResourceWithParams('/EM/api/tax/items/transactions').update(taxItemTransactions).$promise;
     }
 
-    getLookUpCategoryValues = (categoryId: number, searchText?: string, exclude?: number[]) => {
-        const p = searchText ? { searchText: searchText, limit: 20, e: exclude } : void 0;
+    getLookUpCategoryValues = (categoryId: number, searchText?: string, limit?: number, exclude?: number[]) => {
+        const p = { searchText: searchText, limit: limit, e: exclude };
         return this.gatewaySvc.createResourceWithParams('/EM/api/lookup/category/:id', { id: categoryId }).query(p).$promise;
     }
 }
