@@ -278,7 +278,6 @@
             dataPromises.dividendEquivalents = this.grantGateway.getDividendEquivalents(this.grantId);
             dataPromises.piuRepurchaseEvents = this.grantGateway.getPiuRepurchaseEvents(this.grantId);
             dataPromises.dividendEquivalentsCashAccrued = this.grantGateway.getDividendEquivalentsCashAccrued(this.grantId);
-            dataPromises.taxGroups = this.initializeTaxGroups();
 
         } else if (this.isPerformanceOption) {
 
@@ -297,7 +296,8 @@
             this.isInitialized.initialized = true;
             return null;
         }
-       // dataPromises.transfers = this.grantGateway.getTransferGrants(this.grantId);
+        // dataPromises.transfers = this.grantGateway.getTransferGrants(this.grantId);
+        dataPromises.taxGroups = this.initializeTaxGroups();
 
         const getListOfValues = (grantAttribute) => {
             let listOfValues = grantAttribute.listOfValues;
