@@ -101,15 +101,15 @@ label,
     .logo-wrapper {
         padding: 35px 5px;
         margin-left: 3rem;
-    
+
         .login-form-logo {
             display: block;
             width: 250px;
         }
-    
+
         @media(max-width: 450px) {
             padding: 35px 5px;
-    
+
             .login-form-logo {
                 width: 250px;
             }
@@ -150,10 +150,10 @@ label,
             }
         }
 
-        & .refresh-label, 
+        & .refresh-label,
         & .refresh-label-sm {
             color: $nextgen-2;
-        } 
+        }
 
         .nav-env-label {
             margin-right: 15px;
@@ -321,13 +321,14 @@ label,
 
     .ui-grid-header-row-container .icon-custom-cols-background .btn-secondary {
         color: $nextgen-2 !important;
+
         &:hover {
             border-color: white;
         }
     }
 
-    .btn-default:not(:disabled):focus, 
-    .btn-default:not(:disabled):hover, 
+    .btn-default:not(:disabled):focus,
+    .btn-default:not(:disabled):hover,
     .btn-secondary:not(:disabled):focus {
         background-color: rgba(189, 0, 12, 0.2) !important;
         border-color: white;
@@ -494,21 +495,23 @@ label,
     .ui-grid-filter-container .multiselect .btn.dropdown-toggle {
         border-color: #b8c5d5 !important;
     }
-    // list page styles 
+    // list page styles
     .ui-grid-header-cell-primary-focus:hover {
         .ui-grid-header-cell-label {
             color: $nextgen-2;
         }
     }
+
     input[type=text].ui-grid-filter-input:hover {
         border-color: $nextgen-2;
     }
+
     input[type=text].ui-grid-filter-input:focus {
-        outline: 2px solid  rgba(189, 0, 12, 0.2);
+        outline: 2px solid rgba(189, 0, 12, 0.2);
     }
 
     .ui-grid-filter-container .multiselect .btn.dropdown-toggle:focus {
-        outline: 2px solid  rgba(189, 0, 12, 0.2);
+        outline: 2px solid rgba(189, 0, 12, 0.2);
     }
 
     .btn-secondary:not(:disabled):focus {
@@ -518,10 +521,12 @@ label,
     .ui-grid-filter-container .multiselect input[type=text]:hover {
         border-color: $nextgen-2;
     }
+
     .ui-grid-filter-container .multiselect input[type=text]:focus {
         border-color: $nextgen-2;
-        outline: 2px solid  rgba(189, 0, 12, 0.2);
+        outline: 2px solid rgba(189, 0, 12, 0.2);
     }
+
     .has-success .form-control {
         border-color: $nextgen-2;
     }
@@ -529,9 +534,16 @@ label,
     select.ui-grid-filter-select:hover {
         border-color: $nextgen-2;
     }
+
     select.ui-grid-filter-select:focus {
         border-color: $nextgen-2;
         outline: 2px solid rgba(189, 0, 12, 0.2);
+    }
+
+    .icon-btn {
+        &:not([disabled]):hover {
+            color: $nextgen-5 !important;
+        }
     }
 }
 
