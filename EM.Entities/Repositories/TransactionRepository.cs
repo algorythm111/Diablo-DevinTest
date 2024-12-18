@@ -5780,7 +5780,13 @@ namespace EM.Entities.Repositories
             var predicate = PredicateBuilder.True<EMS_GRANT_TRANSFER>();
             predicate = predicate.And(x => x.PARENTOPTIONID == grantId || x.OPTIONID == grantId || x.PARENTAWARDID == grantId || x.AWARDID == grantId);
             predicate = predicate.And(x => x.COMPANYID == companyId);
-
+            if (restrictionPredicate != null)
+            {
+                predicate = predicate.And(x => x.PARENTOPTIONID != null && restrictionPredicate.Invoke(x.PARENT_OPTION_GRANT.EMS_EQUITYHOLDER));
+                predicate = predicate.And(x => x.PARENTAWARDID != null && restrictionPredicate.Invoke(x.PARENT_AWARD_GRANT.EMS_EQUITYHOLDER));
+                predicate = predicate.And(x => x.AWARDID != null && restrictionPredicate.Invoke(x.CHILD_AWARD_GRANT.EMS_EQUITYHOLDER));
+                predicate = predicate.And(x => x.OPTIONID != null && restrictionPredicate.Invoke(x.CHILD_OPTION_GRANT.EMS_EQUITYHOLDER));
+            }
             var transferList = QueryTransfersList(companyId, 1000, 1, predicate, grantId, null, "transactionId", true);
             return transferList;
         }
@@ -5807,7 +5813,13 @@ namespace EM.Entities.Repositories
                 var filterPredicate = BuildTransfersListFilterPredicate(filters);
                 predicate = predicate.And(filterPredicate);
             }
-
+            if (restrictionPredicate != null)
+            {
+                predicate = predicate.And(x => x.PARENTOPTIONID != null && restrictionPredicate.Invoke(x.PARENT_OPTION_GRANT.EMS_EQUITYHOLDER));
+                predicate = predicate.And(x => x.PARENTAWARDID != null && restrictionPredicate.Invoke(x.PARENT_AWARD_GRANT.EMS_EQUITYHOLDER));
+                predicate = predicate.And(x => x.AWARDID != null && restrictionPredicate.Invoke(x.CHILD_AWARD_GRANT.EMS_EQUITYHOLDER));
+                predicate = predicate.And(x => x.OPTIONID != null && restrictionPredicate.Invoke(x.CHILD_OPTION_GRANT.EMS_EQUITYHOLDER));
+            }
             var transferDetail = QueryTransfersList(companyId, pageSize, page, predicate, null, null, sortColumn, sortDescending);
             return transferDetail;
         }
@@ -5823,7 +5835,13 @@ namespace EM.Entities.Repositories
                 var filterPredicate = BuildTransfersListFilterPredicate(filters);
                 predicate = predicate.And(filterPredicate);
             }
-
+            if (restrictionPredicate != null)
+            {
+                predicate = predicate.And(x => x.PARENTOPTIONID != null && restrictionPredicate.Invoke(x.PARENT_OPTION_GRANT.EMS_EQUITYHOLDER));
+                predicate = predicate.And(x => x.PARENTAWARDID != null && restrictionPredicate.Invoke(x.PARENT_AWARD_GRANT.EMS_EQUITYHOLDER));
+                predicate = predicate.And(x => x.AWARDID != null && restrictionPredicate.Invoke(x.CHILD_AWARD_GRANT.EMS_EQUITYHOLDER));
+                predicate = predicate.And(x => x.OPTIONID != null && restrictionPredicate.Invoke(x.CHILD_OPTION_GRANT.EMS_EQUITYHOLDER));
+            }
             var count = context.EMS_GRANT_TRANSFERS.AsExpandable().Where(predicate)
                 .Select(e => true).AsEnumerable().Count();
 
@@ -6089,6 +6107,13 @@ namespace EM.Entities.Repositories
             Expression<Func<EMS_GRANT_TRANSFER, bool>> predicate, int? grantId = null,
             int? transactionId = null, string sortColumn = "transactionId", bool sortDescending = false)
         {
+            if (restrictionPredicate != null)
+            {
+                predicate = predicate.And(x => x.PARENTOPTIONID != null && restrictionPredicate.Invoke(x.PARENT_OPTION_GRANT.EMS_EQUITYHOLDER));
+                predicate = predicate.And(x => x.PARENTAWARDID != null && restrictionPredicate.Invoke(x.PARENT_AWARD_GRANT.EMS_EQUITYHOLDER));
+                predicate = predicate.And(x => x.AWARDID != null && restrictionPredicate.Invoke(x.CHILD_AWARD_GRANT.EMS_EQUITYHOLDER));
+                predicate = predicate.And(x => x.OPTIONID != null && restrictionPredicate.Invoke(x.CHILD_OPTION_GRANT.EMS_EQUITYHOLDER));
+            }
             var asOfDate = DateTime.Now.Date;
             var entities = context.EMS_GRANT_TRANSFERS
                 .AsExpandable()
