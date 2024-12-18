@@ -1901,6 +1901,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("TransferDetails/{id:int}")]
         [ResponseType(typeof(TransferDetailsDTO))]
+        [FieldLevelRestrictionFilter(typeof(ITransactionRepository))]
         [Trace]
         public HttpResponseMessage GetTransferDetails(int id)
         {
@@ -1947,6 +1948,9 @@ namespace EM.Services.Controllers
                 dto.ParentGrant = award;
             }
 
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            _maskingHelper.Mask<TransferDetailsDTO>(dto);
+            _maskingHelper.Mask<IList<EquityHolderDTO>>(dto.ChildGrants.Select(grant => grant.EquityHolder).ToList());
 
             return Request.CreateResponseMessage(dto);
         }
