@@ -117,5 +117,9 @@
             var promise = vm.dividendsGateway.getSchemaPropertyValueByName(name, defaultValue);
             return promise;
         }
+        vm.deletePreviewDividendAndDeu = function (id, isDeu) {
+            let promise = vm.dividendsGateway.deletePreviewDividendAndDeu(id, isDeu);
+            return promise;
+        }
     }
 })();

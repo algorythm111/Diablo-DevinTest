@@ -1,9 +1,9 @@
-﻿(function() {
+﻿(function () {
     angular.module("admin.transactions").controller("adminTransactionsPreviewDividendController", ctrlFn);
 
-    ctrlFn.$inject = ["dividendsService", "$stateParams", "$state", "uiAlertsService", "$scope", "$localStorage", "divConstants"];
+    ctrlFn.$inject = ["dividendsService", "$stateParams", "$state", "uiAlertsService", "$scope", "$localStorage", "divConstants", "$q", "$confirm"];
 
-    function ctrlFn(dividendsService, $stateParams, $state, uiAlertsService, $scope, $localStorage, divConstants) {
+    function ctrlFn(dividendsService, $stateParams, $state, uiAlertsService, $scope, $localStorage, divConstants, $q, $confirm) {
 
         uiAlertsService.clearAlerts();
 
@@ -19,7 +19,12 @@
         if (!$stateParams.dividend) {
             $state.go("Transactions.Dividends.Summary");
         }
-
+        uiAlertsService.clearAlerts();
+        let alert = {
+            type: "warning",
+            message: "Accept all changes to proceed with this action."
+        }
+        uiAlertsService.addNewAlert(alert);
         vm.isMulticurrencyEnabled = function () {
             return $localStorage.userProfileLocal.foreignExchangeRateEnabled
                 && $localStorage.userProfileLocal.companyCurrencySettings.allowMultiCurrency
@@ -105,7 +110,7 @@
             }
         }
 
-         const columnDefs = vm.gridOptions.columnDefs as uiGrid.IColumnDef[];
+        const columnDefs = vm.gridOptions.columnDefs as uiGrid.IColumnDef[];
         // When multi-currency is off, take out related columns.
         if (!vm.isMulticurrencyEnabled()) {
             ['securityCurrency'].forEach(c => {
@@ -184,9 +189,9 @@
                     plansOptionPromise.catch(function (err) {
                         uiAlertsService.clearAlerts();
                         uiAlertsService.addNewAlert(alert);
-                    });                           
+                    });
 
-                    result.transactions.forEach(function (transaction) {                       
+                    result.transactions.forEach(function (transaction) {
 
                         //total div/de to be processed
                         vm.dividend.totalDivDetoBeProcesseed = result.transactions.length;
@@ -205,8 +210,8 @@
                         } else {
                             vm.dividend.totalDivDeSharesOrUnits = _.reduce(result.transactions, function (a, b) { return a + b.sharesPaid; }, 0);
                         }
-                        vm.dividend.totalDivDeSharesOrUnits = parseFloat(vm.dividend.totalDivDeSharesOrUnits).toFixed(vm.precision);                                 
-                });                   
+                        vm.dividend.totalDivDeSharesOrUnits = parseFloat(vm.dividend.totalDivDeSharesOrUnits).toFixed(vm.precision);
+                    });
                     vm.loading = false;
 
                 });
@@ -222,14 +227,14 @@
             }
             else {
                 if (vm.dividend.dividendOrDividendEquivalent === vm.constants.type.dividend) {
-                previewPromise = vm.dividendsService.getDividendPreview(dividendPayload);
+                    previewPromise = vm.dividendsService.getDividendPreview(dividendPayload);
                 } else {
-                previewPromise = vm.dividendsService.getDividendEquivalentsPreview(dividendPayload);
+                    previewPromise = vm.dividendsService.getDividendEquivalentsPreview(dividendPayload);
                 }
 
                 previewPromise.then(function (result) {
                     result.data.forEach(function (transaction) {
-                        
+
                         var stockIncentivePlan = _.find(vm.dividend.allPlanHolder,
                             function (plan) {
                                 return plan.id === transaction.stockOptionPlanId;
@@ -261,8 +266,59 @@
                 });
             }
         }
+        vm.getLinkUrl = function () {
+            if (vm.isSavePreview) 
+                return $state.href("Transactions.Dividends.Preview");
+            else
+                return $state.href("Transactions.Dividends.Summary");
+          
+        }
+        vm.reloadData = function () {
+            vm.reloadAfterDelete();
+        }
 
-        vm.exit = function() {
+        vm.reloadAfterDeleteFn = function (directiveFn) {
+            vm.reloadAfterDelete = directiveFn;
+        }
+        vm.deleteSelected = function () {
+            $confirm({
+                text: vm.selectedTransactions.length +
+                    " " + vm.dividend.dividendOrDividendEquivalent.toLowerCase() + "(s) preview will be deleted. Continue?"
+            },
+                {
+                    size: "sm"
+                })
+                .then(function () {
+                    let alert = {
+                        type: "info",
+                        message: "Deleting selected " + vm.dividend.dividendOrDividendEquivalent.toLowerCase() + "(s) preview."
+                    }
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.addNewAlert(alert);
+                    let promises = [];
+                    vm.selectedTransactions.forEach(function (row) {
+                       let isDeu = vm.dividend.dividendOrDividendEquivalent === vm.constants.type.dividendEquivalent;
+                        let promise;
+                        promise = dividendsService.deletePreviewDividendAndDeu(row.id, isDeu);
+                        promises.push(promise);
+                    });
+                    $q.all(promises)
+                        .then(function () {
+                            uiAlertsService.clearAlerts();
+                            alert = {
+                                type: "success",
+                                message: "Successfully delete selected " + vm.dividend.dividendOrDividendEquivalent.toLowerCase() + "(s) preview."
+                            }
+                            vm.reloadData();
+                            uiAlertsService.addNewAlert(alert);
+                        }, function (response) {
+                            uiAlertsService.clearAlerts();
+                            uiAlertsService.createErrorAlert(response);
+                        });
+                });
+        }
+       
+        vm.exit = function () {
             $state.go("Transactions.Dividends");
         }
 
@@ -304,12 +360,12 @@
 
         vm.dirFunctionExporter = {};
 
-        vm.exportSelected = function() {
+        vm.exportSelected = function () {
             vm.dirFunctionExporter.exportSelected();
         }
 
         if (vm.isSavePreview) {
-            vm.actionsList = [               
+            vm.actionsList = [
                 {
                     displayName: "Generate Preview Report",
                     disabled: true
@@ -320,7 +376,9 @@
                 },
                 {
                     displayName: "Delete Selected",
-                    disabled: true
+                    action: vm.deleteSelected,
+                    disabled: () => !vm.selectedTransactions?.length,
+                    safeForReadOnly: false
                 },
                 {
                     displayName: "Exit",
@@ -354,12 +412,12 @@
                     action: vm.exit
                 }
             ];
-        }      
+        }
 
         vm.goToGrantDetail = function(rowEntity) {
             window.open(
-            "/em/Administration/Grants/Detail/" + rowEntity.rsTypeCode + "/" + rowEntity.awardId,
-            "_blank"
+                "/em/Administration/Grants/Detail/" + rowEntity.rsTypeCode + "/" + rowEntity.awardId,
+                "_blank"
             );
         }
 
@@ -369,8 +427,8 @@
         }
 
         $scope.$watch(function() {
-                return vm.selectedTransactions;
-            },
+            return vm.selectedTransactions;
+        },
             function(newVal, oldVal) {
                 vm.actionsList.forEach(function(action) {
                     if (action.displayName === "PROCESS SELECTED" || action.displayName === "EXPORT SELECTED" || action.displayName === "SAVE PREVIEW" || action.displayName === "GENERATE PREVIEW REPORT") {

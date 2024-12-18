@@ -134,5 +134,10 @@
             var apiResource = gatewaySvc.createResourceWithParams("/em/api/schema/schemapropertyvalue", { name: name, defaultValue: defaultValue});
             return apiResource.query().$promise;
         }
+        vm.deletePreviewDividendAndDeu = function (id, isDeu) {
+            let deleteResource = gatewaySvc
+                .createResourceWithParams("/em/api/dividends/:id/dividendanddeutransactionpreview", { id: id, isDeu: isDeu });
+            return deleteResource.delete().$promise;
+        }
     }
 })();

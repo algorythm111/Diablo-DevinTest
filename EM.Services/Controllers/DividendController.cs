@@ -404,7 +404,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("{id}/dividendanddeutransactionpreview")]
         [Trace]
-        public HttpResponseMessage DeleteDividendAndDeuTransactionPreview(int id, bool isDeu)
+        public HttpResponseMessage DeleteDividendAndDeuTransactionPreview(int id,[FromUri] bool isDeu)
         {
             var result = _dividendRepository.DeleteDividendAndDeuTransactionPreview(id, isDeu);
             var response = ProcessResponse(result);

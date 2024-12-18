@@ -276,19 +276,19 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        private void RemoveDeuTransaction(SaveResult result, int dividendEquivId)
+        private void RemoveDeuTransaction(SaveResult result, int dividendEquivId, string isInPreview = NO)
         {
             var divEntity = context.EMS_DIV_EQUIVALENTS.FirstOrDefault(x => x.DIVEQUIVALENTSID == dividendEquivId);
-            context.EMS_DIV_EQUIVALENTS.Remove(divEntity);
-            result.RecordsChanged = context.SaveChanges();
             if (divEntity != null)
             {
                 var divPayment = divEntity.DIVEQUIVPAYMENTID;
+                context.EMS_DIV_EQUIVALENTS.Remove(divEntity);
+                result.RecordsChanged = context.SaveChanges();
                 var divPaymentCount = context.EMS_DIV_EQUIVALENTS.Count(x => x.DIVEQUIVPAYMENTID == divPayment);
                 if (divPaymentCount == 0)
                 {
                     context.EMS_DIV_EQUIV_PAYMENTS.Remove(
-                        context.EMS_DIV_EQUIV_PAYMENTS.FirstOrDefault(x => x.DIVEQUIVPAYMENTID == divPayment && x.ISINPREVIEW == "N"));
+                        context.EMS_DIV_EQUIV_PAYMENTS.FirstOrDefault(x => x.DIVEQUIVPAYMENTID == divPayment && x.ISINPREVIEW == isInPreview));
                 }
             }
         }
@@ -1183,7 +1183,7 @@ namespace EM.Entities.Repositories
                             return result;
                         }
                         else if (!isinPreview && transaction.ResidualShare > 0 && !string.IsNullOrWhiteSpace(transaction.ResidualAdjustedDIVEQSIDSREF))
-{
+                        {
                             // Split the ResidualAdjustedDIVEQSIDSREF string and convert to a list of decimals
                             var residualAdjustedDIVEQSIDS = transaction.ResidualAdjustedDIVEQSIDSREF
                                 .Split(',')
@@ -1207,16 +1207,16 @@ namespace EM.Entities.Repositories
 
                         if (!isinPreview)
                         {
-                        var p1 = new OracleParameter("InDEUID", OracleDbType.Int32).Value = newDeuKey;
-                        var p2 = new OracleParameter("InUserID", OracleDbType.Int32).Value = userId;
-                        var deuParameters = new[] { p1, p2 };
-                        context.Database.ExecuteSqlCommand(
-                            "BEGIN PKG_EMS_DEU.SP_NEW_CREATE_DEU_VST_SCHEDULE(InDEUID => :InDEUID, InUserID => :InUserID); END;", deuParameters);
+                            var p1 = new OracleParameter("InDEUID", OracleDbType.Int32).Value = newDeuKey;
+                            var p2 = new OracleParameter("InUserID", OracleDbType.Int32).Value = userId;
+                            var deuParameters = new[] { p1, p2 };
+                            context.Database.ExecuteSqlCommand(
+                                "BEGIN PKG_EMS_DEU.SP_NEW_CREATE_DEU_VST_SCHEDULE(InDEUID => :InDEUID, InUserID => :InUserID); END;", deuParameters);
 
-                        context.Database.ExecuteSqlCommand(
-                            "BEGIN PKG_EMS_DEU.SP_EMS_UpdateDEU_banking(InDEUID => :InDEUID, InUserID => :InUserID); END;", deuParameters);
+                            context.Database.ExecuteSqlCommand(
+                                "BEGIN PKG_EMS_DEU.SP_EMS_UpdateDEU_banking(InDEUID => :InDEUID, InUserID => :InUserID); END;", deuParameters);
+                        }
                     }
-                }
                 }
                 catch (Exception e)
                 {
@@ -1484,7 +1484,7 @@ namespace EM.Entities.Repositories
             try
             {
                 if (isDeu)
-                    RemoveDeuTransaction(result, id);
+                    RemoveDeuTransaction(result, id, YES);
                 else
                     RemoveDividendTransaction(id);
 
