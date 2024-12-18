@@ -53,13 +53,13 @@ interface TaxItem {
 }
 
 interface TaxItemRate {
-    taxItemId: number
-    effectiveDate: Date
-    rate: number
-    rateOrAmountCode: string
-    annualSalaryLimit?: number
+    taxItemId: number;
+    effectiveDate: Date;
+    rate: number;
+    rateOrAmountCode: string;
+    annualSalaryLimit?: number;
 
-    withholdingSalaryLimit?: number
+    withholdingSalaryLimit?: number;
 }
 
 interface LookupValue {
@@ -67,4 +67,13 @@ interface LookupValue {
     value: string;
     description?: string;
     parentLookupValue?: LookupValue;
-} 
+}
+
+/** This is LookupCategoryDomain / LookupCategoryDTO */
+interface LookupCategory {
+    id: number;
+    category: string;
+    lookupValues: LookupValue[];
+    isValues: boolean;
+    parentLookupCategory: LookupCategory;
+}

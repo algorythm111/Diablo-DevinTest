@@ -39,9 +39,9 @@ namespace EM.BusinessLogic.Taxes
         public List<LookupValueDomain> TaxGroups { get; set; } = new List<LookupValueDomain>();
 
         [Trace]
-        public ISaveResult Save(ITaxRepository taxRepository, ITaxValidationRepository validationRepository, int userId)
+        public ISaveResult Save(ITaxRepository taxRepository, int userId)
         {
-            var result = Validate(validationRepository);
+            var result = Validate();
             if (IsValid)
             {
                 return taxRepository.SaveTaxItem(this, companyId, userId);
@@ -52,9 +52,9 @@ namespace EM.BusinessLogic.Taxes
         }
 
         [Trace]
-        public ValidationResult Validate(ITaxValidationRepository validationRepository)
+        public ValidationResult Validate()
         {
-            var validator = new TaxItemValidator(validationRepository);
+            var validator = new TaxItemValidator();
             var result = validator.Validate(this);
             IsValid = result.IsValid;
             return result;

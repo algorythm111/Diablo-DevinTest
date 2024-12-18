@@ -722,7 +722,7 @@ namespace EM.Entities.Repositories
 
                     result.RecordsChanged +=
                         context.Database.ExecuteSqlCommand(
-                            "DELETE FROM EMS_DIVIDEND_TRANSACT WHERE EQUITYHOLDERID = :eqhid", id);
+                            "DELETE FROM EMS_DIVIDEND_TRANSACT WHERE EQUITYHOLDERID = :eqhid AND ISINPREVIEW ='N'", id);
                     // if has seed capital and has been converted, must now remove security issuance before equityholder due to FK references to this table
                     result.RecordsChanged +=
                         context.Database.ExecuteSqlCommand(
@@ -955,28 +955,17 @@ namespace EM.Entities.Repositories
         [Trace]
         public List<DateSensitivePrimitive> GetTaxGroupHistory(int equityHolderId, int companyId)
         {
-            var entities = context.EMS_EQUITYHOLDER_DATA.Where(x => x.EQUITYHOLDERID == equityHolderId && x.EMS_EQUITYHOLDER.COMPANYID == companyId).Select(x => new
-            {
-                Identifier = context.BS__LOOKUP_VALUES.Where(y => y.LOOKUPID == x.TAXGROUPLOOKUPID.Value).Select(y => y.VALUE),
-                Value = context.BS__LOOKUP_VALUES.Where(y => y.LOOKUPID == x.TAXGROUPLOOKUPID.Value).Select(y => y.VALUE),
-                AsOfDate = x.ASOFDATE
-            });
-
-            var items = new List<DateSensitivePrimitive>();
-            foreach (var entity in entities.ToList())
-            {
-                var item = new DateSensitivePrimitive();
-                item.Identifier = entity.Identifier.ToList().FirstOrDefault();
-                item.Value = entity.Value.ToList().FirstOrDefault();
-                item.AsOfDate = entity.AsOfDate;
-
-                if (item.Identifier == null && item.Value == null && item.AsOfDate.Year > 1920)
+            var entities = context.EMS_EQUITYHOLDER_DATA
+                .Where(x => x.EQUITYHOLDERID == equityHolderId && x.EMS_EQUITYHOLDER.COMPANYID == companyId)
+                .OrderBy(x => x.ASOFDATE)
+                .Select(x => new DateSensitivePrimitive()
                 {
-                    item.Identifier = "";
-                    item.Value = "";
-                }
-                items.Add(item);
-            }
+                    Identifier = x.TaxGroup.VALUE ?? "",
+                    Value = x.TaxGroup.VALUE ?? "",
+                    AsOfDate = x.ASOFDATE,
+                });
+
+            var items = entities.ToList();
             return CondenseAsOfPrimitives(items);
         }
 
@@ -2654,7 +2643,7 @@ namespace EM.Entities.Repositories
         {
             return DeleteDataLookup(equityHolderId, companyId, asOfDate, "TAXGROUPLOOKUPID");
         }
-        
+
         [Trace]
         public ISaveResult DeleteHomeCountryHistory(int equityHolderId, int companyId, DateTime asOfDate)
         {
@@ -5835,7 +5824,6 @@ namespace EM.Entities.Repositories
                                 CompensationSource = OracleFunctions.F_EMS_EQH_LAST_VAL_LOOKUP_NULL(e.EQUITYHOLDERID, comparisonDate, "COMPENSATIONSOURCECOUNTRYCODE", "N"),
                                 ExpatriateTaxStatus = OracleFunctions.F_EMS_EQH_LAST_VAL_LOOKUP(e.EQUITYHOLDERID, comparisonDate, "EXPATRIATETAXSTATUSLOOKUPID", "N"),
                                 ExerciseTaxTreatment = OracleFunctions.F_EMS_EQH_LAST_VAL_LOOKUP(e.EQUITYHOLDERID, comparisonDate, "EXERCISETAXTREATMENTLOOKUPID", "Y"),
-                                TaxGroup = OracleFunctions.F_EMS_EQH_LAST_VAL_LOOKUP(e.EQUITYHOLDERID, comparisonDate, "TAXGROUPLOOKUPID", "Y"),
                                 SecurityHolderCategory = context.BS__LOOKUP_VALUES.Where(x => x.LOOKUPID == e.SECURITYHOLDERCATEGORYID).Max(x => x.VALUE),
 
                                 IsSection16Insider = OracleFunctions.F_EMS_EQH_LAST_VAL(e.EQUITYHOLDERID, comparisonDate, "SECTION16INSIDER"),
@@ -6051,10 +6039,10 @@ namespace EM.Entities.Repositories
                     eqh.EquityHolderInfo.ExerciseTaxTreatmentAsOf = exerciseTaxTreatment.AsOfDate;
                 }
 
-                eqh.EquityHolderInfo.TaxGroup = entity.TaxGroup ?? "";
-                var taxGroup = GetTaxGroupHistory(eqh.Id, eqh.CompanyId).LastOrDefault();
+                var taxGroup = GetTaxGroupHistory(eqh.Id, eqh.CompanyId).Where(x => x.AsOfDate <= comparisonDate).LastOrDefault();
                 if (taxGroup != null)
                 {
+                    eqh.EquityHolderInfo.TaxGroup = taxGroup.Value;
                     eqh.EquityHolderInfo.TaxGroupAsOf = taxGroup.AsOfDate;
                 }
 

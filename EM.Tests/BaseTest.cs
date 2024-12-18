@@ -329,7 +329,6 @@ namespace EM.Tests
             collection.AddScoped<IEquityHolderValidationRepository, EquityHolderValidationRepository>();
             collection.AddScoped<IPlanValidationRepository, PlanValidationRepository>();
             collection.AddScoped<ICompanyValidationRepository, CompanyValidationRepository>();
-            collection.AddScoped<ITaxValidationRepository, TaxValidationRepository>();
             collection.AddScoped<ITransactionValidationRepository, TransactionValidationRepository>();
             collection.AddScoped<ILookupRepository, LookupRepository>();
             collection.AddScoped<ISection16Repository, Section16Repository>();

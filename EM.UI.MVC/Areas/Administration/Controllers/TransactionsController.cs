@@ -28,10 +28,12 @@ namespace EM.UI.MVC.Areas.Administration.Controllers
             return View("TransactionDetail");
         }
 
+        [Route("Transfer")]
         [Trace]
         public ActionResult TransferIndex()
         {
             return View();
         }
+
     }
 }

@@ -78,11 +78,12 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         void UpdateOptionFairValueOverride(int companyId, int userId, int awardId, OptionFairValueOverride optionOverride);
         void UpdateOptionExpenseOverride(int companyId, int userId, int awardId, ExpenseOverride expOverride);
         void UpdateOptionForfeitureOverride(int companyId, int userId, int awardId, ForfeitureRateOverride forfOverride);
-        void UpdateOptionServicePeriodOverride(int companyId, int userId, int awardId, ServicePeriodOverride spoOverride);
+        void UpdateOptionServicePeriodOverride(int companyId, int userId, int awardId,
+                  ServicePeriodOverride spoOverride, bool isNewTransfer = false);
         void UpdateRSFairValueOverride(int companyId, int userId, int awardId, AwardFairValueOverride awardOverride);
         void UpdateRSExpenseOverride(int companyId, int userId, int awardId, ExpenseOverride expOverride);
         void UpdateRSForfeitureOverride(int companyId, int userId, int awardId, ForfeitureRateOverride forfOverride);
-        void UpdateRSServicePeriodOverride(int companyId, int userId, int awardId, ServicePeriodOverride spoOverride);
+        void UpdateRSServicePeriodOverride(int companyId, int userId, int awardId, ServicePeriodOverride spoOverride, bool isNewTransfer = false);
         void DeleteOptionFairValueOverride(int overrideId, int companyId);
         void DeleteOptionExpenseOverride(int awardId, DateTime? asOfDate, int companyId);
         void DeleteOptionForfeitureOverride(int overrideId, int companyId);

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
 using Datadog.Trace.Annotations;
+using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.LongShares.Enums;
@@ -138,102 +139,103 @@ namespace EM.Entities.Repositories
         [Trace]
         public ISaveResult SaveTaxItem(TaxItem taxItem, int companyId, int userId)
         {
-            var result = new SaveResult();
-            var lookup = new ReverseLookup(context);
-            var translator = new TaxEnumTranslator();
-            var planEnumTranslator = new PlanEnumTranslator();
-            EMS_TAX_ITEM entity;
-            if (taxItem.Id > 0)
+            if (taxItem == null) throw new ArgumentNullException(nameof(taxItem));
+
+            if (context.EMS_TAX_ITEMS.Any(x => x.COMPANYID == companyId && x.ITEMNAME == taxItem.Name && x.TAXITEMID != taxItem.Id))
             {
-                entity = context.EMS_TAX_ITEMS.FirstOrDefault(x => x.TAXITEMID == taxItem.Id && x.COMPANYID == companyId);
-            }
-            else
-            {
-                entity = new EMS_TAX_ITEM();
-                var key = context.Database.SqlQuery<Int64>("SELECT SEQ_EMS_TAX_ITEM.NEXTVAL FROM DUAL").FirstOrDefault().ToInt();
-                entity.TAXITEMID = key;
-                taxItem.Id = key;
-                result.CreatedIds.Add(key);
-                context.EMS_TAX_ITEMS.Add(entity);
-                entity.COMPANYID = companyId;
+                return ResultErrorFactory.GetErrorResult("Tax item name already exists.");
             }
 
-            if (entity != null)
+            using (var tr = context.BeginTransaction())
             {
+                EMS_TAX_ITEM entity;
+                if (taxItem.Id > 0)
+                {
+                    entity = context.EMS_TAX_ITEMS.FirstOrDefault(x => x.TAXITEMID == taxItem.Id && x.COMPANYID == companyId);
+
+                    if (entity == null)
+                    {
+                        return ResultErrorFactory.GetErrorResult("Unable to find tax item to update.");
+                    }
+                }
+                else
+                {
+                    entity = new EMS_TAX_ITEM()
+                    {
+                        TAXITEMID = context.Database.SqlQuery<long>("SELECT SEQ_EMS_TAX_ITEM.NEXTVAL FROM DUAL").FirstOrDefault(),
+                        COMPANYID = companyId,
+                    };
+                    context.EMS_TAX_ITEMS.Add(entity);
+                }
+
+                var lookup = new ReverseLookup(context);
+                var translator = new TaxEnumTranslator();
+                var planEnumTranslator = new PlanEnumTranslator();
+
                 entity.CITY = taxItem.City;
                 entity.ITEMNAME = taxItem.Name;
                 entity.ITEMCODE = taxItem.Code;
                 entity.DEFAULTTAXITEMFLAG = taxItem.DefaultTaxItem ? "Y" : "N";
                 entity.FICAMEDICAREFLAG = taxItem.IsFICAMedicare ? "Y" : "N";
-                entity.COUNTRYLOOKUPID =
-                    lookup.LookupUsingValue(taxItem.Country, LookupCategory.Country, false, companyId)
-                        .Select(x => x.LOOKUPID)
-                        .FirstOrDefault();
-                entity.STATEORPROVINCELOOKUPID = !string.IsNullOrEmpty(taxItem.StateOrProvince) ? (decimal?)
-                    lookup.LookupUsingValue(taxItem.StateOrProvince, LookupCategory.State, false, companyId)
-                        .Select(x => x.LOOKUPID)
-                        .FirstOrDefault() : null;
-                entity.DISTRICTORREGIONLOOKUPID = !string.IsNullOrEmpty(taxItem.District) ? (decimal?)lookup.LookupUsingValue(taxItem.District, LookupCategory.DistrictOrRegion, true, companyId)
-                        .Select(x => x.LOOKUPID)
-                        .FirstOrDefault() : null;
+                entity.COUNTRYLOOKUPID = !string.IsNullOrEmpty(taxItem.Country)
+                    ? (decimal?)lookup.LookupUsingValue(taxItem.Country, LookupCategory.Country, false, companyId)
+                        .Select(x => x.LOOKUPID).FirstOrDefault() : null;
+                entity.STATEORPROVINCELOOKUPID = !string.IsNullOrEmpty(taxItem.StateOrProvince)
+                    ? (decimal?)lookup.LookupUsingValue(taxItem.StateOrProvince, LookupCategory.State, false, companyId)
+                        .Select(x => x.LOOKUPID).FirstOrDefault() : null;
+                entity.DISTRICTORREGIONLOOKUPID = !string.IsNullOrEmpty(taxItem.District)
+                    ? (decimal?)lookup.LookupUsingValue(taxItem.District, LookupCategory.DistrictOrRegion, true, companyId)
+                        .Select(x => x.LOOKUPID).FirstOrDefault() : null;
                 entity.APPLYTO = translator.TranslateTaxAddressApplication(taxItem.ApplyTo);
                 entity.ROUNDING = planEnumTranslator.TranslateRoundingRule(taxItem.RoundingRule, "EMS_ROUNDING"); // ems_rounding table has the same rounding rule magic strings
                 entity.PRECISION = taxItem.Precision;
                 entity.MINYTDCOMP = taxItem.MinAnnualSupplementalCompensation;
                 entity.MAXYTDCOMP = taxItem.MaxAnnualSupplementalCompensation;
                 entity.BROKERJURISDICTIONID = (taxItem.BrokerJurisdictionId == 0) ? null : taxItem.BrokerJurisdictionId;
+                entity.LASTMODDATETIME = DateTime.Now;
+                entity.LASTMODUSERID = userId;
+
+                // Filter out invalid lookups coming from the user (e.g. from other company or category)
+                List<decimal> incomingTaxGroupLookupIds = taxItem.TaxGroups.Select(x => (decimal)x.Id).ToList();
+                List<decimal> validTaxGroupLookupIds = context.BS__LOOKUP_VALUES
+                    .Where(x => x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.TaxGroup)
+                    .Select(x => x.LOOKUPID)
+                    .Where(x => incomingTaxGroupLookupIds.Contains(x))
+                    .ToList();
 
                 // delete removed tax groups
                 foreach (var taxGroup in entity.TaxGroups.ToList())
                 {
-                    if (!taxItem.TaxGroups.Any(x => x.Id == taxGroup.TAXGROUPLOOKUPID))
+                    if (!validTaxGroupLookupIds.Contains(taxGroup.TAXGROUPLOOKUPID))
                     {
                         context.Entry(taxGroup).State = System.Data.Entity.EntityState.Deleted;
                     }
                 }
 
                 // add new tax groups
-                foreach (var taxGroup in taxItem.TaxGroups)
+                foreach (decimal id in validTaxGroupLookupIds)
                 {
-                    if (!entity.TaxGroups.Any(x => x.TAXGROUPLOOKUPID == taxGroup.Id))
+                    if (!entity.TaxGroups.Any(x => x.TAXGROUPLOOKUPID == id))
                     {
                         entity.TaxGroups.Add(new EMS_TAX_ITEM_GROUP()
                         {
                             TAXITEMID = entity.TAXITEMID,
-                            TAXGROUPLOOKUPID = taxGroup.Id,
+                            TAXGROUPLOOKUPID = id,
+                            LASTMODUSERID = userId,
                         });
                     }
                 }
 
-                try
-                {
-                    result.RecordsChanged += context.SaveChanges();
-                }
-                catch (Exception ex)
-                {
-                    Log.Error(ex, "error saving changes");
-                    result.Errors.Add("Error saving changes.");
-                    return result;
-                }
-                try
-                {
-                    SaveTaxItemRates(taxItem.TaxItemRates, userId, taxItem.Id);
-                    result.RecordsChanged += context.SaveChanges();
-                }
-                catch (Exception ex)
-                {
-                    Log.Error(ex, "Error saving tax item rates");
-                    result.Errors.Add("error saving tax item rates");
-                    return result;
-                }
-            }
-            else
-            {
-                result.Errors.Add("Unable to find tax item to update ");
+                var recordsChanged = context.SaveChanges();
+                var result = new SaveResult(recordsChanged, (int)entity.TAXITEMID);
+
+                SaveTaxItemRates(taxItem.TaxItemRates, userId, (int)entity.TAXITEMID);
+                result.RecordsChanged += context.SaveChanges();
+
+                tr.Commit();
+
                 return result;
             }
-
-            return result;
         }
 
         [Trace]

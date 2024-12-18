@@ -9,11 +9,14 @@ namespace EM.DTO.Transactions
     {
         public decimal TransferId { get; set; }
         public string TransferFromName { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.ParticipantId)]
         public string TransferFromParticipantId { get; set; }
         public string TransferFromGrantNumber { get; set; }
         public decimal? TransferFromShares { get; set; }
         public decimal? TransferFromDividends { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.FirstName)]
         public string TransferToName { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.ParticipantId)]
         public string TransferToParticipantId { get; set; }
         public string TransferToGrantNumber { get; set; }
         public decimal? TransferToShares { get; set; }

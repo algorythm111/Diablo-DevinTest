@@ -296,7 +296,8 @@
             this.isInitialized.initialized = true;
             return null;
         }
-        // dataPromises.transfers = this.grantGateway.getTransferGrants(this.grantId);
+
+        dataPromises.transfers = this.grantGateway.getTransferGrants(this.grantId);
         dataPromises.taxGroups = this.initializeTaxGroups();
 
         const getListOfValues = (grantAttribute) => {
@@ -357,7 +358,7 @@
                         value.vestDate = new Date(value.vestDate);
                         value.unit = this.translateLongTimeUnit(value.unit);
                         value.cycleBeginDate = new Date(value.cycleBeginDate);
-                        value.cycleBeginDate.setDate(value.cycleBeginDate.getDate() - 1);
+                        value.cycleEndDate = new Date(value.cycleEndDate);
                     });
                 }
             }

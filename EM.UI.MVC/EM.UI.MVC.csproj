@@ -462,7 +462,7 @@
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\mergeFieldHelp.modal.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\runOptions.modal.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\Transfers\admin.transactions.transfers.tmpl.detail.html" />
-    <Content Include="Areas\Administration\Angular\Transactions\Transfers\dmin.transactions.transfers.tmpl.list.html" />
+    <Content Include="Areas\Administration\Angular\Transactions\Transfers\admin.transactions.transfers.tmpl.list.html" />
     <Content Include="Content\assets\nextgen\favicon.ico" />
     <Content Include="Content\assets\nextgen\icon-alert-copy-white.svg" />
     <Content Include="Content\assets\nextgen\icon-alert-hover.svg" />
@@ -477,12 +477,6 @@
     <Content Include="Content\Styles\baml.min.css">
       <DependentUpon>baml.css</DependentUpon>
     </Content>
-    <Content Include="Content\Styles\ej2\nextgen.css">
-      <DependentUpon>nextgen.scss</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\ej2\nextgen.min.css">
-      <DependentUpon>nextgen.css</DependentUpon>
-    </Content>
     <Content Include="Content\assets\nextgen\FrutigerforUBSWeb-Bd.woff" />
     <Content Include="Content\assets\nextgen\FrutigerforUBSWeb-It.woff" />
     <Content Include="Content\assets\nextgen\FrutigerforUBSWeb-Lt.woff" />
@@ -492,7 +486,6 @@
     <Content Include="Content\assets\nextgen\FrutigerforUBSWebCond-Lt.woff" />
     <Content Include="Areas\Administration\Views\Grants\TransferDetail.cshtml" />
     <Content Include="Areas\Administration\Views\Transactions\TransferIndex.cshtml" />
-    <None Include="Content\Styles\ej2\nextgen.scss" />
     <Content Include="Content\Styles\nextgen.css">
       <DependentUpon>nextgen.scss</DependentUpon>
     </Content>
@@ -993,15 +986,19 @@
     <None Include="Content\Styles\bootstrap\_modals.scss" />
     <None Include="Content\Styles\bootstrap\_type.scss" />
     <None Include="Content\Styles\bootstrap\index.scss" />
-    <None Include="Content\Styles\Brand\_baml.scss" />
-    <None Include="Content\Styles\Brand\_certent.scss" />
+    <None Include="Content\Styles\Brand\_nextgen.scss" />
     <None Include="Content\Styles\Brand\_easi.scss" />
-    <None Include="Content\Styles\ej2\baml.scss" />
-    <None Include="Content\Styles\ej2\theme\_fabric.scss" />
-    <None Include="Content\Styles\ej2\_certent.vars.scss" />
-    <None Include="Content\Styles\ej2\certent.scss" />
+    <None Include="Content\Styles\Brand\_certent.scss" />
+    <None Include="Content\Styles\Brand\_baml.scss" />
     <None Include="Content\Styles\ej2\_baml.vars.scss" />
+    <None Include="Content\Styles\ej2\_certent.vars.scss" />
+    <None Include="Content\Styles\ej2\_nextgen.vars.scss" />
+    <None Include="Content\Styles\ej2\baml.scss" />
+    <None Include="Content\Styles\ej2\certent.scss" />
+    <None Include="Content\Styles\ej2\nextgen.scss" />
     <None Include="Content\Styles\ej2\theme\_fabric.custom.scss" />
+    <None Include="Content\Styles\ej2\theme\_fabric.scss" />
+    <None Include="Content\Styles\ej2\theme\_fabric.vars.scss" />
     <Content Include="Content\Styles\ej2\baml.css">
       <DependentUpon>baml.scss</DependentUpon>
     </Content>
@@ -1013,6 +1010,12 @@
     </Content>
     <Content Include="Content\Styles\ej2\certent.min.css">
       <DependentUpon>certent.css</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\ej2\nextgen.css">
+      <DependentUpon>nextgen.scss</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\ej2\nextgen.min.css">
+      <DependentUpon>nextgen.css</DependentUpon>
     </Content>
     <Content Include="Areas\Settings\Views\Restrictions\Index.cshtml" />
     <None Include="compilerconfig.json.bindings">

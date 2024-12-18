@@ -1632,7 +1632,6 @@
     <Compile Include="Repositories\Validation\CompanyValidationRepository.cs" />
     <Compile Include="Repositories\Validation\EquityHolderValidationRepository.cs" />
     <Compile Include="Repositories\Validation\PlanValidationRepository.cs" />
-    <Compile Include="Repositories\Validation\TaxValidationRepository.cs" />
     <Compile Include="Repositories\Validation\TransactionValidationRepository.cs" />
     <Compile Include="Results\AwardCancelResult.cs" />
     <Compile Include="Results\SaveAwardsProcessingResult.cs" />

@@ -12,10 +12,10 @@ namespace EM.BusinessLogic.Interfaces.Persistence
     {
         (List<DividendAndDeu> dividendsAndDeus, int totalCount) GetDividendsAndDeus(int companyId, int pageSize, int pageNum,
             Dictionary<string, List<string>> filters,
-            DateTime asOfDate, string sortColumn = "RecordDate", bool sortDescending = false, bool loadAll = false);
+            DateTime asOfDate, string sortColumn = "RecordDate", bool sortDescending = false, bool loadAll = false, bool isPreview = false);
 
-        List<DividendTransaction> CreateDividendPreview(Dividend dividend, int companyId);
-        List<DividendTransaction> CreateDividendEquivalentPreview(DEU dividend, int companyId);
+        List<DividendTransaction> CreateDividendPreview(Dividend dividend, int companyId, int userId = 0);
+        List<DividendTransaction> CreateDividendEquivalentPreview(DEU dividend, int companyId, int userId = 0);
         ISaveResult CreateDividend(Dividend dividend, int companyId, int userId);
         ISaveResult CreateDividendEquivalent(DEU dividend, int companyId, int userId);
         Dividend GetDividendDetails(int dividendId, int companyId);

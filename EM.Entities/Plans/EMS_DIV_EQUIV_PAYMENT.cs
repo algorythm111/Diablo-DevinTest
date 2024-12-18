@@ -47,6 +47,9 @@ namespace EM.Entities.Plans
         public int? FREQUENCY { get; set; }
         public int? ACCRUALDAYS { get; set; }
 
+        [StringLength(1)]
+        public string ISINPREVIEW { get; set; }
+
         public virtual BS__EMS_STOCK_OPTION_PLAN BS__EMS_STOCK_OPTION_PLAN { get; set; }
 
         public virtual ICollection<EMS_DIV_EQUIVALENTS> EMS_DIV_EQUIVALENTS { get; set; }

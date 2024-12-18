@@ -17,6 +17,7 @@ class TransferService {
     public isLoading = false;
     public selectedGrants = null;
     public transactionId = 0;
+    public maskingRestrictions = this.$localStorage.userProfileLocal.maskingRestrictions;
 
     static readonly $inject = [
         "grantGateway",
@@ -42,6 +43,9 @@ class TransferService {
 
     public get isGrantTransferEnabled() {
         return this.$localStorage.userProfileLocal.grantTransfersEnabled;
+    }
+    public isComponentMasked(componentName) {
+        return this.maskingRestrictions.includes(componentName);
     }
 
     public initializeTransferAccordians() {

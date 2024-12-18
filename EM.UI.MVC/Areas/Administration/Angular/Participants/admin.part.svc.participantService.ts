@@ -193,8 +193,8 @@
             return getPromise;
         }
 
-        me.getLookUpCategoryValues = function (categoryId: number, searchText: string = void 0) {
-            var getLookUpCategoryValuesPromise = me.participantGateway.getLookUpCategoryValues(categoryId, searchText);
+        me.getLookUpCategoryValues = function (categoryId: number, searchText?: string, limit?: number) {
+            var getLookUpCategoryValuesPromise = me.participantGateway.getLookUpCategoryValues(categoryId, searchText, limit);
             return getLookUpCategoryValuesPromise;
         }
 
@@ -605,12 +605,9 @@
             });
         }
 
-        var taxGroups = [];
-        function initializeTaxGroups() {
-            return loadTaxGroups('').then(x => {
-                taxGroups = x;
-                return x;
-            });
+        var taxGroupsOptionsCache = [] as LookupValue[];
+        function cacheTaxGroupsForEmptySearchTerm() {
+            return getAvailableTaxGroups().then(x => taxGroupsOptionsCache = x);
         }
 
         // synchronizer that will wait for all async promises to resolve
@@ -625,7 +622,7 @@
             var withholdingpromise = initializeWithholdings();
             var contactoptionspromise = initializeContactOptions();
             var taxDistributionsPromise = initializeTaxDistributions();
-            var taxGroupsPromise = initializeTaxGroups();
+            var taxGroupsPromise = cacheTaxGroupsForEmptySearchTerm();
 
             // everything in here will run after all data loads have finished
             $q.all([
@@ -687,7 +684,7 @@
             var promise1 = initializeTaxItemOptions();
             var promise2 = initializeOptions();
             var promise3 = initializeContactOptions();
-            var taxGroupsPromise = initializeTaxGroups();
+            var taxGroupsPromise = cacheTaxGroupsForEmptySearchTerm();
             //initializeTaxItemOptions();
             //initializeOptions();
             me.equityHolderId = -1;
@@ -781,18 +778,19 @@
         }
 
         me.showTaxGroups = () => {
-            return taxGroups?.length;
+            return taxGroupsOptionsCache?.length || me.equityHolder.equityHolderInfo?.taxGroup;
         }
 
         me.getTaxGroups = (searchText: string) => {
-            if (!searchText) {
-                return $q.resolve(taxGroups);
-            }
-            return loadTaxGroups(searchText);
+            const promise = searchText
+                ? getAvailableTaxGroups(searchText)
+                : $q.resolve(taxGroupsOptionsCache);
+
+            return promise;
         };
 
-        function loadTaxGroups(searchText: string) {
-            return me.getLookUpCategoryValues(38 /*LookupCategory.TaxGroup*/, searchText).then(res => {
+        function getAvailableTaxGroups(searchText?: string) {
+            return me.getLookUpCategoryValues(38 /*LookupCategory.TaxGroup*/, searchText, 10).then(res => {
                 return res.data.lookupValues;
             });
         };

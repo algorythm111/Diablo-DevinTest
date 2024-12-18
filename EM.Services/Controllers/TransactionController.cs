@@ -37,6 +37,9 @@ using NHibernate.Util;
 using EM.DTO.Equityholders;
 using EM.BusinessLogic.FieldLevelRestriction.Processors;
 using EM.BusinessLogic.Equityholders;
+using EM.BusinessLogic.Awards;
+using EM.DTO.Awards;
+using EM.Entities.Repositories;
 
 namespace EM.Services.Controllers
 {
@@ -114,7 +117,7 @@ namespace EM.Services.Controllers
 
             _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
 
-            foreach (var equityholder in dtos.Select(x=>x.EquityHolder))
+            foreach (var equityholder in dtos.Select(x => x.EquityHolder))
             {
                 _maskingHelper.Mask<EquityHolderDTO>(equityholder);
                 _maskingHelper.Mask<EquityHolderInfoDTO>(equityholder.EquityHolderInfo);
@@ -923,8 +926,10 @@ namespace EM.Services.Controllers
             var processEventsFilters = !string.IsNullOrWhiteSpace(eventFilters) ? JsonConvert.DeserializeObject<ProcessEventsFiltersDTO>(eventFilters) : new ProcessEventsFiltersDTO();
 
             var bo = Mapper.Map<ProcessEventsFilters>(processEventsFilters);
-            var processAward = _eventRepository.GetRestrictedAwards(SessionVars.CompanyID, 1, 100, bo);
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            var processAward = _eventRepository.GetRestrictedAwards(SessionVars.UserID, SessionVars.CompanyID, 1, 100, bo);
             var dto = Mapper.Map<ProcessInterimAwardDTO>(processAward);
+            _maskingHelper.Mask<IList<InterimAwardDTO>>(dto.Awards);
             return Request.CreateResponse(dto);
         }
 
@@ -1016,8 +1021,11 @@ namespace EM.Services.Controllers
         {
             var perfAwardFilters = !string.IsNullOrWhiteSpace(processPerfAwardFilters) ? JsonConvert.DeserializeObject<ProcessPerfAwardFiltersDTO>(processPerfAwardFilters) : new ProcessPerfAwardFiltersDTO();
             var bo = Mapper.Map<ProcessPerfAwardFilters>(perfAwardFilters);
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            _eventRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var processPerformanceAward = _eventRepository.GetPerformanceAwards(SessionVars.CompanyID, SessionVars.UserID, bo);
             var dto = Mapper.Map<ProcessInterimPerformanceAwardDTO>(processPerformanceAward);
+            _maskingHelper.Mask<IList<InterimPerformanceAwardDTO>>(dto.Awards);
             return Request.CreateResponse(dto);
         }
 
@@ -1118,8 +1126,10 @@ namespace EM.Services.Controllers
         {
             var processEventsFilters = !string.IsNullOrWhiteSpace(eventFilters) ? JsonConvert.DeserializeObject<ProcessEventsFiltersDTO>(eventFilters) : new ProcessEventsFiltersDTO();
             var bo = Mapper.Map<ProcessEventsFilters>(processEventsFilters);
-            var processAward = _eventRepository.GetPiuAwards(SessionVars.CompanyID, 1, 100, bo);
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            var processAward = _eventRepository.GetPiuAwards(SessionVars.UserID, SessionVars.CompanyID, 1, 100, bo);
             var dto = Mapper.Map<ProcessInterimAwardDTO>(processAward);
+            _maskingHelper.Mask<IList<InterimAwardDTO>>(dto.Awards);
             return Request.CreateResponse(dto);
 
         }
@@ -1174,9 +1184,10 @@ namespace EM.Services.Controllers
         {
             var perfAwardFilters = !string.IsNullOrWhiteSpace(processPerfAwardFilters) ? JsonConvert.DeserializeObject<ProcessPiuAwardFiltersDTO>(processPerfAwardFilters) : new ProcessPiuAwardFiltersDTO();
             var bo = Mapper.Map<ProcessPiuAwardFilters>(perfAwardFilters);
-
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
             var processPerformanceAward = _eventRepository.GetPerformanceBasedPiuAwards(SessionVars.CompanyID, SessionVars.UserID, bo);
             var dto = Mapper.Map<ProcessInterimPerformanceAwardDTO>(processPerformanceAward);
+            _maskingHelper.Mask<IList<InterimPerformanceAwardDTO>>(dto.Awards);
             return Request.CreateResponse(dto);
         }
 
@@ -1874,6 +1885,105 @@ namespace EM.Services.Controllers
         {
             var result = await _transactionRepository.HasTransactionImport(SessionVars.CompanyID, ct);
             return Request.CreateResponse(new PrimitiveDTO() { Value = result });
+        }
+
+        #endregion
+
+        #region Transfers
+
+        /// <summary>
+        /// Gets the specified transfer grant details
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("TransferDetails/{id:int}")]
+        [ResponseType(typeof(TransferDetailsDTO))]
+        [FieldLevelRestrictionFilter(typeof(ITransactionRepository))]
+        [Trace]
+        public HttpResponseMessage GetTransferDetails(int id)
+        {
+            var transferDetails = _transactionRepository.GetTransferDetails(SessionVars.CompanyID, id);
+            var dto = Mapper.Map<TransferDetailsDTO>(transferDetails);
+
+            var awardDtos = new List<BaseAwardDTO>();
+            if (transferDetails.ParentGrant.AwardType == AwardType.ISO)
+            {
+                var optionDto = Mapper.Map<ISODTO>(transferDetails.ParentGrant);
+                dto.ParentGrant = optionDto;
+            }
+            else if (transferDetails.ParentGrant.AwardType == AwardType.NQSO ||
+                transferDetails.ParentGrant.AwardType == AwardType.SSAR || transferDetails.ParentGrant.AwardType == AwardType.CSAR)
+            {
+                var optionDto = Mapper.Map<StockOptionDTO>(transferDetails.ParentGrant);
+                dto.ParentGrant = optionDto;
+            }
+            else if (transferDetails.ParentGrant.AwardType == AwardType.PSSB || transferDetails.ParentGrant.AwardType == AwardType.PSSM ||
+                transferDetails.ParentGrant.AwardType == AwardType.CPSUM || transferDetails.ParentGrant.AwardType == AwardType.CPSUB ||
+                transferDetails.ParentGrant.AwardType == AwardType.PSUM || transferDetails.ParentGrant.AwardType == AwardType.PSUB)
+            {
+                var perfAwardDto = Mapper.Map<PerformanceRestrictedAwardDTO>(transferDetails.ParentGrant);
+                dto.ParentGrant = perfAwardDto;
+            }
+            else if (transferDetails.ParentGrant.AwardType == AwardType.PNQ)
+            {
+                var perfOption = Mapper.Map<PerformanceStockOptionDTO>(transferDetails.ParentGrant);
+                dto.ParentGrant = perfOption;
+            }
+            else if (transferDetails.ParentGrant.AwardType == AwardType.PIU && transferDetails.ParentGrant is IPerformanceProfitInterest)
+            {
+                var ppiuOption = Mapper.Map<PerformanceProfitInterestDTO>(transferDetails.ParentGrant);
+                dto.ParentGrant = ppiuOption;
+            }
+            else if (transferDetails.ParentGrant.AwardType == AwardType.PIU)
+            {
+                var piuOption = Mapper.Map<ProfitInterestDTO>(transferDetails.ParentGrant);
+                dto.ParentGrant = piuOption;
+            }
+            else
+            {
+                var award = Mapper.Map<RestrictedAwardDTO>(transferDetails.ParentGrant);
+                dto.ParentGrant = award;
+            }
+
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            _maskingHelper.Mask<TransferDetailsDTO>(dto);
+            _maskingHelper.Mask<IList<EquityHolderDTO>>(dto.ChildGrants.Select(grant => grant.EquityHolder).ToList());
+            _maskingHelper.Mask<EquityHolderDTO>(dto.ParentGrant.EquityHolder);
+
+            return Request.CreateResponseMessage(dto);
+        }
+
+        /// <summary>
+        /// Gets all the transfer grants list
+        /// </summary>
+        /// <param name="pageSize">records to return each time</param>
+        /// <param name="page">page number</param>
+        /// <param name="filters">filters</param>
+        /// <param name="sort">sorting column</param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("TransfersList")]
+        [ResponseType(typeof(MetaData<List<TransferDetailsDTO>>))]
+        [Trace]
+        public HttpResponseMessage GetTransfersList(int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = null)
+        {
+            var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
+
+            var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
+            new Dictionary<string, List<string>>();
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            var transfersList = _transactionRepository.GetTransfersList(SessionVars.CompanyID, pageSize, page, deserializedFilters, sortDto?.SortColumn, sortDto?.SortDescending ?? true);
+            var count = _transactionRepository.GetTransfersListCount(SessionVars.CompanyID, deserializedFilters);
+            var dtos = Mapper.Map<List<TransferDetailsDTO>>(transfersList);
+            _maskingHelper.Mask<IList<TransferDetailsDTO>>(dtos);
+            _maskingHelper.Mask<IList<EquityHolderDTO>>(dtos.SelectMany(dto => dto.ChildGrants).Select(grant => grant.EquityHolder).ToList());
+            _maskingHelper.Mask<IList<EquityHolderDTO>>(dtos.Select(dto => dto.ParentGrant.EquityHolder).ToList());
+            return Request.CreateResponseMessage(dtos, count);
         }
 
         #endregion
