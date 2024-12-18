@@ -29,12 +29,12 @@
             }
             me.spinner.active = true;
             var promises = [];
-            deletionIds.forEach(function(item) {
+            deletionIds.forEach(function (item) {
                 var delPromise = me.gateway.deleteImportLogs(item);
                 promises.push(delPromise);
             });
             $q.all(promises)
-                .then(function() {
+                .then(function () {
                     me.spinner.active = false;
                     $state.reload();
                 });
@@ -48,7 +48,7 @@
             me.displayerrors($scope.selectedImportLogs[0]);
         }
 
-        me.displaydata = function() {
+        me.displaydata = function () {
             if ($scope.selectedImportLogs.length != 1) {
                 $confirm({ text: "Please select a single upload log entry for which to display data.", title: "Error" },
                     { size: "sm" });
@@ -57,7 +57,7 @@
             me.displayupload($scope.selectedImportLogs[0]);
         }
 
-        me.displayerrors = function(row) {
+        me.displayerrors = function (row) {
             if (row.totalErrors === 0) {
                 $uibModal.open({
                     templateUrl: noDataReportTemplate,
@@ -83,7 +83,7 @@
             }
         }
 
-        me.displayupload = function(row) {
+        me.displayupload = function (row) {
             var modalInstance = $uibModal.open({
                 templateUrl: displayDataTemplate,
                 controller: 'statusUploadDataModalController',
@@ -95,7 +95,7 @@
                     importlog: row
                 }
             });
-            modalInstance.result.then(function(result) {
+            modalInstance.result.then(function (result) {
                 return;
             });
         }
@@ -167,8 +167,13 @@
             if (field === 'fileName') {
                 me.displayupload(row);
             }
-            else if (field === 'errorTypes' || field === 'loadingErrors' || field === 'totalErrors' ) {
-                me.displayerrors(row);
+            else if (field === 'errorTypes' || field === 'loadingErrors' || field === 'totalErrors') {
+                if (row.isCustomImportFile) {
+                    me.showErrorRows(row);
+                }
+                else {
+                    me.displayerrors(row);
+                }
             }
         }
 
@@ -210,6 +215,29 @@
             return newData;
         }
 
+        me.showErrorRows = function (row) {
+
+            if (!row.hasErrors) {
+                return;
+            }
+            var modalInstance = $uibModal.open({
+                templateUrl: errorRowTemplate,
+                controller: 'statusIssuerRowErrModalController',
+                controllerAs: 'ctrl',
+                size: 'bulk-edit',
+                backdrop: 'static',
+                keyboard: false,
+                scope: $scope,
+                // feed these into the controller
+                resolve: {
+                    issuerlog: row
+                }
+            });
+            modalInstance.result.then(function (result) {
+                return;
+            });
+        }
+
         // Data load
         me.dataPager = function (pageSize, pageNum) {
             var promise = me.gateway.getAllImporterLogs(pageSize, pageNum);
@@ -222,6 +250,7 @@
         var detailTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.uploaderrordetail.html";
         var noDataReportTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.uploadStatusNoDataReport.html";
         var displayDataTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.uploadDisplayData.html";
+        var errorRowTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.issuerrowerrordetail.html";
     }
 
 })();

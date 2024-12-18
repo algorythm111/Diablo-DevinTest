@@ -45,12 +45,7 @@
 
         // name of the page to be passed into the list page directive
         me.pageName = "Issuer Integration Transfer Status";
-        // grid scope methods
-        me.gridScopeObjects = {
-            showErrorRows: (item) => this.showErrorRows(item.entity)
-        }
 
-        
         me.dataPager = function (pageSize, pageNum, theDate) {
             var deferredValue = $q.defer();
             var promises = {
@@ -106,7 +101,7 @@
         // column definitions to be passed into the list page directive
         me.columnDefs = [
             { field: 'scheduleTime', width: 200, displayName: 'SCHEDULED TIME', visible: true, cellFilter: 'date:"MM/dd/yyyy hh:mm a"', type: 'date', filterCellFiltered: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-            { field: 'fileTypeDiplayName', width: 300, displayName: 'FILE TYPE', visible: true, filter: { type: 'select' }, cellTemplate: '<div class="ui-grid-cell-contents"><a href="" ng-click="grid.appScope.showErrorRows(row)">{{row.entity.fileTypeDiplayName}}</a></div>' },
+            { field: 'fileTypeDiplayName', width: 300, displayName: 'FILE TYPE', visible: true, filter: { type: 'select' } },
             { field: 'transferType', width: 150, displayName: 'TRANSFER TYPE', visible: true, filter: { type: 'select' } },
             { field: 'status', width: 150, displayName: 'STATUS', visible: true, filter: { type: 'select' } },
             { field: 'retries', width: 100, displayName: 'RETRIES', visible: true, type: 'number' },
@@ -119,7 +114,6 @@
         var protocol = $location.protocol();
         var host = $location.host();
         var detailTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.issuererrordetail.html";
-        var errorRowTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.issuerrowerrordetail.html";
         var exportTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.issuerexport.html";
         var importTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.issuerimport.html";
         var issuerConfigureTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.issuerconfigureinterface.html";
@@ -134,29 +128,6 @@
                 controller: 'statusIssuerErrModalController',
                 controllerAs: 'ctrl',
                 size: 'bulk-edit',
-                scope: $scope,
-                // feed these into the controller
-                resolve: {
-                    issuerlog: row
-                }
-            });
-            modalInstance.result.then(function (result) {
-                return;
-            });
-        }
-
-        me.showErrorRows = function (row) {
-
-            if (!row.hasErrors) {
-                return;
-            }
-            var modalInstance = $uibModal.open({
-                templateUrl: errorRowTemplate,
-                controller: 'statusIssuerRowErrModalController',
-                controllerAs: 'ctrl',
-                size: 'bulk-edit',
-                backdrop: 'static',
-                keyboard: false,
                 scope: $scope,
                 // feed these into the controller
                 resolve: {
@@ -281,11 +252,6 @@
             {
                 displayName: 'Configure Interface',
                 action: me.configureInterface,
-                safeForReadOnly: false
-            },
-            {
-                displayName: 'Show/Edit Rows with Errors',
-                action: me.showErrorRows,
                 safeForReadOnly: false
             }
         ];
