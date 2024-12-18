@@ -1971,10 +1971,12 @@ namespace EM.Services.Controllers
 
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
             new Dictionary<string, List<string>>();
-
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
             var transfersList = _transactionRepository.GetTransfersList(SessionVars.CompanyID, pageSize, page, deserializedFilters, sortDto?.SortColumn, sortDto?.SortDescending ?? true);
             var count = _transactionRepository.GetTransfersListCount(SessionVars.CompanyID, deserializedFilters);
             var dtos = Mapper.Map<List<TransferDetailsDTO>>(transfersList);
+            _maskingHelper.Mask<IList<TransferDetailsDTO>>(dtos);
+            _maskingHelper.Mask<IList<EquityHolderDTO>>(dtos.SelectMany(dto => dto.ChildGrants).Select(grant => grant.EquityHolder).ToList());
             return Request.CreateResponseMessage(dtos, count);
         }
 

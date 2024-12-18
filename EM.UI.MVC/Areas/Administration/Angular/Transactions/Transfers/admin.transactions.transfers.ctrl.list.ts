@@ -58,7 +58,8 @@ namespace admin.transactions {
                 filterCellFiltered: true,
                 enableCellEdit: false,
                 width: 250,
-                visible: true
+                visible: true,
+                maskColumns: 'f_FIRST NAME|f_LAST NAME'
             },
             {
                 field: "transferFromParticipantId",
@@ -66,7 +67,8 @@ namespace admin.transactions {
                 enableColumnMenu: false,
                 enableCellEdit: false,
                 width: 250,
-                visible: true
+                visible: true,
+                maskColumns: 'f_PARTICIPANT ID'
             },
             {
                 field: "transferFromGrantNumber",
@@ -95,7 +97,8 @@ namespace admin.transactions {
                 filterCellFiltered: true,
                 enableCellEdit: false,
                 width: 250,
-                visible: true
+                visible: true,
+                maskColumns: 'f_FIRST NAME|f_LAST NAME'
             },
             {
                 field: "transferToParticipantId",
@@ -103,7 +106,8 @@ namespace admin.transactions {
                 enableColumnMenu: false,
                 enableCellEdit: false,
                 width: 250,
-                visible: true
+                visible: true,
+                maskColumns: 'f_PARTICIPANT ID'
             },
             {
                 field: "transferToGrantNumber",
