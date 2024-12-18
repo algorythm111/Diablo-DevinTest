@@ -217,7 +217,7 @@
 
         me.showErrorRows = function (row) {
 
-            if (!row.hasErrors) {
+            if (row.totalErrors<=0) {
                 return;
             }
             var modalInstance = $uibModal.open({
