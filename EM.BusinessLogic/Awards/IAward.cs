@@ -93,5 +93,6 @@ namespace EM.BusinessLogic.Awards
         void Transfer();
         ISaveResult Delete(IAwardRepository repo, int companyId, int userId);
         TransferData TransferData { get; set; }
+        string TaxGroup { get; set; }
     }
 }

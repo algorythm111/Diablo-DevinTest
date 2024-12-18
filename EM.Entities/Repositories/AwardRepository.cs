@@ -4899,6 +4899,28 @@ namespace EM.Entities.Repositories
                 entity.TAXATIONREDATE = model.TaxationRetirementEligible ? model.TaxationREDate?.Date : null;
                 entity.TAXATIONRULEUID = model.TaxationREDate?.Date != null && model.TaxationRuleUid != 0 ? model.TaxationRuleUid : null;
 
+                // Map TaxGroup to TAXGROUPLOOKUPID
+                if (!string.IsNullOrEmpty(model.TaxGroup))
+                {
+                    var lookupId = context.BS__LOOKUP_VALUES
+                        .Where(x => x.VALUE == model.TaxGroup && x.LOOKUPCATEGORYID == (int)LookupCategory.TaxGroup)
+                        .Select(x => x.LOOKUPID)
+                        .FirstOrDefault();
+
+                    if (lookupId > 0)
+                    {
+                        entity.TAXGROUPLOOKUPID = lookupId;
+                    }
+                    else
+                    {
+                        throw new Exception($"Invalid Tax Group: {model.TaxGroup}");
+                    }
+                }
+                else
+                {
+                    entity.TAXGROUPLOOKUPID = null; // Clear the value if TaxGroup is not provided
+                }
+
                 // performance specific
                 if (model is IPerformanceRestrictedAward performanceModel && model.AwardType.IsPerformance(true))
                 {
