@@ -1901,6 +1901,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("TransferDetails/{id:int}")]
         [ResponseType(typeof(TransferDetailsDTO))]
+        [FieldLevelRestrictionFilter(typeof(ITransactionRepository))]
         [Trace]
         public HttpResponseMessage GetTransferDetails(int id)
         {
@@ -1947,6 +1948,10 @@ namespace EM.Services.Controllers
                 dto.ParentGrant = award;
             }
 
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            _maskingHelper.Mask<TransferDetailsDTO>(dto);
+            _maskingHelper.Mask<IList<EquityHolderDTO>>(dto.ChildGrants.Select(grant => grant.EquityHolder).ToList());
+            _maskingHelper.Mask<EquityHolderDTO>(dto.ParentGrant.EquityHolder);
 
             return Request.CreateResponseMessage(dto);
         }
@@ -1977,6 +1982,7 @@ namespace EM.Services.Controllers
             var dtos = Mapper.Map<List<TransferDetailsDTO>>(transfersList);
             _maskingHelper.Mask<IList<TransferDetailsDTO>>(dtos);
             _maskingHelper.Mask<IList<EquityHolderDTO>>(dtos.SelectMany(dto => dto.ChildGrants).Select(grant => grant.EquityHolder).ToList());
+            _maskingHelper.Mask<IList<EquityHolderDTO>>(dtos.Select(dto => dto.ParentGrant.EquityHolder).ToList());
             return Request.CreateResponseMessage(dtos, count);
         }
 
