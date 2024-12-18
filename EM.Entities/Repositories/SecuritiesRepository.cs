@@ -831,7 +831,7 @@ namespace EM.Entities.Repositories
             catch (Exception ex)
             {
                 Log.Error(ex, "Error while writing market price to database.");
-                result.Errors.Add("Error while trying to save Market Price.");
+                result.Errors.Add("Error while trying to save Market Price");
                 return result;
             }
             return result;
