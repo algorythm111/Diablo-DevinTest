@@ -25,6 +25,7 @@ namespace EM.DTO.Awards
         public decimal? OriginalSharesAwarded { get; set; }
         public decimal UnvestedShares { get; set; }
         public decimal? GrantPrice { get; set; }
+
         public decimal SharesRepurchased { get; set; }
 
         public RestrictedAwardDTO()
