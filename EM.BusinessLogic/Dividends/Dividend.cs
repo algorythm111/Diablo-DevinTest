@@ -42,6 +42,7 @@ namespace EM.BusinessLogic.Dividends
         public bool IsProcessed { get; set; }
         public string SecurityCurrency { get; set; }
         public bool? IsSavePreview { get; set; }
+        public AwardType? GrantType { get; set; }
         public Dividend()
         {
             Transactions = new List<DividendTransaction>();

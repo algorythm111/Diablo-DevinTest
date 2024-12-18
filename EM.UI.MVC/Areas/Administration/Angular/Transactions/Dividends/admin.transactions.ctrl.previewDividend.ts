@@ -11,6 +11,7 @@
         vm.id = Number($stateParams.id);
         vm.precision = $localStorage.userProfileLocal.deuPrecision;
         vm.dividend = {};
+        vm.updatedDividend = {};
         vm.constants = divConstants;
         vm.loading = true;
         vm.dividendsService = dividendsService;
@@ -70,23 +71,7 @@
                     ]
                 }
             }
-        }
-        else if (vm.isSavePreview) {
-            vm.gridOptions = {
-                columnDefs: [
-                    { field: "name", displayName: "Name", enableColumnMenu: false, minWidth: 150, maskColumns: 'f_FIRST NAME|f_LAST NAME' },
-                    { field: "sharesHeld", displayName: "Shares/Units Held", enableColumnMenu: false, minWidth: 150, cellClass: 'grid-align-number-right', type: "number", cellFilter: formatNumber() },
-                    { field: "calcPrice", displayName: "Calculation Price", enableColumnMenu: false, type: "number", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:(row.entity.securityCurrency || entity.securityCurrency)', minWidth: 150, filterCellFiltered: true },
-                    // { field: "securityCurrency", displayName: "Calculation Price Currency", visible: false },
-                    { field: "totalPayment", displayName: "Cash Value", enableColumnMenu: false, type: "number", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:(row.entity.securityCurrency || entity.securityCurrency)', minWidth: 150, filterCellFiltered: true },
-                    // { field: "securityCurrency", displayName: "Cash Value Currency", visible: false },
-                    { field: "sharesPaid", displayName: "Shares Paid", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: formatNumber() },
-                    { field: "previousResidualAmount", displayName: "Previous Residual Amount", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'number: 2 | customCurrency | suffix:(row.entity.securityCurrency || entity.securityCurrency)', visible: vm.dividendsService.enableDividendProcessingNextgen && vm.dividendsService.enableResidualCarryForward && vm.dividend.paymentMethod === "Stock" },
-                    { field: "currentResidualAmount", displayName: "To Be Residual Amount", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'number: 2 | customCurrency | suffix:(row.entity.securityCurrency || entity.securityCurrency)', visible: vm.dividendsService.enableDividendProcessingNextgen && vm.dividendsService.enableResidualCarryForward && vm.dividend.paymentMethod === "Stock" }
-                    //{ field: "unvestedUnits", displayName: "Unvested DE Shares", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' }
-                ]
-            }
-        }
+        }        
         else {
             // for deu, putting it separately as it may be changed later
             vm.gridOptions = {
@@ -154,8 +139,10 @@
                     if (dividend.dividendOrDividendEquivalent === vm.constants.type.dividend && dividend.paymentMethod === vm.constants.paymentMethod.cashPayout) {
                         dividend.paymentMethod = vm.constants.paymentMethod.cash;
                     }
+
                     if (angular.isDefined(dividend.paymentAmountPerUnit)) {
-                        dividend.paymentAmountPerUnit = parseFloat(dividend.paymentAmountPerUnit);
+                        dividend.paymentAmountPerUnitStr = dividend.paymentAmountPerUnit;//.toFixed(2); // need this to get rid of angular error because paymentAmountPerUnit was assigned to type="number" in the previous state
+                        dividend.paymentAmountPerUnit = parseFloat(vm.dividend.paymentAmountPerUnitStr);
                     }
                     vm.dividend = dividend;
                     if (angular.isDefined(vm.dividend.fmvForRecordDate)) {
@@ -170,49 +157,62 @@
                         transaction.isCheckboxRemoved = transaction.isProcessed;
                     });
                     vm.gridOptions.data = result.transactions;
+                    vm.gridOptions.data.forEach(function (item) {
+                        item.isCheckboxRemoved = item.hideCheckbox;
+                    });
+
                     if (vm.appliesTo !== "Security" && vm.divOrDe === "DE") {
                         vm.gridOptions.columnDefs.forEach((each) => {
                             if (each.displayName === "Previous Residual Amount" || each.displayName === "Current Residual Amount") {
                                 each.visible = vm.dividendsService.enableDividendProcessingNextgen && vm.dividendsService.enableResidualCarryForward && vm.dividend.paymentMethod == "Stock";
                             }
                         });
-                    }
+                    }                 
 
+                    vm.dividend.grantType = vm.dividend.restrictedStockTypeCode;
+                    vm.dividend.rsTypeCode = vm.dividend.restrictedStockTypeCode;
+
+                    var securitiesOptionPromise = dividendsService.getSecurityList();
                     var plansOptionPromise = dividendsService.getPlanList();
                     plansOptionPromise.then(function (result) {
+                        vm.dividend.allPlanHolder = result; // holds all the plans to the preview screen, so no need to query the plans again
+
                         var stockIncentivePlan = _.find(result,
                             function (plan) {
                                 return plan.id === vm.dividend.stockOptionPlanId;
                             });
-                        vm.dividend.stockIncentivePlan = angular.isDefined(stockIncentivePlan) ? stockIncentivePlan.planName : "";
+                        vm.dividend.stockIncentivePlan = angular.isDefined(stockIncentivePlan) ? stockIncentivePlan.planName : "";                     
                     });
                     plansOptionPromise.catch(function (err) {
                         uiAlertsService.clearAlerts();
                         uiAlertsService.addNewAlert(alert);
                     });
 
-                    result.transactions.forEach(function (transaction) {
-
-                        //total div/de to be processed
-                        vm.dividend.totalDivDetoBeProcesseed = result.transactions.length;
-                        //get total shares held
-                        var totalSharesHeld = _.reduce(result.transactions, function (a, b) { return a + b.sharesHeld; }, 0);
-                        vm.dividend.totalSharesHeld = vm.dividend.paymentMethod === vm.constants.paymentMethod.cash || vm.dividend.paymentMethod === vm.constants.paymentMethod.cashPayout
-                            ? parseFloat(totalSharesHeld).toFixed(4)
-                            : totalSharesHeld;
-
-                        var totalCashValue = _.reduce(result.transactions, function (a, b) { return a + b.totalPayment; }, 0);
-                        vm.dividend.totalCashValue = parseFloat(totalCashValue).toFixed(2);
-
-                        vm.dividend.totalDivDeSharesOrUnits = 0;
-                        if (vm.dividend.dividendOrDividendEquivalent === vm.constants.type.dividend) {
-                            vm.dividend.totalDivDeSharesOrUnits = _.reduce(result.transactions, function (a, b) { return a + b.sharesPaid; }, 0);
-                        } else {
-                            vm.dividend.totalDivDeSharesOrUnits = _.reduce(result.transactions, function (a, b) { return a + b.sharesPaid; }, 0);
-                        }
-                        vm.dividend.totalDivDeSharesOrUnits = parseFloat(vm.dividend.totalDivDeSharesOrUnits).toFixed(vm.precision);
+                    securitiesOptionPromise.then(function (result){
+                        var security = _.find(result,
+                            function (security) {
+                                return security.id === vm.dividend.securityId;
+                            });
+                        vm.dividend.securityName = angular.isDefined(security) ? security.securityName : "";
                     });
-                    vm.loading = false;
+
+                    securitiesOptionPromise.catch(function (err) {
+                        uiAlertsService.clearAlerts();
+                        uiAlertsService.addNewAlert(alert);
+                    });
+
+                    result.transactions.forEach(function (transaction) {                       
+
+                        var stockIncentivePlan = _.find(vm.dividend.allPlanHolder,
+                            function (plan) {
+                                return plan.id === transaction.stockOptionPlanId;
+                            });
+                        transaction.stockIncentivePlan = angular.isDefined(stockIncentivePlan) ? stockIncentivePlan.planName : "";
+
+                        if (dividend.paymentMethod !== vm.constants.paymentMethod.stock) {
+                            transaction.sharesPaid = 0;
+                        }                                           
+                    });                   
 
                 });
 
@@ -224,17 +224,50 @@
                         vm.transactionSvc.isInitialized.initialized = true;
                     }
                 });
+
+                vm.loading = false;
+
+                dividendPayload.grantType = vm.dividend.restrictedStockTypeCode;
+
+                if (vm.dividend.dividendOrDividendEquivalent === vm.constants.type.dividend) {
+                    var updatedPreviewPromise = vm.dividendsService.getDividendPreview(dividendPayload);
+                } else {
+                    var updatedPreviewPromise = vm.dividendsService.getDividendEquivalentsPreview(dividendPayload);
+                }
+                updatedPreviewPromise.then(function (result) {
+                    result.data.forEach(function (transaction) {                       
+
+                        //total div/de to be processed
+                        vm.dividend.totalDivDetoBeProcesseed = result.data.length;
+                        //get total shares held
+                        var totalSharesHeld = _.reduce(result.data, function (a, b) { return a + b.sharesHeld; }, 0);
+                        vm.dividend.totalSharesHeld = vm.dividend.paymentMethod === vm.constants.paymentMethod.cash || vm.dividend.paymentMethod === vm.constants.paymentMethod.cashPayout
+                            ? parseFloat(totalSharesHeld).toFixed(4)
+                            : totalSharesHeld;
+
+                        var totalCashValue = _.reduce(result.data, function (a, b) { return a + b.totalPayment; }, 0);
+                        vm.dividend.totalCashValue = parseFloat(totalCashValue).toFixed(2);
+
+                        vm.dividend.totalDivDeSharesOrUnits = 0;
+                        if (vm.dividend.dividendOrDividendEquivalent === vm.constants.type.dividend) {
+                            vm.dividend.totalDivDeSharesOrUnits = _.reduce(result.data, function (a, b) { return a + b.sharesPaid; }, 0);
+                        } else {
+                            vm.dividend.totalDivDeSharesOrUnits = _.reduce(result.data, function (a, b) { return a + b.sharesPaid; }, 0);
+                        }
+                        vm.dividend.totalDivDeSharesOrUnits = parseFloat(vm.dividend.totalDivDeSharesOrUnits).toFixed(vm.precision);
+                    });
+                    vm.updatedDividend = result.data;
+                });
+
             }
             else {
                 if (vm.dividend.dividendOrDividendEquivalent === vm.constants.type.dividend) {
-                    previewPromise = vm.dividendsService.getDividendPreview(dividendPayload);
+                previewPromise = vm.dividendsService.getDividendPreview(dividendPayload);
                 } else {
-                    previewPromise = vm.dividendsService.getDividendEquivalentsPreview(dividendPayload);
+                previewPromise = vm.dividendsService.getDividendEquivalentsPreview(dividendPayload);
                 }
-
                 previewPromise.then(function (result) {
-                    result.data.forEach(function (transaction) {
-
+                result.data.forEach(function(transaction) {
                         var stockIncentivePlan = _.find(vm.dividend.allPlanHolder,
                             function (plan) {
                                 return plan.id === transaction.stockOptionPlanId;
@@ -266,12 +299,12 @@
                 });
             }
         }
+
         vm.getLinkUrl = function () {
-            if (vm.isSavePreview) 
+            if (vm.isSavePreview)
                 return $state.href("Transactions.Dividends.Preview");
             else
                 return $state.href("Transactions.Dividends.Summary");
-          
         }
         vm.reloadData = function () {
             vm.reloadAfterDelete();
