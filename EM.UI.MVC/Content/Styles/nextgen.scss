@@ -15,6 +15,11 @@ $nextgen-gray-5: #5A5D5C;
 $nextgen-gray-6: #404040;
 
 $nextgen-alabaster: #fafafa;
+$nextgen-mercury: #e6e6e6;
+$nextgen-silver: #cccccc;
+
+$nextgen-error: $nextgen-2;
+$nextgen-status-error: #ffebec;
 
 @font-face {
     font-family: 'Frutiger for UBS Web';
@@ -287,12 +292,17 @@ label,
         color: $nextgen-1 !important;
     }
 
+    .ui-grid-selection-row-header-buttons.ui-grid-row-selected, 
     .ui-grid-all-selected {
-        background-color: $nextgen-2 !important;
+        background-color: $nextgen-gray-6;
+        border-color: $nextgen-gray-6;
     }
 
-    .ui-grid-selection-row-header-buttons.ui-grid-row-selected {
-        background-color: $nextgen-2;
+    .ui-grid-selection-row-header-buttons.ui-grid-row-selected:hover,
+    .ui-grid-selection-row-header-buttons.ui-grid-row-selected:focus, 
+    .ui-grid-all-selected:focus {
+        border-color: #7A7870 !important;
+        outline: none !important;
     }
 
     input[type="text"].ui-grid-filter-input:focus {
@@ -454,24 +464,14 @@ label,
     }
 
     .ui-grid-selection-row-header-buttons {
-        &:focus, &:hover {
-            border-color: $nextgen-2 !important;
+        &:hover {
+            border-color: $nextgen-gray-6 !important;
             box-shadow: none;
+            outline: none;
         }
-    }
-
-    .has-success {
-        .help-block,
-        .control-label,
-        .radio,
-        .checkbox,
-        .radio-inline,
-        .checkbox-inline,
-        .radio label,
-        .checkbox label,
-        .radio-inline label,
-        .checkbox-inline label {
-            color: $nextgen-gray-6 !important;
+        &:focus {
+            border-color: $nextgen-focus;
+            outline: 1px solid $nextgen-focus;
         }
     }
 
@@ -539,13 +539,18 @@ label,
 .radio-primary input[type=radio] + label::after {
     background-color: $nextgen-gray-6;
 }
-.radio-primary input[type=radio]:checked + label::before,
+.radio label::before {
+    border: 1px solid $nextgen-silver;
+}
 .radio-primary input[type=radio]:hover:not(:disabled) + label::before {
     border-color: $nextgen-gray-4;
 }
 .radio-primary input[type=radio]:focus:not(:disabled) + label::before {
     border-color: $nextgen-focus;
     outline: 1px solid $nextgen-focus;
+}
+.radio-primary input[type=radio]:checked + label::before {
+    border-color: $nextgen-silver;
 }
 .radio-primary input[type=radio]:checked:hover + label::before {
     border-color: $nextgen-gray-4;
@@ -563,6 +568,12 @@ label,
     outline: none;
     background-color: $nextgen-alabaster;
 }
+.form-group.has-error .radio.radio-primary input[type=radio] + label::before {
+    border-color: $nextgen-error;
+    background-color: $nextgen-status-error;
+}
+
+
 .checkbox-primary input[type=checkbox]:checked + label::before,
 .checkbox-primary input[type=radio]:checked + label::before,
 .checkbox-primary input[type=checkbox]:not(:disabled):hover + label::before {
@@ -581,3 +592,8 @@ label,
     border-color: $nextgen-gray-6;
     outline: none;
 }
+
+.ui-grid-selection-row-header-buttons {
+    border-color: $nextgen-silver;
+}
+
