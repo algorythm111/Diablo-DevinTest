@@ -39,6 +39,7 @@ using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
 using EM.DTO.Awards;
+using EM.BusinessLogic.Common;
 
 namespace EM.Entities.Repositories
 {
@@ -4740,6 +4741,20 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
+        public List<DateSensitivePrimitive> GetTaxGroup(int grantId, int companyId)
+        {
+            var entities = context.EMS_RS_AWARDS
+                .Where(x => x.RSAWARDID == grantId && x.COMPANYID == companyId)
+                .Select(x => new DateSensitivePrimitive()
+                {
+                    Identifier = x.TaxGroup.VALUE ?? "",
+                    Value = x.TaxGroup.VALUE ?? ""
+                });
+
+            return entities.ToList();
+        }
+
+        [Trace]
         private DateTime GetGrantExpirationDate(DateTime grantDate, AwardType awardType, int planId)
         {
             var baseDate = grantDate.Date;
@@ -6763,6 +6778,12 @@ namespace EM.Entities.Repositories
                 award.Suffix = entity.GRANTNBRSUFFIXLOCATION.Equals("P") ? entity.GRANTNBRSUFFIX ?? string.Empty : entity.StockProvisionSuffix ?? string.Empty;
 
                 award.Cancellations = GetRestrictedAwardCancellationDetails(companyId, entity.Id.ToInt());
+
+                var taxGroup = GetTaxGroup(award.Id, award.CompanyId).LastOrDefault();
+                if (taxGroup != null)
+                {
+                    award.TaxGroup = taxGroup.Value;
+                }
 
                 if (award is ISupportsDEU)
                 {
