@@ -4,7 +4,7 @@ using System;
 
 namespace EM.Entities.Helpers
 {
-    public class CustomImportEnumTranslator
+    public static class CustomImportEnumTranslator
     {
         [Trace]
         public static ActionType TranslateActionType(string code)
@@ -23,7 +23,7 @@ namespace EM.Entities.Helpers
         }
 
         [Trace]
-        public string TranslateActionType(ActionType code)
+        public static string TranslateActionType(ActionType code)
         {
             switch (code)
             {

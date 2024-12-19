@@ -80,7 +80,6 @@ namespace EM.Entities.Repositories
         {
             var result = new SaveResult();
             var connectorEnumTranslator = new ConnectorEnumTranslator();
-            var customImportEnumTranslator = new CustomImportEnumTranslator();
 
             using (var trans = context.Database.BeginTransaction())
             {
@@ -135,7 +134,7 @@ namespace EM.Entities.Repositories
                         HEADERROWCOUNT = customImportLayout.LayoutColumns.Count,
                         LASTMODDATETIME = DateTime.Now,
                         LASTMODUSERID = userId,
-                        ACTIONTYPE = customImportEnumTranslator.TranslateActionType(customImportLayout.ActionType),
+                        ACTIONTYPE = CustomImportEnumTranslator.TranslateActionType(customImportLayout.ActionType),
                         OPERATIONTYPE = customImportLayout.OperationType,
                         EMS_CIMP_LAYOUT_COLUMNS = customImportLayout.LayoutColumns.Select(x => new EMS_CIMP_LAYOUT_COLUMN
                         {
@@ -191,7 +190,6 @@ namespace EM.Entities.Repositories
         public async Task<ISaveResult> Import(int companyId, int userId, ConnectorCompanyProfile connector, int fileTypeId, byte[] file, ActionType actionType)
         {
             var result = new SaveResult();
-            var translator = new CustomImportEnumTranslator();
 
             using (var trans = context.Database.BeginTransaction())
             {
@@ -202,7 +200,7 @@ namespace EM.Entities.Repositories
                     var actionTypeParams = new[] {
                          new OracleParameter("in_transferqueueid", result.CreatedIds.First()),
                          new OracleParameter("in_parmname", ActionTypeParamName),
-                         new OracleParameter("in_parmvalue", translator.TranslateActionType(actionType))
+                         new OracleParameter("in_parmvalue", CustomImportEnumTranslator.TranslateActionType(actionType))
                     };
 
                     await context.Database.ExecuteSqlCommandAsync(
