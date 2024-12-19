@@ -6082,14 +6082,14 @@ namespace EM.Entities.Repositories
                         SegmentNumber = vestingSegment.VESTINGSEGMENTID.ToInt(),
                         VestDate = vestingSegment.VESTINGDATE,
                         VestFrequency = awardTranslator.TranslateVestFrequency(vestingSegment.FREQUENCY),
-                        Shares = vestingSegment.SHARESTRANSFERRED,
+                        Shares = vestingSegment.SHARESTRANSFERRED.GetValueOrDefault(),
                     });
                     dividendsVestingSchedule.VestingSegments.Add(new VestingScheduleSegment
                     {
                         SegmentNumber = vestingSegment.VESTINGSEGMENTID.ToInt(),
                         VestDate = vestingSegment.VESTINGDATE,
                         VestFrequency = awardTranslator.TranslateVestFrequency(vestingSegment.FREQUENCY),
-                        Shares = vestingSegment.DIVIDENDSSHARES,
+                        Shares = vestingSegment.DIVIDENDSSHARES.GetValueOrDefault(),
                     });
                 }
                 award.SharesVestingSchedules.Add(sharesVestingSchedule);
@@ -6235,13 +6235,13 @@ namespace EM.Entities.Repositories
                 details.TransferFromName = entity.ParentGrant.EquityHolder.DisplayName;
                 details.TransferFromGrantNumber = entity.ParentGrant.AwardNumber;
                 details.TransferFromParticipantId = entity.ParentGrant.EquityHolder.EquityHolderCode;
-                details.TransferFromShares = entity.TotalSharesTransferred;
-                details.TransferFromDividends = entity.TotalDividendsTransferred;
+                details.TransferFromShares = entity.TotalSharesTransferred == 0 ? (decimal?)null : entity.TotalSharesTransferred;
+                details.TransferFromDividends = entity.TotalDividendsTransferred == 0 ? (decimal?)null : entity.TotalDividendsTransferred;
                 details.TransferToName = entity.ChildGrant.EquityHolder.DisplayName;
                 details.TransferToGrantNumber = entity.ChildGrant.AwardNumber;
                 details.TransferToParticipantId = entity.ChildGrant.EquityHolder.EquityHolderCode;
-                details.TransferToShares = entity.SharesTransferred;
-                details.TransferToDividends = entity.DividendsTransferred;
+                details.TransferToShares = entity.SharesTransferred == 0 ? (decimal?)null : entity.SharesTransferred;
+                details.TransferToDividends = entity.DividendsTransferred == 0 ? (decimal?)null : entity.DividendsTransferred;
 
                 transferList.Add(details);
             }

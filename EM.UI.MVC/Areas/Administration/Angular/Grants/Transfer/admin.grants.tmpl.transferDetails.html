@@ -19,7 +19,7 @@
                                 <div class="col-sm-3">
                                     <div class="form form-group">
                                         <label class="control-label" for="transferDate">TRANSFER DATE</label>
-                                        <date-picker-input input-id="transferDate" input-name="transferDate" date-model="ctrl.transferService.transferDetails.transferDate" is-required="true"></date-picker-input>
+                                        <date-picker-input input-id="transferDate" input-name="transferDate" date-model="ctrl.transferService.transferDetails.transferDate" focus-Out="ctrl.onChangeTransferDate()" is-required="true"></date-picker-input>
                                     </div>
                                 </div>
                                 <div class="col-sm-3">
@@ -159,11 +159,11 @@
                                                         <div class="flex-container accordion-dropdown-glyphicon accordion-heading">
                                                             <span class="accordion-heading-right-content">
                                                                 <span class="accordion-label-text">TOTAL DIVIDENDS:</span>
-                                                                <span class="accordion-value-text">{{ seg.totalDividends }}</span>
+                                                                <span class="accordion-value-text">{{ seg.availableDividends }}</span>
                                                             </span>
                                                             <span class="accordion-heading-right-content">
                                                                 <span class="accordion-label-text">TOTAL SHARES:</span>
-                                                                <span class="accordion-value-text">{{ seg.shares }}</span>
+                                                                <span class="accordion-value-text">{{ seg.availableShares }}</span>
                                                             </span>
                                                             <i class="glyphicon" ng-class="{'glyphicon-chevron-down': seg.isAccordianOpen, 'glyphicon-chevron-right': !seg.isAccordianOpen}"></i>
                                                         </div>
@@ -190,14 +190,14 @@
                                                             <div class="form form-group">
                                                                 <label class="control-label">DIVIDENDS TO TRANSFER</label>
                                                                 <input type="number" min="0" class="form-control input-sm" name="ppt_dividendsToTransfer_{{ grant.grantNumber }}_{{ seg.segmentNumber }}_{{ $index }}" element-modifier="inputValModifier"
-                                                                       ng-model="t.dividendsToTransfer" ng-change="ctrl.calculateDividendsTransfered(grant, seg)" ng-disabled="!seg.totalDividends" />
+                                                                       ng-model="t.dividendsToTransfer" ng-change="ctrl.calculateDividendsTransfered(grant, seg)" ng-disabled="!seg.availableDividends" />
                                                             </div>
                                                         </div>
                                                         <div class="col-md-3">
                                                             <div class="form form-group">
                                                                 <label class="control-label" for="ppt_sharesToTransfer_{{ grant.grantNumber }}_{{ seg.segmentNumber }}_{{ $index }}">SHARES TO TRANSFER</label>
                                                                 <input type="number" min="0" class="form-control input-sm" name="ppt_sharesToTransfer_{{ grant.grantNumber }}_{{ seg.segmentNumber }}_{{ $index }}" element-modifier="inputValModifier"
-                                                                       ng-model="t.sharesToTransfer" ng-change="ctrl.calculateSharesTransfered(grant, seg)" />
+                                                                       ng-model="t.sharesToTransfer" ng-change="ctrl.calculateSharesTransfered(grant, seg)" ng-disabled="!seg.availableShares" />
                                                             </div>
                                                         </div>
                                                         <div class="col-md-1"></div>

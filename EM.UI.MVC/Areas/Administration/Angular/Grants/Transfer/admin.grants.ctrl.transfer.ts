@@ -137,7 +137,7 @@ namespace admin.grants {
                         totalDividendsTransferredAllGrants += dividendsToTransfer;
 
                         // Calculating Shares to transfer and comparing with total shares in segment
-                        if ((transferDetails.fullGrantTransfer && sharesToTransfer != segment.shares) || (!transferDetails.fullGrantTransfer && sharesToTransfer > segment.shares)) {
+                        if ((transferDetails.fullGrantTransfer && sharesToTransfer != segment.availableShares) || (!transferDetails.fullGrantTransfer && sharesToTransfer > segment.availableShares)) {
                             if (validator == TransferDetailStatus.ValidTransfer)
                                 validator = TransferDetailStatus.InvalidSegment;
                             for (let index = 0; index < segment.transferees.length; index++) {
@@ -148,7 +148,7 @@ namespace admin.grants {
                         }
 
                         // Calculating Dividends to transfer and comparing with total dividends in segment
-                        if (segment.totalDividends != 0 && (transferDetails.fullGrantTransfer && dividendsToTransfer != segment.totalDividends) || (!transferDetails.fullGrantTransfer && dividendsToTransfer > segment.totalDividends)) {
+                        if (segment.availableDividends != 0 && (transferDetails.fullGrantTransfer && dividendsToTransfer != segment.availableDividends) || (!transferDetails.fullGrantTransfer && dividendsToTransfer > segment.availableDividends)) {
                             if (validator == TransferDetailStatus.ValidTransfer)
                                 validator = TransferDetailStatus.InvalidDividendSegment;
                             for (let index = 0; index < segment.transferees.length; index++) {
@@ -221,12 +221,12 @@ namespace admin.grants {
         private IsFullGrantTransfer(grant): boolean {
             grant.vestingSchedules.forEach(schedule => {
                 schedule.vestingSegments.forEach(segment => {
-                    if (segment.vsSharesToTransfer != segment.shares)
+                    if (segment.vsSharesToTransfer != segment.availableShares)
+                        return false;
+                    if (segment.vsDividendTotal != segment.availableDividends)
                         return false;
                 });
             });
-            if (grant.sharesToTransfer != grant.shareBalance)
-                return false;
             return true;
         }
     }

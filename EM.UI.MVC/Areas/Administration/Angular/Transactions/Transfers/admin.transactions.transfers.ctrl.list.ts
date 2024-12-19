@@ -91,6 +91,18 @@ namespace admin.transactions {
                 cellFilter: 'companyShare'
             },
             {
+                field: "transferFromDividends",
+                displayName: "Transfer From Dividends",
+                enableColumnMenu: false,
+                enableCellEdit: false,
+                type: "number",
+                width: 200,
+                cellClass: 'grid-align-number-right',
+                visible: true,
+                filterCellFiltered: true,
+                cellFilter: 'companyShare'
+            },
+            {
                 field: "transferToName",
                 displayName: "Transfer To Name",
                 enableColumnMenu: false,
@@ -120,6 +132,18 @@ namespace admin.transactions {
             {
                 field: "transferToShares",
                 displayName: "Transfer To Shares",
+                enableColumnMenu: false,
+                enableCellEdit: false,
+                type: "number",
+                width: 200,
+                cellClass: 'grid-align-number-right',
+                visible: true,
+                filterCellFiltered: true,
+                cellFilter: 'companyShare'
+            },
+            {
+                field: "transferToDividends",
+                displayName: "Transfer To Dividends",
                 enableColumnMenu: false,
                 enableCellEdit: false,
                 type: "number",
