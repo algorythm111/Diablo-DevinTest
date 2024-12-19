@@ -14,17 +14,17 @@
              return promise;
         }
 
-        vm.getDividendDetails = function(id) {
-            var promise = vm.dividendsGateway.getDividendDetails(id);
+        vm.getDividendDetails = function(id, isPreviewDetail = false) {
+            var promise = vm.dividendsGateway.getDividendDetails(id, isPreviewDetail);
             return promise;
         }
 
-        vm.getDividendEquivalentDetails = function(id) {
-            var promise = vm.dividendsGateway.getDividendEquivalentDetails(id);
+        vm.getDividendEquivalentDetails = function (id, isPreviewDetail = false) {
+            var promise = vm.dividendsGateway.getDividendEquivalentDetails(id, isPreviewDetail);
             return promise;
         }
 
-        vm.getDividendPreview = function(dividend) {
+        vm.getDividendPreview = function(dividend) { 
             var promise = vm.dividendsGateway.getDividendPreview(dividend);
             return promise;
         }

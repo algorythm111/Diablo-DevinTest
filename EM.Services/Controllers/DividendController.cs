@@ -129,10 +129,10 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(DividendDTO))]
         [FieldLevelRestrictionFilter(typeof(IDividendRepository), EquityHolderFilterLevel.Div)]
         [Trace]
-        public HttpResponseMessage GetDividendDetails(int id)
+        public HttpResponseMessage GetDividendDetails(int id, bool isPreviewDetail = false)
         {
             _dividendRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
-            var dividend = _dividendRepository.GetDividendDetails(id, SessionVars.CompanyID);
+            var dividend = _dividendRepository.GetDividendDetails(id, SessionVars.CompanyID, isPreviewDetail);
             var dto = Mapper.Map<DividendDTO>(dividend);
             _maskingHelper.FetchConfiguration(SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
             _maskingHelper.Mask<IList<DividendTransactionDTO>>(dto.Transactions);
@@ -150,10 +150,10 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(DEUDTO))]
         [FieldLevelRestrictionFilter(typeof(IDividendRepository), EquityHolderFilterLevel.Deu)]
         [Trace]
-        public HttpResponseMessage GetDividendEquivalentDetails(int id)
+        public HttpResponseMessage GetDividendEquivalentDetails(int id, bool isPreviewDetail = false)
         {
             _dividendRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
-            var dividend = _dividendRepository.GetDividendEquivalentDetails(id, SessionVars.CompanyID);
+            var dividend = _dividendRepository.GetDividendEquivalentDetails(id, SessionVars.CompanyID, isPreviewDetail);
             var dto = Mapper.Map<DEUDTO>(dividend);
             var response = Request.CreateResponse(dto);
             return response;
@@ -182,7 +182,7 @@ namespace EM.Services.Controllers
             }
             var response = Request.CreateResponseMessage(bo);
             return response;
-        }
+        }       
 
         /// <summary>
         /// Get the preview of a dividend equivalent to be created.

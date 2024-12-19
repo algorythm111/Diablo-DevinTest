@@ -32,7 +32,7 @@ namespace EM.Tests.RepositoryTests
         [Trait("TestCategory", "IntegrationTest")]
         public void GetDividendDetailsTest()
         {
-            var dividend = DividendRepository.GetDividendDetails(37556, CompanyId);
+            var dividend = DividendRepository.GetDividendDetails(37556, CompanyId, false);
             var recordDate = new DateTime(2015, 3, 16);
             var paymentDate = new DateTime(2015, 3, 18);
             Assert.NotNull(dividend);
@@ -50,7 +50,7 @@ namespace EM.Tests.RepositoryTests
         [Trait("TestCategory", "IntegrationTest")]
         public void GetDividendEquivalentDetailsTest()
         {
-            var dividend = DividendRepository.GetDividendEquivalentDetails(41158, CompanyId);
+            var dividend = DividendRepository.GetDividendEquivalentDetails(41158, CompanyId, false);
             var recordDate = new DateTime(2015, 12, 28);
             var paymentDate = new DateTime(2015, 12, 28);
             Assert.NotNull(dividend);

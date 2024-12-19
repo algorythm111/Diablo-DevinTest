@@ -14,15 +14,15 @@
             return resource.query().$promise;
         }
 
-        vm.getDividendDetails = function(dividendId) {
+        vm.getDividendDetails = function (dividendId, isPreviewDetail) {
             var detailsResource = gatewaySvc
-                .createResourceWithParams("/em/api/dividends/:id/dividend", { id: dividendId });
+                .createResourceWithParams("/em/api/dividends/:id/dividend", { id: dividendId, isPreviewDetail: isPreviewDetail });
             return detailsResource.query().$promise;
         }
 
-        vm.getDividendEquivalentDetails = function (deuId) {
+        vm.getDividendEquivalentDetails = function (deuId, isPreviewDetail) {
             var detailsResource = gatewaySvc
-                .createResourceWithParams("/em/api/dividends/:id/dividendequivalent", { id: deuId });
+                .createResourceWithParams("/em/api/dividends/:id/dividendequivalent", { id: deuId, isPreviewDetail: isPreviewDetail });
             return detailsResource.query().$promise;
         }
 
