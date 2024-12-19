@@ -90,6 +90,7 @@ $input-group-full-border-color: brand.$neutral-border;
 $input-group-pressed-bg: brand.$primary-blue-light;
 $input-group-pressed-color: brand.$neutral-primary;
 $input-hover-bg-color: brand.$primary-blue-lighter;
+$input-active-outline: 2px solid $input-group-pressed-bg;
 
 // Toolbar
 $tbar-btn-active-bg: $neutral-quintenaryalt;
