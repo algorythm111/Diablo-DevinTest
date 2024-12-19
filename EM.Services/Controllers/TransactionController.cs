@@ -1905,6 +1905,7 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage GetTransferDetails(int id)
         {
+            _transactionRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var transferDetails = _transactionRepository.GetTransferDetails(SessionVars.CompanyID, id);
             var dto = Mapper.Map<TransferDetailsDTO>(transferDetails);
 
@@ -1950,9 +1951,10 @@ namespace EM.Services.Controllers
 
             _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
             _maskingHelper.Mask<TransferDetailsDTO>(dto);
-            _maskingHelper.Mask<IList<EquityHolderDTO>>(dto.ChildGrants.Select(grant => grant.EquityHolder).ToList());
-            _maskingHelper.Mask<EquityHolderDTO>(dto.ParentGrant.EquityHolder);
-
+            if (dto.ChildGrants != null && dto.ChildGrants.Any(grant => grant?.EquityHolder != null))
+                _maskingHelper.Mask<IList<EquityHolderDTO>>(dto.ChildGrants.Select(grant => grant?.EquityHolder).Where(eh => eh != null).ToList());
+            if (dto.ParentGrant?.EquityHolder != null)
+                _maskingHelper.Mask<EquityHolderDTO>(dto.ParentGrant.EquityHolder);
             return Request.CreateResponseMessage(dto);
         }
 
@@ -1977,12 +1979,15 @@ namespace EM.Services.Controllers
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
             new Dictionary<string, List<string>>();
             _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            _transactionRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var transfersList = _transactionRepository.GetTransfersList(SessionVars.CompanyID, pageSize, page, deserializedFilters, sortDto?.SortColumn, sortDto?.SortDescending ?? true);
             var count = _transactionRepository.GetTransfersListCount(SessionVars.CompanyID, deserializedFilters);
             var dtos = Mapper.Map<List<TransferDetailsDTO>>(transfersList);
             _maskingHelper.Mask<IList<TransferDetailsDTO>>(dtos);
-            _maskingHelper.Mask<IList<EquityHolderDTO>>(dtos.SelectMany(dto => dto.ChildGrants).Select(grant => grant.EquityHolder).ToList());
-            _maskingHelper.Mask<IList<EquityHolderDTO>>(dtos.Select(dto => dto.ParentGrant.EquityHolder).ToList());
+            if (dtos.Any(dto => dto?.ChildGrants?.Any(grant => grant?.EquityHolder != null) == true))
+                _maskingHelper.Mask<IList<EquityHolderDTO>>(dtos.SelectMany(dto => dto.ChildGrants).Select(grant => grant.EquityHolder).ToList());
+            if (dtos.Any(dto => dto?.ParentGrant?.EquityHolder != null))
+                _maskingHelper.Mask<IList<EquityHolderDTO>>(dtos.Select(dto => dto?.ParentGrant?.EquityHolder).Where(eh => eh != null).ToList());
             return Request.CreateResponseMessage(dtos, count);
         }
 

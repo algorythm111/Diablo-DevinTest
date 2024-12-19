@@ -53,16 +53,16 @@
                                     <label class="control-label" for="participantID">PARTICIPANT ID</label>
                                     <input type="text" class="form-control input-sm" name="participantId" id="participantId" element-modifier="inputValModifier"
                                            ng-model="ctrl.transferDetails.parentGrant.equityHolder.equityHolderCode"
-                                           ng-disabled="ctrl.transactionSvc.isComponentMasked('f_PARTICIPANT ID')"
-                                           ng-class="{'blur-field': ctrl.transactionSvc.isComponentMasked('f_PARTICIPANT ID')}" readonly />
+                                           ng-disabled="ctrl.transactionService.isComponentMasked('f_PARTICIPANT ID')"
+                                           ng-class="{'blur-field': ctrl.transactionService.isComponentMasked('f_PARTICIPANT ID')}" readonly />
                                 </div>
                             </div>
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="firstName">FIRST NAME</label>
                                     <input type="text" class="form-control input-sm" name="firstName" id="firstName" element-modifier="inputValModifier"
-                                           ng-model="ctrl.transferDetails.parentGrant.equityHolder.firstName" ng-disabled="ctrl.transactionSvc.isComponentMasked('f_FIRST NAME')"
-                                           ng-class="{'blur-field': ctrl.transactionSvc.isComponentMasked('f_FIRST NAME')}" readonly />
+                                           ng-model="ctrl.transferDetails.parentGrant.equityHolder.firstName" ng-disabled="ctrl.transactionService.isComponentMasked('f_FIRST NAME')"
+                                           ng-class="{'blur-field': ctrl.transactionService.isComponentMasked('f_FIRST NAME')}" readonly />
                                 </div>
                             </div>
                             <div class="col-sm-3">
@@ -70,8 +70,8 @@
                                     <label class="control-label" for="participantID">MIDDLE NAME</label>
                                     <input type="text" class="form-control input-sm" name="middleName" id="middleName" element-modifier="inputValModifier"
                                            ng-model="ctrl.transferDetails.parentGrant.equityHolder.middleName"
-                                           ng-disabled="ctrl.transactionSvc.isComponentMasked('f_MIDDLE NAME')"
-                                           ng-class="{'blur-field': ctrl.transactionSvc.isComponentMasked('f_MIDDLE NAME')}" readonly />
+                                           ng-disabled="ctrl.transactionService.isComponentMasked('f_MIDDLE NAME')"
+                                           ng-class="{'blur-field': ctrl.transactionService.isComponentMasked('f_MIDDLE NAME')}" readonly />
                                 </div>
                             </div>
                             <div class="col-sm-3">
@@ -79,8 +79,8 @@
                                     <label class="control-label" for="participantID">LAST NAME</label>
                                     <input type="text" class="form-control input-sm" name="lastName" id="lastName" element-modifier="inputValModifier"
                                            ng-model="ctrl.transferDetails.parentGrant.equityHolder.lastName"
-                                           ng-disabled="ctrl.transactionSvc.isComponentMasked('f_LAST NAME')"
-                                           ng-class="{'blur-field': ctrl.transactionSvc.isComponentMasked('f_LAST NAME')}" readonly />
+                                           ng-disabled="ctrl.transactionService.isComponentMasked('f_LAST NAME')"
+                                           ng-class="{'blur-field': ctrl.transactionService.isComponentMasked('f_LAST NAME')}" readonly />
                                 </div>
                             </div>
                         </div>
@@ -178,16 +178,16 @@
                                                     <div class="form form-group">
                                                         <label class="control-label">PARTICIPANT ID</label>
                                                         <input type="text" class="form-control input-sm" name="participantId" element-modifier="inputValModifier"
-                                                               ng-model="t.participantId" ng-disabled="ctrl.transactionSvc.isComponentMasked('f_PARTICIPANT ID')"
-                                                               ng-class="{'blur-field': ctrl.transactionSvc.isComponentMasked('f_PARTICIPANT ID')}" readonly />
+                                                               ng-model="t.participantId" ng-disabled="ctrl.transactionService.isComponentMasked('f_PARTICIPANT ID')"
+                                                               ng-class="{'blur-field': ctrl.transactionService.isComponentMasked('f_PARTICIPANT ID')}" readonly />
                                                     </div>
                                                 </div>
                                                 <div class="col-sm-3">
                                                     <div class="form form-group">
                                                         <label class="control-label">PARTICIPANT NAME</label>
                                                         <input type="text" class="form-control input-sm" name="participantName" element-modifier="inputValModifier"
-                                                               ng-model="t.participantName" ng-disabled="ctrl.transactionSvc.isComponentMasked('f_FIRST NAME') || ctrl.transactionSvc.isComponentMasked('f_LAST NAME')"
-                                                               ng-class="{'blur-field': ctrl.transactionSvc.isComponentMasked('f_FIRST NAME') || ctrl.transactionSvc.isComponentMasked('f_LAST NAME')}" readonly />
+                                                               ng-model="t.participantName" ng-disabled="ctrl.transactionService.isComponentMasked('f_FIRST NAME') || ctrl.transactionService.isComponentMasked('f_LAST NAME')"
+                                                               ng-class="{'blur-field': ctrl.transactionService.isComponentMasked('f_FIRST NAME') || ctrl.transactionService.isComponentMasked('f_LAST NAME')}" readonly />
                                                     </div>
                                                 </div>
                                                 <div class="col-sm-3">
