@@ -124,15 +124,14 @@ namespace EM.Entities.Repositories
                         Source = "",
                         RecordsReadFromFile = x.RECORDSREAD,
                         LoadingErrors = x.EMS_BROKER_VALIDATION_ERROR.Count,
-                        RecordsProcessed = x.RECORDSTRANSFERRED,
-                        RecordsUploaded = x.RECORDSREAD,
+                        RecordsProcessed = x.RECORDSREAD,
+                        RecordsUploaded = x.RECORDSTRANSFERRED,
                         RecordsRejected = x.EMS_BROKER_VALIDATION_ERROR.GroupBy(y => y.FILERECNUM).Count(),
                         TotalErrors = x.EMS_BROKER_VALIDATION_ERROR.Count,
                         UploadedBy = x.BS__EMS_USER_CREATEDBY == null ? "" : x.BS__EMS_USER_CREATEDBY.LOGINID,
                         IsCustomImportFile = true,
                         Status = x.EMS_TRANSFER_QUEUE_STATE.QUEUESTATECODE,
-                        ErrorTypes = "",
-                        //ErrorTypeList = x.EMS_BROKER_VALIDATION_ERROR.Select(y => y.EXPORTTYPE),
+                        ErrorTypes = "" // ErrorTypes not available for custom imports yet
                     });
         }
 

@@ -43,13 +43,11 @@ namespace EM.Entities.Repositories
             return GetPagedData(runLogs, e => e.StartTime, pageSize, pageNum, out totalCount, true);
         }
 
-        public List<ImportStatusQueryLog> GetImportLogs(int roleId, int companyId, int pageSize, int pageNum, out int totalCount)
+        public List<ImportStatusQueryLog> GetImportStatusLogs(int roleId, int companyId, int pageSize, int pageNum, out int totalCount)
         {
-            var runLogs = QueryImportStatusLogs(companyId, roleId);
-            var brokerLogs = _connectorRepository.QueryCImpStatuslogs(companyId, roleId);
-            var allLogs = GetPagedData(runLogs.Concat(brokerLogs), e => e.QueueTimeStamp, pageSize, pageNum, out totalCount, true);
-            UpdateErrorListForCimpLogs(allLogs.Where(x => x.IsCustomImportFile));
-            return allLogs;
+            var runLogsQuery = QueryImportStatusLogs(companyId, roleId);
+            var brokerLogsQuery = _connectorRepository.QueryCImpStatuslogs(companyId, roleId);
+            return GetPagedData(runLogsQuery.Concat(brokerLogsQuery), e => e.QueueTimeStamp, pageSize, pageNum, out totalCount, true);
         }
 
         [Trace]
@@ -58,17 +56,6 @@ namespace EM.Entities.Repositories
             this.CleanupCachedUploadLogData(maxAgeInDays: 1);
             ImportData importData = this.GetCachedUploadLogData(companyId, runlogId);
             return importData;
-        }
-
-        private void UpdateErrorListForCimpLogs(IEnumerable<ImportStatusQueryLog> logs)
-        {
-            var queueIds = logs.Select(x => x.Id).ToList();
-
-            var errorDict = context.EMS_BROKER_VALIDATION_ERRORS
-                .Where(x => queueIds.Contains((decimal)x.TRANSFERQUEUEID))
-                .ToDictionary(x => x.TRANSFERQUEUEID, x => x);
-
-            //TODO: This is a place to get the error message from the broker validation error table
         }
 
         private IQueryable<ImportStatusQueryLog> QueryImportStatusLogs(int companyId, int roleId)
@@ -95,8 +82,7 @@ namespace EM.Entities.Repositories
                     UploadedBy = "File Manager",
                     IsCustomImportFile = false,
                     Status = x.IMP_RUNLOGSTATE == null ? "" : x.IMP_RUNLOGSTATE.STATECODE,
-                    ErrorTypes = x.ERRORTYPES == null ? "" : x.ERRORTYPES,
-                    //ErrorTypeList = new string[] { }
+                    ErrorTypes = x.ERRORTYPES ?? "",
                 });
         }
 

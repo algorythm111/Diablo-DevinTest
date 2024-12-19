@@ -9,7 +9,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
     {
         List<ImportRunLog> GetUploadLogs(int roleId, int companyId, int pageSize, int pageNum, out int totalCount);
 
-        List<ImportStatusQueryLog> GetImportLogs(int roleId, int companyId, int pageSize, int pageNum, out int totalCount);
+        List<ImportStatusQueryLog> GetImportStatusLogs(int roleId, int companyId, int pageSize, int pageNum, out int totalCount);
 
         ImportData GetUploadLogData(int companyId, int runlogId);
 

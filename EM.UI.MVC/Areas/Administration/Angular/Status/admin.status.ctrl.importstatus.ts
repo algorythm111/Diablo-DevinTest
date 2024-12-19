@@ -140,7 +140,6 @@
                 field: 'fileType', onClick: true, displayName: 'FILE TYPE', visible: true, minWidth: 250, cellTemplate:
                     '<div class="ui-grid-cell-contents"><span ng-class="{ \'certent-color\': row.entity.totalErrors > 0 }">{{row.entity.fileType}}</span></div>'
             },
-            { field: 'source', displayName: 'SOURCE', visible: true },
             {
                 field: 'errorTypes', onClick: true, displayName: 'ERROR TYPES', visible: true, cellClass: 'grid-align-center', cellTemplate:
                     '<div class="ui-grid-cell-contents"><span ng-class="{ \'certent-color\': row.entity.errorTypes }">{{row.entity.errorTypes}}</span></div>'

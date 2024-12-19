@@ -61,9 +61,9 @@ namespace EM.Services.Controllers
         [Route("allimportlog")]
         [ResponseType(typeof(MetaData<List<ImportStatusLogDTO>>))]
         [Trace]
-        public HttpResponseMessage GetImportLogs2(int pageSize, int page)
+        public HttpResponseMessage GetImportStatusLogs(int pageSize, int page)
         {
-            var logs = _workflowRepository.GetImportLogs(SessionVars.RoleID, SessionVars.CompanyID, pageSize, page, out int count);
+            var logs = _workflowRepository.GetImportStatusLogs(SessionVars.RoleID, SessionVars.CompanyID, pageSize, page, out int count);
             var dtos = Mapper.Map<List<ImportStatusLogDTO>>(logs);
             var response = Request.CreateResponseMessage(dtos, count);
             return response;

@@ -6,9 +6,9 @@ using Datadog.Trace.Annotations;
 namespace EM.Services.Mappings.ToDTO.Workflow
 {
     /// <summary>
-    /// ImportRunLog to ImportRunLogDTO
+    /// ImportStatusQueryLog to ImportStatusLogDTO
     /// </summary>
-    public class ToImportStatusDTOProfile : Profile
+    public class ToImportStatusLogDTOProfile : Profile
     {
         /// <summary>
         /// Automapper configuration
@@ -17,7 +17,6 @@ namespace EM.Services.Mappings.ToDTO.Workflow
         protected override void Configure()
         {
             Mapper.CreateMap<ImportStatusQueryLog, ImportStatusLogDTO>();
-                //.ForMember(dest => dest.ErrorTypes, opt => opt.MapFrom(src => src.IsConnectorFile ? string.Join(", ", src.ErrorTypeList) : src.ErrorTypes));
         }
     }
 }

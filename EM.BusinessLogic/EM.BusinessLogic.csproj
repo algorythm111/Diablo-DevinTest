@@ -1928,7 +1928,6 @@
       <DesignTime>True</DesignTime>
       <DependentUpon>Reference.map</DependentUpon>
     </Compile>
-    <Compile Include="Workflow\BaseImportStatusLog.cs" />
     <Compile Include="Workflow\Enums\ImportErrorType.cs" />
     <Compile Include="Workflow\Enums\JobPriority.cs" />
     <Compile Include="Reports\Enums\ScheduleFrequency.cs" />
@@ -2047,7 +2046,6 @@
     <Compile Include="Workflow\ImportDataRow.cs" />
     <Compile Include="Workflow\ImportError.cs" />
     <Compile Include="Workflow\ImportStatusQueryLog.cs" />
-    <Compile Include="Workflow\ImportStatusLog.cs" />
     <Compile Include="Workflow\ImportStatusRunLog.cs" />
     <Compile Include="Workflow\ImportRunLog.cs" />
     <Compile Include="Workflow\Validation\ImportRunLogValidator.cs" />
