@@ -2046,7 +2046,6 @@
     <Compile Include="Workflow\ImportDataRow.cs" />
     <Compile Include="Workflow\ImportError.cs" />
     <Compile Include="Workflow\ImportStatusQueryLog.cs" />
-    <Compile Include="Workflow\ImportStatusRunLog.cs" />
     <Compile Include="Workflow\ImportRunLog.cs" />
     <Compile Include="Workflow\Validation\ImportRunLogValidator.cs" />
     <Compile Include="Workflow\WorkflowEmail.cs" />

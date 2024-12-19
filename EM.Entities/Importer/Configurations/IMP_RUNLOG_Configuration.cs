@@ -26,6 +26,7 @@ namespace EM.Entities.Importer.Configurations
             Property(e => e.QUEUEID).HasPrecision(38, 0);
             Property(e => e.SOURCE).IsUnicode(false);
             Property(e => e.HIDDENFLAG).IsUnicode(false);
+            Property(e => e.STATEID).HasPrecision(38, 0);
         }
     }
 }

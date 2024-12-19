@@ -29,7 +29,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         Dictionary<int,string> GetImportFileTypes(int companyId, int connectorId);
         ISaveResult ImportFile(int companyId, int userId, ConnectorCompanyProfile connector, int fileTypeId, byte[] file);
         List<TransferJobError> GetTransferErrors(int companyId, int transferId, int connectorFileId, ConnectorType connectorType);
-        public TransferErrorRows GetTransferErrorRows(int companyId, int transferId);
+        TransferErrorRows GetTransferErrorRows(int companyId, int transferId);
         List<ConnectorFile> GetConnectorFiles(int connectorId, int companyId, string transferTypeCode);
         List<ConnectorCompanyFile> GetConnectorCompanyFiles(int connectorId, int companyId, bool includeConfigurablesOnly);
         ISaveResult EnableDisableCompanyFiles(int connectorId, int companyId, string transferTypeCode, int userId, int[] enabledFileIds);

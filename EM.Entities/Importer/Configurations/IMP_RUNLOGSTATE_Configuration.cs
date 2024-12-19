@@ -6,14 +6,11 @@ namespace EM.Entities.Importer.Configurations
     {
         public IMP_RUNLOGSTATE_Configuration()
         {
-            Property(e => e.RUNLOGSTATEID)
-                .HasPrecision(38, 0);
+            Property(e => e.RUNLOGSTATEID).HasPrecision(38, 0);
 
-            Property(e => e.STATECODE)
-            .IsUnicode(false);
+            Property(e => e.STATECODE).IsUnicode(false);
 
-            Property(e => e.DESCRIPTION)
-            .IsUnicode(false);
+            Property(e => e.DESCRIPTION).IsUnicode(false);
         }
     }
 }

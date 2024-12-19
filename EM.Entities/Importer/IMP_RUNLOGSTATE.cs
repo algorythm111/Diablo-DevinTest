@@ -10,6 +10,7 @@ namespace EM.Entities.Importer
         public decimal RUNLOGSTATEID { get; set; }
 
         [StringLength(25)]
+        [Required]
         public string STATECODE { get; set; }
 
         [StringLength(150)]

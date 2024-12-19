@@ -62,6 +62,7 @@ namespace EM.Entities.Repositories
             return hasChanges;
         }
 
+        [Trace]
         public List<T> GetPagedData<T>(IEnumerable<T> data, Func<T, object> orderBy, int pageSize, int pageNum, out int totalCount, bool orderDescending = false)
         {
             var queryableData = data.AsQueryable();

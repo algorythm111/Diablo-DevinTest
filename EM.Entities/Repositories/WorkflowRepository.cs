@@ -43,6 +43,7 @@ namespace EM.Entities.Repositories
             return GetPagedData(runLogs, e => e.StartTime, pageSize, pageNum, out totalCount, true);
         }
 
+        [Trace]
         public List<ImportStatusQueryLog> GetImportStatusLogs(int roleId, int companyId, int pageSize, int pageNum, out int totalCount)
         {
             var runLogsQuery = QueryImportStatusLogs(companyId, roleId);
@@ -86,6 +87,7 @@ namespace EM.Entities.Repositories
                 });
         }
 
+        [Trace]
         private IList<ImportRunLog> GetImportRunLogs(int companyId, int roleId)
         {
             var runLogs = QueryImportRunLogs(companyId, roleId)
@@ -104,6 +106,9 @@ namespace EM.Entities.Repositories
                     RecordsUploaded = x.CORRECTRECORDS.ToInt(),
                     RecordsRejected = x.ERRORRECORDS.ToInt(),
                     ErrorTypes = string.IsNullOrWhiteSpace(x.ERRORTYPES) ? "" : x.ERRORTYPES,
+                    // Errors come from either the importer or the process of importing. 
+                    // The error from the importer is not caught in TotalErrors, but is indicated in ErrorTypes.
+                    // So if TotalErrors is 0, but ErrorTypes has an error, set TotalErrors to 1 to show it.
                     TotalErrors = x.NOOFERRORS.ToInt() > 0 ? 
                         x.NOOFERRORS.ToInt() : !string.IsNullOrWhiteSpace(x.ERRORTYPES) ?
                             1: 0

@@ -106,6 +106,7 @@ using EM.Entities.Datacube.Configuration;
 using EM.Entities.CustomImports.Configurations;
 using EM.Entities.CustomImports;
 using EM.Entities.ContImp;
+using EM.Entities.ContImp.Configurations;
 
 [assembly: InternalsVisibleTo("EM.Tests")]
 [assembly: InternalsVisibleTo("Newtonsoft.Json")]
@@ -1096,7 +1097,6 @@ namespace EM.Entities
             modelBuilder.Conventions.Add(new F_EMS_TO_NUMBER_Convention());
             modelBuilder.Conventions.Add(new F_WRAP_PKG_EJQ_REPORTJOB_PATH_Convention());
             modelBuilder.Conventions.Add(new F_WRAP_IS_DEU_PAYMENT_PROCESSED_Convention());
-            modelBuilder.Conventions.Add(new F_EMS_CONVERTDECIMALTOINTEGER_Convention());
             #endregion
 
             // Identity specific entities. Needed since we aren't using the standard ASP identity tables.
@@ -1804,6 +1804,7 @@ namespace EM.Entities
 
             #region Continous Imports
             modelBuilder.Configurations.Add(new CONTIMP_FILE_Configuration());
+            modelBuilder.Configurations.Add(new CONTIMP_FILE_STATUS_Configuration());
             #endregion
 
             #region Custom Imports

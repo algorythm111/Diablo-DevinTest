@@ -1,5 +1,4 @@
-﻿
-using EntityFramework.Functions;
+﻿using EntityFramework.Functions;
 using System;
 using System.Data.Entity;
 
@@ -945,15 +944,5 @@ namespace EM.Entities.Functions
         {
             throw new NotSupportedException();
         }
-
-        /// <summary>
-        /// get the last time a column has a non-null value before a given as of date. For non lookup table stuff
-        /// </summary>
-        /// <returns></returns>
-        //[DbFunction("CodeFirstDatabaseSchema", "F_EMS_CONVERTDECIMALTOINTEGER")]
-        //public static int F_EMS_CONVERTDECIMALTOINTEGER(decimal value)
-        //{
-        //    throw new NotSupportedException();
-        //}
     }
 }

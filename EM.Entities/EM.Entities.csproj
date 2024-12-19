@@ -545,6 +545,7 @@
     <Compile Include="Companies\Configurations\EMS_COMPANY_FILE_FILTER_Configuration.cs" />
     <Compile Include="Companies\EMS_COMPANY_FILE_FILTER.cs" />
     <Compile Include="ContImp\Configurations\CONTIMP_FILE_Configuration.cs" />
+    <Compile Include="ContImp\Configurations\CONTIMP_FILE_STATUS_Configuration.cs" />
     <Compile Include="ContImp\CONTIMP_FILE.cs" />
     <Compile Include="ContImp\CONTIMP_FILE_STATUS.cs" />
     <Compile Include="CustomImports\Configurations\EMS_CIMP_COLUMN_Configuration.cs" />
@@ -741,7 +742,6 @@
     <Compile Include="FieldLevelRestriction\EMS_EQUITYHOLDER_MASK_GROUP.cs" />
     <Compile Include="FieldLevelRestriction\EMS_EQUITYHOLDER_MASK_GROUP_VALUE.cs" />
     <Compile Include="FieldLevelRestriction\EMS_EQUITYHOLDER_MASK_USER_MAPPING.cs" />
-    <Compile Include="Functions\F_EMS_CONVERTDECIMALTOINTEGER_Convention.cs" />
     <Compile Include="Functions\F_BS__EMS_FMT_AWARD_NUMBER_Convention.cs" />
     <Compile Include="Functions\F_BS__EMS_FMT_AWARD_PREFIX_Convention.cs" />
     <Compile Include="Functions\F_BS__EMS_FMT_AWARD_SUFFIX_Convention.cs" />
