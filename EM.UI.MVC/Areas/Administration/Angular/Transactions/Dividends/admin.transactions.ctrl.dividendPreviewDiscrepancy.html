@@ -15,7 +15,7 @@
                         <label for="preview.name" class="form-label text-uppercase">
                             Name
                         </label>
-                        <input type="text" id="preview.name" readonly="readonly" name="preview.name" class="input-sm form-control" ng-model="preview.sharesPaid" />
+                        <input type="text" id="preview.name" readonly="readonly" name="preview.name" class="input-sm form-control" ng-model="preview.name" />
                     </div>
                 </div>
                 <div class="col-sm-3">
@@ -23,7 +23,7 @@
                         <label for="preview.participantId" class="form-label text-uppercase">
                             Particpant Id
                         </label>
-                        <input type="text" id="preview.participantId" readonly="readonly" name="preview.participantId" class="input-sm form-control" ng-model="preview.sharesPaid" />
+                        <input type="text" id="preview.participantId" readonly="readonly" name="preview.participantId" class="input-sm form-control" ng-model="preview.equityHolderCode" />
                     </div>
                 </div>
                 <div class="col-sm-3">
@@ -31,45 +31,161 @@
                         <label for="preview.grantNumber" class="form-label text-uppercase">
                             Grant Number
                         </label>
-                        <input type="text" id="preview.grantNumber" readonly="readonly" name="preview.grantNumber" class="input-sm form-control" ng-model="preview.sharesPaid" />
+                        <input type="text" id="preview.grantNumber" readonly="readonly" name="preview.grantNumber" class="input-sm form-control" ng-model="preview.awardNumber" />
                     </div>
                 </div>
             </div>
             <h2>Updated Values</h2>
             <hr />
-            <div class="row">
+            <!--Shares/Unit Held-->
+            <div class="row" ng-show="preview.sharesHeld && preview.updatedDividend.sharesHeld && preview.sharesHeld != preview.updatedDividend.sharesHeld">
                 <div class="col-sm-3">
                     <div class="form-group">
-                        <label for="preview.previousShares" class="form-label text-uppercase">
+                        <label for="preview.sharesHeld" class="form-label text-uppercase">
                             Previous Shares/Unit Held
                         </label>
-                        <input type="text" id="preview.previousShares" readonly="readonly" name="preview.previousShares" class="input-sm form-control" ng-model="preview.sharesPaid" />
+                        <input type="text" id="preview.sharesHeld" readonly="readonly" name="preview.sharesHeld" class="input-sm form-control" ng-model="preview.sharesHeld" />
                     </div>
                 </div>
                 <div class="col-sm-3">
                     <div class="form-group">
-                        <label for="preview.currentShares" class="form-label text-uppercase">
+                        <label for="preview.updatedDividend.sharesHeld" class="form-label text-uppercase">
                             Current Shares/Unit Held
                         </label>
-                        <input type="text" id="preview.currentShares" readonly="readonly" name="preview.currentShares" class="input-sm form-control" ng-model="preview.sharesPaid" />
+                        <input type="text" id="preview.updatedDividend.sharesHeld" readonly="readonly" name="preview.updatedDividend.sharesHeld" class="input-sm form-control" ng-model="preview.updatedDividend.sharesHeld" />
                     </div>
                 </div>
             </div>
-            <div class="row">
+            <!--Grant Date-->
+            <div class="row" ng-show="preview.awardDate && preview.updatedDividend.awardDate && preview.awardDate != preview.updatedDividend.awardDate">
                 <div class="col-sm-3">
                     <div class="form-group">
-                        <label for="preview.previousCashValue" class="form-label text-uppercase">
-                            Previous Cash Value
+                        <label for="preview.awardDate" class="form-label text-uppercase">
+                            Previous Grant Date
                         </label>
-                        <input type="text" id="preview.previousCashValue" readonly="readonly" name="preview.previousCashValue" class="input-sm form-control" ng-model="preview.sharesPaid" />
+                        <input type="text" id="preview.awardDate" readonly="readonly" name="preview.awardDate" class="input-sm form-control" ng-model="preview.awardDate" />
                     </div>
                 </div>
                 <div class="col-sm-3">
                     <div class="form-group">
-                        <label for="preview.currentCashValue" class="form-label text-uppercase">
+                        <label for="preview.updatedDividend.awardDate" class="form-label text-uppercase">
+                            Current Grant Date
+                        </label>
+                        <input type="text" id="preview.updatedDividend.awardDate" readonly="readonly" name="preview.updatedDividend.awardDate" class="input-sm form-control" ng-model="preview.updatedDividend.awardDate" />
+                    </div>
+                </div>
+            </div>
+            <!--Grant Number-->
+            <div class="row" ng-show="preview.awardNumber && preview.updatedDividend.awardNumber && preview.awardNumber != preview.updatedDividend.awardNumber">
+                <div class="col-sm-3">
+                    <div class="form-group">
+                        <label for="preview.awardNumber" class="form-label text-uppercase">
+                            Previous Grant Number
+                        </label>
+                        <input type="text" id="preview.awardNumber" readonly="readonly" name="preview.awardNumber" class="input-sm form-control" ng-model="preview.awardNumber" />
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="form-group">
+                        <label for="preview.updatedDividend.awardNumber" class="form-label text-uppercase">
+                            Current Grant Number
+                        </label>
+                        <input type="text" id="preview.updatedDividend.awardNumber" readonly="readonly" name="preview.updatedDividend.awardNumber" class="input-sm form-control" ng-model="preview.updatedDividend.awardNumber" />
+                    </div>
+                </div>
+            </div>
+            <!--Stock Incentive Plan-->
+            <div class="row" ng-show="preview.stockIncentivePlan && preview.updatedDividend.stockIncentivePlan && preview.stockIncentivePlan != preview.updatedDividend.stockIncentivePlan">
+                <div class="col-sm-3">
+                    <div class="form-group">
+                        <label for="preview.stockIncentivePlan" class="form-label text-uppercase">
+                            Previous Stock Incentive Plan
+                        </label>
+                        <input type="text" id="preview.stockIncentivePlan" readonly="readonly" name="preview.stockIncentivePlan" class="input-sm form-control" ng-model="preview.stockIncentivePlan" />
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="form-group">
+                        <label for="preview.updatedDividend.stockIncentivePlan" class="form-label text-uppercase">
+                            Current Stock Incentive Plan
+                        </label>
+                        <input type="text" id="preview.updatedDividend.stockIncentivePlan" readonly="readonly" name="preview.updatedDividend.stockIncentivePlan" class="input-sm form-control" ng-model="preview.updatedDividend.stockIncentivePlan" />
+                    </div>
+                </div>
+            </div>
+            <!--Shares-->
+            <div class="row" ng-show="preview.sharesPaid && preview.updatedDividend.sharesPaid && preview.sharesPaid != preview.updatedDividend.sharesPaid">
+                <div class="col-sm-3">
+                    <div class="form-group">
+                        <label for="preview.sharesPaid" class="form-label text-uppercase">
+                            Previous Shares
+                        </label>
+                        <input type="text" id="preview.sharesPaid" readonly="readonly" name="preview.sharesPaid" class="input-sm form-control" ng-model="preview.sharesPaid" />
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="form-group">
+                        <label for="preview.updatedDividend.sharesPaid" class="form-label text-uppercase">
+                            Current Shares
+                        </label>
+                        <input type="text" id="preview.updatedDividend.sharesPaid" readonly="readonly" name="preview.updatedDividend.sharesPaid" class="input-sm form-control" ng-model="preview.updatedDividend.sharesPaid" />
+                    </div>
+                </div>
+            </div>
+            <!--Cash Value-->
+            <div class="row" ng-show="preview.currencyTotalPayment && preview.currencyUpdatedDividendTotalPayment && preview.totalPayment != preview.updatedDividend.totalPayment">
+                <div class="col-sm-3">
+                    <div class="form-group">
+                        <label for="preview.totalPayment" class="form-label text-uppercase">
+                            Previous Cash Value
+                        </label>
+                        <input type="text" id="preview.totalPayment" readonly="readonly" name="preview.totalPayment" class="input-sm form-control" ng-model="preview.currencyTotalPayment" />
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="form-group">
+                        <label for="preview.updatedDividend.totalPayment" class="form-label text-uppercase">
                             Current Cash Value
                         </label>
-                        <input type="text" id="preview.currentCashValue" readonly="readonly" name="preview.currentCashValue" class="input-sm form-control" ng-model="preview.sharesPaid" />
+                        <input type="text" id="preview.updatedDividend.totalPayment" readonly="readonly" name="preview.updatedDividend.totalPayment" class="input-sm form-control" ng-model="preview.currencyUpdatedDividendTotalPayment" />
+                    </div>
+                </div>
+            </div>
+            <!--Previous Residual Amount-->
+            <div class="row" ng-show="preview.currencyPreviousResidualAmount && preview.currencyUpdatedDividendPreviousResidualAmount && preview.previousResidualAmount != preview.updatedDividend.previousResidualAmount">
+                <div class="col-sm-3">
+                    <div class="form-group">
+                        <label for="preview.previousResidualAmount" class="form-label text-uppercase">
+                            Previous Previous Residual Amount
+                        </label>
+                        <input type="text" id="preview.previousResidualAmount" readonly="readonly" name="preview.previousResidualAmount" class="input-sm form-control" ng-model="preview.currencyPreviousResidualAmount" />
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="form-group">
+                        <label for="preview.updatedDividend.previousResidualAmount" class="form-label text-uppercase">
+                            Current Previous Residual Amount
+                        </label>
+                        <input type="text" id="preview.updatedDividend.previousResidualAmount" readonly="readonly" name="preview.updatedDividend.previousResidualAmount" class="input-sm form-control" ng-model="preview.currencyUpdatedDividendPreviousResidualAmount" />
+                    </div>
+                </div>
+            </div>
+            <!--Current Residual Amount-->
+            <div class="row" ng-show="preview.currencyCurrentResidualAmount && preview.currencyUpdatedDividendCurrentResidualAmount && preview.currentResidualAmount != preview.updatedDividend.currentResidualAmount">
+                <div class="col-sm-3">
+                    <div class="form-group">
+                        <label for="preview.currentResidualAmount" class="form-label text-uppercase">
+                            Previous Current Residual Amount
+                        </label>
+                        <input type="text" id="preview.currentResidualAmount" readonly="readonly" name="preview.currentResidualAmount" class="input-sm form-control" ng-model="preview.currencyCurrentResidualAmount" />
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="form-group">
+                        <label for="preview.updatedDividend.currentResidualAmount" class="form-label text-uppercase">
+                            Current Current Residual Amount
+                        </label>
+                        <input type="text" id="preview.updatedDividend.currentResidualAmount" readonly="readonly" name="preview.updatedDividend.currentResidualAmount" class="input-sm form-control" ng-model="preview.currencyUpdatedDividendCurrentResidualAmount" />
                     </div>
                 </div>
             </div>

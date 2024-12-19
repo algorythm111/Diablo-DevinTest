@@ -1,9 +1,9 @@
 ﻿(function () {
     angular.module("admin.transactions").controller("adminTransactionsPreviewDividendController", ctrlFn);
 
-    ctrlFn.$inject = ["dividendsService", "$stateParams", "$state", "uiAlertsService", "$scope", "$localStorage", "divConstants", "$q", "$confirm"];
+    ctrlFn.$inject = ["dividendsService", "$stateParams", "$state", "uiAlertsService", "$scope", "$localStorage", "divConstants", "$q", "$confirm", "$uibModal"];
 
-    function ctrlFn(dividendsService, $stateParams, $state, uiAlertsService, $scope, $localStorage, divConstants, $q, $confirm) {
+    function ctrlFn(dividendsService, $stateParams, $state, uiAlertsService, $scope, $localStorage, divConstants, $q, $confirm, $uibModal) {
 
         uiAlertsService.clearAlerts();
 
@@ -20,12 +20,14 @@
         if (!$stateParams.dividend) {
             $state.go("Transactions.Dividends.Summary");
         }
-        uiAlertsService.clearAlerts();
-        let alert = {
-            type: "warning",
-            message: "Accept all changes to proceed with this action."
+        if (vm.isSavePreview) {
+            uiAlertsService.clearAlerts();
+            let alert = {
+                type: "warning",
+                message: "Accept all changes to proceed with this action."
+            }
+            uiAlertsService.addNewAlert(alert);
         }
-        uiAlertsService.addNewAlert(alert);
         vm.isMulticurrencyEnabled = function () {
             return $localStorage.userProfileLocal.foreignExchangeRateEnabled
                 && $localStorage.userProfileLocal.companyCurrencySettings.allowMultiCurrency
@@ -38,6 +40,13 @@
             vm.dividend.paymentAmountPerUnit = parseFloat(vm.dividend.paymentAmountPerUnitStr);
         }
         vm.selectedTransactions = [];
+        vm.discrepencyHighlightTemplate = function (field, isSuffix) {
+            let template;
+            let suffix = isSuffix ? " {{row.entity.securityCurrency}}" : "";
+            if (vm.isSavePreview)
+                template = '<div ng-class="{ \'transaction-grid-column-highlight\': row.entity.' + field + ' != row.entity.updatedDividend.' + field + ' }" class="ui-grid-cell-contents"><p>{{row.entity.' + field + '}}' + suffix + ' <i ng-class="{ \'fa fa-info-circle transaction-grid-column-highlight\': row.entity.' + field + '&& row.entity.' + field + '!= row.entity.updatedDividend.' + field + ' }"</i></p></div>'
+            return template;
+        }
 
         if (vm.dividend && vm.dividend.dividendOrDividendEquivalent === vm.constants.type.dividend) {
             if (vm.dividend.appliesTo === vm.constants.appliesTo.grant) {
@@ -45,16 +54,21 @@
                     columnDefs: [
                         { field: "name", displayName: "Name", enableColumnMenu: false, minWidth: 150, maskColumns: 'f_FIRST NAME|f_LAST NAME' },
                         { field: "equityHolderCode", displayName: "Participant ID", enableColumnMenu: false, minWidth: 150, maskColumns: 'f_PARTICIPANT ID' },
-                        { field: "stockIncentivePlan", displayName: "Stock Incentive Plan", enableColumnMenu: false, minWidth: 150 },
+                        {
+                            field: "stockIncentivePlan", displayName: "Stock Incentive Plan", enableColumnMenu: false, minWidth: 150, cellTemplate: vm.discrepencyHighlightTemplate("stockIncentivePlan", false)
+                        },
                         { field: "rsTypeCode", displayName: "Grant Type", enableColumnMenu: false, minWidth: 150 },
-                        { field: "awardDate", displayName: "Grant Date", enableColumnMenu: false, cellFilter: "date: 'MM/dd/yyy'", cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150 },
-                        { field: "awardNumber", displayName: "Grant Number", enableColumnMenu: false, minWidth: 150 },
-                        { field: "sharesHeld", displayName: "Shares/Units Held", enableColumnMenu: false, minWidth: 150, cellClass: 'grid-align-number-right', cellFilter: formatNumber(), type: "number" },
+                        { field: "awardDate", displayName: "Grant Date", enableColumnMenu: false, cellFilter: "date: 'MM/dd/yyy'", cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150, cellTemplate: vm.discrepencyHighlightTemplate("awardDate", false) },
+                        { field: "awardNumber", displayName: "Grant Number", enableColumnMenu: false, minWidth: 150, cellTemplate: vm.discrepencyHighlightTemplate("awardNumber", false) },
+                        { field: "sharesHeld", displayName: "Shares/Units Held", enableColumnMenu: false, minWidth: 150, cellClass: 'grid-align-number-right', cellFilter: formatNumber(), type: "number", cellTemplate: vm.discrepencyHighlightTemplate("sharesHeld", false) },
                         { field: "calcPrice", displayName: "Calculation Price", enableColumnMenu: false, type: "number", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:(row.entity.securityCurrency || entity.securityCurrency)', minWidth: 150, filterCellFiltered: true },
                         { field: "securityCurrency", displayName: "Calculation Price Currency", visible: false },
-                        { field: "totalPayment", displayName: "Cash Value", enableColumnMenu: false, type: "number", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:(row.entity.securityCurrency || entity.securityCurrency)', minWidth: 150, filterCellFiltered: true },
+                        { field: "totalPayment", displayName: "Cash Value", enableColumnMenu: false, type: "number", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:(row.entity.securityCurrency || entity.securityCurrency)', minWidth: 150, filterCellFiltered: true, cellTemplate: vm.discrepencyHighlightTemplate("totalPayment", true) },
                         { field: "securityCurrency", displayName: "Cash Value Currency", visible: false },
-                        { field: "sharesPaid", displayName: "Shares Paid", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: formatNumber() }
+                        {
+                            field: "sharesPaid", displayName: "Shares Paid", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: formatNumber(),
+                            cellTemplate: vm.discrepencyHighlightTemplate("sharesPaid", false)
+                        }
                     ]
                 }
             }
@@ -62,34 +76,41 @@
                 vm.gridOptions = {
                     columnDefs: [
                         { field: "name", displayName: "Name", enableColumnMenu: false, minWidth: 150, maskColumns: 'f_FIRST NAME|f_LAST NAME' },
-                        { field: "sharesHeld", displayName: "Shares/Units Held", enableColumnMenu: false, minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: "number", type: "number" },
+                        { field: "sharesHeld", displayName: "Shares/Units Held", enableColumnMenu: false, minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: "number", type: "number", cellTemplate: vm.discrepencyHighlightTemplate("sharesHeld", false) },
                         { field: "calcPrice", displayName: "Calculation Price", enableColumnMenu: false, type: "number", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:(row.entity.securityCurrency || entity.securityCurrency)', minWidth: 150, filterCellFiltered: true },
                         { field: "securityCurrency", displayName: "Calculation Price Currency", visible: false },
-                        { field: "totalPayment", displayName: "Cash Value", enableColumnMenu: false, type: "number", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:(row.entity.securityCurrency || entity.securityCurrency)', minWidth: 150, filterCellFiltered: true },
+                        { field: "totalPayment", displayName: "Cash Value", enableColumnMenu: false, type: "number", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:(row.entity.securityCurrency || entity.securityCurrency)', minWidth: 150, filterCellFiltered: true, cellTemplate: vm.discrepencyHighlightTemplate("totalPayment", true) },
                         { field: "securityCurrency", displayName: "Cash Value Currency", visible: false },
-                        { field: "sharesPaid", displayName: "Shares Paid", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'number' }
+                        {
+                            field: "sharesPaid", displayName: "Shares Paid", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'number',
+                            cellTemplate: vm.discrepencyHighlightTemplate("sharesPaid", false)
+
+                        }
                     ]
                 }
             }
-        }        
+        }
         else {
             // for deu, putting it separately as it may be changed later
             vm.gridOptions = {
                 columnDefs: [
                     { field: "name", displayName: "Name", enableColumnMenu: false, minWidth: 150, maskColumns: 'f_FIRST NAME|f_LAST NAME' },
                     { field: "equityHolderCode", displayName: "Participant ID", enableColumnMenu: false, minWidth: 150, maskColumns: 'f_PARTICIPANT ID' },
-                    { field: "stockIncentivePlan", displayName: "Stock Incentive Plan", enableColumnMenu: false, minWidth: 150 },
+                    { field: "stockIncentivePlan", displayName: "Stock Incentive Plan", enableColumnMenu: false, minWidth: 150, cellTemplate: vm.discrepencyHighlightTemplate("stockIncentivePlan", false) },
                     { field: "rsTypeCode", displayName: "Grant Type", enableColumnMenu: false, minWidth: 150 },
-                    { field: "awardDate", displayName: "Grant Date", enableColumnMenu: false, cellFilter: "date: 'MM/dd/yyy'", cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150 },
-                    { field: "awardNumber", displayName: "Grant Number", enableColumnMenu: false, minWidth: 150 },
+                    { field: "awardDate", displayName: "Grant Date", enableColumnMenu: false, cellFilter: "date: 'MM/dd/yyy'", cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150, cellTemplate: vm.discrepencyHighlightTemplate("awardDate", false) },
+                    { field: "awardNumber", displayName: "Grant Number", enableColumnMenu: false, minWidth: 150, cellTemplate: vm.discrepencyHighlightTemplate("awardNumber", false) },
                     { field: "calcPrice", displayName: "Calculation Price", enableColumnMenu: false, type: "number", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:(row.entity.securityCurrency || entity.securityCurrency)', minWidth: 150, filterCellFiltered: true },
                     { field: "securityCurrency", displayName: "Calculation Price Currency", visible: false },
-                    { field: "sharesHeld", displayName: "Shares/Units Held", enableColumnMenu: false, minWidth: 150, cellClass: 'grid-align-number-right', type: "number", cellFilter: formatNumber() },
-                    { field: "totalPayment", displayName: "Cash Value", enableColumnMenu: false, type: "number", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:(row.entity.securityCurrency || entity.securityCurrency)', minWidth: 150, filterCellFiltered: true },
+                    { field: "sharesHeld", displayName: "Shares/Units Held", enableColumnMenu: false, minWidth: 150, cellClass: 'grid-align-number-right', type: "number", cellFilter: formatNumber(), cellTemplate: vm.discrepencyHighlightTemplate("sharesHeld", false) },
+                    { field: "totalPayment", displayName: "Cash Value", enableColumnMenu: false, type: "number", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:(row.entity.securityCurrency || entity.securityCurrency)', minWidth: 150, filterCellFiltered: true, cellTemplate: vm.discrepencyHighlightTemplate("totalPayment", true) },
                     { field: "securityCurrency", displayName: "Cash Value Currency", visible: false },
-                    { field: "sharesPaid", displayName: "Div/DE Shares", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: formatNumber() },
-                    { field: "previousResidualAmount", displayName: "Previous Residual Amount", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'number: 2 | customCurrency | suffix:(row.entity.securityCurrency || entity.securityCurrency)', visible: vm.dividendsService.enableDividendProcessingNextgen && vm.dividendsService.enableResidualCarryForward && vm.dividend.paymentMethod === "Stock" },
-                    { field: "currentResidualAmount", displayName: "Current Residual Amount", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'number: 2 | customCurrency | suffix:(row.entity.securityCurrency || entity.securityCurrency)', visible: vm.dividendsService.enableDividendProcessingNextgen && vm.dividendsService.enableResidualCarryForward && vm.dividend.paymentMethod === "Stock" }
+                    {
+                        field: "sharesPaid", displayName: "Div/DE Shares", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: formatNumber(),
+                        cellTemplate: vm.discrepencyHighlightTemplate("sharesPaid", false)
+                    },
+                    { field: "previousResidualAmount", displayName: "Previous Residual Amount", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'number: 2 | customCurrency | suffix:(row.entity.securityCurrency || entity.securityCurrency)', visible: vm.dividendsService.enableDividendProcessingNextgen && vm.dividendsService.enableResidualCarryForward && vm.dividend.paymentMethod === "Stock", cellTemplate: vm.discrepencyHighlightTemplate("previousResidualAmount", true) },
+                    { field: "currentResidualAmount", displayName: "Current Residual Amount", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'number: 2 | customCurrency | suffix:(row.entity.securityCurrency || entity.securityCurrency)', visible: vm.dividendsService.enableDividendProcessingNextgen && vm.dividendsService.enableResidualCarryForward && vm.dividend.paymentMethod === "Stock", cellTemplate: vm.discrepencyHighlightTemplate("currentResidualAmount", true) }
                     //{ field: "unvestedUnits", displayName: "Unvested DE Shares", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' }
                 ]
             }
@@ -159,6 +180,12 @@
                     vm.gridOptions.data = result.transactions;
                     vm.gridOptions.data.forEach(function (item) {
                         item.isCheckboxRemoved = item.hideCheckbox;
+                        let updatedDividend = null;
+                        if ((vm.dividend && vm.dividend.dividendOrDividendEquivalent === vm.constants.type.dividend && vm.dividend.appliesTo === vm.constants.appliesTo.grant) || vm.dividend.dividendOrDividendEquivalent === vm.constants.type.dividendEquivalent)
+                            updatedDividend = vm.updatedDividend.find(o => o.awardId === item.awardId);
+                        else if (vm.dividend && vm.dividend.dividendOrDividendEquivalent === vm.constants.type.dividend && vm.dividend.appliesTo === vm.constants.appliesTo.security)
+                            updatedDividend = vm.updatedDividend.find(o => o.securityId === item.securityId);
+                        item.updatedDividend = updatedDividend;
                     });
 
                     if (vm.appliesTo !== "Security" && vm.divOrDe === "DE") {
@@ -167,7 +194,7 @@
                                 each.visible = vm.dividendsService.enableDividendProcessingNextgen && vm.dividendsService.enableResidualCarryForward && vm.dividend.paymentMethod == "Stock";
                             }
                         });
-                    }                 
+                    }
 
                     vm.dividend.grantType = vm.dividend.restrictedStockTypeCode;
                     vm.dividend.rsTypeCode = vm.dividend.restrictedStockTypeCode;
@@ -181,14 +208,14 @@
                             function (plan) {
                                 return plan.id === vm.dividend.stockOptionPlanId;
                             });
-                        vm.dividend.stockIncentivePlan = angular.isDefined(stockIncentivePlan) ? stockIncentivePlan.planName : "";                     
+                        vm.dividend.stockIncentivePlan = angular.isDefined(stockIncentivePlan) ? stockIncentivePlan.planName : "";
                     });
                     plansOptionPromise.catch(function (err) {
                         uiAlertsService.clearAlerts();
                         uiAlertsService.addNewAlert(alert);
                     });
 
-                    securitiesOptionPromise.then(function (result){
+                    securitiesOptionPromise.then(function (result) {
                         var security = _.find(result,
                             function (security) {
                                 return security.id === vm.dividend.securityId;
@@ -201,7 +228,7 @@
                         uiAlertsService.addNewAlert(alert);
                     });
 
-                    result.transactions.forEach(function (transaction) {                       
+                    result.transactions.forEach(function (transaction) {
 
                         var stockIncentivePlan = _.find(vm.dividend.allPlanHolder,
                             function (plan) {
@@ -211,8 +238,8 @@
 
                         if (dividend.paymentMethod !== vm.constants.paymentMethod.stock) {
                             transaction.sharesPaid = 0;
-                        }                                           
-                    });                   
+                        }
+                    });
 
                 });
 
@@ -235,7 +262,7 @@
                     var updatedPreviewPromise = vm.dividendsService.getDividendEquivalentsPreview(dividendPayload);
                 }
                 updatedPreviewPromise.then(function (result) {
-                    result.data.forEach(function (transaction) {                       
+                    result.data.forEach(function (transaction) {
 
                         //total div/de to be processed
                         vm.dividend.totalDivDetoBeProcesseed = result.data.length;
@@ -262,12 +289,12 @@
             }
             else {
                 if (vm.dividend.dividendOrDividendEquivalent === vm.constants.type.dividend) {
-                previewPromise = vm.dividendsService.getDividendPreview(dividendPayload);
+                    previewPromise = vm.dividendsService.getDividendPreview(dividendPayload);
                 } else {
-                previewPromise = vm.dividendsService.getDividendEquivalentsPreview(dividendPayload);
+                    previewPromise = vm.dividendsService.getDividendEquivalentsPreview(dividendPayload);
                 }
                 previewPromise.then(function (result) {
-                result.data.forEach(function(transaction) {
+                    result.data.forEach(function (transaction) {
                         var stockIncentivePlan = _.find(vm.dividend.allPlanHolder,
                             function (plan) {
                                 return plan.id === transaction.stockOptionPlanId;
@@ -330,7 +357,7 @@
                     uiAlertsService.addNewAlert(alert);
                     let promises = [];
                     vm.selectedTransactions.forEach(function (row) {
-                       let isDeu = vm.dividend.dividendOrDividendEquivalent === vm.constants.type.dividendEquivalent;
+                        let isDeu = vm.dividend.dividendOrDividendEquivalent === vm.constants.type.dividendEquivalent;
                         let promise;
                         promise = dividendsService.deletePreviewDividendAndDeu(row.id, isDeu);
                         promises.push(promise);
@@ -350,7 +377,7 @@
                         });
                 });
         }
-       
+
         vm.exit = function () {
             $state.go("Transactions.Dividends");
         }
@@ -447,23 +474,47 @@
             ];
         }
 
-        vm.goToGrantDetail = function(rowEntity) {
+        vm.goToGrantDetail = function (rowEntity) {
             window.open(
                 "/em/Administration/Grants/Detail/" + rowEntity.rsTypeCode + "/" + rowEntity.awardId,
                 "_blank"
             );
         }
 
+        vm.discrepencyModal = function (rowEntity) {
+            if (!rowEntity.updatedDividend ||
+                (rowEntity.sharesPaid && rowEntity.updatedDividend.sharesHeld && rowEntity.sharesHeld != rowEntity.updatedDividend.sharesHeld)
+                || (rowEntity.awardDate && rowEntity.updatedDividend.awardDate && rowEntity.awardDate != rowEntity.updatedDividend.awardDate)
+                || (rowEntity.awardNumber && rowEntity.updatedDividend.awardNumber && rowEntity.awardNumber != rowEntity.updatedDividend.awardNumber)
+                || (rowEntity.stockIncentivePlan && rowEntity.updatedDividend.stockIncentivePlan && rowEntity.stockIncentivePlan != rowEntity.updatedDividend.stockIncentivePlan)
+                || (rowEntity.sharesHeld && rowEntity.updatedDividend.sharesHeld && rowEntity.sharesHeld != rowEntity.updatedDividend.sharesHeld)
+                || (rowEntity.totalPayment != rowEntity.updatedDividend.totalPayment)
+                || (rowEntity.previousResidualAmount != rowEntity.updatedDividend.previousResidualAmount)
+                || (rowEntity.currencyCurrentResidualAmount != rowEntity.updatedDividend.currencyCurrentResidualAmount)) {
+                $uibModal.open({
+                    templateUrl: "/em/Areas/Administration/Angular/Transactions/Dividends/admin.transactions.ctrl.dividendPreviewDiscrepancy.html",
+                    controller: "adminTransactionsDividendPreviewDiscrepancyController",
+                    controllerAs: "ctrl",
+                    size: "medium",
+                    backdrop: "static",
+                    resolve: {
+                        preview: function () {
+                            return rowEntity;
+                        },
+                    }
+                });
+            }
+        }
 
         function formatNumber() {
             return 'formatNumberLocale:' + vm.precision;
         }
 
-        $scope.$watch(function() {
+        $scope.$watch(function () {
             return vm.selectedTransactions;
         },
-            function(newVal, oldVal) {
-                vm.actionsList.forEach(function(action) {
+            function (newVal, oldVal) {
+                vm.actionsList.forEach(function (action) {
                     if (action.displayName === "PROCESS SELECTED" || action.displayName === "EXPORT SELECTED" || action.displayName === "SAVE PREVIEW" || action.displayName === "GENERATE PREVIEW REPORT") {
                         action.disabled = newVal.length === 0;
                     }
