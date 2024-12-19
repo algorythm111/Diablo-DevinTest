@@ -6301,6 +6301,11 @@ namespace EM.Entities.Repositories
                 var searchItem = filters["transferFromShares"].FirstOrDefault().ToDecimal();
                 predicate = predicate.And(x => x.TOTALSHARESTRANSFERRED == searchItem);
             }
+            if (filters.ContainsKey("transferFromDividends") && filters["transferFromDividends"].Count > 0)
+            {
+                var searchItem = filters["transferFromDividends"].FirstOrDefault().ToDecimal();
+                predicate = predicate.And(x => x.TOTALDIVIDENDSTRANSFERRED == searchItem);
+            }
 
             if (filters.ContainsKey("transferToName") && filters["transferToName"].Count > 0)
             {
@@ -6339,6 +6344,11 @@ namespace EM.Entities.Repositories
                 var searchItem = filters["transferToShares"].FirstOrDefault().ToDecimal();
                 predicate = predicate.And(x => x.SHARESTRANSFERRED == searchItem);
             }
+            if (filters.ContainsKey("transferToDividends") && filters["transferToDividends"].Count > 0)
+            {
+                var searchItem = filters["transferToDividends"].FirstOrDefault().ToDecimal();
+                predicate = predicate.And(x => x.DIVIDENDSTRANSFERRED == searchItem);
+            }
 
             return predicate;
         }
@@ -6372,6 +6382,10 @@ namespace EM.Entities.Repositories
             {
                 sortExpression = x => new { x.TotalSharesTransferred };
             }
+            if (sortCol == "transferFromDividends")
+            {
+                sortExpression = x => new { x.TotalDividendsTransferred };
+            }
 
             if (sortCol == "transferToName")
             {
@@ -6389,6 +6403,10 @@ namespace EM.Entities.Repositories
             {
                 sortExpression = x => new { x.SharesTransferred };
             }
+            if (sortCol == "transferToDividends")
+            {
+                sortExpression = x => new { x.DividendsTransferred };
+            }
 
             return sortExpression;
         }
@@ -6396,3 +6414,4 @@ namespace EM.Entities.Repositories
         #endregion
     }
 }
+
