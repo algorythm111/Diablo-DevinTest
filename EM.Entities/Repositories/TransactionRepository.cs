@@ -5780,7 +5780,7 @@ namespace EM.Entities.Repositories
             var predicate = PredicateBuilder.True<EMS_GRANT_TRANSFER>();
             predicate = predicate.And(x => x.PARENTOPTIONID == grantId || x.OPTIONID == grantId || x.PARENTAWARDID == grantId || x.AWARDID == grantId);
             predicate = predicate.And(x => x.COMPANYID == companyId);
-            if (restrictionPredicate != null)
+            if (restrictionPredicate != null && !(restrictionPredicate.Body is ConstantExpression constant && constant.Value is true))
             {
                 predicate = predicate.And(x => x.PARENTOPTIONID != null && restrictionPredicate.Invoke(x.PARENT_OPTION_GRANT.EMS_EQUITYHOLDER));
                 predicate = predicate.And(x => x.PARENTAWARDID != null && restrictionPredicate.Invoke(x.PARENT_AWARD_GRANT.EMS_EQUITYHOLDER));
@@ -5813,7 +5813,7 @@ namespace EM.Entities.Repositories
                 var filterPredicate = BuildTransfersListFilterPredicate(filters);
                 predicate = predicate.And(filterPredicate);
             }
-            if (restrictionPredicate != null)
+            if (restrictionPredicate != null && !(restrictionPredicate.Body is ConstantExpression constant && constant.Value is true))
             {
                 predicate = predicate.And(x => x.PARENTOPTIONID != null && restrictionPredicate.Invoke(x.PARENT_OPTION_GRANT.EMS_EQUITYHOLDER));
                 predicate = predicate.And(x => x.PARENTAWARDID != null && restrictionPredicate.Invoke(x.PARENT_AWARD_GRANT.EMS_EQUITYHOLDER));
@@ -5835,7 +5835,7 @@ namespace EM.Entities.Repositories
                 var filterPredicate = BuildTransfersListFilterPredicate(filters);
                 predicate = predicate.And(filterPredicate);
             }
-            if (restrictionPredicate != null)
+            if (restrictionPredicate != null && !(restrictionPredicate.Body is ConstantExpression constant && constant.Value is true))
             {
                 predicate = predicate.And(x => x.PARENTOPTIONID != null && restrictionPredicate.Invoke(x.PARENT_OPTION_GRANT.EMS_EQUITYHOLDER));
                 predicate = predicate.And(x => x.PARENTAWARDID != null && restrictionPredicate.Invoke(x.PARENT_AWARD_GRANT.EMS_EQUITYHOLDER));
@@ -6107,7 +6107,7 @@ namespace EM.Entities.Repositories
             Expression<Func<EMS_GRANT_TRANSFER, bool>> predicate, int? grantId = null,
             int? transactionId = null, string sortColumn = "transactionId", bool sortDescending = false)
         {
-            if (restrictionPredicate != null)
+            if (restrictionPredicate != null && !(restrictionPredicate.Body is ConstantExpression constant && constant.Value is true))
             {
                 predicate = predicate.And(x => x.PARENTOPTIONID != null && restrictionPredicate.Invoke(x.PARENT_OPTION_GRANT.EMS_EQUITYHOLDER));
                 predicate = predicate.And(x => x.PARENTAWARDID != null && restrictionPredicate.Invoke(x.PARENT_AWARD_GRANT.EMS_EQUITYHOLDER));

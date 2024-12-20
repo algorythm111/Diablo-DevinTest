@@ -8,6 +8,7 @@ namespace EM.DTO.Transactions
     public class TransferDetailsDTO
     {
         public decimal TransferId { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.FirstName)]
         public string TransferFromName { get; set; }
         [MaskAttribute(PropertyName = MaskableProperty.ParticipantId)]
         public string TransferFromParticipantId { get; set; }

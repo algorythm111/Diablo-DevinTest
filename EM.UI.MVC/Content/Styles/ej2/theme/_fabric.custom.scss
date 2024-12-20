@@ -83,7 +83,7 @@ li.e-de-floating-menuitem.e-de-floating-bullet-menuitem-md.e-de-list-items.e-de-
 
 // add outline to focused inputs
 .e-input-focus, :not(.e-input-group) > .e-input:focus:not(.e-mention), .e-input-group:has(> input:focus) {
-    outline: 2px solid $input-group-pressed-bg !important;
+    outline: $input-active-outline !important;
 }
 
 // fix active input style for: DocumentEditor > Search > Search for
@@ -143,5 +143,20 @@ li.e-de-floating-menuitem.e-de-floating-bullet-menuitem-md.e-de-list-items.e-de-
         .e-toast-message {
             width: initial;
         }
+    }
+}
+
+// restyle license error
+body > div[style*="z-index: 999999999"][style*="background: #EEF2FF"] {
+    background: red !important;
+    border: none !important;
+    padding: 0 !important;
+    border-radius: 22px !important;
+    width: 22px !important;
+    height: 22px !important;
+    text-indent: -1000em !important;
+
+    img {
+        display: none !important;
     }
 }
