@@ -1,6 +1,7 @@
 ﻿using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Connectors.Enums;
 using EM.BusinessLogic.CustomImport;
+using EM.BusinessLogic.CustomImport.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Common;
@@ -113,17 +114,18 @@ namespace EM.Services.Controllers
         /// <response code="400">BadRequest. Importing File process failed</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpPost]
-        [Route("import")]
+        [Route("import/{layoutId}/{actionType}")]
         [ResponseType(typeof(ISaveResult))]
         [Trace]
-        public async Task<HttpResponseMessage> Import(ImportFileInfo importFileInfo)
+        public async Task<HttpResponseMessage> Import(int layoutId, ActionType actionType)
         {
             try
             {
-                var connectorCompanyFileId = await _customImportsRepository.GetConnectorCompanyFileId(importFileInfo.LayoutId);
+                var file = await Request.Content.ReadAsByteArrayAsync();
+                var connectorCompanyFileId = await _customImportsRepository.GetConnectorCompanyFileId(layoutId);
                 var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Issuer);
 
-                var importFileResult = await _customImportsRepository.Import(SessionVars.CompanyID, SessionVars.UserID, connector, connectorCompanyFileId, importFileInfo.File, importFileInfo.ActionType);
+                var importFileResult = await _customImportsRepository.Import(SessionVars.CompanyID, SessionVars.UserID, connector, connectorCompanyFileId, file, actionType);
                 if (!importFileResult.Successful)
                 {
                     return Request.CreateResponse(HttpStatusCode.BadRequest, importFileResult);
@@ -135,7 +137,7 @@ namespace EM.Services.Controllers
             {
                 var errorResult = new SaveResult();
                 errorResult.AddError("Error importing file");
-                _logger.LogError(e, "Error while importing file for {LayoutId}", importFileInfo.LayoutId);
+                _logger.LogError(e, "Error while importing file for {LayoutId}", layoutId);
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errorResult);
             }
         }
