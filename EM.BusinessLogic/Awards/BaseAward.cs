@@ -63,6 +63,8 @@ namespace EM.BusinessLogic.Awards
         public string LinkedCancelledGrant { get; set; }
         public string LinkedRegrant { get; set; }
         public decimal ShareBalance { get; set; }
+        public decimal? TransferIn { get; set; }
+        public decimal? TransferOut { get; set; }
         public decimal CancelledShares { get; set; }
         public bool VisibleToParticipant { get; set; }
         public List<VestingSchedule> VestingSchedules { get; set; }

@@ -69,6 +69,16 @@ namespace EM.BusinessLogic.Awards
 
                 if (Id == 0)
                 {
+                    if (this.TransferData == null)
+                    {
+                        // Get the next grant number
+                        AwardNumber = repo.GetNextGrantNumber(PlanId, AwardType, userId, companyId);
+                    }
+                    else
+                    {
+                        // Get the next grant number and prefix it with "T-"
+                        AwardNumber = "T-" + repo.GetNextGrantNumber(PlanId, AwardType, userId, companyId);
+                    }
 
                     // get the next grant number
                     AwardNumber = repo.GetNextGrantNumber(PlanId, AwardType, userId, companyId);
