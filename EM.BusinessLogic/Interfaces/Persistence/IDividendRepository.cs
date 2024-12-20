@@ -18,8 +18,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<DividendTransaction> CreateDividendEquivalentPreview(DEU dividend, int companyId, int userId = 0);
         ISaveResult CreateDividend(Dividend dividend, int companyId, int userId);
         ISaveResult CreateDividendEquivalent(DEU dividend, int companyId, int userId);
-        Dividend GetDividendDetails(int dividendId, int companyId);
-        DEU GetDividendEquivalentDetails(int dividendId, int companyId);
+        Dividend GetDividendDetails(int dividendId, int companyId, bool isPreviewDetail = false);
+        DEU GetDividendEquivalentDetails(int dividendId, int companyId, bool isPreviewDetail = false);
         ISaveResult DeleteDividend(int dividendId, int userId);
         ISaveResult DeleteDividendEquivalent(int dividendEquivId, int userId);
         ISaveResult SaveDividendEquivalent(DEU dividend);
@@ -36,5 +36,12 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<DeuCancellation> GetDeuDetailsForCancellations(int awardId, DateTime asOfDate, int companyId);
         void SetRestrictionPredicate(int userId, int companyId);
        
+        /// <summary>
+        /// Delete Dividend/Deu Transaction Preview
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="isDeu"></param>
+        /// <returns></returns>
+        ISaveResult DeleteDividendAndDeuTransactionPreview(int id, bool isDeu);
     }
 }

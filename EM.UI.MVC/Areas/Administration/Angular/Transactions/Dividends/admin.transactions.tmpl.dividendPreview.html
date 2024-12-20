@@ -2,7 +2,7 @@
     <div class="row title-bar">
         <div class="col-sm-4">
             <h1>
-                <a ui-sref="Transactions.Dividends.Summary" ui-sref-opts="{ reload: true }" class="disabled-gray">Dividends</a>
+                <a ng-href="{{ctrl.getLinkUrl()}}" ui-sref-opts="{ reload: true }" class="disabled-gray">Dividends</a>
                 <i class="fa fa-angle-right disabled-gray"></i> Preview Dividend/DEU Detail: {{ctrl.dividend.identifier}}
             </h1>
         </div>
@@ -63,7 +63,7 @@
                             <label class="form-label" for="grantType">GRANT TYPE</label>
                             <input type="text" readonly ng-value="ctrl.dividend.grantType" class="form-control input-sm" id="grantType" />
                         </div>
-                    </div>
+                    </div>                    
                     <div class="col-sm-3">
                         <div class="form-group">
                             <label class="form-label" for="cashOrStock">CASH OR STOCK</label>
@@ -89,10 +89,16 @@
                         </div>
                     </div>
                     <div ng-if="ctrl.dividend.dividendOrDividendEquivalent === ctrl.constants.type.dividend">
-                        <div class="col-sm-3">
+                        <div class="col-sm-3" ng-if="!ctrl.isSavePreview">
                             <div class="form-group">
                                 <label class="form-label" for="rate">RATE (%)</label>
                                 <input type="text" readonly ng-value="ctrl.dividend.calculationMethod === 'Rate' ? ctrl.dividend.paymentAmountPerUnitStr : ''" class="form-control input-sm" id="rate" />
+                            </div>
+                        </div>
+                        <div class="col-sm-3" ng-if="ctrl.isSavePreview">
+                            <div class="form-group">
+                                <label class="form-label" for="rate">RATE (%)</label>
+                                <input type="text" readonly ng-value="ctrl.dividend.dividendRate" class="form-control input-sm" id="rate" />
                             </div>
                         </div>
                         <div class="col-sm-3">
@@ -147,8 +153,8 @@
                 Dividend/DEU Detail
             </div>
             <div class="card-body">
-                <simple-list-page ng-if="ctrl.dividend.dividendOrDividendEquivalent !== ctrl.constants.type.dividend || ctrl.dividend.appliesTo === ctrl.constants.appliesTo.grant" options="ctrl.gridOptions" selected="ctrl.selectedTransactions" rowactionfn="ctrl.goToGrantDetail" dirfunctionexporter="ctrl.dirFunctionExporter"></simple-list-page>
-                <simple-list-page ng-if="ctrl.dividend.dividendOrDividendEquivalent === ctrl.constants.type.dividend && ctrl.dividend.appliesTo === ctrl.constants.appliesTo.security" options="ctrl.gridOptions" selected="ctrl.selectedTransactions" norowclick="true" noedit="true" dirfunctionexporter="ctrl.dirFunctionExporter"></simple-list-page>
+                <simple-list-page ng-if="ctrl.dividend.dividendOrDividendEquivalent !== ctrl.constants.type.dividend || ctrl.dividend.appliesTo === ctrl.constants.appliesTo.grant" options="ctrl.gridOptions" selected="ctrl.selectedTransactions" rowactionfn="ctrl.isSavePreview ? ctrl.discrepencyModal : ctrl.goToGrantDetail" noedit="true" enablecheckboxremoved="true" dirfunctionexporter="ctrl.dirFunctionExporter" refreshafterdelfn="ctrl.reloadAfterDeleteFn(theDirFn)"></simple-list-page>
+                <simple-list-page ng-if="ctrl.dividend.dividendOrDividendEquivalent === ctrl.constants.type.dividend && ctrl.dividend.appliesTo === ctrl.constants.appliesTo.security" options="ctrl.gridOptions" selected="ctrl.selectedTransactions" rowactionfn="ctrl.isSavePreview ? ctrl.discrepencyModal : null" noedit="true" enablecheckboxremoved="true" dirfunctionexporter="ctrl.dirFunctionExporter" refreshafterdelfn="ctrl.reloadAfterDeleteFn(theDirFn)"></simple-list-page>
             </div>
         </div>
     </div>

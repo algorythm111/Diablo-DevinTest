@@ -369,9 +369,27 @@
                     }
                 },
                 params: {
-                    dividend: null
+                    dividend: null,
                 }
             })
+                .state("Transactions.PreviewDetailDividend", {
+                    url: "/:id/PreviewDetail",
+                    views: {
+                        "main@Transactions": {
+                            templateUrl:
+                                "/EM/Areas/Administration/Angular/Transactions/Dividends/admin.transactions.tmpl.dividendPreview.html",
+                            controller: "adminTransactionsPreviewDividendController as ctrl"
+                        }
+                    },
+                    params: {
+                        id: {
+                            type: "int", 
+                            value: 0     
+                        },
+                        dividend: null,
+                        isSavePreview: false
+                    }
+                })
             .state("Transactions.Warrants", {
                 url: "/Warrants",
                 abstract: true
