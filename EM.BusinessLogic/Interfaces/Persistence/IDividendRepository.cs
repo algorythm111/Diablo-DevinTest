@@ -18,8 +18,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<DividendTransaction> CreateDividendEquivalentPreview(DEU dividend, int companyId, int userId = 0);
         ISaveResult CreateDividend(Dividend dividend, int companyId, int userId);
         ISaveResult CreateDividendEquivalent(DEU dividend, int companyId, int userId);
-        Dividend GetDividendDetails(int dividendId, int companyId, bool isPreviewDetail);
-        DEU GetDividendEquivalentDetails(int dividendId, int companyId, bool isPreviewDetail);
+        Dividend GetDividendDetails(int dividendId, int companyId, bool isPreviewDetail = false);
+        DEU GetDividendEquivalentDetails(int dividendId, int companyId, bool isPreviewDetail = false);
         ISaveResult DeleteDividend(int dividendId, int userId);
         ISaveResult DeleteDividendEquivalent(int dividendEquivId, int userId);
         ISaveResult SaveDividendEquivalent(DEU dividend);

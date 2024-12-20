@@ -373,7 +373,7 @@
                 }
             })
                 .state("Transactions.PreviewDetailDividend", {
-                    url: ":id/PreviewDetail",
+                    url: "/:id/PreviewDetail",
                     views: {
                         "main@Transactions": {
                             templateUrl:
