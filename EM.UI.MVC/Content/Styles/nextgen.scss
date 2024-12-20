@@ -551,9 +551,7 @@ label,
         border-color: $nextgen-2;
         outline: 2px solid rgba(189, 0, 12, 0.2);
     }
-}
-
-// radio buttons and checkbox styles
+    // radio buttons and checkbox styles
 .radio-primary input[type=radio] + label::after {
     background-color: $nextgen-gray-6;
 }
@@ -616,3 +614,9 @@ label,
 .ui-grid-selection-row-header-buttons {
     border-color: $nextgen-silver;
 }
+.ui-grid-cell-focus {
+    background-color: transparent;
+}
+
+}
+
