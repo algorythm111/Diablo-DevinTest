@@ -17,6 +17,7 @@ $nextgen-gray-6: #404040;
 $nextgen-alabaster: #fafafa;
 $nextgen-mercury: #e6e6e6;
 $nextgen-silver: #cccccc;
+$nextgen-cod: #1c1c1c;
 
 $nextgen-error: $nextgen-2;
 $nextgen-status-error: #ffebec;
@@ -242,7 +243,7 @@ label,
 
     .form-control {
         &:focus, &:hover {
-            border-color: $nextgen-2;
+            border-color: $nextgen-cod;
             outline: 0;
             box-shadow: 4px 4px 4px .25rem rgba($nextgen-2, .25);
         }
@@ -307,7 +308,7 @@ label,
 
     input[type="text"].ui-grid-filter-input:focus {
         background-color: #ffffff;
-        border-color: #cccccc;
+        border-color: $nextgen-silver;
     }
 
     .ui-grid-cell-contents a.btn {
@@ -322,11 +323,11 @@ label,
     }
 
     .ui-grid-row .ui-grid-cell.ui-grid-row-header-cell, .ui-grid-row .ui-grid-cell {
-        border-bottom: rgba( #cccccc, .5 ) solid 1px !important;
+        border-bottom: rgba( $nextgen-silver, .5 ) solid 1px !important;
     }
 
     .ui-grid-header-row-container .filter-picker.filtered {
-        border-color: #cccccc;
+        border-color: $nextgen-silver;
     }
 
     .ui-grid-header-row-container .icon-custom-cols-background .btn-secondary {
@@ -339,7 +340,7 @@ label,
     .btn-default:not(:disabled):focus, 
     .btn-default:not(:disabled):hover, 
     .btn-secondary:not(:disabled):focus {
-        background-color: rgba(189, 0, 12, 0.2) !important;
+        background-color: $nextgen-mercury !important;
         border-color: white;
     }
 
@@ -358,7 +359,7 @@ label,
         .dropdown-menu > li > a:hover,
         .dropdown-menu > li > a:focus {
             color: $nextgen-1;
-            background-color: rgba(189, 0, 12, 0.2);
+            background-color: $nextgen-silver;
         }
     }
     /* modal */
@@ -428,7 +429,7 @@ label,
         .open > .btn-default.dropdown-toggle:focus,
         .open > .btn-default.dropdown-toggle.focus {
             background-color: #ffffff;
-            border-color: #cccccc;
+            border-color: $nextgen-silver;
             color: #000000;
         }
     }
@@ -490,6 +491,14 @@ label,
             border-color: rgba($nextgen-3, 0.6) !important;
         }
     }
+    .btn.btn-secondary.dropdown-toggle {
+        border-color: #b8c5d5 !important;
+        color: $nextgen-cod !important;
+
+        &:hover, &:active {
+            border-color: $nextgen-cod !important;
+        }
+    }
 
     .ui-grid-filter-container .multiselect .btn.dropdown-toggle {
         border-color: #b8c5d5 !important;
@@ -497,33 +506,42 @@ label,
     // list page styles 
     .ui-grid-header-cell-primary-focus:hover {
         .ui-grid-header-cell-label {
-            color: $nextgen-2;
+            color: $nextgen-gray-4;
         }
     }
     input[type=text].ui-grid-filter-input:hover {
-        border-color: $nextgen-2;
+        border-color: $nextgen-gray-4;
     }
     input[type=text].ui-grid-filter-input:focus {
-        outline: 2px solid  rgba(189, 0, 12, 0.2);
+        outline: 1px solid $nextgen-cod;
     }
 
     .ui-grid-filter-container .multiselect .btn.dropdown-toggle:focus {
-        outline: 2px solid  rgba(189, 0, 12, 0.2);
+        outline: 1px solid $nextgen-cod;
+    }
+
+    .dropdown-menu > li > a:hover, .dropdown-menu > li > a:focus {
+        color: $nextgen-cod;
+        text-decoration: none;
+        background-color: $nextgen-mercury;
     }
 
     .btn-secondary:not(:disabled):focus {
-        color: $nextgen-2 !important;
+        color: $nextgen-gray-4 !important;
     }
 
     .ui-grid-filter-container .multiselect input[type=text]:hover {
-        border-color: $nextgen-2;
+        border-color: $nextgen-gray-4;
     }
     .ui-grid-filter-container .multiselect input[type=text]:focus {
-        border-color: $nextgen-2;
-        outline: 2px solid  rgba(189, 0, 12, 0.2);
+        border-color: $nextgen-gray-4;
+        outline: 1px solid  $nextgen-gray-4;
     }
     .has-success .form-control {
-        border-color: $nextgen-2;
+        border-color: $nextgen-gray-4;
+    }
+    .has-success .control-label {
+        color: $nextgen-gray-4;
     }
 
     select.ui-grid-filter-select:hover {
@@ -572,7 +590,9 @@ label,
     border-color: $nextgen-error;
     background-color: $nextgen-status-error;
 }
-
+.has-error .form-control:hover {
+    border-color: $nextgen-error;
+}
 
 .checkbox-primary input[type=checkbox]:checked + label::before,
 .checkbox-primary input[type=radio]:checked + label::before,
@@ -596,4 +616,3 @@ label,
 .ui-grid-selection-row-header-buttons {
     border-color: $nextgen-silver;
 }
-
