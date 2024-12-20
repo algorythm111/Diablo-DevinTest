@@ -21,6 +21,7 @@ $nextgen-cod: #1c1c1c;
 
 $nextgen-error: $nextgen-2;
 $nextgen-status-error: #ffebec;
+$nextgen-charlotte: #e6f5fb;
 
 @font-face {
     font-family: 'Frutiger for UBS Web';
@@ -174,7 +175,7 @@ label,
 
         .form-control {
             box-shadow: inset 0 0 0;
-        }
+        }       
 
         .search-box > input {
             background-color: $nextgen-3 !important;
@@ -216,6 +217,19 @@ label,
             }
         }
     }
+   
+    .has-error .form-control {
+        background-color: $nextgen-3;
+    }
+    .has-error .form-control:hover {
+        border-color: $nextgen-error;
+        background-color: $nextgen-3;
+    }
+    .has-error .form-control:focus {
+        border: 2px solid $nextgen-error;
+        background-color: $nextgen-3;
+        outline: none;
+    } 
 
     .title-bar {
         background-color: $nextgen-1 !important;
@@ -242,10 +256,14 @@ label,
     }
 
     .form-control {
-        &:focus, &:hover {
+        &:hover {
             border-color: $nextgen-cod;
             outline: 0;
             box-shadow: 4px 4px 4px .25rem rgba($nextgen-2, .25);
+        }
+        &:active, &:focus {
+            border: 2px solid $nextgen-cod;
+            outline: none;
         }
     }
 
@@ -502,11 +520,17 @@ label,
 
     .ui-grid-filter-container .multiselect .btn.dropdown-toggle {
         border-color: #b8c5d5 !important;
+        &:hover {
+            border-color: $nextgen-cod !important;
+        }
+        &:active {
+            border: 2px solid $nextgen-cod !important;
+        }
     }
     // list page styles 
     .ui-grid-header-cell-primary-focus:hover {
         .ui-grid-header-cell-label {
-            color: $nextgen-gray-4;
+            color: $nextgen-cod;
         }
     }
     input[type=text].ui-grid-filter-input:hover {
@@ -531,11 +555,11 @@ label,
     }
 
     .ui-grid-filter-container .multiselect input[type=text]:hover {
-        border-color: $nextgen-gray-4;
+        border-color: $nextgen-cod;
     }
     .ui-grid-filter-container .multiselect input[type=text]:focus {
-        border-color: $nextgen-gray-4;
-        outline: 1px solid  $nextgen-gray-4;
+        border: 2px solid $nextgen-cod;
+        outline: none;
     }
     .has-success .form-control {
         border-color: $nextgen-gray-4;
@@ -545,11 +569,11 @@ label,
     }
 
     select.ui-grid-filter-select:hover {
-        border-color: $nextgen-2;
+        border-color: $nextgen-cod;
     }
     select.ui-grid-filter-select:focus {
-        border-color: $nextgen-2;
-        outline: 2px solid rgba(189, 0, 12, 0.2);
+        border: 2px solid $nextgen-cod;
+        outline: none;
     }
     // radio buttons and checkbox styles
 .radio-primary input[type=radio] + label::after {
@@ -587,9 +611,6 @@ label,
 .form-group.has-error .radio.radio-primary input[type=radio] + label::before {
     border-color: $nextgen-error;
     background-color: $nextgen-status-error;
-}
-.has-error .form-control:hover {
-    border-color: $nextgen-error;
 }
 
 .checkbox-primary input[type=checkbox]:checked + label::before,
