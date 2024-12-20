@@ -7052,7 +7052,8 @@ namespace EM.Entities.Repositories
                                         .FirstOrDefault();
                                 segment.AccountingEffectiveDate = performanceRestrictedAward.PerformanceAwardType ==
                                                                        PerformanceAwardType.Banking
-                                    ? schedule.VestingSegments.Max(a => a.DatePerformanceFactorApplied?.Date)
+                                    ? performanceRestrictedAward.IsHybridModel ? schedule.VestingSegments.FirstOrDefault(vs => vs.VestDate >= segment.CycleEndDate).DatePerformanceFactorApplied?.Date
+                                                    : schedule.VestingSegments.Max(a => a.DatePerformanceFactorApplied?.Date)
                                     : schedule.VestingSegments.Where(a => a.VestDate == segment.CycleEndDate)
                                         .Select(a => a.DatePerformanceFactorApplied?.Date)
                                         .FirstOrDefault();
