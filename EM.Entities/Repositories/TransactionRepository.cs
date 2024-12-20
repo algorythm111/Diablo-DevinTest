@@ -4055,6 +4055,10 @@ namespace EM.Entities.Repositories
         {
             var sort = "ISSUEDATE";
             var predicate = PredicateBuilder.True<EMS_SEEDCAPITAL_SECURITY_ISSUE>();
+            if (restrictionPredicate != null)
+            {
+                predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_EQUITYHOLDER));
+            }
             predicate = predicate.And(x => x.COMPANYID == companyId);
             return QuerySeedCapitalSecurityIssuancesWithOptions(companyId, pageSize, page, predicate, sort, sortDescending);
         }

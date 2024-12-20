@@ -13,6 +13,8 @@ using EM.Entities.Results;
 using EM.Entities.Securities;
 using EM.Utilities.Extensions;
 using Datadog.Trace.Annotations;
+using EM.Entities.Equityholders;
+using System.Linq.Expressions;
 
 namespace EM.Entities.Repositories
 {
@@ -28,6 +30,8 @@ namespace EM.Entities.Repositories
     {
         private readonly ISeedCapitalCalculatorService _calculatorService;
         private readonly ISeedCapitalTransactionRepository _seedCapitalTransactionRepository;
+        private Expression<Func<EMS_EQUITYHOLDER, bool>> restrictionPredicate;
+        private readonly IFieldLevelRestrictionFilterRepository _fieldLevelRestrictionFilterRepository;
 
         #region ctors
 
@@ -47,11 +51,13 @@ namespace EM.Entities.Repositories
         /// <param name="seedCapitalTransactionRepository"></param>
         public SeedCapitalPaymentsRepository(IOracleContext context,
             ISeedCapitalTransactionRepository seedCapitalTransactionRepository,
-            ISeedCapitalCalculatorService calculatorService)
+            ISeedCapitalCalculatorService calculatorService,
+            IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository)
             : base(context)
         {
             _calculatorService = calculatorService;
             _seedCapitalTransactionRepository = seedCapitalTransactionRepository;
+            _fieldLevelRestrictionFilterRepository = fieldLevelRestrictionFilterRepository;
         }
 
         #endregion
@@ -226,6 +232,20 @@ namespace EM.Entities.Repositories
             throw new NotImplementedException(nameof(Update));
         }
 
+        /// <summary>
+        /// Set Restriction Predicate
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <param name="companyId"></param>
+        [Trace]
+        public void SetRestrictionPredicate(int userId, int companyId)
+        {
+            if (restrictionPredicate == null)
+            {
+                restrictionPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
+            }
+        }
+
         #endregion
 
         #region private methods
@@ -279,6 +299,7 @@ namespace EM.Entities.Repositories
                 .Sum();
         }
 
+       
         #endregion
     }
 }

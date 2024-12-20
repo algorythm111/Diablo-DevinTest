@@ -5,16 +5,22 @@
         formName: "conversionDetailsForm",
         validationEventName: "manualValidation"
     };
-
+   
     /**
      * Creates a new instance of the seed capital new conversion controller
      * @constructor
      */
-    function NewConversionDetailsController(newConversionService, $scope, $state, $timeout, issuanceDetails, validationService) {
+    function NewConversionDetailsController(newConversionService, $scope, $state, $timeout, issuanceDetails, validationService, $localStorage: LocalStorageService) {
         this.$scope = $scope;
         this.service = newConversionService;
         this.service.validator.context.activeForm = constants.formName;
         this.validationService = validationService;
+        const userLocalProfile: UserProfileLocalStorage = $localStorage.userProfileLocal;
+        this.isEquityHolderNameMasked = false;
+        this.maskingRestrictions = userLocalProfile?.maskingRestrictions;
+        if (this.maskingRestrictions.includes('f_OWNER NAME') || this.maskingRestrictions.includes('f_FIRST NAME') || this.maskingRestrictions.includes('f_MIDDLE NAME') || this.maskingRestrictions.includes('f_LAST NAME')) {
+            this.isEquityHolderNameMasked = true;
+        }
 
         var conversionDateChangeTimeout, vm = this;
 
@@ -78,7 +84,6 @@
                     details.push(new issuanceDetails(issuance));
                 }
             });
-
             return details;
         }
 
@@ -153,7 +158,7 @@
 
     //#endregion
 
-    NewConversionDetailsController.$inject = ["newConversionService", "$scope", "$state", "$timeout", "issuanceDetails", "validationService"];
+    NewConversionDetailsController.$inject = ["newConversionService", "$scope", "$state", "$timeout", "issuanceDetails", "validationService", "$localStorage"];
     angular.module("admin.transactions.seedcapital")
         .controller("newConversionDetailsController", NewConversionDetailsController);
 })();

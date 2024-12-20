@@ -26,6 +26,8 @@ using Datadog.Trace.Annotations;
 using EM.Services.Attributes;
 using EM.BusinessLogic.Enums;
 using EM.Services.Security;
+using EM.BusinessLogic.FieldLevelRestriction.Processors;
+using EM.DTO.Equityholders;
 
 namespace EM.Services.Controllers
 {
@@ -44,6 +46,8 @@ namespace EM.Services.Controllers
         private readonly ISeedCapitalTransactionRepository _seedCapitalTransactionRepository;
         private readonly ITransactionRepository _transactionRepository;
         private readonly IUserRepository userRepository;
+        private readonly MaskingHelper _maskingHelper;
+
 
         /// <summary>
         /// Intializes a new instance of the <see cref="SeedCapitalController"/> class.
@@ -65,7 +69,8 @@ namespace EM.Services.Controllers
             ISeedCapitalRepository seedCapitalRepository,
             ISeedCapitalTransactionRepository seedCapitalTransactionRepository,
             ITransactionRepository transactionRepository,
-            IUserRepository userRepository)
+            IUserRepository userRepository,
+            MaskingHelper maskingHelper)
         {
             this.companyRepository = companyRepositry;
             this.userRepository = userRepository;
@@ -74,6 +79,7 @@ namespace EM.Services.Controllers
             _seedCapitalRepository = seedCapitalRepository;
             _seedCapitalTransactionRepository = seedCapitalTransactionRepository;
             _transactionRepository = transactionRepository;
+            _maskingHelper = maskingHelper;
         }
 
         /// <summary>
@@ -247,8 +253,10 @@ namespace EM.Services.Controllers
 
             if (result.Successful)
             {
+
                 return Ok(result);
             }
+
 
             return ResponseMessage(Request.CreateResponse(HttpStatusCode.BadRequest, result));
         }
@@ -654,12 +662,14 @@ namespace EM.Services.Controllers
             var sortDto = string.IsNullOrWhiteSpace(sort)
                 ? new SortDTO { SortColumn = nameof(EMS_SEEDCAPITAL_PAYMENT.PaymentDate), SortDescending = true }
                 : JsonConvert.DeserializeObject<SortDTO>(sort);
-
+            _paymentsRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var totalPaymentRecords = await _paymentsRepository.Count(SessionVars.CompanyID, token);
             var payments = await _paymentsRepository.Get(SessionVars.CompanyID, pageSize, page, deserializedFilters,
                 sortDto.SortColumn, sortDto.SortDescending, token);
             var dtos = Mapper.Map<List<SeedCapitalPaymentDto>>(payments);
-
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            _maskingHelper.Mask(dtos);
+           
             return Ok(dtos, totalPaymentRecords, page, pageSize);
         }
 
@@ -749,6 +759,9 @@ namespace EM.Services.Controllers
             var totalRecords = await _seedCapitalTransactionRepository.CountAsync(SessionVars.CompanyID, token);
 
             var models = Mapper.Map<List<SeedCapitalIssuanceDto>>(issuances);
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            _maskingHelper.Mask(models);
+            _maskingHelper.Mask(models.Select(x => x.EquityHolder));
 
             return Ok(models, totalRecords, page, pageSize);
         }
@@ -779,15 +792,19 @@ namespace EM.Services.Controllers
             var deserializedFilters = string.IsNullOrWhiteSpace(filters)
                 ? new Dictionary<string, List<string>>()
                 : JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters);
-
+            _transactionRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var transactions = await Task
                 .Run(() =>
                          _transactionRepository.GetSeedCapitalSecurityTransactionsWithOptions(SessionVars.CompanyID,
                              pageSize, page, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending),
                     token);
-            var transactionsModel = Mapper.Map<List<SeedCapitalSecurityTransactionWithOptionsDTO>>(transactions);
+            var transactionsModels = Mapper.Map<List<SeedCapitalSecurityTransactionWithOptionsDTO>>(transactions);
 
-            return Ok(transactionsModel);
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+
+            _maskingHelper.Mask(transactionsModels);
+            _maskingHelper.Mask(transactionsModels.Select(x=>x.EquityHolder));
+            return Ok(transactionsModels);
         }
 
         /// <summary>

@@ -55,7 +55,7 @@
         this.service = seedCapitalService;
         this.uiAlertsService = uiAlertsService;
         this.validationService = validationService;
-
+        
         var controller = this, refreshIssuancesList;
 
         function handleCreateNewPaymentsErrorResponse(result) {

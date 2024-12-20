@@ -6,12 +6,17 @@
         validationEventName: "manualValidation"
     };
 
-    function NewConversionConfirmController(newConversionService, $q, $state) {
+    function NewConversionConfirmController(newConversionService, $q, $state, $localStorage) {
         this.service = newConversionService;
         this.service.validator.context.activeForm = constants.formName;
-
+        const userLocalProfile: UserProfileLocalStorage = $localStorage.userProfileLocal;
+        this.isEquityHolderNameMasked = true;
+        this.maskingRestrictions = userLocalProfile?.maskingRestrictions;
+        if (this.maskingRestrictions.includes('f_OWNER NAME') || this.maskingRestrictions.includes('f_FIRST NAME') || this.maskingRestrictions.includes('f_MIDDLE NAME') || this.maskingRestrictions.includes('f_LAST NAME')) {
+            this.isEquityHolderNameMasked = true;
+        }
         var calulateInterestPromises = [], vm = this;
-
+       
         function calculateInterestAccrued(issuance) {
             var deferred = $q.defer();
 
@@ -55,6 +60,6 @@
             });
     }
 
-    NewConversionConfirmController.$inject = ["newConversionService", "$q", "$state"];
+    NewConversionConfirmController.$inject = ["newConversionService", "$q", "$state", "$localStorage"];
     angular.module("admin.transactions.seedcapital").controller("newConversionConfirmController", NewConversionConfirmController);
 })();
