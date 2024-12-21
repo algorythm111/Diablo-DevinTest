@@ -1,193 +1,209 @@
-﻿(function () {
+﻿(() => {
+    class AdminGrantsDeuVestingScheduleController implements ng.IController {
+        public alert: { type: string, message: string };
+        public deuVestingScheduleDetails: any;
+        public selectedAsOfDate: any;
+        public totalShares: number;
+        public totalCashDeu: number;
+        public totalCashDeuInterest: number;
+        public totalCashPlusInterest: number;
+        public totalCashDeuEarned: number;
+        public totalCashDeuUnEarned: number;
+        public totalCancelledCashPlusInterest: number;
+        public totalIncrementalCash: number;
+        public precision: number;
+        public cashPrecision: number;
+        public isLoadingModal: boolean;
+        public showCashColumn: boolean;
+        public stockExchangeCurrency: any;
+        public showResiduals: boolean;
 
-    'use strict';
+        static readonly $inject = ["$uibModalInstance", "$scope", "grantService", "$q", "modalAlertService", "divEquivId", "$localStorage"];
 
-    angular.module('admin.grants').controller('adminGrantsDeuVestingScheduleController', ctrlFn);
-
-    ctrlFn.$inject = ["$uibModalInstance", "$scope", "grantService", "$q", "modalAlertService", "divEquivId", "$localStorage"];
-    function ctrlFn($uibModalInstance, $scope, grantService: GrantService, $q, modalAlertService, divEquivId, $localStorage) {
-        modalAlertService.clearAlerts();
-
-        var alert = { type: "", message: "" };
-        var vm = this;
-        vm.deuVestingScheduleDetails = {};
-        vm.selectedAsOfDate = null;
-        vm.totalShares = 0;
-        vm.totalCashDeu = 0;  //cash accrued type only
-        vm.totalCashDeuInterest = 0;  //cash accrued type only
-        vm.totalCashPlusInterest = 0;  //cash accrued type only
-        vm.totalCashDeuEarned = 0;
-        vm.totalCashDeuUnEarned = 0;
-        vm.totalCancelledCashPlusInterest = 0;
-        vm.totalIncrementalCash = 0;
-
-        vm.precision = $localStorage.userProfileLocal.deuPrecision;
-        vm.cashPrecision = 2;
-
-
-        initVestingScheduleData();
-
-        function initVestingScheduleData() {
-            vm.isLoadingModal = true;
-            vm.showCashColumn = false;           
-
-            vm.stockExchangeCurrency = grantService.grant.stockExchangeCurrency;
-            var getPromise = grantService.getDEUVestingScheduleDetails(divEquivId);
-            getPromise.then(function (result) { 
-                
-                vm.deuVestingScheduleDetails = result.data;
-                if (vm.deuVestingScheduleDetails.recordDate) {
-                    vm.deuVestingScheduleDetails.recordDate = new Date(vm.deuVestingScheduleDetails.recordDate);
+        constructor(
+            private $uibModalInstance: any,
+            private $scope: any,
+            private grantService: GrantService,
+            private $q: any,
+            private modalAlertService: any,
+            private divEquivId: any,
+            private $localStorage: any
+        ) {
+            this.modalAlertService.clearAlerts();
+    
+            this.alert = { type: "", message: "" };
+            this.deuVestingScheduleDetails = {};
+            this.selectedAsOfDate = null;
+            this.totalShares = 0;
+            this.totalCashDeu = 0; //cash accrued type only
+            this.totalCashDeuInterest = 0; //cash accrued type only
+            this.totalCashPlusInterest = 0; //cash accrued type only
+            this.totalCashDeuEarned = 0;
+            this.totalCashDeuUnEarned = 0;
+            this.totalCancelledCashPlusInterest = 0;
+            this.totalIncrementalCash = 0;
+    
+            this.precision = this.$localStorage.userProfileLocal.deuPrecision;
+            this.cashPrecision = 2;
+    
+            this.initVestingScheduleData();
+        }
+    
+        initVestingScheduleData() {
+            this.isLoadingModal = true;
+            this.showCashColumn = false;
+    
+            this.stockExchangeCurrency = this.grantService.grant.stockExchangeCurrency;
+            const getPromise = this.grantService.getDEUVestingScheduleDetails(this.divEquivId);
+            getPromise.then((result: any) => {
+                this.deuVestingScheduleDetails = result.data;
+                if (this.deuVestingScheduleDetails.recordDate) {
+                    this.deuVestingScheduleDetails.recordDate = new Date(this.deuVestingScheduleDetails.recordDate);
                 }
-                vm.selectedAsOfDate = vm.deuVestingScheduleDetails.vestingScheduleAsOfDates[0];
-                vm.deuVestingScheduleDetails.deVestingSegments.forEach(function (deVestingSegment) {
+                this.selectedAsOfDate = this.deuVestingScheduleDetails.vestingScheduleAsOfDates[0];
+                this.deuVestingScheduleDetails.deVestingSegments.forEach((deVestingSegment: any) => {
                     deVestingSegment.vestDate = new Date(deVestingSegment.vestDate);
-                    vm.totalShares += deVestingSegment.shares;
-                    vm.totalCashDeu += deVestingSegment.cashDeu;
-                    vm.totalCashDeuInterest += deVestingSegment.cashDeuInterest;
-                    vm.totalCashPlusInterest += deVestingSegment.cashDeu + deVestingSegment.cashDeuInterest;
+                    this.totalShares += deVestingSegment.shares;
+                    this.totalCashDeu += deVestingSegment.cashDeu;
+                    this.totalCashDeuInterest += deVestingSegment.cashDeuInterest;
+                    this.totalCashPlusInterest += deVestingSegment.cashDeu + deVestingSegment.cashDeuInterest;
                 });
-
-                vm.totalCashDeuEarned = vm.deuVestingScheduleDetails.earnedCash;
-                vm.totalCashDeuUnEarned = vm.deuVestingScheduleDetails.unearnedCash;
-                vm.totalCancelledCashPlusInterest = vm.deuVestingScheduleDetails.cancelledCashPlusInterest.toFixed(2);
-                vm.totalIncrementalCash = vm.deuVestingScheduleDetails.incrementalCash.toFixed(2);
-
-                if (vm.deuVestingScheduleDetails.divEquivType === "A") {
-                    vm.showCashColumn = true;
-                    vm.deuVestingScheduleDetails.isScheduleEditable = false;
+    
+                this.totalCashDeuEarned = this.deuVestingScheduleDetails.earnedCash;
+                this.totalCashDeuUnEarned = this.deuVestingScheduleDetails.unearnedCash;
+                this.totalCancelledCashPlusInterest = this.deuVestingScheduleDetails.cancelledCashPlusInterest.toFixed(2);
+                this.totalIncrementalCash = this.deuVestingScheduleDetails.incrementalCash.toFixed(2);
+    
+                if (this.deuVestingScheduleDetails.divEquivType === "A") {
+                    this.showCashColumn = true;
+                    this.deuVestingScheduleDetails.isScheduleEditable = false;
                 }
             });
-            getPromise.catch(function (err) {
-
-                modalAlertService.clearAlerts();
-                alert.type = "danger";
-                alert.message = "Error while getting deu vesting schedule info.";
-                modalAlertService.addNewAlert(alert);
+            getPromise.catch((err: any) => {
+                this.modalAlertService.clearAlerts();
+                this.alert.type = "danger";
+                this.alert.message = "Error while getting deu vesting schedule info.";
+                this.modalAlertService.addNewAlert(this.alert);
             });
-            getPromise.finally(function () {
-                vm.totalShares = +vm.totalShares.toFixed(vm.precision);
-                vm.showResiduals = grantService.enableDividendProcessingNextgen && grantService.enableResidualCarryForward
-                    && grantService.showResidualsForDEU() && vm.deuVestingScheduleDetails.divEquivType === "S";
-                vm.isLoadingModal = false;
+            getPromise.finally(() => {
+                this.totalShares = +this.totalShares.toFixed(this.precision);
+                this.showResiduals = this.grantService.enableDividendProcessingNextgen && this.grantService.enableResidualCarryForward
+                    && this.grantService.showResidualsForDEU() && this.deuVestingScheduleDetails.divEquivType === "S";
+                this.isLoadingModal = false;
             });
         }
-
-        vm.queryVestingSegment = function (asOfDate) {
-            vm.isLoadingModal = true;
-
-            var convertedDate = angular.copy(new Date(asOfDate)); // parameter asOfDate is string. Convert to date to prevent timezone problem 
-            var getPromise = grantService.getDEVestingSegments(divEquivId, convertedDate, vm.deuVestingScheduleDetails.deVestingSegments);
-            getPromise.then(function (result) {
-                var deVestingSegments = result.data;
-                vm.totalShares = 0;
-                deVestingSegments.forEach(function (deVestingSegment) {
+    
+        queryVestingSegment(asOfDate: any) {
+            this.isLoadingModal = true;
+    
+            const convertedDate = angular.copy(new Date(asOfDate)); // parameter asOfDate is string. Convert to date to prevent timezone problem 
+            const getPromise = this.grantService.getDEVestingSegments(this.divEquivId, convertedDate, this.deuVestingScheduleDetails.deVestingSegments);
+            getPromise.then((result: any) => {
+                const deVestingSegments = result.data;
+                this.totalShares = 0;
+                deVestingSegments.forEach((deVestingSegment: any) => {
                     deVestingSegment.vestDate = new Date(deVestingSegment.vestDate);
-                    vm.totalShares += deVestingSegment.shares;
+                    this.totalShares += deVestingSegment.shares;
                 });
-                vm.deuVestingScheduleDetails.deVestingSegments = deVestingSegments;
+                this.deuVestingScheduleDetails.deVestingSegments = deVestingSegments;
             });
-            getPromise.catch(function (err) {
-                modalAlertService.clearAlerts();
-                alert.type = "danger";
-                alert.message = "Error while getting deu vesting segment info.";
-                modalAlertService.addNewAlert(alert);
+            getPromise.catch((err: any) => {
+                this.modalAlertService.clearAlerts();
+                this.alert.type = "danger";
+                this.alert.message = "Error while getting deu vesting segment info.";
+                this.modalAlertService.addNewAlert(this.alert);
             });
-            getPromise.finally(function () {
-                vm.totalShares = +vm.totalShares.toFixed(vm.precision);
-                vm.isLoadingModal = false;
+            getPromise.finally(() => {
+                this.totalShares = +this.totalShares.toFixed(this.precision);
+                this.isLoadingModal = false;
             });
         }
-
-        vm.saveVestingSchedule = function () {
-            modalAlertService.clearAlerts();
+    
+        saveVestingSchedule() {
+            this.modalAlertService.clearAlerts();
             // validation
-            alert = { type: "danger", message: "" };
-
-            var activeForm = $scope.deuScheduleForm;
+            this.alert = { type: "danger", message: "" };
+    
+            const activeForm = this.$scope.deuScheduleForm;
             if (activeForm.$invalid) {
-                var errorFields = [];
-                for (var error in activeForm.$error) {
+                const errorFields = [];
+                for (const error in activeForm.$error) {
                     if (activeForm.$error.hasOwnProperty(error)) {
-                        activeForm.$error[error].forEach(function (err) {
-                            var field = { errType: error, segment: parseInt(err.$name.split('-')[1]) + 1 };
+                        activeForm.$error[error].forEach((err: any) => {
+                            const field = { errType: error, segment: parseInt(err.$name.split('-')[1]) + 1 };
                             errorFields.push(field);
                         });
                     }
                 }
-                errorFields.sort(function (a, b) {
-                    return a.segment - b.segment;
-                }).forEach(function (errorField) {
-                    var alertError = { type: "danger", message: "" };
+                errorFields.sort((a, b) => a.segment - b.segment).forEach((errorField) => {
+                    const alertError = { type: "danger", message: "" };
                     switch (errorField.errType) {
                         case 'inputNumberPrecisionValidationForbiddenValue':
-                            alertError.message = 'The shares field with seg#' + errorField.segment + ' has the wrong precision. The maximum precision allowed here is ' + vm.precision + '.';
+                            alertError.message = 'The shares field with seg#' + errorField.segment + ' has the wrong precision. The maximum precision allowed here is ' + this.precision + '.';
                             break;
                         case 'required':
                             alertError.message = 'The shares field with seg#' + errorField.segment + ' is required.';
                             break;
                         default:
                     }
-
-                    modalAlertService.addNewAlert(alertError);
+    
+                    this.modalAlertService.addNewAlert(alertError);
                 });
                 return;
             }
-            var segmentShareTotal = 0;
-            vm.deuVestingScheduleDetails.deVestingSegments.forEach(function (deVestingSegment) {
+            let segmentShareTotal = 0;
+            this.deuVestingScheduleDetails.deVestingSegments.forEach((deVestingSegment: any) => {
                 segmentShareTotal += deVestingSegment.shares;
             });
-
-            segmentShareTotal = +segmentShareTotal.toFixed(vm.precision);
-
-            if (segmentShareTotal !== vm.totalShares) {
-                alert.message = "The shares in tranches do not add up to the total shares.";
-                modalAlertService.addNewAlert(alert);
+    
+            segmentShareTotal = +segmentShareTotal.toFixed(this.precision);
+    
+            if (segmentShareTotal !== this.totalShares) {
+                this.alert.message = "The shares in tranches do not add up to the total shares.";
+                this.modalAlertService.addNewAlert(this.alert);
                 return;
             }
-
+    
             // we do not allow to save changes for cash accrued due to interest calculation
-
-            vm.isLoadingModal = true;
-
-            modalAlertService.clearAlerts();
-            modalAlertService.createSavingAlert();
-            vm.deuVestingScheduleDetails.selectedAsOfDate = angular.copy(new Date(vm.selectedAsOfDate));
-            vm.deuVestingScheduleDetails.divEquivId = divEquivId;
-            var putPromise = grantService
-                .updateDEUVestingScheduleDetails(vm.deuVestingScheduleDetails);
-            putPromise.then(function (result) {
+    
+            this.isLoadingModal = true;
+    
+            this.modalAlertService.clearAlerts();
+            this.modalAlertService.createSavingAlert();
+            this.deuVestingScheduleDetails.selectedAsOfDate = angular.copy(new Date(this.selectedAsOfDate));
+            this.deuVestingScheduleDetails.divEquivId = this.divEquivId;
+            const putPromise = this.grantService.updateDEUVestingScheduleDetails(this.deuVestingScheduleDetails);
+            putPromise.then((result: any) => {
                 if (result.successful) {
-                    $uibModalInstance.close();
+                    this.$uibModalInstance.close();
                 } else {
                     if (result.errors && result.errors.length > 0) {
-                        result.errors.forEach(function (err) {
-                            alert = { type: 'danger', message: err };
-                            modalAlertService.addNewAlert(alert);
+                        result.errors.forEach((err: any) => {
+                            this.alert = { type: 'danger', message: err };
+                            this.modalAlertService.addNewAlert(this.alert);
                         });
                     }
                 }
             });
-            putPromise.catch(function (err) {
-                modalAlertService.clearAlerts();
-                modalAlertService.createErrorAlert(err);
+            putPromise.catch((err: any) => {
+                this.modalAlertService.clearAlerts();
+                this.modalAlertService.createErrorAlert(err);
             });
-            putPromise.finally(function () {
-                vm.isLoadingModal = false;
+            putPromise.finally(() => {
+                this.isLoadingModal = false;
             });
-
         }
-
-        vm.exitModal = function () {
-            $uibModalInstance.dismiss();
+    
+        exitModal() {
+            this.$uibModalInstance.dismiss();
         }
-
-        vm.onVestingScheduleSharesChange = function (index) {
-            vm.deuVestingScheduleDetails.deVestingSegments[index].shares =
-                +vm.deuVestingScheduleDetails.deVestingSegments[index].shares.toFixed(vm.precision);
-        };  
-        
+    
+        onVestingScheduleSharesChange(index: number) {
+            this.deuVestingScheduleDetails.deVestingSegments[index].shares =
+                +this.deuVestingScheduleDetails.deVestingSegments[index].shares.toFixed(this.precision);
+        }
     }
-
+    
+    angular.module('admin.grants').controller('adminGrantsDeuVestingScheduleController', AdminGrantsDeuVestingScheduleController);
 
 })();
