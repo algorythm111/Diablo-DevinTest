@@ -17,6 +17,7 @@ class TransferService {
     public isLoading = false;
     public selectedGrants = null;
     public transactionId = 0;
+    public transferDatas = [];
     public maskingRestrictions = this.$localStorage.userProfileLocal.maskingRestrictions;
 
     static readonly $inject = [
@@ -26,9 +27,13 @@ class TransferService {
         "$localStorage",
         "$sessionStorage",
         "grantService",
-        "uiAlertsService"
+        "uiAlertsService",
+        "$uibModal",
+        "$location"
     ];
-
+    protocol = this.$location.protocol();
+    host = this.$location.host();
+    confirmUploadModal = this.protocol + "://" + this.host + "/em/Areas/Administration/Angular/Grants/Transfer/admin.part.model.transferPopupMessage.html";
     constructor(
         private readonly grantGateway: GrantGateway,
         private readonly gatewaySvc: GatewayService,
@@ -36,7 +41,9 @@ class TransferService {
         private readonly $localStorage: LocalStorageService,
         private readonly $sessionStorage: ngStorage.StorageService,
         private readonly grantService: GrantService,
-        private readonly uiAlertsService: uic.UiAlertsService
+        private readonly uiAlertsService: uic.UiAlertsService,
+        private readonly $uibModal: ng.ui.bootstrap.IModalService,
+        private readonly $location: ng.ILocationService
     ) {
 
     }
@@ -85,8 +92,9 @@ class TransferService {
                     vs.vsSharesToTransfer = 0;
                     vs.vsDividendTotal = 0;
                     vs.isAccordianOpen = false;
-                    if (deTransferData != null && deTransferData[deTransferData.length - 1].deVestingSegments.length > 0) {
-                        vs.totalDividends = deTransferData[deTransferData.length - 1].deVestingSegments.find(x => x.vestDate == vs.vestDate).shares ?? 0;
+                    let deVestingSegments = deTransferData.filter(de => de.awardId == grant.id)[0].deVestingSegments ?? null;
+                    if (deVestingSegments != null && deVestingSegments.length > 0) {
+                        vs.totalDividends = deVestingSegments.find(x => x.vestDate == vs.vestDate).shares ?? 0;
                     }
                     else {
                         vs.totalDividends = 0;
@@ -365,43 +373,124 @@ class TransferService {
 
         this.uiAlertsService.clearAlerts();
         this.isLoading = true;
-        this.$q.all(promises).then((results) => {
-            let successCount = 0;
-            let creatednewOptionIds = []
-            let creatednewAwardIds = [];
-            let options = ["ISO", "NQSO", "CSAR", "SSAR", "PNQ"];
-            let awards = ["RSU", "RSA", "RSP", "PSU", "PSS", "CRSU", "CPSU", "PIU"];
-            results.forEach((result, index) => {
-                console.log(promises[index])
-                if (result.successful) {
-                    successCount++;
-                    const grantType = grantTypesTobeCreated[index];
-                    if (options.includes(grantType)) {
-                        creatednewOptionIds.push(...result.createdIds);
-                    } else if (awards.includes(grantType)) {
-                        creatednewAwardIds.push(...result.createdIds);
-                    }
+        let completionCount = 0;
+        promises.forEach((item, index) => {
+            item.then((results) => {
+                let successCount = 0;
+                completionCount++;
+                let creatednewOptionIds = []
+                let creatednewAwardIds = [];
+                let options = ["ISO", "NQSO", "CSAR", "SSAR", "PNQ"];
+                let awards = ["RSU", "RSA", "RSP", "PSU", "PSS", "CRSU", "CPSU", "PIU"];
+                const grantType = grantTypesTobeCreated[index];
+                if (options.includes(grantType)) {
+                    creatednewOptionIds.push(...results.createdIds);
+                } else if (awards.includes(grantType)) {
+                    creatednewAwardIds.push(...results.createdIds);
                 }
-            })
 
-            let data = {
-                "OptionIds": creatednewOptionIds,
-                "AwardIds": creatednewAwardIds
-            };
-
-            this.$localStorage["createdchildIdsPostTransfer"] = data;
-
-            if (successCount != results.length) {
+                let data = {
+                    "OptionIds": creatednewOptionIds,
+                    "AwardIds": creatednewAwardIds
+                };
+                this.getGrantNumbersPostTransfer(data, [], newGrants, completionCount, promises.length);
+                var datas = this.selectedGrants;
+            }).catch(err => {
+                completionCount++;
                 this.grantService.isInitialized.initialized = false;
-                this.uiAlertsService.clearAndError('danger', 'Error while saving! One or more child grant creations failed.');
-            } else {
-                window.location.href = './Index';
+                /*this.uiAlertsService.createErrorAlert(err);*/
+                let result = [];
+                result.push(err.data);
+                let data = this.genrateAwardOptionIds(result, err.resource[0].awardType);
+                this.getGrantNumbersPostTransfer(data, err.data.warnings, err.resource, completionCount, promises.length);
+            }).finally(() => {
+
+            });
+
+        })
+    }
+
+    private genrateAwardOptionIds(results, grantTypesTobeCreated) {
+        let options = ["ISO", "NQSO", "CSAR", "SSAR", "PNQ"];
+        let awards = ["RSU", "RSA", "RSP", "PSU", "PSS", "CRSU", "CPSU", "PIU"];
+        let creatednewOptionIds = [];
+        let creatednewAwardIds = [];
+
+        if (options.includes(grantTypesTobeCreated)) {
+            creatednewOptionIds.push(...results[0].createdIds);
+        } else if (awards.includes(grantTypesTobeCreated)) {
+            creatednewAwardIds.push(...results[0].createdIds);
+        }
+
+        let data = {
+            "OptionIds": creatednewOptionIds,
+            "AwardIds": creatednewAwardIds
+        };
+        return data;
+    }
+
+    private getGrantNumbersPostTransfer(data, failedTranId, transferGrantData: object, completionCount, total) {
+
+        let getChildgrantnumbersPromise = this.grantService.getGrantNumbersPostTransfer(data);
+        getChildgrantnumbersPromise.then((response) => {
+            if (response.data) {
+                let transfererDetail = this.transferDetails.transferorDetails;
+                const grantNumbers = response.data.map(grant => {
+                    return `Transaction ID : ${grant.transactionId} ; New transferee grant created : ${grant.grantnumber.join(', ')}`
+                }).join('\n');
+                let finalMsg = [];
+
+
+                response.data.forEach((successData, index) => {
+                    const transferPopupData = {} as admin.grants.ITransferPopupMessage;
+                    const successTransferData = Object.values(transferGrantData).filter(x => x.transferData).filter(x => x.transferData.transactionId == successData.transactionId);
+                    transferPopupData.transactionId = successData.transactionId;
+                    transferPopupData.status = "success";
+                    transferPopupData.grantNumber = successTransferData[0].parentGrantNumber;
+                    transferPopupData.transferrer = transfererDetail.lastName + ", " + transfererDetail.firstName;
+                    transferPopupData.transferTo = successData.grantnumber;
+                    this.transferDatas.push(transferPopupData);
+                });
+                failedTranId.forEach((failedId, index) => {
+                    const transferPopupData = {} as admin.grants.ITransferPopupMessage;
+                    const failedTransferData = Object.values(transferGrantData).filter(x => x.transferData).filter(x => x.transferData.transactionId == failedId);
+                    transferPopupData.transactionId = failedId;
+                    transferPopupData.grantNumber = failedTransferData[0].parentGrantNumber;
+                    transferPopupData.transferrer = transfererDetail.lastName + ", " + transfererDetail.firstName;
+                    transferPopupData.status = "error";
+                    this.transferDatas.push(transferPopupData);
+                })
+
+                this.isLoading = false;
+                if (completionCount == total) {
+                    this.isLoading = false;
+                    this.openUploadConfirmationModal(this.transferDatas);
+                }
+
+                //this.uiAlertsService.success(`Transfer Process Completed Successfully ; \n${grantNumbers}`);
             }
-        }).catch(err => {
-            this.grantService.isInitialized.initialized = false;
-            this.uiAlertsService.createErrorAlert(err);
-        }).finally(() => {
-            this.isLoading = false;
+        }).catch(error => {
+            this.uiAlertsService.createErrorAlert(error)
+        });
+    }
+
+    public openUploadConfirmationModal(result) {
+        var modalInstance = this.$uibModal.open({
+            templateUrl: this.confirmUploadModal,
+            controller: 'transferPopupConfirmation',
+            controllerAs: 'ctrl',
+            size: '',
+            resolve:
+            {
+                label: function () {
+                    return 'Transfer Completion Status';
+                },
+                transferResult: function () {
+                    return result;
+                }
+            }
+        }).result.then(() => {
+            //this.filemanagerInstance.uploadFiles();
         });
     }
 

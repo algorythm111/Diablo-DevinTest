@@ -54,7 +54,11 @@ namespace EM.Utilities.Extensions
         public static int ToInt(this object source)
         {
             int output = 0;
-            if (source != null)
+            if (source != null && source is decimal decimalValue)
+            {
+                output = (int)decimalValue;
+            }
+            else if (source != null)
             {
                 int.TryParse(source.ToString(), out output);
             }

@@ -43,5 +43,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="isDeu"></param>
         /// <returns></returns>
         ISaveResult DeleteDividendAndDeuTransactionPreview(int id, bool isDeu);
+        void CancelTransferDEUs(int companyId, TransferData transferData);
     }
 }

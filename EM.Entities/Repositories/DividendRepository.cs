@@ -2821,5 +2821,38 @@ namespace EM.Entities.Repositories
 
             return filteredTransactions;
         }
+
+        [Trace]
+        public void CancelTransferDEUs(int companyId, TransferData transferData)
+        {
+            var parentId = transferData.ParentAwardId != null ? transferData.ParentAwardId : transferData.ParentOptionId;
+            var deus = GetDeuDetailsForCancellations(parentId.ToInt(), transferData.Cancellation.VestingAsOfdate, companyId);
+
+            foreach (var deuCancellationSegment in transferData.DeuCancellationSegments)
+            {
+                var deuCancelShares = deuCancellationSegment.CancelShares;
+                foreach (var deu in deus)
+                {
+                    // Cancelling shares in a segment from each DEU in FIFO order
+                    var vestingSegment = deu.VestingSegments.Find(v => v.SegmentNumber == deuCancellationSegment.SegmentNumber);
+
+                    // If number of shares to be cancelled is more than the shares available in the DEU segment
+                    if (deuCancelShares > vestingSegment.Shares - vestingSegment.CancelledShares)
+                    {
+                        vestingSegment.CancelShares = vestingSegment.Shares - vestingSegment.CancelledShares;
+                        deuCancelShares -= vestingSegment.CancelShares;
+                    }
+
+                    else
+                    {
+                        vestingSegment.CancelShares = deuCancelShares;
+                        break;
+                    }
+                }
+            }
+
+            // Data ready to be cancelled after preprocessing
+            transferData.Cancellation.DeuCancellations = deus;
+        }
     }
 }
