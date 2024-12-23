@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using EM.BusinessLogic.com.netsuite.webservices;
 using EM.Entities.Companies;
 using EM.Entities.Equityholders;
 using EM.Entities.Exercises;
