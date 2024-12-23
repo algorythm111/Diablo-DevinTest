@@ -48,7 +48,7 @@ namespace EM.Entities.Repositories
         {
             var runLogsQuery = QueryImportStatusLogs(companyId, roleId);
             var brokerLogsQuery = _connectorRepository.QueryCImpStatusLogs(companyId, roleId);
-            var data = GetPagedData(runLogsQuery.Concat(brokerLogsQuery), e => e.QueueTimeStamp, pageSize, pageNum, out totalCount, true);
+            var data = GetPagedData(runLogsQuery.Concat(brokerLogsQuery), e => e.StartTime, pageSize, pageNum, out totalCount, true);
             return ImportLogsConverter.ConvertToStatusLogs(data);
 
         }
@@ -68,12 +68,11 @@ namespace EM.Entities.Repositories
                 new ImportStatusQueryLog
                 {
                     Id = x.RUNLOGID,
-                    QueueTimeStamp = x.DATECREATED,
+                    //QueueTimeStamp = x.DATECREATED,
                     StartTime = x.STARTTIME,
                     EndTime = x.ENDTIME,
                     FileName = x.FILENAME,
                     FileType = context.IMP_MASTERINPUTS.FirstOrDefault(y => x.FILENAME.ToLower().StartsWith((y.FILETYPE + "_").ToLower())).DESCRIPTION,
-                    Source = x.SOURCE ?? "",
                     RecordsReadFromFile = x.RECORDSREAD,
                     LoadingErrors = x.RECORDSREAD == null ? 0 : x.RECORDSREAD - x.RECSINSTAGING == null ? 0 : x.RECSINSTAGING,
                     RecordsProcessed = x.CORRECTRECORDS + x.ERRORRECORDS,

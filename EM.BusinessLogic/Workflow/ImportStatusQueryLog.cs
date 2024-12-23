@@ -7,10 +7,8 @@ namespace EM.BusinessLogic.Workflow
         public decimal Id { get; set; }
         public DateTime? StartTime { get; set; }
         public DateTime? EndTime { get; set; }
-        public DateTime? QueueTimeStamp { get; set; }
         public string FileName { get; set; }
         public string FileType { get; set; }
-        public string Source { get; set; }
         public decimal? RecordsReadFromFile { get; set; }
         public decimal? LoadingErrors { get; set; }
         public decimal? RecordsProcessed { get; set; }
