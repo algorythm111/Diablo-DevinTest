@@ -116,12 +116,10 @@ namespace EM.Entities.Repositories
                     .Select(x => new ImportStatusQueryLog
                     {
                         Id = x.TRANSFERQUEUEID,
-                        QueueTimeStamp = x.QUEUETIMESTAMP,
                         StartTime = x.QUEUETIMESTAMP,
                         EndTime = x.LASTMODDATETIME,
                         FileName = context.CONTIMP_FILES.FirstOrDefault(y => y.QUEUEID == x.TRANSFERQUEUEID).SOURCEFILENAME,
                         FileType = x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.DISPLAYNAME,
-                        Source = "",
                         RecordsReadFromFile = x.RECORDSREAD,
                         LoadingErrors = x.EMS_BROKER_VALIDATION_ERROR.Count,
                         RecordsProcessed = x.RECORDSREAD,
