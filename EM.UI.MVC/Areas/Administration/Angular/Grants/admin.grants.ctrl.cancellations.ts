@@ -13,16 +13,16 @@
             static readonly $inject = ["grantService", "grantValidationService", "$uibModal", "uiAlertsService", "$scope", "$localStorage", "$state", "$q", "$confirm", 'grantConstants'];
     
             constructor(
-                private grantService: any,
-                private grantValidationService: any,
-                private $uibModal: ng.ui.bootstrap.IModalService,
-                private uiAlertsService: uic.UiAlertsService,
-                private $scope: ng.IScope,
-                private $localStorage: any,
-                private $state: ng.ui.IStateService,
-                private $q: ng.IQService,
-                private $confirm: IConfirmFactory,
-                private grantConstants: IGrantConstants
+                private readonly grantService: any,
+                private readonly grantValidationService: any,
+                private readonly $uibModal: ng.ui.bootstrap.IModalService,
+                private readonly uiAlertsService: uic.UiAlertsService,
+                private readonly $scope: ng.IScope,
+                private readonly $localStorage: any,
+                private readonly $state: ng.ui.IStateService,
+                private readonly $q: ng.IQService,
+                private readonly $confirm: IConfirmFactory,
+                private readonly grantConstants: IGrantConstants
             ) {
                 this.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
                 this.selectedCancellations = [];

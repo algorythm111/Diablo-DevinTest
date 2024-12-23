@@ -7,10 +7,10 @@
         static readonly $inject = ["$uibModalInstance", "grantService", "gatewaySvc", "$scope"];
 
         constructor(
-            private $uibModalInstance: any,
-            private grantService: any,
-            private gatewaySvc: any,
-            private $scope: any
+            private readonly $uibModalInstance: any,
+            private readonly grantService: any,
+            private readonly gatewaySvc: any,
+            private readonly $scope: any
         ) {
             this.grantService.isInitialized.intialized = false;
 

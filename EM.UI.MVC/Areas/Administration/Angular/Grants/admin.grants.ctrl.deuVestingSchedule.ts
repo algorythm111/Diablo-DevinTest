@@ -21,13 +21,13 @@
         static readonly $inject = ["$uibModalInstance", "$scope", "grantService", "$q", "modalAlertService", "divEquivId", "$localStorage"];
 
         constructor(
-            private $uibModalInstance: any,
-            private $scope: any,
-            private grantService: GrantService,
-            private $q: any,
-            private modalAlertService: any,
-            private divEquivId: any,
-            private $localStorage: any
+            private readonly $uibModalInstance: any,
+            private readonly $scope: any,
+            private readonly grantService: GrantService,
+            private readonly $q: any,
+            private readonly modalAlertService: any,
+            private readonly divEquivId: any,
+            private readonly $localStorage: any
         ) {
             this.modalAlertService.clearAlerts();
     

@@ -41,19 +41,19 @@
 
         constructor(
             grantGateway: GrantGateway,
-            private $q: ng.IQService,
-            private $scope,
             grantService: GrantService,
-            private uiAlertsService: uic.UiAlertsService,
-            private $confirm: IConfirmFactory,
-            private $sessionStorage,
-            private $timeout: ng.ITimeoutService,
-            private uiGridConstants: uiGrid.IUiGridConstants,
-            private $localStorage,
-            private uiMessageProvider: util.interfaces.IUiMessageProvider
+            private readonly $q: ng.IQService,
+            private readonly $scope,    
+            private readonly uiAlertsService: uic.UiAlertsService,
+            private readonly $confirm: IConfirmFactory,
+            private readonly $sessionStorage,
+            private readonly $timeout: ng.ITimeoutService,
+            private readonly uiGridConstants: uiGrid.IUiGridConstants,
+            private readonly $localStorage,
+            private readonly uiMessageProvider: util.interfaces.IUiMessageProvider
         ) {
             this.gateway = grantGateway;
-            // data to be passed into the list page directiv
+            // data to be passed into the list page directive
             this.datasource = { data: [] };
             // name of the page to be passed into the list page directive
             this.pageName = "Grants";
@@ -111,6 +111,9 @@
             this.serverFilters = this.getServerFilters();
             this.columnDefs = this.getColumnDefs();
             this.actionList = this.getActionList();
+            
+            // the grid will use this url and tack on the "id" property of the row entity on the end to get to a detail page
+            // the MVC controller will serve the appropriate view based on grant or award
             this.detailRelativeUrl = '/em/Administration/Grants/Detail/';
             this.pageSource = 'award';
             this.dataPager = this.getDataPager();

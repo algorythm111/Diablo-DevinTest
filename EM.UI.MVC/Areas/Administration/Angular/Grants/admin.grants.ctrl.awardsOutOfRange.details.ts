@@ -6,14 +6,18 @@
 
         static readonly $inject = ["$uibModalInstance", "$scope", "param"];
         
-        constructor(private $uibModalInstance: any, private $scope: any, private param: any) {
+        constructor(
+            private readonly $uibModalInstance: any, 
+            private readonly $scope: any, 
+            private readonly param: any
+        ) {
             this.$scope.selectedRecords = [];
             this.awardsOutsideRangeOptions = {};
             this.awardsOutsideRangeOptions.data = angular.copy(param.data);
             this.performanceFactorInput = angular.copy(param.performanceFactor);
 
             this.awardsOutsideRangeOptions.columnDefs = [
-                { field: 'name', displayName: 'NAME', visible: true, enableColumnMenu: false, minWidth: 150 },
+                { field: 'name', displayName: 'NAME', visible: true, enableColumnMenu: false, minWidth: 150 }, // participant name
                 { field: 'equityholderCode', displayName: 'PARTICIPANT ID', visible: true, enableColumnMenu: false, minWidth: 150 },
                 { field: 'awardNumber', displayName: 'GRANT NUMBER', visible: true, enableColumnMenu: false, minWidth: 150 },
                 { field: 'awardType', displayName: 'GRANT TYPE', visible: true, enableColumnMenu: false, filter: { type: 'select' }, minWidth: 150 },
@@ -27,6 +31,7 @@
             this.actionList = [];
         }
 
+        //exit ui
         exit() {
             this.$uibModalInstance.dismiss();
         }

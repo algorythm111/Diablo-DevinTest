@@ -1,6 +1,8 @@
 ﻿(() => {
     class AdminISOProcessAdjustmentController implements ng.IController {
-        constructor(private $uibModalInstance) {}
+        static readonly $inject = ["$uibModalInstance"];
+
+        constructor(private readonly $uibModalInstance) {}
 
         processAdjustment() {
             this.$uibModalInstance.close(true);

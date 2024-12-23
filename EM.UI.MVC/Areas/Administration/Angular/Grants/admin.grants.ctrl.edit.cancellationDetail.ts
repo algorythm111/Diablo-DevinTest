@@ -10,11 +10,11 @@
 
         constructor(
             cancellationInfo: any,
-            private validationService: any,
-            private $uibModalInstance: any,
-            private modalAlertService: any,
-            private $scope: any,
-            private grantConstants: any
+            private readonly validationService: any,
+            private readonly $uibModalInstance: any,
+            private readonly modalAlertService: any,
+            private readonly $scope: any,
+            private readonly grantConstants: any
         ) {
             this.constants = grantConstants;
             this.cancellationInfo = cancellationInfo;

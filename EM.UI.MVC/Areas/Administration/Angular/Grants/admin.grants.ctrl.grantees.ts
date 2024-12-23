@@ -17,15 +17,15 @@
     
         constructor(
             grantService: GrantService, 
-            private $scope, 
-            grantValidationService, 
-            uiAlertsService, 
-            private $q, 
             gatewaySvc, 
             grantGateway: GrantGateway, 
-            private $sessionStorage, 
-            private $timeout, 
-            private $state
+            private readonly $scope, 
+            private readonly grantValidationService, 
+            private readonly uiAlertsService, 
+            private readonly $q, 
+            private readonly $sessionStorage, 
+            private readonly $timeout, 
+            private readonly $state
         ) {
             this.grantService = grantService;
             this.gatewaySvc = gatewaySvc;

@@ -12,13 +12,13 @@
         static readonly $inject = ['$uibModalInstance', 'grantService', 'cancellationInfo', 'modalAlertService', 'validationService', '$scope', '$timeout'];
 
         constructor(
-            private $uibModalInstance: any,
-            private grantService: any,
-            private cancellationInfo: any,
-            private modalAlertService: any,
-            private validationService: any,
-            private $scope: any,
-            private $timeout: ng.ITimeoutService
+            private readonly $uibModalInstance: any,
+            private readonly grantService: any,
+            private readonly cancellationInfo: any,
+            private readonly modalAlertService: any,
+            private readonly validationService: any,
+            private readonly $scope: any,
+            private readonly $timeout: ng.ITimeoutService
         ) {
             this.cancellation = {};
             this.grantService = grantService;
