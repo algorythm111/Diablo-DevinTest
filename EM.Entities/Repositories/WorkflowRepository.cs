@@ -44,11 +44,13 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public List<ImportStatusQueryLog> GetImportStatusLogs(int roleId, int companyId, int pageSize, int pageNum, out int totalCount)
+        public List<ImportStatusLog> GetImportStatusLogs(int roleId, int companyId, int pageSize, int pageNum, out int totalCount)
         {
             var runLogsQuery = QueryImportStatusLogs(companyId, roleId);
-            var brokerLogsQuery = _connectorRepository.QueryCImpStatuslogs(companyId, roleId);
-            return GetPagedData(runLogsQuery.Concat(brokerLogsQuery), e => e.QueueTimeStamp, pageSize, pageNum, out totalCount, true);
+            var brokerLogsQuery = _connectorRepository.QueryCImpStatusLogs(companyId, roleId);
+            var data = GetPagedData(runLogsQuery.Concat(brokerLogsQuery), e => e.QueueTimeStamp, pageSize, pageNum, out totalCount, true);
+            return ImportLogsConverter.ConvertToStatusLogs(data);
+
         }
 
         [Trace]

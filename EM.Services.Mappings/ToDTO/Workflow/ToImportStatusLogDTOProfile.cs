@@ -6,7 +6,7 @@ using Datadog.Trace.Annotations;
 namespace EM.Services.Mappings.ToDTO.Workflow
 {
     /// <summary>
-    /// ImportStatusQueryLog to ImportStatusLogDTO
+    /// ImportStatusLog to ImportStatusLogDTO
     /// </summary>
     public class ToImportStatusLogDTOProfile : Profile
     {
@@ -16,7 +16,7 @@ namespace EM.Services.Mappings.ToDTO.Workflow
         [Trace]
         protected override void Configure()
         {
-            Mapper.CreateMap<ImportStatusQueryLog, ImportStatusLogDTO>();
+            Mapper.CreateMap<ImportStatusLog, ImportStatusLogDTO>();
         }
     }
 }

@@ -21,6 +21,5 @@ namespace EM.BusinessLogic.Workflow
         public string Status { get; set; }
         public bool IsCustomImportFile { get; set; }
         public string ErrorTypes { get; set; }
-        public TimeSpan Duration => EndTime?.Subtract(StartTime ?? EndTime.Value) ?? new TimeSpan();
     }
 }
