@@ -122,8 +122,6 @@
 
     public maskingRestrictions = this.$localStorage.userProfileLocal.maskingRestrictions;
 
-    public taxGroups = [];
-
     static readonly $inject = [
         "grantGateway",
         "gatewaySvc",
@@ -246,11 +244,9 @@
         return optionsPromise;
     }
 
-    private initializeTaxGroups() {
-        return this.loadTaxGroups('').then(x => {
-            this.taxGroups = x;
-            return x;
-        });
+    private taxGroupsOptionsCache = [] as LookupValue[];
+    private cacheTaxGroupsForEmptySearchTerm() {
+        return this.getAvailableTaxGroups().then(x => this.taxGroupsOptionsCache = x);
     }
 
     public initialize() {
@@ -298,7 +294,7 @@
         }
 
         dataPromises.transfers = this.grantGateway.getTransferGrants(this.grantId);
-        dataPromises.taxGroups = this.initializeTaxGroups();
+        dataPromises.taxGroups = this.cacheTaxGroupsForEmptySearchTerm();
 
         const getListOfValues = (grantAttribute) => {
             let listOfValues = grantAttribute.listOfValues;
@@ -997,24 +993,24 @@
     }
 
     public showTaxGroups = () => {
-        return this.taxGroups?.length;
+        return this.taxGroupsOptionsCache?.length || this.grant?.taxGroup;
     }
 
     public getTaxGroups = (searchText: string) => {
-        if (!searchText) {
-            return this.$q.resolve(this.taxGroups);
-        }
-        return this.loadTaxGroups(searchText);
+        const promise = searchText
+            ? this.getAvailableTaxGroups(searchText)
+            : this.$q.resolve(this.taxGroupsOptionsCache);
+        return promise;
     };
 
-    public loadTaxGroups(searchText: string) {
-        return this.getLookUpCategoryValues(38 /*LookupCategory.TaxGroup*/, searchText).then(res => {
+    public getAvailableTaxGroups(searchText?: string) {
+        return this.getLookUpCategoryValues(38 /*LookupCategory.TaxGroup*/, searchText, 10).then(res => {
             return res.data.lookupValues;
         });
     };
 
-    public getLookUpCategoryValues = function (categoryId: number, searchText: string = void 0) {
-        var getLookUpCategoryValuesPromise = this.grantGateway.getLookUpCategoryValues(categoryId, searchText);
+    public getLookUpCategoryValues(categoryId: number, searchText?: string, limit?: number) {
+        var getLookUpCategoryValuesPromise = this.grantGateway.getLookUpCategoryValues(categoryId, searchText, limit);
         return getLookUpCategoryValuesPromise;
     }
 

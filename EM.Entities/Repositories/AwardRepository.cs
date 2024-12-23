@@ -4741,20 +4741,6 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public List<DateSensitivePrimitive> GetTaxGroup(int grantId, int companyId)
-        {
-            var entities = context.EMS_RS_AWARDS
-                .Where(x => x.RSAWARDID == grantId && x.COMPANYID == companyId)
-                .Select(x => new DateSensitivePrimitive()
-                {
-                    Identifier = x.TaxGroup.VALUE ?? "",
-                    Value = x.TaxGroup.VALUE ?? ""
-                });
-
-            return entities.ToList();
-        }
-
-        [Trace]
         private DateTime GetGrantExpirationDate(DateTime grantDate, AwardType awardType, int planId)
         {
             var baseDate = grantDate.Date;
@@ -4946,26 +4932,10 @@ namespace EM.Entities.Repositories
                 entity.TAXATIONRULEUID = model.TaxationREDate?.Date != null && model.TaxationRuleUid != 0 ? model.TaxationRuleUid : null;
 
                 // Map TaxGroup to TAXGROUPLOOKUPID
-                if (!string.IsNullOrEmpty(model.TaxGroup))
-                {
-                    var lookupId = context.BS__LOOKUP_VALUES
-                        .Where(x => x.VALUE == model.TaxGroup && x.LOOKUPCATEGORYID == (int)LookupCategory.TaxGroup)
-                        .Select(x => x.LOOKUPID)
-                        .FirstOrDefault();
-
-                    if (lookupId > 0)
-                    {
-                        entity.TAXGROUPLOOKUPID = lookupId;
-                    }
-                    else
-                    {
-                        throw new Exception($"Invalid Tax Group: {model.TaxGroup}");
-                    }
-                }
-                else
-                {
-                    entity.TAXGROUPLOOKUPID = null; // Clear the value if TaxGroup is not provided
-                }
+                entity.TAXGROUPLOOKUPID = context.BS__LOOKUP_VALUES
+                         .Where(x => x.VALUE == model.TaxGroup && x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.TaxGroup)
+                         .Select(x => x.LOOKUPID)
+                         .FirstOrDefault(); 
 
                 // performance specific
                 if (model is IPerformanceRestrictedAward performanceModel && model.AwardType.IsPerformance(true))
@@ -6562,6 +6532,7 @@ namespace EM.Entities.Repositories
                 AccelYears = x.ACCELERATEVESTADDITIONALYEARS,
                 ParticipateInEarnings = x.PARTICIPATEINEARNINGS,
                 TaxationRetirementEligible = x.TAXATIONRETIREMENTELIGIBLE,
+                TaxGroup = x.TaxGroup,
                 DeferRounding = x.ROUNDINGRULETODEFER,
                 DeferPercent = x.PERCENTTODEFER,
                 OriginalSharesAwarded = x.ORIGINALSHARESAWARDED,
@@ -6779,11 +6750,7 @@ namespace EM.Entities.Repositories
 
                 award.Cancellations = GetRestrictedAwardCancellationDetails(companyId, entity.Id.ToInt());
 
-                var taxGroup = GetTaxGroup(award.Id, award.CompanyId).LastOrDefault();
-                if (taxGroup != null)
-                {
-                    award.TaxGroup = taxGroup.Value;
-                }
+                award.TaxGroup = entity.TaxGroup?.VALUE;
 
                 if (award is ISupportsDEU)
                 {
