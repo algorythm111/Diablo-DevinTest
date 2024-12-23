@@ -107,8 +107,14 @@
                 }
             }
 
-            public changeCarryForwardResidual() {               
-                if (this.companySvc.previousCarryForwardResidual === true && this.companySvc.company.enableResidualCarryForward === false) {
+            public changeCarryForwardResidual() {
+                if (!this.companySvc.company.enableResidualCarryForward) {
+                    this.companySvc.company.deuPrecision = this.companySvc.previousdeuPrecision;
+                }
+                else {
+                    this.companySvc.previousdeuPrecision = this.companySvc.company.deuPrecision;
+                }
+                if (this.companySvc.previousCarryForwardResidual && !this.companySvc.company.enableResidualCarryForward) {
                     this.uiAlertsService.danger("Disabling Dividend Residual Capturing will lose existing Dividend Residual data and will not be available anymore");
                 }
             }

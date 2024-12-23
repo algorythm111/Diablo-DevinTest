@@ -17,7 +17,7 @@
         vm.dividendsService = dividendsService;
         vm.isSavePreview = $stateParams.isSavePreview;
         vm.previewDetailPayload = vm.dividend;
-        vm.isDicrepency = false;
+        vm.isDiscrepency = false;
 
         if (!$stateParams.dividend) {
             $state.go("Transactions.Dividends.Summary");
@@ -322,7 +322,7 @@
                                 }
                                 if (updatedDividend != null && (item.stockIncentivePlan != updatedDividend.stockIncentivePlan || item.awardDate != updatedDividend.awardDate
                                     || item.awardNumber != updatedDividend.awardNumber || item.sharesHeld != updatedDividend.sharesHeld
-                                    || item.totalPayment != updatedDividend.totalPayment || item.sharesPaid != updatedDividend.sharesPaid &&
+                                    || item.totalPayment != updatedDividend.totalPayment || item.sharesPaid != updatedDividend.sharesPaid ||
                                 ((item.previousResidualAmount || item.currentResidualAmount) && (item.previousResidualAmount != updatedDividend.previousResidualAmount
                                     || item.currentResidualAmount != updatedDividend.currentResidualAmount)))) {
                                     vm.isDiscrepency = true;
@@ -603,7 +603,7 @@
                 || (rowEntity.awardDate && rowEntity.updatedDividend.awardDate && rowEntity.awardDate != rowEntity.updatedDividend.awardDate)
                 || (rowEntity.awardNumber && rowEntity.updatedDividend.awardNumber && rowEntity.awardNumber != rowEntity.updatedDividend.awardNumber)
                 || (rowEntity.stockIncentivePlan && rowEntity.updatedDividend.stockIncentivePlan && rowEntity.stockIncentivePlan != rowEntity.updatedDividend.stockIncentivePlan)
-                || (rowEntity.sharesHeld && rowEntity.updatedDividend.sharesHeld && rowEntity.sharesHeld != rowEntity.updatedDividend.sharesHeld)
+                || (rowEntity.sharesPaid && rowEntity.updatedDividend.sharesPaid && rowEntity.sharesPaid != rowEntity.updatedDividend.sharesPaid)
                 || (rowEntity.totalPayment != rowEntity.updatedDividend.totalPayment)
                 || (rowEntity.previousResidualAmount != rowEntity.updatedDividend.previousResidualAmount)
                 || (rowEntity.currencyCurrentResidualAmount != rowEntity.updatedDividend.currencyCurrentResidualAmount)) {

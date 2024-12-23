@@ -604,7 +604,6 @@
                 result.data.forEach((rule) => {
                     rule.isDisabled = false;
                     if (rule.roundingPurpose === 'Dividend Equivalent Shares' && this.enableResidualCarryForward) {
-                        rule.roundingRule = RoundingRule.Down;
                         rule.isDisabled = true;
                     }
                 });              
