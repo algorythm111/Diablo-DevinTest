@@ -150,8 +150,11 @@ namespace EM.Entities.Lookups
         [InverseProperty(nameof(EMS_RS_AWARD.BS__LOOKUP_VALUE))]
         public virtual ICollection<EMS_RS_AWARD> AwardPackageCode { get; set; } = new HashSet<EMS_RS_AWARD>();
 
+        [InverseProperty(nameof(BS__EMS_OPTION_GRANT.TaxGroup))]
+        public virtual ICollection<BS__EMS_OPTION_GRANT> OptionTaxGroups { get; set; } = new HashSet<BS__EMS_OPTION_GRANT>();
+
         [InverseProperty(nameof(EMS_RS_AWARD.TaxGroup))]
-        public virtual ICollection<EMS_RS_AWARD> TaxGroups { get; set; } = new HashSet<EMS_RS_AWARD>();
+        public virtual ICollection<EMS_RS_AWARD> AwardTaxGroups { get; set; } = new HashSet<EMS_RS_AWARD>();
 
         [InverseProperty(nameof(EMS_EQUITYHOLDER_TERMINATION_HISTORY.TerminationReason))]
         public virtual ICollection<EMS_EQUITYHOLDER_TERMINATION_HISTORY> TerminationHistory { get; set; } = new HashSet<EMS_EQUITYHOLDER_TERMINATION_HISTORY>();

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using EM.BusinessLogic.com.netsuite.webservices;
 using EM.Entities.Companies;
 using EM.Entities.Equityholders;
 using EM.Entities.Exercises;
@@ -137,6 +138,9 @@ namespace EM.Entities.Awards
         public decimal? EXCHANGERATE { get; set; }
         [StringLength(3)]
         public string GRANTPRICEINPUTCURRENCY { get; set; }
+
+        [ForeignKey(nameof(TaxGroup))]
+        public decimal? TAXGROUPLOOKUPID { get; set; }
 
         [Required]
         [StringLength(25)]
@@ -289,5 +293,6 @@ namespace EM.Entities.Awards
 
         [ForeignKey(nameof(GRANTPACKAGECODEID))]
         public virtual BS__LOOKUP_VALUE BS__LOOKUP_VALUE { get; set; }
+        public virtual BS__LOOKUP_VALUE TaxGroup { get; set; }
     }
 }

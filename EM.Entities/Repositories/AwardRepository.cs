@@ -4439,6 +4439,12 @@ namespace EM.Entities.Repositories
                 entity.LASTMODCOMPANYFIRMID = 0;
                 entity.LASTMODDATETIME = DateTime.Now;
 
+                // Map TaxGroup to TAXGROUPLOOKUPID
+                entity.TAXGROUPLOOKUPID = context.BS__LOOKUP_VALUES
+                         .Where(x => x.VALUE == model.TaxGroup && x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.TaxGroup)
+                         .Select(x => (int?)x.LOOKUPID)
+                         .FirstOrDefault();
+
                 // ISO specific
                 string taxNQSOFlag = "N";
                 if (model.AwardType == AwardType.ISO)
@@ -5455,6 +5461,7 @@ namespace EM.Entities.Repositories
                 EquityholderId = x.EQUITYHOLDERID,
                 AwardNumber = x.GRANTNUMBER,
                 PriceAtGrant = x.GRANTPRICE,
+                TaxGroup = x.TaxGroup,
                 StockExchangeCurrency = x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
                 GrantPriceInput = grantPriceInputSelector.Invoke(x),
                 GrantPriceInputCurrency = grantPriceInputCurrencySelector.Invoke(x),
@@ -5687,6 +5694,7 @@ namespace EM.Entities.Repositories
                 //var prefix = stockProvision != null ? stockProvision.GRANTNBRPREFIX : string.Empty;
                 //var suffix = stockProvision != null ? stockProvision.GRANTNBRSUFFIX : string.Empty;
 
+                award.TaxGroup = entity.TaxGroup?.VALUE;
 
                 award.Prefix = entity.GRANTNBRPREFIXLOCATION.Equals("P") ? entity.GRANTNBRPREFIX ?? string.Empty : entity.StockProvisionPrefix ?? string.Empty;
                 award.Suffix = entity.GRANTNBRSUFFIXLOCATION.Equals("P") ? entity.GRANTNBRSUFFIX ?? string.Empty : entity.StockProvisionSuffix ?? string.Empty;
