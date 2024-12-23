@@ -10,6 +10,7 @@
         piuRepurchaseEvents: ng.IHttpPromise<IPiuRepurchaseEventDTO[]>;
         dividendEquivalentsCashAccrued: ng.IHttpPromise<IDividendEquivalentCashAccruedDTO[]>;
         transfers: Promise<any>;
+        taxGroups: Promise<any>;
     }
 
     export interface IVestingSchedule {
@@ -287,6 +288,7 @@
         taxationRetirementEligibilityRuleName: string;
         HasRules: boolean;
         transferData?: GrantTransferDetail;
+        taxGroup?: string;
     }
     export interface GrantAttribute {
         attributeId: number;

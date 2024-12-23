@@ -518,6 +518,24 @@
                                     </div>
                                 </div>
 
+                                <!-- Tax Group -->
+                                <div class="col-sm-3" ng-if="['ISO', 'NQSO', 'SSAR', 'CSAR', 'PNQ'].indexOf(ctrl.grantService.grant.awardType) >= 0">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="taxGroup">TAX GROUP</label>
+                                        <input type="text" class="form-control input-sm" name="taxGroup" element-modifier="inputValModifier" ng-change="ctrl.ctSvc.register('taxGroup')"
+                                               placeholder="Start typing..." autocomplete="one-time-code"
+                                               uib-typeahead="taxGroup.value as (taxGroup.value | sanitizeString) for taxGroup in ctrl.grantService.getTaxGroups($viewValue)"
+                                               typeahead-min-length="0"
+                                               typeahead-select-on-blur="ctrl.grantService.grant.taxGroup"
+                                               typeahead-select-on-exact="true"
+                                               typeahead-wait-ms="250"
+                                               maxlength="100"
+                                               ng-disabled="ctrl.particiantInfoDisabled || ctrl.grantService.isComponentMasked('f_TAX GROUP')"
+                                               ng-class="{'blur-field': ctrl.grantService.isComponentMasked('f_TAX GROUP')}"
+                                               ng-model="ctrl.grantService.grant.taxGroup" id="taxGroup" />
+                                    </div>
+                                </div>
+
                             </div>
                         </div>
 
@@ -1001,6 +1019,30 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="filingDate83b">83B FILING DATE</label>
                                     <date-picker-input input-name="filingDate83b" input-id="filingDate83b" date-model="ctrl.grantService.grant.filingDate83b" is-readonly="!ctrl.grantService.grant.opted83bElection"></date-picker-input>
+                                </div>
+                            </div>
+                        </div>
+
+                        
+                        <hr ng-if="ctrl.grantService.showTaxGroups()" />
+
+                        <div class="row" ng-if="ctrl.grantService.showTaxGroups()">
+
+                            <!-- Tax Group -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="taxGroup">TAX GROUP</label>
+                                    <input type="text" class="form-control input-sm" name="taxGroup" element-modifier="inputValModifier" ng-change="ctrl.ctSvc.register('taxGroup')"
+                                           placeholder="Start typing..." autocomplete="one-time-code"
+                                           uib-typeahead="taxGroup.value as (taxGroup.value | sanitizeString) for taxGroup in ctrl.grantService.getTaxGroups($viewValue)"
+                                           typeahead-min-length="0"
+                                           typeahead-select-on-blur="ctrl.grantService.grant.taxGroup"
+                                           typeahead-select-on-exact="true"
+                                           typeahead-wait-ms="250"
+                                           maxlength="100"
+                                           ng-disabled="ctrl.particiantInfoDisabled || ctrl.grantService.isComponentMasked('f_TAX GROUP')"
+                                           ng-class="{'blur-field': ctrl.grantService.isComponentMasked('f_TAX GROUP')}"
+                                           ng-model="ctrl.grantService.grant.taxGroup" id="taxGroup" />
                                 </div>
                             </div>
                         </div>

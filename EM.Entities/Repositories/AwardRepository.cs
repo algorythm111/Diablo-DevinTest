@@ -39,6 +39,7 @@ using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
 using EM.DTO.Awards;
+using EM.BusinessLogic.Common;
 
 namespace EM.Entities.Repositories
 {
@@ -4861,6 +4862,12 @@ namespace EM.Entities.Repositories
                 entity.LASTMODCOMPANYFIRMID = 0;
                 entity.LASTMODDATETIME = DateTime.Now;
 
+                // Map TaxGroup to TAXGROUPLOOKUPID
+                entity.TAXGROUPLOOKUPID = context.BS__LOOKUP_VALUES
+                         .Where(x => x.VALUE == model.TaxGroup && x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.TaxGroup)
+                         .Select(x => (int?)x.LOOKUPID)
+                         .FirstOrDefault();
+
                 // ISO specific
                 string taxNQSOFlag = "N";
                 if (model.AwardType == AwardType.ISO)
@@ -5369,6 +5376,12 @@ namespace EM.Entities.Repositories
                 entity.RULEUID = model.RetirementEligibilityDate?.Date != null && model.RuleUid != 0 ? model.RuleUid : null;
                 entity.TAXATIONREDATE = model.TaxationRetirementEligible ? model.TaxationREDate?.Date : null;
                 entity.TAXATIONRULEUID = model.TaxationREDate?.Date != null && model.TaxationRuleUid != 0 ? model.TaxationRuleUid : null;
+
+                // Map TaxGroup to TAXGROUPLOOKUPID
+                entity.TAXGROUPLOOKUPID = context.BS__LOOKUP_VALUES
+                         .Where(x => x.VALUE == model.TaxGroup && x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.TaxGroup)
+                         .Select(x => (int?)x.LOOKUPID)
+                         .FirstOrDefault(); 
 
                 // performance specific
                 if (model is IPerformanceRestrictedAward performanceModel && model.AwardType.IsPerformance(true))
@@ -5905,6 +5918,7 @@ namespace EM.Entities.Repositories
                 EquityholderId = x.EQUITYHOLDERID,
                 AwardNumber = x.GRANTNUMBER,
                 PriceAtGrant = x.GRANTPRICE,
+                TaxGroup = x.TaxGroup,
                 StockExchangeCurrency = x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
                 GrantPriceInput = grantPriceInputSelector.Invoke(x),
                 GrantPriceInputCurrency = grantPriceInputCurrencySelector.Invoke(x),
@@ -6146,6 +6160,7 @@ namespace EM.Entities.Repositories
                 //var prefix = stockProvision != null ? stockProvision.GRANTNBRPREFIX : string.Empty;
                 //var suffix = stockProvision != null ? stockProvision.GRANTNBRSUFFIX : string.Empty;
 
+                award.TaxGroup = entity.TaxGroup?.VALUE;
 
                 award.Prefix = entity.GRANTNBRPREFIXLOCATION.Equals("P") ? entity.GRANTNBRPREFIX ?? string.Empty : entity.StockProvisionPrefix ?? string.Empty;
                 award.Suffix = entity.GRANTNBRSUFFIXLOCATION.Equals("P") ? entity.GRANTNBRSUFFIX ?? string.Empty : entity.StockProvisionSuffix ?? string.Empty;
@@ -6999,6 +7014,7 @@ namespace EM.Entities.Repositories
                 AccelYears = x.ACCELERATEVESTADDITIONALYEARS,
                 ParticipateInEarnings = x.PARTICIPATEINEARNINGS,
                 TaxationRetirementEligible = x.TAXATIONRETIREMENTELIGIBLE,
+                TaxGroup = x.TaxGroup,
                 DeferRounding = x.ROUNDINGRULETODEFER,
                 DeferPercent = x.PERCENTTODEFER,
                 OriginalSharesAwarded = x.ORIGINALSHARESAWARDED,
@@ -7217,6 +7233,8 @@ namespace EM.Entities.Repositories
                 award.Suffix = entity.GRANTNBRSUFFIXLOCATION.Equals("P") ? entity.GRANTNBRSUFFIX ?? string.Empty : entity.StockProvisionSuffix ?? string.Empty;
 
                 award.Cancellations = GetRestrictedAwardCancellationDetails(companyId, entity.Id.ToInt());
+
+                award.TaxGroup = entity.TaxGroup?.VALUE;
 
                 if (award is ISupportsDEU)
                 {

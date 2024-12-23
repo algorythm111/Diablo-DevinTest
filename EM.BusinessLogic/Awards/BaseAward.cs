@@ -87,6 +87,7 @@ namespace EM.BusinessLogic.Awards
         public string RetirementEligibilityRuleName { get; set; }
         public string TaxationRetirementEligibilityRuleName { get; set; }
         public IList<GrantAttributeMappingResult> GrantAttributes { get; set; }
+        public string TaxGroup { get; set; }
 
         public abstract void Forfeit();
         public abstract void Transfer();

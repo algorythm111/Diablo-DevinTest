@@ -81,6 +81,7 @@ namespace EM.DTO.Awards
         public string RetirementEligibilityRuleName { get; set; }
         public string TaxationRetirementEligibilityRuleName { get; set; }
         public IList<GrantAttributeMappingDto> GrantAttributes { get; set; }
+        public string TaxGroup { get; set; }
 
         public BaseAwardDTO()
         {

@@ -952,6 +952,11 @@
         const promise = apiResource.query().$promise;
         return promise;
     }
+
+    public getLookUpCategoryValues(categoryId: number, searchText?: string, limit?: number) {
+        var getLookUpCategoryValuesPromise = this.gatewaySvc.createResourceWithParams('/EM/api/lookup/category/:id', { id: categoryId });
+        return getLookUpCategoryValuesPromise.query({ searchText: searchText, limit: limit }).$promise;
+    }
 }
 
 (() => {
