@@ -373,7 +373,7 @@
                 }
             })
                 .state("Transactions.PreviewDetailDividend", {
-                    url: "/:id/PreviewDetail",
+                    url: "/Dividends/Preview/:id/PreviewDetail",
                     views: {
                         "main@Transactions": {
                             templateUrl:
@@ -382,14 +382,11 @@
                         }
                     },
                     params: {
-                        id: {
-                            type: "int", 
-                            value: 0     
-                        },
+                        id: null,
                         dividend: null,
                         isSavePreview: false
-                    }
-                })
+                    }                
+                })           
             .state("Transactions.Warrants", {
                 url: "/Warrants",
                 abstract: true
