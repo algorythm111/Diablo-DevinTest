@@ -63,22 +63,6 @@
             this.grantService = grantService;
             this.storage = $sessionStorage;
 
-            if ($localStorage["createdchildIdsPostTransfer"]) {
-                var getChildgrantnumbersPromise = this.grantService.getGrantNumbersPostTransfer($localStorage["createdchildIdsPostTransfer"]);
-                getChildgrantnumbersPromise.then((response) => {
-                    if (response.data) {
-                        const grantNumbers = response.data.map(grant => {
-                            return `Transaction ID : ${grant.transactionId} ; New transferee grant created : ${grant.grantnumber.join(', ')}`
-                        }).join('\n');
-                        uiAlertsService.success(`Transfer Process Completed Successfully ; \n${grantNumbers}`);
-                    }
-                }).catch(error => {
-                    uiAlertsService.createErrorAlert(error)
-                });
-
-                $localStorage["createdchildIdsPostTransfer"] = null;
-            }
-
             if ($localStorage["userProfileLocal"] == null) {
                 $localStorage["userProfileLocal"] = {};
             }
@@ -143,6 +127,11 @@
             if (equityHolderCodes.size > 1) {
                 this.uiAlertsService.clearAlerts();
                 this.uiAlertsService.createErrorAlert('Please select grants of same participant for transfer');
+                return;
+            }
+            if (this.$scope.selectedGrants.length > 5) {
+                this.uiAlertsService.clearAlerts();
+                this.uiAlertsService.createErrorAlert('please select less then 6 grants for one transfer transaction');
                 return;
             }
             const transferor = equityHolder[0];

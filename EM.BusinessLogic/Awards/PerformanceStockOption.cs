@@ -80,9 +80,6 @@ namespace EM.BusinessLogic.Awards
                         AwardNumber = "T-" + repo.GetNextGrantNumber(PlanId, AwardType, userId, companyId);
                     }
 
-                    // get the next grant number
-                    AwardNumber = repo.GetNextGrantNumber(PlanId, AwardType, userId, companyId);
-
                     // load the default termination overrides from the plan for a new grant
                     LoadPlanTerminationSettings(planRepo);
 

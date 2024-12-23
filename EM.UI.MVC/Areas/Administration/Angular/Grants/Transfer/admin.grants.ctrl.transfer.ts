@@ -158,10 +158,6 @@ namespace admin.grants {
                             }
                         }
                     });
-
-                    // Checking if total shares transfered of all vesting segments with outstanding shares of grant
-                    if (validator == TransferDetailStatus.ValidTransfer && ((transferDetails.fullGrantTransfer && grant.sharesToTransfer != grant.shareBalance) || (!transferDetails.fullGrantTransfer && grant.sharesToTransfer > grant.shareBalance)))
-                        validator = TransferDetailStatus.InvalidOutstanding;
                 });
 
                 // Value is true if user does not select Full Grant Transfer checkbox as true and transfers all shares available
@@ -219,15 +215,14 @@ namespace admin.grants {
         }
 
         private IsFullGrantTransfer(grant): boolean {
+            let flag = true;
             grant.vestingSchedules.forEach(schedule => {
                 schedule.vestingSegments.forEach(segment => {
-                    if (segment.vsSharesToTransfer != segment.availableShares)
-                        return false;
-                    if (segment.vsDividendTotal != segment.availableDividends)
-                        return false;
+                    if (segment.vsSharesToTransfer !== segment.availableShares || segment.vsDividendTotal !== segment.availableDividends)
+                        flag = false;
                 });
             });
-            return true;
+            return flag;
         }
     }
 

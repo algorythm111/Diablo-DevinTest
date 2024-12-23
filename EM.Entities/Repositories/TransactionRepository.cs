@@ -6007,7 +6007,7 @@ namespace EM.Entities.Repositories
                     ParentOptionId = baseDataEntity.ParentOptionId,
                     AwardId = baseDataEntity.ChildAwardId,
                     OptionId = baseDataEntity.ChildOptionId,
-                    TransferType = baseDataEntity.TransferType == "Full" ? true : false,
+                    TransferType = baseDataEntity.TransferType.Trim() == "Full" ? true : false,
                 };
 
                 var parentPerfAwardType = awardTranslator.TranslatePerformanceAwardType(baseDataEntity.ParentGrant.PerfAwardTypeCode.ToInt());
