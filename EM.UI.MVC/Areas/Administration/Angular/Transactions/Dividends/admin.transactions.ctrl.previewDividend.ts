@@ -33,12 +33,19 @@
             vm.dividend.paymentAmountPerUnitStr = vm.dividend.paymentAmountPerUnit;//.toFixed(2); // need this to get rid of angular error because paymentAmountPerUnit was assigned to type="number" in the previous state
             vm.dividend.paymentAmountPerUnit = parseFloat(vm.dividend.paymentAmountPerUnitStr);
         }
-        vm.selectedTransactions = [];
+        vm.selectedTransactions = [];      
         vm.discrepencyHighlightTemplate = function (field, isSuffix) {
             let template;
-            let suffix = isSuffix ? " {{row.entity.securityCurrency}}" : "";
-            if (vm.isSavePreview)
-                template = '<div ng-class="{ \'transaction-grid-column-highlight\': row.entity.updatedDividend.' + field + '!=null && row.entity.' + field + ' != row.entity.updatedDividend.' + field + ' }" class="ui-grid-cell-contents"><p>{{row.entity.' + field + '}}' + suffix + ' <i ng-class="{ \'fa fa-info-circle transaction-grid-column-highlight\': row.entity.' + field + '&& row.entity.updatedDividend.' + field + '!=null && row.entity.' + field + '!= row.entity.updatedDividend.' + field + ' }"</i></p></div>'
+            let suffix = isSuffix ? " {{row.entity.securityCurrency}}" : "";     
+
+            if (vm.isSavePreview) {
+                template = '<div ng-if="row.entity.updatedDividend != null" ng-class="{ \'transaction-grid-column-highlight\': row.entity.updatedDividend.'
+                    + field + '!=null && row.entity.' + field + ' != row.entity.updatedDividend.' + field + ' }" class="ui-grid-cell-contents"><p>{{ row.entity.updatedDividend.'
+                    + field + '}}' + suffix + ' <i ng-class="{ \'fa fa-info-circle transaction-grid-column-highlight\': row.entity.' + field + '&& row.entity.updatedDividend.'
+                    + field + '!=null && row.entity.' + field + '!= row.entity.updatedDividend.'
+                    + field + ' }"</i></i></p></div><div ng-if="row.entity.updatedDividend == null" class="ui-grid-cell-contents"><p>{{ row.entity.'
+                    + field + '}}' + suffix + '</p></div>'
+            }
             return template;
         }
 
@@ -103,8 +110,8 @@
                         field: "sharesPaid", displayName: "Div/DE Shares", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: formatNumber(),
                         cellTemplate: vm.discrepencyHighlightTemplate("sharesPaid", false)
                     },
-                    { field: "previousResidualAmount", displayName: "Previous Residual Amount", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'number: 2 | customCurrency | suffix:(row.entity.securityCurrency || entity.securityCurrency)', visible: vm.dividendsService.enableDividendProcessingNextgen && vm.dividendsService.enableResidualCarryForward && vm.dividend.paymentMethod === "Stock", cellTemplate: vm.discrepencyHighlightTemplate("previousResidualAmount", true) },
-                    { field: "currentResidualAmount", displayName: "Current Residual Amount", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'number: 2 | customCurrency | suffix:(row.entity.securityCurrency || entity.securityCurrency)', visible: vm.dividendsService.enableDividendProcessingNextgen && vm.dividendsService.enableResidualCarryForward && vm.dividend.paymentMethod === "Stock", cellTemplate: vm.discrepencyHighlightTemplate("currentResidualAmount", true) }
+                    { field: "previousResidualAmount", displayName: "Previous Residual Amount", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'number: 2 | customCurrency | suffix:(row.entity.securityCurrency || entity.securityCurrency)', visible: vm.dividendsService.enableDividendProcessingNextgen && vm.dividendsService.enableResidualCarryForward && vm.dividend.paymentMethod && vm.dividend.paymentMethod === "Stock", cellTemplate: vm.discrepencyHighlightTemplate("previousResidualAmount", true) },
+                    { field: "currentResidualAmount", displayName: "Current Residual Amount", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'number: 2 | customCurrency | suffix:(row.entity.securityCurrency || entity.securityCurrency)', visible: vm.dividendsService.enableDividendProcessingNextgen && vm.dividendsService.enableResidualCarryForward && vm.dividend.paymentMethod && vm.dividend.paymentMethod === "Stock", cellTemplate: vm.discrepencyHighlightTemplate("currentResidualAmount", true) }
                     //{ field: "unvestedUnits", displayName: "Unvested DE Shares", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' }
                 ]
             }
@@ -311,15 +318,13 @@
                                     updatedDividend = vm.updatedDividend.find(o => o.awardId === item.awardId);                                 
                                 }
                                 else if (vm.dividend && vm.dividend.dividendOrDividendEquivalent === vm.constants.type.dividend && vm.dividend.appliesTo === vm.constants.appliesTo.security) {
-                                    updatedDividend = vm.updatedDividend.find(o => o.equityHolderId === item.equityHolderId);
-                                    if (updatedDividend != null && (item.previousResidualAmount != updatedDividend.previousResidualAmount
-                                        || item.currentResidualAmount != updatedDividend.currentResidualAmount)) {
-                                        vm.isDiscrepency = true;
-                                    }
+                                    updatedDividend = vm.updatedDividend.find(o => o.equityHolderId === item.equityHolderId);                                   
                                 }
                                 if (updatedDividend != null && (item.stockIncentivePlan != updatedDividend.stockIncentivePlan || item.awardDate != updatedDividend.awardDate
                                     || item.awardNumber != updatedDividend.awardNumber || item.sharesHeld != updatedDividend.sharesHeld
-                                    || item.totalPayment != updatedDividend.totalPayment || item.sharesPaid != updatedDividend.sharesPaid)) {
+                                    || item.totalPayment != updatedDividend.totalPayment || item.sharesPaid != updatedDividend.sharesPaid &&
+                                ((item.previousResidualAmount || item.currentResidualAmount) && (item.previousResidualAmount != updatedDividend.previousResidualAmount
+                                    || item.currentResidualAmount != updatedDividend.currentResidualAmount)))) {
                                     vm.isDiscrepency = true;
                                 }
                                 item.updatedDividend = updatedDividend;      
@@ -504,6 +509,33 @@
             vm.dirFunctionExporter.exportSelected();
         }
 
+        vm.acceptAll = function () {
+            uiAlertsService.clearAlerts();
+            vm.gridOptions.data.forEach(function (item) {
+                let updatedDividend = null;
+                if ((vm.dividend && vm.dividend.dividendOrDividendEquivalent === vm.constants.type.dividend && vm.dividend.appliesTo === vm.constants.appliesTo.grant)
+                    || vm.dividend.dividendOrDividendEquivalent === vm.constants.type.dividendEquivalent) {
+                    updatedDividend = vm.updatedDividend.find(o => o.awardId === item.awardId);
+                }
+                else if (vm.dividend && vm.dividend.dividendOrDividendEquivalent === vm.constants.type.dividend && vm.dividend.appliesTo === vm.constants.appliesTo.security) {
+                    updatedDividend = vm.updatedDividend.find(o => o.equityHolderId === item.equityHolderId);                   
+                }
+                if (updatedDividend != null) {
+                    item.stockIncentivePlan = updatedDividend.stockIncentivePlan;
+                    item.awardDate = updatedDividend.awardDate;
+                    item.awardNumber = updatedDividend.awardNumber;
+                    item.sharesHeld = updatedDividend.sharesHeld;
+                    item.totalPayment = updatedDividend.totalPayment;
+                    item.sharesPaid = updatedDividend.sharesPaid;
+                    if (item.previousResidualAmount !=null || item.currentResidualAmount != null) {
+                        item.previousResidualAmount = updatedDividend.previousResidualAmount;
+                        item.currentResidualAmount = updatedDividend.currentResidualAmount;
+                    }
+                }
+            });
+            vm.isDiscrepency = false;
+        }
+
         if (vm.isSavePreview) {
             vm.actionsList = [
                 {
@@ -519,6 +551,11 @@
                     action: vm.deleteSelected,
                     disabled: () => !vm.selectedTransactions?.length,
                     safeForReadOnly: false
+                },
+                {
+                    displayName: "Accept All",
+                    action: vm.acceptAll,
+                    hide: () => !vm.isDiscrepency
                 },
                 {
                     displayName: "Exit",
@@ -562,8 +599,7 @@
         }
 
         vm.discrepencyModal = function (rowEntity) {
-            if (!rowEntity.updatedDividend ||
-                (rowEntity.sharesPaid && rowEntity.updatedDividend.sharesHeld && rowEntity.sharesHeld != rowEntity.updatedDividend.sharesHeld)
+            if (vm.isDiscrepency && (rowEntity.sharesPaid && rowEntity.updatedDividend.sharesHeld && rowEntity.sharesHeld != rowEntity.updatedDividend.sharesHeld)
                 || (rowEntity.awardDate && rowEntity.updatedDividend.awardDate && rowEntity.awardDate != rowEntity.updatedDividend.awardDate)
                 || (rowEntity.awardNumber && rowEntity.updatedDividend.awardNumber && rowEntity.awardNumber != rowEntity.updatedDividend.awardNumber)
                 || (rowEntity.stockIncentivePlan && rowEntity.updatedDividend.stockIncentivePlan && rowEntity.stockIncentivePlan != rowEntity.updatedDividend.stockIncentivePlan)
