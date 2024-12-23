@@ -4934,7 +4934,7 @@ namespace EM.Entities.Repositories
                 // Map TaxGroup to TAXGROUPLOOKUPID
                 entity.TAXGROUPLOOKUPID = context.BS__LOOKUP_VALUES
                          .Where(x => x.VALUE == model.TaxGroup && x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.TaxGroup)
-                         .Select(x => x.LOOKUPID)
+                         .Select(x => (int?)x.LOOKUPID)
                          .FirstOrDefault(); 
 
                 // performance specific
