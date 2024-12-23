@@ -513,8 +513,14 @@ label,
         border-color: #b8c5d5 !important;
         color: $nextgen-cod !important;
 
-        &:hover, &:active {
+        &:hover {
             border-color: $nextgen-cod !important;
+        }
+        &:active {
+            border: 2px solid $nextgen-cod !important;
+        }
+        &:focus {
+            outline: 1px solid $nextgen-cod;
         }
     }
 
