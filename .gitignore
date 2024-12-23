@@ -252,3 +252,6 @@ serilog.local.json
 /EM.UI.MVC/Angular/**/*
 /EM.UI.MVC/Content/Angular/.vscode
 /EM.UI.MVC/Content/Angular/dist/**/*
+
+#Transfers
+/EM.UI.MVC/Areas/Administration/Angular/Grants/Transfer/*.js

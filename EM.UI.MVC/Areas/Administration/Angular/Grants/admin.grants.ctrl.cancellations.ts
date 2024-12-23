@@ -475,7 +475,10 @@
                     cancellations.forEach(item => {
                         item.isCheckboxRemoved = item.isEventTrue;
                     });
-                    this.gridOptions.data = cancellations;
+                    // Hide Transfer Cancellations Data
+                    const nonTransferCancellations = cancellations.filter(c => c.cancellationReason !== 5);
+
+                    this.gridOptions.data = nonTransferCancellations;
                 }
                 this.grantService.isInitialized.initialized = true;
             };

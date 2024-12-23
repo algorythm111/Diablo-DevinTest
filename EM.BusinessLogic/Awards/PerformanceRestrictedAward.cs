@@ -127,8 +127,6 @@ namespace EM.BusinessLogic.Awards
                         var resultPSP = repo.SavePerformanceCycleParameter(performanceCycleParameter, companyId, userId, true);
                         PerformanceScheduleId = resultPSP.CreatedIds.FirstOrDefault();
                     }
-                    // get the next grant number
-                    AwardNumber = repo.GetNextGrantNumber(PlanId, AwardType, userId, companyId);
 
                     // load the default termination overrides from the plan for a new grant
                     LoadPlanTerminationSettings(planRepo);

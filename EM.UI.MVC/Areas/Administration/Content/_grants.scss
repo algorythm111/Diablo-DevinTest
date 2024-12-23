@@ -431,3 +431,33 @@ input[type="text"].grants-new-errorinfo {
 .vesting-segment-header {
     padding-bottom: 25px;
 }
+
+.transaction {
+    border-top: 1px solid #ddd;
+    padding: 15px 0;
+}
+
+.transaction:first-child {
+    border-top: none;
+}
+
+.transaction .header {
+    display: flex;
+    align-items: center;
+    font-weight: bold;
+}
+
+.trasfer-body {
+    font-family: Arial, sans-serif;
+    line-height: 1.6;
+    margin: 20px;
+    background-color: white;
+    height: 500px !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+}
+
+.transfer-info {
+    color: #666;
+    font-size: 0.9em;
+}

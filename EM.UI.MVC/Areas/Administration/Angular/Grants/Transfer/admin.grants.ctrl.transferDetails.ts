@@ -184,7 +184,7 @@ namespace admin.grants {
 
                 let availableDividends = item.totalDividends - item.deUsCancelled;
 
-                if (isOption) {
+                if (isOption || grant.awardType === 'PIU') {
                     item.disabled = availableShares <= 0;
                 } else {
                     item.disabled = item.processed || item.vestDate < this.cancellation.transferDate;

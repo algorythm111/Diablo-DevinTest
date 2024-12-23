@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Dividends;
 using EM.DTO.Dividend;
 using Datadog.Trace.Annotations;
+
 namespace EM.Services.Mappings.FromDTO.Dividend
 {
     /// <summary>
