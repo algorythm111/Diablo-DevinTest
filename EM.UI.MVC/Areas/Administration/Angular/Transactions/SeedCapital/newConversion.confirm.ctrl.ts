@@ -10,7 +10,7 @@
         this.service = newConversionService;
         this.service.validator.context.activeForm = constants.formName;
         const userLocalProfile: UserProfileLocalStorage = $localStorage.userProfileLocal;
-        this.isEquityHolderNameMasked = true;
+        this.isEquityHolderNameMasked = false;
         this.maskingRestrictions = userLocalProfile?.maskingRestrictions;
         if (this.maskingRestrictions.includes('f_OWNER NAME') || this.maskingRestrictions.includes('f_FIRST NAME') || this.maskingRestrictions.includes('f_MIDDLE NAME') || this.maskingRestrictions.includes('f_LAST NAME')) {
             this.isEquityHolderNameMasked = true;

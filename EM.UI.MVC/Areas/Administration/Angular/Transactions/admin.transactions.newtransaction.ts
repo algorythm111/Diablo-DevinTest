@@ -33,7 +33,11 @@
         vm.isOnFocus = true;
         vm.lastSearchedName = "";
         vm.storage = $sessionStorage;
-        vm.maskingRestrictions = $localStorage.userProfileLocal.maskingRestrictions;
+        vm.maskingRestrictions = $localStorage.userProfileLocal?.maskingRestrictions;
+        vm.isEquityHolderNameMasked = false;
+        if (vm.maskingRestrictions.includes('f_OWNER NAME') || vm.maskingRestrictions.includes('f_FIRST NAME') || vm.maskingRestrictions.includes('f_MIDDLE NAME') || vm.maskingRestrictions.includes('f_LAST NAME')) {
+            vm.isEquityHolderNameMasked = true;
+        }
         vm.isComponentMasked = function (key: string) {
             return this.maskingRestrictions.includes(key);
         }
