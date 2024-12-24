@@ -3744,7 +3744,7 @@ namespace EM.Entities.Repositories
                 predicate = predicate.And(x =>
                     (context.EMS_GRANT_TRANSFERS
                         .Where(t => t.OPTIONID == x.GRANTID)
-                        .Sum(t => (decimal?)t.SHARESTRANSFERRED) ?? 0m) == searchItem);
+                        .Sum(t => (decimal?)t.SHARESTRANSFERRED + (decimal?)t.DIVIDENDSTRANSFERRED) ?? 0m) == searchItem);
             }
             if (filters.ContainsKey("transferOut") && filters["transferOut"].Count > 0)
             {
@@ -3753,7 +3753,7 @@ namespace EM.Entities.Repositories
                 predicate = predicate.And(x =>
                     (context.EMS_GRANT_TRANSFERS
                         .Where(t => t.PARENTOPTIONID == x.GRANTID)
-                        .Sum(t => (decimal?)t.SHARESTRANSFERRED) ?? 0m) == searchItem);
+                        .Sum(t => (decimal?)t.SHARESTRANSFERRED + (decimal?)t.DIVIDENDSTRANSFERRED) ?? 0m) == searchItem);
             }
             if (filters.ContainsKey("planName") && filters["planName"].Count > 0)
             {
@@ -4191,6 +4191,24 @@ namespace EM.Entities.Repositories
             {
                 var searchItem = filters["sharesGranted"].FirstOrDefault().ToDecimal();
                 predicate = predicate.And(x => x.SHARESORUNITSISSUED == searchItem);
+            }
+            if (filters.ContainsKey("transferIn") && filters["transferIn"].Count > 0)
+            {
+                var searchItem = filters["transferIn"].FirstOrDefault().ToDecimal();
+
+                predicate = predicate.And(x =>
+                    (context.EMS_GRANT_TRANSFERS
+                        .Where(t => t.AWARDID == x.RSAWARDID)
+                        .Sum(t => (decimal?)t.SHARESTRANSFERRED + (decimal?)t.DIVIDENDSTRANSFERRED) ?? 0m) == searchItem);
+            }
+            if (filters.ContainsKey("transferOut") && filters["transferOut"].Count > 0)
+            {
+                var searchItem = filters["transferOut"].FirstOrDefault().ToDecimal();
+
+                predicate = predicate.And(x =>
+                    (context.EMS_GRANT_TRANSFERS
+                        .Where(t => t.PARENTAWARDID == x.RSAWARDID)
+                        .Sum(t => (decimal?)t.SHARESTRANSFERRED + (decimal?)t.DIVIDENDSTRANSFERRED) ?? 0m) == searchItem);
             }
             if (filters.ContainsKey("planName") && filters["planName"].Count > 0)
             {
@@ -5928,11 +5946,11 @@ namespace EM.Entities.Repositories
                 GrantActionStatusCode = x.GRANTACTIONSTATUSCODE,
                 TransferOut = context.EMS_GRANT_TRANSFERS
                        .Where(t => t.PARENTOPTIONID == x.GRANTID)
-                       .Sum(t => (decimal?)t.SHARESTRANSFERRED) ?? 0,
+                       .Sum(t => (decimal?)t.SHARESTRANSFERRED + (decimal?)t.DIVIDENDSTRANSFERRED) ?? 0,
 
                 TransferIn = context.EMS_GRANT_TRANSFERS
                         .Where(t => t.OPTIONID == x.GRANTID)
-                        .Sum(t => (decimal?)t.SHARESTRANSFERRED) ?? 0,
+                        .Sum(t => (decimal?)t.SHARESTRANSFERRED + (decimal?)t.DIVIDENDSTRANSFERRED) ?? 0,
                 GrantActionStatusChangedByLoginId = context.BS__EMS_USERS.Where(y => y.USERID == x.GRANTACTIONCHANGEUSERID).Max(z => z.LOGINID),
                 GrantActionStatusChangedByFirst =
                 context.BS__EMS_USERS.Where(y => y.USERID == x.GRANTACTIONCHANGEUSERID)
@@ -6975,11 +6993,11 @@ namespace EM.Entities.Repositories
                 GrantActionStatusCode = x.GRANTACTIONSTATUSCODE,
                 TransferOut = context.EMS_GRANT_TRANSFERS
                        .Where(t => t.PARENTAWARDID == x.RSAWARDID)
-                       .Sum(t => (decimal?)t.SHARESTRANSFERRED) ?? 0,
+                       .Sum(t => (decimal?)t.SHARESTRANSFERRED + (decimal?)t.DIVIDENDSTRANSFERRED) ?? 0,
 
                 TransferIn = context.EMS_GRANT_TRANSFERS
                         .Where(t => t.AWARDID == x.RSAWARDID)
-                        .Sum(t => (decimal?)t.SHARESTRANSFERRED) ?? 0,
+                        .Sum(t => (decimal?)t.SHARESTRANSFERRED + (decimal?)t.DIVIDENDSTRANSFERRED) ?? 0,
                 GrantActionStatusChangedByLoginId = context.BS__EMS_USERS.Where(y => y.USERID == x.GRANTACTIONCHANGEUSERID).Max(z => z.LOGINID),
                 GrantActionStatusChangedByFirst =
                 context.BS__EMS_USERS.Where(y => y.USERID == x.GRANTACTIONCHANGEUSERID)
@@ -7992,11 +8010,11 @@ namespace EM.Entities.Repositories
                     SharesGranted = x.SHARESGRANTED.Value,
                     TransferOut = context.EMS_GRANT_TRANSFERS
                        .Where(t => t.PARENTOPTIONID == x.GRANTID)
-                       .Sum(t => (decimal?)t.SHARESTRANSFERRED) ?? 0,
+                       .Sum(t => (decimal?)t.SHARESTRANSFERRED + (decimal?)t.DIVIDENDSTRANSFERRED) ?? 0,
 
                     TransferIn = context.EMS_GRANT_TRANSFERS
                         .Where(t => t.OPTIONID == x.GRANTID)
-                        .Sum(t => (decimal?)t.SHARESTRANSFERRED) ?? 0,
+                        .Sum(t => (decimal?)t.SHARESTRANSFERRED + (decimal?)t.DIVIDENDSTRANSFERRED) ?? 0,
                     MarketPriceAtAward = OracleFunctions.F_WRAP_GET_MARKET_PRICE(
                         x.GRANTDATE.Value,
                         x.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANID,
@@ -8122,11 +8140,11 @@ namespace EM.Entities.Repositories
                 SharesGranted = x.SHARESORUNITSISSUED,
                 TransferOut = context.EMS_GRANT_TRANSFERS
                        .Where(t => t.PARENTAWARDID == x.RSAWARDID)
-                       .Sum(t => (decimal?)t.SHARESTRANSFERRED) ?? 0,
+                       .Sum(t => (decimal?)t.SHARESTRANSFERRED + (decimal?)t.DIVIDENDSTRANSFERRED) ?? 0,
 
                 TransferIn = context.EMS_GRANT_TRANSFERS
                         .Where(t => t.AWARDID == x.RSAWARDID)
-                        .Sum(t => (decimal?)t.SHARESTRANSFERRED) ?? 0,
+                        .Sum(t => (decimal?)t.SHARESTRANSFERRED + (decimal?)t.DIVIDENDSTRANSFERRED) ?? 0,
                 MarketPriceAtAward = x.MARKETPRICEATAWARD,
                 //SharesVested = (decimal?)OracleFunctions.F_EMS_GET_SHARES_VESTED(x.RSAWARDID, "R", asOfDate, "Y", "N", "Y"),
                 SharesVested = (decimal?)OracleFunctions.F_EMS_RS_SHARES_VESTED(x.RSAWARDID, asOfDate),
