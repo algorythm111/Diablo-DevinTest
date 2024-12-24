@@ -108,6 +108,7 @@
         actionList.push({
             displayName: "Delete Selected",
             action: vm.deleteSelected,
+            disabled: () => !vm.selectedRows?.length,
             safeForReadOnly: false
         });
         vm.actionList = actionList;
