@@ -123,7 +123,7 @@
                 }
 
                 if (response.successful)
-                    localStorage.setItem("enableResidualCarryForward", JSON.stringify(this.companySvc.company.enableResidualCarryForward));
+                    this.$localStorage["userProfileLocal"].enableResidualCarryForward = this.companySvc.company.enableResidualCarryForward;
 
                 this.profileState.reload(true).then(() => {
                     if (shouldExit) {
