@@ -520,7 +520,7 @@ namespace EM.Entities.Repositories
                 foreach (var attr in equityholderAttributes)
                 {
                     predicate = predicate.And(x => x.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPINGS
-                    .Any(y => y.EQUITYHOLDERATTRIBUTEID == attr.Key && attr.Value.Any(z => z.Equals(y.EQUITYHOLDERATTRIBUTEVALUE, StringComparison.InvariantCultureIgnoreCase))));
+                    .Any(y => y.EQUITYHOLDERATTRIBUTEID == attr.Key && y.DISABLE != "Y" && attr.Value.Any(z => z.Equals(y.EQUITYHOLDERATTRIBUTEVALUE, StringComparison.InvariantCultureIgnoreCase))));
                 }
             }
 
