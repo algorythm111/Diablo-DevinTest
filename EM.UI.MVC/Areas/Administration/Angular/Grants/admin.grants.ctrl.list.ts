@@ -27,9 +27,9 @@
         
         static readonly $inject = [
             "grantGateway",
-            "$q",
-            "$scope",
             "grantService",
+            "$q",
+            "$scope",           
             "uiAlertsService",
             "$confirm",
             "$sessionStorage",
@@ -52,6 +52,7 @@
             private readonly $localStorage,
             private readonly uiMessageProvider: util.interfaces.IUiMessageProvider
         ) {
+
             this.gateway = grantGateway;
             // data to be passed into the list page directive
             this.datasource = { data: [] };
