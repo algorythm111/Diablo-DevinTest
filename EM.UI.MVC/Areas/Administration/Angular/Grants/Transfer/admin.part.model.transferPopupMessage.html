@@ -10,16 +10,15 @@
     </div>
     <treasure-overlay-spinner>
         <div ng-repeat="data in ctrl.transferData track by $index" class="transaction">
-            <div class="header" ng-class="{'text-success': data.status === 'success', 'text-danger': data.status === 'error'}">
-                <span style="margin-right: 8px;" ng-bind="data.status === 'success' ? '✅' : '❗'"></span>
+            <div class="header" ng-class="{'text-primary': data.status === 'success', 'text-danger': data.status === 'error'}">
+                <span class="transfer-icon" ng-class="{'ri-checkbox-circle-fill': data.status === 'success', 'ri-error-warning-fill': data.status === 'error'}" ></span>
                 Transaction ID: #{{ data.transactionId }}
             </div>
-            <div class="transfer-info">
-                Transfer From: Transferrer: {{ data.transferrer }}, {{ data.transferrerId }} | Grant Number: {{ data.grantNumber }}
+            <div>
+                <span style="font-weight:bold">Transfer From: </span>Grant Number: {{ data.grantNumber }} | {{ data.transferrer }}
             </div>
             <div style="margin-top: 5px;">
-                <span style="font-weight:bold">Transfer To:</span><br>
-                Grant Numbers: {{ data.transferTo.join(' | ') }}
+                <span style="font-weight:bold">Transfer To:</span> {{ data.transferTo.join(' | ') }}
             </div>
         </div>
     </treasure-overlay-spinner>

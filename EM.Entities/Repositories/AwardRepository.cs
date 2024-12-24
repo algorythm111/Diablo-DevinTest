@@ -11028,13 +11028,18 @@ namespace EM.Entities.Repositories
                     (op, tr) => new
                     {
                         TransactionId = tr.TRANSACTIONID,
-                        Grantnumber = op.GRANTNUMBER
+                        Grantnumber = op.GRANTNUMBER,
+                        TransferId = tr.TRANSFERID
                     })
                 .GroupBy(grp => grp.TransactionId)
+                .AsEnumerable()
                 .Select(each => new ChildGrantResponseDTO
                 {
                     TransactionId = each.Key,
-                    Grantnumber = each.Select(grant => grant.Grantnumber).OrderBy(eachGrant => eachGrant).ToList()
+                    Grantnumber = each
+                    .Select(grant => $"{grant.Grantnumber}({grant.TransferId})") // Concatenate GrantNumber and TransferId
+                    .OrderBy(combined => combined)
+                    .ToList()
                 }).ToList();
             var createdChildAwards = context.EMS_RS_AWARDS
                 .Where(record => data.AwardIds.Contains(record.RSAWARDID))
@@ -11044,13 +11049,18 @@ namespace EM.Entities.Repositories
                     (rs, tr) => new
                     {
                         TransactionId = tr.TRANSACTIONID,
-                        Grantnumber = rs.AWARDNUMBER
+                        Grantnumber = rs.AWARDNUMBER,
+                        TransferId = tr.TRANSFERID
                     })
                 .GroupBy(grp => grp.TransactionId)
+                .AsEnumerable()
                 .Select(each => new ChildGrantResponseDTO
                 {
                     TransactionId = each.Key,
-                    Grantnumber = each.Select(grant => grant.Grantnumber).OrderBy(eachGrant => eachGrant).ToList()
+                    Grantnumber = each
+                    .Select(grant => $"{grant.Grantnumber}({grant.TransferId})") // Concatenate GrantNumber and TransferId
+                    .OrderBy(combined => combined)
+                    .ToList()
                 }).ToList();
 
             var resultData = new List<ChildGrantResponseDTO>();
