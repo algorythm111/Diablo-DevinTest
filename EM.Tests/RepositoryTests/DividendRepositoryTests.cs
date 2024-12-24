@@ -204,7 +204,7 @@ namespace EM.Tests.RepositoryTests
             {
                 foreach (var id in result.CreatedIds)
                 {
-                    DividendRepository.DeleteDividendEquivalent(result.CreatedIds[0], 100);
+                    DividendRepository.DeleteDividendEquivalent(result.CreatedIds[0], 100, CompanyId);
                 }
             }
         }
