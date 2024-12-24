@@ -299,7 +299,7 @@ namespace EM.Entities.Repositories
                     context.BS__EMS_VESTING_SCHEDULES.Where(x => vestingScheduleIds.Contains(x.VESTINGSCHEDULEID));
                 context.BS__EMS_VESTING_SCHEDULES.RemoveRange(entities);
                 var divEquiListTran = context.EMS_DIV_EQUIVALENTS
-                .Where(x => x.DIVEQUIVPAYMENTID == dividendEquivId)
+                .Where(x => x.DIVEQUIVALENTSID == dividendEquivId)
                 .Select(y => new { y.DIVEQUIVALENTSID, y.RSAWARDID })
                 .FirstOrDefault();
                 var divequivnts = new List<DividendEquivalent>();
