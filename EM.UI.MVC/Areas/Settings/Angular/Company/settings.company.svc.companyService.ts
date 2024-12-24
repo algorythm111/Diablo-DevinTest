@@ -8,6 +8,7 @@
     public selectedBroker = {} as any;
     public removedBrokers = [];
     public previousCarryForwardResidual: boolean;
+    public previousdeuPrecision = 0;
 
     public options = {
         useBankingForIncremental: [
