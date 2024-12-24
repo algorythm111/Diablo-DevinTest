@@ -303,13 +303,6 @@ namespace EM.BusinessLogic.FieldLevelRestriction.Processors
                 {
                     MaskAttribute myAttribute = (MaskAttribute)attribute[0];
 
-
-                    if (myAttribute.PropertyName == MaskableProperty.HireDate ||
-                        myAttribute.PropertyName == MaskableProperty.HireDateAsOfDate ||
-                        myAttribute.PropertyName == MaskableProperty.TerminationDate ||
-                        myAttribute.PropertyName == MaskableProperty.TerminationDateAsOfDate)
-                    { }
-
                     if (myAttribute.PropertyName == MaskableProperty.DisplayName &&
                         (IsMasked(MaskableProperty.FirstName, maskingConfiguration) ||
                         IsMasked(MaskableProperty.LastName, maskingConfiguration) ||
@@ -428,12 +421,6 @@ namespace EM.BusinessLogic.FieldLevelRestriction.Processors
         [Trace]
         private bool IsMasked(MaskableProperty maskableProperty, IList<string> maskingConfiguration)
         {
-
-            if (maskableProperty == MaskableProperty.TaxGroup ||
-               maskableProperty == MaskableProperty.TaxationRetirementEligibilityDate ||
-               maskableProperty == MaskableProperty.Status)
-            { }
-
             switch (maskableProperty)
             {
                 case MaskableProperty.FirstName:
