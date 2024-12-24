@@ -519,7 +519,7 @@
                                 </div>
 
                                 <!-- Tax Group -->
-                                <div class="col-sm-3" ng-if="['ISO', 'NQSO', 'SSAR', 'CSAR', 'PNQ'].indexOf(ctrl.grantService.grant.awardType) >= 0">
+                                <div class="col-sm-3" ng-if="['ISO', 'NQSO', 'SSAR', 'CSAR', 'PNQ'].indexOf(ctrl.grantService.grant.awardType) >= 0 && ctrl.grantService.showTaxGroups()">
                                     <div class="form form-group">
                                         <label class="control-label" for="taxGroup">TAX GROUP</label>
                                         <input type="text" class="form-control input-sm" name="taxGroup" element-modifier="inputValModifier" ng-change="ctrl.ctSvc.register('taxGroup')"
