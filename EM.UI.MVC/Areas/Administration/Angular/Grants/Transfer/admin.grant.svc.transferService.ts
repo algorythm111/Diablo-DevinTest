@@ -479,6 +479,8 @@ class TransferService {
             templateUrl: this.confirmUploadModal,
             controller: 'transferPopupConfirmation',
             controllerAs: 'ctrl',
+            backdrop: 'static', 
+            keyboard: false,
             size: '',
             resolve:
             {
@@ -490,7 +492,6 @@ class TransferService {
                 }
             }
         }).result.then(() => {
-            //this.filemanagerInstance.uploadFiles();
         });
     }
 
