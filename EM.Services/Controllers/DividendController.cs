@@ -285,7 +285,7 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage DeleteDividendEquivalent(int id)
         {
-            var result = _dividendRepository.DeleteDividendEquivalent(id, SessionVars.UserID);
+            var result = _dividendRepository.DeleteDividendEquivalent(id, SessionVars.UserID, SessionVars.CompanyID);
             var response = ProcessResponse(result);
             return response;
         }
@@ -315,7 +315,7 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage DeleteDividendEquivalentTransaction(int id)
         {
-            var result = _dividendRepository.DeleteDividendEquivalentTransaction(id);
+            var result = _dividendRepository.DeleteDividendEquivalentTransaction(id, SessionVars.CompanyID);
             var response = ProcessResponse(result);
             return response;
         }

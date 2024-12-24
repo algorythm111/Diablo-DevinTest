@@ -220,7 +220,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public ISaveResult DeleteDividendEquivalent(int dividendEquivId, int userId)
+        public ISaveResult DeleteDividendEquivalent(int dividendEquivId, int userId, int companyId)
         {
             var result = new SaveResult();
             try
@@ -228,6 +228,17 @@ namespace EM.Entities.Repositories
                 var divEquivIdParam = new OracleParameter("InDEUPaymentID", OracleDbType.Int64).Value = dividendEquivId;
                 var userIdParam = new OracleParameter("InUserId", OracleDbType.Int64).Value = userId;
                 var parameters = new[] { divEquivIdParam, userIdParam };
+                var divEquiListTrans = context.EMS_DIV_EQUIVALENTS
+                .Where(x => x.DIVEQUIVPAYMENTID == dividendEquivId)
+                .Select(y => new { y.DIVEQUIVALENTSID, y.RSAWARDID })
+                .ToList();
+
+                var divequivnts = new List<DividendEquivalent>();
+                foreach (var div in divEquiListTrans)
+                {
+                    var divequivnt = new DividendEquivalent() { Id = div.DIVEQUIVALENTSID.ToInt(), AwardId = div.RSAWARDID.ToInt() };
+                    divequivnts.Add(divequivnt);
+                }
                 context.Database.ExecuteSqlCommand(
                     "BEGIN pkg_ems_deu.SP_EMS_RemoveDEUs_banking(InDEUPaymentID => :InDEUPaymentID, InUserid => :InUserId); END;",
                     parameters);
@@ -238,10 +249,11 @@ namespace EM.Entities.Repositories
                 var entities =
                     context.BS__EMS_VESTING_SCHEDULES.Where(x => vestingScheduleIds.Contains(x.VESTINGSCHEDULEID));
                 context.BS__EMS_VESTING_SCHEDULES.RemoveRange(entities);
-
                 var divEquivEntities = context.EMS_DIV_EQUIV_PAYMENTS.FirstOrDefault(x => x.DIVEQUIVPAYMENTID == dividendEquivId);
                 context.EMS_DIV_EQUIV_PAYMENTS.Remove(divEquivEntities);
                 result.RecordsChanged = context.SaveChanges();
+                ResidualRecalculation(companyId, divequivnts);
+
             }
             catch (Exception)
             {
@@ -250,8 +262,28 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        private void ResidualRecalculation(int companyId, List<DividendEquivalent> divEquiListTrans)
+        {
+            bool enableDividendProcessingNextgen = _featureRepository.IsFeatureEnabled(FeatureCode.EnableDividendProcessingNextgen, companyId).Enabled;
+            bool enableResidualCarryForward = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId)
+               .Select(x => x.ENABLERESIDUALCARRYFORWARD).FirstOrDefault() == Y;
+
+            if (enableDividendProcessingNextgen && enableResidualCarryForward)
+            {
+                foreach (var divEquiListTran in divEquiListTrans)
+                {
+                    var divEquivIdTransParam = new OracleParameter("p_DeletedDIVEQUIVALENTSID", OracleDbType.Int64).Value = divEquiListTran.Id;
+                    var rsAwardIdParam = new OracleParameter("p_RSAWARDID", OracleDbType.Int64).Value = divEquiListTran.AwardId;
+                    var residualParameters = new[] { divEquivIdTransParam, rsAwardIdParam };
+                    context.Database.ExecuteSqlCommand(
+                    "BEGIN pkg_ems_deu.P_EMS_RecalculateResiduals(p_DeletedDIVEQUIVALENTSID => :p_DeletedDIVEQUIVALENTSID, p_RSAWARDID => :p_RSAWARDID); END;",
+                    residualParameters);
+                }
+            }
+        }
+
         [Trace]
-        public ISaveResult DeleteDividendEquivalentTransaction(int dividendEquivId)
+        public ISaveResult DeleteDividendEquivalentTransaction(int dividendEquivId, int companyId)
         {
             var result = new SaveResult();
             try
@@ -266,8 +298,18 @@ namespace EM.Entities.Repositories
                 var entities =
                     context.BS__EMS_VESTING_SCHEDULES.Where(x => vestingScheduleIds.Contains(x.VESTINGSCHEDULEID));
                 context.BS__EMS_VESTING_SCHEDULES.RemoveRange(entities);
+                var divEquiListTran = context.EMS_DIV_EQUIVALENTS
+                .Where(x => x.DIVEQUIVPAYMENTID == dividendEquivId)
+                .Select(y => new { y.DIVEQUIVALENTSID, y.RSAWARDID })
+                .FirstOrDefault();
+                var divequivnts = new List<DividendEquivalent>();
+                {
+                    var divequivnt = new DividendEquivalent() { Id = divEquiListTran.DIVEQUIVALENTSID.ToInt(), AwardId = divEquiListTran.RSAWARDID.ToInt() };
+                    divequivnts.Add(divequivnt);
+                }
                 RemoveDeuTransaction(result, dividendEquivId);
                 result.RecordsChanged = context.SaveChanges();
+                ResidualRecalculation(companyId, divequivnts);
             }
             catch (Exception)
             {
