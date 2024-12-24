@@ -576,6 +576,9 @@ namespace EM.Services.Controllers
         public HttpResponseMessage CreateSecurityTransactions(SecurityTransactionDTO securityTransaction)
         {
             securityTransaction.Id = 0;
+            var equityholder = _eqHolderRepo.FindById(securityTransaction.EquityholderId, SessionVars.CompanyID, DateTime.Now);
+            var RegisteredOwner = Mapper.Map<EquityHolderDTO>(equityholder);
+            securityTransaction.RegisteredOwner = RegisteredOwner;
             var bo = Mapper.Map<SecurityTransaction>(securityTransaction);
             var result = bo.Save(_transactionRepository, SessionVars.CompanyID, _transValRepository);
             if (!result.Successful)
