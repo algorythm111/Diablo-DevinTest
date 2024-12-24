@@ -1897,11 +1897,12 @@ namespace EM.Services.Controllers
         /// <param name="id"></param>
         /// <returns></returns>
         /// <response code="200">OK</response>
+        /// <response code="401">Unauthorized</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]
         [Route("TransferDetails/{id:int}")]
         [ResponseType(typeof(TransferDetailsDTO))]
-        [FieldLevelRestrictionFilter(typeof(ITransactionRepository))]
+        [FieldLevelRestrictionFilter(typeof(ITransactionRepository), EquityHolderFilterLevel.Transfers)]
         [Trace]
         public HttpResponseMessage GetTransferDetails(int id)
         {
