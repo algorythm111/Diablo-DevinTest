@@ -40,6 +40,7 @@
                         <div class="form-group col-sm-3">
                             <label for="terminationDate" class="form-label">TERMINATION DATE</label>
                             <date-picker-input input-id="terminationDate" input-name="terminationDate"
+                                ng-class="{'blur-field': ctrl.isComponentMasked('f_TERMINATION DATE')}"
                                 date-model="ctrl.transactionSvc.exercise.equityholder.equityHolderCompanyInfo.statusAsOf"
                                 is-readonly="true"></date-picker-input>
                         </div>

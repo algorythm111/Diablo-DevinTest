@@ -40,9 +40,13 @@ namespace EM.DTO.Equityholders
         public string ExperienceGroup { get; set; }
         [MaskAttribute(PropertyName = MaskableProperty.ExperienceGroupAsOfDate)]
         public DateTime? ExperienceGroupAsOf { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.HireDate)]
         public DateTime? HireDate { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.HireDateAsOfDate)]
         public DateTime HireDateAsOf { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.TerminationDate)]
         public DateTime? TerminationDate { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.TerminationDateAsOfDate)]
         public DateTime TerminationDateAsOf { get; set; }
         [MaskAttribute(PropertyName = MaskableProperty.TerminationReason)]
         public string TerminationType { get; set; }

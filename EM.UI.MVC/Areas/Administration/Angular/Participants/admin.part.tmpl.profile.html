@@ -87,14 +87,16 @@
                             <div class="form form-group">
                                 <label class="form-label" for="retirementDate">RETIREMENT ELIGIBILITY DATE</label>
                                 <date-picker-input input-id="retirementDate" input-name="retirementDate" is-required="false" is-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_RETIREMENT ELIGIBILITY DATE')"
-                                                   date-change="ctrl.onRetirementEligibilityDateChange('RetirementDate')" date-model="ctrl.participantService.equityHolder.retirementEligibilityDate" ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_RETIREMENT ELIGIBILITY DATE')}"></date-picker-input>
+                                ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_RETIREMENT ELIGIBILITY DATE')}"                                                   
+                                date-change="ctrl.onRetirementEligibilityDateChange('RetirementDate')" date-model="ctrl.participantService.equityHolder.retirementEligibilityDate" ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_RETIREMENT ELIGIBILITY DATE')}"></date-picker-input>
                             </div>
                         </div>
                         <div class="col-sm-3">
                             <div class="form form-group" ng-if="ctrl.isTaxationDateApplicablePart()">
                                 <label class="form-label" for="taxationREDate">TAXATION RETIREMENT ELIGIBILITY DATE</label>
-                                <date-picker-input input-id="taxationREDate" input-name="taxationREDate" is-required="false" is-disabled="ctrl.particiantInfoDisabled"
-                                                   date-change="ctrl.onRetirementEligibilityDateChange('TaxRetirementDate')" date-model="ctrl.participantService.equityHolder.taxationREDate"></date-picker-input>
+                                <date-picker-input input-id="taxationREDate" input-name="taxationREDate" is-required="false" is-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_TAXATION RETIREMENT ELIGIBILITY DATE')"
+                                ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_TAXATION RETIREMENT ELIGIBILITY DATE')}"                                                   
+                                date-change="ctrl.onRetirementEligibilityDateChange('TaxRetirementDate')" date-model="ctrl.participantService.equityHolder.taxationREDate"></date-picker-input>
                             </div>
                         </div>
                         <div class="col-sm-3">
@@ -342,8 +344,9 @@
                         <div class="col-sm-3" ng-if="!ctrl.participantService.isnewppt && ctrl.participantService.equityHolder.equityHolderCompanyInfo.status !== 'Terminated'">
                             <div class="form form-group">
                                 <label class="form-label" for="statusAsOf">HIRE DATE</label>
-                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="statusHistory" ng-click="ctrl.statusHistory()" title="View History"></span>
+                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="statusHistory" ng-if="!ctrl.participantService.isComponentMasked('f_HIRE DATE')" ng-click="ctrl.statusHistory()" title="View History"></span>
                                 <date-picker-input input-id="statusAsOf" input-name="statusAsOf" is-required="true"
+                                                   ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_HIRE DATE')}"
                                                    is-disabled="ctrl.participantService.equityHolder.equityHolderCompanyInfo.statusAsOf && ctrl.participantService.equityHolder.equityHolderCompanyInfo.status === 'Active' && ctrl.participantService.neverBeTerminated || ctrl.particiantInfoDisabled"
                                                    date-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.statusAsOf"></date-picker-input>
                             </div>
@@ -352,8 +355,9 @@
                         <div class="col-sm-3" ng-if="!ctrl.participantService.isnewppt && ctrl.participantService.equityHolder.equityHolderCompanyInfo.status === 'Terminated'">
                             <div class="form form-group">
                                 <label class="form-label" for="statusAsOf">TERMINATION DATE</label>
-                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="statusHistory" ng-click="ctrl.statusHistory()" title="View History"></span>
+                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="statusHistory" ng-if="!ctrl.participantService.isComponentMasked('f_TERMINATION DATE')" ng-click="ctrl.statusHistory()" title="View History"></span>
                                 <date-picker-input input-id="statusAsOf" input-name="statusAsOf" is-required="true"
+                                                   ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_TERMINATION DATE')}"
                                                    is-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.hasTerminated || ctrl.hasTerminated"
                                                    date-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.statusAsOf"></date-picker-input>
                             </div>
