@@ -137,8 +137,7 @@
                     '<div class="ui-grid-cell-contents"><span ng-class="{ \'certent-color\': row.entity.totalErrors > 0 }">{{row.entity.fileName}}</span></div>'
             },
             {
-                field: 'fileType', onClick: true, displayName: 'FILE TYPE', visible: true, minWidth: 250, cellTemplate:
-                    '<div class="ui-grid-cell-contents"><span ng-class="{ \'certent-color\': row.entity.totalErrors > 0 }">{{row.entity.fileType}}</span></div>'
+                field: 'fileType', displayName: 'FILE TYPE', visible: true, minWidth: 250
             },
             {
                 field: 'errorTypes', onClick: true, displayName: 'ERROR TYPES', visible: true, cellClass: 'grid-align-center', cellTemplate:
@@ -163,14 +162,14 @@
 
         // this function will be called if any of the above columnDefs define onClick as true
         me.onclickColFunc = function (row, field) {
-            if (field === 'fileName') {
-                me.displayupload(row);
-            }
-            else if (field === 'errorTypes' || field === 'loadingErrors' || field === 'totalErrors') {
-                if (row.isCustomImportFile) {
-                    me.showErrorRows(row);
+            var hasErrors = (field === 'errorTypes' || field === 'loadingErrors' || field === 'totalErrors');
+            if (row.isCustomImportFile && (field === 'fileName' || hasErrors)) {
+                me.showErrorRows(row);
+            } else {
+                if (field === 'fileName') {
+                    me.displayupload(row);
                 }
-                else {
+                else if (hasErrors) {
                     me.displayerrors(row);
                 }
             }
