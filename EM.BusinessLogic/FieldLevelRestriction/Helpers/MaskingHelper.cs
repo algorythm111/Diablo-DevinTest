@@ -81,7 +81,9 @@ namespace EM.BusinessLogic.FieldLevelRestriction.Processors
                     case "RETIREMENT ELIGIBILITY DATE":
                         obj.RetirementEligibilityDate = objOld.RetirementEligibilityDate;
                         break;
-                    //Tax Retirement Eligibility DAte
+                    case "TAX RETIREMENT ELIGIBILITY DATE":
+                        obj.TaxationREDate = objOld.TaxationREDate;
+                        break;
                     case "NICKNAME":
                         obj.NickName = objOld.NickName;
                         break;
@@ -112,6 +114,14 @@ namespace EM.BusinessLogic.FieldLevelRestriction.Processors
                         obj.EquityHolderCompanyInfo.Status = objOld.EquityHolderCompanyInfo.Status;
                         obj.EquityHolderCompanyInfo.StatusAsOf = objOld.EquityHolderCompanyInfo.StatusAsOf;
                         break;
+                    case "HIRE DATE":
+                        obj.EquityHolderCompanyInfo.HireDate = objOld.EquityHolderCompanyInfo.HireDate;
+                        obj.EquityHolderCompanyInfo.HireDateAsOf = objOld.EquityHolderCompanyInfo.HireDateAsOf;
+                        break;
+                    case "TERMINATION DATE":
+                        obj.EquityHolderCompanyInfo.TerminationDate = objOld.EquityHolderCompanyInfo.TerminationDate;
+                        obj.EquityHolderCompanyInfo.TerminationDateAsOf = objOld.EquityHolderCompanyInfo.TerminationDateAsOf;
+                        break;
                     case "CITIZENSHIP":
                         obj.EquityHolderInfo.Citizenship = objOld.EquityHolderInfo.Citizenship;
                         obj.EquityHolderInfo.CitizenshipAsOf = objOld.EquityHolderInfo.CitizenshipAsOf;
@@ -119,9 +129,6 @@ namespace EM.BusinessLogic.FieldLevelRestriction.Processors
                     case "TERMINATION REASON":
                         obj.EquityHolderCompanyInfo.TerminationType = objOld.EquityHolderCompanyInfo.TerminationType;
                         obj.EquityHolderCompanyInfo.TerminationTypeAsOf = objOld.EquityHolderCompanyInfo.TerminationTypeAsOf;
-                        obj.EquityHolderCompanyInfo.TerminationDate = objOld.EquityHolderCompanyInfo.TerminationDate;
-                        obj.EquityHolderCompanyInfo.TerminationDateAsOf = objOld.EquityHolderCompanyInfo.TerminationDateAsOf;
-
                         break;
                     case "EXERCISE TAX TREATMENT":
                         obj.EquityHolderInfo.ExerciseTaxTreatment = objOld.EquityHolderInfo.ExerciseTaxTreatment;
@@ -152,7 +159,10 @@ namespace EM.BusinessLogic.FieldLevelRestriction.Processors
                         obj.EquityHolderInfo.AnnualSalary = objOld.EquityHolderInfo.AnnualSalary;
                         obj.EquityHolderInfo.AnnualSalaryAsOf = objOld.EquityHolderInfo.AnnualSalaryAsOf;
                         break;
-                    //Tax Group
+                    case "TAX GROUP":
+                        obj.EquityHolderInfo.TaxGroup = objOld.EquityHolderInfo.TaxGroup;
+                        obj.EquityHolderInfo.TaxGroupAsOf = objOld.EquityHolderInfo.TaxGroupAsOf;
+                        break;
                     case "COMMENTS":
                         obj.Comments = objOld.Comments;
                         break;
@@ -307,31 +317,34 @@ namespace EM.BusinessLogic.FieldLevelRestriction.Processors
                     )
                     {
                         if (myAttribute.PropertyName == MaskableProperty.CompensationSource
-                            || myAttribute.PropertyName == MaskableProperty.Citizenship
-                            || myAttribute.PropertyName == MaskableProperty.Is10b51
-                            || myAttribute.PropertyName == MaskableProperty.Status
-                            || myAttribute.PropertyName == MaskableProperty.TerminationReason
-                            || myAttribute.PropertyName == MaskableProperty.ExerciseTaxTreatment
-                            || myAttribute.PropertyName == MaskableProperty.Relationship
-                            || myAttribute.PropertyName == MaskableProperty.HomeCountry
-                            || myAttribute.PropertyName == MaskableProperty.HostCountry
-                            || myAttribute.PropertyName == MaskableProperty.ExpatriateTaxStatus
-                            || myAttribute.PropertyName == MaskableProperty.AnnualSalary
-                            || myAttribute.PropertyName == MaskableProperty.Title
-                            || myAttribute.PropertyName == MaskableProperty.Department
-                            || myAttribute.PropertyName == MaskableProperty.Section
-                            || myAttribute.PropertyName == MaskableProperty.Subsidiary
-                            || myAttribute.PropertyName == MaskableProperty.ExperienceGroup
-                            || myAttribute.PropertyName == MaskableProperty.SecurityOwnerCategory
-                            || myAttribute.PropertyName == MaskableProperty.SecurityOwnerGroup
-                            || myAttribute.PropertyName == MaskableProperty.TerminationReason
-                            || myAttribute.PropertyName == MaskableProperty.BlackoutInsider
-                            || myAttribute.PropertyName == MaskableProperty.Section16Insider
-                            || myAttribute.PropertyName == MaskableProperty.Officer
-                            || myAttribute.PropertyName == MaskableProperty.Director
-                            || myAttribute.PropertyName == MaskableProperty.NamedExecutive
-                            || myAttribute.PropertyName == MaskableProperty.IsOver10PercentOwner
-                        )
+                        || myAttribute.PropertyName == MaskableProperty.Citizenship
+                        || myAttribute.PropertyName == MaskableProperty.Is10b51
+                        || myAttribute.PropertyName == MaskableProperty.Status
+                        || myAttribute.PropertyName == MaskableProperty.HireDate
+                        || myAttribute.PropertyName == MaskableProperty.TerminationDate
+                        || myAttribute.PropertyName == MaskableProperty.TerminationReason
+                        || myAttribute.PropertyName == MaskableProperty.ExerciseTaxTreatment
+                        || myAttribute.PropertyName == MaskableProperty.Relationship
+                        || myAttribute.PropertyName == MaskableProperty.HomeCountry
+                        || myAttribute.PropertyName == MaskableProperty.HostCountry
+                        || myAttribute.PropertyName == MaskableProperty.ExpatriateTaxStatus
+                        || myAttribute.PropertyName == MaskableProperty.AnnualSalary
+                        || myAttribute.PropertyName == MaskableProperty.Title
+                        || myAttribute.PropertyName == MaskableProperty.Department
+                        || myAttribute.PropertyName == MaskableProperty.Section
+                        || myAttribute.PropertyName == MaskableProperty.Subsidiary
+                        || myAttribute.PropertyName == MaskableProperty.ExperienceGroup
+                        || myAttribute.PropertyName == MaskableProperty.SecurityOwnerCategory
+                        || myAttribute.PropertyName == MaskableProperty.SecurityOwnerGroup
+                        || myAttribute.PropertyName == MaskableProperty.TerminationReason
+                        || myAttribute.PropertyName == MaskableProperty.BlackoutInsider
+                        || myAttribute.PropertyName == MaskableProperty.Section16Insider
+                        || myAttribute.PropertyName == MaskableProperty.Officer
+                        || myAttribute.PropertyName == MaskableProperty.Director
+                        || myAttribute.PropertyName == MaskableProperty.NamedExecutive
+                        || myAttribute.PropertyName == MaskableProperty.IsOver10PercentOwner
+                        || myAttribute.PropertyName == MaskableProperty.TaxGroup
+                    )
                         {
                             maskingConfiguration.Add(myAttribute.PropertyName + "ASOFDATE");
                         }

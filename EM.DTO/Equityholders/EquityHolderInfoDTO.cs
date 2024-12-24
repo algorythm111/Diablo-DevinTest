@@ -28,6 +28,8 @@ namespace EM.DTO.Equityholders
         public string ExerciseTaxTreatment { get; set; }
         [MaskAttribute(PropertyName = MaskableProperty.ExerciseTaxTreatmentAsOfDate)]
         public DateTime ExerciseTaxTreatmentAsOf { get; set; }
+
+        [MaskAttribute(PropertyName = MaskableProperty.TaxGroup)]
         public string TaxGroup { get; set; }
         public DateTime TaxGroupAsOf { get; set; }
         [MaskAttribute(PropertyName = MaskableProperty.ExpatriateTaxStatus)]
