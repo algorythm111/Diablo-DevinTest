@@ -1,12 +1,14 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Collections.Specialized;
-using EM.BusinessLogic.Communications;
+﻿using EM.BusinessLogic.Communications;
 using EM.BusinessLogic.Connectors;
 using EM.BusinessLogic.Connectors.Enums;
 using EM.BusinessLogic.ESPPProvider;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Workflow;
 using EM.DTO.Connectors;
+using System;
+using System.Collections.Generic;
+using System.Collections.Specialized;
+using System.Linq;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
@@ -15,6 +17,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         Connector GetConnectorById(int connectorId);
         List<ConnectorRelationship> GetConnectorRelationships();
         List<TransferJob> GetTransferJobs(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType, int pageSize, int page);
+        IQueryable<ImportStatusQueryLog> QueryCImpStatusLogs(int companyId, int roleId);
         List<TransferJob> GetTransferJobsByRole(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType, int pageSize, int page, int role);
         int GetTransferJobCount(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType);
         ISaveResult ExportData(int companyId, ExportType exportType, int connectorId, int brokerId, int userId, DateTime asOfDate, bool includePrevious, DateTime? startDate = null, DateTime? endDate = null, bool isDelta = false, bool includeFilters = true);
@@ -26,6 +29,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         Dictionary<int,string> GetImportFileTypes(int companyId, int connectorId);
         ISaveResult ImportFile(int companyId, int userId, ConnectorCompanyProfile connector, int fileTypeId, byte[] file);
         List<TransferJobError> GetTransferErrors(int companyId, int transferId, int connectorFileId, ConnectorType connectorType);
+        TransferErrorRows GetTransferErrorRows(int companyId, int transferId);
         List<ConnectorFile> GetConnectorFiles(int connectorId, int companyId, string transferTypeCode);
         List<ConnectorCompanyFile> GetConnectorCompanyFiles(int connectorId, int companyId, bool includeConfigurablesOnly);
         ISaveResult EnableDisableCompanyFiles(int connectorId, int companyId, string transferTypeCode, int userId, int[] enabledFileIds);

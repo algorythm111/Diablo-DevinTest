@@ -42,6 +42,11 @@
             return impResource.query().$promise;
         };
 
+        me.getAllImporterLogs = function (pageSize, pageNum) {
+            var impResource = gatewaySvc.createResourceWithParams('/EM/api/workflow/allimportlog', { pageSize: pageSize, page: pageNum });
+            return impResource.query().$promise;
+        };
+
         me.getBatchStatusLogs = function (pageSize, pageNum) {
             var batchResource = gatewaySvc.createResourceWithParams('/EM/api/batchstatus/batchstatuslog', { pageSize: pageSize, page: pageNum });
             return batchResource.query().$promise;
@@ -328,6 +333,11 @@
             var issuerResource = gatewaySvc.createResourceWithParams('/em/api/connector/issuer/transfers/:transferId/:connectorFileId/errors', { transferId: transferId, connectorFileId: connectorFileId });
             return issuerResource.query().$promise;
         };
+
+        me.getIssuerTransferErrorRows = function(transferId, connectorFileId) {
+            var issuerResource = gatewaySvc.createResourceWithParams('/em/api/connector/issuer/transfers/:transferId/errorrows', { transferId: transferId });
+            return issuerResource.query().$promise;
+        }
         // End Issuer
     }
 

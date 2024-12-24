@@ -545,6 +545,10 @@
     <Compile Include="Companies\Configurations\EMS_COMPANY_FILE_FILTER_Configuration.cs" />
     <Compile Include="Companies\EMS_COMPANY_FILE_FILTER.cs" />
     <Compile Include="Helpers\CustomImportEnumTranslator.cs" />
+    <Compile Include="ContImp\Configurations\CONTIMP_FILE_Configuration.cs" />
+    <Compile Include="ContImp\Configurations\CONTIMP_FILE_STATUS_Configuration.cs" />
+    <Compile Include="ContImp\CONTIMP_FILE.cs" />
+    <Compile Include="ContImp\CONTIMP_FILE_STATUS.cs" />
     <Compile Include="CustomImports\Configurations\EMS_CIMP_COLUMN_Configuration.cs" />
     <Compile Include="CustomImports\Configurations\EMS_CIMP_FILE_TYPE_Configuration.cs" />
     <Compile Include="CustomImports\Configurations\EMS_CIMP_LAYOUT_COLUMN_Configuration.cs" />
@@ -869,6 +873,7 @@
     <Compile Include="Brokers\EMS_COMPANY_BROKER_INTERFACE.cs" />
     <Compile Include="Connectors\EMS_SCHEDULE.cs" />
     <Compile Include="Importer\Configurations\IMP_PPT_CONTACTS_STAGING_Configuration.cs" />
+    <Compile Include="Importer\Configurations\IMP_RUNLOGSTATE_Configuration.cs" />
     <Compile Include="Importer\Configurations\IMP_UPLOAD_DOCUMENTS_STAGING_Configuration.cs" />
     <Compile Include="Importer\Enums\RecordStatus.cs" />
     <Compile Include="Importer\IMP_ATTACHMENTS_STAGING.cs" />
@@ -876,6 +881,7 @@
     <Compile Include="Importer\IMP_DETAILINPUT.cs" />
     <Compile Include="Importer\IMP_ERRORLOG_CACHE.cs" />
     <Compile Include="Importer\IMP_LSSALES_STAGING.cs" />
+    <Compile Include="Importer\IMP_RUNLOGSTATE.cs" />
     <Compile Include="Importer\IMP_MASTERINPUT.cs" />
     <Compile Include="Companies\BS__EMS_WEB_SITE_SESSION_SSO.cs" />
     <Compile Include="Companies\Configurations\BS__EMS_WEB_SITE_SESSION_SSO_Configuration.cs" />

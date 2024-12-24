@@ -39,7 +39,7 @@ namespace EM.Services.Providers
                 using (var repo = new UserRepository(oracleContext, new CompanyRepository(oracleContext, new BrokerRepository(oracleContext),
                     new SchemaPropertiesRepository(oracleContext), new FeatureRepository(oracleContext)),
                         new EquityHolderRepository(oracleContext, new BrokerRepository(oracleContext), new FeatureRepository(oracleContext), new UserManagementRepository(oracleContext), new LongSharesQueryFactory(oracleContext, new LongSharesEnumTranslator())),
-                        new LegacyRepository(new OracleContext()), new WorkflowRepository(oracleContext)))
+                        new LegacyRepository(new OracleContext()), new WorkflowRepository(oracleContext, new ConnectorRepository(oracleContext))))
                 {
                     try
                     {
@@ -97,7 +97,7 @@ namespace EM.Services.Providers
                 using (var repo = new UserRepository(oracleContext, new CompanyRepository(oracleContext, new BrokerRepository(oracleContext),
                     new SchemaPropertiesRepository(oracleContext), new FeatureRepository(oracleContext)),
                     new EquityHolderRepository(oracleContext, new BrokerRepository(oracleContext), new FeatureRepository(oracleContext), new UserManagementRepository(oracleContext), new LongSharesQueryFactory(oracleContext, new LongSharesEnumTranslator())),
-                    new LegacyRepository(oracleContext), new WorkflowRepository(oracleContext)))
+                    new LegacyRepository(oracleContext), new WorkflowRepository(oracleContext, new ConnectorRepository(oracleContext))))
                 {
                     var serializedTicket = repo.RetrieveRefreshToken(context.Token);
                     if (serializedTicket == null)

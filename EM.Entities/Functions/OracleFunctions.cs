@@ -1,5 +1,4 @@
-﻿
-using EntityFramework.Functions;
+﻿using EntityFramework.Functions;
 using System;
 using System.Data.Entity;
 

@@ -995,6 +995,7 @@
     <Compile Include="ToDTO\Workflow\ToImportDataDTOProfile.cs" />
     <Compile Include="ToDTO\Workflow\ToImportDataRowDTOProfile.cs" />
     <Compile Include="ToDTO\Workflow\ToImportErrorDTOProfile.cs" />
+    <Compile Include="ToDTO\Workflow\ToImportStatusLogDTOProfile.cs" />
     <Compile Include="ToDTO\Workflow\ToImportRunLogDTOProfile.cs" />
     <Compile Include="ToDTO\Workflow\ToWorkflowEmailDTOProfile.cs" />
   </ItemGroup>

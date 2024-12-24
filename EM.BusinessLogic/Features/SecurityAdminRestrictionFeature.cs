@@ -1,11 +1,7 @@
-﻿using EM.BusinessLogic.Features.Enums;
+﻿using Datadog.Trace.Annotations;
+using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
-using Datadog.Trace.Annotations;
-using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Features
 {
