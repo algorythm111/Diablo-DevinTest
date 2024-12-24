@@ -6,7 +6,7 @@ public class TransferErrorRows
 {
     public bool IsVerifiedOrSubmitted { get; set; }
     public List<ColumnMeta> Columns { get; set; }
-    public List<ErrorRows> Rows { get; set; }
+    public List<ErrorRow> Rows { get; set; }
 }
 
 public class ColumnMeta
@@ -16,7 +16,7 @@ public class ColumnMeta
     public bool IsEditable { get; set; } = true;
 }
 
-public class ErrorRows
+public class ErrorRow
 {
     public int RecNum { get; set; }
     public IEnumerable<string> Errors { get; set; }

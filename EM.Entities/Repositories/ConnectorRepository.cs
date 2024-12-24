@@ -121,6 +121,7 @@ namespace EM.Entities.Repositories
                         FileName = context.CONTIMP_FILES.FirstOrDefault(y => y.QUEUEID == x.TRANSFERQUEUEID).SOURCEFILENAME,
                         FileType = x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.DISPLAYNAME,
                         RecordsReadFromFile = x.RECORDSREAD,
+                        //TODO : Once the EMS_CIMP_STAGING data is available, get the loading error count from total records read minus staged records
                         LoadingErrors = x.EMS_BROKER_VALIDATION_ERROR.Count,
                         RecordsProcessed = x.RECORDSREAD,
                         RecordsUploaded = x.RECORDSTRANSFERRED,
@@ -1168,9 +1169,9 @@ namespace EM.Entities.Repositories
                 new ColumnMeta { DisplayName = "Field 14", IsEditable = true, Key = "field14" },
                 new ColumnMeta { DisplayName = "Field 15", IsEditable = true, Key = "field15" }
             };
-            errRowList.Rows = new List<ErrorRows>
+            errRowList.Rows = new List<ErrorRow>
             {
-                new ErrorRows{
+                new ErrorRow{
                 RecNum = 1,
                 Errors=new List<string>{"Error In f1 and f2","error2 in f3 "},
                 Row=new Dictionary<string, string>
@@ -1192,7 +1193,7 @@ namespace EM.Entities.Repositories
                         {"Field15", "f15"}
                     }
                 },
-                new ErrorRows{
+                new ErrorRow{
                     RecNum = 2,
                     Errors=new List<string>{"Error In f1 and f2","error2 in f3 "},
                     Row=new Dictionary<string, string>
@@ -1214,7 +1215,7 @@ namespace EM.Entities.Repositories
                         {"Field15", "f15"}
                     }
                 },
-                new ErrorRows{
+                new ErrorRow{
                     RecNum = 3,
                     Errors=new List<string>{"Error In f1 and f2","error2 in f3 "},
                     Row=new Dictionary<string, string>

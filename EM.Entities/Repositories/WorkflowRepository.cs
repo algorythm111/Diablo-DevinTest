@@ -50,7 +50,6 @@ namespace EM.Entities.Repositories
             var brokerLogsQuery = _connectorRepository.QueryCImpStatusLogs(companyId, roleId);
             var data = GetPagedData(runLogsQuery.Concat(brokerLogsQuery), e => e.StartTime, pageSize, pageNum, out totalCount, true);
             return ImportLogsConverter.ConvertToStatusLogs(data);
-
         }
 
         [Trace]
@@ -68,7 +67,6 @@ namespace EM.Entities.Repositories
                 new ImportStatusQueryLog
                 {
                     Id = x.RUNLOGID,
-                    //QueueTimeStamp = x.DATECREATED,
                     StartTime = x.STARTTIME,
                     EndTime = x.ENDTIME,
                     FileName = x.FILENAME,
