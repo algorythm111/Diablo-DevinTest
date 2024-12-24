@@ -49,7 +49,7 @@
         $stateProvider.state("PerformanceSettings", {
             url: "/PerformanceSettings",
             templateUrl: "/EM/Areas/Settings/Angular/Accounting/settings.accounting.tmpl.performancesettings.html",
-            controller: "settingsPerfSettings as ctrl",
+            controller: "settingsPerfSettingsController as ctrl",
             onEnter: () => {
                 currentContext.set("SETTINGS.ACCOUNTING.PERFORMANCESETTINGS");
             }
