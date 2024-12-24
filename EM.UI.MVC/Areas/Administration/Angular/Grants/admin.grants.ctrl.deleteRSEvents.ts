@@ -1,93 +1,109 @@
-﻿(() => {
-    class AdminGrantsDeleteRSEventsController implements ng.IController {
-        public filterItems: any;
-        public grantPackageCodeListOptions: any[];
-        public results: any;
+﻿(function () {
 
-        static readonly $inject = ["$uibModalInstance", "grantService", "gatewaySvc", "$scope"];
+    'use strict';
 
-        constructor(
-            private readonly $uibModalInstance: any,
-            private readonly grantService: any,
-            private readonly gatewaySvc: any,
-            private readonly $scope: any
-        ) {
-            this.grantService.isInitialized.intialized = false;
+    angular.module('admin.grants').controller('adminGrantsDeleteRSEventsController', ctrlFn);
 
-            this.filterItems = {
-                fromDate: null,
-                toDate: null,
-                grantPackageCodeId: null,
-                awardTypeCode: 'NonPerformanceRS',
-                dateType: 'E'
-            };
+    ctrlFn.$inject = ["$uibModalInstance", "grantService", "gatewaySvc", "$scope"];
+    function ctrlFn($uibModalInstance, grantService, gatewaySvc, $scope) {
 
-            this.grantPackageCodeListOptions = [];
-            this.results = { alerts: [] };
+        grantService.isInitialized.intialized = false;
 
-            this.initGrantPackageCodeOptions();
+        var vm = this;
 
-            $scope.deleteEventFilterForm = {};
-        }
+        $scope.deleteEventFilterForm = {};
 
-        initGrantPackageCodeOptions() {
-            const getPromise = this.grantService.getEventOptionsForRS();
-            getPromise.then((result: any) => {
-                const eventItems = this.gatewaySvc.propToArray(result.grantPackageCodes);
-                eventItems.forEach((item: any) => {
-                    item.id = item.id;
-                    this.grantPackageCodeListOptions.push(item);
-                });
-                this.grantService.isInitialized.intialized = true;
+        vm.filterItems = {
+            fromDate: null,
+            toDate: null,
+            grantPackageCodeId: null,
+            awardTypeCode: 'NonPerformanceRS',
+            dateType: 'E'
+        };
+
+        vm.grantPackageCodeListOptions = [];
+
+        vm.grantService = grantService;
+
+        // init options for grant package code
+        var getPromise = grantService.getEventOptionsForRS();
+        getPromise.then(function (result) {
+            console.log(result);
+            var eventItems = gatewaySvc.propToArray(result.grantPackageCodes);
+            eventItems.forEach(function (item) {
+                item.id = item.id;
+                vm.grantPackageCodeListOptions.push(item);
             });
-        }
+            grantService.isInitialized.intialized = true;
 
-        executeDelete() {
-            const alert: IAlert = {} as IAlert;
+        });
 
-            const activeForm = this.$scope.deleteEventFilterForm;
+        vm.results = {
+            alerts: []
+        };
+
+        vm.executeDelete = function () {
+            var alert = {} as IAlert;
+
+            // validation
+            console.log($scope);
+            var activeForm = $scope.deleteEventFilterForm;
             if (activeForm.$invalid) {
-                this.results.alerts = [{
-                    type: "danger",
-                    message: "There are missing fields required for save. See the tabs and fields indicated below."
-                }];
-                return;
-            } else if (this.filterItems.fromDate.getTime() > this.filterItems.toDate.getTime()) {
-                this.results.alerts = [{
-                    type: "danger",
-                    message: "From Date cannot be prior to To Date."
-                }];
-                return;
-            } else {
-                if (!this.filterItems.grantPackageCodeId) {
-                    this.filterItems.grantPackageCodeId = 0;
+
+
+                if (vm.results.alerts.length > 0) {
+                    vm.results.alerts.splice(0, vm.results.alerts.length);
                 }
 
-                const deletePromise = this.grantService.deleteEventsForRS(
-                    this.filterItems.awardTypeCode,
-                    this.filterItems.fromDate,
-                    this.filterItems.toDate,
-                    this.filterItems.grantPackageCodeId,
-                    this.filterItems.dateType
-                );
+                    alert.type = "danger";
+                    alert.message = "There are missing fields required for save. See the tabs and fields indicated below.";
+                    vm.results.alerts.push(alert);
+                    return;
+            }
+            else if (vm.filterItems.fromDate.getTime() > vm.filterItems.toDate.getTime()) {
 
-                deletePromise.then((result: any) => {
+                if (vm.results.alerts.length > 0) {
+                    vm.results.alerts.splice(0, vm.results.alerts.length);
+                }
+
+                    alert.type = "danger";
+                    alert.message = "From Date cannot be prior to To Date.";
+                    vm.results.alerts.push(alert);
+                    return;
+            } else {
+
+                if (!vm.filterItems.grantPackageCodeId) {
+                    vm.filterItems.grantPackageCodeId = 0;
+                }
+
+                var deletePromise = grantService.deleteEventsForRS(vm.filterItems.awardTypeCode, vm.filterItems.fromDate, vm.filterItems.toDate, vm.filterItems.grantPackageCodeId, vm.filterItems.dateType);
+                deletePromise.then(function (result) {
                     console.log(result);
                 });
-                deletePromise.catch((err: any) => {
-                    console.error(err);
+                deletePromise.catch(function(err) {
+
                 });
-                deletePromise.finally(() => {
-                    this.grantService.isInitialized.intialized = true;
-                    this.$uibModalInstance.close();
+                deletePromise.finally(function() {
+                    grantService.isInitialized.intialized = true;
+                    $uibModalInstance.close();
+
                 });
+
             }
+
+
+
         }
 
-        cancel() {
-            this.$uibModalInstance.dismiss();
+        vm.cancel = function () {
+
+            $uibModalInstance.dismiss();
         }
+
+
+
+
     }
 
-    angular.module('admin.grants').controller('adminGrantsDeleteRSEventsController', AdminGrantsDeleteRSEventsController);
+
 })();

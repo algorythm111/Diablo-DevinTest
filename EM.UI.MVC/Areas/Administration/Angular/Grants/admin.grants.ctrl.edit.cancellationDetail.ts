@@ -1,66 +1,55 @@
-﻿(() => {
-    class AdminGrantsUpdateCancellationDetailsController implements ng.IController {
-        public constants: any;
-        public cancellationInfo: any;
-        public valSvc: any;
-        public alerts: any[];
-        public validationContext: { updateCancellationDetailForm: boolean };
+﻿(function () {
+    "use strict";
 
-        static readonly $inject = ["cancellationInfo", "validationService", "$uibModalInstance", "modalAlertService", "$scope", 'grantConstants'];
+    angular.module("admin.grants").controller("adminGrantsUpdateCancellationDetailsController", ctrlFn);
 
-        constructor(
-            cancellationInfo: any,
-            private readonly validationService: any,
-            private readonly $uibModalInstance: any,
-            private readonly modalAlertService: any,
-            private readonly $scope: any,
-            private readonly grantConstants: any
-        ) {
-            this.constants = grantConstants;
-            this.cancellationInfo = cancellationInfo;
-            this.valSvc = validationService;
-            this.alerts = [];
+    ctrlFn.$inject = ["cancellationInfo", "validationService", "$uibModalInstance", "modalAlertService", "$scope", 'grantConstants'];
 
-            this.validationContext = {
-                updateCancellationDetailForm: true
-            };
+    function ctrlFn(cancellationInfo, validationService, $uibModalInstance, modalAlertService, $scope, grantConstants) {
+        var vm = this;
+        vm.constants = grantConstants;
+        vm.cancellationInfo = cancellationInfo;
+        vm.valSvc = validationService;
+        vm.alerts = [];
 
-            this.$scope.$watch('updateCancellationDetailForm.$valid', (value: any) => {
-                if (!angular.isUndefined(value)) {
-                    this.validationContext.updateCancellationDetailForm = value;
-                }
-            });
+        vm.validationContext = {
+            updateCancellationDetailForm: true
+        };
 
-            this.$scope.$on("updateCancellationDetailFormValidation", (event: any, data: any) => {
-                this.valSvc.setFormDirty(this.$scope.updateCancellationDetailForm);
-            });
-        }
-
-        saveAndClose() {
-            if (this.cancellationInfo.cancellationDetail.cancellationDate > this.cancellationInfo.cancellationDetail.effectiveDate) {
-                this.modalAlertService.clearAndError('Cancellation', 'Effective date should be greater than or equal to Cancellation date.');
+        vm.saveAndClose = function () {
+            if (vm.cancellationInfo.cancellationDetail.cancellationDate > vm.cancellationInfo.cancellationDetail.effectiveDate) {
+                modalAlertService.clearAndError('Cancellation', 'Effective date should be greater than or equal to Cancellation date.');
                 return;
             }
 
-            const isValid = this.validationContext.updateCancellationDetailForm;
+            var isValid = vm.validationContext.updateCancellationDetailForm;
             if (isValid) {
-                this.$uibModalInstance.close(this.cancellationInfo);
+                $uibModalInstance.close(vm.cancellationInfo);
             } else {
-                this.modalAlertService.clearAlerts();
-                const alert = {
+                modalAlertService.clearAlerts();
+                var alert = {
                     type: 'danger',
                     message: 'Please fix all of the issues before updating Cancellation Details.'
                 };
-                this.modalAlertService.addNewAlert(alert);
-                this.$scope.$broadcast("updateCancellationDetailFormValidation", true);
+                modalAlertService.addNewAlert(alert);
+                $scope.$broadcast("updateCancellationDetailFormValidation", true);
             }
-        }
+        };
 
-        cancel() {
-            this.modalAlertService.clearAlerts();
-            this.$uibModalInstance.dismiss('cancel');
-        }
+        vm.cancel = function () {
+            modalAlertService.clearAlerts();
+            $uibModalInstance.dismiss('cancel');
+        };
+
+        // validation
+        $scope.$watch('updateCancellationDetailForm.$valid', function (value) {
+            if (!angular.isUndefined(value)) {
+                vm.validationContext.updateCancellationDetailForm = value;
+            }
+        });
+
+        $scope.$on("updateCancellationDetailFormValidation", function (event, data) {
+            vm.valSvc.setFormDirty($scope.updateCancellationDetailForm);
+        });
     }
-
-    angular.module("admin.grants").controller("adminGrantsUpdateCancellationDetailsController", AdminGrantsUpdateCancellationDetailsController);
 })();
