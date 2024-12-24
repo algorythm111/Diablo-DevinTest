@@ -73,6 +73,7 @@
                     isAutoFocus = attrs.autoFocus ? originalScope.$eval(attrs.autoFocus) : false,
                     isComplex = attrs.complexModels ? originalScope.$eval(attrs.complexModels) : false,
                     enableFilter = attrs.enableFilter ? originalScope.$eval(attrs.enableFilter) : true,
+                    downDirectionOnly = attrs.downDirectionOnly ? originalScope.$eval(attrs.downDirectionOnly) : false,
                     header = attrs.header ? attrs.header : "Select",
                     selectedHeader = attrs.selectedHeader ? attrs.selectedHeader : 'selected',
                     selectLimit = attrs.selectLimit ? originalScope.$eval(attrs.selectLimit) : 0,
@@ -330,6 +331,7 @@
                 scope.header = header;
                 scope.multiple = isMultiple;
                 scope.showAll = showAll;
+                scope.downDirectionOnly = downDirectionOnly;
                 scope.disabled = false;
                 scope.filterPlaceholder = filterPlaceholder;
                 scope.selectLimit = selectLimit;
@@ -696,13 +698,18 @@
                     }
 
                     // Determine if outside of visible range when dropping down
-                    let elementTop = element.offset().top + element.height() - windowScrollTop;
-                    let elementBottom = windowHeight - element.height() - element.offset().top + windowScrollTop;
-                    if ((elementBottom < dropdownHeight) && (elementTop > dropdownHeight)) {
-                        // Alert should drop up!
-                        scope.dropup = true;
-                    } else {
-                        scope.dropup = false;
+                    if(scope.downDirectionOnly) {
+                        scope.dropup =  false;
+                    }
+                    else {
+                        let elementTop = element.offset().top + element.height() - windowScrollTop;
+                        let elementBottom = windowHeight - element.height() - element.offset().top + windowScrollTop;
+                        if ((elementBottom < dropdownHeight) && (elementTop > dropdownHeight)) {
+                            // Alert should drop up!
+                            scope.dropup = true;
+                        } else {
+                            scope.dropup = false;
+                        }
                     }
 
                     // Figure out if we need left adjust
