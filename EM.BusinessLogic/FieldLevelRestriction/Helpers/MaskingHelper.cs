@@ -276,7 +276,7 @@ namespace EM.BusinessLogic.FieldLevelRestriction.Processors
         public void Mask<T>(T value)
         {
 
-            if (maskingConfiguration == null) return;
+            if (maskingConfiguration == null || value == null) return;
 
             if (value is IEnumerable<object>)
             {

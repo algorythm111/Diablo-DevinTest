@@ -8,6 +8,7 @@
         var vm = this;
         vm.isInitialized = { initialized: false };
         vm.transaction = {};
+        vm.isLoading = false;
         vm.validationContext = {};
         vm.transactionsGateway = transactionsGatewaySvc;
         vm.exercise = {};
@@ -89,7 +90,17 @@
         };
 
         vm.getTransferDetail = function (transactionId) {
-            var transferDetailPromise = vm.transactionsGateway.getTransferDetail(transactionId);
+            var transferDetailPromise = vm.transactionsGateway.getTransferDetail(transactionId)
+                .catch((error) => {
+                    if (error.status === 401) {
+                        vm.isLoading = true;
+                        if (hasNoId()) {
+                            window.location.href = './Index';
+                        } else {
+                            window.location.href = '../Index';
+                        }
+                    }
+                });
             return transferDetailPromise;
         };
 
@@ -197,6 +208,16 @@
             var repurchasePromise = vm.transactionsGateway.repurchaseShares(transactionId, repurchaseDetails);
             return repurchasePromise;
         };
+        function hasNoId() {
+            let currentPathArray = window.location.pathname.split('/');
+            let pathId = Number(currentPathArray.pop());
+            if (isNaN(pathId)) {
+                return true;
+            } else if (pathId > 0) {
+                return false;
+            }
+            return true;
+        }
 
         vm.transferShares = function (transactionId, transferDetails) {
             var transferPromise = vm.transactionsGateway.transferShares(transactionId, transferDetails);
@@ -377,9 +398,9 @@
                     vm.isInitialized.initialized = true;
                 });
             })
-            .catch((error) => {
-                if (error.status == "401") { vm.exit(); }
-            });
+                .catch((error) => {
+                    if (error.status == "401") { vm.exit(); }
+                });
         };
 
         vm.setupDates = function () {
@@ -585,7 +606,7 @@
 
             });
         };
-        
+
         vm.exit = function () {
             window.location.href = '/em/Administration/Transactions/Index#/Transactions';
         }
@@ -696,9 +717,9 @@
                         setupDataEvent();
                     });
             })
-            .catch((error) => {
-                if (error.status == "401") { vm.exit(); }
-            });;
+                .catch((error) => {
+                    if (error.status == "401") { vm.exit(); }
+                });;
         };
 
         vm.deleteTaxableEvents = function (eventId) {
