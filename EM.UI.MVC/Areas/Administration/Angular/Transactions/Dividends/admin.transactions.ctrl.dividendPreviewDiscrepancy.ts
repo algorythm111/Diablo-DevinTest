@@ -18,7 +18,7 @@
         $scope.preview = preview;
         this.dividendsService = dividendsService;
         this.enableResidualColumns = this.dividendsService.enableDividendProcessingNextgen && this.dividendsService.enableResidualCarryForward
-            && preview.dividend.paymentMethod && preview.dividend.paymentMethod === "Stock";
+            && preview.paymentMethod && preview.paymentMethod === "Stock";
         function currencySuffix(field) {
             return field + " " + preview.securityCurrency;
         }

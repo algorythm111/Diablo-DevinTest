@@ -327,6 +327,7 @@
                                     || item.currentResidualAmount != updatedDividend.currentResidualAmount)))) {
                                     vm.isDiscrepency = true;
                                 }
+                                item.paymentMethod = vm.dividend.paymentMethod;
                                 item.updatedDividend = updatedDividend;      
                                 if (vm.isDiscrepency) {
                                     uiAlertsService.clearAlerts();
@@ -644,14 +645,7 @@
         }
 
         vm.discrepencyModal = function (rowEntity) {
-            if (vm.isDiscrepency && (rowEntity.sharesPaid && rowEntity.updatedDividend.sharesHeld && rowEntity.sharesHeld != rowEntity.updatedDividend.sharesHeld)
-                || (rowEntity.awardDate && rowEntity.updatedDividend.awardDate && rowEntity.awardDate != rowEntity.updatedDividend.awardDate)
-                || (rowEntity.awardNumber && rowEntity.updatedDividend.awardNumber && rowEntity.awardNumber != rowEntity.updatedDividend.awardNumber)
-                || (rowEntity.stockIncentivePlan && rowEntity.updatedDividend.stockIncentivePlan && rowEntity.stockIncentivePlan != rowEntity.updatedDividend.stockIncentivePlan)
-                || (rowEntity.sharesPaid && rowEntity.updatedDividend.sharesPaid && rowEntity.sharesPaid != rowEntity.updatedDividend.sharesPaid)
-                || (rowEntity.totalPayment != rowEntity.updatedDividend.totalPayment)
-                || (rowEntity.previousResidualAmount != rowEntity.updatedDividend.previousResidualAmount)
-                || (rowEntity.currencyCurrentResidualAmount != rowEntity.updatedDividend.currencyCurrentResidualAmount)) {
+            if (vm.isDiscrepency) {
                 $uibModal.open({
                     templateUrl: "/em/Areas/Administration/Angular/Transactions/Dividends/admin.transactions.ctrl.dividendPreviewDiscrepancy.html",
                     controller: "adminTransactionsDividendPreviewDiscrepancyController",
