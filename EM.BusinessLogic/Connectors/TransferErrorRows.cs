@@ -15,6 +15,7 @@ namespace EM.BusinessLogic.Connectors
         public string DisplayName { get; set; }
         public string Key { get; set; }
         public bool IsEditable { get; set; } = true;
+        public bool IsRequired { get; set; }
     }
 
     public class ErrorRow
