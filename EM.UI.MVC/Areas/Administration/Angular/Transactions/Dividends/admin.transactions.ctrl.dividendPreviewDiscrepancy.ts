@@ -4,17 +4,21 @@
 
     angular.module("admin.transactions").controller("adminTransactionsDividendPreviewDiscrepancyController", ctrlFn);
 
-    ctrlFn.$inject = ["modalAlertService", "$uibModalInstance", "preview", "$scope"];
+    ctrlFn.$inject = ["modalAlertService", "$uibModalInstance", "preview", "$scope", "dividendsService"];
 
     function ctrlFn(
         modalAlertService,
         $uibModalInstance,
         preview,
         $scope,
+        dividendsService
     ) {
         modalAlertService.clearAlerts();
         $scope.preview = {};
         $scope.preview = preview;
+        this.dividendsService = dividendsService;
+        this.enableResidualColumns = this.dividendsService.enableDividendProcessingNextgen && this.dividendsService.enableResidualCarryForward
+            && preview.dividend.paymentMethod && preview.dividend.paymentMethod === "Stock";
         function currencySuffix(field) {
             return field + " " + preview.securityCurrency;
         }

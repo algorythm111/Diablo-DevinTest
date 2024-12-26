@@ -152,7 +152,7 @@
                 </div>
             </div>
             <!--Previous Residual Amount-->
-            <div class="row" ng-show="preview.currencyPreviousResidualAmount && preview.currencyUpdatedDividendPreviousResidualAmount && preview.previousResidualAmount != preview.updatedDividend.previousResidualAmount">
+            <div class="row" ng-show="ctrl.enableResidualColumns && preview.currencyPreviousResidualAmount && preview.currencyUpdatedDividendPreviousResidualAmount && preview.previousResidualAmount != preview.updatedDividend.previousResidualAmount">
                 <div class="col-sm-3">
                     <div class="form-group">
                         <label for="preview.previousResidualAmount" class="form-label text-uppercase">
@@ -171,7 +171,7 @@
                 </div>
             </div>
             <!--Current Residual Amount-->
-            <div class="row" ng-show="preview.currencyCurrentResidualAmount && preview.currencyUpdatedDividendCurrentResidualAmount && preview.currentResidualAmount != preview.updatedDividend.currentResidualAmount">
+            <div class="row" ng-show="ctrl.enableResidualColumns && preview.currencyCurrentResidualAmount && preview.currencyUpdatedDividendCurrentResidualAmount && preview.currentResidualAmount != preview.updatedDividend.currentResidualAmount">
                 <div class="col-sm-3">
                     <div class="form-group">
                         <label for="preview.currentResidualAmount" class="form-label text-uppercase">

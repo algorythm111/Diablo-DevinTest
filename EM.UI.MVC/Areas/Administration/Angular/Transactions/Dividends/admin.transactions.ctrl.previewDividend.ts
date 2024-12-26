@@ -503,6 +503,50 @@
             });
         }
 
+        vm.processAll = function (savePreview: boolean = null) {
+            vm.loading = true;
+            vm.dividend.transactions = vm.selectedTransactions.map(function (item) {
+                return item.updatedDividend;
+            });
+
+            if (vm.updatedDividend.TaxableCompFMV) 
+                vm.dividend.TaxableCompFMV = vm.updatedDividend.TaxableCompFMV;
+
+            var processPromise;
+            uiAlertsService.clearAlerts();
+            uiAlertsService.createSavingAlert();
+            if (vm.dividend.dividendOrDividendEquivalent === vm.constants.type.dividend) {
+                processPromise = vm.dividendsService.processDividend(vm.dividend);
+            } else {
+                processPromise = vm.dividendsService.processDividendEquivalent(vm.dividend);
+            }
+            processPromise.then(function () {
+                uiAlertsService.clearAlerts();
+                uiAlertsService.createSavedAlert();
+                let promise;
+
+                if (vm.dividend.dividendOrDividendEquivalent === vm.constants.type.dividend) {
+                    promise = vm.dividendsService.deleteDividend(vm.id);
+                } else if (vm.dividend.dividendOrDividendEquivalent === vm.constants.type.dividendEquivalent) {
+                    promise = vm.dividendsService.deleteDividendEquivalent(vm.id);
+                }
+
+                promise.then(function () {
+                    $state.go("Transactions.Dividends.Summary", { successfulCreate: true, identifierName: vm.dividend.identifier });
+                }, function (response) {
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.createErrorAlert(response);
+                });
+            });
+            processPromise.catch(function (response) {
+                uiAlertsService.clearAlerts();
+                uiAlertsService.createErrorAlert(response);
+            });
+            processPromise.finally(function () {
+                vm.loading = false;
+            });
+        }
+
         vm.dirFunctionExporter = {};
 
         vm.exportSelected = function () {
@@ -544,7 +588,8 @@
                 },
                 {
                     displayName: "Process All",
-                    disabled: true
+                    disabled: () => (vm.isDiscrepency || vm.selectedTransactions?.length != vm.dividend.totalDivDetoBeProcesseed),
+                    action: vm.processAll
                 },
                 {
                     displayName: "Delete Selected",
