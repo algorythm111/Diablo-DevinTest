@@ -13,7 +13,7 @@
             <tr>
                 <th>File Rec Num</th>
                 <th>Error </th>
-                <th ng-repeat="col in ctrl.columns">{{col.displayName}}</th>
+                <th ng-repeat="col in ctrl.columns">{{col.displayName}}<sup ng-if="col.isRequired" style="color:red;">*</sup></th>
             </tr>
             </thead>
             <tbody>
