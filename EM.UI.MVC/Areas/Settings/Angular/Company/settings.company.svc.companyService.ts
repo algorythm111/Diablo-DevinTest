@@ -9,6 +9,7 @@
     public removedBrokers = [];
     public previousCarryForwardResidual: boolean;
     public previousdeuPrecision = 0;
+    public enableDividendProcessingNextgen = this.$localStorage.userProfileLocal.dividendProcessingNextgenEnabled;
 
     public options = {
         useBankingForIncremental: [
