@@ -27,7 +27,7 @@
                     <div class="form form-group">
                         <label class="control-label" for="asOfDate">AS OF DATE</label>
                         <!--<input ng-model="ctrl.evf.asOfDate" class="form-control input-sm" id="asOfDate" name="asOfDate" type="date" element-modifier="inputValModifier" required />-->
-                        <date-picker-input input-id="asOfDate" input-name="asOfDate" is-required="!(ctrl.perfSettings.analyticsPerfFactor >= 0)" date-model="ctrl.perfSettings.asOfDate"></date-picker-input>
+                        <date-picker-input input-id="asOfDate" input-name="asOfDate" is-required="!(ctrl.perfSettings.analyticsPerfFactor  > 0)" date-model="ctrl.perfSettings.asOfDate"></date-picker-input>
                     </div>
                 </div>
 
@@ -43,7 +43,8 @@
                     <div class="form form-group">
                         <label class="control-label" for="apf">ANALYTICS PERFORMANCE FACTOR (%)</label>
                         <input ng-model="ctrl.perfSettings.analyticsPerfFactor" class="form-control input-sm" id="apf" name="apf" type="text" element-modifier="inputValModifier"
-                               ng-required="!(ctrl.perfSettings.expectedVestFactor >= 0 || ctrl.perfSettings.performanceFactor >= 0 || ctrl.perfSettings.flag >= 0 )" />
+                               ng-required="!(ctrl.perfSettings.expectedVestFactor  > 0 || ctrl.perfSettings.performanceFactor  > 0 || ctrl.perfSettings.flag)"
+                               ng-disabled="(ctrl.perfSettings.expectedVestFactor  > 0 || ctrl.perfSettings.performanceFactor  > 0 || ctrl.perfSettings.flag)" />
                     </div>
                 </div>
 
@@ -51,7 +52,8 @@
                     <div class="form form-group">
                         <label class="control-label" for="evf">EXPENSE PERFORMANCE FACTOR (%)</label>
                         <input ng-model="ctrl.perfSettings.expectedVestFactor" class="form-control input-sm" id="evf" name="evf" type="text" element-modifier="inputValModifier"
-                               ng-required="!(ctrl.perfSettings.analyticsPerfFactor >= 0 || ctrl.perfSettings.performanceFactor >= 0 || ctrl.perfSettings.flag >= 0 )" />
+                               ng-required="!(ctrl.perfSettings.analyticsPerfFactor > 0 || ctrl.perfSettings.performanceFactor > 0 || ctrl.perfSettings.flag)"
+                               ng-disabled="(ctrl.perfSettings.analyticsPerfFactor > 0 || ctrl.perfSettings.performanceFactor > 0 || ctrl.perfSettings.flag)" />
                     </div>
                 </div>
 
@@ -59,7 +61,8 @@
                     <div class="form form-group">
                         <label class="control-label" for="epf">EPS PERFORMANCE FACTOR (%)</label>
                         <input ng-model="ctrl.perfSettings.performanceFactor" class="form-control input-sm" id="epf" name="epf" type="text" element-modifier="inputValModifier"
-                               ng-required="!(ctrl.perfSettings.analyticsPerfFactor >= 0 || ctrl.perfSettings.expectedVestFactor >= 0 || ctrl.perfSettings.flag >= 0 )" />
+                               ng-required="!(ctrl.perfSettings.analyticsPerfFactor > 0 || ctrl.perfSettings.expectedVestFactor > 0 || ctrl.perfSettings.flag)""
+                               ng-disabled="(ctrl.perfSettings.analyticsPerfFactor > 0 || ctrl.perfSettings.expectedVestFactor > 0 || ctrl.perfSettings.flag)" />
                     </div>
                 </div>
 
@@ -68,7 +71,8 @@
                         <label class="control-label" for="flag">PERFORMANCE FLAG</label>
                         <select class="form-control input-sm" name="flag" id="flag" element-modifier="inputValModifier"
                                 ng-options="perfFlag.id as perfFlag.value for perfFlag in ctrl.perfFlags track by perfFlag.id" ng-model="ctrl.perfSettings.flag"
-                                ng-required="!(ctrl.perfSettings.analyticsPerfFactor >= 0 || ctrl.perfSettings.expectedVestFactor >= 0 || ctrl.perfSettings.performanceFactor >= 0 )" />
+                                ng-required="!(ctrl.perfSettings.analyticsPerfFactor > 0 || ctrl.perfSettings.expectedVestFactor > 0 || ctrl.perfSettings.performanceFactor > 0 )"
+                                ng-disabled="(ctrl.perfSettings.analyticsPerfFactor > 0 || ctrl.perfSettings.expectedVestFactor > 0 || ctrl.perfSettings.performanceFactor > 0 )" />
                         <option value=""></option>
                         </select>
                     </div>
