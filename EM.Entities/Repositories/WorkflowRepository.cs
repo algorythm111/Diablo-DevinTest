@@ -72,11 +72,11 @@ namespace EM.Entities.Repositories
                     FileName = x.FILENAME,
                     FileType = context.IMP_MASTERINPUTS.FirstOrDefault(y => x.FILENAME.ToLower().StartsWith((y.FILETYPE + "_").ToLower())).DESCRIPTION,
                     RecordsReadFromFile = x.RECORDSREAD,
-                    LoadingErrors = x.RECORDSREAD == null ? 0 : x.RECORDSREAD - x.RECSINSTAGING == null ? 0 : x.RECSINSTAGING,
-                    RecordsProcessed = x.CORRECTRECORDS + x.ERRORRECORDS,
+                    LoadingErrors = (x.RECORDSREAD == null ? 0 : x.RECORDSREAD) - (x.RECSINSTAGING == null ? 0 : x.RECSINSTAGING),
+                    RecordsProcessed = (x.CORRECTRECORDS == null ? 0 : x.CORRECTRECORDS) + (x.ERRORRECORDS == null ? 0 : x.ERRORRECORDS),
                     RecordsUploaded = x.CORRECTRECORDS,
                     RecordsRejected = x.ERRORRECORDS,
-                    TotalErrors = x.NOOFERRORS > 0 ?
+                    TotalErrors = ((x.NOOFERRORS == null ? 0 : x.NOOFERRORS) > 0) ?
                         x.NOOFERRORS : x.ERRORTYPES != null ?
                             1 : 0,
                     UploadedBy = "File Manager",
