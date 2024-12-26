@@ -122,7 +122,7 @@ namespace EM.Entities.Repositories
                         FileType = x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.DISPLAYNAME,
                         RecordsReadFromFile = x.RECORDSREAD,
                         //TODO : Once the EMS_CIMP_STAGING data is available, get the loading error count from total records read minus staged records
-                        LoadingErrors = x.EMS_BROKER_VALIDATION_ERROR.Count,
+                        LoadingErrors = 0,
                         RecordsProcessed = x.RECORDSREAD,
                         RecordsUploaded = x.RECORDSTRANSFERRED,
                         RecordsRejected = x.EMS_BROKER_VALIDATION_ERROR.GroupBy(y => y.FILERECNUM).Count(),
