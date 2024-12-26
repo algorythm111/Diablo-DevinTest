@@ -38,7 +38,7 @@
             <h2>Updated Values</h2>
             <hr />
             <!--Shares/Unit Held-->
-            <div class="row" ng-show="preview.sharesHeld && preview.updatedDividend.sharesHeld && preview.sharesHeld != preview.updatedDividend.sharesHeld">
+            <div class="row" ng-show="preview.sharesHeld != preview.updatedDividend.sharesHeld">
                 <div class="col-sm-3">
                     <div class="form-group">
                         <label for="preview.sharesHeld" class="form-label text-uppercase">
@@ -114,7 +114,7 @@
                 </div>
             </div>
             <!--Shares-->
-            <div class="row" ng-show="preview.sharesPaid && preview.updatedDividend.sharesPaid && preview.sharesPaid != preview.updatedDividend.sharesPaid">
+            <div class="row" ng-show="preview.sharesPaid != preview.updatedDividend.sharesPaid">
                 <div class="col-sm-3">
                     <div class="form-group">
                         <label for="preview.sharesPaid" class="form-label text-uppercase">
