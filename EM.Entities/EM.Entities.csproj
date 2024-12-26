@@ -544,6 +544,10 @@
     <Compile Include="Connectors\EMS_TRANSFER_QUEUE.cs" />
     <Compile Include="Companies\Configurations\EMS_COMPANY_FILE_FILTER_Configuration.cs" />
     <Compile Include="Companies\EMS_COMPANY_FILE_FILTER.cs" />
+    <Compile Include="CustomImports\Configurations\EMS_CIMP_STAGING_Configuration.cs" />
+    <Compile Include="CustomImports\Configurations\EMS_CIMP_STAGING_ROW_DETAIL_Configuration.cs" />
+    <Compile Include="CustomImports\EMS_CIMP_STAGING.cs" />
+    <Compile Include="CustomImports\EMS_CIMP_STAGING_ROW_DETAIL.cs" />
     <Compile Include="Helpers\CustomImportEnumTranslator.cs" />
     <Compile Include="ContImp\Configurations\CONTIMP_FILE_Configuration.cs" />
     <Compile Include="ContImp\Configurations\CONTIMP_FILE_STATUS_Configuration.cs" />

@@ -1147,98 +1147,64 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Trace]
         public TransferErrorRows GetTransferErrorRows(int companyId, int transferId)
         {
-            var errRowList = new TransferErrorRows();
-            errRowList.IsVerifiedOrSubmitted = false;
-            errRowList.Columns = new List<ColumnMeta>
+            var result = new TransferErrorRows();
+
+            try
             {
-                new ColumnMeta { DisplayName = "Field 1", IsEditable = true, Key = "field1" },
-                new ColumnMeta { DisplayName = "Field 2", IsEditable = true, Key = "field2" },
-                new ColumnMeta { DisplayName = "Field 3", IsEditable = true, Key = "field3" },
-                new ColumnMeta { DisplayName = "Field 4", IsEditable = true, Key = "field4" },
-                new ColumnMeta { DisplayName = "Field 5", IsEditable = true, Key = "field5" },
-                new ColumnMeta { DisplayName = "Field 6", IsEditable = true, Key = "field6" },
-                new ColumnMeta { DisplayName = "Field 7", IsEditable = true, Key = "field7" },
-                new ColumnMeta { DisplayName = "Field 8", IsEditable = true, Key = "field8" },
-                new ColumnMeta { DisplayName = "Field 9", IsEditable = true, Key = "field9" },
-                new ColumnMeta { DisplayName = "Field 10", IsEditable = true, Key = "field10" },
-                new ColumnMeta { DisplayName = "Field 11", IsEditable = true, Key = "field11" },
-                new ColumnMeta { DisplayName = "Field 12", IsEditable = true, Key = "field12" },
-                new ColumnMeta { DisplayName = "Field 13", IsEditable = true, Key = "field13" },
-                new ColumnMeta { DisplayName = "Field 14", IsEditable = true, Key = "field14" },
-                new ColumnMeta { DisplayName = "Field 15", IsEditable = true, Key = "field15" }
-            };
-            errRowList.Rows = new List<ErrorRow>
+                result.IsVerifiedOrSubmitted = false;
+
+                var queryCimpStaging = context.EMS_CIMP_STAGINGS
+                                           .Include(x => x.EMS_CIMP_LAYOUT_COLUMN)
+                                           .Join(context.EMS_CIMP_STAGING_ROW_DETAILS,
+                                            cs => cs.TRANSFERQUEUEID,
+                                            csr => csr.TRANSFERQUEUEID,
+                                            (cs, csr) =>
+                                                new {
+                                                    TransferQueueId = cs.TRANSFERQUEUEID,
+                                                    FileRecNum = cs.FILERECNUM,
+                                                    CimpLayoutColumnId = cs.CIMPLAYOUTCOLUMNID,
+                                                    Title = cs.EMS_CIMP_LAYOUT_COLUMN.TITLE,
+                                                    Value = cs.VALUE,
+                                                    Status = csr.STATUS
+                                                }).Where(x => x.Status != "I" &&
+                                                              x.TransferQueueId == transferId).Distinct().ToList();
+                var fileRecNums = queryCimpStaging.Select(x => x.FileRecNum).Distinct().ToArray();
+
+                var queryValidationErrors = context.EMS_BROKER_VALIDATION_ERRORS
+                                        .Where(x =>
+                                                x.TRANSFERQUEUEID == transferId &&
+                                                fileRecNums.Any(y => y == x.FILERECNUM)).ToList();
+                result.Columns = queryCimpStaging
+                                    .Distinct(
+                                        x => x.CimpLayoutColumnId.ToString())
+                                    .Select(
+                                        x => new ColumnMeta
+                                        {
+                                            Key = x.CimpLayoutColumnId.ToString(),
+                                            DisplayName = x.Title
+                                        })
+                                    .ToList();
+                result.Rows = queryValidationErrors
+                                    .GroupBy(x => x.FILERECNUM)
+                                    .Select(y => new ErrorRow
+                                    {
+                                        RecNum = (decimal)y.Key,
+                                        Errors = y.Select(z => z.ERRORTEXT).ToList(),
+                                        Row = queryCimpStaging
+                                                .Where(
+                                                    e => e.FileRecNum == (decimal)y.Key)
+                                                .ToDictionary(p => p.CimpLayoutColumnId.ToString(),
+                                                              q => q.Value)
+                                    }).OrderBy(x => x.RecNum).ToList();
+            }
+            catch (Exception ex)
             {
-                new ErrorRow{
-                RecNum = 1,
-                Errors=new List<string>{"Error In f1 and f2","error2 in f3 "},
-                Row=new Dictionary<string, string>
-                    {
-                        {"Field1", "f1"},
-                        {"Field2", "f2"},
-                        {"Field3", "f3"},
-                        {"Field4", "f4"},
-                        {"Field5", "f5"},
-                        {"Field6", "f6"},
-                        {"Field7", "f7"},
-                        {"Field8", "f8"},
-                        {"Field9", "f9"},
-                        {"Field10", "f10"},
-                        {"Field11", "f11"},
-                        {"Field12", "f12"},
-                        {"Field13", "f13"},
-                        {"Field14", "f14"},
-                        {"Field15", "f15"}
-                    }
-                },
-                new ErrorRow{
-                    RecNum = 2,
-                    Errors=new List<string>{"Error In f1 and f2","error2 in f3 "},
-                    Row=new Dictionary<string, string>
-                    {
-                        {"Field1", "f1"},
-                        {"Field2", "f2"},
-                        {"Field3", "f3"},
-                        {"Field4", "f4"},
-                        {"Field5", "f5"},
-                        {"Field6", "f6"},
-                        {"Field7", "f7"},
-                        {"Field8", "f8"},
-                        {"Field9", "f9"},
-                        {"Field10", "f10"},
-                        {"Field11", "f11"},
-                        {"Field12", "f12"},
-                        {"Field13", "f13"},
-                        {"Field14", "f14"},
-                        {"Field15", "f15"}
-                    }
-                },
-                new ErrorRow{
-                    RecNum = 3,
-                    Errors=new List<string>{"Error In f1 and f2","error2 in f3 "},
-                    Row=new Dictionary<string, string>
-                    {
-                        {"Field1", "f1"},
-                        {"Field2", "f2"},
-                        {"Field3", "f3"},
-                        {"Field4", "f4"},
-                        {"Field5", "f5"},
-                        {"Field6", "f6"},
-                        {"Field7", "f7"},
-                        {"Field8", "f8"},
-                        {"Field9", "f9"},
-                        {"Field10", "f10"},
-                        {"Field11", "f11"},
-                        {"Field12", "f12"},
-                        {"Field13", "f13"},
-                        {"Field14", "f14"},
-                        {"Field15", "f15"}
-                    }
-                }
-            };
-            return errRowList;
+                Log.Error(ex, "Error while Import ErrorRows transfer");
+            }
+            return result;
         }
 
         private List<EMS_BROKER_VALIDATION_KEYNAME> GetExportKeyNames()
