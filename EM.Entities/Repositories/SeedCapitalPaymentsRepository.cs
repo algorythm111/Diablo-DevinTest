@@ -15,6 +15,7 @@ using EM.Utilities.Extensions;
 using Datadog.Trace.Annotations;
 using EM.Entities.Equityholders;
 using System.Linq.Expressions;
+using LinqKit;
 
 namespace EM.Entities.Repositories
 {
@@ -213,8 +214,15 @@ namespace EM.Entities.Repositories
                 sortColumn = nameof(EMS_SEEDCAPITAL_PAYMENT.PaymentDate);
             }
 
+            var predicate = PredicateBuilder.True<EMS_SEEDCAPITAL_PAYMENT>();
+            if (restrictionPredicate != null)
+            {
+                predicate = predicate.And(x => x.EquityHolder != null && restrictionPredicate.Invoke(x.EquityHolder));
+            }
+            predicate = predicate.And(x => x.CompanyId == companyId);
+
             return Context.SeedCapitalPayments.AsNoTracking()
-                .Where(p => p.CompanyId == companyId)
+                .Where(predicate)
                 .Include(p => p.Issuance)
                 .Include(p => p.EquityHolder)
                 .FilterBy(filters)
