@@ -1153,21 +1153,21 @@ namespace EM.Entities.Repositories
             errRowList.IsVerifiedOrSubmitted = false;
             errRowList.Columns = new List<ColumnMeta>
             {
-                new ColumnMeta { DisplayName = "Field 1", IsEditable = true, Key = "field1" },
-                new ColumnMeta { DisplayName = "Field 2", IsEditable = true, Key = "field2" },
-                new ColumnMeta { DisplayName = "Field 3", IsEditable = true, Key = "field3" },
-                new ColumnMeta { DisplayName = "Field 4", IsEditable = true, Key = "field4" },
-                new ColumnMeta { DisplayName = "Field 5", IsEditable = true, Key = "field5" },
-                new ColumnMeta { DisplayName = "Field 6", IsEditable = true, Key = "field6" },
-                new ColumnMeta { DisplayName = "Field 7", IsEditable = true, Key = "field7" },
-                new ColumnMeta { DisplayName = "Field 8", IsEditable = true, Key = "field8" },
-                new ColumnMeta { DisplayName = "Field 9", IsEditable = true, Key = "field9" },
-                new ColumnMeta { DisplayName = "Field 10", IsEditable = true, Key = "field10" },
-                new ColumnMeta { DisplayName = "Field 11", IsEditable = true, Key = "field11" },
-                new ColumnMeta { DisplayName = "Field 12", IsEditable = true, Key = "field12" },
-                new ColumnMeta { DisplayName = "Field 13", IsEditable = true, Key = "field13" },
-                new ColumnMeta { DisplayName = "Field 14", IsEditable = true, Key = "field14" },
-                new ColumnMeta { DisplayName = "Field 15", IsEditable = true, Key = "field15" }
+                new ColumnMeta { DisplayName = "Field 1", IsEditable = true, Key = "field1", IsRequired = true },
+                new ColumnMeta { DisplayName = "Field 2", IsEditable = true, Key = "field2", IsRequired = true },
+                new ColumnMeta { DisplayName = "Field 3", IsEditable = true, Key = "field3", IsRequired = false},
+                new ColumnMeta { DisplayName = "Field 4", IsEditable = true, Key = "field4", IsRequired = true },
+                new ColumnMeta { DisplayName = "Field 5", IsEditable = true, Key = "field5", IsRequired = false },
+                new ColumnMeta { DisplayName = "Field 6", IsEditable = true, Key = "field6", IsRequired = true },
+                new ColumnMeta { DisplayName = "Field 7", IsEditable = true, Key = "field7",IsRequired = false },
+                new ColumnMeta { DisplayName = "Field 8", IsEditable = true, Key = "field8", IsRequired = true },
+                new ColumnMeta { DisplayName = "Field 9", IsEditable = true, Key = "field9", IsRequired = true },
+                new ColumnMeta { DisplayName = "Field 10", IsEditable = true, Key = "field10", IsRequired = true },
+                new ColumnMeta { DisplayName = "Field 11", IsEditable = true, Key = "field11", IsRequired = true },
+                new ColumnMeta { DisplayName = "Field 12", IsEditable = true, Key = "field12", IsRequired = true },
+                new ColumnMeta { DisplayName = "Field 13", IsEditable = true, Key = "field13", IsRequired = true },
+                new ColumnMeta { DisplayName = "Field 14", IsEditable = true, Key = "field14", IsRequired = true },
+                new ColumnMeta { DisplayName = "Field 15", IsEditable = true, Key = "field15", IsRequired = true }
             };
             errRowList.Rows = new List<ErrorRow>
             {
