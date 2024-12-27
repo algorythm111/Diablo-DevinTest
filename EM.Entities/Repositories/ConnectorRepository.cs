@@ -1163,16 +1163,17 @@ namespace EM.Entities.Repositories
                                                     TransferQueueId = ecsr.TRANSFERQUEUEID,
                                                     FileRecNum = (int)ecsr.FILERECNUM,
                                                     ValidationError = bve.ERRORTEXT,
-                                                    Status = ecsr.STATUS
+                                                    Status = ecsr.STATUS,
+                                                    CompanyId = ecsr.EMS_TRANSFER_QUEUE.EMS_CONNECTOR_COMPANY_FILE.COMPANYID,
                                                 })
                                           .Where(x => x.Status != "I" &&
-                                                      x.TransferQueueId == transferId)
+                                                      x.TransferQueueId == transferId &&
+                                                      x.CompanyId == companyId)
                                           .GroupBy(x => x.FileRecNum)
                                           .ToDictionary(x => x.Key,
                                                         x => x.Select(y => y.ValidationError).ToList());
 
             var cimpStagings = context.EMS_CIMP_STAGINGS
-                                        .Include(x => x.EMS_CIMP_LAYOUT_COLUMN)
                                         .Join(context.EMS_CIMP_STAGING_ROW_DETAILS,
                                             ecs => new { TransferQueueId = (int)ecs.TRANSFERQUEUEID, FileRecNum = (int)ecs.FILERECNUM },
                                             ecsr => new { TransferQueueId = (int)ecsr.TRANSFERQUEUEID, FileRecNum = (int)ecsr.FILERECNUM },
@@ -1180,19 +1181,36 @@ namespace EM.Entities.Repositories
                                                 new {
                                                     FileRecNum = (int)ecs.FILERECNUM,
                                                     TransferQueueId = ecs.TRANSFERQUEUEID,
+                                                    CompanyId = ecsr.EMS_TRANSFER_QUEUE.EMS_CONNECTOR_COMPANY_FILE.COMPANYID,
                                                     CImpLayoutColumnId = ecs.CIMPLAYOUTCOLUMNID,
-                                                    Title = ecs.EMS_CIMP_LAYOUT_COLUMN.TITLE,
-                                                    Required = ecs.EMS_CIMP_LAYOUT_COLUMN.EMS_CIMP_COLUMN.REQUIRED,
                                                     Value = ecs.VALUE,
                                                     Status = ecsr.STATUS
                                                 })
                                         .Where(x => x.Status != "I" &&
-                                                    x.TransferQueueId == transferId)
+                                                    x.TransferQueueId == transferId &&
+                                                    x.CompanyId == companyId)
                                         .GroupBy(y => y.FileRecNum)
                                         .ToList();
 
-            result.Columns = cimpStagings
-                                .FirstOrDefault()
+            var ciLayoutColumns = context.EMS_CIMP_LAYOUT_COLUMNS
+                                        .Join(context.EMS_TRANSFER_QUEUE,
+                                            eclc => eclc.EMS_CIMP_LAYOUT.CONNECTORFILEID,
+                                            etq => etq.EMS_CONNECTOR_COMPANY_FILE.CONNECTORFILEID,
+                                            (eclc, etq) =>
+                                                new
+                                                {
+                                                    TransferQueueId = etq.TRANSFERQUEUEID,
+                                                    CompanyId = etq.EMS_CONNECTOR_COMPANY_FILE.COMPANYID,
+                                                    CImpLayoutColumnId = eclc.CIMPLAYOUTCOLUMNID,
+                                                    Title = eclc.TITLE,
+                                                    Required = eclc.EMS_CIMP_COLUMN.REQUIRED,
+                                                })
+                                        .Where(x =>
+                                                 x.TransferQueueId == transferId &&
+                                                 x.CompanyId == companyId)
+                                        .ToList();
+
+            result.Columns = ciLayoutColumns
                                 .Select(
                                     x => new ColumnMeta
                                     {
@@ -1202,6 +1220,7 @@ namespace EM.Entities.Repositories
                                     })
                                 .OrderBy(x => x.Key)
                                 .ToList();
+
             result.Rows = cimpStagings
                                 .Select(y =>
                                     new ErrorRow
