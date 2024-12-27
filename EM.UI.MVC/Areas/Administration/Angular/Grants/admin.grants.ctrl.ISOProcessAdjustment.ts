@@ -1,25 +1,16 @@
-﻿(function () {
+﻿(() => {
+    class AdminISOProcessAdjustmentController implements ng.IController {
+        static readonly $inject = ["$uibModalInstance"];
 
-    'use strict';
+        constructor(private readonly $uibModalInstance) {}
 
-    angular.module('admin.grants').controller('adminISOProcessAdjustmentController', ctrlFn);
-
-    ctrlFn.$inject = ["$uibModalInstance"];
-
-    function ctrlFn($uibModalInstance) {
-
-        var vm = this;
-
-        vm.processAdjustment = function () {
-            $uibModalInstance.close(true);
-
-        }
-        vm.cancel = function () {
-            $uibModalInstance.dismiss();
-
+        processAdjustment() {
+            this.$uibModalInstance.close(true);
         }
 
+        cancel() {
+            this.$uibModalInstance.dismiss();
+        }
     }
-
-
+    angular.module('admin.grants').controller('adminISOProcessAdjustmentController', AdminISOProcessAdjustmentController);
 })();
