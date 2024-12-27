@@ -13,13 +13,13 @@ namespace EM.Entities.Connectors.Configurations
             .IsRequired();
 
             Property(e => e.TRANSFERQUEUEID)
-            .IsOptional();
+            .IsRequired();
 
             Property(e => e.FILERECNUM)
-            .IsOptional();
+            .IsRequired();
 
             Property(e => e.CIMPLAYOUTCOLUMNID)
-            .IsOptional();
+            .IsRequired();
 
             Property(e => e.VALUE)
             .IsOptional()
