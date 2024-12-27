@@ -27,8 +27,7 @@ namespace EM.Tests.RepositoryTests
             // this only works if you explicitly load data
             if (Database.IMP_RUNLOG.Any())
             {
-                int count;
-                var logs = WorkflowRepository.GetUploadLogs(roleId, companyId, 1000, 1, out count);
+                var logs = WorkflowRepository.GetUploadLogs(roleId, companyId, 1000, 1, out int? count);
                 Assert.NotEmpty(logs);
                 Assert.True(count > 0);
             }
@@ -48,8 +47,7 @@ namespace EM.Tests.RepositoryTests
             // this only works if you explicitly load data
             if (Database.IMP_RUNLOG.Any())
             {
-                int count;
-                var logs = WorkflowRepository.GetUploadLogs(roleId, companyId, 1000, 1, out count);
+                var logs = WorkflowRepository.GetUploadLogs(roleId, companyId, 1000, 1, out int? count);
                 var errLog = logs.First(x => x.TotalErrors > 0);
                 var errLogs = WorkflowRepository.GetUploadErrorLogs(companyId, errLog.Id);
                 Assert.NotEmpty(errLogs);
@@ -71,8 +69,7 @@ namespace EM.Tests.RepositoryTests
             // this only works if you explicitly load data
             if (Database.IMP_RUNLOG.Any())
             {
-                int count;
-                var logs = WorkflowRepository.GetUploadLogs(roleId, companyId, 1000, 1, out count);
+                var logs = WorkflowRepository.GetUploadLogs(roleId, companyId, 1000, 1, out int? count);
                 var errLog = logs.First(x => x.TotalErrors > 0);
                 var errLogs = WorkflowRepository.GetUploadErrorTypes(companyId, errLog.Id);
                 Assert.NotEmpty(errLogs);

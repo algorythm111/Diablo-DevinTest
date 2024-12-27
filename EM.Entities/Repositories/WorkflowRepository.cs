@@ -3,15 +3,14 @@ using EM.BusinessLogic.CapControls.Common;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Workflow;
-using EM.DTO.Workflow;
 using EM.Entities.Helpers;
 using EM.Entities.Importer;
+using EM.Entities.Repositories.Models;
 using EM.Entities.Results;
 using EM.Entities.Workflow;
 using EM.Utilities.Extensions;
 using LinqKit;
 using Oracle.ManagedDataAccess.Client;
-using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -37,19 +36,23 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public List<ImportRunLog> GetUploadLogs(int roleId, int companyId, int pageSize, int pageNum, out int totalCount)
+        public List<ImportRunLog> GetUploadLogs(int roleId, int companyId, int pageSize, int pageNum, out int? totalCount)
         {
             var runLogs = GetImportRunLogs(companyId, roleId);
-            return GetPagedData(runLogs, e => e.StartTime, pageSize, pageNum, out totalCount, true);
+            Expression<Func<ImportRunLog, DateTime?>> sortExpression = x => x.StartTime;
+            var pagingParams = new PagingParams<ImportRunLog, DateTime?>(runLogs, sortExpression, pageSize, pageNum, true, true);
+            return GetPagedData(pagingParams, out totalCount);
         }
 
         [Trace]
-        public List<ImportStatusLog> GetImportStatusLogs(int roleId, int companyId, int pageSize, int pageNum, out int totalCount)
+        public List<ImportStatusLog> GetImportStatusLogs(int roleId, int companyId, int pageSize, int pageNum, out int? totalCount)
         {
             var runLogsQuery = QueryImportStatusLogs(companyId, roleId);
             var brokerLogsQuery = _connectorRepository.QueryCImpStatusLogs(companyId, roleId);
-            var data = GetPagedData(runLogsQuery.Concat(brokerLogsQuery), e => e.StartTime, pageSize, pageNum, out totalCount, true);
-            return ImportLogsConverter.ConvertToStatusLogs(data);
+            Expression<Func<ImportStatusQueryLog, DateTime?>> sortExpression = x =>  x.StartTime;
+            var pagingParams = new PagingParams<ImportStatusQueryLog, DateTime?>(runLogsQuery.Union(brokerLogsQuery), sortExpression, pageSize, pageNum, true, true);
+            var pageData =  GetPagedData(pagingParams, out totalCount);
+            return ImportLogsConverter.ConvertToStatusLogs(pageData);
         }
 
         [Trace]

@@ -1385,6 +1385,7 @@
     <Compile Include="Reports\EMS_REPORT_JSON_DATA.cs" />
     <Compile Include="Repositories\CustomImportsRepository.cs" />
     <Compile Include="Repositories\Logi\EMSAppGlobalCacheRepository.cs" />
+    <Compile Include="Repositories\Models\PagingParams.cs" />
     <Compile Include="Users\Configurations\EMS_GLOBAL_CACHE_Configuration.cs" />
     <Compile Include="Reports\Logi\Configurations\LOGI_EMS_REPORT_SUBCATEGORY_Configuration.cs" />
     <Compile Include="Reports\Logi\Configurations\LOGI_EMS_REPORT_CATEGORY_Configuration.cs" />
