@@ -1195,7 +1195,7 @@ namespace EM.Entities.Repositories
                                     {
                                         Key = x.CImpLayoutColumnId.ToString(),
                                         DisplayName = x.Title,
-                                        IsRequired = x.Required == "Y" ? true : false,
+                                        IsRequired = x.Required == "Y",
                                     })
                                 .OrderBy(x => x.Key)
                                 .ToList();
