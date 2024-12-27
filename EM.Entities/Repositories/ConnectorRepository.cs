@@ -122,7 +122,7 @@ namespace EM.Entities.Repositories
                         FileType = x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.DISPLAYNAME,
                         RecordsReadFromFile = x.RECORDSREAD,
                         //TODO : Once the EMS_CIMP_STAGING data is available, get the loading error count from total records read minus staged records
-                        LoadingErrors = x.EMS_BROKER_VALIDATION_ERROR.Count,
+                        LoadingErrors = 0,
                         RecordsProcessed = x.RECORDSREAD,
                         RecordsUploaded = x.RECORDSTRANSFERRED,
                         RecordsRejected = x.EMS_BROKER_VALIDATION_ERROR.GroupBy(y => y.FILERECNUM).Count(),
@@ -1152,58 +1152,66 @@ namespace EM.Entities.Repositories
         {
             var result = new TransferErrorRows();
 
-            try
-            {
-                result.IsVerifiedOrSubmitted = false;
+            result.IsVerifiedOrSubmitted = false;
+            var validationErrors = context.EMS_BROKER_VALIDATION_ERRORS
+                                          .Join(context.EMS_CIMP_STAGING_ROW_DETAILS,
+                                            bve => new TransferData { TransferQueueId = (int)bve.TRANSFERQUEUEID, FileRecNum = (int)bve.FILERECNUM },
+                                            ecsr => new TransferData { TransferQueueId = (int)ecsr.TRANSFERQUEUEID, FileRecNum = (int)ecsr.FILERECNUM },
+                                            (bve, ecsr) =>
+                                                new
+                                                {
+                                                    TransferQueueId = ecsr.TRANSFERQUEUEID,
+                                                    FileRecNum = (int)ecsr.FILERECNUM,
+                                                    ValidationError = bve.ERRORTEXT,
+                                                    Status = ecsr.STATUS
+                                                })
+                                          .Where(x => x.Status != "I" &&
+                                                      x.TransferQueueId == transferId);
 
-                var queryCimpStaging = context.EMS_CIMP_STAGINGS
-                                           .Include(x => x.EMS_CIMP_LAYOUT_COLUMN)
-                                           .Join(context.EMS_CIMP_STAGING_ROW_DETAILS,
-                                            cs => cs.TRANSFERQUEUEID,
-                                            csr => csr.TRANSFERQUEUEID,
-                                            (cs, csr) =>
+            var cimpStagings = context.EMS_CIMP_STAGINGS
+                                        .Include(x => x.EMS_CIMP_LAYOUT_COLUMN)
+                                        .Join(context.EMS_CIMP_STAGING_ROW_DETAILS,
+                                            ecs => new TransferData { TransferQueueId = (int)ecs.TRANSFERQUEUEID, FileRecNum = (int)ecs.FILERECNUM },
+                                            ecsr => new TransferData { TransferQueueId = (int)ecsr.TRANSFERQUEUEID, FileRecNum = (int)ecsr.FILERECNUM },
+                                            (ecs, ecsr) => 
                                                 new {
-                                                    TransferQueueId = cs.TRANSFERQUEUEID,
-                                                    FileRecNum = cs.FILERECNUM,
-                                                    CimpLayoutColumnId = cs.CIMPLAYOUTCOLUMNID,
-                                                    Title = cs.EMS_CIMP_LAYOUT_COLUMN.TITLE,
-                                                    Value = cs.VALUE,
-                                                    Status = csr.STATUS
-                                                }).Where(x => x.Status != "I" &&
-                                                              x.TransferQueueId == transferId).Distinct().ToList();
-                var fileRecNums = queryCimpStaging.Select(x => x.FileRecNum).Distinct().ToArray();
+                                                    FileRecNum = (int)ecs.FILERECNUM,
+                                                    TransferQueueId = ecs.TRANSFERQUEUEID,
+                                                    CImpLayoutColumnId = ecs.CIMPLAYOUTCOLUMNID,
+                                                    Title = ecs.EMS_CIMP_LAYOUT_COLUMN.TITLE,
+                                                    Required = ecs.EMS_CIMP_LAYOUT_COLUMN.EMS_CIMP_COLUMN.REQUIRED,
+                                                    Value = ecs.VALUE,
+                                                    Status = ecsr.STATUS
+                                                })
+                                        .Where(x => x.Status != "I" &&
+                                                    x.TransferQueueId == transferId)
+                                        .GroupBy(y => y.FileRecNum)
+                                        .ToList();
 
-                var queryValidationErrors = context.EMS_BROKER_VALIDATION_ERRORS
-                                        .Where(x =>
-                                                x.TRANSFERQUEUEID == transferId &&
-                                                fileRecNums.Any(y => y == x.FILERECNUM)).ToList();
-                result.Columns = queryCimpStaging
-                                    .Distinct(
-                                        x => x.CimpLayoutColumnId.ToString())
-                                    .Select(
-                                        x => new ColumnMeta
-                                        {
-                                            Key = x.CimpLayoutColumnId.ToString(),
-                                            DisplayName = x.Title
-                                        })
-                                    .ToList();
-                result.Rows = queryValidationErrors
-                                    .GroupBy(x => x.FILERECNUM)
-                                    .Select(y => new ErrorRow
+            result.Columns = cimpStagings
+                                .FirstOrDefault()
+                                .Select(
+                                    x => new ColumnMeta
                                     {
-                                        RecNum = (decimal)y.Key,
-                                        Errors = y.Select(z => z.ERRORTEXT).ToList(),
-                                        Row = queryCimpStaging
-                                                .Where(
-                                                    e => e.FileRecNum == (decimal)y.Key)
-                                                .ToDictionary(p => p.CimpLayoutColumnId.ToString(),
-                                                              q => q.Value)
-                                    }).OrderBy(x => x.RecNum).ToList();
-            }
-            catch (Exception ex)
-            {
-                Log.Error(ex, "Error while Import ErrorRows transfer");
-            }
+                                        Key = x.CImpLayoutColumnId.ToString(),
+                                        DisplayName = x.Title,
+                                        IsRequired = x.Required == "Y" ? true : false,
+                                    })
+                                .OrderBy(x => x.Key)
+                                .ToList();
+            result.Rows = cimpStagings
+                                .Select(y =>
+                                    new ErrorRow
+                                    {
+                                        RecNum = y.Key,
+                                        Errors = validationErrors
+                                                    .Where(x => x.FileRecNum == y.Key)
+                                                    .Select(z => z.ValidationError)
+                                                    .ToList(),
+                                        Row = y.ToDictionary(p => p.CImpLayoutColumnId.ToString(),
+                                                            q => q.Value)
+                                    }
+                                ).OrderBy(x => x.RecNum).ToList();
             return result;
         }
 

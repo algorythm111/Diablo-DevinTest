@@ -747,9 +747,17 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage GetIssuerTransferJobErrorRows(int transferId)
         {
-            var errs = _connectorRepository.GetTransferErrorRows(SessionVars.CompanyID, transferId);
-            var dtos = Mapper.Map<TransferErrorRowsDTO>(errs);
-            return Request.CreateResponseMessage(dtos);
+            try
+            {
+                var errs = _connectorRepository.GetTransferErrorRows(SessionVars.CompanyID, transferId);
+                var dtos = Mapper.Map<TransferErrorRowsDTO>(errs);
+                return Request.CreateResponseMessage(dtos);
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Error while fetching Import ErrorRows transfer");
+                return Request.CreateErrorResponse(HttpStatusCode.InternalServerError, "Error while fetching Import ErrorRows transfer");
+            }
         }
         #endregion
     }

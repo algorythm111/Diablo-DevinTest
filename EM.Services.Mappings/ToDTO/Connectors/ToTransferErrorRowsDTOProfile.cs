@@ -8,6 +8,8 @@ namespace EM.Services.Mappings.ToDTO.Connectors
 {
     /// <summary>
     /// TransferRowError to TransferRowErrorDTO
+    /// ColumnMeta to ColumnMetaDTO
+    /// ErrorRow to ErrorRowDTO
     /// </summary>
     public class ToTransferErrorRowsDTOProfile : Profile
     {

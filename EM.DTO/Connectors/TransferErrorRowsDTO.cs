@@ -13,10 +13,11 @@ namespace EM.DTO.Connectors
         public string DisplayName { get; set; }
         public string Key { get; set; }
         public bool IsEditable { get; set; } = true;
+        public bool IsRequired { get; set; }
     }
     public class ErrorRowDTO
     {
-        public decimal RecNum { get; set; }
+        public int RecNum { get; set; }
         public IList<string> Errors { get; set; }
         public Dictionary<string, string> Row { get; set; }
     }
