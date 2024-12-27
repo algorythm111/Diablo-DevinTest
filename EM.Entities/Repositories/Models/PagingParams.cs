@@ -13,7 +13,6 @@ namespace EM.Entities.Repositories.Models
         public int PageNum { get; }
         public bool OrderDescending { get; }
         public bool CountRequired { get; }
-        public int? Count { get; set; }
 
         public PagingParams(IEnumerable<TEntity> data, Expression<Func<TEntity, TOrderBy>> orderBy,
             int pageSize, int pageNum, bool orderDescending = false, bool countRequired = false)
