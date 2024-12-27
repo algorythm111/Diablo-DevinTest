@@ -184,14 +184,16 @@
                                                         <div class="form form-group">
                                                             <label class="control-label">PARTICIPANT ID</label>
                                                             <input type="text" class="form-control input-sm" name="participantId" element-modifier="inputValModifier"
-                                                                   ng-model="t.participantId" readonly />
+                                                                   ng-model="t.participantId" ng-disabled="ctrl.transactionService.isComponentMasked('f_PARTICIPANT ID')"
+                                                                   ng-class="{'blur-field': ctrl.transactionService.isComponentMasked('f_PARTICIPANT ID')}" readonly />
                                                         </div>
                                                     </div>
                                                     <div class="col-sm-3">
                                                         <div class="form form-group">
                                                             <label class="control-label">PARTICIPANT NAME</label>
                                                             <input type="text" class="form-control input-sm" name="participantName" element-modifier="inputValModifier"
-                                                                   ng-model="t.participantName" readonly />
+                                                                   ng-model="t.participantName" ng-disabled="ctrl.transactionService.isComponentMasked('f_FIRST NAME') || ctrl.transactionService.isComponentMasked('f_LAST NAME') || ctrl.transactionService.isComponentMasked('f_MIDDLE NAME') || ctrl.transactionService.isComponentMasked('f_OWNER NAME')"
+                                                                   ng-class="{'blur-field': ctrl.transactionService.isComponentMasked('f_FIRST NAME') || ctrl.transactionService.isComponentMasked('f_LAST NAME') || ctrl.transactionService.isComponentMasked('f_MIDDLE NAME') || ctrl.transactionService.isComponentMasked('f_OWNER NAME')}" readonly />
                                                         </div>
                                                     </div>
                                                     <div class="col-sm-2">
