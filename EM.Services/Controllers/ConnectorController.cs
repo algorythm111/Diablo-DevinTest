@@ -743,13 +743,21 @@ namespace EM.Services.Controllers
         [HttpGet]
         [SkipURLCheck]
         [Route("issuer/transfers/{transferId:int}/errorrows")]
-        [ResponseType(typeof(MetaData<List<TransferJobErrorDTO>>))]
+        [ResponseType(typeof(MetaData<List<TransferErrorRowsDTO>>))]
         [Trace]
         public HttpResponseMessage GetIssuerTransferJobErrorRows(int transferId)
         {
-            var errs = _connectorRepository.GetTransferErrorRows(SessionVars.CompanyID, transferId);
-            //var dtos = Mapper.Map<TransferErrorRowsDTO>(errs);
-            return Request.CreateResponseMessage(errs);
+            try
+            {
+                var errs = _connectorRepository.GetTransferErrorRows(SessionVars.CompanyID, transferId);
+                var dtos = Mapper.Map<TransferErrorRowsDTO>(errs);
+                return Request.CreateResponseMessage(dtos);
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Error while fetching Import ErrorRows transfer");
+                return Request.CreateErrorResponse(HttpStatusCode.InternalServerError, "Error while fetching Import ErrorRows transfer");
+            }
         }
         #endregion
     }

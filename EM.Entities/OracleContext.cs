@@ -963,6 +963,8 @@ namespace EM.Entities
         public DbSet<EMS_CIMP_COLUMN> EMS_CIMP_COLUMNS { get; set; }
         public DbSet<EMS_CIMP_LAYOUT> EMS_CIMP_LAYOUTS { get; set; }
         public DbSet<EMS_CIMP_LAYOUT_COLUMN> EMS_CIMP_LAYOUT_COLUMNS { get; set; }
+        public DbSet<EMS_CIMP_STAGING> EMS_CIMP_STAGINGS { get; set; }
+        public DbSet<EMS_CIMP_STAGING_ROW_DETAIL> EMS_CIMP_STAGING_ROW_DETAILS { get; set; }
         #endregion
 
         public DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS { get; set; }
@@ -1812,6 +1814,9 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_CIMP_COLUMN_Configuration());
             modelBuilder.Configurations.Add(new EMS_CIMP_LAYOUT_Configuration());
             modelBuilder.Configurations.Add(new EMS_CIMP_LAYOUT_COLUMN_Configuration());
+            modelBuilder.Configurations.Add(new EMS_CIMP_STAGING_Configuration());
+            modelBuilder.Configurations.Add(new EMS_CIMP_STAGING_ROW_DETAIL_Configuration());
+
             #endregion
 
             // Logi

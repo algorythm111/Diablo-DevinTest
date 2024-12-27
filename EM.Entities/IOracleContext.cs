@@ -677,6 +677,8 @@ namespace EM.Entities
         DbSet<EMS_CIMP_COLUMN> EMS_CIMP_COLUMNS { get; set; }
         DbSet<EMS_CIMP_LAYOUT> EMS_CIMP_LAYOUTS { get; set; }
         DbSet<EMS_CIMP_LAYOUT_COLUMN> EMS_CIMP_LAYOUT_COLUMNS { get; set; }
+        DbSet<EMS_CIMP_STAGING> EMS_CIMP_STAGINGS { get; set; }
+        DbSet<EMS_CIMP_STAGING_ROW_DETAIL> EMS_CIMP_STAGING_ROW_DETAILS { get; set; }
         #endregion
 
         DbSet<LOCKDOWN_MASTER> LOCKDOWN_MASTERS { get; set; }
