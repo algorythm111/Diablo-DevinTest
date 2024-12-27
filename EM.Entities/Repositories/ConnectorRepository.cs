@@ -1155,8 +1155,8 @@ namespace EM.Entities.Repositories
             result.IsVerifiedOrSubmitted = false;
             var validationErrors = context.EMS_BROKER_VALIDATION_ERRORS
                                           .Join(context.EMS_CIMP_STAGING_ROW_DETAILS,
-                                            bve => new TransferData { TransferQueueId = (int)bve.TRANSFERQUEUEID, FileRecNum = (int)bve.FILERECNUM },
-                                            ecsr => new TransferData { TransferQueueId = (int)ecsr.TRANSFERQUEUEID, FileRecNum = (int)ecsr.FILERECNUM },
+                                            bve => new { TransferQueueId = (int)bve.TRANSFERQUEUEID, FileRecNum = (int)bve.FILERECNUM },
+                                            ecsr => new { TransferQueueId = (int)ecsr.TRANSFERQUEUEID, FileRecNum = (int)ecsr.FILERECNUM },
                                             (bve, ecsr) =>
                                                 new
                                                 {
@@ -1166,13 +1166,16 @@ namespace EM.Entities.Repositories
                                                     Status = ecsr.STATUS
                                                 })
                                           .Where(x => x.Status != "I" &&
-                                                      x.TransferQueueId == transferId);
+                                                      x.TransferQueueId == transferId)
+                                          .GroupBy(x => x.FileRecNum)
+                                          .ToDictionary(x => x.Key,
+                                                        x => x.Select(y => y.ValidationError).ToList());
 
             var cimpStagings = context.EMS_CIMP_STAGINGS
                                         .Include(x => x.EMS_CIMP_LAYOUT_COLUMN)
                                         .Join(context.EMS_CIMP_STAGING_ROW_DETAILS,
-                                            ecs => new TransferData { TransferQueueId = (int)ecs.TRANSFERQUEUEID, FileRecNum = (int)ecs.FILERECNUM },
-                                            ecsr => new TransferData { TransferQueueId = (int)ecsr.TRANSFERQUEUEID, FileRecNum = (int)ecsr.FILERECNUM },
+                                            ecs => new { TransferQueueId = (int)ecs.TRANSFERQUEUEID, FileRecNum = (int)ecs.FILERECNUM },
+                                            ecsr => new { TransferQueueId = (int)ecsr.TRANSFERQUEUEID, FileRecNum = (int)ecsr.FILERECNUM },
                                             (ecs, ecsr) => 
                                                 new {
                                                     FileRecNum = (int)ecs.FILERECNUM,
@@ -1204,10 +1207,7 @@ namespace EM.Entities.Repositories
                                     new ErrorRow
                                     {
                                         RecNum = y.Key,
-                                        Errors = validationErrors
-                                                    .Where(x => x.FileRecNum == y.Key)
-                                                    .Select(z => z.ValidationError)
-                                                    .ToList(),
+                                        Errors = validationErrors[y.Key],
                                         Row = y.ToDictionary(p => p.CImpLayoutColumnId.ToString(),
                                                             q => q.Value)
                                     }

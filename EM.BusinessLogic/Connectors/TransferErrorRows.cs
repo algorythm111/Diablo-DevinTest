@@ -21,11 +21,5 @@ namespace EM.BusinessLogic.Connectors
         public IList<string> Errors { get; set; }
         public Dictionary<string, string> Row { get; set; }  // Key : custom import layout coulmnId, Value: Data Value
     }
-
-    public class TransferData
-    { 
-        public int TransferQueueId { get; set; }
-        public int FileRecNum { get; set; }
-    }
 }
 
