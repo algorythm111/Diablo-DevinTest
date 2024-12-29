@@ -1226,7 +1226,7 @@ namespace EM.Entities.Repositories
                                     new ErrorRow
                                     {
                                         RecNum = y.Key,
-                                        Errors = validationErrors[y.Key],
+                                        Errors = validationErrors.TryGetValue(y.Key, out var errors) ? errors : new List<string>(),
                                         Row = y.ToDictionary(p => p.CImpLayoutColumnId.ToString(),
                                                             q => q.Value)
                                     }
