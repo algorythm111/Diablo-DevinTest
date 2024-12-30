@@ -185,6 +185,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToFilterConfigurationDTO());
                 config.AddProfile(new ToConnectorRelationshipDTOProfile());
                 config.AddProfile(new ToConnectorCompanyFileDTOProfile());
+                config.AddProfile(new ToTransferErrorRowsDTOProfile());
 
                 // common
                 config.AddProfile(new ToDateSensitivePrimitiveDTOProfile());
