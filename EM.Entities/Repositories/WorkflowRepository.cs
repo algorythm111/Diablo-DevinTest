@@ -39,9 +39,12 @@ namespace EM.Entities.Repositories
         public List<ImportRunLog> GetUploadLogs(int roleId, int companyId, int pageSize, int pageNum, out int? totalCount)
         {
             var runLogs = GetImportRunLogs(companyId, roleId);
-            Expression<Func<ImportRunLog, DateTime?>> sortExpression = x => x.StartTime;
-            var pagingParams = new PagingParams<ImportRunLog, DateTime?>(runLogs, sortExpression, pageSize, pageNum, true, true);
-            return GetPagedData(pagingParams, out totalCount);
+
+            Expression<Func<ImportRunLogQueryable, DateTime?>> sortExpression = x => x.StartTime;
+            var pagingParams = new PagingParams<ImportRunLogQueryable, DateTime?>(pageNum, pageSize, sortExpression, true, true);
+            var pagedData = GetPagedData(runLogs, pagingParams, out totalCount);
+
+            return ImportLogsConverter.ConvertToRunLogs(pagedData);
         }
 
         [Trace]
@@ -49,10 +52,12 @@ namespace EM.Entities.Repositories
         {
             var runLogsQuery = QueryImportStatusLogs(companyId, roleId);
             var brokerLogsQuery = _connectorRepository.QueryCImpStatusLogs(companyId, roleId);
-            Expression<Func<ImportStatusQueryLog, DateTime?>> sortExpression = x =>  x.StartTime;
-            var pagingParams = new PagingParams<ImportStatusQueryLog, DateTime?>(runLogsQuery.Union(brokerLogsQuery), sortExpression, pageSize, pageNum, true, true);
-            var pageData =  GetPagedData(pagingParams, out totalCount);
-            return ImportLogsConverter.ConvertToStatusLogs(pageData);
+
+            Expression<Func<ImportStatusLogQueryable, DateTime?>> sortExpression = x =>  x.StartTime;
+            var pagingParams = new PagingParams<ImportStatusLogQueryable, DateTime?>(pageNum, pageSize, sortExpression, true, true);
+            var pagedData =  GetPagedData(runLogsQuery.Union(brokerLogsQuery), pagingParams, out totalCount);
+
+            return ImportLogsConverter.ConvertToStatusLogs(pagedData);
         }
 
         [Trace]
@@ -63,11 +68,11 @@ namespace EM.Entities.Repositories
             return importData;
         }
 
-        private IQueryable<ImportStatusQueryLog> QueryImportStatusLogs(int companyId, int roleId)
+        private IQueryable<ImportStatusLogQueryable> QueryImportStatusLogs(int companyId, int roleId)
         {
             return QueryImportRunLogs(companyId, roleId)
                 .Select(x =>
-                new ImportStatusQueryLog
+                new ImportStatusLogQueryable
                 {
                     Id = x.RUNLOGID,
                     StartTime = x.STARTTIME,
@@ -90,33 +95,32 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private IList<ImportRunLog> GetImportRunLogs(int companyId, int roleId)
+        private IQueryable<ImportRunLogQueryable> GetImportRunLogs(int companyId, int roleId)
         {
-            var runLogs = QueryImportRunLogs(companyId, roleId)
-                .ToList()
+            var queryableRunLogs = QueryImportRunLogs(companyId, roleId)
                 .Select(x =>
-                new ImportRunLog
+                new ImportRunLogQueryable
                 {
-                    Id = Convert.ToInt32(x.RUNLOGID),
+                    Id = x.RUNLOGID,
                     StartTime = x.STARTTIME,
                     EndTime = x.ENDTIME,
                     FileName = x.FILENAME,
                     Source = x.SOURCE ?? "",
-                    RecordsReadFromFile = x.RECORDSREAD.ToInt(),
-                    LoadingErrors = x.RECORDSREAD.ToInt() - x.STAGING.ToInt(),
-                    RecordsProcessed = x.CORRECTRECORDS.ToInt() + x.ERRORRECORDS.ToInt(),
-                    RecordsUploaded = x.CORRECTRECORDS.ToInt(),
-                    RecordsRejected = x.ERRORRECORDS.ToInt(),
-                    ErrorTypes = string.IsNullOrWhiteSpace(x.ERRORTYPES) ? "" : x.ERRORTYPES,
+                    RecordsReadFromFile = x.RECORDSREAD,
+                    LoadingErrors = (x.RECORDSREAD == null ? 0 : x.RECORDSREAD) - (x.RECSINSTAGING == null ? 0 : x.RECSINSTAGING),
+                    RecordsProcessed = (x.CORRECTRECORDS == null ? 0 : x.CORRECTRECORDS) + (x.ERRORRECORDS == null ? 0 : x.ERRORRECORDS),
+                    RecordsUploaded = x.CORRECTRECORDS,
+                    RecordsRejected = x.ERRORRECORDS,
+                    ErrorTypes = x.ERRORTYPES ?? "",
                     // Errors come from either the importer or the process of importing. 
                     // The error from the importer is not caught in TotalErrors, but is indicated in ErrorTypes.
                     // So if TotalErrors is 0, but ErrorTypes has an error, set TotalErrors to 1 to show it.
-                    TotalErrors = x.NOOFERRORS.ToInt() > 0 ? 
-                        x.NOOFERRORS.ToInt() : !string.IsNullOrWhiteSpace(x.ERRORTYPES) ?
-                            1: 0
+                    TotalErrors = ((x.NOOFERRORS == null ? 0 : x.NOOFERRORS) > 0) ? 
+                        x.NOOFERRORS : x.ERRORTYPES != null ?
+                            1 : 0
                 });
 
-            return runLogs.ToList();
+            return queryableRunLogs;
         }
 
         private IQueryable<IMP_RUNLOG> QueryImportRunLogs(int companyId, int roleId)

@@ -1,16 +1,7 @@
-﻿using System;
+﻿using EM.BusinessLogic.CapControls.Common;
+using EM.BusinessLogic.Workflow;
 using System.Collections.Generic;
 using System.Linq;
-using System.Net.Http;
-using System.Net.Http.Headers;
-using System.Text;
-using System.Threading.Tasks;
-using EM.BusinessLogic.CapControls.Common;
-using EM.BusinessLogic.Users;
-using EM.BusinessLogic.Workflow;
-using EM.Tests.Helpers;
-using Microsoft.Owin.Testing;
-using Newtonsoft.Json;
 using Xunit;
 
 namespace EM.Tests.RepositoryTests

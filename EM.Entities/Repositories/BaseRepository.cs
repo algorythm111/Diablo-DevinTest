@@ -1,4 +1,5 @@
 ﻿using Datadog.Trace.Annotations;
+using EM.Entities.Extensions;
 using EM.Entities.Repositories.Models;
 using System;
 using System.Collections.Generic;
@@ -60,15 +61,15 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public List<TEntity> GetPagedData<TEntity, TOrderBy>(PagingParams<TEntity, TOrderBy> pagingParams, out int? count)
+        public List<TEntity> GetPagedData<TEntity, TOrderBy>(IEnumerable<TEntity> data, PagingParams<TEntity, TOrderBy> pagingParams, out int? count)
         {
-            var queryableData = pagingParams.Data.AsQueryable();
+            var queryableData = data.AsQueryable();
 
             count = (pagingParams.CountRequired) ? queryableData.Count() : (int?)null;
 
             //Materialize the queryable data
-            var pagedData = pagingParams
-                .OrderByQuery(queryableData)
+            var pagedData = queryableData
+                .OrderBy(pagingParams.OrderBy, pagingParams.OrderByDescending)
                 .Skip(pagingParams.PageSize * (pagingParams.PageNum - 1))
                 .Take(pagingParams.PageSize)
                 .ToList();
