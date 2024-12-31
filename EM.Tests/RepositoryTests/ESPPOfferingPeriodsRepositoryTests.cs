@@ -26,7 +26,8 @@ namespace EM.Tests.RepositoryTests
         private readonly IESPPPlansRepository _eSPPPlansRepositoryMock;
         private readonly ICompanyRepository _companyRepositoryMock;
         private readonly IFeatureRepository _featureRepositoryMock;
-      
+        private readonly IFieldLevelRestrictionFilterRepository _fieldLevelRestrictionFilterRepository;
+
         public ESPPOfferingPeriodsRepositoryTests()
         {
             _dbContextMock = Substitute.For<IOracleContext>();
@@ -35,7 +36,8 @@ namespace EM.Tests.RepositoryTests
             _eSPPPlansRepositoryMock = Substitute.For<IESPPPlansRepository>();
             _companyRepositoryMock = Substitute.For<ICompanyRepository>();
             _featureRepositoryMock = Substitute.For<IFeatureRepository>();
-          }
+            _fieldLevelRestrictionFilterRepository = Substitute.For<IFieldLevelRestrictionFilterRepository>();
+        }
 
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]
@@ -579,7 +581,7 @@ namespace EM.Tests.RepositoryTests
 
         private ESPPOfferingPeriodsRepository CreateSubjectUnderTest()
         {
-            return new ESPPOfferingPeriodsRepository(_dbContextMock, _equityHolderRepositoryMock, _awardRepositoryMock, _eSPPPlansRepositoryMock, _companyRepositoryMock, _featureRepositoryMock);
+            return new ESPPOfferingPeriodsRepository(_dbContextMock, _equityHolderRepositoryMock, _awardRepositoryMock, _eSPPPlansRepositoryMock, _companyRepositoryMock, _featureRepositoryMock, _fieldLevelRestrictionFilterRepository);
         }
 
         private void MockOfferingPeriodEnrollmentHistory(string enrollmentCurrency)

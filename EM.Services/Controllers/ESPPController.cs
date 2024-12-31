@@ -1667,6 +1667,7 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage GetOfferingPeriodEnrollments(int offeringPeriodId, int pageNum, int pageSize, [FromUri] string filters = "", [FromUri] string sort = null, int? enrollmentId = null)
         {
+            _esppOfferingPeriodsRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
 
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
@@ -1717,6 +1718,7 @@ namespace EM.Services.Controllers
             var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
             if (pageNum < 1) pageNum = 1;
             if (pageSize > maxPageSize) pageSize = maxPageSize;
+            _esppOfferingPeriodsRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var history = _esppOfferingPeriodsRepository.GetOfferingPeriodEnrollmentHistory(SessionVars.CompanyID, offeringPeriodId, enrollmentId, pageSize, pageNum, deserializedFilters, deserializedSort.SortColumn, deserializedSort.SortDescending);
             var count = _esppOfferingPeriodsRepository.CountOfferingPeriodEnrollmentHistory(SessionVars.CompanyID, offeringPeriodId, enrollmentId, deserializedFilters);
             var dtos = Mapper.Map<List<ESPPElectionDTO>>(history);
@@ -1740,14 +1742,14 @@ namespace EM.Services.Controllers
         public HttpResponseMessage GetOfferingPeriodEnrollmentsList(int offeringPeriodId, int pageNum, int pageSize, [FromUri] string filters = "", [FromUri] string sort = null, int? enrollmentId = null)
         {
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
-
+            
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
                           new Dictionary<string, List<string>>();
             // validate paging inputs
             var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
             if (pageNum < 1) pageNum = 1;
             if (pageSize > maxPageSize) pageSize = maxPageSize;
-            var tuple = _esppOfferingPeriodsRepository.GetEnrollmentsWithSprocNew(SessionVars.CompanyID, offeringPeriodId, pageSize, pageNum, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
+            var tuple = _esppOfferingPeriodsRepository.GetEnrollmentsWithSprocNew(SessionVars.CompanyID, SessionVars.UserID, offeringPeriodId, pageSize, pageNum, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
 
             var count = tuple.Item1;
             var enrollments = tuple.Item2;
