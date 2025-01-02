@@ -1666,7 +1666,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("offeringperiods/{offeringPeriodId:int}/enrollments")]
         [ResponseType(typeof(MetaData<List<ESPPEnrollmentDTO>>))]
-        [FieldLevelRestrictionFilter(typeof(IESPPOfferingPeriodsRepository), EquityHolderFilterLevel.Enrollments)]
+        [FieldLevelRestrictionFilter(typeof(IESPPOfferingPeriodsRepository), EquityHolderFilterLevel.Enrollments, "offeringPeriodId", "enrollmentId")]
         [Trace]
         public HttpResponseMessage GetOfferingPeriodEnrollments(int offeringPeriodId, int pageNum, int pageSize, [FromUri] string filters = "", [FromUri] string sort = null, int? enrollmentId = null)
         {

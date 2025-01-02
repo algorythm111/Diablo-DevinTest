@@ -442,15 +442,29 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public async Task<bool> ValidateFilter(int id, int userId, int companyId, EquityHolderFilterLevel level)
+        public async Task<bool> ValidateFilter(Dictionary<string, int> ids, int userId, int companyId, EquityHolderFilterLevel level)
         {
+            var id = 0;
+            if (ids.ContainsKey("id"))
+            {
+                id = ids["id"];
+            }
+            int? enrollmentId = null;
+            if (ids.ContainsKey("enrollmentId"))
+            {
+                enrollmentId = ids["enrollmentId"];
+            }
             restrictionPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
 
             switch (level)
             {
                 case EquityHolderFilterLevel.Enrollments:
                     var predicateEnrollments = PredicateBuilder.True<ESPP_EMPLOYEE_ENROLLMENT>();
-                    predicateEnrollments = predicateEnrollments.And(x => x.ENROLLMENTID == id);
+                    predicateEnrollments = predicateEnrollments.And(x => x.OFFERINGPERIODID == id);
+                    if (enrollmentId.HasValue)
+                    {
+                        predicateEnrollments = predicateEnrollments.And(x => x.ENROLLMENTID == enrollmentId.Value);
+                    }
                     if (restrictionPredicate != null)
                     {
                         predicateEnrollments = predicateEnrollments.And(x => x.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_EQUITYHOLDER));
@@ -657,7 +671,7 @@ namespace EM.Entities.Repositories
                 if (!ismultiCurrencyEnabled)
                     election.EnrollmentCurrency = null;
             }
-            
+
             election.RefundTransactionId = 0;
 
             // set grant date and FMV
@@ -2706,7 +2720,7 @@ namespace EM.Entities.Repositories
                 context.Database.Truncate("ESPP_PURCHASE_WT");
                 tuple = Tuple.Create(count, purchases);
             }
-            
+
             Log.Information("{MethodName}: {PurchaseCount} purchases generated in purchase period {PurchasePeriodId}", nameof(PreviewPurchase), tuple.Item1, purchasePeriodId);
             return tuple;
 
@@ -3930,7 +3944,7 @@ namespace EM.Entities.Repositories
             var translator = new SecurityEnumTranslator();
             var priceTransactionType = translator.TranslateMarketPriceTransactionType(priceType);
             var marketPriceTransType = translator.TranslateMarketPriceTransactionType(priceTransactionType);
-            string[] forESPPMarketPriceTransType = {"EGRANTPRICE", "PURCHASEDATE", "BEGINOFPERIODS"};
+            string[] forESPPMarketPriceTransType = { "EGRANTPRICE", "PURCHASEDATE", "BEGINOFPERIODS" };
             var isPublicCompany = _companyRepository.IsPublicCompany(companyId);
             var isSetFMVWithDBJobEnabled = _companyRepository.IsSetFMVWithDBJobEnabled(companyId);
             var isInforNonESPP = isPublicCompany && isSetFMVWithDBJobEnabled && forESPPMarketPriceTransType.Contains(marketPriceTransType);
@@ -3994,7 +4008,7 @@ namespace EM.Entities.Repositories
                     SharesPurchased = x.ESPP_EMPLOYEE_TRANSACTION.Where(y => y.TRANSACTIONSHARES != null).Sum(y => y.TRANSACTIONSHARES),
                     PurchasePrice = x.ESPP_EMPLOYEE_TRANSACTION.Max(y => y.PURCHASEPRICE),
                     ResetDate = x.RESETDATE,
-                }); 
+                });
             foreach (var entity in entities)
             {
                 var purchasePeriod = new ESPPPurchasePeriod();
@@ -4632,7 +4646,7 @@ namespace EM.Entities.Repositories
         /// <param name="sortDescending"></param>
         /// <returns></returns>
         [Trace]
-        public Tuple<int, List<TempEnrollments>> GetEnrollmentsWithSprocNew(int companyId,int userId ,int offeringPeriodId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false)
+        public Tuple<int, List<TempEnrollments>> GetEnrollmentsWithSprocNew(int companyId, int userId, int offeringPeriodId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false)
         {
             var count = 0;
             var enrollments = new List<TempEnrollments>();
@@ -4942,7 +4956,7 @@ namespace EM.Entities.Repositories
                     }
                 }
             }
-            
+
             SaveReportParameters(filterGraph);
         }
         /// <summary>
