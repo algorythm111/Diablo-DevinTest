@@ -185,6 +185,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToFilterConfigurationDTO());
                 config.AddProfile(new ToConnectorRelationshipDTOProfile());
                 config.AddProfile(new ToConnectorCompanyFileDTOProfile());
+                config.AddProfile(new ToTransferErrorRowsDTOProfile());
 
                 // common
                 config.AddProfile(new ToDateSensitivePrimitiveDTOProfile());
@@ -622,6 +623,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToImportErrorDTOProfile());
                 config.AddProfile(new ToJobPriorityEnumDTOProfile());
                 config.AddProfile(new ToImportErrorTypeEnumDTOProfile());
+                config.AddProfile(new ToImportStatusLogDTOProfile());
 
                 // taxes
                 config.AddProfile(new ToTaxPaymentConfigurationDTOProfile());

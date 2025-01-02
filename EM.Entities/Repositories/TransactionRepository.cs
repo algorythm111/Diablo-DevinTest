@@ -4055,6 +4055,10 @@ namespace EM.Entities.Repositories
         {
             var sort = "ISSUEDATE";
             var predicate = PredicateBuilder.True<EMS_SEEDCAPITAL_SECURITY_ISSUE>();
+            if (restrictionPredicate != null)
+            {
+                predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_EQUITYHOLDER));
+            }
             predicate = predicate.And(x => x.COMPANYID == companyId);
             return QuerySeedCapitalSecurityIssuancesWithOptions(companyId, pageSize, page, predicate, sort, sortDescending);
         }
@@ -5767,8 +5771,19 @@ namespace EM.Entities.Repositories
                     }
                     return await context.BS__EMS_WARRANTS.AsExpandable().AnyAsync(predicateWarrant);
 
-            }
+                case EquityHolderFilterLevel.Transfers:
+                    var predicateTransfer = PredicateBuilder.True<EMS_GRANT_TRANSFER>();
+                    predicateTransfer = predicateTransfer.And(x => x.TRANSACTIONID == id);
+                    if (restrictionPredicate != null)
+                    {
+                        predicateTransfer = predicateTransfer.And(x => (x.PARENTOPTIONID != null && restrictionPredicate.Invoke(x.PARENT_OPTION_GRANT.EMS_EQUITYHOLDER) ||
+                        x.PARENTAWARDID != null && restrictionPredicate.Invoke(x.PARENT_AWARD_GRANT.EMS_EQUITYHOLDER)) &&
+                        (x.AWARDID != null && restrictionPredicate.Invoke(x.CHILD_AWARD_GRANT.EMS_EQUITYHOLDER) ||
+                        x.OPTIONID != null && restrictionPredicate.Invoke(x.CHILD_OPTION_GRANT.EMS_EQUITYHOLDER)));
+                    }
+                    return await context.EMS_GRANT_TRANSFERS.AsExpandable().AnyAsync(predicateTransfer);
 
+            }
             return true;
         }
 
@@ -5780,7 +5795,13 @@ namespace EM.Entities.Repositories
             var predicate = PredicateBuilder.True<EMS_GRANT_TRANSFER>();
             predicate = predicate.And(x => x.PARENTOPTIONID == grantId || x.OPTIONID == grantId || x.PARENTAWARDID == grantId || x.AWARDID == grantId);
             predicate = predicate.And(x => x.COMPANYID == companyId);
-
+            if (restrictionPredicate != null && !(restrictionPredicate.Body is ConstantExpression constant && constant.Value is true))
+            {
+                predicate = predicate.And(x => (x.PARENTOPTIONID != null && restrictionPredicate.Invoke(x.PARENT_OPTION_GRANT.EMS_EQUITYHOLDER) ||
+                    x.PARENTAWARDID != null && restrictionPredicate.Invoke(x.PARENT_AWARD_GRANT.EMS_EQUITYHOLDER)) &&
+                    (x.AWARDID != null && restrictionPredicate.Invoke(x.CHILD_AWARD_GRANT.EMS_EQUITYHOLDER) ||
+                    x.OPTIONID != null && restrictionPredicate.Invoke(x.CHILD_OPTION_GRANT.EMS_EQUITYHOLDER)));
+            }
             var transferList = QueryTransfersList(companyId, 1000, 1, predicate, grantId, null, "transactionId", true);
             return transferList;
         }
@@ -5807,7 +5828,13 @@ namespace EM.Entities.Repositories
                 var filterPredicate = BuildTransfersListFilterPredicate(filters);
                 predicate = predicate.And(filterPredicate);
             }
-
+            if (restrictionPredicate != null && !(restrictionPredicate.Body is ConstantExpression constant && constant.Value is true))
+            {
+                predicate = predicate.And(x => (x.PARENTOPTIONID != null && restrictionPredicate.Invoke(x.PARENT_OPTION_GRANT.EMS_EQUITYHOLDER) ||
+                    x.PARENTAWARDID != null && restrictionPredicate.Invoke(x.PARENT_AWARD_GRANT.EMS_EQUITYHOLDER)) &&
+                    (x.AWARDID != null && restrictionPredicate.Invoke(x.CHILD_AWARD_GRANT.EMS_EQUITYHOLDER) ||
+                    x.OPTIONID != null && restrictionPredicate.Invoke(x.CHILD_OPTION_GRANT.EMS_EQUITYHOLDER)));
+            }
             var transferDetail = QueryTransfersList(companyId, pageSize, page, predicate, null, null, sortColumn, sortDescending);
             return transferDetail;
         }
@@ -5823,7 +5850,13 @@ namespace EM.Entities.Repositories
                 var filterPredicate = BuildTransfersListFilterPredicate(filters);
                 predicate = predicate.And(filterPredicate);
             }
-
+            if (restrictionPredicate != null && !(restrictionPredicate.Body is ConstantExpression constant && constant.Value is true))
+            {
+                predicate = predicate.And(x => (x.PARENTOPTIONID != null && restrictionPredicate.Invoke(x.PARENT_OPTION_GRANT.EMS_EQUITYHOLDER) ||
+                    x.PARENTAWARDID != null && restrictionPredicate.Invoke(x.PARENT_AWARD_GRANT.EMS_EQUITYHOLDER)) &&
+                    (x.AWARDID != null && restrictionPredicate.Invoke(x.CHILD_AWARD_GRANT.EMS_EQUITYHOLDER) ||
+                    x.OPTIONID != null && restrictionPredicate.Invoke(x.CHILD_OPTION_GRANT.EMS_EQUITYHOLDER)));
+            }
             var count = context.EMS_GRANT_TRANSFERS.AsExpandable().Where(predicate)
                 .Select(e => true).AsEnumerable().Count();
 
@@ -5985,7 +6018,7 @@ namespace EM.Entities.Repositories
                     ParentOptionId = baseDataEntity.ParentOptionId,
                     AwardId = baseDataEntity.ChildAwardId,
                     OptionId = baseDataEntity.ChildOptionId,
-                    TransferType = baseDataEntity.TransferType == "Full" ? true : false,
+                    TransferType = baseDataEntity.TransferType.Trim() == "Full" ? true : false,
                 };
 
                 var parentPerfAwardType = awardTranslator.TranslatePerformanceAwardType(baseDataEntity.ParentGrant.PerfAwardTypeCode.ToInt());
@@ -6064,14 +6097,14 @@ namespace EM.Entities.Repositories
                         SegmentNumber = vestingSegment.VESTINGSEGMENTID.ToInt(),
                         VestDate = vestingSegment.VESTINGDATE,
                         VestFrequency = awardTranslator.TranslateVestFrequency(vestingSegment.FREQUENCY),
-                        Shares = vestingSegment.SHARESTRANSFERRED,
+                        Shares = vestingSegment.SHARESTRANSFERRED.GetValueOrDefault(),
                     });
                     dividendsVestingSchedule.VestingSegments.Add(new VestingScheduleSegment
                     {
                         SegmentNumber = vestingSegment.VESTINGSEGMENTID.ToInt(),
                         VestDate = vestingSegment.VESTINGDATE,
                         VestFrequency = awardTranslator.TranslateVestFrequency(vestingSegment.FREQUENCY),
-                        Shares = vestingSegment.DIVIDENDSSHARES,
+                        Shares = vestingSegment.DIVIDENDSSHARES.GetValueOrDefault(),
                     });
                 }
                 award.SharesVestingSchedules.Add(sharesVestingSchedule);
@@ -6089,6 +6122,13 @@ namespace EM.Entities.Repositories
             Expression<Func<EMS_GRANT_TRANSFER, bool>> predicate, int? grantId = null,
             int? transactionId = null, string sortColumn = "transactionId", bool sortDescending = false)
         {
+            if (restrictionPredicate != null && !(restrictionPredicate.Body is ConstantExpression constant && constant.Value is true))
+            {
+                predicate = predicate.And(x => (x.PARENTOPTIONID != null && restrictionPredicate.Invoke(x.PARENT_OPTION_GRANT.EMS_EQUITYHOLDER) ||
+                    x.PARENTAWARDID != null && restrictionPredicate.Invoke(x.PARENT_AWARD_GRANT.EMS_EQUITYHOLDER)) &&
+                    (x.AWARDID != null && restrictionPredicate.Invoke(x.CHILD_AWARD_GRANT.EMS_EQUITYHOLDER) ||
+                    x.OPTIONID != null && restrictionPredicate.Invoke(x.CHILD_OPTION_GRANT.EMS_EQUITYHOLDER)));
+            }
             var asOfDate = DateTime.Now.Date;
             var entities = context.EMS_GRANT_TRANSFERS
                 .AsExpandable()
@@ -6210,13 +6250,13 @@ namespace EM.Entities.Repositories
                 details.TransferFromName = entity.ParentGrant.EquityHolder.DisplayName;
                 details.TransferFromGrantNumber = entity.ParentGrant.AwardNumber;
                 details.TransferFromParticipantId = entity.ParentGrant.EquityHolder.EquityHolderCode;
-                details.TransferFromShares = entity.TotalSharesTransferred;
-                details.TransferFromDividends = entity.TotalDividendsTransferred;
+                details.TransferFromShares = entity.TotalSharesTransferred == 0 ? (decimal?)null : entity.TotalSharesTransferred;
+                details.TransferFromDividends = entity.TotalDividendsTransferred == 0 ? (decimal?)null : entity.TotalDividendsTransferred;
                 details.TransferToName = entity.ChildGrant.EquityHolder.DisplayName;
                 details.TransferToGrantNumber = entity.ChildGrant.AwardNumber;
                 details.TransferToParticipantId = entity.ChildGrant.EquityHolder.EquityHolderCode;
-                details.TransferToShares = entity.SharesTransferred;
-                details.TransferToDividends = entity.DividendsTransferred;
+                details.TransferToShares = entity.SharesTransferred == 0 ? (decimal?)null : entity.SharesTransferred;
+                details.TransferToDividends = entity.DividendsTransferred == 0 ? (decimal?)null : entity.DividendsTransferred;
 
                 transferList.Add(details);
             }
@@ -6276,6 +6316,11 @@ namespace EM.Entities.Repositories
                 var searchItem = filters["transferFromShares"].FirstOrDefault().ToDecimal();
                 predicate = predicate.And(x => x.TOTALSHARESTRANSFERRED == searchItem);
             }
+            if (filters.ContainsKey("transferFromDividends") && filters["transferFromDividends"].Count > 0)
+            {
+                var searchItem = filters["transferFromDividends"].FirstOrDefault().ToDecimal();
+                predicate = predicate.And(x => x.TOTALDIVIDENDSTRANSFERRED == searchItem);
+            }
 
             if (filters.ContainsKey("transferToName") && filters["transferToName"].Count > 0)
             {
@@ -6314,6 +6359,11 @@ namespace EM.Entities.Repositories
                 var searchItem = filters["transferToShares"].FirstOrDefault().ToDecimal();
                 predicate = predicate.And(x => x.SHARESTRANSFERRED == searchItem);
             }
+            if (filters.ContainsKey("transferToDividends") && filters["transferToDividends"].Count > 0)
+            {
+                var searchItem = filters["transferToDividends"].FirstOrDefault().ToDecimal();
+                predicate = predicate.And(x => x.DIVIDENDSTRANSFERRED == searchItem);
+            }
 
             return predicate;
         }
@@ -6347,6 +6397,10 @@ namespace EM.Entities.Repositories
             {
                 sortExpression = x => new { x.TotalSharesTransferred };
             }
+            if (sortCol == "transferFromDividends")
+            {
+                sortExpression = x => new { x.TotalDividendsTransferred };
+            }
 
             if (sortCol == "transferToName")
             {
@@ -6364,6 +6418,10 @@ namespace EM.Entities.Repositories
             {
                 sortExpression = x => new { x.SharesTransferred };
             }
+            if (sortCol == "transferToDividends")
+            {
+                sortExpression = x => new { x.DividendsTransferred };
+            }
 
             return sortExpression;
         }
@@ -6371,3 +6429,4 @@ namespace EM.Entities.Repositories
         #endregion
     }
 }
+

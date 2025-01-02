@@ -7,6 +7,7 @@
         tableRows: TableRow[];
         layoutName: string;
         file: Uint8Array;
+        action: Action;
         selectedOperationType: CustomImportOperationType;
         customImportOperations: CustomImportOperationType[];
 
@@ -37,6 +38,7 @@
             } as TableRow));
             this.fileType = this.$stateParams.fileType;
             this.file = this.$stateParams.file;
+            this.action = this.$stateParams.action;
             this.customImportOperations = this.getCustomImportOperation();
             this.selectedOperationType = this.customImportOperations[0];
             this.init();
@@ -56,7 +58,7 @@
                     if (saveLayoutResult && saveLayoutResult.successful) {
                         const layoutId = saveLayoutResult.createdIds[0];
 
-                        const issuerImportResult = await this.customImportGateway.issuerImport(layoutId, this.file);
+                        const issuerImportResult = await this.customImportGateway.issuerImport({ layoutId: layoutId, file: this.file, actionType: this.action });
 
                         if (issuerImportResult.successful) {
                             this.uiAlertsService.createSavedAlert();
@@ -155,6 +157,7 @@
                         updateWithNull: x.updateWithNull
                     };
                 }),
+                actionType: this.action
             } as CustomImportLayout;
         }
 

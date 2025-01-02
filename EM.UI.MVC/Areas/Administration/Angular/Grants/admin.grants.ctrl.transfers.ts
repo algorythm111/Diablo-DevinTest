@@ -1,4 +1,4 @@
-namespace admin.grants {
+namespace admin.grants { 
     class AdminGrantsTransfersController {
         public readonly safeForReadOnly = this.$localStorage.userProfileLocal.securityLevel >= 2;
         public readonly gridOptions = {} as uiGrid.IGridOptions;
@@ -84,6 +84,17 @@ namespace admin.grants {
                 cellFilter: 'companyShare'
             },
             {
+                field: "transferFromDividends",
+                displayName: "Transfer From Dividends",
+                enableColumnMenu: false,
+                enableCellEdit: false,
+                type: "number",
+                cellClass: 'grid-align-number-right',
+                width: 200,
+                filterCellFiltered: true,
+                cellFilter: 'companyShare'
+            },
+            {
                 field: "transferToName",
                 displayName: "Transfer To Name",
                 enableColumnMenu: false,
@@ -115,7 +126,18 @@ namespace admin.grants {
                 width: 200,
                 filterCellFiltered: true,
                 cellFilter: 'companyShare'
-            }
+            },
+            {
+                field: "transferToDividends",
+                displayName: "Transfer To Dividends",
+                enableColumnMenu: false,
+                enableCellEdit: false,
+                type: "number",
+                cellClass: 'grid-align-number-right',
+                width: 200,
+                filterCellFiltered: true,
+                cellFilter: 'companyShare'
+            },
         ];
 
         onClickToDetail = (rowEntity) => {
@@ -126,7 +148,7 @@ namespace admin.grants {
 
         // TODO: delete transfer functionality
         deleteTransfer = () => {
-
+            
         };
 
         setupDateForTransfers = () => {

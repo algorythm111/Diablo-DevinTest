@@ -1,4 +1,5 @@
-﻿using FluentValidation;
+﻿using EM.Utilities.Extensions;
+using FluentValidation;
 
 namespace EM.BusinessLogic.Securities.Validation
 {
@@ -7,11 +8,11 @@ namespace EM.BusinessLogic.Securities.Validation
         public MarketPriceValidator()
         {
             RuleFor(x => x.SecurityId).NotEmpty();
-            RuleFor(x => x.HighPrice).NotEmpty();
-            RuleFor(x => x.LowPrice).NotEmpty();
-            RuleFor(x => x.ClosePrice).NotEmpty();
+            RuleFor(x => x.HighPrice).NotEmpty().PrecisionScale(18, 6, false);
+            RuleFor(x => x.LowPrice).NotEmpty().PrecisionScale(18, 6, false);
+            RuleFor(x => x.ClosePrice).NotEmpty().PrecisionScale(18, 6, false);
             RuleFor(x => x.PriceDate).NotEmpty();
             RuleFor(x => x.HighPrice).GreaterThanOrEqualTo(x => x.LowPrice);
         }
     }
-}
+}   

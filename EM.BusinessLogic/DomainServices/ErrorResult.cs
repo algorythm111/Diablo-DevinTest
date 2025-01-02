@@ -17,6 +17,7 @@ namespace EM.BusinessLogic.DomainServices
             Messages = new List<string>();
             Errors = new List<string>();
             CreatedIds = new List<int>();
+            Warnings = new List<string>();
         }
     }
 }

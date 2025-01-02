@@ -90,7 +90,7 @@
                 params.grantOrSecurity = "Grant";
             }
             if ($stateParams.isPreview) {
-                //TODO: Please add Preview URL here
+                $state.go("Transactions.PreviewDetailDividend", { id: params.id, dividend: rowEntity, isSavePreview: true });
             }
             else {
                 $state.go("Transactions.DividendDetail", params);
@@ -108,6 +108,7 @@
         actionList.push({
             displayName: "Delete Selected",
             action: vm.deleteSelected,
+            disabled: () => !vm.selectedRows?.length,
             safeForReadOnly: false
         });
         vm.actionList = actionList;

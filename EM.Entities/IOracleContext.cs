@@ -51,6 +51,7 @@ using System.Data.Entity;
 using System.Data.Entity.Infrastructure;
 using System.Threading;
 using System.Threading.Tasks;
+using EM.Entities.ContImp;
 
 namespace EM.Entities
 {
@@ -666,11 +667,18 @@ namespace EM.Entities
         DbSet<LOGI_EMS_REPORT_SUBCATEGORY> LOGI_EMS_REPORT_SUBCATEGORY { get; set; }
         #endregion
 
+        #region Continous Import
+        DbSet<CONTIMP_FILE> CONTIMP_FILES { get; set; }
+        DbSet<CONTIMP_FILE_STATUS> CONTIMP_FILE_STATUSES { get; set; }
+        #endregion
+
         #region Custom Imports
         DbSet<EMS_CIMP_FILE_TYPE> EMS_CIMP_FILE_TYPES { get; set; }
         DbSet<EMS_CIMP_COLUMN> EMS_CIMP_COLUMNS { get; set; }
         DbSet<EMS_CIMP_LAYOUT> EMS_CIMP_LAYOUTS { get; set; }
         DbSet<EMS_CIMP_LAYOUT_COLUMN> EMS_CIMP_LAYOUT_COLUMNS { get; set; }
+        DbSet<EMS_CIMP_STAGING> EMS_CIMP_STAGINGS { get; set; }
+        DbSet<EMS_CIMP_STAGING_ROW_DETAIL> EMS_CIMP_STAGING_ROW_DETAILS { get; set; }
         #endregion
 
         DbSet<LOCKDOWN_MASTER> LOCKDOWN_MASTERS { get; set; }

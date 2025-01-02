@@ -17,6 +17,7 @@ namespace EM.BusinessLogic.Enums
         OptionGrant = 6,
         Warrants = 7,
         Div = 8,
-        Deu = 9
+        Deu = 9,
+        Transfers = 10
     }
 }

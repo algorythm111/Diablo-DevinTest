@@ -105,6 +105,8 @@ using EM.Entities.Datasource.Configuration;
 using EM.Entities.Datacube.Configuration;
 using EM.Entities.CustomImports.Configurations;
 using EM.Entities.CustomImports;
+using EM.Entities.ContImp;
+using EM.Entities.ContImp.Configurations;
 
 [assembly: InternalsVisibleTo("EM.Tests")]
 [assembly: InternalsVisibleTo("Newtonsoft.Json")]
@@ -951,11 +953,18 @@ namespace EM.Entities
 
         #endregion
 
+        #region Continous Import
+        public DbSet<CONTIMP_FILE> CONTIMP_FILES { get; set; }
+        public DbSet<CONTIMP_FILE_STATUS> CONTIMP_FILE_STATUSES { get; set; }
+        #endregion
+
         #region Custom Imports
         public DbSet<EMS_CIMP_FILE_TYPE> EMS_CIMP_FILE_TYPES { get; set; }
         public DbSet<EMS_CIMP_COLUMN> EMS_CIMP_COLUMNS { get; set; }
         public DbSet<EMS_CIMP_LAYOUT> EMS_CIMP_LAYOUTS { get; set; }
         public DbSet<EMS_CIMP_LAYOUT_COLUMN> EMS_CIMP_LAYOUT_COLUMNS { get; set; }
+        public DbSet<EMS_CIMP_STAGING> EMS_CIMP_STAGINGS { get; set; }
+        public DbSet<EMS_CIMP_STAGING_ROW_DETAIL> EMS_CIMP_STAGING_ROW_DETAILS { get; set; }
         #endregion
 
         public DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS { get; set; }
@@ -1572,6 +1581,7 @@ namespace EM.Entities
             #region importer
             modelBuilder.Configurations.Add(new IMP_IMPORTERPARAMETERTABLE_Configuration());
             modelBuilder.Configurations.Add(new IMP_RUNLOG_Configuration());
+            modelBuilder.Configurations.Add(new IMP_RUNLOGSTATE_Configuration());
             modelBuilder.Configurations.Add(new IMP_ERRORLOG_Configuration());
             modelBuilder.Configurations.Add(new EMS_IMP_ERROR_CODES_Configuration());
             modelBuilder.Configurations.Add(new EMS_IMPORT_SECURITY_Configuration());
@@ -1794,11 +1804,19 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new IMP_PPT_CONTACTS_STAGING_Configuration());
             #endregion
 
+            #region Continous Imports
+            modelBuilder.Configurations.Add(new CONTIMP_FILE_Configuration());
+            modelBuilder.Configurations.Add(new CONTIMP_FILE_STATUS_Configuration());
+            #endregion
+
             #region Custom Imports
             modelBuilder.Configurations.Add(new EMS_CIMP_FILE_TYPE_Configuration());
             modelBuilder.Configurations.Add(new EMS_CIMP_COLUMN_Configuration());
             modelBuilder.Configurations.Add(new EMS_CIMP_LAYOUT_Configuration());
             modelBuilder.Configurations.Add(new EMS_CIMP_LAYOUT_COLUMN_Configuration());
+            modelBuilder.Configurations.Add(new EMS_CIMP_STAGING_Configuration());
+            modelBuilder.Configurations.Add(new EMS_CIMP_STAGING_ROW_DETAIL_Configuration());
+
             #endregion
 
             // Logi

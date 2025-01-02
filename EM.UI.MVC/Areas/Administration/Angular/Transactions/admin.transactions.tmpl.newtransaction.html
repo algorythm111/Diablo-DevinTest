@@ -38,7 +38,8 @@
                                typeahead-input-formatter="ctrl.participantTypeAheadFormat($model)"
                                ng-focus="ctrl.isOnFocus = true" ng-blur="ctrl.resetToSuccessfulSearch()"
                                class="form-control" tabindex="1" autofocus ng-if="ctrl.isParticipantEditable">
-                        <div ng-if="!ctrl.isParticipantEditable">
+                        <div ng-if="!ctrl.isEquityHolderNameMasked && !ctrl.isParticipantEditable">
+
                             {{ctrl.participantSearchName}}
                             <i class="fa fa-pencil-square-o" aria-hidden="true"
                                ng-click="ctrl.startEditingParticipant()"></i>

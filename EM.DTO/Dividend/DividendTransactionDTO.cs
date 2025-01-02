@@ -37,5 +37,6 @@ namespace EM.DTO.Dividend
         public decimal? ResidualShare { get; set; }
         public decimal? ResidualAdjustedDIVEQSID { get; set; }
         public string ResidualAdjustedDIVEQSIDSREF { get; set; }
+        public bool? HideCheckbox { get; set; }
     }
 }

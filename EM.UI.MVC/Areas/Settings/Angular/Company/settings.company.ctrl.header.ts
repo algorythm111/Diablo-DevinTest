@@ -122,6 +122,9 @@
                     return;
                 }
 
+                if (response.successful)
+                    this.$localStorage["userProfileLocal"].enableResidualCarryForward = this.companySvc.company.enableResidualCarryForward;
+
                 this.profileState.reload(true).then(() => {
                     if (shouldExit) {
                         window.location.href = "../../Dashboard/Index";

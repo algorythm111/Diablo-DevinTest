@@ -15,6 +15,14 @@ $nextgen-gray-5: #5A5D5C;
 $nextgen-gray-6: #404040;
 
 $nextgen-alabaster: #fafafa;
+$nextgen-gallery: #EEEEEE;
+$nextgen-mercury: #e6e6e6;
+$nextgen-silver: #cccccc;
+$nextgen-cod: #1c1c1c;
+
+$nextgen-error: $nextgen-2;
+$nextgen-status-error: #ffebec;
+$nextgen-charlotte: #e6f5fb;
 
 @font-face {
     font-family: 'Frutiger for UBS Web';
@@ -168,7 +176,7 @@ label,
 
         .form-control {
             box-shadow: inset 0 0 0;
-        }
+        }       
 
         .search-box > input {
             background-color: $nextgen-3 !important;
@@ -210,6 +218,19 @@ label,
             }
         }
     }
+   
+    .has-error .form-control {
+        background-color: $nextgen-3;
+    }
+    .has-error .form-control:hover {
+        border-color: $nextgen-error;
+        background-color: $nextgen-3;
+    }
+    .has-error .form-control:focus {
+        border: 2px solid $nextgen-error;
+        background-color: $nextgen-3;
+        outline: none;
+    } 
 
     .title-bar {
         background-color: $nextgen-1 !important;
@@ -236,10 +257,14 @@ label,
     }
 
     .form-control {
-        &:focus, &:hover {
-            border-color: $nextgen-2;
+        &:hover {
+            border-color: $nextgen-cod;
             outline: 0;
             box-shadow: 4px 4px 4px .25rem rgba($nextgen-2, .25);
+        }
+        &:active, &:focus {
+            border: 2px solid $nextgen-cod;
+            outline: none;
         }
     }
 
@@ -287,17 +312,22 @@ label,
         color: $nextgen-1 !important;
     }
 
+    .ui-grid-selection-row-header-buttons.ui-grid-row-selected, 
     .ui-grid-all-selected {
-        background-color: $nextgen-2 !important;
+        background-color: $nextgen-gray-6;
+        border-color: $nextgen-gray-6;
     }
 
-    .ui-grid-selection-row-header-buttons.ui-grid-row-selected {
-        background-color: $nextgen-2;
+    .ui-grid-selection-row-header-buttons.ui-grid-row-selected:hover,
+    .ui-grid-selection-row-header-buttons.ui-grid-row-selected:focus, 
+    .ui-grid-all-selected:focus {
+        border-color: #7A7870 !important;
+        outline: none !important;
     }
 
     input[type="text"].ui-grid-filter-input:focus {
         background-color: #ffffff;
-        border-color: #cccccc;
+        border-color: $nextgen-silver;
     }
 
     .ui-grid-cell-contents a.btn {
@@ -312,11 +342,11 @@ label,
     }
 
     .ui-grid-row .ui-grid-cell.ui-grid-row-header-cell, .ui-grid-row .ui-grid-cell {
-        border-bottom: rgba( #cccccc, .5 ) solid 1px !important;
+        border-bottom: rgba( $nextgen-silver, .5 ) solid 1px !important;
     }
 
     .ui-grid-header-row-container .filter-picker.filtered {
-        border-color: #cccccc;
+        border-color: $nextgen-silver;
     }
 
     .ui-grid-header-row-container .icon-custom-cols-background .btn-secondary {
@@ -330,7 +360,7 @@ label,
     .btn-default:not(:disabled):focus,
     .btn-default:not(:disabled):hover,
     .btn-secondary:not(:disabled):focus {
-        background-color: rgba(189, 0, 12, 0.2) !important;
+        background-color: $nextgen-mercury !important;
         border-color: white;
     }
 
@@ -349,7 +379,7 @@ label,
         .dropdown-menu > li > a:hover,
         .dropdown-menu > li > a:focus {
             color: $nextgen-1;
-            background-color: rgba(189, 0, 12, 0.2);
+            background-color: $nextgen-silver;
         }
     }
     /* modal */
@@ -419,7 +449,7 @@ label,
         .open > .btn-default.dropdown-toggle:focus,
         .open > .btn-default.dropdown-toggle.focus {
             background-color: #ffffff;
-            border-color: #cccccc;
+            border-color: $nextgen-silver;
             color: #000000;
         }
     }
@@ -455,24 +485,14 @@ label,
     }
 
     .ui-grid-selection-row-header-buttons {
-        &:focus, &:hover {
-            border-color: $nextgen-2 !important;
+        &:hover {
+            border-color: $nextgen-gray-6 !important;
             box-shadow: none;
+            outline: none;
         }
-    }
-
-    .has-success {
-        .help-block,
-        .control-label,
-        .radio,
-        .checkbox,
-        .radio-inline,
-        .checkbox-inline,
-        .radio label,
-        .checkbox label,
-        .radio-inline label,
-        .checkbox-inline label {
-            color: $nextgen-gray-6 !important;
+        &:focus {
+            border-color: $nextgen-focus;
+            outline: 1px solid $nextgen-focus;
         }
     }
 
@@ -491,53 +511,82 @@ label,
             border-color: rgba($nextgen-3, 0.6) !important;
         }
     }
+    .btn.btn-secondary.dropdown-toggle {
+        border-color: #b8c5d5 !important;
+        color: $nextgen-cod !important;
+
+        &:hover {
+            border-color: $nextgen-cod !important;
+        }
+        &:active {
+            border: 2px solid $nextgen-cod !important;
+        }
+        &:focus {
+            outline: 1px solid $nextgen-cod;
+        }
+    }
 
     .ui-grid-filter-container .multiselect .btn.dropdown-toggle {
         border-color: #b8c5d5 !important;
+        &:hover {
+            border-color: $nextgen-cod !important;
+        }
+        &:active {
+            border: 2px solid $nextgen-cod !important;
+        }
     }
     // list page styles
     .ui-grid-header-cell-primary-focus:hover {
         .ui-grid-header-cell-label {
-            color: $nextgen-2;
+            color: $nextgen-cod;
         }
     }
 
     input[type=text].ui-grid-filter-input:hover {
-        border-color: $nextgen-2;
+        border-color: $nextgen-gray-4;
     }
 
     input[type=text].ui-grid-filter-input:focus {
-        outline: 2px solid rgba(189, 0, 12, 0.2);
+        outline: 1px solid $nextgen-cod;
     }
 
     .ui-grid-filter-container .multiselect .btn.dropdown-toggle:focus {
-        outline: 2px solid rgba(189, 0, 12, 0.2);
+        outline: 1px solid $nextgen-cod;
+    }
+
+    .dropdown-menu > li > a:hover, .dropdown-menu > li > a:focus {
+        color: $nextgen-cod;
+        text-decoration: none;
+        background-color: $nextgen-mercury;
     }
 
     .btn-secondary:not(:disabled):focus {
-        color: $nextgen-2 !important;
+        color: $nextgen-gray-4 !important;
     }
 
     .ui-grid-filter-container .multiselect input[type=text]:hover {
-        border-color: $nextgen-2;
+        border-color: $nextgen-cod;
     }
 
     .ui-grid-filter-container .multiselect input[type=text]:focus {
-        border-color: $nextgen-2;
-        outline: 2px solid rgba(189, 0, 12, 0.2);
+        border: 2px solid $nextgen-cod;
+        outline: none;
     }
 
     .has-success .form-control {
-        border-color: $nextgen-2;
+        border-color: $nextgen-gray-4;
+    }
+    .has-success .control-label {
+        color: $nextgen-gray-4;
     }
 
     select.ui-grid-filter-select:hover {
-        border-color: $nextgen-2;
+        border-color: $nextgen-cod;
     }
 
     select.ui-grid-filter-select:focus {
-        border-color: $nextgen-2;
-        outline: 2px solid rgba(189, 0, 12, 0.2);
+        border: 2px solid $nextgen-cod;
+        outline: none;
     }
 
     .icon-btn {
@@ -545,51 +594,102 @@ label,
             color: $nextgen-5 !important;
         }
     }
+    // radio buttons and checkbox styles
+    .radio-primary input[type=radio] + label::after {
+        background-color: $nextgen-gray-6;
+    }
+    .radio label::before {
+        border: 1px solid $nextgen-silver;
+    }
+    .radio-primary input[type=radio]:hover:not(:disabled) + label::before {
+        border-color: $nextgen-gray-4;
+    }
+    .radio-primary input[type=radio]:focus:not(:disabled) + label::before {
+        border-color: $nextgen-focus;
+        outline: 1px solid $nextgen-focus;
+    }
+    .radio-primary input[type=radio]:checked + label::before {
+        border-color: $nextgen-silver;
+    }
+    .radio-primary input[type=radio]:checked:hover + label::before {
+        border-color: $nextgen-gray-4;
+        outline: none;
+    }
+    .radio-primary input[type=radio]:checked:active + label::before {
+        background-color: none;
+    }
+    .radio-primary input[type=radio]:checked:focus + label::before {
+        border-color: $nextgen-gray-6;
+        outline: none;
+    }
+    .radio-primary input[type=radio]:active:not(:disabled) + label::before {
+        border-color: $nextgen-gray-4;
+        outline: none;
+        background-color: $nextgen-alabaster;
+    }
+    .form-group.has-error .radio.radio-primary input[type=radio] + label::before {
+        border-color: $nextgen-error;
+        background-color: $nextgen-status-error;
+    }
+
+    .checkbox-primary input[type=checkbox]:checked + label::before,
+    .checkbox-primary input[type=radio]:checked + label::before,
+    .checkbox-primary input[type=checkbox]:not(:disabled):hover + label::before {
+        border-color: $nextgen-gray-4;
+    }
+    .checkbox-primary input[type=checkbox]:not(:disabled):focus + label::before {
+        border-color: $nextgen-focus;
+        outline: 1px solid $nextgen-focus;
+        }
+    .checkbox-primary input[type=checkbox]:not(:disabled):active + label::before,
+    .checkbox-primary input[type=checkbox]:not(:disabled):checked:hover + label::before {
+        border-color: $nextgen-gray-4;
+        outline: none;
+    }
+    .checkbox-primary input[type=checkbox]:not(:disabled):checked:focus + label::before {
+        border-color: $nextgen-gray-6;
+        outline: none;
+    }
+
+    .ui-grid-selection-row-header-buttons {
+        border-color: $nextgen-silver;
+    }
+    .ui-grid-cell-focus {
+        background-color: transparent;
+    }
+
+    button.list-group-item {
+        color: $nextgen-cod;
+        border-color: $nextgen-gallery;
+    }
+    button.list-group-item.active {
+        font-weight: 600;
+        background-color: white;
+        border: 1px solid $nextgen-gallery;
+        color: $nextgen-cod;
+        margin-bottom: 0;
+        &:hover {
+            background-color: $nextgen-gallery;
+        }
+        &:active, &:focus {
+            background-color: $nextgen-silver;
+        }
+    }
+    button.list-group-item:hover {
+        background-color: $nextgen-gallery;
+    }
+    button.list-group-item:active, button.list-group-item:focus {
+            background-color: $nextgen-silver;
+    }
+
+    button.list-group-item:focus-visible {
+        border: 2px solid $nextgen-focus;
+        background-color: $nextgen-3;
+        outline: none;
+        margin-bottom: 0;
+        &:hover {
+            background-color: $nextgen-gallery;
+        }
+    }
 }
 
-// radio buttons and checkbox styles
-.radio-primary input[type=radio] + label::after {
-    background-color: $nextgen-gray-6;
-}
-.radio-primary input[type=radio]:checked + label::before,
-.radio-primary input[type=radio]:hover:not(:disabled) + label::before {
-    border-color: $nextgen-gray-4;
-}
-.radio-primary input[type=radio]:focus:not(:disabled) + label::before {
-    border-color: $nextgen-focus;
-    outline: 1px solid $nextgen-focus;
-}
-.radio-primary input[type=radio]:checked:hover + label::before {
-    border-color: $nextgen-gray-4;
-    outline: none;
-}
-.radio-primary input[type=radio]:checked:active + label::before {
-    background-color: none;
-}
-.radio-primary input[type=radio]:checked:focus + label::before {
-    border-color: $nextgen-gray-6;
-    outline: none;
-}
-.radio-primary input[type=radio]:active:not(:disabled) + label::before {
-    border-color: $nextgen-gray-4;
-    outline: none;
-    background-color: $nextgen-alabaster;
-}
-.checkbox-primary input[type=checkbox]:checked + label::before,
-.checkbox-primary input[type=radio]:checked + label::before,
-.checkbox-primary input[type=checkbox]:not(:disabled):hover + label::before {
-    border-color: $nextgen-gray-4;
-}
-.checkbox-primary input[type=checkbox]:not(:disabled):focus + label::before {
-    border-color: $nextgen-focus;
-    outline: 1px solid $nextgen-focus;
-    }
-.checkbox-primary input[type=checkbox]:not(:disabled):active + label::before,
-.checkbox-primary input[type=checkbox]:not(:disabled):checked:hover + label::before {
-    border-color: $nextgen-gray-4;
-    outline: none;
-}
-.checkbox-primary input[type=checkbox]:not(:disabled):checked:focus + label::before {
-    border-color: $nextgen-gray-6;
-    outline: none;
-}

@@ -578,10 +578,9 @@
             return getActiveIsoCountResource.query().$promise;
         }
 
-        me.getLookUpCategoryValues = function (categoryId: number, searchText: string = void 0) {
+        me.getLookUpCategoryValues = function (categoryId: number, searchText?: string, limit?: number) {
             var getLookUpCategoryValuesPromise = gatewaySvc.createResourceWithParams('/EM/api/lookup/category/:id', { id: categoryId });
-            const p = searchText ? { searchText: searchText, limit: 10 } : void 0;
-            return getLookUpCategoryValuesPromise.query(p).$promise;
+            return getLookUpCategoryValuesPromise.query({ searchText: searchText, limit: limit }).$promise;
         }
 
         me.getIsFeatureEnabled = function (featureCode) {

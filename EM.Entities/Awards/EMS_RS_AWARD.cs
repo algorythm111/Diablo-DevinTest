@@ -235,6 +235,9 @@ namespace EM.Entities.Awards
         public DateTime? RULEUIDLASTMODDATETIME { get; set; }
         public DateTime? TAXATIONRULEUIDLASTMODDATETIME { get; set; }
 
+        [ForeignKey(nameof(TaxGroup))]
+        public decimal? TAXGROUPLOOKUPID { get; set; }
+
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
         public virtual ICollection<BS__EMS_SECURITY_ISSUE> BS__EMS_SECURITY_ISSUE { get; set; }
@@ -284,5 +287,6 @@ namespace EM.Entities.Awards
         [ForeignKey(nameof(GRANTPACKAGECODEID))]
         public virtual BS__LOOKUP_VALUE BS__LOOKUP_VALUE { get; set; }
 
+        public virtual BS__LOOKUP_VALUE TaxGroup { get; set; }
     }
 }

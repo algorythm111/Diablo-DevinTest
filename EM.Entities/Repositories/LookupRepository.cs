@@ -1605,12 +1605,35 @@ namespace EM.Entities.Repositories
             }
             else if (lookupCategoryId == (int)LookupCategory.TaxGroup)
             {
-                var taxGroups = await query.Where(x => x.EquityHolderTaxGroups.Any())
+                var participantTaxGroups = await query.Where(x => x.EquityHolderTaxGroups.Any())
                     .Select(x => x.VALUE).Take(5).ToListAsync(ct);
-                if (taxGroups.Any())
+
+                var awardTaxGroups = await query.Where(x => x.AwardTaxGroups.Any())
+                    .Select(x => x.VALUE).Take(5).ToListAsync(ct);
+
+                var optionTaxGroups = await query.Where(x => x.OptionTaxGroups.Any())
+                    .Select(x => x.VALUE).Take(5).ToListAsync(ct);
+
+                var allTaxGroups = participantTaxGroups
+                    .Union(awardTaxGroups)
+                    .Union(optionTaxGroups)
+                    .Distinct()
+                    .ToList();
+
+                if (allTaxGroups.Any())
                 {
-                    var message = $"The selected Tax Group(s) you are attempting to delete ({string.Join(", ", taxGroups)}) are currently in use. " +
-                        "To view participant Tax Group, go to Administration > Participants > Profile > Status > Tax Group.";
+                    var message = $"The selected Tax Group(s) you are attempting to delete ({string.Join(", ", allTaxGroups)}) are currently in use.";
+
+                    if (participantTaxGroups.Any())
+                    {
+                        message += " To view participant Tax Group, go to Administration > Participants > Profile > Status > Tax Group.";
+                    }
+
+                    if (awardTaxGroups.Any() || optionTaxGroups.Any())
+                    {
+                        message += " To view grant Tax Group, go to Administration > Grants > Profile > Tax Group.";
+                    }
+
                     return ResultErrorFactory.GetErrorResult(message);
                 }
             }

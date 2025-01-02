@@ -219,7 +219,8 @@
     <Compile Include="FromDTO\Dividend\FromDividendDTOProfile.cs" />
     <Compile Include="FromDTO\Dividend\FromDividendTransactionDTOProfile.cs" />
     <Compile Include="FromDTO\Dividend\ReverseDividendEnumMapping.cs" />
-    <Compile Include="FromDTO\Dividend\ToDEUTransferVestingScheduleDTOProfile.cs" />
+    <Compile Include="ToDTO\Connectors\ToTransferErrorRowsDTOProfile.cs" />
+    <Compile Include="ToDTO\Dividend\ToDEUTransferVestingScheduleDTOProfile.cs" />
     <Compile Include="FromDTO\Documents\FromEnvelopeEventDTOProfile.cs" />
     <Compile Include="FromDTO\Documents\FromDocumentDTOProfile.cs" />
     <Compile Include="FromDTO\Documents\FromLinkDTO\LinkTypeConverter.cs" />
@@ -995,6 +996,7 @@
     <Compile Include="ToDTO\Workflow\ToImportDataDTOProfile.cs" />
     <Compile Include="ToDTO\Workflow\ToImportDataRowDTOProfile.cs" />
     <Compile Include="ToDTO\Workflow\ToImportErrorDTOProfile.cs" />
+    <Compile Include="ToDTO\Workflow\ToImportStatusLogDTOProfile.cs" />
     <Compile Include="ToDTO\Workflow\ToImportRunLogDTOProfile.cs" />
     <Compile Include="ToDTO\Workflow\ToWorkflowEmailDTOProfile.cs" />
   </ItemGroup>

@@ -1,5 +1,4 @@
-﻿using EM.Utilities.Extensions;
-using System.ComponentModel.DataAnnotations.Schema;
+﻿using System.ComponentModel.DataAnnotations.Schema;
 using System.Data.Entity.ModelConfiguration;
 
 namespace EM.Entities.CustomImports.Configurations
@@ -11,6 +10,7 @@ namespace EM.Entities.CustomImports.Configurations
             ToTable("EMS_CIMP_LAYOUT_COLUMN");
 
             HasKey(e => e.CIMPLAYOUTCOLUMNID);
+
             Property(e => e.CIMPLAYOUTCOLUMNID)
                 .HasDatabaseGeneratedOption(DatabaseGeneratedOption.Identity);
 

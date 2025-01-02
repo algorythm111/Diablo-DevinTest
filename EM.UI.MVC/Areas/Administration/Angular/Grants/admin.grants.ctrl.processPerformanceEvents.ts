@@ -201,8 +201,10 @@
             vm.filteredRows = 0;
 
             vm.isViewButtonClicked = false;
-            if (vm.grantService.selectedEventType === 0 && vm.isHybridModelEnabled) {
-                vm.perfromanceModelTypes = this.grantService.awardOptions.performanceAwardTypes.filter(el => el.value !== "Multiplier");
+            if ([0, 2, 3, 4].indexOf(vm.grantService.selectedEventType) >= 0 && vm.isHybridModelEnabled) {
+                vm.perfromanceModelTypes = angular.copy(this.grantService.awardOptions.performanceAwardTypes);
+                if (vm.grantService.selectedEventType === 0)
+                    vm.perfromanceModelTypes = this.grantService.awardOptions.performanceAwardTypes.filter(el => el.value !== "Multiplier");
             }
             else {
                 vm.perfromanceModelTypes = this.grantService.awardOptions.performanceAwardTypes.filter(el => el.value !== "Hybrid");

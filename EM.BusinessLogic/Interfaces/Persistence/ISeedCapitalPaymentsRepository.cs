@@ -95,5 +95,12 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <see cref="Task{TResult}.Result"/> property contains the <see cref="ISaveResult"/> which contains data regarding
         /// the result of the update operation.</returns>
         Task<ISaveResult> Update(SeedCapitalPayment payment, CancellationToken token);
+
+        /// <summary>
+        ///  Set Restriction Predicate
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <param name="companyId"></param>
+        void SetRestrictionPredicate(int userId, int companyId);
     }
 }

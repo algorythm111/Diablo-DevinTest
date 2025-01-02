@@ -66,8 +66,12 @@ namespace EM.Entities.Importer
         [StringLength(1)]
         public string HIDDENFLAG { get; set; }
 
+        public decimal? STATEID { get; set; }
+
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
         public virtual ICollection<IMP_ERRORLOG> IMP_ERRORLOG { get; set; }
+
+        public virtual IMP_RUNLOGSTATE IMP_RUNLOGSTATE { get; set; }
     }
 }

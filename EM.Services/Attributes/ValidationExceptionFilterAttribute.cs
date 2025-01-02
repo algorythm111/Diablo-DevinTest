@@ -24,8 +24,9 @@ namespace EM.Services.Attributes
             {
                 var errorResult = new ValidationResult(e.Errors).ToSaveResult();
                 context.Response = context.Request.CreateResponse(HttpStatusCode.BadRequest, errorResult);
-                base.OnException(context);
             }
+
+            base.OnException(context);
         }
     }
 }

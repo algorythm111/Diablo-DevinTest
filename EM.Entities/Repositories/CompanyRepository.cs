@@ -1202,6 +1202,21 @@ namespace EM.Entities.Repositories
                     entity.LASTMODUSERID = userId;
                     entity.LASTMODROLEID = roleId;
                 }
+
+                if (entity.ENABLERESIDUALCARRYFORWARD == "Y")
+                {
+                    var translator = new PlanEnumTranslator();
+
+                    var roundingEntity = context.EMS_ROUNDINGS.Where(x => x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == company.Id &&
+                    x.ROUNDINGPURPOSECODE == (decimal)RoundingPurposeCodes.DividendEquivalentShares).ToList();
+
+                    foreach (var rule in roundingEntity)
+                    {
+                        rule.RULE = translator.TranslateRoundingRule(RoundingRule.Down, "EMS_ROUNDING");
+                    }
+                    entity.DEUPRECISION = 0;
+                }
+
                 // must save here before saving the contact to create the id for the FK
                 result.RecordsChanged += context.SaveChanges();
 
@@ -1216,7 +1231,7 @@ namespace EM.Entities.Repositories
                     entity.LASTMODDATETIME = DateTime.Now;
                     entity.LASTMODUSERID = userId;
                     entity.LASTMODROLEID = roleId;
-                }
+                }             
                 result.RecordsChanged += context.SaveChanges();
 
                 UpdateCompanyExtended(company, userId, createNew);

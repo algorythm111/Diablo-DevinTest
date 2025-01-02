@@ -269,7 +269,8 @@
             params: {
                 fields: [],
                 fileType: null,
-                file: []
+                file: [],
+                action: null
             },
             views: {
                 "main@CustomImport": {

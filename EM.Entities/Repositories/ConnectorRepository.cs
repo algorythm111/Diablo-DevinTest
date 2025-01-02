@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Communications;
+﻿using Datadog.Trace.Annotations;
+using EM.BusinessLogic.Communications;
 using EM.BusinessLogic.Connectors;
 using EM.BusinessLogic.Connectors.Enums;
 using EM.BusinessLogic.ESPP.Enums;
@@ -6,8 +7,9 @@ using EM.BusinessLogic.ESPPProvider;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Taxes.Enums;
-using EM.DTO.Connectors.Enums;
+using EM.BusinessLogic.Workflow;
 using EM.DTO.Connectors;
+using EM.DTO.Connectors.Enums;
 using EM.Entities.Brokers;
 using EM.Entities.Companies;
 using EM.Entities.Connectors;
@@ -16,7 +18,6 @@ using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using LinqKit;
-using Datadog.Trace.Annotations;
 using Newtonsoft.Json;
 using Oracle.ManagedDataAccess.Client;
 using System;
@@ -63,60 +64,74 @@ namespace EM.Entities.Repositories
         public List<TransferJob> GetTransferJobsByRole(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType, int pageSize, int page, int roleId)
         {
             var transfers = new List<TransferJob>();
-            var connectorCompany = GetConnectorCompany(companyId, connectorType, connectorInterfaceType);
-            var FileDataTypes = roleId == 0 ? new string[0] : "HRPCDemog,HRPCDemogYTDComp,HRPCDemogYTDTxWthg,HRPCDemogYTDTxWthgComp,HRPCESPPEligibility,HRPCESPPPayroll,HRPCESPPContrib".Split(',');
-            if (connectorCompany != null)
-            {
-                var entities = context.EMS_TRANSFER_QUEUE.Where(x => x.EMS_CONNECTOR_COMPANY_FILE.COMPANYID == companyId &&
-                                x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR.CONNECTORID == connectorCompany.CONNECTORID &&
-                                x.QUEUETIMESTAMP.HasValue)
-                        .Where(x => roleId == 0 ||
-                                    (roleId == (int)EM.BusinessLogic.Enums.RoleEnum.Stock_Option_Admin
-                                        || FileDataTypes.Count() == 0
-                                        || (roleId == (int)EM.BusinessLogic.Enums.RoleEnum.ESPP_Plan_Admin
-                                        && FileDataTypes.Contains(x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR_FILE_DATATYPE.CODE))))
-                        .Select(x => new
-                        {
-                            x.TRANSFERQUEUEID,
-                            x.QUEUETIMESTAMP,
-                            DiplayName = x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.DISPLAYNAME,
-                            Name = x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.NAME,
-                            x.TRANSFERTYPECODE,
-                            x.MANUALLYQUEUED,
-                            x.EMS_TRANSFER_QUEUE_STATE.QUEUESTATECODE,
-                            x.RETRYCOUNT,
-                            x.LASTMODDATETIME,
-                            x.COMMENTS,
-                            x.RUNID,
-                            ErrCount = (connectorType == ConnectorType.Broker) ? x.EMS_BROKER_VALIDATION_ERROR.Count : x.EMS_CONNECTOR_VALIDATION_ERROR.Count,
-                            x.CONNECTORCOMPANYFILEID,
-                            x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.CONNECTORFILEID,
-                            x.EMS_CONNECTOR_COMPANY_FILE.APPROVEFLAG
-                        }).OrderByDescending(x => x.QUEUETIMESTAMP);
 
-                var materializedEntities = entities.Skip(pageSize * (page - 1)).Take(pageSize).ToList();
-                var trans = new ConnectorEnumTranslator();
-                foreach (var entity in materializedEntities)
-                {
-                    var job = new TransferJob();
-                    job.Id = entity.TRANSFERQUEUEID.ToInt();
-                    job.ScheduleTime = entity.QUEUETIMESTAMP;
-                    job.FileTypeDiplayName = entity.DiplayName;
-                    job.FileType = entity.Name;
-                    job.TransferType = trans.TranslateTransferType(entity.TRANSFERTYPECODE, entity.MANUALLYQUEUED == "Y");
-                    job.Status = trans.TranslateTransferStatus(entity.QUEUESTATECODE);
-                    job.Retries = entity.RETRYCOUNT.ToInt();
-                    job.LastAttemptedTime = entity.LASTMODDATETIME;
-                    job.Message = entity.COMMENTS;
-                    job.HasErrors = entity.ErrCount > 0;
-                    job.RunId = entity.RUNID.ToInt();
-                    job.ConnectorCompanyFileId = entity.CONNECTORCOMPANYFILEID.ToInt();
-                    job.ConnectorFileId = entity.CONNECTORFILEID.ToInt();
-                    job.IsApproved = entity.APPROVEFLAG == "Y";
-                    transfers.Add(job);
-                }
+            var entities = QueryTransferQueue(companyId, connectorType, connectorInterfaceType, roleId)
+                    .Select(x => new
+                    {
+                        x.TRANSFERQUEUEID,
+                        x.QUEUETIMESTAMP,
+                        DiplayName = x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.DISPLAYNAME,
+                        Name = x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.NAME,
+                        x.TRANSFERTYPECODE,
+                        x.MANUALLYQUEUED,
+                        x.EMS_TRANSFER_QUEUE_STATE.QUEUESTATECODE,
+                        x.RETRYCOUNT,
+                        x.LASTMODDATETIME,
+                        x.COMMENTS,
+                        x.RUNID,
+                        ErrCount = (connectorType == ConnectorType.Broker) ? x.EMS_BROKER_VALIDATION_ERROR.Count : x.EMS_CONNECTOR_VALIDATION_ERROR.Count,
+                        x.CONNECTORCOMPANYFILEID,
+                        x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.CONNECTORFILEID,
+                        x.EMS_CONNECTOR_COMPANY_FILE.APPROVEFLAG
+                    }).OrderByDescending(x => x.QUEUETIMESTAMP);
+
+            var materializedEntities = entities.Skip(pageSize * (page - 1)).Take(pageSize).ToList();
+            var trans = new ConnectorEnumTranslator();
+            foreach (var entity in materializedEntities)
+            {
+                var job = new TransferJob();
+                job.Id = entity.TRANSFERQUEUEID.ToInt();
+                job.ScheduleTime = entity.QUEUETIMESTAMP;
+                job.FileTypeDiplayName = entity.DiplayName;
+                job.FileType = entity.Name;
+                job.TransferType = trans.TranslateTransferType(entity.TRANSFERTYPECODE, entity.MANUALLYQUEUED == "Y");
+                job.Status = trans.TranslateTransferStatus(entity.QUEUESTATECODE);
+                job.Retries = entity.RETRYCOUNT.ToInt();
+                job.LastAttemptedTime = entity.LASTMODDATETIME;
+                job.Message = entity.COMMENTS;
+                job.HasErrors = entity.ErrCount > 0;
+                job.RunId = entity.RUNID.ToInt();
+                job.ConnectorCompanyFileId = entity.CONNECTORCOMPANYFILEID.ToInt();
+                job.ConnectorFileId = entity.CONNECTORFILEID.ToInt();
+                job.IsApproved = entity.APPROVEFLAG == "Y";
+                transfers.Add(job);
             }
+
             return transfers;
+        }
+
+        public IQueryable<ImportStatusQueryLog> QueryCImpStatusLogs(int companyId, int roleId)
+        {
+            return QueryTransferQueue(companyId, ConnectorType.Issuer, ConnectorInterfaceType.Boomi, roleId)
+                    .Select(x => new ImportStatusQueryLog
+                    {
+                        Id = x.TRANSFERQUEUEID,
+                        StartTime = x.QUEUETIMESTAMP,
+                        EndTime = x.LASTMODDATETIME,
+                        FileName = context.CONTIMP_FILES.FirstOrDefault(y => y.QUEUEID == x.TRANSFERQUEUEID).SOURCEFILENAME,
+                        FileType = x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.DISPLAYNAME,
+                        RecordsReadFromFile = x.RECORDSREAD,
+                        //TODO : Once the EMS_CIMP_STAGING data is available, get the loading error count from total records read minus staged records
+                        LoadingErrors = 0,
+                        RecordsProcessed = x.RECORDSREAD,
+                        RecordsUploaded = x.RECORDSTRANSFERRED,
+                        RecordsRejected = x.EMS_BROKER_VALIDATION_ERROR.GroupBy(y => y.FILERECNUM).Count(),
+                        TotalErrors = x.EMS_BROKER_VALIDATION_ERROR.Count,
+                        UploadedBy = x.BS__EMS_USER_CREATEDBY == null ? "" : x.BS__EMS_USER_CREATEDBY.LOGINID,
+                        IsCustomImportFile = true,
+                        Status = x.EMS_TRANSFER_QUEUE_STATE.QUEUESTATECODE,
+                        ErrorTypes = "" // ErrorTypes not available for custom imports yet
+                    });
         }
 
         [Trace]
@@ -207,15 +222,15 @@ namespace EM.Entities.Repositories
                     "in_exportsentitems => :in_exportsentitems, " +
                     "in_isdelta => :in_isdelta, " +
                     "in_includeFilters => :in_includeFilters, " +
-                    "out_runid => :out_runid, "+
-                    "out_filecount => :out_filecount "+
+                    "out_runid => :out_runid, " +
+                    "out_filecount => :out_filecount " +
                     "); END;", parameters);
 
                 if (p12.Value != null && p12.Value.ToInt() == 0)
                 {
                     Log.Error("No files are selected for export");
                     result.AddError("No files are selected for export");
-                } 
+                }
                 else if (p11.Value != null)
                 {
                     result.CreatedIds.Add(p11.Value.ToInt());
@@ -1130,6 +1145,93 @@ namespace EM.Entities.Repositories
 
                 return errList;
             }
+        }
+
+        [Trace]
+        public TransferErrorRows GetTransferErrorRows(int companyId, int transferId)
+        {
+            var result = new TransferErrorRows();
+
+            result.IsVerifiedOrSubmitted = false;
+            var validationErrors = context.EMS_BROKER_VALIDATION_ERRORS
+                                          .Join(context.EMS_CIMP_STAGING_ROW_DETAILS,
+                                            bve => new { TransferQueueId = (int)bve.TRANSFERQUEUEID, FileRecNum = (int)bve.FILERECNUM },
+                                            ecsr => new { TransferQueueId = (int)ecsr.TRANSFERQUEUEID, FileRecNum = (int)ecsr.FILERECNUM },
+                                            (bve, ecsr) =>
+                                                new
+                                                {
+                                                    TransferQueueId = ecsr.TRANSFERQUEUEID,
+                                                    FileRecNum = (int)ecsr.FILERECNUM,
+                                                    ValidationError = bve.ERRORTEXT,
+                                                    Status = ecsr.STATUS,
+                                                    CompanyId = ecsr.EMS_TRANSFER_QUEUE.EMS_CONNECTOR_COMPANY_FILE.COMPANYID,
+                                                })
+                                          .Where(x => x.Status != "I" &&
+                                                      x.TransferQueueId == transferId &&
+                                                      x.CompanyId == companyId)
+                                          .GroupBy(x => x.FileRecNum)
+                                          .ToDictionary(x => x.Key,
+                                                        x => x.Select(y => y.ValidationError).ToList());
+
+            var cimpStagings = context.EMS_CIMP_STAGINGS
+                                        .Join(context.EMS_CIMP_STAGING_ROW_DETAILS,
+                                            ecs => new { TransferQueueId = (int)ecs.TRANSFERQUEUEID, FileRecNum = (int)ecs.FILERECNUM },
+                                            ecsr => new { TransferQueueId = (int)ecsr.TRANSFERQUEUEID, FileRecNum = (int)ecsr.FILERECNUM },
+                                            (ecs, ecsr) => 
+                                                new {
+                                                    FileRecNum = (int)ecs.FILERECNUM,
+                                                    TransferQueueId = ecs.TRANSFERQUEUEID,
+                                                    CompanyId = ecsr.EMS_TRANSFER_QUEUE.EMS_CONNECTOR_COMPANY_FILE.COMPANYID,
+                                                    CImpLayoutColumnId = ecs.CIMPLAYOUTCOLUMNID,
+                                                    Value = ecs.VALUE,
+                                                    Status = ecsr.STATUS
+                                                })
+                                        .Where(x => x.Status != "I" &&
+                                                    x.TransferQueueId == transferId &&
+                                                    x.CompanyId == companyId)
+                                        .GroupBy(y => y.FileRecNum)
+                                        .ToList();
+
+            var ciLayoutColumns = context.EMS_CIMP_LAYOUT_COLUMNS
+                                        .Join(context.EMS_TRANSFER_QUEUE,
+                                            eclc => eclc.EMS_CIMP_LAYOUT.CONNECTORFILEID,
+                                            etq => etq.EMS_CONNECTOR_COMPANY_FILE.CONNECTORFILEID,
+                                            (eclc, etq) =>
+                                                new
+                                                {
+                                                    TransferQueueId = etq.TRANSFERQUEUEID,
+                                                    CompanyId = etq.EMS_CONNECTOR_COMPANY_FILE.COMPANYID,
+                                                    CImpLayoutColumnId = eclc.CIMPLAYOUTCOLUMNID,
+                                                    Title = eclc.TITLE,
+                                                    Required = eclc.EMS_CIMP_COLUMN.REQUIRED,
+                                                })
+                                        .Where(x =>
+                                                 x.TransferQueueId == transferId &&
+                                                 x.CompanyId == companyId)
+                                        .ToList();
+
+            result.Columns = ciLayoutColumns
+                                .Select(
+                                    x => new ColumnMeta
+                                    {
+                                        Key = x.CImpLayoutColumnId.ToString(),
+                                        DisplayName = x.Title,
+                                        IsRequired = x.Required == "Y",
+                                    })
+                                .OrderBy(x => x.Key)
+                                .ToList();
+
+            result.Rows = cimpStagings
+                                .Select(y =>
+                                    new ErrorRow
+                                    {
+                                        RecNum = y.Key,
+                                        Errors = validationErrors.TryGetValue(y.Key, out var errors) ? errors : new List<string>(),
+                                        Row = y.ToDictionary(p => p.CImpLayoutColumnId.ToString(),
+                                                            q => q.Value)
+                                    }
+                                ).OrderBy(x => x.RecNum).ToList();
+            return result;
         }
 
         private List<EMS_BROKER_VALIDATION_KEYNAME> GetExportKeyNames()
@@ -2266,6 +2368,28 @@ namespace EM.Entities.Repositories
                             .FirstOrDefault();
 
             return result;
+        }
+
+        private IQueryable<EMS_TRANSFER_QUEUE> QueryTransferQueue(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType, int roleId)
+        {
+            IQueryable<EMS_TRANSFER_QUEUE> transfers = new List<EMS_TRANSFER_QUEUE>().AsQueryable();
+            var connectorCompany = GetConnectorCompany(companyId, connectorType, connectorInterfaceType);
+
+            if (connectorCompany != null)
+            {
+                var FileDataTypes = roleId == 0 ? new string[0] : "HRPCDemog,HRPCDemogYTDComp,HRPCDemogYTDTxWthg,HRPCDemogYTDTxWthgComp,HRPCESPPEligibility,HRPCESPPPayroll,HRPCESPPContrib".Split(',');
+
+                transfers = context.EMS_TRANSFER_QUEUE.Where(x => x.EMS_CONNECTOR_COMPANY_FILE.COMPANYID == companyId &&
+                                    x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR.CONNECTORID == connectorCompany.CONNECTORID &&
+                                    x.QUEUETIMESTAMP.HasValue)
+                            .Where(x => roleId == 0
+                                        || (roleId == (int)EM.BusinessLogic.Enums.RoleEnum.Stock_Option_Admin
+                                        || !FileDataTypes.Any()
+                                        || (roleId == (int)EM.BusinessLogic.Enums.RoleEnum.ESPP_Plan_Admin
+                                        && FileDataTypes.Contains(x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR_FILE_DATATYPE.CODE))));
+            }
+
+            return transfers;
         }
 
         [Trace]

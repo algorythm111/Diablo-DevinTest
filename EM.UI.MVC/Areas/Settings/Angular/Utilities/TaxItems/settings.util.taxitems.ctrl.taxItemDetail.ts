@@ -426,11 +426,11 @@
             return promise.then(g => g.filter(x => !this.taxItem.taxGroups.some(a => a.id === x.id)).slice(0, 10));
         };
 
-        public selectAllTaxGroups = (selected) => {
+        public selectAllTaxGroups = (selected: boolean) => {
             for (let x of this.taxItem.taxGroups) {
                 this.taxGroupSelection[x.id] = selected;
             }
-        }
+        };
 
         public deleteSelectedTaxGroups = () => {
             const array = this.taxItem.taxGroups;
@@ -443,7 +443,7 @@
             }
         };
 
-        public addTaxGroup = (taxGroup) => {
+        public addTaxGroup = (taxGroup: LookupValue) => {
             if (taxGroup?.id && !this.taxItem.taxGroups.some(tg => tg.id === taxGroup.id)) {
                 this.taxItem.taxGroups.push(taxGroup);
                 this.$scope.taxItemDetailForm.$setDirty();
@@ -458,7 +458,7 @@
 
         private getAvailableTaxGroups = (searchText?: string) => {
             const exclude = this.taxItem.taxGroups.map(x => x.id);
-            return this.taxItemsSvc.getLookUpCategoryValues(38, searchText, exclude).then(r => r.data.lookupValues);
+            return this.taxItemsSvc.getLookUpCategoryValues(38, searchText, 20, exclude).then(r => r.data.lookupValues);
         };
     }
 

@@ -244,6 +244,11 @@
         return optionsPromise;
     }
 
+    private taxGroupsOptionsCache = [] as LookupValue[];
+    private cacheTaxGroupsForEmptySearchTerm() {
+        return this.getAvailableTaxGroups().then(x => this.taxGroupsOptionsCache = x);
+    }
+
     public initialize() {
 
         if (this.isInitialized.initialized === true) {
@@ -289,6 +294,7 @@
         }
 
         dataPromises.transfers = this.grantGateway.getTransferGrants(this.grantId);
+        dataPromises.taxGroups = this.cacheTaxGroupsForEmptySearchTerm();
 
         const getListOfValues = (grantAttribute) => {
             let listOfValues = grantAttribute.listOfValues;
@@ -983,6 +989,29 @@
         this.grant.taxationRetirementEligible = false;
         this.grant.ruleUid = null;
         this.grant.taxationRuleUid = null;
+        this.grant.taxGroup = "";
+    }
+
+    public showTaxGroups = () => {
+        return this.taxGroupsOptionsCache?.length || this.grant?.taxGroup;
+    }
+
+    public getTaxGroups = (searchText: string) => {
+        const promise = searchText
+            ? this.getAvailableTaxGroups(searchText)
+            : this.$q.resolve(this.taxGroupsOptionsCache);
+        return promise;
+    };
+
+    public getAvailableTaxGroups(searchText?: string) {
+        return this.getLookUpCategoryValues(38 /*LookupCategory.TaxGroup*/, searchText, 10).then(res => {
+            return res.data.lookupValues;
+        });
+    };
+
+    public getLookUpCategoryValues(categoryId: number, searchText?: string, limit?: number) {
+        var getLookUpCategoryValuesPromise = this.grantGateway.getLookUpCategoryValues(categoryId, searchText, limit);
+        return getLookUpCategoryValuesPromise;
     }
 
     public validateIso422d(grantId) {

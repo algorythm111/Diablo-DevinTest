@@ -73,6 +73,7 @@ namespace EM.DTO.Securities
         public string                      IssuanceType              { get; set; }
         public List<SeedCapitalPaymentDto> Payments                  { get; }
         public decimal                     PrincipalIssued           { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.DisplayName)]
         public string                      RegisteredName            { get; set; }
         public DateTime?                   RepaymentDate             { get; set; }
         public SecurityDTO                 Security                  { get; set; }

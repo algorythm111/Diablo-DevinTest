@@ -8,6 +8,8 @@
     public selectedBroker = {} as any;
     public removedBrokers = [];
     public previousCarryForwardResidual: boolean;
+    public previousdeuPrecision = 0;
+    public enableDividendProcessingNextgen = this.$localStorage.userProfileLocal.dividendProcessingNextgenEnabled;
 
     public options = {
         useBankingForIncremental: [
@@ -145,7 +147,8 @@
             if (this.company.participantPortalConfiguration.participantPortalLabels != null) {
                 this.company.participantPortalConfiguration.participantPortalLabels = JSON.parse(this.company.participantPortalConfiguration.participantPortalLabels);
             }            
-            this.previousCarryForwardResidual = this.company.enableResidualCarryForward;          
+            this.previousCarryForwardResidual = this.company.enableResidualCarryForward;
+            this.previousdeuPrecision = this.company.deuPrecision;
         });
 
         return getCompanyPromise;

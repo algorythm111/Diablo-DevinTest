@@ -36,8 +36,8 @@
         return this.taxItemsGatewaySvc.saveTaxItemTransactions(taxItemTransactions);
     }
 
-    getLookUpCategoryValues = (categoryId: number, searchText?: string, exclude?: number[]) => {
-        return this.taxItemsGatewaySvc.getLookUpCategoryValues(categoryId, searchText, exclude);
+    getLookUpCategoryValues = (categoryId: number, searchText?: string, limit?: number, exclude?: number[]) => {
+        return this.taxItemsGatewaySvc.getLookUpCategoryValues(categoryId, searchText, limit, exclude);
     }
 }
 
