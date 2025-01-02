@@ -4200,6 +4200,7 @@ namespace EM.Services.Controllers
         {
             var vestingSchedule = transferData.VestingSchedules.FirstOrDefault();
             var transferSegments = transferData.Cancellation.VestingSegments;
+            var deuTransferSegments = transferData.DeuCancellationSegments;
             if (vestingSchedule == null || !transferSegments.Any())
                 return;
 
@@ -4212,7 +4213,8 @@ namespace EM.Services.Controllers
             foreach (var vs in totalTransferSegments)
             {
                 var ts = transferSegments.First(f => f.SegmentNumber == vs.SegmentNumber);
-                vs.Shares = ts.CancelShares;
+                var deuTsShares = deuTransferSegments.FirstOrDefault(s => s.SegmentNumber == ts.SegmentNumber)?.CancelShares ?? 0;
+                vs.Shares = ts.CancelShares + deuTsShares;
                 vs.SegmentNumber = ++segmentNumber;
             }
             vestingSchedule.VestingSegments = totalTransferSegments;
