@@ -202,6 +202,10 @@
 
                 deferredValue.resolve(result);
 
+            }).catch(function (error) {
+                if (error.status == 401) {
+                    $state.go("Enrollment");
+                }
             });
             return deferredValue.promise;
         }

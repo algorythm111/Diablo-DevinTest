@@ -27,6 +27,8 @@ using System.Net.Http;
 using System.Text;
 using System.Web.Http;
 using System.Web.Http.Description;
+using EM.BusinessLogic.Enums;
+using EM.Services.Security;
 
 
 namespace EM.Services.Controllers
@@ -1664,6 +1666,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("offeringperiods/{offeringPeriodId:int}/enrollments")]
         [ResponseType(typeof(MetaData<List<ESPPEnrollmentDTO>>))]
+        [FieldLevelRestrictionFilter(typeof(IESPPOfferingPeriodsRepository), EquityHolderFilterLevel.Enrollments)]
         [Trace]
         public HttpResponseMessage GetOfferingPeriodEnrollments(int offeringPeriodId, int pageNum, int pageSize, [FromUri] string filters = "", [FromUri] string sort = null, int? enrollmentId = null)
         {

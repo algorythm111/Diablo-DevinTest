@@ -30,10 +30,12 @@ using System.Xml.Linq;
 using System.Xml.Serialization;
 using EM.Entities.Equityholders;
 using System.Data.Entity;
+using EM.BusinessLogic.Enums;
+using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
-    public class ESPPOfferingPeriodsRepository : SessionInfoRepository, IESPPOfferingPeriodsRepository
+    public class ESPPOfferingPeriodsRepository : SessionInfoRepository, IESPPOfferingPeriodsRepository, IFieldLevelRestrictionFilter
     {
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<ESPPOfferingPeriodsRepository>();
         private readonly IEquityHolderRepository _equityHolderRepository;
@@ -437,6 +439,25 @@ namespace EM.Entities.Repositories
             {
                 restrictionPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
             }
+        }
+
+        [Trace]
+        public async Task<bool> ValidateFilter(int id, int userId, int companyId, EquityHolderFilterLevel level)
+        {
+            restrictionPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
+
+            switch (level)
+            {
+                case EquityHolderFilterLevel.Enrollments:
+                    var predicateEnrollments = PredicateBuilder.True<ESPP_EMPLOYEE_ENROLLMENT>();
+                    predicateEnrollments = predicateEnrollments.And(x => x.ENROLLMENTID == id);
+                    if (restrictionPredicate != null)
+                    {
+                        predicateEnrollments = predicateEnrollments.And(x => x.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_EQUITYHOLDER));
+                    }
+                    return await context.ESPP_EMPLOYEE_ENROLLMENTS.AsExpandable().AnyAsync(predicateEnrollments);
+            }
+            return true;
         }
 
         [Trace]
