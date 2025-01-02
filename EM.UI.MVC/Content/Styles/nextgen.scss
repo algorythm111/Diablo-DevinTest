@@ -659,16 +659,21 @@ label,
         &:hover {
             background-color: $nextgen-gallery;
         }
-        &:active {
+        &:active, &:focus {
             background-color: $nextgen-silver;
         }
     }
     button.list-group-item:hover {
         background-color: $nextgen-gallery;
     }
-    button.list-group-item:focus {
+    button.list-group-item:active, button.list-group-item:focus {
+            background-color: $nextgen-silver;
+    }
+
+    button.list-group-item:focus-visible {
         border: 2px solid $nextgen-focus;
-        background-color: transparent;
+        background-color: $nextgen-3;
+        outline: none;
         margin-bottom: 0;
         &:hover {
             background-color: $nextgen-gallery;
