@@ -40,8 +40,8 @@ namespace EM.Entities.Repositories
         {
             var runLogs = GetImportRunLogs(companyId, roleId);
 
-            Expression<Func<ImportRunLogQueryable, DateTime?>> sortExpression = x => x.StartTime;
-            var pagingParams = new PagingParams<ImportRunLogQueryable, DateTime?>(pageNum, pageSize, sortExpression, true, true);
+            Expression<Func<ImportRunLogQueryResult, DateTime?>> sortExpression = x => x.StartTime;
+            var pagingParams = new PagingParams<ImportRunLogQueryResult, DateTime?>(pageNum, pageSize, sortExpression, true, true);
             var pagedData = GetPagedData(runLogs, pagingParams, out totalCount);
 
             return ImportLogsConverter.ConvertToRunLogs(pagedData);
@@ -53,8 +53,8 @@ namespace EM.Entities.Repositories
             var runLogsQuery = QueryImportStatusLogs(companyId, roleId);
             var brokerLogsQuery = _connectorRepository.QueryCImpStatusLogs(companyId, roleId);
 
-            Expression<Func<ImportStatusLogQueryable, DateTime?>> sortExpression = x =>  x.StartTime;
-            var pagingParams = new PagingParams<ImportStatusLogQueryable, DateTime?>(pageNum, pageSize, sortExpression, true, true);
+            Expression<Func<ImportStatusLogQueryResult, DateTime?>> sortExpression = x =>  x.StartTime;
+            var pagingParams = new PagingParams<ImportStatusLogQueryResult, DateTime?>(pageNum, pageSize, sortExpression, true, true);
             var pagedData =  GetPagedData(runLogsQuery.Union(brokerLogsQuery), pagingParams, out totalCount);
 
             return ImportLogsConverter.ConvertToStatusLogs(pagedData);
@@ -68,11 +68,11 @@ namespace EM.Entities.Repositories
             return importData;
         }
 
-        private IQueryable<ImportStatusLogQueryable> QueryImportStatusLogs(int companyId, int roleId)
+        private IQueryable<ImportStatusLogQueryResult> QueryImportStatusLogs(int companyId, int roleId)
         {
             return QueryImportRunLogs(companyId, roleId)
                 .Select(x =>
-                new ImportStatusLogQueryable
+                new ImportStatusLogQueryResult
                 {
                     Id = x.RUNLOGID,
                     StartTime = x.STARTTIME,
@@ -95,11 +95,11 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private IQueryable<ImportRunLogQueryable> GetImportRunLogs(int companyId, int roleId)
+        private IQueryable<ImportRunLogQueryResult> GetImportRunLogs(int companyId, int roleId)
         {
             var queryableRunLogs = QueryImportRunLogs(companyId, roleId)
                 .Select(x =>
-                new ImportRunLogQueryable
+                new ImportRunLogQueryResult
                 {
                     Id = x.RUNLOGID,
                     StartTime = x.STARTTIME,

@@ -1,6 +1,6 @@
 ﻿namespace EM.BusinessLogic.Workflow
 {
-    public class ImportRunLogQueryable : BaseImportLogQueryable
+    public class ImportRunLogQueryResult : BaseImportLogQueryResult
     {
         public string Source { get; set; }
     }

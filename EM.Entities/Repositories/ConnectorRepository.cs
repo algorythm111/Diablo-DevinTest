@@ -110,10 +110,10 @@ namespace EM.Entities.Repositories
             return transfers;
         }
 
-        public IQueryable<ImportStatusLogQueryable> QueryCImpStatusLogs(int companyId, int roleId)
+        public IQueryable<ImportStatusLogQueryResult> QueryCImpStatusLogs(int companyId, int roleId)
         {
             return QueryTransferQueue(companyId, ConnectorType.Issuer, ConnectorInterfaceType.Boomi, roleId)
-                    .Select(x => new ImportStatusLogQueryable
+                    .Select(x => new ImportStatusLogQueryResult
                     {
                         Id = x.TRANSFERQUEUEID,
                         StartTime = x.QUEUETIMESTAMP,

@@ -6,7 +6,7 @@ namespace EM.BusinessLogic.Workflow
 {
     public static class ImportLogsConverter
     {
-        public static ImportStatusLog ConvertToStatusLog(ImportStatusLogQueryable importStatusQueryLog)
+        public static ImportStatusLog ConvertToStatusLog(ImportStatusLogQueryResult importStatusQueryLog)
         {
             return new ImportStatusLog
             {
@@ -28,12 +28,12 @@ namespace EM.BusinessLogic.Workflow
             };
         }
 
-        public static List<ImportStatusLog> ConvertToStatusLogs(IEnumerable<ImportStatusLogQueryable> importStatusQueryLogs)
+        public static List<ImportStatusLog> ConvertToStatusLogs(IEnumerable<ImportStatusLogQueryResult> importStatusQueryLogs)
         {
             return importStatusQueryLogs.Select(ConvertToStatusLog).ToList();
         }
 
-        public static ImportRunLog ConvertToRunLog(ImportRunLogQueryable importRunQueryLog)
+        public static ImportRunLog ConvertToRunLog(ImportRunLogQueryResult importRunQueryLog)
         {
             return new ImportRunLog
             {
@@ -51,7 +51,7 @@ namespace EM.BusinessLogic.Workflow
                 ErrorTypes = importRunQueryLog.ErrorTypes
             };
         }
-        public static List<ImportRunLog> ConvertToRunLogs(IEnumerable<ImportRunLogQueryable> importRunQueryLogs)
+        public static List<ImportRunLog> ConvertToRunLogs(IEnumerable<ImportRunLogQueryResult> importRunQueryLogs)
         {
             return importRunQueryLogs.Select(ConvertToRunLog).ToList();
         }

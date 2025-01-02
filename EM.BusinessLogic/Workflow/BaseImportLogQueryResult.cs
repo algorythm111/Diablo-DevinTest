@@ -2,7 +2,7 @@
 
 namespace EM.BusinessLogic.Workflow
 {
-    public abstract class BaseImportLogQueryable
+    public abstract class BaseImportLogQueryResult
     {
         public decimal Id { get; set; }
         public DateTime? StartTime { get; set; }
