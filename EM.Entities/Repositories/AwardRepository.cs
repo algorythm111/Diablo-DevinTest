@@ -5071,6 +5071,7 @@ namespace EM.Entities.Repositories
                         trans.Rollback();
                         Log.Error(ex, "Unable to save new award");
                         result.Errors.Add("Error creating overrides");
+                        result.Warnings.Add(model.TransferData?.TransactionId.ToString());
                         return result;
                     }
                     UpdateGrantCodes(model, userId, companyId);
@@ -5812,12 +5813,7 @@ namespace EM.Entities.Repositories
                         result.Warnings.Add(model.TransferData?.TransactionId.ToString());
                         return result;
                     }
-
-                    //update grant/broker settings
-                    if (!createNew)
-                    {
-                        UpdateGrantCodes(model, userId, companyId);
-                    }
+                    UpdateGrantCodes(model, userId, companyId);
                 }
 
                 // cancel/replace grant specific. Link the modified grant
