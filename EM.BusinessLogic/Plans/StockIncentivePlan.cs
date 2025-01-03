@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
+﻿using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Interfaces;
@@ -9,8 +7,11 @@ using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Plans.Validation;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Taxes;
+using EM.DTO.Plans.Enums;
 using FluentValidation.Results;
-using Datadog.Trace.Annotations;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace EM.BusinessLogic.Plans
 {
@@ -119,6 +120,9 @@ namespace EM.BusinessLogic.Plans
         public List<DividendEquivalentConfiguration> DividendEquivalentConfigurations { get; set; }
         public List<AwardTerminationConfiguration> TerminationConfigurations { get; set; }
         public List<ExercisePaymentShareElectionConfiguration> ExercisePaymentShareElections { get; set; }
+
+        public bool EnhancedAccountingFeatureEnabled { get; set; }
+        public CancellationExpenseTreatment? CancellationExpenseTreatment { get; set; }
 
         // backing fields
         private GrantNumberLevel? _grantNumberLevel { get; set; }

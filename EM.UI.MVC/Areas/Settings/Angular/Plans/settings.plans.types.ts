@@ -71,6 +71,8 @@
         planCurrency: string;
         planRules: IPlanRule[];
         enableResidualCarryForward: boolean;
+        enhancedAccountingFeatureEnabled: boolean;
+        cancellationExpenseTreatment?: CancellationExpenseTreatment;
     }
 
     export interface IVestingTemplateSlice {
@@ -320,6 +322,11 @@
         priority: number;
     }
 
+    export interface ICancellationExpenseTreatment {
+        id: number,
+        name: string
+    }
+
     export enum PiuDistributionMethod {
         Unspecified = "",
         Cash = "Cash",
@@ -352,5 +359,9 @@
     export enum PiuDistributionAccountingMethod {
         Variable = "Variable",
         Fixed = "Fixed"
+    }
+    export enum CancellationExpenseTreatment {
+        Accelerate = 0,
+        Reverse = 1
     }
 }
