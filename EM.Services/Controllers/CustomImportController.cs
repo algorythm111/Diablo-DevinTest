@@ -57,6 +57,31 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Gets all file files for a company
+        /// </summary>
+        /// <returns>List of Custom Import Files</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("customImportFiles")]
+        [ResponseType(typeof(PrimitiveDTO))]
+        [Trace]
+        public async Task<HttpResponseMessage> GetCustomImportFiles()
+        {
+            try
+            {
+                var files = await _customImportsRepository.GetCustomImportFilesAsync(SessionVars.CompanyID);
+
+                return Request.CreateResponse(new PrimitiveDTO { Value = files });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error while getting Custom Import Files for {CompanyId}", SessionVars.CompanyID);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, "Error while getting file types.");
+            }
+        }
+
+        /// <summary>
         /// Gets the list of mapping fields for custom import
         /// </summary>
         /// <param name="fileTypeId">File Type Id</param>
@@ -108,7 +133,8 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Saves custom import layout and starts the import process
         /// </summary>
-        /// <param name="importFileInfo">Import File Info</param>
+        /// <param name="layoutId"></param>
+        /// <param name="actionType"></param>
         /// <returns></returns>
         /// <response code="200">OK</response>
         /// <response code="400">BadRequest. Importing File process failed</response>

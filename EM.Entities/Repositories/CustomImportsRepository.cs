@@ -223,5 +223,26 @@ namespace EM.Entities.Repositories
 
             return result;
         }
+
+        public async Task<List<CustomImportFile>> GetCustomImportFilesAsync(int companyId)
+        {
+            try
+            {
+                var files = await context.EMS_CIMP_LAYOUTS
+                    .Select(x => new CustomImportFile
+                    {
+                        CImpLayoutId = (int)x.CIMPLAYOUTID,
+                        Name = x.NAME,
+                        FileTypeName = x.EMS_CIMP_FILE_TYPE.DISPLAYNAME
+                    }).ToListAsync();
+
+                return files;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error during GetCustomImportFilesAsync");
+                throw ex;
+            }
+        }
     }
 }
