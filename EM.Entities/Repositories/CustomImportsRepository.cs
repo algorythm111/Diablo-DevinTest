@@ -50,7 +50,7 @@ namespace EM.Entities.Repositories
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error during GetMappingFieldsAsync for {FileTypeId}", fileTypeId);
-                throw ex;
+                throw;
             }
         }
 
@@ -72,7 +72,7 @@ namespace EM.Entities.Repositories
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error during GetFileTypes");
-                throw ex;
+                throw;
             }
         }
 
@@ -183,7 +183,7 @@ namespace EM.Entities.Repositories
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error during GetConnectorCompanyFileId for LayoutId: {LayoutId}", layoutId);
-                throw ex;
+                throw;
             }
         }
 
@@ -222,6 +222,27 @@ namespace EM.Entities.Repositories
             }
 
             return result;
+        }
+
+        public async Task<List<CustomImportLayoutDescriptor>> GetCustomImportLayoutsAsync(int companyId)
+        {
+            try
+            {
+                var files = await context.EMS_CIMP_LAYOUTS
+                    .Select(x => new CustomImportLayoutDescriptor
+                    {
+                        CImpLayoutId = (int)x.CIMPLAYOUTID,
+                        Name = x.NAME,
+                        FileTypeName = x.EMS_CIMP_FILE_TYPE.DISPLAYNAME
+                    }).ToListAsync();
+
+                return files;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error during GetCustomImportLayoutsAsync");
+                throw;
+            }
         }
     }
 }
