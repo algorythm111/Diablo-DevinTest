@@ -396,7 +396,7 @@ namespace EM.Entities.Repositories
         {
             var saveResult = new SaveResult();
             var entity = context.EMS_CARVE_OUTS
-                .FirstOrDefault(x => x.CARVEOUTID == carveOutId && x.COMPANYID == x.COMPANYID);
+                .FirstOrDefault(x => x.CARVEOUTID == carveOutId && x.COMPANYID == companyId);
 
             if (entity == null)
             {
