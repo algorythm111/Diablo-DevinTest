@@ -40,7 +40,10 @@
         }
 
         vm.getPlanSecurityCurrency = function (planId) {
-            dividendsService.getPlanSecurityCurrency(planId)
+            if (planId == null)
+                vm.securityCurrency = "";
+            else
+                dividendsService.getPlanSecurityCurrency(planId)
                 .then(result => {
                     vm.securityCurrency = result.value;
                 });
