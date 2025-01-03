@@ -158,6 +158,11 @@ namespace EM.Entities.Repositories
 
             var internalId = context.Database.SqlQuery<int>("SELECT nt.INTERNALID FROM NETSUITE_CUST_DATA nt, BS__EMS_COMPANY cc WHERE cc.companyid = :companyId AND trim(nt.CUSTENTITY_EASI_EMS_ID) = to_char(cc.companyid)", companyId).FirstOrDefault();
 
+            if (entity == null)
+            {
+                return new Company(); // Returns an empty Company object
+            }
+
             return new Company()
             {
                 Id = entity.Id.ToInt(),
@@ -741,7 +746,7 @@ namespace EM.Entities.Repositories
             {
 
                 var existing = context.EMS_COMPANY_FILES.FirstOrDefault(x => x.COMPANYID == companyId && x.DESCR == "Company Logo");
-                var fileId = existing.FILEID;
+                var fileId = existing?.FILEID ?? 0;
                 if (existing != null)
                     context.EMS_COMPANY_FILES.Remove(existing);
 

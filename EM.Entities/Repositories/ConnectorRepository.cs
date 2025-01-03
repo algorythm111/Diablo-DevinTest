@@ -2600,7 +2600,7 @@ namespace EM.Entities.Repositories
                                 where tq.TRANSFERQUEUEID == transferQueueId
                                 select cf.NAME).FirstOrDefault();
             if (string.IsNullOrEmpty(transferName)) return document;
-            var directory = $"{deploymentInfo.KeyValue}\\{ftpInfo.ClientCompanyId}\\RejectedImportRecords\\{transferName}\\";
+            var directory = $"{deploymentInfo?.KeyValue}\\{ftpInfo?.ClientCompanyId}\\RejectedImportRecords\\{transferName}\\";
             var fileName = $"Rejected_{transferName}_" + transferQueueId + ".txt";
             var fullFileName = directory + fileName;
 
