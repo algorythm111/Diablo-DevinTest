@@ -98,6 +98,11 @@
             return transfersListResource.query().$promise;
         };
 
+        vm.deleteTransferGrant = function(transactionId) {
+            const apiResource = this.gatewaySvc.createResourceWithParams('/em/api/award/:id/transferGrants', { id: transactionId });
+            return apiResource.delete().$promise;
+        }
+
         // custom update status
         vm.updateExerciseStatus = function(exerciseId, status) {
             var updatePromise = gatewaySvc

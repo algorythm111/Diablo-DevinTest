@@ -1724,11 +1724,6 @@
         return getPromise;
     }
 
-    public deleteTransferGrant(transactionId) {
-        const deletePromise = this.grantGateway.deleteTransferGrant(transactionId);
-        return deletePromise;
-    };
-
     //As grantTypes are defined in FE so setting isAward accordingly
     private getIsAward(val) {
         switch (val) {

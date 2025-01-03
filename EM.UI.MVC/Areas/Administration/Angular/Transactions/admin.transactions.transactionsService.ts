@@ -109,6 +109,11 @@
             return transfersListPromise;
         }
 
+        vm.deleteTransferGrant = function (transactionId) {
+            const deletePromise = vm.transactionGateway.deleteTransferGrant(transactionId);
+            return deletePromise;
+        };
+
         vm.updateExerciseStatus = function (status) {
             var updateExerciseStatus = vm.transactionsGateway.updateExerciseStatus(vm.exerciseId, status);
             return updateExerciseStatus;
