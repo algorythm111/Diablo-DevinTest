@@ -491,6 +491,10 @@ namespace EM.Entities.Repositories
                     {
                         transaction.SecurityCurrency = entity.securityCurrency;
                     }
+                    if (isPreviewDetail && dividend.FmvForRecordDate != null)
+                    {
+                        transaction.CalcPrice = dividend.FmvForRecordDate;
+                    }
                     dividend.Transactions.Add(transaction);
                 }
             }
