@@ -2,7 +2,7 @@ namespace admin.status {
     class StatusCustomImportModalController {
 
         initialized: boolean = false;
-        fileTypes: settings.utilities.CustomImportFileDescriptor[] = [];
+        fileTypes: settings.utilities.CustomImportLayoutDescriptor[] = [];
         selectedFileId: number = null;
         loadedFile: Uint8Array = null;
         actionType = settings.utilities.Action;
@@ -38,7 +38,7 @@ namespace admin.status {
 
         //#region Methods: Private
         private init(): void {
-            var fileTypesPromise = this.statusGateway.getCustomImportFiles();
+            var fileTypesPromise = this.statusGateway.getCustomImportLayouts();
             fileTypesPromise.then((result) => {
                 this.fileTypes = result.value;
                 this.selectedFileId = this.fileTypes[0].cImpLayoutId;

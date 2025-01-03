@@ -341,7 +341,7 @@
         // End Issuer
 
         // Start Custom Imports
-        me.getCustomImportFiles = function() {
+        me.getCustomImportLayouts = function() {
             var resource = gatewaySvc.createResourceWithParams('/em/api/customimport/customImportLayouts');
             return resource.query().$promise;
         }
