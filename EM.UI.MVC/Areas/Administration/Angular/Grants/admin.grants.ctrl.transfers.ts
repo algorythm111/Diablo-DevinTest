@@ -146,9 +146,42 @@ namespace admin.grants {
             this.$window.open(url, '_self');
         };
 
-        // TODO: delete transfer functionality
+        // TODO: delete transfer functionalitydeletetransfergrant
         deleteTransfer = () => {
-            
+            console.log('Test');
+            this.uiAlertsService.clearAlerts();
+            let confirmMessage = 'Deleting Transfer Grant(s). Continue?';
+
+            this.$confirm({ text: confirmMessage }, { size: 'sm' }).then(() => {
+                this.isInitialized = false;
+                this.uiAlertsService.addInfo("Deleting...");
+
+                let deletePromises = [];
+                this.selectedTransfers.forEach((transferGrant) => {
+                    deletePromises.push(this.grantService.deleteTransferGrant(transferGrant.transactionId));
+                });
+
+                this.$q.all(deletePromises).then((results) => {
+                    let deleteNum = 0;
+                    results.forEach((result) => {
+                        if (result.successful) deleteNum++;
+                    });
+                    if (deleteNum === this.selectedTransfers.length) {
+                        this.uiAlertsService.success('Deleted all selected transfer grant(s).');
+                    } else {
+                        this.uiAlertsService.warning('Unable to delete all selected transfer grant(s).');
+                    }
+                    this.selectedTransfers = [];
+                    this.isInitialized = true;
+                    this.grantService.isInitialized.initialized = false;
+                    this.$scope.$emit('finishUpdatingInGrantsIndependentTab', true);
+                }, (err) => {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createErrorAlert(err);
+                }).finally(() => {
+                    this.isInitialized = true;
+                });
+            });
         };
 
         setupDateForTransfers = () => {

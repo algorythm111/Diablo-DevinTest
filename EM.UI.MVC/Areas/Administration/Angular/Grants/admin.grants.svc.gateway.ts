@@ -957,6 +957,11 @@
         var getLookUpCategoryValuesPromise = this.gatewaySvc.createResourceWithParams('/EM/api/lookup/category/:id', { id: categoryId });
         return getLookUpCategoryValuesPromise.query({ searchText: searchText, limit: limit }).$promise;
     }
+
+    public deleteTransferGrant(transactionId) {
+        const apiResource = this.gatewaySvc.createResourceWithParams('/em/api/award/:id/transferGrants', { id: transactionId });
+        return apiResource.delete().$promise;
+    }
 }
 
 (() => {
