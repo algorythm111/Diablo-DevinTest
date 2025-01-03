@@ -342,7 +342,7 @@
 
         // Start Custom Imports
         me.getCustomImportFiles = function() {
-            var resource = gatewaySvc.createResourceWithParams('/em/api/customimport/customImportFiles');
+            var resource = gatewaySvc.createResourceWithParams('/em/api/customimport/customImportLayouts');
             return resource.query().$promise;
         }
 

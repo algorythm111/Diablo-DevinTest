@@ -2,7 +2,7 @@ namespace admin.status {
     class StatusCustomImportModalController {
 
         initialized: boolean = false;
-        fileTypes: settings.utilities.CustomImportFile[] = [];
+        fileTypes: settings.utilities.CustomImportFileDescriptor[] = [];
         selectedFileId: number = null;
         loadedFile: Uint8Array = null;
         actionType = settings.utilities.Action;

@@ -86,7 +86,7 @@ namespace settings.utilities {
         value: CustomImportOperation
     }
 
-    export interface CustomImportFile {
+    export interface CustomImportFileDescriptor {
         cImpLayoutId: number;
         name: string;
         fileTypeName: string;

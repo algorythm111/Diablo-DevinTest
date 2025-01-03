@@ -63,21 +63,21 @@ namespace EM.Services.Controllers
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]
-        [Route("customImportFiles")]
+        [Route("customImportLayouts")]
         [ResponseType(typeof(PrimitiveDTO))]
         [Trace]
-        public async Task<HttpResponseMessage> GetCustomImportFiles()
+        public async Task<HttpResponseMessage> GetCustomImportLayouts()
         {
             try
             {
-                var files = await _customImportsRepository.GetCustomImportFilesAsync(SessionVars.CompanyID);
+                var files = await _customImportsRepository.GetCustomImportLayoutsAsync(SessionVars.CompanyID);
 
                 return Request.CreateResponse(new PrimitiveDTO { Value = files });
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error while getting Custom Import Files for {CompanyId}", SessionVars.CompanyID);
-                return Request.CreateResponse(HttpStatusCode.BadRequest, "Error while getting file types.");
+                _logger.LogError(ex, "Error while getting Custom Import Layouts for {CompanyId}", SessionVars.CompanyID);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, "Error while getting file layouts.");
             }
         }
 

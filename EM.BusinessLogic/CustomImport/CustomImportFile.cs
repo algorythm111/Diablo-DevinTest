@@ -1,6 +1,6 @@
 ﻿namespace EM.BusinessLogic.CustomImport
 {
-    public class CustomImportFile
+    public class CustomImportLayoutDescriptor
     {
         public int CImpLayoutId { get; set; }
         public string Name { get; set; }
