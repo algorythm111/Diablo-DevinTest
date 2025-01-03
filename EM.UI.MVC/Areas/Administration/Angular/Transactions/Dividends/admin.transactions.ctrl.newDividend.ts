@@ -111,7 +111,7 @@
         }
 
         vm.exit = function() {
-            $state.go("Dividends", {}, { reload: true });
+            $state.go("Transactions.Dividends.Summary", {}, { reload: true });
         }
         vm.actionsList = [
             {
