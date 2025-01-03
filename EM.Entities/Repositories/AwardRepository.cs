@@ -2829,7 +2829,7 @@ namespace EM.Entities.Repositories
                 if (enableDividendProcessingNextgen && enableResidualCarryForward)
                     divequiv.ResidualAmount = entity.ResidualAmount;
                 divequiv.UnvestedAwardSharesOnRecordDate = entity.Unvested ?? 0;
-                divequiv.PaymentRate = divequiv.PayoutType == DividendEquivalentType.Cash
+                divequiv.PaymentRate = divequiv.PayoutType == DividendEquivalentType.Cash || divequiv.PayoutType == DividendEquivalentType.CashAccrued
                     ? entity.CashPayRate.ToDecimal()
                     : entity.SharePayRate.ToDecimal();
                 divequivs.Add(divequiv);
