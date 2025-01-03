@@ -160,7 +160,7 @@ namespace EM.Entities.Repositories
 
             if (entity == null)
             {
-                return new Company(); // Returns an empty Company object
+                return new Company();
             }
 
             return new Company()
