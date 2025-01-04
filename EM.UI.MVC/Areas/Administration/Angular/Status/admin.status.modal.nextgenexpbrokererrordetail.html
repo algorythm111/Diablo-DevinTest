@@ -11,7 +11,7 @@
             </thead>
             <tbody>
                 <tr ng-repeat="row in ctrl.data">
-                    <td>{{(row.field==''||row.field==undefined)?row.fieldName:row.field}}</td>
+                    <td>{{(!row.field)?row.fieldName:row.field}}</td>
                     <td>{{row.errorType}}</td>
                     <td>{{row.errorKey}}</td>
                     <td>{{row.message}}</td>
