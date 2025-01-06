@@ -12,9 +12,10 @@ namespace admin.Transactions {
         transferType: string;
         txtCollapseAll: string = "Collapse All";
         txtExpandAll: string = "Expand All";
+        public spinnerStatus = { active: false };
 
         public static $inject = [
-            '$state', '$scope', '$stateParams', 'transactionSvc', 'uiAlertsService'
+            '$state', '$scope', '$stateParams', 'transactionSvc', 'uiAlertsService', "$confirm"
         ];
 
         constructor(
@@ -23,6 +24,7 @@ namespace admin.Transactions {
             private readonly $scope: ng.IScope,
             private readonly transactionService: TransactionService,
             private readonly uiAlertsService: uic.UiAlertsService,
+            private readonly $confirm,
         ) {
             this.init();
         }
@@ -95,6 +97,40 @@ namespace admin.Transactions {
                 this.toggleAllText = this.txtCollapseAll;
             }
         }
+
+        deleteTransferGrant = () => {
+            this.uiAlertsService.clearAlerts();
+            let confirmMessage = 'Deleting Transfer Grant. Continue?';
+
+            this.$confirm({ text: confirmMessage }, { size: 'sm' }).then(() => {
+                this.spinnerStatus.active = true;
+                this.uiAlertsService.addInfo("Deleting...");
+
+                let deletePromise = this.transactionService.deleteTransferGrant(this.transactionId.valueOf());
+
+                deletePromise.then((result) => {
+                    if (result.successful) {
+                        this.uiAlertsService.success('Deleted the transfer grant.');
+                    } else {
+                        this.uiAlertsService.warning('Unable to delete the transfer grant.');
+                    }
+                    window.location.href = './Index';
+                }, (err) => {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createErrorAlert(err);
+                    this.spinnerStatus.active = false;
+                }).finally(() => {
+                });
+            });
+        };
+
+        public actionList = [
+            {
+                displayName: "Delete",
+                action: this.deleteTransferGrant,
+                safeForReadOnly: false
+            }
+        ];
     }
 
     (function () {
