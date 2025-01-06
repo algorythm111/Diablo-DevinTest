@@ -29,6 +29,8 @@ using System.Web.Http;
 using System.Web.Http.Description;
 using EM.BusinessLogic.Enums;
 using EM.Services.Security;
+using EM.BusinessLogic.FieldLevelRestriction.Processors;
+using EM.DTO.Transactions;
 
 
 namespace EM.Services.Controllers
@@ -63,6 +65,7 @@ namespace EM.Services.Controllers
         private readonly ICommunicationRepository _communicationRepository;
         private readonly IWorkflowRepository _workflowRepository;
         private readonly IUserRepository _userRepository;
+        private readonly MaskingHelper _maskingHelper;
 
         /// <summary>
         /// Default ctor
@@ -96,7 +99,7 @@ namespace EM.Services.Controllers
             IESPPEnrollmentRepository esppEnrollmentRepository, IESPPEnrollmentPeriodRepository esppEnrollmentPeriodRepository, IESPPEmployeeTransactionRepository esppEmployeeTransactionRepository,
             IESPPPayrollElectionRepository esppPayrollElectionRepository, IESPPPurchasePeriodRepository esppPurchasePeriodRepository, IESPPPurchaseRepository esppPurchaseRepository, IEquityHolderRepository equityHolderRepository,
             IESPPTransactionsMoneyAmountRepository esppTransactionsMoneyAmountRepository, IESPPNotificationPreferenceRepository esppNotificationPreferenceRepository, ICommunicationRepository communicationRepository,
-            IWorkflowRepository workflowRepository, IUserRepository userRepository)
+            IWorkflowRepository workflowRepository, IUserRepository userRepository, MaskingHelper maskingHelper)
         {
             _companyRepository = companyRepository;
             _esppRepository = esppRepository;
@@ -121,6 +124,7 @@ namespace EM.Services.Controllers
             _communicationRepository = communicationRepository;
             _workflowRepository = workflowRepository;
             _userRepository = userRepository;
+            _maskingHelper = maskingHelper;
         }
 
         /// <summary>
@@ -1677,6 +1681,14 @@ namespace EM.Services.Controllers
                                       new Dictionary<string, List<string>>();
             var enrollments = _esppOfferingPeriodsRepository.GetOfferingPeriodEnrollments(SessionVars.CompanyID, offeringPeriodId, enrollmentId);
             var dtos = Mapper.Map<List<ESPPEnrollmentDTO>>(enrollments);
+            // Perform Masking
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            foreach (var dto in dtos)
+            {
+                _maskingHelper.Mask<ESPPEnrollmentDTO>(dto);
+                _maskingHelper.Mask<EquityHolderDTO>(dto.Equityholder);
+                _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(dto.Equityholder.EquityHolderCompanyInfo);
+            }
             return Request.CreateResponseMessage(dtos);
         }
 
@@ -1744,8 +1756,9 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage GetOfferingPeriodEnrollmentsList(int offeringPeriodId, int pageNum, int pageSize, [FromUri] string filters = "", [FromUri] string sort = null, int? enrollmentId = null)
         {
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
-            
+
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
                           new Dictionary<string, List<string>>();
             // validate paging inputs
@@ -1757,6 +1770,8 @@ namespace EM.Services.Controllers
             var count = tuple.Item1;
             var enrollments = tuple.Item2;
             var dtos = Mapper.Map<List<TempEnrollmentsDTO>>(enrollments);
+            // Perform Masking
+            _maskingHelper.Mask(dtos);
             return Request.CreateResponseMessage(dtos, count);
         }
 
@@ -1979,6 +1994,7 @@ namespace EM.Services.Controllers
             ISaveResult result;
             try
             {
+                model.Equityholder = null;
                 var enrl = Mapper.Map<ESPPEnrollment>(model);
                 result = _esppOfferingPeriodsRepository.SaveEnrollmentResidualHandling(offeringPeriodId, enrl);
             }

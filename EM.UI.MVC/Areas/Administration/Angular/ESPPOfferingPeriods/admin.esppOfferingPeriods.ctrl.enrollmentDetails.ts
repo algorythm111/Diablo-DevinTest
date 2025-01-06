@@ -21,6 +21,10 @@
         const userLocalProfile: UserProfileLocalStorage = $localStorage.userProfileLocal;
         const allowMultiCurrency: boolean = userLocalProfile?.companyCurrencySettings?.allowMultiCurrency;
 
+        vm.maskingRestrictions = $localStorage.userProfileLocal.maskingRestrictions;
+        vm.isComponentMasked = function (key: string) {
+            return this.maskingRestrictions.includes(key);
+        }
         vm.toggleAll = function () {
             if (vm.toggleAllText === "Collapse All") {
                 vm.profileSection.open = vm.electionSection.open = false;

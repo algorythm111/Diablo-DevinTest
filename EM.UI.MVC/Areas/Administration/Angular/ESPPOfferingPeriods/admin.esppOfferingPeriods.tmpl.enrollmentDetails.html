@@ -29,6 +29,10 @@
                             <div class="form form-group">
                                 <label class="control-label" for="participantName">PARTICIPANT NAME</label>
                                 <input type="text" class="form-control input-sm" name="participantName" id="participantName" element-modifier="inputValModifier" readonly
+                                       ng-class="{'blur-field': ctrl.isComponentMasked('f_OWNER NAME') ||
+                                             ctrl.isComponentMasked('f_FIRST NAME') ||
+                                             ctrl.isComponentMasked('f_MIDDLE NAME') ||
+                                             ctrl.isComponentMasked('f_LAST NAME')}"
                                        ng-model="ctrl.enrollment.equityholder.displayName"/>
                             </div>
                         </div>
@@ -37,6 +41,7 @@
                             <div class="form form-group">
                                 <label class="control-label" for="participantStatus">PARTICIPANT STATUS</label>
                                 <input type="text" class="form-control input-sm" name="participantStatus" id="participantStatus" readonly element-modifier="inputValModifier"
+                                        ng-class="{'blur-field': ctrl.isComponentMasked('f_STATUS')}"
                                        ng-model="ctrl.enrollment.equityholder.equityHolderCompanyInfo.status"/>
                             </div>
                         </div>
