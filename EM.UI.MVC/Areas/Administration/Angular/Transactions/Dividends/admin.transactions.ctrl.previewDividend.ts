@@ -190,7 +190,7 @@
                         if (dividend.paymentMethod !== vm.constants.paymentMethod.stock) {
                             transaction.sharesPaid = 0;
                         }
-                        if (vm.dividend.dividendOrDividendEquivalent === vm.constants.type.dividend) {
+                        if (!transaction.calcPrice) {
                             transaction.calcPrice = 0;
                         }
                     });
