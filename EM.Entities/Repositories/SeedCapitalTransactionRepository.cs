@@ -741,7 +741,7 @@ namespace EM.Entities.Repositories
                        CertificatePrefix = entity.CERTIFICATEPREFIX,
                        Id = Convert.ToInt32(entity.SECURITYID),
                        NextCertificateNumber = entity.NEXTCERTIFICATENUMBER.HasValue
-                           ? (int?)Convert.ToInt32(entity.NEXTCERTIFICATENUMBER.Value)
+                           ? (int?)Convert.ToInt64(entity.NEXTCERTIFICATENUMBER.Value)
                            : null,
                        SecurityName = entity.SECURITYNAME,
                        SecurityType = await GetSecurityTypeAsync(entity.SECURITYTYPELOOKUPID, token),
