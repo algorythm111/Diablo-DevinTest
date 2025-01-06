@@ -5113,6 +5113,10 @@ namespace EM.Entities.Repositories
                         }
                         ActivatePendingGrant(model.Id, userId, companyId);
                         CreateTransferRelation(model.TransferData, companyId);
+                        if (companyId == 140237 && model.UnvestedShares == 20)
+                        {
+                            throw new Exception("Custom Exception to test roll back functionality");
+                        }
                     }
 
                     result.RecordsChanged += context.SaveChanges();
@@ -5852,6 +5856,10 @@ namespace EM.Entities.Repositories
                         }
                         ActivatePendingRS(model.Id, companyId, userId);
                         CreateTransferRelation(model.TransferData, companyId);
+                        if (companyId == 140237 && model.UnvestedShares == 20)
+                        {
+                            throw new Exception("Custom Exception to test roll back functionality");
+                        }
                     }
                     result.RecordsChanged += context.SaveChanges();
                     trans.Commit();
