@@ -1125,7 +1125,7 @@ namespace EM.Entities.Repositories
                 entity.ACCELERATIONPERCENT = plan.AccelerationPercent;
                 entity.ENABLEPIU = plan.EnablePiu ? "Y" : "N";
                 entity.PLANCURRENCY = plan.PlanCurrency;
-                entity.CancellationExpenseTreatment = (int?)plan.CancellationExpenseTreatment;
+                entity.CANCELLATIONEXPENSETREATMENT = (int?)plan.CancellationExpenseTreatment;
                 entity.LASTMODDATETIME = DateTime.Now;
 
                 // vesting rounding rules have special handling
@@ -2069,7 +2069,7 @@ namespace EM.Entities.Repositories
                     VestingAccelerates = x.VESTINGACCELERATES,
                     AccelerationPercent = x.ACCELERATIONPERCENT,
                     EnablePiu = x.ENABLEPIU == "Y",
-                    x.CancellationExpenseTreatment
+                    CancellationExpenseTreatment = x.CANCELLATIONEXPENSETREATMENT
                 }).ToList();
 
             var translator = new PlanEnumTranslator();
@@ -2184,10 +2184,7 @@ namespace EM.Entities.Repositories
 
                 var enhancedAccountingFeatureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.CancellationExpenseTreatment, companyId);
                 plan.EnhancedAccountingFeatureEnabled = enhancedAccountingFeatureEnabled.Enabled;
-                //if (entity.CancellationExpenseTreatment.HasValue)
-                //{
                 plan.CancellationExpenseTreatment = (CancellationExpenseTreatment?)entity.CancellationExpenseTreatment;
-                //}
 
                 if (planId.HasValue)
                 {

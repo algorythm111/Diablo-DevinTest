@@ -62,13 +62,7 @@
 
             this.getCancellationExpenseTreatment();
         }
-
-        //private getEnumValues<ICancellationExpenseTreatment>(enumType: ICancellationExpenseTreatment): { name: string, id: number }[] {
-        //    return Object.keys(enumType)
-        //        .filter(key => isNaN(Number(key)))
-        //        .map(key => ({ name: key, id: (enumType as number)[key] }));
-        //}
-
+        
         private getCancellationExpenseTreatment() {
             this.cancellationExpenseTreatment = Object.keys(this.cancellationExpenseTreatmentEnum)
                 .filter(key => isNaN(Number(key)))

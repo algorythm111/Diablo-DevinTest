@@ -225,7 +225,7 @@ namespace EM.Entities.Plans
 
         [StringLength(3)]
         public string PLANCURRENCY { get; set; }
-        public int? CancellationExpenseTreatment { get; set; }
+        public int? CANCELLATIONEXPENSETREATMENT { get; set; }
 
         public virtual ICollection<BS__EMS_OPTION_GRANT> BS__EMS_OPTION_GRANT { get; set; }
 
