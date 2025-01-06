@@ -14,16 +14,29 @@
                         <span class="ng-cloak">Transaction Id: # {{ ctrl.transactionId }}</span>
                     </h1>
                 </div>
+                <!-- actions -->
+                <div class="col-sm-2 pull-right">
+                    <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+                </div>
             </div>
         </div><!-- End title bar -->
+        
+        <div class="row">
+            <!-- alerts -->
+            <div class="col-sm-6 col-sm-offset-3 top-buffer">
+                <form-alert class="borderless"></form-alert>
+            </div>
+        </div>
 
         <div class="row-spacer"></div>
         <div class="container">
-            <div class="row">
-                <div class="col-sm-12">
-                    <div ui-view></div>
+            <treasure-overlay-spinner active="ctrl.spinnerStatus.active">
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div ui-view></div>
+                    </div>
                 </div>
-            </div>
+            </treasure-overlay-spinner>
         </div>
     </div>
 </div>
