@@ -6060,7 +6060,6 @@ namespace EM.Entities.Repositories
                 var award = optionFactory.ConstructOption(awardType);
 
                 award.Id = entity.Id.ToInt();
-                award.GrantStatus = awardTranslator.TranslateGrantStatusWithShareBalance(entity.OptionStatus, entity.ShareBalance);
                 award.ExpenseStartType = planTranslator.TranslateExpenseStartType(entity.ExpenseStartDateFlag);
                 award.AwardComment = entity.Comment ?? "";
                 award.AwardNumber = entity.AwardNumber;
@@ -6121,7 +6120,8 @@ namespace EM.Entities.Repositories
                 award.ExpenseStartType = planTranslator.TranslateExpenseStartType(entity.ExpenseStartDateFlag);
                 award.GrantActionDate = entity.GrantActionDate?.Date;
                 award.CompanyId = entity.CompanyId.ToInt();
-                award.ShareBalance = entity.ShareBalance;
+                award.ShareBalance = Math.Max(0,entity.SharesGranted.ToDecimal() - entity.ExercisedShares.ToDecimal() - entity.CancelledShares);
+                award.GrantStatus = awardTranslator.TranslateGrantStatusWithShareBalance(entity.OptionStatus, award.ShareBalance);
                 award.CancelledShares = entity.CancelledShares;
                 award.LinkedCancelledGrantId = entity.LinkedCancelledGrantId?.ToInt();
                 award.LinkedReGrantId = entity.LinkedRegrantId?.ToInt();
