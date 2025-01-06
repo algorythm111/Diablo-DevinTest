@@ -11135,12 +11135,16 @@ namespace EM.Entities.Repositories
 
             try
             {
-                var cancellation = context.EMS_RS_AWARD_CANCELLATIONS.FirstOrDefault(a =>
-                    a.RSAWARDID == id && a.CANCTRANSACTIONNUMBER == CancTranNumber);
+                var cancellations = context.EMS_RS_AWARD_CANCELLATIONS.Where(a =>
+                    a.RSAWARDID == id && a.CANCTRANSACTIONNUMBER == CancTranNumber)
+                    .ToList();
 
-                if (cancellation != null)
+                if (cancellations.Any())
                 {
-                    DeleteRSCancellation(cancellation.RSAWARDID, cancellation.RSCANCELLATIONID, userId);
+                    foreach (var cancellation in cancellations)
+                    {
+                        DeleteRSCancellation(cancellation.RSAWARDID, cancellation.RSCANCELLATIONID, userId);
+                    }
                 }
                 else
                 {
@@ -11164,12 +11168,13 @@ namespace EM.Entities.Repositories
 
             try
             {
-                var cancellation = context.EMS_OPTION_CANCELLATIONS.FirstOrDefault(a =>
-                    a.GRANTID == id && a.CANCTRANSACTIONNUMBER == CancTranNumber);
+                var cancellations = context.EMS_OPTION_CANCELLATIONS.Where(a =>
+                    a.GRANTID == id && a.CANCTRANSACTIONNUMBER == CancTranNumber)
+                    .ToList();
 
-                if (cancellation != null)
+                if (cancellations.Any())
                 {
-                    context.EMS_OPTION_CANCELLATIONS.Remove(cancellation);
+                    context.EMS_OPTION_CANCELLATIONS.RemoveRange(cancellations);
                     result.RecordsChanged += context.SaveChanges();
                 }
                 else

@@ -99,7 +99,7 @@
         };
 
         vm.deleteTransferGrant = function(transactionId) {
-            const apiResource = this.gatewaySvc.createResourceWithParams('/em/api/award/:id/transferGrants', { id: transactionId });
+            const apiResource = gatewaySvc.createResourceWithParams('/em/api/award/:id/transferGrants', { id: transactionId });
             return apiResource.delete().$promise;
         }
 

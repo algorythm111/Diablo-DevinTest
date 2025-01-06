@@ -110,7 +110,10 @@
         }
 
         vm.deleteTransferGrant = function (transactionId) {
-            const deletePromise = vm.transactionGateway.deleteTransferGrant(transactionId);
+
+            console.log('transactionsGateway:', vm.transactionsGateway);
+            console.log('deleteTransferGrant:', vm.transactionsGateway.deleteTransferGrant);
+            const deletePromise = vm.transactionsGateway.deleteTransferGrant(transactionId);
             return deletePromise;
         };
 

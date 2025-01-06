@@ -329,7 +329,11 @@ namespace EM.Services.Controllers
                 if (result.Warnings.Any())
                     masterResult.Warnings.AddRange(result.Warnings);
             }
-            return Request.CreateResponseMessage(masterResult);
+            if (!masterResult.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, masterResult);
+            }
+            return Request.CreateResponse(masterResult);
         }
 
         /// <summary>
