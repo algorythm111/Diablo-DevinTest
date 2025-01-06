@@ -40,7 +40,12 @@
         }
 
         vm.getPlanSecurityCurrency = function (planId) {
-            dividendsService.getPlanSecurityCurrency(planId)
+            if (planId == null) {
+                if (vm.securityCurrency !== "")
+                    vm.securityCurrency = "";
+            }
+            else
+                dividendsService.getPlanSecurityCurrency(planId)
                 .then(result => {
                     vm.securityCurrency = result.value;
                 });
@@ -111,7 +116,7 @@
         }
 
         vm.exit = function() {
-            $state.go("Dividends", {}, { reload: true });
+            $state.go("Transactions.Dividends.Summary", {}, { reload: true });
         }
         vm.actionsList = [
             {

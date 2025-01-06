@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data.Entity.ModelConfiguration;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.Data.Entity.ModelConfiguration;
 
 namespace EM.Entities.Connectors.Configurations
 {
@@ -56,6 +51,12 @@ namespace EM.Entities.Connectors.Configurations
             Property(e => e.QUEUESTATEID)
             .HasPrecision(38, 0);
 
+            Property(e => e.CREATEDBY)
+            .HasPrecision(38, 0);
+
+            Property(e => e.RECORDSREAD)
+            .HasPrecision(38, 0);
+
             HasMany(e => e.EMS_BROKER_VALIDATION_ERROR)
                 .WithOptional(e => e.EMS_TRANSFER_QUEUE)
                 .WillCascadeOnDelete();
@@ -63,6 +64,13 @@ namespace EM.Entities.Connectors.Configurations
             HasMany(e => e.EMS_TRANSFER_EVENT_LOG)
             .WithOptional(e => e.EMS_TRANSFER_QUEUE)
             .WillCascadeOnDelete();
+
+            HasOptional(e => e.BS__EMS_USER_CREATEDBY)
+               .WithMany()
+               .HasForeignKey(e => e.CREATEDBY)
+               .WillCascadeOnDelete(false);
+
+
         }
     }
 }

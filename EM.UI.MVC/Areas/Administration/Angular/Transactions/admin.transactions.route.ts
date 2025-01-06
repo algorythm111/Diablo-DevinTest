@@ -297,7 +297,9 @@
                     currentContext.set("ADMINISTRATION.TRANSACTIONS.DIVIDENDSUMMARY");
                 },
                 params: {
-                    successfulCreate: null
+                    successfulCreate: null,
+                    isPreview: false,
+                    identifierName: null 
                 }
             })
             .state("Transactions.Dividends.Detail", {
@@ -313,6 +315,24 @@
                     currentContext.set("ADMINISTRATION.TRANSACTIONS.DIVIDENDSANDDEUS.DIVIDENDANDDEUDETAILLIST");
                 }
             })
+            .state("Transactions.Dividends.Preview", {
+                url: "/Preview",
+                views: {
+                    "main@Transactions.Dividends": {
+                        templateUrl:
+                            "/EM/Areas/Administration/Angular/Transactions/Dividends/admin.transactions.tmpl.dividends.html",
+                        controller: "adminTransactionsDividendsListController as ctrl"
+                    }
+                },
+                onEnter: () => {
+                    currentContext.set("ADMINISTRATION.TRANSACTIONS.DIVIDENDSUMMARY");
+                },
+                params: {
+                    successfulPreviewCreate: null,
+                    isPreview: true,
+                    identifierName: null 
+                }
+                })
             .state("Transactions.NewDividend", {
                 url: "/NewDividend",
                 views: {
@@ -349,9 +369,24 @@
                     }
                 },
                 params: {
-                    dividend: null
+                    dividend: null,
                 }
             })
+                .state("Transactions.PreviewDetailDividend", {
+                    url: "/Dividends/Preview/:id/PreviewDetail",
+                    views: {
+                        "main@Transactions": {
+                            templateUrl:
+                                "/EM/Areas/Administration/Angular/Transactions/Dividends/admin.transactions.tmpl.dividendPreview.html",
+                            controller: "adminTransactionsPreviewDividendController as ctrl"
+                        }
+                    },
+                    params: {
+                        id: null,
+                        dividend: null,
+                        isSavePreview: false
+                    }                
+                })           
             .state("Transactions.Warrants", {
                 url: "/Warrants",
                 abstract: true
@@ -547,6 +582,27 @@
                 },
                 onEnter: () => {
                     currentContext.set("ADMINISTRATION.TRANSACTIONS.TALETTERSETUP");
+                }
+            });
+            $stateProvider.state("Transfers", {
+                url: "/Transfers/:id",
+                templateUrl: "/EM/Areas/Administration/Angular/Transactions/Transfers/admin.transactions.transfers.tmpl.detail.html",
+                controller: "adminTransactionTransferDetailsController as ctrl",
+                onEnter: () => {
+                    currentContext.set("ADMINISTRATION.TRANSACTIONS.TRANSFERS");
+                }
+            });
+            $stateProvider.state("Transactions.TransfersList", {
+                url: "/TransfersList",
+                views: {
+                    "innerview@Transactions": {
+                        templateUrl:
+                            "/EM/Areas/Administration/Angular/Transactions/Transfers/admin.transactions.transfers.tmpl.list.html",
+                        controller: "adminTransactionsTransfersListController as ctrl"
+                    }
+                },
+                onEnter: () => {
+                    currentContext.set("ADMINISTRATION.TRANSACTIONS.TRANSFERSLIST");
                 }
             });
         }

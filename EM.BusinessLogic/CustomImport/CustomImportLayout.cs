@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using EM.BusinessLogic.CustomImport.Enums;
+using System.Collections.Generic;
 
 namespace EM.BusinessLogic.CustomImport
 {
@@ -7,6 +8,8 @@ namespace EM.BusinessLogic.CustomImport
         public int FileTypeId { get; set; }
         public string LayoutName { get; set; }
         public int ConnectorFileDataTypeId { get; set; }
+        public CustomImportOperationType OperationType { get; set; }
         public List<CustomImportLayoutColumn> LayoutColumns { get; set; }
+        public ActionType ActionType { get; set; }
     }
 }

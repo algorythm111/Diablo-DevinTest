@@ -5,7 +5,7 @@
     //Injection notation needed for proper minification
     svcFn.$inject = ["participantGatewaySvc", "gatewaySvc", "$q", "$localStorage", "roleEnum", "$state", "$rootScope"];
 
-    
+
 
     function svcFn(participantGatewaySvc, gatewaySvc, $q, $localStorage, roleEnum, $state, $rootScope) {
 
@@ -25,7 +25,7 @@
         // data structures of the whole participant
         me.isInitialized = { initialized: false };
         me.equityHolder = {};
-        
+
         initializeEmptyEquityHolder();
         me.options = {};
         me.currencies = [];
@@ -158,7 +158,7 @@
             return getTaxWithholdingHistoryPromise;
         }
 
-        me.saveTaxWithholding = function (withholding,columnField ,oldValue) {
+        me.saveTaxWithholding = function (withholding, columnField, oldValue) {
             var savePromise = me.participantGateway.saveTaxWithholding(me.equityHolderId, withholding, columnField, oldValue);
             return savePromise;
         }
@@ -193,8 +193,8 @@
             return getPromise;
         }
 
-        me.getLookUpCategoryValues = function (categoryId) {
-            var getLookUpCategoryValuesPromise = me.participantGateway.getLookUpCategoryValues(categoryId);
+        me.getLookUpCategoryValues = function (categoryId: number, searchText?: string, limit?: number) {
+            var getLookUpCategoryValuesPromise = me.participantGateway.getLookUpCategoryValues(categoryId, searchText, limit);
             return getLookUpCategoryValuesPromise;
         }
 
@@ -339,6 +339,10 @@
 
                 if (angular.isDefined(result.equityHolderInfo.annualSalary)) { // this is number
                     me.equityHolder.equityHolderInfo.annualSalaryAsOf = new Date(result.equityHolderInfo.annualSalaryAsOf);
+                }
+
+                if (result.equityHolderInfo.taxGroup) {
+                    me.equityHolder.equityHolderInfo.taxGroupAsOf = new Date(result.equityHolderInfo.taxGroupAsOf);
                 }
 
                 if (result.equityHolderInfo.expatriateTaxStatus) {
@@ -512,7 +516,7 @@
             return taxPromise;
         }
 
-        var initializeOptions = function (isBulkEdit=false) {
+        var initializeOptions = function (isBulkEdit = false) {
             var optionsPromise = me.getOptions();
             optionsPromise.then(function (result) {
                 me.options.citizenship = gatewaySvc.propToArray(result.citizenship);
@@ -601,6 +605,11 @@
             });
         }
 
+        var taxGroupsOptionsCache = [] as LookupValue[];
+        function cacheTaxGroupsForEmptySearchTerm() {
+            return getAvailableTaxGroups().then(x => taxGroupsOptionsCache = x);
+        }
+
         // synchronizer that will wait for all async promises to resolve
         var initializeData = function () {
 
@@ -613,6 +622,7 @@
             var withholdingpromise = initializeWithholdings();
             var contactoptionspromise = initializeContactOptions();
             var taxDistributionsPromise = initializeTaxDistributions();
+            var taxGroupsPromise = cacheTaxGroupsForEmptySearchTerm();
 
             // everything in here will run after all data loads have finished
             $q.all([
@@ -623,19 +633,21 @@
                 compensationpromise,
                 withholdingpromise,
                 contactoptionspromise,
-                taxDistributionsPromise]).then(function () {
-                    // done!
+                taxDistributionsPromise,
+                taxGroupsPromise,
+            ]).then(function () {
+                // done!
 
-                    me.equityHolder.taxWithholdings = tempTaxWithholdings;
-                    me.equityHolder.compensationHistory = tempComp;
-                    me.equityHolder.taxDistributions = tempTaxDistributions;
-                    me.equityHolder.participantAdvisor = tempParticipantAdvisor;
-                    me.updateDropdownsBasedOnSelection();
-                    me.updateWorkAddressDropdowns();
-                    me.initializeEquityHolderBeneficiaries();
-                    me.isInitialized.initialized = true;
-                    deferredValue.resolve();
-                });
+                me.equityHolder.taxWithholdings = tempTaxWithholdings;
+                me.equityHolder.compensationHistory = tempComp;
+                me.equityHolder.taxDistributions = tempTaxDistributions;
+                me.equityHolder.participantAdvisor = tempParticipantAdvisor;
+                me.updateDropdownsBasedOnSelection();
+                me.updateWorkAddressDropdowns();
+                me.initializeEquityHolderBeneficiaries();
+                me.isInitialized.initialized = true;
+                deferredValue.resolve();
+            });
             return deferredValue.promise;
         }
 
@@ -672,6 +684,7 @@
             var promise1 = initializeTaxItemOptions();
             var promise2 = initializeOptions();
             var promise3 = initializeContactOptions();
+            var taxGroupsPromise = cacheTaxGroupsForEmptySearchTerm();
             //initializeTaxItemOptions();
             //initializeOptions();
             me.equityHolderId = -1;
@@ -681,7 +694,7 @@
             resetAsOfDates();
 
             // everything in here will run after all data loads have finished
-            $q.all([promise1, promise2, promise3]).then(function () {
+            $q.all([promise1, promise2, promise3, taxGroupsPromise]).then(function () {
                 me.initializeEquityHolderBeneficiaries();
                 me.isInitialized.initialized = true;
                 deferredValue.resolve();
@@ -764,12 +777,31 @@
             });
         }
 
+        me.showTaxGroups = () => {
+            return taxGroupsOptionsCache?.length || me.equityHolder.equityHolderInfo?.taxGroup;
+        }
+
+        me.getTaxGroups = (searchText: string) => {
+            const promise = searchText
+                ? getAvailableTaxGroups(searchText)
+                : $q.resolve(taxGroupsOptionsCache);
+
+            return promise;
+        };
+
+        function getAvailableTaxGroups(searchText?: string) {
+            return me.getLookUpCategoryValues(38 /*LookupCategory.TaxGroup*/, searchText, 10).then(res => {
+                return res.data.lookupValues;
+            });
+        };
+
         function resetAsOfDates() {
             me.equityHolder.equityHolderInfo.compensationSourceAsOf = null;
             me.equityHolder.equityHolderInfo.exerciseTaxTreatmentAsOf = null;
             me.equityHolder.equityHolderInfo.citizenshipAsOf = null;
             me.equityHolder.equityHolderInfo.homeCountryAsOf = null;
             me.equityHolder.equityHolderInfo.hostCountryAsOf = null;
+            me.equityHolder.equityHolderInfo.taxGroupAsOf = null;
             me.equityHolder.equityHolderInfo.expatriateTaxStatusAsOf = null;
             me.equityHolder.equityHolderInfo.securityHolderGroupAsOf = null;
             me.equityHolder.equityHolderInfo.securityHolderCategoryAsOf = null;
@@ -794,7 +826,7 @@
             me.equityHolder.equityHolderCompanyInfo.taxEntityIDAsOf = null;
             me.equityHolder.equityHolderCompanyInfo.experienceGroupAsOf = null;
             me.equityHolder.residentialAddress.asOfDate = null;
-            me.equityHolder.businessAddress.asOfDate = null;          
+            me.equityHolder.businessAddress.asOfDate = null;
         }
 
         function clearOptions() {
@@ -827,7 +859,7 @@
                 accountAssociation: []
             };
         }
-   
+
         function initializeEmptyEquityHolder() {
             me.equityHolder = {
                 id: 0,
@@ -890,6 +922,7 @@
                     citizenship: '',
                     exerciseTaxTreatment: 'Pay With Exercise',
                     expatriateTaxStatus: '',
+                    taxGroup: '',
                     homeCountry: '',
                     hostCountry: '',
                     is10b51: false

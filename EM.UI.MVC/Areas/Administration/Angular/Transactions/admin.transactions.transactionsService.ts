@@ -8,6 +8,7 @@
         var vm = this;
         vm.isInitialized = { initialized: false };
         vm.transaction = {};
+        vm.isLoading = false;
         vm.validationContext = {};
         vm.transactionsGateway = transactionsGatewaySvc;
         vm.exercise = {};
@@ -23,6 +24,7 @@
         vm.rsEvent = {};
         vm.rsEventId = 0;
         vm.isPerformancePiu = false;
+        vm.maskingRestrictions = $localStorage.userProfileLocal.maskingRestrictions;
 
         // ng-options arrays for select elements
         vm.upResidualOptions = [{ "value": "", "text": "" }, { "value": "Pay Out", "text": "Round Up and Pay Out" }, { "value": "Place in Taxes", "text": "Round Up and Place in Taxes" }, { "value": "Ignore", "text": "Round Up and Ignore" }];
@@ -34,6 +36,10 @@
             }
             var participantListPromise = vm.transactionsGateway.getparticipantsPromise(searchTerm);
             return participantListPromise;
+        };
+
+        vm.isComponentMasked = (componentName) => {
+            return vm.maskingRestrictions.includes(componentName);
         };
 
         vm.useMulticurrencyLayout = (): boolean => {
@@ -81,6 +87,34 @@
         vm.getTransactionsDetail = function (transactionId) {
             var transactionDetailPromise = vm.transactionsGateway.getTransactionDetail(transactionId);
             return transactionDetailPromise;
+        };
+
+        vm.getTransferDetail = function (transactionId) {
+            var transferDetailPromise = vm.transactionsGateway.getTransferDetail(transactionId)
+                .catch((error) => {
+                    if (error.status === 401) {
+                        vm.isLoading = true;
+                        if (hasNoId()) {
+                            window.location.href = './Index';
+                        } else {
+                            window.location.href = '../Index';
+                        }
+                    }
+                });
+            return transferDetailPromise;
+        };
+
+        vm.getTransfersList = function (pageSize, pageNum, filters, sort) {
+            var transfersListPromise = vm.transactionsGateway.getTransfersList(pageSize, pageNum, filters, sort);
+            return transfersListPromise;
+        }
+
+        vm.deleteTransferGrant = function (transactionId) {
+
+            console.log('transactionsGateway:', vm.transactionsGateway);
+            console.log('deleteTransferGrant:', vm.transactionsGateway.deleteTransferGrant);
+            const deletePromise = vm.transactionsGateway.deleteTransferGrant(transactionId);
+            return deletePromise;
         };
 
         vm.updateExerciseStatus = function (status) {
@@ -182,6 +216,16 @@
             var repurchasePromise = vm.transactionsGateway.repurchaseShares(transactionId, repurchaseDetails);
             return repurchasePromise;
         };
+        function hasNoId() {
+            let currentPathArray = window.location.pathname.split('/');
+            let pathId = Number(currentPathArray.pop());
+            if (isNaN(pathId)) {
+                return true;
+            } else if (pathId > 0) {
+                return false;
+            }
+            return true;
+        }
 
         vm.transferShares = function (transactionId, transferDetails) {
             var transferPromise = vm.transactionsGateway.transferShares(transactionId, transferDetails);
@@ -290,7 +334,7 @@
 
 
                 vm.exercise.transaction.grantPaymentMethod = vm.exercise.transaction.paymentMethod;
-                vm.exercise.transaction.sharesWithheldOrSwapValueOfShares = vm.exercise.transaction.sharesWithheldOrSwapValueOfShares ?? 0;
+
                 vm.exercise.transaction.lockSwapField = false;
                 //PaymentMethod == AwardPaymentMethod.StockSwap || PaymentMethod != AwardPaymentMethod.WithholdToCover && PaymentMethod != AwardPaymentMethod.StockSwap && TaxPayment == TaxPaymentMethod.StockSwap
                 if (vm.exercise.transaction.grantPaymentMethod === 'Stock Swap' ||
@@ -362,9 +406,9 @@
                     vm.isInitialized.initialized = true;
                 });
             })
-            .catch((error) => {
-                if (error.status == "401") { vm.exit(); }
-            });
+                .catch((error) => {
+                    if (error.status == "401") { vm.exit(); }
+                });
         };
 
         vm.setupDates = function () {
@@ -570,7 +614,7 @@
 
             });
         };
-        
+
         vm.exit = function () {
             window.location.href = '/em/Administration/Transactions/Index#/Transactions';
         }
@@ -681,9 +725,9 @@
                         setupDataEvent();
                     });
             })
-            .catch((error) => {
-                if (error.status == "401") { vm.exit(); }
-            });;
+                .catch((error) => {
+                    if (error.status == "401") { vm.exit(); }
+                });;
         };
 
         vm.deleteTaxableEvents = function (eventId) {

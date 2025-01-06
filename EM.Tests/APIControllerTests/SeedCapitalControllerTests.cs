@@ -6,6 +6,7 @@ using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Web.Http;
+using EM.BusinessLogic.FieldLevelRestriction.Processors;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
@@ -23,6 +24,7 @@ using EM.Tests.Fixtures;
 using EM.Tests.Helpers;
 using EM.Utilities.Extensions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Moq;
 using Newtonsoft.Json;
 using Xunit;
 using Assert = Xunit.Assert;
@@ -47,6 +49,7 @@ namespace EM.Tests.APIControllerTests
         private readonly ISeedCapitalRepository _seedCapitalRepository;
         private readonly ISeedCapitalTransactionRepository _seedCapitalTransactionRepository;
         private readonly ITransactionRepository _transactionRepository;
+        private readonly MaskingHelper _maskingHelper;
 
         public SeedCapitalControllerTests()
         {
@@ -57,6 +60,7 @@ namespace EM.Tests.APIControllerTests
             _seedCapitalTransactionRepository = new MockSeedCapitalTransactionRepository(_seedCapitalRepository);
             _paymentsRepository = new MockSeedCapitalPaymentsRepository(_seedCapitalTransactionRepository, _calculatorService);
             _transactionRepository = new MockTransactionRepository();
+            _maskingHelper = Mock.Of<MaskingHelper>();
         }
 
         #region unit tests
@@ -526,7 +530,8 @@ namespace EM.Tests.APIControllerTests
                 _seedCapitalRepository,
                 _seedCapitalTransactionRepository,
                 _transactionRepository,
-                UserRepository)
+                UserRepository,
+                _maskingHelper)
             {
                 ControllerContext = context
             };

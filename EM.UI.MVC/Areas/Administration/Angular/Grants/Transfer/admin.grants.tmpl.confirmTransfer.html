@@ -1,0 +1,228 @@
+﻿<div ng-form="transferDetailsConfirmationForm">
+    <div class="row">
+        <div class="bottom-buffer col-sm-1 pull-right">
+            <button class="btn btn-secondary pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-12">
+            <uib-accordion close-others="false">
+                <uib-accordion-group class="card card-default" is-open="ctrl.openTransferInfo">
+                    <uib-accordion-heading>
+                        <span class="card-heading  no-border no-border">Transfer Information</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.openTransferInfo, 'glyphicon-chevron-right': !ctrl.openTransferInfo}"></i>
+                    </uib-accordion-heading>
+
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="transferDate">TRANSFER DATE</label>
+                                    <input type="text" class="form-control input-sm" name="transferDate" id="transferDate"
+                                           ng-model="ctrl.transferDetails.transferDate" ng-value="ctrl.transferDetails.transferDate | date: 'MM/dd/yyyy'" readonly />
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="transferReason">TRANSFER REASON</label>
+                                    <input type="text" class="form-control input-sm" name="transferReason" id="transferReason"
+                                           ng-model="ctrl.transferDetails.transferReason" ng-value="ctrl.transferDetails.transferReason" readonly />
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="transferType">TRANSFER TYPE</label>
+                                    <input type="text" class="form-control input-sm" name="transferType" id="transferType"
+                                           ng-model="ctrl.transferType" ng-value="ctrl.transferType" readonly />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </uib-accordion-group>
+
+                <uib-accordion-group class="card card-default" is-open="ctrl.openTransferFrom">
+                    <uib-accordion-heading>
+                        <span class="card-heading  no-border no-border">Transfer From</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.openTransferFrom, 'glyphicon-chevron-right': !ctrl.openTransferFrom}"></i>
+                    </uib-accordion-heading>
+
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="participantID">PARTICIPANT ID</label>
+                                    <input type="text" class="form-control input-sm" name="participantId" id="participantId" element-modifier="inputValModifier"
+                                           ng-model="ctrl.transferDetails.transferorDetails.participantId" readonly />
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="firstName">FIRST NAME</label>
+                                    <input type="text" class="form-control input-sm" name="firstName" id="firstName" element-modifier="inputValModifier"
+                                           ng-model="ctrl.transferDetails.transferorDetails.firstName" readonly />
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="participantID">MIDDLE NAME</label>
+                                    <input type="text" class="form-control input-sm" name="middleName" id="middleName" element-modifier="inputValModifier"
+                                           ng-model="ctrl.transferDetails.transferorDetails.middleName" readonly />
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="participantID">LAST NAME</label>
+                                    <input type="text" class="form-control input-sm" name="lastName" id="lastName" element-modifier="inputValModifier"
+                                           ng-model="ctrl.transferDetails.transferorDetails.lastName" readonly />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </uib-accordion-group>
+                <br />
+                <br />
+                <div class="row">
+                    <div class="col-sm-12">
+                        <h1>Grants</h1>
+                    </div>
+                </div>
+                <hr />
+                <div ng-repeat="grant in ctrl.selectedGrants">
+                    <uib-accordion-group class="card card-default" is-open="grant.isAccordianOpen">
+                        <uib-accordion-heading>
+                            <span class="card-heading  no-border no-border">Grant #{{ grant.grantNumber }}</span>
+                            <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': grant.isAccordianOpen, 'glyphicon-chevron-right': !grant.isAccordianOpen}"></i>
+                            <span class="pull-right grant-accordion"><span class="accordion-label-text">GRANT TRANSFER TOTAL: </span><b>{{ grant.sharesToTransfer }}</b></span>
+                            <span class="pull-right grant-accordion"><span class="accordion-label-text">GRANT TRANSFER DIVIDEND TOTAL: </span><b>{{ grant.dividendsToTransfer }}</b></span>
+                        </uib-accordion-heading>
+
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-sm-3">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="grantType">GRANT TYPE</label>
+                                        <input type="text" class="form-control input-sm" name="grantType" id="grantType" element-modifier="inputValModifier"
+                                               ng-model="grant.grantType" readonly />
+                                    </div>
+                                </div>
+                                <div class="col-sm-3">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="grantDate">GRANT DATE</label>
+                                        <input type="text" class="form-control input-sm" name="grantDate" id="grantDate"
+                                               ng-model="grant.grantDate" ng-value="grant.grantDate | date: 'MM/dd/yyyy'" readonly />
+                                    </div>
+                                </div>
+                                <div class="col-sm-3">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="sharesGranted">SHARES GRANTED</label>
+                                        <input type="text" class="form-control input-sm" name="sharesGranted" id="sharesGranted" element-modifier="inputValModifier"
+                                               ng-model="grant.sharesGranted" readonly />
+                                    </div>
+                                </div>
+                                <div class="col-sm-3">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="outstanding">OUTSTANDING</label>
+                                        <input type="text" class="form-control input-sm" name="outstanding" id="outstanding" element-modifier="inputValModifier"
+                                               ng-model="grant.shareBalance" readonly />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <h1 class="vesting-segment-header">Vesting Segments</h1>
+                                    <uib-accordion close-others="false" ng-repeat="seg in grant.vestingSchedules[0].vestingSegments">
+                                        <uib-accordion-group class="card card-default" is-open="seg.isAccordianOpen">
+
+                                            <uib-accordion-heading>
+                                                <div class="flex-container accordion-heading">
+                                                    <div class="flex-container">
+                                                        <span class="accordion-heading-left-content">
+                                                            <span class="accordion-label-text">SEGMENT:</span>
+                                                            <span class="accordion-value-text">{{ seg.segmentNumber }}</span>
+                                                        </span>
+                                                        <span class="accordion-heading-left-content">
+                                                            <span class="accordion-label-text">VEST DATE:</span>
+                                                            <span class="accordion-value-text">{{ seg.vestDate }}</span>
+                                                        </span>
+                                                        <span class="accordion-heading-left-content">
+                                                            <span class="accordion-label-text">FREQUENCY:</span>
+                                                            <span class="accordion-value-text">{{ seg.vestFrequency }}</span>
+                                                        </span>
+                                                    </div>
+
+                                                    <div class="flex-container accordion-dropdown-glyphicon">
+                                                        <span class="accordion-heading-right-content">
+                                                            <span class="accordion-label-text">TOTAL DIVIDENDS:</span>
+                                                            <span class="accordion-value-text">{{ seg.availableDividends }}</span>
+                                                        </span>
+                                                        <span class="accordion-heading-right-content">
+                                                            <span class="accordion-label-text">TOTAL SHARES:</span>
+                                                            <span class="accordion-value-text">{{ seg.availableShares }}</span>
+                                                        </span>
+                                                        <i class="glyphicon" ng-class="{'glyphicon-chevron-down': seg.isAccordianOpen, 'glyphicon-chevron-right': !seg.isAccordianOpen}"></i>
+                                                    </div>
+                                                </div>
+                                            </uib-accordion-heading>
+
+                                            <div class="card-body">
+                                                <div class="row" ng-repeat="t in seg.transferees">
+                                                    <div class="col-md-3">
+                                                        <div class="form form-group">
+                                                            <label class="control-label">PARTICIPANT ID</label>
+                                                            <input type="text" class="form-control input-sm" name="participantId" element-modifier="inputValModifier"
+                                                                   ng-model="t.participantId" readonly />
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <div class="form form-group">
+                                                            <label class="control-label">PARTICIPANT NAME</label>
+                                                            <input type="text" class="form-control input-sm" name="participantName" element-modifier="inputValModifier"
+                                                                   ng-model="t.participantName" readonly />
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <div class="form form-group">
+                                                            <label class="control-label">DIVIDENDS TO TRANSFER</label>
+                                                            <input type="number" min="0" class="form-control input-sm" name="ppt_dividendsToTransfer" element-modifier="inputValModifier"
+                                                                   ng-model="t.dividendsToTransfer" readonly />
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <div class="form form-group">
+                                                            <label class="control-label">SHARES TO TRANSFER</label>
+                                                            <input type="number" class="form-control input-sm" name="ppt_sharesToTransfer" element-modifier="inputValModifier"
+                                                                   ng-model="t.sharesToTransfer" readonly />
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-1"></div>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-md-3 col-sm-offset-6">
+                                                        <div class="form form-group">
+                                                            <label class="control-label">TOTAL DIVIDEND TO TRANSFER</label>
+                                                            <input type="number" class="form-control input-sm" name="totalDividendToTransfer" element-modifier="inputValModifier"
+                                                                   ng-model="seg.vsDividendTotal" readonly />
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <div class="form form-group">
+                                                            <label class="control-label">TOTAL SHARE TO TRANSFER</label>
+                                                            <input type="number" class="form-control input-sm" name="totalShareToTransfer" element-modifier="inputValModifier"
+                                                                   ng-model="seg.vsSharesToTransfer" readonly />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                        </uib-accordion-group>
+                                    </uib-accordion>
+                                </div>
+                            </div>
+                        </div>
+                    </uib-accordion-group>
+                </div>
+
+            </uib-accordion>
+        </div>
+    </div>
+</div>

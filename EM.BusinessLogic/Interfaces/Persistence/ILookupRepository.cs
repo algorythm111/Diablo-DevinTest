@@ -12,7 +12,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         IList<LookupCategoryDomain> GetLookups(int companyId, int userId, int roleId);
         IList<LookupCategoryDomain> GetEsppLookups(int companyId, int userId);
         LookupCategoryDomain GetEsppLookupCategoriesByLookupId(int lookupCategoryId, int companyId);
-        LookupCategoryDomain GetLookupCategoriesByLookupId(int lookupCategoryId, int companyId);
+        LookupCategoryDomain GetLookupCategoriesByLookupId(int lookupCategoryId, int companyId, string searchText = null, int? limit = null, int[] exclude = null);
         LookupCategoryValueDomain GetLookupCategoryValueDomainByLookupValueId(int lookupValueId, int companyId);
         ISaveResult SaveLookup(LookupCategoryValueDomain lookupValue, int companyId, int userId, int roleId);
         ISaveResult SaveLookups(int lookupId, int companyId, int userId);
@@ -23,8 +23,5 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<LookupExchangeRateDate> GetExchangeRateDetails(DateTime date, int companyId);
         ExchangeRateOptions GetExhcangeRateOptions(int companyId);
         ISaveResult SaveExchangeRates(LookupExchangeRateChanges exchangeRates, int compnayId, int userId);
-        LookupCategoryDomain GetJobTitleOptions(int companyId);
-        LookupCategoryDomain GetDepartmentOptions(int companyId);
-        LookupCategoryDomain GetExperienceGroups(int companyId);
     }
 }

@@ -1,9 +1,9 @@
 ﻿(function () {
     "use strict";
 
-    function SeedCapitalListController(seedCapSvc, uiAlertsService, uiGridConstants, $scope, $window, $confirm, $timeout, $state, $sessionStorage, $q) {
+    function SeedCapitalListController(seedCapSvc, uiAlertsService, uiGridConstants, $scope, $window, $confirm, $timeout, $state, $sessionStorage, $q, $localStorage: LocalStorageService) {
         var vm = this;
-
+        const userLocalProfile: UserProfileLocalStorage = $localStorage.userProfileLocal;
         uiAlertsService.clearAlerts();
 
         vm.$confirm = $confirm;
@@ -26,6 +26,7 @@
         initTransactionsSeedCapitalOptions();
 
         vm.columnDefinitions = createColumnDefinitions(uiGridConstants);
+        
         vm.selectedIssuances = [];
 
         vm.onSeedCapitalTransactionClick = function (rowEntity) {
@@ -348,13 +349,15 @@
                 displayName: "NAME",
                 field: "registeredName",
                 name: "equityHolderName",
-                visible: true
+                visible: true,
+                maskColumns: "f_FIRST NAME|f_OWNER NAME|f_MIDDLE NAME|f_LAST NAME"
             },
             {
                 displayName: "PARTICIPANT ID",
                 field: "equityHolder.equityHolderCode",
                 name: "equityHolderCode",
-                visible: true
+                visible: true,
+                maskColumns: "f_PARTICIPANT ID"
             },
             { displayName: "SEED CAPITAL ID", field: "debtIdNumber", visible: true },
             {
@@ -566,7 +569,7 @@
 
     SeedCapitalListController.$inject = [
         "seedCapSvc", "uiAlertsService", "uiGridConstants", "$scope", "$window",
-        "$confirm", "$timeout", "$state", "$sessionStorage", "$q"
+        "$confirm", "$timeout", "$state", "$sessionStorage", "$q", "$localStorage"
     ];
 
     angular.module("admin.transactions").controller("adminTransactionsSeedCapitalListController", SeedCapitalListController);

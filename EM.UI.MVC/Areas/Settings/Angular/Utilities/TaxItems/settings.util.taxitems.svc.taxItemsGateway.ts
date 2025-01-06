@@ -1,51 +1,41 @@
-﻿(function() {
-    'use strict';
-
-    angular.module('settings.util').service('taxItemsGatewaySvc', gatewaySvcFunction);
-
-    gatewaySvcFunction.$inject = ["$resource", "gatewaySvc", "$q"];
-    function gatewaySvcFunction($resource, gatewaySvc, $q) {
-        var me = this;
-
-        me.getTaxItems = function() {
-            var getTaxItemsPromise = gatewaySvc.createResource('/EM/api/tax/items');
-            return getTaxItemsPromise.query().$promise;
-        }
-
-        me.getTaxItem = function(taxItemId) {
-            var getTaxItemPromise = gatewaySvc.createResourceWithParams('/EM/api/tax/items/:id/detail', { id: taxItemId });
-            return getTaxItemPromise.query().$promise;
-        }
-
-        me.createTaxItem = function(taxItem) {
-            var createTaxItemPromise = gatewaySvc.createResource('/EM/api/tax/items/detail');
-            return createTaxItemPromise.set(taxItem).$promise;
-        }
-
-        me.updateTaxItem = function (taxItem) {
-            var updateTaxItemPromise = gatewaySvc.createResourceWithParams('/EM/api/tax/items/:id/detail', {id: taxItem.id});
-            return updateTaxItemPromise.update(taxItem).$promise;
-        }
-
-        me.deleteTaxItem = function (taxItemId) {
-            var deleteTaxItemPromise = gatewaySvc.createResourceWithParams('/EM/api/tax/items/:id', { id: taxItemId });
-            return deleteTaxItemPromise.delete().$promise;
-        }
-
-        me.getTaxItemTransactions = function() {
-            var taxItemTransactionsPromise = gatewaySvc.createResource('/EM/api/tax/items/transactions');
-            return taxItemTransactionsPromise.query().$promise;
-        }
-
-        me.saveTaxItemTransactions = function(taxItemTransactions) {
-            var saveTaxItemTransactionsPromise = gatewaySvc.createResourceWithParams('/EM/api/tax/items/transactions');
-            return saveTaxItemTransactionsPromise.update(taxItemTransactions).$promise;
-        }
-
-        me.getLookUpCategoryValues = function(categoryId) {
-            var getLookUpCategoryValuesPromise = gatewaySvc.createResourceWithParams('/EM/api/lookup/category/:id', { id: categoryId });
-            return getLookUpCategoryValuesPromise.query().$promise;
-        }
+﻿
+class TaxItemsGatewaySvc {
+    static readonly $inject = ["gatewaySvc"];
+    constructor(private readonly gatewaySvc: GatewayService) {
     }
 
-})();
+    getTaxItems = () => {
+        return this.gatewaySvc.createResource('/EM/api/tax/items').query().$promise;
+    }
+
+    getTaxItem = (taxItemId: number) => {
+        return this.gatewaySvc.createResourceWithParams('/EM/api/tax/items/:id/detail', { id: taxItemId }).query().$promise;
+    }
+
+    createTaxItem = (taxItem: TaxItem) => {
+        return this.gatewaySvc.createResource('/EM/api/tax/items/detail').set(taxItem).$promise;
+    }
+
+    updateTaxItem = (taxItem: TaxItem) => {
+        return this.gatewaySvc.createResourceWithParams('/EM/api/tax/items/:id/detail', { id: taxItem.id }).update(taxItem).$promise;
+    }
+
+    deleteTaxItem = (taxItemId: number) => {
+        return this.gatewaySvc.createResourceWithParams('/EM/api/tax/items/:id', { id: taxItemId }).delete().$promise;
+    }
+
+    getTaxItemTransactions = () => {
+        return this.gatewaySvc.createResource('/EM/api/tax/items/transactions').query().$promise;
+    }
+
+    saveTaxItemTransactions = (taxItemTransactions) => {
+        return this.gatewaySvc.createResourceWithParams('/EM/api/tax/items/transactions').update(taxItemTransactions).$promise;
+    }
+
+    getLookUpCategoryValues = (categoryId: number, searchText?: string, limit?: number, exclude?: number[]) => {
+        const p = { searchText: searchText, limit: limit, e: exclude };
+        return this.gatewaySvc.createResourceWithParams('/EM/api/lookup/category/:id', { id: categoryId }).query(p).$promise;
+    }
+}
+
+angular.module('settings.util').service('taxItemsGatewaySvc', TaxItemsGatewaySvc);

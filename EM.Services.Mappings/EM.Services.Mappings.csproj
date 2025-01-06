@@ -154,6 +154,7 @@
     <Compile Include="FromDTO\Awards\FromSSARDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromStockOptionCancellationDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromStockOptionDTOProfile.cs" />
+    <Compile Include="FromDTO\Awards\FromTransferDataDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromVestingScheduleDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromVestingScheduleSegmentDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromVestingTemplateDTOProfile.cs" />
@@ -212,11 +213,14 @@
     <Compile Include="FromDTO\Connectors\FromTransferJobDTOProfile.cs" />
     <Compile Include="FromDTO\Connectors\ReverseConnectorEnumMapping.cs" />
     <Compile Include="FromDTO\Dividend\FromDEUDTOProfile.cs" />
+    <Compile Include="FromDTO\Dividend\FromDEUTransferVestingScheduleDTOProfile.cs" />
     <Compile Include="FromDTO\Dividend\FromDEUVestingScheduleDetailsDTOProfile.cs" />
     <Compile Include="FromDTO\Dividend\FromDEVestingSegmentDTOProfile.cs" />
     <Compile Include="FromDTO\Dividend\FromDividendDTOProfile.cs" />
     <Compile Include="FromDTO\Dividend\FromDividendTransactionDTOProfile.cs" />
     <Compile Include="FromDTO\Dividend\ReverseDividendEnumMapping.cs" />
+    <Compile Include="ToDTO\Connectors\ToTransferErrorRowsDTOProfile.cs" />
+    <Compile Include="ToDTO\Dividend\ToDEUTransferVestingScheduleDTOProfile.cs" />
     <Compile Include="FromDTO\Documents\FromEnvelopeEventDTOProfile.cs" />
     <Compile Include="FromDTO\Documents\FromDocumentDTOProfile.cs" />
     <Compile Include="FromDTO\Documents\FromLinkDTO\LinkTypeConverter.cs" />
@@ -396,6 +400,7 @@
     <Compile Include="FromDTO\Transactions\FromAwardTempSecurityIssueDTOProfile.cs" />
     <Compile Include="FromDTO\Transactions\FromAwardTempTaxableEventDTOProfile.cs" />
     <Compile Include="FromDTO\Transactions\FromBaseProcessPerfAwardFiltersDTOProfile.cs" />
+    <Compile Include="FromDTO\Transactions\FromChildTransferDetailsDTOProfile.cs" />
     <Compile Include="FromDTO\Transactions\FromExerciseSubmissionDTOProfile.cs" />
     <Compile Include="FromDTO\Transactions\FromFixOrderDTOProfile.cs" />
     <Compile Include="FromDTO\Transactions\FromInterimAwardDTOProfile.cs" />
@@ -418,6 +423,7 @@
     <Compile Include="FromDTO\Transactions\FromSeedCapitalIssuanceDtoProfile.cs" />
     <Compile Include="FromDTO\Transactions\FromTaLetterLogDTOProfile.cs" />
     <Compile Include="FromDTO\Transactions\FromTaLetterDTOProfile.cs" />
+    <Compile Include="FromDTO\Transactions\FromTransferDetailsDTOProfile.cs" />
     <Compile Include="FromDTO\Transactions\FromWarrantDTOProfile.cs" />
     <Compile Include="FromDTO\Transactions\ReverseTransactionEnumMapping.cs" />
     <Compile Include="FromDTO\Users\FromFederationMapDTOProfile.cs" />
@@ -505,7 +511,6 @@
     <Compile Include="ToDTO\Awards\ToCSARDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToDeuCancellationDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToDividendEquivalentConfigurationDTOProfile.cs" />
-    <Compile Include="ToDTO\Awards\ToDividendEquivalentsDataDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToDividendEquivalentDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToEquityHolderESPPPurchaseDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToEquityHolderOptionDTOProfile.cs" />
@@ -544,6 +549,7 @@
     <Compile Include="ToDTO\Awards\ToSSARDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToStockOptionCancellationDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToStockOptionDTOProfile.cs" />
+    <Compile Include="ToDTO\Awards\ToTransferDataDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToVestingScheduleDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToVestingScheduleSegmentDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToVestingTemplateDTOProfile.cs" />
@@ -941,6 +947,7 @@
     <Compile Include="ToDTO\Transasctions\Enums\ToStockSwapMethodEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Transasctions\Enums\ToTransactionTypeEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Transasctions\Enums\ToWarrantStatusEnumDTOProfile.cs" />
+    <Compile Include="ToDTO\Transasctions\ToChildTransferDetailsDTOProfile.cs" />
     <Compile Include="ToDTO\Transasctions\ToTaLetterLogDTOProfile.cs" />
     <Compile Include="ToDTO\Transasctions\ToTaLetterDTOProfile.cs" />
     <Compile Include="ToDTO\Transasctions\ToAwardTempDataDTOProfile.cs" />
@@ -971,6 +978,7 @@
     <Compile Include="ToDTO\Transasctions\ToSeedCapitalPaymentDtoProfile.cs" />
     <Compile Include="ToDTO\Transasctions\ToSeedCapitalSecurityTransactionDTOProfile.cs" />
     <Compile Include="ToDTO\Transasctions\ToSeedCapitalSecurityTransactionWithOptionsDTOProfile.cs" />
+    <Compile Include="ToDTO\Transasctions\ToTransferDetailsDTOProfile.cs" />
     <Compile Include="ToDTO\Transasctions\ToWarrantDTOProfile.cs" />
     <Compile Include="ToDTO\Users\ToFederationMapDTOProfile.cs" />
     <Compile Include="ToDTO\Users\ToProxyEquityHolderDTOProfile.cs" />
@@ -988,6 +996,7 @@
     <Compile Include="ToDTO\Workflow\ToImportDataDTOProfile.cs" />
     <Compile Include="ToDTO\Workflow\ToImportDataRowDTOProfile.cs" />
     <Compile Include="ToDTO\Workflow\ToImportErrorDTOProfile.cs" />
+    <Compile Include="ToDTO\Workflow\ToImportStatusLogDTOProfile.cs" />
     <Compile Include="ToDTO\Workflow\ToImportRunLogDTOProfile.cs" />
     <Compile Include="ToDTO\Workflow\ToWorkflowEmailDTOProfile.cs" />
   </ItemGroup>

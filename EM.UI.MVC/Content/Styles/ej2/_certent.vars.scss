@@ -34,7 +34,6 @@ $success-bg: brand.$primary-green-lighter;
 $alert-font: brand.$destructive;
 $error-font: brand.$destructive-dark;
 $success-font: brand.$primary-green;
-$shadow: #000 !default;
 
 // Messages
 $msg-success-bg-color: brand.$primary-green-lighter;
@@ -50,10 +49,8 @@ $msg-danger-bg-color-alt2: brand.$destructive-dark;
 $msg-danger-icon-color: brand.$destructive-dark;
 $msg-danger-icon-color-alt1: brand.$destructive-dark;
 $msg-info-bg-color: brand.$blue-10;
-$msg-border-radius: 5px;
 
 // Buttons
-$btn-border-radius: 3px;
 $btn-bgcolor: brand.$neutral-background;
 $btn-border-color: $btn-bgcolor;
 $btn-hover-bgcolor: brand.$neutral-line;
@@ -62,7 +59,6 @@ $btn-active-bgcolor: brand.$primary-blue-light;
 $btn-active-border-color: $btn-active-bgcolor;
 $btn-focus-bgcolor: brand.$primary-blue;
 $btn-focus-border-color: $btn-focus-bgcolor;
-$btn-font-weight: 500;
 
 $btn-primary-bgcolor: brand.$brand-green;
 $btn-primary-border-color: darken($btn-primary-bgcolor, 5%);
@@ -82,49 +78,27 @@ $btn-flat-active-color: brand.$primary-blue;
 $btn-flat-disabled-color: brand.$neutral-border;
 
 // Radio button
-$radio-btn-height: 17px;
-$radio-btn-width: 17px;
-$radio-btn-icon-height: 9px;
-$radio-btn-icon-width: 9px;
-$radio-btn-icon-left: 4px;
-$radio-btn-icon-top: 4px;
 
 // Checkbox
-$cbox-border-radius: 3px;
-$cbox-height: 18px;
-$cbox-width: 18px;
 
 // Dialog
-$dialog-border-radius: 5px;
-$dialog-content-padding-top: .5rem;
-$header-content-border-radius: $dialog-border-radius;
-$footer-content-border-radius: $dialog-border-radius;
-$dialog-shadow-color: 0 5px 15px rgba($shadow, .5);
-$dialog-header-font-weight: 400;
-$dialog-overlay-opacity: 0;
-$de-par-dlg-hdr-weight: 300;
-$dialog-close-button-width: 33px;
 
 // Input
 $input-box-border-color: brand.$neutral-border;
-$input-box-border-radius: 2px;
 $input-group-border-color-hover: $input-box-border-color;
 $input-group-full-border-color: brand.$neutral-border;
 $input-group-pressed-bg: brand.$primary-blue-light;
 $input-group-pressed-color: brand.$neutral-primary;
 $input-hover-bg-color: brand.$primary-blue-lighter;
+$input-active-outline: 2px solid $input-group-pressed-bg;
 
 // Toolbar
-$tbar-border-size: 0px;
 $tbar-btn-active-bg: $neutral-quintenaryalt;
-$tbar-btn-border-radius: 5px;
-$tbar-nrml-btn-border-radius: $tbar-btn-border-radius;
 $tbar-btn-text-color: brand.$neutral-primary;
 $tbar-btn-text-focus-color: brand.$neutral-primary;
 $tbar-default-bg: brand.$neutral-background-light;
 $tbar-default-font-overlay: brand.$neutral-secondary;
 $tbar-default-icon-overlay: brand.$neutral-secondary;
-$border-size: 0px;
 
 // Menu
 $cmenu-li-bgcolor: brand.$primary-blue-lighter;
@@ -154,24 +128,15 @@ $de-ruler-indent-active: brand.$neutral-secondary;
 
 
 // Spinner
-$spin-fabric-stroke-width: 4px;
 $spin-fabric-stroke-color: $neutral-quintenaryalt;
 
 
 // Toast
-$toast-position-nrml-distance: 15px;
-$toast-nrml-border-radious: 1px;
-$toast-nrml-padding: 13px;
-$toast-box-shadow: rgba(100, 100, 111, 0.2) 0px 7px 29px 0px;
-
 $toast-warning-bg-color: #fff;
 $toast-warning-color: brand.$warning;
 $toast-warning-icon-color: $toast-warning-color !default;
 $toast-warning-hover-bg-color: #fff !default;
-$toast-warning-hover-box-shadow: $toast-box-shadow;
-
 $toast-danger-bg-color: #fff;
 $toast-danger-color: brand.$error;
 $toast-danger-icon-color: $toast-danger-color !default;
 $toast-danger-hover-bg-color: #fff !default;
-$toast-danger-hover-box-shadow: $toast-box-shadow;

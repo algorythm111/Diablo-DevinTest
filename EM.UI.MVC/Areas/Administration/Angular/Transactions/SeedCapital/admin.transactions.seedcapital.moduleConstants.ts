@@ -14,13 +14,15 @@
                 displayName: "NAME",
                 field: "registeredName",
                 name: "equityHolderName",
-                visible: true
+                visible: true,
+                maskColumns: "f_FIRST NAME|f_OWNER NAME|f_MIDDLE NAME|f_LAST NAME"
             },
             {
                 displayName: "PARTICIPANT ID",
                 field: "equityHolder.equityHolderCode",
                 name: "equityHolderCode",
-                visible: true
+                visible: true,
+                maskColumns: "f_PARTICIPANT ID"
             },
             { displayName: "SEED CAPITAL ID", field: "debtIdNumber", name: "seedCapitalId", visible: true },
             {
@@ -231,13 +233,15 @@
                 displayName: "NAME",
                 field: "registeredName",
                 name: "equityHolderName",
-                visible: true
+                visible: true,
+                maskColumns: "f_FIRST NAME|f_OWNER NAME|f_MIDDLE NAME|f_LAST NAME"
             },
             {
                 displayName: "PARTICIPANT ID",
                 field: "equityHolderCode",
                 name: "participantId",
-                visible: true
+                visible: true,
+                maskColumns: "f_PARTICIPANT ID"
             },
             {
                 displayName: "SEED CAPITAL ID",

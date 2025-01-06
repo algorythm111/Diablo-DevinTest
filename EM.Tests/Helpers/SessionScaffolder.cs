@@ -78,7 +78,7 @@ namespace EM.Tests.Helpers
                     new UserManagementRepository(_oracleContext), 
                     new LongSharesQueryFactory(_oracleContext, new LongSharesEnumTranslator())),
                 _legacyRepo,
-                new WorkflowRepository(_oracleContext));
+                new WorkflowRepository(_oracleContext, new ConnectorRepository(_oracleContext)));
 
             _userValidationRepository = new UserValidationRepository(_oracleContext, _userRepo);
         }

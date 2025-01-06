@@ -60,7 +60,7 @@ namespace EM.BusinessLogic.Awards
             {
                 var saveResult = base.Save(repo, valRepo, planRepo, userId, companyId);
 
-                if (Id != 0)
+                if (Id != 0 && saveResult.Successful)
                 {
                     var message = repo.ISO422Adjustment(Id, companyId, userId);
                     if (message.ToUpper() == "ISO" || message.ToUpper() == "NQSO")

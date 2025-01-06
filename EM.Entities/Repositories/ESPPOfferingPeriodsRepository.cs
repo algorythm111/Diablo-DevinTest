@@ -1802,7 +1802,7 @@ namespace EM.Entities.Repositories
             using (Log.CreateContext(cb => cb.WithProperty("TransactionId", transactionId)))
             {
                 var result = new SaveResult();
-                var goodTransactionCode = new List<string> { "PURCHASE", "TOREFUND", "TOREFUNDF", "TOREFUNDL", "LIMITRESID", "FRCTNRESID" };
+                var goodTransactionCode = new List<string> { "PURCHASE", "TOREFUND", "TOREFUNDF", "TOREFUNDL", "LIMITRESID" };
 
                 var entity = context.ESPP_EMPLOYEE_TRANSACTIONS.FirstOrDefault(x =>
                     x.EMPLOYEETRANSACTIONID == transactionId &&
@@ -1815,15 +1815,44 @@ namespace EM.Entities.Repositories
                     return result;
                 }
 
+                var nextOfferingPeriod = context.ESPP_OFFERING_PERIODS
+                    .Where(op => op.COMPANYID == companyId && op.OFFERINGPERIODID > entity.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.OFFERINGPERIODID)
+                    .OrderBy(op => op.OFFERINGPERIODID)
+                    .FirstOrDefault();
+
+                if (nextOfferingPeriod == null)
+                {
+                    Log.Debug("No next offering period found.");
+                    result.Errors.Add("No next offering period found.");
+                    return result;
+                }
+
+                bool isResidualUsedInNextPeriod = context.ESPP_EMPLOYEE_TRANSACTIONS
+                    .Any(eet => eet.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.OFFERINGPERIODID == nextOfferingPeriod.OFFERINGPERIODID &&
+                                eet.TRANSACTIONTYPECODE == "FRCTNRESID" &&
+                                eet.PURCHASEID.HasValue);
+
+                bool isCarryforwardUsedInNextPeriod = context.ESPP_EMPLOYEE_TRANSACTIONS
+                    .Any(eet => eet.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.OFFERINGPERIODID == nextOfferingPeriod.OFFERINGPERIODID &&
+                                eet.TRANSACTIONTYPECODE == "BALCREDIT" &&
+                                eet.PURCHASEID.HasValue);
+
+                if ((entity.TRANSACTIONTYPECODE == "FRCTNRESID" && isResidualUsedInNextPeriod) ||
+                    (entity.TRANSACTIONTYPECODE == "BALCREDIT" && isCarryforwardUsedInNextPeriod))
+                {
+                    Log.Debug("Cannot delete residual or carryforward that has been used in the next offering period.");
+                    result.Errors.Add("Cannot delete residual or carryforward that has been used in the next offering period.");
+                    return result;
+                }
+
                 var maxEmployeeTransactionId = context.ESPP_EMPLOYEE_TRANSACTIONS
                     .Where(eet => eet.EQUITYHOLDERID == entity.EQUITYHOLDERID &&
-                                   eet.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.OFFERINGPERIODID ==
-                                       entity.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.OFFERINGPERIODID &&
+                                   eet.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.OFFERINGPERIODID == entity.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.OFFERINGPERIODID &&
                                    eet.PURCHASEID.HasValue &&
                                    goodTransactionCode.Contains(eet.TRANSACTIONTYPECODE))
-                    .Max(x => x.EMPLOYEETRANSACTIONID);
+                    .Max(x => (int?)x.EMPLOYEETRANSACTIONID);
 
-                var isEditable = maxEmployeeTransactionId == null || transactionId > maxEmployeeTransactionId;
+                var isEditable = (maxEmployeeTransactionId == null || transactionId > maxEmployeeTransactionId);
 
                 if (!isEditable)
                 {
@@ -1844,7 +1873,7 @@ namespace EM.Entities.Repositories
                 }
 
                 return result;
-            }     
+            }
         }
 
         [Trace]
@@ -3382,7 +3411,7 @@ namespace EM.Entities.Repositories
         {
             var returnstr = "OK";
             //Check if there are any transactions with "PURCHASE', 'REFUND', "FRCTNRESID" for the purchaseperiod
-            var goodTransactionCode = new List<string> { "PURCHASE", "REFUND", "FRCTNRESID" };
+            var goodTransactionCode = new List<string> { "PURCHASE", "REFUND", "FRCTNRESID", "BALCREDIT" };
             var transactions = context.ESPP_EMPLOYEE_TRANSACTIONS.Where(x =>
                 x.PURCHASEPERIODID == purchasePeriodId && goodTransactionCode.Contains(x.TRANSACTIONTYPECODE)).ToList();
 

@@ -1,13 +1,19 @@
 namespace settings.utilities {
     export enum Action {
-        ValidateForError = 1,
-        ImportNoError = 2,
-        ImportSkipError = 3,
+        ImportIfNoError,
+        ImportSkipError,
+        Validate
     }
 
     export enum InputFileType {
         Binary = 0,
         Text = 1,
+    }
+
+    export enum CustomImportOperation {
+        Insert = 1,
+        Update,
+        InsertAndUpdate
     }
 
     export interface FileType {
@@ -25,6 +31,7 @@ namespace settings.utilities {
         fileType: FileType;
         fields: string[];
         file: Uint8Array;
+        action: Action;
     }
 
     export interface MappingField {
@@ -38,7 +45,7 @@ namespace settings.utilities {
         getFileTypes: () => Promise<Primitive<FileType[]>>;
         getMappingFields: (fileTypeId: number) => Promise<Primitive<MappingField[]>>;
         saveLayout: (layout: CustomImportLayout) => Promise<ISaveResult>;
-        issuerImport: (layoutId: number, file: Uint8Array) => Promise<ISaveResult>;
+        issuerImport: (request: ImportFileInfo) => Promise<ISaveResult>;
     }
 
     export interface TableRow {
@@ -64,5 +71,24 @@ namespace settings.utilities {
         layoutName: string;
         connectorFileDataTypeId: number;
         layoutColumns: CustomImportLayoutColumn[];
+        actionType: Action;
+        operationType: CustomImportOperation;
+    }
+
+    export interface ImportFileInfo {
+        layoutId: number;
+        actionType: Action;
+        file: Uint8Array;
+    }
+
+    export interface CustomImportOperationType {
+        name: string;
+        value: CustomImportOperation
+    }
+
+    export interface CustomImportLayoutDescriptor {
+        cImpLayoutId: number;
+        name: string;
+        fileTypeName: string;
     }
 }

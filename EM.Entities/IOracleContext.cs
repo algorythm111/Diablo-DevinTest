@@ -51,6 +51,7 @@ using System.Data.Entity;
 using System.Data.Entity.Infrastructure;
 using System.Threading;
 using System.Threading.Tasks;
+using EM.Entities.ContImp;
 
 namespace EM.Entities
 {
@@ -158,6 +159,8 @@ namespace EM.Entities
         DbSet<EMS_COMPANY_BROKER_TIER> EMS_COMPANY_BROKER_TIERS { get; set; }
         DbSet<EMS_TIER_SCHEDULE> EMS_TIER_SCHEDULES { get; set; }
         DbSet<EMS_BROKER_DIST_METHOD> EMS_BROKER_DIST_METHODS { get; set; }
+        DbSet<EMS_GRANT_TRANSFER> EMS_GRANT_TRANSFERS { get; set; }
+        DbSet<EMS_TRANSFER_VESTING_SEGMENTS> EMS_TRANSFER_VESTING_SEGMENTS { get; set; }
         DbSet<EMS_BROKER_SUPPORT> EMS_BROKER_SUPPORTS { get; set; }
         DbSet<EMS_COMPANY_BROKER_FEE> EMS_COMPANY_BROKER_FEES { get; set; }
         DbSet<EMS_BROKER_FEE> EMS_BROKER_FEES { get; set; }
@@ -664,11 +667,18 @@ namespace EM.Entities
         DbSet<LOGI_EMS_REPORT_SUBCATEGORY> LOGI_EMS_REPORT_SUBCATEGORY { get; set; }
         #endregion
 
+        #region Continous Import
+        DbSet<CONTIMP_FILE> CONTIMP_FILES { get; set; }
+        DbSet<CONTIMP_FILE_STATUS> CONTIMP_FILE_STATUSES { get; set; }
+        #endregion
+
         #region Custom Imports
         DbSet<EMS_CIMP_FILE_TYPE> EMS_CIMP_FILE_TYPES { get; set; }
         DbSet<EMS_CIMP_COLUMN> EMS_CIMP_COLUMNS { get; set; }
         DbSet<EMS_CIMP_LAYOUT> EMS_CIMP_LAYOUTS { get; set; }
         DbSet<EMS_CIMP_LAYOUT_COLUMN> EMS_CIMP_LAYOUT_COLUMNS { get; set; }
+        DbSet<EMS_CIMP_STAGING> EMS_CIMP_STAGINGS { get; set; }
+        DbSet<EMS_CIMP_STAGING_ROW_DETAIL> EMS_CIMP_STAGING_ROW_DETAILS { get; set; }
         #endregion
 
         DbSet<LOCKDOWN_MASTER> LOCKDOWN_MASTERS { get; set; }

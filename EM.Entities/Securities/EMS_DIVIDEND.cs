@@ -73,6 +73,9 @@ namespace EM.Entities.Securities
 
         public decimal? TAXABLECOMPFMV { get; set; }
 
+        [StringLength(1)]
+        public string ISINPREVIEW { get; set; }
+
         public virtual BS__EMS_SECURITIES BS__EMS_SECURITIES { get; set; }
 
         public virtual ICollection<EMS_DIVIDEND_TRANSACT> EMS_DIVIDEND_TRANSACT { get; set; }

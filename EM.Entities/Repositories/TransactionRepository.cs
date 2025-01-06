@@ -3619,7 +3619,7 @@ namespace EM.Entities.Repositories
         {
             var result = (from vss in context.BS__EMS_VESTING_SCHED_SEGMENTS
                           from de in context.EMS_DIV_EQUIVALENTS
-                          where vss.VESTINGSCHEDULEID == de.VESTINGSCHEDULEID && de.RSAWARDID == rsawardid && vss.VESTDATE == vestdate
+                          where vss.VESTINGSCHEDULEID == de.VESTINGSCHEDULEID && de.RSAWARDID == rsawardid && vss.VESTDATE == vestdate && de.ISINPREVIEW == "N"
                           select new { vss.CASHDEU, vss.CASHDEUINTEREST }).ToList();
             return result.Sum(d => d.CASHDEU) + result.Sum(d => d.CASHDEUINTEREST);
         }
@@ -4055,6 +4055,10 @@ namespace EM.Entities.Repositories
         {
             var sort = "ISSUEDATE";
             var predicate = PredicateBuilder.True<EMS_SEEDCAPITAL_SECURITY_ISSUE>();
+            if (restrictionPredicate != null)
+            {
+                predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_EQUITYHOLDER));
+            }
             predicate = predicate.And(x => x.COMPANYID == companyId);
             return QuerySeedCapitalSecurityIssuancesWithOptions(companyId, pageSize, page, predicate, sort, sortDescending);
         }
@@ -5767,9 +5771,664 @@ namespace EM.Entities.Repositories
                     }
                     return await context.BS__EMS_WARRANTS.AsExpandable().AnyAsync(predicateWarrant);
 
-            }
+                case EquityHolderFilterLevel.Transfers:
+                    var predicateTransfer = PredicateBuilder.True<EMS_GRANT_TRANSFER>();
+                    predicateTransfer = predicateTransfer.And(x => x.TRANSACTIONID == id);
+                    if (restrictionPredicate != null)
+                    {
+                        predicateTransfer = predicateTransfer.And(x => (x.PARENTOPTIONID != null && restrictionPredicate.Invoke(x.PARENT_OPTION_GRANT.EMS_EQUITYHOLDER) ||
+                        x.PARENTAWARDID != null && restrictionPredicate.Invoke(x.PARENT_AWARD_GRANT.EMS_EQUITYHOLDER)) &&
+                        (x.AWARDID != null && restrictionPredicate.Invoke(x.CHILD_AWARD_GRANT.EMS_EQUITYHOLDER) ||
+                        x.OPTIONID != null && restrictionPredicate.Invoke(x.CHILD_OPTION_GRANT.EMS_EQUITYHOLDER)));
+                    }
+                    return await context.EMS_GRANT_TRANSFERS.AsExpandable().AnyAsync(predicateTransfer);
 
+            }
             return true;
         }
+
+        #region Transfers
+
+        [Trace]
+        public List<TransferDetails> GetTransferGrantsForGrant(int companyId, int grantId)
+        {
+            var predicate = PredicateBuilder.True<EMS_GRANT_TRANSFER>();
+            predicate = predicate.And(x => x.PARENTOPTIONID == grantId || x.OPTIONID == grantId || x.PARENTAWARDID == grantId || x.AWARDID == grantId);
+            predicate = predicate.And(x => x.COMPANYID == companyId);
+            if (restrictionPredicate != null && !(restrictionPredicate.Body is ConstantExpression constant && constant.Value is true))
+            {
+                predicate = predicate.And(x => (x.PARENTOPTIONID != null && restrictionPredicate.Invoke(x.PARENT_OPTION_GRANT.EMS_EQUITYHOLDER) ||
+                    x.PARENTAWARDID != null && restrictionPredicate.Invoke(x.PARENT_AWARD_GRANT.EMS_EQUITYHOLDER)) &&
+                    (x.AWARDID != null && restrictionPredicate.Invoke(x.CHILD_AWARD_GRANT.EMS_EQUITYHOLDER) ||
+                    x.OPTIONID != null && restrictionPredicate.Invoke(x.CHILD_OPTION_GRANT.EMS_EQUITYHOLDER)));
+            }
+            var transferList = QueryTransfersList(companyId, 1000, 1, predicate, grantId, null, "transactionId", true);
+            return transferList;
+        }
+
+        [Trace]
+        public TransferDetails GetTransferDetails(int companyId, int transactionId)
+        {
+            var predicate = PredicateBuilder.True<EMS_GRANT_TRANSFER>();
+            predicate = predicate.And(x => x.TRANSACTIONID == transactionId);
+            predicate = predicate.And(x => x.COMPANYID == companyId);
+
+            var transferDetail = QueryTransferDetails(companyId, predicate, transactionId);
+            return transferDetail;
+        }
+
+        [Trace]
+        public List<TransferDetails> GetTransfersList(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "TRANSFERID", bool sortDescending = false)
+        {
+            var predicate = PredicateBuilder.True<EMS_GRANT_TRANSFER>();
+            predicate = predicate.And(x => x.COMPANYID == companyId);
+
+            if (filters != null)
+            {
+                var filterPredicate = BuildTransfersListFilterPredicate(filters);
+                predicate = predicate.And(filterPredicate);
+            }
+            if (restrictionPredicate != null && !(restrictionPredicate.Body is ConstantExpression constant && constant.Value is true))
+            {
+                predicate = predicate.And(x => (x.PARENTOPTIONID != null && restrictionPredicate.Invoke(x.PARENT_OPTION_GRANT.EMS_EQUITYHOLDER) ||
+                    x.PARENTAWARDID != null && restrictionPredicate.Invoke(x.PARENT_AWARD_GRANT.EMS_EQUITYHOLDER)) &&
+                    (x.AWARDID != null && restrictionPredicate.Invoke(x.CHILD_AWARD_GRANT.EMS_EQUITYHOLDER) ||
+                    x.OPTIONID != null && restrictionPredicate.Invoke(x.CHILD_OPTION_GRANT.EMS_EQUITYHOLDER)));
+            }
+            var transferDetail = QueryTransfersList(companyId, pageSize, page, predicate, null, null, sortColumn, sortDescending);
+            return transferDetail;
+        }
+
+        [Trace]
+        public int GetTransfersListCount(int companyId, Dictionary<string, List<string>> filters = null)
+        {
+            var predicate = PredicateBuilder.True<EMS_GRANT_TRANSFER>();
+            predicate = predicate.And(x => x.COMPANYID == companyId);
+
+            if (filters != null)
+            {
+                var filterPredicate = BuildTransfersListFilterPredicate(filters);
+                predicate = predicate.And(filterPredicate);
+            }
+            if (restrictionPredicate != null && !(restrictionPredicate.Body is ConstantExpression constant && constant.Value is true))
+            {
+                predicate = predicate.And(x => (x.PARENTOPTIONID != null && restrictionPredicate.Invoke(x.PARENT_OPTION_GRANT.EMS_EQUITYHOLDER) ||
+                    x.PARENTAWARDID != null && restrictionPredicate.Invoke(x.PARENT_AWARD_GRANT.EMS_EQUITYHOLDER)) &&
+                    (x.AWARDID != null && restrictionPredicate.Invoke(x.CHILD_AWARD_GRANT.EMS_EQUITYHOLDER) ||
+                    x.OPTIONID != null && restrictionPredicate.Invoke(x.CHILD_OPTION_GRANT.EMS_EQUITYHOLDER)));
+            }
+            var count = context.EMS_GRANT_TRANSFERS.AsExpandable().Where(predicate)
+                .Select(e => true).AsEnumerable().Count();
+
+            return count;
+        }
+
+        [Trace]
+        private TransferDetails QueryTransferDetails(int companyId, Expression<Func<EMS_GRANT_TRANSFER, bool>> predicate, int? transactionId = null)
+        {
+            var asOfDate = DateTime.Now.Date;
+            var badExerCodes = new[] { "M", "P", "C" };
+            var transferDetails = new TransferDetails();
+
+            var entities = context.EMS_GRANT_TRANSFERS
+                .AsExpandable()
+                .Where(predicate)
+                .Include(t => t.EMS_TRANSFER_VESTING_SEGMENTS)
+                .Select(x => new
+                {
+                    TransferId = x.TRANSFERID,
+                    TransactionId = x.TRANSACTIONID,
+                    SharesTransferred = x.SHARESTRANSFERRED,
+                    TotalSharesTransferred = x.TOTALSHARESTRANSFERRED,
+                    DividendsTransferred = x.DIVIDENDSTRANSFERRED,
+                    TotalDividendsTransferred = x.TOTALDIVIDENDSTRANSFERRED,
+                    TransferDate = x.TRANSFERDATE,
+                    TransferReason = x.TRANSFERREASON,
+                    TransferType = x.TRANSFERTYPE,
+                    ParentOptionId = x.PARENTOPTIONID,
+                    ChildOptionId = x.OPTIONID,
+                    ParentAwardId = x.PARENTAWARDID,
+                    ChildAwardId = x.AWARDID,
+                    VestingSegmentTransferDetails = x.EMS_TRANSFER_VESTING_SEGMENTS,
+                    ParentGrant = new AwardAndOption()
+                    {
+                        Id = x.PARENTOPTIONID != null
+                                ? (int)x.PARENT_OPTION_GRANT.GRANTID
+                                : (int)x.PARENT_AWARD_GRANT.RSAWARDID,
+                        AwardType = x.PARENTOPTIONID != null
+                                ? x.PARENT_OPTION_GRANT.OPTIONTYPECODE
+                                : x.PARENT_AWARD_GRANT.RESTRICTEDSTOCKTYPECODE,
+                        CompanyId = x.PARENTOPTIONID != null
+                                ? x.PARENT_OPTION_GRANT.COMPANYID
+                                : x.PARENT_AWARD_GRANT.COMPANYID,
+                        AwardNumber = x.PARENTOPTIONID != null
+                                ? x.PARENT_OPTION_GRANT.GRANTNUMBER
+                                : x.PARENT_AWARD_GRANT.AWARDNUMBER,
+                        SharesGranted = x.PARENTOPTIONID != null
+                                ? x.PARENT_OPTION_GRANT.SHARESGRANTED
+                                : x.PARENT_AWARD_GRANT.SHARESORUNITSISSUED,
+                        ShareBalance = x.PARENTOPTIONID != null
+                                ? OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(x.PARENTOPTIONID.Value, asOfDate)
+                                : OracleFunctions.F_EMS_RS_SHARE_OUTSTANDING(x.PARENTAWARDID.Value, asOfDate),
+                        GrantDate = x.PARENTOPTIONID != null
+                                ? x.PARENT_OPTION_GRANT.GRANTDATE ?? DateTime.MinValue
+                                : x.PARENT_AWARD_GRANT.AWARDDATE ?? DateTime.MinValue,
+                        PerfAwardTypeCode = x.PARENTAWARDID != null
+                                ? x.PARENT_AWARD_GRANT.PERFAWARDTYPEID
+                                : (decimal?)null,
+                        AutoGenerated = x.PARENTOPTIONID != null
+                                ? false
+                                : context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PARENT_AWARD_GRANT.PERFSCHEDULEID).Max(y => y.AUTOGENERATED) == "Y",
+                        CancelledShares = x.PARENTOPTIONID != null
+                                ? OracleFunctions.F_WRAP_OPTION_SHARES_CANCELLED(x.PARENTOPTIONID.Value, asOfDate, "ALL")
+                                : OracleFunctions.F_EMS_RS_GET_SHARES_FORF(x.PARENTAWARDID.Value, x.PARENT_AWARD_GRANT.AWARDDATE.Value, asOfDate),
+                        ExercisedShares = x.PARENTOPTIONID != null
+                                ? (decimal?)x.PARENT_OPTION_GRANT.BS__EMS_STOCK_OPTION_EXERCISE.Where(y => !badExerCodes.Contains(y.STATUS) && y.TRANSCODE == "EXER" && y.EXERCISEDATE <= asOfDate).Sum(y => y.SHARESEXERCISED)
+                                : (decimal?)null,
+                        EquityHolder = x.PARENTOPTIONID != null ? new EquityHolder()
+                        {
+                            FirstName = x.PARENT_OPTION_GRANT.EMS_EQUITYHOLDER.FIRSTNAME,
+                            MiddleName = x.PARENT_OPTION_GRANT.EMS_EQUITYHOLDER.MIDDLENAME,
+                            LastName = x.PARENT_OPTION_GRANT.EMS_EQUITYHOLDER.LASTNAME,
+                            OwnerName = x.PARENT_OPTION_GRANT.EMS_EQUITYHOLDER.OWNERNAME,
+                            EquityHolderCode = x.PARENT_OPTION_GRANT.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                            NickName = x.PARENT_OPTION_GRANT.EMS_EQUITYHOLDER.NICKNAME,
+                        } : new EquityHolder()
+                        {
+                            FirstName = x.PARENT_AWARD_GRANT.EMS_EQUITYHOLDER.FIRSTNAME,
+                            MiddleName = x.PARENT_AWARD_GRANT.EMS_EQUITYHOLDER.MIDDLENAME,
+                            LastName = x.PARENT_AWARD_GRANT.EMS_EQUITYHOLDER.LASTNAME,
+                            OwnerName = x.PARENT_AWARD_GRANT.EMS_EQUITYHOLDER.OWNERNAME,
+                            EquityHolderCode = x.PARENT_AWARD_GRANT.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                            NickName = x.PARENT_AWARD_GRANT.EMS_EQUITYHOLDER.NICKNAME,
+                        }
+                    },
+                    ChildGrant = new AwardAndOption()
+                    {
+                        Id = x.OPTIONID != null
+                                ? (int)x.CHILD_OPTION_GRANT.GRANTID
+                                : (int)x.CHILD_AWARD_GRANT.RSAWARDID,
+                        AwardType = x.OPTIONID != null
+                                ? x.CHILD_OPTION_GRANT.OPTIONTYPECODE
+                                : x.CHILD_AWARD_GRANT.RESTRICTEDSTOCKTYPECODE,
+                        CompanyId = x.OPTIONID != null
+                                ? x.CHILD_OPTION_GRANT.COMPANYID
+                                : x.CHILD_AWARD_GRANT.COMPANYID,
+                        AwardNumber = x.OPTIONID != null
+                                ? x.CHILD_OPTION_GRANT.GRANTNUMBER :
+                                x.CHILD_AWARD_GRANT.AWARDNUMBER,
+                        SharesGranted = x.OPTIONID != null
+                                ? x.CHILD_OPTION_GRANT.SHARESGRANTED
+                                : x.CHILD_AWARD_GRANT.SHARESORUNITSISSUED,
+                        ShareBalance = x.OPTIONID != null
+                                ? OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(x.OPTIONID.Value, asOfDate)
+                                : OracleFunctions.F_EMS_RS_SHARE_OUTSTANDING(x.AWARDID.Value, asOfDate),
+                        GrantDate = x.OPTIONID != null
+                                ? x.CHILD_OPTION_GRANT.GRANTDATE ?? DateTime.MinValue
+                                : x.CHILD_AWARD_GRANT.AWARDDATE ?? DateTime.MinValue,
+                        PerfAwardTypeCode = x.AWARDID != null
+                                ? x.CHILD_AWARD_GRANT.PERFAWARDTYPEID
+                                : (decimal?)null,
+                        AutoGenerated = x.OPTIONID != null
+                                ? false
+                                : context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.CHILD_AWARD_GRANT.PERFSCHEDULEID).Max(y => y.AUTOGENERATED) == "Y",
+                        CancelledShares = x.OPTIONID != null
+                                ? OracleFunctions.F_WRAP_OPTION_SHARES_CANCELLED(x.OPTIONID.Value, asOfDate, "ALL")
+                                : OracleFunctions.F_EMS_RS_GET_SHARES_FORF(x.AWARDID.Value, x.CHILD_AWARD_GRANT.AWARDDATE.Value, asOfDate),
+                        ExercisedShares = x.OPTIONID != null
+                                ? (decimal?)x.CHILD_OPTION_GRANT.BS__EMS_STOCK_OPTION_EXERCISE.Where(y => !badExerCodes.Contains(y.STATUS) && y.TRANSCODE == "EXER" && y.EXERCISEDATE <= asOfDate).Sum(y => y.SHARESEXERCISED)
+                                : (decimal?)null,
+                        EquityHolder = x.OPTIONID != null ? new EquityHolder()
+                        {
+                            FirstName = x.CHILD_OPTION_GRANT.EMS_EQUITYHOLDER.FIRSTNAME,
+                            MiddleName = x.CHILD_OPTION_GRANT.EMS_EQUITYHOLDER.MIDDLENAME,
+                            LastName = x.CHILD_OPTION_GRANT.EMS_EQUITYHOLDER.LASTNAME,
+                            OwnerName = x.CHILD_OPTION_GRANT.EMS_EQUITYHOLDER.OWNERNAME,
+                            EquityHolderCode = x.CHILD_OPTION_GRANT.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                            NickName = x.CHILD_OPTION_GRANT.EMS_EQUITYHOLDER.NICKNAME,
+                        } : new EquityHolder()
+                        {
+                            FirstName = x.CHILD_AWARD_GRANT.EMS_EQUITYHOLDER.FIRSTNAME,
+                            MiddleName = x.CHILD_AWARD_GRANT.EMS_EQUITYHOLDER.MIDDLENAME,
+                            LastName = x.CHILD_AWARD_GRANT.EMS_EQUITYHOLDER.LASTNAME,
+                            OwnerName = x.CHILD_AWARD_GRANT.EMS_EQUITYHOLDER.OWNERNAME,
+                            EquityHolderCode = x.CHILD_AWARD_GRANT.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                            NickName = x.CHILD_AWARD_GRANT.EMS_EQUITYHOLDER.NICKNAME,
+                        }
+                    },
+                })
+                .OrderBy(x => x.TransferId);
+
+            var materializedEntities = entities.ToList();
+            var childGrants = new List<ChildTransferDetails>();
+            var awardTranslator = new AwardEnumTranslator();
+            var awardOptionFactory = new AwardOptionFactory();
+            var baseDataEntity = materializedEntities.FirstOrDefault();
+            if (baseDataEntity != null)
+            {
+                transferDetails.TransferId = baseDataEntity.TransferId;
+                transferDetails.TransactionId = baseDataEntity.TransactionId;
+                transferDetails.TransferData = new TransferData
+                {
+                    SharesTransferred = baseDataEntity.TotalSharesTransferred,
+                    DividendsTransferred = baseDataEntity.TotalDividendsTransferred,
+                    TransferDate = baseDataEntity.TransferDate,
+                    TransferReason = baseDataEntity.TransferReason,
+                    ParentAwardId = baseDataEntity.ParentAwardId,
+                    ParentOptionId = baseDataEntity.ParentOptionId,
+                    AwardId = baseDataEntity.ChildAwardId,
+                    OptionId = baseDataEntity.ChildOptionId,
+                    TransferType = baseDataEntity.TransferType.Trim() == "Full" ? true : false,
+                };
+
+                var parentPerfAwardType = awardTranslator.TranslatePerformanceAwardType(baseDataEntity.ParentGrant.PerfAwardTypeCode.ToInt());
+                var parentAwardType = awardTranslator.TranslateAwardType(baseDataEntity.ParentGrant.AwardType);
+                IAward parentAward = awardOptionFactory.Construct(parentAwardType, parentPerfAwardType, baseDataEntity.ParentGrant.AutoGenerated);
+
+                parentAward.Id = baseDataEntity.ParentGrant.Id.ToInt();
+                parentAward.AwardNumber = baseDataEntity.ParentGrant.AwardNumber;
+                parentAward.CompanyId = baseDataEntity.ParentGrant.CompanyId.ToInt();
+                parentAward.EquityHolder.FirstName = baseDataEntity.ParentGrant.EquityHolder.FirstName ?? "";
+                parentAward.EquityHolder.MiddleName = baseDataEntity.ParentGrant.EquityHolder.MiddleName ?? "";
+                parentAward.EquityHolder.LastName = baseDataEntity.ParentGrant.EquityHolder.LastName ?? "";
+                parentAward.EquityHolder.EquityHolderCode = baseDataEntity.ParentGrant.EquityHolder.EquityHolderCode ?? "";
+                parentAward.EquityHolder.OwnerName = baseDataEntity.ParentGrant.EquityHolder.OwnerName ?? "";
+                parentAward.ShareBalance = baseDataEntity.ParentGrant.ShareBalance.ToDecimal();
+                parentAward.CancelledShares = baseDataEntity.ParentGrant.CancelledShares;
+                parentAward.GrantDate = baseDataEntity.ParentGrant.GrantDate;
+
+                var stockOption = parentAward as IStockOption;
+                var restrictedAward = parentAward as IRestrictedAward;
+                var perfOption = parentAward as IPerformanceStockOption;
+                var perfAward = parentAward as IPerformanceRestrictedAward;
+                var piuAward = parentAward as IProfitInterest;
+                if (stockOption != null)
+                {
+                    stockOption.SharesGranted = baseDataEntity.ParentGrant.SharesGranted.ToDecimal();
+                    stockOption.ShareBalance = Math.Max(0, stockOption.SharesGranted - stockOption.CancelledShares - baseDataEntity.ParentGrant.ExercisedShares.ToDecimal());
+                }
+                if (restrictedAward != null)
+                {
+                    restrictedAward.SharesGranted = baseDataEntity.ParentGrant.SharesGranted.ToDecimal();
+                }
+                if (perfOption != null)
+                {
+                    perfOption.TargetSharesGranted = baseDataEntity.ParentGrant.TargetSharesGranted;
+                    perfOption.ShareBalance = Math.Max(0,
+                        perfOption.SharesGranted - perfOption.ExercisedShares.ToDecimal() - perfOption.CancelledShares);
+                }
+                if (perfAward != null)
+                {
+                    perfAward.TargetSharesGranted = baseDataEntity.ParentGrant.TargetSharesGranted;
+                }
+                if (piuAward != null)
+                {
+                    piuAward.PiuSharesRepurchased = baseDataEntity.ParentGrant.PiuSharesRespurchased.ToDecimal();
+                }
+
+                transferDetails.ParentGrant = parentAward;
+            }
+
+            foreach (var entity in materializedEntities)
+            {
+                var perfAwardType = awardTranslator.TranslatePerformanceAwardType(entity.ChildGrant.PerfAwardTypeCode.ToInt());
+                var awardType = awardTranslator.TranslateAwardType(entity.ChildGrant.AwardType);
+                ChildTransferDetails award = new ChildTransferDetails();
+
+                award.Id = entity.ChildGrant.Id.ToInt();
+                award.AwardNumber = entity.ChildGrant.AwardNumber;
+                award.CompanyId = entity.ChildGrant.CompanyId.ToInt();
+                award.EquityHolder = new EquityHolder()
+                {
+                    FirstName = entity.ChildGrant.EquityHolder.FirstName ?? "",
+                    MiddleName = entity.ChildGrant.EquityHolder.MiddleName ?? "",
+                    LastName = entity.ChildGrant.EquityHolder.LastName ?? "",
+                    EquityHolderCode = entity.ChildGrant.EquityHolder.EquityHolderCode ?? "",
+                    OwnerName = entity.ChildGrant.EquityHolder.OwnerName ?? ""
+                };
+
+                award.SharesVestingSchedules = new List<VestingSchedule>();
+                award.DEUVestingSchedules = new List<VestingSchedule>();
+                var sharesVestingSchedule = new VestingSchedule();
+                var dividendsVestingSchedule = new VestingSchedule();
+
+                foreach (var vestingSegment in entity.VestingSegmentTransferDetails)
+                {
+                    sharesVestingSchedule.VestingSegments.Add(new VestingScheduleSegment
+                    {
+                        SegmentNumber = vestingSegment.VESTINGSEGMENTID.ToInt(),
+                        VestDate = vestingSegment.VESTINGDATE,
+                        VestFrequency = awardTranslator.TranslateVestFrequency(vestingSegment.FREQUENCY),
+                        Shares = vestingSegment.SHARESTRANSFERRED.GetValueOrDefault(),
+                    });
+                    dividendsVestingSchedule.VestingSegments.Add(new VestingScheduleSegment
+                    {
+                        SegmentNumber = vestingSegment.VESTINGSEGMENTID.ToInt(),
+                        VestDate = vestingSegment.VESTINGDATE,
+                        VestFrequency = awardTranslator.TranslateVestFrequency(vestingSegment.FREQUENCY),
+                        Shares = vestingSegment.DIVIDENDSSHARES.GetValueOrDefault(),
+                    });
+                }
+                award.SharesVestingSchedules.Add(sharesVestingSchedule);
+                award.DEUVestingSchedules.Add(dividendsVestingSchedule);
+
+                childGrants.Add(award);
+            }
+            transferDetails.ChildGrants = childGrants;
+
+            return transferDetails;
+        }
+
+        [Trace]
+        private List<TransferDetails> QueryTransfersList(int companyId, int pageSize, int page,
+            Expression<Func<EMS_GRANT_TRANSFER, bool>> predicate, int? grantId = null,
+            int? transactionId = null, string sortColumn = "transactionId", bool sortDescending = false)
+        {
+            if (restrictionPredicate != null && !(restrictionPredicate.Body is ConstantExpression constant && constant.Value is true))
+            {
+                predicate = predicate.And(x => (x.PARENTOPTIONID != null && restrictionPredicate.Invoke(x.PARENT_OPTION_GRANT.EMS_EQUITYHOLDER) ||
+                    x.PARENTAWARDID != null && restrictionPredicate.Invoke(x.PARENT_AWARD_GRANT.EMS_EQUITYHOLDER)) &&
+                    (x.AWARDID != null && restrictionPredicate.Invoke(x.CHILD_AWARD_GRANT.EMS_EQUITYHOLDER) ||
+                    x.OPTIONID != null && restrictionPredicate.Invoke(x.CHILD_OPTION_GRANT.EMS_EQUITYHOLDER)));
+            }
+            var asOfDate = DateTime.Now.Date;
+            var entities = context.EMS_GRANT_TRANSFERS
+                .AsExpandable()
+                .Where(predicate)
+                .Select(x => new TransfersListDetails
+                {
+                    TransferId = x.TRANSFERID,
+                    TransactionId = x.TRANSACTIONID,
+                    SharesTransferred = x.SHARESTRANSFERRED,
+                    TotalSharesTransferred = x.TOTALSHARESTRANSFERRED,
+                    DividendsTransferred = x.DIVIDENDSTRANSFERRED,
+                    TotalDividendsTransferred = x.TOTALDIVIDENDSTRANSFERRED,
+                    TransferDate = x.TRANSFERDATE,
+                    TransferReason = x.TRANSFERREASON,
+                    ParentOptionId = x.PARENTOPTIONID,
+                    ChildOptionId = x.OPTIONID,
+                    ParentAwardId = x.PARENTAWARDID,
+                    ChildAwardId = x.AWARDID,
+                    ParentGrant = new AwardAndOption()
+                    {
+                        Id = x.PARENTOPTIONID != null
+                                ? (int)x.PARENT_OPTION_GRANT.GRANTID
+                                : (int)x.PARENT_AWARD_GRANT.RSAWARDID,
+                        AwardType = x.PARENTOPTIONID != null
+                                ? x.PARENT_OPTION_GRANT.OPTIONTYPECODE
+                                : x.PARENT_AWARD_GRANT.RESTRICTEDSTOCKTYPECODE,
+                        CompanyId = x.PARENTOPTIONID != null
+                                ? x.PARENT_OPTION_GRANT.COMPANYID
+                                : x.PARENT_AWARD_GRANT.COMPANYID,
+                        AwardNumber = x.PARENTOPTIONID != null
+                                ? x.PARENT_OPTION_GRANT.GRANTNUMBER
+                                : x.PARENT_AWARD_GRANT.AWARDNUMBER,
+                        ShareBalance = x.PARENTOPTIONID != null
+                                ? OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(x.PARENT_OPTION_GRANT.GRANTID, asOfDate)
+                                : OracleFunctions.F_EMS_RS_SHARE_OUTSTANDING(x.PARENT_AWARD_GRANT.RSAWARDID, asOfDate),
+                        SharesGranted = x.PARENTOPTIONID != null
+                                ? x.PARENT_OPTION_GRANT.SHARESGRANTED
+                                : x.PARENT_AWARD_GRANT.SHARESORUNITSISSUED,
+                        EquityHolder = x.PARENTOPTIONID != null ? new EquityHolder()
+                        {
+                            FirstName = x.PARENT_OPTION_GRANT.EMS_EQUITYHOLDER.FIRSTNAME,
+                            MiddleName = x.PARENT_OPTION_GRANT.EMS_EQUITYHOLDER.MIDDLENAME,
+                            LastName = x.PARENT_OPTION_GRANT.EMS_EQUITYHOLDER.LASTNAME,
+                            OwnerName = x.PARENT_OPTION_GRANT.EMS_EQUITYHOLDER.OWNERNAME,
+                            EquityHolderCode = x.PARENT_OPTION_GRANT.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                            NickName = x.PARENT_OPTION_GRANT.EMS_EQUITYHOLDER.NICKNAME,
+                        } : new EquityHolder()
+                        {
+                            FirstName = x.PARENT_AWARD_GRANT.EMS_EQUITYHOLDER.FIRSTNAME,
+                            MiddleName = x.PARENT_AWARD_GRANT.EMS_EQUITYHOLDER.MIDDLENAME,
+                            LastName = x.PARENT_AWARD_GRANT.EMS_EQUITYHOLDER.LASTNAME,
+                            OwnerName = x.PARENT_AWARD_GRANT.EMS_EQUITYHOLDER.OWNERNAME,
+                            EquityHolderCode = x.PARENT_AWARD_GRANT.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                            NickName = x.PARENT_AWARD_GRANT.EMS_EQUITYHOLDER.NICKNAME,
+                        }
+                    },
+                    ChildGrant = new AwardAndOption()
+                    {
+                        Id = x.OPTIONID != null
+                                ? (int)x.CHILD_OPTION_GRANT.GRANTID
+                                : (int)x.CHILD_AWARD_GRANT.RSAWARDID,
+                        AwardType = x.OPTIONID != null
+                                ? x.CHILD_OPTION_GRANT.OPTIONTYPECODE
+                                : x.CHILD_AWARD_GRANT.RESTRICTEDSTOCKTYPECODE,
+                        CompanyId = x.OPTIONID != null
+                                ? x.CHILD_OPTION_GRANT.COMPANYID
+                                : x.CHILD_AWARD_GRANT.COMPANYID,
+                        AwardNumber = x.OPTIONID != null
+                                ? x.CHILD_OPTION_GRANT.GRANTNUMBER :
+                                x.CHILD_AWARD_GRANT.AWARDNUMBER,
+                        ShareBalance = x.OPTIONID != null
+                                ? OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(x.CHILD_OPTION_GRANT.GRANTID, asOfDate)
+                                : OracleFunctions.F_EMS_RS_SHARE_OUTSTANDING(x.CHILD_AWARD_GRANT.RSAWARDID, asOfDate),
+                        SharesGranted = x.OPTIONID != null
+                                ? x.CHILD_OPTION_GRANT.SHARESGRANTED
+                                : x.CHILD_AWARD_GRANT.SHARESORUNITSISSUED,
+                        EquityHolder = x.OPTIONID != null ? new EquityHolder()
+                        {
+                            FirstName = x.CHILD_OPTION_GRANT.EMS_EQUITYHOLDER.FIRSTNAME,
+                            MiddleName = x.CHILD_OPTION_GRANT.EMS_EQUITYHOLDER.MIDDLENAME,
+                            LastName = x.CHILD_OPTION_GRANT.EMS_EQUITYHOLDER.LASTNAME,
+                            OwnerName = x.CHILD_OPTION_GRANT.EMS_EQUITYHOLDER.OWNERNAME,
+                            EquityHolderCode = x.CHILD_OPTION_GRANT.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                            NickName = x.CHILD_OPTION_GRANT.EMS_EQUITYHOLDER.NICKNAME,
+                        } : new EquityHolder()
+                        {
+                            FirstName = x.CHILD_AWARD_GRANT.EMS_EQUITYHOLDER.FIRSTNAME,
+                            MiddleName = x.CHILD_AWARD_GRANT.EMS_EQUITYHOLDER.MIDDLENAME,
+                            LastName = x.CHILD_AWARD_GRANT.EMS_EQUITYHOLDER.LASTNAME,
+                            OwnerName = x.CHILD_AWARD_GRANT.EMS_EQUITYHOLDER.OWNERNAME,
+                            EquityHolderCode = x.CHILD_AWARD_GRANT.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                            NickName = x.CHILD_AWARD_GRANT.EMS_EQUITYHOLDER.NICKNAME,
+                        }
+                    },
+                });
+
+            entities = sortDescending
+                ? entities.OrderByDescending(GetTransfersListSortExpression(sortColumn)).ThenBy(x => x.TransferId)
+                : entities.OrderBy(GetTransfersListSortExpression(sortColumn)).ThenBy(x => x.TransferId);
+
+            var materializedEntities = entities.Skip(pageSize * (page - 1)).Take(pageSize).ToList();
+
+            var transferList = new List<TransferDetails>();
+
+            foreach (var entity in materializedEntities)
+            {
+                var details = new TransferDetails();
+                details.TransferId = entity.TransferId;
+                details.TransactionId = entity.TransactionId;
+                details.TransferData = new TransferData
+                {
+                    SharesTransferred = entity.SharesTransferred,
+                    TotalSharesTransferred = entity.TotalSharesTransferred,
+                    DividendsTransferred = entity.DividendsTransferred,
+                    TotalDividendsTransferred = entity.TotalDividendsTransferred,
+                    TransferDate = entity.TransferDate,
+                    TransferReason = entity.TransferReason
+                };
+                details.TransferFromName = entity.ParentGrant.EquityHolder.DisplayName;
+                details.TransferFromGrantNumber = entity.ParentGrant.AwardNumber;
+                details.TransferFromParticipantId = entity.ParentGrant.EquityHolder.EquityHolderCode;
+                details.TransferFromShares = entity.TotalSharesTransferred == 0 ? (decimal?)null : entity.TotalSharesTransferred;
+                details.TransferFromDividends = entity.TotalDividendsTransferred == 0 ? (decimal?)null : entity.TotalDividendsTransferred;
+                details.TransferToName = entity.ChildGrant.EquityHolder.DisplayName;
+                details.TransferToGrantNumber = entity.ChildGrant.AwardNumber;
+                details.TransferToParticipantId = entity.ChildGrant.EquityHolder.EquityHolderCode;
+                details.TransferToShares = entity.SharesTransferred == 0 ? (decimal?)null : entity.SharesTransferred;
+                details.TransferToDividends = entity.DividendsTransferred == 0 ? (decimal?)null : entity.DividendsTransferred;
+
+                transferList.Add(details);
+            }
+
+            return transferList;
+        }
+
+        [Trace]
+        private Expression<Func<EMS_GRANT_TRANSFER, bool>> BuildTransfersListFilterPredicate(Dictionary<string, List<string>> filters)
+        {
+            var predicate = PredicateBuilder.True<EMS_GRANT_TRANSFER>();
+
+            if (filters.ContainsKey("transactionId") && filters["transactionId"].Count > 0)
+            {
+                var searchItems = filters["transactionId"].Select(x => x.ToString()).ToList();
+                predicate = predicate.And(x => searchItems.Any(searchItem => x.TRANSACTIONID.ToString().Contains(searchItem)));
+            }
+            if (filters.ContainsKey("transferId") && filters["transferId"].Count > 0)
+            {
+                var searchItems = filters["transferId"].Select(x => x.ToString()).ToList();
+                predicate = predicate.And(x => searchItems.Any(searchItem => x.TRANSFERID.ToString().Contains(searchItem)));
+            }
+            if (filters.ContainsKey("transferFromName") && filters["transferFromName"].Count > 0)
+            {
+                var searchItem = filters["transferFromName"].FirstOrDefault()?.ToLower();
+                predicate = predicate.And(x => ((string.IsNullOrEmpty(x.PARENT_AWARD_GRANT.EMS_EQUITYHOLDER.OWNERNAME)
+                                        && (x.PARENT_AWARD_GRANT.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().Contains(searchItem)
+                                        || x.PARENT_AWARD_GRANT.EMS_EQUITYHOLDER.LASTNAME.ToLower().Contains(searchItem)
+                                        || x.PARENT_AWARD_GRANT.EMS_EQUITYHOLDER.MIDDLENAME.ToLower().Contains(searchItem)))
+                                        || (!string.IsNullOrEmpty(x.PARENT_AWARD_GRANT.EMS_EQUITYHOLDER.OWNERNAME)
+                                        && x.PARENT_AWARD_GRANT.EMS_EQUITYHOLDER.OWNERNAME.ToLower().Contains(searchItem)))
+                                        || ((string.IsNullOrEmpty(x.PARENT_OPTION_GRANT.EMS_EQUITYHOLDER.OWNERNAME)
+                                        && (x.PARENT_OPTION_GRANT.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().Contains(searchItem)
+                                        || x.PARENT_OPTION_GRANT.EMS_EQUITYHOLDER.LASTNAME.ToLower().Contains(searchItem)
+                                        || x.PARENT_OPTION_GRANT.EMS_EQUITYHOLDER.MIDDLENAME.ToLower().Contains(searchItem)))
+                                        || (!string.IsNullOrEmpty(x.PARENT_OPTION_GRANT.EMS_EQUITYHOLDER.OWNERNAME)
+                                        && x.PARENT_OPTION_GRANT.EMS_EQUITYHOLDER.OWNERNAME.ToLower().Contains(searchItem))));
+            }
+            if (filters.ContainsKey("transferFromParticipantId") && filters["transferFromParticipantId"].Count > 0)
+            {
+                var searchItem = filters["transferFromParticipantId"].FirstOrDefault()?.ToLower();
+                predicate = predicate.And(x => (!string.IsNullOrEmpty(x.PARENT_AWARD_GRANT.EMS_EQUITYHOLDER.EQUITYHOLDERCODE)
+                                        && x.PARENT_AWARD_GRANT.EMS_EQUITYHOLDER.EQUITYHOLDERCODE.ToLower().Contains(searchItem))
+                                        || (!string.IsNullOrEmpty(x.PARENT_OPTION_GRANT.EMS_EQUITYHOLDER.EQUITYHOLDERCODE)
+                                        && x.PARENT_OPTION_GRANT.EMS_EQUITYHOLDER.EQUITYHOLDERCODE.ToLower().Contains(searchItem)));
+            }
+            if (filters.ContainsKey("transferFromGrantNumber") && filters["transferFromGrantNumber"].Count > 0)
+            {
+                var searchItem = filters["transferFromGrantNumber"].FirstOrDefault()?.ToLower();
+                predicate = predicate.And(x => (!string.IsNullOrEmpty(x.PARENT_AWARD_GRANT.AWARDNUMBER)
+                                        && x.PARENT_AWARD_GRANT.AWARDNUMBER.ToLower().Contains(searchItem))
+                                        || (!string.IsNullOrEmpty(x.PARENT_OPTION_GRANT.GRANTNUMBER)
+                                        && x.PARENT_OPTION_GRANT.GRANTNUMBER.ToLower().Contains(searchItem)));
+            }
+            if (filters.ContainsKey("transferFromShares") && filters["transferFromShares"].Count > 0)
+            {
+                var searchItem = filters["transferFromShares"].FirstOrDefault().ToDecimal();
+                predicate = predicate.And(x => x.TOTALSHARESTRANSFERRED == searchItem);
+            }
+            if (filters.ContainsKey("transferFromDividends") && filters["transferFromDividends"].Count > 0)
+            {
+                var searchItem = filters["transferFromDividends"].FirstOrDefault().ToDecimal();
+                predicate = predicate.And(x => x.TOTALDIVIDENDSTRANSFERRED == searchItem);
+            }
+
+            if (filters.ContainsKey("transferToName") && filters["transferToName"].Count > 0)
+            {
+                var searchItem = filters["transferToName"].FirstOrDefault()?.ToLower();
+                predicate = predicate.And(x => ((string.IsNullOrEmpty(x.CHILD_AWARD_GRANT.EMS_EQUITYHOLDER.OWNERNAME)
+                                        && (x.CHILD_AWARD_GRANT.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().Contains(searchItem)
+                                        || x.CHILD_AWARD_GRANT.EMS_EQUITYHOLDER.LASTNAME.ToLower().Contains(searchItem)
+                                        || x.CHILD_AWARD_GRANT.EMS_EQUITYHOLDER.MIDDLENAME.ToLower().Contains(searchItem)))
+                                        || (!string.IsNullOrEmpty(x.CHILD_AWARD_GRANT.EMS_EQUITYHOLDER.OWNERNAME)
+                                        && x.CHILD_AWARD_GRANT.EMS_EQUITYHOLDER.OWNERNAME.ToLower().Contains(searchItem)))
+                                        || ((string.IsNullOrEmpty(x.CHILD_OPTION_GRANT.EMS_EQUITYHOLDER.OWNERNAME)
+                                        && (x.CHILD_OPTION_GRANT.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().Contains(searchItem)
+                                        || x.CHILD_OPTION_GRANT.EMS_EQUITYHOLDER.LASTNAME.ToLower().Contains(searchItem)
+                                        || x.CHILD_OPTION_GRANT.EMS_EQUITYHOLDER.MIDDLENAME.ToLower().Contains(searchItem)))
+                                        || (!string.IsNullOrEmpty(x.CHILD_OPTION_GRANT.EMS_EQUITYHOLDER.OWNERNAME)
+                                        && x.CHILD_OPTION_GRANT.EMS_EQUITYHOLDER.OWNERNAME.ToLower().Contains(searchItem))));
+            }
+            if (filters.ContainsKey("transferToParticipantId") && filters["transferToParticipantId"].Count > 0)
+            {
+                var searchItem = filters["transferToParticipantId"].FirstOrDefault()?.ToLower();
+                predicate = predicate.And(x => (!string.IsNullOrEmpty(x.CHILD_AWARD_GRANT.EMS_EQUITYHOLDER.EQUITYHOLDERCODE)
+                                        && x.CHILD_AWARD_GRANT.EMS_EQUITYHOLDER.EQUITYHOLDERCODE.ToLower().Contains(searchItem))
+                                        || (!string.IsNullOrEmpty(x.CHILD_OPTION_GRANT.EMS_EQUITYHOLDER.EQUITYHOLDERCODE)
+                                        && x.CHILD_OPTION_GRANT.EMS_EQUITYHOLDER.EQUITYHOLDERCODE.ToLower().Contains(searchItem)));
+            }
+            if (filters.ContainsKey("transferToGrantNumber") && filters["transferToGrantNumber"].Count > 0)
+            {
+                var searchItem = filters["transferToGrantNumber"].FirstOrDefault()?.ToLower();
+                predicate = predicate.And(x => (!string.IsNullOrEmpty(x.CHILD_AWARD_GRANT.AWARDNUMBER)
+                                        && x.CHILD_AWARD_GRANT.AWARDNUMBER.ToLower().Contains(searchItem))
+                                        || (!string.IsNullOrEmpty(x.CHILD_OPTION_GRANT.GRANTNUMBER)
+                                        && x.CHILD_OPTION_GRANT.GRANTNUMBER.ToLower().Contains(searchItem)));
+            }
+            if (filters.ContainsKey("transferToShares") && filters["transferToShares"].Count > 0)
+            {
+                var searchItem = filters["transferToShares"].FirstOrDefault().ToDecimal();
+                predicate = predicate.And(x => x.SHARESTRANSFERRED == searchItem);
+            }
+            if (filters.ContainsKey("transferToDividends") && filters["transferToDividends"].Count > 0)
+            {
+                var searchItem = filters["transferToDividends"].FirstOrDefault().ToDecimal();
+                predicate = predicate.And(x => x.DIVIDENDSTRANSFERRED == searchItem);
+            }
+
+            return predicate;
+        }
+
+        [Trace]
+        private Expression<Func<TransfersListDetails, object>> GetTransfersListSortExpression(string sortCol)
+        {
+            Expression<Func<TransfersListDetails, object>> sortExpression = x => new { x.TransactionId };
+
+            if (sortCol == "transactionId")
+            {
+                sortExpression = x => new { x.TransactionId };
+            }
+            if (sortCol == "transferId")
+            {
+                sortExpression = x => new { x.TransferId };
+            }
+            if (sortCol == "transferFromName")
+            {
+                sortExpression = x => new { x.ParentGrant.EquityHolder.LastName };
+            }
+            if (sortCol == "transferFromParticipantId")
+            {
+                sortExpression = x => new { x.ParentGrant.EquityHolder.EquityHolderCode };
+            }
+            if (sortCol == "transferFromGrantNumber")
+            {
+                sortExpression = x => new { x.ParentGrant.AwardNumber };
+            }
+            if (sortCol == "transferFromShares")
+            {
+                sortExpression = x => new { x.TotalSharesTransferred };
+            }
+            if (sortCol == "transferFromDividends")
+            {
+                sortExpression = x => new { x.TotalDividendsTransferred };
+            }
+
+            if (sortCol == "transferToName")
+            {
+                sortExpression = x => new { x.ChildGrant.EquityHolder.LastName };
+            }
+            if (sortCol == "transferToParticipantId")
+            {
+                sortExpression = x => new { x.ChildGrant.EquityHolder.EquityHolderCode };
+            }
+            if (sortCol == "transferToGrantNumber")
+            {
+                sortExpression = x => new { x.ChildGrant.AwardNumber };
+            }
+            if (sortCol == "transferToShares")
+            {
+                sortExpression = x => new { x.SharesTransferred };
+            }
+            if (sortCol == "transferToDividends")
+            {
+                sortExpression = x => new { x.DividendsTransferred };
+            }
+
+            return sortExpression;
+        }
+
+        #endregion
     }
 }
+

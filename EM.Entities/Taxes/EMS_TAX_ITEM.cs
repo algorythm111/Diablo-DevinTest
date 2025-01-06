@@ -33,7 +33,7 @@ namespace EM.Entities.Taxes
 
         public decimal? COMPANYID { get; set; }
 
-        public decimal COUNTRYLOOKUPID { get; set; }
+        public decimal? COUNTRYLOOKUPID { get; set; }
 
         public decimal? STATEORPROVINCELOOKUPID { get; set; }
 
@@ -70,10 +70,19 @@ namespace EM.Entities.Taxes
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
+        /// <summary>
+        /// Country
+        /// </summary>
         public virtual BS__LOOKUP_VALUE BS__LOOKUP_VALUE { get; set; }
 
+        /// <summary>
+        /// DISTRICT OR REGION 
+        /// </summary>
         public virtual BS__LOOKUP_VALUE BS__LOOKUP_VALUE1 { get; set; }
 
+        /// <summary>
+        /// STATE OR PROVINCE
+        /// </summary>
         public virtual BS__LOOKUP_VALUE BS__LOOKUP_VALUE2 { get; set; }
 
         public virtual ICollection<EMS_TAX_ITEM_DETAIL> EMS_TAX_ITEM_DETAIL { get; set; }
@@ -83,5 +92,8 @@ namespace EM.Entities.Taxes
         public virtual ICollection<EMS_TAX_ITEM_WITHHOLDING> EMS_TAX_ITEM_WITHHOLDING { get; set; }
 
         public virtual ICollection<EMS_TRANSACTION_TAX_LIST> EMS_TRANSACTION_TAX_LIST { get; set; }
+
+        [InverseProperty(nameof(EMS_TAX_ITEM_GROUP.EMS_TAX_ITEM))]
+        public virtual ICollection<EMS_TAX_ITEM_GROUP> TaxGroups { get; set; } = new HashSet<EMS_TAX_ITEM_GROUP>();
     }
 }

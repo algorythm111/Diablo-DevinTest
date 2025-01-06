@@ -69,6 +69,8 @@ namespace EM.BusinessLogic.Awards
         string LinkedCancelledGrant { get; set; }
         string LinkedRegrant { get; set; }
         decimal ShareBalance { get; set; }
+        decimal? TransferIn { get; set; }
+        decimal? TransferOut { get; set; }
         decimal CancelledShares { get; set; }
         bool VisibleToParticipant { get; set; }
         List<VestingSchedule> VestingSchedules { get; set; }
@@ -92,5 +94,7 @@ namespace EM.BusinessLogic.Awards
         void Forfeit();
         void Transfer();
         ISaveResult Delete(IAwardRepository repo, int companyId, int userId);
+        TransferData TransferData { get; set; }
+        string TaxGroup { get; set; }
     }
 }

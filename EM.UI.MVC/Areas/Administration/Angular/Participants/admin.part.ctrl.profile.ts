@@ -3,8 +3,8 @@
         .controller("adminParticipantProfileController", ctrlFn);
 
     //Injection notation needed for proper minification
-    ctrlFn.$inject = ["participantSvc", "participantGatewaySvc", "$scope", "validationService", "$location", "$uibModal", "$log", "pptChangeTrackerSvc", "$localStorage", "$timeout", "roleEnum", "uiAlertsService", "$q", "$sessionStorage", "$confirm"];
-    function ctrlFn(participantSvc, participantGatewaySvc, $scope, validationService, $location, $uibModal, $log, pptChangeTrackerSvc, $localStorage, $timeout, roleEnum, uiAlertsService, $q, $sessionStorage, $confirm) {
+    ctrlFn.$inject = ["participantSvc", "participantGatewaySvc", "$scope", "$window", "validationService", "$location", "$uibModal", "$log", "pptChangeTrackerSvc", "$localStorage", "$timeout", "roleEnum", "uiAlertsService", "$q", "$sessionStorage", "$confirm"];
+    function ctrlFn(participantSvc, participantGatewaySvc, $scope, $window, validationService, $location, $uibModal, $log, pptChangeTrackerSvc, $localStorage, $timeout, roleEnum, uiAlertsService, $q, $sessionStorage, $confirm) {
         var vm = this;
         vm.valSvc = validationService;
         vm.participantGateway = participantGatewaySvc;
@@ -21,6 +21,9 @@
         vm.eqhCodeBuffer = "";
         vm.taxIdBuffer = "";
         vm.particiantInfoDisabled = false; // this is to disable all the regular fields for the participant info
+        var pathArray = $window.location.pathname.split('/');
+        var equityholderId = pathArray.pop();
+        vm.isNewParticipant = isNaN(equityholderId) || !(equityholderId > 0);        
         vm.datasourcepromise;
         vm.AutoCompleteResult;
 
@@ -529,6 +532,42 @@
                 });
                 $q.all(promises).then(function () {
                     deferred.resolve();
+                    vm.participantService.reloadAndReinitializeData();
+                });
+            });
+        };
+
+        vm.taxGroupHistory = function () {
+            const modalInstance = $uibModal.open({
+                templateUrl: historyTemplate,
+                controller: 'historyController',
+                controllerAs: 'ctrl',
+                size: '',
+                scope: $scope,
+                // feed these into the controller
+                resolve: {
+                    historicalItems: () => {
+                        return vm.participantGateway.getTaxGroupHistory(vm.participantService.equityHolderId);
+                    },
+                    availableOptions: () => vm.participantService.getTaxGroups,
+                    label: () => 'TAX GROUP',
+                    controlType: () => 'typeahead',
+                    forceReadOnly: false,
+                    hireDate: () => null,
+                }
+            });
+
+            modalInstance.result.then((result) => {
+                const promises = [];
+                // process deleted items first
+                result.deletedItems.forEach((item) => {
+                    promises.push(vm.participantGateway.deleteTaxGroupHistory(vm.participantService.equityHolderId, item.asOfDate));
+                });
+                // process updates in chronological order (sorted on the modal)
+                result.changedItems.forEach((item) => {
+                    promises.push(vm.participantGateway.updateTaxGroupHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier));
+                });
+                $q.all(promises).then(() => {
                     vm.participantService.reloadAndReinitializeData();
                 });
             });

@@ -52,6 +52,8 @@ namespace EM.DTO.Awards
         public string LinkedCancelledGrant { get; set; }
         public string LinkedRegrant { get; set; }
         public decimal ShareBalance { get; set; }
+        public decimal? TransferIn { get; set; }
+        public decimal? TransferOut { get; set; }
         public decimal CancelledShares { get; set; }
         public bool VisibleToParticipant { get; set; }
         public List<VestingScheduleDTO> VestingSchedules { get; set; }
@@ -66,7 +68,7 @@ namespace EM.DTO.Awards
         public string GrantNumberWithPrefixAndSuffix { get; set; }
         public bool? Is10b51Eligible { get; set; }
         public bool CanCreateLot { get; set; }
-
+        public TransferDataDTO TransferData { get; set; }
         public BrokerDataDTO BrokerData { get; set; }
         public List<GeneralCodesDTO> GrantCodes { get; set; }
         public List<GeneralCodesDTO> ConnectorKeyValues { get; set; }
@@ -79,6 +81,7 @@ namespace EM.DTO.Awards
         public string RetirementEligibilityRuleName { get; set; }
         public string TaxationRetirementEligibilityRuleName { get; set; }
         public IList<GrantAttributeMappingDto> GrantAttributes { get; set; }
+        public string TaxGroup { get; set; }
 
         public BaseAwardDTO()
         {

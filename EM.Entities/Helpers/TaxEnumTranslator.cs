@@ -93,9 +93,18 @@ namespace EM.Entities.Helpers
         [Trace]
         public TaxItemType TranslateTaxItemType(string code)
         {
-            if (code.ToUpper().Trim() == "R") return  TaxItemType.Rate;
+            if (code.ToUpper().Trim() == "R") return TaxItemType.Rate;
             if (code.ToUpper().Trim() == "A") return TaxItemType.Amount;
             throw new ArgumentException("Cannot translate " + code + " to a TaxItemType enum");
+        }
+
+        [Trace]
+        public static Expression<Func<string, TaxItemType>> TranslateTaxItemType()
+        {
+            return code =>
+                code.ToUpper().Trim() == "R" ? TaxItemType.Rate :
+                code.ToUpper().Trim() == "A" ? TaxItemType.Amount :
+                default;
         }
 
         [Trace]
@@ -113,6 +122,7 @@ namespace EM.Entities.Helpers
             if (code.ToUpper().Trim() == "HOME") return TaxAddressApplication.Home;
             if (code.ToUpper().Trim() == "WORK") return TaxAddressApplication.Work;
             if (code.ToUpper().Trim() == "HOST") return TaxAddressApplication.Host;
+            if (code.ToUpper().Trim() == "TXGP") return TaxAddressApplication.TaxGroup;
             throw new ArgumentException("Unsupported value for " + code);
         }
 
@@ -123,7 +133,20 @@ namespace EM.Entities.Helpers
             if (code == TaxAddressApplication.Work) return "WORK";
             if (code == TaxAddressApplication.Home) return "HOME";
             if (code == TaxAddressApplication.Host) return "HOST";
+            if (code == TaxAddressApplication.TaxGroup) return "TXGP";
             throw new ArgumentException("Unsupported value for " + code);
+        }
+
+        [Trace]
+        public static Expression<Func<string, TaxAddressApplication>> TranslateTaxAddressApplication()
+        {
+            return x =>
+                x.ToUpper().Trim() == "RESI" ? TaxAddressApplication.Residence :
+                x.ToUpper().Trim() == "HOME" ? TaxAddressApplication.Home :
+                x.ToUpper().Trim() == "WORK" ? TaxAddressApplication.Work :
+                x.ToUpper().Trim() == "HOST" ? TaxAddressApplication.Host :
+                x.ToUpper().Trim() == "TXGP" ? TaxAddressApplication.TaxGroup :
+                default;
         }
     }
 }

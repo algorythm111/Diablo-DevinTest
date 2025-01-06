@@ -6,6 +6,7 @@ using EM.BusinessLogic.Awards.Overrides;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Transactions;
+using EM.DTO.Awards;
 using EquityHolderOption = EM.BusinessLogic.Awards.EquityHolderOption;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
@@ -25,6 +26,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         int CountAllRestrictedAwards(int userId, int companyId, Dictionary<string, List<string>> filters);
         List<IRestrictedAward> GetRestrictedAwards(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false);
         IRestrictedAward GetRestrictedAward(int companyId, int awardId);
+        IRestrictedAward GetPerformanceAward(int companyId, int awardId);
         List<IPerformanceRestrictedAward> GetPerformanceRestrictedAwards(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false);
         IPerformanceRestrictedAward GetPerformanceRestrictedAward(int companyId, int awardId);
         ISaveResult UpdateDatePerformanceFactorApplied(BasicVestingSegment vestingSegment, int userId);
@@ -77,11 +79,11 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         void UpdateOptionFairValueOverride(int companyId, int userId, int awardId, OptionFairValueOverride optionOverride);
         void UpdateOptionExpenseOverride(int companyId, int userId, int awardId, ExpenseOverride expOverride);
         void UpdateOptionForfeitureOverride(int companyId, int userId, int awardId, ForfeitureRateOverride forfOverride);
-        void UpdateOptionServicePeriodOverride(int companyId, int userId, int awardId, ServicePeriodOverride spoOverride);
+        void UpdateOptionServicePeriodOverride(int companyId, int userId, int awardId, ServicePeriodOverride spoOverride, bool isNewTransfer = false);
         void UpdateRSFairValueOverride(int companyId, int userId, int awardId, AwardFairValueOverride awardOverride);
         void UpdateRSExpenseOverride(int companyId, int userId, int awardId, ExpenseOverride expOverride);
         void UpdateRSForfeitureOverride(int companyId, int userId, int awardId, ForfeitureRateOverride forfOverride);
-        void UpdateRSServicePeriodOverride(int companyId, int userId, int awardId, ServicePeriodOverride spoOverride);
+        void UpdateRSServicePeriodOverride(int companyId, int userId, int awardId, ServicePeriodOverride spoOverride, bool isNewTransfer = false);
         void DeleteOptionFairValueOverride(int overrideId, int companyId);
         void DeleteOptionExpenseOverride(int awardId, DateTime? asOfDate, int companyId);
         void DeleteOptionForfeitureOverride(int overrideId, int companyId);
@@ -95,7 +97,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
         AwardOptions GetAwardOptions(int companyId);
         List<ISODisqualifyingDisposition> GetISODisqualifyingDispositions(int companyId, int grantId);
-        DividendEquivalentsData GetDividendEquivalents(int companyId, int awardId);
+        List<DividendEquivalent> GetDividendEquivalents(int companyId, int awardId);
         IEnumerable<DividendEquivalentCashAccrued> GetDividendEquivalentsCashAccrued(int companyId, int awardId);
         PerformanceFactorCash GetPerformanceFactorCash(decimal performanceFactor, decimal targetCash);
         string GetNextGrantNumber(int planId, AwardType awardType, int userId, int companyId);
@@ -154,5 +156,15 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult DeleteAwardCancellation(int id, int cancellationId, int userId);
         ISaveResult DeleteOptionCancellation(int id, int cancellationId);
         void SetRestrictionPredicate(int userId, int companyId);
+        List<VestingSchedule> GetVestingSchedulesById(int scheduleId);
+        decimal GetNextTransactionId();
+        List<ChildGrantResponseDTO> GetCreatedChildGrantNumbers(ChildGrantNumberDTO data);
+        List<PerformanceCycleSegment> GetPerformanceCycleSegments(int awardId, bool isOption, AwardType awardType);
+        List<IAward> GetAwardListFromTransactionId(decimal transactionId, int companyId);
+        ISaveResult DeleteAwardCancellationByTranId(int id, decimal CancTranNumber, int userId);
+        ISaveResult DeleteTransferRecord(decimal transferId, int companyId);
+        ISaveResult DeleteOptionCancellationByTranId(int id, decimal CancTranNumber, int userId);
+        ISaveResult DeleteVestSegmentAtTrancheLevel(decimal transferId);
+
     }
 }

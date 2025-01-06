@@ -8,10 +8,15 @@ namespace EM.BusinessLogic.Interfaces.Persistence
     public interface IWorkflowRepository
     {
         List<ImportRunLog> GetUploadLogs(int roleId, int companyId, int pageSize, int pageNum, out int totalCount);
+
+        List<ImportStatusLog> GetImportStatusLogs(int roleId, int companyId, int pageSize, int pageNum, out int totalCount);
+
         ImportData GetUploadLogData(int companyId, int runlogId);
+
         ISaveResult DeleteUploadLogs(int companyId, int id);
 
         List<ImportError> GetUploadErrorLogs(int companyId, int importLogId);
+
         Dictionary<int, string> GetUploadErrorTypes(int companyId, int importLogId);
 
         string SendEmail(string toEmailAddress, string fromEmailAddress, string subject, string plainMessage,

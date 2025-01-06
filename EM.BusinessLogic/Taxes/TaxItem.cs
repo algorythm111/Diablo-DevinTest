@@ -1,15 +1,16 @@
 ﻿using System;
 using System.Collections.Generic;
+using Datadog.Trace.Annotations;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
+using EM.BusinessLogic.Lookup;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Taxes.Validation;
 using FluentValidation.Results;
-using Datadog.Trace.Annotations;
 
 namespace EM.BusinessLogic.Taxes
 {
@@ -29,21 +30,18 @@ namespace EM.BusinessLogic.Taxes
         public int Precision { get; set; }
         public decimal? MinAnnualSupplementalCompensation { get; set; }
         public decimal? MaxAnnualSupplementalCompensation { get; set; }
-        public List<TaxItemRate> TaxItemRates;
+        public List<TaxItemRate> TaxItemRates = new List<TaxItemRate>();
         public string WithholdingSalaryLimit { get; set; }
         public DateTime? TaxItemEffectiveDate { get; set; }
         public string MostRecentRateOrAmount { get; set; }
         public decimal? BrokerJurisdictionId { get; set; }
         public string IsoCurrencyCode { get; set; }
-        public TaxItem()
-        {
-            TaxItemRates = new List<TaxItemRate>();
-        }
+        public List<LookupValueDomain> TaxGroups { get; set; } = new List<LookupValueDomain>();
 
         [Trace]
-        public ISaveResult Save(ITaxRepository taxRepository, ITaxValidationRepository validationRepository, int userId)
+        public ISaveResult Save(ITaxRepository taxRepository, int userId)
         {
-            var result = Validate(validationRepository);
+            var result = Validate();
             if (IsValid)
             {
                 return taxRepository.SaveTaxItem(this, companyId, userId);
@@ -54,9 +52,9 @@ namespace EM.BusinessLogic.Taxes
         }
 
         [Trace]
-        public ValidationResult Validate(ITaxValidationRepository validationRepository)
+        public ValidationResult Validate()
         {
-            var validator = new TaxItemValidator(validationRepository);
+            var validator = new TaxItemValidator();
             var result = validator.Validate(this);
             IsValid = result.IsValid;
             return result;

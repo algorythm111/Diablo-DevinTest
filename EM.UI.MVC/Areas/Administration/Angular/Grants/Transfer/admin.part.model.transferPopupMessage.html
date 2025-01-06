@@ -1,0 +1,28 @@
+﻿<div class="modal-header">
+    <h3 class="modal-title">{{ctrl.label}}</h3>
+</div>
+<div class="trasfer-body" ng-form="historyBodyForm">
+    <div class="row">
+        <!-- alerts -->
+        <div class="col-sm-10 col-sm-offset-1 top-buffer">
+            <modal-alert class="borderless"></modal-alert>
+        </div>
+    </div>
+    <treasure-overlay-spinner>
+        <div ng-repeat="data in ctrl.transferData track by $index" class="transaction">
+            <div class="header" ng-class="{'text-primary': data.status === 'success', 'text-danger': data.status === 'error'}">
+                <span class="transfer-icon" ng-class="{'ri-checkbox-circle-fill': data.status === 'success', 'ri-error-warning-fill': data.status === 'error'}" ></span>
+                Transaction ID: #{{ data.transactionId }}
+            </div>
+            <div>
+                <span style="font-weight:bold">Transfer From: </span>Grant Number: {{ data.grantNumber }} | {{ data.transferrer }}
+            </div>
+            <div style="margin-top: 5px;">
+                <span style="font-weight:bold">Transfer To:</span> {{ data.transferTo.join(' | ') }}
+            </div>
+        </div>
+    </treasure-overlay-spinner>
+</div>
+<div class="modal-footer">
+    <button class="btn btn-secondary" type="button" ng-click="ctrl.close()">Close</button>
+</div>

@@ -52,6 +52,7 @@ namespace EM.BusinessLogic.Awards
         public bool VisibleToParticipant { get; set; }
         public decimal? PerfAwardTypeCode { get; set; }
         public decimal? PerfTreatmentTypeId { get; set; }
+        public decimal? PerfScheduleId { get; set; }
         public string Prefix { get; set; }
         public bool ShowPrefix => !string.IsNullOrEmpty(Prefix);
         public string Suffix { get; set; }
@@ -63,6 +64,8 @@ namespace EM.BusinessLogic.Awards
         public string GrantPriceInputCurrency { get; set; }
         public string StockExchangeCurrency { get; set; }
         public decimal? SharesGranted { get; set; }
+        public decimal? TransferIn { get; set; }
+        public decimal? TransferOut { get; set; }
         public decimal? MarketPriceAtAward { get; set; }
         public decimal? SharesScheduledToVest { get; set; }
         public decimal? ExercisedShares { get; set; }
@@ -94,10 +97,12 @@ namespace EM.BusinessLogic.Awards
         public bool HasLongSharesLots { get; set; }
         public bool RelatedISOSplitGrantPresent { get; set; }
         public decimal? ISO422ID { get; set; }
+        public TransferData TransferData { get; set; }
 
         public AwardAndOption()
         {
             EquityHolder = new EquityHolder();
+            TransferData = new TransferData();
         }
     }
 }

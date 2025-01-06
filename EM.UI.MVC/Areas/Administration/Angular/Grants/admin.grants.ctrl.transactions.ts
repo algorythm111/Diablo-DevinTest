@@ -8,6 +8,7 @@
         dividendSection = { open: true };
         piuRepurchaseSection = { open: true };
         isoddSection = { open: true };
+        transferSection = { open: true };
         toggleAllText = "Collapse All";
 
         static readonly $inject = ["grantService"];
@@ -23,6 +24,7 @@
                 this.dividendSection.open = false;
                 this.piuRepurchaseSection.open = false;
                 this.isoddSection.open = false;
+                this.transferSection.open = false;
                 this.toggleAllText = "Expand All";
             } else {
                 this.exerciseSection.open = true;
@@ -31,6 +33,7 @@
                 this.dividendSection.open = true;
                 this.piuRepurchaseSection.open = true;
                 this.isoddSection.open = true;
+                this.transferSection.open = true;
                 this.toggleAllText = "Collapse All";
             }
         }

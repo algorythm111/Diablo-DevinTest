@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Threading;
@@ -17,6 +18,7 @@ using EM.DTO.Lookup;
 using EM.Entities.Results;
 using EM.Services.Attributes;
 using EM.Services.Helpers;
+using EM.Utilities.Extensions;
 
 namespace EM.Services.Controllers
 {
@@ -128,9 +130,10 @@ namespace EM.Services.Controllers
         [Route("category/{lookupCategoryId:int}")]
         [ResponseType(typeof(LookupCategoryDTO))]
         [Trace]
-        public HttpResponseMessage GetLookupByLookupCategory(int lookupCategoryId)
+        public HttpResponseMessage GetLookupByLookupCategory(int lookupCategoryId, string searchText = null, int? limit = null)
         {
-            var categoryDomain = _lookupRepository.GetLookupCategoriesByLookupId(lookupCategoryId, SessionVars.CompanyID);
+            var exclude = Request.GetQueryNameValuePairs().Where(x => string.Equals(x.Key, "e", StringComparison.InvariantCultureIgnoreCase)).Select(x => x.Value.ToInt()).ToArray();
+            var categoryDomain = _lookupRepository.GetLookupCategoriesByLookupId(lookupCategoryId, SessionVars.CompanyID, searchText, limit, exclude);
             if (categoryDomain == null)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest);

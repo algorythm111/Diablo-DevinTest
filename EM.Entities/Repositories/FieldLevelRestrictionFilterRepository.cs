@@ -520,7 +520,7 @@ namespace EM.Entities.Repositories
                 foreach (var attr in equityholderAttributes)
                 {
                     predicate = predicate.And(x => x.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPINGS
-                    .Any(y => y.EQUITYHOLDERATTRIBUTEID == attr.Key && attr.Value.Any(z => z.Equals(y.EQUITYHOLDERATTRIBUTEVALUE, StringComparison.InvariantCultureIgnoreCase))));
+                    .Any(y => y.EQUITYHOLDERATTRIBUTEID == attr.Key && y.DISABLE != "Y" && attr.Value.Any(z => z.Equals(y.EQUITYHOLDERATTRIBUTEVALUE, StringComparison.InvariantCultureIgnoreCase))));
                 }
             }
 
@@ -550,12 +550,17 @@ namespace EM.Entities.Repositories
                         switch (fieldValue.Field.FIELDTYPE)
                         {
                             case "LKU":
-                                predicate = predicate.And(x => x.EMS_EQUITYHOLDER_LOOKUP_CATEG
-                                .Any(y => y.LOOKUPCATEGORYID == fieldValue.Field.FIELDSOURCEID && fieldValue.Value.Any(z => z == y.LOOKUPID)));
+                                predicate = predicate.And(x => x.EMS_EQUITYHOLDER_LOOKUP_CATEG.Any(y => y.LOOKUPCATEGORYID == fieldValue.Field.FIELDSOURCEID &&
+                                fieldValue.Value.Any(z => z == y.LOOKUPID) &&
+                                y.ASOFDATE == x.EMS_EQUITYHOLDER_LOOKUP_CATEG
+                                .Where(c => c.LOOKUPCATEGORYID == fieldValue.Field.FIELDSOURCEID)
+                                .Max(c => c.ASOFDATE)));
                                 break;
                             case "TCE":
                                 predicate = predicate.And(x => x.EMS_EQUITYHOLDER_TAX_ENTITY
-                                .Any(y => fieldValue.Value.Any(z => z == y.TAXENTITYID)));
+                                .Any(y => fieldValue.Value.Any(z => z == y.TAXENTITYID) && y.ASOFDATE == x.EMS_EQUITYHOLDER_TAX_ENTITY
+                                .Where(c => c.TAXENTITYID != null && c.TAXENTITYID != 0)
+                                .Max(c => c.ASOFDATE)));
                                 break;
                         }
                     }
@@ -566,20 +571,26 @@ namespace EM.Entities.Repositories
                         switch (field.FIELDNAME)
                         {
                             case "Home Country":
-                                predicate = predicate.And(e => e.EMS_EQUITYHOLDER_DATA
-                                .Any(data => fieldValue.Value.Any(v => v == data.HOMECOUNTRYLOOKUPID)));
+                                predicate = predicate.And(e => e.EMS_EQUITYHOLDER_DATA.Any(c => fieldValue.Value.Any(y => y == c.HOMECOUNTRYLOOKUPID) &&
+                                c.ASOFDATE == e.EMS_EQUITYHOLDER_DATA.Where(data => data.HOMECOUNTRYLOOKUPID != null && data.HOMECOUNTRYLOOKUPID != 0)
+                                .Max(x => x.ASOFDATE)));
                                 break;
                             case "Host Country":
-                                predicate = predicate.And(e => e.EMS_EQUITYHOLDER_DATA
-                                .Any(data => fieldValue.Value.Any(v => v == data.HOSTCOUNTRYLOOKUPID)));
+                                predicate = predicate.And(e => e.EMS_EQUITYHOLDER_DATA.Any(c => fieldValue.Value.Any(y => y == c.HOSTCOUNTRYLOOKUPID) &&
+                                c.ASOFDATE == e.EMS_EQUITYHOLDER_DATA.Where(data => data.HOSTCOUNTRYLOOKUPID != null && data.HOSTCOUNTRYLOOKUPID != 0)
+                                .Max(x => x.ASOFDATE)));
                                 break;
                             case "Work":
                                 predicate = predicate.And(e => e.EMS_EQUITYHOLDER_LOCATION
-                                .Any(loc => selectCountries.Any(c => c == loc.COUNTRYCODE) && loc.LOCATIONTYPECODE == "W"));
+                                .Any(loc => selectCountries.Any(c => c == loc.COUNTRYCODE) && loc.LOCATIONTYPECODE == "W" &&
+                                loc.ASOFDATE == e.EMS_EQUITYHOLDER_LOCATION.Where(data => data.LOCATIONTYPECODE == "W")
+                                .Max(c => c.ASOFDATE)));
                                 break;
                             case "Residence":
                                 predicate = predicate.And(e => e.EMS_EQUITYHOLDER_LOCATION
-                                .Any(loc => selectCountries.Any(c => c == loc.COUNTRYCODE) && loc.LOCATIONTYPECODE == "R"));
+                                .Any(loc => selectCountries.Any(c => c == loc.COUNTRYCODE) && loc.LOCATIONTYPECODE == "R" &&
+                                loc.ASOFDATE == e.EMS_EQUITYHOLDER_LOCATION.Where(data => data.LOCATIONTYPECODE == "R")
+                                .Max(c => c.ASOFDATE)));
                                 break;
                         }
                     }

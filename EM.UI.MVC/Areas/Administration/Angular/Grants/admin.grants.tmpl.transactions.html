@@ -236,6 +236,20 @@
                     </uib-accordion-group>
                 </div>
 
+                <!-- Transfer -->
+                <uib-accordion-group class="card card-default" is-open="ctrl.transferSection.open">
+                    <uib-accordion-heading>
+                        <span class="card-heading  no-border no-border">Transfer Grants</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.transferSection.open, 'glyphicon-chevron-right': !ctrl.transferSection.open}"></i>
+                    </uib-accordion-heading>
+                    <div class="card-body" ng-controller="adminGrantsTransfersController as ctrl">
+                        <treasure-overlay-spinner active="!ctrl.isInitialized">
+                            <grant-list options="ctrl.gridOptions" selectionrowheaderwidth="80" selectedrows="ctrl.selectedTransfers" onclickfunc="ctrl.onClickToDetail" enablerowselection="true" enableselectall="true"></grant-list>
+                        </treasure-overlay-spinner>
+
+                    </div>
+                </uib-accordion-group>
+
             </uib-accordion>
         </div>
     </div>

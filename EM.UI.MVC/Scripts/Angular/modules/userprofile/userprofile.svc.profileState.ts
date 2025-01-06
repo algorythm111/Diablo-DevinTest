@@ -67,6 +67,7 @@
     public enableAuditUI = false;
     public showPIU = false;
     public foreignExchangeRateEnabled = false;
+    public grantTransfersEnabled = false;
     public capTableAnalyticsEnabled = false;
     public esppTradeRestrictionsEnabled = false;
     public preClearanceEnabled = false;
@@ -82,6 +83,7 @@
     public enableRetirementEligibilityRule = false;
     public enabledHybridModel = false;
     public maskingRestrictions = [];
+    public enableResidualCarryForward = false;
 
     private userSession = {} as UserSession;
 
@@ -173,6 +175,7 @@
         this.preClearanceEnabled = false;
         this.enableStatisticalVolatality = false;
         this.foreignExchangeRateEnabled = false;
+        this.grantTransfersEnabled = false;
         this.capTableAnalyticsEnabled = false;
         this.esppTradeRestrictionsEnabled = false;
         this.dividendProcessingNextgenEnabled = false;
@@ -185,6 +188,7 @@
         this.enableRetirementEligibilityRule = false;
         this.enabledHybridModel = false;
         this.maskingRestrictions = [];
+        this.enableResidualCarryForward = false;
     }
 
     public reload(forceReload: boolean) {
@@ -223,7 +227,7 @@
                 //this.userEmail = result.userEmail;
                 //this.userId = result.userId;
                 //this.userName = result.userName;
-
+                console.log(result.company);
                 this.roleId = result.roleId;
                 this.roleName = result.roleName;
                 this.brokerId = result.brokerId;
@@ -278,6 +282,7 @@
                 this.preClearanceEnabled = result.preClearanceEnabled;
                 this.enableStatisticalVolatality = result.enableStatisticalVolatality;
                 this.foreignExchangeRateEnabled = result.foreignExchangeRateEnabled;
+                this.grantTransfersEnabled = result.grantTransfersEnabled;
                 this.capTableAnalyticsEnabled = result.capTableAnalyticsEnabled;
                 this.esppTradeRestrictionsEnabled = result.esppTradeRestrictionsEnabled;
                 this.dividendProcessingNextgenEnabled = result.dividendProcessingNextgenEnabled;
@@ -291,6 +296,7 @@
                 this.enableRetirementEligibilityRule = result.enableRetirementEligibilityRule;
                 this.maskingRestrictions = result.maskingRestrictions;
                 this.enabledHybridModel = result.enabledHybridModel;
+                this.enableResidualCarryForward = result.company.enableResidualCarryForward;
 
                 this.saveToCache();
                 this.initializing = false;
@@ -362,6 +368,7 @@
         this.preClearanceEnabled = this.storage["preClearanceEnabled"];
         this.enableStatisticalVolatality = this.storage["enableStatisticalVolatality"];
         this.foreignExchangeRateEnabled = this.storage["foreignExchangeRateEnabled"];
+        this.grantTransfersEnabled = this.storage["grantTransfersEnabled"];
         this.capTableAnalyticsEnabled = this.storage["capTableAnalyticsEnabled"];
         this.esppTradeRestrictionsEnabled = this.storage["esppTradeRestrictionsEnabled"];
         this.dividendProcessingNextgenEnabled = this.storage["dividendProcessingNextgenEnabled"];
@@ -374,6 +381,7 @@
         this.setFMVWithDBJob = this.storage["setFMVWithDBJob"];
         this.enableRetirementEligibilityRule = this.storage["enableRetirementEligibilityRule"];
         this.enabledHybridModel = this.storage["enabledHybridModel"];
+        this.enableResidualCarryForward = this.storage["enableResidualCarryForward"];
     }
 
     public saveToCache() {
@@ -438,6 +446,7 @@
         this.storage["preClearanceEnabled"] = this.preClearanceEnabled;
         this.storage["enableStatisticalVolatality"] = this.enableStatisticalVolatality;
         this.storage["foreignExchangeRateEnabled"] = this.foreignExchangeRateEnabled;
+        this.storage["grantTransfersEnabled"] = this.grantTransfersEnabled;
         this.storage["capTableAnalyticsEnabled"] = this.capTableAnalyticsEnabled;
         this.storage["esppTradeRestrictionsEnabled"] = this.esppTradeRestrictionsEnabled;
         this.storage["dividendProcessingNextgenEnabled"] = this.dividendProcessingNextgenEnabled;
@@ -451,6 +460,7 @@
         this.storage["enableRetirementEligibilityRule"] = this.enableRetirementEligibilityRule;
         this.storage["maskingRestrictions"] = this.maskingRestrictions;
         this.storage["enabledHybridModel"] = this.enabledHybridModel;
+        this.storage["enableResidualCarryForward"] = this.enableResidualCarryForward;
     }
 
     public getUserSession() {

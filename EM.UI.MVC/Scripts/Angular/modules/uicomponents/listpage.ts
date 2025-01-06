@@ -203,6 +203,11 @@
             vm.gridOptions.infiniteScrollRowsFromEnd = 50;
             vm.gridOptions.infiniteScrollDown = true;
             vm.gridOptions.infiniteScrollUp = false;
+            vm.hasColumns = vm.columnDefs.length > 0;
+            // when no columns, disable auto generate columns
+            if (vm.columnDefs.length === 0) {
+                vm.gridOptions.data = [];
+            }
 
             // default filter is on as per the old UI spec
             vm.gridOptions.enableFiltering = true;

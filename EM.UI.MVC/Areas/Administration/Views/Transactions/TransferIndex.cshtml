@@ -1,0 +1,43 @@
+﻿@{
+    Layout = "~/Areas/Administration/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "Transfer";
+}
+
+<div id="admin.transactions">
+    <div ng-controller="adminTransactionTransferHeaderController as ctrl">
+        <div class="container-fluid title-bar-container">
+            <div class="row title-bar">
+                <div class="col-sm-8">
+                    <h1>
+                        <a class="disabled-gray" href="@Url.Action("Index", "Transactions")">Transactions</a>
+                        <i class="fa fa-angle-right disabled-gray"></i>
+                        <span class="ng-cloak">Transaction Id: # {{ ctrl.transactionId }}</span>
+                    </h1>
+                </div>
+                <!-- actions -->
+                <div class="col-sm-2 pull-right">
+                    <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+                </div>
+            </div>
+        </div><!-- End title bar -->
+        
+        <div class="row">
+            <!-- alerts -->
+            <div class="col-sm-6 col-sm-offset-3 top-buffer">
+                <form-alert class="borderless"></form-alert>
+            </div>
+        </div>
+
+        <div class="row-spacer"></div>
+        <div class="container">
+            <treasure-overlay-spinner active="ctrl.spinnerStatus.active">
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div ui-view></div>
+                    </div>
+                </div>
+            </treasure-overlay-spinner>
+        </div>
+    </div>
+</div>
+

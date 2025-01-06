@@ -1,4 +1,6 @@
-﻿using EM.BusinessLogic.CustomImport;
+﻿using EM.BusinessLogic.Connectors;
+using EM.BusinessLogic.CustomImport;
+using EM.BusinessLogic.CustomImport.Enums;
 using EM.BusinessLogic.Interfaces.Results;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -11,5 +13,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         Task<List<FileType>> GetFileTypes();
         Task<ISaveResult> SaveLayout(CustomImportLayout customImportLayout, int companyId, int userId);
         Task<int> GetConnectorCompanyFileId(int layoutId);
+        Task<ISaveResult> Import(int companyId, int userId, ConnectorCompanyProfile connector, int fileTypeId, byte[] file, ActionType actionType);
+        Task<List<CustomImportLayoutDescriptor>> GetCustomImportLayoutsAsync(int companyId);
     }
 }

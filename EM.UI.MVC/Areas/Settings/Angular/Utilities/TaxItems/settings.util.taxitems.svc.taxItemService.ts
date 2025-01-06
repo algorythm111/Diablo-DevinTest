@@ -1,52 +1,44 @@
-﻿(function() {
-	'use strict';
+﻿class TaxItemsSvc {
 
-	angular.module('settings.util').service('taxItemsSvc', companySvcFunction);
+    public isInitialized = { intialized: false };
 
-	companySvcFunction.$inject = ["taxItemsGatewaySvc"];
-	function companySvcFunction(taxItemsGatewaySvc) {
-	    var me = this;
-	    me.isInitialized = { intialized: false };
+    static readonly $inject = ["taxItemsGatewaySvc"];
 
-        me.getTaxItems = function() {
-            var getTaxItemsPromise = taxItemsGatewaySvc.getTaxItems();
-            return getTaxItemsPromise;
-        }
-        
-        me.getTaxItemDetails = function (taxItemId) {
-            var getTaxItemDetailsPromise = taxItemsGatewaySvc.getTaxItem(taxItemId);
-            return getTaxItemDetailsPromise;
-        }
+    constructor(private readonly taxItemsGatewaySvc: TaxItemsGatewaySvc) {
+    }
 
-        me.createTaxItem = function(taxItem) {
-            var createTaxItemPromise = taxItemsGatewaySvc.createTaxItem(taxItem);
-            return createTaxItemPromise;
-        }
+    getTaxItems = () => {
+        var getTaxItemsPromise = this.taxItemsGatewaySvc.getTaxItems();
+        return getTaxItemsPromise;
+    }
 
-        me.updateTaxItem = function (taxItem) {
-            var updateTaxItemPromise = taxItemsGatewaySvc.updateTaxItem(taxItem);
-            return updateTaxItemPromise;
-        }
+    getTaxItemDetails = (taxItemId: number) => {
+        return this.taxItemsGatewaySvc.getTaxItem(taxItemId);
+    }
 
-        me.deleteTaxItem = function(taxItemid) {
-            var deleteTaxItemPromise = taxItemsGatewaySvc.deleteTaxItem(taxItemid);
-            return deleteTaxItemPromise;
-        }
+    createTaxItem = (taxItem: TaxItem) => {
+        return this.taxItemsGatewaySvc.createTaxItem(taxItem);
+    }
 
-        me.getTaxItemTransactions = function () {
-            var getTaxItemTransactionsPromise = taxItemsGatewaySvc.getTaxItemTransactions();
-            return getTaxItemTransactionsPromise;
-        }
+    updateTaxItem = (taxItem: TaxItem) => {
+        return this.taxItemsGatewaySvc.updateTaxItem(taxItem);
+    }
 
-        me.saveTaxItemTransactions = function (taxItemTransactions) {
-            var saveTaxItemTransactionsPromise = taxItemsGatewaySvc.saveTaxItemTransactions(taxItemTransactions);
-            return saveTaxItemTransactionsPromise;
-        }
+    deleteTaxItem = (taxItemid: number) => {
+        return this.taxItemsGatewaySvc.deleteTaxItem(taxItemid);
+    }
 
-        me.getLookUpCategoryValues = function(categoryId) {
-            var getLookUpCategoryValuesPromise = taxItemsGatewaySvc.getLookUpCategoryValues(categoryId);
-            return getLookUpCategoryValuesPromise;
-        }
-	}
+    getTaxItemTransactions = () => {
+        return this.taxItemsGatewaySvc.getTaxItemTransactions();
+    }
 
-})();
+    saveTaxItemTransactions = (taxItemTransactions) => {
+        return this.taxItemsGatewaySvc.saveTaxItemTransactions(taxItemTransactions);
+    }
+
+    getLookUpCategoryValues = (categoryId: number, searchText?: string, limit?: number, exclude?: number[]) => {
+        return this.taxItemsGatewaySvc.getLookUpCategoryValues(categoryId, searchText, limit, exclude);
+    }
+}
+
+angular.module('settings.util').service('taxItemsSvc', TaxItemsSvc);

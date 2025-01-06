@@ -6,23 +6,23 @@
     function serviceFn($resource, gatewaySvc, $q) {
         var vm = this;
 
-        vm.getDividendAndDeuListResource = function (pageSize, pageNum, asOfDate, filters, sort, loadAll) {
+        vm.getDividendAndDeuListResource = function (pageSize, pageNum, asOfDate, filters, sort, loadAll, isPreview) {
             var resource = gatewaySvc.createResourceWithParams("/em/api/dividends/dividendsanddeus",
                 {
-                    pageSize: pageSize, pageNum: pageNum, asOfDate: asOfDate, filters: filters, sort: sort, loadAll: loadAll
+                    pageSize: pageSize, pageNum: pageNum, asOfDate: asOfDate, filters: filters, sort: sort, loadAll: loadAll, isPreview: isPreview
                 });
             return resource.query().$promise;
         }
 
-        vm.getDividendDetails = function(dividendId) {
+        vm.getDividendDetails = function (dividendId, isPreviewDetail) {
             var detailsResource = gatewaySvc
-                .createResourceWithParams("/em/api/dividends/:id/dividend", { id: dividendId });
+                .createResourceWithParams("/em/api/dividends/:id/dividend", { id: dividendId, isPreviewDetail: isPreviewDetail });
             return detailsResource.query().$promise;
         }
 
-        vm.getDividendEquivalentDetails = function (deuId) {
+        vm.getDividendEquivalentDetails = function (deuId, isPreviewDetail) {
             var detailsResource = gatewaySvc
-                .createResourceWithParams("/em/api/dividends/:id/dividendequivalent", { id: deuId });
+                .createResourceWithParams("/em/api/dividends/:id/dividendequivalent", { id: deuId, isPreviewDetail: isPreviewDetail });
             return detailsResource.query().$promise;
         }
 
@@ -133,6 +133,11 @@
         vm.getSchemaPropertyValueByName = function(name, defaultValue) {
             var apiResource = gatewaySvc.createResourceWithParams("/em/api/schema/schemapropertyvalue", { name: name, defaultValue: defaultValue});
             return apiResource.query().$promise;
+        }
+        vm.deletePreviewDividendAndDeu = function (id, isDeu) {
+            let deleteResource = gatewaySvc
+                .createResourceWithParams("/em/api/dividends/:id/dividendanddeutransactionpreview", { id: id, isDeu: isDeu });
+            return deleteResource.delete().$promise;
         }
     }
 })();

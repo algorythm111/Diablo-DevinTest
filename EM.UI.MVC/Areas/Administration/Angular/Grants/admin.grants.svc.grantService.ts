@@ -17,7 +17,6 @@
     public originalGrantAttributes = Array<admin.grants.GrantAttribute>;
     public grantAttributeDataType = settings.utilities.GrantAttributeDataTypeEnum;
     public grantId = 0;
-    public enableResidualCarryForward = false;
 
     public isInitialized = {
         /**
@@ -117,6 +116,7 @@
 
     public enableRetirementEligibilityRule = this.$localStorage.userProfileLocal.enableRetirementEligibilityRule;
     public isHybridModelEnabled = this.$localStorage.userProfileLocal.enabledHybridModel;
+    public enableResidualCarryForward = this.$localStorage.userProfileLocal.enableResidualCarryForward;
 
     public enableDividendProcessingNextgen = this.$localStorage.userProfileLocal.dividendProcessingNextgenEnabled;
 
@@ -127,6 +127,7 @@
         "gatewaySvc",
         "$q",
         "$localStorage",
+        "$sessionStorage",
     ];
 
     constructor(
@@ -134,6 +135,7 @@
         private readonly gatewaySvc: GatewayService,
         private readonly $q: ng.IQService,
         private readonly $localStorage: LocalStorageService,
+        private readonly $sessionStorage: ngStorage.StorageService
     ) {
         if (this.showPIU) {
             this.awardOptions.grantTypes.push("PIU");
@@ -159,6 +161,9 @@
         return this.$localStorage.userProfileLocal.foreignExchangeRateEnabled
             && this.$localStorage.userProfileLocal.companyCurrencySettings?.allowMultiCurrency
             && this.$localStorage.userProfileLocal.companyCurrencySettings.currencies?.length > 0;
+    }
+    public get isGrantTransferEnabled() {
+        return this.$localStorage.userProfileLocal.grantTransfersEnabled;
     }
 
     public isComponentMasked(componentName) {
@@ -239,6 +244,11 @@
         return optionsPromise;
     }
 
+    private taxGroupsOptionsCache = [] as LookupValue[];
+    private cacheTaxGroupsForEmptySearchTerm() {
+        return this.getAvailableTaxGroups().then(x => this.taxGroupsOptionsCache = x);
+    }
+
     public initialize() {
 
         if (this.isInitialized.initialized === true) {
@@ -281,7 +291,10 @@
             this.createDefaultGrant();
             this.isInitialized.initialized = true;
             return null;
-        }       
+        }
+
+        dataPromises.transfers = this.grantGateway.getTransferGrants(this.grantId);
+        dataPromises.taxGroups = this.cacheTaxGroupsForEmptySearchTerm();
 
         const getListOfValues = (grantAttribute) => {
             let listOfValues = grantAttribute.listOfValues;
@@ -341,7 +354,7 @@
                         value.vestDate = new Date(value.vestDate);
                         value.unit = this.translateLongTimeUnit(value.unit);
                         value.cycleBeginDate = new Date(value.cycleBeginDate);
-                        value.cycleBeginDate.setDate(value.cycleBeginDate.getDate() - 1);
+                        value.cycleEndDate = new Date(value.cycleEndDate);
                     });
                 }
             }
@@ -537,8 +550,7 @@
 
             // store dividend 
             if (results.dividendEquivalents) {
-                this.grant.dividendEquivalents = results.dividendEquivalents.data.dividendEquivalents;
-                this.enableResidualCarryForward = results.dividendEquivalents.data.enableResidualCarryForward;
+                this.grant.dividendEquivalents = results.dividendEquivalents.data;
             }
 
             if (results.dividendEquivalentsCashAccrued) {
@@ -553,6 +565,11 @@
             // store exercise
             if (results.exercises) {
                 this.grant.exercises = results.exercises.data;
+            }
+
+            // store transfers
+            if (results.transfers) {
+                this.grant.transfers = results.transfers.data;
             }
 
             // store ISODDs
@@ -972,6 +989,29 @@
         this.grant.taxationRetirementEligible = false;
         this.grant.ruleUid = null;
         this.grant.taxationRuleUid = null;
+        this.grant.taxGroup = "";
+    }
+
+    public showTaxGroups = () => {
+        return this.taxGroupsOptionsCache?.length || this.grant?.taxGroup;
+    }
+
+    public getTaxGroups = (searchText: string) => {
+        const promise = searchText
+            ? this.getAvailableTaxGroups(searchText)
+            : this.$q.resolve(this.taxGroupsOptionsCache);
+        return promise;
+    };
+
+    public getAvailableTaxGroups(searchText?: string) {
+        return this.getLookUpCategoryValues(38 /*LookupCategory.TaxGroup*/, searchText, 10).then(res => {
+            return res.data.lookupValues;
+        });
+    };
+
+    public getLookUpCategoryValues(categoryId: number, searchText?: string, limit?: number) {
+        var getLookUpCategoryValuesPromise = this.grantGateway.getLookUpCategoryValues(categoryId, searchText, limit);
+        return getLookUpCategoryValuesPromise;
     }
 
     public validateIso422d(grantId) {
@@ -1673,6 +1713,15 @@
 
         const getREForGrantsPromise = this.grantGateway.getCalculatedGrantREDate(grantRetirementEligibility);
         return getREForGrantsPromise;
+    }
+    public getGrantNumbersPostTransfer(data) {
+        const getGrantNumbersPostTransferPromise = this.grantGateway.getCreatedChildGrantNumbersPostTransfer(data);
+        return getGrantNumbersPostTransferPromise;
+    }
+
+    public getNewTransferTransactionId() {
+        const getPromise = this.grantGateway.getTransferTransactionId();
+        return getPromise;
     }
 
     //As grantTypes are defined in FE so setting isAward accordingly

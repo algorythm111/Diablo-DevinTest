@@ -140,7 +140,7 @@
         }
 
         public createSavingAlert() {
-            this.addInfo("Saving changes...");
+            this.addInfo("Saving changes\u2026");
         }
 
         public createSavedAlert() {
@@ -152,14 +152,14 @@
                 this.addDanger(response);
             } else if (response?.status === 503) {
                 this.addDanger("The service is unavailable at this moment. We expect to be back online soon. Please try again in a while.");
-            } else if (typeof response?.data === 'string') {
+            } else if (typeof response?.data === 'string' && response.data) {
                 this.addDanger(response.data);
             } else if (Array.isArray(response?.data?.errors)) {
                 for (let msg of response.data.errors) {
                     if (typeof msg === 'string') this.addDanger(msg);
                 }
             } else {
-                this.addDanger("Something went wrong on our end. Please try again. If the problem persists, contact customer service for assistance.");
+                this.addDanger("Something went wrong. Please try again. If the problem persists, contact customer service for assistance.");
             }
         }
 

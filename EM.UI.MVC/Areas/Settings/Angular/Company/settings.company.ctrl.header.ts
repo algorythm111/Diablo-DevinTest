@@ -122,12 +122,17 @@
                     return;
                 }
 
+                if (response.successful)
+                    this.$localStorage["userProfileLocal"].enableResidualCarryForward = this.companySvc.company.enableResidualCarryForward;
+
                 this.profileState.reload(true).then(() => {
                     if (shouldExit) {
                         window.location.href = "../../Dashboard/Index";
                     }
                     this.uiAlertsService.success("Update successful");
                     this.$scope.$broadcast("companySettings.save.success");
+                    this.companySvc.previousCarryForwardResidual = company.enableResidualCarryForward;
+
                 }).catch(err => {
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createErrorAlert(err);

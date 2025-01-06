@@ -53,12 +53,12 @@ namespace EM.Utilities.Extensions
         [Trace]
         public static int ToInt(this object source)
         {
-            int output = 0;
+            double output = 0;
             if (source != null)
             {
-                int.TryParse(source.ToString(), out output);
+                double.TryParse(source.ToString(), out output);
             }
-            return output;
+            return (int)output;
         }
 
         [Trace]

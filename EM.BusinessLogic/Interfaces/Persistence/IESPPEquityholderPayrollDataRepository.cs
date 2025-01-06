@@ -18,6 +18,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ESPPEquityholderPayrollData GetEsppEquityholderPayrollDataByEquityHolderId(int companyId, int equityHolderId);
         List<ESPPEquityholderPayrollData> GetPayrollDataWithPaging(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false);
         int CountPayrollData(int companyId, Dictionary<string, List<string>> filters = null);
-        Tuple<int, List<ESPPEquityholderPayrollData>> GetPayrolldataWithSprocNew(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false);
+        Tuple<int, List<ESPPEquityholderPayrollData>> GetPayrolldataWithSprocNew(int companyId, int userId,int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false);
     }
 }

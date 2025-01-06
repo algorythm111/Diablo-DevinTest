@@ -68,6 +68,8 @@ namespace EM.DTO.Equityholders
         public string AccActivationSetting { get; set; }
 
         public string CompensationSourceCurrency { get; set; }
+
+        [MaskAttribute(PropertyName = MaskableProperty.TaxationRetirementEligibilityDate)]
         public DateTime? TaxationREDate { get; set; }
 
         public IList<EquityHolderAttributeMappingDto> EquityHolderAttributes { get; set; }

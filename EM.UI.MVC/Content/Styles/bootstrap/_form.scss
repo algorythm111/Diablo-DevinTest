@@ -7,14 +7,11 @@
     float: none;
 }
 
+//TODO not used? remove?
 label.dbl_height_label {
     height: $input-height-base;
     vertical-align: bottom;
     display: table-cell;
-}
-
-.form-group :not(.input-group-btn) > button {
-    margin-top: 5px; // this breaks default bootstrap layouts, consider removing this!
 }
 
 //TODO move to ui-grid styles
@@ -53,7 +50,7 @@ label.row_leader {
 
 // Overriding default bootstrap styling for .input-sm to match our styleguide
 input.input-sm, select.input-sm {
-    height: 40px;
+    height: 40px; // TODO remove this and use vars in _boorstapvariables.scss file to setup input sise.
     padding: 10px 15px 11px 15px;
 }
 

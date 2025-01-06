@@ -734,6 +734,31 @@ namespace EM.Services.Controllers
             var dtos = Mapper.Map<List<TransferJobErrorDTO>>(errs);
             return Request.CreateResponseMessage(dtos);
         }
+        /// <summary>
+        /// Gets the error rows for a specified transfer
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        [HttpGet]
+        [SkipURLCheck]
+        [Route("issuer/transfers/{transferId:int}/errorrows")]
+        [ResponseType(typeof(MetaData<List<TransferErrorRowsDTO>>))]
+        [Trace]
+        public HttpResponseMessage GetIssuerTransferJobErrorRows(int transferId)
+        {
+            try
+            {
+                var errs = _connectorRepository.GetTransferErrorRows(SessionVars.CompanyID, transferId);
+                var dtos = Mapper.Map<TransferErrorRowsDTO>(errs);
+                return Request.CreateResponseMessage(dtos);
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Error while fetching Import ErrorRows transfer");
+                return Request.CreateErrorResponse(HttpStatusCode.InternalServerError, "Error while fetching Import ErrorRows transfer");
+            }
+        }
         #endregion
     }
 }

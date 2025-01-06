@@ -12,7 +12,7 @@
         this.isLoadingData = { active: true };
         this.selectedPayments = [];
         this.service = seedCapitalService;
-
+        
         var controller = this,
             deletePaymentsAction = {
                 action: null,

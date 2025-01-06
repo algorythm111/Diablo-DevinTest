@@ -97,8 +97,12 @@ namespace EM.Entities.Securities.Configurations
                 Property(e => e.TAXABLECOMPFMV)
                 .HasPrecision(38, 0);
 
-            
-                HasMany(e => e.EMS_DIVIDEND_TRANSACT)
+                Property(e => e.ISINPREVIEW)
+                    .IsFixedLength()
+                    .IsUnicode(false);
+
+
+            HasMany(e => e.EMS_DIVIDEND_TRANSACT)
                 .WithOptional(e => e.EMS_DIVIDEND)
                 .WillCascadeOnDelete();
         }

@@ -5,6 +5,7 @@
         Residence,
         Work,
         Home,
-        Host
+        Host,
+        TaxGroup,
     }
 }

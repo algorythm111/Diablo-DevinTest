@@ -22,7 +22,11 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="participant">NAME</label>
                                     <input type="text" class="form-control input-sm" name="participant" id="participant"
-                                           ng-model="ctrl.grantService.grant.equityHolder.displayName" readonly />
+                                           ng-model="ctrl.grantService.grant.equityHolder.displayName" readonly 
+                                           ng-class="{'blur-field': ctrl.grantService.isComponentMasked('f_OWNER NAME') ||
+                                                                    ctrl.grantService.isComponentMasked('f_FIRST NAME') ||
+                                                                    ctrl.grantService.isComponentMasked('f_MIDDLE NAME') ||
+                                                                    ctrl.grantService.isComponentMasked('f_LAST NAME')}"/>
                                 </div>
                             </div>
 
@@ -31,7 +35,8 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="equityHolderCode">PARTICIPANT ID</label>
                                     <input type="text" class="form-control input-sm" name="equityHolderCode" id="equityHolderCode"
-                                           ng-model="ctrl.grantService.grant.equityHolder.equityHolderCode" readonly />
+                                           ng-model="ctrl.grantService.grant.equityHolder.equityHolderCode" readonly 
+                                           ng-class="{'blur-field': ctrl.grantService.isComponentMasked('f_PARTICIPANT ID')}"/>
                                 </div>
                             </div>
 

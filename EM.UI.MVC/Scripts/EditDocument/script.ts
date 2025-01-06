@@ -239,7 +239,7 @@
             if (constructObj?.data) {
                 editor.open(constructObj.data);
             }
-
+            const selectionChangeBase = editor.selectionChange;
             editor.selectionChange = (args) => {
                 // fix cursor blinking while moving
                 const caretElement = args.source.selection.caret as HTMLElement;
@@ -256,6 +256,8 @@
                         container.toolbar.toolbar.hideItem(9, !isInField); // Edit Merge Field button
                     });
                 }
+
+                selectionChangeBase();
             };
 
             if (!isReadOnly) {

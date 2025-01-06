@@ -80,6 +80,28 @@
                 .createResourceWithParams('/em/api/transaction/exercise/:id', { id: transactionId });
             return transactionDetailResource.query().$promise;
         };
+        vm.getTransferDetail = function (transactionId) {
+            var transferDetailResource = gatewaySvc
+                .createResourceWithParams('/em/api/transaction/TransferDetails/:id', { id: transactionId });
+            return transferDetailResource.query().$promise;
+        };
+
+        vm.getTransfersList = function (pageSize, pageNum, filters, sort) {
+            if (sort == null) {
+                sort = {
+                    sortColumn: "TRANSFERID",
+                    sortDescending: true
+                };
+            }
+            var transfersListResource = gatewaySvc
+                .createResourceWithParams('/em/api/transaction/TransfersList', { page: pageNum, pageSize: pageSize, filters: filters, sort: sort });
+            return transfersListResource.query().$promise;
+        };
+
+        vm.deleteTransferGrant = function(transactionId) {
+            const apiResource = gatewaySvc.createResourceWithParams('/em/api/award/:id/transferGrants', { id: transactionId });
+            return apiResource.delete().$promise;
+        }
 
         // custom update status
         vm.updateExerciseStatus = function(exerciseId, status) {

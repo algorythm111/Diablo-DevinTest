@@ -57,6 +57,9 @@
                             <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.TRANSACTIONS.TALETTERLIST') > -1">
                                 <a role="tab" ui-sref="Transactions.TaLetter" ui-sref-opts="{reload: true}" ui-sref-active="tab-title-active">Transfer Agent Letter</a>
                             </li>
+                            <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.TRANSACTIONS.TRANSFERSLIST') > -1">
+                                <a role="tab" ui-sref="Transactions.TransfersList" ui-sref-opts="{reload: true}" ui-sref-active="tab-title-active">Transfer Grants</a>
+                            </li>
                         </ul>
 
                     </div>

@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.CapControls;
+﻿using Datadog.Trace.Annotations;
+using EM.BusinessLogic.CapControls;
 using EM.BusinessLogic.Companies;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Enums;
@@ -19,7 +20,6 @@ using EM.Entities.Users;
 using EM.Utilities.Extensions;
 using EM.Utilities.Helpers;
 using LinqKit;
-using Datadog.Trace.Annotations;
 using Oracle.ManagedDataAccess.Client;
 using System;
 using System.Collections.Generic;
@@ -278,7 +278,7 @@ namespace EM.Entities.Repositories
 
         public async Task<UserProfileDTO> GetUserProfileInfoAsync(int userId, int roleId, int companyId, string suid, CancellationToken token = default)
         {
-            var dto =  await context.BS__EMS_USERS.AsNoTracking()
+            var dto = await context.BS__EMS_USERS.AsNoTracking()
                 .Where(u => u.USERID == userId)
                 .Select(u => new UserProfileDTO
                 {
@@ -378,7 +378,7 @@ namespace EM.Entities.Repositories
                             x => x.mum.MASKID,
                             fv => fv.MASKID,
                             (x, fv) => new { x.mum, x.me, fv })
-                        .Join(context.EMS_EQUITYHOLDER_MASK_FIELD.Where(x => x.GROUPID == 11 || x.GROUPID == 12 || x.GROUPID == 13 || x.GROUPID == 14),
+                        .Join(context.EMS_EQUITYHOLDER_MASK_FIELD.Where(x => x.GROUPID == 11 || x.GROUPID == 12 || x.GROUPID == 13 || x.GROUPID == 14 || x.GROUPID == 82),//GroupId-82 represent to Name group which include FirstName, LastName & MiddleName under profile hierarchy.
                             x => x.fv.FIELDID,
                             f => f.FIELDID,
                             (x, f) => "f_" + f.DISPLAYNAME)

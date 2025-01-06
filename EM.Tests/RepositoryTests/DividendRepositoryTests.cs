@@ -5,8 +5,16 @@ using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Dividends;
 using EM.BusinessLogic.Dividends.Enums;
+using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Services;
+using EM.Entities;
+using EM.Entities.Companies;
+using EM.Entities.Plans;
+using EM.Entities.Repositories;
 using EM.Entities.Results;
+using EM.Entities.Securities;
+using NSubstitute;
 using Xunit;
 using DEU = EM.BusinessLogic.Dividends.DEU;
 
@@ -15,12 +23,16 @@ namespace EM.Tests.RepositoryTests
     public class DividendRepositoryTests : BaseTest
     {
         private readonly int CompanyId = 106371;
-        
+        private readonly IOracleContext _dbContextMock;
+        public DividendRepositoryTests() {
+            _dbContextMock = Substitute.For<IOracleContext>();
+        }
+
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]
         public void GetDividendDetailsTest()
         {
-            var dividend = DividendRepository.GetDividendDetails(37556, CompanyId);
+            var dividend = DividendRepository.GetDividendDetails(37556, CompanyId, false);
             var recordDate = new DateTime(2015, 3, 16);
             var paymentDate = new DateTime(2015, 3, 18);
             Assert.NotNull(dividend);
@@ -38,7 +50,7 @@ namespace EM.Tests.RepositoryTests
         [Trait("TestCategory", "IntegrationTest")]
         public void GetDividendEquivalentDetailsTest()
         {
-            var dividend = DividendRepository.GetDividendEquivalentDetails(41158, CompanyId);
+            var dividend = DividendRepository.GetDividendEquivalentDetails(41158, CompanyId, false);
             var recordDate = new DateTime(2015, 12, 28);
             var paymentDate = new DateTime(2015, 12, 28);
             Assert.NotNull(dividend);
@@ -67,8 +79,9 @@ namespace EM.Tests.RepositoryTests
             dividend.PaymentMethod = DividendEquivalentType.Cash;
             dividend.CalculationMethod = CalculationMethod.CashPerShare;
             dividend.PaymentAmountPerUnit = 10m;
+            int userId = SessionScaffolder.GetUserId("ENGR");
 
-            var dividendPreview = DividendRepository.CreateDividendPreview(dividend, CompanyId);
+            var dividendPreview = DividendRepository.CreateDividendPreview(dividend, CompanyId, userId);
             Assert.NotNull(dividendPreview);
             Assert.True(dividendPreview.Count > 30);
         }
@@ -91,7 +104,9 @@ namespace EM.Tests.RepositoryTests
             dividend.CalculationMethod = CalculationMethod.Rate;
             dividend.CalculationPrice = CalculationPrice.FMVForPurchaseDate;
             dividend.PaymentAmountPerUnit = 10m;
-            var dividendPreview = DividendRepository.CreateDividendPreview(dividend, CompanyId);
+            int userId = SessionScaffolder.GetUserId("ENGR");
+
+            var dividendPreview = DividendRepository.CreateDividendPreview(dividend, CompanyId, userId);
             Assert.True(dividendPreview.Count > 100);
         }
 
@@ -112,7 +127,9 @@ namespace EM.Tests.RepositoryTests
             dividend.CalculateCashDivEquivOnVestedOnly = false;
             dividend.PaymentAmountPerUnit= 1.35m;
             dividend.FmvForRecordDate = 12.00m;
-            var dividendPreview = DividendRepository.CreateDividendEquivalentPreview(dividend, CompanyId);
+            int userId = SessionScaffolder.GetUserId("ENGR");
+
+            var dividendPreview = DividendRepository.CreateDividendEquivalentPreview(dividend, CompanyId, userId);
             Assert.NotNull(dividendPreview);
         }
 
@@ -187,9 +204,59 @@ namespace EM.Tests.RepositoryTests
             {
                 foreach (var id in result.CreatedIds)
                 {
-                    DividendRepository.DeleteDividendEquivalent(result.CreatedIds[0], 100);
+                    DividendRepository.DeleteDividendEquivalent(result.CreatedIds[0], 100, CompanyId);
                 }
             }
+        }
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void DeleteDividendTransactionPreview_DividendTest()
+        {
+            //Arrange
+            var id = 1;
+            _dbContextMock.WithMockData(x =>
+              x.EMS_DIVIDEND_TRANSACTS, new EMS_DIVIDEND_TRANSACT
+              {
+                  DIVIDENDXACTID = id
+              });
+
+            //Act
+            var sut = CreateSubjectUnderTest(_dbContextMock);
+            var result = sut.DeleteDividendAndDeuTransactionPreview(id, false);
+
+            //Assert
+            Assert.True(result.Successful);
+        }
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void DeleteDividendTransactionPreview_DeuTest()
+        {
+            //Arrange
+            var id = 1;
+            _dbContextMock.WithMockData(x =>
+              x.EMS_DIV_EQUIVALENTS, new EMS_DIV_EQUIVALENTS
+              {
+                  DIVEQUIVALENTSID = id
+              });
+            _dbContextMock.WithMockData(x =>
+              x.EMS_DIV_EQUIV_PAYMENTS, new EMS_DIV_EQUIV_PAYMENT
+              {
+                  DIVEQUIVPAYMENTID = id
+              });
+
+            //Act
+            var sut = CreateSubjectUnderTest(_dbContextMock);
+            var result = sut.DeleteDividendAndDeuTransactionPreview(id, true);
+
+            //Assert
+            Assert.True(result.Successful);
+        }
+        private static DividendRepository CreateSubjectUnderTest(IOracleContext oracleContext = null, IAwardRepository awardRepository = null, IFeatureRepository featureRepository = null,
+            IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository = null)
+        {
+            return new DividendRepository(oracleContext, awardRepository, featureRepository, fieldLevelRestrictionFilterRepository);
         }
     }
 }

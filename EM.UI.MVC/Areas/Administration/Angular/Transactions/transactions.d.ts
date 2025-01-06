@@ -100,6 +100,9 @@ interface TransactionService {
     getparticipantList: (searchTerm: string) => Promise<any>;
     getMaretCloseWithOffset: () => Promise<any>;
     getSeedCapOptions: () => any;
+    getTransferDetail: (transactionId: number) => Promise<any>;
     initializeExercise: () => void;
     initializeRSEventDetail: () => void;
+    getTransfersList: (pageSize: number, pageNum: number, filters: uic.types.IFilters, sort: uic.types.ISort) => Promise<any>;
+    deleteTransferGrant: (transactionId: number) => Promise<any>;
 }
