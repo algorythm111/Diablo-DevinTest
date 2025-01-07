@@ -403,7 +403,7 @@ namespace EM.Tests
             collection.AddScoped<IFeature, EnableDividendProcessingNextgen>();
             collection.AddScoped<IFeature, SecurityAdminRestrictionFeature>();
             collection.AddScoped<IFeature, EnableGrantTransfers>();
-            collection.AddScoped<IFeature, CancellationExpenseTreatmentFeature>();
+            collection.AddScoped<IFeature, EnhancedAccountingFeature>();
             collection.AddScoped<ICompanyContactRepository, CompanyContactRepository>();
             collection.AddScoped<ICompanyContactService, CompanyContactService>();
             collection.AddScoped<IContactInfoRepository, ContactInfoRepository>();

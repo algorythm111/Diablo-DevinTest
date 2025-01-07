@@ -4,20 +4,20 @@ using System.Collections.Generic;
 
 namespace EM.BusinessLogic.Features
 {
-    public class CancellationExpenseTreatmentFeature : BaseFeature
+    public class EnhancedAccountingFeature : BaseFeature
     {
         private readonly IFeatureRepository _featureRepository;
-        public CancellationExpenseTreatmentFeature(IFeatureFilterRepository featureFilterRepository, IFeatureRepository featureRepository) : base(featureFilterRepository)
+        public EnhancedAccountingFeature(IFeatureFilterRepository featureFilterRepository, IFeatureRepository featureRepository) : base(featureFilterRepository)
         {
             _featureRepository = featureRepository;
         }
         public override IEnumerable<string> FilterAccessibleMenus(int companyId, IEnumerable<string> accessibleMenus, List<FeatureCode> feaCodes)
         {
-            if (feaCodes.Contains(FeatureCode.CancellationExpenseTreatment))
+            if (feaCodes.Contains(FeatureCode.EnhancedAccounting))
             {
                 return accessibleMenus;
             }
-            return base.FilterAccessibleMenus(FeatureFilterKey.CancellationExpenseTreatmentAccessibleMenus, accessibleMenus);
+            return base.FilterAccessibleMenus(FeatureFilterKey.EnhancedAccountingAccessibleMenus, accessibleMenus);
         }
     }
 }
