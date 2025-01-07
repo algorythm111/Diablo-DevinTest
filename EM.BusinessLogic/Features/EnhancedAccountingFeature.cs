@@ -4,6 +4,9 @@ using System.Collections.Generic;
 
 namespace EM.BusinessLogic.Features
 {
+    /// <summary>
+    /// This feature will be available for 'enhanced accounting' capability.
+    /// </summary>
     public class EnhancedAccountingFeature : BaseFeature
     {
         private readonly IFeatureRepository _featureRepository;
