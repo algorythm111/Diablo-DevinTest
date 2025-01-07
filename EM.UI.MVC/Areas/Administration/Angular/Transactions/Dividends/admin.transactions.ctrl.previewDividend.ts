@@ -18,6 +18,7 @@
         vm.isSavePreview = $stateParams.isSavePreview;
         vm.previewDetailPayload = vm.dividend;
         vm.isDiscrepency = false;
+        vm.calcPriceExists = false;
 
         if (!$stateParams.dividend) {
             $state.go("Transactions.Dividends.Summary");
@@ -181,7 +182,7 @@
                     vm.previewDetailPayload.grantType = vm.dividend.restrictedStockTypeCode;
                     vm.previewDetailPayload.securityCurrency = vm.dividend.securityCurrency;
                     vm.previewDetailPayload.dividendOrDividendEquivalent = vm.dividend.dividendOrDividendEquivalent;
-                    vm.previewDetailPayload.Id = vm.dividend.id;
+                    vm.previewDetailPayload.Id = vm.dividend.id;                   
                     result.transactions.forEach(function (transaction) {
                         if (angular.isDefined(transaction.totalPayment)) {
                             transaction.totalPayment = parseFloat(transaction.totalPayment.toString().match(/^-?\d+(?:\.\d{0,2})?/)[0]);
@@ -193,8 +194,15 @@
                         if (!transaction.calcPrice) {
                             transaction.calcPrice = 0;
                         }
-                    });
+                        else {
+                            vm.calcPriceExists = true; 
+                        }
+                    });                
                     vm.gridOptions.data = result.transactions;
+
+                    if (dividend.dividendOrDividendEquivalent === vm.constants.type.dividend && vm.calcPriceExists) {
+                        vm.previewDetailPayload.calculationPrice = "FMVForPurchaseDate";
+                    }
                   
                     if (vm.appliesTo !== "Security" && vm.divOrDe === "DE") {
                         vm.gridOptions.columnDefs.forEach((each) => {
