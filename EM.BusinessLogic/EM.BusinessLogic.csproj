@@ -346,6 +346,7 @@
     <Compile Include="Awards\TransferData.cs" />
     <Compile Include="Awards\Validation\GrantPriceInputValidator.cs" />
     <Compile Include="Awards\Validation\PlanProvisionOverrideValidator.cs" />
+    <Compile Include="CustomImport\CustomImportFile.cs" />
     <Compile Include="CustomImport\Enums\CustomImportOperationType.cs" />
     <Compile Include="Companies\Validation\CompanyRuleValidator.cs" />
     <Compile Include="Connectors\TransferErrorRows.cs" />
@@ -375,6 +376,7 @@
     <Compile Include="EquityHolderAttribute\EquityHolderAttributeEquityHolderMappingResult.cs" />
     <Compile Include="EquityHolderAttribute\EquityHolderAttributeNameResult.cs" />
     <Compile Include="ESPP\Validation\ESPPElectionSettingsValidator.cs" />
+    <Compile Include="Features\EnhancedAccountingFeature.cs" />
     <Compile Include="Features\EnableGrantTransferFeature.cs" />
     <Compile Include="Features\EnableRetirementEligibilityRuleFeature.cs" />
     <Compile Include="Features\LogiFeature.cs" />

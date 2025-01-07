@@ -2,15 +2,19 @@ namespace admin.grants {
     class AdminTransactionTransferHeaderController {
         currentState: any = null;
         transactionId: Number;
+        public spinnerStatus = { active: false };
 
         public static $inject = [
-            '$state', '$scope', 'uiAlertsService'
+            '$state', '$scope', 'uiAlertsService', '$confirm', 'transactionSvc', "$window"
         ];
 
         constructor(
             private $state,
             private $scope,
             private uiAlertsService,
+            private $confirm,
+            private readonly transactionService: TransactionService, 
+            private $window
         ) {
             this.init();
         }
@@ -21,6 +25,7 @@ namespace admin.grants {
             var pathArray = window.location.hash.split('/');
             this.transactionId = Number(pathArray.pop());
         }
+
     }
 
     (function () {

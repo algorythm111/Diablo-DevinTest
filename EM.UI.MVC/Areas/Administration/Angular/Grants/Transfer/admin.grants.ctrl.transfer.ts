@@ -154,7 +154,7 @@ namespace admin.grants {
                             for (let index = 0; index < segment.transferees.length; index++) {
                                 const transferDividends = this.currentState.$current.locals["@"].$scope.transferDetailsForm['ppt_dividendsToTransfer_' + grant.grantNumber + '_' + segment.segmentNumber + '_' + index];
                                 if (transferDividends.$valid)
-                                    transferDividends.$setValidity(this.transferService.validationErrorKey, false);
+                                    transferDividends.$setValidity(this.transferService.validationErrorKeyDividends, false);
                             }
                         }
                     });

@@ -707,6 +707,7 @@ namespace EM.Services.Controllers
         [Trace]
         public async Task<IHttpActionResult> GetIssuance([FromUri] int id, CancellationToken token)
         {
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
             var issuance = await _seedCapitalTransactionRepository.Get(id, SessionVars.CompanyID, token);
 
             if (issuance == null)
@@ -715,6 +716,16 @@ namespace EM.Services.Controllers
             }
 
             var dto = Mapper.Map<SeedCapitalIssuanceDto>(issuance);
+            _maskingHelper.Mask<SeedCapitalIssuanceDto>(dto);
+            _maskingHelper.Mask<EquityHolderDTO>(dto.EquityHolder);
+            if(dto.EquityHolderAddress != null)
+                _maskingHelper.Mask<AddressDTO>(dto.EquityHolderAddress);
+            if (dto.EquityHolder?.ResidentialAddress != null)
+                _maskingHelper.Mask<AddressDTO>(dto.EquityHolder?.ResidentialAddress);
+            if (dto.EquityHolder?.BusinessAddress != null)
+                _maskingHelper.Mask<AddressDTO>(dto.EquityHolder?.BusinessAddress);
+            if(dto.EquityHolder?.EquityHolderCompanyInfo != null)
+                _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(dto.EquityHolder.EquityHolderCompanyInfo);
             return Ok(dto);
         }
 

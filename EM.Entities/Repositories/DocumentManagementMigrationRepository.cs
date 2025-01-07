@@ -545,7 +545,7 @@ namespace EM.Entities.Repositories
                     {
                         DOCUMENTPACKAGERECIPIENTID = _oracleContext.GetSequence(_seq_document_package_recipient).GetNextVal(),
                         RecipientAuth = RecipientAuth.Portal,
-                        RecipientDynamicType = recipientDynamicType.Value,
+                        RecipientDynamicType = recipientDynamicType.HasValue ? recipientDynamicType.Value : recipientDynamicType.GetValueOrDefault(),
                         RECIPIENTINDEX = 1,
                         RecipientRole = RecipientRole.Signer,
                         SIGNORDER = 1,
@@ -936,10 +936,10 @@ namespace EM.Entities.Repositories
         [Trace]
         private IEnumerable<DOCUMENT_PACKAGE> ProcessDocumentAsExerciseAgreement(Document documentBo, List<EMS_PARTICIPANT_DOCUMENT> allDocuments)
         {
-            int exercisePackageCodeId = documentBo.Links.FirstOrDefault().Id;
+            int exercisePackageCodeId = documentBo?.Links.FirstOrDefault()?.Id ?? 0;
 
 
-            DOCUMENT_PACKAGE existingPackage = _migrationScheduleDal.GetMigratedPackages(documentBo.CompanyId)
+            DOCUMENT_PACKAGE existingPackage = _migrationScheduleDal.GetMigratedPackages((decimal)(documentBo?.CompanyId??0))
                 .AsNoTracking()
                 .OfType<DocumentPackageExerciseAgreement>()
                 .Where(d => d.EXERCISEPACKAGECODEID == exercisePackageCodeId)
@@ -951,18 +951,18 @@ namespace EM.Entities.Repositories
             }
 
             decimal packageRecipientId = _oracleContext.GetSequence(_seq_document_package_recipient).GetNextVal();
-            List<DOCUMENT_PACKAGE_DOCUMENT> packageDocuments = this.GetExcerciseAgreementPackageDocuments(documentBo.CompanyId, exercisePackageCodeId);
+            List<DOCUMENT_PACKAGE_DOCUMENT> packageDocuments = this.GetExcerciseAgreementPackageDocuments(documentBo?.CompanyId ?? 0, exercisePackageCodeId);
             List<DOCUMENT_PKG_RCPT_LINK> packageLinks = this.GetExcerciseAgreementPackageLinks(documentBo, exercisePackageCodeId);
             List<DOCUMENT_ENVELOPE> envelopes = this.GetExcerciseAgreementPackageEnvelopes(documentBo, exercisePackageCodeId, packageRecipientId);
 
             yield return new DocumentPackageExerciseAgreement()
             {
-                COMPANYID = documentBo.CompanyId,
-                DESCRIPTION = documentBo.DocumentDescription,
+                COMPANYID = documentBo?.CompanyId ?? 0,
+                DESCRIPTION = documentBo?.DocumentDescription,
                 EXERCISEPACKAGECODEID = exercisePackageCodeId,
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = 0,
-                NAME = _oracleContext.BS__LOOKUP_VALUES.FirstOrDefault(x => x.LOOKUPID == exercisePackageCodeId).VALUE,
+                NAME = _oracleContext.BS__LOOKUP_VALUES.FirstOrDefault(x => x.LOOKUPID == exercisePackageCodeId)?.VALUE,
                 DOCUMENTPACKAGEID = _oracleContext.GetSequence(_seq_document_package).GetNextVal(),
                 DOCUMENT_PACKAGE_DOCUMENTS = packageDocuments,
                 DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>()

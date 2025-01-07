@@ -244,16 +244,6 @@
                     </uib-accordion-heading>
                     <div class="card-body" ng-controller="adminGrantsTransfersController as ctrl">
                         <treasure-overlay-spinner active="!ctrl.isInitialized">
-                            <!-- DEL btn -->
-                            <div class="row">
-                                <div class="col-sm-2">
-                                    <div class="form form-group">
-                                        <label></label>
-                                        <button type="button" class="form-control input-sm btn btn-destructive" ng-click="ctrl.deleteTransfer()" ng-disabled="ctrl.selectedTransfers.length === 0" ng-if="ctrl.safeForReadOnly">DELETE SELECTED</button>
-                                    </div>
-                                </div>
-                            </div>
-                            <!--<grant-list options="ctrl.gridOptions"></grant-list>-->
                             <grant-list options="ctrl.gridOptions" selectionrowheaderwidth="80" selectedrows="ctrl.selectedTransfers" onclickfunc="ctrl.onClickToDetail" enablerowselection="true" enableselectall="true"></grant-list>
                         </treasure-overlay-spinner>
 

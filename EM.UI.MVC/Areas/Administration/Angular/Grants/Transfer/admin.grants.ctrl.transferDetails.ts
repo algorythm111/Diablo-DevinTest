@@ -1,7 +1,7 @@
 namespace admin.grants {
     class AdminGrantTransferDetailsController {
         static readonly $inject = [
-            "transferService", "$sessionStorage", '$scope', '$timeout', 'grantService', 'grantConstants'
+            "transferService", "$sessionStorage", '$scope', '$timeout', 'grantService', 'grantConstants', 'uiAlertsService'
         ];
         toggleAllText: string;
         openTransferInfo: boolean;
@@ -15,13 +15,15 @@ namespace admin.grants {
         cancellation: any;
         originalCancellations: any;
         expenseTreatments: any;
+
         constructor(
             private readonly transferService: TransferService,
             private readonly $sessionStorage: Storage,
             private $scope,
             private readonly $timeout: ng.ITimeoutService,
             private readonly grantService,
-            private readonly IGrantConstants
+            private readonly IGrantConstants,
+            private readonly uiAlertsService: uic.UiAlertsService,
         ) {
             this.constants = IGrantConstants;
             this.init();
@@ -40,6 +42,7 @@ namespace admin.grants {
                         this.initPartialCancellationData(grant);
                         this.populateVestingRecordsForCancellation(true, grant);
                     });
+                    this.warningForDisabledGrants(this.transferService.selectedGrants);
                 }, 1000);
             });
             this.transferService.selectedGrants.forEach(g => {
@@ -98,12 +101,12 @@ namespace admin.grants {
             if ((this.transferService.transferDetails.fullGrantTransfer && total == vestingSegment.availableDividends) || (!this.transferService.transferDetails.fullGrantTransfer && total <= vestingSegment.availableDividends)) {
                 for (let index = 0; index < vestingSegment.transferees.length; index++) {
                     const transferdividends = this.$scope.transferDetailsForm['ppt_dividendsToTransfer_' + grant.grantNumber + '_' + vestingSegment.segmentNumber + '_' + index];
-                    transferdividends.$setValidity(this.transferService.validationErrorKey, true);
+                    transferdividends.$setValidity(this.transferService.validationErrorKeyDividends, true);
                 }
             } else {
                 for (let index = 0; index < vestingSegment.transferees.length; index++) {
                     const transferdividends = this.$scope.transferDetailsForm['ppt_dividendsToTransfer_' + grant.grantNumber + '_' + vestingSegment.segmentNumber + '_' + index];
-                    transferdividends.$setValidity(this.transferService.validationErrorKey, false);
+                    transferdividends.$setValidity(this.transferService.validationErrorKeyDividends, false);
                 }
             }
             vestingSegment.vsDividendTotal = isNaN(total) ? "" : total;
@@ -171,7 +174,7 @@ namespace admin.grants {
         //modify vesting segments with new column
         private populateVestingRecordsForCancellation(cancel, grant) {
             const isOption = this.baseType(grant) === this.constants.baseGrantType.option || this.baseType(grant) === this.constants.baseGrantType.perfOption;
-
+            grant.shareBalance = 0;
             this.cancellation.vestingSegments.forEach(item => {
 
                 item.exercised = item.exercised || 0;
@@ -185,9 +188,9 @@ namespace admin.grants {
                 let availableDividends = item.totalDividends - item.deUsCancelled;
 
                 if (isOption || grant.awardType === 'PIU') {
-                    item.disabled = availableShares <= 0;
+                    item.disabled = availableShares <= 0 || new Date(grant.grantDate) > this.cancellation.transferDate;
                 } else {
-                    item.disabled = item.processed || item.vestDate < this.cancellation.transferDate;
+                    item.disabled = item.processed || item.vestDate < this.cancellation.transferDate || new Date(grant.grantDate) > this.cancellation.transferDate;
                 }
 
                 if (item.disabled) {
@@ -220,8 +223,20 @@ namespace admin.grants {
 
                 grant.vestingSchedules[grant.vestingSchedules.length - 1].vestingSegments.find(x => x.vestDate == item.vestDate.toLocaleDateString('en-US')).availableShares = item.continueToVest;
                 grant.vestingSchedules[grant.vestingSchedules.length - 1].vestingSegments.find(x => x.vestDate == item.vestDate.toLocaleDateString('en-US')).availableDividends = item.availableDividends;
+                grant.shareBalance += item.continueToVest + item.availableDividends;
             });
         };
+
+        private warningForDisabledGrants(selectedGrants) {
+            let disabledGrants = [];
+            selectedGrants.forEach(grant => {
+                if (new Date(grant.grantDate) > this.cancellation.transferDate)
+                    disabledGrants.push('#' + grant.grantNumber);
+            })
+
+            if (disabledGrants.length > 0)
+                this.uiAlertsService.warning(`No share can be transferred for Grant: \n${disabledGrants}, as Transfer Date is before Grant Date`);
+        }
 
         //get cancellation data
         private initPartialCancellationData(grant: any) {
@@ -314,6 +329,7 @@ namespace admin.grants {
                     this.initPartialCancellationData(grant);
                     this.populateVestingRecordsForCancellation(true, grant);
                 });
+                this.warningForDisabledGrants(this.transferService.selectedGrants);
             }, 0);
         }
     }

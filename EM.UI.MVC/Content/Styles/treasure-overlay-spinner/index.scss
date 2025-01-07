@@ -92,6 +92,10 @@
     height: 30px;
 }
 
+.view-centered-loader .treasure-overlay-spinner {
+    top: 50vh !important;
+}
+
 /* container */
 treasure-overlay-spinner.treasure-overlay-spinner-active-remove {
     transition: all 400ms ease-in-out;

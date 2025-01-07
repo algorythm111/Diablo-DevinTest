@@ -532,7 +532,7 @@ namespace EM.Services.Controllers
             var dtoReport = Mapper.Map<ReportResultDTO>(runReport);
 
             var result = new HttpResponseMessage(HttpStatusCode.OK);
-            if (reportResponseFormat.Equals("csv") || reportResponseFormat.Equals("csv") ||reportResponseFormat.Equals("txt"))
+            if (reportResponseFormat.Equals("csv") || reportResponseFormat.Equals("ccsv") ||reportResponseFormat.Equals("txt"))
             {
                 result.Content = new ByteArrayContent(System.Text.Encoding.UTF8.GetBytes(dtoReport.StringData));
                 result.Content.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");

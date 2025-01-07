@@ -109,6 +109,14 @@
             return transfersListPromise;
         }
 
+        vm.deleteTransferGrant = function (transactionId) {
+
+            console.log('transactionsGateway:', vm.transactionsGateway);
+            console.log('deleteTransferGrant:', vm.transactionsGateway.deleteTransferGrant);
+            const deletePromise = vm.transactionsGateway.deleteTransferGrant(transactionId);
+            return deletePromise;
+        };
+
         vm.updateExerciseStatus = function (status) {
             var updateExerciseStatus = vm.transactionsGateway.updateExerciseStatus(vm.exerciseId, status);
             return updateExerciseStatus;

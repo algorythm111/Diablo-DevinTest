@@ -15,6 +15,7 @@ $nextgen-gray-5: #5A5D5C;
 $nextgen-gray-6: #404040;
 
 $nextgen-alabaster: #fafafa;
+$nextgen-gallery: #EEEEEE;
 $nextgen-mercury: #e6e6e6;
 $nextgen-silver: #cccccc;
 $nextgen-cod: #1c1c1c;
@@ -108,15 +109,15 @@ label,
     .logo-wrapper {
         padding: 35px 5px;
         margin-left: 3rem;
-    
+
         .login-form-logo {
             display: block;
             width: 250px;
         }
-    
+
         @media(max-width: 450px) {
             padding: 35px 5px;
-    
+
             .login-form-logo {
                 width: 250px;
             }
@@ -157,10 +158,10 @@ label,
             }
         }
 
-        & .refresh-label, 
+        & .refresh-label,
         & .refresh-label-sm {
             color: $nextgen-2;
-        } 
+        }
 
         .nav-env-label {
             margin-right: 15px;
@@ -350,13 +351,14 @@ label,
 
     .ui-grid-header-row-container .icon-custom-cols-background .btn-secondary {
         color: $nextgen-2 !important;
+
         &:hover {
             border-color: white;
         }
     }
 
-    .btn-default:not(:disabled):focus, 
-    .btn-default:not(:disabled):hover, 
+    .btn-default:not(:disabled):focus,
+    .btn-default:not(:disabled):hover,
     .btn-secondary:not(:disabled):focus {
         background-color: $nextgen-mercury !important;
         border-color: white;
@@ -533,15 +535,17 @@ label,
             border: 2px solid $nextgen-cod !important;
         }
     }
-    // list page styles 
+    // list page styles
     .ui-grid-header-cell-primary-focus:hover {
         .ui-grid-header-cell-label {
             color: $nextgen-cod;
         }
     }
+
     input[type=text].ui-grid-filter-input:hover {
         border-color: $nextgen-gray-4;
     }
+
     input[type=text].ui-grid-filter-input:focus {
         outline: 1px solid $nextgen-cod;
     }
@@ -563,10 +567,12 @@ label,
     .ui-grid-filter-container .multiselect input[type=text]:hover {
         border-color: $nextgen-cod;
     }
+
     .ui-grid-filter-container .multiselect input[type=text]:focus {
         border: 2px solid $nextgen-cod;
         outline: none;
     }
+
     .has-success .form-control {
         border-color: $nextgen-gray-4;
     }
@@ -577,73 +583,117 @@ label,
     select.ui-grid-filter-select:hover {
         border-color: $nextgen-cod;
     }
+
     select.ui-grid-filter-select:focus {
         border: 2px solid $nextgen-cod;
         outline: none;
     }
-    // radio buttons and checkbox styles
-.radio-primary input[type=radio] + label::after {
-    background-color: $nextgen-gray-6;
-}
-.radio label::before {
-    border: 1px solid $nextgen-silver;
-}
-.radio-primary input[type=radio]:hover:not(:disabled) + label::before {
-    border-color: $nextgen-gray-4;
-}
-.radio-primary input[type=radio]:focus:not(:disabled) + label::before {
-    border-color: $nextgen-focus;
-    outline: 1px solid $nextgen-focus;
-}
-.radio-primary input[type=radio]:checked + label::before {
-    border-color: $nextgen-silver;
-}
-.radio-primary input[type=radio]:checked:hover + label::before {
-    border-color: $nextgen-gray-4;
-    outline: none;
-}
-.radio-primary input[type=radio]:checked:active + label::before {
-    background-color: none;
-}
-.radio-primary input[type=radio]:checked:focus + label::before {
-    border-color: $nextgen-gray-6;
-    outline: none;
-}
-.radio-primary input[type=radio]:active:not(:disabled) + label::before {
-    border-color: $nextgen-gray-4;
-    outline: none;
-    background-color: $nextgen-alabaster;
-}
-.form-group.has-error .radio.radio-primary input[type=radio] + label::before {
-    border-color: $nextgen-error;
-    background-color: $nextgen-status-error;
-}
 
-.checkbox-primary input[type=checkbox]:checked + label::before,
-.checkbox-primary input[type=radio]:checked + label::before,
-.checkbox-primary input[type=checkbox]:not(:disabled):hover + label::before {
-    border-color: $nextgen-gray-4;
-}
-.checkbox-primary input[type=checkbox]:not(:disabled):focus + label::before {
-    border-color: $nextgen-focus;
-    outline: 1px solid $nextgen-focus;
+    .icon-btn {
+        &:not([disabled]):hover {
+            color: $nextgen-5 !important;
+        }
     }
-.checkbox-primary input[type=checkbox]:not(:disabled):active + label::before,
-.checkbox-primary input[type=checkbox]:not(:disabled):checked:hover + label::before {
-    border-color: $nextgen-gray-4;
-    outline: none;
-}
-.checkbox-primary input[type=checkbox]:not(:disabled):checked:focus + label::before {
-    border-color: $nextgen-gray-6;
-    outline: none;
-}
+    // radio buttons and checkbox styles
+    .radio-primary input[type=radio] + label::after {
+        background-color: $nextgen-gray-6;
+    }
+    .radio label::before {
+        border: 1px solid $nextgen-silver;
+    }
+    .radio-primary input[type=radio]:hover:not(:disabled) + label::before {
+        border-color: $nextgen-gray-4;
+    }
+    .radio-primary input[type=radio]:focus:not(:disabled) + label::before {
+        border-color: $nextgen-focus;
+        outline: 1px solid $nextgen-focus;
+    }
+    .radio-primary input[type=radio]:checked + label::before {
+        border-color: $nextgen-silver;
+    }
+    .radio-primary input[type=radio]:checked:hover + label::before {
+        border-color: $nextgen-gray-4;
+        outline: none;
+    }
+    .radio-primary input[type=radio]:checked:active + label::before {
+        background-color: none;
+    }
+    .radio-primary input[type=radio]:checked:focus + label::before {
+        border-color: $nextgen-gray-6;
+        outline: none;
+    }
+    .radio-primary input[type=radio]:active:not(:disabled) + label::before {
+        border-color: $nextgen-gray-4;
+        outline: none;
+        background-color: $nextgen-alabaster;
+    }
+    .form-group.has-error .radio.radio-primary input[type=radio] + label::before {
+        border-color: $nextgen-error;
+        background-color: $nextgen-status-error;
+    }
 
-.ui-grid-selection-row-header-buttons {
-    border-color: $nextgen-silver;
-}
-.ui-grid-cell-focus {
-    background-color: transparent;
-}
+    .checkbox-primary input[type=checkbox]:checked + label::before,
+    .checkbox-primary input[type=radio]:checked + label::before,
+    .checkbox-primary input[type=checkbox]:not(:disabled):hover + label::before {
+        border-color: $nextgen-gray-4;
+    }
+    .checkbox-primary input[type=checkbox]:not(:disabled):focus + label::before {
+        border-color: $nextgen-focus;
+        outline: 1px solid $nextgen-focus;
+        }
+    .checkbox-primary input[type=checkbox]:not(:disabled):active + label::before,
+    .checkbox-primary input[type=checkbox]:not(:disabled):checked:hover + label::before {
+        border-color: $nextgen-gray-4;
+        outline: none;
+    }
+    .checkbox-primary input[type=checkbox]:not(:disabled):checked:focus + label::before {
+        border-color: $nextgen-gray-6;
+        outline: none;
+    }
 
+    .ui-grid-selection-row-header-buttons {
+        border-color: $nextgen-silver;
+    }
+    .ui-grid-cell-focus {
+        background-color: transparent;
+    }
+
+    button.list-group-item {
+        color: $nextgen-cod;
+        border-color: $nextgen-gallery;
+    }
+    button.list-group-item.active {
+        font-weight: 600;
+        background-color: white;
+        border: 1px solid $nextgen-gallery;
+        color: $nextgen-cod;
+        margin-bottom: 0;
+        &:hover {
+            background-color: $nextgen-gallery;
+        }
+        &:active, &:focus {
+            background-color: $nextgen-silver;
+        }
+    }
+    button.list-group-item:hover {
+        background-color: $nextgen-gallery;
+    }
+    button.list-group-item:active, button.list-group-item:focus {
+            background-color: $nextgen-silver;
+    }
+
+    button.list-group-item:focus-visible {
+        border: 2px solid $nextgen-focus;
+        background-color: $nextgen-3;
+        outline: none;
+        margin-bottom: 0;
+        &:hover {
+            background-color: $nextgen-gallery;
+        }
+    }
+
+    .ri-star-fill {
+        color: $nextgen-cod;
+    }
 }
 

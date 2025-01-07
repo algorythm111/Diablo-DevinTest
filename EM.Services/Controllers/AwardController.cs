@@ -34,6 +34,7 @@ using EM.Utilities.Extensions;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Dividends;
 using EM.BusinessLogic.Awards.Helpers;
+using EM.BusinessLogic.DomainServices;
 
 namespace EM.Services.Controllers
 {
@@ -303,6 +304,36 @@ namespace EM.Services.Controllers
             var dto = new TransferTransactionDTO();
             dto.TransactionId = transactionId;
             return Request.CreateResponseMessage(dto);
+        }
+
+        /// <summary>
+        /// Delete the entire transfer transaction based on id
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("{id}/transfergrants")]
+        [ResponseType(typeof(SaveResult))]
+        [Trace]
+        public HttpResponseMessage DeleteTransferTransaction(int id)
+        {
+            var lstAward = _awardRepository.GetAwardListFromTransactionId(id, SessionVars.CompanyID);
+            ISaveResult masterResult = new SaveResult();
+            foreach (var award in lstAward)
+            {
+                var result = CleanupGeneratedData(award);
+                masterResult.RecordsChanged += result.RecordsChanged;
+                if (result.Errors.Any())
+                    masterResult.Errors.AddRange(result.Errors);
+                if (result.Warnings.Any())
+                    masterResult.Warnings.AddRange(result.Warnings);
+            }
+            if (!masterResult.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, masterResult);
+            }
+            return Request.CreateResponse(masterResult);
         }
 
         /// <summary>
@@ -2357,36 +2388,65 @@ namespace EM.Services.Controllers
             return ProcessResponse(masterResult);
         }
 
-        private void CleanupGeneratedData(IAward award)
+        private ISaveResult CleanupGeneratedData(IAward award)
         {
-            _awardRepository.DeleteTransferRecord(award.TransferData.TransferId ?? 0, SessionVars.CompanyID);
+            ISaveResult masterResult, awardResult = null, recordResult = null;
+            masterResult = _awardRepository.DeleteTransferRecord(award.TransferData.TransferId ?? 0, SessionVars.CompanyID);
+            if (!masterResult.Successful)
+                return masterResult;
+
             if (award.AwardType.IsPerformance())
-            {
+            { 
                 if (award is IPerformanceStockOption)
                 {
-                    _awardRepository.DeletePerformanceStockOption(award.CompanyId, award.Id);
-                    _awardRepository.DeleteOptionCancellationByTranId((int)award.TransferData.ParentOptionId, award.TransferData.CancellationTranNumber ?? 0, SessionVars.UserID);
+                    awardResult = _awardRepository.DeletePerformanceStockOption(award.CompanyId, award.Id);
+                    recordResult = _awardRepository.DeleteOptionCancellationByTranId((int)award.TransferData.ParentOptionId, award.TransferData.CancellationTranNumber ?? 0, SessionVars.UserID);
                 }
                 if (award is IPerformanceRestrictedAward)
                 {
-                    _awardRepository.DeletePerformanceRestrictedAward(award.CompanyId, award.Id);
-                    _awardRepository.DeleteAwardCancellationByTranId((int)award.TransferData.ParentAwardId, award.TransferData.CancellationTranNumber ?? 0, SessionVars.UserID);
+                    awardResult = _awardRepository.DeletePerformanceRestrictedAward(award.CompanyId, award.Id);
+                    recordResult = _awardRepository.DeleteAwardCancellationByTranId((int)award.TransferData.ParentAwardId, award.TransferData.CancellationTranNumber ?? 0, SessionVars.UserID);
                 }
             }
             else
             {
                 if (award is IStockOption)
                 {
-                    _awardRepository.DeleteStockOption(award.CompanyId, award.Id);
-                    _awardRepository.DeleteOptionCancellationByTranId((int)award.TransferData.ParentOptionId, award.TransferData.CancellationTranNumber ?? 0, SessionVars.UserID);
+                    awardResult = _awardRepository.DeleteStockOption(award.CompanyId, award.Id);
+                    recordResult = _awardRepository.DeleteOptionCancellationByTranId((int)award.TransferData.ParentOptionId, award.TransferData.CancellationTranNumber ?? 0, SessionVars.UserID);
                 }
                 if (award is IRestrictedAward)
                 {
-                    _awardRepository.DeleteRestrictedAward(award.CompanyId, award.Id);
-                    _awardRepository.DeleteAwardCancellationByTranId((int)award.TransferData.ParentAwardId, award.TransferData.CancellationTranNumber ?? 0, SessionVars.UserID);
+                    awardResult = _awardRepository.DeleteRestrictedAward(award.CompanyId, award.Id);
+                    recordResult = _awardRepository.DeleteAwardCancellationByTranId((int)award.TransferData.ParentAwardId, award.TransferData.CancellationTranNumber ?? 0, SessionVars.UserID);
                 }
             }
-            _awardRepository.DeleteVestSegmentAtTrancheLevel(award.TransferData.TransferId ?? 0);
+
+            if (awardResult != null && awardResult.Successful)
+                masterResult.RecordsChanged += awardResult.RecordsChanged;
+            else
+            {
+                masterResult.Errors.Add((awardResult?.Errors.Any() ?? false) ? awardResult.Errors[0] : "");
+                masterResult.Warnings.Add((awardResult?.Errors.Any() ?? false) ? awardResult.Warnings[0] : "");
+            }
+
+            if (recordResult != null && recordResult.Successful)
+                masterResult.RecordsChanged += recordResult.RecordsChanged;
+            else
+            {
+                masterResult.Errors.Add((recordResult?.Errors.Any() ?? false) ? recordResult.Errors[0] : "");
+                masterResult.Warnings.Add((recordResult?.Errors.Any() ?? false) ? recordResult.Warnings[0] : "");
+            }
+
+            recordResult = _awardRepository.DeleteVestSegmentAtTrancheLevel(award.TransferData.TransferId ?? 0);
+            if (recordResult.Successful)
+                masterResult.RecordsChanged += recordResult.RecordsChanged;
+            else
+            {
+                masterResult.Errors.Add(recordResult.Errors.Any() ? recordResult.Errors[0] : "");
+                masterResult.Warnings.Add(recordResult.Errors.Any() ? recordResult.Warnings[0] : "");
+            }
+            return masterResult;
         }
 
         /// <summary>
@@ -4200,6 +4260,7 @@ namespace EM.Services.Controllers
         {
             var vestingSchedule = transferData.VestingSchedules.FirstOrDefault();
             var transferSegments = transferData.Cancellation.VestingSegments;
+            var deuTransferSegments = transferData.DeuCancellationSegments;
             if (vestingSchedule == null || !transferSegments.Any())
                 return;
 
@@ -4212,7 +4273,8 @@ namespace EM.Services.Controllers
             foreach (var vs in totalTransferSegments)
             {
                 var ts = transferSegments.First(f => f.SegmentNumber == vs.SegmentNumber);
-                vs.Shares = ts.CancelShares;
+                var deuTsShares = deuTransferSegments.FirstOrDefault(s => s.SegmentNumber == ts.SegmentNumber)?.CancelShares ?? 0;
+                vs.Shares = ts.CancelShares + deuTsShares;
                 vs.SegmentNumber = ++segmentNumber;
             }
             vestingSchedule.VestingSegments = totalTransferSegments;

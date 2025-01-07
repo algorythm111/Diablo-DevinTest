@@ -1226,7 +1226,7 @@ namespace EM.Entities.Repositories
                                     new ErrorRow
                                     {
                                         RecNum = y.Key,
-                                        Errors = validationErrors[y.Key],
+                                        Errors = validationErrors.TryGetValue(y.Key, out var errors) ? errors : new List<string>(),
                                         Row = y.ToDictionary(p => p.CImpLayoutColumnId.ToString(),
                                                             q => q.Value)
                                     }
@@ -2600,7 +2600,7 @@ namespace EM.Entities.Repositories
                                 where tq.TRANSFERQUEUEID == transferQueueId
                                 select cf.NAME).FirstOrDefault();
             if (string.IsNullOrEmpty(transferName)) return document;
-            var directory = $"{deploymentInfo.KeyValue}\\{ftpInfo.ClientCompanyId}\\RejectedImportRecords\\{transferName}\\";
+            var directory = $"{deploymentInfo?.KeyValue}\\{ftpInfo?.ClientCompanyId}\\RejectedImportRecords\\{transferName}\\";
             var fileName = $"Rejected_{transferName}_" + transferQueueId + ".txt";
             var fullFileName = directory + fileName;
 
