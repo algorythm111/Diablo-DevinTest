@@ -4712,473 +4712,6 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private string BuildFilterPredicateAsString(Dictionary<string, List<String>> filters, DateTime asOfDate, int companyId)
-        {
-            var comparisonDate = asOfDate.Date;
-            var predicate = new StringBuilder();
-
-            if (filters.ContainsKey("status"))
-            {
-                List<string> acceptableItems = filters["status"].ToList();
-                if (acceptableItems.Count == 1)
-                {
-                    var acceptableStatus = acceptableItems.First();
-                    predicate.Append("");
-                    //predicate.And(x => OracleFunctions.F_WRAP_EQH_STATUS(x.EQUITYHOLDERID, comparisonDate) == acceptableStatus));
-                }
-                else
-                {
-                    //predicate = predicate.And(x => acceptableItems.Contains(OracleFunctions.F_WRAP_EQH_STATUS(x.EQUITYHOLDERID, comparisonDate)));
-                }
-            }
-            if (filters.ContainsKey("searchEquityholder"))
-            {
-                var searchItem = filters["searchEquityholder"].FirstOrDefault().ToLower();
-                predicate.Append("AND ( LOWER(EQUITYHOLDERCODE) LIKE '%' || :searchItem || '%' " +
-                                  "OR  LOWER(FIRSTNAME) LIKE '%' || :searchItem || '%'" +
-                                  "OR  LOWER(MIDDLENAME) LIKE '%' || :searchItem || '%'" +
-                                  "OR  LOWER(LASTNAME) LIKE '%' || :searchItem || '%'" +
-                                  " )");
-                //predicate.And(
-                //    x =>
-                //        x.EQUITYHOLDERCODE.ToLower().Contains(searchItem.ToLower()) || x.FIRSTNAME.ToLower().Contains(searchItem.ToLower()) ||
-                //        x.MIDDLENAME.ToLower().Contains(searchItem.ToLower()) || x.LASTNAME.ToLower().Contains(searchItem.ToLower()));
-            }
-
-            if (filters.ContainsKey("searchBy") && filters.ContainsKey("searchText"))
-            {
-                var searchBy = filters["searchBy"].FirstOrDefault();
-                var searchText = filters["searchText"].FirstOrDefault();
-                if (searchBy.Equals("equityHolderCode"))
-                {
-                    predicate.Append("AND EQUITYHOLDER LIKE '%' || :searchText || '%'");
-                }
-                else if (searchBy.Equals("name"))
-                {
-                    predicate.Append("AND (FIRSTNAME LIKE '%' || :searchText || '%' OR LASTNAME LIKE '%' || :searchText || '%')");
-                }
-                else if (searchBy.Equals("taxid"))
-                {
-                    // function decrypt from F_DECRYPT
-                    //predicate = predicate.And(x => OracleFunctions.F_DECRYPT(x.TAXID).Contains(searchText));
-                }
-            }
-            if (filters.ContainsKey("dob"))
-            {
-                var str = filters["dob"].FirstOrDefault();
-                var dateObj = JsonConvert.DeserializeObject<DateSearch>(str);
-                //if (dateObj.OnDate.HasValue)
-                //    predicate = predicate.And(x => x.DATEOFBIRTH == dateObj.OnDate.Value.Date);
-                //if (dateObj.BeforeDate.HasValue)
-                //    predicate = predicate.And(x => x.DATEOFBIRTH > dateObj.BeforeDate.Value.Date);
-                //if (dateObj.AfterDate.HasValue)
-                //    predicate = predicate.And(x => x.DATEOFBIRTH < dateObj.AfterDate.Value.Date);
-                //if (dateObj.BetweenStart.HasValue && dateObj.BetweenEnd.HasValue)
-                //    predicate = predicate.And(x => x.DATEOFBIRTH > dateObj.BetweenStart.Value.Date && x.DATEOFBIRTH < dateObj.BetweenEnd.Value.Date);
-            }
-
-            if (filters.ContainsKey("hireDate"))
-            {
-                var str = filters["hireDate"].FirstOrDefault();
-                var dateObj = JsonConvert.DeserializeObject<DateSearch>(str);
-                //if (dateObj.OnDate.HasValue)
-                //    predicate = predicate.And(x => OracleFunctions.F_WRAP_PKG_EQH_HIRE_DATE(x.EQUITYHOLDERID, comparisonDate) == dateObj.OnDate.Value.Date);
-                //if (dateObj.BeforeDate.HasValue)
-                //    predicate = predicate.And(x => OracleFunctions.F_WRAP_PKG_EQH_HIRE_DATE(x.EQUITYHOLDERID, comparisonDate) > dateObj.BeforeDate.Value.Date);
-                //if (dateObj.AfterDate.HasValue)
-                //    predicate = predicate.And(x => OracleFunctions.F_WRAP_PKG_EQH_HIRE_DATE(x.EQUITYHOLDERID, comparisonDate) < dateObj.AfterDate.Value.Date);
-                //if (dateObj.BetweenStart.HasValue && dateObj.BetweenEnd.HasValue)
-                //    predicate = predicate.And(x => OracleFunctions.F_WRAP_PKG_EQH_HIRE_DATE(x.EQUITYHOLDERID, comparisonDate) > dateObj.BetweenStart.Value.Date && OracleFunctions.F_WRAP_PKG_EQH_HIRE_DATE(x.EQUITYHOLDERID, comparisonDate) < dateObj.BetweenEnd.Value.Date);
-            }
-
-            if (filters.ContainsKey("terminationDate"))
-            {
-                var str = filters["terminationDate"].FirstOrDefault();
-                var dateObj = JsonConvert.DeserializeObject<DateSearch>(str);
-                //if (dateObj.OnDate.HasValue)
-                //    predicate = predicate.And(x => OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE(x.EQUITYHOLDERID, comparisonDate) == dateObj.OnDate.Value.Date);
-                //if (dateObj.BeforeDate.HasValue)
-                //    predicate = predicate.And(x => OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE(x.EQUITYHOLDERID, comparisonDate) > dateObj.BeforeDate.Value.Date);
-                //if (dateObj.AfterDate.HasValue)
-                //    predicate = predicate.And(x => OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE(x.EQUITYHOLDERID, comparisonDate) < dateObj.AfterDate.Value.Date);
-                //if (dateObj.BetweenStart.HasValue && dateObj.BetweenEnd.HasValue)
-                //    predicate = predicate.And(x => OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE(x.EQUITYHOLDERID, comparisonDate) > dateObj.BetweenStart.Value.Date && OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE(x.EQUITYHOLDERID, comparisonDate) < dateObj.BetweenEnd.Value.Date);
-            }
-
-            if (filters.ContainsKey("relationships"))
-            {
-                var searchItem = filters["relationships"].FirstOrDefault();
-                switch (searchItem.ToLower())
-                {
-                    case "d":
-                        //predicate = predicate.And(x => OracleFunctions.F_EMS_EQH_LAST_VAL(x.EQUITYHOLDERID, comparisonDate, "DIRECTOR") == "Y");
-                        break;
-                    case "e":
-                        //predicate = predicate.And(x => OracleFunctions.F_EMS_EQH_LAST_VAL(x.EQUITYHOLDERID, comparisonDate, "EMPLOYEE") == "Y");
-                        break;
-                    case "i":
-                        //predicate = predicate.And(x => OracleFunctions.F_EMS_EQH_LAST_VAL(x.EQUITYHOLDERID, comparisonDate, "INSIDER") == "Y");
-                        break;
-                    case "s":
-                        // eqd-> ems_equityholder_data.section16insider
-                        //predicate = predicate.And(x => OracleFunctions.F_EMS_EQH_LAST_VAL(x.EQUITYHOLDERID, comparisonDate, "SECTION16INSIDER") == "Y");
-                        break;
-                    case "o":
-                        //predicate = predicate.And(x => OracleFunctions.F_EMS_EQH_LAST_VAL(x.EQUITYHOLDERID, comparisonDate, "OFFICERFLAG") == "Y");
-                        break;
-                    case "t":
-                        //predicate = predicate.And(x => OracleFunctions.F_EMS_EQH_LAST_VAL(x.EQUITYHOLDERID, comparisonDate, "OWNERSHIPPERCENT").ToInt() > 10);
-                        break;
-                    case "r":
-                        //predicate = predicate.And(x => OracleFunctions.F_EMS_EQH_LAST_VAL(x.EQUITYHOLDERID, comparisonDate, "NAMEDEXECUTIVE") != "Y");
-                        //predicate = predicate.And(x => OracleFunctions.F_EMS_EQH_LAST_VAL(x.EQUITYHOLDERID, comparisonDate, "DIRECTOR") != "Y");
-                        //predicate = predicate.And(x => OracleFunctions.F_EMS_EQH_LAST_VAL(x.EQUITYHOLDERID, comparisonDate, "INSIDER") != "Y");
-                        //predicate = predicate.And(x => OracleFunctions.F_EMS_EQH_LAST_VAL(x.EQUITYHOLDERID, comparisonDate, "OFFICERFLAG") != "Y");
-                        //predicate = predicate.And(x => OracleFunctions.F_EMS_EQH_LAST_VAL(x.EQUITYHOLDERID, comparisonDate, "RELATIONSHIPTOCOMPANYCODE") == "E");
-                        //predicate = predicate.And(x => OracleFunctions.F_EMS_EQH_LAST_VAL(x.EQUITYHOLDERID, comparisonDate, "SECTION16INSIDER") != "Y");
-                        //predicate = predicate.And(x => OracleFunctions.F_EMS_EQH_LAST_VAL(x.EQUITYHOLDERID, comparisonDate, "OWNERSHIPPERCENT").ToInt() <= 10);
-                        break;
-                    case "n":
-                        //predicate = predicate.And(x => OracleFunctions.F_EMS_EQH_LAST_VAL(x.EQUITYHOLDERID, comparisonDate, "relationshiptocompanycode") == "N");
-                        break;
-                }
-            }
-
-            if (filters.ContainsKey("residenceState"))
-            {
-                var lookupId = filters["residenceState"].FirstOrDefault().ToInt();
-                //predicate = predicate.And(x => OracleFunctions.F_EMS_EQH_LOOKUP_ID(x.EQUITYHOLDERID, comparisonDate, 2) == lookupId);
-            }
-            if (filters.ContainsKey("residenceDistrict"))
-            {
-                var lookupId = filters["residenceDistrict"].FirstOrDefault().ToInt();
-                //predicate = predicate.And(x => OracleFunctions.F_EMS_EQH_LOOKUP_ID(x.EQUITYHOLDERID, comparisonDate, 2) == lookupId);
-            }
-            if (filters.ContainsKey("workState"))
-            {
-                var lookupId = filters["workState"].FirstOrDefault().ToInt();
-                //predicate = predicate.And(x => OracleFunctions.F_EMS_EQH_LOOKUP_ID(x.EQUITYHOLDERID, comparisonDate, 2) == lookupId);
-            }
-            if (filters.ContainsKey("workDistrict"))
-            {
-                var lookupId = filters["workDistrict"].FirstOrDefault().ToInt();
-                //predicate = predicate.And(x => OracleFunctions.F_EMS_EQH_LOOKUP_ID(x.EQUITYHOLDERID, comparisonDate, 2) == lookupId);
-            }
-
-            if (filters.ContainsKey("department"))
-            {
-                var lookupId = filters["department"].FirstOrDefault().ToInt();
-                //predicate = predicate.And(x => OracleFunctions.F_EMS_EQH_LOOKUP_ID(x.EQUITYHOLDERID, comparisonDate, 2) == lookupId);
-            }
-            if (filters.ContainsKey("section"))
-            {
-                var lookupId = filters["section"].FirstOrDefault().ToInt();
-                //predicate = predicate.And(x => OracleFunctions.F_EMS_EQH_LOOKUP_ID(x.EQUITYHOLDERID, comparisonDate, 3) == lookupId);
-            }
-            if (filters.ContainsKey("branch"))
-            {
-                var lookupId = filters["branch"].FirstOrDefault().ToInt();
-                //predicate = predicate.And(x => OracleFunctions.F_EMS_EQH_LOOKUP_ID(x.EQUITYHOLDERID, comparisonDate, 4) == lookupId);
-            }
-            if (filters.ContainsKey("title"))
-            {
-                var lookupId = filters["title"].FirstOrDefault().ToInt();
-                //predicate = predicate.And(x => OracleFunctions.F_EMS_EQH_LOOKUP_ID(x.EQUITYHOLDERID, comparisonDate, 7) == lookupId);
-            }
-            if (filters.ContainsKey("experienceGroup"))
-            {
-                var lookupId = filters["experienceGroup"].FirstOrDefault().ToInt();
-                //predicate = predicate.And(x => OracleFunctions.F_EMS_EQH_LOOKUP_ID(x.EQUITYHOLDERID, comparisonDate, 20) == lookupId);
-            }
-            if (filters.ContainsKey("subsidiary"))
-            {
-                var lookupId = filters["subsidiary"].FirstOrDefault().ToInt();
-                //predicate = predicate.And(x => OracleFunctions.F_EMS_EQH_LOOKUP_ID(x.EQUITYHOLDERID, comparisonDate, 23) == lookupId);
-            }
-            if (filters.ContainsKey("securityHolderCategory"))
-            {
-                var lookupId = filters["securityHolderCategory"].FirstOrDefault().ToInt();
-                //predicate = predicate.And(x => OracleFunctions.F_EMS_EQH_LOOKUP_ID(x.EQUITYHOLDERID, comparisonDate, 18) == lookupId);
-            }
-            if (filters.ContainsKey("citizenship"))
-            {
-                var id = filters["citizenship"].FirstOrDefault();
-                //predicate = predicate.And(x => OracleFunctions.F_EMS_EQH_LAST_VAL_LOOKUP(x.EQUITYHOLDERID, comparisonDate, "CITIZENSHIPCOUNTRYCODE", "Y") == id);
-            }
-            if (filters.ContainsKey("compensationSource"))
-            {
-                var id = filters["compensationSource"].FirstOrDefault();
-                //predicate = predicate.And(x => OracleFunctions.F_EMS_EQH_LAST_VAL_LOOKUP_NULL(x.EQUITYHOLDERID, comparisonDate, "COMPENSATIONSOURCECOUNTRYCODE", "Y") == id);
-            }
-            if (filters.ContainsKey("expatriateTaxStatus"))
-            {
-                var id = filters["expatriateTaxStatus"].FirstOrDefault();
-                //predicate = predicate.And(x => OracleFunctions.F_EMS_EQH_LAST_VAL_LOOKUP(x.EQUITYHOLDERID, comparisonDate, "EXPATRIATETAXSTATUSLOOKUPID", "Y") == id);
-            }
-
-            if (filters.ContainsKey("id") && filters["id"].Count > 0)
-            {
-                var searchItems = filters["id"].Select(x => x.ToDecimal()).ToList();
-                //predicate = predicate.And(x => searchItems.Contains(x.EQUITYHOLDERID));
-            }
-            if (filters.ContainsKey("firstName") && filters["firstName"].Count > 0)
-            {
-                var searchItem = filters["firstName"].FirstOrDefault()?.ToLower();
-                //predicate = predicate.And(x => x.FIRSTNAME.ToLower().Contains(searchItem));
-            }
-            if (filters.ContainsKey("middleName") && filters["middleName"].Count > 0)
-            {
-                var searchItem = filters["middleName"].FirstOrDefault()?.ToLower();
-                //predicate = predicate.And(x => x.MIDDLENAME.ToLower().Contains(searchItem));
-            }
-            if (filters.ContainsKey("lastName") && filters["lastName"].Count > 0)
-            {
-                var searchItem = filters["lastName"].FirstOrDefault()?.ToLower();
-                //predicate = predicate.And(x => x.LASTNAME.ToLower().Contains(searchItem));
-            }
-            if (filters.ContainsKey("equityHolderCode") && filters["equityHolderCode"].Count > 0)
-            {
-                var searchItem = filters["equityHolderCode"].FirstOrDefault()?.ToLower();
-                //predicate = predicate.And(x => x.EQUITYHOLDERCODE.ToLower().Contains(searchItem));
-            }
-            if (filters.ContainsKey("ownerName") && filters["ownerName"].Count > 0)
-            {
-                var searchItem = filters["ownerName"].FirstOrDefault()?.ToLower();
-                //predicate = predicate.And(x => x.OWNERNAME.ToLower().Contains(searchItem));
-            }
-            if (filters.ContainsKey("displayName") && filters["displayName"].Count > 0)
-            {
-                var searchItem = filters["displayName"].FirstOrDefault()?.ToLower();
-                //predicate = predicate.And(x => x.FIRSTNAME.ToLower().Contains(searchItem) || x.MIDDLENAME.ToLower().Contains(searchItem) || x.LASTNAME.ToLower().Contains(searchItem));
-            }
-            if (filters.ContainsKey("nickName") && filters["nickName"].Count > 0)
-            {
-                var searchItem = filters["nickName"].FirstOrDefault()?.ToLower();
-                //predicate = predicate.And(x => x.NICKNAME.ToLower().Contains(searchItem));
-            }
-            if (filters.ContainsKey("emailAddress") && filters["emailAddress"].Count > 0)
-            {
-                var searchItem = filters["emailAddress"].FirstOrDefault()?.ToLower();
-                //predicate = predicate.And(x => x.EMAILADDRESS.ToLower().Contains(searchItem));
-            }
-            if (filters.ContainsKey("referenceField") && filters["referenceField"].Count > 0)
-            {
-                var searchItem = filters["referenceField"].FirstOrDefault()?.ToLower();
-                //predicate = predicate.And(x => x.REFERENCEFIELD.ToLower().Contains(searchItem));
-            }
-            if (filters.ContainsKey("dateOfBirth") && filters["dateOfBirth"].Count == 2)
-            {
-                var startDate = filters["dateOfBirth"][0].ToDateTime();
-                var endDate = filters["dateOfBirth"][1].ToDateTime();
-                //predicate = predicate.And(x => x.DATEOFBIRTH >= startDate && x.DATEOFBIRTH <= endDate);
-            }
-            if (filters.ContainsKey("retirementEligibilityDate") && filters["retirementEligibilityDate"].Count == 2)
-            {
-                var startDate = filters["retirementEligibilityDate"][0].ToDateTime();
-                var endDate = filters["retirementEligibilityDate"][1].ToDateTime();
-                //predicate = predicate.And(x => x.RETELIGIBILITYDATE >= startDate && x.RETELIGIBILITYDATE <= endDate);
-            }
-            if (filters.ContainsKey("transferAgentAccountNumber") && filters["transferAgentAccountNumber"].Count > 0)
-            {
-                var searchItem = filters["transferAgentAccountNumber"].FirstOrDefault();
-                //predicate = predicate.And(x => x.TRANSFERAGENTACCOUNTNUMBER == searchItem);
-            }
-            if (filters.ContainsKey("comments") && filters["comments"].Count > 0)
-            {
-                var searchItem = filters["comments"].FirstOrDefault()?.ToLower();
-                //predicate = predicate.And(x => x.PARTICIPANTCOMMENT.ToLower().Contains(searchItem));
-            }
-            if (filters.ContainsKey("equityHolderInfo.securityHolderGroup") && filters["equityHolderInfo.securityHolderGroup"].Count > 0)
-            {
-                var searchItem = filters["equityHolderInfo.securityHolderGroup"].FirstOrDefault()?.ToLower();
-                //predicate = predicate.And(x => x.SECURITYHOLDERGROUP.ToLower().Contains(searchItem));
-            }
-            if (filters.ContainsKey("equityHolderInfo.securityHolderCategory") && filters["equityHolderInfo.securityHolderCategory"].Count > 0)
-            {
-                var searchItems = filters["equityHolderCompanyInfo.securityHolderCategory"].ToList();
-                var codes = context.BS__LOOKUP_VALUES.Where(x => x.LOOKUPCATEGORYID == (int)LookupCategory.SecurityHolderCategory && searchItems.Contains(x.VALUE) && x.COMPANYID == companyId)
-                        .Select(x => x.LOOKUPID)
-                        .ToList();
-                //predicate = predicate.And(x => codes.Contains(OracleFunctions.F_EMS_EQH_LOOKUP_ID(x.EQUITYHOLDERID, comparisonDate, (int)LookupCategory.SecurityHolderCategory) ?? 0));
-            }
-            if (filters.ContainsKey("equityHolderInfo.annualSalary") && filters["equityHolderInfo.annualSalary"].Count > 0)
-            {
-                var searchItem = filters["equityHolderInfo.annualSalary"].FirstOrDefault();
-                //predicate = predicate.And(x => OracleFunctions.F_EMS_EQH_LAST_VAL(x.EQUITYHOLDERID, comparisonDate, "ANNUALSALARY") == searchItem);
-            }
-            if (filters.ContainsKey("equityHolderInfo.compensationSource") && filters["equityHolderInfo.compensationSource"].Count > 0)
-            {
-                var searchItems = filters["equityHolderInfo.compensationSource"].ToList();
-                //predicate = predicate.And(x => searchItems.Contains(OracleFunctions.F_EMS_EQH_LAST_VAL_LOOKUP_NULL(x.EQUITYHOLDERID, comparisonDate, "COMPENSATIONSOURCECOUNTRYCODE", "N")));
-            }
-            if (filters.ContainsKey("equityHolderInfo.citizenship") && filters["equityHolderInfo.citizenship"].Count > 0)
-            {
-                var searchItem = filters["equityHolderInfo.citizenship"].ToList();
-                //predicate = predicate.And(x => searchItem.Contains(OracleFunctions.F_EMS_EQH_LAST_VAL_LOOKUP(x.EQUITYHOLDERID, comparisonDate, "CITIZENSHIPCOUNTRYCODE", "N")));
-            }
-            if (filters.ContainsKey("equityHolderInfo.exerciseTaxTreatment") && filters["equityHolderInfo.exerciseTaxTreatment"].Count > 0)
-            {
-                var searchItem = filters["equityHolderInfo.exerciseTaxTreatment"].ToList();
-                //predicate = predicate.And(x => searchItem.Contains(OracleFunctions.F_EMS_EQH_LAST_VAL_LOOKUP(x.EQUITYHOLDERID, comparisonDate, "EXERCISETAXTREATMENTLOOKUPID", "Y")));
-            }
-            if (filters.ContainsKey("equityHolderInfo.expatriateTaxStatus") && filters["equityHolderInfo.expatriateTaxStatus"].Count > 0)
-            {
-                var searchItem = filters["equityHolderInfo.expatriateTaxStatus"].ToList();
-                //predicate = predicate.And(x => searchItem.Contains(OracleFunctions.F_EMS_EQH_LAST_VAL_LOOKUP(x.EQUITYHOLDERID, comparisonDate, "EXPATRIATETAXSTATUSLOOKUPID", "N")));
-            }
-            if (filters.ContainsKey("equityHolderInfo.homeCountry") && filters["equityHolderInfo.homeCountry"].Count > 0)
-            {
-                var searchItem = filters["equityHolderInfo.homeCountry"].ToList();
-                //predicate = predicate.And(x => searchItem.Contains(OracleFunctions.F_EMS_EQH_LAST_VAL_LOOKUP(x.EQUITYHOLDERID, comparisonDate, "HOMECOUNTRYLOOKUPID", "N")));
-            }
-            if (filters.ContainsKey("equityHolderInfo.hostCountry") && filters["equityHolderInfo.hostCountry"].Count > 0)
-            {
-                var searchItem = filters["equityHolderInfo.hostCountry"].ToList();
-                //predicate = predicate.And(x => searchItem.Contains(OracleFunctions.F_EMS_EQH_LAST_VAL_LOOKUP(x.EQUITYHOLDERID, comparisonDate, "HOSTCOUNTRYLOOKUPID", "N")));
-            }
-            if (filters.ContainsKey("equityHolderInfo.is10b51") && filters["equityHolderInfo.is10b51"].Count == 1)
-            {
-                var searchItem = filters["equityHolderInfo.is10b51"].FirstOrDefault();
-                searchItem = searchItem == "Yes" ? "Y" : "N";
-            }
-            if (filters.ContainsKey("equityHolderCompanyInfo.relationship") && filters["equityHolderCompanyInfo.relationship"].Count > 0)
-            {
-                var searchItem = filters["equityHolderCompanyInfo.relationship"].FirstOrDefault();
-                searchItem = searchItem == "Employee" ? "E" : "N";
-                //predicate = predicate.And(x => OracleFunctions.F_EMS_EQH_LAST_VAL(x.EQUITYHOLDERID, comparisonDate, "RELATIONSHIPTOCOMPANYCODE") == searchItem);
-            }
-            if (filters.ContainsKey("equityHolderCompanyInfo.status") && filters["equityHolderCompanyInfo.status"].Count > 0)
-            {
-                var searchItem = filters["equityHolderCompanyInfo.status"].FirstOrDefault();
-                searchItem = searchItem == "Terminated" ? "T" : "A";
-                //predicate = predicate.And(x => OracleFunctions.F_EMS_EQH_LAST_VAL(x.EQUITYHOLDERID, comparisonDate, "STATUSCODE") == searchItem);
-            }
-            if (filters.ContainsKey("equityHolderCompanyInfo.title") && filters["equityHolderCompanyInfo.title"].Count > 0)
-            {
-                var searchItems = filters["equityHolderCompanyInfo.title"].ToList();
-                var codes = context.BS__LOOKUP_VALUES.Where(x => x.LOOKUPCATEGORYID == (int)LookupCategory.JobTitle && searchItems.Contains(x.VALUE) && x.COMPANYID == companyId)
-                        .Select(x => x.LOOKUPID)
-                        .ToList();
-                //predicate = predicate.And(x => codes.Contains(OracleFunctions.F_EMS_EQH_LOOKUP_ID(x.EQUITYHOLDERID, comparisonDate, (int)LookupCategory.JobTitle) ?? 0));
-            }
-            if (filters.ContainsKey("equityHolderCompanyInfo.department") && filters["equityHolderCompanyInfo.department"].Count > 0)
-            {
-                var searchItems = filters["equityHolderCompanyInfo.department"].ToList();
-                var codes = context.BS__LOOKUP_VALUES.Where(x => x.LOOKUPCATEGORYID == (int)LookupCategory.Department && searchItems.Contains(x.VALUE) && x.COMPANYID == companyId)
-                        .Select(x => x.LOOKUPID)
-                        .ToList();
-                //predicate = predicate.And(x => codes.Contains(OracleFunctions.F_EMS_EQH_LOOKUP_ID(x.EQUITYHOLDERID, comparisonDate, (int)LookupCategory.Department) ?? 0));
-            }
-            if (filters.ContainsKey("equityHolderCompanyInfo.branch") && filters["equityHolderCompanyInfo.branch"].Count > 0)
-            {
-                var searchItems = filters["equityHolderCompanyInfo.branch"].ToList();
-                var codes = context.BS__LOOKUP_VALUES.Where(x => x.LOOKUPCATEGORYID == (int)LookupCategory.Branch && searchItems.Contains(x.VALUE) && x.COMPANYID == companyId)
-                        .Select(x => x.LOOKUPID)
-                        .ToList();
-                //predicate = predicate.And(x => codes.Contains(OracleFunctions.F_EMS_EQH_LOOKUP_ID(x.EQUITYHOLDERID, comparisonDate, (int)LookupCategory.Branch) ?? 0));
-            }
-            if (filters.ContainsKey("equityHolderCompanyInfo.section") && filters["equityHolderCompanyInfo.section"].Count > 0)
-            {
-                var searchItems = filters["equityHolderCompanyInfo.section"].ToList();
-                var codes = context.BS__LOOKUP_VALUES.Where(x => x.LOOKUPCATEGORYID == (int)LookupCategory.Section && searchItems.Contains(x.VALUE) && x.COMPANYID == companyId)
-                        .Select(x => x.LOOKUPID)
-                        .ToList();
-                //predicate = predicate.And(x => codes.Contains(OracleFunctions.F_EMS_EQH_LOOKUP_ID(x.EQUITYHOLDERID, comparisonDate, (int)LookupCategory.Section) ?? 0));
-            }
-            if (filters.ContainsKey("equityHolderCompanyInfo.subsidiary") && filters["equityHolderCompanyInfo.subsidiary"].Count > 0)
-            {
-                var searchItems = filters["equityHolderCompanyInfo.subsidiary"].ToList();
-                var codes = context.BS__LOOKUP_VALUES.Where(x => x.LOOKUPCATEGORYID == (int)LookupCategory.SubsidiaryCode && searchItems.Contains(x.VALUE) && x.COMPANYID == companyId)
-                        .Select(x => x.LOOKUPID)
-                        .ToList();
-                //predicate = predicate.And(x => codes.Contains(OracleFunctions.F_EMS_EQH_LOOKUP_ID(x.EQUITYHOLDERID, comparisonDate, (int)LookupCategory.SubsidiaryCode) ?? 0));
-            }
-            if (filters.ContainsKey("equityHolderCompanyInfo.taxEntityCode") && filters["equityHolderCompanyInfo.taxEntityCode"].Count > 0)
-            {
-                var searchItem = filters["equityHolderCompanyInfo.taxEntityCode"].FirstOrDefault().ToInt();
-                //predicate = predicate.And(x => x.EMS_EQUITYHOLDER_TAX_ENTITY.Any(y => y.TAXENTITYID == searchItem));
-            }
-            if (filters.ContainsKey("equityHolderCompanyInfo.experienceGroup") && filters["equityHolderCompanyInfo.experienceGroup"].Count > 0)
-            {
-                var searchItems = filters["equityHolderCompanyInfo.experienceGroup"].ToList();
-                var codes = context.BS__LOOKUP_VALUES.Where(x => x.LOOKUPCATEGORYID == (int)LookupCategory.ExperienceGroup && searchItems.Contains(x.VALUE) && x.COMPANYID == companyId)
-                        .Select(x => x.LOOKUPID)
-                        .ToList();
-                //predicate = predicate.And(x => codes.Contains(OracleFunctions.F_EMS_EQH_LOOKUP_ID(x.EQUITYHOLDERID, comparisonDate, (int)LookupCategory.ExperienceGroup) ?? 0));
-            }
-            if (filters.ContainsKey("equityHolderCompanyInfo.hireDate") && filters["equityHolderCompanyInfo.hireDate"].Count == 2)
-            {
-                var startDate = filters["equityHolderCompanyInfo.hireDate"][0].ToDateTime();
-                var endDate = filters["equityHolderCompanyInfo.hireDate"][1].ToDateTime();
-                //predicate = predicate.And(x => OracleFunctions.F_WRAP_PKG_EQH_HIRE_DATE(x.EQUITYHOLDERID, comparisonDate) >= startDate && OracleFunctions.F_WRAP_PKG_EQH_HIRE_DATE(x.EQUITYHOLDERID, comparisonDate) <= endDate);
-            }
-            if (filters.ContainsKey("equityHolderCompanyInfo.terminationDate") && filters["equityHolderCompanyInfo.terminationDate"].Count == 2)
-            {
-                var startDate = filters["equityHolderCompanyInfo.terminationDate"][0].ToDateTime();
-                var endDate = filters["equityHolderCompanyInfo.terminationDate"][1].ToDateTime();
-                //predicate = predicate.And(x => OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE(x.EQUITYHOLDERID, comparisonDate) >= startDate && OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE(x.EQUITYHOLDERID, comparisonDate) <= endDate);
-            }
-            if (filters.ContainsKey("equityHolderCompanyInfo.terminationType") && filters["equityHolderCompanyInfo.terminationType"].Count > 0)
-            {
-                var searchItems = filters["equityHolderCompanyInfo.terminationType"].ToList();
-                var codes = context.BS__LOOKUP_VALUES.Where(x => x.LOOKUPCATEGORYID == (int)LookupCategory.TerminationReason && searchItems.Contains(x.VALUE) && x.COMPANYID == companyId)
-                        .Select(x => x.LOOKUPID)
-                        .ToList();
-                //predicate = predicate.And(x => codes.Contains(OracleFunctions.F_EMS_EQH_LOOKUP_ID(x.EQUITYHOLDERID, comparisonDate, (int)LookupCategory.TerminationReason) ?? 0));
-            }
-            if (filters.ContainsKey("equityHolderCompanyInfo.isBlackoutInsider") && filters["equityHolderCompanyInfo.isBlackoutInsider"].Count == 1)
-            {
-                var searchItem = filters["equityHolderCompanyInfo.isBlackoutInsider"].FirstOrDefault();
-                searchItem = searchItem == "Yes" ? "Y" : "N";
-                //predicate = predicate.And(x => OracleFunctions.F_EMS_EQH_LAST_VAL(x.EQUITYHOLDERID, comparisonDate, "INSIDER") == searchItem);
-            }
-            if (filters.ContainsKey("equityHolderCompanyInfo.isSection16Insider") && filters["equityHolderCompanyInfo.isSection16Insider"].Count == 1)
-            {
-                var searchItem = filters["equityHolderCompanyInfo.isSection16Insider"].FirstOrDefault();
-                searchItem = searchItem == "Yes" ? "Y" : "N";
-                //predicate = predicate.And(x => OracleFunctions.F_EMS_EQH_LAST_VAL(x.EQUITYHOLDERID, comparisonDate, "SECTION16INSIDER") == searchItem);
-            }
-            if (filters.ContainsKey("equityHolderCompanyInfo.isOfficer") && filters["equityHolderCompanyInfo.isOfficer"].Count == 1)
-            {
-                var searchItem = filters["equityHolderCompanyInfo.isOfficer"].FirstOrDefault();
-                searchItem = searchItem == "Yes" ? "Y" : "N";
-                //predicate = predicate.And(x => OracleFunctions.F_EMS_EQH_LAST_VAL(x.EQUITYHOLDERID, comparisonDate, "OFFICERFLAG") == searchItem);
-            }
-            if (filters.ContainsKey("equityHolderCompanyInfo.isNamedExecutive") && filters["equityHolderCompanyInfo.isNamedExecutive"].Count == 1)
-            {
-                var searchItem = filters["equityHolderCompanyInfo.isNamedExecutive"].FirstOrDefault();
-                searchItem = searchItem == "Yes" ? "Y" : "N";
-                //predicate = predicate.And(x => OracleFunctions.F_EMS_EQH_LAST_VAL(x.EQUITYHOLDERID, comparisonDate, "NAMEDEXECUTIVE") == searchItem);
-            }
-            if (filters.ContainsKey("equityHolderCompanyInfo.isOver10PercentOwner") && filters["equityHolderCompanyInfo.isOver10PercentOwner"].Count == 1)
-            {
-                var searchItem = filters["equityHolderCompanyInfo.isOver10PercentOwner"].FirstOrDefault();
-                searchItem = searchItem == "Yes" ? "10.5" : "0";
-                //predicate = predicate.And(x => OracleFunctions.F_EMS_EQH_LAST_VAL(x.EQUITYHOLDERID, comparisonDate, "OWNERSHIPPERCENT") == searchItem);
-            }
-            if (filters.ContainsKey("equityHolderCompanyInfo.isDirector") && filters["equityHolderCompanyInfo.isDirector"].Count == 1)
-            {
-                var searchItem = filters["equityHolderCompanyInfo.isDirector"].FirstOrDefault();
-                searchItem = searchItem == "Yes" ? "Y" : "N";
-                //predicate = predicate.And(x => OracleFunctions.F_EMS_EQH_LAST_VAL(x.EQUITYHOLDERID, comparisonDate, "DIRECTOR") == searchItem);
-            }
-            if (filters.ContainsKey("equityHolderCompanyInfo.suspendAwardVestUponTerm") && filters["equityHolderCompanyInfo.suspendAwardVestUponTerm"].Count == 1)
-            {
-                var searchItem = filters["equityHolderCompanyInfo.suspendAwardVestUponTerm"].FirstOrDefault();
-                searchItem = searchItem == "Yes" ? "Y" : "N";
-                //predicate = predicate.And(x => x.SUSPENDVESTUPONTERM == searchItem);
-            }
-            if (filters.ContainsKey("equityHolderCompanyInfo.ownershipPercent") && filters["equityHolderCompanyInfo.ownershipPercent"].Count > 0)
-            {
-                var searchItem = filters["equityHolderCompanyInfo.ownershipPercent"].FirstOrDefault();
-                //predicate = predicate.And(x => OracleFunctions.F_EMS_EQH_LAST_VAL(x.EQUITYHOLDERID, comparisonDate, "OWNERSHIPPERCENT") == searchItem);
-            }
-
-
-            return predicate.ToString();
-        }
-
-        [Trace]
         private Expression<Func<EMS_EQUITYHOLDER, bool>> BuildFilterPredicate(Dictionary<string, List<string>> filters, DateTime asOfDate, int companyId)
         {
             var comparisonDate = asOfDate.Date;
@@ -5214,18 +4747,21 @@ namespace EM.Entities.Repositories
             {
                 var searchBy = filters["searchBy"].FirstOrDefault();
                 var searchText = filters["searchText"].FirstOrDefault();
-                if (searchBy.Equals("equityHolderCode"))
+                if (searchBy != null)
                 {
-                    predicate = predicate.And(x => x.EQUITYHOLDERCODE.Contains(searchText));
-                }
-                else if (searchBy.Equals("name"))
-                {
-                    predicate = predicate.And(x => x.FIRSTNAME.Contains(searchText) || x.LASTNAME.Contains(searchText));
-                }
-                else if (searchBy.Equals("taxid"))
-                {
-                    // function decrypt from F_DECRYPT
-                    //predicate = predicate.And(x => OracleFunctions.F_DECRYPT(x.TAXID).Contains(searchText));
+                    if (searchBy.Equals("equityHolderCode"))
+                    {
+                        predicate = predicate.And(x => x.EQUITYHOLDERCODE.Contains(searchText));
+                    }
+                    else if (searchBy.Equals("name"))
+                    {
+                        predicate = predicate.And(x => x.FIRSTNAME.Contains(searchText) || x.LASTNAME.Contains(searchText));
+                    }
+                    else if (searchBy.Equals("taxid"))
+                    {
+                        // function decrypt from F_DECRYPT
+                        //predicate = predicate.And(x => OracleFunctions.F_DECRYPT(x.TAXID).Contains(searchText));
+                    }
                 }
             }
             if (filters.ContainsKey("dob"))
@@ -5272,8 +4808,8 @@ namespace EM.Entities.Repositories
 
             if (filters.ContainsKey("relationships"))
             {
-                var searchItem = filters["relationships"].FirstOrDefault();
-                switch (searchItem.ToLower())
+                var searchItem = filters["relationships"].FirstOrDefault()?.ToLower();
+                switch (searchItem)
                 {
                     case "d":
                         predicate = predicate.And(x => OracleFunctions.F_EMS_EQH_LAST_VAL(x.EQUITYHOLDERID, comparisonDate, "DIRECTOR") == "Y");
@@ -5416,19 +4952,21 @@ namespace EM.Entities.Repositories
                 var searchItem = filters["displayName"].FirstOrDefault()?.ToLower();
                 searchItem = searchItem?.Replace(",", "");
 
-                string[] itemAry = searchItem.Trim().Split(' ');
-
-                foreach (string item in itemAry)
+                string[] itemAry = searchItem?.Trim().Split(' ');
+                if (itemAry != null)
                 {
-                    if (!string.IsNullOrEmpty(item))
+                    foreach (string item in itemAry)
                     {
-                        var searchItemTrimmed = item.Trim();
-                        predicate =
-                            predicate.And(
-                                x =>
-                                    x.FIRSTNAME.ToLower().Contains(searchItemTrimmed) ||
-                                    x.MIDDLENAME.ToLower().Contains(searchItemTrimmed) ||
-                                    x.LASTNAME.ToLower().Contains(searchItemTrimmed));
+                        if (!string.IsNullOrEmpty(item))
+                        {
+                            var searchItemTrimmed = item.Trim();
+                            predicate =
+                                predicate.And(
+                                    x =>
+                                        x.FIRSTNAME.ToLower().Contains(searchItemTrimmed) ||
+                                        x.MIDDLENAME.ToLower().Contains(searchItemTrimmed) ||
+                                        x.LASTNAME.ToLower().Contains(searchItemTrimmed));
+                        }
                     }
                 }
             }
@@ -7598,23 +7136,26 @@ namespace EM.Entities.Repositories
             {
                 var searchBy = filters["searchBy"].FirstOrDefault();
                 var searchText = filters["searchText"].FirstOrDefault();
-                if (searchBy.Equals("equityHolderCode"))
+                if (searchBy != null)
                 {
-                    filterGraph.Filters.Add(new ReportFilter
+                    if (searchBy.Equals("equityHolderCode"))
                     {
-                        FilterName = "EQUITYHOLDERCODE",
-                        FilterType = FilterType.Text,
-                        ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = searchText } }
-                    });
-                }
-                else if (searchBy.Equals("name"))
-                {
-                    filterGraph.Filters.Add(new ReportFilter
+                        filterGraph.Filters.Add(new ReportFilter
+                        {
+                            FilterName = "EQUITYHOLDERCODE",
+                            FilterType = FilterType.Text,
+                            ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = searchText } }
+                        });
+                    }
+                    else if (searchBy.Equals("name"))
                     {
-                        FilterName = "DISPLAYNAME",
-                        FilterType = FilterType.Text,
-                        ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = searchText } }
-                    });
+                        filterGraph.Filters.Add(new ReportFilter
+                        {
+                            FilterName = "DISPLAYNAME",
+                            FilterType = FilterType.Text,
+                            ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = searchText } }
+                        });
+                    }
                 }
             }
             if (filters.ContainsKey("firstName") && filters["firstName"].Count > 0)
