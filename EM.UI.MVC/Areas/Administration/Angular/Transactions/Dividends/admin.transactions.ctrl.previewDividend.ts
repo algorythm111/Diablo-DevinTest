@@ -184,6 +184,14 @@
                     vm.previewDetailPayload.dividendOrDividendEquivalent = vm.dividend.dividendOrDividendEquivalent;
                     vm.previewDetailPayload.Id = vm.dividend.id;     
                     vm.previewDetailPayload.dividendRoundingRule = vm.dividend.dividendRoundingRule;
+                    if (dividend.dividendOrDividendEquivalent === vm.constants.type.dividend && vm.dividend.dividendRate) {
+                        vm.previewDetailPayload.dividendRate = vm.dividend.dividendRate;
+                        vm.previewDetailPayload.paymentAmountPerUnit = vm.dividend.dividendRate;
+                        vm.previewDetailPayload.calculationMethod = "Rate";
+                    }
+                    if (dividend.paymentMethod === vm.constants.paymentMethod.stock) {
+                        vm.previewDetailPayload.taxableCompFMV = vm.dividend.taxableCompFMV;
+                    }
                     result.transactions.forEach(function (transaction) {
                         if (angular.isDefined(transaction.totalPayment)) {
                             transaction.totalPayment = parseFloat(transaction.totalPayment.toString().match(/^-?\d+(?:\.\d{0,2})?/)[0]);
@@ -203,7 +211,7 @@
 
                     if (dividend.dividendOrDividendEquivalent === vm.constants.type.dividend && vm.calcPriceExists) {
                         vm.previewDetailPayload.calculationPrice = "FMVForPurchaseDate";
-                    }
+                    }                    
                   
                     if (vm.appliesTo !== "Security" && vm.divOrDe === "DE") {
                         vm.gridOptions.columnDefs.forEach((each) => {
