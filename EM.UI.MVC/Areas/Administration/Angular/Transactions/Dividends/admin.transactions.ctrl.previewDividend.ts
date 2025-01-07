@@ -182,7 +182,8 @@
                     vm.previewDetailPayload.grantType = vm.dividend.restrictedStockTypeCode;
                     vm.previewDetailPayload.securityCurrency = vm.dividend.securityCurrency;
                     vm.previewDetailPayload.dividendOrDividendEquivalent = vm.dividend.dividendOrDividendEquivalent;
-                    vm.previewDetailPayload.Id = vm.dividend.id;                   
+                    vm.previewDetailPayload.Id = vm.dividend.id;     
+                    vm.previewDetailPayload.dividendRoundingRule = vm.dividend.dividendRoundingRule;
                     result.transactions.forEach(function (transaction) {
                         if (angular.isDefined(transaction.totalPayment)) {
                             transaction.totalPayment = parseFloat(transaction.totalPayment.toString().match(/^-?\d+(?:\.\d{0,2})?/)[0]);
