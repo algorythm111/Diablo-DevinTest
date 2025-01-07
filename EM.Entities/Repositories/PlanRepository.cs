@@ -2182,7 +2182,7 @@ namespace EM.Entities.Repositories
                 //var reserveShares = context.Database.SqlQuery<decimal>("SELECT F_BS__EMS_GET_PLAN_RESERVES(:planId,sysdate) FROM DUAL", plan.Id).FirstOrDefault();
                 plan.CurrentReserveShares = reserveShares.ToDecimal();
 
-                var enhancedAccountingFeatureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.CancellationExpenseTreatment, companyId);
+                var enhancedAccountingFeatureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnhancedAccounting, companyId);
                 plan.EnhancedAccountingFeatureEnabled = enhancedAccountingFeatureEnabled.Enabled;
                 plan.CancellationExpenseTreatment = (CancellationExpenseTreatment?)entity.CancellationExpenseTreatment;
 
