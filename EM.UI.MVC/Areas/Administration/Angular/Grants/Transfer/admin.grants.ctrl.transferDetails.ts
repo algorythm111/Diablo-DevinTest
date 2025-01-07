@@ -101,12 +101,12 @@ namespace admin.grants {
             if ((this.transferService.transferDetails.fullGrantTransfer && total == vestingSegment.availableDividends) || (!this.transferService.transferDetails.fullGrantTransfer && total <= vestingSegment.availableDividends)) {
                 for (let index = 0; index < vestingSegment.transferees.length; index++) {
                     const transferdividends = this.$scope.transferDetailsForm['ppt_dividendsToTransfer_' + grant.grantNumber + '_' + vestingSegment.segmentNumber + '_' + index];
-                    transferdividends.$setValidity(this.transferService.validationErrorKey, true);
+                    transferdividends.$setValidity(this.transferService.validationErrorKeyDividends, true);
                 }
             } else {
                 for (let index = 0; index < vestingSegment.transferees.length; index++) {
                     const transferdividends = this.$scope.transferDetailsForm['ppt_dividendsToTransfer_' + grant.grantNumber + '_' + vestingSegment.segmentNumber + '_' + index];
-                    transferdividends.$setValidity(this.transferService.validationErrorKey, false);
+                    transferdividends.$setValidity(this.transferService.validationErrorKeyDividends, false);
                 }
             }
             vestingSegment.vsDividendTotal = isNaN(total) ? "" : total;
