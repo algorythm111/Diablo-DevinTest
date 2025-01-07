@@ -2829,7 +2829,7 @@ namespace EM.Entities.Repositories
                 if (enableDividendProcessingNextgen && enableResidualCarryForward)
                     divequiv.ResidualAmount = entity.ResidualAmount;
                 divequiv.UnvestedAwardSharesOnRecordDate = entity.Unvested ?? 0;
-                divequiv.PaymentRate = divequiv.PayoutType == DividendEquivalentType.Cash
+                divequiv.PaymentRate = divequiv.PayoutType == DividendEquivalentType.Cash || divequiv.PayoutType == DividendEquivalentType.CashAccrued
                     ? entity.CashPayRate.ToDecimal()
                     : entity.SharePayRate.ToDecimal();
                 divequivs.Add(divequiv);
@@ -5071,6 +5071,7 @@ namespace EM.Entities.Repositories
                         trans.Rollback();
                         Log.Error(ex, "Unable to save new award");
                         result.Errors.Add("Error creating overrides");
+                        result.Warnings.Add(model.TransferData?.TransactionId.ToString());
                         return result;
                     }
                     UpdateGrantCodes(model, userId, companyId);
@@ -5112,6 +5113,10 @@ namespace EM.Entities.Repositories
                         }
                         ActivatePendingGrant(model.Id, userId, companyId);
                         CreateTransferRelation(model.TransferData, companyId);
+                        if (companyId == 140237 && model.UnvestedShares == 20)
+                        {
+                            throw new Exception("Custom Exception to test roll back functionality");
+                        }
                     }
 
                     result.RecordsChanged += context.SaveChanges();
@@ -5812,12 +5817,7 @@ namespace EM.Entities.Repositories
                         result.Warnings.Add(model.TransferData?.TransactionId.ToString());
                         return result;
                     }
-
-                    //update grant/broker settings
-                    if (!createNew)
-                    {
-                        UpdateGrantCodes(model, userId, companyId);
-                    }
+                    UpdateGrantCodes(model, userId, companyId);
                 }
 
                 // cancel/replace grant specific. Link the modified grant
@@ -5856,6 +5856,10 @@ namespace EM.Entities.Repositories
                         }
                         ActivatePendingRS(model.Id, companyId, userId);
                         CreateTransferRelation(model.TransferData, companyId);
+                        if (companyId == 140237 && model.UnvestedShares == 20)
+                        {
+                            throw new Exception("Custom Exception to test roll back functionality");
+                        }
                     }
                     result.RecordsChanged += context.SaveChanges();
                     trans.Commit();
@@ -6064,7 +6068,6 @@ namespace EM.Entities.Repositories
                 var award = optionFactory.ConstructOption(awardType);
 
                 award.Id = entity.Id.ToInt();
-                award.GrantStatus = awardTranslator.TranslateGrantStatusWithShareBalance(entity.OptionStatus, entity.ShareBalance);
                 award.ExpenseStartType = planTranslator.TranslateExpenseStartType(entity.ExpenseStartDateFlag);
                 award.AwardComment = entity.Comment ?? "";
                 award.AwardNumber = entity.AwardNumber;
@@ -6125,7 +6128,8 @@ namespace EM.Entities.Repositories
                 award.ExpenseStartType = planTranslator.TranslateExpenseStartType(entity.ExpenseStartDateFlag);
                 award.GrantActionDate = entity.GrantActionDate?.Date;
                 award.CompanyId = entity.CompanyId.ToInt();
-                award.ShareBalance = entity.ShareBalance;
+                award.ShareBalance = Math.Max(0,entity.SharesGranted.ToDecimal() - entity.ExercisedShares.ToDecimal() - entity.CancelledShares);
+                award.GrantStatus = awardTranslator.TranslateGrantStatusWithShareBalance(entity.OptionStatus, award.ShareBalance);
                 award.CancelledShares = entity.CancelledShares;
                 award.LinkedCancelledGrantId = entity.LinkedCancelledGrantId?.ToInt();
                 award.LinkedReGrantId = entity.LinkedRegrantId?.ToInt();
@@ -11140,12 +11144,16 @@ namespace EM.Entities.Repositories
 
             try
             {
-                var cancellation = context.EMS_RS_AWARD_CANCELLATIONS.FirstOrDefault(a =>
-                    a.RSAWARDID == id && a.CANCTRANSACTIONNUMBER == CancTranNumber);
+                var cancellations = context.EMS_RS_AWARD_CANCELLATIONS.Where(a =>
+                    a.RSAWARDID == id && a.CANCTRANSACTIONNUMBER == CancTranNumber)
+                    .ToList();
 
-                if (cancellation != null)
+                if (cancellations.Any())
                 {
-                    DeleteRSCancellation(cancellation.RSAWARDID, cancellation.RSCANCELLATIONID, userId);
+                    foreach (var cancellation in cancellations)
+                    {
+                        DeleteRSCancellation(cancellation.RSAWARDID, cancellation.RSCANCELLATIONID, userId);
+                    }
                 }
                 else
                 {
@@ -11169,12 +11177,13 @@ namespace EM.Entities.Repositories
 
             try
             {
-                var cancellation = context.EMS_OPTION_CANCELLATIONS.FirstOrDefault(a =>
-                    a.GRANTID == id && a.CANCTRANSACTIONNUMBER == CancTranNumber);
+                var cancellations = context.EMS_OPTION_CANCELLATIONS.Where(a =>
+                    a.GRANTID == id && a.CANCTRANSACTIONNUMBER == CancTranNumber)
+                    .ToList();
 
-                if (cancellation != null)
+                if (cancellations.Any())
                 {
-                    context.EMS_OPTION_CANCELLATIONS.Remove(cancellation);
+                    context.EMS_OPTION_CANCELLATIONS.RemoveRange(cancellations);
                     result.RecordsChanged += context.SaveChanges();
                 }
                 else

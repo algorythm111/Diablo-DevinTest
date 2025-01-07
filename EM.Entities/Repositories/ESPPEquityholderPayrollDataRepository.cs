@@ -20,6 +20,7 @@ using EM.BusinessLogic.Reports.Enums;
 using System.Text;
 using Datadog.Trace.Annotations;
 using EM.Entities.Enums;
+using System.Data.Entity;
 
 namespace EM.Entities.Repositories
 {
@@ -432,7 +433,7 @@ namespace EM.Entities.Repositories
         /// <param name="asOfDate"></param>
         /// <param name="companyId"></param>
         [Trace]
-        private void BuildFilterPredicateForProc(Dictionary<string, List<string>> filters)
+        private void BuildFilterPredicateForProc(Dictionary<string, List<string>> filters, int companyId, int userId)
         {
             var filterGraph = new ReportFilterGraph
             {
@@ -512,6 +513,155 @@ namespace EM.Entities.Repositories
                     }
                 }
 
+            }
+
+            filterGraph.Filters.Add(new ReportFilter
+            {
+                FilterName = "USERID",
+                FilterType = FilterType.Text,
+                ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = userId.ToString() } }
+            });
+
+            var restrictionFilter = context.EMS_EQUITYHOLDER_FILTERS
+               .Include(x => x.EMS_EQUITYHOLDER_FILTER_ATTRIBUTE_VALUES)
+               .Include(x => x.EMS_EQUITYHOLDER_FILTER_FIELD_VALUES)
+               .FirstOrDefault(x =>
+                   x.COMPANYID == companyId &&
+                   x.ISDELETED.ToUpper().Equals("N") &&
+                   x.EMS_EQUITYHOLDER_FILTER_USER_MAPPINGS.Any(y => y.USERID == userId)
+                   );
+
+            if (restrictionFilter != null && restrictionFilter.EMS_EQUITYHOLDER_FILTER_FIELD_VALUES != null && restrictionFilter.EMS_EQUITYHOLDER_FILTER_FIELD_VALUES.Count > 0)
+            {
+                var staticFields = context.EMS_EQUITYHOLDER_FILTER_FIELDS
+                    .Where(x => x.ISDELETED == "N")
+                    .Select(x => new { ID = x.ID, FIELDTYPE = x.FIELDTYPE, FIELDSOURCEID = x.FIELDSOURCEID, FIELDNAME = x.FIELDNAME }).ToList();
+
+                var staticFieldValues = restrictionFilter.EMS_EQUITYHOLDER_FILTER_FIELD_VALUES
+                    .GroupBy(x => x.FIELDID)
+                    .Select(g => new
+                    {
+                        Key = g.Key,
+                        Value = g.Select(v => v.FIELDVALUEID).ToList(),
+                        Field = staticFields.First(x => x.ID == g.Key)
+                    });
+
+                var countries = context.BS__LOOKUP_VALUES.Where(a => a.LOOKUPCATEGORYID == 6 && a.COMPANYID == companyId)
+                    .Select(a => new { Key = (long)a.LOOKUPID, Value = a.VALUE, Description = a.DESCRIPTION }).ToList();
+
+                foreach (var fieldValue in staticFieldValues)
+                {
+                    var field = staticFields.FirstOrDefault(x => x.ID == fieldValue.Key && x.FIELDSOURCEID == 6);
+                    if (field is null)
+                    {
+                        var filterName = fieldValue.Field.FIELDNAME.ToUpper();
+                        if (filterName == "BRANCH/LOCATION")
+                        {
+                            filterName = "BRANCH";
+                        }
+                        else if (filterName == "EXPERIENCE GROUP")
+                        {
+                            filterName = "EXPERIENCEGROUP";
+                        }
+                        else if (filterName == "TAX ENTITY CODE")
+                        {
+                            filterName = "TAXENTITYID";
+                        }
+
+                        switch (fieldValue.Field.FIELDTYPE)
+                        {
+                            case "LKU":
+                                var categories = context.BS__LOOKUP_VALUES.Where(a => a.COMPANYID == companyId && a.LOOKUPCATEGORYID == fieldValue.Field.FIELDSOURCEID && fieldValue.Value.Any(z => z == a.LOOKUPID))
+                                    .Select(a => new { Key = (long)a.LOOKUPID, Value = a.VALUE }).ToList();
+
+                                categories.ForEach(category =>
+                                {
+                                    filterGraph.Filters.Add(new ReportFilter
+                                    {
+                                        FilterName = filterName,
+                                        FilterType = FilterType.Text,
+                                        ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = category.Value } }
+                                    });
+                                });
+                                break;
+                            case "TCE":
+                                var taxEntityCodes = context.EMS_EQUITYHOLDER_TAX_ENTITIES.Where(a => fieldValue.Value.Any(z => z == a.TAXENTITYID))
+                                    .Select(a => new { Value = a.TAXENTITYID }).ToList();
+
+                                taxEntityCodes.ForEach(taxEntityCode =>
+                                {
+                                    filterGraph.Filters.Add(new ReportFilter
+                                    {
+                                        FilterName = filterName,
+                                        FilterType = FilterType.Text,
+                                        ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = taxEntityCode.Value.ToString() } }
+                                    });
+                                });
+                                break;
+                        }
+                    }
+                    else
+                    {
+                        var selectCountries = countries.Where(c => fieldValue.Value.Exists(v => v == c.Key)).Select(x => new { x.Description, x.Value }).ToList();
+                        var countryCodes = selectCountries.Select(c => c.Value).ToList();
+
+                        switch (field.FIELDNAME)
+                        {
+                            case "Home Country":
+                                selectCountries.ForEach(country =>
+                                {
+                                    filterGraph.Filters.Add(new ReportFilter
+                                    {
+                                        FilterName = "HOMECOUNTRYLOOKUPID",
+                                        FilterType = FilterType.Text,
+                                        ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = country.Description } }
+                                    });
+                                });
+                                break;
+                            case "Host Country":
+                                selectCountries.ForEach(country =>
+                                {
+                                    filterGraph.Filters.Add(new ReportFilter
+                                    {
+                                        FilterName = "HOSTCOUNTRYLOOKUPID",
+                                        FilterType = FilterType.Text,
+                                        ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = country.Description } }
+                                    });
+                                });
+                                break;
+                            case "Work":
+                                var locations = context.EMS_EQUITYHOLDER_LOCATIONS.Where(a => a.EMS_EQUITYHOLDER.COMPANYID == companyId && countryCodes.Contains(a.COUNTRYCODE) && a.LOCATIONTYPECODE == "W")
+                                    .Select(a => a.COUNTRYCODE).ToList();
+                                selectCountries = countries.Where(c => locations.Exists(v => v == c.Value)).Select(x => new { x.Description, x.Value }).ToList();
+
+                                selectCountries.ForEach(country =>
+                                {
+                                    filterGraph.Filters.Add(new ReportFilter
+                                    {
+                                        FilterName = "WORK",
+                                        FilterType = FilterType.Text,
+                                        ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = country.Description } }
+                                    });
+                                });
+                                break;
+                            case "Residence":
+                                locations = context.EMS_EQUITYHOLDER_LOCATIONS.Where(a => a.EMS_EQUITYHOLDER.COMPANYID == companyId && countryCodes.Contains(a.COUNTRYCODE) && a.LOCATIONTYPECODE == "R")
+                                    .Select(a => a.COUNTRYCODE).ToList();
+                                selectCountries = countries.Where(c => locations.Exists(v => v == c.Value)).Select(x => new { x.Description, x.Value }).ToList();
+
+                                selectCountries.ForEach(country =>
+                                {
+                                    filterGraph.Filters.Add(new ReportFilter
+                                    {
+                                        FilterName = "RESIDENCE",
+                                        FilterType = FilterType.Text,
+                                        ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = country.Description } }
+                                    });
+                                });
+                                break;
+                        }
+                    }
+                }
             }
             SaveReportParameters(filterGraph);
         }
@@ -685,7 +835,7 @@ namespace EM.Entities.Repositories
         /// <param name="sortDescending"></param>
         /// <returns></returns>
         [Trace]
-        public Tuple<int, List<ESPPEquityholderPayrollData>> GetPayrolldataWithSprocNew(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false)
+        public Tuple<int, List<ESPPEquityholderPayrollData>> GetPayrolldataWithSprocNew(int companyId, int userId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false)
         {
             var count = 0;
             var payrolldata = new List<ESPPEquityholderPayrollData>();
@@ -693,7 +843,7 @@ namespace EM.Entities.Repositories
             using (var ctx = context.Database.Connection)
             {
                 ctx.Open();
-                BuildFilterPredicateForProc(filters);
+                BuildFilterPredicateForProc(filters, companyId, userId);
                 count = GetPayrolldataCountUsingProc(companyId);
 
                 var sort = ParseEqhSortColumn(sortColumn);

@@ -3,8 +3,8 @@
 
     angular.module("admin.status").controller("ImportStatusController", headerControlFunction);
 
-    headerControlFunction.$inject = ["$scope", "statusGateway", "$q", "$state", "$location", "$uibModal", "$confirm"];
-    function headerControlFunction($scope, statusGateway, $q, $state, $location, $uibModal, $confirm) {
+    headerControlFunction.$inject = ["$scope", "statusGateway", "$q", "$state", "$location", "$uibModal", "$confirm", "uiAlertsService"];
+    function headerControlFunction($scope, statusGateway, $q, $state, $location, $uibModal, $confirm, uiAlertsService) {
         var me = this;
         me.gateway = statusGateway;
 
@@ -57,6 +57,34 @@
             me.displayupload($scope.selectedImportLogs[0]);
         }
 
+        me.importFile = function () {
+            uiAlertsService.clearAlerts();
+            var modalInstance = $uibModal.open({
+                templateUrl: importFileTemplate,
+                controller: 'StatusCustomImportModalController',
+                controllerAs: 'ctrl',
+                size: 'sm',
+                scope: $scope,
+                resolve: {
+                }
+            });
+
+            modalInstance.result.then(function (fileInfo: settings.utilities.ImportFileInfo) {
+                uiAlertsService.addNewAlert({ type: "info", message: "Submitting Import File..." });
+
+                var importPromise = me.gateway.customImport(fileInfo);
+
+                importPromise.then(function () {
+                    uiAlertsService.clearAlerts();
+                    me.refresh();
+                }).catch(function (err) {
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.createErrorAlert(err);
+                });
+                return;
+            });
+        }
+
         me.displayerrors = function (row) {
             if (row.totalErrors === 0) {
                 $uibModal.open({
@@ -105,6 +133,11 @@
         }
 
         me.actionList = [
+            {
+                displayName: 'Import File',
+                action: me.importFile,
+                safeForReadOnly: false,
+            },
             {
                 displayName: 'Delete Selected',
                 action: me.delete,
@@ -248,6 +281,7 @@
         var noDataReportTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.uploadStatusNoDataReport.html";
         var displayDataTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.uploadDisplayData.html";
         var errorRowTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.issuerrowerrordetail.html";
+        var importFileTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.customimport.html";
     }
 
 })();

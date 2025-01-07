@@ -146,11 +146,6 @@ namespace admin.grants {
             this.$window.open(url, '_self');
         };
 
-        // TODO: delete transfer functionality
-        deleteTransfer = () => {
-            
-        };
-
         setupDateForTransfers = () => {
             this.gridOptions.columnDefs = this.getColumnDefs();
             this.gridOptions.data = this.grantService.grant.transfers;

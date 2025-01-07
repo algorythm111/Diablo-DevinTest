@@ -1,9 +1,9 @@
 ﻿(function () {
     angular.module("admin.transactions").controller("adminTransactionsPreviewDividendController", ctrlFn);
 
-    ctrlFn.$inject = ["dividendsService", "$stateParams", "$state", "uiAlertsService", "$scope", "$localStorage", "divConstants", "$q", "$confirm", "$uibModal"];
+    ctrlFn.$inject = ["dividendsService", "$stateParams", "$state", "uiAlertsService", "$scope", "$localStorage", "divConstants", "$q", "$confirm", "$uibModal", "$timeout"];
 
-    function ctrlFn(dividendsService, $stateParams, $state, uiAlertsService, $scope, $localStorage, divConstants, $q, $confirm, $uibModal) {
+    function ctrlFn(dividendsService, $stateParams, $state, uiAlertsService, $scope, $localStorage, divConstants, $q, $confirm, $uibModal, $timeout) {
 
         uiAlertsService.clearAlerts();
 
@@ -189,6 +189,9 @@
                         transaction.isCheckboxRemoved = transaction.isProcessed;
                         if (dividend.paymentMethod !== vm.constants.paymentMethod.stock) {
                             transaction.sharesPaid = 0;
+                        }
+                        if (!transaction.calcPrice) {
+                            transaction.calcPrice = 0;
                         }
                     });
                     vm.gridOptions.data = result.transactions;
@@ -416,12 +419,9 @@
                 return $state.href("Transactions.Dividends.Summary");
         }
         vm.reloadData = function () {
-            vm.reloadAfterDelete();
+            $state.reload();
         }
 
-        vm.reloadAfterDeleteFn = function (directiveFn) {
-            vm.reloadAfterDelete = directiveFn;
-        }
         vm.deleteSelected = function () {
             $confirm({
                 text: vm.selectedTransactions.length +
@@ -451,8 +451,10 @@
                                 type: "success",
                                 message: "Successfully delete selected " + vm.dividend.dividendOrDividendEquivalent.toLowerCase() + "(s) preview."
                             }
-                            vm.reloadData();
                             uiAlertsService.addNewAlert(alert);
+                            $timeout(function () {
+                                vm.reloadData();
+                            }, 500);
                         }, function (response) {
                             uiAlertsService.clearAlerts();
                             uiAlertsService.createErrorAlert(response);

@@ -641,7 +641,7 @@ namespace EM.Services.Controllers
             var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
             if (page < 1) page = 1;
             if (pageSize > maxPageSize) pageSize = maxPageSize;
-            var tuple = _esppEquityholderPayrollDataRepository.GetPayrolldataWithSprocNew(SessionVars.CompanyID, pageSize, page, deserializedFilters, deserializedSort.SortColumn, deserializedSort.SortDescending);
+            var tuple = _esppEquityholderPayrollDataRepository.GetPayrolldataWithSprocNew(SessionVars.CompanyID, SessionVars.UserID, pageSize, page, deserializedFilters, deserializedSort.SortColumn, deserializedSort.SortDescending);
             var count = tuple.Item1;
             var payrollDatas = tuple.Item2;
             var dtos = Mapper.Map<List<ESPPEquityholderPayrollDataDTO>>(payrollDatas);

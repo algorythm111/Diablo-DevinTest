@@ -339,6 +339,18 @@
             return issuerResource.query().$promise;
         }
         // End Issuer
+
+        // Start Custom Imports
+        me.getCustomImportLayouts = function() {
+            var resource = gatewaySvc.createResourceWithParams('/em/api/customimport/customImportLayouts');
+            return resource.query().$promise;
+        }
+
+        me.customImport = function (fileInfo: settings.utilities.ImportFileInfo) {
+            var resource = gatewaySvc.basicFilePostResource('/em/api/customimport/import/:layoutId/:actionType', { layoutId: fileInfo.layoutId, actionType: fileInfo.actionType });
+            return resource.set(fileInfo.file).$promise;
+        }
+        // End Custom Imports
     }
 
 })();
