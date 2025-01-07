@@ -7,7 +7,7 @@
   "dependencies": {
     "@babel/polyfill": "^7.7.0",
     "@e965/xlsx": "^0.20.3",
-    "@syncfusion/ej2-documenteditor": "^25.1.40",
+    "@syncfusion/ej2-documenteditor": "^28.1.38",
     "@syncfusion/ej2-filemanager": "^28.1.36",
     "@uirouter/angularjs": "0.2.18",
     "angular": "npm:@xlts.dev/angular@1.9.3",
