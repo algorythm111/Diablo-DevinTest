@@ -42,6 +42,7 @@ using System.Threading.Tasks;
 using Z.EntityFramework.Plus;
 using EM.Utilities;
 using System.Web.UI.WebControls;
+using EM.BusinessLogic.Plans;
 
 namespace EM.Entities.Repositories
 {
@@ -556,8 +557,6 @@ namespace EM.Entities.Repositories
         [Trace]
         public EquityHolderOptions GetEquityHolderOptionsWithFuture(int companyId)
         {
-
-
             var futures = new
             {
                 AddressCountries = RetrieveLookupAsFuture(LookupCategory.Country, companyId),
@@ -596,7 +595,7 @@ namespace EM.Entities.Repositories
             options.SecurityHolderCategories = futures.SecurityHolderCategories.ToDictionary(x => (int)x.LOOKUPID, x => x.VALUE);
             options.Subsidiaries = futures.Subsidiaries.ToDictionary(x => (int)x.LOOKUPID, x => x.VALUE);
             options.TaxEntities = GetTaxEntityCodes(companyId); //use same call
-            options.TerminationTypes = futures.TerminationTypes.ToDictionary(x => (int)x.LOOKUPID, x => x.VALUE);
+            options.TerminationTypes = futures.TerminationTypes.ToDictionary(x => x.TerminationTypeId, x => x.TerminationReason);
             options.Titles = futures.Titles.ToDictionary(x => (int)x.LOOKUPID, x => x.VALUE);
             options.UserCodes = GetUserCodes(companyId);
             options.Statuses = GetStatus(); //add after calls
@@ -6229,13 +6228,18 @@ namespace EM.Entities.Repositories
         private Dictionary<int, string> GetTerminationTypes()
         {
             var lookup = (int)LookupCategory.TerminationReason;
-            var data =
-                    context.BS__LOOKUP_VALUES.Where(x => x.LOOKUPCATEGORYID == lookup)
-                        .Select(x => new
-                        {
-                            Id = (int)x.LOOKUPID,
-                            Description = x.VALUE
-                        }).ToDictionary(x => x.Id, x => x.Description);
+            var data = context.BS__LOOKUP_VALUES
+                .AsNoTracking()
+                .Where(x => x.LOOKUPCATEGORYID == lookup)
+                .Select(x => new TerminationConfiguration
+                {
+                    IsCustomTermReason = x.COMPANYID.HasValue,
+                    TerminationTypeId = (int)x.LOOKUPID,
+                    TerminationDescription = x.DESCRIPTION,
+                    TerminationValue = x.VALUE
+                })
+                .ToDictionary(x => x.TerminationTypeId, x => x.TerminationReason);
+
             return data;
         }
 
@@ -6493,12 +6497,20 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private QueryFutureEnumerable<BS__LOOKUP_VALUE> RetrieveTerminationReasonsAsFuture(int companyId)
+        private QueryFutureEnumerable<TerminationConfiguration> RetrieveTerminationReasonsAsFuture(int companyId)
         {
             var q = context.BS__LOOKUP_VALUES
+                .AsNoTracking()
                 .Where(a => a.LOOKUPCATEGORYID == (int)LookupCategory.TerminationReason
                         && (a.COMPANYID == companyId || !a.COMPANYID.HasValue))
-                .OrderBy(x => x.VALUE);
+                .OrderBy(x => x.VALUE)
+                .Select(x => new TerminationConfiguration
+                {
+                    IsCustomTermReason = x.COMPANYID.HasValue,
+                    TerminationDescription = x.DESCRIPTION,
+                    TerminationTypeId = (int)x.LOOKUPID,
+                    TerminationValue = x.VALUE
+                });
 
             return q.Future();
         }

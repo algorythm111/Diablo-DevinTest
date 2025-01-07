@@ -515,17 +515,21 @@ namespace EM.Entities.Repositories
                     .Join(termActionsQuery, lpv => lpv.LOOKUPID, pta => pta.TERMINATIONTYPELOOKUPID, (lpv, pta) => new { pta, lpv })
                     .GroupBy(x => x.pta.EMSAWARDTYPECODE)
                     .AsExpandable()
-                    .Select(g => new AwardTerminationConfiguration()
+                    .Select(g => new AwardTerminationConfiguration
                     {
                         AwardType = translateAwardType.Invoke(g.Key).Value,
-                        TerminationConfigurations = g.Select(x => new TerminationConfiguration()
+                        TerminationConfigurations = g.Select(x => new TerminationConfiguration
                         {
+                            IsCustomTermReason = x.lpv.COMPANYID.HasValue,
                             TerminationTypeId = (int)x.pta.TERMINATIONTYPELOOKUPID,
-                            TerminationReason = x.lpv.VALUE,
                             TerminationAction = translateTerminationAction.Invoke(x.pta.TERMINATIONACTION),
                             TerminationExercisePeriod = periodSelector.Invoke(x.pta, g.Key),
                             TerminationExercisePeriodUnits = unitsSelector.Invoke(x.pta, g.Key),
-                        }).OrderBy(t => t.TerminationTypeId).ToList(),
+                            TerminationDescription = x.lpv.DESCRIPTION,
+                            TerminationValue = x.lpv.VALUE
+                        })
+                        .OrderBy(t => t.TerminationTypeId)
+                        .ToList()
                     });
             }
             else
@@ -541,17 +545,21 @@ namespace EM.Entities.Repositories
                     .Join(termActionsQuery, lpv => lpv.LOOKUPID, pta => pta.TERMINATIONTYPELOOKUPID, (lpv, pta) => new { pta, lpv })
                     .GroupBy(x => x.pta.EMSAWARDTYPECODE)
                     .AsExpandable()
-                    .Select(g => new AwardTerminationConfiguration()
+                    .Select(g => new AwardTerminationConfiguration
                     {
                         AwardType = translateAwardType.Invoke(g.Key).Value,
-                        TerminationConfigurations = g.Select(x => new TerminationConfiguration()
+                        TerminationConfigurations = g.Select(x => new TerminationConfiguration
                         {
+                            IsCustomTermReason = x.lpv.COMPANYID.HasValue,
                             TerminationTypeId = (int)x.pta.TERMINATIONTYPELOOKUPID,
-                            TerminationReason = x.lpv.VALUE,
                             TerminationAction = translateTerminationAction.Invoke(x.pta.TERMINATIONACTION),
                             TerminationExercisePeriod = periodSelector.Invoke(x.pta, g.Key),
                             TerminationExercisePeriodUnits = unitsSelector.Invoke(x.pta, g.Key),
-                        }).OrderBy(t => t.TerminationTypeId).ToList(),
+                            TerminationDescription = x.lpv.DESCRIPTION,
+                            TerminationValue = x.lpv.VALUE
+                        })
+                        .OrderBy(t => t.TerminationTypeId)
+                        .ToList()
                     });
             }
 
