@@ -16,7 +16,7 @@ namespace EM.BusinessLogic.Features
         }
         public override IEnumerable<string> FilterAccessibleMenus(int companyId, IEnumerable<string> accessibleMenus, List<FeatureCode> feaCodes)
         {
-            if (feaCodes.Contains(FeatureCode.EnhancedAccounting))
+            if (feaCodes.Contains(FeatureCode.CancellationExpenseTreatment))
             {
                 return accessibleMenus;
             }
