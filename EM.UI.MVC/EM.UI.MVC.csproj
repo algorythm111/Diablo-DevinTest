@@ -968,6 +968,7 @@
     <Content Include="Content\assets\siebert\icon-user-on.svg" />
     <Content Include="Content\assets\siebert\logo.png" />
     <Content Include="Content\assets\siebert\trans-background.png" />
+    <Content Include="Areas\Settings\Views\BulkAccountingUpdate\Index.cshtml" />
     <None Include="Content\Styles\intl-tel-input\index.scss" />
     <Content Include="Areas\Administration\Views\FileManager\Index.cshtml" />
     <TypeScriptCompile Include="Areas\Administration\Angular\FileManager\admin.fileManager.module.ts" />
@@ -2745,6 +2746,7 @@
     <Compile Include="Areas\Navigation\Controllers\NavigationController.cs" />
     <Compile Include="Areas\Navigation\NavigationAreaRegistration.cs" />
     <Compile Include="Areas\Administration\Controllers\CapControlsController.cs" />
+    <Compile Include="Areas\Settings\Controllers\BulkAccountingUpdateController.cs" />
     <Compile Include="Areas\Settings\Controllers\DashboardEditorController.cs" />
     <Compile Include="Areas\Settings\Controllers\ESPPForfeiturePercentageController.cs" />
     <Compile Include="Areas\Settings\Controllers\ESPPLookupsController.cs" />
