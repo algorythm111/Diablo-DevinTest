@@ -489,7 +489,6 @@
     <Content Include="Content\assets\nextgen\FrutigerforUBSWeb.woff" />
     <Content Include="Content\assets\nextgen\FrutigerforUBSWebCond-Lt.woff" />
     <Content Include="Areas\Administration\Views\Grants\TransferDetail.cshtml" />
-    <Content Include="Areas\Administration\Views\Transactions\TransferIndex.cshtml" />
     <Content Include="Content\Styles\nextgen.css">
       <DependentUpon>nextgen.scss</DependentUpon>
     </Content>

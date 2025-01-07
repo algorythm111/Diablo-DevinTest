@@ -30,6 +30,7 @@ namespace admin.Transactions {
         }
 
         private init() {
+            this.spinnerStatus.active = true;
             this.toggleAllText = this.txtCollapseAll;
             this.openTransferInfo = this.openTransferFrom = true;
             var pathArray = window.location.hash.split('/');
@@ -85,6 +86,9 @@ namespace admin.Transactions {
                         message: "Unable to retrieve transfer details",
                         type: "danger"
                     });
+                })
+                .finally(() => {
+                    this.spinnerStatus.active = false;
                 });
         }
 
@@ -124,11 +128,19 @@ namespace admin.Transactions {
             });
         };
 
+        exit = () => {
+            this.$state.go("Transactions.TransfersList");
+        }
+
         public actionList = [
             {
                 displayName: "Delete",
                 action: this.deleteTransferGrant,
                 safeForReadOnly: false
+            },
+            {
+                displayName: "Exit",
+                action: this.exit
             }
         ];
     }
