@@ -3099,7 +3099,7 @@ namespace EM.Entities.Repositories
                     exer.ChargeParticipantForMarginInterestFee = false; // appears dead in diablo specs
 
                     // TAX ITEMS
-                    exer.TaxItems = _taxRepo.GetTaxItemsForExercise(companyId, exerciseId ?? 0, exer.TaxableGain);
+                    exer.TaxItems = _taxRepo.GetTaxItemsForTransaction(companyId, exerciseId ?? 0, exer.TaxableGain);
 
                     // SECURITY TRANSACTIONS
                     exer.SecurityTransactions = GetSecurityTransactionsByExercise(companyId, exerciseId ?? 0);
@@ -3605,7 +3605,7 @@ namespace EM.Entities.Repositories
                 if (pageSize == 1)
                 {
                     // 83b Enum has underscore which needs to be removed before comparison.
-                    evt.TaxItems = _taxRepo.GetTaxItemsForExercise(companyId, evt.Id, evt.OrdinaryIncome).Where(k => k.TransactionType.ToString().Replace("_", "") == transCode).ToList();
+                    evt.TaxItems = _taxRepo.GetTaxItemsForTransaction(companyId, evt.Id, evt.OrdinaryIncome).Where(k => k.TransactionType.ToString().Replace("_", "") == transCode).ToList();
                 }
 
                 events.Add(evt);
