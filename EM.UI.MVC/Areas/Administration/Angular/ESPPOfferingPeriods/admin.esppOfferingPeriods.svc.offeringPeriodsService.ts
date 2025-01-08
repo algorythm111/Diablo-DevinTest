@@ -155,7 +155,7 @@
                 .catch((error) => {
                     if (error.status === 401) {
                         me.isLoading = true;
-                        window.location.href = '/em/Administration/EsppEnrollments/Index';
+                        window.location.href = '../Index';
                     }
                 });
             return enrollmentsPromise;                
