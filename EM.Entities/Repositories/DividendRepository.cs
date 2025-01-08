@@ -25,10 +25,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
-using static EM.BusinessLogic.CapControls.PersonalOutcomeReport.PersonalOutcomeReportResult;
-using System.Data.Entity.Core.Common.CommandTrees;
 using EM.DTO.Awards;
-using EM.BusinessLogic.Users;
 
 namespace EM.Entities.Repositories
 {
@@ -341,6 +338,7 @@ namespace EM.Entities.Repositories
             var dividend = new Dividend();
             var dividendTranslator = new DividendEnumTranslator();
             var awardTypeTranslator = new AwardEnumTranslator();
+            var planEnumTranslator = new PlanEnumTranslator();
 
             var divPredicate = PredicateBuilder.True<EMS_DIVIDEND>();
             divPredicate = divPredicate.And(x => x.DIVIDENDID == dividendId);
@@ -369,8 +367,8 @@ namespace EM.Entities.Repositories
                 securityId = x.SECURITYID,
                 securityTypeId = x.BS__EMS_SECURITIES.SECURITYTYPELOOKUPID,
                 securityCurrency = x.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
-                taxableCompFmv = x.TAXABLECOMPFMV
-
+                taxableCompFmv = x.TAXABLECOMPFMV,
+                roundingRule = x.DIVIDENDROUNDINGRULE
             }).FirstOrDefault();
             if (div != null)
             {
@@ -389,6 +387,7 @@ namespace EM.Entities.Repositories
                 {
                     dividend.TaxableCompFMV = div.taxableCompFmv;
                     dividend.SecurityId = (int)div.securityId;
+                    dividend.DividendRoundingRule = div.roundingRule != null ? planEnumTranslator.TranslateRoundingRule(div.roundingRule) : RoundingRule.Down;                
                 }
                 // if dividendRate is null, it must be cash per share
                 if (dividend.DividendRate == null)
@@ -1874,7 +1873,10 @@ namespace EM.Entities.Repositories
             cmd.Append(" u.UNVESTEDUNITS, nvl(u.vestedunits, 0) vestedunits , ");
             cmd.Append(" :FMV as CALCPRICE, ");
             cmd.Append(" u.UNVESTEDUNITS as SHARESHELD, ");
-            cmd.Append(" to_char(u.UNVESTEDUNITS * :PAYMENTRATE, '9,999,999,990.00') as TOTALPAYMENT, ");
+            if (dividend.IsPreviewDetail.HasValue)
+                cmd.Append(" to_char(TRUNC(u.UNVESTEDUNITS * :PAYMENTRATE, 2), '9,999,999,990.00') as TOTALPAYMENT, ");
+            else
+                cmd.Append(" to_char(u.UNVESTEDUNITS * :PAYMENTRATE, '9,999,999,990.00') as TOTALPAYMENT, ");
             cmd.Append("        pkg_ems_deu.F_EMS_DEU_CalculateResidualShare(r.rsawardid, u.UNVESTEDUNITS, :PAYMENTRATE, :FMV) AS RESIDUALSHARE, ");
             cmd.Append(" (decode(:DIVEQUIV, 'A', null, 'C', '', 'S', F_EMS_ROUND_VALUE(r.STOCKOPTIONPLANID, 7, (u.UNVESTEDUNITS * :PAYMENTRATE / :FMV) * (power(10, c.DEUPrecision)) ) / power(10, c.DEUPrecision) ) + pkg_ems_deu.F_EMS_DEU_CalculateResidualShare(r.rsawardid, u.UNVESTEDUNITS, :PAYMENTRATE, :FMV)) as SHARESPAID, ");
             cmd.Append("        pkg_ems_deu.F_EMS_DEU_ListResidualAdjustedDivEqIds(r.rsawardid) AS RESIDUALADJUSTEDDIVEQSIDSREF ");

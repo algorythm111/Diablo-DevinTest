@@ -39,7 +39,6 @@ using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
 using EM.DTO.Awards;
-using EM.BusinessLogic.Common;
 
 namespace EM.Entities.Repositories
 {
@@ -8827,8 +8826,10 @@ namespace EM.Entities.Repositories
                 .Where(lva => lva.COMPANYID == null || lva.COMPANYID == companyId)
                 .Select(lva => new TerminationConfiguration()
                 {
+                    IsCustomTermReason = lva.COMPANYID.HasValue,
                     TerminationTypeId = (int)lva.LOOKUPID,
-                    TerminationReason = lva.VALUE,
+                    TerminationDescription = lva.DESCRIPTION,
+                    TerminationValue = lva.VALUE
                 })
                 .ToList();
 
@@ -8837,28 +8838,32 @@ namespace EM.Entities.Repositories
             // Get plan term configs
             var planPeriodSelector = PlanDal.TerminationExercisePeriodSelector();
             var planUnitsSelector = PlanDal.TerminationExercisePeriodUnitsSelector();
-            var planTermConfigs = context.EMS_PLAN_TERM_ACTIONS.AsExpandable()
+            var planTermConfigs = context.EMS_PLAN_TERM_ACTIONS
+                .AsExpandable()
                 .Where(pta => pta.STOCKOPTIONPLANID == planId && pta.EMSAWARDTYPECODE == awardTypeCode && pta.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId)
                 .Select(pta => new TerminationConfiguration()
                 {
                     TerminationTypeId = (int)pta.TERMINATIONTYPELOOKUPID,
                     TerminationAction = translateTerminationAction.Invoke(pta.TERMINATIONACTION),
                     TerminationExercisePeriod = planPeriodSelector.Invoke(pta, awardTypeCode),
-                    TerminationExercisePeriodUnits = planUnitsSelector.Invoke(pta, awardTypeCode),
-                }).ToList();
+                    TerminationExercisePeriodUnits = planUnitsSelector.Invoke(pta, awardTypeCode)
+                })
+                .ToList();
 
             // Get StockOption's term config
             var grantPeriodSelector = GrantDal.TerminationExercisePeriodSelector();
             var grantUnitsSelector = GrantDal.TerminationExercisePeriodUnitsSelector();
-            var awardTermConfigs = context.EMS_OPTION_TERM_ACTIONS.AsExpandable()
+            var awardTermConfigs = context.EMS_OPTION_TERM_ACTIONS
+                .AsExpandable()
                 .Where(ota => ota.GRANTID == awardId && ota.BS__EMS_OPTION_GRANT.COMPANYID == companyId)
                 .Select(ota => new TerminationConfiguration()
                 {
                     TerminationTypeId = (int)ota.TERMINATIONTYPELOOKUPID,
                     TerminationAction = translateTerminationAction.Invoke(ota.TERMINATIONACTION),
                     TerminationExercisePeriod = grantPeriodSelector.Invoke((int)ota.TERMINATIONTYPELOOKUPID, ota.BS__EMS_OPTION_GRANT),
-                    TerminationExercisePeriodUnits = grantUnitsSelector.Invoke((int)ota.TERMINATIONTYPELOOKUPID, ota.BS__EMS_OPTION_GRANT),
-                }).ToList();
+                    TerminationExercisePeriodUnits = grantUnitsSelector.Invoke((int)ota.TERMINATIONTYPELOOKUPID, ota.BS__EMS_OPTION_GRANT)
+                })
+                .ToList();
 
             TerminationConfiguration resultSelector(TerminationConfiguration a, TerminationConfiguration b) =>
                 b == default ? a : new TerminationConfiguration()
@@ -8866,15 +8871,18 @@ namespace EM.Entities.Repositories
                     TerminationAction = b.TerminationAction,
                     TerminationExercisePeriod = b.TerminationExercisePeriod,
                     TerminationExercisePeriodUnits = b.TerminationExercisePeriodUnits,
-                    TerminationReason = a.TerminationReason,
                     TerminationTypeId = a.TerminationTypeId,
+                    IsCustomTermReason = a.IsCustomTermReason,
+                    TerminationDescription = a.TerminationDescription,
+                    TerminationValue = a.TerminationValue
                 };
 
             // defaults <-- plan <-- award
             var termConfigs = defaultTermConfigs
                 .SelectMany(o => planTermConfigs.Where(i => i.TerminationTypeId == o.TerminationTypeId).DefaultIfEmpty(), resultSelector)
                 .SelectMany(o => awardTermConfigs.Where(i => i.TerminationTypeId == o.TerminationTypeId).DefaultIfEmpty(), resultSelector)
-                .OrderBy(t => t.TerminationTypeId).ToList();
+                .OrderBy(t => t.TerminationTypeId)
+                .ToList();
 
             return termConfigs;
         }
@@ -8953,17 +8961,21 @@ namespace EM.Entities.Repositories
                     o => context.EMS_PLAN_TERM_ACTIONS.Where(x => x.STOCKOPTIONPLANID == planId && x.EMSAWARDTYPECODE == awardTypeCode && x.TERMINATIONTYPELOOKUPID == o.LOOKUPID).DefaultIfEmpty(),
                     (a, b) => new TerminationConfiguration()
                     {
+                        IsCustomTermReason = a.COMPANYID.HasValue,
                         TerminationTypeId = (int)a.LOOKUPID,
-                        TerminationReason = a.VALUE,
                         TerminationAction = TranslateTerminationAction.Invoke(b.TERMINATIONACTION),
+                        TerminationDescription = a.DESCRIPTION,
+                        TerminationValue = a.VALUE
                     })
                 .SelectMany(
                     o => context.EMS_RS_AWARD_TERM_ACTIONS.Where(x => x.RSAWARDID == awardId && x.TERMINATIONTYPELOOKUPID == o.TerminationTypeId).DefaultIfEmpty(),
                     (a, b) => b == default ? a : new TerminationConfiguration()
                     {
+                        IsCustomTermReason = a.IsCustomTermReason,
                         TerminationTypeId = a.TerminationTypeId,
-                        TerminationReason = a.TerminationReason,
                         TerminationAction = TranslateTerminationAction.Invoke(b.TERMINATIONACTION),
+                        TerminationDescription = a.TerminationDescription,
+                        TerminationValue = a.TerminationValue
                     })
                 .OrderBy(t => t.TerminationTypeId);
 

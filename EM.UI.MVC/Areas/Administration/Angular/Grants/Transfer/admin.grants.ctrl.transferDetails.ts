@@ -322,12 +322,40 @@ namespace admin.grants {
             this.cancellation.vestingAsOfdate = new Date(grant.vestingSchedules[grant.vestingSchedules.length - 1].vestingStart);
         }
 
+        private resetTransferDetails(grant) {
+            grant.vestingSchedules.forEach(schedule => {
+                schedule.vestingSegments.forEach(segment => {
+                    console.log("entered");
+                    // Reset amount of transfer
+                    segment.transferees.forEach(transferee => {
+                        transferee.sharesToTransfer = 0;
+                        transferee.dividendsToTransfer = 0;
+                    })
+                    segment.vsSharesToTransfer = 0;
+                    segment.vsDividendTotal = 0;
+                    grant.sharesToTransfer = 0;
+                    grant.dividendsToTransfer = 0;
+
+                    for (let index = 0; index < segment.transferees.length; index++) {
+                        console.log(grant.grantNumber + ' ' + segment.segmentNumber);
+                        // Reset dirty validations
+                        const transferShares = this.$scope.transferDetailsForm['ppt_sharesToTransfer_' + grant.grantNumber + '_' + segment.segmentNumber + '_' + index];
+                        transferShares.$setValidity(this.transferService.validationErrorKey, true);
+                        const transferdividends = this.$scope.transferDetailsForm['ppt_dividendsToTransfer_' + grant.grantNumber + '_' + segment.segmentNumber + '_' + index];
+                        transferdividends.$setValidity(this.transferService.validationErrorKeyDividends, true);
+                    }
+                })
+            });
+        }
+ 
+
         //on change of Transfer date when focus out
         private onChangeTransferDate() {
             this.$timeout(() => {
                 this.transferService.selectedGrants.forEach(grant => {
                     this.initPartialCancellationData(grant);
                     this.populateVestingRecordsForCancellation(true, grant);
+                    this.resetTransferDetails(grant);
                 });
                 this.warningForDisabledGrants(this.transferService.selectedGrants);
             }, 0);

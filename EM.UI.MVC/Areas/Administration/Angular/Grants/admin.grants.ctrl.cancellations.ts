@@ -474,7 +474,11 @@
                     const cancellations = angular.copy(this.grantService.grant.cancellations);
                     cancellations.forEach(item => {
                         item.isCheckboxRemoved = item.isEventTrue;
+                        if (item.cancellationReason === "Transfer") {
+                            item.isCheckboxRemoved = true;
+                        }
                     });
+
                     this.gridOptions.data = cancellations;
                 }
                 this.grantService.isInitialized.initialized = true;
