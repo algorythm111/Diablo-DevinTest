@@ -4795,6 +4795,12 @@ namespace EM.Entities.Repositories
                     // we null this first for creation because these get created via trigger
                 }
                 entity.VESTINGTEMPLATEID = model.VestingTemplateId;
+                if (model.TransferData != null && createNew && entity.VESTINGTEMPLATEID == 0)
+                {
+                    var vestingTemplate = GetVestingTemplates(companyId).FirstOrDefault();
+                    if (vestingTemplate != null)
+                        entity.VESTINGTEMPLATEID = vestingTemplate.Id;
+                }
                 entity.GRANTNUMBER = model.AwardNumber;
                 entity.GRANTDATE = model.GrantDate.Date;
                 entity.CREATEDATE = model.AccountingCreateDate.Date;
@@ -5392,6 +5398,12 @@ namespace EM.Entities.Repositories
                 entity.VESTINGSTARTDATE = model.VestingStartDate.Date;
                 entity.VESTINGSTOPDATE = model.VestingStopDate?.Date;
                 entity.VESTINGTEMPLATEID = model.VestingTemplateId;
+                if (model.TransferData != null && createNew && entity.VESTINGTEMPLATEID == 0)
+                {
+                    var vestingTemplate = GetVestingTemplates(companyId).FirstOrDefault();
+                    if (vestingTemplate != null)
+                        entity.VESTINGTEMPLATEID = vestingTemplate.Id;
+                }
                 //entity.WITHHOLDSHARESFORTAXESFLAG = null; // not set in VB code for award creation
                 entity.TAXATIONRETIREMENTELIGIBLE = model.TaxationRetirementEligible && hasRulesMappedToSelectedPlan ? "Y" : "N";
                 entity.RETELIGIBILITYDATE = model.RetirementEligibilityDate?.Date;
