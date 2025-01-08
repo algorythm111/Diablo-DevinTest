@@ -499,7 +499,7 @@ namespace EM.Tests.RepositoryTests
         [Trait("TestCategory", "IntegrationTest")]
         public void GetEnrollmentParticipantListTest()
         {
-            var t = EsppOfferingPeriodsRepository.GetEnrollmentParticipantList(106371, 1280, 1700, "");
+            var t = EsppOfferingPeriodsRepository.GetEnrollmentParticipantList(106371,123, 1280, 1700, "");
         }
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]

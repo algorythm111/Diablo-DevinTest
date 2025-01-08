@@ -1498,7 +1498,7 @@ namespace EM.Services.Controllers
         public HttpResponseMessage GetEnrollmentParticipantList(int offeringPeriodId, int enrollmentPeriodId, string searchTerm)
         {
 
-            var participants = _esppOfferingPeriodsRepository.GetEnrollmentParticipantList(SessionVars.CompanyID, offeringPeriodId, enrollmentPeriodId, searchTerm);
+            var participants = _esppOfferingPeriodsRepository.GetEnrollmentParticipantList(SessionVars.CompanyID, SessionVars.UserID, offeringPeriodId, enrollmentPeriodId, searchTerm);
             var dtos = Mapper.Map<List<EquityHolderDTO>>(participants);
             return Request.CreateResponseMessage(dtos);
         }

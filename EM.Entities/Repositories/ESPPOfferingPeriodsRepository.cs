@@ -5986,12 +5986,13 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public List<EquityHolder> GetEnrollmentParticipantList(int companyId, int offeringPeriodId, int enrollmentPeriodId, string searchTerm)
+        public List<EquityHolder> GetEnrollmentParticipantList(int companyId, int userId, int offeringPeriodId, int enrollmentPeriodId, string searchTerm)
         {
             var equityholders = new List<EquityHolder>();
 
             using (var ctx = context.Database.Connection)
             {
+                BuildFilterPredicateForProc(null, userId, companyId);
                 equityholders = GetEnrollmentParticipantWithProc(companyId, offeringPeriodId, enrollmentPeriodId, searchTerm);
             }
 
