@@ -1,6 +1,6 @@
-﻿using System;
+﻿using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Connectors.Enums;
-using Datadog.Trace.Annotations;
+using System;
 
 namespace EM.Entities.Helpers
 {
@@ -162,6 +162,30 @@ namespace EM.Entities.Helpers
             if (code == ConnectorFilterCategory.GrantStatus) return "Grant - Status";
             if (code == ConnectorFilterCategory.GrantField1) return "Grant - Field 1";
             throw new ArgumentException("Unsupported value for " + code);
+        }
+
+        [Trace]
+        public string TranslateTransferRequestType(TransferRequestType type)
+        {
+            if (type == TransferRequestType.Validate) return "V";
+            if (type == TransferRequestType.Import) return "I";
+            throw new ArgumentException("Unsupported value for " + type);
+        }
+
+        [Trace]
+        public string TranslateTransferQueueState(TransferQueueState state)
+        {
+            if (state == TransferQueueState.None) return "None";
+            if (state == TransferQueueState.WaitingDependency) return "Waiting Dependency";
+            if (state == TransferQueueState.WaitingCache) return "Waiting Cache";
+            if (state == TransferQueueState.Pending) return "Pending";
+            if (state == TransferQueueState.Transforming) return "Transforming";
+            if (state == TransferQueueState.PreImporting) return "Pre-Importing";
+            if (state == TransferQueueState.Importing) return "Importing";
+            if (state == TransferQueueState.Completed) return "Completed";
+            if (state == TransferQueueState.Failed) return "Failed";
+            if (state == TransferQueueState.WaitingDelayed) return "Waiting Delayed";
+            throw new ArgumentException("Unsupported value for " + state);
         }
     }
 }

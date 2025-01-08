@@ -15,10 +15,20 @@ namespace EM.DTO.Connectors
         public bool IsEditable { get; set; } = true;
         public bool IsRequired { get; set; }
     }
-    public class ErrorRowDTO
+    public class ErrorRowDTO : RowBaseDTO
+    {
+        public IList<string> Errors { get; set; }
+    }
+
+    public class RowBaseDTO
     {
         public int RecNum { get; set; }
-        public IList<string> Errors { get; set; }
-        public Dictionary<string, string> Row { get; set; }
+        public Dictionary<int, string> Row { get; set; }
+    }
+
+    public class TransferEditDTO
+    {
+        public int RequestType { get; set; }
+        public RowBaseDTO[] Items { get; set; }
     }
 }
