@@ -482,7 +482,7 @@ namespace EM.Entities.Repositories
                     }
                     transaction.EquityHolderCode = entity.equityHolderCode;
                     transaction.SharesHeld = entity.sharesHeld;
-                    transaction.TotalPayment = entity.payout;
+                    transaction.TotalPayment = isPreviewDetail ? Math.Round(entity.payout, 6) : entity.payout;
                     transaction.SharesPaid = entity.sharesIssued;
                     transaction.SequenceNumber = entity.seqNumber;
                     transaction.IsProcessed = false;
@@ -620,7 +620,13 @@ namespace EM.Entities.Repositories
                         ? "RSU"
                         : entity.rsTypeCode;
                     transaction.SharesHeld = entity.unvestedUnits;
-                    transaction.TotalPayment = entity.payout;
+
+                    if (isPreviewDetail && entity.payout != null)
+                    {
+                        transaction.TotalPayment = Math.Round((decimal)entity.payout, 6);
+                    }
+                    else
+                        transaction.TotalPayment = entity.payout;
                     var paymentId = new OracleParameter("InDEUID", OracleDbType.Int64).Value = transaction.Id;
                     var parameter = new[] { paymentId };
                     var isProcessed =
@@ -1611,7 +1617,10 @@ namespace EM.Entities.Repositories
             cmd.Append(" u.UNVESTEDUNITS + u.vestedunits as SHARESHELD, ");
             cmd.Append(" to_char(  ");
             cmd.Append("     PKG_EMS_DIVIDEND.F_GET_DIV_VALUE(u.UNVESTEDUNITS + u.vestedunits, :DIVEQUIV, :CALCMETHOD, :CASHPERSHARE, :RATE, decode(:CALCPRICETYPE, '2', :CALCPRICE, '1', nvl(r.purchaseprice,0)), :ROUNDING ), ");
-            cmd.Append(" '9,999,999,990.00') as TOTALPAYMENT, ");
+            if (dividend.IsPreviewDetail.HasValue)
+                cmd.Append(" '9,999,999,990.000000') as TOTALPAYMENT, ");
+            else
+                cmd.Append(" '9,999,999,990.00') as TOTALPAYMENT, ");
             cmd.Append(" decode(:DIVEQUIV, 'C', '', 'S', PKG_EMS_DIVIDEND.F_GET_DIV_SHARES(u.UNVESTEDUNITS + u.vestedunits, ");
             cmd.Append("     :DIVEQUIV, :CALCMETHOD, :CASHPERSHARE, :RATE, decode(:CALCPRICETYPE, '2', :CALCPRICE, '1', nvl(r.purchaseprice,0)), :ROUNDING)) as SHARESPAID ");
             cmd.Append(" from ems_rs_award r, BS__EMS_STOCK_OPTION_PLAN pl, EMS_TEMP_RS_DIVEQ_UNVESTED u, BS__EMS_SECURITIES se ");
@@ -1874,7 +1883,7 @@ namespace EM.Entities.Repositories
             cmd.Append(" :FMV as CALCPRICE, ");
             cmd.Append(" u.UNVESTEDUNITS as SHARESHELD, ");
             if (dividend.IsPreviewDetail.HasValue)
-                cmd.Append(" to_char(TRUNC(u.UNVESTEDUNITS * :PAYMENTRATE, 2), '9,999,999,990.00') as TOTALPAYMENT, ");
+                cmd.Append(" to_char(u.UNVESTEDUNITS * :PAYMENTRATE, '9,999,999,990.000000') as TOTALPAYMENT, ");
             else
                 cmd.Append(" to_char(u.UNVESTEDUNITS * :PAYMENTRATE, '9,999,999,990.00') as TOTALPAYMENT, ");
             cmd.Append("        pkg_ems_deu.F_EMS_DEU_CalculateResidualShare(r.rsawardid, u.UNVESTEDUNITS, :PAYMENTRATE, :FMV) AS RESIDUALSHARE, ");
@@ -2103,7 +2112,10 @@ namespace EM.Entities.Repositories
             cmd.Append(":COMPANYID as companyid, ");
             cmd.Append("to_char(  ");
             cmd.Append("    PKG_EMS_DIVIDEND.F_GET_DIV_VALUE(u.SHARESHELD, :DIVEQUIV, :CALCMETHOD, :CASHPERSHARE, :RATE, decode(:CALCPRICETYPE, '2', :CALCPRICE, '1', 0), :ROUNDING ), ");
-            cmd.Append("'9,999,999,990.00') as TOTALPAYMENT, ");
+            if (dividend.IsPreviewDetail.HasValue)
+                cmd.Append("'9,999,999,990.000000') as TOTALPAYMENT, ");
+            else
+              cmd.Append("'9,999,999,990.00') as TOTALPAYMENT, ");
             cmd.Append("decode(:DIVEQUIV, 'C', '', 'S', PKG_EMS_DIVIDEND.F_GET_DIV_SHARES(u.SHARESHELD, ");
             cmd.Append("    :DIVEQUIV, :CALCMETHOD, :CASHPERSHARE, :RATE, decode(:CALCPRICETYPE, '2', :CALCPRICE, '1', 0), :ROUNDING)) as SHARESPAID ");
             cmd.Append("from EMS_TEMP_SECURITY_DIV u ");
