@@ -1,7 +1,9 @@
-﻿using EM.BusinessLogic.Awards.Enums;
+﻿using Datadog.Trace.Annotations;
+using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Common;
 using EM.BusinessLogic.CompanyContacts;
 using EM.BusinessLogic.Enums;
+using EM.BusinessLogic.EquityHolderAttribute;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Equityholders.Enums;
 using EM.BusinessLogic.Features.Enums;
@@ -10,7 +12,6 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Lookup;
-using EM.BusinessLogic.EquityHolderAttribute;
 using EM.BusinessLogic.Reports;
 using EM.BusinessLogic.Reports.Enums;
 using EM.BusinessLogic.Transactions.Enums;
@@ -25,9 +26,9 @@ using EM.Entities.Helpers;
 using EM.Entities.Lookups;
 using EM.Entities.Results;
 using EM.Entities.Users;
+using EM.Utilities;
 using EM.Utilities.Extensions;
 using LinqKit;
-using Datadog.Trace.Annotations;
 using Newtonsoft.Json;
 using Oracle.ManagedDataAccess.Client;
 using System;
@@ -39,6 +40,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
+using System.Web.UI.WebControls;
 using Z.EntityFramework.Plus;
 using EM.Utilities;
 using System.Web.UI.WebControls;
@@ -140,11 +142,13 @@ namespace EM.Entities.Repositories
         /// <param name="filters"></param>
         /// <returns></returns>
         [Trace]
-        public List<EquityHolder> GetEsppParticipantsForDisposition(int companyID, DateTime asOfDate, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false)
+        public List<EquityHolder> GetEsppParticipantsForDisposition(int companyID, int userId, DateTime asOfDate, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false)
         {
             var predicate = PredicateBuilder.True<EMS_EQUITYHOLDER>();
             predicate = predicate.And(x => x.COMPANYID == companyID);
-
+            // Set predicate for filter functionality.
+            predicate = predicate.And(_fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyID));
+           
             var sort = ParseEqhSortColumn(sortColumn);
 
             if (filters != null)
@@ -156,7 +160,6 @@ namespace EM.Entities.Repositories
             var equityholders = QueryEsppParticipantsForDisposition(predicate, sort, sortDescending);
             return equityholders;
         }
-
         [Trace]
         private List<EquityHolder> QueryEsppParticipantsForDisposition(Expression<Func<EMS_EQUITYHOLDER, bool>> predicate, string sortColumn = "Id", bool sortDescending = false)
         {

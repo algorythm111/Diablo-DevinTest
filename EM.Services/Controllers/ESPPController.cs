@@ -1,7 +1,10 @@
 ﻿using AutoMapper;
+using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Communications;
+using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.ESPP;
+using EM.BusinessLogic.FieldLevelRestriction.Processors;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
@@ -16,12 +19,13 @@ using EM.DTO.Workflow;
 using EM.Entities.Results;
 using EM.Services.Attributes;
 using EM.Services.Helpers;
+using EM.Services.Security;
 using EM.Utilities.Extensions;
-using Datadog.Trace.Annotations;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Text;
@@ -61,6 +65,7 @@ namespace EM.Services.Controllers
         private readonly ICommunicationRepository _communicationRepository;
         private readonly IWorkflowRepository _workflowRepository;
         private readonly IUserRepository _userRepository;
+        private readonly MaskingHelper _maskingHelper;
 
         /// <summary>
         /// Default ctor
@@ -94,7 +99,7 @@ namespace EM.Services.Controllers
             IESPPEnrollmentRepository esppEnrollmentRepository, IESPPEnrollmentPeriodRepository esppEnrollmentPeriodRepository, IESPPEmployeeTransactionRepository esppEmployeeTransactionRepository,
             IESPPPayrollElectionRepository esppPayrollElectionRepository, IESPPPurchasePeriodRepository esppPurchasePeriodRepository, IESPPPurchaseRepository esppPurchaseRepository, IEquityHolderRepository equityHolderRepository,
             IESPPTransactionsMoneyAmountRepository esppTransactionsMoneyAmountRepository, IESPPNotificationPreferenceRepository esppNotificationPreferenceRepository, ICommunicationRepository communicationRepository,
-            IWorkflowRepository workflowRepository, IUserRepository userRepository)
+            IWorkflowRepository workflowRepository, IUserRepository userRepository, MaskingHelper maskingHelper)
         {
             _companyRepository = companyRepository;
             _esppRepository = esppRepository;
@@ -119,6 +124,7 @@ namespace EM.Services.Controllers
             _communicationRepository = communicationRepository;
             _workflowRepository = workflowRepository;
             _userRepository = userRepository;
+            _maskingHelper = maskingHelper;
         }
 
         /// <summary>
@@ -809,6 +815,7 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage GetEsppDispositions(int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
         {
+            _dispositionsRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ?? new Dictionary<string, List<string>>();
             var deserializedSort = JsonConvert.DeserializeObject<SortDTO>(sort) ?? new SortDTO { SortColumn = null, SortDescending = false };
             // validate paging inputs
@@ -818,6 +825,14 @@ namespace EM.Services.Controllers
             var dispositions = _dispositionsRepository.GetEsppDispositionsWithPaging(SessionVars.CompanyID, pageSize, page, deserializedFilters, deserializedSort.SortColumn, deserializedSort.SortDescending);
             var count = _dispositionsRepository.CountEsppDispositions(SessionVars.CompanyID, deserializedFilters);
             var dtos = Mapper.Map<List<ESPPDispositionDTO>>(dispositions);
+            // Perform Masking
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            foreach (var equityHolder in dtos.Select(x=>x.EquityHolder))
+            {
+                _maskingHelper.Mask<EquityHolderDTO>(equityHolder);
+                _maskingHelper.Mask<EquityHolderInfoDTO>(equityHolder.EquityHolderInfo);
+                _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(equityHolder.EquityHolderCompanyInfo);
+            }
             var response = Request.CreateResponseMessage(dtos, count);
             return response;
 
@@ -831,11 +846,19 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("dispositions/{dispositionId:int}")]
         [ResponseType(typeof(ESPPDispositionDTO))]
+        [FieldLevelRestrictionFilter(typeof(IESPPDispositionsRepository), EquityHolderFilterLevel.Disposition, "dispositionId")]
         [Trace]
         public HttpResponseMessage GetDisposition(int dispositionId)
         {
             var disposition = _dispositionsRepository.GetEsppDisposition(SessionVars.CompanyID, dispositionId);
             var dto = Mapper.Map<ESPPDispositionDTO>(disposition);
+            // Perform Masking
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            _maskingHelper.Mask<ESPPDispositionDTO>(dto);
+            _maskingHelper.Mask<EquityHolderDTO>(dto.EquityHolder);
+            _maskingHelper.Mask<AddressDTO>(dto.EquityHolder.BusinessAddress);
+            _maskingHelper.Mask<EquityHolderInfoDTO>(dto.EquityHolder.EquityHolderInfo);
+            _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(dto.EquityHolder.EquityHolderCompanyInfo);
             return Request.CreateResponseMessage(dto);
         }
 
