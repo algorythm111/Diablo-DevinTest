@@ -82,6 +82,7 @@ namespace EM.Services
             //Remove all jobs before job registrations to eliminate duplicate job registrations 
             using (var connection = JobStorage.Current.GetConnection())
             {
+                //!job.Id.StartsWith("HFJOB:") condition was added to remove old job ids since we now are using same hangfire db for all services and we have a new job naming pattern
                 var recurringJobs = connection.GetRecurringJobs().Where(job => job.Id.StartsWith("HFJOB:EM") || !job.Id.StartsWith("HFJOB:"));
                 foreach (var recurringJob in recurringJobs)
                 {
