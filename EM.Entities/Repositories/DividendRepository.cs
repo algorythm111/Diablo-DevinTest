@@ -2793,8 +2793,13 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public async Task<bool> ValidateFilter(int id, int userId, int companyId, EquityHolderFilterLevel level)
+        public async Task<bool> ValidateFilter(Dictionary<string, int> ids, int userId, int companyId, EquityHolderFilterLevel level)
         {
+            var id = 0;
+            if (ids.ContainsKey("id"))
+            {
+                id = ids["id"];
+            }
             restrictionPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
 
             switch (level)
