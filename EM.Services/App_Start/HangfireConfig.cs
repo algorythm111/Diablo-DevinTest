@@ -8,6 +8,7 @@ using EM.Services.Helpers;
 using EM.Utilities.Extensions;
 using Hangfire;
 using Hangfire.FluentNHibernateStorage;
+using Hangfire.Storage;
 using Owin;
 using Snork.FluentNHibernateTools;
 using System;
@@ -79,22 +80,14 @@ namespace EM.Services
         public static void ConfigureHangfireJobs()
         {
             //Remove all jobs before job registrations to eliminate duplicate job registrations 
-            RecurringJob.RemoveIfExists(JobNames.TaLetterEnqueue);
-            RecurringJob.RemoveIfExists(JobNames.NotificationQueueItemsForProcessing);
-            RecurringJob.RemoveIfExists(JobNames.NotificationChangeQueueStatus);
-            RecurringJob.RemoveIfExists(JobNames.NotificationProcessQueueItems);
-            RecurringJob.RemoveIfExists(JobNames.DocumentManagementProcessEnvelopeEvents);
-            RecurringJob.RemoveIfExists(JobNames.DocumentManagementProcessEnvelopeReleaseQueue);
-            RecurringJob.RemoveIfExists(JobNames.LongSharesQueueLotsForProcessing);
-            RecurringJob.RemoveIfExists(JobNames.LongSharesCheckOrderAndUpdateSaleStatus);
-            RecurringJob.RemoveIfExists(JobNames.LongSharesQueueBatchedLotsForProcessing);
-            RecurringJob.RemoveIfExists(JobNames.LongSharesLotSaleOrdersSplitDayAndCancelExpired);
-            RecurringJob.RemoveIfExists(JobNames.LongSharesProcessImportedLots);
-            RecurringJob.RemoveIfExists(JobNames.LongSharesProcessQueuedLotTransactions);
-            RecurringJob.RemoveIfExists(JobNames.LongSharesCancelPendingBlackoutOrders);
-            RecurringJob.RemoveIfExists(JobNames.DocumentManagementMigrationMigrateCompanies);
-            RecurringJob.RemoveIfExists(JobNames.LongSharesCompleteUnprocessedSoldLsTransactions);
-            RecurringJob.RemoveIfExists(JobNames.DeltaFilesDeleteRedundantDeltaHistoryRecords);
+            using (var connection = JobStorage.Current.GetConnection())
+            {
+                var recurringJobs = connection.GetRecurringJobs().Where(job => job.Id.StartsWith("HFJOB:EM") || !job.Id.StartsWith("HFJOB:"));
+                foreach (var recurringJob in recurringJobs)
+                {
+                    RecurringJob.RemoveIfExists(recurringJob.Id);
+                }
+            }
 
             // cron cheat sheet
             // * * * * *    -> minute hour day month weekday
