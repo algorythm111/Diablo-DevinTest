@@ -27,17 +27,22 @@ namespace EM.Entities.Repositories
         private readonly IOracleFunctions oracleFunctions;
         private readonly IEquityHolderQueryFactory equityHolderQueryFactory;
         private readonly IFeatureRepository _featureRepo;
+        private readonly IFieldLevelRestrictionFilterRepository _fieldLevelRestrictionFilterRepository;
+        private Expression<Func<EMS_EQUITYHOLDER, bool>> restrictionPredicate;
 
         public ESPPEnrollmentRepository(
             IOracleContext databaseContext,
             IOracleFunctions oracleFunctions,
             IEquityHolderQueryFactory equityHolderQueryFactory,
-            IFeatureRepository featureRepo)
+            IFeatureRepository featureRepo,
+            IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository)
             : base(databaseContext)
         {
             this.oracleFunctions = oracleFunctions;
             this.equityHolderQueryFactory = equityHolderQueryFactory;
             this._featureRepo = featureRepo;
+            this._fieldLevelRestrictionFilterRepository = fieldLevelRestrictionFilterRepository;
+
         }
 
         [Trace]
@@ -66,6 +71,15 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
+        public void SetRestrictionPredicate(int userId, int companyId)
+        {
+            if (restrictionPredicate == null)
+            {
+                restrictionPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
+            }
+        }
+
+        [Trace]
         private decimal? GetConnectorKeyId(string keyName)
         {
             return context.EMS_CONNECTOR_KEYS
@@ -76,8 +90,14 @@ namespace EM.Entities.Repositories
         [Trace]
         private IQueryable<ESPPEnrollmentList> GetESPPEnrollmentListQuery(int companyId, decimal? payrollLocationKeyId, decimal? payrollSiteKeyId)
         {
+            var predicate = PredicateBuilder.True<ESPP_EMPLOYEE_ENROLLMENT>();
             var F_TO_CHAR = oracleFunctions.F_TO_CHAR;
             bool isMultiCurrencyEnabled = _featureRepo.IsMulticurrencyEnabled(companyId);
+
+            if(restrictionPredicate != null)
+            {
+                predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_EQUITYHOLDER));
+            }
 
             var enrollmentStatusQuery = GetEnrollmentStatusQuery();
             var enrollmentTypeQuery = GetEnrollmentTypeQuery();
@@ -88,6 +108,7 @@ namespace EM.Entities.Repositories
             var terminationDateQuery = GetTerminationDateQuery();
 
             var query = context.ESPP_EMPLOYEE_ENROLLMENTS
+                .Where(predicate)
                 .Where(x => x.ESPP_OFFERING_PERIOD.COMPANYID == companyId)
                 .LeftJoin(context.ESPP_PAYROLL_ELECTION_HISTORY, en => en.ENROLLMENTID, ele => ele.ENROLLMENTID, (en, ele) => new { en, ele })
                 .LeftJoin(context.ESPP_ENROLLMENT_PERIODS, x => x.ele.ENROLLMENTPERIODID.Value, ep => ep.ENROLLMENTPERIODID, (x, ep) => new { x.en, x.ele, ep })
