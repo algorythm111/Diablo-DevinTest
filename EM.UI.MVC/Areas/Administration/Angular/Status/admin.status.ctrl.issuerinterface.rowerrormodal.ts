@@ -7,6 +7,7 @@ namespace admin.status {
         data: settings.utilities.ErrorRow[] = [];
         columns: settings.utilities.ColumnMeta[] = [];
         isVerifiedOrSubmitted: boolean = true;
+        isDownloadImpRecBtnDisabled: boolean;
         private intervalPromise: ng.IPromise<any>;
         private readonly timeout: number = 5000;
 
@@ -18,7 +19,8 @@ namespace admin.status {
             "$confirm",
             'modalAlertService',
             '$timeout',
-            '$scope'
+            '$scope',
+            "downloadFileSvc"
         ];
 
         constructor(
@@ -28,7 +30,8 @@ namespace admin.status {
             private readonly $confirm,
             private readonly modalAlertService: any,
             private readonly $timeout: ng.ITimeoutService,
-            private readonly $scope: ng.IScope
+            private readonly $scope: ng.IScope,
+            private readonly downloadFileSvc
         ) {
             this.transferId = this.issuerlog.id;
             this.connectorFileId = this.issuerlog.connectorFileId;
@@ -88,6 +91,24 @@ namespace admin.status {
                 this.modalAlertService.createErrorAlert("Unable to submit transfer data.");
             }).finally(() => {
                 this.initialized = true;
+            });
+        }
+
+        public downloadFile(): void {
+            this.isDownloadImpRecBtnDisabled = true;
+            var promise = this.statusGateway.downloadFile(this.transferId);
+            promise.then((data) => {
+                var headers = data.headers;
+                var fileName = headers["content-disposition"].split("=").splice(-1)[0];
+                var contentType = headers["content-type"];
+
+                this.downloadFileSvc.downloadFile(data.data, fileName, contentType);
+            }).catch(() => {
+                this.modalAlertService.clearAlerts();
+                var alert = { type: "danger", message: "Unable to download the file." };
+                this.modalAlertService.addNewAlert(alert);
+            }).finally(() => {
+                this.isDownloadImpRecBtnDisabled = false;
             });
         }
         //#endregion

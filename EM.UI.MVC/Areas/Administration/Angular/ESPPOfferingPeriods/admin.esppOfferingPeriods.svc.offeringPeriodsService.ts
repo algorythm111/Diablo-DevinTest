@@ -151,7 +151,14 @@
         }
 
         me.getEnrollments = function (offeringPeriodId, pageSize, pageNum, filters, sort, enrollmentId) {
-            return me.gateway.getEnrollments(offeringPeriodId, pageSize, pageNum, filters, sort, enrollmentId);
+            let enrollmentsPromise =  me.gateway.getEnrollments(offeringPeriodId, pageSize, pageNum, filters, sort, enrollmentId)
+                .catch((error) => {
+                    if (error.status === 401) {
+                        me.isLoading = true;
+                        window.location.href = '../Index';
+                    }
+                });
+            return enrollmentsPromise;                
         }
         me.getEnrollmentHistory = function (offeringPeriodId, pageSize, pageNum, filters, sort, enrollmentId) {
             return me.gateway.getEnrollmentHistory(offeringPeriodId, pageSize, pageNum, filters, sort, enrollmentId);

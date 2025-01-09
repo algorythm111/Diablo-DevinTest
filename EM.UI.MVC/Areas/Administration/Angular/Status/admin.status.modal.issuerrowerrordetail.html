@@ -44,6 +44,9 @@
     </treasure-overlay-spinner>
 </div>
 <div class="modal-footer">
+    <button type="button" ng-disabled="ctrl.isDownloadImpRecBtnDisabled" class="btn btn-primary" ng-click="ctrl.downloadFile()">
+        Download
+    </button>
     <button type="button" class="btn btn-primary" ng-if="ctrl.isVerifiedOrSubmitted" ng-click="ctrl.verify()">
         Verify
     </button>

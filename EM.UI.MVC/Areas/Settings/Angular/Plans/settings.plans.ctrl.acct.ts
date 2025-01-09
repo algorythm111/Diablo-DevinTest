@@ -9,6 +9,8 @@
         expenseAllocationOptions = ["Straight-Line", "Graded"];
         grantLifeModelOptions = ["Single Life", "Multiple Life"];
         pricingModelOptions = ["Black Scholes Model", "FASB Minimum Value Model"];
+        cancellationExpenseTreatment: settings.plans.ICancellationExpenseTreatment[] = [];
+        cancellationExpenseTreatmentEnum = settings.plans.CancellationExpenseTreatment;
         straightLineExpensingMethodOptions = [
             "Greater Of Pure Or ModifiedSL",
             "ISO/NQ Split Awards Use ModifiedSL",
@@ -57,6 +59,14 @@
                         }
                     }
                 });
+
+            this.getCancellationExpenseTreatment();
+        }
+        
+        private getCancellationExpenseTreatment() {
+            this.cancellationExpenseTreatment = Object.keys(this.cancellationExpenseTreatmentEnum)
+                .filter(key => isNaN(Number(key)))
+                .map(key => ({ name: key, id: this.cancellationExpenseTreatmentEnum[key] }));
         }
     }
 

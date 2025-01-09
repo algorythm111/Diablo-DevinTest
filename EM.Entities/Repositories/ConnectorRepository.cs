@@ -2673,7 +2673,6 @@ namespace EM.Entities.Repositories
         [Trace]
         public Document DownloadFile(int companyId, int transferQueueId)
         {
-            Document document = null;
             //get ftp information
             var ftpInfo = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId).Select(x => new
             {
@@ -2693,28 +2692,33 @@ namespace EM.Entities.Repositories
                                 join cf in context.EMS_CONNECTOR_FILES on ccf.CONNECTORFILEID equals cf.CONNECTORFILEID
                                 where tq.TRANSFERQUEUEID == transferQueueId
                                 select cf.NAME).FirstOrDefault();
-            if (string.IsNullOrEmpty(transferName)) return document;
+            if (string.IsNullOrEmpty(transferName)) return null;
             var directory = $"{deploymentInfo?.KeyValue}\\{ftpInfo?.ClientCompanyId}\\RejectedImportRecords\\{transferName}\\";
-            var fileName = $"Rejected_{transferName}_" + transferQueueId + ".txt";
-            var fullFileName = directory + fileName;
+            var textFileName = $"Rejected_{transferName}_" + transferQueueId + ".txt";
+            var excelFileName = textFileName.Replace(".txt", ".xlsx");
+            if (File.Exists(Path.Combine(directory, textFileName)))
+                return GetDocumentData(textFileName, directory);
+            else if (File.Exists(Path.Combine(directory, excelFileName)))
+                return GetDocumentData(excelFileName, directory);
+            else
+                return null;
+        }
 
-            if (File.Exists(fullFileName))
+        private Document GetDocumentData(string fileName, string directory)
+        {
+            var document = new Document
             {
-                document = new Document
-                {
-                    FileName = fileName
-                };
+                FileName = fileName
+            };
 
-                using (var input = new MemoryStream(File.ReadAllBytes(fullFileName)))
+            using (var input = new MemoryStream(File.ReadAllBytes(Path.Combine(directory, fileName))))
+            {
+                using (var ms = new MemoryStream())
                 {
-                    using (var ms = new MemoryStream())
-                    {
-                        input.CopyTo(ms);
-                        document.DocumentData = ms.ToArray();
-                    }
+                    input.CopyTo(ms);
+                    document.DocumentData = ms.ToArray();
                 }
             }
-
             return document;
         }
     }

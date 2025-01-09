@@ -165,12 +165,20 @@ namespace EM.Services.Controllers
             //if (page < 1) page = 1;
             //if (pageSize > maxPageSize) pageSize = maxPageSize;
 
-            var equityholders = _equityHolderRepository.GetEsppParticipantsForDisposition(SessionVars.CompanyID, asOfDate, deserializedFilters, deserializedSort.SortColumn, deserializedSort.SortDescending);
+            var equityholders = _equityHolderRepository.GetEsppParticipantsForDisposition(SessionVars.CompanyID, SessionVars.UserID,asOfDate, deserializedFilters, deserializedSort.SortColumn, deserializedSort.SortDescending);
 
             //var count = tuple.Item1;
             //var equityholders = tuple.Item2;
 
             var dtos = Mapper.Map<List<EquityHolderDTO>>(equityholders);
+            // Perform Masking
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            foreach (var equityHolder in dtos.Select(x => x))
+            {
+                _maskingHelper.Mask<EquityHolderDTO>(equityHolder);
+                _maskingHelper.Mask<EquityHolderInfoDTO>(equityHolder.EquityHolderInfo);
+                _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(equityHolder.EquityHolderCompanyInfo);
+            }
 
             var response = Request.CreateResponseMessage(dtos);
             return response;

@@ -3099,7 +3099,7 @@ namespace EM.Entities.Repositories
                     exer.ChargeParticipantForMarginInterestFee = false; // appears dead in diablo specs
 
                     // TAX ITEMS
-                    exer.TaxItems = _taxRepo.GetTaxItemsForExercise(companyId, exerciseId ?? 0, exer.TaxableGain);
+                    exer.TaxItems = _taxRepo.GetTaxItemsForTransaction(companyId, exerciseId ?? 0, exer.TaxableGain);
 
                     // SECURITY TRANSACTIONS
                     exer.SecurityTransactions = GetSecurityTransactionsByExercise(companyId, exerciseId ?? 0);
@@ -3605,7 +3605,7 @@ namespace EM.Entities.Repositories
                 if (pageSize == 1)
                 {
                     // 83b Enum has underscore which needs to be removed before comparison.
-                    evt.TaxItems = _taxRepo.GetTaxItemsForExercise(companyId, evt.Id, evt.OrdinaryIncome).Where(k => k.TransactionType.ToString().Replace("_", "") == transCode).ToList();
+                    evt.TaxItems = _taxRepo.GetTaxItemsForTransaction(companyId, evt.Id, evt.OrdinaryIncome).Where(k => k.TransactionType.ToString().Replace("_", "") == transCode).ToList();
                 }
 
                 events.Add(evt);
@@ -5715,8 +5715,14 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public async Task<bool> ValidateFilter(int id, int userId, int companyId, EquityHolderFilterLevel level)
+        public async Task<bool> ValidateFilter(Dictionary<string, int> ids, int userId, int companyId, EquityHolderFilterLevel level)
         {
+            var id = 0;
+            if (ids.ContainsKey("id"))
+            {
+                id = ids["id"];
+            }
+
             restrictionPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
 
             switch (level)

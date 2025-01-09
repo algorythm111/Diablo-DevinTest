@@ -699,6 +699,16 @@ namespace EM.UI.MVC.Controllers
                 Action = "Index",
                 ElementId = "accountingNavLink"
             };
+            var bulkAccountingUpdate = new NavigationLinkViewModel()
+            {
+                Caption = "BULK ACCOUNTING UPDATE",
+                SortOrder = 5,
+                IsVisible = whiteList.Contains("SETTINGS.BULKACCOUNTINGUPDATE"),
+                Area = "Settings",
+                Controller = "BulkAccountingUpdate",
+                Action = "Index",
+                ElementId = "bulkAccountingUpdateNavLink"
+            };
             var utilities = new NavigationLinkViewModel()
             {
                 Caption = "UTILITIES",
@@ -791,6 +801,7 @@ namespace EM.UI.MVC.Controllers
             settings.SubLinks.Add(securities);
             settings.SubLinks.Add(plans);
             settings.SubLinks.Add(accounting);
+            settings.SubLinks.Add(bulkAccountingUpdate);
             settings.SubLinks.Add(utilities);
             settings.SubLinks.Add(dashboardEditor);
             settings.SubLinks.Add(investorFirms);

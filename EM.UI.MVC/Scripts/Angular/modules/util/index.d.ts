@@ -12,6 +12,7 @@ interface IAppFilterService extends ng.IFilterService {
     (name: 'formatNumberLocale'): IFilterNumberLocale;
     (name: 'join'): IFilterJoin;
     (name: 'percentage'): IFilterPercentage;
+    (name: 'pluck'): IFilterPluck;
     (name: 'removeHTMLTags'): IFilterRemoveHTMLTags;
     (name: 'sanitizeHtml'): IFilterSanitizeHtml;
     (name: 'suffix'): IFilterSuffix;
@@ -79,14 +80,27 @@ interface IFilterFloorNumber {
 interface IFilterJoin {
     /**
      * Joins an array of objects into a string separated by the given separator.
+     * @param {Array} input The source array to join from.
      * @param separator A string used to separate one element of the array from the next in the resulting string. If omitted, the array elements are separated with a comma.
-     * @param prop Optional. Property name.
      */
-    (input: Array<any>, separator: string, prop?: string): string;
+    (input: Array<any>, separator?: string): string;
 }
 
 interface IFilterPercentage {
     (input: number | string, precision?: number | undefined): string;
+}
+
+interface IFilterPluck {
+    /** 
+     * Pluck filter. Extracts a property from each object in an array.
+     * @param {Array} input The array to pluck from.
+     * @param {string} propertyName The property to pluck.
+     * @returns {Array} The plucked array.
+     * @example
+     * <div ng-init="data = [{name: 'John'}, {name: 'Jane'}]"></div>
+     * <div>{{ data | pluck:'name' | join }}</div> <!-- Output: 'John,Jane' -->
+     */
+    (input: Array<any>, propertyName: string | number): Array<any>;
 }
 
 interface IFilterRemoveHTMLTags {

@@ -37,7 +37,7 @@
                                id="participants"
                                ng-model="ctrl.participantSearchName"
                                placeholder="Search Participant IDs or Names"
-                               uib-typeahead="eq.id as (eqhTypeAheadLabel(eq) | sanitizeString) for eq in ctrl.esppDispositionService.getparticipantList($viewValue)"
+                               uib-typeahead="eq.id as (eq.firstName + ' ' + eq.lastName + ' (' +eq.equityHolderCode+')' | sanitizeString) for eq in  ctrl.esppDispositionService.getparticipantList($viewValue)"
                                typeahead-loading="ctrl.loadingparticipant"
                                typeahead-no-results="ctrl.noparticipantFound"
                                typeahead-min-length="1"
@@ -52,8 +52,7 @@
                                typeahead-wait-ms="500"
                                autofocus
                                ng-if="ctrl.isParticipantEditable">
-
-                        <div ng-if="!ctrl.isParticipantEditable">
+                        <div ng-if="!ctrl.isParticipantEditable && !ctrl.isEquityHolderNameMasked">
                             {{ctrl.participantSearchName}}
                             <i class="fa fa-pencil-square-o" aria-hidden="true" ng-click="ctrl.startEditingParticipant()"></i>
                         </div>
@@ -113,7 +112,7 @@
                             <div class="form form-group">
                                 <label class="control-label">PARTICIPANT ID</label>
                                 <div class="input-group">
-                                    <input id="participantId" type="text" class="input-sm form-control z-index-default"
+                                    <input id="participantId" type="text" class="input-sm form-control z-index-default"   ng-class="{'blur-field': ctrl.isComponentMasked('f_PARTICIPANT ID')}"
                                            ng-model="ctrl.esppDispositionService.latestEqhCodeBuffer" ng-keyup="ctrl.concealEqhCode()" ng-disabled="!ctrl.eqhCodeVisible" />
                                     <div class="input-group-addon background-color-white no-border" ng-click="ctrl.revealEqhCode()" ng-if="ctrl.showIcon">
                                         <span ng-class="{'glyphicon glyphicon-eye-open': ctrl.eqhCodeVisible, 'glyphicon glyphicon-eye-close': !ctrl.eqhCodeVisible}"
@@ -127,7 +126,11 @@
                         <div class="form-group col-sm-3">
                             <label for="participantName" class="form-label">PARTICIPANT NAME</label>
                             <input type="text" name="participantName" id="participantName" class="form-control input-sm" readonly
-                                   ng-value="ctrl.esppDispositionService.esppDispositionDetail.equityHolder.displayName" />
+                                   ng-value="ctrl.esppDispositionService.esppDispositionDetail.equityHolder.displayName" 
+                                   ng-class="{'blur-field': ctrl.isComponentMasked('f_OWNER NAME') ||
+                                             ctrl.isComponentMasked('f_FIRST NAME') ||
+                                             ctrl.isComponentMasked('f_MIDDLE NAME') ||
+                                             ctrl.isComponentMasked('f_LAST NAME')}"/>
                         </div>
 
 
