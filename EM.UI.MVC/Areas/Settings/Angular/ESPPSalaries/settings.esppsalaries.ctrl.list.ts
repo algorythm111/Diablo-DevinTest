@@ -14,7 +14,7 @@
         me.profile = profileState.storage;
         me.roleId = me.profile.roleId;
         setTimeout(function () { currentContext.set("SETTINGS.ESPPSALARIES") }, 10);
-       
+
         // data to be passed into the list page directive
         me.datasource = { data: [] };
 
@@ -25,27 +25,27 @@
         me.pageSource = "ESPPSalaries";
         me.pageName = "Salaries";
         var defer = $q.defer();
-        var filterOptionsObj =[];
+        var filterOptionsObj = [];
         filterOptionsObj.push({ id: 'payFrequency', value: ['Weekly', 'Bi-Weekly', 'Monthly', 'Semi-Monthly'] });
         me.serverFilters = defer.promise;
         defer.resolve(filterOptionsObj);
-        me.columnDefs =  [
+        me.columnDefs = [
             { field: 'name', displayName: 'Name (Last, First)', enableColumnMenu: false, enableCellEdit: false, visible: true, maskColumns: 'f_FIRST NAME|f_LAST NAME' },
             { field: 'equityholderCode', displayName: 'Participant ID', enableColumnMenu: false, enableCellEdit: false, visible: true, maskColumns: 'f_PARTICIPANT ID' },
             { field: 'department', displayName: 'Department', enableColumnMenu: false, enableCellEdit: false, maskColumns: 'g_Employment' },
-                { field: 'asOfDate', displayName: 'Date', enableColumnMenu: false, enableCellEdit: false, cellFilter: 'datetimeformat', filterCellFiltered: false, type: 'date', visible: true },
-                {
-                    field: 'annualSalary', displayName: 'Annual Salary', enableColumnMenu: false, enableCellEdit: false, visible: true, type: "number",
-                    filterCellFiltered: true, cellClass: 'grid-align-number-right', cellFilter: 'customCurrency | suffix:(row.entity.annualSalaryCurrency || entity.annualSalaryCurrency)',
-                    filter: {
-                        condition: function (searchTerm, cellValue) {
-                            return commonSvc.searchCurrency(searchTerm, cellValue)
-                        }
+            { field: 'asOfDate', displayName: 'Date', enableColumnMenu: false, enableCellEdit: false, cellFilter: 'datetimeformat', filterCellFiltered: false, type: 'date', visible: true },
+            {
+                field: 'annualSalary', displayName: 'Annual Salary', enableColumnMenu: false, enableCellEdit: false, visible: true, type: "number",
+                filterCellFiltered: true, cellClass: 'grid-align-number-right', cellFilter: 'customCurrency | suffix:(row.entity.annualSalaryCurrency || entity.annualSalaryCurrency)',
+                filter: {
+                    condition: function (searchTerm, cellValue) {
+                        return commonSvc.searchCurrency(searchTerm, cellValue)
                     }
+                }
             },
             { displayName: "Annual Salary Currency", field: "annualSalaryCurrency", visible: false },
-            { field: 'payFrequency', displayName: 'Pay Frequency', enableColumnMenu: false, enableCellEdit: false, visible: true, filter: { type: 'select' }  }
-            ];
+            { field: 'payFrequency', displayName: 'Pay Frequency', enableColumnMenu: false, enableCellEdit: false, visible: true, filter: { type: 'select' } }
+        ];
 
         me.newEsppSalary = function () {
             window.location.href = '/em/Settings/ESPPSalaries/Detail';
@@ -64,7 +64,7 @@
                     message: 'Deleting ' + me.selectedSalaries.length + ' Payroll Data(s)...'
                 }
                 uiAlertsService.addNewAlert(alert);
-                
+
                 var promises = [];
                 me.selectedSalaries.forEach(function (salary) {
 
@@ -160,7 +160,7 @@
                             columnDefs.splice(indices[i], 1);
                     }
                 });
-                
+
             }
         }
 
@@ -168,8 +168,8 @@
         me.detailRelativeUrl = '/em/Settings/ESPPSalaries/Detail/';
 
         $scope.$watch(function () {
-                return me.selectedSalaries;
-            },
+            return me.selectedSalaries;
+        },
             function (newVal, oldVal) {
                 me.actionList.forEach(function (action) {
                     if (action.displayName === "REVEAL PARTICIPANT ID") {
