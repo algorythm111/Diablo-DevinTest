@@ -34,7 +34,7 @@ using System.Web.Http.Description;
 using EM.BusinessLogic.Enums;
 using EM.Services.Security;
 using EM.BusinessLogic.FieldLevelRestriction.Processors;
-using EM.DTO.Transactions;
+using System.Linq;
 
 
 namespace EM.Services.Controllers
@@ -97,6 +97,7 @@ namespace EM.Services.Controllers
         /// <param name="communicationRepository">Communication repository</param>
         /// <param name="workflowRepository">Workflow repository</param>
         /// <param name="userRepository">Workflow repository</param>
+        /// <param name="maskingHelper">Masking Logic Helper</param>
         public ESPPController(ICompanyRepository companyRepository, IESPPRepository esppRepository, IESPPPlansRepository esppPlansRepository, IESPPOfferingPeriodsRepository esppOfferingPeriodsRepository,
             IESPPDispositionsRepository esppDispositionsRepository, IESPPValidationRepository validationRepository, IESPPVolatilityRateRepository esppVolatilityRateRepository, IESPPForfeitureExpPercentRepository esppForfeitureExpPercentRepository,
             IESPPEquityholderPayrollDataRepository esppEquityholderPayrollDataRepository, IESPPParticipantPortalConfigRepository esppParticipantPortalConfigRepository, IESPPEligibilityRepository esppEligibilityRepository,
@@ -1702,14 +1703,13 @@ namespace EM.Services.Controllers
                                       new Dictionary<string, List<string>>();
             var enrollments = _esppOfferingPeriodsRepository.GetOfferingPeriodEnrollments(SessionVars.CompanyID, offeringPeriodId, enrollmentId);
             var dtos = Mapper.Map<List<ESPPEnrollmentDTO>>(enrollments);
-            // Perform Masking
-            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
-            foreach (var dto in dtos)
-            {
-                _maskingHelper.Mask<ESPPEnrollmentDTO>(dto);
-                _maskingHelper.Mask<EquityHolderDTO>(dto.Equityholder);
-                _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(dto.Equityholder.EquityHolderCompanyInfo);
-            }
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+            _maskingHelper.Mask<IList<ESPPEnrollmentDTO>>(dtos);
+            _maskingHelper.Mask<IList<EquityHolderDTO>>(dtos.Select(x => x.Equityholder).ToList());
+            _maskingHelper.Mask<IList<EquityHolderInfoDTO>>(dtos.Select(x => x.Equityholder?.EquityHolderInfo).ToList());
+            _maskingHelper.Mask<IList<EquityHolderCompanyInfoDTO>>(dtos.Select(x => x.Equityholder?.EquityHolderCompanyInfo).ToList());
+            _maskingHelper.Mask<IList<AddressDTO>>(dtos.Select(x => x.Equityholder?.ResidentialAddress).ToList());
+            _maskingHelper.Mask<IList<AddressDTO>>(dtos.Select(x => x.Equityholder?.BusinessAddress).ToList());
             return Request.CreateResponseMessage(dtos);
         }
 
@@ -2824,6 +2824,7 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage GetEnrollmentLists(int pageNum, int pageSize, [FromUri] string filters = "", [FromUri] string sort = null)
         {
+            _esppEnrollmentRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
 
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
@@ -2835,7 +2836,8 @@ namespace EM.Services.Controllers
             var count = tuple.Item1;
             var enrollments = tuple.Item2;
             var dtos = Mapper.Map<List<ESPPEnrollmentListDTO>>(enrollments);
-
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            _maskingHelper.Mask<IList<ESPPEnrollmentListDTO>>(dtos);
             var response = Request.CreateResponseMessage(dtos, count);
             return response;
 

@@ -7,6 +7,7 @@ namespace EM.DTO.ESPP
     {
         public int? ElectionId { get; set; }
         public decimal? EnrollmentNumber { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.ParticipantId)]
         public int EquityHolderId { get; set; }
         public DateTime ElectionDate { get; set; }
         public int EsppPlanId { get; set; }
