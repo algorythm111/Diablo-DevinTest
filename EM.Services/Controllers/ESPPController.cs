@@ -1345,6 +1345,10 @@ namespace EM.Services.Controllers
             var count = _esppOfferingPeriodsRepository.CountEquityholderListForContribution(SessionVars.CompanyID, offeringPeriodId,
                 purchasePeriodId, searchTerm);
             var dtos = Mapper.Map<List<EquityHolderDTO>>(participants);
+
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            _maskingHelper.Mask<IList<EquityHolderDTO>>(dtos);
+
             return Request.CreateResponseMessage(dtos, count);
 
         }
@@ -1394,8 +1398,11 @@ namespace EM.Services.Controllers
                 purchasePeriodId, pageSize, pageNum, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
             var count = _esppOfferingPeriodsRepository.CountContributions(SessionVars.CompanyID, purchasePeriodId, deserializedFilters);
             var dtos = Mapper.Map<List<ESPPContributionDTO>>(contributions);
-            return Request.CreateResponseMessage(dtos, count);
 
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            _maskingHelper.Mask<IList<ESPPContributionDTO>>(dtos);
+
+            return Request.CreateResponseMessage(dtos, count);
         }
 
         /// <summary>
@@ -2159,6 +2166,9 @@ namespace EM.Services.Controllers
             var count = tuple.Item1;
             var purchase = tuple.Item2;
             var dtos = Mapper.Map<List<ESPPPurchaseDTO>>(purchase);
+
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            _maskingHelper.Mask<IList<ESPPPurchaseDTO>>(dtos);
 
             var response = Request.CreateResponseMessage(dtos, count);
             return response;
