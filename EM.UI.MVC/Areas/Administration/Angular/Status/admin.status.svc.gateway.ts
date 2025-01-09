@@ -350,20 +350,20 @@
             var resource = gatewaySvc.basicFilePostResource('/em/api/customimport/import/:layoutId/:actionType', { layoutId: fileInfo.layoutId, actionType: fileInfo.actionType });
             return resource.set(fileInfo.file).$promise;
         }
-        me.getCustomImportLayoutById = function (layoutid: number) {
+        me.getCustomImportLayoutById = function (layoutid) {
             var resource = gatewaySvc.createResourceWithParams('/em/api/customimport/customImportLayoutById/:cImpLayoutId', { cImpLayoutId: layoutid });
             return resource.query().$promise;
         }
-        me.getMappingFields = function (fileTypeId: number) {
+        me.getMappingFields = function (fileTypeId) {
             var mappingFieldsListResource = gatewaySvc.createResourceWithParams('/em/api/customimport/mappingFields/:fileTypeId', { fileTypeId: fileTypeId });
             return mappingFieldsListResource.query().$promise;
         }
-        me.saveLayout= function(layout) {
+        me.saveLayout = function (layout) {
             var fileTypesListResource = gatewaySvc.createResourceWithParams('/em/api/customimport/layout');
             return fileTypesListResource.set(layout).$promise;
         }
         me.deleteCustomImportLayout = function (layoutId) {
-            var resource = gatewaySvc.createResourceWithParams('/em/api/customimport/deleteCustomImportLayoutById/:cImpLayoutId',{cImpLayoutId: layoutId});
+            var resource = gatewaySvc.createResourceWithParams('/em/api/customimport/deleteCustomImportLayoutById/:cImpLayoutId', { cImpLayoutId: layoutId });
             return resource.delete().$promise;
         }
         // End Custom Imports

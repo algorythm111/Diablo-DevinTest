@@ -510,6 +510,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Transfer\admin.grants.ctrl.transferees.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Transfer\admin.part.model.transferPopupMessage.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.modifycimplayout.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.customimport.type.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Transfers\admin.transactions.transfers.ctrl.detail.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Transfers\admin.transactions.transfers.ctrl.header.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Transfers\admin.transactions.transfers.ctrl.list.ts" />
