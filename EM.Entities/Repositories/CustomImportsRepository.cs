@@ -79,14 +79,12 @@ namespace EM.Entities.Repositories
         public async Task<ISaveResult> SaveLayout(CustomImportLayout customImportLayout, int companyId, int userId)
         {
             var result = new SaveResult();
-            
-            
             using (var trans = context.Database.BeginTransaction())
             {
                 try
                 {
                     var existingLayout = await context.EMS_CIMP_LAYOUTS
-                        .FirstOrDefaultAsync(x => x.CIMPFILETYPEID == customImportLayout.FileTypeId && x.COMPANYID == companyId && x.ISACTIVE == "Y" && x.NAME == customImportLayout.LayoutName);
+                        .FirstOrDefaultAsync(x => x.CIMPFILETYPEID == customImportLayout.FileTypeId && x.COMPANYID == companyId && x.ISACTIVE.ToUpper() == "Y" && x.NAME == customImportLayout.LayoutName);
                     if (existingLayout != null)
                     {
                         existingLayout.ISACTIVE = "N";
@@ -97,7 +95,7 @@ namespace EM.Entities.Repositories
                     var layout = new EMS_CIMP_LAYOUT
                     {
                         CIMPFILETYPEID = customImportLayout.FileTypeId,
-                        CONNECTORFILEID = customImportLayout.ConnectorFileId?? await GetOrCreateConnectorFileIdForCImp(customImportLayout, companyId),
+                        CONNECTORFILEID = customImportLayout.ConnectorFileId ?? await GetOrCreateConnectorFileIdForCImp(customImportLayout, companyId),
                         COMPANYID = companyId,
                         NAME = customImportLayout.LayoutName,
                         HEADERROWCOUNT = customImportLayout.LayoutColumns.Count,
@@ -243,7 +241,7 @@ namespace EM.Entities.Repositories
             try
             {
                 var files = await context.EMS_CIMP_LAYOUTS
-                    .Where(x => x.COMPANYID == companyId && x.ISACTIVE == "Y")
+                    .Where(x => x.COMPANYID == companyId && x.ISACTIVE.ToUpper() == "Y")
                     .Select(x => new CustomImportLayoutDescriptor
                     {
                         CImpLayoutId = (int)x.CIMPLAYOUTID,

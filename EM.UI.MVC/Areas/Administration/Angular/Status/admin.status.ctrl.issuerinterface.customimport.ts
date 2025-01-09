@@ -3,7 +3,7 @@ namespace admin.status {
 
         initialized: boolean = false;
         fileTypes: settings.utilities.CustomImportLayoutDescriptor[] = [];
-        selectedFileId: any = null;
+        selectedFile: settings.utilities.CustomImportLayoutDescriptor = null;
         loadedFile: Uint8Array = null;
         actionType = settings.utilities.Action;
         selectedActionType: settings.utilities.Action = this.actionType.Validate;
@@ -35,7 +35,7 @@ namespace admin.status {
         //#region Methods: Public
         public ok(): void {
             var returnObj = {
-                layoutId: this.fileTypes.find(ft => ft.cImpLayoutId === this.selectedFileId.cImpLayoutId).cImpLayoutId,
+                layoutId: this.fileTypes.find(ft => ft.cImpLayoutId === this.selectedFile?.cImpLayoutId).cImpLayoutId,
                 actionType: this.selectedActionType,
                 file: this.loadedFile
             } as settings.utilities.ImportFileInfo;
@@ -57,9 +57,9 @@ namespace admin.status {
                 // feed these into the controller
                 resolve: {
                     cImplog: {
-                        layoutId: this.selectedFileId.cImpLayoutId,
-                        fileTypeId: this.fileTypes.find(ft => ft.cImpLayoutId === this.selectedFileId.cImpLayoutId).fileTypeId,
-                        layoutName: this.fileTypes.find(ft => ft.cImpLayoutId === this.selectedFileId.cImpLayoutId).name,
+                        layoutId: this.selectedFile.cImpLayoutId,
+                        fileTypeId: this.fileTypes.find(ft => ft.cImpLayoutId === this.selectedFile.cImpLayoutId).fileTypeId,
+                        layoutName: this.fileTypes.find(ft => ft.cImpLayoutId === this.selectedFile.cImpLayoutId).name,
                         actionType: this.selectedActionType
                     }
                 }
@@ -67,12 +67,12 @@ namespace admin.status {
             modalInstance.result.then((result)=> {
                 if (result) {
                     var prevLayoutIndex =
-                        this.fileTypes.findIndex(ft => ft.cImpLayoutId === this.selectedFileId.cImpLayoutId);
+                        this.fileTypes.findIndex(ft => ft.cImpLayoutId === this.selectedFile.cImpLayoutId);
                     if (prevLayoutIndex > -1) {
                         this.fileTypes[this.fileTypes.findIndex(ft => ft.cImpLayoutId ===
-                                this.selectedFileId.cImpLayoutId)].cImpLayoutId =
+                                this.selectedFile.cImpLayoutId)].cImpLayoutId =
                             result.createdIds[0];
-                        this.selectedFileId =
+                        this.selectedFile =
                             this.fileTypes[this.fileTypes.findIndex(ft => ft.cImpLayoutId === result.createdIds[0])];
                     }
                 }
@@ -80,7 +80,7 @@ namespace admin.status {
             });
         }
         public deleteLayout(): void {
-            var deleteCImpLayoutPromise = this.statusGateway.deleteCustomImportLayout(this.selectedFileId.cImpLayoutId);
+            var deleteCImpLayoutPromise = this.statusGateway.deleteCustomImportLayout(this.selectedFile.cImpLayoutId);
             deleteCImpLayoutPromise.then(() => {
                 this.uiAlertsService.success("Layout Deleted Successfully");
                 this.$uibModalInstance.dismiss();
@@ -93,7 +93,7 @@ namespace admin.status {
             var fileTypesPromise = this.statusGateway.getCustomImportLayouts();
             fileTypesPromise.then((result) => {
                 this.fileTypes = result.value;
-                this.selectedFileId = this.fileTypes[0];
+                this.selectedFile = this.fileTypes[0];
                 this.initialized = true;
                 this.protocol = this.$location.protocol();
                 this.host = this.$location.host();
