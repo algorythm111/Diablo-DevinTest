@@ -11,6 +11,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
             Dictionary<string, List<string>> filters = null, string sortColumn = null, bool sortDescending = true);
 
         int CountTransactions(int companyId,  Dictionary<string, List<string>> filters = null);
-
+        void SetRestrictionPredicate(int userId, int companyId);
     }
 }

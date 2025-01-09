@@ -12,7 +12,7 @@ using EM.Entities.Helpers;
 using EM.Utilities.Extensions;
 using LinqKit;
 using Datadog.Trace.Annotations;
-
+using EM.Entities.Equityholders;
 namespace EM.Entities.Repositories
 {
     public class ESPPTransactionsMoneyAmountRepository : SessionInfoRepository, IESPPTransactionsMoneyAmountRepository
@@ -28,11 +28,14 @@ namespace EM.Entities.Repositories
 
         private readonly IFeatureRepository _featureRepository;
         private readonly IOracleFunctions _oracleFunctions;
+        private readonly IFieldLevelRestrictionFilterRepository _fieldLevelRestrictionFilterRepository;
+        private Expression<Func<EMS_EQUITYHOLDER, bool>> restrictionPredicate;
 
-        public ESPPTransactionsMoneyAmountRepository(IOracleContext dbContext, IFeatureRepository featureRepository, IOracleFunctions oracleFunctions) : base(dbContext)
+        public ESPPTransactionsMoneyAmountRepository(IOracleContext dbContext, IFeatureRepository featureRepository, IOracleFunctions oracleFunctions, IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository) : base(dbContext)
         {
             _featureRepository = featureRepository ?? throw new ArgumentException(nameof(featureRepository));
             _oracleFunctions = oracleFunctions ?? throw new ArgumentException(nameof(oracleFunctions));
+            _fieldLevelRestrictionFilterRepository = fieldLevelRestrictionFilterRepository ?? throw new ArgumentException(nameof(fieldLevelRestrictionFilterRepository));
         }
 
         private (decimal PayrollLocationPropId, decimal PayrollSiteIdPropId) GetEquityHolderPropIds()
@@ -95,6 +98,15 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
+        public void SetRestrictionPredicate(int userId, int companyId)
+        {
+            if (restrictionPredicate == null)
+            {
+                restrictionPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
+            }
+        }
+
+        [Trace]
         public List<ESPPTransactionsMoneyAmount> GetTransactionsAmounts(int companyId, int pageSize, int page,
             Dictionary<string, List<string>> filters = null, string sortColumn = null, bool sortDescending = true)
         {
@@ -105,6 +117,12 @@ namespace EM.Entities.Repositories
             var (payrollLocationKeyId, payrollSiteIdKeyId) = GetEquityHolderPropIds();
 
             var predicate = PredicateBuilder.True<ESPP_EMPLOYEE_TRANSACTION>();
+
+            if (restrictionPredicate != null)
+            {
+                predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_EQUITYHOLDER));
+            }
+
             var typeCodes = new List<String>()
             {
                 translator.TranslatESPPEmployeeTransactionType(ESPPEmployeeTransactionType.CarryForward),
