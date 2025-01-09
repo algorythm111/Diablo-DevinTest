@@ -10,13 +10,16 @@ namespace EM.DTO.ESPP
     {
         public string Id { get; set; }
         public string EnrollmentId { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.DisplayName)]
         public string Displayname { get; set; }
         public DateTime AsofDate { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.Status)]
         public string Status { get; set; }
         public DateTime EnrollmentElectionDate { get; set; }
         public string EnrollmentPayrollElection { get; set; }
         public DateTime LastElectionDate { get; set; }
         public string LastPayrollElection { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.ParticipantId)]
         public string EquityholderCode { get; set; }
         public string ContributionStatus { get; set; }
         public string PayrollSiteId { get; set; }

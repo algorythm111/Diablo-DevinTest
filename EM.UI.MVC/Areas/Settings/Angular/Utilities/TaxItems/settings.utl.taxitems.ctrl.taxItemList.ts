@@ -1,6 +1,5 @@
 ﻿(() => {
     class UtilTaxItemsListController {
-        public pageName = "Tax Items";
         public selectedTaxItems = [];
         public spinner = { active: true };
         public datasourcepromise = this.taxItemsSvc.getTaxItems();
@@ -9,12 +8,12 @@
         public actionList = [
             {
                 displayName: "Create New",
-                action: () => this.addNew(),
+                action: () => this.$state.go("TaxItems.Details"),
                 safeForReadOnly: false,
             },
             {
                 displayName: "Transactions",
-                action: () => this.goToTransactions(),
+                action: () => this.$state.go("TaxItems.Transactions"),
             },
             {
                 displayName: "Delete Selected",
@@ -27,6 +26,14 @@
         public columnDefs = [
             { field: 'name', displayName: 'Tax Item Name', visible: true },
             { field: 'code', displayName: 'Tax Item Code', visible: true },
+            {
+                field: 'taxGroups',
+                displayName: 'Tax Groups',
+                visible: false,
+                cellFilter: "pluck:'value' | join:', '",
+                cellTooltip: true,
+                filterCellFiltered: true,
+            },
             { field: 'country', displayName: 'Country', visible: true },
             { field: 'stateOrProvince', displayName: 'State/Province', visible: true },
             { field: 'district', displayName: 'District/Region', visible: true },
@@ -57,49 +64,31 @@
                 cellClass: 'grid-align-number-right',
                 cellFilter: 'customCurrency',
             },
-            {
-                field: 'taxGroups',
-                displayName: 'Tax Groups',
-                visible: false,
-                cellFilter: "join:', ':'value'",
-                cellTooltip: true,
-                filterCellFiltered: true,
-            },
         ] as uiGrid.IColumnDef[];
 
         static readonly $inject = [
-            "utilitiesMainSvc",
-            "taxItemsSvc",
-            "$state",
-            "uiAlertsService",
             "$confirm",
             "$q",
-            "$scope",
+            "$state",
+            "taxItemsSvc",
+            "uiAlertsService",
+            "utilitiesMainSvc",
         ];
 
         constructor(
-            private readonly utilitiesMainService,
-            private readonly taxItemsSvc: TaxItemsSvc,
-            private readonly $state: ng.ui.IStateService,
-            private readonly uiAlertsService: uic.UiAlertsService,
             private readonly $confirm: IConfirmFactory,
             private readonly $q: ng.IQService,
-            private readonly $scope: ng.IScope,
+            private readonly $state: ng.ui.IStateService,
+            private readonly taxItemsSvc: TaxItemsSvc,
+            private readonly uiAlertsService: uic.UiAlertsService,
+            private readonly utilitiesMainSvc: settings.utilities.IMainUtilitiesService,
         ) {
             this.uiAlertsService.clearAlerts();
-            this.utilitiesMainService.isInitialized.intialized = true;
+            this.utilitiesMainSvc.isInitialized.intialized = true;
         }
 
-        viewDetail = (rowEntity) => {
+        viewDetail = (rowEntity: TaxItem) => {
             this.$state.go("TaxItems.Details", { id: rowEntity.id });
-        }
-
-        addNew = () => {
-            this.$state.go("TaxItems.Details");
-        }
-
-        goToTransactions = () => {
-            this.$state.go("TaxItems.Transactions");
         }
 
         deleteSelected = () => {

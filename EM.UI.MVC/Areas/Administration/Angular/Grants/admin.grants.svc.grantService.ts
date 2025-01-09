@@ -1751,6 +1751,24 @@
         }
         return null;
     }
+
+    public getDisplayAwardType() {
+        const award = this.grant.awardType;
+        if (!this.grant.isHybridModel) {
+            return award;
+        }
+
+        switch (award) {
+            case "PSSB":
+                return "PSSH";
+            case "PSUB":
+                return "PSUH";
+            case "CPSUB":
+                return "CPSUH";
+            default:
+                return award;
+        }
+    } 
 }
 
 angular.module('admin.grants').service('grantService', GrantService);

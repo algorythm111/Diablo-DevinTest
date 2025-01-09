@@ -73,7 +73,7 @@
                             <div ng-class="ctrl.grantService.grant.showPrefix === true && ctrl.grantService.grant.showSuffix === true ? 'col-sm-2' : 'col-sm-3'">
                                 <div class="form form-group">
                                     <label class="control-label" for="grantType">GRANT TYPE</label>
-                                    <input type="text" ng-model="ctrl.grantService.grant.awardType" id="grantType" name="grantType" class="form-control input-sm" readonly />
+                                    <input type="text" ng-value="ctrl.grantService.getDisplayAwardType()" id="grantType" name="grantType" class="form-control input-sm" readonly />
                                 </div>
                             </div>
                         </div>

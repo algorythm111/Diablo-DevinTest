@@ -31,6 +31,10 @@ using System.Net.Http;
 using System.Text;
 using System.Web.Http;
 using System.Web.Http.Description;
+using EM.BusinessLogic.Enums;
+using EM.Services.Security;
+using EM.BusinessLogic.FieldLevelRestriction.Processors;
+using EM.DTO.Transactions;
 
 
 namespace EM.Services.Controllers
@@ -1515,7 +1519,7 @@ namespace EM.Services.Controllers
         public HttpResponseMessage GetEnrollmentParticipantList(int offeringPeriodId, int enrollmentPeriodId, string searchTerm)
         {
 
-            var participants = _esppOfferingPeriodsRepository.GetEnrollmentParticipantList(SessionVars.CompanyID, offeringPeriodId, enrollmentPeriodId, searchTerm);
+            var participants = _esppOfferingPeriodsRepository.GetEnrollmentParticipantList(SessionVars.CompanyID, SessionVars.UserID, offeringPeriodId, enrollmentPeriodId, searchTerm);
             var dtos = Mapper.Map<List<EquityHolderDTO>>(participants);
             return Request.CreateResponseMessage(dtos);
         }
@@ -1687,15 +1691,25 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("offeringperiods/{offeringPeriodId:int}/enrollments")]
         [ResponseType(typeof(MetaData<List<ESPPEnrollmentDTO>>))]
+        [FieldLevelRestrictionFilter(typeof(IESPPOfferingPeriodsRepository), EquityHolderFilterLevel.Enrollments, "offeringPeriodId", "enrollmentId")]
         [Trace]
         public HttpResponseMessage GetOfferingPeriodEnrollments(int offeringPeriodId, int pageNum, int pageSize, [FromUri] string filters = "", [FromUri] string sort = null, int? enrollmentId = null)
         {
+            _esppOfferingPeriodsRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
 
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
                                       new Dictionary<string, List<string>>();
             var enrollments = _esppOfferingPeriodsRepository.GetOfferingPeriodEnrollments(SessionVars.CompanyID, offeringPeriodId, enrollmentId);
             var dtos = Mapper.Map<List<ESPPEnrollmentDTO>>(enrollments);
+            // Perform Masking
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            foreach (var dto in dtos)
+            {
+                _maskingHelper.Mask<ESPPEnrollmentDTO>(dto);
+                _maskingHelper.Mask<EquityHolderDTO>(dto.Equityholder);
+                _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(dto.Equityholder.EquityHolderCompanyInfo);
+            }
             return Request.CreateResponseMessage(dtos);
         }
 
@@ -1740,6 +1754,7 @@ namespace EM.Services.Controllers
             var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
             if (pageNum < 1) pageNum = 1;
             if (pageSize > maxPageSize) pageSize = maxPageSize;
+            _esppOfferingPeriodsRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var history = _esppOfferingPeriodsRepository.GetOfferingPeriodEnrollmentHistory(SessionVars.CompanyID, offeringPeriodId, enrollmentId, pageSize, pageNum, deserializedFilters, deserializedSort.SortColumn, deserializedSort.SortDescending);
             var count = _esppOfferingPeriodsRepository.CountOfferingPeriodEnrollmentHistory(SessionVars.CompanyID, offeringPeriodId, enrollmentId, deserializedFilters);
             var dtos = Mapper.Map<List<ESPPElectionDTO>>(history);
@@ -1762,6 +1777,7 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage GetOfferingPeriodEnrollmentsList(int offeringPeriodId, int pageNum, int pageSize, [FromUri] string filters = "", [FromUri] string sort = null, int? enrollmentId = null)
         {
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
 
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
@@ -1770,11 +1786,13 @@ namespace EM.Services.Controllers
             var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
             if (pageNum < 1) pageNum = 1;
             if (pageSize > maxPageSize) pageSize = maxPageSize;
-            var tuple = _esppOfferingPeriodsRepository.GetEnrollmentsWithSprocNew(SessionVars.CompanyID, offeringPeriodId, pageSize, pageNum, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
+            var tuple = _esppOfferingPeriodsRepository.GetEnrollmentsWithSprocNew(SessionVars.CompanyID, SessionVars.UserID, offeringPeriodId, pageSize, pageNum, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
 
             var count = tuple.Item1;
             var enrollments = tuple.Item2;
             var dtos = Mapper.Map<List<TempEnrollmentsDTO>>(enrollments);
+            // Perform Masking
+            _maskingHelper.Mask(dtos);
             return Request.CreateResponseMessage(dtos, count);
         }
 
@@ -1997,6 +2015,7 @@ namespace EM.Services.Controllers
             ISaveResult result;
             try
             {
+                model.Equityholder = null;
                 var enrl = Mapper.Map<ESPPEnrollment>(model);
                 result = _esppOfferingPeriodsRepository.SaveEnrollmentResidualHandling(offeringPeriodId, enrl);
             }
