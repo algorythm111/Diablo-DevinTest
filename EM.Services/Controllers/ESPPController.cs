@@ -31,11 +31,6 @@ using System.Net.Http;
 using System.Text;
 using System.Web.Http;
 using System.Web.Http.Description;
-using EM.BusinessLogic.Enums;
-using EM.Services.Security;
-using EM.BusinessLogic.FieldLevelRestriction.Processors;
-using System.Linq;
-using EM.Entities.Repositories;
 
 
 namespace EM.Services.Controllers
@@ -2806,6 +2801,7 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage GetTransactionAmounts(int pageNum, int pageSize, [FromUri] string filters = "", [FromUri] string sort = null)
         {
+            _esppTransactionsMoneyAmountRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
 
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
@@ -2818,6 +2814,8 @@ namespace EM.Services.Controllers
                 pageSize, pageNum, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
             var count = _esppTransactionsMoneyAmountRepository.CountTransactions(SessionVars.CompanyID, deserializedFilters);
             var dtos = Mapper.Map<List<ESPPTransactionsMoneyAmountDTO>>(events);
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+            _maskingHelper.Mask<IList<ESPPTransactionsMoneyAmountDTO>>(dtos);
             return Request.CreateResponseMessage(dtos, count);
         }
         #endregion
