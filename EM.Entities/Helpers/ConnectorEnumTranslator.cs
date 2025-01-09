@@ -178,35 +178,5 @@ namespace EM.Entities.Helpers
                     throw new ArgumentException("Could not translate TransferRequestType enum to code for " + type);
             }
         }
-
-        [Trace]
-        public string TranslateTransferQueueState(TransferQueueState state)
-        {
-            switch (state)
-            {
-                case TransferQueueState.None:
-                    return "None";
-                case TransferQueueState.WaitingDependency:
-                    return "Waiting Dependency";
-                case TransferQueueState.WaitingCache:
-                    return "Waiting Cache";
-                case TransferQueueState.Pending:
-                    return "Pending";
-                case TransferQueueState.Transforming:
-                    return "Transforming";
-                case TransferQueueState.PreImporting:
-                    return "Pre-Importing";
-                case TransferQueueState.Importing:
-                    return "Importing";
-                case TransferQueueState.Completed:
-                    return "Completed";
-                case TransferQueueState.Failed:
-                    return "Failed";
-                case TransferQueueState.WaitingDelayed:
-                    return "Waiting Delayed";
-                default:
-                    throw new ArgumentException("Unsupported value for " + state);
-            }
-        }
     }
 }

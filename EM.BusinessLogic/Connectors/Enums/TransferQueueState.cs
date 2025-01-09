@@ -14,6 +14,7 @@
         Importing = 8,
         Completed = 9,
         Failed = 10,
-        WaitingDelayed = 11
+        WaitingDelayed = 11,
+        Validating = 12
     }
 }
