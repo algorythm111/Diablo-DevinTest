@@ -1,5 +1,6 @@
 ﻿using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Connectors.Enums;
+using EM.BusinessLogic.CustomImport.Enums;
 using System;
 
 namespace EM.Entities.Helpers
@@ -167,25 +168,45 @@ namespace EM.Entities.Helpers
         [Trace]
         public string TranslateTransferRequestType(TransferRequestType type)
         {
-            if (type == TransferRequestType.Validate) return "V";
-            if (type == TransferRequestType.Import) return "I";
-            throw new ArgumentException("Unsupported value for " + type);
+            switch (type)
+            {
+                case TransferRequestType.Validate:
+                    return "V";
+                case TransferRequestType.Import:
+                    return "I";
+                default:
+                    throw new ArgumentException("Could not translate TransferRequestType enum to code for " + type);
+            }
         }
 
         [Trace]
         public string TranslateTransferQueueState(TransferQueueState state)
         {
-            if (state == TransferQueueState.None) return "None";
-            if (state == TransferQueueState.WaitingDependency) return "Waiting Dependency";
-            if (state == TransferQueueState.WaitingCache) return "Waiting Cache";
-            if (state == TransferQueueState.Pending) return "Pending";
-            if (state == TransferQueueState.Transforming) return "Transforming";
-            if (state == TransferQueueState.PreImporting) return "Pre-Importing";
-            if (state == TransferQueueState.Importing) return "Importing";
-            if (state == TransferQueueState.Completed) return "Completed";
-            if (state == TransferQueueState.Failed) return "Failed";
-            if (state == TransferQueueState.WaitingDelayed) return "Waiting Delayed";
-            throw new ArgumentException("Unsupported value for " + state);
+            switch (state)
+            {
+                case TransferQueueState.None:
+                    return "None";
+                case TransferQueueState.WaitingDependency:
+                    return "Waiting Dependency";
+                case TransferQueueState.WaitingCache:
+                    return "Waiting Cache";
+                case TransferQueueState.Pending:
+                    return "Pending";
+                case TransferQueueState.Transforming:
+                    return "Transforming";
+                case TransferQueueState.PreImporting:
+                    return "Pre-Importing";
+                case TransferQueueState.Importing:
+                    return "Importing";
+                case TransferQueueState.Completed:
+                    return "Completed";
+                case TransferQueueState.Failed:
+                    return "Failed";
+                case TransferQueueState.WaitingDelayed:
+                    return "Waiting Delayed";
+                default:
+                    throw new ArgumentException("Unsupported value for " + state);
+            }
         }
     }
 }

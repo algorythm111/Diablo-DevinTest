@@ -5,6 +5,6 @@
         public long TransferQueueId { get; set; }
         public long FileRecNum { get; set; }
         public long CImpLayoutColumnId { get; set; }
-        public string? Value { get; set; }
+        public string Value { get; set; }
     }
 }
