@@ -1331,6 +1331,7 @@ namespace EM.Services.Controllers
         public HttpResponseMessage GetContributionsParticipantsList(int offeringPeriodId, int purchasePeriodId, string searchTerm, int pageNum, int pageSize)
         {
             var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
+            _esppOfferingPeriodsRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             if (pageNum < 1) pageNum = 1;
             if (pageSize > maxPageSize) pageSize = maxPageSize;
 
@@ -1339,6 +1340,10 @@ namespace EM.Services.Controllers
             var count = _esppOfferingPeriodsRepository.CountEquityholderListForContribution(SessionVars.CompanyID, offeringPeriodId,
                 purchasePeriodId, searchTerm);
             var dtos = Mapper.Map<List<EquityHolderDTO>>(participants);
+
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            _maskingHelper.Mask<IList<EquityHolderDTO>>(dtos);
+
             return Request.CreateResponseMessage(dtos, count);
 
         }
@@ -1377,7 +1382,7 @@ namespace EM.Services.Controllers
         public HttpResponseMessage GetPurchasePeriodContributions(int offeringPeriodId, int purchasePeriodId, int pageNum, int pageSize, [FromUri] string filters = "", [FromUri] string sort = null)
         {
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
-
+            _esppOfferingPeriodsRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
                           new Dictionary<string, List<string>>();
             var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
@@ -1388,8 +1393,11 @@ namespace EM.Services.Controllers
                 purchasePeriodId, pageSize, pageNum, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
             var count = _esppOfferingPeriodsRepository.CountContributions(SessionVars.CompanyID, purchasePeriodId, deserializedFilters);
             var dtos = Mapper.Map<List<ESPPContributionDTO>>(contributions);
-            return Request.CreateResponseMessage(dtos, count);
 
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            _maskingHelper.Mask<IList<ESPPContributionDTO>>(dtos);
+
+            return Request.CreateResponseMessage(dtos, count);
         }
 
         /// <summary>
@@ -1782,7 +1790,7 @@ namespace EM.Services.Controllers
             var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
             if (pageNum < 1) pageNum = 1;
             if (pageSize > maxPageSize) pageSize = maxPageSize;
-            var tuple = _esppOfferingPeriodsRepository.GetEnrollmentsWithSprocNew(SessionVars.CompanyID, SessionVars.UserID, offeringPeriodId, pageSize, pageNum, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
+            var tuple = _esppOfferingPeriodsRepository.GetEnrollmentsWithSprocNew(SessionVars.CompanyID, SessionVars.UserID,offeringPeriodId, pageSize, pageNum, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
 
             var count = tuple.Item1;
             var enrollments = tuple.Item2;
@@ -2149,10 +2157,13 @@ namespace EM.Services.Controllers
             var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
             if (pageNum < 1) pageNum = 1;
             if (pageSize > maxPageSize) pageSize = maxPageSize;
-            var tuple = _esppOfferingPeriodsRepository.GetPurchasePeriodPurchasesWithSprocNew(SessionVars.CompanyID, purchasePeriodId, includetemptable, pageSize, pageNum, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
+            var tuple = _esppOfferingPeriodsRepository.GetPurchasePeriodPurchasesWithSprocNew(SessionVars.CompanyID, SessionVars.UserID,purchasePeriodId, includetemptable, pageSize, pageNum, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
             var count = tuple.Item1;
             var purchase = tuple.Item2;
             var dtos = Mapper.Map<List<ESPPPurchaseDTO>>(purchase);
+
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            _maskingHelper.Mask<IList<ESPPPurchaseDTO>>(dtos);
 
             var response = Request.CreateResponseMessage(dtos, count);
             return response;

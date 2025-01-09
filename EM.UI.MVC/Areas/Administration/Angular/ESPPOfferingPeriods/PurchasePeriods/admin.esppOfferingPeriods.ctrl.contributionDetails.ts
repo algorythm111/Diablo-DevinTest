@@ -42,10 +42,14 @@
         $scope.eqhTypeAheadLabel = function (eq) {
             var label = "";
 			var ownerName = eq.ownerName ? eq.ownerName : ''; // owner name could be undefined, so convert it to ''
+            var firstName = eq.firstName ? eq.firstName : '';
+            var lastName = eq.lastName ? eq.lastName : '';
+            var equityHolderCode = eq.equityHolderCode ? eq.equityHolderCode : '';
             if (!vm.showIcon) {
-                label = eq.firstName + ' ' + eq.lastName + ' (' + eq.equityHolderCode + ') ' + ownerName;
-            } else {
-                label = eq.firstName + ' ' + eq.lastName;
+                label = firstName + ' ' + lastName + ' (' + equityHolderCode + ') ' + ownerName;
+            }
+            else {
+                label = firstName + ' ' + lastName;
             }
             return label;
         }
@@ -87,6 +91,7 @@
             var firstName = $item.firstName ? $item.firstName : ""; // first, last and owner name could be undefined, so convert it to ""
             var lastName = $item.lastName ? $item.lastName : "";
             var ownerName = $item.ownerName ? $item.ownerName : "";
+            var equityHolderCode = $item.equityHolderCode ? $item.equityHolderCode : "";
 
             if (!vm.eqhCodeVisible) {
                 var buffer = "**********";
@@ -98,9 +103,9 @@
                 vm.lastSearchedName = vm.participantSearchName;
             } else {
                 if (firstName && lastName) {
-                    vm.participantSearchName = lastName + ", " + firstName + " (" + $item.equityHolderCode + ") " + ownerName;
+                    vm.participantSearchName = lastName + ", " + firstName + " (" + equityHolderCode + ") " + ownerName;
                 } else {
-                    vm.participantSearchName = "(" + $item.equityHolderCode + ") " + ownerName;
+                    vm.participantSearchName = "(" + equityHolderCode + ") " + ownerName;
                 }
                 vm.lastSearchedName = vm.participantSearchName;
             }
