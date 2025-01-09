@@ -16,7 +16,6 @@ namespace EM.DTO.Awards
         public decimal? FinalPerformanceFactor { get; set; }
         public decimal SharesCancelledDueToPerformance { get; set; }
         public decimal IncrementalShares { get; set; }
-        public bool IsHybridModel { get; set; }
         public decimal ActualSharesEarned { get; set; }
         public decimal SharesWithheldForTaxes { get; set; }
         public decimal NetSharesIssued { get; set; }

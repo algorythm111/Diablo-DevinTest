@@ -783,6 +783,15 @@
             return createLotPromise;
         };
 
+        vm.getDisplayAwardType = function () {
+            let type;
+            if (vm.rsEvent.restrictedAward) {
+                type = vm.rsEvent.restrictedAward.awardType;
+                if (vm.rsEvent.restrictedAward.isHybridModel) type = type.replace('B', 'H');
+            }
+            return type;
+        };
+
         this.updatePiuRepurchaseEvent = () => {
             const updatePromise = transactionsGatewaySvc.updatePiuRepurchaseEvent(this.piuRepurchaseEvent.id, this.piuRepurchaseEvent);
             return updatePromise;
