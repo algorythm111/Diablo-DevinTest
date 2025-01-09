@@ -21,5 +21,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<ESPPDisposition> GetEsppDispositionsWithPaging(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false);
         int CountEsppDispositions(int companyId, Dictionary<string, List<string>> filters = null);
         bool IsMultiCurrencyEnabled(int companyId);
+        void SetRestrictionPredicate(int userId, int companyId);
     }
 }

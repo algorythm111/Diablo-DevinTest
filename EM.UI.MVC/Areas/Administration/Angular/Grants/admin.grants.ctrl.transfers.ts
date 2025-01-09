@@ -141,14 +141,9 @@ namespace admin.grants {
         ];
 
         onClickToDetail = (rowEntity) => {
-            let url = "/em/Administration/Transactions/Transfer#/Transfers/" +
+            let url = "/em/Administration/Transactions/Index#/Transfers/" +
                 rowEntity.transactionId;
             this.$window.open(url, '_self');
-        };
-
-        // TODO: delete transfer functionality
-        deleteTransfer = () => {
-            
         };
 
         setupDateForTransfers = () => {

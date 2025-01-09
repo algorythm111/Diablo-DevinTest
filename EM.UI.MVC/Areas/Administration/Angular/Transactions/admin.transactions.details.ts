@@ -4,7 +4,7 @@
 
     ctrlFn.$inject = ["transactionSvc", "uiAlertsService", "$localStorage", "$window", "$scope", "$timeout", "validationService"];
 
-    function ctrlFn(transactionSvc, uiAlertsService, $localStorage, $window, $scope, $timeout, validationService) {
+    function ctrlFn(transactionSvc, uiAlertsService: uic.UiAlertsService, $localStorage, $window, $scope, $timeout, validationService) {
         var vm = this;
         vm.transactionSvc = transactionSvc;
 
@@ -62,11 +62,7 @@
             //validation
             var activeForm = $scope.optionDetailForm.taxItemDetailForm;
             if (activeForm.$invalid) {
-                uiAlertsService.clearAlerts();
-                const alert = {} as IAlert;
-                alert.type = "danger";
-                alert.message = "There are missing fields required for save. See the tabs and fields indicated below.";
-                uiAlertsService.addNewAlert(alert);
+                uiAlertsService.danger('There are missing fields required for save. See the tabs and fields indicated below.');
                 $scope.$broadcast("manualValidation", true);
             } else {
                 uiAlertsService.clearAlerts();
@@ -104,23 +100,13 @@
         }
 
         vm.deleteTaxItem = function (taxItemSeqNo) {
-            uiAlertsService.clearAlerts();
-            var alert = {
-                type: 'info',
-                message: 'Deleting Tax Item ...'
-            };
-            uiAlertsService.addNewAlert(alert);
+            uiAlertsService.info('Deleting Tax Item\u2026');
             vm.transactionSvc.isInitialized.initialized = false;
             var deletePromise = vm.transactionSvc
                 .deleteTaxItemPromise(vm.transactionSvc.exercise.transaction.id, taxItemSeqNo);
             deletePromise.then(function (result) {
                 if (result.successful) {
-                    uiAlertsService.clearAlerts();
-                    var alert = {
-                        type: "success",
-                        message: "Tax Item Deleted."
-                    }
-                    uiAlertsService.addNewAlert(alert);
+                    uiAlertsService.success('Tax Item Deleted.');
                 }
             });
             deletePromise.catch(function (response) {
@@ -143,12 +129,7 @@
         }
 
         vm.reloadTaxItems = function () {
-            uiAlertsService.clearAlerts();
-            var alert = {
-                type: "info",
-                message: "Reloading Tax Items."
-            }
-            uiAlertsService.addNewAlert(alert);
+            uiAlertsService.info('Reloading Tax Items\u2026');
             vm.transactionSvc.isInitialized.initialized = false;
             var taxItemsPromise = vm.transactionSvc.relaodTaxItemsPromise(vm.transactionSvc.exercise.transaction.id);
             taxItemsPromise.then(function (result) {
@@ -158,12 +139,7 @@
                         function (memo, currentValue) {
                             return memo + currentValue.cost;
                         }, 0);
-                uiAlertsService.clearAlerts();
-                alert = {
-                    type: "success",
-                    message: "Default Tax Items reloaded."
-                }
-                uiAlertsService.addNewAlert(alert);
+                uiAlertsService.success('Default Tax Items reloaded.');
 
             });
             taxItemsPromise.catch(function (response) {

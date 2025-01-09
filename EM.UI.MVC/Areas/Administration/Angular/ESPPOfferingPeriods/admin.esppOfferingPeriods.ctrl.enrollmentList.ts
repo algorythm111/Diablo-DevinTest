@@ -29,8 +29,12 @@
 
         vm.columnDefs = [
             { field: "id", displayName: "ENROLLMENT ID", visible: true },
-            { field: "displayname", displayName: "PARTICIPANT NAME", visible: true },
-            { field: "equityholderCode", displayName: "PARTICIPANT ID", visible: true },
+            {
+                field: "displayname", displayName: "PARTICIPANT NAME", visible: true,
+                maskColumns: 'f_FIRST NAME|f_OWNER NAME|f_LAST NAME|f_MIDDLE NAME' },
+            {
+                field: "equityholderCode", displayName: "PARTICIPANT ID", visible: true,
+                maskColumns: 'f_PARTICIPANT ID' },
             { field: "asofDate", displayName: "ENROLLMENT DATE", visible: true, cellFilter: 'datetimeformat', filterCellFiltered: true, type: "date", cellClass: "grid-align-center" },
             { field: "enrollmentElectionDate", displayName: "ENROLLMENT ELECTION DATE", visible: true, cellFilter: 'datetimeformat', filterCellFiltered: true, type: "date", cellClass: "grid-align-center" },
             { field: "enrollmentPayrollElection", displayName: "ENROLLMENT PAYROLL ELECTION", visible: true, cellClass: "grid-align-center", cellFilter: 'customCurrency | suffix:(row.entity.enrollmentPayrollElectionCurrency || entity.enrollmentPayrollElectionCurrency)', filterCellFiltered: true },
