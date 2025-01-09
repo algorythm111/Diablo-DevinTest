@@ -84,6 +84,7 @@
     public enabledHybridModel = false;
     public maskingRestrictions = [];
     public enableResidualCarryForward = false;
+    public esppReleaseDateLabelFlag = false;
 
     private userSession = {} as UserSession;
 
@@ -189,6 +190,7 @@
         this.enabledHybridModel = false;
         this.maskingRestrictions = [];
         this.enableResidualCarryForward = false;
+        this.esppReleaseDateLabelFlag = false;
     }
 
     public reload(forceReload: boolean) {
@@ -297,6 +299,7 @@
                 this.maskingRestrictions = result.maskingRestrictions;
                 this.enabledHybridModel = result.enabledHybridModel;
                 this.enableResidualCarryForward = result.company.enableResidualCarryForward;
+                this.esppReleaseDateLabelFlag = result.company.esppReleaseDateLabelFlag;
 
                 this.saveToCache();
                 this.initializing = false;
@@ -382,6 +385,7 @@
         this.enableRetirementEligibilityRule = this.storage["enableRetirementEligibilityRule"];
         this.enabledHybridModel = this.storage["enabledHybridModel"];
         this.enableResidualCarryForward = this.storage["enableResidualCarryForward"];
+        this.esppReleaseDateLabelFlag = this.storage["esppReleaseDateLabelFlag"];
     }
 
     public saveToCache() {
@@ -461,6 +465,7 @@
         this.storage["maskingRestrictions"] = this.maskingRestrictions;
         this.storage["enabledHybridModel"] = this.enabledHybridModel;
         this.storage["enableResidualCarryForward"] = this.enableResidualCarryForward;
+        this.storage["esppReleaseDateLabelFlag"] = this.esppReleaseDateLabelFlag;
     }
 
     public getUserSession() {

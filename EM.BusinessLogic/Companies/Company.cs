@@ -94,6 +94,8 @@ namespace EM.BusinessLogic.Companies
 
         public bool DisplayBrokerAccountNumberOnReports { get; set; }
 
+        public bool EsppReleaseDateLabelFlag { get; set; }
+
         #endregion
 
         [Trace]
