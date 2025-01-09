@@ -351,7 +351,7 @@
             return resource.set(fileInfo.file).$promise;
         }
         me.getCustomImportLayoutById = function (layoutid) {
-            var resource = gatewaySvc.createResourceWithParams('/em/api/customimport/customImportLayoutById/:cImpLayoutId', { cImpLayoutId: layoutid });
+            var resource = gatewaySvc.createResourceWithParams('/em/api/customimport/layout/:cImpLayoutId', { cImpLayoutId: layoutid });
             return resource.query().$promise;
         }
         me.getMappingFields = function (fileTypeId) {
@@ -363,7 +363,7 @@
             return fileTypesListResource.set(layout).$promise;
         }
         me.deleteCustomImportLayout = function (layoutId) {
-            var resource = gatewaySvc.createResourceWithParams('/em/api/customimport/deleteCustomImportLayoutById/:cImpLayoutId', { cImpLayoutId: layoutId });
+            var resource = gatewaySvc.createResourceWithParams('/em/api/customimport/layout/:cImpLayoutId', { cImpLayoutId: layoutId });
             return resource.delete().$promise;
         }
         // End Custom Imports

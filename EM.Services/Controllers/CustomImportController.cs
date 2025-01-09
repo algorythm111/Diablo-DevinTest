@@ -88,7 +88,7 @@ namespace EM.Services.Controllers
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]
-        [Route("customImportLayoutById/{cImpLayoutId}")]
+        [Route("layout/{cImpLayoutId}")]
         [ResponseType(typeof(PrimitiveDTO))]
         [Trace]
         
@@ -114,7 +114,7 @@ namespace EM.Services.Controllers
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpDelete]
-        [Route("deleteCustomImportLayoutById/{cImpLayoutId}")]
+        [Route("layout/{cImpLayoutId}")]
         [ResponseType(typeof(ISaveResult))]
         [Trace]
         public async Task<HttpResponseMessage> DeleteCustomImportLayoutByCImpLayoutId(int cImpLayoutId)
