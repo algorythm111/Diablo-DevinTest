@@ -14,8 +14,6 @@ using System.Net.Http;
 using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
-using EM.Services.Attributes;
-using Microsoft.AspNetCore.Mvc;
 
 namespace EM.Services.Controllers
 {
@@ -39,8 +37,8 @@ namespace EM.Services.Controllers
         /// <returns>List of Default Import File Types</returns>
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
-        [System.Web.Http.HttpGet]
-        [System.Web.Http.Route("fileTypes")]
+        [HttpGet]
+        [Route("fileTypes")]
         [ResponseType(typeof(PrimitiveDTO))]
         [Trace]
         public async Task<HttpResponseMessage> GetFileTypes()
@@ -64,8 +62,8 @@ namespace EM.Services.Controllers
         /// <returns>List of Custom Import Files</returns>
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
-        [System.Web.Http.HttpGet]
-        [System.Web.Http.Route("customImportLayouts")]
+        [HttpGet]
+        [Route("customImportLayouts")]
         [ResponseType(typeof(PrimitiveDTO))]
         [Trace]
         public async Task<HttpResponseMessage> GetCustomImportLayouts()
@@ -89,8 +87,8 @@ namespace EM.Services.Controllers
         /// <returns>Details of Custom Import along with the column mappings</returns>
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
-        [System.Web.Http.HttpGet]
-        [System.Web.Http.Route("customImportLayoutById/{cImpLayoutId}")]
+        [HttpGet]
+        [Route("customImportLayoutById/{cImpLayoutId}")]
         [ResponseType(typeof(PrimitiveDTO))]
         [Trace]
         
@@ -115,8 +113,8 @@ namespace EM.Services.Controllers
         /// <returns>Deletes custom import layout columns by marking them inactive</returns>
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
-        [System.Web.Http.HttpDelete]
-        [System.Web.Http.Route("deleteCustomImportLayoutById/{cImpLayoutId}")]
+        [HttpDelete]
+        [Route("deleteCustomImportLayoutById/{cImpLayoutId}")]
         [ResponseType(typeof(ISaveResult))]
         [Trace]
         public async Task<HttpResponseMessage> DeleteCustomImportLayoutByCImpLayoutId(int cImpLayoutId)
@@ -140,8 +138,8 @@ namespace EM.Services.Controllers
         /// <returns>List of Mapping Fields</returns>
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
-        [System.Web.Http.HttpGet]
-        [System.Web.Http.Route("mappingFields/{fileTypeId}")]
+        [HttpGet]
+        [Route("mappingFields/{fileTypeId}")]
         [ResponseType(typeof(PrimitiveDTO))]
         [Trace]
         public async Task<HttpResponseMessage> GetMappingFields(int fileTypeId)
@@ -166,8 +164,8 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
-        [System.Web.Http.HttpPost]
-        [System.Web.Http.Route("layout")]
+        [HttpPost]
+        [Route("layout")]
         [ResponseType(typeof(ISaveResult))]
         [Trace]
         public async Task<HttpResponseMessage> SaveLayout(CustomImportLayout customImportLayout)
@@ -191,8 +189,8 @@ namespace EM.Services.Controllers
         /// <response code="200">OK</response>
         /// <response code="400">BadRequest. Importing File process failed</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
-        [System.Web.Http.HttpPost]
-        [System.Web.Http.Route("import/{layoutId}/{actionType}")]
+        [HttpPost]
+        [Route("import/{layoutId}/{actionType}")]
         [ResponseType(typeof(ISaveResult))]
         [Trace]
         public async Task<HttpResponseMessage> Import(int layoutId, ActionType actionType)
