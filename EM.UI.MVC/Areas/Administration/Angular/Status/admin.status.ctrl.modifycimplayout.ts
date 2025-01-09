@@ -2,15 +2,14 @@
     'use strict';
     angular.module("admin.status").controller("cImpLayoutModifyModalController", modalCtrl);
 
-    modalCtrl.$inject = ["statusGateway", "$q", "$scope", "$uibModalInstance", "gatewaySvc", "cImplog", "$confirm","$log"];
-    function modalCtrl(statusGateway, $q, $scope, $uibModalInstance, gatewaySvc, cImplog, $confirm,$log) {
+    modalCtrl.$inject = ["statusGateway", "$q", "$scope", "$uibModalInstance", "gatewaySvc", "cImplog", "$confirm"];
+    function modalCtrl(statusGateway, $q, $scope, $uibModalInstance, gatewaySvc, cImplog, $confirm) {
         var me = this;
         me.statusGateway = statusGateway;
         me.gateway = gatewaySvc;
         me.initialized = false;
         me.cImpLayoutId = cImplog.layoutId;
         me.layoutName = cImplog.layoutName;
-        $log.log(cImplog);
         me.fileTypeId = cImplog.fileTypeId;
         me.tableRows = [];
         me.mappingFields = [];
@@ -78,6 +77,7 @@
                 }),
                 actionType: cImplog.actionType
             };
+            me.initialized = false;
             var saveLayoutResultPromise = statusGateway.saveLayout(layout);
             saveLayoutResultPromise.then((res) => {
                 $uibModalInstance.close(res);

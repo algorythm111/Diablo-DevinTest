@@ -300,8 +300,11 @@ namespace EM.Entities.Repositories
             {
                 var result = new SaveResult();
                 var layout = await context.EMS_CIMP_LAYOUTS.FirstOrDefaultAsync(x => x.CIMPLAYOUTID == cImpLayoutId && x.ISACTIVE == "Y" && x.COMPANYID == companyId);
-                layout.ISACTIVE = "N";
-                result.RecordsChanged = await context.SaveChangesAsync();
+                if (layout != null)
+                {
+                    layout.ISACTIVE = "N";
+                    result.RecordsChanged = await context.SaveChangesAsync();
+                }
                 return result;
             }
             catch (Exception ex)

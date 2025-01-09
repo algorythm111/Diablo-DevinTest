@@ -17,7 +17,8 @@ namespace admin.status {
             "statusGateway",
             "$uibModalInstance",
             "$location",
-            "$uibModal","$log","$timeout"
+            "$uibModal", 
+            "uiAlertsService"
         ];
 
         constructor(
@@ -26,7 +27,7 @@ namespace admin.status {
             private readonly $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
             private readonly $location: ng.ILocationService,
             private readonly $uibModal,
-        private readonly $log,private readonly $timeout
+            private readonly uiAlertsService
         ) {
             this.init();
         }
@@ -64,16 +65,25 @@ namespace admin.status {
                 }
             });
             modalInstance.result.then((result)=> {
-                this.$log.log(result);
                 if (result) {
-                    this.$timeout(() => {
-                        this.fileTypes[this.fileTypes.findIndex(ft => ft.cImpLayoutId === this.selectedFileId.cImpLayoutId)].cImpLayoutId =
+                    var prevLayoutIndex =
+                        this.fileTypes.findIndex(ft => ft.cImpLayoutId === this.selectedFileId.cImpLayoutId);
+                    if (prevLayoutIndex > -1) {
+                        this.fileTypes[this.fileTypes.findIndex(ft => ft.cImpLayoutId ===
+                                this.selectedFileId.cImpLayoutId)].cImpLayoutId =
                             result.createdIds[0];
-                        this.selectedFileId = this.fileTypes[this.fileTypes.findIndex(ft => ft.cImpLayoutId === result.createdIds[0])];
-                        this.$log.log(this.fileTypes);
-                    },500,2);
+                        this.selectedFileId =
+                            this.fileTypes[this.fileTypes.findIndex(ft => ft.cImpLayoutId === result.createdIds[0])];
+                    }
                 }
                 return;
+            });
+        }
+        public deleteLayout(): void {
+            var deleteCImpLayoutPromise = this.statusGateway.deleteCustomImportLayout(this.selectedFileId.cImpLayoutId);
+            deleteCImpLayoutPromise.then(() => {
+                this.uiAlertsService.success("Layout Deleted Successfully");
+                this.$uibModalInstance.dismiss();
             });
         }
         //#endregion

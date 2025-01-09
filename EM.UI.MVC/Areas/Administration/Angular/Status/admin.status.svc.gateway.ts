@@ -362,6 +362,10 @@
             var fileTypesListResource = gatewaySvc.createResourceWithParams('/em/api/customimport/layout');
             return fileTypesListResource.set(layout).$promise;
         }
+        me.deleteCustomImportLayout = function (layoutId) {
+            var resource = gatewaySvc.createResourceWithParams('/em/api/customimport/deleteCustomImportLayoutById/:cImpLayoutId',{cImpLayoutId: layoutId});
+            return resource.delete().$promise;
+        }
         // End Custom Imports
     }
 
