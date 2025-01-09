@@ -26,6 +26,6 @@
         EnableGrantTransfer,
         EnableDividendProcessingNextgen,
         PerformanceHybridModel,
-        CancellationExpenseTreatment
+        EnhancedAccounting
     }
 }
