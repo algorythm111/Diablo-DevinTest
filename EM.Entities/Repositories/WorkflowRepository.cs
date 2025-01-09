@@ -100,7 +100,7 @@ namespace EM.Entities.Repositories
                     FileName = x.FILENAME,
                     Source = x.SOURCE ?? "",
                     RecordsReadFromFile = x.RECORDSREAD.ToInt(),
-                    LoadingErrors = x.RECORDSREAD.ToInt() - x.STAGING.ToInt(),
+                    LoadingErrors = x.RECORDSREAD.ToInt() - x.RECSINSTAGING.ToInt(),
                     RecordsProcessed = x.CORRECTRECORDS.ToInt() + x.ERRORRECORDS.ToInt(),
                     RecordsUploaded = x.CORRECTRECORDS.ToInt(),
                     RecordsRejected = x.ERRORRECORDS.ToInt(),

@@ -109,15 +109,15 @@ label,
     .logo-wrapper {
         padding: 35px 5px;
         margin-left: 3rem;
-    
+
         .login-form-logo {
             display: block;
             width: 250px;
         }
-    
+
         @media(max-width: 450px) {
             padding: 35px 5px;
-    
+
             .login-form-logo {
                 width: 250px;
             }
@@ -158,10 +158,10 @@ label,
             }
         }
 
-        & .refresh-label, 
+        & .refresh-label,
         & .refresh-label-sm {
             color: $nextgen-2;
-        } 
+        }
 
         .nav-env-label {
             margin-right: 15px;
@@ -351,13 +351,14 @@ label,
 
     .ui-grid-header-row-container .icon-custom-cols-background .btn-secondary {
         color: $nextgen-2 !important;
+
         &:hover {
             border-color: white;
         }
     }
 
-    .btn-default:not(:disabled):focus, 
-    .btn-default:not(:disabled):hover, 
+    .btn-default:not(:disabled):focus,
+    .btn-default:not(:disabled):hover,
     .btn-secondary:not(:disabled):focus {
         background-color: $nextgen-mercury !important;
         border-color: white;
@@ -534,15 +535,17 @@ label,
             border: 2px solid $nextgen-cod !important;
         }
     }
-    // list page styles 
+    // list page styles
     .ui-grid-header-cell-primary-focus:hover {
         .ui-grid-header-cell-label {
             color: $nextgen-cod;
         }
     }
+
     input[type=text].ui-grid-filter-input:hover {
         border-color: $nextgen-gray-4;
     }
+
     input[type=text].ui-grid-filter-input:focus {
         outline: 1px solid $nextgen-cod;
     }
@@ -564,10 +567,12 @@ label,
     .ui-grid-filter-container .multiselect input[type=text]:hover {
         border-color: $nextgen-cod;
     }
+
     .ui-grid-filter-container .multiselect input[type=text]:focus {
         border: 2px solid $nextgen-cod;
         outline: none;
     }
+
     .has-success .form-control {
         border-color: $nextgen-gray-4;
     }
@@ -578,9 +583,16 @@ label,
     select.ui-grid-filter-select:hover {
         border-color: $nextgen-cod;
     }
+
     select.ui-grid-filter-select:focus {
         border: 2px solid $nextgen-cod;
         outline: none;
+    }
+
+    .icon-btn {
+        &:not([disabled]):hover {
+            color: $nextgen-5 !important;
+        }
     }
     // radio buttons and checkbox styles
     .radio-primary input[type=radio] + label::after {
@@ -659,20 +671,29 @@ label,
         &:hover {
             background-color: $nextgen-gallery;
         }
-        &:active {
+        &:active, &:focus {
             background-color: $nextgen-silver;
         }
     }
     button.list-group-item:hover {
         background-color: $nextgen-gallery;
     }
-    button.list-group-item:focus {
+    button.list-group-item:active, button.list-group-item:focus {
+            background-color: $nextgen-silver;
+    }
+
+    button.list-group-item:focus-visible {
         border: 2px solid $nextgen-focus;
-        background-color: transparent;
+        background-color: $nextgen-3;
+        outline: none;
         margin-bottom: 0;
         &:hover {
             background-color: $nextgen-gallery;
         }
+    }
+
+    .ri-star-fill {
+        color: $nextgen-cod;
     }
 }
 

@@ -20,6 +20,7 @@
         vm.valSvc = validationService;
         vm.disabledBtnClass = "";
         vm.isNewDisposition = true;
+        vm.isEquityHolderNameMasked = false;
         vm.isNewDisposition = isNewDisposition(dispositionId);
         if (vm.isNewDisposition) {
             vm.disabledBtnClass = "disabled-btn";
@@ -36,6 +37,13 @@
         }
         vm.eqhCodeVisible = vm.esppDispositionService.eqhCodeVisible;
 
+        vm.maskingRestrictions = $localStorage.userProfileLocal?.maskingRestrictions;
+        vm.isComponentMasked = function (key: string) {
+            return this.maskingRestrictions.includes(key);
+        }
+        if (this.maskingRestrictions.includes('f_OWNER NAME') || this.maskingRestrictions.includes('f_FIRST NAME') || this.maskingRestrictions.includes('f_MIDDLE NAME') || this.maskingRestrictions.includes('f_LAST NAME')) {
+            this.isEquityHolderNameMasked = true;
+        }
         $scope.eqhTypeAheadLabel = function (eq) {
             var label = "";
             if (!vm.showIcon) {
@@ -506,7 +514,8 @@
                 vm.lastSearchedName = vm.participantSearchName;
             } else {
                 if (firstName && lastName) {
-                    vm.participantSearchName = lastName + ", " + firstName + " (" + $item.equityHolderCode + ") " + $item.ownerName;
+                    const code = $item.equityHolderCode == undefined || $item.equityHolderCode == '' ? '' : $item.equityHolderCode;
+                    vm.participantSearchName = lastName + ", " + firstName + " (" + code + ") " + $item.ownerName;
                 } else {
                     vm.participantSearchName = "(" + $item.equityHolderCode + ")";
                 }

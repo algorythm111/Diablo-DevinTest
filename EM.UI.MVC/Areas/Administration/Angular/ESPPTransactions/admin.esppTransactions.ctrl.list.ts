@@ -48,8 +48,8 @@
         me.pageName = "Participant Transactions";
 
         me.columnDefs = [
-            { field: 'equityHolderName', displayName: 'NAME', visible: true },
-            { field: 'equityHolderCode', displayName: 'PARTICIPANT ID', visible: true },
+            { field: 'equityHolderName', displayName: 'NAME', visible: true, maskColumns: 'f_FIRST NAME|f_LAST NAME|f_OWNER NAME|f|MIDDLE NAME' },
+            { field: 'equityHolderCode', displayName: 'PARTICIPANT ID', visible: true, maskColumns: 'f_PARTICIPANT ID' },
             { field: 'planName', displayName: 'PLAN', visible: true },
             { field: 'offeringPeriodNumber', displayName: 'OP ID', visible: true },
             { field: 'offeringPeriodBeginDate', displayName: 'OP BEGIN DATE', visible: true, type: 'date', cellFilter: 'datetimeformat', filterCellFiltered: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },

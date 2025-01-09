@@ -16,7 +16,7 @@ namespace EM.BusinessLogic.Awards.Validation
             When(x => x.Id == 0, () =>
             {
                 RuleFor(x => x.GrantStatus).Must(x => x == GrantStatus.Pending).WithMessage("New grants must initialize to a pending status");
-                RuleFor(x => x.VestingTemplateId).NotEmpty().WithMessage("Vesting template is required");
+                RuleFor(x => x.VestingTemplateId).NotEmpty().When(x => x.TransferData == null).WithMessage("Vesting template is required");
             }).Otherwise(() =>
             {
                 RuleFor(x => x.AwardNumber).NotEmpty();

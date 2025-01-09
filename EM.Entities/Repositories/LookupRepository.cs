@@ -1605,33 +1605,38 @@ namespace EM.Entities.Repositories
             }
             else if (lookupCategoryId == (int)LookupCategory.TaxGroup)
             {
-                var participantTaxGroups = await query.Where(x => x.EquityHolderTaxGroups.Any())
-                    .Select(x => x.VALUE).Take(5).ToListAsync(ct);
+                var participantTaxGroups = query.Where(x => x.EquityHolderTaxGroups.Any())
+                    .Select(x => new { x.LOOKUPID, x.VALUE, tp = "equityHolder" });
 
-                var awardTaxGroups = await query.Where(x => x.AwardTaxGroups.Any())
-                    .Select(x => x.VALUE).Take(5).ToListAsync(ct);
+                var grantTaxGroups = query.Where(x => x.AwardTaxGroups.Any() || x.OptionTaxGroups.Any())
+                    .Select(x => new { x.LOOKUPID, x.VALUE, tp = "grant" });
 
-                var optionTaxGroups = await query.Where(x => x.OptionTaxGroups.Any())
-                    .Select(x => x.VALUE).Take(5).ToListAsync(ct);
+                var taxItemTaxGroups = query.Where(x => x.TaxGroupItems.Any())
+                    .Select(x => new { x.LOOKUPID, x.VALUE, tp = "taxItem" });
 
-                var allTaxGroups = participantTaxGroups
-                    .Union(awardTaxGroups)
-                    .Union(optionTaxGroups)
-                    .Distinct()
-                    .ToList();
+                var allTaxGroups = await participantTaxGroups
+                    .Union(grantTaxGroups)
+                    .Union(taxItemTaxGroups)
+                    .ToListAsync(ct);
 
                 if (allTaxGroups.Any())
                 {
-                    var message = $"The selected Tax Group(s) you are attempting to delete ({string.Join(", ", allTaxGroups)}) are currently in use.";
+                    var groups = allTaxGroups.Distinct(x => x.LOOKUPID).Select(x => x.VALUE);
+                    var message = $"The selected Tax Group(s) you are attempting to delete ({string.Join(", ", groups)}) are currently in use.";
 
-                    if (participantTaxGroups.Any())
+                    if (allTaxGroups.Any(x => x.tp == "equityHolder"))
                     {
                         message += " To view participant Tax Group, go to Administration > Participants > Profile > Status > Tax Group.";
                     }
 
-                    if (awardTaxGroups.Any() || optionTaxGroups.Any())
+                    if (allTaxGroups.Any(x => x.tp == "grant"))
                     {
                         message += " To view grant Tax Group, go to Administration > Grants > Profile > Tax Group.";
+                    }
+
+                    if (allTaxGroups.Any(x => x.tp == "taxItem"))
+                    {
+                        message += " To view tax item Tax Group, go to Settings > Utilities > Tax Items > Tax Groups.";
                     }
 
                     return ResultErrorFactory.GetErrorResult(message);

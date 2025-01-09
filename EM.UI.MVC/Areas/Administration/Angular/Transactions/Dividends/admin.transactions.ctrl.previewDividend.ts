@@ -1,9 +1,9 @@
 ﻿(function () {
     angular.module("admin.transactions").controller("adminTransactionsPreviewDividendController", ctrlFn);
 
-    ctrlFn.$inject = ["dividendsService", "$stateParams", "$state", "uiAlertsService", "$scope", "$localStorage", "divConstants", "$q", "$confirm", "$uibModal"];
+    ctrlFn.$inject = ["dividendsService", "$stateParams", "$state", "uiAlertsService", "$scope", "$localStorage", "divConstants", "$q", "$confirm", "$uibModal", "$timeout"];
 
-    function ctrlFn(dividendsService, $stateParams, $state, uiAlertsService, $scope, $localStorage, divConstants, $q, $confirm, $uibModal) {
+    function ctrlFn(dividendsService, $stateParams, $state, uiAlertsService, $scope, $localStorage, divConstants, $q, $confirm, $uibModal, $timeout) {
 
         uiAlertsService.clearAlerts();
 
@@ -18,6 +18,7 @@
         vm.isSavePreview = $stateParams.isSavePreview;
         vm.previewDetailPayload = vm.dividend;
         vm.isDiscrepency = false;
+        vm.calcPriceExists = false;
 
         if (!$stateParams.dividend) {
             $state.go("Transactions.Dividends.Summary");
@@ -181,7 +182,16 @@
                     vm.previewDetailPayload.grantType = vm.dividend.restrictedStockTypeCode;
                     vm.previewDetailPayload.securityCurrency = vm.dividend.securityCurrency;
                     vm.previewDetailPayload.dividendOrDividendEquivalent = vm.dividend.dividendOrDividendEquivalent;
-                    vm.previewDetailPayload.Id = vm.dividend.id;
+                    vm.previewDetailPayload.Id = vm.dividend.id;     
+                    vm.previewDetailPayload.dividendRoundingRule = vm.dividend.dividendRoundingRule;
+                    if (dividend.dividendOrDividendEquivalent === vm.constants.type.dividend && vm.dividend.dividendRate) {
+                        vm.previewDetailPayload.dividendRate = vm.dividend.dividendRate;
+                        vm.previewDetailPayload.paymentAmountPerUnit = vm.dividend.dividendRate;
+                        vm.previewDetailPayload.calculationMethod = "Rate";
+                    }
+                    if (dividend.paymentMethod === vm.constants.paymentMethod.stock) {
+                        vm.previewDetailPayload.taxableCompFMV = vm.dividend.taxableCompFMV;
+                    }
                     result.transactions.forEach(function (transaction) {
                         if (angular.isDefined(transaction.totalPayment)) {
                             transaction.totalPayment = parseFloat(transaction.totalPayment.toString().match(/^-?\d+(?:\.\d{0,2})?/)[0]);
@@ -190,8 +200,18 @@
                         if (dividend.paymentMethod !== vm.constants.paymentMethod.stock) {
                             transaction.sharesPaid = 0;
                         }
-                    });
+                        if (!transaction.calcPrice) {
+                            transaction.calcPrice = 0;
+                        }
+                        else {
+                            vm.calcPriceExists = true; 
+                        }
+                    });                
                     vm.gridOptions.data = result.transactions;
+
+                    if (dividend.dividendOrDividendEquivalent === vm.constants.type.dividend && vm.calcPriceExists) {
+                        vm.previewDetailPayload.calculationPrice = "FMVForPurchaseDate";
+                    }                    
                   
                     if (vm.appliesTo !== "Security" && vm.divOrDe === "DE") {
                         vm.gridOptions.columnDefs.forEach((each) => {
@@ -275,6 +295,11 @@
 
                             //total div/de to be processed
                             vm.dividend.totalDivDetoBeProcesseed = result.data.length;
+
+                            if (angular.isDefined(transaction.totalPayment)) {
+                                transaction.totalPayment = parseFloat(transaction.totalPayment.toString().match(/^-?\d+(?:\.\d{0,2})?/)[0]);
+                            }
+
                             //get total shares held
                             var totalSharesHeld = _.reduce(result.data, function (a, b) { return a + b.sharesHeld; }, 0);
                             vm.dividend.totalSharesHeld = vm.dividend.paymentMethod === vm.constants.paymentMethod.cash || vm.dividend.paymentMethod === vm.constants.paymentMethod.cashPayout
@@ -416,12 +441,9 @@
                 return $state.href("Transactions.Dividends.Summary");
         }
         vm.reloadData = function () {
-            vm.reloadAfterDelete();
+            $state.reload();
         }
 
-        vm.reloadAfterDeleteFn = function (directiveFn) {
-            vm.reloadAfterDelete = directiveFn;
-        }
         vm.deleteSelected = function () {
             $confirm({
                 text: vm.selectedTransactions.length +
@@ -451,8 +473,10 @@
                                 type: "success",
                                 message: "Successfully delete selected " + vm.dividend.dividendOrDividendEquivalent.toLowerCase() + "(s) preview."
                             }
-                            vm.reloadData();
                             uiAlertsService.addNewAlert(alert);
+                            $timeout(function () {
+                                vm.reloadData();
+                            }, 500);
                         }, function (response) {
                             uiAlertsService.clearAlerts();
                             uiAlertsService.createErrorAlert(response);

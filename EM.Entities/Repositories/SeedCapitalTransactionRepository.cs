@@ -263,8 +263,13 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public async Task<bool> ValidateFilter(int id, int userId, int companyId, EquityHolderFilterLevel level)
+        public async Task<bool> ValidateFilter(Dictionary<string, int> ids, int userId, int companyId, EquityHolderFilterLevel level)
         {
+            var id = 0;
+            if (ids.ContainsKey("id"))
+            {
+                id = ids["id"];
+            }
             restrictionPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
 
             switch (level)
@@ -741,7 +746,7 @@ namespace EM.Entities.Repositories
                        CertificatePrefix = entity.CERTIFICATEPREFIX,
                        Id = Convert.ToInt32(entity.SECURITYID),
                        NextCertificateNumber = entity.NEXTCERTIFICATENUMBER.HasValue
-                           ? (int?)Convert.ToInt32(entity.NEXTCERTIFICATENUMBER.Value)
+                           ? (int?)Convert.ToInt64(entity.NEXTCERTIFICATENUMBER.Value)
                            : null,
                        SecurityName = entity.SECURITYNAME,
                        SecurityType = await GetSecurityTypeAsync(entity.SECURITYTYPELOOKUPID, token),

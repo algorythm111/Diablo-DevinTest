@@ -18,6 +18,8 @@ namespace EM.BusinessLogic.Enums
         Warrants = 7,
         Div = 8,
         Deu = 9,
-        Transfers = 10
+        Transfers = 10,
+        Enrollments = 11,
+        Disposition = 12
     }
 }

@@ -6,7 +6,9 @@ namespace EM.DTO.ESPP
 {
     public class ESPPEnrollmentListDTO
     {
+        [MaskAttribute(PropertyName = MaskableProperty.FirstName)]
         public string Name { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.ParticipantId)]
         public string Equityholdercode { get; set; }
         public string PlanName { get; set; }
         public string OpName { get; set; }
@@ -15,6 +17,7 @@ namespace EM.DTO.ESPP
         public string PpName { get; set; }
         public DateTime? PpBeginDate { get; set; }
         public DateTime? PpEndDate { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.TerminationDate)]
         public DateTime? TerminationDate { get; set; }
         public string EnrollmentStatus { get; set; }
         public DateTime ElectionDate { get; set; }

@@ -11,7 +11,7 @@
                         <div class="col-sm-6">
                             <div class="form form-group">
                                 <label class="control-label" for="pricingModel">PRICING MODEL</label>
-                                <select class="form-control input-sm" id="pricingModel" 
+                                <select class="form-control input-sm" id="pricingModel"
                                         ng-model="ctrl.planService.planDetail.pricingModel"
                                         ng-options="option for option in ctrl.pricingModelOptions">
                                 </select>
@@ -20,7 +20,7 @@
                         <div class="col-sm-6">
                             <div class="form form-group">
                                 <label class="control-label" for="grantLifeModel">GRANT LIFE MODEL</label>
-                                <select class="form-control input-sm" id="grantLifeModel" 
+                                <select class="form-control input-sm" id="grantLifeModel"
                                         ng-model="ctrl.planService.planDetail.grantLifeModel"
                                         ng-options="option for option in ctrl.grantLifeModelOptions">
                                 </select>
@@ -32,7 +32,7 @@
                         <div class="col-sm-4">
                             <div class="form form-group">
                                 <label class="control-label" for="preAdoptionExpenseAllocation">PRE-ADOPTION EXPENSE ALLOCATION</label>
-                                <select class="form-control input-sm" id="preAdoptionExpenseAllocation" 
+                                <select class="form-control input-sm" id="preAdoptionExpenseAllocation"
                                         ng-model="ctrl.planService.planDetail.preAdoptionExpenseAllocation"
                                         ng-options="option for option in ctrl.expenseAllocationOptions">
                                 </select>
@@ -44,7 +44,7 @@
                         <div class="col-sm-5">
                             <div class="form form-group">
                                 <label class="control-label" for="postAdoptionExpenseAllocationNoPerformance">POST-ADOPTION EXPENSE ALLOCATION <strong>NON</strong>-PERFORMANCE AWARDS</label>
-                                <select class="form-control input-sm" id="postAdoptionExpenseAllocationNoPerformance" 
+                                <select class="form-control input-sm" id="postAdoptionExpenseAllocationNoPerformance"
                                         ng-model="ctrl.planService.planDetail.postAdoptionExpenseAllocationNonPerformanceAwards"
                                         ng-options="option for option in ctrl.expenseAllocationOptions">
                                 </select>
@@ -53,7 +53,7 @@
                         <div class="col-sm-5">
                             <div class="form form-group">
                                 <label class="control-label" for="postAdoptionExpenseAllocationPerformance">POST-ADOPTION EXPENSE ALLOCATION PERFORMANCE AWARDS</label>
-                                <select class="form-control input-sm" id="postAdoptionExpenseAllocationPerformance" 
+                                <select class="form-control input-sm" id="postAdoptionExpenseAllocationPerformance"
                                         ng-model="ctrl.planService.planDetail.postAdoptionExpenseAllocationPerformanceAwards"
                                         ng-options="option for option in ctrl.expenseAllocationOptions">
                                 </select>
@@ -62,13 +62,22 @@
                     </div>
 
                     <div class="row">
-                        <div class="col-sm-3">
+                        <div class="col-sm-5">
                             <div class="form form-group">
                                 <label class="control-label" for="straightLineExpensingMethod">STRAIGHT LINE EXPENSING METHOD</label>
-                                <select class="form-control input-sm" id="straightLineExpensingMethod" 
+                                <select class="form-control input-sm" id="straightLineExpensingMethod"
                                         ng-model="ctrl.planService.planDetail.straightLineExpensingMethod"
                                         ng-options="option for option in ctrl.straightLineExpensingMethodOptions">
                                 </select>
+                            </div>
+                        </div>
+                        <div class="col-sm-5" ng-if="ctrl.planService.planDetail.enhancedAccountingFeatureEnabled">
+                            <div class="form form-group">
+                                <label class="control-label" for="straightLineExpensingMethod">CANCELLATION EXPENSE TREATMENT</label>
+                                <select class="form-control input-sm" name="expenseTreatment" ng-model="ctrl.planService.planDetail.cancellationExpenseTreatment"
+                                        element-modifier="inputValModifier"
+                                        id="datatypelist" ng-options="data.id as data.name for data in ctrl.cancellationExpenseTreatment"></select>
+
                             </div>
                         </div>
                     </div>
@@ -96,9 +105,9 @@
                                             <div class="form form-group bottom-buffer">
                                                 <div class="control-label">&nbsp;</div>
                                                 <input type="number" class="form-control input-sm text-right remove-html5-decorators z-index-default" id="dynamicVolatilityLookbackYears" name="dynamicVolatilityLookbackYears" ng-disabled="!ctrl.planService.planDetail.calculateVolatilityDynamically"
-                                                       ng-model="ctrl.planService.planDetail.volatilityLookbackYears" step="0.01" ng-pattern="/^[0-9]+(\.[0-9]{1,2})?$/" custom-error="Invalid input or maximum 2 decimals" element-modifier="inputValModifier" ng-required="ctrl.planService.planDetail.calculateVolatilityDynamically"/>
+                                                       ng-model="ctrl.planService.planDetail.volatilityLookbackYears" step="0.01" ng-pattern="/^[0-9]+(\.[0-9]{1,2})?$/" custom-error="Invalid input or maximum 2 decimals" element-modifier="inputValModifier" ng-required="ctrl.planService.planDetail.calculateVolatilityDynamically" />
                                             </div>
-                                            <span class="label-text padding-left5">years</span>                                                
+                                            <span class="label-text padding-left5">years</span>
                                         </div>
                                     </div>
                                 </div>

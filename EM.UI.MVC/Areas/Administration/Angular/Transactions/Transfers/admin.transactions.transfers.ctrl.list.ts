@@ -1,7 +1,7 @@
 namespace admin.transactions {
     class AdminTransactionsTransfersListController {
         public readonly safeForReadOnly = this.$localStorage.userProfileLocal.securityLevel >= 2;
-
+        public isInitialized = false;
         public pageName = "Transfer Grants";
         public selectedTransfers = [];
         public spinnerStatus = { active: false };
@@ -16,7 +16,8 @@ namespace admin.transactions {
             "$localStorage",
             "uiMessageProvider",
             "deleteService",
-            "$window"
+            "$window",
+            "$confirm"
         ];
 
         constructor(
@@ -30,8 +31,8 @@ namespace admin.transactions {
             private readonly uiMessageProvider,
             private readonly deleteService,
             private readonly $window,
+            private readonly $confirm
         ) {
-
         }
 
         public columnDefs = [
@@ -156,7 +157,7 @@ namespace admin.transactions {
         ] as uiGrid.IColumnDef[];
 
         onClickToDetail = (rowEntity) => {
-            let url = "/em/Administration/Transactions/Transfer#/Transfers/" +
+            let url = "/em/Administration/Transactions/Index#/Transfers/" +
                 rowEntity.transactionId;
             this.$window.open(url, '_self');
         };
@@ -167,7 +168,6 @@ namespace admin.transactions {
         dataPager = (pageSize: number, pageNum: number, _: Date, filters: uic.types.IFilters, sort: uic.types.ISort) => {
             return this.transactionService.getTransfersList(pageSize, pageNum, filters, sort);
         };
-
     }
 
     angular.module('admin.transactions')

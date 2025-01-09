@@ -1,4 +1,4 @@
-﻿(function() {
+﻿(function () {
     angular.module("admin.transactions").controller("adminTransactionsCreateDividend", ctrlFn);
 
     ctrlFn.$inject = ["$state", "dividendsService", "$q", "uiAlertsService", "$scope", "validationService", "$uibModal", "divConstants", "$localStorage"];
@@ -40,10 +40,15 @@
         }
 
         vm.getPlanSecurityCurrency = function (planId) {
-            dividendsService.getPlanSecurityCurrency(planId)
-                .then(result => {
-                    vm.securityCurrency = result.value;
-                });
+            if (planId == null) {
+                if (vm.securityCurrency !== "")
+                    vm.securityCurrency = "";
+            }
+            else
+                dividendsService.getPlanSecurityCurrency(planId)
+                    .then(result => {
+                        vm.securityCurrency = result.value;
+                    });
         }
 
         vm.isMulticurrencyEnabled = function () {
@@ -63,7 +68,7 @@
                 if (vm.dividend.dividendOrDividendEquivalent === vm.constants.type.dividend) {
                     if (vm.dividend.appliesTo === "Grant") {
                         stockIncentivePlan = _.find(vm.plans,
-                            function(plan) {
+                            function (plan) {
                                 return plan.id === vm.dividend.stockOptionPlanId;
                             });
                         vm.dividend.stockIncentivePlan = angular.isDefined(stockIncentivePlan)
@@ -72,7 +77,7 @@
                         vm.dividend.securityName = "";
                     } else {
                         var security = _.find(vm.securities,
-                            function(security) {
+                            function (security) {
                                 return security.id === vm.dividend.securityId;
                             });
                         vm.dividend.securityName = angular.isDefined(security) ? security.securityName : "ALL";
@@ -81,11 +86,11 @@
                     vm.dividend.grantType = vm.dividend.restrictedStockTypeCode;
                 } else {
                     stockIncentivePlan = _.find(vm.plans, function (plan) {
-                    return plan.id === vm.dividend.stockOptionPlanId;
+                        return plan.id === vm.dividend.stockOptionPlanId;
                     });
                     vm.dividend.stockIncentivePlan = angular.isDefined(stockIncentivePlan) ? stockIncentivePlan.planName : "ALL";
                 }
-                
+
                 $state.go("Transactions.PreviewDividend", { dividend: vm.dividend });
             } else {
                 uiAlertsService.clearAlerts();
@@ -99,8 +104,7 @@
         }
 
         vm.showWarningForPSU = function () {
-
-            if (vm.constants.paymentMethod.stock && (vm.dividend.grantType === "ALL" || vm.dividend.grantType === "PSU")) {
+            if (!$localStorage.userProfileLocal.enabledHybridModel && vm.constants.paymentMethod.stock && (vm.dividend.grantType === "ALL" || vm.dividend.grantType === "PSU")) {
                 $uibModal.open({
                     templateUrl: '/em/Areas/Administration/Angular/Transactions/Dividends/admin.transactions.modal.warningForPSU.html',
                     controller: 'adminDEUWarningForPSU',
@@ -110,8 +114,8 @@
             }
         }
 
-        vm.exit = function() {
-            $state.go("Dividends", {}, { reload: true });
+        vm.exit = function () {
+            $state.go("Transactions.Dividends.Summary", {}, { reload: true });
         }
         vm.actionsList = [
             {
@@ -128,14 +132,14 @@
         var awardLabelsPromise = dividendsService.getAwardLabels();
         var schemaPropertyValueByNamePromise = dividendsService.getSchemaPropertyValueByName(vm.constants.enableCashAccruedFeatureName, vm.constants.enableCashAccruedFeatureValue);
         $q.all([securitiesOptionPromise, plansOptionPromise, awardLabelsPromise, schemaPropertyValueByNamePromise])
-            .then(function(results) {
-                    vm.securities = results[0];
-                    vm.plans = results[1];
-                    vm.awardLabels = results[2].data.lookupValues;
-                    vm.loading = false;
-                    vm.isCashDeuFeatureEnabled = results[3].value === 'ON';
-                },
-                function() {
+            .then(function (results) {
+                vm.securities = results[0];
+                vm.plans = results[1];
+                vm.awardLabels = results[2].data.lookupValues;
+                vm.loading = false;
+                vm.isCashDeuFeatureEnabled = results[3].value === 'ON';
+            },
+                function () {
                     vm.loading = false;
                 });
 
@@ -224,14 +228,14 @@
             if ((vm.dividend.appliesTo === "Security" || vm.dividend.dividendOrDividendEquivalent === vm.constants.type.dividendEquivalent) && vm.dividend.securityId && vm.dividend.recordDate) {
                 var marketPricePromise = dividendsService
                     .getSecurityMarketPrice(vm.dividend.recordDate, vm.dividend.securityId);
-                marketPricePromise.then(function(result) {
+                marketPricePromise.then(function (result) {
                     vm.dividend.fmvForRecordDate = result.closePrice;
                 });
                 marketPricePromise.catch(function (response) {
                     uiAlertsService.clearAlerts();
                     uiAlertsService.createErrorAlert(response);
                 });
-                marketPricePromise.finally(function() {
+                marketPricePromise.finally(function () {
                     vm.loadingPrice = false;
                 });
 
@@ -308,13 +312,13 @@
             }
         ];
 
-        vm.onCalculateCashDivEquivOnVestedOnlyChanged = function() {
+        vm.onCalculateCashDivEquivOnVestedOnlyChanged = function () {
             if (vm.visibility.deuRelated && vm.dividend.calculateCashDivEquivOnVestedOnly) {
                 vm.dividend.calculateBothUnvestedAndVested = !vm.dividend.calculateCashDivEquivOnVestedOnly;
             }
         };
 
-        vm.onCalculateBothUnvestedAndVestedChanged = function() {
+        vm.onCalculateBothUnvestedAndVestedChanged = function () {
             if (vm.visibility.deuRelated && vm.dividend.paymentMethod !== vm.constants.paymentMethod.stock && vm.dividend.calculateBothUnvestedAndVested) {
                 vm.dividend.calculateCashDivEquivOnVestedOnly = !vm.dividend.calculateBothUnvestedAndVested;
             }

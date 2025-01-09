@@ -88,6 +88,11 @@
                     me.calculateTotals();
                     me.latestEqhCodeBuffer = angular.isDefined(me.esppDispositionDetail.equityHolder.equityHolderCode) ? me.esppDispositionDetail.equityHolder.equityHolderCode : "";
                     me.concealEqhCode();
+                })
+                .catch((error) => {
+                    if (error.status == "401") {
+                        window.location.href = '/em/Administration/EsppDispositions/Index';
+                    }
                 });
         };
 
