@@ -30,9 +30,9 @@
         me.serverFilters = defer.promise;
         defer.resolve(filterOptionsObj);
         me.columnDefs =  [
-                { field: 'name', displayName: 'Name (Last, First)', enableColumnMenu: false, enableCellEdit: false, visible: true },
-                { field: 'equityholderCode', displayName: 'Participant ID', enableColumnMenu: false, enableCellEdit: false, visible: true },
-                { field: 'department', displayName: 'Department', enableColumnMenu: false, enableCellEdit: false},
+            { field: 'name', displayName: 'Name (Last, First)', enableColumnMenu: false, enableCellEdit: false, visible: true, maskColumns: 'f_FIRST NAME|f_LAST NAME' },
+            { field: 'equityholderCode', displayName: 'Participant ID', enableColumnMenu: false, enableCellEdit: false, visible: true, maskColumns: 'f_PARTICIPANT ID' },
+            { field: 'department', displayName: 'Department', enableColumnMenu: false, enableCellEdit: false, maskColumns: 'g_Employment' },
                 { field: 'asOfDate', displayName: 'Date', enableColumnMenu: false, enableCellEdit: false, cellFilter: 'datetimeformat', filterCellFiltered: false, type: 'date', visible: true },
                 {
                     field: 'annualSalary', displayName: 'Annual Salary', enableColumnMenu: false, enableCellEdit: false, visible: true, type: "number",
