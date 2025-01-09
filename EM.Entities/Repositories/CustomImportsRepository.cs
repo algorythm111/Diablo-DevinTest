@@ -79,56 +79,25 @@ namespace EM.Entities.Repositories
         public async Task<ISaveResult> SaveLayout(CustomImportLayout customImportLayout, int companyId, int userId)
         {
             var result = new SaveResult();
-            var connectorEnumTranslator = new ConnectorEnumTranslator();
-
+            
+            
             using (var trans = context.Database.BeginTransaction())
             {
                 try
                 {
-                    var createConnectorParameters = new[] {
-                         new OracleParameter("in_CompanyId", companyId),
-                         new OracleParameter("in_ConnectorTypeCode", connectorEnumTranslator.TranslateConnectorType(ConnectorType.Issuer)),
-                         new OracleParameter("in_ConnectorInterfaceTypeCode", connectorEnumTranslator.TranslateConnectorInterfaceType(ConnectorInterfaceType.Boomi)),
-                         new OracleParameter("in_ImportFolderTemplate", ""),
-                         new OracleParameter("out_ConnectorId", OracleDbType.Int32, ParameterDirection.Output)
-                    };
-
-                    await context.Database.ExecuteSqlCommandAsync(
-                        "BEGIN SP_GET_OR_CREATE_CONNECTOR(" +
-                            "in_CompanyId => :in_CompanyId," +
-                            " in_ConnectorTypeCode => :in_ConnectorTypeCode, " +
-                            "in_ConnectorInterfaceTypeCode => :in_ConnectorInterfaceTypeCode, " +
-                            "in_ImportFolderTemplate => :in_ImportFolderTemplate, " +
-                            "out_ConnectorId => :out_ConnectorId); " +
-                        "END;", createConnectorParameters);
-
-                    var connectorId = createConnectorParameters[4].Value.ToInt();
-
-                    var createConnectorFileParameters = new[] {
-                         new OracleParameter("in_ConnectorId", connectorId),
-                         new OracleParameter("in_ConnectorFileDataTypeId", customImportLayout.ConnectorFileDataTypeId),
-                         new OracleParameter("in_FileName", customImportLayout.LayoutName),
-                         new OracleParameter("in_TemplateFileName", customImportLayout.LayoutName.Replace(" ", "_") + "%DATE:yyyyMMdd%.txt"),
-                         new OracleParameter("in_TransferTypeCode", "G"),
-                         new OracleParameter("out_ConnectorFileId", OracleDbType.Int32, ParameterDirection.Output)
-                    };
-
-                    await context.Database.ExecuteSqlCommandAsync(
-                        "BEGIN SP_GET_OR_CREATE_CONNECTOR_FILE(" +
-                            "in_ConnectorId => :in_ConnectorId, " +
-                            "in_ConnectorFileDataTypeId => :in_ConnectorFileDataTypeId, " +
-                            "in_FileName => :in_FileName, " +
-                            "in_TemplateFileName => :in_TemplateFileName, " +
-                            "in_TransferTypeCode => :in_TransferTypeCode, " +
-                            "out_ConnectorFileId => :out_ConnectorFileId); " +
-                        "END;", createConnectorFileParameters);
-
-                    var connectorFileId = createConnectorFileParameters[5].Value.ToInt();
+                    var existingLayout = await context.EMS_CIMP_LAYOUTS
+                        .FirstOrDefaultAsync(x => x.CIMPFILETYPEID == customImportLayout.FileTypeId && x.COMPANYID == companyId && x.ISACTIVE == "Y" && x.NAME == customImportLayout.LayoutName);
+                    if (existingLayout != null)
+                    {
+                        existingLayout.ISACTIVE = "N";
+                        existingLayout.LASTMODDATETIME = DateTime.UtcNow;
+                        existingLayout.LASTMODUSERID = userId;
+                    }
 
                     var layout = new EMS_CIMP_LAYOUT
                     {
                         CIMPFILETYPEID = customImportLayout.FileTypeId,
-                        CONNECTORFILEID = connectorFileId,
+                        CONNECTORFILEID = customImportLayout.ConnectorFileId?? await GetOrCreateConnectorFileIdForCImp(customImportLayout, companyId),
                         COMPANYID = companyId,
                         NAME = customImportLayout.LayoutName,
                         HEADERROWCOUNT = customImportLayout.LayoutColumns.Count,
@@ -136,6 +105,7 @@ namespace EM.Entities.Repositories
                         LASTMODUSERID = userId,
                         ACTIONTYPE = CustomImportEnumTranslator.TranslateActionType(customImportLayout.ActionType),
                         OPERATIONTYPE = customImportLayout.OperationType,
+                        ISACTIVE = "Y",
                         EMS_CIMP_LAYOUT_COLUMNS = customImportLayout.LayoutColumns.Select(x => new EMS_CIMP_LAYOUT_COLUMN
                         {
                             CIMPFILETYPEID = customImportLayout.FileTypeId,
@@ -164,6 +134,50 @@ namespace EM.Entities.Repositories
 
                 return result;
             }
+        }
+
+        private async Task<int> GetOrCreateConnectorFileIdForCImp(CustomImportLayout customImportLayout, int companyId)
+        {
+            var connectorEnumTranslator = new ConnectorEnumTranslator();
+            var createConnectorParameters = new[] {
+                         new OracleParameter("in_CompanyId", companyId),
+                         new OracleParameter("in_ConnectorTypeCode", connectorEnumTranslator.TranslateConnectorType(ConnectorType.Issuer)),
+                         new OracleParameter("in_ConnectorInterfaceTypeCode", connectorEnumTranslator.TranslateConnectorInterfaceType(ConnectorInterfaceType.Boomi)),
+                         new OracleParameter("in_ImportFolderTemplate", ""),
+                         new OracleParameter("out_ConnectorId", OracleDbType.Int32, ParameterDirection.Output)
+                    };
+
+            await context.Database.ExecuteSqlCommandAsync(
+                "BEGIN SP_GET_OR_CREATE_CONNECTOR(" +
+                    "in_CompanyId => :in_CompanyId," +
+                    " in_ConnectorTypeCode => :in_ConnectorTypeCode, " +
+                    "in_ConnectorInterfaceTypeCode => :in_ConnectorInterfaceTypeCode, " +
+                    "in_ImportFolderTemplate => :in_ImportFolderTemplate, " +
+                    "out_ConnectorId => :out_ConnectorId); " +
+                "END;", createConnectorParameters);
+
+            int connectorId = createConnectorParameters[4].Value.ToInt();
+
+            var createConnectorFileParameters = new[] {
+                         new OracleParameter("in_ConnectorId", connectorId),
+                         new OracleParameter("in_ConnectorFileDataTypeId", customImportLayout.ConnectorFileDataTypeId),
+                         new OracleParameter("in_FileName", customImportLayout.LayoutName),
+                         new OracleParameter("in_TemplateFileName", customImportLayout.LayoutName.Replace(" ", "_") + "%DATE:yyyyMMdd%.txt"),
+                         new OracleParameter("in_TransferTypeCode", "G"),
+                         new OracleParameter("out_ConnectorFileId", OracleDbType.Int32, ParameterDirection.Output)
+                    };
+
+            await context.Database.ExecuteSqlCommandAsync(
+                "BEGIN SP_GET_OR_CREATE_CONNECTOR_FILE(" +
+                    "in_ConnectorId => :in_ConnectorId, " +
+                    "in_ConnectorFileDataTypeId => :in_ConnectorFileDataTypeId, " +
+                    "in_FileName => :in_FileName, " +
+                    "in_TemplateFileName => :in_TemplateFileName, " +
+                    "in_TransferTypeCode => :in_TransferTypeCode, " +
+                    "out_ConnectorFileId => :out_ConnectorFileId); " +
+                "END;", createConnectorFileParameters);
+
+            return createConnectorFileParameters[5].Value.ToInt();
         }
 
         public async Task<int> GetConnectorCompanyFileId(int layoutId)
@@ -229,11 +243,13 @@ namespace EM.Entities.Repositories
             try
             {
                 var files = await context.EMS_CIMP_LAYOUTS
+                    .Where(x => x.COMPANYID == companyId && x.ISACTIVE == "Y")
                     .Select(x => new CustomImportLayoutDescriptor
                     {
                         CImpLayoutId = (int)x.CIMPLAYOUTID,
                         Name = x.NAME,
-                        FileTypeName = x.EMS_CIMP_FILE_TYPE.DISPLAYNAME
+                        FileTypeName = x.EMS_CIMP_FILE_TYPE.DISPLAYNAME,
+                        FileTypeId = (int)x.CIMPFILETYPEID
                     }).ToListAsync();
 
                 return files;
@@ -241,6 +257,56 @@ namespace EM.Entities.Repositories
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error during GetCustomImportLayoutsAsync");
+                throw;
+            }
+        }
+
+        public async Task<CustomImportLayout> GetCustomImportLayoutAsync(int cImpLayoutId)
+        {
+            try
+            {
+                var layout = (await context.EMS_CIMP_LAYOUTS
+                    .Include(o => o.EMS_CIMP_LAYOUT_COLUMNS)
+                    .Where(x => x.CIMPLAYOUTID == cImpLayoutId)
+                    .ToListAsync())
+                    .Select(x => new CustomImportLayout
+                    {
+                        FileTypeId = (int)x.CIMPFILETYPEID,
+                        LayoutName = x.NAME,
+                        ConnectorFileId = (int)x.CONNECTORFILEID,
+                        OperationType = x.OPERATIONTYPE,
+                        ActionType = CustomImportEnumTranslator.TranslateActionType(x.ACTIONTYPE),
+                        LayoutColumns = x.EMS_CIMP_LAYOUT_COLUMNS.OrderBy(c => c.COLUMNORDER).Select(y => new CustomImportLayoutColumn
+                        {
+                            ColumnId = (int)y.CIMPCOLUMNID,
+                            ColumnOrder = y.COLUMNORDER,
+                            Title = y.TITLE,
+                            Format = y.FORMAT,
+                            UpdateWithNull = y.UPDATEWITHNULL == "Y"
+                        }).ToList()
+                    }).FirstOrDefault();
+
+                return layout;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error during GetCustomImportLayoutAsync for LayoutId: {cImpLayoutId}", cImpLayoutId);
+                throw;
+            }
+        }
+        public async Task<ISaveResult> DeleteCustomImportLayoutAsync(int cImpLayoutId, int companyId)
+        {
+            try
+            {
+                var result = new SaveResult();
+                var layout = await context.EMS_CIMP_LAYOUTS.FirstOrDefaultAsync(x => x.CIMPLAYOUTID == cImpLayoutId && x.ISACTIVE == "Y" && x.COMPANYID == companyId);
+                layout.ISACTIVE = "N";
+                result.RecordsChanged = await context.SaveChangesAsync();
+                return result;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error during DeleteCustomImportLayoutAsync for LayoutId: {cImpLayoutId}", cImpLayoutId);
                 throw;
             }
         }

@@ -37,7 +37,10 @@ namespace EM.Entities.CustomImports
 
         [Required, MaxLength(1)]
         public string ACTIONTYPE { get; set; }
-        
+        [Required]
+        [StringLength(1)]
+        public string ISACTIVE { get; set; }
+
         [Required]
         public CustomImportOperationType  OPERATIONTYPE { get; set; }
 

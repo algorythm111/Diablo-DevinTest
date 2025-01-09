@@ -14,6 +14,8 @@ using System.Net.Http;
 using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
+using EM.Services.Attributes;
+using Microsoft.AspNetCore.Mvc;
 
 namespace EM.Services.Controllers
 {
@@ -37,8 +39,8 @@ namespace EM.Services.Controllers
         /// <returns>List of Default Import File Types</returns>
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
-        [HttpGet]
-        [Route("fileTypes")]
+        [System.Web.Http.HttpGet]
+        [System.Web.Http.Route("fileTypes")]
         [ResponseType(typeof(PrimitiveDTO))]
         [Trace]
         public async Task<HttpResponseMessage> GetFileTypes()
@@ -62,8 +64,8 @@ namespace EM.Services.Controllers
         /// <returns>List of Custom Import Files</returns>
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
-        [HttpGet]
-        [Route("customImportLayouts")]
+        [System.Web.Http.HttpGet]
+        [System.Web.Http.Route("customImportLayouts")]
         [ResponseType(typeof(PrimitiveDTO))]
         [Trace]
         public async Task<HttpResponseMessage> GetCustomImportLayouts()
@@ -82,14 +84,64 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Gets all custom import layout columns details
+        /// </summary>
+        /// <returns>Details of Custom Import along with the column mappings</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [System.Web.Http.HttpGet]
+        [System.Web.Http.Route("customImportLayoutById/{cImpLayoutId}")]
+        [ResponseType(typeof(PrimitiveDTO))]
+        [Trace]
+        
+        public async Task<HttpResponseMessage> GetCustomImportLayoutByCImpLayoutId(int cImpLayoutId)
+        {
+            try
+            {
+                var cImportLayout = await _customImportsRepository.GetCustomImportLayoutAsync(cImpLayoutId);
+
+                return Request.CreateResponse(new PrimitiveDTO { Value = cImportLayout });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error while getting Custom Import Layout for {CImpLayoutId}", cImpLayoutId);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, "Error while getting file layout.");
+            }
+        }
+
+        /// <summary>
+        /// Deletes custom import layout columns by marking them inactive
+        /// </summary>
+        /// <returns>Deletes custom import layout columns by marking them inactive</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [System.Web.Http.HttpDelete]
+        [System.Web.Http.Route("deleteCustomImportLayoutById/{cImpLayoutId}")]
+        [ResponseType(typeof(ISaveResult))]
+        [Trace]
+        public async Task<HttpResponseMessage> DeleteCustomImportLayoutByCImpLayoutId(int cImpLayoutId)
+        {
+            try
+            {
+                return CreateResponseFromResult(await _customImportsRepository.DeleteCustomImportLayoutAsync(cImpLayoutId,SessionVars.CompanyID));
+
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error while deleting Custom Import Layouts for {CImpLayoutId}", cImpLayoutId);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, "Error while deleting file layout.");
+            }
+        }
+
+        /// <summary>
         /// Gets the list of mapping fields for custom import
         /// </summary>
         /// <param name="fileTypeId">File Type Id</param>
         /// <returns>List of Mapping Fields</returns>
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
-        [HttpGet]
-        [Route("mappingFields/{fileTypeId}")]
+        [System.Web.Http.HttpGet]
+        [System.Web.Http.Route("mappingFields/{fileTypeId}")]
         [ResponseType(typeof(PrimitiveDTO))]
         [Trace]
         public async Task<HttpResponseMessage> GetMappingFields(int fileTypeId)
@@ -114,8 +166,8 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
-        [HttpPost]
-        [Route("layout")]
+        [System.Web.Http.HttpPost]
+        [System.Web.Http.Route("layout")]
         [ResponseType(typeof(ISaveResult))]
         [Trace]
         public async Task<HttpResponseMessage> SaveLayout(CustomImportLayout customImportLayout)
@@ -139,8 +191,8 @@ namespace EM.Services.Controllers
         /// <response code="200">OK</response>
         /// <response code="400">BadRequest. Importing File process failed</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
-        [HttpPost]
-        [Route("import/{layoutId}/{actionType}")]
+        [System.Web.Http.HttpPost]
+        [System.Web.Http.Route("import/{layoutId}/{actionType}")]
         [ResponseType(typeof(ISaveResult))]
         [Trace]
         public async Task<HttpResponseMessage> Import(int layoutId, ActionType actionType)

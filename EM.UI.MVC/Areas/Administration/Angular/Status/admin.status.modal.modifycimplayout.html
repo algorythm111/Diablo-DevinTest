@@ -1,0 +1,85 @@
+﻿<div ng-form="cImpLayoutModifyForm">
+    <div class="modal-header">
+        <h3 class="modal-title">{{ctrl.layoutName}}</h3>
+    </div>
+    <style>
+        .table td, .table th {
+            min-width: 200px;
+        }
+
+        .required:after {
+            content: " *";
+        }
+    </style>
+    <div class="modal-body">
+        <treasure-overlay-spinner active="!ctrl.initialized">
+            <div class="content">
+                <div class="row form-group">
+                    <div class="col-xs-2 col-sm-2">
+                        <label class="type-label" for="types">Import Type</label>
+                    </div>
+                    <div class="col-xs-2 col-sm-2">
+                        <select class="form-control input-sm types" name="types" id="types" ng-model="ctrl.selectedOperationType"
+                                ng-options="importOperation.value as importOperation.name for importOperation in ctrl.customImportOperations">
+                        </select>
+                    </div>
+                </div>
+                <table class="table table-bordered">
+                    <thead>
+                        <tr class="row">
+                            <th scope="col" class="index">#</th>
+                            <th scope="col" class="col-xs-4">Fields on File</th>
+                            <th scope="col" class="col-xs-4">Mapping Field</th>
+                            <th scope="col" class="col-xs-4">Additional Information</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="row" ng-repeat="tableRow in ctrl.tableRows">
+                            <th class="index" scope="row"><input type="number" ng-model="tableRow.columnOrder"></th>
+                            <td class="col-xs-4 field-name" title="{{tableRow.title}}">{{tableRow.title}}</td>
+                            <td class="col-xs-4">
+                                <input type="text" name="field-map" id="field-map" ng-model="tableRow.selectedMappingField" ng-change="" placeholder="Select Mapping Field..."
+                                       uib-typeahead="mappingField as mappingField.fieldName for mappingField in ctrl.mappingFields | filter:{fieldName:$viewValue}"
+                                       class="form-control" typeahead-show-hint="true" typeahead-min-length="0">
+                            </td>
+                            <td class="col-xs-4">
+                                <div class="additional-information-cell">
+                                    <div class="row form-group" ng-show="tableRow.selectedMappingField && tableRow.selectedMappingField.type === 'Date'">
+                                        <div class="col-xs-4 col-md-3">
+                                            <label for="date-format">Date Format</label>
+                                        </div>
+                                        <div class="col-xs-8 col-md-9">
+                                            <select class="form-control" name="date-format" id="date-format">
+                                                <option value="1">YYYY-MM-DD</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="blank form-group checkbox checkbox-default" ng-show="tableRow.selectedMappingField && !tableRow.selectedMappingField.isRequired">
+                                        <input type="checkbox" ng-model="tableRow.updateWithNull" name="blank-{{$index}}" id="blank-{{$index}}">
+                                        <label for="blank-{{$index}}">If blank, overwrite existing data with blank values</label>
+                                    </div>
+                                    <div class="row form-group" ng-show="tableRow.selectedMappingField && tableRow.selectedMappingField.isParticipantAttribute">
+                                        <div class="col-xs-4 col-md-3">
+                                            <label for="date-format">As Of Date</label>
+                                        </div>
+                                        <div class="col-xs-8 col-md-9">
+                                            <date-picker-input input-id="asOfDate" input-name="asOfDate" date-model="tableRow.asOfDate"></date-picker-input>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </treasure-overlay-spinner>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-primary" ng-click="ctrl.updateLayout()">
+            Update
+        </button>
+        <button class="btn btn-secondary pull-right" type="button" ng-click="ctrl.close()">
+            Close
+        </button>
+    </div>
+</div>

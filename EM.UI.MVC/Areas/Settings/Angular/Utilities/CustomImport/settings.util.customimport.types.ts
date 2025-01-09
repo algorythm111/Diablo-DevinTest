@@ -90,5 +90,6 @@ namespace settings.utilities {
         cImpLayoutId: number;
         name: string;
         fileTypeName: string;
+        fileTypeId : number;
     }
 }

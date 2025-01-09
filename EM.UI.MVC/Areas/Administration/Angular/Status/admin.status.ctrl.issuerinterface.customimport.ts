@@ -3,20 +3,30 @@ namespace admin.status {
 
         initialized: boolean = false;
         fileTypes: settings.utilities.CustomImportLayoutDescriptor[] = [];
-        selectedFileId: number = null;
+        selectedFileId: any = null;
         loadedFile: Uint8Array = null;
         actionType = settings.utilities.Action;
         selectedActionType: settings.utilities.Action = this.actionType.Validate;
+        cImpLayoutEditModalTemplate: string;
+        protocol: any;
+        host:any;
 
         // Injection notation needed for proper minification
         public static $inject: string[] = [
+            "$scope",
             "statusGateway",
-            "$uibModalInstance"
+            "$uibModalInstance",
+            "$location",
+            "$uibModal","$log","$timeout"
         ];
 
         constructor(
+            private readonly $scope: ng.IScope,
             private readonly statusGateway,
             private readonly $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
+            private readonly $location: ng.ILocationService,
+            private readonly $uibModal,
+        private readonly $log,private readonly $timeout
         ) {
             this.init();
         }
@@ -24,7 +34,7 @@ namespace admin.status {
         //#region Methods: Public
         public ok(): void {
             var returnObj = {
-                layoutId: this.fileTypes.find(ft => ft.cImpLayoutId === this.selectedFileId).cImpLayoutId,
+                layoutId: this.fileTypes.find(ft => ft.cImpLayoutId === this.selectedFileId.cImpLayoutId).cImpLayoutId,
                 actionType: this.selectedActionType,
                 file: this.loadedFile
             } as settings.utilities.ImportFileInfo;
@@ -34,6 +44,38 @@ namespace admin.status {
         public cancel(): void {
             this.$uibModalInstance.dismiss();
         }
+        public openCImpLayoutModifyModal(): void {
+            var modalInstance = this.$uibModal.open({
+                templateUrl: this.cImpLayoutEditModalTemplate,
+                controller: 'cImpLayoutModifyModalController',
+                controllerAs: 'ctrl',
+                size: 'bulk-edit',
+                backdrop: 'static',
+                keyboard: false,
+                scope: this.$scope,
+                // feed these into the controller
+                resolve: {
+                    cImplog: {
+                        layoutId: this.selectedFileId.cImpLayoutId,
+                        fileTypeId: this.fileTypes.find(ft => ft.cImpLayoutId === this.selectedFileId.cImpLayoutId).fileTypeId,
+                        layoutName: this.fileTypes.find(ft => ft.cImpLayoutId === this.selectedFileId.cImpLayoutId).name,
+                        actionType: this.selectedActionType
+                    }
+                }
+            });
+            modalInstance.result.then((result)=> {
+                this.$log.log(result);
+                if (result) {
+                    this.$timeout(() => {
+                        this.fileTypes[this.fileTypes.findIndex(ft => ft.cImpLayoutId === this.selectedFileId.cImpLayoutId)].cImpLayoutId =
+                            result.createdIds[0];
+                        this.selectedFileId = this.fileTypes[this.fileTypes.findIndex(ft => ft.cImpLayoutId === result.createdIds[0])];
+                        this.$log.log(this.fileTypes);
+                    },500,2);
+                }
+                return;
+            });
+        }
         //#endregion
 
         //#region Methods: Private
@@ -41,8 +83,11 @@ namespace admin.status {
             var fileTypesPromise = this.statusGateway.getCustomImportLayouts();
             fileTypesPromise.then((result) => {
                 this.fileTypes = result.value;
-                this.selectedFileId = this.fileTypes[0].cImpLayoutId;
+                this.selectedFileId = this.fileTypes[0];
                 this.initialized = true;
+                this.protocol = this.$location.protocol();
+                this.host = this.$location.host();
+                this.cImpLayoutEditModalTemplate = this.protocol + "://" + this.host + "/em/Areas/Administration/Angular/Status/admin.status.modal.modifycimplayout.html";
             });
         }
         //#endregion
