@@ -929,7 +929,7 @@ namespace EM.Entities.Repositories
                 importFolderPath = Path.Combine(importFolderPath, string.Format("Imp{0}", DateTime.Today.ToString("yyyy-MM-dd")));
                 var destFileFullPath = Path.Combine(importFolderPath, importFileName);
                 var fileCopySuccess = ImportFileCopy(randomFileFullPath, importFolderPath, destFileFullPath);
-                var sourseFileName = string.IsNullOrEmpty(fileName) ? Path.GetFileName(randomFileFullPath) : fileName;
+                var sourceFileName = string.IsNullOrEmpty(fileName) ? Path.GetFileName(randomFileFullPath) : fileName;
                 var shaHash = string.Empty;
 
                 if (fileCopySuccess)
@@ -939,7 +939,7 @@ namespace EM.Entities.Repositories
                     var p3 = new OracleParameter("in_connectorcompanyfileid", fileTypeId);
                     var p4 = new OracleParameter("in_sourcefolder", Path.GetDirectoryName(randomFileFullPath));
                     var p5 = new OracleParameter("in_guidfolder", importFolderPath);
-                    var p6 = new OracleParameter("in_sourcefilename", sourseFileName);
+                    var p6 = new OracleParameter("in_sourcefilename", sourceFileName);
                     var p7 = new OracleParameter("in_guidfilename", importFileName);
                     var p8 = new OracleParameter("in_filesize", GetFileLength(randomFileFullPath, ref shaHash));
                     var p9 = new OracleParameter("in_filehash", shaHash);
