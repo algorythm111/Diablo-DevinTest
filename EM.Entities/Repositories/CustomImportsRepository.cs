@@ -42,7 +42,7 @@ namespace EM.Entities.Repositories
                         Id = (int)x.CIMPCOLUMNID,
                         FieldName = x.DISPLAYNAME,
                         Type = x.DATATYPE,
-                        RequirementType = x.REQUIREMENTTYPE ?? RequirementTypeConstants.Optional
+                        RequirementType = x.REQUIREMENTTYPE
                     }).ToListAsync();
 
                 return columns;
@@ -257,7 +257,7 @@ namespace EM.Entities.Repositories
                         Id = (int)x.CIMPCOLUMNID,
                         FieldName = x.DISPLAYNAME,
                         Type = x.DATATYPE,
-                        RequirementType = x.REQUIREMENTTYPE ?? RequirementTypeConstants.Optional
+                        RequirementType = x.REQUIREMENTTYPE
                     }).ToListAsync();
 
 

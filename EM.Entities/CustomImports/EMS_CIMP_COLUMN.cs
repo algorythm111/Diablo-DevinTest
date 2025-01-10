@@ -25,7 +25,7 @@ namespace EM.Entities.CustomImports
 
         public int? MAXLENGTH { get; set; }
 
-        [StringLength(1)]
+        [Required, StringLength(1)]
         public string REQUIREMENTTYPE { get; set; }
 
         public virtual EMS_CIMP_FILE_TYPE EMS_CIMP_FILE_TYPE { get; set; }

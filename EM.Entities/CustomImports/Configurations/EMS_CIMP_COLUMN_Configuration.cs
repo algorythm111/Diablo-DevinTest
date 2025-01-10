@@ -26,6 +26,7 @@ namespace EM.Entities.CustomImports.Configurations
                 .HasMaxLength(1);
 
             Property(e => e.REQUIREMENTTYPE)
+                .IsRequired()
                 .HasMaxLength(1);
 
             HasRequired(e => e.EMS_CIMP_FILE_TYPE)
