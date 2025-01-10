@@ -18,6 +18,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         Dictionary<string, string> GetTaxItemTransactionTypes();
         ISaveResult SaveTaxItem(TaxItem taxItem, int companyId, int userId);
         ISaveResult DeleteTaxItem(int taxItemId, int companyId, int userId);
-        List<ExerciseTaxItem> GetTaxItemsForExercise(int companyId, int transactionId, decimal taxableGain);
+        List<ExerciseTaxItem> GetTaxItemsForTransaction(int companyId, int transactionId, decimal taxableGain);
     }
 }

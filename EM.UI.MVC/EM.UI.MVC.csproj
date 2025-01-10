@@ -1062,6 +1062,7 @@
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\subgrid.dir.list.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\wizard.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\index.d.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.pluck.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.join.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.companyDeu.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.companyShare.ts" />

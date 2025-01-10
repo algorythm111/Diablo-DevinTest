@@ -615,7 +615,7 @@ class TransferService {
         }
         else {
             grant.performanceAwardType = "";
-            grant.vestingScheduleId = newGrant.vestingScheduleId;
+            grant.vestingScheduleId = 0;
         }
         grant.validationMessage = "";
         grant.originalSharesGranted = newGrant.originalSharesGranted;

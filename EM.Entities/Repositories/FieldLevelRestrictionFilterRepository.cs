@@ -486,6 +486,7 @@ namespace EM.Entities.Repositories
 
         public Expression<Func<T, bool>> GetFilterPredicate<T>(long userId, long companyId) where T : class
         {
+            var currentDate = DateTime.Now;
             if (typeof(T) != typeof(EMS_EQUITYHOLDER))
             {
                 throw new Exception("Error");
@@ -553,13 +554,13 @@ namespace EM.Entities.Repositories
                                 predicate = predicate.And(x => x.EMS_EQUITYHOLDER_LOOKUP_CATEG.Any(y => y.LOOKUPCATEGORYID == fieldValue.Field.FIELDSOURCEID &&
                                 fieldValue.Value.Any(z => z == y.LOOKUPID) &&
                                 y.ASOFDATE == x.EMS_EQUITYHOLDER_LOOKUP_CATEG
-                                .Where(c => c.LOOKUPCATEGORYID == fieldValue.Field.FIELDSOURCEID)
+                                .Where(c => c.LOOKUPCATEGORYID == fieldValue.Field.FIELDSOURCEID && c.ASOFDATE <= currentDate)
                                 .Max(c => c.ASOFDATE)));
                                 break;
                             case "TCE":
                                 predicate = predicate.And(x => x.EMS_EQUITYHOLDER_TAX_ENTITY
                                 .Any(y => fieldValue.Value.Any(z => z == y.TAXENTITYID) && y.ASOFDATE == x.EMS_EQUITYHOLDER_TAX_ENTITY
-                                .Where(c => c.TAXENTITYID != null && c.TAXENTITYID != 0)
+                                .Where(c => c.TAXENTITYID != null && c.TAXENTITYID != 0 && c.ASOFDATE <= currentDate)
                                 .Max(c => c.ASOFDATE)));
                                 break;
                         }
@@ -572,24 +573,24 @@ namespace EM.Entities.Repositories
                         {
                             case "Home Country":
                                 predicate = predicate.And(e => e.EMS_EQUITYHOLDER_DATA.Any(c => fieldValue.Value.Any(y => y == c.HOMECOUNTRYLOOKUPID) &&
-                                c.ASOFDATE == e.EMS_EQUITYHOLDER_DATA.Where(data => data.HOMECOUNTRYLOOKUPID != null && data.HOMECOUNTRYLOOKUPID != 0)
+                                c.ASOFDATE == e.EMS_EQUITYHOLDER_DATA.Where(data => data.HOMECOUNTRYLOOKUPID != null && data.HOMECOUNTRYLOOKUPID != 0 && data.ASOFDATE <= currentDate)
                                 .Max(x => x.ASOFDATE)));
                                 break;
                             case "Host Country":
                                 predicate = predicate.And(e => e.EMS_EQUITYHOLDER_DATA.Any(c => fieldValue.Value.Any(y => y == c.HOSTCOUNTRYLOOKUPID) &&
-                                c.ASOFDATE == e.EMS_EQUITYHOLDER_DATA.Where(data => data.HOSTCOUNTRYLOOKUPID != null && data.HOSTCOUNTRYLOOKUPID != 0)
+                                c.ASOFDATE == e.EMS_EQUITYHOLDER_DATA.Where(data => data.HOSTCOUNTRYLOOKUPID != null && data.HOSTCOUNTRYLOOKUPID != 0 && data.ASOFDATE <= currentDate)
                                 .Max(x => x.ASOFDATE)));
                                 break;
                             case "Work":
                                 predicate = predicate.And(e => e.EMS_EQUITYHOLDER_LOCATION
                                 .Any(loc => selectCountries.Any(c => c == loc.COUNTRYCODE) && loc.LOCATIONTYPECODE == "W" &&
-                                loc.ASOFDATE == e.EMS_EQUITYHOLDER_LOCATION.Where(data => data.LOCATIONTYPECODE == "W")
+                                loc.ASOFDATE == e.EMS_EQUITYHOLDER_LOCATION.Where(data => data.LOCATIONTYPECODE == "W" && data.ASOFDATE <= currentDate)
                                 .Max(c => c.ASOFDATE)));
                                 break;
                             case "Residence":
                                 predicate = predicate.And(e => e.EMS_EQUITYHOLDER_LOCATION
                                 .Any(loc => selectCountries.Any(c => c == loc.COUNTRYCODE) && loc.LOCATIONTYPECODE == "R" &&
-                                loc.ASOFDATE == e.EMS_EQUITYHOLDER_LOCATION.Where(data => data.LOCATIONTYPECODE == "R")
+                                loc.ASOFDATE == e.EMS_EQUITYHOLDER_LOCATION.Where(data => data.LOCATIONTYPECODE == "R" && data.ASOFDATE <= currentDate)
                                 .Max(c => c.ASOFDATE)));
                                 break;
                         }

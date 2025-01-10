@@ -1,31 +1,41 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Linq;
-using System.Linq.Expressions;
+﻿using Datadog.Trace.Annotations;
+using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.ESPP;
 using EM.BusinessLogic.ESPP.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.Entities.Equityholders;
 using EM.Entities.ESPP;
+using EM.Entities.Functions;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using LinqKit;
-using EM.Entities.Functions;
 using Oracle.ManagedDataAccess.Client;
-using Datadog.Trace.Annotations;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.Entity;
+using System.Linq;
+using System.Linq.Expressions;
+using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
-    public class ESPPDispositionsRepository : SessionInfoRepository, IESPPDispositionsRepository
+    public class ESPPDispositionsRepository : SessionInfoRepository, IESPPDispositionsRepository, IFieldLevelRestrictionFilter
     {
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<ESPPDispositionsRepository>();
         private readonly IFeatureRepository featureRepository;
-        public ESPPDispositionsRepository(IOracleContext dbContext, IFeatureRepository featureRepository) : base(dbContext)
+        private Expression<Func<EMS_EQUITYHOLDER, bool>> restrictionPredicate;
+        private readonly IFieldLevelRestrictionFilterRepository _fieldLevelRestrictionFilterRepository;
+
+        public ESPPDispositionsRepository(IOracleContext dbContext, 
+            IFeatureRepository featureRepository, 
+            IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository) : base(dbContext)
         {         
             this.featureRepository = featureRepository;
+            _fieldLevelRestrictionFilterRepository = fieldLevelRestrictionFilterRepository;
         }
 
         [Trace]
@@ -245,6 +255,10 @@ namespace EM.Entities.Repositories
         {
             var predicate = PredicateBuilder.True<ESPP_DISPOSITIONS>();
             predicate = predicate.And(x => x.EMS_EQUITYHOLDER.COMPANYID == companyId);
+            if (restrictionPredicate != null)
+            {
+                predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_EQUITYHOLDER));
+            }
             if (filters != null)
             {
                 var filterPredicate = BuildFilterPredicate(filters);
@@ -257,6 +271,31 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
+        public async Task<bool> ValidateFilter(Dictionary<string, int> ids, int userId, int companyId, EquityHolderFilterLevel level)
+        {
+            var id = 0;
+            if (ids.ContainsKey("id"))
+            {
+                id = ids["id"];
+            }
+            restrictionPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
+
+            switch (level)
+            {
+                case EquityHolderFilterLevel.Disposition:
+                    var predicateDispositionEvent = PredicateBuilder.True<ESPP_DISPOSITIONS>();
+                    predicateDispositionEvent = predicateDispositionEvent.And(x => x.DISPOSITIONID == id);
+                    if (restrictionPredicate != null)
+                    {
+                        predicateDispositionEvent = predicateDispositionEvent.And(x => x.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_EQUITYHOLDER));
+                    }
+                    return await context.ESPP_DISPOSITIONS.AsExpandable().AnyAsync(predicateDispositionEvent);
+
+            }
+            return true;
+        }
+
+        [Trace]
         public List<ESPPDisposition> GetEsppDispositionsWithPaging(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false)
         {
             var dispositions = new List<ESPPDisposition>();
@@ -264,6 +303,10 @@ namespace EM.Entities.Repositories
 
             var predicate = PredicateBuilder.True<ESPP_DISPOSITIONS>();
             predicate = predicate.And(x => x.EMS_EQUITYHOLDER.COMPANYID == companyId);
+            if (restrictionPredicate != null)
+            {
+                predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_EQUITYHOLDER));
+            }
             if (filters != null)
             {
                 var filterPredicate = BuildFilterPredicate(filters);
@@ -333,7 +376,14 @@ namespace EM.Entities.Repositories
             if (sortCol == "dispositionPrice") return "dispositionPrice";
             return "dispositionDate";
         }
-
+        [Trace]
+        public void SetRestrictionPredicate(int userId, int companyId)
+        {
+            if (restrictionPredicate == null)
+            {
+                restrictionPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
+            }
+        }
         [Trace]
         private List<ESPPDisposition> QueryEsppDispositions(Expression<Func<ESPP_DISPOSITIONS, bool>> predicate, bool isMultiCurrencyEnabled = false)
         {
@@ -778,6 +828,8 @@ namespace EM.Entities.Repositories
         {
             return featureRepository.IsMulticurrencyEnabled(companyId);
         }
+
+       
     }
 }
 

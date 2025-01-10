@@ -35,8 +35,8 @@
 
         vm.columnDefs = [
             { field: "approved", displayName: "APPROVED", visible: true },
-            { field: "displayName", displayName: "PARTICIPANT NAME", visible: true },
-            { field: "equityholderCode", displayName: "PARTICIPANT ID", visible: true },
+            { field: "displayName", displayName: "PARTICIPANT NAME", visible: true, maskColumns: "f_FIRST NAME|f_OWNER NAME|f_MIDDLE NAME|f_LAST NAME" },
+            { field: "equityholderCode", displayName: "PARTICIPANT ID", visible: true, maskColumns: "f_PARTICIPANT ID" },
             { field: "purchaseDate", displayName: "INITIAL ELECTION DATE", visible: true, cellFilter: 'datetimeformat', filterCellFiltered: true, type: "date", cellClass: "grid-align-center" },
             { field: "totalContributionsCollected", displayName: "TOTAL CONTRIBUTIONS", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", filterCellFiltered: true, cellFilter: "customCurrency | suffix:(row.entity.planSecurityCurrency || entity.planSecurityCurrency)", filter: { condition: vm.currencyFilter } },
             { field: "transactionShares", displayName: "TRANSACTION SHARES", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "number" },

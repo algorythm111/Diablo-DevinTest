@@ -1,11 +1,10 @@
-﻿using System;
+﻿using EM.Entities.Awards;
+using EM.Entities.BatchStatus;
+using EM.Entities.Securities;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using EM.Entities.Analytics;
-using EM.Entities.Awards;
-using EM.Entities.BatchStatus;
-using EM.Entities.Securities;
 
 namespace EM.Entities.Plans
 {
@@ -225,7 +224,8 @@ namespace EM.Entities.Plans
         public string ENABLEPIU { get; set; } // Y/N
 
         [StringLength(3)]
-        public string PLANCURRENCY { get; set; }       
+        public string PLANCURRENCY { get; set; }
+        public int? CANCELLATIONEXPENSETREATMENT { get; set; }
 
         public virtual ICollection<BS__EMS_OPTION_GRANT> BS__EMS_OPTION_GRANT { get; set; }
 
@@ -252,7 +252,7 @@ namespace EM.Entities.Plans
         public virtual ICollection<EMS_PLAN_FMV_DEFINITION> EMS_PLAN_FMV_DEFINITION { get; set; }
 
         public virtual ICollection<EMS_PLAN_TERM_ACTION> EMS_PLAN_TERM_ACTION { get; set; }
-        
+
         public virtual ICollection<EMS_PLAN_TERM_PROVISION> EMS_PLAN_TERM_PROVISION { get; set; }
 
         public virtual ICollection<EMS_PERF_SCHEDULE_2_PLAN> EMS_PERF_SCHEDULE_2_PLAN { get; set; }

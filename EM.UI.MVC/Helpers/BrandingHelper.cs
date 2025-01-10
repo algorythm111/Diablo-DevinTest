@@ -30,6 +30,14 @@ namespace EM.UI.MVC.Helpers
         private static readonly object LockUrlObj = new object();
         private static readonly object LockNextGenObj = new object();
 
+        /// <summary>
+        /// Gets the brand class for the current site based on configuration. 
+        /// Possible return values: certent, baml, siebert, nextgen.
+        /// </summary>
+        /// <remarks>
+        /// <b>Important!</b> This method relies on <see cref="HttpContext"/> and should only be used where it is accessible.
+        /// </remarks>
+        /// <returns>The brand class string.</returns>
         [Trace]
         public static string GetBrandClass()
         {
@@ -83,7 +91,7 @@ namespace EM.UI.MVC.Helpers
 
         public static bool IsBamlBrand()
         {
-            return string.Equals(BAML_BRAND_CLASS, ConfigurationManager.AppSettings["CompanyName"], 
+            return string.Equals(BAML_BRAND_CLASS, ConfigurationManager.AppSettings["CompanyName"],
                 StringComparison.OrdinalIgnoreCase);
         }
 
