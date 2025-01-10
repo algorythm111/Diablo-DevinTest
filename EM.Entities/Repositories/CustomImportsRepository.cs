@@ -263,28 +263,25 @@ namespace EM.Entities.Repositories
         {
             try
             {
-                var layout = (await context.EMS_CIMP_LAYOUTS
+                var layout = await context.EMS_CIMP_LAYOUTS
                     .Include(o => o.EMS_CIMP_LAYOUT_COLUMNS)
-                    .Where(x => x.CIMPLAYOUTID == cImpLayoutId)
-                    .ToListAsync())
-                    .Select(x => new CustomImportLayout
+                    .FirstOrDefaultAsync(x => x.CIMPLAYOUTID == cImpLayoutId);
+                return new CustomImportLayout
+                {
+                    FileTypeId = (int)layout.CIMPFILETYPEID,
+                    LayoutName = layout.NAME,
+                    ConnectorFileId = (int)layout.CONNECTORFILEID,
+                    OperationType = layout.OPERATIONTYPE,
+                    ActionType = CustomImportEnumTranslator.TranslateActionType(layout.ACTIONTYPE),
+                    LayoutColumns = layout.EMS_CIMP_LAYOUT_COLUMNS.OrderBy(c => c.COLUMNORDER).Select(y => new CustomImportLayoutColumn
                     {
-                        FileTypeId = (int)x.CIMPFILETYPEID,
-                        LayoutName = x.NAME,
-                        ConnectorFileId = (int)x.CONNECTORFILEID,
-                        OperationType = x.OPERATIONTYPE,
-                        ActionType = CustomImportEnumTranslator.TranslateActionType(x.ACTIONTYPE),
-                        LayoutColumns = x.EMS_CIMP_LAYOUT_COLUMNS.OrderBy(c => c.COLUMNORDER).Select(y => new CustomImportLayoutColumn
-                        {
-                            ColumnId = (int)y.CIMPCOLUMNID,
-                            ColumnOrder = y.COLUMNORDER,
-                            Title = y.TITLE,
-                            Format = y.FORMAT,
-                            UpdateWithNull = y.UPDATEWITHNULL == "Y"
-                        }).ToList()
-                    }).FirstOrDefault();
-
-                return layout;
+                        ColumnId = (int)y.CIMPCOLUMNID,
+                        ColumnOrder = y.COLUMNORDER,
+                        Title = y.TITLE,
+                        Format = y.FORMAT,
+                        UpdateWithNull = y.UPDATEWITHNULL == "Y"
+                    }).ToList()
+                };
             }
             catch (Exception ex)
             {
