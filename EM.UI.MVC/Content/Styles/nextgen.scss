@@ -25,9 +25,27 @@ $nextgen-mercury: #e6e6e6;
 $nextgen-silver: #cccccc;
 $nextgen-cod: #1c1c1c;
 
+// Text, links and focus
+$ubs-text-primary: $nextgen-cod; // Primary text (Neutral90)
+$ubs-text-secondary: $nextgen-gray-5; // Secondary text (Neutral70), Placeholder text
+$ubs-text-disabled: #cccabc; // Disabled text (Neutral30)
+$ubs-text-focus: $nextgen-focus; // Focus (Lagoon50)
+$ubs-text-link: #da0000; // Link text (Red60)
+$ubs-text-white: $nextgen-3; // White Text (Neutral00)
+
+$nextgen-concrete: #f9f9f7; // Nextgen Background color
+$isw-background-light-gray: $nextgen-concrete;
+$neutral-background-light: $nextgen-concrete;
+$body-bg: $nextgen-concrete;
+
 $nextgen-error: $nextgen-2;
 $nextgen-status-error: #ffebec;
 $nextgen-charlotte: #e6f5fb;
+
+$success: #6f7a1a; // Success (Kiwi60)
+$error: #bd000c; // Error (Bordeaux50)
+$warning: #e4a911; // Warning (Amber50)
+$info: #3a5a88; // Info (Plum70)
 
 @font-face {
     font-family: 'Frutiger for UBS Web';
@@ -89,11 +107,23 @@ label,
 .dropdown-menu-custom > li > a {
     font-family: $font-family;
 }
+body.nextgen {
+    background-color: $nextgen-concrete;
+    color: $ubs-text-primary;
+}
 
 .nextgen {
+    .footer, .easi-page-header {
+        background-color: $nextgen-concrete;
+      }
 
     a {
         color: $nextgen-2;
+    }
+
+    .card-header, .card-heading, .navbar-nav > li > ul > li > a:before,
+    .navbar-nav > li > ul > li > a:before {
+        color: $ubs-text-primary;
     }
 
     .login-center {
@@ -135,7 +165,7 @@ label,
         border-color: #ffffff;
         border-left: none;
         border-right: none;
-        border-bottom: 1px solid #ffffff;
+        border-bottom: 1px solid $nextgen-silver;
 
         .nav-env-label {
             border-left: 1px solid $nextgen-2;
@@ -197,11 +227,11 @@ label,
         }
 
         .navbar-item {
-            color: $nextgen-2 !important;
+            color: $nextgen-1 !important;
 
             &:hover, &:focus {
                 background-color: $nextgen-3 !important;
-                border-bottom: 4px solid $nextgen-2 !important;
+                border-bottom: 3px solid $nextgen-2 !important;
             }
         }
 
@@ -209,21 +239,34 @@ label,
             color: $nextgen-1 !important;
 
             &:focus, &:hover {
-                background-color: rgba($nextgen-2, 0.2) !important;
+                background-color: $nextgen-mercury !important;
             }
         }
 
         .certent-navbar-active {
-            border-bottom: 4px solid $nextgen-2 !important;
-            color: $nextgen-2 !important;
+            border-bottom: 3px solid $nextgen-2 !important;
+            color: $nextgen-1 !important;
 
             &:focus, &:hover {
-                color: $nextgen-3 !important;
-                background-color: $nextgen-2 !important;
+                color: $nextgen-1 !important;
+                background-color: $nextgen-3 !important;
             }
         }
     }
-   
+    @media screen and (max-width: 1279px) {
+        .navbar-default .responsive-nav > .navbar-nav > li > a, .navbar-non-prod .responsive-nav > .navbar-nav > li > a {
+            color: $nextgen-1 !important;
+            background-color: #ffffff;
+            font-size: 1em;
+            font-weight: 400;
+            border-bottom: none !important;
+        }
+    }
+    @media screen and (max-width: 1279px) {
+        .navbar-default .responsive-nav > .navbar-nav > li > a:hover, .navbar-non-prod .responsive-nav > .navbar-nav > li > a:hover {
+            background-color: $nextgen-mercury !important;
+            border-bottom: none !important;
+        }}
     .has-error .form-control {
         background-color: $nextgen-3;
     }
@@ -238,7 +281,7 @@ label,
     } 
 
     .title-bar {
-        background-color: $nextgen-1 !important;
+        background-color: $nextgen-3 !important;
 
         .company-name, h1, .breadcrumb > .active {
             color: $nextgen-3 !important;
@@ -297,7 +340,11 @@ label,
 
     .tab-title-active {
         color: $nextgen-1 !important;
-        border-bottom: 1px solid $nextgen-1 !important;
+        border-bottom: none !important;
+        font-weight: 600;
+    }
+    .nav-tabs-title a {
+        color: $nextgen-1;
     }
 
     .selected-item {
@@ -323,12 +370,16 @@ label,
 
     .actions-dropdown-menu > li > a {
         &:hover {
-            background-color: rgba( $nextgen-2, .2 ) !important;
+            background-color: $nextgen-mercury !important;
         }
     }
 
-    .nav-tabs > li a:hover {
+    .nav-tabs > li a:hover, .nav-tabs > li a:focus {
         color: $nextgen-1 !important;
+    }
+
+    navbar-nav > li > ul > li > a:before, .navbar-nav .dropdown-menu-custom > li > a > i {
+        color: $nextgen-1;
     }
 
     .ui-grid-selection-row-header-buttons.ui-grid-row-selected, 
@@ -357,7 +408,7 @@ label,
     .ui-grid-row:nth-child(odd):hover .ui-grid-cell,
     .ui-grid-row:nth-child(even):hover .ui-grid-cell,
     .ui-grid-row.ui-grid-row-selected > [ui-grid-row] > .ui-grid-cell {
-        background-color: rgba( $nextgen-2, .2 ) !important;
+        background-color: $nextgen-mercury !important;
     }
 
     .ui-grid-row .ui-grid-cell.ui-grid-row-header-cell, .ui-grid-row .ui-grid-cell {
@@ -379,12 +430,18 @@ label,
     .btn-default:not(:disabled):focus,
     .btn-default:not(:disabled):hover,
     .btn-secondary:not(:disabled):focus {
-        background-color: $nextgen-gray-1 !important;
-        border-color: $nextgen-gray-1 !important;
+        background-color: $nextgen-mercury !important;
+        border-color: $nextgen-mercury !important;
     }
 
     .btn-secondary:not(:disabled):hover {
         border-color: $nextgen-gray-1 !important;
+    }
+
+    .btn-default:disabled, .btn-secondary:disabled, .btn-default:disabled:hover, .btn-secondary:disabled:hover {
+        background-color: $nextgen-concrete !important;
+        color: $ubs-text-disabled;
+        border-color: #b8c5d5 !important;
     }
 
     .ui-grid-filter-container {
@@ -402,12 +459,13 @@ label,
         .dropdown-menu > li > a:hover,
         .dropdown-menu > li > a:focus {
             color: $nextgen-1;
-            background-color: $nextgen-silver;
+            background-color: $nextgen-mercury;
         }
     }
     /* modal */
     .modal-header {
-        background-color: $nextgen-1;
+        background-color: $nextgen-3;
+        
 
         &::after {
             width: 0;
@@ -418,6 +476,13 @@ label,
             display: none;
         }
     }
+    .modal-title {
+        color: $ubs-text-primary;
+        font-weight: 600;
+    }
+    .ri-arrow-right-line:before, .ri-arrow-left-line:before {
+        color: $ubs-text-disabled;
+    }
     /* column chooser */
     .modal-body.col-chooser {
         li {
@@ -425,9 +490,9 @@ label,
 
 
             &:hover, &:active, &:focus {
-                border-color: $nextgen-4 !important;
-                background-color: $nextgen-5 !important;
-                color: $nextgen-3 !important;
+                border-color: $nextgen-silver !important;
+                background-color: $nextgen-mercury !important;
+                color: $ubs-text-primary !important;
             }
         }
 
@@ -538,8 +603,9 @@ label,
         background-color: $nextgen-gallery !important;
 
         &:hover, &:active {
-            background-color: rgba($nextgen-3, 0.6) !important;
-            border-color: rgba($nextgen-3, 0.6) !important;
+            background-color: $nextgen-mercury !important;
+            border-color: $nextgen-mercury !important;
+            color: $nextgen-1 !important;
         }
     }
     .btn.btn-secondary.dropdown-toggle {
@@ -592,7 +658,7 @@ label,
     }
 
     .btn-secondary:not(:disabled):focus {
-        color: $nextgen-gray-4 !important;
+        color: $nextgen-cod !important;
     }
 
     .ui-grid-filter-container .multiselect input[type=text]:hover {
@@ -726,5 +792,32 @@ label,
     .ri-star-fill {
         color: $nextgen-cod;
     }
-}
 
+// alerts
+    .alert {
+        border-radius: 5px;
+        a.close {
+            color: $nextgen-3
+        }
+    }
+    .alert-success {
+        color: $nextgen-3;
+        background-color: $success;
+        border-color: $success;
+    }
+    .alert-danger {
+        color: $nextgen-3;
+        background-color: $error;
+        border-color: $error;
+    }
+    .alert-info {
+        color: $nextgen-3;
+        background-color: $info;
+        border-color: $info;
+    }
+    .alert-warning {
+        color: $nextgen-3;
+        background-color: $warning;
+        border-color: $warning;
+    }
+}
