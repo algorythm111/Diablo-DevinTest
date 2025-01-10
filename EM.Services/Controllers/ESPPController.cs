@@ -2154,6 +2154,7 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage GetPurchasePeriodPurchases(int offeringPeriodId, int purchasePeriodId, int includetemptable, int pageNum, int pageSize, [FromUri] string filters = "", [FromUri] string sort = null)
         {
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
 
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
@@ -2166,7 +2167,7 @@ namespace EM.Services.Controllers
             var purchase = tuple.Item2;
             var dtos = Mapper.Map<List<ESPPPurchaseDTO>>(purchase);
 
-            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            
             _maskingHelper.Mask<IList<ESPPPurchaseDTO>>(dtos);
 
             var response = Request.CreateResponseMessage(dtos, count);
