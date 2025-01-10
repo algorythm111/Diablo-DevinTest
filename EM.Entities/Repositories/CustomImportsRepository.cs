@@ -42,7 +42,7 @@ namespace EM.Entities.Repositories
                         Id = (int)x.CIMPCOLUMNID,
                         FieldName = x.DISPLAYNAME,
                         Type = x.DATATYPE,
-                        IsRequired = x.REQUIRED == "Y"
+                        RequirementType = x.REQUIREMENTTYPE ?? "O"
                     }).ToListAsync();
 
                 return columns;
@@ -157,9 +157,8 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError(ex, "Error saving custom layout for CompanyId: {CompanyId}", companyId);
-                    result.AddError("Error saving custom layout");
                     trans.Rollback();
+                    throw;
                 }
 
                 return result;
@@ -241,6 +240,52 @@ namespace EM.Entities.Repositories
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error during GetCustomImportLayoutsAsync");
+                throw;
+            }
+        }
+
+        public async Task<ValidateCustomImportLayoutResult> ValidateCustomImportLayoutAsync(CustomImportLayout customImportLayout)
+        {
+            var isValid = false;
+
+            try
+            {
+                var requiredColumns = await context.EMS_CIMP_COLUMNS
+                    .Where(x => x.CIMPFILETYPEID == customImportLayout.FileTypeId && (x.REQUIREMENTTYPE == RequirementTypeConstants.Key || x.REQUIREMENTTYPE == RequirementTypeConstants.NotNull || x.REQUIREMENTTYPE == RequirementTypeConstants.OptionalOnInsertButNotNullOnUpdate))
+                    .Select(x => new MappingField
+                    {
+                        Id = (int)x.CIMPCOLUMNID,
+                        FieldName = x.DISPLAYNAME,
+                        Type = x.DATATYPE,
+                        RequirementType = x.REQUIREMENTTYPE ?? "O"
+                    }).ToListAsync();
+
+
+                var missingCustomImportLayoutColumns = new List<MappingField>();
+
+                var keyMappingFields = requiredColumns.Where(x => x.RequirementType == RequirementTypeConstants.Key);
+                var missingKeyMappingFields = keyMappingFields.Where(x => customImportLayout.LayoutColumns.All(column => column.ColumnId != x.Id));
+                missingCustomImportLayoutColumns.AddRange(missingKeyMappingFields);
+
+                if (customImportLayout.OperationType == CustomImportOperationType.Insert)
+                {
+                    var notNullMappingFields = requiredColumns.Where(x => x.RequirementType == RequirementTypeConstants.NotNull);
+                    var missingNotNullMappingFields = notNullMappingFields.Where(x => customImportLayout.LayoutColumns.All(column => column.ColumnId != x.Id));
+                    missingCustomImportLayoutColumns.AddRange(missingNotNullMappingFields);
+                }
+
+                var nonNullableInvalidColumns = requiredColumns.Where(x => customImportLayout.LayoutColumns.Any(column => column.ColumnId == x.Id && column.UpdateWithNull)).ToList();
+
+                if (!missingCustomImportLayoutColumns.Any())
+                {
+                    isValid = true;
+                }
+
+                return new ValidateCustomImportLayoutResult(isValid, missingCustomImportLayoutColumns, nonNullableInvalidColumns);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error during validating Custom Import Layout for file type id: {FileTypeId}", customImportLayout.FileTypeId);
                 throw;
             }
         }

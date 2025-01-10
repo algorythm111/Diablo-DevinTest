@@ -23,10 +23,10 @@ namespace EM.Entities.CustomImports
         [Required, StringLength(1)]
         public string DATATYPE { get; set; }
 
-        [Required, StringLength(1)]
-        public string REQUIRED { get; set; }
-
         public int? MAXLENGTH { get; set; }
+
+        [StringLength(1)]
+        public string REQUIREMENTTYPE { get; set; }
 
         public virtual EMS_CIMP_FILE_TYPE EMS_CIMP_FILE_TYPE { get; set; }
     }

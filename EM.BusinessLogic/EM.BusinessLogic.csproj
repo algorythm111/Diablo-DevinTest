@@ -346,6 +346,7 @@
     <Compile Include="Awards\TransferData.cs" />
     <Compile Include="Awards\Validation\GrantPriceInputValidator.cs" />
     <Compile Include="Awards\Validation\PlanProvisionOverrideValidator.cs" />
+    <Compile Include="CustomImport\CustomImportConstants.cs" />
     <Compile Include="CustomImport\CustomImportFile.cs" />
     <Compile Include="CustomImport\Enums\CustomImportOperationType.cs" />
     <Compile Include="Companies\Validation\CompanyRuleValidator.cs" />
@@ -356,6 +357,7 @@
     <Compile Include="CustomImport\FileType.cs" />
     <Compile Include="CustomImport\ImportFileInfo.cs" />
     <Compile Include="CustomImport\MappingField.cs" />
+    <Compile Include="CustomImport\ValidateCustomImportLayoutResult.cs" />
     <Compile Include="Dividends\DEUTransferVestingSchedule.cs" />
     <Compile Include="DomainServices\ErrorResultGeneric.cs" />
     <Compile Include="BackgroundJobs\ITaLetterBackgroundJobs.cs" />

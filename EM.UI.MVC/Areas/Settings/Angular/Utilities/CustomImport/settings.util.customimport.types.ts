@@ -16,6 +16,18 @@ namespace settings.utilities {
         InsertAndUpdate
     }
 
+    export const RequirementTypeConstants = {
+        Key: "K",
+        NotNull: "N",
+        Optional: "O",
+        OptionalOnInsertButNotNullOnUpdate: "U"
+    };
+
+    export interface ValidateCustomImportLayoutResult{
+        IsValid: boolean;
+        MissingCustomImportLayoutColumns: MappingField[];
+    }
+
     export interface FileType {
         id: number;
         type: string;
@@ -38,7 +50,7 @@ namespace settings.utilities {
         id: number;
         fieldName: string;
         type: string;
-        isRequired: boolean;
+        requirementType: string;
     }
 
     export interface ISettingsUtilitiesCustomImportGateway {
