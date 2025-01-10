@@ -17,6 +17,7 @@
         vm.accessibleMenus = vm.localStorage["accessibleMenus"];
         vm.IsCapTableAnalyticsCompany = $localStorage["userProfileLocal"].isCapTableAnalyticsCompany;
         vm.showPIUTab = vm.localStorage.showPIU;
+        vm.showTransferGrant = vm.localStorage.grantTransfersEnabled;
         // only show seed capital tab if enabled in schema properties and have convertible debt or safe securities setup in settings
         vm.HasSeedCapital = false;
         vm.EnableLongShares = vm.localStorage.enableLongShares === true;
