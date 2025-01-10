@@ -63,6 +63,9 @@
         if (me.grantService.showPIU) {
             me.awardTypes.push("PIU");
         }
+        if (me.grantService.isHybridModelEnabled) {
+            me.awardTypes.push("PSSH", "PSUH", "CPSUH");
+        }
         me.justAddedGrantIdsToStorage = false;
         me.justAddedEquityHolderIdsToStorage = false;
         // selected grants
@@ -458,6 +461,23 @@
                             row.releaseAtTermination = "Yes";
                         } else if (typeof row.releaseAtTermination === "boolean" && !row.releaseAtTermination) {
                             row.releaseAtTermination = "No";
+                        }
+                    });
+                    result.data.forEach(function (row) {
+                        if(row.isHybridModel === true && me.grantService.isHybridModelEnabled) {
+                            switch(row.awardType) {
+                                case "CPSUB":
+                                    row.awardType = "CPSUH";
+                                    break;
+                                case "PSSB":
+                                    row.awardType = "PSSH";
+                                    break;
+                                case "PSUB":
+                                    row.awardType = "PSUH";
+                                    break;
+                                default:
+                                    return row.awardType;
+                            }
                         }
                     });
                     deferredValue.resolve(result);
