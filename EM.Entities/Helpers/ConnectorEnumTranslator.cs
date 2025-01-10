@@ -1,6 +1,7 @@
-﻿using System;
+﻿using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Connectors.Enums;
-using Datadog.Trace.Annotations;
+using EM.BusinessLogic.CustomImport.Enums;
+using System;
 
 namespace EM.Entities.Helpers
 {
@@ -162,6 +163,20 @@ namespace EM.Entities.Helpers
             if (code == ConnectorFilterCategory.GrantStatus) return "Grant - Status";
             if (code == ConnectorFilterCategory.GrantField1) return "Grant - Field 1";
             throw new ArgumentException("Unsupported value for " + code);
+        }
+
+        [Trace]
+        public string TranslateTransferRequestType(TransferRequestType type)
+        {
+            switch (type)
+            {
+                case TransferRequestType.Validate:
+                    return "V";
+                case TransferRequestType.Import:
+                    return "I";
+                default:
+                    throw new ArgumentException("Could not translate TransferRequestType enum to code for " + type);
+            }
         }
     }
 }

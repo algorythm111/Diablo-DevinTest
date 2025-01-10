@@ -16,6 +16,11 @@ namespace settings.utilities {
         InsertAndUpdate
     }
 
+    export enum TransferRequestType {
+        Validate = "V",
+        Import = "I"
+    }
+
     export interface FileType {
         id: number;
         type: string;
@@ -90,5 +95,32 @@ namespace settings.utilities {
         cImpLayoutId: number;
         name: string;
         fileTypeName: string;
+    }
+
+    export interface ColumnMeta {
+        displayName: string;
+        key: string;
+        isEditable: boolean;
+        isRequired: boolean;
+    }
+
+    export interface RowBase {
+        recNum: number;
+        row: { [key: number]: string };
+    }
+
+    export interface ErrorRow extends RowBase {
+        errors: string[];
+    }
+
+    export interface TransferErrorRows {
+        isVerifiedOrSubmitted: boolean;
+        columns: ColumnMeta[];
+        rows: ErrorRow[];
+    }
+
+    export interface TransferEditRequest {
+        requestType: TransferRequestType;
+        items: RowBase[];
     }
 }

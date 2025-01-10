@@ -61,6 +61,11 @@ namespace EM.Entities.Connectors.Configurations
                 .WithOptional(e => e.EMS_TRANSFER_QUEUE)
                 .WillCascadeOnDelete();
 
+            HasMany(e => e.EMS_TRANSFER_EDIT_QUEUE)
+                .WithRequired(e => e.EMS_TRANSFER_QUEUE)
+                .HasForeignKey(e => e.TRANSFERQUEUEID)
+                .WillCascadeOnDelete(true);
+
             HasMany(e => e.EMS_TRANSFER_EVENT_LOG)
             .WithOptional(e => e.EMS_TRANSFER_QUEUE)
             .WillCascadeOnDelete();
