@@ -190,7 +190,7 @@ namespace EM.Services.Controllers
         [Route("layout/overwrite")]
         [ResponseType(typeof(ISaveResult))]
         [Trace]
-        public async Task<HttpResponseMessage> SaveOverwriteLayout(CustomImportLayout customImportLayout)
+        public async Task<HttpResponseMessage> OverwriteLayout(CustomImportLayout customImportLayout)
         {
             var result = await _customImportsRepository.SaveLayout(customImportLayout, SessionVars.CompanyID, SessionVars.UserID, overwrite: true);
             if (!result.Successful)
