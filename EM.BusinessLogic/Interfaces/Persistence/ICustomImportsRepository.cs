@@ -15,5 +15,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         Task<int> GetConnectorCompanyFileId(int layoutId);
         Task<ISaveResult> Import(int companyId, int userId, ConnectorCompanyProfile connector, int fileTypeId, byte[] file, ActionType actionType);
         Task<List<CustomImportLayoutDescriptor>> GetCustomImportLayoutsAsync(int companyId);
+        Task<ValidateCustomImportLayoutResult> ValidateCustomImportLayoutAsync(CustomImportLayout customImportLayout);
     }
 }

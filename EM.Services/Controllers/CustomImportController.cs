@@ -9,6 +9,7 @@ using EM.Entities.Helpers;
 using EM.Entities.Results;
 using Microsoft.Extensions.Logging;
 using System;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -120,14 +121,43 @@ namespace EM.Services.Controllers
         [Trace]
         public async Task<HttpResponseMessage> SaveLayout(CustomImportLayout customImportLayout)
         {
-            var result = await _customImportsRepository.SaveLayout(customImportLayout, SessionVars.CompanyID, SessionVars.UserID);
-
-            if (!result.Successful)
+            try
             {
-                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+                var validateCustomImportLayoutResult = await _customImportsRepository.ValidateCustomImportLayoutAsync(customImportLayout);
+
+                if (!validateCustomImportLayoutResult.IsValid)
+                {
+                    var saveResult = new SaveResult();
+                    var errorMessage = "Layout is not valid.";
+                    if (validateCustomImportLayoutResult.MissingCustomImportLayoutColumns.Any())
+                    {
+                        errorMessage += $" Missing required mapping fields: {String.Join(", ", validateCustomImportLayoutResult.MissingCustomImportLayoutColumns.Select(x => x.FieldName))}.";
+                    }
+
+                    if (validateCustomImportLayoutResult.NonNullableInvalidColumns.Any())
+                    {
+                        errorMessage += $" Invalid mapping fields: {String.Join(", ", validateCustomImportLayoutResult.NonNullableInvalidColumns.Select(x => x.FieldName))}.";
+                    }
+                    saveResult.AddError(errorMessage);
+                    return Request.CreateResponse(HttpStatusCode.BadRequest, saveResult);
+                }
+
+                var result = await _customImportsRepository.SaveLayout(customImportLayout, SessionVars.CompanyID, SessionVars.UserID);
+
+                if (!result.Successful)
+                {
+                    return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+                }
+                var response = Request.CreateResponse(result);
+                return response;
             }
-            var response = Request.CreateResponse(result);
-            return response;
+            catch (Exception e)
+            {
+                var errorResult = new SaveResult();
+                errorResult.AddError("Error saving custom layout");
+                _logger.LogError(e, "Error saving custom layout for CompanyId: {CompanyId}", SessionVars.CompanyID);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errorResult);
+            }
         }
 
         /// <summary>

@@ -1219,7 +1219,8 @@ namespace EM.Entities.Repositories
                                                     CompanyId = etq.EMS_CONNECTOR_COMPANY_FILE.COMPANYID,
                                                     CImpLayoutColumnId = eclc.CIMPLAYOUTCOLUMNID,
                                                     Title = eclc.TITLE,
-                                                    Required = eclc.EMS_CIMP_COLUMN.REQUIRED,
+                                                    RequirementType = eclc.EMS_CIMP_COLUMN.REQUIREMENTTYPE,
+                                                    OperationType = eclc.EMS_CIMP_LAYOUT.OPERATIONTYPE
                                                 })
                                         .Where(x =>
                                                  x.TransferQueueId == transferId &&
@@ -1232,7 +1233,7 @@ namespace EM.Entities.Repositories
                                     {
                                         Key = x.CImpLayoutColumnId.ToString(),
                                         DisplayName = x.Title,
-                                        IsRequired = x.Required == "Y",
+                                        IsRequired = x.RequirementType == RequirementTypeConstants.Key || (x.OperationType == CustomImportOperationType.Insert && x.RequirementType == RequirementTypeConstants.NotNull),
                                     })
                                 .OrderBy(x => x.Key)
                                 .ToList();

@@ -54,8 +54,8 @@
                             <th class="index" scope="row">{{$index + 1}}</th>
                             <td class="col-xs-4 field-name" title="{{tableRow.fieldName}}">{{tableRow.fieldName}}</td>
                             <td class="col-xs-4">
-                                <input type="text" name="field-map" id="field-map" ng-model="tableRow.selectedMappingField" ng-change="" placeholder="Select Mapping Field..."
-                                       uib-typeahead="mappingField as mappingField.fieldName for mappingField in ctrl.mappingFields | filter:{fieldName:$viewValue}" typeahead-select-on-exact="true" 
+                                <input type="text" name="field-map-{{$index}}" id="field-map-{{$index}}" ng-model="tableRow.selectedMappingField" ng-change="" placeholder="Select Mapping Field..."
+                                       uib-typeahead="mappingField as mappingField.fieldName for mappingField in ctrl.mappingFields | filter:{fieldName:$viewValue}" typeahead-select-on-exact="true"
                                        class="form-control" typeahead-show-hint="true" typeahead-min-length="0" autocomplete="off">
                             </td>
                             <td class="col-xs-4">
@@ -70,7 +70,7 @@
                                             </select>
                                         </div>
                                     </div>
-                                    <div class="blank form-group checkbox checkbox-default" ng-show="tableRow.selectedMappingField && !tableRow.selectedMappingField.isRequired">
+                                    <div class="blank form-group checkbox checkbox-default" ng-show="ctrl.shouldShowOverwriteExistingDataCheckbox(tableRow.selectedMappingField)">
                                         <input type="checkbox" ng-model="tableRow.updateWithNull" name="blank-{{$index}}" id="blank-{{$index}}">
                                         <label for="blank-{{$index}}">If blank, overwrite existing data with blank values</label>
                                     </div>
