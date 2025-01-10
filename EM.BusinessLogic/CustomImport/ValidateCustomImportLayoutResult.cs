@@ -2,11 +2,18 @@
 
 namespace EM.BusinessLogic.CustomImport
 {
-    public class ValidateCustomImportLayoutResult(bool isValid, List<MappingField> missingCustomImportLayoutColumns, List<MappingField> nonNullableInvalidColumns)
+    public class ValidateCustomImportLayoutResult
     {
-        public List<MappingField> MissingCustomImportLayoutColumns { get; } = missingCustomImportLayoutColumns;
-        public List<MappingField> NonNullableInvalidColumns { get; } = nonNullableInvalidColumns;
+        public ValidateCustomImportLayoutResult(bool isValid, List<MappingField> missingCustomImportLayoutColumns, List<MappingField> nonNullableInvalidColumns)
+        {
+            MissingCustomImportLayoutColumns = missingCustomImportLayoutColumns;
+            NonNullableInvalidColumns = nonNullableInvalidColumns;
+            IsValid = isValid;
+        }
 
-        public bool IsValid { get; } = isValid;
+        public List<MappingField> MissingCustomImportLayoutColumns { get; }
+        public List<MappingField> NonNullableInvalidColumns { get; }
+
+        public bool IsValid { get; }
     }
 }
