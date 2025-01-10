@@ -10,6 +10,7 @@
         action: Action;
         selectedOperationType: CustomImportOperationType;
         customImportOperations: CustomImportOperationType[];
+        existingFileTypes: CustomImportLayoutDescriptor[] = [];
 
         public static readonly $inject = [
             '$stateParams',
@@ -18,7 +19,7 @@
             '$scope',
             'customImportGateway',
             '$confirm',
-            'uiAlertsService',
+            'uiAlertsService'
         ];
 
         constructor(
@@ -28,7 +29,7 @@
             private $scope: ng.IScope,
             private customImportGateway: ISettingsUtilitiesCustomImportGateway,
             private $confirm: IConfirmFactory,
-            private uiAlertsService: uic.UiAlertsService,
+            private uiAlertsService: uic.UiAlertsService
         ) {
             this.fields = this.$stateParams.fields;
             this.tableRows = this.fields.map(field => ({
@@ -53,8 +54,20 @@
                 if (this.layoutName) {
                     const layout = this.buildLayout();
 
-                    const saveLayoutResult = await this.customImportGateway.saveLayout(layout);
-
+                    var saveLayoutResult: ISaveResult;
+                    if (this.existingFileTypes.find(x => x.name === this.layoutName)) {
+                        saveLayoutResult = await this.$confirm({
+                            text: 'A layout with the same name already exists. Do you want to overwrite it?'
+                        },
+                            { size: 'sm' }).then(
+                                () => {
+                                    return this.customImportGateway.saveLayout(layout);
+                                }, () => {
+                                    return null;
+                                });
+                    } else {
+                        saveLayoutResult = await this.customImportGateway.saveLayout(layout);
+                    }
                     if (saveLayoutResult && saveLayoutResult.successful) {
                         const layoutId = saveLayoutResult.createdIds[0];
 
@@ -65,7 +78,7 @@
 
                             window.location.href = '/em/Administration/Status/Index#/Integrations';
                         }
-                    } else {
+                    } else if (saveLayoutResult) {
                         this.showAlerts(saveLayoutResult.errors);
                     }
                 }
@@ -88,12 +101,24 @@
                 if (this.layoutName) {
                     const layout = this.buildLayout();
 
-                    const result = await this.customImportGateway.saveLayout(layout);
-
+                    var result: ISaveResult;
+                    if (this.existingFileTypes.find(x => x.name === this.layoutName)) {
+                        result = await this.$confirm({
+                            text: 'A layout with the same name already exists. Do you want to overwrite it?'
+                        },
+                            { size: 'sm' }).then(
+                                () => {
+                                    return this.customImportGateway.saveLayout(layout);
+                                }, () => {
+                                    return null;
+                                });
+                    } else {
+                        result = await this.customImportGateway.saveLayout(layout);
+                    }
                     if (result && result.successful) {
                         this.uiAlertsService.createSavedAlert();
                         this.$state.go("CustomImport", null, { reload: true });
-                    } else {
+                    } else if (result) {
                         result.errors.forEach(error => this.uiAlertsService.createErrorAlert(error));
                     }
                 }
@@ -126,6 +151,10 @@
             setTimeout(async () => {
                 try {
                     this.utilitiesMainSvc.isInitialized.intialized = false;
+                    var fileTypesPromise = this.customImportGateway.getCustomImportLayouts();
+                    fileTypesPromise.then((result) => {
+                        this.existingFileTypes = result.value;
+                    });
                     let getMappingFieldsResponse = await this.customImportGateway.getMappingFields(this.fileType.id);
                     this.mappingFields = getMappingFieldsResponse.value;
                 } catch (e) {
