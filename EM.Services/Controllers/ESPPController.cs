@@ -632,6 +632,7 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage GetEsppPayrollDatas(int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
         {
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
             //var salaries = _esppEquityholderPayrollDataRepository.GetEsppEquityholderPayrollDataList(SessionVars.CompanyID);
             //var dtos = Mapper.Map<List<ESPPEquityholderPayrollDataDTO>>(salaries);
             //return Request.CreateResponseMessage(dtos);
@@ -646,6 +647,9 @@ namespace EM.Services.Controllers
             var count = tuple.Item1;
             var payrollDatas = tuple.Item2;
             var dtos = Mapper.Map<List<ESPPEquityholderPayrollDataDTO>>(payrollDatas);
+
+            _maskingHelper.Mask<List<ESPPEquityholderPayrollDataDTO>>(dtos);
+
             var response = Request.CreateResponseMessage(dtos, count);
             return response;
 
