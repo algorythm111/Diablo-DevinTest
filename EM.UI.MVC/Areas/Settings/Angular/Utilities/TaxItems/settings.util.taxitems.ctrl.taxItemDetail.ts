@@ -439,6 +439,9 @@
                 if (this.taxGroupSelection[item.id]) {
                     this.taxGroupSelection[item.id] = false;
                     array.splice(i, 1);
+
+                    // add deleted item back to typeahead cache
+                    this.taxGroupsOptionsCache.push(item);
                 }
             }
         };
