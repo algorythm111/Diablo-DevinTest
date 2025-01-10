@@ -2842,9 +2842,13 @@ namespace EM.Entities.Repositories
             var entities = (
                 from vestingSegments in context.BS__EMS_VESTING_SCHED_SEGMENTS
                 from divEquivalents in context.EMS_DIV_EQUIVALENTS
+                from divEquivalentPayment in context.EMS_DIV_EQUIV_PAYMENTS
                 where vestingSegments.VESTINGSCHEDULEID == divEquivalents.VESTINGSCHEDULEID
-                   && divEquivalents.EMS_RS_AWARD.COMPANYID == companyId
-                   && divEquivalents.RSAWARDID == awardId && divEquivalents.ISINPREVIEW == "N"
+                && divEquivalents.DIVEQUIVPAYMENTID == divEquivalentPayment.DIVEQUIVPAYMENTID
+                && divEquivalents.EMS_RS_AWARD.COMPANYID == companyId
+                && divEquivalents.RSAWARDID == awardId
+                && divEquivalentPayment.DIVEQUIV != "S"
+                && divEquivalents.ISINPREVIEW == "N"
                 select new
                 {
                     Id = divEquivalents.DIVEQUIVALENTSID,
