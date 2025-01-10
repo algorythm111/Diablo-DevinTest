@@ -359,7 +359,7 @@
             return mappingFieldsListResource.query().$promise;
         }
         me.saveLayout = function (layout) {
-            var fileTypesListResource = gatewaySvc.createResourceWithParams('/em/api/customimport/layout');
+            var fileTypesListResource = gatewaySvc.createResourceWithParams('/em/api/customimport/layout/overwrite');
             return fileTypesListResource.set(layout).$promise;
         }
         me.deleteCustomImportLayout = function (layoutId) {

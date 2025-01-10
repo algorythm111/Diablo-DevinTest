@@ -76,7 +76,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        public async Task<ISaveResult> SaveLayout(CustomImportLayout customImportLayout, int companyId, int userId)
+        public async Task<ISaveResult> SaveLayout(CustomImportLayout customImportLayout, int companyId, int userId,bool overwrite)
         {
             var result = new SaveResult();
             using (var trans = context.Database.BeginTransaction())
@@ -87,6 +87,11 @@ namespace EM.Entities.Repositories
                         .FirstOrDefaultAsync(x => x.CIMPFILETYPEID == customImportLayout.FileTypeId && x.COMPANYID == companyId && x.ISACTIVE.ToUpper() == "Y" && x.NAME == customImportLayout.LayoutName);
                     if (existingLayout != null)
                     {
+                        if(!overwrite)
+                        {
+                            result.AddError("Layout with the same name already exists");
+                            return result;
+                        }
                         existingLayout.ISACTIVE = "N";
                         existingLayout.LASTMODDATETIME = DateTime.UtcNow;
                         existingLayout.LASTMODUSERID = userId;

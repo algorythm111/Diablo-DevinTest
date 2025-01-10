@@ -91,7 +91,7 @@ namespace EM.Services.Controllers
         [Route("layout/{cImpLayoutId}")]
         [ResponseType(typeof(PrimitiveDTO))]
         [Trace]
-        
+
         public async Task<HttpResponseMessage> GetCustomImportLayoutByCImpLayoutId(int cImpLayoutId)
         {
             try
@@ -121,7 +121,7 @@ namespace EM.Services.Controllers
         {
             try
             {
-                return CreateResponseFromResult(await _customImportsRepository.DeleteCustomImportLayoutAsync(cImpLayoutId,SessionVars.CompanyID));
+                return CreateResponseFromResult(await _customImportsRepository.DeleteCustomImportLayoutAsync(cImpLayoutId, SessionVars.CompanyID));
 
             }
             catch (Exception ex)
@@ -170,8 +170,29 @@ namespace EM.Services.Controllers
         [Trace]
         public async Task<HttpResponseMessage> SaveLayout(CustomImportLayout customImportLayout)
         {
-            var result = await _customImportsRepository.SaveLayout(customImportLayout, SessionVars.CompanyID, SessionVars.UserID);
+            var result = await _customImportsRepository.SaveLayout(customImportLayout, SessionVars.CompanyID, SessionVars.UserID, overwrite: false);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            var response = Request.CreateResponse(result);
+            return response;
+        }
 
+        /// <summary>
+        /// Overwrites custom import layout
+        /// </summary>
+        /// <param name="customImportLayout">Custom Import Layout</param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("layout/overwrite")]
+        [ResponseType(typeof(ISaveResult))]
+        [Trace]
+        public async Task<HttpResponseMessage> SaveOverwriteLayout(CustomImportLayout customImportLayout)
+        {
+            var result = await _customImportsRepository.SaveLayout(customImportLayout, SessionVars.CompanyID, SessionVars.UserID, overwrite: true);
             if (!result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);

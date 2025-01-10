@@ -56,15 +56,8 @@
 
                     var saveLayoutResult: ISaveResult;
                     if (this.existingFileTypes.find(x => x.name === this.layoutName)) {
-                        saveLayoutResult = await this.$confirm({
-                            text: 'A layout with the same name already exists. Do you want to overwrite it?'
-                        },
-                            { size: 'sm' }).then(
-                                () => {
-                                    return this.customImportGateway.saveLayout(layout);
-                                }, () => {
-                                    return null;
-                                });
+                        saveLayoutResult = null;
+                        this.showAlerts(['Layout with same name already exists.']);
                     } else {
                         saveLayoutResult = await this.customImportGateway.saveLayout(layout);
                     }
@@ -103,15 +96,8 @@
 
                     var result: ISaveResult;
                     if (this.existingFileTypes.find(x => x.name === this.layoutName)) {
-                        result = await this.$confirm({
-                            text: 'A layout with the same name already exists. Do you want to overwrite it?'
-                        },
-                            { size: 'sm' }).then(
-                                () => {
-                                    return this.customImportGateway.saveLayout(layout);
-                                }, () => {
-                                    return null;
-                                });
+                        result = null;
+                        this.showAlerts(['Layout with same name already exists.']);
                     } else {
                         result = await this.customImportGateway.saveLayout(layout);
                     }
