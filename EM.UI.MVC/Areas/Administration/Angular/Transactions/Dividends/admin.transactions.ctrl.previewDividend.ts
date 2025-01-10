@@ -623,17 +623,17 @@
         else {
             vm.actionsList = [
                 {
+                    displayName: "Process Selected",
+                    action: vm.processDividends,
+                    disabled: true
+                },
+                {
                     displayName: "Save Preview",
                     action: vm.savePreview,
                     disabled: true
                 },
                 {
                     displayName: "Generate Preview Report",
-                    disabled: true
-                },
-                {
-                    displayName: "Process Selected",
-                    action: vm.processDividends,
                     disabled: true
                 },
                 {
