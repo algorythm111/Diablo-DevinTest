@@ -29,6 +29,11 @@ $nextgen-error: $nextgen-2;
 $nextgen-status-error: #ffebec;
 $nextgen-charlotte: #e6f5fb;
 
+$success: #6f7a1a; // Success (Kiwi60)
+$error: #bd000c; // Error (Bordeaux50)
+$warning: #e4a911; // Warning (Amber50)
+$info: #3a5a88; // Info (Plum70)
+
 @font-face {
     font-family: 'Frutiger for UBS Web';
     src: url("/em/Content/assets/nextgen/FrutigerforUBSWeb.woff") format('woff');
@@ -135,7 +140,7 @@ label,
         border-color: #ffffff;
         border-left: none;
         border-right: none;
-        border-bottom: 1px solid #ffffff;
+        border-bottom: 1px solid $nextgen-silver;
 
         .nav-env-label {
             border-left: 1px solid $nextgen-2;
@@ -197,11 +202,11 @@ label,
         }
 
         .navbar-item {
-            color: $nextgen-2 !important;
+            color: $nextgen-1 !important;
 
             &:hover, &:focus {
                 background-color: $nextgen-3 !important;
-                border-bottom: 4px solid $nextgen-2 !important;
+                border-bottom: 3px solid $nextgen-2 !important;
             }
         }
 
@@ -209,21 +214,34 @@ label,
             color: $nextgen-1 !important;
 
             &:focus, &:hover {
-                background-color: rgba($nextgen-2, 0.2) !important;
+                background-color: $nextgen-mercury !important;
             }
         }
 
         .certent-navbar-active {
-            border-bottom: 4px solid $nextgen-2 !important;
-            color: $nextgen-2 !important;
+            border-bottom: 3px solid $nextgen-2 !important;
+            color: $nextgen-1 !important;
 
             &:focus, &:hover {
-                color: $nextgen-3 !important;
-                background-color: $nextgen-2 !important;
+                color: $nextgen-1 !important;
+                background-color: $nextgen-3 !important;
             }
         }
     }
-   
+    @media screen and (max-width: 1279px) {
+        .navbar-default .responsive-nav > .navbar-nav > li > a, .navbar-non-prod .responsive-nav > .navbar-nav > li > a {
+            color: $nextgen-1 !important;
+            background-color: #ffffff;
+            font-size: 1em;
+            font-weight: 400;
+            border-bottom: none !important;
+        }
+    }
+    @media screen and (max-width: 1279px) {
+        .navbar-default .responsive-nav > .navbar-nav > li > a:hover, .navbar-non-prod .responsive-nav > .navbar-nav > li > a:hover {
+            background-color: $nextgen-mercury !important;
+            border-bottom: none !important;
+        }}
     .has-error .form-control {
         background-color: $nextgen-3;
     }
@@ -238,7 +256,7 @@ label,
     } 
 
     .title-bar {
-        background-color: $nextgen-1 !important;
+        background-color: $nextgen-3 !important;
 
         .company-name, h1, .breadcrumb > .active {
             color: $nextgen-3 !important;
@@ -297,7 +315,11 @@ label,
 
     .tab-title-active {
         color: $nextgen-1 !important;
-        border-bottom: 1px solid $nextgen-1 !important;
+        border-bottom: none !important;
+        font-weight: 600;
+    }
+    .nav-tabs-title a {
+        color: $nextgen-1;
     }
 
     .selected-item {
@@ -323,12 +345,16 @@ label,
 
     .actions-dropdown-menu > li > a {
         &:hover {
-            background-color: rgba( $nextgen-2, .2 ) !important;
+            background-color: $nextgen-mercury !important;
         }
     }
 
-    .nav-tabs > li a:hover {
+    .nav-tabs > li a:hover, .nav-tabs > li a:focus {
         color: $nextgen-1 !important;
+    }
+
+    navbar-nav > li > ul > li > a:before, .navbar-nav .dropdown-menu-custom > li > a > i {
+        color: $nextgen-1;
     }
 
     .ui-grid-selection-row-header-buttons.ui-grid-row-selected, 
@@ -357,7 +383,7 @@ label,
     .ui-grid-row:nth-child(odd):hover .ui-grid-cell,
     .ui-grid-row:nth-child(even):hover .ui-grid-cell,
     .ui-grid-row.ui-grid-row-selected > [ui-grid-row] > .ui-grid-cell {
-        background-color: rgba( $nextgen-2, .2 ) !important;
+        background-color: $nextgen-mercury !important;
     }
 
     .ui-grid-row .ui-grid-cell.ui-grid-row-header-cell, .ui-grid-row .ui-grid-cell {
@@ -402,7 +428,7 @@ label,
         .dropdown-menu > li > a:hover,
         .dropdown-menu > li > a:focus {
             color: $nextgen-1;
-            background-color: $nextgen-silver;
+            background-color: $nextgen-mercury;
         }
     }
     /* modal */
@@ -726,5 +752,32 @@ label,
     .ri-star-fill {
         color: $nextgen-cod;
     }
-}
 
+// alerts
+    .alert {
+        border-radius: 5px;
+        a.close {
+            color: $nextgen-3
+        }
+    }
+    .alert-success {
+        color: $nextgen-3;
+        background-color: $success;
+        border-color: $success;
+    }
+    .alert-danger {
+        color: $nextgen-3;
+        background-color: $error;
+        border-color: $error;
+    }
+    .alert-info {
+        color: $nextgen-3;
+        background-color: $info;
+        border-color: $info;
+    }
+    .alert-warning {
+        color: $nextgen-3;
+        background-color: $warning;
+        border-color: $warning;
+    }
+}
