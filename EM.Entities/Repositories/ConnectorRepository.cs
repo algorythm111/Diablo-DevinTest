@@ -1220,6 +1220,7 @@ namespace EM.Entities.Repositories
                                                     CImpLayoutColumnId = eclc.CIMPLAYOUTCOLUMNID,
                                                     Title = eclc.TITLE,
                                                     RequirementType = eclc.EMS_CIMP_COLUMN.REQUIREMENTTYPE,
+                                                    OperationType = eclc.EMS_CIMP_LAYOUT.OPERATIONTYPE
                                                 })
                                         .Where(x =>
                                                  x.TransferQueueId == transferId &&
@@ -1232,7 +1233,7 @@ namespace EM.Entities.Repositories
                                     {
                                         Key = x.CImpLayoutColumnId.ToString(),
                                         DisplayName = x.Title,
-                                        IsRequired = x.RequirementType == "K" || x.RequirementType == "N",
+                                        IsRequired = x.RequirementType == "K" || (x.OperationType == CustomImportOperationType.Insert && x.RequirementType == "N"),
                                     })
                                 .OrderBy(x => x.Key)
                                 .ToList();
