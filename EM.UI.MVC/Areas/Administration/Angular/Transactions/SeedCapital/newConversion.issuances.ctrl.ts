@@ -22,7 +22,6 @@
         this.viewName = "Issuance Selection";
 
         this.service.validator.context.activeForm = constants.formName;
-
         $scope.$watch(getSelectedIssuances, onSelectedIssuancesChange);
         $scope.$on("filtersChanged", onFiltersChanged);
         
@@ -94,13 +93,15 @@
                 displayName: "NAME",
                 field: "registeredName",
                 name: "equityHolderName",
-                visible: true
+                visible: true,
+                maskColumns: "f_FIRST NAME|f_OWNER NAME|f_MIDDLE NAME|f_LAST NAME"
             },
             {
                 displayName: "PARTICIPANT ID",
                 field: "equityHolder.equityHolderCode",
                 name: "equityHolderCode",
-                visible: true
+                visible: true,
+                maskColumns: "f_PARTICIPANT ID"
             },
             { displayName: "SEED CAPITAL ID", field: "debtIdNumber", visible: true },
             {

@@ -862,6 +862,27 @@
         return resource.set(cancellation).$promise;
     }
 
+    public getOptionsCancellations(grantId) {
+        const promise = this.gatewaySvc.createResourceWithParams('/em/api/award/options/:id/cancel', { id: grantId });
+        return promise.query().$promise;
+    }
+
+    public getPerformanceOptionsCancellations(grantId) {
+        const promise = this.gatewaySvc.createResourceWithParams('/em/api/award/perfoptions/:id/cancel', { id: grantId });
+        return promise.query().$promise;
+    }
+
+    public getRestrictedAwardsCancellations(grantId) {
+        const promise = this.gatewaySvc.createResourceWithParams('/em/api/award/rs/:id/cancel', { id: grantId });
+        return promise.query().$promise;
+    }
+
+    public getPerformanceRestrictedAwardsCancellations(grantId) {
+        const promise = this.gatewaySvc.createResourceWithParams('/em/api/award/perfrs/:id/cancel', { id: grantId });
+        return promise.query().$promise;
+    }
+
+
     // Performance Cycle Segment
     public updateVestingSchedPromise(vestSchedObj, vestingSchedId) {
         const resource =
@@ -930,6 +951,11 @@
         const apiResource = this.gatewaySvc.createResourceWithParams('/em/api/award/gettransferdeuvestingschedulesbyid', { awardIds: awardIds }, true);
         const promise = apiResource.query().$promise;
         return promise;
+    }
+
+    public getLookUpCategoryValues(categoryId: number, searchText?: string, limit?: number) {
+        var getLookUpCategoryValuesPromise = this.gatewaySvc.createResourceWithParams('/EM/api/lookup/category/:id', { id: categoryId });
+        return getLookUpCategoryValuesPromise.query({ searchText: searchText, limit: limit }).$promise;
     }
 }
 

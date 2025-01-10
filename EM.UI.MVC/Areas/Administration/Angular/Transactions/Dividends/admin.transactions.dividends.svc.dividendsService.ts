@@ -9,22 +9,22 @@
         vm.enableDividendProcessingNextgen = $localStorage.userProfileLocal.dividendProcessingNextgenEnabled;
         vm.enableResidualCarryForward = $localStorage.userProfileLocal.enableResidualCarryForward;
 
-        vm.getDividendAndDeuListPromise = function (pageSize, pageNum, asOfDate, filters, sort, loadAll) {
-            var promise = vm.dividendsGateway.getDividendAndDeuListResource(pageSize, pageNum, asOfDate, filters, sort, loadAll);
+        vm.getDividendAndDeuListPromise = function (pageSize, pageNum, asOfDate, filters, sort, loadAll, isPreview) {
+            var promise = vm.dividendsGateway.getDividendAndDeuListResource(pageSize, pageNum, asOfDate, filters, sort, loadAll, isPreview);
+             return promise;
+        }
+
+        vm.getDividendDetails = function(id, isPreviewDetail = false) {
+            var promise = vm.dividendsGateway.getDividendDetails(id, isPreviewDetail);
             return promise;
         }
 
-        vm.getDividendDetails = function(id) {
-            var promise = vm.dividendsGateway.getDividendDetails(id);
+        vm.getDividendEquivalentDetails = function (id, isPreviewDetail = false) {
+            var promise = vm.dividendsGateway.getDividendEquivalentDetails(id, isPreviewDetail);
             return promise;
         }
 
-        vm.getDividendEquivalentDetails = function(id) {
-            var promise = vm.dividendsGateway.getDividendEquivalentDetails(id);
-            return promise;
-        }
-
-        vm.getDividendPreview = function(dividend) {
+        vm.getDividendPreview = function(dividend) { 
             var promise = vm.dividendsGateway.getDividendPreview(dividend);
             return promise;
         }
@@ -115,6 +115,10 @@
         
         vm.getSchemaPropertyValueByName = function (name, defaultValue) {
             var promise = vm.dividendsGateway.getSchemaPropertyValueByName(name, defaultValue);
+            return promise;
+        }
+        vm.deletePreviewDividendAndDeu = function (id, isDeu) {
+            let promise = vm.dividendsGateway.deletePreviewDividendAndDeu(id, isDeu);
             return promise;
         }
     }

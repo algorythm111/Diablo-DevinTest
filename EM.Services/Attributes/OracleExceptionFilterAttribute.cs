@@ -26,8 +26,9 @@ namespace EM.Services.Attributes
                 var exceptionString = "ORA-" + e.Number.ToString() + ": ";
                 var errorMessage = e.Message.Split('\n')[0]?.Replace(exceptionString, "");
                 context.Response = context.Request.CreateResponse(HttpStatusCode.BadRequest, ResultErrorFactory.GetErrorResult(errorMessage));
-                base.OnException(context);
             }
+
+            base.OnException(context);
         }
     }
 }

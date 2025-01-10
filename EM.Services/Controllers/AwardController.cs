@@ -33,7 +33,8 @@ using EM.DTO.Dividend;
 using EM.Utilities.Extensions;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Dividends;
-using EM.Entities.Repositories;
+using EM.BusinessLogic.Awards.Helpers;
+using EM.BusinessLogic.DomainServices;
 
 namespace EM.Services.Controllers
 {
@@ -185,6 +186,15 @@ namespace EM.Services.Controllers
             return response;
         }
 
+        private void VerifyAndUpdateVestingSchedule(IStockOption award)
+        {
+            if (!award.VestingSchedules.Any())
+            {
+                var verifiedSchedule = _awardRepository.VerifyAndUpdateVestingSchedule(award.Id, SessionVars.UserID, VestGrantType.StockOptions);
+
+            }
+        }
+
         /// <summary>
         /// Gets an individual option
         /// </summary>
@@ -294,6 +304,36 @@ namespace EM.Services.Controllers
             var dto = new TransferTransactionDTO();
             dto.TransactionId = transactionId;
             return Request.CreateResponseMessage(dto);
+        }
+
+        /// <summary>
+        /// Delete the entire transfer transaction based on id
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("{id}/transfergrants")]
+        [ResponseType(typeof(SaveResult))]
+        [Trace]
+        public HttpResponseMessage DeleteTransferTransaction(int id)
+        {
+            var lstAward = _awardRepository.GetAwardListFromTransactionId(id, SessionVars.CompanyID);
+            ISaveResult masterResult = new SaveResult();
+            foreach (var award in lstAward)
+            {
+                var result = CleanupGeneratedData(award);
+                masterResult.RecordsChanged += result.RecordsChanged;
+                if (result.Errors.Any())
+                    masterResult.Errors.AddRange(result.Errors);
+                if (result.Warnings.Any())
+                    masterResult.Warnings.AddRange(result.Warnings);
+            }
+            if (!masterResult.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, masterResult);
+            }
+            return Request.CreateResponse(masterResult);
         }
 
         /// <summary>
@@ -549,36 +589,54 @@ namespace EM.Services.Controllers
             }
             else
             {
+                var isSkip = false;
                 foreach (var bo in boList)
                 {
-                    var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
-                        SessionVars.CompanyID);
-
-                    if (result.Successful)
+                    //Skip the grant for transfer process if any of the previous grant with same transaction id failed
+                    isSkip = bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString());
+                    if (!isSkip)
                     {
                         if (bo.TransferData != null)
+                            bo.TransferData.RoleId = SessionVars.RoleID;
+
+                        var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
+                        SessionVars.CompanyID);
+
+                        if (result.Successful)
                         {
-                            var award = _awardRepository.GetStockOption(SessionVars.CompanyID, bo.TransferData.ParentOptionId.ToInt());
-                            var cancelResult = award.Cancel(_awardRepository, SessionVars.CompanyID, SessionVars.UserID, bo.TransferData.Cancellation);
-                            VerifyAndUpdateVestingSchedule(award);
+                            if (bo.TransferData != null)
+                            {
+                                var award = _awardRepository.GetStockOption(SessionVars.CompanyID, bo.TransferData.ParentOptionId.ToInt());
+                                VerifyAndUpdateVestingSchedule(award);
 
-                            //Modifying vesting schedule after transfering to child grant.
-                            var stockOptionData = _awardRepository.GetStockOption(SessionVars.CompanyID, bo.TransferData.OptionId.ToInt());
-                            //UpdateShareAtTrancheLevel(bo.TransferData, stockOptionData.VestingScheduleId, stockOptionData.Id, VestGrantType.StockOptions);
+                                //Modifying vesting schedule after transfering to child grant.
+                                var stockOptionData = _awardRepository.GetStockOption(SessionVars.CompanyID, bo.TransferData.OptionId.ToInt());
+                                UpdateShareAtTrancheLevel(bo.TransferData, stockOptionData.VestingScheduleId, stockOptionData.Id, VestGrantType.StockOptions);
+                            }
+                            masterResult.Messages.Add("");
+                            masterResult.CreatedIds.Add(result.CreatedIds[0]);
+
                         }
-                        masterResult.Messages.Add("");
-                        masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                        else
+                        {
+                            masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                            masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                            masterResult.Warnings.Add(result.Warnings.Any() ? result.Warnings[0] : "");
+                            if (bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString()))
+                            {
+                                // Check in DB if any child addedd for same TransactionId than cleanup data for that child
+                                var lstAward = _awardRepository.GetAwardListFromTransactionId(bo.TransferData.TransactionId, SessionVars.CompanyID);
 
+                                foreach (var award in lstAward)
+                                {
+                                    CleanupGeneratedData(award);
+                                }
+                            }
+                        }
+                        masterResult.RecordsChanged += result.RecordsChanged;
                     }
-                    else
-                    {
-                        masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
-                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
-                    }
-                    masterResult.RecordsChanged += result.RecordsChanged;
                 }
             }
-
             return ProcessResponse(masterResult);
         }
 
@@ -707,26 +765,53 @@ namespace EM.Services.Controllers
             }
             else
             {
+                var isSkip = false;
                 foreach (var bo in boList)
                 {
-
-                    var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
-                        SessionVars.CompanyID);
-
-                    if (result.Successful)
+                    //Skip the grant for transfer process if any of the previous grant with same transaction id failed
+                    isSkip = bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString());
+                    if (!isSkip)
                     {
-                        masterResult.Messages.Add("");
-                        masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                        if (bo.TransferData != null)
+                            bo.TransferData.RoleId = SessionVars.RoleID;
+                        var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
+                            SessionVars.CompanyID);
+
+                        if (result.Successful)
+                        {
+                            if (bo.TransferData != null)
+                            {
+                                var award = _awardRepository.GetStockOption(SessionVars.CompanyID, bo.TransferData.ParentOptionId.ToInt());
+                                VerifyAndUpdateVestingSchedule(award);
+
+                                //Modifying vesting schedule after transfering to child grant.
+                                var stockOptionData = _awardRepository.GetStockOption(SessionVars.CompanyID, bo.TransferData.OptionId.ToInt());
+                                UpdateShareAtTrancheLevel(bo.TransferData, stockOptionData.VestingScheduleId, stockOptionData.Id, VestGrantType.StockOptions);
+                            }
+                            masterResult.Messages.Add("");
+                            masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                        }
+                        else
+                        {
+                            masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                            masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                            masterResult.Warnings.Add(result.Warnings.Any() ? result.Warnings[0] : "");
+                            if (bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString()))
+                            {
+                                // Check in DB if any child addedd for same TransactionId than cleanup data for that child
+                                var lstAward = _awardRepository.GetAwardListFromTransactionId(bo.TransferData.TransactionId, SessionVars.CompanyID);
+
+                                foreach (var award in lstAward)
+                                {
+                                    CleanupGeneratedData(award);
+                                }
+                            }
+                        }
+                        masterResult.RecordsChanged += result.RecordsChanged;
                     }
-                    else
-                    {
-                        masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
-                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
-                    }
-                    masterResult.RecordsChanged += result.RecordsChanged;
                 }
             }
-
+        
             return ProcessResponse(masterResult);
         }
 
@@ -794,27 +879,54 @@ namespace EM.Services.Controllers
             }
             else
             {
+                var isSkip = false;
                 foreach (var bo in boList)
                 {
-
-                    var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
-                        SessionVars.CompanyID);
-
-                    if (result.Successful)
+                    //Skip the grant for transfer process if any of the previous grant with same transaction id failed
+                    isSkip = bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString());
+                    if (!isSkip)
                     {
-                        masterResult.Messages.Add("");
-                        masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                        if (bo.TransferData != null)
+                            bo.TransferData.RoleId = SessionVars.RoleID;
+                        var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
+                            SessionVars.CompanyID);
+
+                        if (result.Successful)
+                        {
+                            if (bo.TransferData != null)
+                            {
+                                var award = _awardRepository.GetStockOption(SessionVars.CompanyID, bo.TransferData.ParentOptionId.ToInt());
+                                VerifyAndUpdateVestingSchedule(award);
+
+                                //Modifying vesting schedule after transfering to child grant.
+                                var stockOptionData = _awardRepository.GetStockOption(SessionVars.CompanyID, bo.TransferData.OptionId.ToInt());
+                                UpdateShareAtTrancheLevel(bo.TransferData, stockOptionData.VestingScheduleId, stockOptionData.Id, VestGrantType.StockOptions);
+                            }
+                            masterResult.Messages.Add("");
+                            masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                        }
+                        else
+                        {
+                            masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                            masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                            masterResult.Warnings.Add(result.Warnings.Any() ? result.Warnings[0] : "");
+                            if (bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString()))
+                            {
+                                // Check in DB if any child addedd for same TransactionId than cleanup data for that child
+                                var lstAward = _awardRepository.GetAwardListFromTransactionId(bo.TransferData.TransactionId, SessionVars.CompanyID);
+
+                                foreach (var award in lstAward)
+                                {
+                                    CleanupGeneratedData(award);
+                                }
+                            }
+                        }
+                        masterResult.RecordsChanged += result.RecordsChanged;
                     }
-                    else
-                    {
-                        masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
-                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
-                    }
-                    masterResult.RecordsChanged += result.RecordsChanged;
                 }
             }
 
-            return ProcessResponse(masterResult);
+        return ProcessResponse(masterResult);
         }
 
         /// <summary>
@@ -881,22 +993,51 @@ namespace EM.Services.Controllers
             }
             else
             {
+                var isSkip = false;
                 foreach (var bo in boList)
                 {
-                    var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
-                        SessionVars.CompanyID);
+                    //Skip the grant for transfer process if any of the previous grant with same transaction id failed
+                    isSkip = bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString());
+                    if (!isSkip)
+                    {
+                        if (bo.TransferData != null)
+                            bo.TransferData.RoleId = SessionVars.RoleID;
+                        var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
+                            SessionVars.CompanyID);
 
-                    if (result.Successful)
-                    {
-                        masterResult.Messages.Add("");
-                        masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                        if (result.Successful)
+                        {
+                            if (bo.TransferData != null)
+                            {
+                                var award = _awardRepository.GetStockOption(SessionVars.CompanyID, bo.TransferData.ParentOptionId.ToInt());
+                                //var cancelResult = award.Cancel(_awardRepository, SessionVars.CompanyID, SessionVars.UserID, bo.TransferData.Cancellation);
+                                VerifyAndUpdateVestingSchedule(award);
+
+                                //Modifying vesting schedule after transfering to child grant.
+                                var stockOptionData = _awardRepository.GetStockOption(SessionVars.CompanyID, bo.TransferData.OptionId.ToInt());
+                                UpdateShareAtTrancheLevel(bo.TransferData, stockOptionData.VestingScheduleId, stockOptionData.Id, VestGrantType.StockOptions);
+                            }
+                            masterResult.Messages.Add("");
+                            masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                        }
+                        else
+                        {
+                            masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                            masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                            masterResult.Warnings.Add(result.Warnings.Any() ? result.Warnings[0] : "");
+                            if (bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString()))
+                            {
+                                // Check in DB if any child addedd for same TransactionId than cleanup data for that child
+                                var lstAward = _awardRepository.GetAwardListFromTransactionId(bo.TransferData.TransactionId, SessionVars.CompanyID);
+
+                                foreach (var award in lstAward)
+                                {
+                                    CleanupGeneratedData(award);
+                                }
+                            }
+                        }
+                        masterResult.RecordsChanged += result.RecordsChanged;
                     }
-                    else
-                    {
-                        masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
-                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
-                    }
-                    masterResult.RecordsChanged += result.RecordsChanged;
                 }
             }
 
@@ -1127,22 +1268,50 @@ namespace EM.Services.Controllers
             }
             else
             {
+                var isSkip = false;
                 foreach (var bo in boList)
                 {
-                    var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
-                        SessionVars.CompanyID);
+                    //Skip the grant for transfer process if any of the previous grant with same transaction id failed
+                    isSkip = bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString());
+                    if (!isSkip)
+                    {
+                        if (bo.TransferData != null)
+                            bo.TransferData.RoleId = SessionVars.RoleID;
+                        var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
+                            SessionVars.CompanyID);
 
-                    if (result.Successful)
-                    {
-                        masterResult.Messages.Add("");
-                        masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                        if (result.Successful)
+                        {
+                            if (bo.TransferData != null)
+                            {
+                                var award = _awardRepository.GetPerformanceStockOption(SessionVars.CompanyID, bo.TransferData.ParentOptionId.ToInt());
+                                VerifyAndUpdateVestingSchedule(award);
+
+                                //Modifying vesting schedule after transfering to child grant.
+                                var stockOptionData = _awardRepository.GetPerformanceStockOption(SessionVars.CompanyID, bo.TransferData.OptionId.ToInt());
+                                UpdateShareAtTrancheLevel(bo.TransferData, stockOptionData.VestingScheduleId, stockOptionData.Id, VestGrantType.PerformanceStockOptions);
+                            }
+                            masterResult.Messages.Add("");
+                            masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                        }
+                        else
+                        {
+                            masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                            masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                            masterResult.Warnings.Add(result.Warnings.Any() ? result.Warnings[0] : "");
+                            if (bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString()))
+                            {
+                                // Check in DB if any child addedd for same TransactionId than cleanup data for that child
+                                var lstAward = _awardRepository.GetAwardListFromTransactionId(bo.TransferData.TransactionId, SessionVars.CompanyID);
+
+                                foreach (var award in lstAward)
+                                {
+                                    CleanupGeneratedData(award);
+                                }
+                            }
+                        }
+                        masterResult.RecordsChanged += result.RecordsChanged;
                     }
-                    else
-                    {
-                        masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
-                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
-                    }
-                    masterResult.RecordsChanged += result.RecordsChanged;
                 }
             }
 
@@ -1569,22 +1738,51 @@ namespace EM.Services.Controllers
             }
             else
             {
+                var isSkip = false;
                 foreach (var bo in boList)
                 {
-                    var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
-                        SessionVars.CompanyID);
+                    //Skip the grant for transfer process if any of the previous grant with same transaction id failed
+                    isSkip = bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString());
+                    if (!isSkip)
+                    {
+                        if (bo.TransferData != null)
+                        {
+                            bo.TransferData.RoleId = SessionVars.RoleID;
+                            _dividendRepository.CancelTransferDEUs(SessionVars.CompanyID, bo.TransferData);
+                        }
+                        var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
+                            SessionVars.CompanyID);
 
-                    if (result.Successful)
-                    {
-                        masterResult.Messages.Add("");
-                        masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                        if (result.Successful)
+                        {
+                            if (bo.TransferData != null)
+                            {
+                                //Modifying vesting schedule after transfering to child grant.
+                                var restrictedAwardData = _awardRepository.GetRestrictedAward(SessionVars.CompanyID, bo.TransferData.AwardId.ToInt());
+                                UpdateShareAtTrancheLevel(bo.TransferData, restrictedAwardData.VestingScheduleId, restrictedAwardData.Id, VestGrantType.RestrictedAwards);
+
+                            }
+                            masterResult.Messages.Add("");
+                            masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                        }
+                        else
+                        {
+                            masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                            masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                            masterResult.Warnings.Add(result.Warnings.Any() ? result.Warnings[0] : "");
+                            if (bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString()))
+                            {
+                                // Check in DB if any child addedd for same TransactionId than cleanup data for that child
+                                var lstAward = _awardRepository.GetAwardListFromTransactionId(bo.TransferData.TransactionId, SessionVars.CompanyID);
+
+                                foreach (var award in lstAward)
+                                {
+                                    CleanupGeneratedData(award);
+                                }
+                            }
+                        }
+                        masterResult.RecordsChanged += result.RecordsChanged;
                     }
-                    else
-                    {
-                        masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
-                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
-                    }
-                    masterResult.RecordsChanged += result.RecordsChanged;
                 }
             }
 
@@ -1655,22 +1853,47 @@ namespace EM.Services.Controllers
             }
             else
             {
+                var isSkip = false;
                 foreach (var bo in boList)
                 {
-                    var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
-                        SessionVars.CompanyID);
+                    //Skip the grant for transfer process if any of the previous grant with same transaction id failed
+                    isSkip = bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString());
+                    if (!isSkip)
+                    {
+                        if (bo.TransferData != null)
+                            bo.TransferData.RoleId = SessionVars.RoleID;
+                        var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
+                            SessionVars.CompanyID);
 
-                    if (result.Successful)
-                    {
-                        masterResult.Messages.Add("");
-                        masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                        if (result.Successful)
+                        {
+                            if (bo.TransferData != null)
+                            {
+                                //Modifying vesting schedule after transfering to child grant.
+                                var restrictedAwardData = _awardRepository.GetRestrictedAward(SessionVars.CompanyID, bo.TransferData.AwardId.ToInt());
+                                UpdateShareAtTrancheLevel(bo.TransferData, restrictedAwardData.VestingScheduleId, restrictedAwardData.Id, VestGrantType.RestrictedAwards);
+                            }
+                            masterResult.Messages.Add("");
+                            masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                        }
+                        else
+                        {
+                            masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                            masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                            masterResult.Warnings.Add(result.Warnings.Any() ? result.Warnings[0] : "");
+                            if (bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString()))
+                            {
+                                // Check in DB if any child addedd for same TransactionId than cleanup data for that child
+                                var lstAward = _awardRepository.GetAwardListFromTransactionId(bo.TransferData.TransactionId, SessionVars.CompanyID);
+
+                                foreach (var award in lstAward)
+                                {
+                                    CleanupGeneratedData(award);
+                                }
+                            }
+                        }
+                        masterResult.RecordsChanged += result.RecordsChanged;
                     }
-                    else
-                    {
-                        masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
-                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
-                    }
-                    masterResult.RecordsChanged += result.RecordsChanged;
                 }
             }
 
@@ -1741,22 +1964,47 @@ namespace EM.Services.Controllers
             }
             else
             {
+                var isSkip = false;
                 foreach (var bo in boList)
                 {
-                    var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
-                        SessionVars.CompanyID);
+                    //Skip the grant for transfer process if any of the previous grant with same transaction id failed
+                    isSkip = bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString());
+                    if (!isSkip)
+                    {
+                        if (bo.TransferData != null)
+                            bo.TransferData.RoleId = SessionVars.RoleID;
+                        var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
+                            SessionVars.CompanyID);
 
-                    if (result.Successful)
-                    {
-                        masterResult.Messages.Add("");
-                        masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                        if (result.Successful)
+                        {
+                            if (bo.TransferData != null)
+                            {
+                                //Modifying vesting schedule after transfering to child grant.
+                                var restrictedAwardData = _awardRepository.GetRestrictedAward(SessionVars.CompanyID, bo.TransferData.AwardId.ToInt());
+                                UpdateShareAtTrancheLevel(bo.TransferData, restrictedAwardData.VestingScheduleId, restrictedAwardData.Id, VestGrantType.RestrictedAwards);
+                            }
+                            masterResult.Messages.Add("");
+                            masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                        }
+                        else
+                        {
+                            masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                            masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                            masterResult.Warnings.Add(result.Warnings.Any() ? result.Warnings[0] : "");
+                            if (bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString()))
+                            {
+                                // Check in DB if any child addedd for same TransactionId than cleanup data for that child
+                                var lstAward = _awardRepository.GetAwardListFromTransactionId(bo.TransferData.TransactionId, SessionVars.CompanyID);
+
+                                foreach (var award in lstAward)
+                                {
+                                    CleanupGeneratedData(award);
+                                }
+                            }
+                        }
+                        masterResult.RecordsChanged += result.RecordsChanged;
                     }
-                    else
-                    {
-                        masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
-                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
-                    }
-                    masterResult.RecordsChanged += result.RecordsChanged;
                 }
             }
 
@@ -1827,22 +2075,50 @@ namespace EM.Services.Controllers
             }
             else
             {
+                var isSkip = false;
                 foreach (var bo in boList)
                 {
-                    var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
-                        SessionVars.CompanyID);
+                    //Skip the grant for transfer process if any of the previous grant with same transaction id failed
+                    isSkip = bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString());
+                    if (!isSkip)
+                    {
+                        if (bo.TransferData != null)
+                        {
+                            bo.TransferData.RoleId = SessionVars.RoleID;
+                            _dividendRepository.CancelTransferDEUs(SessionVars.CompanyID, bo.TransferData);
+                        }
+                        var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
+                            SessionVars.CompanyID);
 
-                    if (result.Successful)
-                    {
-                        masterResult.Messages.Add("");
-                        masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                        if (result.Successful)
+                        {
+                            if (bo.TransferData != null)
+                            {
+                                //Modifying vesting schedule after transfering to child grant.
+                                var restrictedAwardData = _awardRepository.GetRestrictedAward(SessionVars.CompanyID, bo.TransferData.AwardId.ToInt());
+                                UpdateShareAtTrancheLevel(bo.TransferData, restrictedAwardData.VestingScheduleId, restrictedAwardData.Id, VestGrantType.RestrictedAwards);
+                            }
+                            masterResult.Messages.Add("");
+                            masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                        }
+                        else
+                        {
+                            masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                            masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                            masterResult.Warnings.Add(result.Warnings.Any() ? result.Warnings[0] : "");
+                            if (bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString()))
+                            {
+                                // Check in DB if any child addedd for same TransactionId than cleanup data for that child
+                                var lstAward = _awardRepository.GetAwardListFromTransactionId(bo.TransferData.TransactionId, SessionVars.CompanyID);
+
+                                foreach (var award in lstAward)
+                                {
+                                    CleanupGeneratedData(award);
+                                }
+                            }
+                        }
+                        masterResult.RecordsChanged += result.RecordsChanged;
                     }
-                    else
-                    {
-                        masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
-                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
-                    }
-                    masterResult.RecordsChanged += result.RecordsChanged;
                 }
             }
 
@@ -2065,28 +2341,113 @@ namespace EM.Services.Controllers
             }
             else
             {
+                var isSkip = false;
                 foreach (var bo in boList)
                 {
-                    var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
-                        SessionVars.CompanyID);
+                    //Skip the grant for transfer process if any of the previous grant with same transaction id failed
+                    isSkip = bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString());
+                    if (!isSkip)
+                    {
+                        if (bo.TransferData != null)
+                            bo.TransferData.RoleId = SessionVars.RoleID;
+                        var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
+                            SessionVars.CompanyID);
 
-                    if (result.Successful)
-                    {
-                        masterResult.Messages.Add("");
-                        masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                        if (result.Successful)
+                        {
+                            if (bo.TransferData != null)
+                            {
+                                //Modifying vesting schedule after transfering to child grant.
+                                var restrictedAwardData = _awardRepository.GetRestrictedAward(SessionVars.CompanyID, bo.TransferData.AwardId.ToInt());
+                                UpdateShareAtTrancheLevel(bo.TransferData, restrictedAwardData.VestingScheduleId, restrictedAwardData.Id, VestGrantType.RestrictedAwards);
+                            }
+                            masterResult.Messages.Add("");
+                            masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                        }
+                        else
+                        {
+                            masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                            masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                            masterResult.Warnings.Add(result.Warnings.Any() ? result.Warnings[0] : "");
+                            if (bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString()))
+                            {
+                                // Check in DB if any child addedd for same TransactionId than cleanup data for that child
+                                var lstAward = _awardRepository.GetAwardListFromTransactionId(bo.TransferData.TransactionId, SessionVars.CompanyID);
+
+                                foreach (var award in lstAward)
+                                {
+                                    CleanupGeneratedData(award);
+                                }
+                            }
+                        }
+                        masterResult.RecordsChanged += result.RecordsChanged;
                     }
-                    else
-                    {
-                        masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
-                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
-                    }
-                    masterResult.RecordsChanged += result.RecordsChanged;
                 }
             }
 
             return ProcessResponse(masterResult);
         }
 
+        private ISaveResult CleanupGeneratedData(IAward award)
+        {
+            ISaveResult masterResult, awardResult = null, recordResult = null;
+            masterResult = _awardRepository.DeleteTransferRecord(award.TransferData.TransferId ?? 0, SessionVars.CompanyID);
+            if (!masterResult.Successful)
+                return masterResult;
+
+            if (award.AwardType.IsPerformance())
+            { 
+                if (award is IPerformanceStockOption)
+                {
+                    awardResult = _awardRepository.DeletePerformanceStockOption(award.CompanyId, award.Id);
+                    recordResult = _awardRepository.DeleteOptionCancellationByTranId((int)award.TransferData.ParentOptionId, award.TransferData.CancellationTranNumber ?? 0, SessionVars.UserID);
+                }
+                if (award is IPerformanceRestrictedAward)
+                {
+                    awardResult = _awardRepository.DeletePerformanceRestrictedAward(award.CompanyId, award.Id);
+                    recordResult = _awardRepository.DeleteAwardCancellationByTranId((int)award.TransferData.ParentAwardId, award.TransferData.CancellationTranNumber ?? 0, SessionVars.UserID);
+                }
+            }
+            else
+            {
+                if (award is IStockOption)
+                {
+                    awardResult = _awardRepository.DeleteStockOption(award.CompanyId, award.Id);
+                    recordResult = _awardRepository.DeleteOptionCancellationByTranId((int)award.TransferData.ParentOptionId, award.TransferData.CancellationTranNumber ?? 0, SessionVars.UserID);
+                }
+                if (award is IRestrictedAward)
+                {
+                    awardResult = _awardRepository.DeleteRestrictedAward(award.CompanyId, award.Id);
+                    recordResult = _awardRepository.DeleteAwardCancellationByTranId((int)award.TransferData.ParentAwardId, award.TransferData.CancellationTranNumber ?? 0, SessionVars.UserID);
+                }
+            }
+
+            if (awardResult != null && awardResult.Successful)
+                masterResult.RecordsChanged += awardResult.RecordsChanged;
+            else
+            {
+                masterResult.Errors.Add((awardResult?.Errors.Any() ?? false) ? awardResult.Errors[0] : "");
+                masterResult.Warnings.Add((awardResult?.Errors.Any() ?? false) ? awardResult.Warnings[0] : "");
+            }
+
+            if (recordResult != null && recordResult.Successful)
+                masterResult.RecordsChanged += recordResult.RecordsChanged;
+            else
+            {
+                masterResult.Errors.Add((recordResult?.Errors.Any() ?? false) ? recordResult.Errors[0] : "");
+                masterResult.Warnings.Add((recordResult?.Errors.Any() ?? false) ? recordResult.Warnings[0] : "");
+            }
+
+            recordResult = _awardRepository.DeleteVestSegmentAtTrancheLevel(award.TransferData.TransferId ?? 0);
+            if (recordResult.Successful)
+                masterResult.RecordsChanged += recordResult.RecordsChanged;
+            else
+            {
+                masterResult.Errors.Add(recordResult.Errors.Any() ? recordResult.Errors[0] : "");
+                masterResult.Warnings.Add(recordResult.Errors.Any() ? recordResult.Warnings[0] : "");
+            }
+            return masterResult;
+        }
 
         /// <summary>
         /// Updates an existing PIU award. Partial updates are unsupported.
@@ -2175,22 +2536,46 @@ namespace EM.Services.Controllers
             }
             else
             {
+                var isSkip = false;
                 foreach (var bo in boList)
                 {
-                    var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
-                        SessionVars.CompanyID);
+                    isSkip = bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString());
+                    if (!isSkip)
+                    {
+                        if (bo.TransferData != null)
+                            bo.TransferData.RoleId = SessionVars.RoleID;
+                        var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
+                            SessionVars.CompanyID);
 
-                    if (result.Successful)
-                    {
-                        masterResult.Messages.Add("");
-                        masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                        if (result.Successful)
+                        {
+                            if (bo.TransferData != null)
+                            {
+                                //Modifying vesting schedule after transfering to child grant.
+                                var performanceAwardData = _awardRepository.GetPerformanceAward(SessionVars.CompanyID, bo.TransferData.AwardId.ToInt());
+                                UpdateShareAtTrancheLevel(bo.TransferData, performanceAwardData.VestingScheduleId, performanceAwardData.Id, VestGrantType.PerformanceRestrictedAwards);
+                            }
+                            masterResult.Messages.Add("");
+                            masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                        }
+                        else
+                        {
+                            masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                            masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                            masterResult.Warnings.Add(result.Warnings.Any() ? result.Warnings[0] : "");
+                            if (bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString()))
+                            {
+                                // Check in DB if any child addedd for same TransactionId than cleanup data for that child
+                                var lstAward = _awardRepository.GetAwardListFromTransactionId(bo.TransferData.TransactionId, SessionVars.CompanyID);
+
+                                foreach (var award in lstAward)
+                                {
+                                    CleanupGeneratedData(award);
+                                }
+                            }
+                        }
+                        masterResult.RecordsChanged += result.RecordsChanged;
                     }
-                    else
-                    {
-                        masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
-                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
-                    }
-                    masterResult.RecordsChanged += result.RecordsChanged;
                 }
             }
 
@@ -2429,22 +2814,50 @@ namespace EM.Services.Controllers
             }
             else
             {
+                var isSkip = false;
                 foreach (var bo in boList)
                 {
-                    var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
-                        SessionVars.CompanyID);
+                    //Skip the grant for transfer process if any of the previous grant with same transaction id failed
+                    isSkip = bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString());
+                    if (!isSkip)
+                    {
+                        if (bo.TransferData != null)
+                        {
+                            bo.TransferData.RoleId = SessionVars.RoleID;
+                            _dividendRepository.CancelTransferDEUs(SessionVars.CompanyID, bo.TransferData);
+                        }
+                        var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
+                            SessionVars.CompanyID);
 
-                    if (result.Successful)
-                    {
-                        masterResult.Messages.Add("");
-                        masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                        if (result.Successful)
+                        {
+                            if (bo.TransferData != null)
+                            {
+                                //Modifying vesting schedule after transfering to child grant.
+                                var performanceRestrictedAwardData = _awardRepository.GetPerformanceRestrictedAward(SessionVars.CompanyID, bo.TransferData.AwardId.ToInt());
+                                UpdateShareAtTrancheLevel(bo.TransferData, performanceRestrictedAwardData.VestingScheduleId, performanceRestrictedAwardData.Id, VestGrantType.PerformanceRestrictedAwards);
+                            }
+                            masterResult.Messages.Add("");
+                            masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                        }
+                        else
+                        {
+                            masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                            masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                            masterResult.Warnings.Add(result.Warnings.Any() ? result.Warnings[0] : "");
+                            if (bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString()))
+                            {
+                                // Check in DB if any child addedd for same TransactionId than cleanup data for that child
+                                var lstAward = _awardRepository.GetAwardListFromTransactionId(bo.TransferData.TransactionId, SessionVars.CompanyID);
+
+                                foreach (var award in lstAward)
+                                {
+                                    CleanupGeneratedData(award);
+                                }
+                            }
+                        }
+                        masterResult.RecordsChanged += result.RecordsChanged;
                     }
-                    else
-                    {
-                        masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
-                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
-                    }
-                    masterResult.RecordsChanged += result.RecordsChanged;
                 }
             }
 
@@ -2515,22 +2928,51 @@ namespace EM.Services.Controllers
             }
             else
             {
+                var isSkip = false;
                 foreach (var bo in boList)
                 {
-                    var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
-                        SessionVars.CompanyID);
+                    //Skip the grant for transfer process if any of the previous grant with same transaction id failed
+                    isSkip = bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString());
+                    if (!isSkip)
+                    {
+                        if (bo.TransferData != null)
+                        {
+                            bo.TransferData.RoleId = SessionVars.RoleID;
+                            _dividendRepository.CancelTransferDEUs(SessionVars.CompanyID, bo.TransferData);
+                        }
+                        var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
+                            SessionVars.CompanyID);
 
-                    if (result.Successful)
-                    {
-                        masterResult.Messages.Add("");
-                        masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                        if (result.Successful)
+                        {
+                            if (bo.TransferData != null)
+                            {
+                                //Modifying vesting schedule after transfering to child grant.
+                                var performanceRestrictedAwardData = _awardRepository.GetPerformanceRestrictedAward(SessionVars.CompanyID, bo.TransferData.AwardId.ToInt());
+                                UpdateShareAtTrancheLevel(bo.TransferData, performanceRestrictedAwardData.VestingScheduleId, performanceRestrictedAwardData.Id, VestGrantType.PerformanceRestrictedAwards);
+                            }
+
+                            masterResult.Messages.Add("");
+                            masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                        }
+                        else
+                        {
+                            masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                            masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                            masterResult.Warnings.Add(result.Warnings.Any() ? result.Warnings[0] : "");
+                            if (bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString()))
+                            {
+                                // Check in DB if any child addedd for same TransactionId than cleanup data for that child
+                                var lstAward = _awardRepository.GetAwardListFromTransactionId(bo.TransferData.TransactionId, SessionVars.CompanyID);
+
+                                foreach (var award in lstAward)
+                                {
+                                    CleanupGeneratedData(award);
+                                }
+                            }
+                        }
+                        masterResult.RecordsChanged += result.RecordsChanged;
                     }
-                    else
-                    {
-                        masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
-                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
-                    }
-                    masterResult.RecordsChanged += result.RecordsChanged;
                 }
             }
 
@@ -2601,22 +3043,48 @@ namespace EM.Services.Controllers
             }
             else
             {
+                var isSkip = false;
                 foreach (var bo in boList)
                 {
-                    var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
-                        SessionVars.CompanyID);
+                    //Skip the grant for transfer process if any of the previous grant with same transaction id failed
+                    isSkip = bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString());
+                    if (!isSkip)
+                    {
+                        if (bo.TransferData != null)
+                            bo.TransferData.RoleId = SessionVars.RoleID;
+                        var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
+                            SessionVars.CompanyID);
 
-                    if (result.Successful)
-                    {
-                        masterResult.Messages.Add("");
-                        masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                        if (result.Successful)
+                        {
+                            if (bo.TransferData != null)
+                            {
+                                //Modifying vesting schedule after transfering to child grant.
+                                var performanceRestrictedAwardData = _awardRepository.GetPerformanceRestrictedAward(SessionVars.CompanyID, bo.TransferData.AwardId.ToInt());
+                                UpdateShareAtTrancheLevel(bo.TransferData, performanceRestrictedAwardData.VestingScheduleId, performanceRestrictedAwardData.Id, VestGrantType.PerformanceRestrictedAwards);
+                            }
+
+                            masterResult.Messages.Add("");
+                            masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                        }
+                        else
+                        {
+                            masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                            masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                            masterResult.Warnings.Add(result.Warnings.Any() ? result.Warnings[0] : "");
+                            if (bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString()))
+                            {
+                                // Check in DB if any child addedd for same TransactionId than cleanup data for that child
+                                var lstAward = _awardRepository.GetAwardListFromTransactionId(bo.TransferData.TransactionId, SessionVars.CompanyID);
+
+                                foreach (var award in lstAward)
+                                {
+                                    CleanupGeneratedData(award);
+                                }
+                            }
+                        }
+                        masterResult.RecordsChanged += result.RecordsChanged;
                     }
-                    else
-                    {
-                        masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
-                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
-                    }
-                    masterResult.RecordsChanged += result.RecordsChanged;
                 }
             }
 
@@ -2687,22 +3155,48 @@ namespace EM.Services.Controllers
             }
             else
             {
+                var isSkip = false;
                 foreach (var bo in boList)
                 {
-                    var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
-                        SessionVars.CompanyID);
+                    //Skip the grant for transfer process if any of the previous grant with same transaction id failed
+                    isSkip = bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString());
+                    if (!isSkip)
+                    {
+                        if (bo.TransferData != null)
+                            bo.TransferData.RoleId = SessionVars.RoleID;
+                        var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
+                            SessionVars.CompanyID);
 
-                    if (result.Successful)
-                    {
-                        masterResult.Messages.Add("");
-                        masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                        if (result.Successful)
+                        {
+                            if (bo.TransferData != null)
+                            {
+                                //Modifying vesting schedule after transfering to child grant.
+                                var performanceRestrictedAwardData = _awardRepository.GetPerformanceRestrictedAward(SessionVars.CompanyID, bo.TransferData.AwardId.ToInt());
+                                UpdateShareAtTrancheLevel(bo.TransferData, performanceRestrictedAwardData.VestingScheduleId, performanceRestrictedAwardData.Id, VestGrantType.PerformanceRestrictedAwards);
+                            }
+
+                            masterResult.Messages.Add("");
+                            masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                        }
+                        else
+                        {
+                            masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                            masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                            masterResult.Warnings.Add(result.Warnings.Any() ? result.Warnings[0] : "");
+                            if (bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString()))
+                            {
+                                // Check in DB if any child addedd for same TransactionId than cleanup data for that child
+                                var lstAward = _awardRepository.GetAwardListFromTransactionId(bo.TransferData.TransactionId, SessionVars.CompanyID);
+
+                                foreach (var award in lstAward)
+                                {
+                                    CleanupGeneratedData(award);
+                                }
+                            }
+                        }
+                        masterResult.RecordsChanged += result.RecordsChanged;
                     }
-                    else
-                    {
-                        masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
-                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
-                    }
-                    masterResult.RecordsChanged += result.RecordsChanged;
                 }
             }
 
@@ -2773,22 +3267,52 @@ namespace EM.Services.Controllers
             }
             else
             {
+                var isSkip = false;
                 foreach (var bo in boList)
                 {
-                    var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
-                        SessionVars.CompanyID);
+                    //Skip the grant for transfer process if any of the previous grant with same transaction id failed
+                    isSkip = bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString());
+                    if (!isSkip)
+                    {
+                        if (bo.TransferData != null)
+                        {
+                            bo.TransferData.RoleId = SessionVars.RoleID;
+                            _dividendRepository.CancelTransferDEUs(SessionVars.CompanyID, bo.TransferData);
+                        }
+                        var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
+                            SessionVars.CompanyID);
 
-                    if (result.Successful)
-                    {
-                        masterResult.Messages.Add("");
-                        masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                        if (result.Successful)
+                        {
+                            if (bo.TransferData != null)
+                            {
+                                //Modifying vesting schedule after transfering to child grant.
+                                var performanceRestrictedAwardData = _awardRepository.GetPerformanceRestrictedAward(SessionVars.CompanyID, bo.TransferData.AwardId.ToInt());
+                                UpdateShareAtTrancheLevel(bo.TransferData, performanceRestrictedAwardData.VestingScheduleId, performanceRestrictedAwardData.Id, VestGrantType.PerformanceRestrictedAwards);
+                            }
+
+                            masterResult.Messages.Add("");
+                            masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                        }
+                        else
+                        {
+                            masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                            masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                            masterResult.Warnings.Add(result.Warnings.Any() ? result.Warnings[0] : "");
+                            if (bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString()))
+                            {
+                                // Check in DB if any child addedd for same TransactionId than cleanup data for that child
+                                var lstAward = _awardRepository.GetAwardListFromTransactionId(bo.TransferData.TransactionId, SessionVars.CompanyID);
+
+                                foreach (var award in lstAward)
+                                {
+                                    CleanupGeneratedData(award);
+                                }
+                            }
+
+                        }
+                        masterResult.RecordsChanged += result.RecordsChanged;
                     }
-                    else
-                    {
-                        masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
-                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
-                    }
-                    masterResult.RecordsChanged += result.RecordsChanged;
                 }
             }
 
@@ -2859,22 +3383,51 @@ namespace EM.Services.Controllers
             }
             else
             {
+                var isSkip = false;
                 foreach (var bo in boList)
                 {
-                    var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
-                        SessionVars.CompanyID);
+                    //Skip the grant for transfer process if any of the previous grant with same transaction id failed
+                    isSkip = bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString());
+                    if (!isSkip)
+                    {
+                        if (bo.TransferData != null)
+                        {
+                            bo.TransferData.RoleId = SessionVars.RoleID;
+                            _dividendRepository.CancelTransferDEUs(SessionVars.CompanyID, bo.TransferData);
+                        }
+                        var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID,
+                            SessionVars.CompanyID);
 
-                    if (result.Successful)
-                    {
-                        masterResult.Messages.Add("");
-                        masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                        if (result.Successful)
+                        {
+                            if (bo.TransferData != null)
+                            {
+                                //Modifying vesting schedule after transfering to child grant.
+                                var performanceRestrictedAwardData = _awardRepository.GetPerformanceRestrictedAward(SessionVars.CompanyID, bo.TransferData.AwardId.ToInt());
+                                UpdateShareAtTrancheLevel(bo.TransferData, performanceRestrictedAwardData.VestingScheduleId, performanceRestrictedAwardData.Id, VestGrantType.PerformanceRestrictedAwards);
+                            }
+
+                            masterResult.Messages.Add("");
+                            masterResult.CreatedIds.Add(result.CreatedIds[0]);
+                        }
+                        else
+                        {
+                            masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
+                            masterResult.CreatedIds.Add(bo.EquityHolder.Id);
+                            masterResult.Warnings.Add(result.Warnings.Any() ? result.Warnings[0] : "");
+                            if (bo.TransferData != null && masterResult.Warnings.Contains(bo.TransferData.TransactionId.ToString()))
+                            {
+                                // Check in DB if any child addedd for same TransactionId than cleanup data for that child
+                                var lstAward = _awardRepository.GetAwardListFromTransactionId(bo.TransferData.TransactionId, SessionVars.CompanyID);
+
+                                foreach (var award in lstAward)
+                                {
+                                    CleanupGeneratedData(award);
+                                }
+                            }
+                        }
+                        masterResult.RecordsChanged += result.RecordsChanged;
                     }
-                    else
-                    {
-                        masterResult.Errors.Add(result.Errors.Any() ? result.Errors[0] : "");
-                        masterResult.CreatedIds.Add(bo.EquityHolder.Id);
-                    }
-                    masterResult.RecordsChanged += result.RecordsChanged;
                 }
             }
 
@@ -3682,14 +4235,7 @@ namespace EM.Services.Controllers
             }
             return masterResult;
         }
-        private void VerifyAndUpdateVestingSchedule(IStockOption award)
-        {
-            if (!award.VestingSchedules.Any())
-            {
-                var verifiedSchedule = _awardRepository.VerifyAndUpdateVestingSchedule(award.Id, SessionVars.UserID, VestGrantType.StockOptions);
-
-            }
-        }
+        
         [Trace]
         private ISaveResult CheckIfOriginalGrantCancelled(int awardId, string awardType)
         {
@@ -3714,20 +4260,24 @@ namespace EM.Services.Controllers
         {
             var vestingSchedule = transferData.VestingSchedules.FirstOrDefault();
             var transferSegments = transferData.Cancellation.VestingSegments;
+            var deuTransferSegments = transferData.DeuCancellationSegments;
             if (vestingSchedule == null || !transferSegments.Any())
                 return;
 
             vestingSchedule.Id = vestingScheduleId;
             vestingSchedule.AwardId = awardId;
             vestingSchedule.GrantType = grantType;
+            var segmentNumber = 0;
             var transferSegmentNumbers = transferSegments.Select(s => s.SegmentNumber);
-            var totalTransferSegments = vestingSchedule.VestingSegments.Where(c => transferSegmentNumbers.Contains(c.SegmentNumber));
+            var totalTransferSegments = vestingSchedule.VestingSegments.Where(c => transferSegmentNumbers.Contains(c.SegmentNumber)).ToList();
             foreach (var vs in totalTransferSegments)
             {
                 var ts = transferSegments.First(f => f.SegmentNumber == vs.SegmentNumber);
-                vs.Shares = ts.CancelShares;
+                var deuTsShares = deuTransferSegments.FirstOrDefault(s => s.SegmentNumber == ts.SegmentNumber)?.CancelShares ?? 0;
+                vs.Shares = ts.CancelShares + deuTsShares;
+                vs.SegmentNumber = ++segmentNumber;
             }
-            vestingSchedule.VestingSegments = totalTransferSegments.ToList();
+            vestingSchedule.VestingSegments = totalTransferSegments;
             _awardRepository.ModifyVestingSchedule(vestingSchedule, SessionVars.CompanyID, SessionVars.UserID);
         }
 
@@ -3779,6 +4329,13 @@ namespace EM.Services.Controllers
 
             return Request.CreateResponse(HttpStatusCode.OK, result);
         }
+
+        /// <summary>
+        /// get created child grants post transfer
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="cancellationId"></param>
+        /// <returns></returns>
         [HttpPost]
         [Route("GetChildGrantNumbersPostTransfer")]
         [ResponseType(typeof(MetaData<List<ChildGrantResponseDTO>>))]

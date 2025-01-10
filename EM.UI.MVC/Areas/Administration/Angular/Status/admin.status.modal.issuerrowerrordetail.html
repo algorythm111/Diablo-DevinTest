@@ -9,40 +9,51 @@
         content: " *";
     }
 </style>
-<div class="modal-body" ng-form="issuerRowErrorDetailForm">
+<div class="row">
+    <div class="col-sm-10 col-sm-offset-1 top-buffer">
+        <modal-alert class="borderless"></modal-alert>
+    </div>
+</div>
+<div class="modal-body" ng-form="IssuerRowErrorDetailForm">
+    <div ng-if="!ctrl.isVerifiedOrSubmitted" class="alert alert-info">
+        Data validation is in progress. This page will refresh once the validation request is finished.
+    </div>
     <treasure-overlay-spinner active="!ctrl.initialized">
-        <table class="table">
+        <table class="table form-group">
             <thead>
-            <tr>
-                <th>File Rec Num</th>
-                <th>Error </th>
-                <th ng-repeat="col in ctrl.columns" ng-class="{required:col.isRequired}">{{col.displayName}}</th>
-            </tr>
+                <tr>
+                    <th>File Rec Num</th>
+                    <th>Error </th>
+                    <th ng-repeat="col in ctrl.columns" ng-class="{required:col.isRequired}">{{col.displayName}}</th>
+                </tr>
             </thead>
             <tbody>
-            <tr ng-repeat="row in ctrl.data">
-                <td>{{row.recNum}}</td>
-                <td>
-                    <ul style="padding:0px;margin:0px;">
-                        <li ng-repeat="error in row.errors">{{error}}</li>
-                    </ul>
-                </td>
-                <td ng-repeat="col in ctrl.columns">
-                    <input type="text" ng-value="row.row[col.key]"/>
-                </td>
-            </tr>
+                <tr ng-repeat="row in ctrl.data">
+                    <td>{{row.recNum}}</td>
+                    <td>
+                        <ul class="p-0 no-margin">
+                            <li ng-repeat="error in row.errors track by $index">{{error}}</li>
+                        </ul>
+                    </td>
+                    <td ng-repeat="col in ctrl.columns">
+                        <input type="text" ng-model="row.row[col.key]" ng-disabled="!ctrl.isVerifiedOrSubmitted" />
+                    </td>
+                </tr>
             </tbody>
         </table>
     </treasure-overlay-spinner>
 </div>
 <div class="modal-footer">
-    <button type="button" class="btn btn-primary" ng-if="!ctrl.isVerifiedOrSubmitted">
+    <button type="button" ng-disabled="ctrl.isDownloadImpRecBtnDisabled" class="btn btn-primary" ng-click="ctrl.downloadFile()">
+        Download
+    </button>
+    <button type="button" class="btn btn-primary" ng-if="ctrl.isVerifiedOrSubmitted" ng-click="ctrl.verify()">
         Verify
     </button>
-    <button type="button" class="btn btn-primary" ng-if="!ctrl.isVerifiedOrSubmitted">
+    <button type="button" class="btn btn-primary" ng-if="ctrl.isVerifiedOrSubmitted" ng-click="ctrl.submit()">
         Submit
     </button>
-    <button type="button" class="btn btn-danger" ng-if="ctrl.isVerifiedOrSubmitted">
+    <button type="button" class="btn btn-danger" ng-if="!ctrl.isVerifiedOrSubmitted">
         Cancel
     </button>
     <button class="btn btn-secondary pull-right" type="button" ng-click="ctrl.close()">

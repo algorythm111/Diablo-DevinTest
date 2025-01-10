@@ -1,22 +1,39 @@
-﻿(function () {
-    'use strict';
+﻿(() => {
+    class UtilTaxItemsListController {
+        public selectedTaxItems = [];
+        public spinner = { active: true };
+        public datasourcepromise = this.taxItemsSvc.getTaxItems();
+        public refreshAfterDelDirFn;
 
-    angular.module('settings.util').controller('utilTaxItemsListController', ctrlFn);
-    ctrlFn.$inject = ["utilitiesMainSvc", "taxItemsSvc", "$state", "uiAlertsService", "$confirm", "$q", "$scope"];
-    function ctrlFn(utilitiesMainSvc, taxItemsSvc, $state, uiAlertsService, $confirm, $q, $scope) {
-        var vm = this;
-        vm.utilitiesMainService = utilitiesMainSvc;
-        vm.datasourcepromise = taxItemsSvc.getTaxItems();
-        uiAlertsService.clearAlerts();
-        vm.selectedTaxItems = [];
-        vm.pageName = "Tax Items";
+        public actionList = [
+            {
+                displayName: "Create New",
+                action: () => this.$state.go("TaxItems.Details"),
+                safeForReadOnly: false,
+            },
+            {
+                displayName: "Transactions",
+                action: () => this.$state.go("TaxItems.Transactions"),
+            },
+            {
+                displayName: "Delete Selected",
+                action: () => this.deleteSelected(),
+                disabled: () => !this.selectedTaxItems?.length,
+                safeForReadOnly: false,
+            },
+        ] as uic.types.ICallbackAction[];
 
-        vm.spinner = {
-            active: true
-        };
-        vm.columnDefs = [
+        public columnDefs = [
             { field: 'name', displayName: 'Tax Item Name', visible: true },
             { field: 'code', displayName: 'Tax Item Code', visible: true },
+            {
+                field: 'taxGroups',
+                displayName: 'Tax Groups',
+                visible: false,
+                cellFilter: "pluck:'value' | join:', '",
+                cellTooltip: true,
+                filterCellFiltered: true,
+            },
             { field: 'country', displayName: 'Country', visible: true },
             { field: 'stateOrProvince', displayName: 'State/Province', visible: true },
             { field: 'district', displayName: 'District/Region', visible: true },
@@ -30,14 +47,14 @@
                 filterCellFiltered: true,
                 type: 'date',
                 cellClass: 'grid-align-center',
-                headerCellClass: 'grid-align-center'
+                headerCellClass: 'grid-align-center',
             },
             {
                 field: 'mostRecentRateOrAmount',
                 displayName: 'Rate/Amount',
                 visible: true,
                 cellClass: 'grid-align-center',
-                headerCellClass: 'grid-align-center'
+                headerCellClass: 'grid-align-center',
             },
             {
                 field: 'withholdingSalaryLimit',
@@ -45,35 +62,38 @@
                 visible: true,
                 type: 'number',
                 cellClass: 'grid-align-number-right',
-                cellFilter: 'customCurrency'
+                cellFilter: 'customCurrency',
             },
-            {
-                field: 'taxGroups',
-                displayName: 'Tax Groups',
-                visible: false,
-                cellFilter: "join:', ':'value'",
-                cellTooltip: true,
-                filterCellFiltered: true,
-            }
         ] as uiGrid.IColumnDef[];
 
-        vm.viewDetail = function (rowEntity) {
-            $state.go("TaxItems.Details", { id: rowEntity.id });
+        static readonly $inject = [
+            "$confirm",
+            "$q",
+            "$state",
+            "taxItemsSvc",
+            "uiAlertsService",
+            "utilitiesMainSvc",
+        ];
+
+        constructor(
+            private readonly $confirm: IConfirmFactory,
+            private readonly $q: ng.IQService,
+            private readonly $state: ng.ui.IStateService,
+            private readonly taxItemsSvc: TaxItemsSvc,
+            private readonly uiAlertsService: uic.UiAlertsService,
+            private readonly utilitiesMainSvc: settings.utilities.IMainUtilitiesService,
+        ) {
+            this.uiAlertsService.clearAlerts();
+            this.utilitiesMainSvc.isInitialized.intialized = true;
         }
 
-        vm.utilitiesMainService.isInitialized.intialized = true;
-        vm.addNew = function () {
-            $state.go("TaxItems.Details");
+        viewDetail = (rowEntity: TaxItem) => {
+            this.$state.go("TaxItems.Details", { id: rowEntity.id });
         }
 
-        vm.goToTransactions = function () {
-            $state.go("TaxItems.Transactions");
-        }
-
-        vm.deleteSelected = function () {
-
-            var confirmMessage = "Deleting the Tax Item cannot be reversed.\n* Deleting this tax item will delete this tax from\n   all existing taxable event transactions.\nContinue?";
-            $confirm({ text: confirmMessage },
+        deleteSelected = () => {
+            const confirmMessage = "Deleting the Tax Item cannot be reversed.\n* Deleting this tax item will delete this tax from\n   all existing taxable event transactions.\nContinue?";
+            this.$confirm({ text: confirmMessage },
                 {
                     size: 'sm', template: '<div class="modal-header"><h3 class="modal-title">{{data.title}}</h3></div>' +
                         '<div class="modal-body" style="white-space: pre-wrap;">{{data.text}}</div>' +
@@ -81,75 +101,32 @@
                         '<button class="btn btn-primary" ng-click="ok()">{{data.ok}}</button>' +
                         '<button class="btn btn-secondary" ng-click="cancel()">{{data.cancel}}</button>' +
                         '</div>'
-                }).then(function () {
-                    uiAlertsService.clearAlerts();
-                    vm.spinner.active = true;
+                }).then(() => {
+                    this.uiAlertsService.info(`Deleting ${this.selectedTaxItems.length} tax item(s)\u2026`);
+                    this.spinner.active = true;
+                    const promises = this.selectedTaxItems.map(x => this.taxItemsSvc.deleteTaxItem(x.id));
+                    this.$q.all(promises).then((results) => {
+                        const successfulCount = results.filter(r => r.successful).length;
 
-                    var alert = {
-                        type: 'info',
-                        message: 'Deleting ' + vm.selectedTaxItems.length + ' tax item(s).'
-                    }
-                    uiAlertsService.addNewAlert(alert);
-
-                    var promises = [];
-                    vm.selectedTaxItems.forEach(function (taxItem) {
-                        promises.push(taxItemsSvc.deleteTaxItem(taxItem.id));
-                    });
-
-                    $q.all(promises).then(function (results) {
-                        var successfulCount = 0;
-
-                        results.forEach(function (result) {
-                            if (result.successful) {
-                                successfulCount++;
-                            }
-                        });
-
-                        if (successfulCount === vm.selectedTaxItems.length) {
-                            alert.type = 'success';
-                            alert.message = 'Deleted ' + successfulCount + ' tax item(s).';
+                        if (successfulCount === this.selectedTaxItems.length) {
+                            this.uiAlertsService.success(`Deleted ${successfulCount} tax item(s).`);
                         }
                         else {
-                            alert.type = 'warning';
-                            alert.message = 'Unable to delete all tax items(s).';
+                            this.uiAlertsService.warning('Unable to delete all tax items(s).');
                         }
-                        uiAlertsService.clearAlerts();
-                        uiAlertsService.addNewAlert(alert);
-
-                        vm.refreshAfterDelDirFn();
-
-                        vm.spinner.active = false;
-
-                    }, function (err) {
-                        uiAlertsService.clearAlerts(alert);
-                        uiAlertsService.createErrorAlert(err);
-                        vm.spinner.active = false;
-
-                    });
+                        this.refreshAfterDelDirFn();
+                    }, (err) => {
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.createErrorAlert(err);
+                    }, _ => { this.spinner.active = false; });
                 });
         }
 
-        vm.setRefreshAfterDelFn = function (directiveFn) {
-            vm.refreshAfterDelDirFn = directiveFn;
+        public setRefreshAfterDelFn = (directiveFn) => {
+            this.refreshAfterDelDirFn = directiveFn;
         };
-
-        vm.actionList = [
-            {
-                displayName: "Create New",
-                action: vm.addNew,
-                safeForReadOnly: false,
-            },
-            {
-                displayName: "Transactions",
-                action: vm.goToTransactions,
-            },
-            {
-                displayName: "Delete Selected",
-                action: vm.deleteSelected,
-                disabled: () => !vm.selectedTaxItems?.length,
-                safeForReadOnly: false,
-            }
-        ] as uic.types.ICallbackAction[];
     }
+
+    angular.module('settings.util').controller('utilTaxItemsListController', UtilTaxItemsListController);
 
 })();

@@ -32,5 +32,8 @@ namespace EM.DTO.Dividend
         public string DividendOrDividendEquivalent { get; set; } //enum
         public bool IsProcessed { get; set; }
         public string SecurityCurrency { get; set; }
+        public bool? IsSavePreview { get; set; }
+        public string GrantType { get; set; } //enum,
+        public bool? IsPreviewDetail { get; set; }
     }
 }

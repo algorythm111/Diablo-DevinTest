@@ -1,3 +1,4 @@
+using Datadog.Trace.Annotations;
 using EM.Entities.Accounting;
 using EM.Entities.Accounting.Configurations;
 using EM.Entities.Analytics;
@@ -18,6 +19,14 @@ using EM.Entities.CompanyContacts;
 using EM.Entities.CompanyContacts.Configurations;
 using EM.Entities.Connectors;
 using EM.Entities.Connectors.Configurations;
+using EM.Entities.ContImp;
+using EM.Entities.ContImp.Configurations;
+using EM.Entities.CustomImports;
+using EM.Entities.CustomImports.Configurations;
+using EM.Entities.Datacube;
+using EM.Entities.Datacube.Configuration;
+using EM.Entities.Datasource;
+using EM.Entities.Datasource.Configuration;
 using EM.Entities.Documents;
 using EM.Entities.Documents.Configurations;
 using EM.Entities.EquityHolderAttribute;
@@ -91,7 +100,6 @@ using EM.Entities.Workflow;
 using EM.Entities.Workflow.Configurations;
 using EntityFramework.Functions;
 using Microsoft.AspNet.Identity.EntityFramework;
-using Datadog.Trace.Annotations;
 using Oracle.ManagedDataAccess.Client;
 using System.Configuration;
 using System.Data;
@@ -99,14 +107,6 @@ using System.Data.Common;
 using System.Data.Entity;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
-using EM.Entities.Datacube;
-using EM.Entities.Datasource;
-using EM.Entities.Datasource.Configuration;
-using EM.Entities.Datacube.Configuration;
-using EM.Entities.CustomImports.Configurations;
-using EM.Entities.CustomImports;
-using EM.Entities.ContImp;
-using EM.Entities.ContImp.Configurations;
 
 [assembly: InternalsVisibleTo("EM.Tests")]
 [assembly: InternalsVisibleTo("Newtonsoft.Json")]
@@ -363,6 +363,7 @@ namespace EM.Entities
         public DbSet<EMS_COMPANY_BROKER_FEE> EMS_COMPANY_BROKER_FEES { get; set; }
         public DbSet<EMS_BROKER_FEE> EMS_BROKER_FEES { get; set; }
         public DbSet<EMS_TRANSFER_QUEUE> EMS_TRANSFER_QUEUE { get; set; }
+        public DbSet<EMS_TRANSFER_EDIT_QUEUE> EMS_TRANSFER_EDIT_QUEUE { get; set; }
         public DbSet<EMS_TRANSFER_QUEUE_STATE> EMS_TRANSFER_QUEUE_STATE { get; set; }
         public DbSet<EMS_TRANSFER_EVENT_LOG> EMS_TRANSFER_EVENT_LOGS { get; set; }
         public DbSet<EMS_EVENT_STATUS> EMS_EVENT_STATUS { get; set; }
@@ -963,6 +964,8 @@ namespace EM.Entities
         public DbSet<EMS_CIMP_COLUMN> EMS_CIMP_COLUMNS { get; set; }
         public DbSet<EMS_CIMP_LAYOUT> EMS_CIMP_LAYOUTS { get; set; }
         public DbSet<EMS_CIMP_LAYOUT_COLUMN> EMS_CIMP_LAYOUT_COLUMNS { get; set; }
+        public DbSet<EMS_CIMP_STAGING> EMS_CIMP_STAGINGS { get; set; }
+        public DbSet<EMS_CIMP_STAGING_ROW_DETAIL> EMS_CIMP_STAGING_ROW_DETAILS { get; set; }
         #endregion
 
         public DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS { get; set; }
@@ -1225,6 +1228,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_CMPBRK_LIMIT_ORD_CHG_SPRTD_Configuration());
             modelBuilder.Configurations.Add(new EMS_LIMIT_ORDER_CHANGE_TYPE_Configuration());
             modelBuilder.Configurations.Add(new EMS_TRANSFER_QUEUE_Configuration());
+            modelBuilder.Configurations.Add(new EMS_TRANSFER_EDIT_QUEUE_Configuration());
             modelBuilder.Configurations.Add(new EMS_TRANSFER_QUEUE_STATE_Configuration());
             modelBuilder.Configurations.Add(new EMS_TRANSFER_EVENT_LOG_Configuration());
             modelBuilder.Configurations.Add(new EMS_EVENT_STATUS_Configuration());
@@ -1812,6 +1816,9 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_CIMP_COLUMN_Configuration());
             modelBuilder.Configurations.Add(new EMS_CIMP_LAYOUT_Configuration());
             modelBuilder.Configurations.Add(new EMS_CIMP_LAYOUT_COLUMN_Configuration());
+            modelBuilder.Configurations.Add(new EMS_CIMP_STAGING_Configuration());
+            modelBuilder.Configurations.Add(new EMS_CIMP_STAGING_ROW_DETAIL_Configuration());
+
             #endregion
 
             // Logi

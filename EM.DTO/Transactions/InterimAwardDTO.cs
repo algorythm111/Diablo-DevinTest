@@ -7,7 +7,9 @@ namespace EM.DTO.Transactions
         public int Id { get; set; }
         public string AwardNumber { get; set; }
         public int EquityholderId { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.ParticipantId)]
         public string EquityholderCode { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.FirstName)]
         public string Name { get; set; }
         public string EventType { get; set; }
         public DateTime? EventDate { get; set; }
@@ -22,6 +24,7 @@ namespace EM.DTO.Transactions
         public DateTime? ReleaseDate { get; set; }
         public DateTime? RetirementEligibilityDate { get; set; }
         public string StockOptionPlanName { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.Relationship)]
         public string Relationship { get; set; }
         public string EquityholderStatus { get; set; }
         public string Country { get; set; }

@@ -28,6 +28,8 @@ namespace EM.DTO.Transactions
         public string Status { get; set; } //enum
         public string IssueTypeCode { get; set; } //enum
         public decimal EquityHolderId { get; set; }
+
+        [MaskAttribute(PropertyName = MaskableProperty.FirstName)]
         public string RegisteredName { get; set; }
         public EquityHolderDTO EquityHolder { get; set; }
         public AddressDTO EqhAddress { get; set; }

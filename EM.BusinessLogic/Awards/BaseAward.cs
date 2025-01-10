@@ -63,6 +63,8 @@ namespace EM.BusinessLogic.Awards
         public string LinkedCancelledGrant { get; set; }
         public string LinkedRegrant { get; set; }
         public decimal ShareBalance { get; set; }
+        public decimal? TransferIn { get; set; }
+        public decimal? TransferOut { get; set; }
         public decimal CancelledShares { get; set; }
         public bool VisibleToParticipant { get; set; }
         public List<VestingSchedule> VestingSchedules { get; set; }
@@ -85,6 +87,7 @@ namespace EM.BusinessLogic.Awards
         public string RetirementEligibilityRuleName { get; set; }
         public string TaxationRetirementEligibilityRuleName { get; set; }
         public IList<GrantAttributeMappingResult> GrantAttributes { get; set; }
+        public string TaxGroup { get; set; }
 
         public abstract void Forfeit();
         public abstract void Transfer();

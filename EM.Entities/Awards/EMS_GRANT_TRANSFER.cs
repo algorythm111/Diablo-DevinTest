@@ -41,10 +41,12 @@ namespace EM.Entities.Awards
 
         [StringLength(10)]
         public string TRANSFERTYPE { get; set; }
+        public byte[] TRANREFID { get; set; }
 
         public DateTime? LASTMODDATETIME { get; set; }
 
         public decimal? LASTMODUSERID { get; set; }
+        public decimal? CANCELLATIONTRANNUMBER { get; set; }
 
         [ForeignKey("PARENTOPTIONID")]
         public virtual BS__EMS_OPTION_GRANT PARENT_OPTION_GRANT { get; set; }

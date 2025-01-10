@@ -35,6 +35,9 @@ namespace EM.Entities.CustomImports
 
         public decimal? LASTMODUSERID { get; set; }
 
+        [Required, MaxLength(1)]
+        public string ACTIONTYPE { get; set; }
+        
         [Required]
         public CustomImportOperationType  OPERATIONTYPE { get; set; }
 

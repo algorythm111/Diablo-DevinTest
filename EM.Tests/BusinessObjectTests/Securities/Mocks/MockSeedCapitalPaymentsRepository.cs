@@ -122,5 +122,10 @@ namespace EM.Tests.BusinessObjectTests.Securities.Mocks
                 .Select(p => p.AmountAppliedToInterest)
                 .Sum();
         }
+
+        public void SetRestrictionPredicate(int userId, int companyId)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

@@ -73,5 +73,16 @@ namespace EM.Services.Mappings.FromDTO.Connectors
         {
             return code.GetValueFromDescription<ConnectorFilterCategory>();
         }
+
+        /// <summary>
+        /// Maps from TransferRequestType
+        /// </summary>
+        /// <param name="code"></param>
+        /// <returns></returns>
+        [Trace]
+        public static TransferRequestType MapTransferRequestType(string code)
+        {
+            return code.GetValueFromDescription<TransferRequestType>();
+        }
     }
 }

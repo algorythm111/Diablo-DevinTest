@@ -43,6 +43,7 @@ namespace EM.DTO.Securities
         public decimal         DiscountPercentage                      { get; set; }
         public EquityHolderDTO EquityHolder                            { get; set; }
         public AddressDTO      EquityHolderAddress                     { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.ParticipantId)]
         public int             EquityHolderId                          { get; set; }
         public string          ErrorInfo                               { get; set; }
         public decimal?        EstimatedConversionSharesToDate         { get; set; }
@@ -55,6 +56,7 @@ namespace EM.DTO.Securities
         public int?            GrantActionSetupCode                    { get; set; }
         public int?            GrantActionStatusCode                   { get; set; }
         public int?            GrantPackageCode                        { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.FirstName)]
         public string          GrantStatusChangeName                   { get; set; }
         public int             Id                                      { get; set; }
         public decimal?        InterestAccruedToDate                   { get; set; }
@@ -73,9 +75,11 @@ namespace EM.DTO.Securities
         public string                      IssuanceType              { get; set; }
         public List<SeedCapitalPaymentDto> Payments                  { get; }
         public decimal                     PrincipalIssued           { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.DisplayName)]
         public string                      RegisteredName            { get; set; }
         public DateTime?                   RepaymentDate             { get; set; }
         public SecurityDTO                 Security                  { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.SecurityOwnerCategory)]
         public string                      SecurityHolderCategory    { get; set; }
         public int                         SecurityId                { get; set; }
         public string                      SecurityName              { get; set; }

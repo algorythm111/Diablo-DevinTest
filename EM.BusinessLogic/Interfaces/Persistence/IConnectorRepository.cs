@@ -9,6 +9,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
@@ -26,10 +27,12 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ConnectorCompanyProfile GetConnectorCompanyProfile(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType);
         ISaveResult UpdateConnectorCompanyProfile(int companyId, int userId, ConnectorType connectorType, ConnectorCompanyProfile profile);
         ISaveResult SetTransferApproval(int companyId, int userId, int connectorId, bool isApproved);
-        Dictionary<int,string> GetImportFileTypes(int companyId, int connectorId);
+        Dictionary<int, string> GetImportFileTypes(int companyId, int connectorId);
         ISaveResult ImportFile(int companyId, int userId, ConnectorCompanyProfile connector, int fileTypeId, byte[] file);
         List<TransferJobError> GetTransferErrors(int companyId, int transferId, int connectorFileId, ConnectorType connectorType);
-        TransferErrorRows GetTransferErrorRows(int companyId, int transferId);
+        Task<ISaveResult> StageImportDataAsync(int companyId, int userId, int transferId, TransferEdit transferEdit);
+        Task<TransferErrorRows> GetTransferErrorRows(int companyId, int transferId);
+        Task<bool> CheckActiveEditTransfer(int companyId, int transferId);
         List<ConnectorFile> GetConnectorFiles(int connectorId, int companyId, string transferTypeCode);
         List<ConnectorCompanyFile> GetConnectorCompanyFiles(int connectorId, int companyId, bool includeConfigurablesOnly);
         ISaveResult EnableDisableCompanyFiles(int connectorId, int companyId, string transferTypeCode, int userId, int[] enabledFileIds);

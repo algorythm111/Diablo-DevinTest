@@ -148,7 +148,7 @@ namespace EM.Entities.Functions
         /// Get DEU's cancelled from pkg_ems_deu.f_ems_deu_cancelled
         /// </summary>
         [DbFunction("CodeFirstDatabaseSchema", "F_WRAP_DEU_CANCELLED")]
-        public static decimal F_WRAP_DEU_CANCELLED(decimal p_indeuid, DateTime p_inasofdate)
+        public static decimal F_WRAP_DEU_CANCELLED(decimal p_indeuid, DateTime? p_inasofdate)
         {
             throw new NotSupportedException();
         }

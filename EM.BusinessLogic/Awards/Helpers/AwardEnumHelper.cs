@@ -14,14 +14,17 @@ namespace EM.BusinessLogic.Awards.Helpers
                 AwardType.CPSU,
                 AwardType.CPSUB,
                 AwardType.CPSUM,
+                AwardType.CPSUH,
                 AwardType.PNQ,
                 AwardType.PSA,
                 AwardType.PSS,
                 AwardType.PSSB,
                 AwardType.PSSM,
+                AwardType.PSSH,
                 AwardType.PSU,
                 AwardType.PSUB,
                 AwardType.PSUM,
+                AwardType.PSUH,
             };
 
             if (perfTypes.Contains(awardType)) return true;
@@ -36,14 +39,17 @@ namespace EM.BusinessLogic.Awards.Helpers
                 AwardType.CPSU,
                 AwardType.CPSUB,
                 AwardType.CPSUM,
+                AwardType.CPSUH,
                 AwardType.PNQ,
                 AwardType.PSA,
                 AwardType.PSS,
                 AwardType.PSSB,
                 AwardType.PSSM,
+                AwardType.PSSH,
                 AwardType.PSU,
                 AwardType.PSUB,
                 AwardType.PSUM,
+                AwardType.PSUH,
             };
 
             if (perfTypes.Contains(awardType)) return true;

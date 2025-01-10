@@ -54,8 +54,8 @@ namespace EM.UI.MVC
 
             bundles.Add(new ScriptBundle("~/bundles/angularLibraries")
                 .IncludeDirectory("~/Areas/Globals", "*.js")
-                .Include("~/Content/node_modules/angular-aria/angular-aria.js")    
-                .Include("~/Content/node_modules/ui-grid-draggable-rows/js/draggable-rows.js")      
+                .Include("~/Content/node_modules/angular-aria/angular-aria.js")
+                .Include("~/Content/node_modules/ui-grid-draggable-rows/js/draggable-rows.js")
                 .Include("~/Content/node_modules/angular-auto-validate/dist/jcs-auto-validate.js")
                 .Include("~/Content/node_modules/angular-ui-sortable/src/sortable.js")
                 .Include("~/Content/node_modules/angular-confirm/angular-confirm.js")
@@ -109,19 +109,19 @@ namespace EM.UI.MVC
                 .Include("~/Content/node_modules/@e965/xlsx/dist/xlsx.full.min.js")
             );
 
-             bundles.Add(new ScriptBundle("~/bundles/appCommon")
-                .Include("~/Scripts/Angular/modules/userprofile/userprofile.module.js")
-                .IncludeDirectory("~/Scripts/Angular/modules/userprofile", "*.js")
-                .Include("~/Scripts/Angular/modules/tokenmgmt/tokenmgmt.module.js")
-                .IncludeDirectory("~/Scripts/Angular/modules/tokenmgmt", "*.js")
-                .Include("~/Scripts/Angular/modules/gateway/gateway.module.js")
-                .IncludeDirectory("~/Scripts/Angular/modules/gateway", "*.js")
-                .Include("~/Scripts/Angular/modules/account/account.module.js")
-                .IncludeDirectory("~/Scripts/Angular/modules/account", "*.js")
-                .Include("~/Scripts/Angular/modules/util/util.module.js")
-                .IncludeDirectory("~/Scripts/Angular/modules/util", "*.js")
-                .Include("~/Scripts/Angular/modules/pendo/pendo.module.js")
-            );
+            bundles.Add(new ScriptBundle("~/bundles/appCommon")
+               .Include("~/Scripts/Angular/modules/userprofile/userprofile.module.js")
+               .IncludeDirectory("~/Scripts/Angular/modules/userprofile", "*.js")
+               .Include("~/Scripts/Angular/modules/tokenmgmt/tokenmgmt.module.js")
+               .IncludeDirectory("~/Scripts/Angular/modules/tokenmgmt", "*.js")
+               .Include("~/Scripts/Angular/modules/gateway/gateway.module.js")
+               .IncludeDirectory("~/Scripts/Angular/modules/gateway", "*.js")
+               .Include("~/Scripts/Angular/modules/account/account.module.js")
+               .IncludeDirectory("~/Scripts/Angular/modules/account", "*.js")
+               .Include("~/Scripts/Angular/modules/util/util.module.js")
+               .IncludeDirectory("~/Scripts/Angular/modules/util", "*.js")
+               .Include("~/Scripts/Angular/modules/pendo/pendo.module.js")
+           );
 
             bundles.Add(new ScriptBundle("~/bundles/app")
                 .IncludeDirectory("~/Scripts/Angular/decorators", "*.js", true)
@@ -177,51 +177,40 @@ namespace EM.UI.MVC
                 .Include("~/Content/node_modules/tinymce/plugins/table/plugin.min.js")
             );
 
-            // Syncfusion Essential JS 2 library.
-            // This is used for DocumentEditor.
-            // File order does matter!
-            bundles.Add(new ScriptBundle("~/bundles/js/ej2")
-                .Include("~/Content/node_modules/@syncfusion/ej2-base/dist/global/ej2-base.min.js")
-                .Include("~/Content/node_modules/@syncfusion/ej2-data/dist/global/ej2-data.min.js")
-                .Include("~/Content/node_modules/@syncfusion/ej2-svg-base/dist/global/ej2-svg-base.min.js")
-                .Include("~/Content/node_modules/@syncfusion/ej2-file-utils/dist/global/ej2-file-utils.min.js")
-                .Include("~/Content/node_modules/@syncfusion/ej2-compression/dist/global/ej2-compression.min.js")
-                .Include("~/Content/node_modules/@syncfusion/ej2-pdf-export/dist/global/ej2-pdf-export.min.js")
-                .Include("~/Content/node_modules/@syncfusion/ej2-excel-export/dist/global/ej2-excel-export.min.js")
-                .Include("~/Content/node_modules/@syncfusion/ej2-buttons/dist/global/ej2-buttons.min.js")
-                .Include("~/Content/node_modules/@syncfusion/ej2-icons/dist/global/ej2-icons.min.js")
-                .Include("~/Content/node_modules/@syncfusion/ej2-popups/dist/global/ej2-popups.min.js")
-                .Include("~/Content/node_modules/@syncfusion/ej2-notifications/dist/global/ej2-notifications.min.js")
-                .Include("~/Content/node_modules/@syncfusion/ej2-splitbuttons/dist/global/ej2-splitbuttons.min.js")
-                .Include("~/Content/node_modules/@syncfusion/ej2-inputs/dist/global/ej2-inputs.min.js")
-                .Include("~/Content/node_modules/@syncfusion/ej2-lists/dist/global/ej2-lists.min.js")
-                .Include("~/Content/node_modules/@syncfusion/ej2-navigations/dist/global/ej2-navigations.min.js")
-                .Include("~/Content/node_modules/@syncfusion/ej2-dropdowns/dist/global/ej2-dropdowns.min.js")
-                .Include("~/Content/node_modules/@syncfusion/ej2-calendars/dist/global/ej2-calendars.min.js")
-                .Include("~/Content/node_modules/@syncfusion/ej2-charts/dist/global/ej2-charts.min.js")
-                .Include("~/Content/node_modules/@syncfusion/ej2-office-chart/dist/global/ej2-office-chart.min.js")
+            // Syncfusion Essential JS 2 library. File order does matter because of dependencies.
+            // Using Bundle class because ScriptBundle produces minify errors.
+            bundles.Add(new Bundle("~/bundles/js/ej2-common")
+                .Include("~/Content/node_modules/@syncfusion/ej2-icons/dist/global/ej2-icons.min.js") // no dependencies
+                .Include("~/Content/node_modules/@syncfusion/ej2-base/dist/global/ej2-base.min.js") // deps: ej2-icons
+                .Include("~/Content/node_modules/@syncfusion/ej2-data/dist/global/ej2-data.min.js") // deps: ej2-base
+                .Include("~/Content/node_modules/@syncfusion/ej2-file-utils/dist/global/ej2-file-utils.min.js") // no dependencies
+                .Include("~/Content/node_modules/@syncfusion/ej2-compression/dist/global/ej2-compression.min.js") // deps: ej2-file-utils
+                .Include("~/Content/node_modules/@syncfusion/ej2-buttons/dist/global/ej2-buttons.min.js") // deps: ej2-base
+                .Include("~/Content/node_modules/@syncfusion/ej2-popups/dist/global/ej2-popups.min.js") // deps: ej2-base, ej2-buttons
+                .Include("~/Content/node_modules/@syncfusion/ej2-splitbuttons/dist/global/ej2-splitbuttons.min.js") // deps: ej2-base, ej2-popups
+                .Include("~/Content/node_modules/@syncfusion/ej2-inputs/dist/global/ej2-inputs.min.js") // deps: ej2-base, ej2-buttons, ej2-popups, ej2-splitbuttons
+                .Include("~/Content/node_modules/@syncfusion/ej2-lists/dist/global/ej2-lists.min.js") // deps: ej2-base, ej2-buttons, ej2-data, ej2-popups
+                .Include("~/Content/node_modules/@syncfusion/ej2-navigations/dist/global/ej2-navigations.min.js") // deps: ej2-base, ej2-buttons, ej2-data, ej2-inputs, ej2-lists, ej2-popups
+                .Include("~/Content/node_modules/@syncfusion/ej2-notifications/dist/global/ej2-notifications.min.js") // deps: ej2-base, ej2-buttons, ej2-popups
+                .Include("~/Content/node_modules/@syncfusion/ej2-dropdowns/dist/global/ej2-dropdowns.min.js") // deps: ej2-base, ej2-data, ej2-inputs, ej2-lists, ej2-navigations, ej2-notifications, ej2-popups
+                .Include("~/Content/node_modules/@syncfusion/ej2-calendars/dist/global/ej2-calendars.min.js") // deps: ej2-base, ej2-buttons, ej2-inputs, ej2-lists, ej2-popups
             );
 
-            // Using Bundle class because ScriptBundle produces minify errors.
             bundles.Add(new Bundle("~/bundles/js/ej2-documenteditor")
-                .Include("~/Content/node_modules/@syncfusion/ej2-documenteditor/dist/global/ej2-documenteditor.min.js"));
+                .Include("~/Content/node_modules/@syncfusion/ej2-svg-base/dist/global/ej2-svg-base.min.js") // deps: ej2-base
+                .Include("~/Content/node_modules/@syncfusion/ej2-pdf-export/dist/global/ej2-pdf-export.min.js") // ej2-compression
+                .Include("~/Content/node_modules/@syncfusion/ej2-excel-export/dist/global/ej2-excel-export.min.js") // deps: ej2-base, ej2-compression
+                .Include("~/Content/node_modules/@syncfusion/ej2-charts/dist/global/ej2-charts.min.js") // deps: ej2-base, ej2-calendars, ej2-data, ej2-excel-export, ej2-navigations, ej2-pdf-export, ej2-svg-base
+                .Include("~/Content/node_modules/@syncfusion/ej2-office-chart/dist/global/ej2-office-chart.min.js") // deps: ej2-charts
+                .Include("~/Content/node_modules/@syncfusion/ej2-documenteditor/dist/global/ej2-documenteditor.min.js")); // deps: ej2-base, ej2-buttons, ej2-calendars, ej2-compression, ej2-dropdowns, ej2-file-utils, ej2-inputs, ej2-navigations, ej2-office-chart, ej2-popups, ej2-splitbuttons
 
-            bundles.Add(new ScriptBundle("~/bundles/js/ej2-filemanager")
-                .Include("~/Content/node_modules/@syncfusion/ej2-base/dist/global/ej2-base.min.js")
-                .Include("~/Content/node_modules/@syncfusion/ej2-layouts/dist/global/ej2-layouts.min.js")
-                .Include("~/Content/node_modules/@syncfusion/ej2-buttons/dist/global/ej2-buttons.min.js")
-                .Include("~/Content/node_modules/@syncfusion/ej2-popups/dist/global/ej2-popups.min.js")
-                .Include("~/Content/node_modules/@syncfusion/ej2-data/dist/global/ej2-data.min.js")
-                .Include("~/Content/node_modules/@syncfusion/ej2-inputs/dist/global/ej2-inputs.min.js")
-                .Include("~/Content/node_modules/@syncfusion/ej2-lists/dist/global/ej2-lists.min.js")
-                .Include("~/Content/node_modules/@syncfusion/ej2-dropdowns/dist/global/ej2-dropdowns.min.js")
-                .Include("~/Content/node_modules/@syncfusion/ej2-splitbuttons/dist/global/ej2-splitbuttons.min.js")
-                .Include("~/Content/node_modules/@syncfusion/ej2-navigations/dist/global/ej2-navigations.min.js")
-                .Include("~/Content/node_modules/@syncfusion/ej2-calendars/dist/global/ej2-calendars.min.js")
-                .Include("~/Content/node_modules/@syncfusion/ej2-grids/dist/global/ej2-grids.min.js")
-                .Include("~/Content/node_modules/@syncfusion/ej2-filemanager/dist/global/ej2-filemanager.min.js"));
+            bundles.Add(new Bundle("~/bundles/js/ej2-filemanager")
+                .Include("~/Content/node_modules/@syncfusion/ej2-layouts/dist/global/ej2-layouts.min.js") // deps: ej2-base
+                .Include("~/Content/node_modules/@syncfusion/ej2-grids/dist/global/ej2-grids.min.js") // deps: ej2-base, ej2-buttons, ej2-calendars, ej2-compression, ej2-data, ej2-dropdowns, ej2-excel-export, ej2-file-utils, ej2-inputs, ej2-lists, ej2-navigations, ej2-notifications, ej2-pdf-export, ej2-popups, ej2-splitbuttons
+                .Include("~/Content/node_modules/@syncfusion/ej2-filemanager/dist/global/ej2-filemanager.min.js")); // deps: ej2-base, ej2-data, ej2-grids, ej2-lists, ej2-inputs, ej2-popups, ej2-buttons, ej2-layouts, ej2-navigations, ej2-splitbuttons
 
-            // Custom theme for Syncfusion's EJ2 library.
+            // Custom branded themes for Syncfusion Essential EJ 2 library.
+            // Proper brand bundle will be rendered based on application configuration, see method CustomHtmlHelper.RenderSyncfusionStyles().
             // Using Bundle class because StyleBundle produces minify errors.
             // Minified file certent.min.css, baml.min.css, etc, is used automatically when EnableOptimizations = true.
             bundles.Add(new Bundle("~/Content/css/ej2").IncludeDirectory("~/Content/Styles/ej2", "certent.css"));

@@ -24,7 +24,8 @@
         EnableRetirementEligibilityRule,
         ENABLE_PERIOD_END_CLOSE,
         EnableGrantTransfer,
-        EnableDividendProcessingNextgen, 
-        PerformanceHybridModel
+        EnableDividendProcessingNextgen,
+        PerformanceHybridModel,
+        EnhancedAccounting
     }
 }

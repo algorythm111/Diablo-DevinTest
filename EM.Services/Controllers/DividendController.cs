@@ -55,6 +55,7 @@ namespace EM.Services.Controllers
         /// <param name="filters"></param>
         /// <param name="sort"></param>
         /// <param name="loadAll"></param>
+        /// <param name="isPreview"></param>
         /// <returns></returns>
         [HttpGet]
         [Route("dividendsanddeus")]
@@ -62,7 +63,7 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage GetDividendsAndDeus(int pageSize, int pageNum, DateTime? asOfDate,
             [FromUri] string filters = "",
-            [FromUri] string sort = null, [FromUri] bool loadAll = false)
+            [FromUri] string sort = null, [FromUri] bool loadAll = false, [FromUri] bool isPreview = false)
         {
             var dataAsOfDate = asOfDate ?? DateTime.Now.Date;
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
@@ -70,7 +71,7 @@ namespace EM.Services.Controllers
                                       new Dictionary<string, List<string>>();
             _dividendRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var (dividendsAndDeus, totalCount) = _dividendRepository.GetDividendsAndDeus(SessionVars.CompanyID, pageSize, pageNum,
-                deserializedFilters, dataAsOfDate, sortDto.SortColumn, sortDto.SortDescending, loadAll);
+                deserializedFilters, dataAsOfDate, sortDto.SortColumn, sortDto.SortDescending, loadAll, isPreview);
 
             var dtos = Mapper.Map<List<DividendAndDeuDTO>>(dividendsAndDeus);
             var response = Request.CreateResponseMessage(dtos, totalCount);
@@ -128,10 +129,10 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(DividendDTO))]
         [FieldLevelRestrictionFilter(typeof(IDividendRepository), EquityHolderFilterLevel.Div)]
         [Trace]
-        public HttpResponseMessage GetDividendDetails(int id)
+        public HttpResponseMessage GetDividendDetails(int id, bool isPreviewDetail = false)
         {
             _dividendRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
-            var dividend = _dividendRepository.GetDividendDetails(id, SessionVars.CompanyID);
+            var dividend = _dividendRepository.GetDividendDetails(id, SessionVars.CompanyID, isPreviewDetail);
             var dto = Mapper.Map<DividendDTO>(dividend);
             _maskingHelper.FetchConfiguration(SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
             _maskingHelper.Mask<IList<DividendTransactionDTO>>(dto.Transactions);
@@ -149,11 +150,13 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(DEUDTO))]
         [FieldLevelRestrictionFilter(typeof(IDividendRepository), EquityHolderFilterLevel.Deu)]
         [Trace]
-        public HttpResponseMessage GetDividendEquivalentDetails(int id)
+        public HttpResponseMessage GetDividendEquivalentDetails(int id, bool isPreviewDetail = false)
         {
             _dividendRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
-            var dividend = _dividendRepository.GetDividendEquivalentDetails(id, SessionVars.CompanyID);
+            var dividend = _dividendRepository.GetDividendEquivalentDetails(id, SessionVars.CompanyID, isPreviewDetail);
             var dto = Mapper.Map<DEUDTO>(dividend);
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+            _maskingHelper.Mask<IList<DividendTransactionDTO>>(dto.Transactions);
             var response = Request.CreateResponse(dto);
             return response;
         }
@@ -181,7 +184,7 @@ namespace EM.Services.Controllers
             }
             var response = Request.CreateResponseMessage(bo);
             return response;
-        }
+        }       
 
         /// <summary>
         /// Get the preview of a dividend equivalent to be created.
@@ -284,7 +287,7 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage DeleteDividendEquivalent(int id)
         {
-            var result = _dividendRepository.DeleteDividendEquivalent(id, SessionVars.UserID);
+            var result = _dividendRepository.DeleteDividendEquivalent(id, SessionVars.UserID, SessionVars.CompanyID);
             var response = ProcessResponse(result);
             return response;
         }
@@ -314,7 +317,7 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage DeleteDividendEquivalentTransaction(int id)
         {
-            var result = _dividendRepository.DeleteDividendEquivalentTransaction(id);
+            var result = _dividendRepository.DeleteDividendEquivalentTransaction(id, SessionVars.CompanyID);
             var response = ProcessResponse(result);
             return response;
         }
@@ -390,6 +393,22 @@ namespace EM.Services.Controllers
             var deuVestingScheduleDetails = Mapper.Map<DEUVestingScheduleDetails>(deuVestingScheduleDetailsDTO);
             
             var result = deuVestingScheduleDetails.UpdateDeVestingScheduleSegments(_dividendRepository, _dividendValidationRepository, deuVestingScheduleDetails);
+            var response = ProcessResponse(result);
+            return response;
+        }
+
+        /// <summary>
+        /// Delete a dividend/deu transaction preview
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="isDeu"></param>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("{id}/dividendanddeutransactionpreview")]
+        [Trace]
+        public HttpResponseMessage DeleteDividendAndDeuTransactionPreview(int id,[FromUri] bool isDeu)
+        {
+            var result = _dividendRepository.DeleteDividendAndDeuTransactionPreview(id, isDeu);
             var response = ProcessResponse(result);
             return response;
         }

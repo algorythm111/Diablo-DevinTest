@@ -5,7 +5,7 @@
         <div class="card">
           <div class="card-heading">Event Details</div>
           <div class="card-body">
-
+            
             <div class="row" ng-show="details.service.model.issuanceDetails.length > 0">
 
               <div class="col-md-12 hidden-xs hidden-sm">
@@ -16,7 +16,7 @@
                     </div>
                   </div>
                 </div>
-                <div class="col-md-2 md-col-negmargin-leftright">
+                <div class="col-md-2 md-col-negmargin-leftright" ng-if = "!details.isEquityHolderNameMasked">
                   <div class="form-group"><label class="form-label">NAME</label></div>
                 </div>
                 <div class="col-md-1 md-col-negmargin-leftright">
@@ -59,7 +59,7 @@
                   </div>
                 </div>
 
-                <div class="col-xs-6 col-md-2 md-col-negmargin-leftright">
+                <div class="col-xs-6 col-md-2 md-col-negmargin-leftright"  ng-if = "!details.isEquityHolderNameMasked">
                   <div class="form-group">
                     <label class="control-label visible-xs visible-sm" for="name_{{::$index}}">NAME</label>
                     <input class="form-control input-sm" disabled id="name_{{::$index}}" ng-value="issuance.equityHolderName" type="text" />

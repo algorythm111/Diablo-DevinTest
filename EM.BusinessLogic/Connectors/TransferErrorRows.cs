@@ -1,15 +1,14 @@
-﻿using System.Collections.Generic;
+﻿using EM.BusinessLogic.Connectors.Enums;
+using System.Collections.Generic;
 
 namespace EM.BusinessLogic.Connectors
 {
-
     public class TransferErrorRows
     {
         public bool IsVerifiedOrSubmitted { get; set; }
-        public List<ColumnMeta> Columns { get; set; }
-        public List<ErrorRow> Rows { get; set; }
+        public IList<ColumnMeta> Columns { get; set; }
+        public IList<ErrorRow> Rows { get; set; }
     }
-
     public class ColumnMeta
     {
         public string DisplayName { get; set; }
@@ -17,12 +16,21 @@ namespace EM.BusinessLogic.Connectors
         public bool IsEditable { get; set; } = true;
         public bool IsRequired { get; set; }
     }
-
-    public class ErrorRow
+    public class RowBase
     {
         public int RecNum { get; set; }
-        public IEnumerable<string> Errors { get; set; }
-        public Dictionary<string, string> Row { get; set; }
+        public Dictionary<int, string> Row { get; set; }  // Key : custom import layout columnId, Value: Data Value
 
+    }
+
+    public class ErrorRow : RowBase
+    {
+        public IList<string> Errors { get; set; }
+    }
+
+    public class TransferEdit
+    {
+        public TransferRequestType RequestType { get; set; }
+        public RowBase[] Items { get; set; }
     }
 }

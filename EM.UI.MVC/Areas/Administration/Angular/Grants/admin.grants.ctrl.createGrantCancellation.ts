@@ -1,79 +1,90 @@
-﻿(function () {
-    'use strict';
+﻿(() => {
+    class AdminCreateGrantsCancellationsController implements ng.IController {
+        public cancellation: any;
+        public baseType: string;
+        public awardId: number;
+        public valSvc: any;
+        public alerts: any[];
+        public validationContext: any;
+        public loadingShareBalance: any;
 
-    angular.module('admin.grants').controller('adminCreateGrantsCancellationsController', ctrlFn);
+        static readonly $inject = ['$uibModalInstance', 'grantService', 'cancellationInfo', 'modalAlertService', 'validationService', '$scope', '$timeout'];
 
-    ctrlFn.$inject = ['$uibModalInstance', 'grantService', 'cancellationInfo', 'modalAlertService', 'validationService', '$scope', '$timeout'];
+        constructor(
+            private readonly $uibModalInstance: any,
+            private readonly grantService: any,
+            private readonly cancellationInfo: any,
+            private readonly modalAlertService: any,
+            private readonly validationService: any,
+            private readonly $scope: any,
+            private readonly $timeout: ng.ITimeoutService
+        ) {
+            this.cancellation = {};
+            this.grantService = grantService;
+            this.baseType = cancellationInfo.baseType;
+            this.awardId = cancellationInfo.id;
+            this.valSvc = validationService;
+            this.alerts = [];
 
+            this.validationContext = {
+                createNewCancellation: true
+            };
 
-    function ctrlFn($uibModalInstance, grantService, cancellationInfo, modalAlertService, validationService, $scope, $timeout) {
-        var vm = this;
-        vm.cancellation = {};
-        vm.grantService = grantService;
-        vm.baseType = cancellationInfo.baseType;
-        var awardId = cancellationInfo.id;
-        vm.valSvc = validationService;
-        vm.alerts = [];
+            if (this.baseType === 'option') {
+                this.cancellation.availableSharesToCancel = this.grantService.grant.shareBalance;
+                this.cancellation.sharesCancelled = this.grantService.grant.shareBalance;
+            } else {
+                this.cancellation.availableSharesToCancel = 0;
+            }
 
-        vm.validationContext = {
-            createNewCancellation: true
+            $scope.$watch('createNewCancellation.$valid', (value) => {
+                if (!angular.isUndefined(value)) {
+                    this.validationContext.createNewCancellation = value;
+                }
+            });
+
+            $scope.$on("createNewCancellationValidation", () => {
+                this.valSvc.setFormDirty($scope.createNewCancellation);
+            });
         }
 
-        if (vm.baseType === 'option') {
-            vm.cancellation.availableSharesToCancel = vm.grantService.grant.shareBalance;
-            vm.cancellation.sharesCancelled = vm.grantService.grant.shareBalance;
-        } else {
-            vm.cancellation.availableSharesToCancel = 0;
-        }
-
-        vm.getSharesForCancellation = function () {
-            if (vm.baseType !== 'option') {
-                $timeout(function () {
-                    if (vm.cancellation.cancellationDate) {
-                        vm.loadingShareBalance = true;
-                        var avalilableSharesToCancel =
-                            vm.grantService.getAvailableSharesToCancelForAwards(awardId,
-                                vm.cancellation.cancellationDate);
-                        avalilableSharesToCancel.then(function (result) {
-                            vm.cancellation.availableSharesToCancel = result.value;
+        getSharesForCancellation() {
+            if (this.baseType !== 'option') {
+                this.$timeout(() => {
+                    if (this.cancellation.cancellationDate) {
+                        this.loadingShareBalance = true;
+                        const availableSharesToCancel = this.grantService.getAvailableSharesToCancelForAwards(this.awardId, this.cancellation.cancellationDate);
+                        availableSharesToCancel.then((result: any) => {
+                            this.cancellation.availableSharesToCancel = result.value;
                         });
-                        avalilableSharesToCancel.finally(function () {
-                            vm.loadingShareBalance = false;
+                        availableSharesToCancel.finally(() => {
+                            this.loadingShareBalance = false;
                         });
                     }
                 });
             }
-        };
+        }
 
-        vm.saveAndClose = function () {
-            var isValid = vm.validationContext.createNewCancellation;
+        saveAndClose() {
+            const isValid = this.validationContext.createNewCancellation;
             if (isValid) {
-                $uibModalInstance.close(vm.cancellation);
+                this.$uibModalInstance.close(this.cancellation);
             } else {
-                modalAlertService.clearAlerts();
-                var alert = {
+                this.modalAlertService.clearAlerts();
+                const alert = {
                     type: 'danger',
                     message: 'Please fix all the issues before the cancellation.'
                 };
-                modalAlertService.addNewAlert(alert);
-                $scope.$broadcast("createNewCancellationValidation", true);
+                this.modalAlertService.addNewAlert(alert);
+                this.$scope.$broadcast("createNewCancellationValidation", true);
             }
-        };
+        }
 
-        vm.cancel = function () {
-            modalAlertService.clearAlerts();
-            $uibModalInstance.dismiss('cancel');
-        };
-
-        // validation
-        $scope.$watch('createNewCancellation.$valid', function (value) {
-            if (!angular.isUndefined(value)) {
-                vm.validationContext.createNewCancellation = value;
-            }
-        });
-
-        $scope.$on("createNewCancellationValidation", function (event, data) {
-            vm.valSvc.setFormDirty($scope.createNewCancellation);
-        });
+        cancel() {
+            this.modalAlertService.clearAlerts();
+            this.$uibModalInstance.dismiss('cancel');
+        }
     }
+
+    angular.module('admin.grants').controller('adminCreateGrantsCancellationsController', AdminCreateGrantsCancellationsController);
 })();

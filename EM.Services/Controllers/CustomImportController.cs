@@ -1,18 +1,19 @@
-﻿using System.Net;
+﻿using Datadog.Trace.Annotations;
+using EM.BusinessLogic.Connectors.Enums;
+using EM.BusinessLogic.CustomImport;
+using EM.BusinessLogic.CustomImport.Enums;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.DTO.Common;
+using EM.Entities.Helpers;
+using EM.Entities.Results;
+using Microsoft.Extensions.Logging;
+using System;
+using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
-using Datadog.Trace.Annotations;
-using EM.BusinessLogic.Interfaces.Persistence;
-using EM.BusinessLogic.Interfaces.Results;
-using EM.DTO.Common;
-using EM.BusinessLogic.CustomImport;
-using System;
-using Microsoft.Extensions.Logging;
-using EM.BusinessLogic.Connectors.Enums;
-using EM.Entities.Helpers;
-using EM.Entities.Results;
 
 namespace EM.Services.Controllers
 {
@@ -52,6 +53,31 @@ namespace EM.Services.Controllers
             {
                 _logger.LogError(ex, "Error while getting File Types for {CompanyId}", SessionVars.CompanyID);
                 return Request.CreateResponse(HttpStatusCode.BadRequest, "Error while getting File Types");
+            }
+        }
+
+        /// <summary>
+        /// Gets all file files for a company
+        /// </summary>
+        /// <returns>List of Custom Import Files</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("customImportLayouts")]
+        [ResponseType(typeof(PrimitiveDTO))]
+        [Trace]
+        public async Task<HttpResponseMessage> GetCustomImportLayouts()
+        {
+            try
+            {
+                var files = await _customImportsRepository.GetCustomImportLayoutsAsync(SessionVars.CompanyID);
+
+                return Request.CreateResponse(new PrimitiveDTO { Value = files });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error while getting Custom Import Layouts for {CompanyId}", SessionVars.CompanyID);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, "Error while getting file layouts.");
             }
         }
 
@@ -107,16 +133,17 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Saves custom import layout and starts the import process
         /// </summary>
-        /// <param name="layoutId">Layout Id</param>
+        /// <param name="layoutId"></param>
+        /// <param name="actionType"></param>
         /// <returns></returns>
         /// <response code="200">OK</response>
         /// <response code="400">BadRequest. Importing File process failed</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpPost]
-        [Route("import/{layoutId}")]
+        [Route("import/{layoutId}/{actionType}")]
         [ResponseType(typeof(ISaveResult))]
         [Trace]
-        public async Task<HttpResponseMessage> Import(int layoutId)
+        public async Task<HttpResponseMessage> Import(int layoutId, ActionType actionType)
         {
             try
             {
@@ -124,7 +151,7 @@ namespace EM.Services.Controllers
                 var connectorCompanyFileId = await _customImportsRepository.GetConnectorCompanyFileId(layoutId);
                 var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Issuer);
 
-                var importFileResult = _connectorRepository.ImportFile(SessionVars.CompanyID, SessionVars.UserID, connector, connectorCompanyFileId, file);
+                var importFileResult = await _customImportsRepository.Import(SessionVars.CompanyID, SessionVars.UserID, connector, connectorCompanyFileId, file, actionType);
                 if (!importFileResult.Successful)
                 {
                     return Request.CreateResponse(HttpStatusCode.BadRequest, importFileResult);

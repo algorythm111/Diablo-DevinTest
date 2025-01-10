@@ -31,5 +31,7 @@ namespace EM.DTO.Dividend
         public decimal? TotalPayment { get; set; }
         public bool IsProcessed { get; set; }
         public string SecurityCurrency { get; set; }
+        public bool? IsSavePreview { get; set; }
+        public bool? IsPreviewDetail { get; set; }
     }
 }

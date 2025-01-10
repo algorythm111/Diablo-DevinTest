@@ -210,6 +210,7 @@
     <Compile Include="FromDTO\Connectors\FromConnectorRelationshipDTOProfile.cs" />
     <Compile Include="FromDTO\Connectors\FromExportFileDefinitionDTOProfile.cs" />
     <Compile Include="FromDTO\Connectors\FromFilterConfigurationDTO.cs" />
+    <Compile Include="FromDTO\Connectors\FromTransferRowsDTOProfile.cs" />
     <Compile Include="FromDTO\Connectors\FromTransferJobDTOProfile.cs" />
     <Compile Include="FromDTO\Connectors\ReverseConnectorEnumMapping.cs" />
     <Compile Include="FromDTO\Dividend\FromDEUDTOProfile.cs" />
@@ -219,7 +220,8 @@
     <Compile Include="FromDTO\Dividend\FromDividendDTOProfile.cs" />
     <Compile Include="FromDTO\Dividend\FromDividendTransactionDTOProfile.cs" />
     <Compile Include="FromDTO\Dividend\ReverseDividendEnumMapping.cs" />
-    <Compile Include="FromDTO\Dividend\ToDEUTransferVestingScheduleDTOProfile.cs" />
+    <Compile Include="ToDTO\Connectors\ToTransferErrorRowsDTOProfile.cs" />
+    <Compile Include="ToDTO\Dividend\ToDEUTransferVestingScheduleDTOProfile.cs" />
     <Compile Include="FromDTO\Documents\FromEnvelopeEventDTOProfile.cs" />
     <Compile Include="FromDTO\Documents\FromDocumentDTOProfile.cs" />
     <Compile Include="FromDTO\Documents\FromLinkDTO\LinkTypeConverter.cs" />

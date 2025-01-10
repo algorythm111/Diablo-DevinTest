@@ -366,6 +366,7 @@ namespace EM.Entities.Repositories
 
             if (lookup == null) return null;
 
+            // build query
             var predicate = PredicateBuilder.True<BS__LOOKUP_VALUE>()
                 .And(x => x.COMPANYID == companyId)
                 .And(x => x.LOOKUPCATEGORYID == lookupCategoryId);
@@ -1604,12 +1605,40 @@ namespace EM.Entities.Repositories
             }
             else if (lookupCategoryId == (int)LookupCategory.TaxGroup)
             {
-                var taxGroups = await query.Where(x => x.EquityHolderTaxGroups.Any())
-                    .Select(x => x.VALUE).Take(5).ToListAsync(ct);
-                if (taxGroups.Any())
+                var participantTaxGroups = query.Where(x => x.EquityHolderTaxGroups.Any())
+                    .Select(x => new { x.LOOKUPID, x.VALUE, tp = "equityHolder" });
+
+                var grantTaxGroups = query.Where(x => x.AwardTaxGroups.Any() || x.OptionTaxGroups.Any())
+                    .Select(x => new { x.LOOKUPID, x.VALUE, tp = "grant" });
+
+                var taxItemTaxGroups = query.Where(x => x.TaxGroupItems.Any())
+                    .Select(x => new { x.LOOKUPID, x.VALUE, tp = "taxItem" });
+
+                var allTaxGroups = await participantTaxGroups
+                    .Union(grantTaxGroups)
+                    .Union(taxItemTaxGroups)
+                    .ToListAsync(ct);
+
+                if (allTaxGroups.Any())
                 {
-                    var message = $"The selected Tax Group(s) you are attempting to delete ({string.Join(", ", taxGroups)}) are currently in use. " +
-                        "To view participant Tax Group, go to Administration > Participants > Profile > Status > Tax Group.";
+                    var groups = allTaxGroups.Distinct(x => x.LOOKUPID).Select(x => x.VALUE);
+                    var message = $"The selected Tax Group(s) you are attempting to delete ({string.Join(", ", groups)}) are currently in use.";
+
+                    if (allTaxGroups.Any(x => x.tp == "equityHolder"))
+                    {
+                        message += " To view participant Tax Group, go to Administration > Participants > Profile > Status > Tax Group.";
+                    }
+
+                    if (allTaxGroups.Any(x => x.tp == "grant"))
+                    {
+                        message += " To view grant Tax Group, go to Administration > Grants > Profile > Tax Group.";
+                    }
+
+                    if (allTaxGroups.Any(x => x.tp == "taxItem"))
+                    {
+                        message += " To view tax item Tax Group, go to Settings > Utilities > Tax Items > Tax Groups.";
+                    }
+
                     return ResultErrorFactory.GetErrorResult(message);
                 }
             }

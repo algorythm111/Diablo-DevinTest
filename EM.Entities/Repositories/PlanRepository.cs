@@ -1,10 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data.Entity;
-using System.Linq;
-using System.Text;
+﻿using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Plans;
@@ -13,6 +10,7 @@ using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Taxes;
 using EM.BusinessLogic.Taxes.Enums;
 using EM.DTO.Documents.Enums;
+using EM.DTO.Plans.Enums;
 using EM.Entities.Awards;
 using EM.Entities.DataAccess;
 using EM.Entities.Enums;
@@ -21,8 +19,12 @@ using EM.Entities.Plans;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using LinqKit;
-using Datadog.Trace.Annotations;
 using Oracle.ManagedDataAccess.Client;
+using System;
+using System.Collections.Generic;
+using System.Data.Entity;
+using System.Linq;
+using System.Text;
 
 namespace EM.Entities.Repositories
 {
@@ -33,19 +35,22 @@ namespace EM.Entities.Repositories
         private readonly IAwardRepository _awardRepository;
         private readonly IDocumentManagementRepository _documentManagementRepository;
         private readonly ICompanyRepository _companyRepo;
+        private readonly IFeatureRepository _featureRepository;
 
         public PlanRepository(
             IOracleContext databaseContext,
             ISecuritiesRepository securitiesRepository,
             IAwardRepository awardRepository,
             IDocumentManagementRepository documentManagementRepository,
-            ICompanyRepository companyRepository
+            ICompanyRepository companyRepository,
+            IFeatureRepository featureRepository
             ) : base(databaseContext)
         {
             _securitiesRepository = securitiesRepository;
             _awardRepository = awardRepository;
             _documentManagementRepository = documentManagementRepository;
             _companyRepo = companyRepository;
+            _featureRepository = featureRepository;
         }
 
         [Trace]
@@ -515,17 +520,21 @@ namespace EM.Entities.Repositories
                     .Join(termActionsQuery, lpv => lpv.LOOKUPID, pta => pta.TERMINATIONTYPELOOKUPID, (lpv, pta) => new { pta, lpv })
                     .GroupBy(x => x.pta.EMSAWARDTYPECODE)
                     .AsExpandable()
-                    .Select(g => new AwardTerminationConfiguration()
+                    .Select(g => new AwardTerminationConfiguration
                     {
                         AwardType = translateAwardType.Invoke(g.Key).Value,
-                        TerminationConfigurations = g.Select(x => new TerminationConfiguration()
+                        TerminationConfigurations = g.Select(x => new TerminationConfiguration
                         {
+                            IsCustomTermReason = x.lpv.COMPANYID.HasValue,
                             TerminationTypeId = (int)x.pta.TERMINATIONTYPELOOKUPID,
-                            TerminationReason = x.lpv.VALUE,
                             TerminationAction = translateTerminationAction.Invoke(x.pta.TERMINATIONACTION),
                             TerminationExercisePeriod = periodSelector.Invoke(x.pta, g.Key),
                             TerminationExercisePeriodUnits = unitsSelector.Invoke(x.pta, g.Key),
-                        }).OrderBy(t => t.TerminationTypeId).ToList(),
+                            TerminationDescription = x.lpv.DESCRIPTION,
+                            TerminationValue = x.lpv.VALUE
+                        })
+                        .OrderBy(t => t.TerminationTypeId)
+                        .ToList()
                     });
             }
             else
@@ -541,17 +550,21 @@ namespace EM.Entities.Repositories
                     .Join(termActionsQuery, lpv => lpv.LOOKUPID, pta => pta.TERMINATIONTYPELOOKUPID, (lpv, pta) => new { pta, lpv })
                     .GroupBy(x => x.pta.EMSAWARDTYPECODE)
                     .AsExpandable()
-                    .Select(g => new AwardTerminationConfiguration()
+                    .Select(g => new AwardTerminationConfiguration
                     {
                         AwardType = translateAwardType.Invoke(g.Key).Value,
-                        TerminationConfigurations = g.Select(x => new TerminationConfiguration()
+                        TerminationConfigurations = g.Select(x => new TerminationConfiguration
                         {
+                            IsCustomTermReason = x.lpv.COMPANYID.HasValue,
                             TerminationTypeId = (int)x.pta.TERMINATIONTYPELOOKUPID,
-                            TerminationReason = x.lpv.VALUE,
                             TerminationAction = translateTerminationAction.Invoke(x.pta.TERMINATIONACTION),
                             TerminationExercisePeriod = periodSelector.Invoke(x.pta, g.Key),
                             TerminationExercisePeriodUnits = unitsSelector.Invoke(x.pta, g.Key),
-                        }).OrderBy(t => t.TerminationTypeId).ToList(),
+                            TerminationDescription = x.lpv.DESCRIPTION,
+                            TerminationValue = x.lpv.VALUE
+                        })
+                        .OrderBy(t => t.TerminationTypeId)
+                        .ToList()
                     });
             }
 
@@ -697,7 +710,7 @@ namespace EM.Entities.Repositories
                     Id = x.PLANRESERVEFACTORID,
                     AwardCode = x.EMS_AWARD_TYPE.EMSAWARDTYPECODE ?? x.EMS_AWARD_TYPE.SECONDARYCODE,
                     AsOfDate = x.ASOFDATE,
-                    ReserveFactor = x.RESERVEFACTOR, 
+                    ReserveFactor = x.RESERVEFACTOR,
                     RoundRuleCode = x.ROUNDINGCHOICE,
                     ApplyMaxPerf = x.APPLYMAXPERFORMANCEFACTOR == "Y",
                     ReturnPerfCalc = x.RETURNPERFCANCELLEDSHARES == "Y",
@@ -1120,6 +1133,7 @@ namespace EM.Entities.Repositories
                 entity.ACCELERATIONPERCENT = plan.AccelerationPercent;
                 entity.ENABLEPIU = plan.EnablePiu ? "Y" : "N";
                 entity.PLANCURRENCY = plan.PlanCurrency;
+                entity.CANCELLATIONEXPENSETREATMENT = (int?)plan.CancellationExpenseTreatment;
                 entity.LASTMODDATETIME = DateTime.Now;
 
                 // vesting rounding rules have special handling
@@ -2062,7 +2076,8 @@ namespace EM.Entities.Repositories
                     VestingOccurs = x.VESTINGOCCURS,
                     VestingAccelerates = x.VESTINGACCELERATES,
                     AccelerationPercent = x.ACCELERATIONPERCENT,
-                    EnablePiu = x.ENABLEPIU == "Y"
+                    EnablePiu = x.ENABLEPIU == "Y",
+                    CancellationExpenseTreatment = x.CANCELLATIONEXPENSETREATMENT
                 }).ToList();
 
             var translator = new PlanEnumTranslator();
@@ -2174,6 +2189,10 @@ namespace EM.Entities.Repositories
                         .FirstOrDefault();
                 //var reserveShares = context.Database.SqlQuery<decimal>("SELECT F_BS__EMS_GET_PLAN_RESERVES(:planId,sysdate) FROM DUAL", plan.Id).FirstOrDefault();
                 plan.CurrentReserveShares = reserveShares.ToDecimal();
+
+                var enhancedAccountingFeatureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnhancedAccounting, companyId);
+                plan.EnhancedAccountingFeatureEnabled = enhancedAccountingFeatureEnabled.Enabled;
+                plan.CancellationExpenseTreatment = (CancellationExpenseTreatment?)entity.CancellationExpenseTreatment;
 
                 if (planId.HasValue)
                 {

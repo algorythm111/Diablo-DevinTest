@@ -169,6 +169,8 @@ angular.module('uic').run([
                 errorMessages['taxIdPattern'] = 'Please use the following pattern ##-#######';
                 errorMessages['numericOnly'] = 'Please enter valid number';
                 errorMessages['editable'] = 'Please select a value'; // uib-typeahead message when typeahead-editable="false"
+                errorMessages['invalidShares'] = 'Invalid amount of shares';
+                errorMessages['invalidDividends'] = 'Invalid amount of dividends';
             });
         }
     ]);

@@ -229,6 +229,7 @@ serilog.local.json
 /EM.UI.MVC/Scripts/Angular/modules/util/util.filter.companyShare.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.filter.formatAttributesArraytoString.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.filter.join.js
+/EM.UI.MVC/Scripts/Angular/modules/util/util.filter.pluck.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.filter.sanitizeHtml.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.filter.sanitizeString.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.filter.suffix.js

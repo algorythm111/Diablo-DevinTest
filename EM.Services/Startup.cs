@@ -294,7 +294,6 @@ namespace EM.Services
             collection.AddScoped<IEquityHolderValidationRepository, EquityHolderValidationRepository>();
             collection.AddScoped<IPlanValidationRepository, PlanValidationRepository>();
             collection.AddScoped<ICompanyValidationRepository, CompanyValidationRepository>();
-            collection.AddScoped<ITaxValidationRepository, TaxValidationRepository>();
             collection.AddScoped<ILookupRepository, LookupRepository>();
             collection.AddScoped<ISection16Repository, Section16Repository>();
             collection.AddScoped<IIntegrationRepository, IntegrationRepository>();
@@ -376,6 +375,7 @@ namespace EM.Services
             collection.AddScoped<IFeature, FileManagerFeature>();
             collection.AddScoped<IFeature, SecurityAdminRestrictionFeature>();
             collection.AddScoped<IFeature, EnableGrantTransfers>();
+            collection.AddScoped<IFeature, EnhancedAccountingFeature>();
             collection.AddScoped<IFeature, ParticipantUserGroupingFeature>();
             collection.AddScoped<IFeature, NotificationFeature>();
             collection.AddScoped<IFeature, EnableRetirementEligibilityRule>();

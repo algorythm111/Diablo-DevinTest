@@ -334,11 +334,33 @@
             return issuerResource.query().$promise;
         };
 
-        me.getIssuerTransferErrorRows = function(transferId, connectorFileId) {
+        me.getIssuerTransferErrorRows = function(transferId) {
             var issuerResource = gatewaySvc.createResourceWithParams('/em/api/connector/issuer/transfers/:transferId/errorrows', { transferId: transferId });
             return issuerResource.query().$promise;
         }
+
+        me.stageTransferEditItems = function (transferId, stageItems) {
+            var resource = gatewaySvc.createResourceWithParams('/em/api/connector/issuer/transfers/:transferId/stageitems', { transferId: transferId });
+            return resource.set(stageItems).$promise;
+        }
+
+        me.checkActiveEditTransfer = function (transferId) {
+            var issuerResource = gatewaySvc.createResourceWithParams('/em/api/connector/issuer/transfers/:transferId/checkActiveEditTransfer', { transferId: transferId });
+            return issuerResource.query().$promise;
+        }
         // End Issuer
+
+        // Start Custom Imports
+        me.getCustomImportLayouts = function() {
+            var resource = gatewaySvc.createResourceWithParams('/em/api/customimport/customImportLayouts');
+            return resource.query().$promise;
+        }
+
+        me.customImport = function (fileInfo: settings.utilities.ImportFileInfo) {
+            var resource = gatewaySvc.basicFilePostResource('/em/api/customimport/import/:layoutId/:actionType', { layoutId: fileInfo.layoutId, actionType: fileInfo.actionType });
+            return resource.set(fileInfo.file).$promise;
+        }
+        // End Custom Imports
     }
 
 })();

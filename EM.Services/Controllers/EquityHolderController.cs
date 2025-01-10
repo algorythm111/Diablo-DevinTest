@@ -165,12 +165,20 @@ namespace EM.Services.Controllers
             //if (page < 1) page = 1;
             //if (pageSize > maxPageSize) pageSize = maxPageSize;
 
-            var equityholders = _equityHolderRepository.GetEsppParticipantsForDisposition(SessionVars.CompanyID, asOfDate, deserializedFilters, deserializedSort.SortColumn, deserializedSort.SortDescending);
+            var equityholders = _equityHolderRepository.GetEsppParticipantsForDisposition(SessionVars.CompanyID, SessionVars.UserID,asOfDate, deserializedFilters, deserializedSort.SortColumn, deserializedSort.SortDescending);
 
             //var count = tuple.Item1;
             //var equityholders = tuple.Item2;
 
             var dtos = Mapper.Map<List<EquityHolderDTO>>(equityholders);
+            // Perform Masking
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            foreach (var equityHolder in dtos.Select(x => x))
+            {
+                _maskingHelper.Mask<EquityHolderDTO>(equityHolder);
+                _maskingHelper.Mask<EquityHolderInfoDTO>(equityHolder.EquityHolderInfo);
+                _maskingHelper.Mask<EquityHolderCompanyInfoDTO>(equityHolder.EquityHolderCompanyInfo);
+            }
 
             var response = Request.CreateResponseMessage(dtos);
             return response;
@@ -599,6 +607,17 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage UpdateEquityholder(EquityHolderDTO model, [FromUri] bool applyRetirementDatetoAllGrants, [FromUri] bool applyTaxRetirementDatetoAllGrants)
         {
+
+            var equityholderOld = _equityHolderRepository.FindById(model.Id, SessionVars.CompanyID.ToInt(), DateTime.UtcNow);
+            var equityholderDtoOld = Mapper.Map<EquityHolderDTO>(equityholderOld);
+
+            _maskingHelper.ReplaceEquityHolderFields(
+                SessionVars.CompanyID.ToInt(),
+                SessionVars.UserID.ToInt(),
+                model,
+                equityholderDtoOld
+                );
+
             var bo = Mapper.Map<EquityHolder>(model);
             if (bo.ResidentialAddress != null) bo.ResidentialAddress.AddressType = AddressType.Residential;
             if (bo.BusinessAddress != null) bo.BusinessAddress.AddressType = AddressType.Work;

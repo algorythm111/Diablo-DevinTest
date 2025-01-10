@@ -20,9 +20,9 @@ namespace EM.Entities.Awards
         [StringLength(20)]
         public string FREQUENCY { get; set; }
 
-        public decimal SHARESTRANSFERRED { get; set; }
+        public decimal? SHARESTRANSFERRED { get; set; }
 
-        public decimal DIVIDENDSSHARES { get; set; }
+        public decimal? DIVIDENDSSHARES { get; set; }
 
         public DateTime? LASTMODDATETIME { get; set; }
 

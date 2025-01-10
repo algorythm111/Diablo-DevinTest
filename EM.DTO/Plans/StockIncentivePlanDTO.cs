@@ -1,8 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using EM.DTO.Awards;
+﻿using EM.DTO.Awards;
+using EM.DTO.Plans.Enums;
 using EM.DTO.Securities;
 using EM.DTO.Taxes;
+using System;
+using System.Collections.Generic;
 
 namespace EM.DTO.Plans
 {
@@ -80,6 +81,9 @@ namespace EM.DTO.Plans
         public List<DividendEquivalentConfigurationDTO> DividendEquivalentConfigurations { get; set; }
         public List<AwardTerminationConfigurationDTO> TerminationConfigurations { get; set; }
         public List<ExercisePaymentShareElectionConfigurationDTO> ExercisePaymentShareElections { get; set; }
+
+        public bool EnhancedAccountingFeatureEnabled { get; set; }
+        public CancellationExpenseTreatment? CancellationExpenseTreatment { get; set; }
 
         public StockIncentivePlanDTO()
         {

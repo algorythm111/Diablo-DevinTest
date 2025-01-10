@@ -138,6 +138,9 @@ namespace EM.Entities.Awards
         [StringLength(3)]
         public string GRANTPRICEINPUTCURRENCY { get; set; }
 
+        [ForeignKey(nameof(TaxGroup))]
+        public decimal? TAXGROUPLOOKUPID { get; set; }
+
         [Required]
         [StringLength(25)]
         public string GRANTNUMBER { get; set; }
@@ -289,5 +292,6 @@ namespace EM.Entities.Awards
 
         [ForeignKey(nameof(GRANTPACKAGECODEID))]
         public virtual BS__LOOKUP_VALUE BS__LOOKUP_VALUE { get; set; }
+        public virtual BS__LOOKUP_VALUE TaxGroup { get; set; }
     }
 }

@@ -3,8 +3,8 @@
 
     angular.module("admin.status").controller("ImportStatusController", headerControlFunction);
 
-    headerControlFunction.$inject = ["$scope", "statusGateway", "$q", "$state", "$location", "$uibModal", "$confirm"];
-    function headerControlFunction($scope, statusGateway, $q, $state, $location, $uibModal, $confirm) {
+    headerControlFunction.$inject = ["$scope", "statusGateway", "$q", "$state", "$location", "$uibModal", "$confirm", "uiAlertsService"];
+    function headerControlFunction($scope, statusGateway, $q, $state, $location, $uibModal, $confirm, uiAlertsService) {
         var me = this;
         me.gateway = statusGateway;
 
@@ -57,6 +57,34 @@
             me.displayupload($scope.selectedImportLogs[0]);
         }
 
+        me.importFile = function () {
+            uiAlertsService.clearAlerts();
+            var modalInstance = $uibModal.open({
+                templateUrl: importFileTemplate,
+                controller: 'StatusCustomImportModalController',
+                controllerAs: 'ctrl',
+                size: 'sm',
+                scope: $scope,
+                resolve: {
+                }
+            });
+
+            modalInstance.result.then(function (fileInfo: settings.utilities.ImportFileInfo) {
+                uiAlertsService.addNewAlert({ type: "info", message: "Submitting Import File..." });
+
+                var importPromise = me.gateway.customImport(fileInfo);
+
+                importPromise.then(function () {
+                    uiAlertsService.clearAlerts();
+                    me.refresh();
+                }).catch(function (err) {
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.createErrorAlert(err);
+                });
+                return;
+            });
+        }
+
         me.displayerrors = function (row) {
             if (row.totalErrors === 0) {
                 $uibModal.open({
@@ -106,6 +134,11 @@
 
         me.actionList = [
             {
+                displayName: 'Import File',
+                action: me.importFile,
+                safeForReadOnly: false,
+            },
+            {
                 displayName: 'Delete Selected',
                 action: me.delete,
                 safeForReadOnly: false
@@ -134,30 +167,30 @@
             { field: 'endTime', displayName: 'END TIME', cellFilter: 'date:"MM/dd/yyyy"', type: 'date', filterCellFiltered: true, visible: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             {
                 field: 'fileName', onClick: true, displayName: 'FILE NAME', visible: true, minWidth: 250, cellTemplate:
-                    '<div class="ui-grid-cell-contents"><span ng-class="{ \'certent-color\': row.entity.totalErrors > 0 }">{{row.entity.fileName}}</span></div>'
+                    '<div class="ui-grid-cell-contents"><span ng-class="row.entity.totalErrors > 0 ? \'certent-color\' : \'cursor-default\'">{{row.entity.fileName}}</span></div>'
             },
             {
                 field: 'fileType', displayName: 'FILE TYPE', visible: true, minWidth: 250
             },
+            { field: 'status', displayName: 'Status', visible: true, minWidth: 250 },
             {
                 field: 'errorTypes', onClick: true, displayName: 'ERROR TYPES', visible: true, cellClass: 'grid-align-center', cellTemplate:
-                    '<div class="ui-grid-cell-contents"><span ng-class="{ \'certent-color\': row.entity.errorTypes }">{{row.entity.errorTypes}}</span></div>'
+                    '<div class="ui-grid-cell-contents"><span ng-class="row.entity.totalErrors > 0 ? \'certent-color\' : \'cursor-default\'">{{row.entity.errorTypes}}</span></div>'
             },
             { field: 'recordsReadFromFile', displayName: 'RECORDS READ FROM FILE', visible: true, type: 'number' },
             {
                 field: 'loadingErrors', onClick: true, displayName: 'LOADING ERRORS', visible: true, type: 'number', cellTemplate:
-                    '<div class="ui-grid-cell-contents"><span ng-class="{ \'certent-color\': row.entity.loadingErrors > 0 }">{{row.entity.loadingErrors}}</span></div>'
+                    '<div class="ui-grid-cell-contents"><span ng-class="row.entity.totalErrors > 0 ? \'certent-color\' : \'cursor-default\'">{{row.entity.loadingErrors}}</span></div>'
             },
             { field: 'recordsProcessed', displayName: 'RECORDS PROCESSED', visible: true, type: 'number' },
             { field: 'recordsUploaded', displayName: 'RECORDS UPLOADED', visible: true, type: 'number' },
             { field: 'recordsRejected', displayName: 'RECORDS REJECTED', visible: true, type: 'number' },
             {
                 field: 'totalErrors', onClick: true, displayName: 'TOTAL ERRORS', visible: true, type: 'number', cellTemplate:
-                    '<div class="ui-grid-cell-contents"><span ng-class="{ \'certent-color\': row.entity.totalErrors > 0 }">{{row.entity.totalErrors}}</span></div>'
+                    '<div class="ui-grid-cell-contents"><span ng-class="row.entity.totalErrors > 0 ? \'certent-color\' : \'cursor-default\'">{{row.entity.totalErrors}}</span></div>'
             },
             { field: 'duration', displayName: 'DURATION', visible: true, minWidth: 250 },
-            { field: 'uploadedBy', displayName: 'UPLOADED BY', visible: true, minWidth: 250 },
-            { field: 'status', displayName: 'Status', visible: true, minWidth: 250 }
+            { field: 'uploadedBy', displayName: 'UPLOADED BY', visible: true, minWidth: 250 }
         ];
 
         // this function will be called if any of the above columnDefs define onClick as true
@@ -217,21 +250,38 @@
             if (row.totalErrors <= 0) {
                 return;
             }
-            var modalInstance = $uibModal.open({
-                templateUrl: errorRowTemplate,
-                controller: 'statusIssuerRowErrModalController',
-                controllerAs: 'ctrl',
-                size: 'bulk-edit',
-                backdrop: 'static',
-                keyboard: false,
-                scope: $scope,
-                // feed these into the controller
-                resolve: {
-                    issuerlog: row
+            me.spinner.active = true;
+            me.gateway.checkActiveEditTransfer(row.id).then(function (result) {
+                uiAlertsService.clearAlerts();
+                me.spinner.active = false;
+
+                if (!result.data.value) {
+                    var modalInstance = $uibModal.open({
+                        templateUrl: errorRowTemplate,
+                        controller: 'StatusIssuerRowErrModalController',
+                        controllerAs: 'ctrl',
+                        size: 'bulk-edit',
+                        backdrop: 'static',
+                        keyboard: false,
+                        scope: $scope,
+                        // feed these into the controller
+                        resolve: {
+                            issuerlog: row
+                        }
+                    });
+                    modalInstance.result.then(function (result) {
+                        if (result) {
+                            uiAlertsService.success('Reimport request has been submitted');
+                            me.refresh();
+                        }
+                    });
                 }
-            });
-            modalInstance.result.then(function (result) {
-                return;
+                else {
+                    uiAlertsService.createErrorAlert('Data processing is in progress');
+                }
+            }).catch(function (err) {
+                uiAlertsService.clearAlerts();
+                uiAlertsService.createErrorAlert(err);
             });
         }
 
@@ -248,6 +298,7 @@
         var noDataReportTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.uploadStatusNoDataReport.html";
         var displayDataTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.uploadDisplayData.html";
         var errorRowTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.issuerrowerrordetail.html";
+        var importFileTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.customimport.html";
     }
 
 })();

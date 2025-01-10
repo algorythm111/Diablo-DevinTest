@@ -13,7 +13,10 @@ namespace EM.DTO.ESPP
         public DateTime LastModDateTime { get; set; }
         public decimal LastModUserId { get; set; }
         public EquityHolderDTO EquityHolder { get; set; }
+
+        [MaskAttribute(PropertyName = MaskableProperty.DisplayName)]
         public string Name { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.Department)]
         public string Department { get; set; }
         public string EquityholderCode { get; set; }
         public decimal PayrollDataId { get; set; }

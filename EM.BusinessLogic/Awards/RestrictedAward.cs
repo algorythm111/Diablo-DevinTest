@@ -116,6 +116,8 @@ namespace EM.BusinessLogic.Awards
         public decimal? OriginalSharesAwarded { get; set; }
         public decimal UnvestedShares => Math.Max(0, SharesGranted - CancelledShares - SharesVested.ToDecimal());
 
+        public bool IsHybridModel { get; set; }
+
         public abstract void Release();
         public abstract void Replace();
 
@@ -135,7 +137,16 @@ namespace EM.BusinessLogic.Awards
                 if (Id == 0)
                 {
                     // get the next grant number
-                    AwardNumber = repo.GetNextGrantNumber(PlanId, AwardType, userId, companyId);
+                    if (this.TransferData == null)
+                    {
+                        // Get the next grant number
+                        AwardNumber = repo.GetNextGrantNumber(PlanId, AwardType, userId, companyId);
+                    }
+                    else
+                    {
+                        // Get the next grant number and prefix it with "T-"
+                        AwardNumber = "T-" + repo.GetNextGrantNumber(PlanId, AwardType, userId, companyId);
+                    }
 
                     // load the default termination overrides from the plan for a new grant
                     LoadPlanTerminationSettings(planRepo);
