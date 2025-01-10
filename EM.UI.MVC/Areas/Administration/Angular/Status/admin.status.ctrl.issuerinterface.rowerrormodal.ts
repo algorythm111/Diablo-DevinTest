@@ -10,6 +10,7 @@ namespace admin.status {
         isDownloadImpRecBtnDisabled: boolean;
         private intervalPromise: ng.IPromise<any>;
         private readonly timeout: number = 5000;
+        private hasChanges: boolean = false;
 
         // Injection notation needed for proper minification
         public static $inject: string[] = [
@@ -44,12 +45,16 @@ namespace admin.status {
 
         //#region Methods: Public
         public close(): void {
-            this.$confirm({ text: 'Unsubmitted or unverified changes will be discarded.', title: 'Warning' }, { size: 'sm' }, {})
-                .then(() => {
-                    this.$uibModalInstance.close(null);
-                }, () => {
-                    return;
-                });
+            if (this.hasChanges) {
+                this.$confirm({ text: 'Unsubmitted or unverified changes will be discarded.', title: 'Warning' }, { size: 'sm' }, {})
+                    .then(() => {
+                        this.$uibModalInstance.close(null);
+                    }, () => {
+                        return;
+                    });
+            } else {
+                this.$uibModalInstance.close(null);
+            }
         }
 
         public verify(): void {
@@ -122,6 +127,8 @@ namespace admin.status {
                 this.columns = result.data.columns;
                 this.data = result.data.rows;
                 this.initialized = true;
+                this.hasChanges = false;
+                this.watchForChanges();
             });
         }
 
@@ -160,6 +167,19 @@ namespace admin.status {
                 requestType: requestType,
                 items: stageItems
             };
+        }
+
+        private watchForChanges(): void {
+            const unbindWatch = this.$scope.$watch(
+                () => this.data,
+                (newValue, oldValue) => {
+                    if (newValue !== oldValue) {
+                        this.hasChanges = true;
+                        unbindWatch();
+                    }
+                },
+                true
+            );
         }
         //#endregion
     }

@@ -17,8 +17,8 @@ namespace settings.utilities {
     }
 
     export enum TransferRequestType {
-        Validate = 0,
-        Import = 1
+        Validate = "V",
+        Import = "I"
     }
 
     export interface FileType {

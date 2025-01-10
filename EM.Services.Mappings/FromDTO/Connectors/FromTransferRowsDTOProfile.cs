@@ -19,7 +19,8 @@ namespace EM.Services.Mappings.FromDTO.Connectors
         protected override void Configure()
         {
             Mapper.CreateMap<RowBaseDTO, RowBase>().IgnoreAllNonExisting();
-            Mapper.CreateMap<TransferEditDTO, TransferEdit>().IgnoreAllNonExisting();
+            Mapper.CreateMap<TransferEditDTO, TransferEdit>().IgnoreAllNonExisting()
+                .ForMember(dest => dest.RequestType, src => src.ResolveUsing(x => ReverseConnectorEnumMapping.MapTransferRequestType(x.RequestType)));
         }
     }
 }

@@ -115,6 +115,10 @@ namespace EM.Entities.Repositories
 
         public IQueryable<ImportStatusQueryLog> QueryCImpStatusLogs(int companyId, int roleId)
         {
+            var translator = new ConnectorEnumTranslator();
+            var validateEditQueueStatus = translator.TranslateTransferRequestType(TransferRequestType.Validate);
+            var completedStateIds = new[] { (decimal)TransferQueueState.Completed, (decimal)TransferQueueState.Failed };
+
             return QueryTransferQueue(companyId, ConnectorType.Issuer, ConnectorInterfaceType.Boomi, roleId)
                     .Select(x => new ImportStatusQueryLog
                     {
@@ -132,9 +136,13 @@ namespace EM.Entities.Repositories
                         TotalErrors = x.EMS_BROKER_VALIDATION_ERROR.Count,
                         UploadedBy = x.BS__EMS_USER_CREATEDBY == null ? "" : x.BS__EMS_USER_CREATEDBY.LOGINID,
                         IsCustomImportFile = true,
-                        Status = x.EMS_TRANSFER_EDIT_QUEUE.Any() ?
-                            x.EMS_TRANSFER_EDIT_QUEUE.OrderByDescending(y => y.QUEUETIMESTAMP).FirstOrDefault().EMS_TRANSFER_QUEUE_STATE.QUEUESTATECODE :
-                            x.EMS_TRANSFER_QUEUE_STATE.QUEUESTATECODE,
+                        // TODO find a better way to display edit queue status
+                        Status = OracleFunctions.F_CONCAT(x.EMS_TRANSFER_QUEUE_STATE.QUEUESTATECODE, 
+                            x.EMS_TRANSFER_EDIT_QUEUE.Any(y => !completedStateIds.Contains(y.STATEID)) ?
+                                x.EMS_TRANSFER_EDIT_QUEUE.FirstOrDefault(y => !completedStateIds.Contains(y.STATEID)).REQUESTTYPE == validateEditQueueStatus ? " (validating)" : " (re-submitted)"
+                                :
+                                ""
+                        ),
                         ErrorTypes = "" // ErrorTypes not available for custom imports yet
                     });
         }

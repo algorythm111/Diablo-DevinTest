@@ -28,7 +28,7 @@ namespace EM.DTO.Connectors
 
     public class TransferEditDTO
     {
-        public int RequestType { get; set; }
+        public string RequestType { get; set; }
         public RowBaseDTO[] Items { get; set; }
     }
 }
