@@ -17,6 +17,7 @@ $nextgen-gray-5: #5A5D5C;
 $nextgen-gray-6: #404040;
 $nextgen-gray-7: #444444;
 $nextgen-gray-8: #2e2d2d;
+$nextgen-gray-9: #1f1e1e;
 
 $nextgen-alabaster: #fafafa;
 $nextgen-gallery: #EEEEEE;
@@ -247,9 +248,12 @@ label,
     .btn-primary {
         @include button-variant($nextgen-3, $nextgen-gray-7, $nextgen-gray-7);
 
-        &:hover, &:focus, &:active {
+        &:hover, &:focus {
             background-color: $nextgen-gray-8 !important;
         }
+        &:active {
+            background-color: $nextgen-gray-9 !important;
+        }    
         i {
             color: $nextgen-3;
         }
@@ -523,8 +527,8 @@ label,
     }
 
     .open > .btn-primary.dropdown-toggle {
-        background-color: $nextgen-cod !important;
-        border-color: $nextgen-cod !important;
+        background-color: $nextgen-gray-9 !important;
+        border-color: $nextgen-gray-9 !important;
     }
 
     .btn-secondary {
