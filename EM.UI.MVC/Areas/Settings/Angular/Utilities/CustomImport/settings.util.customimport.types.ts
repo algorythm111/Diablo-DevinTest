@@ -16,14 +16,14 @@ namespace settings.utilities {
         InsertAndUpdate
     }
 
-    export const RequirementTypeConstants = {
-        Key: "K",
-        NotNull: "N",
-        Optional: "O",
-        OptionalOnInsertButNotNullOnUpdate: "U"
-    };
+    export enum RequirementType {
+        Key = "K",
+        NotNull = "N",
+        Optional = "O",
+        OptionalOnInsertButNotNullOnUpdate = "U"
+    }
 
-    export interface ValidateCustomImportLayoutResult{
+    export interface ValidateCustomImportLayoutResult {
         IsValid: boolean;
         MissingCustomImportLayoutColumns: MappingField[];
     }
@@ -55,7 +55,7 @@ namespace settings.utilities {
         id: number;
         fieldName: string;
         type: string;
-        requirementType: string;
+        requirementType: RequirementType;
     }
 
     export interface ISettingsUtilitiesCustomImportGateway {

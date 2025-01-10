@@ -1233,7 +1233,7 @@ namespace EM.Entities.Repositories
                                     {
                                         Key = x.CImpLayoutColumnId.ToString(),
                                         DisplayName = x.Title,
-                                        IsRequired = x.RequirementType == "K" || (x.OperationType == CustomImportOperationType.Insert && x.RequirementType == "N"),
+                                        IsRequired = x.RequirementType == RequirementTypeConstants.Key || (x.OperationType == CustomImportOperationType.Insert && x.RequirementType == RequirementTypeConstants.NotNull),
                                     })
                                 .OrderBy(x => x.Key)
                                 .ToList();

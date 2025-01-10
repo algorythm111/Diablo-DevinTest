@@ -136,9 +136,9 @@
             }
             
             const disableOverrideWithNullValueRequirementTypes = [
-                'K', // Key
-                'N', // Not Null
-                'U'  // Optional for Inserts but Required for Updates
+                RequirementType.Key,
+                RequirementType.NotNull,
+                RequirementType.OptionalOnInsertButNotNullOnUpdate,
             ];
 
             return !disableOverrideWithNullValueRequirementTypes.includes(selectedMappingField.requirementType);
@@ -171,16 +171,16 @@
 
         private validateLayout(): ValidateCustomImportLayoutResult {
             let isValid = false;
-            const requiredColumns = this.mappingFields.filter(x => x.requirementType === RequirementTypeConstants.Key || x.requirementType === RequirementTypeConstants.NotNull);
+            const requiredColumns = this.mappingFields.filter(x => x.requirementType === RequirementType.Key || x.requirementType === RequirementType.NotNull);
 
             const missingCustomImportLayoutColumns: MappingField[] = [];
 
-            const keyMappingFields = requiredColumns.filter(x => x.requirementType === RequirementTypeConstants.Key);
+            const keyMappingFields = requiredColumns.filter(x => x.requirementType === RequirementType.Key);
             const missingKeyMappingFields = keyMappingFields.filter(x => !this.tableRows.some(y => y.selectedMappingField && y.selectedMappingField.id === x.id));
             missingCustomImportLayoutColumns.push(...missingKeyMappingFields);
 
             if (this.selectedOperationType.value === CustomImportOperation.Insert) {
-                const notNullMappingFields = requiredColumns.filter(x => x.requirementType === RequirementTypeConstants.NotNull);
+                const notNullMappingFields = requiredColumns.filter(x => x.requirementType === RequirementType.NotNull);
                 const missingNotNullMappingFields = notNullMappingFields.filter(x => !this.tableRows.some(y => y.selectedMappingField && y.selectedMappingField.id === x.id));
                 missingCustomImportLayoutColumns.push(...missingNotNullMappingFields);
             }
