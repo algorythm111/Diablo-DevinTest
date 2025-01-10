@@ -33,7 +33,6 @@
             this.fields = this.$stateParams.fields;
             this.tableRows = this.fields.map(field => ({
                 fieldName: field,
-                selectedMappingField: null,
                 updateWithNull: false
             } as TableRow));
             this.fileType = this.$stateParams.fileType;
