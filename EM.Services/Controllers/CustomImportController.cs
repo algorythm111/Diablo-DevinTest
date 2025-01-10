@@ -1,10 +1,13 @@
-﻿using Datadog.Trace.Annotations;
+﻿using AutoMapper;
+using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Connectors.Enums;
 using EM.BusinessLogic.CustomImport;
 using EM.BusinessLogic.CustomImport.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Common;
+using EM.DTO.Connectors;
+using EM.DTO.Documents;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
 using Microsoft.Extensions.Logging;
@@ -24,7 +27,10 @@ namespace EM.Services.Controllers
         private readonly ILogger<CustomImportController> _logger;
         private readonly IConnectorRepository _connectorRepository;
 
-        public CustomImportController(ICustomImportsRepository customImportsRepository, ILogger<CustomImportController> logger, IConnectorRepository connectorRepository)
+        public CustomImportController(
+            ICustomImportsRepository customImportsRepository,
+            ILogger<CustomImportController> logger,
+            IConnectorRepository connectorRepository)
         {
             _customImportsRepository = customImportsRepository;
             _logger = logger;
@@ -133,25 +139,25 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Saves custom import layout and starts the import process
         /// </summary>
-        /// <param name="layoutId"></param>
-        /// <param name="actionType"></param>
+        /// <param name="customImportFileDTO"></param>
         /// <returns></returns>
         /// <response code="200">OK</response>
         /// <response code="400">BadRequest. Importing File process failed</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpPost]
-        [Route("import/{layoutId}/{actionType}")]
+        [Route("import")]
         [ResponseType(typeof(ISaveResult))]
         [Trace]
-        public async Task<HttpResponseMessage> Import(int layoutId, ActionType actionType)
+        public async Task<HttpResponseMessage> Import(CustomImportFileDTO customImportFileDTO)
         {
             try
             {
-                var file = await Request.Content.ReadAsByteArrayAsync();
-                var connectorCompanyFileId = await _customImportsRepository.GetConnectorCompanyFileId(layoutId);
+                var customImportFile =  Mapper.Map<CustomImportFile>(customImportFileDTO);
+
+                var connectorCompanyFileId = await _customImportsRepository.GetConnectorCompanyFileId(customImportFileDTO.LayoutId);
                 var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Issuer);
 
-                var importFileResult = await _customImportsRepository.Import(SessionVars.CompanyID, SessionVars.UserID, connector, connectorCompanyFileId, file, actionType);
+                var importFileResult = await _customImportsRepository.Import(SessionVars.CompanyID, SessionVars.UserID, connector, connectorCompanyFileId, customImportFile);
                 if (!importFileResult.Successful)
                 {
                     return Request.CreateResponse(HttpStatusCode.BadRequest, importFileResult);
@@ -163,7 +169,7 @@ namespace EM.Services.Controllers
             {
                 var errorResult = new SaveResult();
                 errorResult.AddError("Error importing file");
-                _logger.LogError(e, "Error while importing file for {LayoutId}", layoutId);
+                _logger.LogError(e, "Error while importing custom file for {usedId}", SessionVars.UserID);
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errorResult);
             }
         }

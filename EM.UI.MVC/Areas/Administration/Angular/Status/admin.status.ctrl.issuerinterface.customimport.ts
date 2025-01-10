@@ -7,18 +7,22 @@ namespace admin.status {
         loadedFile: Uint8Array = null;
         actionType = settings.utilities.Action;
         selectedActionType: settings.utilities.Action = this.actionType.Validate;
+        fileName: string;
 
         // Injection notation needed for proper minification
         public static $inject: string[] = [
             "statusGateway",
-            "$uibModalInstance"
+            "$uibModalInstance",
+            "$scope"
         ];
 
         constructor(
             private readonly statusGateway,
             private readonly $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
+            private readonly $scope: ng.IScope
         ) {
             this.init();
+            this.setupFileWatcher();
         }
 
         //#region Methods: Public
@@ -26,7 +30,8 @@ namespace admin.status {
             var returnObj = {
                 layoutId: this.fileTypes.find(ft => ft.cImpLayoutId === this.selectedFileId).cImpLayoutId,
                 actionType: this.selectedActionType,
-                file: this.loadedFile
+                fileContent: Array.from(this.loadedFile),
+                fileName: this.fileName
             } as settings.utilities.ImportFileInfo;
             this.$uibModalInstance.close(returnObj);
         }
@@ -43,6 +48,17 @@ namespace admin.status {
                 this.fileTypes = result.value;
                 this.selectedFileId = this.fileTypes[0].cImpLayoutId;
                 this.initialized = true;
+            });
+        }
+
+        private setupFileWatcher(): void {
+            this.$scope.$watch(() => this.loadedFile, (newVal) => {
+                if (newVal) {
+                    const fileInput = document.getElementById('file-upload') as HTMLInputElement;
+                    if (fileInput && fileInput.files.length > 0) {
+                        this.fileName = fileInput.files[0].name;
+                    }
+                }
             });
         }
         //#endregion

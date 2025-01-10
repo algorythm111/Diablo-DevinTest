@@ -350,6 +350,7 @@
     <Compile Include="Connectors\Enums\TransferRequestType.cs" />
     <Compile Include="CustomImport\CImpStageItem.cs" />
     <Compile Include="CustomImport\CustomImportFile.cs" />
+    <Compile Include="CustomImport\CustomImportLayoutDescriptor.cs" />
     <Compile Include="CustomImport\Enums\CustomImportOperationType.cs" />
     <Compile Include="Companies\Validation\CompanyRuleValidator.cs" />
     <Compile Include="Connectors\TransferErrorRows.cs" />

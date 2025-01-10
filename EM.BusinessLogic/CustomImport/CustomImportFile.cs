@@ -1,9 +1,12 @@
-﻿namespace EM.BusinessLogic.CustomImport
+﻿using EM.BusinessLogic.CustomImport.Enums;
+
+namespace EM.BusinessLogic.CustomImport
 {
-    public class CustomImportLayoutDescriptor
+    public class CustomImportFile
     {
-        public int CImpLayoutId { get; set; }
-        public string Name { get; set; }
-        public string FileTypeName { get; set; }
+        public int LayoutId { get; set; }
+        public ActionType ActionType { get; set; }
+        public string FileName { get; set; }
+        public byte[] FileContent { get; set; }
     }
 }

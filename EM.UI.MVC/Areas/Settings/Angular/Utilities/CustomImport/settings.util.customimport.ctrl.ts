@@ -74,7 +74,8 @@ namespace settings.utilities {
                         fileType: this.selectedFileType,
                         fields: fields,
                         file: file,
-                        action: this.selectedAction
+                        action: this.selectedAction,
+                        fileName: this.fileName
                     };
 
                     this.$state.go('CustomImport.Mapping', params);
