@@ -7,12 +7,16 @@ $nextgen-2: #BD000C;
 $nextgen-3: #FFFFFF;
 $nextgen-4: #620004;
 $nextgen-5: #B60000;
+$nextgen-6: #E60000;
+
 $nextgen-focus: #0097cc;
 // Grays
 $nextgen-gray-1: #CCCABC;
 $nextgen-gray-4: #7A7870;
 $nextgen-gray-5: #5A5D5C;
 $nextgen-gray-6: #404040;
+$nextgen-gray-7: #444444;
+$nextgen-gray-8: #2e2d2d;
 
 $nextgen-alabaster: #fafafa;
 $nextgen-gallery: #EEEEEE;
@@ -241,12 +245,11 @@ label,
     }
 
     .btn-primary {
-        @include button-variant($nextgen-3, $nextgen-2, $nextgen-2);
+        @include button-variant($nextgen-3, $nextgen-gray-7, $nextgen-gray-7);
 
-        &:hover, &:focus {
-            background-color: rgba( $nextgen-2, .8 ) !important;
+        &:hover, &:focus, &:active {
+            background-color: $nextgen-gray-8 !important;
         }
-
         i {
             color: $nextgen-3;
         }
@@ -254,6 +257,18 @@ label,
 
     .btn-primary-inverse {
         @include button-inverse($nextgen-3, $nextgen-2, darken($nextgen-2, 5%),lighten($nextgen-3,10%));
+    }
+
+    .btn-success {
+        @include button-variant($nextgen-3, $nextgen-6, $nextgen-6);
+           
+        &:hover, &:focus, &:active {
+            background-color: $nextgen-5 !important;
+        }
+
+        i {
+            color: $nextgen-3;
+        }
     }
 
     .form-control {
@@ -349,7 +364,7 @@ label,
         border-color: $nextgen-silver;
     }
 
-    .ui-grid-header-row-container .icon-custom-cols-background .btn-secondary {
+    .ui-grid-header-row-container .icon-custom-cols-background {
         color: $nextgen-2 !important;
 
         &:hover {
@@ -360,8 +375,12 @@ label,
     .btn-default:not(:disabled):focus,
     .btn-default:not(:disabled):hover,
     .btn-secondary:not(:disabled):focus {
-        background-color: $nextgen-mercury !important;
-        border-color: white;
+        background-color: $nextgen-gray-1 !important;
+        border-color: $nextgen-gray-1 !important;
+    }
+
+    .btn-secondary:not(:disabled):hover {
+        border-color: $nextgen-gray-1 !important;
     }
 
     .ui-grid-filter-container {
@@ -420,8 +439,15 @@ label,
     .btn-secondary:hover,
     .btn-secondary:active {
         border: 1px solid $nextgen-3;
-        background-color: rgba( $nextgen-2, .2 ) !important;
         color: $nextgen-1 !important;
+    }
+
+    .btn-default:hover {
+        color: $nextgen-1 !important;
+    }
+
+    .btn-ghost:active {
+        background-color: $nextgen-gallery !important;
     }
 
     .search-icon, a.navbar-item > img {
@@ -497,14 +523,15 @@ label,
     }
 
     .open > .btn-primary.dropdown-toggle {
-        background-color: $nextgen-2 !important;
-        border-color: $nextgen-2 !important;
+        background-color: $nextgen-cod !important;
+        border-color: $nextgen-cod !important;
     }
 
     .btn-secondary {
-        background-color: $nextgen-3 !important;
-        border-color: $nextgen-3 !important;
-        color: $nextgen-2 !important;
+        border-color: $nextgen-gray-1 !important;
+        color: $nextgen-1 !important;
+
+        background-color: $nextgen-gallery !important;
 
         &:hover, &:active {
             background-color: rgba($nextgen-3, 0.6) !important;
