@@ -25,6 +25,19 @@ $nextgen-mercury: #e6e6e6;
 $nextgen-silver: #cccccc;
 $nextgen-cod: #1c1c1c;
 
+// Text, links and focus
+$ubs-text-primary: $nextgen-cod; // Primary text (Neutral90)
+$ubs-text-secondary: $nextgen-gray-5; // Secondary text (Neutral70), Placeholder text
+$ubs-text-disabled: #cccabc; // Disabled text (Neutral30)
+$ubs-text-focus: $nextgen-focus; // Focus (Lagoon50)
+$ubs-text-link: #da0000; // Link text (Red60)
+$ubs-text-white: $nextgen-3; // White Text (Neutral00)
+
+$nextgen-concrete: #f9f9f7; // Nextgen Background color
+$isw-background-light-gray: $nextgen-concrete;
+$neutral-background-light: $nextgen-concrete;
+$body-bg: $nextgen-concrete;
+
 $nextgen-error: $nextgen-2;
 $nextgen-status-error: #ffebec;
 $nextgen-charlotte: #e6f5fb;
@@ -94,11 +107,23 @@ label,
 .dropdown-menu-custom > li > a {
     font-family: $font-family;
 }
+body.nextgen {
+    background-color: $nextgen-concrete;
+    color: $ubs-text-primary;
+}
 
 .nextgen {
+    .footer, .easi-page-header {
+        background-color: $nextgen-concrete;
+      }
 
     a {
         color: $nextgen-2;
+    }
+
+    .card-header, .card-heading, .navbar-nav > li > ul > li > a:before,
+    .navbar-nav > li > ul > li > a:before {
+        color: $ubs-text-primary;
     }
 
     .login-center {
@@ -405,12 +430,18 @@ label,
     .btn-default:not(:disabled):focus,
     .btn-default:not(:disabled):hover,
     .btn-secondary:not(:disabled):focus {
-        background-color: $nextgen-gray-1 !important;
-        border-color: $nextgen-gray-1 !important;
+        background-color: $nextgen-mercury !important;
+        border-color: $nextgen-mercury !important;
     }
 
     .btn-secondary:not(:disabled):hover {
         border-color: $nextgen-gray-1 !important;
+    }
+
+    .btn-default:disabled, .btn-secondary:disabled, .btn-default:disabled:hover, .btn-secondary:disabled:hover {
+        background-color: $nextgen-concrete !important;
+        color: $ubs-text-disabled;
+        border-color: #b8c5d5 !important;
     }
 
     .ui-grid-filter-container {
@@ -433,7 +464,8 @@ label,
     }
     /* modal */
     .modal-header {
-        background-color: $nextgen-1;
+        background-color: $nextgen-3;
+        
 
         &::after {
             width: 0;
@@ -444,6 +476,13 @@ label,
             display: none;
         }
     }
+    .modal-title {
+        color: $ubs-text-primary;
+        font-weight: 600;
+    }
+    .ri-arrow-right-line:before, .ri-arrow-left-line:before {
+        color: $ubs-text-disabled;
+    }
     /* column chooser */
     .modal-body.col-chooser {
         li {
@@ -451,9 +490,9 @@ label,
 
 
             &:hover, &:active, &:focus {
-                border-color: $nextgen-4 !important;
-                background-color: $nextgen-5 !important;
-                color: $nextgen-3 !important;
+                border-color: $nextgen-silver !important;
+                background-color: $nextgen-mercury !important;
+                color: $ubs-text-primary !important;
             }
         }
 
@@ -564,8 +603,9 @@ label,
         background-color: $nextgen-gallery !important;
 
         &:hover, &:active {
-            background-color: rgba($nextgen-3, 0.6) !important;
-            border-color: rgba($nextgen-3, 0.6) !important;
+            background-color: $nextgen-mercury !important;
+            border-color: $nextgen-mercury !important;
+            color: $nextgen-1 !important;
         }
     }
     .btn.btn-secondary.dropdown-toggle {
@@ -618,7 +658,7 @@ label,
     }
 
     .btn-secondary:not(:disabled):focus {
-        color: $nextgen-gray-4 !important;
+        color: $nextgen-cod !important;
     }
 
     .ui-grid-filter-container .multiselect input[type=text]:hover {
