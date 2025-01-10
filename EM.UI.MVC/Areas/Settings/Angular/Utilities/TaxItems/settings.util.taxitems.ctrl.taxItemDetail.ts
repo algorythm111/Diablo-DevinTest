@@ -274,22 +274,10 @@
         };
 
         private persistTaxItem = (exitAfterSaving: boolean) => {
-            // normalize data before saving
-            if (this.taxItem.applyTo === "TaxGroup") {
-                // reset location fields if tax item is group-based
-                this.taxItem.country = void 0;
-                this.taxItem.stateOrProvince = void 0;
-                this.taxItem.district = void 0;
-                this.taxItem.city = void 0;
-
-                // add tax group if user forgot to click the add button
-                if (this.taxItem.taxGroups.length === 0 && this.addTaxGroupTypeaheadModel) {
-                    this.taxItem.taxGroups.push(this.addTaxGroupTypeaheadModel);
-                    this.addTaxGroupTypeaheadModel = void 0;
-                }
-            } else {
-                // clear tax groups if tax item is location-based
-                this.taxItem.taxGroups.length = 0;
+            // add tax group if user forgot to click the add button
+            if (this.taxItem.applyTo === "TaxGroup" && this.taxItem.taxGroups.length === 0 && this.addTaxGroupTypeaheadModel) {
+                this.taxItem.taxGroups.push(this.addTaxGroupTypeaheadModel);
+                this.addTaxGroupTypeaheadModel = void 0;
             }
 
             // validation form
@@ -297,6 +285,18 @@
                 this.uiAlertsService.danger("There are fields missing required for save. See the field(s) indicated below.");
                 this.$scope.$broadcast("manualValidation", true);
                 return;
+            }
+
+            // normalize data before saving
+            if (this.taxItem.applyTo === "TaxGroup") {
+                // reset location fields if tax item is group-based
+                this.taxItem.country = void 0;
+                this.taxItem.stateOrProvince = void 0;
+                this.taxItem.district = void 0;
+                this.taxItem.city = void 0;
+            } else {
+                // clear tax groups if tax item is location-based
+                this.taxItem.taxGroups.length = 0;
             }
 
             this.taxItem.brokerJurisdictionId = this.GetBrokerJurisdictionId(this.taxItem.brokerJurisdictionDesc);
