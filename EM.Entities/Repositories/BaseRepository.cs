@@ -1,12 +1,10 @@
-﻿using System;
+﻿using Datadog.Trace.Annotations;
+using EM.Entities.Extensions;
+using EM.Entities.Repositories.Models;
+using System;
 using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
-using System.Linq.Expressions;
-using Datadog.Trace.Annotations;
-using EM.BusinessLogic.com.netsuite.webservices;
-using Superpower.Model;
-using Syncfusion.DocIO.DLS;
 
 namespace EM.Entities.Repositories
 {
@@ -63,17 +61,20 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public List<T> GetPagedData<T>(IEnumerable<T> data, Func<T, object> orderBy, int pageSize, int pageNum, out int totalCount, bool orderDescending = false)
+        public List<TEntity> GetPagedData<TEntity, TOrderBy>(IEnumerable<TEntity> data, PagingParams<TEntity, TOrderBy> pagingParams, out int? count)
         {
             var queryableData = data.AsQueryable();
-            totalCount = data.Count();
 
-            // Retrieve the paged data
-            var pagedData = orderDescending ? queryableData.OrderByDescending(orderBy) : queryableData.OrderBy(orderBy);
-            return pagedData
-                .Skip(pageSize * (pageNum - 1))
-                .Take(pageSize)
+            count = (pagingParams.CountRequired) ? queryableData.Count() : (int?)null;
+
+            //Materialize the queryable data
+            var pagedData = queryableData
+                .OrderBy(pagingParams.OrderBy, pagingParams.OrderByDescending)
+                .Skip(pagingParams.PageSize * (pagingParams.PageNum - 1))
+                .Take(pagingParams.PageSize)
                 .ToList();
+
+            return pagedData;
         }
     }
 }

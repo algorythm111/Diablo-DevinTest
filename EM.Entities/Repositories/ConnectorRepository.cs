@@ -113,14 +113,14 @@ namespace EM.Entities.Repositories
             return transfers;
         }
 
-        public IQueryable<ImportStatusQueryLog> QueryCImpStatusLogs(int companyId, int roleId)
+        public IQueryable<ImportStatusLogQueryResult> QueryCImpStatusLogs(int companyId, int roleId)
         {
             var translator = new ConnectorEnumTranslator();
             var validateEditQueueStatus = translator.TranslateTransferRequestType(TransferRequestType.Validate);
             var completedStateIds = new[] { (decimal)TransferQueueState.Completed, (decimal)TransferQueueState.Failed };
 
             return QueryTransferQueue(companyId, ConnectorType.Issuer, ConnectorInterfaceType.Boomi, roleId)
-                    .Select(x => new ImportStatusQueryLog
+                    .Select(x => new ImportStatusLogQueryResult
                     {
                         Id = x.TRANSFERQUEUEID,
                         StartTime = x.QUEUETIMESTAMP,
