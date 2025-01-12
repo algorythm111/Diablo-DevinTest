@@ -35,11 +35,12 @@
             var label = "";
             var firstName = eq.firstName ? eq.firstName : ''; // first, last and owner name could be undefined, so convert it to ""
             var lastName = eq.lastName ? eq.lastName : '';
-            var ownerName = eq.ownerName ? eq.ownerName : '';
+            var ownerName = eq.ownerName ? eq.ownerName : '';            
+            var equityHolderCode = eq.equityHolderCode ? eq.equityHolderCode : "";
             if (!me.showIcon) {
-                label = eq.firstName + ' ' + eq.lastName + ' (' + eq.equityHolderCode + ') ' + ownerName;
+                label = firstName + ' ' + lastName + ' (' + equityHolderCode + ') ' + ownerName;
             } else {
-                label = eq.ownerName.split("(")[0];
+                label = ownerName.split("(")[0];
             }
             return label;
         }
@@ -78,6 +79,9 @@
             promise1.then(function (result) {
                 var promise2 = me.loadequityholders(me.salary.equityholderId);
                 me.finished = true;
+            }).catch(function(error){
+                if(error.status === 401)                
+                me.exit();
             });
 
         }
@@ -229,16 +233,17 @@
             var firstName = $item.firstName ? $item.firstName : ""; // first, last and owner name could be undefined, so convert it to ""
             var lastName = $item.lastName ? $item.lastName : "";
             var ownerName = $item.ownerName ? $item.ownerName : "";
-
+            var equityHolderCode = $item.equityHolderCode ? $item.equityHolderCode : "";
+            
             if (!me.eqhCodeVisible) {
-                me.participantSearchName = $item.ownerName.split("(")[0];
+                me.participantSearchName = ownerName.split("(")[0];
                 me.lastSearchedName = me.participantSearchName;
             } else {
                 me.participantSearchName = lastName;
                 if (firstName) {
                     me.participantSearchName += ", " + firstName + " ";
                 }
-                me.participantSearchName += "(" + $item.equityHolderCode + ") " + ownerName;
+                me.participantSearchName += "(" + equityHolderCode + ") " + ownerName;
                 me.lastSearchedName = me.participantSearchName;
             }
 
