@@ -20,6 +20,7 @@ namespace EM.BusinessLogic.Enums
         Deu = 9,
         Transfers = 10,
         Enrollments = 11,
-        Disposition = 12
+        Disposition = 12,
+        Salary = 13
     }
 }

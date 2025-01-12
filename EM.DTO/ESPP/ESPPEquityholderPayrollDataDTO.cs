@@ -18,6 +18,7 @@ namespace EM.DTO.ESPP
         public string Name { get; set; }
         [MaskAttribute(PropertyName = MaskableProperty.Department)]
         public string Department { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.ParticipantId)]
         public string EquityholderCode { get; set; }
         public decimal PayrollDataId { get; set; }
         public decimal HdnEquityholderId { get; set; }
