@@ -1536,9 +1536,12 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage GetEnrollmentParticipantList(int offeringPeriodId, int enrollmentPeriodId, string searchTerm)
         {
-
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+            
             var participants = _esppOfferingPeriodsRepository.GetEnrollmentParticipantList(SessionVars.CompanyID, SessionVars.UserID, offeringPeriodId, enrollmentPeriodId, searchTerm);
             var dtos = Mapper.Map<List<EquityHolderDTO>>(participants);
+            _maskingHelper.Mask<List<EquityHolderDTO>>(dtos);
+
             return Request.CreateResponseMessage(dtos);
         }
 
