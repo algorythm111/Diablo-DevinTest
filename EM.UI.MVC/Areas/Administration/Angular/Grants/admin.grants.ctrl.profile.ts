@@ -518,11 +518,11 @@
         me.setDirty = (grantAttribute) => {
             grantAttribute.isDirty = true;
         }
-
         me.isVestingStartDateDisabled = function () {
             let status = me.grantService.grant.isHybridModel ?
                 me.grantService.grant.performanceCycleSegmentsHybridCopy.some(cycle => cycle.performanceMetricSegments.some(metric => metric.processedDate)) :
-                me.grantService.grant.awardType === 'PIU' && (me.grantService.grant.sharesReleased + me.grantService.grant.sharesRepurchased) > 0;
+                (me.grantService.grant.awardType === 'PIU' && (me.grantService.grant.sharesReleased + me.grantService.grant.sharesRepurchased) > 0) ||
+                (['PSUB', 'PSSB', 'CPSUM', 'PSUM', 'CPSUB', 'PSSM'].includes(me.grantService.grant.awardType) && me.grantService.grant.performanceCycleSegments.some(cycle => cycle.performanceMetricSegments.some(metric => metric.processedDate)));
             return status;
         }
 

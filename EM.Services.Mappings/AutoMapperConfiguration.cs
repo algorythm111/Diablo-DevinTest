@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Datadog.Trace.Annotations;
 using EM.Services.Mappings.FromDTO;
 using EM.Services.Mappings.FromDTO.Accounting;
 using EM.Services.Mappings.FromDTO.Analytics;
@@ -84,7 +85,6 @@ using EM.Services.Mappings.ToDTO.Transasctions.Enums;
 using EM.Services.Mappings.ToDTO.Users;
 using EM.Services.Mappings.ToDTO.Workflow;
 using EM.Services.Mappings.ToDTO.Workflow.Enums;
-using Datadog.Trace.Annotations;
 
 namespace EM.Services.Mappings
 {
@@ -366,7 +366,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToFieldLevelRestrictionFilterDTOProfile());
                 config.AddProfile(new ToFieldLevelRestrictionFilterParAttributesDTOProfile());
                 config.AddProfile(new ToFieldLevelRestrictionFilterFieldValuesDTOProfile());
-                
+
 
 
                 // awards
@@ -727,7 +727,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromEquityHolderAttributeDisplayOrderUpdateDtoProfile());
                 config.AddProfile(new FromEquityHolderAttributeMappingHistoryDtoProfile());
 
-                
+
                 // Grant Attribute
                 config.AddProfile(new FromGrantAttributeCreateDtoProfile());
                 config.AddProfile(new FromGrantAttributeListValueProfile());
@@ -778,6 +778,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromAdvisorDTOProfile());
                 config.AddProfile(new FromFilterConfigurationDTO());
                 config.AddProfile(new FromConnectorRelationshipDTOProfile());
+                config.AddProfile(new FromTransferRowsDTOProfile());
 
                 // common
                 config.AddProfile(new FromAddressDTOProfile());

@@ -19,7 +19,9 @@
         var esppTradeRestrictionsEnabled = profileStorage["esppTradeRestrictionsEnabled"];
         vm.esppTradeRestrictionsEnabled = esppTradeRestrictionsEnabled;
         vm.readOnlyUser = Number(profileStorage["securityLevel"]) === 1;
+        vm.esppReleaseDateLabelFlag = profileStorage["esppReleaseDateLabelFlag"];
         vm.offeringPeriodsSvc = adminEsppOfferingPeriodsService;
+        vm.settlementDateLabel = vm.esppReleaseDateLabelFlag ? 'RELEASE DATE' : 'SETTLEMENT DATE';
         
         vm.isLoadingModal = false;
         vm.invalidFields = false;
@@ -52,7 +54,8 @@
             var settlementDateField = $scope.purchaseForm.settlementDate;
             if (settlementDateField.$modelValue !== "" && settlementDateField.$modelValue !== null) {
                 if (settlementDateField.$modelValue < vm.purchase.purchaseDate) {
-                    alert.message = "Settlement Date should be greater than or equal to purchase date.";
+                    var settlementDateLabel = vm.esppReleaseDateLabelFlag ? "Release Date" : "Settlement Date";
+                    alert.message = settlementDateLabel + " should be greater than or equal to purchase date.";
                     modalAlertService.clearAlerts();
                     modalAlertService.addNewAlert(alert);
                     validationService.setFormDirty($scope.purchaseForm);

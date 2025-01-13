@@ -9,14 +9,12 @@ namespace EM.BusinessLogic.Features
     /// </summary>
     public class EnhancedAccountingFeature : BaseFeature
     {
-        private readonly IFeatureRepository _featureRepository;
-        public EnhancedAccountingFeature(IFeatureFilterRepository featureFilterRepository, IFeatureRepository featureRepository) : base(featureFilterRepository)
+        public EnhancedAccountingFeature(IFeatureFilterRepository featureFilterRepository) : base(featureFilterRepository)
         {
-            _featureRepository = featureRepository;
         }
         public override IEnumerable<string> FilterAccessibleMenus(int companyId, IEnumerable<string> accessibleMenus, List<FeatureCode> feaCodes)
         {
-            if (feaCodes.Contains(FeatureCode.CancellationExpenseTreatment))
+            if (feaCodes.Contains(FeatureCode.EnhancedAccounting))
             {
                 return accessibleMenus;
             }

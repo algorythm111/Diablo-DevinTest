@@ -21,12 +21,14 @@ namespace EM.Services.Security
     {
         private Type _serviceType { get; set; }
         private string _queryParam { get; set; }
+        private string _additionalQueryParam { get; set; }
         private EquityHolderFilterLevel _level { get; set; }
 
-        public FieldLevelRestrictionFilterAttribute(Type serviceType, EquityHolderFilterLevel level = EquityHolderFilterLevel.Default, string queryParam = "id")
+        public FieldLevelRestrictionFilterAttribute(Type serviceType, EquityHolderFilterLevel level = EquityHolderFilterLevel.Default, string queryParam = "id", string additionalQueryParam = "")
         {
             _serviceType = serviceType;
             _queryParam = queryParam;
+            _additionalQueryParam = additionalQueryParam;
             _level = level;
         }
 
@@ -37,10 +39,19 @@ namespace EM.Services.Security
             if (actionContext.ControllerContext.RouteData.Values.ContainsKey(_queryParam))
             {
                 int id = Int32.Parse(actionContext.ControllerContext.RouteData.Values[_queryParam].ToString());
+                Dictionary<string, int> ids = new Dictionary<string, int>
+                {
+                    { "id", id }
+                };
+
+                if (!string.IsNullOrWhiteSpace(_additionalQueryParam))
+                {
+                    ids.Add(_additionalQueryParam, Convert.ToInt32(actionContext.Request.RequestUri.ParseQueryString()[_additionalQueryParam]));
+                }
 
                 var sessionVars = actionContext.CreateSessionValues();
 
-                var isValid = _repository.ValidateFilter(id, sessionVars.UserID, sessionVars.CompanyID, _level).Result;
+                var isValid = _repository.ValidateFilter(ids, sessionVars.UserID, sessionVars.CompanyID, _level).Result;
 
                 return isValid;
             }

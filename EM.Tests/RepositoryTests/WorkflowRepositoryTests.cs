@@ -1,16 +1,7 @@
-﻿using System;
+﻿using EM.BusinessLogic.CapControls.Common;
+using EM.BusinessLogic.Workflow;
 using System.Collections.Generic;
 using System.Linq;
-using System.Net.Http;
-using System.Net.Http.Headers;
-using System.Text;
-using System.Threading.Tasks;
-using EM.BusinessLogic.CapControls.Common;
-using EM.BusinessLogic.Users;
-using EM.BusinessLogic.Workflow;
-using EM.Tests.Helpers;
-using Microsoft.Owin.Testing;
-using Newtonsoft.Json;
 using Xunit;
 
 namespace EM.Tests.RepositoryTests
@@ -27,8 +18,7 @@ namespace EM.Tests.RepositoryTests
             // this only works if you explicitly load data
             if (Database.IMP_RUNLOG.Any())
             {
-                int count;
-                var logs = WorkflowRepository.GetUploadLogs(roleId, companyId, 1000, 1, out count);
+                var logs = WorkflowRepository.GetUploadLogs(roleId, companyId, 1000, 1, out int? count);
                 Assert.NotEmpty(logs);
                 Assert.True(count > 0);
             }
@@ -48,8 +38,7 @@ namespace EM.Tests.RepositoryTests
             // this only works if you explicitly load data
             if (Database.IMP_RUNLOG.Any())
             {
-                int count;
-                var logs = WorkflowRepository.GetUploadLogs(roleId, companyId, 1000, 1, out count);
+                var logs = WorkflowRepository.GetUploadLogs(roleId, companyId, 1000, 1, out int? count);
                 var errLog = logs.First(x => x.TotalErrors > 0);
                 var errLogs = WorkflowRepository.GetUploadErrorLogs(companyId, errLog.Id);
                 Assert.NotEmpty(errLogs);
@@ -71,8 +60,7 @@ namespace EM.Tests.RepositoryTests
             // this only works if you explicitly load data
             if (Database.IMP_RUNLOG.Any())
             {
-                int count;
-                var logs = WorkflowRepository.GetUploadLogs(roleId, companyId, 1000, 1, out count);
+                var logs = WorkflowRepository.GetUploadLogs(roleId, companyId, 1000, 1, out int? count);
                 var errLog = logs.First(x => x.TotalErrors > 0);
                 var errLogs = WorkflowRepository.GetUploadErrorTypes(companyId, errLog.Id);
                 Assert.NotEmpty(errLogs);

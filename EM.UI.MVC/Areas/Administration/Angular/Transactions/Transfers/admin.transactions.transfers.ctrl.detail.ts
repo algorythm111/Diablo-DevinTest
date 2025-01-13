@@ -118,7 +118,7 @@ namespace admin.Transactions {
                     } else {
                         this.uiAlertsService.warning('Unable to delete the transfer grant.');
                     }
-                    window.location.href = './Index';
+                    this.$state.go("Transactions.TransfersList");
                 }, (err) => {
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createErrorAlert(err);

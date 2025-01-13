@@ -43,11 +43,10 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage GetImportLogs(int pageSize, int page)
         {
-            int count;
-            var logs = _workflowRepository.GetUploadLogs(SessionVars.RoleID, SessionVars.CompanyID, pageSize, page, out count);
+            var logs = _workflowRepository.GetUploadLogs(SessionVars.RoleID, SessionVars.CompanyID, pageSize, page, out int? count);
             var dtos = Mapper.Map<List<ImportRunLogDTO>>(logs);
 
-            var response = Request.CreateResponseMessage(dtos, count);
+            var response = Request.CreateResponseMessage(dtos, count ?? 0);
             return response;
         }
 
@@ -63,9 +62,9 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage GetImportStatusLogs(int pageSize, int page)
         {
-            var logs = _workflowRepository.GetImportStatusLogs(SessionVars.RoleID, SessionVars.CompanyID, pageSize, page, out int count);
+            var logs = _workflowRepository.GetImportStatusLogs(SessionVars.RoleID, SessionVars.CompanyID, pageSize, page, out int? count);
             var dtos = Mapper.Map<List<ImportStatusLogDTO>>(logs);
-            var response = Request.CreateResponseMessage(dtos, count);
+            var response = Request.CreateResponseMessage(dtos, count ?? 0);
             return response;
         }
 

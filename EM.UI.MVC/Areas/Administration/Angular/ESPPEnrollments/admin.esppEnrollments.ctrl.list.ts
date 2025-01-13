@@ -47,8 +47,8 @@
         me.pageName = "Enrollment List";
 
         me.columnDefs = [
-            { field: 'name', displayName: 'NAME', visible: true },
-            { field: 'equityholdercode', displayName: 'PARTICIPANT ID', visible: true },
+            { field: 'name', displayName: 'NAME', visible: true, maskColumns: 'f_FIRST NAME|f_LAST NAME|f_OWNER NAME|f|MIDDLE NAME' },
+            { field: 'equityholdercode', displayName: 'PARTICIPANT ID', visible: true, maskColumns: 'f_PARTICIPANT ID' },
             { field: 'planName', displayName: 'PLAN', visible: true },
             { field: 'opName', displayName: 'OP NAME', visible: true },
             { field: 'opBeginDate', displayName: 'OP BEGIN DATE', visible: true, type: 'date', cellFilter: 'datetimeformat', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
@@ -56,7 +56,7 @@
             { field: 'ppName', displayName: 'PP NAME', visible: true },
             { field: 'ppBeginDate', displayName: 'PP BEGIN DATE', visible: true, type: 'date', cellFilter: 'datetimeformat', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             { field: 'ppEndDate', displayName: 'PP END DATE', visible: true, type: 'date', cellFilter: 'datetimeformat', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-            { field: 'terminationDate', displayName: 'TERMINATION DATE', visible: true, type: 'date', cellFilter: 'datetimeformat', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+            { field: 'terminationDate', displayName: 'TERMINATION DATE', visible: true, type: 'date', cellFilter: 'datetimeformat', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', maskColumns: 'f_TERMINATION DATE' },
             { field: 'enrollmentStatus', displayName: 'ENROLLMENT STATUS', visible: true },
             { field: 'electionDate', displayName: 'ELECTION DATE', visible: true, type: 'date', cellFilter: 'datetimeformat', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             { field: 'payrollAmount', displayName: 'AMT OR PCT', visible: true, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:(row.entity.payrollCurrency || entity.payrollCurrency)', filterCellFiltered: true },

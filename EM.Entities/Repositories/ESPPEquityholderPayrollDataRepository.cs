@@ -21,6 +21,9 @@ using System.Text;
 using Datadog.Trace.Annotations;
 using EM.Entities.Enums;
 using System.Data.Entity;
+using EM.BusinessLogic.Enums;
+using System.Threading.Tasks;
+using EM.Entities.Awards;
 
 namespace EM.Entities.Repositories
 {
@@ -30,10 +33,13 @@ namespace EM.Entities.Repositories
 
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<ESPPEquityholderPayrollDataRepository>();
         private readonly IFeatureRepository _featureRepository;
+        private readonly IFieldLevelRestrictionFilterRepository _fieldLevelRestrictionFilterRepository;
+        private Expression<Func<EMS_EQUITYHOLDER, bool>> restrictionPredicate;
 
-        public ESPPEquityholderPayrollDataRepository(IOracleContext dbContext, IFeatureRepository featureRepository) : base(dbContext)
+        public ESPPEquityholderPayrollDataRepository(IOracleContext dbContext, IFeatureRepository featureRepository, IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository) : base(dbContext)
         {
             _featureRepository = featureRepository;
+            _fieldLevelRestrictionFilterRepository = fieldLevelRestrictionFilterRepository;
         }
 
         [Trace]
@@ -388,6 +394,10 @@ namespace EM.Entities.Repositories
             var predicate = PredicateBuilder.True<EM.Entities.Equityholders.EMS_EQUITYHOLDER>();
             predicate = predicate.And(x => x.COMPANYID == companyId);
 
+            if (restrictionPredicate != null)
+            {
+                predicate = predicate.And(x => x != null && restrictionPredicate.Invoke(x));
+            }
 
             if (searchTerm != "")
             {
@@ -919,6 +929,33 @@ namespace EM.Entities.Repositories
             }
 
             return result;
+        }
+
+        [Trace]
+        public void SetRestrictionPredicate(int userId, int companyId)
+        {
+            if (restrictionPredicate == null)
+            {
+                restrictionPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
+            }
+        }
+
+        [Trace]
+        public async Task<bool> ValidateFilter(Dictionary<string, int> ids, int userId, int companyId, EquityHolderFilterLevel level)
+        {
+            var id = 0;
+            if (ids.ContainsKey("id"))
+            {
+                id = ids["id"];
+            }
+
+            var filterPredicate = _fieldLevelRestrictionFilterRepository.GetFilterPredicate<EMS_EQUITYHOLDER>(userId, companyId);
+            
+            var predicate = PredicateBuilder.True<ESPP_EQUITYHOLDER_PAYROLL_DATA>();
+            predicate = predicate.And(x => x.PAYROLLDATAID == id);            
+            predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && filterPredicate.Invoke(x.EMS_EQUITYHOLDER));
+
+            return await context.ESPP_EQUITYHOLDER_PAYROLL_DATA.AsExpandable().AnyAsync(predicate);
         }
 
     }

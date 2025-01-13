@@ -18,19 +18,15 @@ namespace EM.UI.MVC
             string headerName = enforceContentSecurityPolicy
                 ? "Content-Security-Policy" : "Content-Security-Policy-Report-Only";
 
-            bool isNextGen = BrandingHelper.IsNextGenBrand();
+            bool isBofa = BrandingHelper.IsBamlBrand();
+
             CSPHelper cspHelper = new CSPHelper();
 
-            Logger.Debug("Adding CSP header configuration... headerName = {HeaderName}, isNextGen = {IsNextGen}", headerName, isNextGen);
+            Logger.Debug("Adding CSP header configuration... headerName = {HeaderName}, isBofA = {isBofa}", headerName, isBofa);
 
             app.Use((context, next) =>
             {
-                if (isNextGen)
-                {
-                    string header = cspHelper.GetCSPHeaderForNextGen();
-                    context.Response.Headers.Add(headerName, new[] { header });
-                }
-                else
+                if (isBofa)
                 {
                     var nonce = GenerateNonce();
                     context.Set("CSPNonce", nonce);
@@ -43,7 +39,12 @@ namespace EM.UI.MVC
                         || string.Equals(path, "/em/Administration/FileManager/Index", StringComparison.OrdinalIgnoreCase) // ej2
                         || string.Equals(path, "/em/Administration/Communication/Index", StringComparison.OrdinalIgnoreCase); // TinyMCE
 
-                    string header = cspHelper.GetCSPHeader(nonce, allowUnsafeAttributesInCsp);
+                    string header = cspHelper.GetStrictCSPHeader(nonce, allowUnsafeAttributesInCsp);
+                    context.Response.Headers.Add(headerName, new[] { header });
+                }
+                else
+                {
+                    string header = cspHelper.GetRelaxedCSPHeader();
                     context.Response.Headers.Add(headerName, new[] { header });
                 }
 

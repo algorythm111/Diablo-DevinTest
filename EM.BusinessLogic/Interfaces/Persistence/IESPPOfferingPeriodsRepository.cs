@@ -54,7 +54,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult AddEligibility(int companyId, int userId, ESPPEligibility eligibility);
         ISaveResult UpdateEligibilty(int companyId, int userId, ESPPEligibility eligibility);
         ISaveResult DeleteEligibilty(int companyId, int eligibilityId);
-        List<EquityHolder> GetEnrollmentParticipantList(int companyId, int offeringPeriodId, int enrollmentPeriodId, string searchTerm);
+        List<EquityHolder> GetEnrollmentParticipantList(int companyId, int userId, int offeringPeriodId, int enrollmentPeriodId, string searchTerm);
 
         //37294  
         //List<ESPPEligibility> GetEligibilityParticipantList(int companyId, string searchTerm);
@@ -80,14 +80,14 @@ namespace EM.BusinessLogic.Interfaces.Persistence
             int purchasePeriodId, DateTime purchaseDate, decimal purchasePrice,
             int userId, int isTrial, DateTime? settlementDate,  DateTime? availableForSaleDate, int pageSize, int page, Dictionary<string, List<string>> filters = null,
             string sortColumn = "Id", bool sortDescending = false);
-        Tuple<int, List<ESPPPurchase>> GetPurchasePeriodPurchasesWithSprocNew(int companyId, int purchasePeriodId, int includetemptable, int pageSize, int page,
+        Tuple<int, List<ESPPPurchase>> GetPurchasePeriodPurchasesWithSprocNew(int companyId, int userId, int purchasePeriodId, int includetemptable, int pageSize, int page,
             Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false);
         ISaveResult SaveIndividualPurchase(int companyId, ESPPPurchase purchase, int userId);
         ISaveResult DeletePurchase(int companyId, int transactionId, int userId);
 
         ISaveResult DeletePurchaseBatch(int[] purchaseTransactionIds, int userId);
         ISaveResult DeleteEntirePurchase(int companyId, int purchasePeriodId, int userId);
-        Tuple<int, List<TempEnrollments>> GetEnrollmentsWithSprocNew(int companyId, int offeringPeriodId,
+        Tuple<int, List<TempEnrollments>> GetEnrollmentsWithSprocNew(int companyId, int userId,int offeringPeriodId,
             int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id",
             bool sortDescending = false);
 
@@ -110,5 +110,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
                     Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false);
         string GetContinueWithPurchase(int purchasePeriodId);
         string GetCompensationCountryCurrency(int equityHolderId, int companyId);
+        void SetRestrictionPredicate(int userId, int companyId);
     }
 }
