@@ -40,6 +40,13 @@
                     }
                 </a>
 
+                @if (!isTdaEnv && !BrandingHelper.IsBamlBrand()) 
+                {
+                  <button class="hidden-lg navbar-toggle-btn" ng-click="isNavCollapsed = !isNavCollapsed">
+                    <i class="ri-menu-line"></i>
+                  </button>
+                }
+
                 @if (colorScheme.ToLower().Contains("non-prod"))
                 {
                     <div class="nav-env-label-sm"><i class="ri-database-2-fill"></i> @environment.ToUpper()</div>
