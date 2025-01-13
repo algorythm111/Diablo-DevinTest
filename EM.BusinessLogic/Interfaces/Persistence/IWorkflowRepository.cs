@@ -1,15 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using EM.BusinessLogic.Interfaces.Results;
+﻿using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Workflow;
+using System;
+using System.Collections.Generic;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
     public interface IWorkflowRepository
     {
-        List<ImportRunLog> GetUploadLogs(int roleId, int companyId, int pageSize, int pageNum, out int totalCount);
+        List<ImportRunLog> GetUploadLogs(int roleId, int companyId, int pageSize, int pageNum, out int? totalCount);
 
-        List<ImportStatusLog> GetImportStatusLogs(int roleId, int companyId, int pageSize, int pageNum, out int totalCount);
+        List<ImportStatusLog> GetImportStatusLogs(int roleId, int companyId, int pageSize, int pageNum, out int? totalCount);
 
         ImportData GetUploadLogData(int companyId, int runlogId);
 

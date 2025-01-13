@@ -36,7 +36,12 @@
         SAR,
         RS,
         ISONQSO,
-        OPTIONSARONLY
+        OPTIONSARONLY,
+
+        //Hybrid model
+        CPSUH,       
+        PSSH,
+        PSUH
 
     }
 }

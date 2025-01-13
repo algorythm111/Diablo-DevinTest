@@ -32,6 +32,7 @@ interface UserProfileLocalStorage extends Storage, UserProfileDTO {
     readOnlyMenusPerRole: string[];
     showBrokerJurisdiction: boolean;
     showChat: boolean;
+    esppReleaseDateLabelFlag: boolean;
 }
 
 /** EM.DTO.Users.UserProfileDTO */
@@ -112,6 +113,7 @@ interface BasicCompanyDTO {
     enablePGV: boolean;
     enableLongShares: boolean;
     enableResidualCarryForward: boolean;
+    esppReleaseDateLabelFlag: boolean;
 }
 
 /** EM.DTO.Common.AddressDTO */

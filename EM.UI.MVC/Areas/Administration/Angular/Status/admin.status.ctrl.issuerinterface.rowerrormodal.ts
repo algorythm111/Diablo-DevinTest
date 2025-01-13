@@ -1,55 +1,191 @@
-(function () {
-    'use strict';
-    angular.module("admin.status").controller("statusIssuerRowErrModalController", modalCtrl);
+namespace admin.status {
+    class StatusIssuerRowErrModalController {
 
-    modalCtrl.$inject = ["statusGateway", "$q", "$scope", "$uibModalInstance", "gatewaySvc", "issuerlog", "$confirm", "downloadFileSvc", "modalAlertService"];
-    function modalCtrl(statusGateway, $q, $scope, $uibModalInstance, gatewaySvc, issuerlog, $confirm, downloadFileSvc, modalAlertService) {
-        var me = this;
-        me.statusGateway = statusGateway;
-        me.gateway = gatewaySvc;
-        me.initialized = false;
-        me.transferId = issuerlog.id;
-        me.connectorFileId = issuerlog.connectorFileId;
-        me.data = [];
-        me.columns = [];
-        me.downloadFileSvc = downloadFileSvc;
-        me.isDownloadImpRecBtnDisabled = false;
+        initialized: boolean = false;
+        transferId: number;
+        connectorFileId: number;
+        data: settings.utilities.ErrorRow[] = [];
+        columns: settings.utilities.ColumnMeta[] = [];
+        isVerifiedOrSubmitted: boolean = true;
+        isDownloadImpRecBtnDisabled: boolean;
+        private intervalPromise: ng.IPromise<any>;
+        private readonly timeout: number = 5000;
+        private hasChanges: boolean = false;
 
-        var dataPromise = statusGateway.getIssuerTransferErrorRows(me.transferId);
-        dataPromise.then(function (result) {
-            me.isVerifiedOrSubmitted=result.isVerifiedOrSubmitted;
-            me.columns = result.data.columns;
-            me.data = result.data.rows;
-            me.initialized = true;
-        });
+        // Injection notation needed for proper minification
+        public static $inject: string[] = [
+            "statusGateway",
+            "$uibModalInstance",
+            "issuerlog",
+            "$confirm",
+            'modalAlertService',
+            '$timeout',
+            '$scope',
+            "downloadFileSvc"
+        ];
 
-        me.close = function () {
-            $confirm({ text: 'Unsubmitted or unverified changes will be discarded.', title:'Warning' },
-                { size: 'sm' }, { })
-                .then(function () {
-                    $uibModalInstance.close(null);
-                }, function () {
-                    return;
-                });
-            
+        constructor(
+            private readonly statusGateway,
+            private readonly $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
+            private readonly issuerlog,
+            private readonly $confirm,
+            private readonly modalAlertService: any,
+            private readonly $timeout: ng.ITimeoutService,
+            private readonly $scope: ng.IScope,
+            private readonly downloadFileSvc
+        ) {
+            this.transferId = this.issuerlog.id;
+            this.connectorFileId = this.issuerlog.connectorFileId;
+            this.init();
+
+            this.$scope.$on('$destroy', () => {
+                this.stopTransferStatusCheck();
+            });
         }
-        me.downloadFile = function () {
-            me.isDownloadImpRecBtnDisabled = true;
-            var promise = me.statusGateway.downloadFile(me.transferId);
+
+        //#region Methods: Public
+        public close(): void {
+            if (this.hasChanges) {
+                this.$confirm({ text: 'Unsubmitted or unverified changes will be discarded.', title: 'Warning' }, { size: 'sm' }, {})
+                    .then(() => {
+                        this.$uibModalInstance.close(null);
+                    }, () => {
+                        return;
+                    });
+            } else {
+                this.$uibModalInstance.close(null);
+            }
+        }
+
+        public verify(): void {
+            this.initialized = false;
+            let requestBody = this.prepareEditRequest(settings.utilities.TransferRequestType.Validate);
+
+            this.statusGateway.stageTransferEditItems(this.transferId, requestBody).then((result) => {
+                if (result.data.errors.length > 0) {
+                    result.data.errors.forEach((error) => {
+                        this.modalAlertService.createErrorAlert(error);
+                    });
+                }
+                else {
+                    this.modalAlertService.addNewAlert({ type: "success", message: "Submitted edited data." });
+                    this.isVerifiedOrSubmitted = false;
+                    this.startTransferStatusCheck();
+                }
+            }).catch(() => {
+                this.modalAlertService.createErrorAlert("Unable to verify transfer data.");
+            }).finally(() => {
+                this.initialized = true;
+            });
+        }
+
+        public submit(): void {
+            this.initialized = false;
+            let requestBody = this.prepareEditRequest(settings.utilities.TransferRequestType.Import);
+
+            this.statusGateway.stageTransferEditItems(this.transferId, requestBody).then((result) => {
+                if (result.data.errors.length > 0) {
+                    result.data.errors.forEach((error) => {
+                        this.modalAlertService.createErrorAlert(error);
+                    });
+                }
+                else {
+                    this.$uibModalInstance.close(true);
+                }
+            }).catch(() => {
+                this.modalAlertService.createErrorAlert("Unable to submit transfer data.");
+            }).finally(() => {
+                this.initialized = true;
+            });
+        }
+
+        public downloadFile(): void {
+            this.isDownloadImpRecBtnDisabled = true;
+            var promise = this.statusGateway.downloadFile(this.transferId);
             promise.then((data) => {
                 var headers = data.headers;
                 var fileName = headers["content-disposition"].split("=").splice(-1)[0];
                 var contentType = headers["content-type"];
 
-                me.downloadFileSvc.downloadFile(data.data, fileName, contentType);
+                this.downloadFileSvc.downloadFile(data.data, fileName, contentType);
             }).catch(() => {
-                modalAlertService.clearAlerts();
+                this.modalAlertService.clearAlerts();
                 var alert = { type: "danger", message: "Unable to download the file." };
-                modalAlertService.addNewAlert(alert);
+                this.modalAlertService.addNewAlert(alert);
             }).finally(() => {
-                me.isDownloadImpRecBtnDisabled = false;
+                this.isDownloadImpRecBtnDisabled = false;
             });
-        };
+        }
+        //#endregion
+
+        //#region Methods: Private
+        private init(): void {
+            this.initialized = false;
+            var dataPromise = this.statusGateway.getIssuerTransferErrorRows(this.transferId);
+            dataPromise.then((result) => {
+                this.isVerifiedOrSubmitted = result.data.isVerifiedOrSubmitted;
+                this.columns = result.data.columns;
+                this.data = result.data.rows;
+                this.initialized = true;
+                this.hasChanges = false;
+                this.watchForChanges();
+            });
+        }
+
+        private startTransferStatusCheck(): void {
+            const checkStatus = () => {
+                this.statusGateway.checkActiveEditTransfer(this.transferId).then((result) => {
+                    if (!result.data.value) {
+                        this.stopTransferStatusCheck();
+                        this.init();
+                    } else {
+                        this.intervalPromise = this.$timeout(checkStatus, this.timeout);
+                    }
+                }).catch((err) => {
+                    this.modalAlertService.createErrorAlert(err);
+                    this.stopTransferStatusCheck();
+                });
+            };
+
+            this.intervalPromise = this.$timeout(checkStatus, this.timeout);
+        }
+
+        private stopTransferStatusCheck(): void {
+            if (this.intervalPromise) {
+                this.$timeout.cancel(this.intervalPromise);
+                this.intervalPromise = null;
+            }
+        }
+
+        private prepareEditRequest(requestType: settings.utilities.TransferRequestType): settings.utilities.TransferEditRequest {
+            let stageItems: settings.utilities.RowBase[] = this.data.map<settings.utilities.RowBase>(x => ({
+                recNum: x.recNum,
+                row: x.row
+            }));
+
+            return {
+                requestType: requestType,
+                items: stageItems
+            };
+        }
+
+        private watchForChanges(): void {
+            const unbindWatch = this.$scope.$watch(
+                () => this.data,
+                (newValue, oldValue) => {
+                    if (newValue !== oldValue) {
+                        this.hasChanges = true;
+                        unbindWatch();
+                    }
+                },
+                true
+            );
+        }
+        //#endregion
     }
 
-})();
+    (function () {
+        angular.module('admin.status')
+            .controller('StatusIssuerRowErrModalController', StatusIssuerRowErrModalController);
+    })();
+}

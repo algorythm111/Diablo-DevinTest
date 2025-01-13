@@ -21,6 +21,7 @@ namespace EM.Tests.RepositoryTests
         private readonly IOracleContext _dbContextMock;
         private readonly IFeatureRepository _featureRepositoryMock;
         private readonly IOracleFunctions _oracleFunctions;
+        private readonly IFieldLevelRestrictionFilterRepository _fieldLevelRestrictionFilterRepositoryMock;
 
 
         private const int _multiCurrencyDisabledCompanyId = 1;
@@ -32,6 +33,7 @@ namespace EM.Tests.RepositoryTests
             _featureRepositoryMock = Substitute.For<IFeatureRepository>();
             _featureRepositoryMock.IsMulticurrencyEnabled(_multiCurrencyEnabledCompanyId).Returns(true);
             _featureRepositoryMock.IsMulticurrencyEnabled(_multiCurrencyDisabledCompanyId).Returns(false);
+            _fieldLevelRestrictionFilterRepositoryMock = Substitute.For<IFieldLevelRestrictionFilterRepository>();
             _oracleFunctions = Substitute.For<IOracleFunctions>();
             _oracleFunctions.F_WRAP_PAYROLL_SITE_ID.Returns((x1, x2) => x2.ToString());
         }
@@ -40,7 +42,7 @@ namespace EM.Tests.RepositoryTests
         {
             MockData_PlanSecurityCurrencyTest(_multiCurrencyEnabledCompanyId);
             ESPPTransactionsMoneyAmount transaction = null;
-            _esppTransactionsMoneyAmountRepository = new ESPPTransactionsMoneyAmountRepository(_dbContextMock, _featureRepositoryMock, _oracleFunctions);
+            _esppTransactionsMoneyAmountRepository = new ESPPTransactionsMoneyAmountRepository(_dbContextMock, _featureRepositoryMock, _oracleFunctions, _fieldLevelRestrictionFilterRepositoryMock);
             var events = _esppTransactionsMoneyAmountRepository.GetTransactionsAmounts(_multiCurrencyEnabledCompanyId, 100, 1);
             if (events != null)
             {
@@ -54,7 +56,7 @@ namespace EM.Tests.RepositoryTests
         {
             MockData_PlanSecurityCurrencyTest(_multiCurrencyDisabledCompanyId);
             ESPPTransactionsMoneyAmount transaction = null;
-            _esppTransactionsMoneyAmountRepository = new ESPPTransactionsMoneyAmountRepository(_dbContextMock, _featureRepositoryMock, _oracleFunctions);
+            _esppTransactionsMoneyAmountRepository = new ESPPTransactionsMoneyAmountRepository(_dbContextMock, _featureRepositoryMock, _oracleFunctions, _fieldLevelRestrictionFilterRepositoryMock);
             var events = _esppTransactionsMoneyAmountRepository.GetTransactionsAmounts(_multiCurrencyDisabledCompanyId, 100, 1);
             if (events != null)
             {

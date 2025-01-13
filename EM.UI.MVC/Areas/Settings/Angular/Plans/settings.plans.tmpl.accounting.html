@@ -75,7 +75,7 @@
                             <div class="form form-group">
                                 <label class="control-label" for="straightLineExpensingMethod">CANCELLATION EXPENSE TREATMENT</label>
                                 <select class="form-control input-sm" name="expenseTreatment" ng-model="ctrl.planService.planDetail.cancellationExpenseTreatment"
-                                        element-modifier="inputValModifier"
+                                        element-modifier="inputValModifier" ng-required="ctrl.planService.planDetail.enhancedAccountingFeatureEnabled"
                                         id="datatypelist" ng-options="data.id as data.name for data in ctrl.cancellationExpenseTreatment"></select>
 
                             </div>

@@ -16,7 +16,8 @@
         vm.spinnerStatus = { active: false };
 
         vm.viewDetail = function (rowEntity) {
-            var url = "/em/Administration/Grants/Detail/" + rowEntity.awardType + "/" + rowEntity.awardId;     
+            let type = rowEntity.awardType.replace('H', 'B');
+            let url = "/em/Administration/Grants/Detail/" + type + "/" + rowEntity.awardId;     
             if (rowEntity.awardType === "PIU") {
                 url = "/em/Administration/Grants/Detail/P" + rowEntity.awardType + "/" + rowEntity.awardId; 
             }

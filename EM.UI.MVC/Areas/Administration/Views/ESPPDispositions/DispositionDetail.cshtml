@@ -113,7 +113,7 @@
                                 <label class="control-label">PARTICIPANT ID</label>
                                 <div class="input-group">
                                     <input id="participantId" type="text" class="input-sm form-control z-index-default"   ng-class="{'blur-field': ctrl.isComponentMasked('f_PARTICIPANT ID')}"
-                                           ng-model="ctrl.esppDispositionService.latestEqhCodeBuffer" ng-keyup="ctrl.concealEqhCode()" ng-disabled="!ctrl.eqhCodeVisible" />
+                                           ng-model="ctrl.esppDispositionService.latestEqhCodeBuffer" ng-keyup="ctrl.concealEqhCode()" ng-disabled="!ctrl.eqhCodeVisible || ctrl.isComponentMasked('f_PARTICIPANT ID')" />
                                     <div class="input-group-addon background-color-white no-border" ng-click="ctrl.revealEqhCode()" ng-if="ctrl.showIcon">
                                         <span ng-class="{'glyphicon glyphicon-eye-open': ctrl.eqhCodeVisible, 'glyphicon glyphicon-eye-close': !ctrl.eqhCodeVisible}"
                                               aria-hidden="true"></span>

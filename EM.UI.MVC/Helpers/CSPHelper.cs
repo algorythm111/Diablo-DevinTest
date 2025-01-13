@@ -17,11 +17,13 @@ namespace EM.UI.MVC.Helpers
         }
 
         /// <summary>
-        /// Get Content Security Policy header.
+        /// Get a more strict version of our Content Security Policy header.
         /// </summary>
         /// <returns>String of Content Security Policy.</returns>
+        /// <remarks>This CSP is compatible with and required for BofA environments.</remarks>
+        /// <seealso cref="GetRelaxedCSPHeader"/>
         [Trace]
-        public string GetCSPHeader(string nonce, bool allowUnsafeAttributes)
+        public string GetStrictCSPHeader(string nonce, bool allowUnsafeAttributes)
         {
             if (string.IsNullOrWhiteSpace(nonce)) throw new ArgumentException(nameof(nonce));
 
@@ -48,11 +50,13 @@ namespace EM.UI.MVC.Helpers
         }
 
         /// <summary>
-        /// Get Content Security Policy header for NextGen environment.
+        /// Gets the relaxed version of our Content Security Policy header.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>A <see cref="string"/> representing the relaxed CSP header value.</returns>
+        /// <remarks>This CSP is compatible with EM and NextGen environments at the moment.</remarks>
+        /// <seealso cref="GetStrictCSPHeader(string, bool)"/>
         [Trace]
-        public string GetCSPHeaderForNextGen()
+        public string GetRelaxedCSPHeader()
         {
             var sb = new StringBuilder();
             sb.AppendFormat("default-src 'self' {0} {1}; ", wssurl, LogiBaseUrl);

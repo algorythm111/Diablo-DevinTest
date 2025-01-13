@@ -31,10 +31,8 @@ using System.Net.Http;
 using System.Text;
 using System.Web.Http;
 using System.Web.Http.Description;
-using EM.BusinessLogic.Enums;
-using EM.Services.Security;
 using EM.BusinessLogic.FieldLevelRestriction.Processors;
-using System.Linq;
+using EM.BusinessLogic.Equityholders;
 
 
 namespace EM.Services.Controllers
@@ -97,7 +95,7 @@ namespace EM.Services.Controllers
         /// <param name="communicationRepository">Communication repository</param>
         /// <param name="workflowRepository">Workflow repository</param>
         /// <param name="userRepository">Workflow repository</param>
-        /// <param name="maskingHelper">Masking Logic Helper</param>
+        /// <param name="maskingHelper">Masking Helper</param>
         public ESPPController(ICompanyRepository companyRepository, IESPPRepository esppRepository, IESPPPlansRepository esppPlansRepository, IESPPOfferingPeriodsRepository esppOfferingPeriodsRepository,
             IESPPDispositionsRepository esppDispositionsRepository, IESPPValidationRepository validationRepository, IESPPVolatilityRateRepository esppVolatilityRateRepository, IESPPForfeitureExpPercentRepository esppForfeitureExpPercentRepository,
             IESPPEquityholderPayrollDataRepository esppEquityholderPayrollDataRepository, IESPPParticipantPortalConfigRepository esppParticipantPortalConfigRepository, IESPPEligibilityRepository esppEligibilityRepository,
@@ -636,6 +634,7 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage GetEsppPayrollDatas(int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
         {
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
             //var salaries = _esppEquityholderPayrollDataRepository.GetEsppEquityholderPayrollDataList(SessionVars.CompanyID);
             //var dtos = Mapper.Map<List<ESPPEquityholderPayrollDataDTO>>(salaries);
             //return Request.CreateResponseMessage(dtos);
@@ -650,6 +649,9 @@ namespace EM.Services.Controllers
             var count = tuple.Item1;
             var payrollDatas = tuple.Item2;
             var dtos = Mapper.Map<List<ESPPEquityholderPayrollDataDTO>>(payrollDatas);
+
+            _maskingHelper.Mask<List<ESPPEquityholderPayrollDataDTO>>(dtos);
+
             var response = Request.CreateResponseMessage(dtos, count);
             return response;
 
@@ -667,10 +669,13 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage GetEsppParticipants([FromUri] string searchTerm)
         {
-
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            _esppEquityholderPayrollDataRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var equityholders = _esppEquityholderPayrollDataRepository.GetEquityholderList(SessionVars.CompanyID, searchTerm);
 
             var dtos = Mapper.Map<List<EquityHolderDTO>>(equityholders);
+
+            _maskingHelper.Mask<List<EquityHolderDTO>>(dtos);
             return Request.CreateResponseMessage(dtos);
         }
 
@@ -709,11 +714,15 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("salaries/detail/{payrollDataId:int}")]
         [ResponseType(typeof(ESPPEquityholderPayrollDataDTO))]
+        [FieldLevelRestrictionFilter(typeof(IESPPEquityholderPayrollDataRepository), EquityHolderFilterLevel.Salary, "payrollDataId")]
         [Trace]
         public HttpResponseMessage GetEsppPayrollData(int payrollDataId)
         {
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
             var ops = _esppEquityholderPayrollDataRepository.GetEsppEquityholderPayrollData(payrollDataId);
             var dtos = Mapper.Map<ESPPEquityholderPayrollDataDTO>(ops);
+            _maskingHelper.Mask<ESPPEquityholderPayrollDataDTO>(dtos);
+            _maskingHelper.Mask<EquityHolderDTO>(dtos.EquityHolder);
             return Request.CreateResponseMessage(dtos);
         }
 
@@ -1335,6 +1344,7 @@ namespace EM.Services.Controllers
         public HttpResponseMessage GetContributionsParticipantsList(int offeringPeriodId, int purchasePeriodId, string searchTerm, int pageNum, int pageSize)
         {
             var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
+            _esppOfferingPeriodsRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             if (pageNum < 1) pageNum = 1;
             if (pageSize > maxPageSize) pageSize = maxPageSize;
 
@@ -1343,6 +1353,10 @@ namespace EM.Services.Controllers
             var count = _esppOfferingPeriodsRepository.CountEquityholderListForContribution(SessionVars.CompanyID, offeringPeriodId,
                 purchasePeriodId, searchTerm);
             var dtos = Mapper.Map<List<EquityHolderDTO>>(participants);
+
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            _maskingHelper.Mask<IList<EquityHolderDTO>>(dtos);
+
             return Request.CreateResponseMessage(dtos, count);
 
         }
@@ -1381,7 +1395,7 @@ namespace EM.Services.Controllers
         public HttpResponseMessage GetPurchasePeriodContributions(int offeringPeriodId, int purchasePeriodId, int pageNum, int pageSize, [FromUri] string filters = "", [FromUri] string sort = null)
         {
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
-
+            _esppOfferingPeriodsRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
                           new Dictionary<string, List<string>>();
             var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
@@ -1392,8 +1406,11 @@ namespace EM.Services.Controllers
                 purchasePeriodId, pageSize, pageNum, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
             var count = _esppOfferingPeriodsRepository.CountContributions(SessionVars.CompanyID, purchasePeriodId, deserializedFilters);
             var dtos = Mapper.Map<List<ESPPContributionDTO>>(contributions);
-            return Request.CreateResponseMessage(dtos, count);
 
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            _maskingHelper.Mask<IList<ESPPContributionDTO>>(dtos);
+
+            return Request.CreateResponseMessage(dtos, count);
         }
 
         /// <summary>
@@ -1786,7 +1803,7 @@ namespace EM.Services.Controllers
             var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
             if (pageNum < 1) pageNum = 1;
             if (pageSize > maxPageSize) pageSize = maxPageSize;
-            var tuple = _esppOfferingPeriodsRepository.GetEnrollmentsWithSprocNew(SessionVars.CompanyID, SessionVars.UserID, offeringPeriodId, pageSize, pageNum, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
+            var tuple = _esppOfferingPeriodsRepository.GetEnrollmentsWithSprocNew(SessionVars.CompanyID, SessionVars.UserID,offeringPeriodId, pageSize, pageNum, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
 
             var count = tuple.Item1;
             var enrollments = tuple.Item2;
@@ -2146,6 +2163,7 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage GetPurchasePeriodPurchases(int offeringPeriodId, int purchasePeriodId, int includetemptable, int pageNum, int pageSize, [FromUri] string filters = "", [FromUri] string sort = null)
         {
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
 
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
@@ -2153,10 +2171,13 @@ namespace EM.Services.Controllers
             var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
             if (pageNum < 1) pageNum = 1;
             if (pageSize > maxPageSize) pageSize = maxPageSize;
-            var tuple = _esppOfferingPeriodsRepository.GetPurchasePeriodPurchasesWithSprocNew(SessionVars.CompanyID, purchasePeriodId, includetemptable, pageSize, pageNum, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
+            var tuple = _esppOfferingPeriodsRepository.GetPurchasePeriodPurchasesWithSprocNew(SessionVars.CompanyID, SessionVars.UserID,purchasePeriodId, includetemptable, pageSize, pageNum, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
             var count = tuple.Item1;
             var purchase = tuple.Item2;
             var dtos = Mapper.Map<List<ESPPPurchaseDTO>>(purchase);
+
+            
+            _maskingHelper.Mask<IList<ESPPPurchaseDTO>>(dtos);
 
             var response = Request.CreateResponseMessage(dtos, count);
             return response;
@@ -2794,6 +2815,7 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage GetTransactionAmounts(int pageNum, int pageSize, [FromUri] string filters = "", [FromUri] string sort = null)
         {
+            _esppTransactionsMoneyAmountRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
 
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
@@ -2806,6 +2828,8 @@ namespace EM.Services.Controllers
                 pageSize, pageNum, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
             var count = _esppTransactionsMoneyAmountRepository.CountTransactions(SessionVars.CompanyID, deserializedFilters);
             var dtos = Mapper.Map<List<ESPPTransactionsMoneyAmountDTO>>(events);
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+            _maskingHelper.Mask<IList<ESPPTransactionsMoneyAmountDTO>>(dtos);
             return Request.CreateResponseMessage(dtos, count);
         }
         #endregion

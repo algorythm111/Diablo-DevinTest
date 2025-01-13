@@ -1056,8 +1056,25 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage DeleteStockOption(int id)
         {
+            var lstAward = _awardRepository.GetAwardListFromTransactionId(0, SessionVars.CompanyID, id);
+            ISaveResult masterResult = new SaveResult();
+            foreach (var childAward in lstAward)
+            {
+                var transerResult = CleanupGeneratedData(childAward);
+                masterResult.RecordsChanged += transerResult.RecordsChanged;
+                if (transerResult.Errors.Any())
+                    masterResult.Errors.AddRange(transerResult.Errors);
+                if (transerResult.Warnings.Any())
+                    masterResult.Warnings.AddRange(transerResult.Warnings);
+            }
             var award = _awardRepository.GetStockOption(SessionVars.CompanyID, id);
             var result = award.Delete(_awardRepository, SessionVars.CompanyID, SessionVars.UserID);
+
+            result.RecordsChanged += masterResult.RecordsChanged;
+            if (masterResult.Errors.Any())
+                masterResult.Errors.AddRange(masterResult.Errors);
+            if (masterResult.Warnings.Any())
+                masterResult.Warnings.AddRange(masterResult.Warnings);
 
             if (!result.Successful)
             {
@@ -1330,7 +1347,25 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage DeletePerformanceStockOption(int id)
         {
+            var lstAward = _awardRepository.GetAwardListFromTransactionId(0, SessionVars.CompanyID, id);
+            ISaveResult masterResult = new SaveResult();
+            foreach (var childAward in lstAward)
+            {
+                var transerResult = CleanupGeneratedData(childAward);
+                masterResult.RecordsChanged += transerResult.RecordsChanged;
+                if (transerResult.Errors.Any())
+                    masterResult.Errors.AddRange(transerResult.Errors);
+                if (transerResult.Warnings.Any())
+                    masterResult.Warnings.AddRange(transerResult.Warnings);
+            }
             var result = _awardRepository.DeletePerformanceStockOption(SessionVars.CompanyID, id);
+
+            result.RecordsChanged += masterResult.RecordsChanged;
+            if (masterResult.Errors.Any())
+                masterResult.Errors.AddRange(masterResult.Errors);
+            if (masterResult.Warnings.Any())
+                masterResult.Warnings.AddRange(masterResult.Warnings);
+
             if (!result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
@@ -2138,8 +2173,26 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage DeleteRestrictedAward(int id)
         {
+            var lstAward = _awardRepository.GetAwardListFromTransactionId(0, SessionVars.CompanyID, id);
+            ISaveResult masterResult = new SaveResult();
+            foreach (var childAward in lstAward)
+            {
+                var transerResult = CleanupGeneratedData(childAward);
+                masterResult.RecordsChanged += transerResult.RecordsChanged;
+                if (transerResult.Errors.Any())
+                    masterResult.Errors.AddRange(transerResult.Errors);
+                if (transerResult.Warnings.Any())
+                    masterResult.Warnings.AddRange(transerResult.Warnings);
+            }
             var award = _awardRepository.GetRestrictedAward(SessionVars.CompanyID, id);
             var result = award.Delete(_awardRepository, SessionVars.CompanyID, id);
+
+            result.RecordsChanged += masterResult.RecordsChanged;
+            if (masterResult.Errors.Any())
+                masterResult.Errors.AddRange(masterResult.Errors);
+            if (masterResult.Warnings.Any())
+                masterResult.Warnings.AddRange(masterResult.Warnings);
+
             if (!result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
@@ -2479,8 +2532,26 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage DeleteTimeBasedPIU(int id)
         {
+            var lstAward = _awardRepository.GetAwardListFromTransactionId(0, SessionVars.CompanyID, id);
+            ISaveResult masterResult = new SaveResult();
+            foreach (var childAward in lstAward)
+            {
+                var transerResult = CleanupGeneratedData(childAward);
+                masterResult.RecordsChanged += transerResult.RecordsChanged;
+                if (transerResult.Errors.Any())
+                    masterResult.Errors.AddRange(transerResult.Errors);
+                if (transerResult.Warnings.Any())
+                    masterResult.Warnings.AddRange(transerResult.Warnings);
+            }
             var award = _awardRepository.GetRestrictedAward(SessionVars.CompanyID, id);
             var result = award.Delete(_awardRepository, SessionVars.CompanyID, id);
+
+            result.RecordsChanged += masterResult.RecordsChanged;
+            if (masterResult.Errors.Any())
+                masterResult.Errors.AddRange(masterResult.Errors);
+            if (masterResult.Warnings.Any())
+                masterResult.Warnings.AddRange(masterResult.Warnings);
+
             if (!result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
@@ -2614,8 +2685,26 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage DeletePerformanceBasedPIU(int id)
         {
+            var lstAward = _awardRepository.GetAwardListFromTransactionId(0, SessionVars.CompanyID, id);
+            ISaveResult masterResult = new SaveResult();
+            foreach (var childAward in lstAward)
+            {
+                var transerResult = CleanupGeneratedData(childAward);
+                masterResult.RecordsChanged += transerResult.RecordsChanged;
+                if (transerResult.Errors.Any())
+                    masterResult.Errors.AddRange(transerResult.Errors);
+                if (transerResult.Warnings.Any())
+                    masterResult.Warnings.AddRange(transerResult.Warnings);
+            }
             var award = _awardRepository.GetPerformanceRestrictedAward(SessionVars.CompanyID, id);
             var result = award.Delete(_awardRepository, SessionVars.CompanyID, SessionVars.UserID);
+
+            result.RecordsChanged += masterResult.RecordsChanged;
+            if (masterResult.Errors.Any())
+                masterResult.Errors.AddRange(masterResult.Errors);
+            if (masterResult.Warnings.Any())
+                masterResult.Warnings.AddRange(masterResult.Warnings);
+
             if (!result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
@@ -3446,8 +3535,26 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage DeletePerformanceRestrictedAward(int id)
         {
+            var lstAward = _awardRepository.GetAwardListFromTransactionId(0, SessionVars.CompanyID, id);
+            ISaveResult masterResult = new SaveResult();
+            foreach (var childAward in lstAward)
+            {
+                var transerResult = CleanupGeneratedData(childAward);
+                masterResult.RecordsChanged += transerResult.RecordsChanged;
+                if (transerResult.Errors.Any())
+                    masterResult.Errors.AddRange(transerResult.Errors);
+                if (transerResult.Warnings.Any())
+                    masterResult.Warnings.AddRange(transerResult.Warnings);
+            }
             var award = _awardRepository.GetPerformanceRestrictedAward(SessionVars.CompanyID, id);
             var result = award.Delete(_awardRepository, SessionVars.CompanyID, SessionVars.UserID);
+
+            result.RecordsChanged += masterResult.RecordsChanged;
+            if (masterResult.Errors.Any())
+                masterResult.Errors.AddRange(masterResult.Errors);
+            if (masterResult.Warnings.Any())
+                masterResult.Warnings.AddRange(masterResult.Warnings);
+
             if (!result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);

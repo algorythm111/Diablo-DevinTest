@@ -17,5 +17,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         Task<List<CustomImportLayoutDescriptor>> GetCustomImportLayoutsAsync(int companyId);
         Task<CustomImportLayout> GetCustomImportLayoutAsync(int cImpLayoutId);
         Task<ISaveResult> DeleteCustomImportLayoutAsync(int cImpLayoutId,int companyId);
+        Task<ValidateCustomImportLayoutResult> ValidateCustomImportLayoutAsync(CustomImportLayout customImportLayout);
     }
 }

@@ -61,28 +61,67 @@ namespace admin.status {
                 this.initialized = true;
             });
         }
+
+        private validateLayout(): settings.utilities.ValidateCustomImportLayoutResult {
+            let isValid = true;
+            let errorMessages = [];
+
+            var columnOrderSet = new Set(this.tableRows.map(x => x.columnOrder));
+            if (columnOrderSet.size !== this.tableRows.length) {
+                isValid = false;
+                errorMessages.push('Column order must be unique.');
+            }
+
+            const populatedMappingFields = this.tableRows.filter(x => x.selectedMappingField);
+            var mappingFieldSet = new Set(populatedMappingFields.map(x => x.selectedMappingField.id));
+            if (mappingFieldSet.size !== populatedMappingFields.length) {
+                isValid = false;
+                errorMessages.push('Mapping fields must be unique.');
+            }
+
+            // Validate Required Fields
+            const requiredColumns = this.mappingFields.filter(x => x.requirementType === settings.utilities.RequirementType.Key || x.requirementType === settings.utilities.RequirementType.NotNull);
+
+            const missingCustomImportLayoutColumns: settings.utilities.MappingField[] = [];
+
+            const keyMappingFields = requiredColumns.filter(x => x.requirementType === settings.utilities.RequirementType.Key);
+            const missingKeyMappingFields = keyMappingFields.filter(x => !this.tableRows.some(y => y.selectedMappingField && y.selectedMappingField.id === x.id));
+            missingCustomImportLayoutColumns.push(...missingKeyMappingFields);
+
+            if (this.selectedOperationType === settings.utilities.CustomImportOperation.Insert) {
+                const notNullMappingFields = requiredColumns.filter(x => x.requirementType === settings.utilities.RequirementType.NotNull);
+                const missingNotNullMappingFields = notNullMappingFields.filter(x => !this.tableRows.some(y => y.selectedMappingField && y.selectedMappingField.id === x.id));
+                missingCustomImportLayoutColumns.push(...missingNotNullMappingFields);
+            }
+
+            if (missingCustomImportLayoutColumns.length) {
+                isValid = false;
+                errorMessages.push(`Missing required mapping fields: ${missingCustomImportLayoutColumns.map(x => x.fieldName).join(', ')}.`);
+            }
+
+            return {
+                isValid,
+                errorMessages: errorMessages,
+            };
+        }
+
         //#endregion
         //#region Methods: Public
         public updateLayout(): void {
-            var columnOrderSet = new Set(this.tableRows.map(x => x.columnOrder));
-            if (columnOrderSet.size !== this.tableRows.length) {
-                this.$confirm({ text: 'Column order must be unique.', title: 'Error' },
+
+            const validationResult = this.validateLayout();
+            
+            if (!validationResult.isValid) {
+                this.$confirm({ text: validationResult.errorMessages.join('\n'), title: 'Error' },
                     { size: 'sm' }, {})
                     .then(() => {
+                        return;
+                    }, () => {
                         return;
                     });
                 return;
             }
-            var mappingFieldSet =
-                new Set(this.tableRows.filter(x => x.selectedMappingField).map(x => x.selectedMappingField.id));
-            if (mappingFieldSet.size !== this.tableRows.length) {
-                this.$confirm({ text: 'Mapping fields must be unique.', title: 'Error' },
-                    { size: 'sm' }, {})
-                    .then(() => {
-                        return;
-                    });
-                return;
-            }
+
             var layout: CustomImportLayout = {
                 fileTypeId: this.fileTypeId,
                 layoutName: this.layoutName,
@@ -112,6 +151,20 @@ namespace admin.status {
                 }, () => {
                     return;
                 });
+        }
+
+        public shouldShowOverwriteExistingDataCheckbox(selectedMappingField?: settings.utilities.MappingField): boolean {
+            if (!selectedMappingField) {
+                return false;
+            }
+            
+            const disableOverrideWithNullValueRequirementTypes = [
+                settings.utilities.RequirementType.Key,
+                settings.utilities.RequirementType.NotNull,
+                settings.utilities.RequirementType.OptionalOnInsertButNotNullOnUpdate,
+            ];
+
+            return !disableOverrideWithNullValueRequirementTypes.includes(selectedMappingField.requirementType);
         }
         //#endregion
     }

@@ -334,8 +334,18 @@
             return issuerResource.query().$promise;
         };
 
-        me.getIssuerTransferErrorRows = function (transferId, connectorFileId) {
+        me.getIssuerTransferErrorRows = function (transferId) {
             var issuerResource = gatewaySvc.createResourceWithParams('/em/api/connector/issuer/transfers/:transferId/errorrows', { transferId: transferId });
+            return issuerResource.query().$promise;
+        }
+
+        me.stageTransferEditItems = function (transferId, stageItems) {
+            var resource = gatewaySvc.createResourceWithParams('/em/api/connector/issuer/transfers/:transferId/stageitems', { transferId: transferId });
+            return resource.set(stageItems).$promise;
+        }
+
+        me.checkActiveEditTransfer = function (transferId) {
+            var issuerResource = gatewaySvc.createResourceWithParams('/em/api/connector/issuer/transfers/:transferId/checkActiveEditTransfer', { transferId: transferId });
             return issuerResource.query().$promise;
         }
         // End Issuer

@@ -16,6 +16,23 @@ namespace settings.utilities {
         InsertAndUpdate
     }
 
+    export enum RequirementType {
+        Key = "K",
+        NotNull = "N",
+        Optional = "O",
+        OptionalOnInsertButNotNullOnUpdate = "U"
+    }
+
+    export interface ValidateCustomImportLayoutResult {
+        isValid: boolean;
+        errorMessages: string[];
+    }
+    
+    export enum TransferRequestType {
+        Validate = "V",
+        Import = "I"
+    }
+
     export interface FileType {
         id: number;
         type: string;
@@ -38,7 +55,7 @@ namespace settings.utilities {
         id: number;
         fieldName: string;
         type: string;
-        isRequired: boolean;
+        requirementType: RequirementType;
     }
 
     export interface ISettingsUtilitiesCustomImportGateway {
@@ -92,5 +109,32 @@ namespace settings.utilities {
         name: string;
         fileTypeName: string;
         fileTypeId : number;
+    }
+
+    export interface ColumnMeta {
+        displayName: string;
+        key: string;
+        isEditable: boolean;
+        isRequired: boolean;
+    }
+
+    export interface RowBase {
+        recNum: number;
+        row: { [key: number]: string };
+    }
+
+    export interface ErrorRow extends RowBase {
+        errors: string[];
+    }
+
+    export interface TransferErrorRows {
+        isVerifiedOrSubmitted: boolean;
+        columns: ColumnMeta[];
+        rows: ErrorRow[];
+    }
+
+    export interface TransferEditRequest {
+        requestType: TransferRequestType;
+        items: RowBase[];
     }
 }
