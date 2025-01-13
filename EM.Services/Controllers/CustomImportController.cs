@@ -274,7 +274,6 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Saves custom import layout and starts the import process
         /// </summary>
-        /// <param name="customImportFileDTO"></param>
         /// <returns></returns>
         /// <response code="200">OK</response>
         /// <response code="400">BadRequest. Importing File process failed</response>
