@@ -519,6 +519,9 @@
             grantAttribute.isDirty = true;
         }
         me.isVestingStartDateDisabled = function () {
+            if (me.grantService.grant.performanceCycleSegmentsHybridCopy === undefined) {
+                return;
+            }
             let status = me.grantService.grant.isHybridModel ?
                 me.grantService.grant.performanceCycleSegmentsHybridCopy.some(cycle => cycle.performanceMetricSegments.some(metric => metric.processedDate)) :
                 (me.grantService.grant.awardType === 'PIU' && (me.grantService.grant.sharesReleased + me.grantService.grant.sharesRepurchased) > 0) ||
