@@ -237,7 +237,7 @@
                 </div>
 
                 <!-- Transfer -->
-                <uib-accordion-group class="card card-default" is-open="ctrl.transferSection.open">
+                <uib-accordion-group class="card card-default" is-open="ctrl.transferSection.open" ng-if="ctrl.grantService.isGrantTransferEnabled === true">
                     <uib-accordion-heading>
                         <span class="card-heading  no-border no-border">Transfer Grants</span>
                         <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.transferSection.open, 'glyphicon-chevron-right': !ctrl.transferSection.open}"></i>
