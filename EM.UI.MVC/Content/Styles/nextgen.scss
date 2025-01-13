@@ -40,7 +40,7 @@ $body-bg: $nextgen-concrete;
 
 $nextgen-error: $nextgen-2;
 $nextgen-status-error: #ffebec;
-$nextgen-charlotte: #e6f5fb;
+$nextgen-charlotte: #E6F5FB;
 
 $success: #6f7a1a; // Success (Kiwi60)
 $error: #bd000c; // Error (Bordeaux50)
@@ -107,6 +107,7 @@ label,
 .dropdown-menu-custom > li > a {
     font-family: $font-family;
 }
+
 body.nextgen {
     background-color: $nextgen-concrete;
     color: $ubs-text-primary;
@@ -115,7 +116,7 @@ body.nextgen {
 .nextgen {
     .footer, .easi-page-header {
         background-color: $nextgen-concrete;
-      }
+    }
 
     a {
         color: $nextgen-2;
@@ -211,7 +212,7 @@ body.nextgen {
 
         .form-control {
             box-shadow: inset 0 0 0;
-        }       
+        }
 
         .search-box > input {
             background-color: $nextgen-3 !important;
@@ -253,6 +254,7 @@ body.nextgen {
             }
         }
     }
+
     @media screen and (max-width: 1279px) {
         .navbar-default .responsive-nav > .navbar-nav > li > a, .navbar-non-prod .responsive-nav > .navbar-nav > li > a {
             color: $nextgen-1 !important;
@@ -262,23 +264,28 @@ body.nextgen {
             border-bottom: none !important;
         }
     }
+
     @media screen and (max-width: 1279px) {
         .navbar-default .responsive-nav > .navbar-nav > li > a:hover, .navbar-non-prod .responsive-nav > .navbar-nav > li > a:hover {
             background-color: $nextgen-mercury !important;
             border-bottom: none !important;
-        }}
+        }
+    }
+
     .has-error .form-control {
         background-color: $nextgen-3;
     }
+
     .has-error .form-control:hover {
         border-color: $nextgen-error;
         background-color: $nextgen-3;
     }
+
     .has-error .form-control:focus {
         border: 2px solid $nextgen-error;
         background-color: $nextgen-3;
         outline: none;
-    } 
+    }
 
     .title-bar {
         background-color: $nextgen-3 !important;
@@ -294,9 +301,11 @@ body.nextgen {
         &:hover, &:focus {
             background-color: $nextgen-gray-8 !important;
         }
+
         &:active {
             background-color: $nextgen-gray-9 !important;
-        }    
+        }
+
         i {
             color: $nextgen-3;
         }
@@ -308,7 +317,7 @@ body.nextgen {
 
     .btn-success {
         @include button-variant($nextgen-3, $nextgen-6, $nextgen-6);
-           
+
         &:hover, &:focus, &:active {
             background-color: $nextgen-5 !important;
         }
@@ -324,6 +333,7 @@ body.nextgen {
             outline: 0;
             box-shadow: 4px 4px 4px .25rem rgba($nextgen-2, .25);
         }
+
         &:active, &:focus {
             border: 2px solid $nextgen-cod;
             outline: none;
@@ -343,6 +353,7 @@ body.nextgen {
         border-bottom: none !important;
         font-weight: 600;
     }
+
     .nav-tabs-title a {
         color: $nextgen-1;
     }
@@ -382,14 +393,14 @@ body.nextgen {
         color: $nextgen-1;
     }
 
-    .ui-grid-selection-row-header-buttons.ui-grid-row-selected, 
+    .ui-grid-selection-row-header-buttons.ui-grid-row-selected,
     .ui-grid-all-selected {
         background-color: $nextgen-gray-6;
         border-color: $nextgen-gray-6;
     }
 
     .ui-grid-selection-row-header-buttons.ui-grid-row-selected:hover,
-    .ui-grid-selection-row-header-buttons.ui-grid-row-selected:focus, 
+    .ui-grid-selection-row-header-buttons.ui-grid-row-selected:focus,
     .ui-grid-all-selected:focus {
         border-color: #7A7870 !important;
         outline: none !important;
@@ -465,7 +476,7 @@ body.nextgen {
     /* modal */
     .modal-header {
         background-color: $nextgen-3;
-        
+
 
         &::after {
             width: 0;
@@ -476,10 +487,12 @@ body.nextgen {
             display: none;
         }
     }
+
     .modal-title {
         color: $ubs-text-primary;
         font-weight: 600;
     }
+
     .ri-arrow-right-line:before, .ri-arrow-left-line:before {
         color: $ubs-text-disabled;
     }
@@ -524,10 +537,10 @@ body.nextgen {
         color: $nextgen-1 !important;
     }
 
-    .btn-ghost:focus {  
+    .btn-ghost:focus {
         color: $nextgen-1 !important;
     }
-    
+
     .search-icon, a.navbar-item > img {
         width: 22px !important;
         height: 22px !important;
@@ -594,6 +607,7 @@ body.nextgen {
             box-shadow: none;
             outline: none;
         }
+
         &:focus {
             border-color: $nextgen-focus;
             outline: 1px solid $nextgen-focus;
@@ -608,7 +622,6 @@ body.nextgen {
     .btn-secondary {
         border-color: $nextgen-gray-1 !important;
         color: $nextgen-1 !important;
-
         background-color: $nextgen-gallery !important;
 
         &:hover, &:active {
@@ -617,6 +630,7 @@ body.nextgen {
             color: $nextgen-1 !important;
         }
     }
+
     .btn.btn-secondary.dropdown-toggle {
         border-color: #b8c5d5 !important;
         color: $nextgen-cod !important;
@@ -624,9 +638,11 @@ body.nextgen {
         &:hover {
             border-color: $nextgen-cod !important;
         }
+
         &:active {
             border: 2px solid $nextgen-cod !important;
         }
+
         &:focus {
             outline: 1px solid $nextgen-cod;
         }
@@ -634,9 +650,11 @@ body.nextgen {
 
     .ui-grid-filter-container .multiselect .btn.dropdown-toggle {
         border-color: #b8c5d5 !important;
+
         &:hover {
             border-color: $nextgen-cod !important;
         }
+
         &:active {
             border: 2px solid $nextgen-cod !important;
         }
@@ -682,6 +700,7 @@ body.nextgen {
     .has-success .form-control {
         border-color: $nextgen-gray-4;
     }
+
     .has-success .control-label {
         color: $nextgen-gray-4;
     }
@@ -704,35 +723,44 @@ body.nextgen {
     .radio-primary input[type=radio] + label::after {
         background-color: $nextgen-gray-6;
     }
+
     .radio label::before {
         border: 1px solid $nextgen-silver;
     }
+
     .radio-primary input[type=radio]:hover:not(:disabled) + label::before {
         border-color: $nextgen-gray-4;
     }
+
     .radio-primary input[type=radio]:focus:not(:disabled) + label::before {
         border-color: $nextgen-focus;
         outline: 1px solid $nextgen-focus;
     }
+
     .radio-primary input[type=radio]:checked + label::before {
         border-color: $nextgen-silver;
     }
+
     .radio-primary input[type=radio]:checked:hover + label::before {
         border-color: $nextgen-gray-4;
         outline: none;
     }
+
     .radio-primary input[type=radio]:checked:active + label::before {
         background-color: none;
     }
+
     .radio-primary input[type=radio]:checked:focus + label::before {
         border-color: $nextgen-gray-6;
         outline: none;
     }
+
     .radio-primary input[type=radio]:active:not(:disabled) + label::before {
         border-color: $nextgen-gray-4;
         outline: none;
         background-color: $nextgen-alabaster;
     }
+
     .form-group.has-error .radio.radio-primary input[type=radio] + label::before {
         border-color: $nextgen-error;
         background-color: $nextgen-status-error;
@@ -743,15 +771,18 @@ body.nextgen {
     .checkbox-primary input[type=checkbox]:not(:disabled):hover + label::before {
         border-color: $nextgen-gray-4;
     }
+
     .checkbox-primary input[type=checkbox]:not(:disabled):focus + label::before {
         border-color: $nextgen-focus;
         outline: 1px solid $nextgen-focus;
-        }
+    }
+
     .checkbox-primary input[type=checkbox]:not(:disabled):active + label::before,
     .checkbox-primary input[type=checkbox]:not(:disabled):checked:hover + label::before {
         border-color: $nextgen-gray-4;
         outline: none;
     }
+
     .checkbox-primary input[type=checkbox]:not(:disabled):checked:focus + label::before {
         border-color: $nextgen-gray-6;
         outline: none;
@@ -760,6 +791,7 @@ body.nextgen {
     .ui-grid-selection-row-header-buttons {
         border-color: $nextgen-silver;
     }
+
     .ui-grid-cell-focus {
         background-color: transparent;
     }
@@ -768,24 +800,29 @@ body.nextgen {
         color: $nextgen-cod;
         border-color: $nextgen-gallery;
     }
+
     button.list-group-item.active {
         font-weight: 600;
         background-color: white;
         border: 1px solid $nextgen-gallery;
         color: $nextgen-cod;
         margin-bottom: 0;
+
         &:hover {
             background-color: $nextgen-gallery;
         }
+
         &:active, &:focus {
             background-color: $nextgen-silver;
         }
     }
+
     button.list-group-item:hover {
         background-color: $nextgen-gallery;
     }
+
     button.list-group-item:active, button.list-group-item:focus {
-            background-color: $nextgen-silver;
+        background-color: $nextgen-silver;
     }
 
     button.list-group-item:focus-visible {
@@ -793,6 +830,7 @@ body.nextgen {
         background-color: $nextgen-3;
         outline: none;
         margin-bottom: 0;
+
         &:hover {
             background-color: $nextgen-gallery;
         }
@@ -802,31 +840,95 @@ body.nextgen {
         color: $nextgen-cod;
     }
 
-// alerts
+    // alerts
     .alert {
         border-radius: 5px;
+
         a.close {
             color: $nextgen-3
         }
     }
+
     .alert-success {
         color: $nextgen-3;
         background-color: $success;
         border-color: $success;
     }
+
     .alert-danger {
         color: $nextgen-3;
         background-color: $error;
         border-color: $error;
     }
+
     .alert-info {
         color: $nextgen-3;
         background-color: $info;
         border-color: $info;
     }
+
     .alert-warning {
         color: $nextgen-3;
         background-color: $warning;
         border-color: $warning;
+    }
+
+    .date-picker {
+        button {
+            &.btn-default {
+                border: 1px solid #fff;
+                margin-top: 0px;
+
+                &.active {
+                    background-color: $nextgen-gray-7 !important;
+                    border: 1px solid $nextgen-gray-7 !important;
+                    border-radius: 2px;
+
+                    &:hover {
+                        background-color: $nextgen-1;
+                    }
+
+                    .text-info {
+                        text-decoration-color: #fff !important;
+                    }
+                }
+
+                &:active, &:focus, &:hover {
+                    background-color: $nextgen-mercury !important;
+                    border: 1px solid $nextgen-mercury !important;
+                    border-radius: 2px;
+                }
+
+                .text-muted {
+                    color: $nextgen-silver;
+                }
+
+                &:not(.active) {
+                    .text-info {
+                        text-decoration-color: $nextgen-1 !important;
+                    }
+                }
+            }
+
+            &.date-picker-btn-readonly {
+                color: $nextgen-silver;
+            }
+        }
+
+        thead {
+            .btn-default {
+                &.uib-left, &.uib-title, &.uib-right {
+                    border-radius: 2px;
+                    color: $nextgen-1;
+
+
+                    &:active, &:focus, &:hover {
+                        background-color: $nextgen-mercury !important;
+                        border: 1px solid $nextgen-mercury !important;
+                        color: $nextgen-1 !important;
+                    }
+                }
+            }
+        }
     }
 }
