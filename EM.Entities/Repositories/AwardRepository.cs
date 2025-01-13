@@ -7334,6 +7334,7 @@ namespace EM.Entities.Repositories
                     //perfAward.SharesCancelledDueToPerformance = entity.CancSharesPerf ?? 0;
                     //perfAward.IncrementalShares = entity.IncShares ?? 0;
                     perfAward.SharesWithheldForTaxes = entity.SharesWithheldForTaxes ?? 0;
+                    bool isPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;
 
 
                     var supportsDeu = award as ISupportsDEU;
@@ -7343,11 +7344,13 @@ namespace EM.Entities.Repositories
                             awardTranslator.TranslateDividendEquivalentType(entity.DEUCode ?? "N");
                         supportsDeu.TargetDEUSharesGranted = entity.DEUsGranted ?? 0;
                         supportsDeu.DEUSharesScheduledToVest = entity.DEUsSchedToVest ?? 0;
-                        supportsDeu.DEUSharesCancelledDueToPerformance = (entity.DEUsCancelled ?? 0)
-                             + perfAward.Cancellations.Sum(canc => canc.DEUsCancelled);
+                        var manualDEUCancellations = perfAward.Cancellations.Where(x => x.Comment == "Manual Cancellation").Sum(canc => canc.DEUsCancelled);
+                        var deuSharesCancelled = (entity.DEUsCancelled ?? 0) + manualDEUCancellations;
+                        supportsDeu.DEUSharesCancelledDueToPerformance = award.AwardType == AwardType.PSUB ? (isPerformanceHybridEnabled ? deuSharesCancelled : manualDEUCancellations) : deuSharesCancelled;
                         supportsDeu.DEUIncrementalShares = entity.DEUsIncremental ?? 0;
                         //supportsDeu.ActualDEUSharesEarned = (entity.UnprocessedTargetDEUs ?? 0) + (entity.UnprocessedIncrementalDEUs ?? 0) - (entity.UnprocessedCancelledDEUs ?? 0);
-                        supportsDeu.ActualDEUSharesEarned = (entity.DEUsGranted ?? 0) + (entity.DEUsIncremental ?? 0) - (entity.DEUsCancelled ?? 0) - perfAward.Cancellations.Sum(canc => canc.DEUsCancelled);
+                        var totalDeuShares = (entity.DEUsGranted ?? 0) + (entity.DEUsIncremental ?? 0) - (entity.DEUsCancelled ?? 0) - manualDEUCancellations;
+                        supportsDeu.ActualDEUSharesEarned = award.AwardType == AwardType.PSUB ? (isPerformanceHybridEnabled ? totalDeuShares : (entity.DEUsGranted ?? 0) - manualDEUCancellations) : totalDeuShares;
                     }
                 }
 
@@ -8224,6 +8227,8 @@ namespace EM.Entities.Repositories
         public List<PerformanceCycleSegment> GetPerformanceCycleSegments(int awardId, bool isOption,
             AwardType awardType)
         {
+            var companyid = context.EMS_RS_AWARDS.Where(x => x.RSAWARDID == awardId).Select(x => x.COMPANYID).FirstOrDefault();
+            bool isPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, (decimal)companyid).Enabled;
 
             //if (!awardType.IsBankingModel())
             //{
@@ -8276,8 +8281,8 @@ namespace EM.Entities.Repositories
                         TimeUnitCount = x.EMS_PERF_SEGMENT_METRIC.TIMEQUANTITY,
                         MetricName = x.EMS_PERF_SEGMENT_METRIC.METRICNAME,
                         DEUTargetShares = x.TARGETDEUSFORMETRIC,
-                        DEUCancelled = x.CANCELLEDDEUS,
-                        DEUIncremental = x.INCREMENTALDEUS,
+                        DEUCancelled = awardType == AwardType.PSUB ? (isPerformanceHybridEnabled ? x.CANCELLEDDEUS : 0) : x.CANCELLEDDEUS,
+                        DEUIncremental = awardType == AwardType.PSUB ? (isPerformanceHybridEnabled ? x.INCREMENTALDEUS : 0 ) : x.INCREMENTALDEUS,
                         VestDate = x.VESTDATE,
                         VestingScheduleId = (isOption ? x.BS__EMS_OPTION_GRANT.VESTINGSCHEDULEID : x.EMS_RS_AWARD.VESTINGSCHEDULEID),
                         PerformanceTreatmentType = context.EMS_PERF_SEGMENT_METRICS.Where(m => m.SEGMENTMETRICID == x.SEGMENTMETRICID).Select(met => met.PERFTREATMENTTYPEID).FirstOrDefault(),
