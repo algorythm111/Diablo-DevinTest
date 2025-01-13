@@ -84,6 +84,13 @@
                 uiAlertsService.createErrorAlert('please select less then 6 grants for one transfer transaction');
                 return;
             }
+            for (let grant of $scope.selectedGrants) {
+                if (grant.grantStatus !== 'Active') {
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.createErrorAlert('One or more selected grants are inactive. Please activate the grant(s) to proceed with Transfer.');
+                    return;
+                }
+            }
             const transferor = equityHolder[0];
             const transferorDetails = {
                 participantId: transferor.equityHolderCode,
