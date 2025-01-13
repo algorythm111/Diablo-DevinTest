@@ -16,6 +16,18 @@ namespace settings.utilities {
         InsertAndUpdate
     }
 
+    export enum RequirementType {
+        Key = "K",
+        NotNull = "N",
+        Optional = "O",
+        OptionalOnInsertButNotNullOnUpdate = "U"
+    }
+
+    export interface ValidateCustomImportLayoutResult {
+        isValid: boolean;
+        errorMessages: string[];
+    }
+    
     export enum TransferRequestType {
         Validate = "V",
         Import = "I"
@@ -44,12 +56,13 @@ namespace settings.utilities {
         id: number;
         fieldName: string;
         type: string;
-        isRequired: boolean;
+        requirementType: RequirementType;
     }
 
     export interface ISettingsUtilitiesCustomImportGateway {
         getFileTypes: () => Promise<Primitive<FileType[]>>;
         getMappingFields: (fileTypeId: number) => Promise<Primitive<MappingField[]>>;
+        getCustomImportLayouts: () => Promise<Primitive<CustomImportLayoutDescriptor[]>>;
         saveLayout: (layout: CustomImportLayout) => Promise<ISaveResult>;
         issuerImport: (request: ImportFileInfo) => Promise<ISaveResult>;
     }
@@ -97,6 +110,7 @@ namespace settings.utilities {
         cImpLayoutId: number;
         name: string;
         fileTypeName: string;
+        fileTypeId : number;
     }
 
     export interface ColumnMeta {

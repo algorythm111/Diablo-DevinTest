@@ -113,14 +113,14 @@ namespace EM.Entities.Repositories
             return transfers;
         }
 
-        public IQueryable<ImportStatusQueryLog> QueryCImpStatusLogs(int companyId, int roleId)
+        public IQueryable<ImportStatusLogQueryResult> QueryCImpStatusLogs(int companyId, int roleId)
         {
             var translator = new ConnectorEnumTranslator();
             var validateEditQueueStatus = translator.TranslateTransferRequestType(TransferRequestType.Validate);
             var completedStateIds = new[] { (decimal)TransferQueueState.Completed, (decimal)TransferQueueState.Failed };
 
             return QueryTransferQueue(companyId, ConnectorType.Issuer, ConnectorInterfaceType.Boomi, roleId)
-                    .Select(x => new ImportStatusQueryLog
+                    .Select(x => new ImportStatusLogQueryResult
                     {
                         Id = x.TRANSFERQUEUEID,
                         StartTime = x.QUEUETIMESTAMP,
@@ -1220,7 +1220,8 @@ namespace EM.Entities.Repositories
                                                     CompanyId = etq.EMS_CONNECTOR_COMPANY_FILE.COMPANYID,
                                                     CImpLayoutColumnId = eclc.CIMPLAYOUTCOLUMNID,
                                                     Title = eclc.TITLE,
-                                                    Required = eclc.EMS_CIMP_COLUMN.REQUIRED,
+                                                    RequirementType = eclc.EMS_CIMP_COLUMN.REQUIREMENTTYPE,
+                                                    OperationType = eclc.EMS_CIMP_LAYOUT.OPERATIONTYPE
                                                 })
                                         .Where(x =>
                                                  x.TransferQueueId == transferId &&
@@ -1233,7 +1234,7 @@ namespace EM.Entities.Repositories
                                     {
                                         Key = x.CImpLayoutColumnId.ToString(),
                                         DisplayName = x.Title,
-                                        IsRequired = x.Required == "Y",
+                                        IsRequired = x.RequirementType == RequirementTypeConstants.Key || (x.OperationType == CustomImportOperationType.Insert && x.RequirementType == RequirementTypeConstants.NotNull),
                                     })
                                 .OrderBy(x => x.Key)
                                 .ToList();

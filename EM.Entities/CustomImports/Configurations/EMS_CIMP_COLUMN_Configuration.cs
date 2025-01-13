@@ -25,7 +25,7 @@ namespace EM.Entities.CustomImports.Configurations
                 .IsRequired()
                 .HasMaxLength(1);
 
-            Property(e => e.REQUIRED)
+            Property(e => e.REQUIREMENTTYPE)
                 .IsRequired()
                 .HasMaxLength(1);
 

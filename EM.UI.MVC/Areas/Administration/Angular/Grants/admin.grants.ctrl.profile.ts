@@ -522,7 +522,7 @@
             let status = me.grantService.grant.isHybridModel ?
                 me.grantService.grant.performanceCycleSegmentsHybridCopy.some(cycle => cycle.performanceMetricSegments.some(metric => metric.processedDate)) :
                 (me.grantService.grant.awardType === 'PIU' && (me.grantService.grant.sharesReleased + me.grantService.grant.sharesRepurchased) > 0) ||
-                (['PSU', 'PSS', 'CPSU'].includes(me.grantService.grant.awardType) && me.grantService.grant.performanceCycleSegments.some(cycle => cycle.performanceMetricSegments.some(metric => metric.processedDate)));
+                (['PSUB', 'PSSB', 'CPSUM', 'PSUM', 'CPSUB', 'PSSM'].includes(me.grantService.grant.awardType) && me.grantService.grant.performanceCycleSegments.some(cycle => cycle.performanceMetricSegments.some(metric => metric.processedDate)));
             return status;
         }
 

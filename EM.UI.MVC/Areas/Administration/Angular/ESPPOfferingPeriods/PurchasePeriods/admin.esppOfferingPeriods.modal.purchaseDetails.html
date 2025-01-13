@@ -18,9 +18,9 @@
             </div>
             <div class="col-sm-6">
                 <div class="form-group">
-                    <label for="settlementDate" class="form-label">SETTLEMENT DATE</label>
+                    <label for="settlementDate" class="form-label">{{ctrl.settlementDateLabel}}</label>
                     <date-picker-input input-id="settlementDate" input-name="settlementDate" date-model="ctrl.purchase.settlementDate" 
-                                       date-change="ctrl.validateSettlementDate()" element-modifier="inputValModifier"></date-picker-input>
+                                       date-change="ctrl.validateSettlementDate()" element-modifier="inputValModifier" is-required="ctrl.esppReleaseDateLabelFlag"></date-picker-input>
                 </div>
             </div>
         </div>

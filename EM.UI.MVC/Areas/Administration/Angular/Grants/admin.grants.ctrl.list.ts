@@ -81,8 +81,15 @@
             }
             if ($scope.selectedGrants.length > 5) {
                 uiAlertsService.clearAlerts();
-                uiAlertsService.createErrorAlert('please select less then 6 grants for one transfer transaction');
+                uiAlertsService.createErrorAlert('Please select less then 6 grants for one transfer transaction');
                 return;
+            }
+            for (let grant of $scope.selectedGrants) {
+                if (grant.grantStatus !== 'Active') {
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.createErrorAlert('One or more selected grants are inactive. Please activate the grant(s) to proceed with Transfer.');
+                    return;
+                }
             }
             const transferor = equityHolder[0];
             const transferorDetails = {
@@ -155,45 +162,68 @@
                     }
                 });
 
+                const transferValidationPromises = [];
                 $scope.selectedGrants.forEach(function (grant) {
+                    transferValidationPromises.push(grantService.getTransactionIdsForChild(grant.id));
+                })
+                $q.all(transferValidationPromises).then(function (transferValidationResults) {
+                    const transactionIds = [];
+                    transferValidationResults.forEach(function (result) {
+                        if (result.value != 0 && !transactionIds.includes(result.value))
+                            transactionIds.push(result.value);
+                    });
+                    if (transactionIds.length > 0) {
+                        uiAlertsService.clearAlerts();
+                        uiAlertsService.createErrorAlert(`The selected grant(s) cannot be deleted due to Transfer Transaction(s) associated. Please delete the Transfer Transaction before deleting the grant. The Transaction Ids are: ${transactionIds}.`);
+                        me.spinnerStatus.active = false;
+                        return;
+                    }
 
-                    promises.push(grantService.deleteMethodCaller(grant));
-                });
+                    $scope.selectedGrants.forEach(function (grant) {
 
-                $q.all(promises).then(function (results) {
-                    let successfulCount = 0;
-                    const warningArray = [];
-                    const originalGrantIds = []; // id in this array should not be deleted and should be removed from the selectedGrants list so it won't disappear in the list
-                    results.forEach(function (result) {
-                        if (result.successful) successfulCount++;
-
-                        if (result.successfulWithWarnings) {
-
-                            if (result.warnings.length === 1 && warningArray.indexOf(result.warnings[0]) === -1) {
-                                warningArray.push(result.warnings[0]);
-                            }
-                            if (result.createdIds && result.createdIds[0] !== 0) {
-                                originalGrantIds.push(result.createdIds[0]);
-                            }
-                        }
+                        promises.push(grantService.deleteMethodCaller(grant));
                     });
 
-                    if (originalGrantIds.length > 0) {
-                        uiAlertsService.warning('Unable to delete ' + originalGrantIds.length + ' grant(s).');
-                    } else if (successfulCount === $scope.selectedGrants.length) {
-                        uiAlertsService.success('Deleted ' + originalSelectedGrantsCount + ' grant(s).');
-                    } else {
-                        uiAlertsService.danger('Error deleting grant(s).');
-                    }
+                    $q.all(promises).then(function (results) {
+                        let successfulCount = 0;
+                        const warningArray = [];
+                        const originalGrantIds = []; // id in this array should not be deleted and should be removed from the selectedGrants list so it won't disappear in the list
+                        results.forEach(function (result) {
+                            if (result.successful) successfulCount++;
 
-                    if (warningArray.length > 0) {
-                        uiAlertsService.createWarningAlerts(warningArray);
-                    }
+                            if (result.successfulWithWarnings) {
 
-                    me.callingDataPagerDirFn();
+                                if (result.warnings.length === 1 && warningArray.indexOf(result.warnings[0]) === -1) {
+                                    warningArray.push(result.warnings[0]);
+                                }
+                                if (result.createdIds && result.createdIds[0] !== 0) {
+                                    originalGrantIds.push(result.createdIds[0]);
+                                }
+                            }
+                        });
 
-                    me.spinnerStatus.active = false;
+                        if (originalGrantIds.length > 0) {
+                            uiAlertsService.warning('Unable to delete ' + originalGrantIds.length + ' grant(s).');
+                        } else if (successfulCount === $scope.selectedGrants.length) {
+                            uiAlertsService.success('Deleted ' + originalSelectedGrantsCount + ' grant(s).');
+                        } else {
+                            uiAlertsService.danger('Error deleting grant(s).');
+                        }
 
+                        if (warningArray.length > 0) {
+                            uiAlertsService.createWarningAlerts(warningArray);
+                        }
+
+                        me.callingDataPagerDirFn();
+
+                        me.spinnerStatus.active = false;
+
+                    }, function (err) {
+                        uiAlertsService.clearAlerts();
+                        uiAlertsService.createErrorAlert(err);
+                        me.spinnerStatus.active = false;
+
+                    });
                 }, function (err) {
                     uiAlertsService.clearAlerts();
                     uiAlertsService.createErrorAlert(err);

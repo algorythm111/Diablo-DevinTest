@@ -2842,9 +2842,13 @@ namespace EM.Entities.Repositories
             var entities = (
                 from vestingSegments in context.BS__EMS_VESTING_SCHED_SEGMENTS
                 from divEquivalents in context.EMS_DIV_EQUIVALENTS
+                from divEquivalentPayment in context.EMS_DIV_EQUIV_PAYMENTS
                 where vestingSegments.VESTINGSCHEDULEID == divEquivalents.VESTINGSCHEDULEID
-                   && divEquivalents.EMS_RS_AWARD.COMPANYID == companyId
-                   && divEquivalents.RSAWARDID == awardId && divEquivalents.ISINPREVIEW == "N"
+                && divEquivalents.DIVEQUIVPAYMENTID == divEquivalentPayment.DIVEQUIVPAYMENTID
+                && divEquivalents.EMS_RS_AWARD.COMPANYID == companyId
+                && divEquivalents.RSAWARDID == awardId
+                && divEquivalentPayment.DIVEQUIV != "S"
+                && divEquivalents.ISINPREVIEW == "N"
                 select new
                 {
                     Id = divEquivalents.DIVEQUIVALENTSID,
@@ -7334,6 +7338,7 @@ namespace EM.Entities.Repositories
                     //perfAward.SharesCancelledDueToPerformance = entity.CancSharesPerf ?? 0;
                     //perfAward.IncrementalShares = entity.IncShares ?? 0;
                     perfAward.SharesWithheldForTaxes = entity.SharesWithheldForTaxes ?? 0;
+                    bool isPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;
 
 
                     var supportsDeu = award as ISupportsDEU;
@@ -7343,11 +7348,13 @@ namespace EM.Entities.Repositories
                             awardTranslator.TranslateDividendEquivalentType(entity.DEUCode ?? "N");
                         supportsDeu.TargetDEUSharesGranted = entity.DEUsGranted ?? 0;
                         supportsDeu.DEUSharesScheduledToVest = entity.DEUsSchedToVest ?? 0;
-                        supportsDeu.DEUSharesCancelledDueToPerformance = (entity.DEUsCancelled ?? 0)
-                             + perfAward.Cancellations.Sum(canc => canc.DEUsCancelled);
+                        var manualDEUCancellations = perfAward.Cancellations.Where(x => x.Comment == "Manual Cancellation").Sum(canc => canc.DEUsCancelled);
+                        var deuSharesCancelled = (entity.DEUsCancelled ?? 0) + manualDEUCancellations;
+                        supportsDeu.DEUSharesCancelledDueToPerformance = award.AwardType == AwardType.PSUB ? (isPerformanceHybridEnabled ? deuSharesCancelled : manualDEUCancellations) : deuSharesCancelled;
                         supportsDeu.DEUIncrementalShares = entity.DEUsIncremental ?? 0;
                         //supportsDeu.ActualDEUSharesEarned = (entity.UnprocessedTargetDEUs ?? 0) + (entity.UnprocessedIncrementalDEUs ?? 0) - (entity.UnprocessedCancelledDEUs ?? 0);
-                        supportsDeu.ActualDEUSharesEarned = (entity.DEUsGranted ?? 0) + (entity.DEUsIncremental ?? 0) - (entity.DEUsCancelled ?? 0) - perfAward.Cancellations.Sum(canc => canc.DEUsCancelled);
+                        var totalDeuShares = (entity.DEUsGranted ?? 0) + (entity.DEUsIncremental ?? 0) - (entity.DEUsCancelled ?? 0) - manualDEUCancellations;
+                        supportsDeu.ActualDEUSharesEarned = award.AwardType == AwardType.PSUB ? (isPerformanceHybridEnabled ? totalDeuShares : (entity.DEUsGranted ?? 0) - manualDEUCancellations) : totalDeuShares;
                     }
                 }
 
@@ -8224,6 +8231,8 @@ namespace EM.Entities.Repositories
         public List<PerformanceCycleSegment> GetPerformanceCycleSegments(int awardId, bool isOption,
             AwardType awardType)
         {
+            var companyid = context.EMS_RS_AWARDS.Where(x => x.RSAWARDID == awardId).Select(x => x.COMPANYID).FirstOrDefault();
+            bool isPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, (decimal)companyid).Enabled;
 
             //if (!awardType.IsBankingModel())
             //{
@@ -8276,8 +8285,8 @@ namespace EM.Entities.Repositories
                         TimeUnitCount = x.EMS_PERF_SEGMENT_METRIC.TIMEQUANTITY,
                         MetricName = x.EMS_PERF_SEGMENT_METRIC.METRICNAME,
                         DEUTargetShares = x.TARGETDEUSFORMETRIC,
-                        DEUCancelled = x.CANCELLEDDEUS,
-                        DEUIncremental = x.INCREMENTALDEUS,
+                        DEUCancelled = awardType == AwardType.PSUB ? (isPerformanceHybridEnabled ? x.CANCELLEDDEUS : 0) : x.CANCELLEDDEUS,
+                        DEUIncremental = awardType == AwardType.PSUB ? (isPerformanceHybridEnabled ? x.INCREMENTALDEUS : 0 ) : x.INCREMENTALDEUS,
                         VestDate = x.VESTDATE,
                         VestingScheduleId = (isOption ? x.BS__EMS_OPTION_GRANT.VESTINGSCHEDULEID : x.EMS_RS_AWARD.VESTINGSCHEDULEID),
                         PerformanceTreatmentType = context.EMS_PERF_SEGMENT_METRICS.Where(m => m.SEGMENTMETRICID == x.SEGMENTMETRICID).Select(met => met.PERFTREATMENTTYPEID).FirstOrDefault(),
@@ -11259,14 +11268,29 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        public List<IAward> GetAwardListFromTransactionId(decimal transactionId, int companyId)
+        public decimal GetTransactionIdFromGrantId(decimal grantId, int companyId)
         {
-            var lstTrasfers = context.EMS_GRANT_TRANSFERS.Where(x => x.TRANSACTIONID == transactionId && x.COMPANYID == companyId).ToList();
+            var transactionId = context.EMS_GRANT_TRANSFERS.Where(x => (x.OPTIONID == grantId || x.AWARDID == grantId) && x.COMPANYID == companyId).Select(x => x.TRANSACTIONID).FirstOrDefault();
+            return transactionId;
+        }
+
+        public List<IAward> GetAwardListFromTransactionId(decimal transactionId, int companyId, decimal grantId = 0)
+        {
+            List<EMS_GRANT_TRANSFER> lstTransfers;
+            if (grantId != 0 && transactionId == 0)
+                lstTransfers = context.EMS_GRANT_TRANSFERS.Where(x => (x.PARENTOPTIONID == grantId || x.PARENTAWARDID == grantId) && x.COMPANYID == companyId).ToList();
+            else
+                lstTransfers = context.EMS_GRANT_TRANSFERS.Where(x => x.TRANSACTIONID == transactionId && x.COMPANYID == companyId).ToList();
             var awardAndOptions = new List<IAward>();
-            if (lstTrasfers.Count > 0)
+            if (lstTransfers.Count > 0)
             {
-                var awardIds = lstTrasfers.Select(x => x.AWARDID).ToList();
-                var optionIds = lstTrasfers.Select(x => x.OPTIONID).ToList();
+                foreach(var child in lstTransfers)
+                {
+                    awardAndOptions.AddRange(GetAwardListFromTransactionId(0, companyId, child.OPTIONID == null ? (decimal)child.AWARDID : (decimal)child.OPTIONID));
+                }
+
+                var awardIds = lstTransfers.Select(x => x.AWARDID).ToList();
+                var optionIds = lstTransfers.Select(x => x.OPTIONID).ToList();
                 if (awardIds.Count > 0 || optionIds.Count > 0)
                 {
                     var awardPredicate = PredicateBuilder.True<EMS_RS_AWARD>();

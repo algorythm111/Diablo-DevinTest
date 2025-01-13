@@ -11,6 +11,7 @@
         fileName: string;
         selectedOperationType: CustomImportOperationType;
         customImportOperations: CustomImportOperationType[];
+        existingFileTypes: CustomImportLayoutDescriptor[] = [];
 
         public static readonly $inject = [
             '$stateParams',
@@ -19,7 +20,7 @@
             '$scope',
             'customImportGateway',
             '$confirm',
-            'uiAlertsService',
+            'uiAlertsService'
         ];
 
         constructor(
@@ -29,12 +30,11 @@
             private $scope: ng.IScope,
             private customImportGateway: ISettingsUtilitiesCustomImportGateway,
             private $confirm: IConfirmFactory,
-            private uiAlertsService: uic.UiAlertsService,
+            private uiAlertsService: uic.UiAlertsService
         ) {
             this.fields = this.$stateParams.fields;
             this.tableRows = this.fields.map(field => ({
                 fieldName: field,
-                selectedMappingField: null,
                 updateWithNull: false
             } as TableRow));
             this.fileType = this.$stateParams.fileType;
@@ -53,22 +53,28 @@
                 this.utilitiesMainSvc.isInitialized.intialized = false;
 
                 if (this.layoutName) {
-                    const layout = this.buildLayout();
+                    const validationResult = this.validateLayout();
 
-                    const saveLayoutResult = await this.customImportGateway.saveLayout(layout);
+                    if (validationResult.isValid) {
+                        const layout = this.buildLayout();
 
-                    if (saveLayoutResult && saveLayoutResult.successful) {
-                        const layoutId = saveLayoutResult.createdIds[0];
+                        const saveLayoutResult = await this.customImportGateway.saveLayout(layout);
 
-                        const issuerImportResult = await this.customImportGateway.issuerImport({ layoutId: layoutId, fileContent: this.file, actionType: this.action, fileName: this.fileName });
+                        if (saveLayoutResult && saveLayoutResult.successful) {
+                            const layoutId = saveLayoutResult.createdIds[0];
 
-                        if (issuerImportResult.successful) {
-                            this.uiAlertsService.createSavedAlert();
+                            const issuerImportResult = await this.customImportGateway.issuerImport({ layoutId: layoutId, fileContent: this.file, actionType: this.action, fileName: this.fileName });
 
-                            window.location.href = '/em/Administration/Status/Index#/Integrations';
+                            if (issuerImportResult.successful) {
+                                this.uiAlertsService.createSavedAlert();
+
+                                window.location.href = '/em/Administration/Status/Index#/Integrations';
+                            }
+                        } else {
+                            this.showAlerts(saveLayoutResult.errors);
                         }
                     } else {
-                        this.showAlerts(saveLayoutResult.errors);
+                        this.uiAlertsService.createWarningAlerts(validationResult.errorMessages);
                     }
                 }
                 else {
@@ -88,15 +94,21 @@
                 this.utilitiesMainSvc.isInitialized.intialized = false;
 
                 if (this.layoutName) {
-                    const layout = this.buildLayout();
+                    const validationResult = this.validateLayout();
 
-                    const result = await this.customImportGateway.saveLayout(layout);
+                    if (validationResult.isValid) {
+                        const layout = this.buildLayout();
 
-                    if (result && result.successful) {
-                        this.uiAlertsService.createSavedAlert();
-                        this.$state.go("CustomImport", null, { reload: true });
+                        const result = await this.customImportGateway.saveLayout(layout);
+
+                        if (result && result.successful) {
+                            this.uiAlertsService.createSavedAlert();
+                            this.$state.go("CustomImport", null, { reload: true });
+                        } else {
+                            result.errors.forEach(error => this.uiAlertsService.createErrorAlert(error));
+                        }
                     } else {
-                        result.errors.forEach(error => this.uiAlertsService.createErrorAlert(error));
+                        this.uiAlertsService.createWarningAlerts(validationResult.errorMessages);
                     }
                 }
                 else {
@@ -120,6 +132,20 @@
                 });
         }
 
+        public shouldShowOverwriteExistingDataCheckbox(selectedMappingField?: MappingField): boolean {
+            if (!selectedMappingField) {
+                return false;
+            }
+            
+            const disableOverrideWithNullValueRequirementTypes = [
+                RequirementType.Key,
+                RequirementType.NotNull,
+                RequirementType.OptionalOnInsertButNotNullOnUpdate,
+            ];
+
+            return !disableOverrideWithNullValueRequirementTypes.includes(selectedMappingField.requirementType);
+        }
+
         //#endregion
 
         //#region Methods: Private
@@ -128,6 +154,10 @@
             setTimeout(async () => {
                 try {
                     this.utilitiesMainSvc.isInitialized.intialized = false;
+                    var fileTypesPromise = this.customImportGateway.getCustomImportLayouts();
+                    fileTypesPromise.then((result) => {
+                        this.existingFileTypes = result.value;
+                    });
                     let getMappingFieldsResponse = await this.customImportGateway.getMappingFields(this.fileType.id);
                     this.mappingFields = getMappingFieldsResponse.value;
                 } catch (e) {
@@ -143,6 +173,49 @@
             errors.forEach(error => {
                 this.uiAlertsService.createErrorAlert(error)
             });
+        }
+
+        private validateLayout(): ValidateCustomImportLayoutResult {
+            let isValid = true;
+            let errorMessages = [];
+
+            // Validate Layout name is unique
+            if (this.existingFileTypes.find(x => x.name === this.layoutName)) {
+                isValid = false;
+                errorMessages.push('Layout with same name already exists.');
+            }
+
+            const populatedMappingFields = this.tableRows.filter(x => x.selectedMappingField);
+            var mappingFieldSet = new Set(populatedMappingFields.map(x => x.selectedMappingField.id));
+            if (mappingFieldSet.size !== populatedMappingFields.length) {
+                isValid = false;
+                errorMessages.push('Mapping fields must be unique.');
+            }
+
+            // Validate Required Fields
+            const requiredColumns = this.mappingFields.filter(x => x.requirementType === RequirementType.Key || x.requirementType === RequirementType.NotNull);
+
+            const missingCustomImportLayoutColumns: MappingField[] = [];
+
+            const keyMappingFields = requiredColumns.filter(x => x.requirementType === RequirementType.Key);
+            const missingKeyMappingFields = keyMappingFields.filter(x => !this.tableRows.some(y => y.selectedMappingField && y.selectedMappingField.id === x.id));
+            missingCustomImportLayoutColumns.push(...missingKeyMappingFields);
+
+            if (this.selectedOperationType.value === CustomImportOperation.Insert) {
+                const notNullMappingFields = requiredColumns.filter(x => x.requirementType === RequirementType.NotNull);
+                const missingNotNullMappingFields = notNullMappingFields.filter(x => !this.tableRows.some(y => y.selectedMappingField && y.selectedMappingField.id === x.id));
+                missingCustomImportLayoutColumns.push(...missingNotNullMappingFields);
+            }
+
+            if (missingCustomImportLayoutColumns.length) {
+                isValid = false;
+                errorMessages.push(`Missing required mapping fields: ${missingCustomImportLayoutColumns.map(x => x.fieldName).join(', ')}`);
+            }
+
+            return {
+                isValid,
+                errorMessages: errorMessages,
+            };
         }
 
         private buildLayout(): CustomImportLayout {

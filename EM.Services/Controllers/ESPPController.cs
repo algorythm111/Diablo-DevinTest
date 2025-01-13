@@ -31,6 +31,8 @@ using System.Net.Http;
 using System.Text;
 using System.Web.Http;
 using System.Web.Http.Description;
+using EM.BusinessLogic.FieldLevelRestriction.Processors;
+using EM.BusinessLogic.Equityholders;
 
 
 namespace EM.Services.Controllers
@@ -93,7 +95,7 @@ namespace EM.Services.Controllers
         /// <param name="communicationRepository">Communication repository</param>
         /// <param name="workflowRepository">Workflow repository</param>
         /// <param name="userRepository">Workflow repository</param>
-        /// <param name="maskingHelper">Masking Logic Helper</param>
+        /// <param name="maskingHelper">Masking Helper</param>
         public ESPPController(ICompanyRepository companyRepository, IESPPRepository esppRepository, IESPPPlansRepository esppPlansRepository, IESPPOfferingPeriodsRepository esppOfferingPeriodsRepository,
             IESPPDispositionsRepository esppDispositionsRepository, IESPPValidationRepository validationRepository, IESPPVolatilityRateRepository esppVolatilityRateRepository, IESPPForfeitureExpPercentRepository esppForfeitureExpPercentRepository,
             IESPPEquityholderPayrollDataRepository esppEquityholderPayrollDataRepository, IESPPParticipantPortalConfigRepository esppParticipantPortalConfigRepository, IESPPEligibilityRepository esppEligibilityRepository,
@@ -667,10 +669,13 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage GetEsppParticipants([FromUri] string searchTerm)
         {
-
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            _esppEquityholderPayrollDataRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var equityholders = _esppEquityholderPayrollDataRepository.GetEquityholderList(SessionVars.CompanyID, searchTerm);
 
             var dtos = Mapper.Map<List<EquityHolderDTO>>(equityholders);
+
+            _maskingHelper.Mask<List<EquityHolderDTO>>(dtos);
             return Request.CreateResponseMessage(dtos);
         }
 
@@ -709,11 +714,15 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("salaries/detail/{payrollDataId:int}")]
         [ResponseType(typeof(ESPPEquityholderPayrollDataDTO))]
+        [FieldLevelRestrictionFilter(typeof(IESPPEquityholderPayrollDataRepository), EquityHolderFilterLevel.Salary, "payrollDataId")]
         [Trace]
         public HttpResponseMessage GetEsppPayrollData(int payrollDataId)
         {
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
             var ops = _esppEquityholderPayrollDataRepository.GetEsppEquityholderPayrollData(payrollDataId);
             var dtos = Mapper.Map<ESPPEquityholderPayrollDataDTO>(ops);
+            _maskingHelper.Mask<ESPPEquityholderPayrollDataDTO>(dtos);
+            _maskingHelper.Mask<EquityHolderDTO>(dtos.EquityHolder);
             return Request.CreateResponseMessage(dtos);
         }
 
@@ -1527,9 +1536,12 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage GetEnrollmentParticipantList(int offeringPeriodId, int enrollmentPeriodId, string searchTerm)
         {
-
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+            
             var participants = _esppOfferingPeriodsRepository.GetEnrollmentParticipantList(SessionVars.CompanyID, SessionVars.UserID, offeringPeriodId, enrollmentPeriodId, searchTerm);
             var dtos = Mapper.Map<List<EquityHolderDTO>>(participants);
+            _maskingHelper.Mask<List<EquityHolderDTO>>(dtos);
+
             return Request.CreateResponseMessage(dtos);
         }
 

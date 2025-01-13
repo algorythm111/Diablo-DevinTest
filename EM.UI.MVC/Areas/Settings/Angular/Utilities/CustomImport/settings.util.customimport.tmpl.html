@@ -3,15 +3,12 @@
         <form class="form" ng-submit="ctrl.continue()">
             <div class="card-body">
                 <div class="row form-inline form-group">
-                    <div class="col-xs-6 radio radio-primary">
-                        <input class="form-check-input" type="radio" name="layout" id="newLayout" ng-value="true"
-                               ng-model="ctrl.isNewLayout" ng-change="ctrl.isNewLayoutChange()">
+                    <div class="col-xs-6">
                         <label class="form-check-label" for="newLayout">Create New Layout</label>
                     </div>
-                    <div class="col-xs-6 radio radio-primary">
-                        <input class="form-check-input" type="radio" name="layout" id="savedLayout" ng-value="false"
-                               ng-model="ctrl.isNewLayout" ng-change="ctrl.isNewLayoutChange()" checked>
-                        <label class="form-check-label" for="savedLayout">Use Saved Layout</label>
+                    <div class="col-xs-6 radio radio-primary" ng-show="false">
+                        <input class="form-check-input" type="radio" name="layout" id="newLayout" ng-value="true"
+                               ng-model="ctrl.isNewLayout" ng-change="ctrl.isNewLayoutChange()">
                     </div>
                 </div>
                 <hr />

@@ -226,6 +226,12 @@ namespace EM.Entities.Repositories
                     }
                 }
 
+                // verify the tax item list is not empty when the tax item is set to apply to tax group
+                if (taxItem.ApplyTo == TaxAddressApplication.TaxGroup && entity.TaxGroups.Count == 0)
+                {
+                    return ResultErrorFactory.GetErrorResult("Tax item must have at least one tax group.");
+                }
+
                 var recordsChanged = context.SaveChanges();
                 var result = new SaveResult(recordsChanged, (int)entity.TAXITEMID);
 

@@ -348,6 +348,7 @@
     <Compile Include="Awards\Validation\PlanProvisionOverrideValidator.cs" />
     <Compile Include="Connectors\Enums\TransferQueueState.cs" />
     <Compile Include="Connectors\Enums\TransferRequestType.cs" />
+    <Compile Include="CustomImport\CustomImportConstants.cs" />
     <Compile Include="CustomImport\CImpStageItem.cs" />
     <Compile Include="CustomImport\CustomImportFile.cs" />
     <Compile Include="CustomImport\CustomImportLayoutDescriptor.cs" />
@@ -360,6 +361,7 @@
     <Compile Include="CustomImport\FileType.cs" />
     <Compile Include="CustomImport\ImportFileInfo.cs" />
     <Compile Include="CustomImport\MappingField.cs" />
+    <Compile Include="CustomImport\ValidateCustomImportLayoutResult.cs" />
     <Compile Include="Dividends\DEUTransferVestingSchedule.cs" />
     <Compile Include="DomainServices\ErrorResultGeneric.cs" />
     <Compile Include="BackgroundJobs\ITaLetterBackgroundJobs.cs" />
@@ -1937,6 +1939,7 @@
       <DependentUpon>Reference.map</DependentUpon>
     </Compile>
     <Compile Include="Workflow\BaseImportLog.cs" />
+    <Compile Include="Workflow\BaseImportLogQueryResult.cs" />
     <Compile Include="Workflow\ImportLogsConverter.cs" />
     <Compile Include="Workflow\Enums\ImportErrorType.cs" />
     <Compile Include="Workflow\Enums\JobPriority.cs" />
@@ -2055,8 +2058,9 @@
     <Compile Include="Workflow\ImportData.cs" />
     <Compile Include="Workflow\ImportDataRow.cs" />
     <Compile Include="Workflow\ImportError.cs" />
+    <Compile Include="Workflow\ImportRunLogQueryResult.cs" />
     <Compile Include="Workflow\ImportStatusLog.cs" />
-    <Compile Include="Workflow\ImportStatusQueryLog.cs" />
+    <Compile Include="Workflow\ImportStatusLogQueryResult.cs" />
     <Compile Include="Workflow\ImportRunLog.cs" />
     <Compile Include="Workflow\WorkflowEmail.cs" />
   </ItemGroup>

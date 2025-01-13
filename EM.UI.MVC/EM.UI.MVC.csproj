@@ -509,6 +509,8 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Transfer\admin.grants.ctrl.transferDetails.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Transfer\admin.grants.ctrl.transferees.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Transfer\admin.part.model.transferPopupMessage.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.modifycimplayout.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.customimport.type.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Transfers\admin.transactions.transfers.ctrl.detail.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Transfers\admin.transactions.transfers.ctrl.header.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Transfers\admin.transactions.transfers.ctrl.list.ts" />
@@ -548,6 +550,7 @@
     <Content Include="Areas\SessionProfile\Content\styles.css" />
     <Content Include="Areas\Reports\Views\ReportingStudio\Index.cshtml" />
     <Content Include="Areas\Reports\Views\VisualDataDiscovery\Index.cshtml" />
+    <Content Include="Areas\Administration\Angular\Status\admin.status.modal.modifycimplayout.html" />
     <None Include="Areas\Settings\Content\_customimport.scss" />
     <None Include="Areas\Settings\Content\_customImportMapping.scss" />
     <Content Include="Areas\Reports\Views\Reports\LaunchCustomReport.cshtml" />

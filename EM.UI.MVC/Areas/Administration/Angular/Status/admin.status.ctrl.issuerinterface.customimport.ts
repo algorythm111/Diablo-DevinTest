@@ -3,23 +3,32 @@ namespace admin.status {
 
         initialized: boolean = false;
         fileTypes: settings.utilities.CustomImportLayoutDescriptor[] = [];
-        selectedFileId: number = null;
+        selectedFile: settings.utilities.CustomImportLayoutDescriptor = null;
         loadedFile: Uint8Array = null;
         actionType = settings.utilities.Action;
         selectedActionType: settings.utilities.Action = this.actionType.Validate;
         fileName: string;
+        cImpLayoutEditModalTemplate: string;
+        protocol: any;
+        host:any;
 
         // Injection notation needed for proper minification
         public static $inject: string[] = [
+            "$scope",
             "statusGateway",
             "$uibModalInstance",
-            "$scope"
+            "$location",
+            "$uibModal", 
+            "uiAlertsService"
         ];
 
         constructor(
+            private readonly $scope: ng.IScope,
             private readonly statusGateway,
             private readonly $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
-            private readonly $scope: ng.IScope
+            private readonly $location: ng.ILocationService,
+            private readonly $uibModal,
+            private readonly uiAlertsService
         ) {
             this.init();
             this.setupFileWatcher();
@@ -28,7 +37,7 @@ namespace admin.status {
         //#region Methods: Public
         public ok(): void {
             var returnObj = {
-                layoutId: this.fileTypes.find(ft => ft.cImpLayoutId === this.selectedFileId).cImpLayoutId,
+                layoutId: this.fileTypes.find(ft => ft.cImpLayoutId === this.selectedFile?.cImpLayoutId).cImpLayoutId,
                 actionType: this.selectedActionType,
                 fileContent: this.loadedFile,
                 fileName: this.fileName
@@ -39,15 +48,70 @@ namespace admin.status {
         public cancel(): void {
             this.$uibModalInstance.dismiss();
         }
+        public openCImpLayoutModifyModal(): void {
+            var modalInstance = this.$uibModal.open({
+                templateUrl: this.cImpLayoutEditModalTemplate,
+                controller: 'cImpLayoutModifyModalController',
+                controllerAs: 'ctrl',
+                size: 'bulk-edit',
+                backdrop: 'static',
+                keyboard: false,
+                scope: this.$scope,
+                // feed these into the controller
+                resolve: {
+                    cImplog: {
+                        layoutId: this.selectedFile.cImpLayoutId,
+                        fileTypeId: this.fileTypes.find(ft => ft.cImpLayoutId === this.selectedFile.cImpLayoutId).fileTypeId,
+                        layoutName: this.fileTypes.find(ft => ft.cImpLayoutId === this.selectedFile.cImpLayoutId).name,
+                        actionType: this.selectedActionType
+                    }
+                }
+            });
+            modalInstance.result.then((result)=> {
+                if (result) {
+                    var prevLayoutIndex =
+                        this.fileTypes.findIndex(ft => ft.cImpLayoutId === this.selectedFile.cImpLayoutId);
+                    if (prevLayoutIndex > -1) {
+                        this.fileTypes[this.fileTypes.findIndex(ft => ft.cImpLayoutId ===
+                                this.selectedFile.cImpLayoutId)].cImpLayoutId =
+                            result.createdIds[0];
+                        this.selectedFile =
+                            this.fileTypes[this.fileTypes.findIndex(ft => ft.cImpLayoutId === result.createdIds[0])];
+                    }
+                }
+                return;
+            });
+        }
+        public deleteLayout(): void {
+            var deleteCImpLayoutPromise = this.statusGateway.deleteCustomImportLayout(this.selectedFile.cImpLayoutId);
+            deleteCImpLayoutPromise.then((result) => {
+                if (result && result.successful) {
+                    this.uiAlertsService.success("Layout Deleted Successfully");
+                    this.$uibModalInstance.dismiss();
+                }
+                else {
+                    this.showAlerts(result.errors);
+                    this.$uibModalInstance.dismiss();
+                }
+            });
+        }
         //#endregion
 
         //#region Methods: Private
+        private showAlerts(errors: string[]): void {
+            errors.forEach(error => {
+                this.uiAlertsService.createErrorAlert(error)
+            });
+        }
         private init(): void {
             var fileTypesPromise = this.statusGateway.getCustomImportLayouts();
             fileTypesPromise.then((result) => {
                 this.fileTypes = result.value;
-                this.selectedFileId = this.fileTypes[0].cImpLayoutId;
+                this.selectedFile = this.fileTypes[0];
                 this.initialized = true;
+                this.protocol = this.$location.protocol();
+                this.host = this.$location.host();
+                this.cImpLayoutEditModalTemplate = this.protocol + "://" + this.host + "/em/Areas/Administration/Angular/Status/admin.status.modal.modifycimplayout.html";
             });
         }
 

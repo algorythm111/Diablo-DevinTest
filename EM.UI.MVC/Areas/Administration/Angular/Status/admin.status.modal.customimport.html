@@ -8,35 +8,49 @@
                 <div class="form form-group">
                     <label class="control-label" for="fileTypes">FILE TYPE</label>
                     <select name="fileTypes" id="fileTypes"
-                            class="form-control input-sm" element-modifier="inputValModifier" required
-                            ng-model="ctrl.selectedFileId"
-                            ng-options="item.cImpLayoutId as item.name for item in ctrl.fileTypes"></select>
+                            class="form-control input-sm" required
+                            ng-model="ctrl.selectedFile" 
+                            ng-options="item.name for item in ctrl.fileTypes"></select>
                 </div>
             </div>
         </div>
-       <div class="row form-group">
-           <div class="col-sm-8">
-               <label class="control-label">ACTION TYPE</label>
-               <div class="radio radio-primary">
-                   <input class="form-check-input" type="radio" name="action" id="validateOnly"
-                          ng-model="ctrl.selectedActionType" ng-value="ctrl.actionType.Validate" checked>
-                   <label class="form-check-label" for="validateOnly">Validate for Errors Only</label>
-               </div>
-               <div class="radio radio-primary">
-                   <input class="form-check-input" type="radio" name="action" id="importNoError"
-                          ng-model="ctrl.selectedActionType" ng-value="ctrl.actionType.ImportIfNoError">
-                   <label class="form-check-label" for="importNoError">Import if No Errors</label>
-               </div>
-               <div class="radio radio-primary">
-                   <input class="form-check-input" type="radio" name="action" id="importSkipError"
-                          ng-model="ctrl.selectedActionType" ng-value="ctrl.actionType.ImportSkipError">
-                   <label class="form-check-label" for="importSkipError">Import, skipping errors</label>
-               </div>
-           </div>
-       </div>
+        <div class="row form-group">
+            <div class="col-sm-8">
+                <label class="control-label">ACTION TYPE</label>
+                <div class="radio radio-primary">
+                    <input class="form-check-input" type="radio" name="action" id="validateOnly"
+                           ng-model="ctrl.selectedActionType" ng-value="ctrl.actionType.Validate" checked>
+                    <label class="form-check-label" for="validateOnly">Validate for Errors Only</label>
+                </div>
+                <div class="radio radio-primary">
+                    <input class="form-check-input" type="radio" name="action" id="importNoError"
+                           ng-model="ctrl.selectedActionType" ng-value="ctrl.actionType.ImportIfNoError">
+                    <label class="form-check-label" for="importNoError">Import if No Errors</label>
+                </div>
+                <div class="radio radio-primary">
+                    <input class="form-check-input" type="radio" name="action" id="importSkipError"
+                           ng-model="ctrl.selectedActionType" ng-value="ctrl.actionType.ImportSkipError">
+                    <label class="form-check-label" for="importSkipError">Import, skipping errors</label>
+                </div>
+            </div>
+        </div>
         <div class="row">
             <div class="col-sm-11 col-sm-offset-1">
                 <file-upload loaded-file="ctrl.loadedFile"></file-upload>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-8">
+                <label class="control-label">LAYOUT ACTIONS</label>
+            </div>
+        </div><div class="row">
+            <div class="col-sm-8">
+                <button class="btn btn-primary" type="button" ng-click="ctrl.openCImpLayoutModifyModal()">
+                    Edit
+                </button>
+                <button class="btn btn-danger" type="button" ng-click="ctrl.deleteLayout()">
+                    Delete
+                </button>
             </div>
         </div>
     </treasure-overlay-spinner>

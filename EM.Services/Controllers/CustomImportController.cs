@@ -12,6 +12,7 @@ using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using System;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -89,6 +90,63 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Gets all custom import layout columns details
+        /// </summary>
+        /// <returns>Details of Custom Import along with the column mappings</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("layout/{cImpLayoutId}")]
+        [ResponseType(typeof(PrimitiveDTO))]
+        [Trace]
+
+        public async Task<HttpResponseMessage> GetCustomImportLayoutByCImpLayoutId(int cImpLayoutId)
+        {
+            try
+            {
+                var cImportLayout = await _customImportsRepository.GetCustomImportLayoutAsync(cImpLayoutId);
+                if (cImportLayout == null)
+                {
+                    return Request.CreateResponse(HttpStatusCode.NotFound, "Custom Import Layout not found.");
+                }
+                return Request.CreateResponse(HttpStatusCode.OK, new PrimitiveDTO { Value = cImportLayout });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error while getting Custom Import Layout for {CImpLayoutId}", cImpLayoutId);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, "Error while getting file layout.");
+            }
+        }
+
+        /// <summary>
+        /// Deletes custom import layout columns by marking them inactive
+        /// </summary>
+        /// <returns>Deletes custom import layout columns by marking them inactive</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("layout/{cImpLayoutId}")]
+        [ResponseType(typeof(ISaveResult))]
+        [Trace]
+        public async Task<HttpResponseMessage> DeleteCustomImportLayoutByCImpLayoutId(int cImpLayoutId)
+        {
+            try
+            {
+                var result = await _customImportsRepository.DeleteCustomImportLayoutAsync(cImpLayoutId, SessionVars.CompanyID);
+                if (result == null)
+                {
+                    return Request.CreateResponse(HttpStatusCode.NotFound, "Custom Import Layout not found.");
+                }
+                return CreateResponseFromResult(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error while deleting Custom Import Layouts for {CImpLayoutId}", cImpLayoutId);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, "Error while deleting file layout.");
+            }
+        }
+
+        /// <summary>
         /// Gets the list of mapping fields for custom import
         /// </summary>
         /// <param name="fileTypeId">File Type Id</param>
@@ -127,14 +185,90 @@ namespace EM.Services.Controllers
         [Trace]
         public async Task<HttpResponseMessage> SaveLayout(CustomImportLayout customImportLayout)
         {
-            var result = await _customImportsRepository.SaveLayout(customImportLayout, SessionVars.CompanyID, SessionVars.UserID);
-
-            if (!result.Successful)
+            try
             {
-                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+                var validateCustomImportLayoutResult = await _customImportsRepository.ValidateCustomImportLayoutAsync(customImportLayout);
+
+                if (!validateCustomImportLayoutResult.IsValid)
+                {
+                    var saveResult = FormatLayoutValidationError(validateCustomImportLayoutResult);
+                    return Request.CreateResponse(HttpStatusCode.BadRequest, saveResult);
+                }
+
+                var result = await _customImportsRepository.SaveLayout(customImportLayout, SessionVars.CompanyID, SessionVars.UserID, overwrite: false);
+
+                if (!result.Successful)
+                {
+                    return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+                }
+                var response = Request.CreateResponse(result);
+                return response;
             }
-            var response = Request.CreateResponse(result);
-            return response;
+            catch (Exception e)
+            {
+                var errorResult = new SaveResult();
+                errorResult.AddError("Error saving custom layout");
+                _logger.LogError(e, "Error saving custom layout for CompanyId: {CompanyId}", SessionVars.CompanyID);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errorResult);
+            }
+        }
+
+        /// <summary>
+        /// Overwrites custom import layout
+        /// </summary>
+        /// <param name="customImportLayout">Custom Import Layout</param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("layout/overwrite")]
+        [ResponseType(typeof(ISaveResult))]
+        [Trace]
+        public async Task<HttpResponseMessage> OverwriteLayout(CustomImportLayout customImportLayout)
+        {
+            try
+            {
+                var validateCustomImportLayoutResult = await _customImportsRepository.ValidateCustomImportLayoutAsync(customImportLayout);
+
+                if (!validateCustomImportLayoutResult.IsValid)
+                {
+                    var saveResult = FormatLayoutValidationError(validateCustomImportLayoutResult);
+                    return Request.CreateResponse(HttpStatusCode.BadRequest, saveResult);
+                }
+
+                var result = await _customImportsRepository.SaveLayout(customImportLayout, SessionVars.CompanyID, SessionVars.UserID, overwrite: true);
+
+                if (!result.Successful)
+                {
+                    return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+                }
+                var response = Request.CreateResponse(result);
+                return response;
+            }
+            catch (Exception e)
+            {
+                var errorResult = new SaveResult();
+                errorResult.AddError("Error overwriting custom layout");
+                _logger.LogError(e, "Error overwriting custom layout for CompanyId: {CompanyId}", SessionVars.CompanyID);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errorResult);
+            }
+        }
+
+        private static SaveResult FormatLayoutValidationError(ValidateCustomImportLayoutResult validateCustomImportLayoutResult)
+        {
+            var saveResult = new SaveResult();
+            var errorMessage = "Layout is not valid.";
+            if (validateCustomImportLayoutResult.MissingCustomImportLayoutColumns.Any())
+            {
+                errorMessage += $" Missing required mapping fields: {String.Join(", ", validateCustomImportLayoutResult.MissingCustomImportLayoutColumns.Select(x => x.FieldName))}.";
+            }
+
+            if (validateCustomImportLayoutResult.NonNullableInvalidColumns.Any())
+            {
+                errorMessage += $" Invalid mapping fields: {String.Join(", ", validateCustomImportLayoutResult.NonNullableInvalidColumns.Select(x => x.FieldName))}.";
+            }
+            saveResult.AddError(errorMessage);
+            return saveResult;
         }
 
         /// <summary>

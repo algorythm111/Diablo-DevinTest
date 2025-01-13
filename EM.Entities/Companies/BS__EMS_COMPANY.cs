@@ -484,6 +484,10 @@ namespace EM.Entities.Companies
         [StringLength(1)]
         public string DISPLAYBROKERACCOUNT { get; set; } 
 
+        [Required]
+        [StringLength(1)]
+        public string ESPPRELEASEDATELABELFLAG { get; set; }
+
         public virtual ICollection<BS__COMPANY_LOOKUP_CATEGORY> BS__COMPANY_LOOKUP_CATEGORY { get; set; }
 
         public virtual EMS_BROKER EMS_BROKER { get; set; }

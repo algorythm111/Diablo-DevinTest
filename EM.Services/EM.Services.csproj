@@ -666,6 +666,7 @@
     <Compile Include="Helpers\HttpNotFoundActionSelector.cs" />
     <Compile Include="Helpers\HttpNotFoundControllerSelection.cs" />
     <Compile Include="Helpers\HttpResponseExtensions.cs" />
+    <Compile Include="Helpers\JobNames.cs" />
     <Compile Include="Helpers\SyncfusionHelper.cs" />
     <Compile Include="Helpers\TicketHelper.cs" />
     <Compile Include="Helpers\TokenHelper.cs" />
