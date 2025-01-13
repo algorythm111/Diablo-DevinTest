@@ -11234,12 +11234,21 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        public List<IAward> GetAwardListFromTransactionId(decimal transactionId, int companyId)
+        public List<IAward> GetAwardListFromTransactionId(decimal transactionId, int companyId, decimal grantId = 0)
         {
-            var lstTrasfers = context.EMS_GRANT_TRANSFERS.Where(x => x.TRANSACTIONID == transactionId && x.COMPANYID == companyId).ToList();
+            List<EMS_GRANT_TRANSFER> lstTrasfers;
+            if (grantId != 0 && transactionId == 0)
+                lstTrasfers = context.EMS_GRANT_TRANSFERS.Where(x => (x.PARENTOPTIONID == grantId || x.PARENTAWARDID == grantId) && x.COMPANYID == companyId).ToList();
+            else
+                lstTrasfers = context.EMS_GRANT_TRANSFERS.Where(x => x.TRANSACTIONID == transactionId && x.COMPANYID == companyId).ToList();
             var awardAndOptions = new List<IAward>();
             if (lstTrasfers.Count > 0)
             {
+                foreach(var child in lstTrasfers)
+                {
+                    awardAndOptions.AddRange(GetAwardListFromTransactionId(0, companyId, child.OPTIONID == null ? (decimal)child.AWARDID : (decimal)child.OPTIONID));
+                }
+
                 var awardIds = lstTrasfers.Select(x => x.AWARDID).ToList();
                 var optionIds = lstTrasfers.Select(x => x.OPTIONID).ToList();
                 if (awardIds.Count > 0 || optionIds.Count > 0)
