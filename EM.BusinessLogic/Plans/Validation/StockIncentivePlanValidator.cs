@@ -1,10 +1,10 @@
-﻿using System.Collections.Generic;
-using System.Linq;
+﻿using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Awards.Validation;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Taxes.Validation;
 using FluentValidation;
-using Datadog.Trace.Annotations;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace EM.BusinessLogic.Plans.Validation
 {
@@ -15,6 +15,7 @@ namespace EM.BusinessLogic.Plans.Validation
         private const string BlankPiuDistributionMethod = "Distribution method under the Profit Interest tab can not be blank";
         private const string InvalidEnablePiu = "Please delete PIU’s associated with this plan before unchecking the Enable PIU flag.";
 
+        private const string CancellationExpenseTreatmentRequired = "Cancellation expense treatment under the Accounting tab can not be blank.";
         public StockIncentivePlanValidator(IPlanValidationRepository repo)
         {
             RuleFor(x => x.PlanName).NotEmpty().MaximumLength(50);
@@ -55,6 +56,10 @@ namespace EM.BusinessLogic.Plans.Validation
             var rspComparer = new ReserveShareParameterComparer();
             RuleForEach(x => x.ReserveShares).Must((model, submodel) => model.ReserveShares.Count(xsub => rsComparer.Equals(xsub, submodel)) == 1);
             RuleForEach(x => x.ReserveSharesParameters).Must((model, submodel) => model.ReserveSharesParameters.Count(xsub => rspComparer.Equals(xsub, submodel)) == 1);
+
+            //Cancellation expense treatment is mandatory when enhanced-accounting feature is enable.
+            RuleFor(x => x.CancellationExpenseTreatment)
+                .NotEmpty().When(x => x.EnhancedAccountingFeatureEnabled).WithMessage(CancellationExpenseTreatmentRequired);
         }
     }
 
