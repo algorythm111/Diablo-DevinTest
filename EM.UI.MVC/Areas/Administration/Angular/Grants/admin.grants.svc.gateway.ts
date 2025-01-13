@@ -942,6 +942,12 @@
         return transferGrantsPromise;
     }
 
+    public getTransactionIdsForChild(awardId) {
+        const transferGrantsResource = this.gatewaySvc.createResourceWithParams('/em/api/award/:id/transfergrants/transactionid', { id: awardId });
+        const transferGrantsPromise = transferGrantsResource.query().$promise;
+        return transferGrantsPromise;
+    }
+
     public getTransferTransactionId() {
         const transferTransactionIdResource = this.gatewaySvc.createResource('/em/api/award/newtransfertransactionid');
         return transferTransactionIdResource.get().$promise;

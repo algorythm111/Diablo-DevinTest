@@ -11259,6 +11259,12 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        public decimal GetTransactionIdFromGrantId(decimal grantId, int companyId)
+        {
+            var transactionId = context.EMS_GRANT_TRANSFERS.Where(x => (x.OPTIONID == grantId || x.AWARDID == grantId) && x.COMPANYID == companyId).Select(x => x.TRANSACTIONID).FirstOrDefault();
+            return transactionId;
+        }
+
         public List<IAward> GetAwardListFromTransactionId(decimal transactionId, int companyId, decimal grantId = 0)
         {
             List<EMS_GRANT_TRANSFER> lstTrasfers;

@@ -1719,6 +1719,11 @@
         return getGrantNumbersPostTransferPromise;
     }
 
+    public getTransactionIdsForChild(id) {
+        const transactionIds = this.grantGateway.getTransactionIdsForChild(id);
+        return transactionIds;
+    }
+
     public getNewTransferTransactionId() {
         const getPromise = this.grantGateway.getTransferTransactionId();
         return getPromise;

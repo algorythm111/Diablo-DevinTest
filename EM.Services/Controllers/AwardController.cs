@@ -344,6 +344,24 @@ namespace EM.Services.Controllers
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]
+        [Route("{id}/transfergrants/transactionid")]
+        [ResponseType(typeof(decimal))]
+        [Trace]
+        public HttpResponseMessage GetRelatedTransactionIdForChild(int id)
+        {
+            var transactionId = _awardRepository.GetTransactionIdFromGrantId(id,SessionVars.CompanyID);
+            PrimitiveDTO dto = new PrimitiveDTO() { Value = transactionId };
+            return Request.CreateResponse(HttpStatusCode.OK, dto);
+        }
+
+        /// <summary>
+        /// Gets all the disqualifying dispositions for an iso
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
         [Route("options/{id}/isodd")]
         [ResponseType(typeof(MetaData<List<ISODisqualifyingDispositionDTO>>))]
         [Trace]
