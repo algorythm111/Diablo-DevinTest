@@ -81,14 +81,25 @@ namespace admin.status {
         }
         public deleteLayout(): void {
             var deleteCImpLayoutPromise = this.statusGateway.deleteCustomImportLayout(this.selectedFile.cImpLayoutId);
-            deleteCImpLayoutPromise.then(() => {
-                this.uiAlertsService.success("Layout Deleted Successfully");
-                this.$uibModalInstance.dismiss();
+            deleteCImpLayoutPromise.then((result) => {
+                if (result && result.successful) {
+                    this.uiAlertsService.success("Layout Deleted Successfully");
+                    this.$uibModalInstance.dismiss();
+                }
+                else {
+                    this.showAlerts(result.errors);
+                    this.$uibModalInstance.dismiss();
+                }
             });
         }
         //#endregion
 
         //#region Methods: Private
+        private showAlerts(errors: string[]): void {
+            errors.forEach(error => {
+                this.uiAlertsService.createErrorAlert(error)
+            });
+        }
         private init(): void {
             var fileTypesPromise = this.statusGateway.getCustomImportLayouts();
             fileTypesPromise.then((result) => {

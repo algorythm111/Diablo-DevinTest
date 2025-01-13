@@ -5,6 +5,7 @@ namespace admin.status {
         layoutName: string;
         fileTypeId: number;
         tableRows: CustomImportMappingRow[] = [];
+        hasChanges: boolean = false;
         mappingFields: settings.utilities.MappingField[] = [];
         customImportOperations: settings.utilities.CustomImportOperationType[] = [
             {
@@ -50,18 +51,53 @@ namespace admin.status {
                 this.mappingFields = result.value;
                 return this.statusGateway.getCustomImportLayoutById(this.cImpLayoutId);
             }).then((result) => {
-                this.tableRows = result.value.layoutColumns.map(x => ({
-                    selectedMappingField: this.mappingFields.find(mf => mf.id === x.columnId),
-                    columnOrder: x.columnOrder,
-                    title: x.title,
-                    updateWithNull: x.updateWithNull
-                }));
-                this.selectedOperationType = result.value.operationType;
-                this.connectorFileId = result.value.connectorFileId;
-                this.initialized = true;
+                if (result && result.value) {
+                    this.tableRows = result.value.layoutColumns.map(x => ({
+                        selectedMappingField: this.mappingFields.find(mf => mf.id === x.columnId),
+                        columnOrder: x.columnOrder,
+                        title: x.title,
+                        updateWithNull: x.updateWithNull
+                    }));
+                    this.selectedOperationType = result.value.operationType;
+                    this.connectorFileId = result.value.connectorFileId;
+                    this.initialized = true;
+                }
+                else {
+                    this.$confirm({ text: result.errors.join('\n'), title: 'Error' },
+                        { size: 'sm' }, {})
+                        .then(() => {
+                            return;
+                        }, () => {
+                            return;
+                        });
+                    this.$uibModalInstance.close(null);
+                }
             });
+            this.hasChanges = false;
+            this.watchForChanges();
         }
-
+        private watchForChanges(): void {
+            const unbindWatch = this.$scope.$watch(
+                () => this.tableRows,
+                (newValue, oldValue) => {
+                    if (newValue !== oldValue) {
+                        this.hasChanges = true;
+                        unbindWatch();
+                    }
+                },
+                true
+            );
+            const unbindWatchForOperationType = this.$scope.$watch(
+                () => this.selectedOperationType,
+                (newValue, oldValue) => {
+                    if (newValue !== oldValue) {
+                        this.hasChanges = true;
+                        unbindWatch();
+                    }
+                },
+                true
+            );
+        }
         private validateLayout(): settings.utilities.ValidateCustomImportLayoutResult {
             let isValid = true;
             let errorMessages = [];
@@ -110,7 +146,7 @@ namespace admin.status {
         public updateLayout(): void {
 
             const validationResult = this.validateLayout();
-            
+
             if (!validationResult.isValid) {
                 this.$confirm({ text: validationResult.errorMessages.join('\n'), title: 'Error' },
                     { size: 'sm' }, {})
@@ -144,20 +180,25 @@ namespace admin.status {
             });
         }
         public close(): void {
-            this.$confirm({ text: 'Unsubmitted or unverified changes will be discarded.', title: 'Warning' },
-                { size: 'sm' }, {})
-                .then(() => {
-                    this.$uibModalInstance.close(null);
-                }, () => {
-                    return;
-                });
+            if (this.hasChanges) {
+                this.$confirm({ text: 'Unsubmitted or unverified changes will be discarded.', title: 'Warning' },
+                    { size: 'sm' }, {})
+                    .then(() => {
+                        this.$uibModalInstance.close(null);
+                    }, () => {
+                        return;
+                    });
+            }
+            else {
+                this.$uibModalInstance.close(null);
+            }
         }
 
         public shouldShowOverwriteExistingDataCheckbox(selectedMappingField?: settings.utilities.MappingField): boolean {
             if (!selectedMappingField) {
                 return false;
             }
-            
+
             const disableOverrideWithNullValueRequirementTypes = [
                 settings.utilities.RequirementType.Key,
                 settings.utilities.RequirementType.NotNull,

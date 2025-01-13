@@ -76,7 +76,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        public async Task<ISaveResult> SaveLayout(CustomImportLayout customImportLayout, int companyId, int userId,bool overwrite)
+        public async Task<ISaveResult> SaveLayout(CustomImportLayout customImportLayout, int companyId, int userId, bool overwrite)
         {
             var result = new SaveResult();
             using (var trans = context.Database.BeginTransaction())
@@ -87,13 +87,13 @@ namespace EM.Entities.Repositories
                         .FirstOrDefaultAsync(x => x.CIMPFILETYPEID == customImportLayout.FileTypeId && x.COMPANYID == companyId && x.ISACTIVE.ToUpper() == "Y" && x.NAME == customImportLayout.LayoutName);
                     if (existingLayout != null)
                     {
-                        if(!overwrite)
+                        if (!overwrite)
                         {
                             result.AddError("Layout with the same name already exists");
                             return result;
                         }
                         existingLayout.ISACTIVE = "N";
-                        existingLayout.LASTMODDATETIME = DateTime.UtcNow;
+                        existingLayout.LASTMODDATETIME = DateTime.Now;
                         existingLayout.LASTMODUSERID = userId;
                     }
 
@@ -270,22 +270,26 @@ namespace EM.Entities.Repositories
                 var layout = await context.EMS_CIMP_LAYOUTS
                     .Include(o => o.EMS_CIMP_LAYOUT_COLUMNS)
                     .FirstOrDefaultAsync(x => x.CIMPLAYOUTID == cImpLayoutId);
-                return new CustomImportLayout
+                if (layout != null)
                 {
-                    FileTypeId = (int)layout.CIMPFILETYPEID,
-                    LayoutName = layout.NAME,
-                    ConnectorFileId = (int)layout.CONNECTORFILEID,
-                    OperationType = layout.OPERATIONTYPE,
-                    ActionType = CustomImportEnumTranslator.TranslateActionType(layout.ACTIONTYPE),
-                    LayoutColumns = layout.EMS_CIMP_LAYOUT_COLUMNS.OrderBy(c => c.COLUMNORDER).Select(y => new CustomImportLayoutColumn
+                    return new CustomImportLayout
                     {
-                        ColumnId = (int)y.CIMPCOLUMNID,
-                        ColumnOrder = y.COLUMNORDER,
-                        Title = y.TITLE,
-                        Format = y.FORMAT,
-                        UpdateWithNull = y.UPDATEWITHNULL == "Y"
-                    }).ToList()
-                };
+                        FileTypeId = (int)layout.CIMPFILETYPEID,
+                        LayoutName = layout.NAME,
+                        ConnectorFileId = (int)layout.CONNECTORFILEID,
+                        OperationType = layout.OPERATIONTYPE,
+                        ActionType = CustomImportEnumTranslator.TranslateActionType(layout.ACTIONTYPE),
+                        LayoutColumns = layout.EMS_CIMP_LAYOUT_COLUMNS.OrderBy(c => c.COLUMNORDER).Select(y => new CustomImportLayoutColumn
+                        {
+                            ColumnId = (int)y.CIMPCOLUMNID,
+                            ColumnOrder = y.COLUMNORDER,
+                            Title = y.TITLE,
+                            Format = y.FORMAT,
+                            UpdateWithNull = y.UPDATEWITHNULL == "Y"
+                        }).ToList()
+                    };
+                }
+                return null;
             }
             catch (Exception ex)
             {
@@ -293,7 +297,7 @@ namespace EM.Entities.Repositories
                 throw;
             }
         }
-        
+
         public async Task<ISaveResult> DeleteCustomImportLayoutAsync(int cImpLayoutId, int companyId)
         {
             try
@@ -304,8 +308,9 @@ namespace EM.Entities.Repositories
                 {
                     layout.ISACTIVE = "N";
                     result.RecordsChanged = await context.SaveChangesAsync();
+                    return result;
                 }
-                return result;
+                return null;
             }
             catch (Exception ex)
             {
@@ -313,7 +318,7 @@ namespace EM.Entities.Repositories
                 throw;
             }
         }
-        
+
         public async Task<ValidateCustomImportLayoutResult> ValidateCustomImportLayoutAsync(CustomImportLayout customImportLayout)
         {
             var isValid = false;

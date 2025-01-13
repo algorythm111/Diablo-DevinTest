@@ -98,8 +98,11 @@ namespace EM.Services.Controllers
             try
             {
                 var cImportLayout = await _customImportsRepository.GetCustomImportLayoutAsync(cImpLayoutId);
-
-                return Request.CreateResponse(new PrimitiveDTO { Value = cImportLayout });
+                if (cImportLayout == null)
+                {
+                    return Request.CreateResponse(HttpStatusCode.NotFound, "Custom Import Layout not found.");
+                }
+                return Request.CreateResponse(HttpStatusCode.OK, new PrimitiveDTO { Value = cImportLayout });
             }
             catch (Exception ex)
             {
@@ -122,8 +125,12 @@ namespace EM.Services.Controllers
         {
             try
             {
-                return CreateResponseFromResult(await _customImportsRepository.DeleteCustomImportLayoutAsync(cImpLayoutId, SessionVars.CompanyID));
-
+                var result = await _customImportsRepository.DeleteCustomImportLayoutAsync(cImpLayoutId, SessionVars.CompanyID);
+                if (result == null)
+                {
+                    return Request.CreateResponse(HttpStatusCode.NotFound, "Custom Import Layout not found.");
+                }
+                return CreateResponseFromResult(result);
             }
             catch (Exception ex)
             {
