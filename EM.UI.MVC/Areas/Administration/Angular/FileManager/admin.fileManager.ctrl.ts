@@ -45,7 +45,7 @@
                                 field: 'dateModified',
                                 headerText: 'Modified',
                                 template: (data) => {
-                                    const dateModified = new Date(data.dateModified);
+                                    const dateModified = new Date(data.dateModified * 1000); // Convert Unix TimeSeconds to milliseconds
 
                                     if (isNaN(dateModified.getTime())) {
                                         return "Invalid Date";
