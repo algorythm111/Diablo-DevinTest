@@ -2,19 +2,20 @@
 using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Connectors.Enums;
 using EM.BusinessLogic.CustomImport;
-using EM.BusinessLogic.CustomImport.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Common;
 using EM.DTO.Connectors;
-using EM.DTO.Documents;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
 using Microsoft.Extensions.Logging;
+using Newtonsoft.Json;
 using System;
+using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
+using System.Web;
 using System.Web.Http;
 using System.Web.Http.Description;
 
@@ -148,11 +149,32 @@ namespace EM.Services.Controllers
         [Route("import")]
         [ResponseType(typeof(ISaveResult))]
         [Trace]
-        public async Task<HttpResponseMessage> Import(CustomImportFileDTO customImportFileDTO)
+        public async Task<HttpResponseMessage> Import()
         {
             try
             {
-                var customImportFile =  Mapper.Map<CustomImportFile>(customImportFileDTO);
+                if (!Request.Content.IsMimeMultipartContent())
+                {
+                    var result = new SaveResult();
+                    result.Errors.Add("unsupported media");
+                    return Request.CreateResponse(HttpStatusCode.UnsupportedMediaType);
+                }
+
+                var customImportFileDTO = JsonConvert.DeserializeObject<CustomImportFileDTO>(HttpContext.Current.Request.Form["model"]);
+                var file = HttpContext.Current.Request.Files.Count > 0 ?
+                    HttpContext.Current.Request.Files[0] : null;
+
+                var customImportFile = Mapper.Map<CustomImportFile>(customImportFileDTO);
+
+                byte[] fileArr = null;
+                if (file != null)
+                {
+                    using (var binaryReader = new BinaryReader(file.InputStream))
+                    {
+                        fileArr = binaryReader.ReadBytes(file.ContentLength);
+                    }
+                    customImportFile.FileContent = fileArr;
+                }
 
                 var connectorCompanyFileId = await _customImportsRepository.GetConnectorCompanyFileId(customImportFileDTO.LayoutId);
                 var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Issuer);

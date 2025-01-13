@@ -357,7 +357,7 @@
         }
 
         me.customImport = function (fileInfo: settings.utilities.ImportFileInfo) {
-            var resource = gatewaySvc.createResourceWithParams('/em/api/customimport/import');
+            var resource = gatewaySvc.basicUint8FilePostResource('/em/api/customimport/import', {});
             return resource.set(fileInfo).$promise;
         }
         // End Custom Imports

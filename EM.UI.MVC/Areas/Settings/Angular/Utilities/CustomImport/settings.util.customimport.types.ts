@@ -84,7 +84,7 @@ namespace settings.utilities {
     export interface ImportFileInfo {
         layoutId: number;
         actionType: Action;
-        fileContent: number[];
+        fileContent: Uint8Array;
         fileName: string;
     }
 

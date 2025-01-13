@@ -30,7 +30,7 @@ namespace admin.status {
             var returnObj = {
                 layoutId: this.fileTypes.find(ft => ft.cImpLayoutId === this.selectedFileId).cImpLayoutId,
                 actionType: this.selectedActionType,
-                fileContent: Array.from(this.loadedFile),
+                fileContent: this.loadedFile,
                 fileName: this.fileName
             } as settings.utilities.ImportFileInfo;
             this.$uibModalInstance.close(returnObj);

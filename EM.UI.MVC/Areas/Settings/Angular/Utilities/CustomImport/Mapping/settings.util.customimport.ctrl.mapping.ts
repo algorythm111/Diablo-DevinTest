@@ -60,7 +60,7 @@
                     if (saveLayoutResult && saveLayoutResult.successful) {
                         const layoutId = saveLayoutResult.createdIds[0];
 
-                        const issuerImportResult = await this.customImportGateway.issuerImport({ layoutId: layoutId, fileContent: Array.from(this.file), actionType: this.action, fileName: this.fileName });
+                        const issuerImportResult = await this.customImportGateway.issuerImport({ layoutId: layoutId, fileContent: this.file, actionType: this.action, fileName: this.fileName });
 
                         if (issuerImportResult.successful) {
                             this.uiAlertsService.createSavedAlert();

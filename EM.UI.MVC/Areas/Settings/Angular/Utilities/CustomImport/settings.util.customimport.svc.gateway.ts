@@ -29,7 +29,7 @@
         }
 
         public async issuerImport(fileInfo: ImportFileInfo): Promise<ISaveResult> {
-            var issuerResource = this.gatewaySvc.createResourceWithParams('/em/api/customimport/import');
+            var issuerResource = this.gatewaySvc.basicUint8FilePostResource('/em/api/customimport/import', {});
             return issuerResource.set(fileInfo).$promise;
         }
     }
