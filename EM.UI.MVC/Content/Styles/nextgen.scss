@@ -519,6 +519,15 @@ body.nextgen {
         background-color: $nextgen-gallery !important;
     }
 
+    .btn-ghost:hover {
+        background-color: $nextgen-gallery !important;
+        color: $nextgen-1 !important;
+    }
+
+    .btn-ghost:focus {  
+        color: $nextgen-1 !important;
+    }
+    
     .search-icon, a.navbar-item > img {
         width: 22px !important;
         height: 22px !important;
