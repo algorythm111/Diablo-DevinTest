@@ -160,7 +160,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal GetNextTransactionId();
         List<ChildGrantResponseDTO> GetCreatedChildGrantNumbers(ChildGrantNumberDTO data);
         List<PerformanceCycleSegment> GetPerformanceCycleSegments(int awardId, bool isOption, AwardType awardType);
-        List<IAward> GetAwardListFromTransactionId(decimal transactionId, int companyId);
+        List<IAward> GetAwardListFromTransactionId(decimal transactionId, int companyId, decimal grantId = 0);
         ISaveResult DeleteAwardCancellationByTranId(int id, decimal CancTranNumber, int userId);
         ISaveResult DeleteTransferRecord(decimal transferId, int companyId);
         ISaveResult DeleteOptionCancellationByTranId(int id, decimal CancTranNumber, int userId);
