@@ -1719,6 +1719,11 @@
         return getGrantNumbersPostTransferPromise;
     }
 
+    public getTransactionIdsForChild(id) {
+        const transactionIds = this.grantGateway.getTransactionIdsForChild(id);
+        return transactionIds;
+    }
+
     public getNewTransferTransactionId() {
         const getPromise = this.grantGateway.getTransferTransactionId();
         return getPromise;
@@ -1751,6 +1756,24 @@
         }
         return null;
     }
+
+    public getDisplayAwardType() {
+        const award = this.grant.awardType;
+        if (!this.grant.isHybridModel) {
+            return award;
+        }
+
+        switch (award) {
+            case "PSSB":
+                return "PSSH";
+            case "PSUB":
+                return "PSUH";
+            case "CPSUB":
+                return "CPSUH";
+            default:
+                return award;
+        }
+    } 
 }
 
 angular.module('admin.grants').service('grantService', GrantService);

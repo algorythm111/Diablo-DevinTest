@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Communications;
 using EM.BusinessLogic.Connectors;
 using EM.BusinessLogic.Connectors.Enums;
+using EM.BusinessLogic.CustomImport;
 using EM.BusinessLogic.ESPP.Enums;
 using EM.BusinessLogic.ESPPProvider;
 using EM.BusinessLogic.Interfaces.Persistence;
@@ -29,6 +30,8 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
+using System.Threading.Tasks;
+using System.Web.UI.WebControls;
 
 namespace EM.Entities.Repositories
 {
@@ -110,10 +113,14 @@ namespace EM.Entities.Repositories
             return transfers;
         }
 
-        public IQueryable<ImportStatusQueryLog> QueryCImpStatusLogs(int companyId, int roleId)
+        public IQueryable<ImportStatusLogQueryResult> QueryCImpStatusLogs(int companyId, int roleId)
         {
+            var translator = new ConnectorEnumTranslator();
+            var validateEditQueueStatus = translator.TranslateTransferRequestType(TransferRequestType.Validate);
+            var completedStateIds = new[] { (decimal)TransferQueueState.Completed, (decimal)TransferQueueState.Failed };
+
             return QueryTransferQueue(companyId, ConnectorType.Issuer, ConnectorInterfaceType.Boomi, roleId)
-                    .Select(x => new ImportStatusQueryLog
+                    .Select(x => new ImportStatusLogQueryResult
                     {
                         Id = x.TRANSFERQUEUEID,
                         StartTime = x.QUEUETIMESTAMP,
@@ -129,7 +136,13 @@ namespace EM.Entities.Repositories
                         TotalErrors = x.EMS_BROKER_VALIDATION_ERROR.Count,
                         UploadedBy = x.BS__EMS_USER_CREATEDBY == null ? "" : x.BS__EMS_USER_CREATEDBY.LOGINID,
                         IsCustomImportFile = true,
-                        Status = x.EMS_TRANSFER_QUEUE_STATE.QUEUESTATECODE,
+                        // TODO find a better way to display edit queue status
+                        Status = OracleFunctions.F_CONCAT(x.EMS_TRANSFER_QUEUE_STATE.QUEUESTATECODE, 
+                            x.EMS_TRANSFER_EDIT_QUEUE.Any(y => !completedStateIds.Contains(y.STATEID)) ?
+                                x.EMS_TRANSFER_EDIT_QUEUE.FirstOrDefault(y => !completedStateIds.Contains(y.STATEID)).REQUESTTYPE == validateEditQueueStatus ? " (validating)" : " (re-submitted)"
+                                :
+                                ""
+                        ),
                         ErrorTypes = "" // ErrorTypes not available for custom imports yet
                     });
         }
@@ -1148,12 +1161,14 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public TransferErrorRows GetTransferErrorRows(int companyId, int transferId)
+        public async Task<TransferErrorRows> GetTransferErrorRows(int companyId, int transferId)
         {
-            var result = new TransferErrorRows();
+            var result = new TransferErrorRows
+            {
+                IsVerifiedOrSubmitted = !await CheckActiveEditTransfer(companyId, transferId)
+            };
 
-            result.IsVerifiedOrSubmitted = false;
-            var validationErrors = context.EMS_BROKER_VALIDATION_ERRORS
+            var validationErrors = await context.EMS_BROKER_VALIDATION_ERRORS
                                           .Join(context.EMS_CIMP_STAGING_ROW_DETAILS,
                                             bve => new { TransferQueueId = (int)bve.TRANSFERQUEUEID, FileRecNum = (int)bve.FILERECNUM },
                                             ecsr => new { TransferQueueId = (int)ecsr.TRANSFERQUEUEID, FileRecNum = (int)ecsr.FILERECNUM },
@@ -1170,15 +1185,16 @@ namespace EM.Entities.Repositories
                                                       x.TransferQueueId == transferId &&
                                                       x.CompanyId == companyId)
                                           .GroupBy(x => x.FileRecNum)
-                                          .ToDictionary(x => x.Key,
+                                          .ToDictionaryAsync(x => x.Key,
                                                         x => x.Select(y => y.ValidationError).ToList());
 
-            var cimpStagings = context.EMS_CIMP_STAGINGS
+            var cimpStagings = await context.EMS_CIMP_STAGINGS
                                         .Join(context.EMS_CIMP_STAGING_ROW_DETAILS,
                                             ecs => new { TransferQueueId = (int)ecs.TRANSFERQUEUEID, FileRecNum = (int)ecs.FILERECNUM },
                                             ecsr => new { TransferQueueId = (int)ecsr.TRANSFERQUEUEID, FileRecNum = (int)ecsr.FILERECNUM },
-                                            (ecs, ecsr) => 
-                                                new {
+                                            (ecs, ecsr) =>
+                                                new
+                                                {
                                                     FileRecNum = (int)ecs.FILERECNUM,
                                                     TransferQueueId = ecs.TRANSFERQUEUEID,
                                                     CompanyId = ecsr.EMS_TRANSFER_QUEUE.EMS_CONNECTOR_COMPANY_FILE.COMPANYID,
@@ -1190,9 +1206,9 @@ namespace EM.Entities.Repositories
                                                     x.TransferQueueId == transferId &&
                                                     x.CompanyId == companyId)
                                         .GroupBy(y => y.FileRecNum)
-                                        .ToList();
+                                        .ToListAsync();
 
-            var ciLayoutColumns = context.EMS_CIMP_LAYOUT_COLUMNS
+            var ciLayoutColumns = await context.EMS_CIMP_LAYOUT_COLUMNS
                                         .Join(context.EMS_TRANSFER_QUEUE,
                                             eclc => eclc.EMS_CIMP_LAYOUT.CONNECTORFILEID,
                                             etq => etq.EMS_CONNECTOR_COMPANY_FILE.CONNECTORFILEID,
@@ -1203,12 +1219,13 @@ namespace EM.Entities.Repositories
                                                     CompanyId = etq.EMS_CONNECTOR_COMPANY_FILE.COMPANYID,
                                                     CImpLayoutColumnId = eclc.CIMPLAYOUTCOLUMNID,
                                                     Title = eclc.TITLE,
-                                                    Required = eclc.EMS_CIMP_COLUMN.REQUIRED,
+                                                    RequirementType = eclc.EMS_CIMP_COLUMN.REQUIREMENTTYPE,
+                                                    OperationType = eclc.EMS_CIMP_LAYOUT.OPERATIONTYPE
                                                 })
                                         .Where(x =>
                                                  x.TransferQueueId == transferId &&
                                                  x.CompanyId == companyId)
-                                        .ToList();
+                                        .ToListAsync();
 
             result.Columns = ciLayoutColumns
                                 .Select(
@@ -1216,7 +1233,7 @@ namespace EM.Entities.Repositories
                                     {
                                         Key = x.CImpLayoutColumnId.ToString(),
                                         DisplayName = x.Title,
-                                        IsRequired = x.Required == "Y",
+                                        IsRequired = x.RequirementType == RequirementTypeConstants.Key || (x.OperationType == CustomImportOperationType.Insert && x.RequirementType == RequirementTypeConstants.NotNull),
                                     })
                                 .OrderBy(x => x.Key)
                                 .ToList();
@@ -1227,11 +1244,97 @@ namespace EM.Entities.Repositories
                                     {
                                         RecNum = y.Key,
                                         Errors = validationErrors.TryGetValue(y.Key, out var errors) ? errors : new List<string>(),
-                                        Row = y.ToDictionary(p => p.CImpLayoutColumnId.ToString(),
+                                        Row = y.ToDictionary(p => (int)p.CImpLayoutColumnId,
                                                             q => q.Value)
                                     }
                                 ).OrderBy(x => x.RecNum).ToList();
             return result;
+        }
+
+        public async Task<ISaveResult> StageImportDataAsync(int companyId, int userId, int transferId, TransferEdit transferEdit)
+        {
+            var result = new SaveResult();
+            var trans = new ConnectorEnumTranslator();
+            using (var transaction = context.Database.BeginTransaction())
+            {
+                try
+                {
+                    var transfer = await context.EMS_TRANSFER_QUEUE
+                        .FirstOrDefaultAsync(x => x.EMS_CONNECTOR_COMPANY_FILE.COMPANYID == companyId && x.TRANSFERQUEUEID == transferId);
+
+                    if (transfer == null)
+                    {
+                        result.AddError("No transfer found");
+                        return result;
+                    }
+
+                    var isActiveTransfer = await CheckActiveEditTransfer(companyId, transferId);
+
+                    if (isActiveTransfer)
+                    {
+                        result.AddError("Data processing is in progress. Can’t process your data right now, please refresh the page to see updated data");
+                        return result;
+                    }
+
+                    context.EMS_TRANSFER_EDIT_QUEUE.Add(new EMS_TRANSFER_EDIT_QUEUE
+                    {
+                        TRANSFERQUEUEID = transferId,
+                        REQUESTEDBY = userId,
+                        STATEID = (decimal)TransferQueueState.Pending,
+                        QUEUETIMESTAMP = DateTime.Now,
+                        REQUESTTYPE = trans.TranslateTransferRequestType(transferEdit.RequestType)
+                    });
+
+                    result.RecordsChanged += await context.SaveChangesAsync();
+
+                    var stageItems = new List<CImpStageItem>();
+
+                    foreach (var row in transferEdit.Items)
+                    {
+                        stageItems.AddRange(row.Row.Select(x => new CImpStageItem
+                        {
+                            TransferQueueId = transferId,
+                            FileRecNum = row.RecNum,
+                            CImpLayoutColumnId = x.Key,
+                            Value = x.Value,
+                        }));
+                    }
+
+                    var parameters = new[] {
+                                new OracleParameter { ParameterName = "in_json", Value = JsonConvert.SerializeObject(stageItems), OracleDbType = OracleDbType.Clob }
+                            };
+
+                    var sql = @"BEGIN SP_EMS_CIMP_STAGE_DATA(IN_JSON_CLOB => :in_json); END;";
+
+                    await context.Database.ExecuteSqlCommandAsync(sql, parameters);
+                    transaction.Commit();
+
+                }
+                catch
+                {
+                    result.AddError("Error while staging items");
+                    Log.Error("Error while staging items for {TransferId}", transferId);
+                    transaction.Rollback();
+                }
+            }
+
+            return result;
+        }
+
+        public async Task<bool> CheckActiveEditTransfer(int companyId, int transferId)
+        {
+            try
+            {
+                // TODO use TransferQueueState enum or fetch states every time?
+                return await context.EMS_TRANSFER_EDIT_QUEUE
+                    .AnyAsync(x => x.TRANSFERQUEUEID == transferId &&
+                                      !new[] { (decimal)TransferQueueState.Completed, (decimal)TransferQueueState.Failed }.Contains(x.STATEID));
+            }
+            catch
+            {
+                Log.Error("Error while fetching active edit transfer for {TransferId}", transferId);
+                throw;
+            }
         }
 
         private List<EMS_BROKER_VALIDATION_KEYNAME> GetExportKeyNames()
@@ -2579,7 +2682,6 @@ namespace EM.Entities.Repositories
         [Trace]
         public Document DownloadFile(int companyId, int transferQueueId)
         {
-            Document document = null;
             //get ftp information
             var ftpInfo = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId).Select(x => new
             {
@@ -2599,28 +2701,33 @@ namespace EM.Entities.Repositories
                                 join cf in context.EMS_CONNECTOR_FILES on ccf.CONNECTORFILEID equals cf.CONNECTORFILEID
                                 where tq.TRANSFERQUEUEID == transferQueueId
                                 select cf.NAME).FirstOrDefault();
-            if (string.IsNullOrEmpty(transferName)) return document;
+            if (string.IsNullOrEmpty(transferName)) return null;
             var directory = $"{deploymentInfo?.KeyValue}\\{ftpInfo?.ClientCompanyId}\\RejectedImportRecords\\{transferName}\\";
-            var fileName = $"Rejected_{transferName}_" + transferQueueId + ".txt";
-            var fullFileName = directory + fileName;
+            var textFileName = $"Rejected_{transferName}_" + transferQueueId + ".txt";
+            var excelFileName = textFileName.Replace(".txt", ".xlsx");
+            if (File.Exists(Path.Combine(directory, textFileName)))
+                return GetDocumentData(textFileName, directory);
+            else if (File.Exists(Path.Combine(directory, excelFileName)))
+                return GetDocumentData(excelFileName, directory);
+            else
+                return null;
+        }
 
-            if (File.Exists(fullFileName))
+        private Document GetDocumentData(string fileName, string directory)
+        {
+            var document = new Document
             {
-                document = new Document
-                {
-                    FileName = fileName
-                };
+                FileName = fileName
+            };
 
-                using (var input = new MemoryStream(File.ReadAllBytes(fullFileName)))
+            using (var input = new MemoryStream(File.ReadAllBytes(Path.Combine(directory, fileName))))
+            {
+                using (var ms = new MemoryStream())
                 {
-                    using (var ms = new MemoryStream())
-                    {
-                        input.CopyTo(ms);
-                        document.DocumentData = ms.ToArray();
-                    }
+                    input.CopyTo(ms);
+                    document.DocumentData = ms.ToArray();
                 }
             }
-
             return document;
         }
     }

@@ -155,6 +155,8 @@ namespace EM.Services.Controllers
             _dividendRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var dividend = _dividendRepository.GetDividendEquivalentDetails(id, SessionVars.CompanyID, isPreviewDetail);
             var dto = Mapper.Map<DEUDTO>(dividend);
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+            _maskingHelper.Mask<IList<DividendTransactionDTO>>(dto.Transactions);
             var response = Request.CreateResponse(dto);
             return response;
         }

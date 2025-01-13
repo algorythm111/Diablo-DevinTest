@@ -24,9 +24,11 @@ namespace EM.DTO.ESPP
         public decimal? TotalContributionsCollected { get; set; }
         public decimal? ValueAsOfGrantDate { get; set; }
         public string Approved { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.DisplayName)]
         public string DisplayName { get; set; }
         public decimal? RefundAmount { get; set; }
         public string Reason { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.ParticipantId)]
         public string EquityholderCode { get; set; }
         public decimal? CarryForwardResidual { get; set; }
         public DateTime? SettlementDate { get; set; }

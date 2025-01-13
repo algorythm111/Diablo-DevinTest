@@ -18,6 +18,7 @@
         vm.isSavePreview = $stateParams.isSavePreview;
         vm.previewDetailPayload = vm.dividend;
         vm.isDiscrepency = false;
+        vm.calcPriceExists = false;
 
         if (!$stateParams.dividend) {
             $state.go("Transactions.Dividends.Summary");
@@ -181,7 +182,16 @@
                     vm.previewDetailPayload.grantType = vm.dividend.restrictedStockTypeCode;
                     vm.previewDetailPayload.securityCurrency = vm.dividend.securityCurrency;
                     vm.previewDetailPayload.dividendOrDividendEquivalent = vm.dividend.dividendOrDividendEquivalent;
-                    vm.previewDetailPayload.Id = vm.dividend.id;
+                    vm.previewDetailPayload.Id = vm.dividend.id;     
+                    vm.previewDetailPayload.dividendRoundingRule = vm.dividend.dividendRoundingRule;
+                    if (dividend.dividendOrDividendEquivalent === vm.constants.type.dividend && vm.dividend.dividendRate) {
+                        vm.previewDetailPayload.dividendRate = vm.dividend.dividendRate;
+                        vm.previewDetailPayload.paymentAmountPerUnit = vm.dividend.dividendRate;
+                        vm.previewDetailPayload.calculationMethod = "Rate";
+                    }
+                    if (dividend.paymentMethod === vm.constants.paymentMethod.stock) {
+                        vm.previewDetailPayload.taxableCompFMV = vm.dividend.taxableCompFMV;
+                    }
                     result.transactions.forEach(function (transaction) {
                         if (angular.isDefined(transaction.totalPayment)) {
                             transaction.totalPayment = parseFloat(transaction.totalPayment.toString().match(/^-?\d+(?:\.\d{0,2})?/)[0]);
@@ -193,8 +203,15 @@
                         if (!transaction.calcPrice) {
                             transaction.calcPrice = 0;
                         }
-                    });
+                        else {
+                            vm.calcPriceExists = true; 
+                        }
+                    });                
                     vm.gridOptions.data = result.transactions;
+
+                    if (dividend.dividendOrDividendEquivalent === vm.constants.type.dividend && vm.calcPriceExists) {
+                        vm.previewDetailPayload.calculationPrice = "FMVForPurchaseDate";
+                    }                    
                   
                     if (vm.appliesTo !== "Security" && vm.divOrDe === "DE") {
                         vm.gridOptions.columnDefs.forEach((each) => {
@@ -278,6 +295,11 @@
 
                             //total div/de to be processed
                             vm.dividend.totalDivDetoBeProcesseed = result.data.length;
+
+                            if (angular.isDefined(transaction.totalPayment)) {
+                                transaction.totalPayment = parseFloat(transaction.totalPayment.toString().match(/^-?\d+(?:\.\d{0,2})?/)[0]);
+                            }
+
                             //get total shares held
                             var totalSharesHeld = _.reduce(result.data, function (a, b) { return a + b.sharesHeld; }, 0);
                             vm.dividend.totalSharesHeld = vm.dividend.paymentMethod === vm.constants.paymentMethod.cash || vm.dividend.paymentMethod === vm.constants.paymentMethod.cashPayout
@@ -614,17 +636,17 @@
         else {
             vm.actionsList = [
                 {
+                    displayName: "Process Selected",
+                    action: vm.processDividends,
+                    disabled: true
+                },
+                {
                     displayName: "Save Preview",
                     action: vm.savePreview,
                     disabled: true
                 },
                 {
                     displayName: "Generate Preview Report",
-                    disabled: true
-                },
-                {
-                    displayName: "Process Selected",
-                    action: vm.processDividends,
                     disabled: true
                 },
                 {

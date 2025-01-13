@@ -497,6 +497,7 @@
     <Compile Include="Connectors\Configurations\EMS_CONNECTOR_GRANT_PROP_Configuration.cs" />
     <Compile Include="Connectors\Configurations\EMS_CONNECTOR_KEYNAME_Configuration.cs" />
     <Compile Include="Connectors\Configurations\EMS_CONNECTOR_KEY_Configuration.cs" />
+    <Compile Include="Connectors\Configurations\EMS_TRANSFER_EDIT_QUEUE_Configuration.cs" />
     <Compile Include="Connectors\Configurations\EMS_TRANSFER_QUEUE_STATE_Configuration.cs" />
     <Compile Include="Connectors\Configurations\EMS_CONNECTOR_FILE_DATATYPE_Configuration.cs" />
     <Compile Include="Connectors\Configurations\EMS_CONNECTOR_FILE_TYPE_Configuration.cs" />
@@ -524,6 +525,7 @@
     <Compile Include="Connectors\EMS_CONNECTOR_GRANT_PROP.cs" />
     <Compile Include="Connectors\EMS_CONNECTOR_KEY.cs" />
     <Compile Include="Connectors\EMS_CONNECTOR_KEYNAME.cs" />
+    <Compile Include="Connectors\EMS_TRANSFER_EDIT_QUEUE.cs" />
     <Compile Include="Connectors\EMS_TRANSFER_QUEUE_STATE.cs" />
     <Compile Include="Connectors\EMS_CONNECTOR_FILE_DATATYPE.cs" />
     <Compile Include="Connectors\EMS_CONNECTOR_FILE_TYPE.cs" />
@@ -1390,6 +1392,7 @@
     <Compile Include="Reports\EMS_REPORT_JSON_DATA.cs" />
     <Compile Include="Repositories\CustomImportsRepository.cs" />
     <Compile Include="Repositories\Logi\EMSAppGlobalCacheRepository.cs" />
+    <Compile Include="Repositories\Models\PagingParams.cs" />
     <Compile Include="Users\Configurations\EMS_GLOBAL_CACHE_Configuration.cs" />
     <Compile Include="Reports\Logi\Configurations\LOGI_EMS_REPORT_SUBCATEGORY_Configuration.cs" />
     <Compile Include="Reports\Logi\Configurations\LOGI_EMS_REPORT_CATEGORY_Configuration.cs" />

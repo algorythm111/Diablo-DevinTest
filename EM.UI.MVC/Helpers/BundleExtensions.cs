@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Configuration;
 using System.Web.Optimization;
 
 namespace EM.UI.MVC.Helpers
@@ -9,12 +10,12 @@ namespace EM.UI.MVC.Helpers
         {
             if (bundle == null) throw new ArgumentNullException(nameof(bundle));
 
-            switch (BrandingHelper.GetBrandClass())
+            var brandingPartner = ConfigurationManager.AppSettings["CompanyName"]?.ToLowerInvariant();
+
+            switch (brandingPartner)
             {
                 case "baml":
                     return bundle.Include("~/Content/Styles/baml.css");
-                case "tda":
-                    return bundle.Include("~/Content/Styles/tda.css");
                 case "nextgen":
                     return bundle.Include("~/Content/Styles/nextgen.css");
             }

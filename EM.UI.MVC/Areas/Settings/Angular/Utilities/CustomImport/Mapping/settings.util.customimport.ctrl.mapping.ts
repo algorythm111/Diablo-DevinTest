@@ -33,7 +33,6 @@
             this.fields = this.$stateParams.fields;
             this.tableRows = this.fields.map(field => ({
                 fieldName: field,
-                selectedMappingField: null,
                 updateWithNull: false
             } as TableRow));
             this.fileType = this.$stateParams.fileType;
@@ -51,22 +50,28 @@
                 this.utilitiesMainSvc.isInitialized.intialized = false;
 
                 if (this.layoutName) {
-                    const layout = this.buildLayout();
+                    const validationResult = this.validateLayout();
 
-                    const saveLayoutResult = await this.customImportGateway.saveLayout(layout);
+                    if (validationResult.IsValid) {
+                        const layout = this.buildLayout();
 
-                    if (saveLayoutResult && saveLayoutResult.successful) {
-                        const layoutId = saveLayoutResult.createdIds[0];
+                        const saveLayoutResult = await this.customImportGateway.saveLayout(layout);
 
-                        const issuerImportResult = await this.customImportGateway.issuerImport({ layoutId: layoutId, file: this.file, actionType: this.action });
+                        if (saveLayoutResult && saveLayoutResult.successful) {
+                            const layoutId = saveLayoutResult.createdIds[0];
 
-                        if (issuerImportResult.successful) {
-                            this.uiAlertsService.createSavedAlert();
+                            const issuerImportResult = await this.customImportGateway.issuerImport({ layoutId: layoutId, file: this.file, actionType: this.action });
 
-                            window.location.href = '/em/Administration/Status/Index#/Integrations';
+                            if (issuerImportResult.successful) {
+                                this.uiAlertsService.createSavedAlert();
+
+                                window.location.href = '/em/Administration/Status/Index#/Integrations';
+                            }
+                        } else {
+                            this.showAlerts(saveLayoutResult.errors);
                         }
                     } else {
-                        this.showAlerts(saveLayoutResult.errors);
+                        this.uiAlertsService.createWarningAlerts([`Missing required mapping fields: ${validationResult.MissingCustomImportLayoutColumns.map(x => x.fieldName).join(', ')}`]);
                     }
                 }
                 else {
@@ -86,15 +91,21 @@
                 this.utilitiesMainSvc.isInitialized.intialized = false;
 
                 if (this.layoutName) {
-                    const layout = this.buildLayout();
+                    const validationResult = this.validateLayout();
 
-                    const result = await this.customImportGateway.saveLayout(layout);
+                    if (validationResult.IsValid) {
+                        const layout = this.buildLayout();
 
-                    if (result && result.successful) {
-                        this.uiAlertsService.createSavedAlert();
-                        this.$state.go("CustomImport", null, { reload: true });
+                        const result = await this.customImportGateway.saveLayout(layout);
+
+                        if (result && result.successful) {
+                            this.uiAlertsService.createSavedAlert();
+                            this.$state.go("CustomImport", null, { reload: true });
+                        } else {
+                            result.errors.forEach(error => this.uiAlertsService.createErrorAlert(error));
+                        }
                     } else {
-                        result.errors.forEach(error => this.uiAlertsService.createErrorAlert(error));
+                        this.uiAlertsService.createWarningAlerts([`Missing required mapping fields: ${validationResult.MissingCustomImportLayoutColumns.map(x => x.fieldName).join(', ')}`]);
                     }
                 }
                 else {
@@ -116,6 +127,20 @@
                 }, () => {
                     $event.preventDefault();
                 });
+        }
+
+        public shouldShowOverwriteExistingDataCheckbox(selectedMappingField?: MappingField): boolean {
+            if (!selectedMappingField) {
+                return false;
+            }
+            
+            const disableOverrideWithNullValueRequirementTypes = [
+                RequirementType.Key,
+                RequirementType.NotNull,
+                RequirementType.OptionalOnInsertButNotNullOnUpdate,
+            ];
+
+            return !disableOverrideWithNullValueRequirementTypes.includes(selectedMappingField.requirementType);
         }
 
         //#endregion
@@ -141,6 +166,29 @@
             errors.forEach(error => {
                 this.uiAlertsService.createErrorAlert(error)
             });
+        }
+
+        private validateLayout(): ValidateCustomImportLayoutResult {
+            let isValid = false;
+            const requiredColumns = this.mappingFields.filter(x => x.requirementType === RequirementType.Key || x.requirementType === RequirementType.NotNull);
+
+            const missingCustomImportLayoutColumns: MappingField[] = [];
+
+            const keyMappingFields = requiredColumns.filter(x => x.requirementType === RequirementType.Key);
+            const missingKeyMappingFields = keyMappingFields.filter(x => !this.tableRows.some(y => y.selectedMappingField && y.selectedMappingField.id === x.id));
+            missingCustomImportLayoutColumns.push(...missingKeyMappingFields);
+
+            if (this.selectedOperationType.value === CustomImportOperation.Insert) {
+                const notNullMappingFields = requiredColumns.filter(x => x.requirementType === RequirementType.NotNull);
+                const missingNotNullMappingFields = notNullMappingFields.filter(x => !this.tableRows.some(y => y.selectedMappingField && y.selectedMappingField.id === x.id));
+                missingCustomImportLayoutColumns.push(...missingNotNullMappingFields);
+            }
+
+            if (!missingCustomImportLayoutColumns.length) {
+                isValid = true;
+            }
+
+            return {IsValid: isValid, MissingCustomImportLayoutColumns: missingCustomImportLayoutColumns};
         }
 
         private buildLayout(): CustomImportLayout {

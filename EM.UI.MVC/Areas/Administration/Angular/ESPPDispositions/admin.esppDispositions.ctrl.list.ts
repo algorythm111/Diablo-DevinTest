@@ -34,8 +34,8 @@
         me.columnDefs = [
             { field: 'dispositionSequenceNumber', displayName: 'DISPOSITION SEQUENCE NUMBER', visible: true },
             { field: 'dispositionNumber', displayName: 'DISPOSITION NUMBER', visible: true },
-            { field: 'equityHolder.displayName', displayName: 'PARTICIPANT NAME', visible: true },
-            { field: 'equityHolder.equityHolderCode', displayName: 'PARTICIPANT ID', visible: true },
+            { field: 'equityHolder.displayName', displayName: 'PARTICIPANT NAME', visible: true, maskColumns: 'f_FIRST NAME|f_OWNER NAME|f_LAST NAME|f_MIDDLE NAME' },
+            { field: 'equityHolder.equityHolderCode', displayName: 'PARTICIPANT ID', visible: true, maskColumns: 'f_PARTICIPANT ID' },
             { field: 'dispositionType', displayName: 'DISPOSITION TYPE', visible: true, filter: { type: 'select' }},
             { field: 'dispositionDate', cellFilter: 'datetimeformat', displayName: 'DISPOSITION DATE', type: 'date', visible: true, filterCellFiltered: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             { field: 'shares', displayName: 'SHARES', visible: true, type: 'number', filterCellFiltered: false, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' },

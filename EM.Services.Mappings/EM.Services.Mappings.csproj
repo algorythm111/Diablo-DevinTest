@@ -210,6 +210,7 @@
     <Compile Include="FromDTO\Connectors\FromConnectorRelationshipDTOProfile.cs" />
     <Compile Include="FromDTO\Connectors\FromExportFileDefinitionDTOProfile.cs" />
     <Compile Include="FromDTO\Connectors\FromFilterConfigurationDTO.cs" />
+    <Compile Include="FromDTO\Connectors\FromTransferRowsDTOProfile.cs" />
     <Compile Include="FromDTO\Connectors\FromTransferJobDTOProfile.cs" />
     <Compile Include="FromDTO\Connectors\ReverseConnectorEnumMapping.cs" />
     <Compile Include="FromDTO\Dividend\FromDEUDTOProfile.cs" />

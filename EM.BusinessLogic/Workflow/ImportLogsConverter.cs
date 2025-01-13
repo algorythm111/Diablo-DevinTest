@@ -6,7 +6,7 @@ namespace EM.BusinessLogic.Workflow
 {
     public static class ImportLogsConverter
     {
-        public static ImportStatusLog ConvertToStatusLog(ImportStatusQueryLog importStatusQueryLog)
+        public static ImportStatusLog ConvertToStatusLog(ImportStatusLogQueryResult importStatusQueryLog)
         {
             return new ImportStatusLog
             {
@@ -28,9 +28,32 @@ namespace EM.BusinessLogic.Workflow
             };
         }
 
-        public static List<ImportStatusLog> ConvertToStatusLogs(IEnumerable<ImportStatusQueryLog> importStatusQueryLogs)
+        public static List<ImportStatusLog> ConvertToStatusLogs(IEnumerable<ImportStatusLogQueryResult> importStatusQueryLogs)
         {
             return importStatusQueryLogs.Select(ConvertToStatusLog).ToList();
+        }
+
+        public static ImportRunLog ConvertToRunLog(ImportRunLogQueryResult importRunQueryLog)
+        {
+            return new ImportRunLog
+            {
+                Id = importRunQueryLog.Id.ToInt(),
+                StartTime = importRunQueryLog.StartTime,
+                EndTime = importRunQueryLog.EndTime,
+                FileName = importRunQueryLog.FileName,
+                RecordsReadFromFile = importRunQueryLog.RecordsReadFromFile.ToInt(),
+                LoadingErrors = importRunQueryLog.LoadingErrors.ToInt(),
+                RecordsProcessed = importRunQueryLog.RecordsProcessed.ToInt(),
+                RecordsUploaded = importRunQueryLog.RecordsUploaded.ToInt(),
+                RecordsRejected = importRunQueryLog.RecordsRejected.ToInt(),
+                TotalErrors = importRunQueryLog.TotalErrors.ToInt(),
+                Source = importRunQueryLog.Source,
+                ErrorTypes = importRunQueryLog.ErrorTypes
+            };
+        }
+        public static List<ImportRunLog> ConvertToRunLogs(IEnumerable<ImportRunLogQueryResult> importRunQueryLogs)
+        {
+            return importRunQueryLogs.Select(ConvertToRunLog).ToList();
         }
     }
 }

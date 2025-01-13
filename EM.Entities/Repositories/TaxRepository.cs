@@ -226,6 +226,12 @@ namespace EM.Entities.Repositories
                     }
                 }
 
+                // verify the tax item list is not empty when the tax item is set to apply to tax group
+                if (taxItem.ApplyTo == TaxAddressApplication.TaxGroup && entity.TaxGroups.Count == 0)
+                {
+                    return ResultErrorFactory.GetErrorResult("Tax item must have at least one tax group.");
+                }
+
                 var recordsChanged = context.SaveChanges();
                 var result = new SaveResult(recordsChanged, (int)entity.TAXITEMID);
 
@@ -306,7 +312,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public List<ExerciseTaxItem> GetTaxItemsForExercise(int companyId, int transactionId, decimal taxableGain)
+        public List<ExerciseTaxItem> GetTaxItemsForTransaction(int companyId, int transactionId, decimal taxableGain)
         {
             var entities = context.EMS_TRANSACTION_TAX_LISTS
                                   .Where(x => x.COMPANYID == companyId
@@ -325,13 +331,14 @@ namespace EM.Entities.Repositories
                                   });
 
             var trans = new TransactionEnumTranslator();
+            var taxtr = new TaxEnumTranslator();
             var taxItems = new List<ExerciseTaxItem>();
             foreach (var entity in entities.ToList())
             {
                 var tax = new ExerciseTaxItem();
                 tax.TransactionType = trans.TranslateTransactionType(entity.TRANSACTIONTYPECODE, true);
                 tax.TaxItemName = entity.TAXITEMNAME;
-                tax.ApplyTo = entity.ApplyTo == null ? TaxAddressApplication.Work : entity.ApplyTo.ToUpper() == "RESI" ? TaxAddressApplication.Residence : TaxAddressApplication.Work;
+                tax.ApplyTo = entity.ApplyTo == null ? TaxAddressApplication.Work : taxtr.TranslateTaxAddressApplication(entity.ApplyTo);
                 tax.AnnualSalaryLimit = entity.ANNUALSALARYLIMIT;
                 tax.IsRate = entity.RATEORAMOUNTCODE == "R";
                 tax.Rate = entity.RATEORAMOUNT;
