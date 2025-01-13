@@ -15,7 +15,7 @@ namespace EM.BusinessLogic.Plans.Validation
         private const string BlankPiuDistributionMethod = "Distribution method under the Profit Interest tab can not be blank";
         private const string InvalidEnablePiu = "Please delete PIU’s associated with this plan before unchecking the Enable PIU flag.";
 
-        private const string CancellationExpenseTreatmentRequired = "Cancellation expense treatment under the Account tab can not be blank.";
+        private const string CancellationExpenseTreatmentRequired = "Cancellation expense treatment under the Accounting tab can not be blank.";
         public StockIncentivePlanValidator(IPlanValidationRepository repo)
         {
             RuleFor(x => x.PlanName).NotEmpty().MaximumLength(50);
