@@ -15,7 +15,10 @@
 
             return mappingFieldsListResource.query().$promise;
         }
-
+        public async getCustomImportLayouts(): Promise<Primitive<CustomImportLayoutDescriptor[]>> {
+            var resource = this.gatewaySvc.createResourceWithParams('/em/api/customimport/customImportLayouts');
+            return resource.query().$promise;
+        }
         public async getFileTypes(): Promise<Primitive<FileType[]>> {
             var fileTypesListResource = this.gatewaySvc.createResourceWithParams('/em/api/customimport/fileTypes');
 
