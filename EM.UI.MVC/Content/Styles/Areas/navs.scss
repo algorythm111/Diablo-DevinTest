@@ -218,7 +218,7 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px;
         border-left: 1px solid #ffffff;
         margin-top: 11px;
         color: #ffffff;
-
+        float: left;
 
         i[class^="ri-"] {
             font-family: 'remixicon' !important;
@@ -444,6 +444,7 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px;
 
         .nav-env-label-sm {
             display: inline-block;
+            margin-left: 5px;
         }
 
         .refresh-label-sm {
@@ -583,11 +584,11 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px;
         border: 1px solid transparent;
         border-color: #ddd;
         border-radius: 5px;
+        float: left;
         position: relative;
         padding: 9px 10px;
-        margin-bottom: 8px;
-        margin-right: 15px;
-        margin-top: 8px;
+        margin-bottom: 10px;
+        margin-top: 10px;
 
         &:active, &:focus, &:hover {
             background-color: #ddd;
@@ -595,6 +596,14 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px;
 
         &:focus {
             outline: 0;
+        }
+    }
+}
+
+@media (min-width: 1280px) {
+    .nextgen {
+        .navbar-toggle-btn {
+            display: none;
         }
     }
 }
