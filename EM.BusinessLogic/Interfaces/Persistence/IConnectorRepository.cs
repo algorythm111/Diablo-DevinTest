@@ -28,7 +28,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult UpdateConnectorCompanyProfile(int companyId, int userId, ConnectorType connectorType, ConnectorCompanyProfile profile);
         ISaveResult SetTransferApproval(int companyId, int userId, int connectorId, bool isApproved);
         Dictionary<int, string> GetImportFileTypes(int companyId, int connectorId);
-        ISaveResult ImportFile(int companyId, int userId, ConnectorCompanyProfile connector, int fileTypeId, byte[] file);
+        ISaveResult ImportFile(int companyId, int userId, ConnectorCompanyProfile connector, int fileTypeId, byte[] file, string fileName = "");
         List<TransferJobError> GetTransferErrors(int companyId, int transferId, int connectorFileId, ConnectorType connectorType);
         Task<ISaveResult> StageImportDataAsync(int companyId, int userId, int transferId, TransferEdit transferEdit);
         Task<TransferErrorRows> GetTransferErrorRows(int companyId, int transferId);

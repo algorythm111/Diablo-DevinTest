@@ -357,8 +357,8 @@
         }
 
         me.customImport = function (fileInfo: settings.utilities.ImportFileInfo) {
-            var resource = gatewaySvc.basicFilePostResource('/em/api/customimport/import/:layoutId/:actionType', { layoutId: fileInfo.layoutId, actionType: fileInfo.actionType });
-            return resource.set(fileInfo.file).$promise;
+            var resource = gatewaySvc.basicUint8FilePostResource('/em/api/customimport/import', {});
+            return resource.set(fileInfo).$promise;
         }
         me.getCustomImportLayoutById = function (layoutid) {
             var resource = gatewaySvc.createResourceWithParams('/em/api/customimport/layout/:cImpLayoutId', { cImpLayoutId: layoutid });

@@ -9,6 +9,7 @@ using EM.Services.Mappings.FromDTO.Common;
 using EM.Services.Mappings.FromDTO.Communications;
 using EM.Services.Mappings.FromDTO.Companies;
 using EM.Services.Mappings.FromDTO.Connectors;
+using EM.Services.Mappings.FromDTO.CustomImports;
 using EM.Services.Mappings.FromDTO.Dividend;
 using EM.Services.Mappings.FromDTO.EquityHolderAttribute;
 using EM.Services.Mappings.FromDTO.Equityholders;
@@ -779,6 +780,9 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromFilterConfigurationDTO());
                 config.AddProfile(new FromConnectorRelationshipDTOProfile());
                 config.AddProfile(new FromTransferRowsDTOProfile());
+
+                // custom imports
+                config.AddProfile(new FromCustomImportFileDTO());
 
                 // common
                 config.AddProfile(new FromAddressDTOProfile());

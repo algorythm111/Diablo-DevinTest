@@ -32,8 +32,8 @@
         }
 
         public async issuerImport(fileInfo: ImportFileInfo): Promise<ISaveResult> {
-            var issuerResource = this.gatewaySvc.basicFilePostResource('/em/api/customimport/import/:layoutId/:actionType', { layoutId: fileInfo.layoutId, actionType: fileInfo.actionType });
-            return issuerResource.set(fileInfo.file).$promise;
+            var issuerResource = this.gatewaySvc.basicUint8FilePostResource('/em/api/customimport/import', {});
+            return issuerResource.set(fileInfo).$promise;
         }
     }
 
