@@ -167,7 +167,7 @@
             { field: 'endTime', displayName: 'END TIME', cellFilter: 'date:"MM/dd/yyyy"', type: 'date', filterCellFiltered: true, visible: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             {
                 field: 'fileName', onClick: true, displayName: 'FILE NAME', visible: true, minWidth: 250, cellTemplate:
-                    '<div class="ui-grid-cell-contents"><span ng-class="row.entity.totalErrors > 0 ? \'certent-color\' : \'cursor-default\'">{{row.entity.fileName}}</span></div>'
+                    '<div class="ui-grid-cell-contents" ng-class="row.entity.totalErrors > 0 ? \'certent-color\' : \'cursor-default\'"><span>{{row.entity.fileName}}</span></div>'
             },
             {
                 field: 'fileType', displayName: 'FILE TYPE', visible: true, minWidth: 250
@@ -175,19 +175,19 @@
             { field: 'status', displayName: 'Status', visible: true, minWidth: 250 },
             {
                 field: 'errorTypes', onClick: true, displayName: 'ERROR TYPES', visible: true, cellClass: 'grid-align-center', cellTemplate:
-                    '<div class="ui-grid-cell-contents"><span ng-class="row.entity.totalErrors > 0 ? \'certent-color\' : \'cursor-default\'">{{row.entity.errorTypes}}</span></div>'
+                    '<div class="ui-grid-cell-contents" ng-class="row.entity.totalErrors > 0 ? \'certent-color\' : \'cursor-default\'"><span>{{row.entity.errorTypes}}</span></div>'
             },
             { field: 'recordsReadFromFile', displayName: 'RECORDS READ FROM FILE', visible: true, type: 'number' },
             {
                 field: 'loadingErrors', onClick: true, displayName: 'LOADING ERRORS', visible: true, type: 'number', cellTemplate:
-                    '<div class="ui-grid-cell-contents"><span ng-class="row.entity.totalErrors > 0 ? \'certent-color\' : \'cursor-default\'">{{row.entity.loadingErrors}}</span></div>'
+                    '<div class="ui-grid-cell-contents" ng-class="row.entity.totalErrors > 0 ? \'certent-color\' : \'cursor-default\'"><span>{{row.entity.loadingErrors}}</span></div>'
             },
             { field: 'recordsProcessed', displayName: 'RECORDS PROCESSED', visible: true, type: 'number' },
             { field: 'recordsUploaded', displayName: 'RECORDS UPLOADED', visible: true, type: 'number' },
             { field: 'recordsRejected', displayName: 'RECORDS REJECTED', visible: true, type: 'number' },
             {
                 field: 'totalErrors', onClick: true, displayName: 'TOTAL ERRORS', visible: true, type: 'number', cellTemplate:
-                    '<div class="ui-grid-cell-contents"><span ng-class="row.entity.totalErrors > 0 ? \'certent-color\' : \'cursor-default\'">{{row.entity.totalErrors}}</span></div>'
+                    '<div class="ui-grid-cell-contents" ng-class="row.entity.totalErrors > 0 ? \'certent-color\' : \'cursor-default\'"><span>{{row.entity.totalErrors}}</span></div>'
             },
             { field: 'duration', displayName: 'DURATION', visible: true, minWidth: 250 },
             { field: 'uploadedBy', displayName: 'UPLOADED BY', visible: true, minWidth: 250 }

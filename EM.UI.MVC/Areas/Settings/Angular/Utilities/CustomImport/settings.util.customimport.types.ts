@@ -1,8 +1,8 @@
 namespace settings.utilities {
     export enum Action {
-        ImportIfNoError,
-        ImportSkipError,
-        Validate
+        ImportIfNoError = "A",
+        ImportSkipError = "S",
+        Validate = "V"
     }
 
     export enum InputFileType {
@@ -49,6 +49,7 @@ namespace settings.utilities {
         fields: string[];
         file: Uint8Array;
         action: Action;
+        fileName: string;
     }
 
     export interface MappingField {
@@ -96,7 +97,8 @@ namespace settings.utilities {
     export interface ImportFileInfo {
         layoutId: number;
         actionType: Action;
-        file: Uint8Array;
+        fileContent: Uint8Array;
+        fileName: string;
     }
 
     export interface CustomImportOperationType {

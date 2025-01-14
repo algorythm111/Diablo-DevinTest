@@ -943,15 +943,19 @@ body.nextgen {
         button {
             &.btn-default {
                 border: 1px solid #fff;
+                border-radius: 2px !important;
                 margin-top: 0px;
 
                 &.active {
                     background-color: $nextgen-gray-7 !important;
                     border: 1px solid $nextgen-gray-7 !important;
-                    border-radius: 2px;
+
+                    &:focus {
+                        background-color: $nextgen-gray-9 !important;
+                    }
 
                     &:hover {
-                        background-color: $nextgen-1;
+                        background-color: $nextgen-gray-8 !important;
                     }
 
                     .text-info {
@@ -959,10 +963,15 @@ body.nextgen {
                     }
                 }
 
-                &:active, &:focus, &:hover {
+                &:hover {
                     background-color: $nextgen-mercury !important;
                     border: 1px solid $nextgen-mercury !important;
-                    border-radius: 2px;
+                }
+
+                &:active, &:focus {
+                    background-color: $nextgen-gray-6 !important;
+                    border: 1px solid $nextgen-gray-6 !important;
+                    color: #fff !important;
                 }
 
                 .text-muted {
@@ -971,7 +980,7 @@ body.nextgen {
 
                 &:not(.active) {
                     .text-info {
-                        text-decoration-color: $nextgen-1 !important;
+                        text-decoration-color: $nextgen-2 !important;
                     }
                 }
             }
@@ -984,14 +993,18 @@ body.nextgen {
         thead {
             .btn-default {
                 &.uib-left, &.uib-title, &.uib-right {
-                    border-radius: 2px;
+                    border-radius: 2px !important;
                     color: $nextgen-1;
 
-
-                    &:active, &:focus, &:hover {
+                    &:hover {
                         background-color: $nextgen-mercury !important;
                         border: 1px solid $nextgen-mercury !important;
-                        color: $nextgen-1 !important;
+                    }
+
+                    &:active, &:focus {
+                        background-color: $nextgen-gray-5 !important;
+                        border: 1px solid $nextgen-gray-5 !important;
+                        color: #fff !important;
                     }
                 }
             }

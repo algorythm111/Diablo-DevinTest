@@ -3,7 +3,6 @@
     interface IScope extends ng.IScope {
         taxItemDetailForm: ng.IFormController,
         newTaxRateForm: ng.IFormController,
-        stopNavigationOnUnsavedChanges: boolean,
         gridApi: uiGrid.IGridApi,
     }
 
@@ -92,7 +91,6 @@
             private readonly utilitiesMainSvc,
             private readonly validationService: ValidationService,
         ) {
-            $scope.stopNavigationOnUnsavedChanges = true;
             this.taxItemId = this.$stateParams.id;
             this.showBrokerJurisdiction = !!this.$localStorage.userProfileLocal?.showBrokerJurisdiction;
 

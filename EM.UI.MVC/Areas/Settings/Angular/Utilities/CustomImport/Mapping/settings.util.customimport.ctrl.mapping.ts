@@ -8,6 +8,7 @@
         layoutName: string;
         file: Uint8Array;
         action: Action;
+        fileName: string;
         selectedOperationType: CustomImportOperationType;
         customImportOperations: CustomImportOperationType[];
         existingFileTypes: CustomImportLayoutDescriptor[] = [];
@@ -39,6 +40,7 @@
             this.fileType = this.$stateParams.fileType;
             this.file = this.$stateParams.file;
             this.action = this.$stateParams.action;
+            this.fileName = this.$stateParams.fileName;
             this.customImportOperations = this.getCustomImportOperation();
             this.selectedOperationType = this.customImportOperations[0];
             this.init();
@@ -61,7 +63,7 @@
                         if (saveLayoutResult && saveLayoutResult.successful) {
                             const layoutId = saveLayoutResult.createdIds[0];
 
-                            const issuerImportResult = await this.customImportGateway.issuerImport({ layoutId: layoutId, file: this.file, actionType: this.action });
+                            const issuerImportResult = await this.customImportGateway.issuerImport({ layoutId: layoutId, fileContent: this.file, actionType: this.action, fileName: this.fileName });
 
                             if (issuerImportResult.successful) {
                                 this.uiAlertsService.createSavedAlert();

@@ -1063,6 +1063,7 @@
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\participantAttributeData.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\participantAttributePopup.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\subgrid.dir.list.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\unsaveChangesWarning.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\wizard.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\index.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.pluck.ts" />
