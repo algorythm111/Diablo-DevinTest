@@ -197,12 +197,12 @@
                                 </div>
                             </div>
 
-                            <!--PLAN-->
+                            <!-- PLAN -->
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="optionPlanList">PLAN</label>
                                     <select name="optionPlanList" ng-model="ctrl.grantService.grant.planId" class="form-control input-sm" required element-modifier="inputValModifier" ng-change="ctrl.loadDefaultGrantAction()"
-                                            ng-disabled="ctrl.grantService.grant.isHybridModel" ng-options="item.id * 1 as item.name for item in ctrl.grantService.awardOptions.plans | orderBy: 'value'" id="optionPlanList">
+                                            ng-disabled="ctrl.isPlanDisabled()" ng-options="item.id * 1 as item.name for item in ctrl.grantService.awardOptions.plans | orderBy: 'value'" id="optionPlanList">
                                         <option></option>
                                     </select>
                                 </div>
@@ -214,7 +214,7 @@
                                     <label class="control-label" for="vestingTemplate">VESTING TEMPLATE</label>
                                     <select id="vestingTemplate" class="form-control input-sm" name="vestingTemplate" element-modifier="inputValModifier" ng-change="ctrl.settingPerformanceCycleForMultiplier()"
                                             ng-model="ctrl.grantService.grant.originaVestingTemplateId" ng-options="item.id as item.scheduleName for item in ctrl.grantService.awardOptions.vestingTemplates"
-                                            ng-disabled="ctrl.totalExercise + ctrl.grantService.grant.sharesReleased + ctrl.grantService.grant.sharesRepurchased > 0 || ctrl.grantService.grant.isHybridModel"></select>
+                                            ng-disabled="ctrl.isVestingTemplateDisabled()"></select>
                                 </div>
                             </div>
 

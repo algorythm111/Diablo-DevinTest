@@ -529,6 +529,23 @@
             return status;
         }
 
+        me.isPlanDisabled = function () {
+            let status = me.grantService.grant.isHybridModel ?
+                me.grantService.grant.performanceCycleSegmentsHybridCopy.some(cycle => cycle.performanceMetricSegments.some(metric => metric.processedDate)) :
+                (me.grantService.grant.awardType === 'PIU' && (me.grantService.grant.sharesReleased + me.grantService.grant.sharesRepurchased) > 0) ||
+                (['PSUB', 'PSSB', 'CPSUM', 'PSUM', 'CPSUB', 'PSSM'].includes(me.grantService.grant.awardType) && me.grantService.grant.performanceCycleSegments.some(cycle => cycle.performanceMetricSegments.some(metric => metric.processedDate)));
+            return status;
+        }
+
+        me.isVestingTemplateDisabled = function () {
+            let status = me.grantService.grant.isHybridModel ?
+                me.grantService.grant.performanceCycleSegmentsHybridCopy.some(cycle => cycle.performanceMetricSegments.some(metric => metric.processedDate)) :
+                (me.grantService.grant.awardType === 'PIU' && (me.grantService.grant.sharesReleased + me.grantService.grant.sharesRepurchased) > 0) ||
+                (['PSUB', 'PSSB', 'CPSUM', 'PSUM', 'CPSUB', 'PSSM'].includes(me.grantService.grant.awardType) && me.grantService.grant.performanceCycleSegments.some(cycle => cycle.performanceMetricSegments.some(metric => metric.processedDate))) ||
+                (me.totalExercise + me.grantService.grant.sharesReleased + me.grantService.grant.sharesRepurchased > 0);
+            return status;
+        }
+
         me.changedVestingStartDate = function () {
             $timeout(function () {
                 if (me.grantService.grant.isHybridModel && me.grantService.grant.vestingStartDate) {
