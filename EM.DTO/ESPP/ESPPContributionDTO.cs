@@ -12,7 +12,9 @@ namespace EM.DTO.ESPP
         public string EsppContributionType { get; set; } //enum
         public decimal Amount { get; set; }
         public string TransactionType { get; set; } //enum
+        [MaskAttribute(PropertyName = MaskableProperty.DisplayName)]
         public string DisplayName { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.ParticipantId)]
         public string EquityHolderCode { get; set; }
         public string PayrollSiteId { get; set; }
         public DateTime? LastModifiedDate { get; set; }

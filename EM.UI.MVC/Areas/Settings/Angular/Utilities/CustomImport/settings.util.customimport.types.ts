@@ -1,8 +1,8 @@
 namespace settings.utilities {
     export enum Action {
-        ImportIfNoError,
-        ImportSkipError,
-        Validate
+        ImportIfNoError = "A",
+        ImportSkipError = "S",
+        Validate = "V"
     }
 
     export enum InputFileType {
@@ -14,6 +14,23 @@ namespace settings.utilities {
         Insert = 1,
         Update,
         InsertAndUpdate
+    }
+
+    export enum RequirementType {
+        Key = "K",
+        NotNull = "N",
+        Optional = "O",
+        OptionalOnInsertButNotNullOnUpdate = "U"
+    }
+
+    export interface ValidateCustomImportLayoutResult {
+        isValid: boolean;
+        errorMessages: string[];
+    }
+    
+    export enum TransferRequestType {
+        Validate = "V",
+        Import = "I"
     }
 
     export interface FileType {
@@ -32,18 +49,20 @@ namespace settings.utilities {
         fields: string[];
         file: Uint8Array;
         action: Action;
+        fileName: string;
     }
 
     export interface MappingField {
         id: number;
         fieldName: string;
         type: string;
-        isRequired: boolean;
+        requirementType: RequirementType;
     }
 
     export interface ISettingsUtilitiesCustomImportGateway {
         getFileTypes: () => Promise<Primitive<FileType[]>>;
         getMappingFields: (fileTypeId: number) => Promise<Primitive<MappingField[]>>;
+        getCustomImportLayouts: () => Promise<Primitive<CustomImportLayoutDescriptor[]>>;
         saveLayout: (layout: CustomImportLayout) => Promise<ISaveResult>;
         issuerImport: (request: ImportFileInfo) => Promise<ISaveResult>;
     }
@@ -78,7 +97,8 @@ namespace settings.utilities {
     export interface ImportFileInfo {
         layoutId: number;
         actionType: Action;
-        file: Uint8Array;
+        fileContent: Uint8Array;
+        fileName: string;
     }
 
     export interface CustomImportOperationType {
@@ -90,5 +110,33 @@ namespace settings.utilities {
         cImpLayoutId: number;
         name: string;
         fileTypeName: string;
+        fileTypeId : number;
+    }
+
+    export interface ColumnMeta {
+        displayName: string;
+        key: string;
+        isEditable: boolean;
+        isRequired: boolean;
+    }
+
+    export interface RowBase {
+        recNum: number;
+        row: { [key: number]: string };
+    }
+
+    export interface ErrorRow extends RowBase {
+        errors: string[];
+    }
+
+    export interface TransferErrorRows {
+        isVerifiedOrSubmitted: boolean;
+        columns: ColumnMeta[];
+        rows: ErrorRow[];
+    }
+
+    export interface TransferEditRequest {
+        requestType: TransferRequestType;
+        items: RowBase[];
     }
 }

@@ -79,6 +79,8 @@ namespace EM.Entities.Connectors
 
         public virtual ICollection<EMS_BROKER_VALIDATION_ERROR> EMS_BROKER_VALIDATION_ERROR { get; set; }
 
+        public virtual ICollection<EMS_TRANSFER_EDIT_QUEUE> EMS_TRANSFER_EDIT_QUEUE { get; set; }
+
         public virtual EMS_CONNECTOR_COMPANY_FILE EMS_CONNECTOR_COMPANY_FILE { get; set; }
 
         public virtual ICollection<EMS_TRANSFER_EVENT_LOG> EMS_TRANSFER_EVENT_LOG { get; set; }

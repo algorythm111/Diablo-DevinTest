@@ -77,7 +77,7 @@ namespace EM.BusinessLogic.Awards
                     else
                     {
                         // Get the next grant number and prefix it with "T-"
-                        AwardNumber = "T-" + repo.GetNextGrantNumber(PlanId, AwardType, userId, companyId);
+                        AwardNumber = "T-" + AwardType+ repo.GetNextGrantNumber(PlanId, AwardType, userId, companyId);
                     }
 
                     // load the default termination overrides from the plan for a new grant

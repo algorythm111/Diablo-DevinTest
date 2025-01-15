@@ -210,8 +210,11 @@
     <Compile Include="FromDTO\Connectors\FromConnectorRelationshipDTOProfile.cs" />
     <Compile Include="FromDTO\Connectors\FromExportFileDefinitionDTOProfile.cs" />
     <Compile Include="FromDTO\Connectors\FromFilterConfigurationDTO.cs" />
+    <Compile Include="FromDTO\Connectors\FromTransferRowsDTOProfile.cs" />
     <Compile Include="FromDTO\Connectors\FromTransferJobDTOProfile.cs" />
     <Compile Include="FromDTO\Connectors\ReverseConnectorEnumMapping.cs" />
+    <Compile Include="FromDTO\CustomImports\FromCustomImportFileDTO.cs" />
+    <Compile Include="FromDTO\CustomImports\ReverseCustomImportMapping.cs" />
     <Compile Include="FromDTO\Dividend\FromDEUDTOProfile.cs" />
     <Compile Include="FromDTO\Dividend\FromDEUTransferVestingScheduleDTOProfile.cs" />
     <Compile Include="FromDTO\Dividend\FromDEUVestingScheduleDetailsDTOProfile.cs" />

@@ -110,9 +110,6 @@
         }
 
         vm.deleteTransferGrant = function (transactionId) {
-
-            console.log('transactionsGateway:', vm.transactionsGateway);
-            console.log('deleteTransferGrant:', vm.transactionsGateway.deleteTransferGrant);
             const deletePromise = vm.transactionsGateway.deleteTransferGrant(transactionId);
             return deletePromise;
         };
@@ -784,6 +781,15 @@
         vm.createlot = function (equityHolderId, sourceId, sourceEvent) {
             var createLotPromise = vm.transactionsGateway.createLot(equityHolderId, sourceId, sourceEvent);
             return createLotPromise;
+        };
+
+        vm.getDisplayAwardType = function () {
+            let type;
+            if (vm.rsEvent.restrictedAward) {
+                type = vm.rsEvent.restrictedAward.awardType;
+                if (vm.rsEvent.restrictedAward.isHybridModel) type = type.replace('B', 'H');
+            }
+            return type;
         };
 
         this.updatePiuRepurchaseEvent = () => {

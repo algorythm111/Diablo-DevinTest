@@ -2,7 +2,7 @@ namespace settings.utilities {
     class SettingsUtilitiesCustomImportController implements ng.IController {
 
         isModifyLayoutChecked: boolean = false;
-        isNewLayout: boolean = false;
+        isNewLayout: boolean = true;
         selectedAction?: Action = null;
         ActionType = Action;
 
@@ -74,7 +74,8 @@ namespace settings.utilities {
                         fileType: this.selectedFileType,
                         fields: fields,
                         file: file,
-                        action: this.selectedAction
+                        action: this.selectedAction,
+                        fileName: this.fileName
                     };
 
                     this.$state.go('CustomImport.Mapping', params);
@@ -105,7 +106,7 @@ namespace settings.utilities {
                 ];
                 this.fileTypes = this.savedFileTypes;
                 this.selectedFileType = this.defaultFileType;
-
+                this.isNewLayoutChange();
                 angular.element(document).ready(() => {
                     const fileUpload = angular.element('#file-upload');
                     fileUpload.bind('change', this.onFileChange);

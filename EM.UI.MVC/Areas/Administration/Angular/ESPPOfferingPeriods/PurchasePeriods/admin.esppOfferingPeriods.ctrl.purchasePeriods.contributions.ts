@@ -32,9 +32,9 @@
 
         vm.columnDefs = [
             {
-                field: "displayName", displayName: "PARTICIPANT NAME", visible: true, filterCellFiltered: true
+                field: "displayName", displayName: "PARTICIPANT NAME", visible: true, filterCellFiltered: true, maskColumns: "f_FIRST NAME|f_OWNER NAME|f_MIDDLE NAME|f_LAST NAME"
             },
-            { field: "equityHolderCode", displayName: "PARTICIPANT ID", visible: true },
+            { field: "equityHolderCode", displayName: "PARTICIPANT ID", visible: true, maskColumns: "f_PARTICIPANT ID"},
             {
                 field: "contributionDate", displayName: "CONTRIBUTION DATE", visible: true, cellFilter: 'datetimeformat', filterCellFiltered: true, type: "date",
                 cellClass: "grid-align-center"

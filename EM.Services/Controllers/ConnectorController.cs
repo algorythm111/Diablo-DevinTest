@@ -418,11 +418,11 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage EsppExportNowByFileId(int brokerId, string exportType, DateTime asOfDate, bool includePrevious, DateTime? startDate, DateTime? endDate, [FromBody] List<int> fileIds)
         {
-            if(fileIds == null || fileIds.Count == 0)
+            if (fileIds == null || fileIds.Count == 0)
             {
                 Log.Error("No files are selected for export");
                 var errorResult = new SaveResult();
-                errorResult.AddError("No files are selected for export") ;
+                errorResult.AddError("No files are selected for export");
                 return CreateResponseFromResult(errorResult);
             }
 
@@ -734,6 +734,7 @@ namespace EM.Services.Controllers
             var dtos = Mapper.Map<List<TransferJobErrorDTO>>(errs);
             return Request.CreateResponseMessage(dtos);
         }
+
         /// <summary>
         /// Gets the error rows for a specified transfer
         /// </summary>
@@ -743,13 +744,13 @@ namespace EM.Services.Controllers
         [HttpGet]
         [SkipURLCheck]
         [Route("issuer/transfers/{transferId:int}/errorrows")]
-        [ResponseType(typeof(MetaData<List<TransferErrorRowsDTO>>))]
+        [ResponseType(typeof(MetaData<TransferErrorRowsDTO>))]
         [Trace]
-        public HttpResponseMessage GetIssuerTransferJobErrorRows(int transferId)
+        public async Task<HttpResponseMessage> GetIssuerTransferJobErrorRows(int transferId)
         {
             try
             {
-                var errs = _connectorRepository.GetTransferErrorRows(SessionVars.CompanyID, transferId);
+                var errs = await _connectorRepository.GetTransferErrorRows(SessionVars.CompanyID, transferId);
                 var dtos = Mapper.Map<TransferErrorRowsDTO>(errs);
                 return Request.CreateResponseMessage(dtos);
             }
@@ -757,6 +758,55 @@ namespace EM.Services.Controllers
             {
                 Log.Error(ex, "Error while fetching Import ErrorRows transfer");
                 return Request.CreateErrorResponse(HttpStatusCode.InternalServerError, "Error while fetching Import ErrorRows transfer");
+            }
+        }
+
+        /// <summary>
+        /// Stages rows for a specified transfer
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        [HttpPost]
+        [Route("issuer/transfers/{transferId:int}/stageitems")]
+        [ResponseType(typeof(ISaveResult))]
+        [Trace]
+        public async Task<HttpResponseMessage> StageTransferEditItems(int transferId, TransferEditDTO transferEditDTO)
+        {
+            try
+            {
+                var transferEdit = Mapper.Map<TransferEdit>(transferEditDTO);
+                var result = await _connectorRepository.StageImportDataAsync(SessionVars.CompanyID, SessionVars.UserID, transferId, transferEdit);
+                return Request.CreateResponseMessage(result);
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Error while staging items");
+                return Request.CreateErrorResponse(HttpStatusCode.InternalServerError, "Error while staging items");
+            }
+        }
+
+        /// <summary>
+        /// Checks if there is active edit transfer for specific transfer
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        [HttpGet]
+        [Route("issuer/transfers/{transferId:int}/checkActiveEditTransfer")]
+        [ResponseType(typeof(PrimitiveDTO))]
+        [Trace]
+        public async Task<HttpResponseMessage> CheckActiveEditTransfer(int transferId)
+        {
+            try
+            {
+                var result = await _connectorRepository.CheckActiveEditTransfer(SessionVars.CompanyID, transferId);
+                return Request.CreateResponseMessage(new PrimitiveDTO { Value = result });
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Error while checking active edit transfer");
+                return Request.CreateErrorResponse(HttpStatusCode.InternalServerError, "Error while checking active edit transfer");
             }
         }
         #endregion

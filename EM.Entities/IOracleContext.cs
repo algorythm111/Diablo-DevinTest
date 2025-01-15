@@ -8,9 +8,10 @@ using EM.Entities.Communications;
 using EM.Entities.Companies;
 using EM.Entities.CompanyContacts;
 using EM.Entities.Connectors;
+using EM.Entities.ContImp;
+using EM.Entities.CustomImports;
 using EM.Entities.Datacube;
 using EM.Entities.Datasource;
-using EM.Entities.CustomImports;
 using EM.Entities.Documents;
 using EM.Entities.EquityHolderAttribute;
 using EM.Entities.Equityholders;
@@ -51,7 +52,6 @@ using System.Data.Entity;
 using System.Data.Entity.Infrastructure;
 using System.Threading;
 using System.Threading.Tasks;
-using EM.Entities.ContImp;
 
 namespace EM.Entities
 {
@@ -462,6 +462,7 @@ namespace EM.Entities
         DbSet<EMS_JOB_SCH_FREQUENCY_TYPE> EMS_JOB_SCH_FREQUENCY_TYPES { get; set; }
         DbSet<EMS_JOB_SCH_PERIOD_TYPE> EMS_JOB_SCH_PERIOD_TYPES { get; set; }
         DbSet<EMS_TRANSFER_QUEUE> EMS_TRANSFER_QUEUE { get; set; }
+        DbSet<EMS_TRANSFER_EDIT_QUEUE> EMS_TRANSFER_EDIT_QUEUE { get; set; }
         DbSet<EMS_TRANSFER_QUEUE_STATE> EMS_TRANSFER_QUEUE_STATE { get; set; }
         DbSet<EMS_TRANSFER_EVENT_LOG> EMS_TRANSFER_EVENT_LOGS { get; set; }
         DbSet<EMS_EVENT_STATUS> EMS_EVENT_STATUS { get; set; }

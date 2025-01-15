@@ -374,5 +374,14 @@ namespace EM.Entities.Extensions
 
             return query.Where(x => nullcheck || enumCheck.Invoke(x));
         }
+
+        public static IOrderedQueryable<TQuery> OrderBy<TQuery, TOrderBy>(this IQueryable<TQuery> query,
+            Expression<Func<TQuery, TOrderBy>> propselector,
+            bool orderByDescending)
+        {
+            return orderByDescending
+                ? query.OrderByDescending(propselector)
+                : query.OrderBy(propselector);
+        }
     }
 }

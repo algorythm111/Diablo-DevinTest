@@ -9,6 +9,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 {
     public interface IFieldLevelRestrictionFilter
     {
-        Task<bool> ValidateFilter(int id, int userId, int companyId, EquityHolderFilterLevel level);
+        Task<bool> ValidateFilter(Dictionary<string, int> ids, int userId, int companyId, EquityHolderFilterLevel level);
     }
 }

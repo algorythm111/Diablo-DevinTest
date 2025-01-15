@@ -489,7 +489,6 @@
     <Content Include="Content\assets\nextgen\FrutigerforUBSWeb.woff" />
     <Content Include="Content\assets\nextgen\FrutigerforUBSWebCond-Lt.woff" />
     <Content Include="Areas\Administration\Views\Grants\TransferDetail.cshtml" />
-    <Content Include="Areas\Administration\Views\Transactions\TransferIndex.cshtml" />
     <Content Include="Content\Styles\nextgen.css">
       <DependentUpon>nextgen.scss</DependentUpon>
     </Content>
@@ -510,6 +509,8 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Transfer\admin.grants.ctrl.transferDetails.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Transfer\admin.grants.ctrl.transferees.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Transfer\admin.part.model.transferPopupMessage.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.modifycimplayout.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.customimport.type.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Transfers\admin.transactions.transfers.ctrl.detail.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Transfers\admin.transactions.transfers.ctrl.header.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Transfers\admin.transactions.transfers.ctrl.list.ts" />
@@ -549,6 +550,7 @@
     <Content Include="Areas\SessionProfile\Content\styles.css" />
     <Content Include="Areas\Reports\Views\ReportingStudio\Index.cshtml" />
     <Content Include="Areas\Reports\Views\VisualDataDiscovery\Index.cshtml" />
+    <Content Include="Areas\Administration\Angular\Status\admin.status.modal.modifycimplayout.html" />
     <None Include="Areas\Settings\Content\_customimport.scss" />
     <None Include="Areas\Settings\Content\_customImportMapping.scss" />
     <Content Include="Areas\Reports\Views\Reports\LaunchCustomReport.cshtml" />
@@ -969,6 +971,7 @@
     <Content Include="Content\assets\siebert\icon-user-on.svg" />
     <Content Include="Content\assets\siebert\logo.png" />
     <Content Include="Content\assets\siebert\trans-background.png" />
+    <Content Include="Areas\Settings\Views\BulkAccountingUpdate\Index.cshtml" />
     <None Include="Content\Styles\intl-tel-input\index.scss" />
     <Content Include="Areas\Administration\Views\FileManager\Index.cshtml" />
     <TypeScriptCompile Include="Areas\Administration\Angular\FileManager\admin.fileManager.module.ts" />
@@ -1060,8 +1063,10 @@
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\participantAttributeData.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\participantAttributePopup.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\subgrid.dir.list.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\unsaveChangesWarning.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\wizard.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\index.d.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.pluck.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.join.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.companyDeu.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.companyShare.ts" />
@@ -2746,6 +2751,7 @@
     <Compile Include="Areas\Navigation\Controllers\NavigationController.cs" />
     <Compile Include="Areas\Navigation\NavigationAreaRegistration.cs" />
     <Compile Include="Areas\Administration\Controllers\CapControlsController.cs" />
+    <Compile Include="Areas\Settings\Controllers\BulkAccountingUpdateController.cs" />
     <Compile Include="Areas\Settings\Controllers\DashboardEditorController.cs" />
     <Compile Include="Areas\Settings\Controllers\ESPPForfeiturePercentageController.cs" />
     <Compile Include="Areas\Settings\Controllers\ESPPLookupsController.cs" />

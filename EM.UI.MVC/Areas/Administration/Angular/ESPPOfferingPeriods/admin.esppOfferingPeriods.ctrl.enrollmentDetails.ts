@@ -21,6 +21,10 @@
         const userLocalProfile: UserProfileLocalStorage = $localStorage.userProfileLocal;
         const allowMultiCurrency: boolean = userLocalProfile?.companyCurrencySettings?.allowMultiCurrency;
 
+        vm.maskingRestrictions = $localStorage.userProfileLocal.maskingRestrictions;
+        vm.isComponentMasked = function (key: string) {
+            return this.maskingRestrictions.includes(key);
+        }
         vm.toggleAll = function () {
             if (vm.toggleAllText === "Collapse All") {
                 vm.profileSection.open = vm.electionSection.open = false;
@@ -202,6 +206,10 @@
 
                 deferredValue.resolve(result);
 
+            }).catch(function (error) {
+                if (error.status == 401) {
+                    $state.go("Enrollment");
+                }
             });
             return deferredValue.promise;
         }

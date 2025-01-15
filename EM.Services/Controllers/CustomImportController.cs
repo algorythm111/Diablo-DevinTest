@@ -1,17 +1,22 @@
-﻿using Datadog.Trace.Annotations;
+﻿using AutoMapper;
+using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Connectors.Enums;
 using EM.BusinessLogic.CustomImport;
-using EM.BusinessLogic.CustomImport.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Common;
+using EM.DTO.Connectors;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
 using Microsoft.Extensions.Logging;
+using Newtonsoft.Json;
 using System;
+using System.IO;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
+using System.Web;
 using System.Web.Http;
 using System.Web.Http.Description;
 
@@ -24,7 +29,10 @@ namespace EM.Services.Controllers
         private readonly ILogger<CustomImportController> _logger;
         private readonly IConnectorRepository _connectorRepository;
 
-        public CustomImportController(ICustomImportsRepository customImportsRepository, ILogger<CustomImportController> logger, IConnectorRepository connectorRepository)
+        public CustomImportController(
+            ICustomImportsRepository customImportsRepository,
+            ILogger<CustomImportController> logger,
+            IConnectorRepository connectorRepository)
         {
             _customImportsRepository = customImportsRepository;
             _logger = logger;
@@ -82,6 +90,63 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Gets all custom import layout columns details
+        /// </summary>
+        /// <returns>Details of Custom Import along with the column mappings</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("layout/{cImpLayoutId}")]
+        [ResponseType(typeof(PrimitiveDTO))]
+        [Trace]
+
+        public async Task<HttpResponseMessage> GetCustomImportLayoutByCImpLayoutId(int cImpLayoutId)
+        {
+            try
+            {
+                var cImportLayout = await _customImportsRepository.GetCustomImportLayoutAsync(cImpLayoutId);
+                if (cImportLayout == null)
+                {
+                    return Request.CreateResponse(HttpStatusCode.NotFound, "Custom Import Layout not found.");
+                }
+                return Request.CreateResponse(HttpStatusCode.OK, new PrimitiveDTO { Value = cImportLayout });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error while getting Custom Import Layout for {CImpLayoutId}", cImpLayoutId);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, "Error while getting file layout.");
+            }
+        }
+
+        /// <summary>
+        /// Deletes custom import layout columns by marking them inactive
+        /// </summary>
+        /// <returns>Deletes custom import layout columns by marking them inactive</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("layout/{cImpLayoutId}")]
+        [ResponseType(typeof(ISaveResult))]
+        [Trace]
+        public async Task<HttpResponseMessage> DeleteCustomImportLayoutByCImpLayoutId(int cImpLayoutId)
+        {
+            try
+            {
+                var result = await _customImportsRepository.DeleteCustomImportLayoutAsync(cImpLayoutId, SessionVars.CompanyID);
+                if (result == null)
+                {
+                    return Request.CreateResponse(HttpStatusCode.NotFound, "Custom Import Layout not found.");
+                }
+                return CreateResponseFromResult(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error while deleting Custom Import Layouts for {CImpLayoutId}", cImpLayoutId);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, "Error while deleting file layout.");
+            }
+        }
+
+        /// <summary>
         /// Gets the list of mapping fields for custom import
         /// </summary>
         /// <param name="fileTypeId">File Type Id</param>
@@ -120,38 +185,134 @@ namespace EM.Services.Controllers
         [Trace]
         public async Task<HttpResponseMessage> SaveLayout(CustomImportLayout customImportLayout)
         {
-            var result = await _customImportsRepository.SaveLayout(customImportLayout, SessionVars.CompanyID, SessionVars.UserID);
-
-            if (!result.Successful)
+            try
             {
-                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+                var validateCustomImportLayoutResult = await _customImportsRepository.ValidateCustomImportLayoutAsync(customImportLayout);
+
+                if (!validateCustomImportLayoutResult.IsValid)
+                {
+                    var saveResult = FormatLayoutValidationError(validateCustomImportLayoutResult);
+                    return Request.CreateResponse(HttpStatusCode.BadRequest, saveResult);
+                }
+
+                var result = await _customImportsRepository.SaveLayout(customImportLayout, SessionVars.CompanyID, SessionVars.UserID, overwrite: false);
+
+                if (!result.Successful)
+                {
+                    return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+                }
+                var response = Request.CreateResponse(result);
+                return response;
             }
-            var response = Request.CreateResponse(result);
-            return response;
+            catch (Exception e)
+            {
+                var errorResult = new SaveResult();
+                errorResult.AddError("Error saving custom layout");
+                _logger.LogError(e, "Error saving custom layout for CompanyId: {CompanyId}", SessionVars.CompanyID);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errorResult);
+            }
+        }
+
+        /// <summary>
+        /// Overwrites custom import layout
+        /// </summary>
+        /// <param name="customImportLayout">Custom Import Layout</param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("layout/overwrite")]
+        [ResponseType(typeof(ISaveResult))]
+        [Trace]
+        public async Task<HttpResponseMessage> OverwriteLayout(CustomImportLayout customImportLayout)
+        {
+            try
+            {
+                var validateCustomImportLayoutResult = await _customImportsRepository.ValidateCustomImportLayoutAsync(customImportLayout);
+
+                if (!validateCustomImportLayoutResult.IsValid)
+                {
+                    var saveResult = FormatLayoutValidationError(validateCustomImportLayoutResult);
+                    return Request.CreateResponse(HttpStatusCode.BadRequest, saveResult);
+                }
+
+                var result = await _customImportsRepository.SaveLayout(customImportLayout, SessionVars.CompanyID, SessionVars.UserID, overwrite: true);
+
+                if (!result.Successful)
+                {
+                    return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+                }
+                var response = Request.CreateResponse(result);
+                return response;
+            }
+            catch (Exception e)
+            {
+                var errorResult = new SaveResult();
+                errorResult.AddError("Error overwriting custom layout");
+                _logger.LogError(e, "Error overwriting custom layout for CompanyId: {CompanyId}", SessionVars.CompanyID);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errorResult);
+            }
+        }
+
+        private static SaveResult FormatLayoutValidationError(ValidateCustomImportLayoutResult validateCustomImportLayoutResult)
+        {
+            var saveResult = new SaveResult();
+            var errorMessage = "Layout is not valid.";
+            if (validateCustomImportLayoutResult.MissingCustomImportLayoutColumns.Any())
+            {
+                errorMessage += $" Missing required mapping fields: {String.Join(", ", validateCustomImportLayoutResult.MissingCustomImportLayoutColumns.Select(x => x.FieldName))}.";
+            }
+
+            if (validateCustomImportLayoutResult.NonNullableInvalidColumns.Any())
+            {
+                errorMessage += $" Invalid mapping fields: {String.Join(", ", validateCustomImportLayoutResult.NonNullableInvalidColumns.Select(x => x.FieldName))}.";
+            }
+            saveResult.AddError(errorMessage);
+            return saveResult;
         }
 
         /// <summary>
         /// Saves custom import layout and starts the import process
         /// </summary>
-        /// <param name="layoutId"></param>
-        /// <param name="actionType"></param>
         /// <returns></returns>
         /// <response code="200">OK</response>
         /// <response code="400">BadRequest. Importing File process failed</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpPost]
-        [Route("import/{layoutId}/{actionType}")]
+        [Route("import")]
         [ResponseType(typeof(ISaveResult))]
         [Trace]
-        public async Task<HttpResponseMessage> Import(int layoutId, ActionType actionType)
+        public async Task<HttpResponseMessage> Import()
         {
             try
             {
-                var file = await Request.Content.ReadAsByteArrayAsync();
-                var connectorCompanyFileId = await _customImportsRepository.GetConnectorCompanyFileId(layoutId);
+                if (!Request.Content.IsMimeMultipartContent())
+                {
+                    var result = new SaveResult();
+                    result.Errors.Add("unsupported media");
+                    return Request.CreateResponse(HttpStatusCode.UnsupportedMediaType);
+                }
+
+                var customImportFileDTO = JsonConvert.DeserializeObject<CustomImportFileDTO>(HttpContext.Current.Request.Form["model"]);
+                var file = HttpContext.Current.Request.Files.Count > 0 ?
+                    HttpContext.Current.Request.Files[0] : null;
+
+                var customImportFile = Mapper.Map<CustomImportFile>(customImportFileDTO);
+
+                byte[] fileArr = null;
+                if (file != null)
+                {
+                    using (var binaryReader = new BinaryReader(file.InputStream))
+                    {
+                        fileArr = binaryReader.ReadBytes(file.ContentLength);
+                    }
+                    customImportFile.FileContent = fileArr;
+                }
+
+                var connectorCompanyFileId = await _customImportsRepository.GetConnectorCompanyFileId(customImportFileDTO.LayoutId);
                 var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Issuer);
 
-                var importFileResult = await _customImportsRepository.Import(SessionVars.CompanyID, SessionVars.UserID, connector, connectorCompanyFileId, file, actionType);
+                var importFileResult = await _customImportsRepository.Import(SessionVars.CompanyID, SessionVars.UserID, connector, connectorCompanyFileId, customImportFile);
                 if (!importFileResult.Successful)
                 {
                     return Request.CreateResponse(HttpStatusCode.BadRequest, importFileResult);
@@ -163,7 +324,7 @@ namespace EM.Services.Controllers
             {
                 var errorResult = new SaveResult();
                 errorResult.AddError("Error importing file");
-                _logger.LogError(e, "Error while importing file for {LayoutId}", layoutId);
+                _logger.LogError(e, "Error while importing custom file for {usedId}", SessionVars.UserID);
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errorResult);
             }
         }

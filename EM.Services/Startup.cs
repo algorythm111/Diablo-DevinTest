@@ -375,6 +375,7 @@ namespace EM.Services
             collection.AddScoped<IFeature, FileManagerFeature>();
             collection.AddScoped<IFeature, SecurityAdminRestrictionFeature>();
             collection.AddScoped<IFeature, EnableGrantTransfers>();
+            collection.AddScoped<IFeature, EnhancedAccountingFeature>();
             collection.AddScoped<IFeature, ParticipantUserGroupingFeature>();
             collection.AddScoped<IFeature, NotificationFeature>();
             collection.AddScoped<IFeature, EnableRetirementEligibilityRule>();

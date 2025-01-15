@@ -55,7 +55,7 @@
                            autofocus
                            ng-if="ctrl.isParticipantEditable">
 
-                    <div ng-if="!ctrl.isParticipantEditable">
+                    <div ng-if="!ctrl.isParticipantEditable && !ctrl.isEquityHolderNameMasked">
                         {{ctrl.participantSearchName}}
                         <i class="fa fa-pencil-square-o" aria-hidden="true" ng-click="ctrl.startEditingParticipant()"></i>
                     </div>

@@ -26,39 +26,6 @@ namespace admin.grants {
             this.transactionId = Number(pathArray.pop());
         }
 
-        deleteTransferGrant = () => {
-            this.uiAlertsService.clearAlerts();
-            let confirmMessage = 'Deleting Transfer Grant. Continue?';
-
-            this.$confirm({ text: confirmMessage }, { size: 'sm' }).then(() => {
-                this.spinnerStatus.active = true;
-                this.uiAlertsService.addInfo("Deleting...");
-
-                let deletePromise = this.transactionService.deleteTransferGrant(this.transactionId.valueOf());
-
-                deletePromise.then((result) => {
-                    if (result.successful) {
-                        this.uiAlertsService.success('Deleted the transfer grant.');
-                    } else {
-                        this.uiAlertsService.warning('Unable to delete the transfer grant.');
-                    }
-                    window.location.href = './Index';
-                }, (err) => {
-                    this.uiAlertsService.clearAlerts();
-                    this.uiAlertsService.createErrorAlert(err);
-                    this.spinnerStatus.active = false;
-                }).finally(() => {
-                });
-            });
-        };
-
-        public actionList = [
-            {
-                displayName: "Delete",
-                action: this.deleteTransferGrant,
-                safeForReadOnly: false
-            }
-        ];
     }
 
     (function () {

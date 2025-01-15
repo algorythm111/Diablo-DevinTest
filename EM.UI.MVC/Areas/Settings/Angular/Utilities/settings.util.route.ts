@@ -270,7 +270,8 @@
                 fields: [],
                 fileType: null,
                 file: [],
-                action: null
+                action: null,
+                fileName: ""
             },
             views: {
                 "main@CustomImport": {

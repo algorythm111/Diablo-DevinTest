@@ -137,8 +137,8 @@
 
         public prepareRecords(data) {
             data.forEach(function (item) {
-                item.asOfDate = new Date(item.asOfDate);
                 if (!item.asOfDate) item.asOfDate = '';
+                else item.asOfDate = new Date(item.asOfDate);
                 item.grantDate = new Date(item.grantDate);
             });
             this.gridOptions.data = this.gridOptions.data.concat(data);
@@ -383,6 +383,10 @@
 
                 this.isInitialized = true;
             });
+        }
+
+        public changeCapTableAnalytics() {
+            if (this.perfSettings.analyticsPerfFactor > 0) this.perfSettings.asOfDate = null;
         }
 
         public setDirtyByPlan() {

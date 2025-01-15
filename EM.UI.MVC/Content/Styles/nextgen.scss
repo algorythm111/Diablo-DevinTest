@@ -7,22 +7,46 @@ $nextgen-2: #BD000C;
 $nextgen-3: #FFFFFF;
 $nextgen-4: #620004;
 $nextgen-5: #B60000;
+$nextgen-6: #E60000;
+
 $nextgen-focus: #0097cc;
 // Grays
 $nextgen-gray-1: #CCCABC;
 $nextgen-gray-4: #7A7870;
 $nextgen-gray-5: #5A5D5C;
 $nextgen-gray-6: #404040;
+$nextgen-gray-7: #444444;
+$nextgen-gray-8: #2e2d2d;
+$nextgen-gray-9: #1f1e1e;
 
 $nextgen-alabaster: #fafafa;
 $nextgen-gallery: #EEEEEE;
 $nextgen-mercury: #e6e6e6;
+$nextgen-alto: #d7d7d7;
 $nextgen-silver: #cccccc;
 $nextgen-cod: #1c1c1c;
 
+// Text, links and focus
+$ubs-text-primary: $nextgen-cod; // Primary text (Neutral90)
+$ubs-text-secondary: $nextgen-gray-5; // Secondary text (Neutral70), Placeholder text
+$ubs-text-disabled: #cccabc; // Disabled text (Neutral30)
+$ubs-text-focus: $nextgen-focus; // Focus (Lagoon50)
+$ubs-text-link: #da0000; // Link text (Red60)
+$ubs-text-white: $nextgen-3; // White Text (Neutral00)
+
+$nextgen-concrete: #f9f9f7; // Nextgen Background color
+$isw-background-light-gray: $nextgen-concrete;
+$neutral-background-light: $nextgen-concrete;
+$body-bg: $nextgen-concrete;
+
 $nextgen-error: $nextgen-2;
 $nextgen-status-error: #ffebec;
-$nextgen-charlotte: #e6f5fb;
+$nextgen-charlotte: #E6F5FB;
+
+$success: #516D04; // Success (Kiwi60)
+$error: #BA0000; // Error (Bordeaux50)
+$warning: #E5B01C; // Warning (Amber50)
+$info: #005EAC; // Info (Plum70)
 
 @font-face {
     font-family: 'Frutiger for UBS Web';
@@ -85,10 +109,30 @@ label,
     font-family: $font-family;
 }
 
+body.nextgen {
+    background-color: $nextgen-concrete;
+    color: $ubs-text-primary;
+}
+
 .nextgen {
+    label {
+        color: $nextgen-1;
+    }
+
+    .footer, .easi-page-header {
+        background-color: $nextgen-concrete;
+    }
 
     a {
         color: $nextgen-2;
+    }
+    a i {
+        color: $nextgen-cod;
+    }
+
+    .card-header, .card-heading, .navbar-nav > li > ul > li > a:before,
+    .navbar-nav > li > ul > li > a:before {
+        color: $ubs-text-primary;
     }
 
     .login-center {
@@ -98,7 +142,7 @@ label,
         padding: 0 45px 45px 45px;
 
         .login-content-text {
-            color: $nextgen-2;
+            color: $nextgen-1;
         }
 
         .login-btn-link {
@@ -130,7 +174,7 @@ label,
         border-color: #ffffff;
         border-left: none;
         border-right: none;
-        border-bottom: 1px solid #ffffff;
+        border-bottom: 1px solid $nextgen-silver;
 
         .nav-env-label {
             border-left: 1px solid $nextgen-2;
@@ -174,10 +218,6 @@ label,
             }
         }
 
-        .form-control {
-            box-shadow: inset 0 0 0;
-        }       
-
         .search-box > input {
             background-color: $nextgen-3 !important;
             color: $nextgen-1 !important;
@@ -192,59 +232,103 @@ label,
         }
 
         .navbar-item {
-            color: $nextgen-2 !important;
+            color: $nextgen-1 !important;
 
             &:hover, &:focus {
                 background-color: $nextgen-3 !important;
-                border-bottom: 4px solid $nextgen-2 !important;
+                border-bottom: 3px solid $nextgen-2 !important;
             }
         }
 
-        .dropdown-menu > li > a, .dropdown-menu > li > a {
-            color: $nextgen-1 !important;
-
-            &:focus, &:hover {
-                background-color: rgba($nextgen-2, 0.2) !important;
-            }
+        .card-header > i, .card-heading > i {
+            color: $nextgen-1;
         }
 
         .certent-navbar-active {
-            border-bottom: 4px solid $nextgen-2 !important;
-            color: $nextgen-2 !important;
+            border-bottom: 3px solid $nextgen-2 !important;
+            color: $nextgen-1 !important;
 
             &:focus, &:hover {
-                color: $nextgen-3 !important;
-                background-color: $nextgen-2 !important;
+                color: $nextgen-1 !important;
+                background-color: $nextgen-3 !important;
             }
         }
     }
-   
+
+    .dropdown-menu > li > a, .dropdown-menu > li > a {
+        color: $nextgen-1 !important;
+
+        &:focus, &:hover {
+            background-color: $nextgen-mercury !important;
+        }
+    }
+    .dropdown-menu > .disabled > a, .dropdown-menu > .disabled > a:hover,
+    .dropdown-menu > .disabled > a:focus {
+        color: $ubs-text-disabled !important;
+    }
+
+    .form-control {
+        box-shadow: inset 0 0 0;
+        color: $nextgen-1;
+    }
+
+    .form-control[disabled]:hover, .form-control[disabled]:focus, .form-control[disabled]:active {
+        border-color:#b8c5d5;
+    }
+
+    .card-header > i, .card-heading > i {
+        color: $nextgen-1;
+    }
+
+    @media screen and (max-width: 1279px) {
+        .navbar-default .responsive-nav > .navbar-nav > li > a, .navbar-non-prod .responsive-nav > .navbar-nav > li > a {
+            color: $nextgen-1 !important;
+            background-color: #ffffff;
+            font-size: 1em;
+            font-weight: 400;
+            border-bottom: none !important;
+        }
+    }
+
+    @media screen and (max-width: 1279px) {
+        .navbar-default .responsive-nav > .navbar-nav > li > a:hover, .navbar-non-prod .responsive-nav > .navbar-nav > li > a:hover {
+            background-color: $nextgen-mercury !important;
+            border-bottom: none !important;
+        }
+    }
+
     .has-error .form-control {
         background-color: $nextgen-3;
     }
+
     .has-error .form-control:hover {
         border-color: $nextgen-error;
         background-color: $nextgen-3;
     }
+
     .has-error .form-control:focus {
         border: 2px solid $nextgen-error;
         background-color: $nextgen-3;
         outline: none;
-    } 
+    }
 
     .title-bar {
-        background-color: $nextgen-1 !important;
+        background-color: $nextgen-3 !important;
 
         .company-name, h1, .breadcrumb > .active {
-            color: $nextgen-3 !important;
+            color: $nextgen-1 !important;
         }
     }
 
     .btn-primary {
-        @include button-variant($nextgen-3, $nextgen-2, $nextgen-2);
+        @include button-variant($nextgen-3, $nextgen-gray-7, $nextgen-gray-7);
 
         &:hover, &:focus {
-            background-color: rgba( $nextgen-2, .8 ) !important;
+            background-color: $nextgen-gray-8 !important;
+        }
+
+        &:active {
+            background-color: $nextgen-gray-9 !important;
         }
 
         i {
@@ -256,12 +340,25 @@ label,
         @include button-inverse($nextgen-3, $nextgen-2, darken($nextgen-2, 5%),lighten($nextgen-3,10%));
     }
 
+    .btn-success {
+        @include button-variant($nextgen-3, $nextgen-6, $nextgen-6);
+
+        &:hover, &:focus, &:active {
+            background-color: $nextgen-5 !important;
+        }
+
+        i {
+            color: $nextgen-3;
+        }
+    }
+
     .form-control {
         &:hover {
             border-color: $nextgen-cod;
             outline: 0;
             box-shadow: 4px 4px 4px .25rem rgba($nextgen-2, .25);
         }
+
         &:active, &:focus {
             border: 2px solid $nextgen-cod;
             outline: none;
@@ -278,7 +375,12 @@ label,
 
     .tab-title-active {
         color: $nextgen-1 !important;
-        border-bottom: 1px solid $nextgen-1 !important;
+        border-bottom: none !important;
+        font-weight: 600;
+    }
+
+    .nav-tabs-title a {
+        color: $nextgen-1;
     }
 
     .selected-item {
@@ -304,22 +406,26 @@ label,
 
     .actions-dropdown-menu > li > a {
         &:hover {
-            background-color: rgba( $nextgen-2, .2 ) !important;
+            background-color: $nextgen-mercury !important;
         }
     }
 
-    .nav-tabs > li a:hover {
+    .nav-tabs > li a:hover, .nav-tabs > li a:focus {
         color: $nextgen-1 !important;
     }
 
-    .ui-grid-selection-row-header-buttons.ui-grid-row-selected, 
+    navbar-nav > li > ul > li > a:before, .navbar-nav .dropdown-menu-custom > li > a > i {
+        color: $nextgen-1;
+    }
+
+    .ui-grid-selection-row-header-buttons.ui-grid-row-selected,
     .ui-grid-all-selected {
         background-color: $nextgen-gray-6;
         border-color: $nextgen-gray-6;
     }
 
     .ui-grid-selection-row-header-buttons.ui-grid-row-selected:hover,
-    .ui-grid-selection-row-header-buttons.ui-grid-row-selected:focus, 
+    .ui-grid-selection-row-header-buttons.ui-grid-row-selected:focus,
     .ui-grid-all-selected:focus {
         border-color: #7A7870 !important;
         outline: none !important;
@@ -338,7 +444,7 @@ label,
     .ui-grid-row:nth-child(odd):hover .ui-grid-cell,
     .ui-grid-row:nth-child(even):hover .ui-grid-cell,
     .ui-grid-row.ui-grid-row-selected > [ui-grid-row] > .ui-grid-cell {
-        background-color: rgba( $nextgen-2, .2 ) !important;
+        background-color: $nextgen-mercury !important;
     }
 
     .ui-grid-row .ui-grid-cell.ui-grid-row-header-cell, .ui-grid-row .ui-grid-cell {
@@ -349,7 +455,7 @@ label,
         border-color: $nextgen-silver;
     }
 
-    .ui-grid-header-row-container .icon-custom-cols-background .btn-secondary {
+    .ui-grid-header-row-container .icon-custom-cols-background {
         color: $nextgen-2 !important;
 
         &:hover {
@@ -361,7 +467,32 @@ label,
     .btn-default:not(:disabled):hover,
     .btn-secondary:not(:disabled):focus {
         background-color: $nextgen-mercury !important;
-        border-color: white;
+        border-color: $nextgen-mercury !important;
+    }
+
+    .btn-secondary:not(:disabled):hover {
+        border-color: $nextgen-gray-1 !important;
+    }
+
+    .btn-default:disabled, .btn-secondary:disabled, .btn-default:disabled:hover, .btn-secondary:disabled:hover {
+        background-color: $nextgen-concrete !important;
+        color: $ubs-text-disabled;
+        border-color: #b8c5d5 !important;
+    }
+
+    .btn-destructive:disabled {
+        border-color: #edbaba;
+        background-color: #edbaba;
+        color: #fff;
+        &:hover {
+            border-color: #edbaba;
+        }
+        &:active {
+            border-color: #edbaba;
+        }
+    }
+    .well {
+        background-color: $nextgen-concrete;
     }
 
     .ui-grid-filter-container {
@@ -379,12 +510,14 @@ label,
         .dropdown-menu > li > a:hover,
         .dropdown-menu > li > a:focus {
             color: $nextgen-1;
-            background-color: $nextgen-silver;
+            background-color: $nextgen-mercury;
         }
     }
     /* modal */
     .modal-header {
-        background-color: $nextgen-1;
+        background-color: $nextgen-3;
+        color: $nextgen-1;
+
 
         &::after {
             width: 0;
@@ -395,6 +528,14 @@ label,
             display: none;
         }
     }
+
+    .modal-title {
+        color: $ubs-text-primary;
+        font-weight: 600;
+    }
+    .btn.btn-secondary:disabled .ri-arrow-right-line:before, .btn.btn-secondary:disabled .ri-arrow-left-line:before {
+        color: $ubs-text-disabled;
+    }
     /* column chooser */
     .modal-body.col-chooser {
         li {
@@ -402,16 +543,16 @@ label,
 
 
             &:hover, &:active, &:focus {
-                border-color: $nextgen-4 !important;
-                background-color: $nextgen-5 !important;
-                color: $nextgen-3 !important;
+                border-color: $nextgen-silver !important;
+                background-color: $nextgen-mercury !important;
+                color: $ubs-text-primary !important;
             }
         }
 
         .list-group-item.active, .list-group-item.active:hover, .list-group-item.active:focus {
-            border-color: $nextgen-4 !important;
-            background-color: $nextgen-5 !important;
-            color: $nextgen-3 !important;
+            border-color: $nextgen-silver !important;
+            background-color: $nextgen-alto !important;
+            color: $nextgen-1 !important;
         }
     }
 
@@ -420,8 +561,29 @@ label,
     .btn-secondary:hover,
     .btn-secondary:active {
         border: 1px solid $nextgen-3;
-        background-color: rgba( $nextgen-2, .2 ) !important;
         color: $nextgen-1 !important;
+    }
+
+    .btn-default:hover {
+        color: $nextgen-1 !important;
+    }
+
+    .btn-ghost:active {
+        background-color: $nextgen-gallery !important;
+    }
+
+    .btn-ghost:hover {
+        background-color: $nextgen-gallery !important;
+        color: $nextgen-1 !important;
+    }
+
+    .btn-ghost:focus {
+        color: $nextgen-1 !important;
+    }
+
+    .disabled-btn, .disabled-btn:hover, .disabled-btn:active, .disabled-btn:focus {
+        background-color: $nextgen-gallery !important;
+        color: $ubs-text-disabled !important;
     }
 
     .search-icon, a.navbar-item > img {
@@ -469,8 +631,8 @@ label,
     }
 
     .master-detail .master .master-item.selected-item {
-        background-color: $nextgen-2 !important;
-        color: white !important;
+        background-color: $nextgen-alto !important;
+        color: $nextgen-cod !important;
     }
 
     input[type="radio"]:checked + label {
@@ -481,7 +643,7 @@ label,
     }
 
     input[type="checkbox"]:checked + label::before {
-        background-color: $nextgen-gray-6 !important;
+        background-color: $nextgen-cod !important;
     }
 
     .ui-grid-selection-row-header-buttons {
@@ -490,27 +652,36 @@ label,
             box-shadow: none;
             outline: none;
         }
+
         &:focus {
             border-color: $nextgen-focus;
             outline: 1px solid $nextgen-focus;
         }
     }
+    select.ui-grid-filter-select.ng-not-empty {
+        border-color: $nextgen-cod;
+    }
 
     .open > .btn-primary.dropdown-toggle {
-        background-color: $nextgen-2 !important;
-        border-color: $nextgen-2 !important;
+        background-color: $nextgen-gray-9;
+        border-color: $nextgen-gray-9;
     }
 
     .btn-secondary {
-        background-color: $nextgen-3 !important;
-        border-color: $nextgen-3 !important;
-        color: $nextgen-2 !important;
+        border-color: $nextgen-gray-1 !important;
+        color: $nextgen-1 !important;
+        background-color: $nextgen-gallery !important;
 
         &:hover, &:active {
-            background-color: rgba($nextgen-3, 0.6) !important;
-            border-color: rgba($nextgen-3, 0.6) !important;
+            background-color: $nextgen-mercury !important;
+            border-color: $nextgen-mercury !important;
+            color: $nextgen-1 !important;
+        }
+        &:disabled {
+            color: $ubs-text-disabled;
         }
     }
+
     .btn.btn-secondary.dropdown-toggle {
         border-color: #b8c5d5 !important;
         color: $nextgen-cod !important;
@@ -518,9 +689,11 @@ label,
         &:hover {
             border-color: $nextgen-cod !important;
         }
+
         &:active {
             border: 2px solid $nextgen-cod !important;
         }
+
         &:focus {
             outline: 1px solid $nextgen-cod;
         }
@@ -528,9 +701,11 @@ label,
 
     .ui-grid-filter-container .multiselect .btn.dropdown-toggle {
         border-color: #b8c5d5 !important;
+
         &:hover {
             border-color: $nextgen-cod !important;
         }
+
         &:active {
             border: 2px solid $nextgen-cod !important;
         }
@@ -540,6 +715,12 @@ label,
         .ui-grid-header-cell-label {
             color: $nextgen-cod;
         }
+    }
+    label.control-label {
+        color: $nextgen-1;
+    }
+    .checkbox input[type=checkbox]:checked + label::after {
+        color: $nextgen-3;
     }
 
     input[type=text].ui-grid-filter-input:hover {
@@ -561,7 +742,7 @@ label,
     }
 
     .btn-secondary:not(:disabled):focus {
-        color: $nextgen-gray-4 !important;
+        color: $nextgen-cod !important;
     }
 
     .ui-grid-filter-container .multiselect input[type=text]:hover {
@@ -576,6 +757,7 @@ label,
     .has-success .form-control {
         border-color: $nextgen-gray-4;
     }
+
     .has-success .control-label {
         color: $nextgen-gray-4;
     }
@@ -589,6 +771,15 @@ label,
         outline: none;
     }
 
+    select.form-control option:hover {
+        background-color: $nextgen-mercury;
+        color: $nextgen-1;
+    }
+
+    .form.form-group label {
+        color: $nextgen-1;
+    }
+
     .icon-btn {
         &:not([disabled]):hover {
             color: $nextgen-5 !important;
@@ -598,35 +789,44 @@ label,
     .radio-primary input[type=radio] + label::after {
         background-color: $nextgen-gray-6;
     }
+
     .radio label::before {
         border: 1px solid $nextgen-silver;
     }
+
     .radio-primary input[type=radio]:hover:not(:disabled) + label::before {
         border-color: $nextgen-gray-4;
     }
+
     .radio-primary input[type=radio]:focus:not(:disabled) + label::before {
         border-color: $nextgen-focus;
         outline: 1px solid $nextgen-focus;
     }
+
     .radio-primary input[type=radio]:checked + label::before {
         border-color: $nextgen-silver;
     }
+
     .radio-primary input[type=radio]:checked:hover + label::before {
         border-color: $nextgen-gray-4;
         outline: none;
     }
+
     .radio-primary input[type=radio]:checked:active + label::before {
         background-color: none;
     }
+
     .radio-primary input[type=radio]:checked:focus + label::before {
         border-color: $nextgen-gray-6;
         outline: none;
     }
+
     .radio-primary input[type=radio]:active:not(:disabled) + label::before {
         border-color: $nextgen-gray-4;
         outline: none;
         background-color: $nextgen-alabaster;
     }
+
     .form-group.has-error .radio.radio-primary input[type=radio] + label::before {
         border-color: $nextgen-error;
         background-color: $nextgen-status-error;
@@ -637,15 +837,18 @@ label,
     .checkbox-primary input[type=checkbox]:not(:disabled):hover + label::before {
         border-color: $nextgen-gray-4;
     }
+
     .checkbox-primary input[type=checkbox]:not(:disabled):focus + label::before {
         border-color: $nextgen-focus;
         outline: 1px solid $nextgen-focus;
-        }
+    }
+
     .checkbox-primary input[type=checkbox]:not(:disabled):active + label::before,
     .checkbox-primary input[type=checkbox]:not(:disabled):checked:hover + label::before {
         border-color: $nextgen-gray-4;
         outline: none;
     }
+
     .checkbox-primary input[type=checkbox]:not(:disabled):checked:focus + label::before {
         border-color: $nextgen-gray-6;
         outline: none;
@@ -654,6 +857,7 @@ label,
     .ui-grid-selection-row-header-buttons {
         border-color: $nextgen-silver;
     }
+
     .ui-grid-cell-focus {
         background-color: transparent;
     }
@@ -662,24 +866,29 @@ label,
         color: $nextgen-cod;
         border-color: $nextgen-gallery;
     }
+
     button.list-group-item.active {
         font-weight: 600;
         background-color: white;
         border: 1px solid $nextgen-gallery;
         color: $nextgen-cod;
         margin-bottom: 0;
+
         &:hover {
             background-color: $nextgen-gallery;
         }
+
         &:active, &:focus {
             background-color: $nextgen-silver;
         }
     }
+
     button.list-group-item:hover {
         background-color: $nextgen-gallery;
     }
+
     button.list-group-item:active, button.list-group-item:focus {
-            background-color: $nextgen-silver;
+        background-color: $nextgen-silver;
     }
 
     button.list-group-item:focus-visible {
@@ -687,6 +896,7 @@ label,
         background-color: $nextgen-3;
         outline: none;
         margin-bottom: 0;
+
         &:hover {
             background-color: $nextgen-gallery;
         }
@@ -695,5 +905,109 @@ label,
     .ri-star-fill {
         color: $nextgen-cod;
     }
-}
 
+// alerts
+    .alert {
+        border-radius: 5px;
+
+        a.close {
+            color: $nextgen-3
+        }
+    }
+
+    .alert-success {
+        color: $nextgen-3;
+        background-color: $success;
+        border-color: $success;
+    }
+
+    .alert-danger {
+        color: $nextgen-3;
+        background-color: $error;
+        border-color: $error;
+    }
+
+    .alert-info {
+        color: $nextgen-3;
+        background-color: $info;
+        border-color: $info;
+    }
+
+    .alert-warning {
+        color: $nextgen-1;
+        background-color: $warning;
+        border-color: $warning;
+    }
+
+    .date-picker {
+        button {
+            &.btn-default {
+                border: 1px solid #fff;
+                border-radius: 2px !important;
+                margin-top: 0px;
+
+                &.active {
+                    background-color: $nextgen-gray-7 !important;
+                    border: 1px solid $nextgen-gray-7 !important;
+
+                    &:focus {
+                        background-color: $nextgen-gray-9 !important;
+                    }
+
+                    &:hover {
+                        background-color: $nextgen-gray-8 !important;
+                    }
+
+                    .text-info {
+                        text-decoration-color: #fff !important;
+                    }
+                }
+
+                &:hover {
+                    background-color: $nextgen-mercury !important;
+                    border: 1px solid $nextgen-mercury !important;
+                }
+
+                &:active, &:focus {
+                    background-color: $nextgen-gray-6 !important;
+                    border: 1px solid $nextgen-gray-6 !important;
+                    color: #fff !important;
+                }
+
+                .text-muted {
+                    color: $nextgen-silver;
+                }
+
+                &:not(.active) {
+                    .text-info {
+                        text-decoration-color: $nextgen-2 !important;
+                    }
+                }
+            }
+
+            &.date-picker-btn-readonly {
+                color: $nextgen-silver;
+            }
+        }
+
+        thead {
+            .btn-default {
+                &.uib-left, &.uib-title, &.uib-right {
+                    border-radius: 2px !important;
+                    color: $nextgen-1;
+
+                    &:hover {
+                        background-color: $nextgen-mercury !important;
+                        border: 1px solid $nextgen-mercury !important;
+                    }
+
+                    &:active, &:focus {
+                        background-color: $nextgen-gray-5 !important;
+                        border: 1px solid $nextgen-gray-5 !important;
+                        color: #fff !important;
+                    }
+                }
+            }
+        }
+    }
+}

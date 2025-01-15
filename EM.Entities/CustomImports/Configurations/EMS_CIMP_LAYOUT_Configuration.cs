@@ -33,7 +33,9 @@ namespace EM.Entities.CustomImports.Configurations
             Property(e => e.ACTIONTYPE)
                 .IsRequired()
                 .HasMaxLength(1);
-                
+            Property(e=>e.ISACTIVE)
+                .IsRequired()
+                .HasMaxLength(1);
             Property(e => e.OPERATIONTYPE)
                 .IsRequired();
 

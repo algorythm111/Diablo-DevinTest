@@ -14,6 +14,7 @@ class TransferService {
     };
     public transferGrantDetails = null;
     public validationErrorKey = 'invalidShares';
+    public validationErrorKeyDividends = 'invalidDividends';
     public isLoading = false;
     public selectedGrants = null;
     public transactionId = 0;
@@ -614,7 +615,7 @@ class TransferService {
         }
         else {
             grant.performanceAwardType = "";
-            grant.vestingScheduleId = newGrant.vestingScheduleId;
+            grant.vestingScheduleId = 0;
         }
         grant.validationMessage = "";
         grant.originalSharesGranted = newGrant.originalSharesGranted;

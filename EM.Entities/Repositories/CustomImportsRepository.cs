@@ -42,7 +42,7 @@ namespace EM.Entities.Repositories
                         Id = (int)x.CIMPCOLUMNID,
                         FieldName = x.DISPLAYNAME,
                         Type = x.DATATYPE,
-                        IsRequired = x.REQUIRED == "Y"
+                        RequirementType = x.REQUIREMENTTYPE
                     }).ToListAsync();
 
                 return columns;
@@ -76,59 +76,31 @@ namespace EM.Entities.Repositories
             }
         }
 
-        public async Task<ISaveResult> SaveLayout(CustomImportLayout customImportLayout, int companyId, int userId)
+        public async Task<ISaveResult> SaveLayout(CustomImportLayout customImportLayout, int companyId, int userId, bool overwrite)
         {
             var result = new SaveResult();
-            var connectorEnumTranslator = new ConnectorEnumTranslator();
-
             using (var trans = context.Database.BeginTransaction())
             {
                 try
                 {
-                    var createConnectorParameters = new[] {
-                         new OracleParameter("in_CompanyId", companyId),
-                         new OracleParameter("in_ConnectorTypeCode", connectorEnumTranslator.TranslateConnectorType(ConnectorType.Issuer)),
-                         new OracleParameter("in_ConnectorInterfaceTypeCode", connectorEnumTranslator.TranslateConnectorInterfaceType(ConnectorInterfaceType.Boomi)),
-                         new OracleParameter("in_ImportFolderTemplate", ""),
-                         new OracleParameter("out_ConnectorId", OracleDbType.Int32, ParameterDirection.Output)
-                    };
-
-                    await context.Database.ExecuteSqlCommandAsync(
-                        "BEGIN SP_GET_OR_CREATE_CONNECTOR(" +
-                            "in_CompanyId => :in_CompanyId," +
-                            " in_ConnectorTypeCode => :in_ConnectorTypeCode, " +
-                            "in_ConnectorInterfaceTypeCode => :in_ConnectorInterfaceTypeCode, " +
-                            "in_ImportFolderTemplate => :in_ImportFolderTemplate, " +
-                            "out_ConnectorId => :out_ConnectorId); " +
-                        "END;", createConnectorParameters);
-
-                    var connectorId = createConnectorParameters[4].Value.ToInt();
-
-                    var createConnectorFileParameters = new[] {
-                         new OracleParameter("in_ConnectorId", connectorId),
-                         new OracleParameter("in_ConnectorFileDataTypeId", customImportLayout.ConnectorFileDataTypeId),
-                         new OracleParameter("in_FileName", customImportLayout.LayoutName),
-                         new OracleParameter("in_TemplateFileName", customImportLayout.LayoutName.Replace(" ", "_") + "%DATE:yyyyMMdd%.txt"),
-                         new OracleParameter("in_TransferTypeCode", "G"),
-                         new OracleParameter("out_ConnectorFileId", OracleDbType.Int32, ParameterDirection.Output)
-                    };
-
-                    await context.Database.ExecuteSqlCommandAsync(
-                        "BEGIN SP_GET_OR_CREATE_CONNECTOR_FILE(" +
-                            "in_ConnectorId => :in_ConnectorId, " +
-                            "in_ConnectorFileDataTypeId => :in_ConnectorFileDataTypeId, " +
-                            "in_FileName => :in_FileName, " +
-                            "in_TemplateFileName => :in_TemplateFileName, " +
-                            "in_TransferTypeCode => :in_TransferTypeCode, " +
-                            "out_ConnectorFileId => :out_ConnectorFileId); " +
-                        "END;", createConnectorFileParameters);
-
-                    var connectorFileId = createConnectorFileParameters[5].Value.ToInt();
+                    var existingLayout = await context.EMS_CIMP_LAYOUTS
+                        .FirstOrDefaultAsync(x => x.CIMPFILETYPEID == customImportLayout.FileTypeId && x.COMPANYID == companyId && x.ISACTIVE.ToUpper() == "Y" && x.NAME == customImportLayout.LayoutName);
+                    if (existingLayout != null)
+                    {
+                        if (!overwrite)
+                        {
+                            result.AddError("Layout with the same name already exists");
+                            return result;
+                        }
+                        existingLayout.ISACTIVE = "N";
+                        existingLayout.LASTMODDATETIME = DateTime.Now;
+                        existingLayout.LASTMODUSERID = userId;
+                    }
 
                     var layout = new EMS_CIMP_LAYOUT
                     {
                         CIMPFILETYPEID = customImportLayout.FileTypeId,
-                        CONNECTORFILEID = connectorFileId,
+                        CONNECTORFILEID = customImportLayout.ConnectorFileId ?? await GetOrCreateConnectorFileIdForCImp(customImportLayout, companyId),
                         COMPANYID = companyId,
                         NAME = customImportLayout.LayoutName,
                         HEADERROWCOUNT = customImportLayout.LayoutColumns.Count,
@@ -136,6 +108,7 @@ namespace EM.Entities.Repositories
                         LASTMODUSERID = userId,
                         ACTIONTYPE = CustomImportEnumTranslator.TranslateActionType(customImportLayout.ActionType),
                         OPERATIONTYPE = customImportLayout.OperationType,
+                        ISACTIVE = "Y",
                         EMS_CIMP_LAYOUT_COLUMNS = customImportLayout.LayoutColumns.Select(x => new EMS_CIMP_LAYOUT_COLUMN
                         {
                             CIMPFILETYPEID = customImportLayout.FileTypeId,
@@ -157,13 +130,56 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError(ex, "Error saving custom layout for CompanyId: {CompanyId}", companyId);
-                    result.AddError("Error saving custom layout");
                     trans.Rollback();
+                    throw;
                 }
 
                 return result;
             }
+        }
+
+        private async Task<int> GetOrCreateConnectorFileIdForCImp(CustomImportLayout customImportLayout, int companyId)
+        {
+            var connectorEnumTranslator = new ConnectorEnumTranslator();
+            var createConnectorParameters = new[] {
+                         new OracleParameter("in_CompanyId", companyId),
+                         new OracleParameter("in_ConnectorTypeCode", connectorEnumTranslator.TranslateConnectorType(ConnectorType.Issuer)),
+                         new OracleParameter("in_ConnectorInterfaceTypeCode", connectorEnumTranslator.TranslateConnectorInterfaceType(ConnectorInterfaceType.Boomi)),
+                         new OracleParameter("in_ImportFolderTemplate", ""),
+                         new OracleParameter("out_ConnectorId", OracleDbType.Int32, ParameterDirection.Output)
+                    };
+
+            await context.Database.ExecuteSqlCommandAsync(
+                "BEGIN SP_GET_OR_CREATE_CONNECTOR(" +
+                    "in_CompanyId => :in_CompanyId," +
+                    " in_ConnectorTypeCode => :in_ConnectorTypeCode, " +
+                    "in_ConnectorInterfaceTypeCode => :in_ConnectorInterfaceTypeCode, " +
+                    "in_ImportFolderTemplate => :in_ImportFolderTemplate, " +
+                    "out_ConnectorId => :out_ConnectorId); " +
+                "END;", createConnectorParameters);
+
+            int connectorId = createConnectorParameters[4].Value.ToInt();
+
+            var createConnectorFileParameters = new[] {
+                         new OracleParameter("in_ConnectorId", connectorId),
+                         new OracleParameter("in_ConnectorFileDataTypeId", customImportLayout.ConnectorFileDataTypeId),
+                         new OracleParameter("in_FileName", customImportLayout.LayoutName),
+                         new OracleParameter("in_TemplateFileName", customImportLayout.LayoutName.Replace(" ", "_") + "%DATE:yyyyMMdd%.txt"),
+                         new OracleParameter("in_TransferTypeCode", "G"),
+                         new OracleParameter("out_ConnectorFileId", OracleDbType.Int32, ParameterDirection.Output)
+                    };
+
+            await context.Database.ExecuteSqlCommandAsync(
+                "BEGIN SP_GET_OR_CREATE_CONNECTOR_FILE(" +
+                    "in_ConnectorId => :in_ConnectorId, " +
+                    "in_ConnectorFileDataTypeId => :in_ConnectorFileDataTypeId, " +
+                    "in_FileName => :in_FileName, " +
+                    "in_TemplateFileName => :in_TemplateFileName, " +
+                    "in_TransferTypeCode => :in_TransferTypeCode, " +
+                    "out_ConnectorFileId => :out_ConnectorFileId); " +
+                "END;", createConnectorFileParameters);
+
+            return createConnectorFileParameters[5].Value.ToInt();
         }
 
         public async Task<int> GetConnectorCompanyFileId(int layoutId)
@@ -187,7 +203,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        public async Task<ISaveResult> Import(int companyId, int userId, ConnectorCompanyProfile connector, int fileTypeId, byte[] file, ActionType actionType)
+        public async Task<ISaveResult> Import(int companyId, int userId, ConnectorCompanyProfile connector, int fileTypeId, CustomImportFile customImportFile)
         {
             var result = new SaveResult();
 
@@ -195,12 +211,12 @@ namespace EM.Entities.Repositories
             {
                 try
                 {
-                    result = (SaveResult)_connectorRepository.ImportFile(companyId, userId, connector, fileTypeId, file);
+                    result = (SaveResult)_connectorRepository.ImportFile(companyId, userId, connector, fileTypeId, customImportFile.FileContent, customImportFile.FileName);
 
                     var actionTypeParams = new[] {
                          new OracleParameter("in_transferqueueid", result.CreatedIds.First()),
                          new OracleParameter("in_parmname", ActionTypeParamName),
-                         new OracleParameter("in_parmvalue", CustomImportEnumTranslator.TranslateActionType(actionType))
+                         new OracleParameter("in_parmvalue", CustomImportEnumTranslator.TranslateActionType(customImportFile.ActionType))
                     };
 
                     await context.Database.ExecuteSqlCommandAsync(
@@ -229,11 +245,13 @@ namespace EM.Entities.Repositories
             try
             {
                 var files = await context.EMS_CIMP_LAYOUTS
+                    .Where(x => x.COMPANYID == companyId && x.ISACTIVE.ToUpper() == "Y")
                     .Select(x => new CustomImportLayoutDescriptor
                     {
                         CImpLayoutId = (int)x.CIMPLAYOUTID,
                         Name = x.NAME,
-                        FileTypeName = x.EMS_CIMP_FILE_TYPE.DISPLAYNAME
+                        FileTypeName = x.EMS_CIMP_FILE_TYPE.DISPLAYNAME,
+                        FileTypeId = (int)x.CIMPFILETYPEID
                     }).ToListAsync();
 
                 return files;
@@ -241,6 +259,108 @@ namespace EM.Entities.Repositories
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error during GetCustomImportLayoutsAsync");
+                throw;
+            }
+        }
+
+        public async Task<CustomImportLayout> GetCustomImportLayoutAsync(int cImpLayoutId)
+        {
+            try
+            {
+                var layout = await context.EMS_CIMP_LAYOUTS
+                    .Include(o => o.EMS_CIMP_LAYOUT_COLUMNS)
+                    .FirstOrDefaultAsync(x => x.CIMPLAYOUTID == cImpLayoutId);
+                if (layout != null)
+                {
+                    return new CustomImportLayout
+                    {
+                        FileTypeId = (int)layout.CIMPFILETYPEID,
+                        LayoutName = layout.NAME,
+                        ConnectorFileId = (int)layout.CONNECTORFILEID,
+                        OperationType = layout.OPERATIONTYPE,
+                        ActionType = CustomImportEnumTranslator.TranslateActionType(layout.ACTIONTYPE),
+                        LayoutColumns = layout.EMS_CIMP_LAYOUT_COLUMNS.OrderBy(c => c.COLUMNORDER).Select(y => new CustomImportLayoutColumn
+                        {
+                            ColumnId = (int)y.CIMPCOLUMNID,
+                            ColumnOrder = y.COLUMNORDER,
+                            Title = y.TITLE,
+                            Format = y.FORMAT,
+                            UpdateWithNull = y.UPDATEWITHNULL == "Y"
+                        }).ToList()
+                    };
+                }
+                return null;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error during GetCustomImportLayoutAsync for LayoutId: {cImpLayoutId}", cImpLayoutId);
+                throw;
+            }
+        }
+
+        public async Task<ISaveResult> DeleteCustomImportLayoutAsync(int cImpLayoutId, int companyId)
+        {
+            try
+            {
+                var result = new SaveResult();
+                var layout = await context.EMS_CIMP_LAYOUTS.FirstOrDefaultAsync(x => x.CIMPLAYOUTID == cImpLayoutId && x.ISACTIVE == "Y" && x.COMPANYID == companyId);
+                if (layout != null)
+                {
+                    layout.ISACTIVE = "N";
+                    result.RecordsChanged = await context.SaveChangesAsync();
+                    return result;
+                }
+                return null;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error during DeleteCustomImportLayoutAsync for LayoutId: {cImpLayoutId}", cImpLayoutId);
+                throw;
+            }
+        }
+
+        public async Task<ValidateCustomImportLayoutResult> ValidateCustomImportLayoutAsync(CustomImportLayout customImportLayout)
+        {
+            var isValid = false;
+
+            try
+            {
+                var requiredColumns = await context.EMS_CIMP_COLUMNS
+                    .Where(x => x.CIMPFILETYPEID == customImportLayout.FileTypeId && (x.REQUIREMENTTYPE == RequirementTypeConstants.Key || x.REQUIREMENTTYPE == RequirementTypeConstants.NotNull || x.REQUIREMENTTYPE == RequirementTypeConstants.OptionalOnInsertButNotNullOnUpdate))
+                    .Select(x => new MappingField
+                    {
+                        Id = (int)x.CIMPCOLUMNID,
+                        FieldName = x.DISPLAYNAME,
+                        Type = x.DATATYPE,
+                        RequirementType = x.REQUIREMENTTYPE
+                    }).ToListAsync();
+
+
+                var missingCustomImportLayoutColumns = new List<MappingField>();
+
+                var keyMappingFields = requiredColumns.Where(x => x.RequirementType == RequirementTypeConstants.Key);
+                var missingKeyMappingFields = keyMappingFields.Where(x => customImportLayout.LayoutColumns.All(column => column.ColumnId != x.Id));
+                missingCustomImportLayoutColumns.AddRange(missingKeyMappingFields);
+
+                if (customImportLayout.OperationType == CustomImportOperationType.Insert)
+                {
+                    var notNullMappingFields = requiredColumns.Where(x => x.RequirementType == RequirementTypeConstants.NotNull);
+                    var missingNotNullMappingFields = notNullMappingFields.Where(x => customImportLayout.LayoutColumns.All(column => column.ColumnId != x.Id));
+                    missingCustomImportLayoutColumns.AddRange(missingNotNullMappingFields);
+                }
+
+                var nonNullableInvalidColumns = requiredColumns.Where(x => customImportLayout.LayoutColumns.Any(column => column.ColumnId == x.Id && column.UpdateWithNull)).ToList();
+
+                if (!missingCustomImportLayoutColumns.Any())
+                {
+                    isValid = true;
+                }
+
+                return new ValidateCustomImportLayoutResult(isValid, missingCustomImportLayoutColumns, nonNullableInvalidColumns);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error during validating Custom Import Layout for file type id: {FileTypeId}", customImportLayout.FileTypeId);
                 throw;
             }
         }

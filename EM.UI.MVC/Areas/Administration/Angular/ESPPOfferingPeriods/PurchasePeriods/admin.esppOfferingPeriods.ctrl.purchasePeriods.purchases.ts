@@ -12,6 +12,8 @@
         var vm = this;
         var profileStorage = $localStorage["userProfileLocal"];
         vm.readOnlyUser = Number(profileStorage["securityLevel"]) === 1;
+        vm.esppReleaseDateLabelFlag = profileStorage["esppReleaseDateLabelFlag"];
+        var settlementDateLabel = vm.esppReleaseDateLabelFlag ? "RELEASE DATE" : "SETTLEMENT DATE";
         vm.pageName = "Purchases";
         vm.offeringPeriodsSvc = adminEsppOfferingPeriodsService;
         vm.dataPager = getDataPager();
@@ -35,8 +37,8 @@
 
         vm.columnDefs = [
             { field: "approved", displayName: "APPROVED", visible: true },
-            { field: "displayName", displayName: "PARTICIPANT NAME", visible: true },
-            { field: "equityholderCode", displayName: "PARTICIPANT ID", visible: true },
+            { field: "displayName", displayName: "PARTICIPANT NAME", visible: true, maskColumns: "f_FIRST NAME|f_OWNER NAME|f_MIDDLE NAME|f_LAST NAME" },
+            { field: "equityholderCode", displayName: "PARTICIPANT ID", visible: true, maskColumns: "f_PARTICIPANT ID" },
             { field: "purchaseDate", displayName: "INITIAL ELECTION DATE", visible: true, cellFilter: 'datetimeformat', filterCellFiltered: true, type: "date", cellClass: "grid-align-center" },
             { field: "totalContributionsCollected", displayName: "TOTAL CONTRIBUTIONS", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", filterCellFiltered: true, cellFilter: "customCurrency | suffix:(row.entity.planSecurityCurrency || entity.planSecurityCurrency)", filter: { condition: vm.currencyFilter } },
             { field: "transactionShares", displayName: "TRANSACTION SHARES", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "number" },
@@ -50,7 +52,7 @@
             { field: "limitResidual", displayName: "LIMIT RESIDUAL", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", filterCellFiltered: true, cellFilter: "customCurrency | suffix:(row.entity.planSecurityCurrency || entity.planSecurityCurrency)", filter: { condition: vm.currencyFilter } },
             { field: "fractionResidual", displayName: "FRACTIONAL RESIDUAL", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", filterCellFiltered: true, cellFilter: "customCurrency | suffix:(row.entity.planSecurityCurrency || entity.planSecurityCurrency)", filter: { condition: vm.currencyFilter } },
             { field: "carryForwardResidual", displayName: "CARRY FORWARD RESIDUAL", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", filterCellFiltered: true, cellFilter: "customCurrency | suffix:(row.entity.planSecurityCurrency || entity.planSecurityCurrency)", filter: { condition: vm.currencyFilter } },
-            { field: "settlementDate", displayName: "SETTLEMENT DATE", visible: true, cellFilter: 'datetimeformat', filterCellFiltered: true, type: "date", cellClass: "grid-align-center" },
+            { field: "settlementDate", displayName: settlementDateLabel, visible: true, cellFilter: 'datetimeformat', filterCellFiltered: true, type: "date", cellClass: "grid-align-center" },
             { field: "masterPurchaseId", displayName: "MASTER PURCHASE ID", visible: true, headerCellClass: "grid-align-number-right-header", cellClass: "grid-align-right" },
             { field: "reason", displayName: "REASON", visible: true }
             , { field: "qualified423Plan", displayName: "QUALIFIED 423", visible: true, cellClass: "grid-align-center" }
