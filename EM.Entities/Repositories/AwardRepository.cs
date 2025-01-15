@@ -8249,9 +8249,12 @@ namespace EM.Entities.Repositories
         public List<PerformanceCycleSegment> GetPerformanceCycleSegments(int awardId, bool isOption,
             AwardType awardType)
         {
-            var companyid = context.EMS_RS_AWARDS.Where(x => x.RSAWARDID == awardId).Select(x => x.COMPANYID).FirstOrDefault();
-            bool isPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, (decimal)companyid).Enabled;
-
+            bool isPerformanceHybridEnabled = false;
+            if (!isOption)
+            {
+                var companyid = context.EMS_RS_AWARDS.Where(x => x.RSAWARDID == awardId).Select(x => x.COMPANYID).FirstOrDefault();
+                isPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, (decimal)companyid).Enabled;
+            }
             //if (!awardType.IsBankingModel())
             //{
             //    var segId =
