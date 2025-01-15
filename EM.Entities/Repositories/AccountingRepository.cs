@@ -40,6 +40,8 @@ using EM.BusinessLogic.Accounting.LockDowns;
 using EM.BusinessLogic.Reports;
 using System.Drawing;
 using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.BackgroundJobs;
+using Hangfire;
 
 namespace EM.Entities.Repositories
 {
@@ -4046,6 +4048,14 @@ namespace EM.Entities.Repositories
             result.RecordsChanged += context.SaveChanges();
             result.CreatedIds.Add(pec.PECMASTERID);
             periodEndClose.Id = pec.PECMASTERID;
+
+            //Fire and forget the job sp
+            Log.Information("Enqueueing Period End Close Job for company {CompanyId} Between {ReportBeginDate} and {ReportEndDate} for id {PecMasterId}",
+                pec.COMPANYID, pec.STARTTIME, pec.ENDTIME, pec.PECMASTERID);
+
+            BackgroundJob.Enqueue<IPeriodEndCloseBackgroundJobs>(
+                x => x.RunPeriodEndCloseJob(pec.COMPANYID, pec.STARTTIME, pec.ENDTIME, pec.PECMASTERID));
+
             return result;
         }
 
@@ -4071,7 +4081,6 @@ namespace EM.Entities.Repositories
 
             throw new Exception("PEC_MASTER record not found.");
         }
-
 
         #endregion
 

@@ -429,6 +429,7 @@ namespace EM.Services
             collection.AddScoped<INotificationBackgroundJobs, NotificationBackgroundJobs>();
             collection.AddScoped<IDeltaFilesBackgroundJobs, DeltaFilesBackgroundJobs>();
             collection.AddScoped<ITaLetterBackgroundJobs, TaLetterBackgroundJobs>();
+            collection.AddScoped<IPeriodEndCloseBackgroundJobs, PeriodEndCloseBackgroundJobs>();
             //collection.AddScoped<IOptionExerciseJobs, OptionExerciseJobs>();
             collection.AddSingleton<IPersistenceHelper, PersistenceHelper>();
             collection.AddScoped<IEquityHolderGroupRepository, EquityHolderGroupRepository>();
