@@ -320,7 +320,7 @@ body.nextgen {
         }
     }
 
-    .btn-primary {
+    .btn-primary, .btn-success {
         @include button-variant($nextgen-3, $nextgen-gray-7, $nextgen-gray-7);
 
         &:hover, &:focus {
@@ -338,18 +338,6 @@ body.nextgen {
 
     .btn-primary-inverse {
         @include button-inverse($nextgen-3, $nextgen-2, darken($nextgen-2, 5%),lighten($nextgen-3,10%));
-    }
-
-    .btn-success {
-        @include button-variant($nextgen-3, $nextgen-6, $nextgen-6);
-
-        &:hover, &:focus, &:active {
-            background-color: $nextgen-5 !important;
-        }
-
-        i {
-            color: $nextgen-3;
-        }
     }
 
     .form-control {
@@ -553,7 +541,7 @@ body.nextgen {
             border-color: $nextgen-silver !important;
             background-color: $nextgen-alto !important;
             color: $nextgen-1 !important;
-        }
+        }     
     }
 
     .btn-ghost:hover,
@@ -634,6 +622,10 @@ body.nextgen {
         background-color: $nextgen-alto !important;
         color: $nextgen-cod !important;
     }
+    
+    .master-detail .master .master-body .master-item:hover {
+        background-color:$nextgen-alto !important;
+    }
 
     input[type="radio"]:checked + label {
 
@@ -666,6 +658,21 @@ body.nextgen {
         background-color: $nextgen-gray-9;
         border-color: $nextgen-gray-9;
     }
+
+    .btn-danger {
+        border-color: transparent !important;
+        color: $nextgen-1 !important;
+        background-color: $nextgen-gallery !important;
+
+        &:hover, &:active {
+            background-color: $nextgen-mercury !important;
+            border-color: $nextgen-mercury !important;
+            color: $nextgen-1 !important;
+        }
+        &:disabled {
+            color: $ubs-text-disabled;
+        }
+      }
 
     .btn-secondary {
         border-color: $nextgen-gray-1 !important;
@@ -755,7 +762,7 @@ body.nextgen {
     }
 
     .has-success .form-control {
-        border-color: $nextgen-gray-4;
+        border-color: $nextgen-cod;
     }
 
     .has-success .control-label {
