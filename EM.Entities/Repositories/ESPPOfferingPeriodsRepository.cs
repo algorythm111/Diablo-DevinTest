@@ -848,6 +848,10 @@ namespace EM.Entities.Repositories
                 withdraw = election.EsppContributionStatus == ESPPElectionStatus.WithdrawFromOfferingPeriod ? "Y" : "N";
                 modification = null;
             }
+            if (election.ElectionContributionMethod == ElectionContributionMethod.Percentage)
+            {
+                election.EnrollmentCurrency = null;
+            }
             // Converted to new param instantiation style
             var contributionMethod = translator.TranslateElectionContributionMethod(election.ElectionContributionMethod);
             var equityholderIdParam = new OracleParameter() { ParameterName = "InEquityholderID", Value = enrollment.Equityholder.Id };

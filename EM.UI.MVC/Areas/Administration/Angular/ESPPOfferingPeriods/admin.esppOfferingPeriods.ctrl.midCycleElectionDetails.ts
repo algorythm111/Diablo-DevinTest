@@ -210,8 +210,6 @@
                     vm.payrollElection.enrollmentId = vm.offeringPeriodsSvc.selectedEnrollmentId;
                     vm.payrollElection.enrollmentPeriodId = vm.offeringPeriodsSvc.selectedEnrollmentPeriodId;
                     vm.payrollElection.purchasePeriodId = selectedPurchasePeriodId;
-                    if (vm.payrollElection.electionContributionMethod == "Percentage")
-                        vm.payrollElection.enrollmentCurrency = null;
                     // same api call for create and update
                     var promise;
                     if (isCreatingNew) {
