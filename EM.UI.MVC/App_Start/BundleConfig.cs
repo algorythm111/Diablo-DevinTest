@@ -109,19 +109,18 @@ namespace EM.UI.MVC
                 .Include("~/Content/node_modules/@e965/xlsx/dist/xlsx.full.min.js")
             );
 
-            bundles.Add(new ScriptBundle("~/bundles/appCommon")
-               .Include("~/Scripts/Angular/modules/userprofile/userprofile.module.js")
-               .IncludeDirectory("~/Scripts/Angular/modules/userprofile", "*.js")
-               .Include("~/Scripts/Angular/modules/tokenmgmt/tokenmgmt.module.js")
-               .IncludeDirectory("~/Scripts/Angular/modules/tokenmgmt", "*.js")
-               .Include("~/Scripts/Angular/modules/gateway/gateway.module.js")
-               .IncludeDirectory("~/Scripts/Angular/modules/gateway", "*.js")
-               .Include("~/Scripts/Angular/modules/account/account.module.js")
-               .IncludeDirectory("~/Scripts/Angular/modules/account", "*.js")
-               .Include("~/Scripts/Angular/modules/util/util.module.js")
-               .IncludeDirectory("~/Scripts/Angular/modules/util", "*.js")
-               .Include("~/Scripts/Angular/modules/pendo/pendo.module.js")
-           );
+             bundles.Add(new ScriptBundle("~/bundles/appCommon")
+                .Include("~/Scripts/Angular/modules/userprofile/userprofile.module.js")
+                .IncludeDirectory("~/Scripts/Angular/modules/userprofile", "*.js")
+                .Include("~/Scripts/Angular/modules/tokenmgmt/tokenmgmt.module.js")
+                .IncludeDirectory("~/Scripts/Angular/modules/tokenmgmt", "*.js")
+                .Include("~/Scripts/Angular/modules/gateway/gateway.module.js")
+                .IncludeDirectory("~/Scripts/Angular/modules/gateway", "*.js")
+                .Include("~/Scripts/Angular/modules/account/account.module.js")
+                .IncludeDirectory("~/Scripts/Angular/modules/account", "*.js")
+                .Include("~/Scripts/Angular/modules/util/util.module.js")
+                .IncludeDirectory("~/Scripts/Angular/modules/util", "*.js")
+            );
 
             bundles.Add(new ScriptBundle("~/bundles/app")
                 .IncludeDirectory("~/Scripts/Angular/decorators", "*.js", true)
@@ -150,9 +149,8 @@ namespace EM.UI.MVC
                 .Include("~/Content/node_modules/@babel/polyfill/dist/polyfill.min.js")
             );
 
-            bundles.Add(new ScriptBundle("~/bundles/js/pendo")
-                .Include("~/Scripts/pendo.io.js")
-                .Include("~/Scripts/Angular/modules/pendo/pendo.svc.js")
+            bundles.Add(new ScriptBundle("~/bundles/js/walkMeConfig")
+                .Include("~/Scripts/walkme.config.js")
             );
 
             bundles.Add(new ScriptBundle("~/bundles/js/totango")

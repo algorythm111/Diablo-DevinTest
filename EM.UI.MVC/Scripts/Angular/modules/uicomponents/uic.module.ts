@@ -18,7 +18,6 @@
         "long2know", // this is the multiselect module
         "ngStorage",
         "angular-confirm",
-        "pendo",
         "ui.grid.draggable-rows"
     ];
 

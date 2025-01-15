@@ -950,7 +950,6 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\VestingTemplates\settings.util.svc.vestingtemplateGateway.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\VestingTemplates\settings.util.svc.vestingtemplateService.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\account\account.module.types.d.ts" />
-    <TypeScriptCompile Include="Scripts\Angular\modules\pendo\pendo.svc.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\FileManager\admin.fileManager.ctrl.ts" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.tmpl.beneficiaries.html" />
     <Content Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.release.list.html" />
@@ -2046,7 +2045,6 @@
     <Content Include="Scripts\Angular\modules\header\nav.modal.help.html" />
     <Content Include="Scripts\Angular\modules\header\nav.modal.netsuiteCase.html" />
     <Content Include="Scripts\Angular\modules\header\nav.netsuiteCase.ctrl.js" />
-    <Content Include="Scripts\Angular\modules\pendo\pendo.module.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\datetimeformat.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\toolTip.directive.js" />
     <Content Include="Scripts\Angular\modules\util\util.convertDateStringSvc.js" />
@@ -2522,7 +2520,6 @@
     <Content Include="Scripts\jquery.unobtrusive-ajax.min.js" />
     <Content Include="Scripts\jquery.validate.unobtrusive.js" />
     <Content Include="Scripts\jquery.validate.unobtrusive.min.js" />
-    <Content Include="Scripts\pendo.io.js" />
     <TypeScriptCompile Include="Scripts\EditDocument\index.d.ts" />
     <TypeScriptCompile Include="Scripts\EditDocument\script.ts" />
     <TypeScriptCompile Include="Scripts\totango.ts" />
@@ -2710,6 +2707,7 @@
     <Content Include="tsconfig.json" />
     <TypeScriptCompile Include="Areas\Globals\global.d.ts" />
     <TypeScriptCompile Include="Scripts\MadCap.d.ts" />
+    <TypeScriptCompile Include="Scripts\walkme.config.ts" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="App_Start\BundleConfig.cs" />

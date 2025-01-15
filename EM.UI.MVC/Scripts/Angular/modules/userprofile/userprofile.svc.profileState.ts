@@ -58,7 +58,6 @@
     public hideInteractive = 'N';
     public hideInteractiveV1 = 'N';
     public enableLongShares = false;
-    public enablePendo = true;
     public enableSeedCapital = false;
     public enableTotango = false;
     public enablePGV = false;
@@ -85,6 +84,7 @@
     public maskingRestrictions = [];
     public enableResidualCarryForward = false;
     public esppReleaseDateLabelFlag = false;
+    public walkMeUuid = '';
 
     private userSession = {} as UserSession;
 
@@ -164,7 +164,6 @@
         this.showChat = false;
         this.netsuiteInternalId = 0;
         this.channelPartnerId = 0;
-        this.enablePendo = true;
         this.enableSeedCapital = false;
         this.enableTotango = false;
         this.enablePGV = false;
@@ -191,6 +190,7 @@
         this.maskingRestrictions = [];
         this.enableResidualCarryForward = false;
         this.esppReleaseDateLabelFlag = false;
+        this.walkMeUuid = '';
     }
 
     public reload(forceReload: boolean) {
@@ -264,7 +264,6 @@
                 this.channelPartnerId = result.company.channelPartnerId;
                 this.showChat = result.company.showChat;
                 this.netsuiteInternalId = result.company.netsuiteInternalId;
-                this.enablePendo = result.enablePendo;
                 this.enableSeedCapital = result.enableSeedCapital;
                 this.enableTotango = result.enableTotango;
                 this.enablePGV = result.company.enablePGV;
@@ -300,6 +299,8 @@
                 this.enabledHybridModel = result.enabledHybridModel;
                 this.enableResidualCarryForward = result.company.enableResidualCarryForward;
                 this.esppReleaseDateLabelFlag = result.company.esppReleaseDateLabelFlag;
+                // TODO Temporary solution for a value to uniquely identify the current logged in user without exposing PII
+                this.walkMeUuid = this.getHashCode(result.userId.toString());
 
                 this.saveToCache();
                 this.initializing = false;
@@ -359,7 +360,6 @@
         this.hideInteractive = this.storage["hideInteractive"];
         this.hideInteractiveV1 = this.storage["hideInteractiveV1"];
         this.enableLongShares = this.storage["enableLongShares"];
-        this.enablePendo = this.storage["enablePendo"];
         this.enableSeedCapital = this.storage["enableSeedCapital"];
         this.enableTotango = this.storage["enableTotango"];
         this.enablePGV = this.storage["enablePGV"];
@@ -386,6 +386,7 @@
         this.enabledHybridModel = this.storage["enabledHybridModel"];
         this.enableResidualCarryForward = this.storage["enableResidualCarryForward"];
         this.esppReleaseDateLabelFlag = this.storage["esppReleaseDateLabelFlag"];
+        this.walkMeUuid = this.storage["walkMeUuid"];
     }
 
     public saveToCache() {
@@ -438,7 +439,6 @@
         this.storage["hideInteractive"] = this.hideInteractive;
         this.storage["hideInteractiveV1"] = this.hideInteractiveV1;
         this.storage["enableLongShares"] = this.enableLongShares;
-        this.storage["enablePendo"] = this.enablePendo;
         this.storage["enableSeedCapital"] = this.enableSeedCapital;
         this.storage["enableTotango"] = this.enableTotango;
         this.storage["enablePGV"] = this.enablePGV;
@@ -466,6 +466,7 @@
         this.storage["enabledHybridModel"] = this.enabledHybridModel;
         this.storage["enableResidualCarryForward"] = this.enableResidualCarryForward;
         this.storage["esppReleaseDateLabelFlag"] = this.esppReleaseDateLabelFlag;
+        this.storage["walkMeUuid"] = this.walkMeUuid;
     }
 
     public getUserSession() {
@@ -501,6 +502,25 @@
             return angular.fromJson(decodeURIComponent(escape(window.atob(json)))) as UserSession
         }
         return null;
+    }
+
+    /**
+     * Simple hashing function that is mean to temporarily provide a unique
+     * value based on the currently logged in user.
+     */
+    private getHashCode(value: string): string {
+        if (typeof value !== 'string' || value.length === 0) {
+            return '0';
+        }
+
+        let hash = 0;
+
+        for (let index = 0; index < value.length; ++index) {
+            const char = value.charCodeAt(index);
+            hash = Number(((hash << 13) - hash) + char);
+        }
+
+        return `${hash}`;
     }
 }
 
