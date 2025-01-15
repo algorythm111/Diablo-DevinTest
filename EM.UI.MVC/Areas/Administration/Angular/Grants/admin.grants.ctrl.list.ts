@@ -90,7 +90,7 @@
             for (let grant of $scope.selectedGrants) {
                 if (grant.grantStatus !== 'Active') {
                     uiAlertsService.clearAlerts();
-                    uiAlertsService.createErrorAlert('One or more selected grants are inactive. Please activate the grant(s) to proceed with Transfer.');
+                    uiAlertsService.createErrorAlert('One or more selected grants are not active. Please activate the grant(s) to proceed with Transfer.');
                     return;
                 }
             }
