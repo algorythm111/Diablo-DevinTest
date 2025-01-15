@@ -8253,7 +8253,7 @@ namespace EM.Entities.Repositories
             if (!isOption)
             {
                 var companyid = context.EMS_RS_AWARDS.Where(x => x.RSAWARDID == awardId).Select(x => x.COMPANYID).FirstOrDefault();
-                isPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, (decimal)companyid).Enabled;
+                isPerformanceHybridEnabled = companyid != null ? _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, (decimal)companyid).Enabled : false;
             }
             //if (!awardType.IsBankingModel())
             //{
