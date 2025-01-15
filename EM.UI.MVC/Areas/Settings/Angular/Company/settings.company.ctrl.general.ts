@@ -117,7 +117,7 @@
             }
 
             public disableDEUPrecisionOnResidual() {
-                if (this.companySvc.company.enableResidualCarryForward && this.companySvc.enableDividendProcessingNextgen) {
+                if (this.companySvc.company.enableResidualCarryForward) {
                     this.companySvc.company.deuPrecision = 0;
                     return true;
                 }

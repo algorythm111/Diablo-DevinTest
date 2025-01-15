@@ -48,7 +48,6 @@
         hasPerformanceAwards = false;
         hasRestrictedAwards = false;
         enableResidualCarryForward = this.$localStorage.userProfileLocal.enableResidualCarryForward;
-        enableDividendProcessingNextgen = this.$localStorage.userProfileLocal.dividendProcessingNextgenEnabled;
 
         // shared validation context
         validationContext = {
@@ -604,7 +603,7 @@
                 this.planRoundingRules = result.data;
                 result.data.forEach((rule) => {
                     rule.isDisabled = false;
-                    if (rule.roundingPurpose === 'Dividend Equivalent Shares' && this.enableResidualCarryForward && this.enableDividendProcessingNextgen) {
+                    if (rule.roundingPurpose === 'Dividend Equivalent Shares' && this.enableResidualCarryForward) {
                         rule.isDisabled = true;
                     }
                 });              
