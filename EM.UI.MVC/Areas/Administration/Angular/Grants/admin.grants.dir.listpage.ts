@@ -4,9 +4,9 @@
 
     angular.module("admin.grants").directive("grantList", dirFn);
 
-    dirFn.$inject = ["uiGridConstants", "$timeout"];
-    function dirFn(uiGridConstants, $timeout) {
-
+    dirFn.$inject = ["uiGridConstants", "$timeout", "$localStorage"];
+    function dirFn(uiGridConstants, $timeout, $localStorage) {
+        const maskingRestrictions = $localStorage.userProfileLocal.maskingRestrictions;
         var controller = function ($scope) {
             this.$onInit = function() {
                 var vm = this;
@@ -14,6 +14,7 @@
                 vm.selectedrows = this.selectedrows;
                 vm.filteredRows = this.filteredRows;
                 vm.gridOptions = this.options;
+                performMasking();
 
                 if (angular.isUndefined(this.options)) {
                     return;
@@ -185,6 +186,11 @@
                     if (angular.isDefined(vm.onClickFunc)) {
                         vm.onClickFunc()(row.entity);
                     }
+                }
+                function performMasking() {
+                    vm.gridOptions.columnDefs = vm.gridOptions.columnDefs.filter(item =>
+                        !(item.maskColumns?.split('|').some(m => maskingRestrictions.includes(m)))
+                    );
                 }
             };
 

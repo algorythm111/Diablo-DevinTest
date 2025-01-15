@@ -285,6 +285,12 @@ namespace EM.Services.Controllers
         {
             var exercises = _transactionRepository.GetTransferGrantsForGrant(SessionVars.CompanyID, id);
             var dtos = Mapper.Map<List<TransferDetailsDTO>>(exercises);
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+            _maskingHelper.Mask<IList<TransferDetailsDTO>>(dtos);
+            if (dtos.Any(dto => dto?.ChildGrants?.Any(grant => grant?.EquityHolder != null) == true))
+                _maskingHelper.Mask<IList<EquityHolderDTO>>(dtos.SelectMany(dto => dto.ChildGrants).Select(grant => grant.EquityHolder).ToList());
+            if (dtos.Any(dto => dto?.ParentGrant?.EquityHolder != null))
+                _maskingHelper.Mask<IList<EquityHolderDTO>>(dtos.Select(dto => dto?.ParentGrant?.EquityHolder).Where(eh => eh != null).ToList());
             return Request.CreateResponseMessage(dtos);
         }
 
