@@ -350,6 +350,7 @@
     <Compile Include="Connectors\Enums\TransferRequestType.cs" />
     <Compile Include="CustomImport\CustomImportConstants.cs" />
     <Compile Include="CustomImport\CImpStageItem.cs" />
+    <Compile Include="BackgroundJobs\IPeriodEndCloseBackgroundJobs.cs" />
     <Compile Include="CustomImport\CustomImportFile.cs" />
     <Compile Include="CustomImport\CustomImportLayoutDescriptor.cs" />
     <Compile Include="CustomImport\Enums\CustomImportOperationType.cs" />
