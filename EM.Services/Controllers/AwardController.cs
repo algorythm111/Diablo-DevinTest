@@ -2504,7 +2504,7 @@ namespace EM.Services.Controllers
             else
             {
                 masterResult.Errors.Add((awardResult?.Errors.Any() ?? false) ? awardResult.Errors[0] : "");
-                masterResult.Warnings.Add((awardResult?.Errors.Any() ?? false) ? awardResult.Warnings[0] : "");
+                masterResult.Warnings.Add((awardResult?.Warnings.Any() ?? false) ? awardResult.Warnings[0] : "");
             }
 
             if (recordResult != null && recordResult.Successful)
@@ -2512,7 +2512,7 @@ namespace EM.Services.Controllers
             else
             {
                 masterResult.Errors.Add((recordResult?.Errors.Any() ?? false) ? recordResult.Errors[0] : "");
-                masterResult.Warnings.Add((recordResult?.Errors.Any() ?? false) ? recordResult.Warnings[0] : "");
+                masterResult.Warnings.Add((recordResult?.Warnings.Any() ?? false) ? recordResult.Warnings[0] : "");
             }
 
             recordResult = _awardRepository.DeleteVestSegmentAtTrancheLevel(award.TransferData.TransferId ?? 0);
@@ -2521,7 +2521,7 @@ namespace EM.Services.Controllers
             else
             {
                 masterResult.Errors.Add(recordResult.Errors.Any() ? recordResult.Errors[0] : "");
-                masterResult.Warnings.Add(recordResult.Errors.Any() ? recordResult.Warnings[0] : "");
+                masterResult.Warnings.Add(recordResult.Warnings.Any() ? recordResult.Warnings[0] : "");
             }
             return masterResult;
         }
