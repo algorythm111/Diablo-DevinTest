@@ -131,7 +131,7 @@ namespace EM.Entities.Repositories
                     OpEndDate = DbFunctions.TruncateTime(x.en.ESPP_OFFERING_PERIOD.OFFERINGENDDATE),
                     OpName = x.en.ESPP_OFFERING_PERIOD.OFFERINGPERIODNUM,
                     PayrollAmount = payrollAmountQuery.Invoke(x.ele.PERCENTORDOLLAR ?? x.pe.PERCENTORDOLLAR, x.ele.ELECTIONAMT ?? x.pe.ELECTIONAMT.Value, isMultiCurrencyEnabled),
-                    PayrollCurrency = payrollElectionCurrency.Invoke(x.ele.PERCENTORDOLLAR, x.ele.ENROLLMENTCURRENCY, isMultiCurrencyEnabled),
+                    PayrollCurrency = payrollElectionCurrency.Invoke(x.ele.PERCENTORDOLLAR ?? x.pe.PERCENTORDOLLAR, x.ele.ENROLLMENTCURRENCY ?? x.pe.ENROLLMENTCURRENCY, isMultiCurrencyEnabled),
                     PayrollLocation = payrollLocationQuery.Invoke(x.en.EMS_EQUITYHOLDER),
                     PayrollSiteId = payrollSiteIdQuery.Invoke(x.en.EMS_EQUITYHOLDER),
                     PlanName = x.en.ESPP_OFFERING_PERIOD.ESPP_PLAN.ESPPPLANNAME,
@@ -176,10 +176,11 @@ namespace EM.Entities.Repositories
                         : "";
         }
 
+        [Trace]
         private Expression<Func<string, string, bool, string>> GetElectionCurrencyQuery()
         {
-            return (PERCENTORDOLLAR, CURRENCY, ISMULTICURRENCYENABLED) => PERCENTORDOLLAR == "%" ? null
-                        : (ISMULTICURRENCYENABLED ? CURRENCY : null);
+            return (PERCENTORDOLLAR, CURRENCY, ISMULTICURRENCYENABLED) => PERCENTORDOLLAR == "%" ? default
+                        : (ISMULTICURRENCYENABLED ? CURRENCY : default);
         }
 
         [Trace]

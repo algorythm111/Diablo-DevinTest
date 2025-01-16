@@ -4411,6 +4411,7 @@ namespace EM.Entities.Repositories
 
                 ).OrderBy(x => x.asOfDate).ThenBy(x => x.lastmoddatetime);
             var translator = new ESPPEnumTranslator();
+            bool isMulticurrencyEnabled = IsMulticurrencyEnabled(companyId);
             var materialized = entities.Skip(pageSize * (pageNum - 1)).Take(pageSize).ToList();
             foreach (var electionEntity in materialized)
             {
@@ -4428,7 +4429,15 @@ namespace EM.Entities.Repositories
                 election.LastModDateTime = electionEntity.lastmoddatetime;
                 election.EnrollmentPeriodId = electionEntity.enrollmentPeriodId;
                 election.historyDeleted = electionEntity.deleted;
-                election.EnrollmentCurrency = election.ElectionContributionMethod != ElectionContributionMethod.Percentage ? electionEntity.enrollmentCurrency : null;
+                if (election.ElectionContributionMethod == ElectionContributionMethod.Percentage)
+                {
+                    election.EnrollmentCurrency = default;
+                }
+                else
+                {
+                    election.EnrollmentCurrency = isMulticurrencyEnabled ? electionEntity.enrollmentCurrency : default;
+                }
+
                 if (electionEntity.refundTXNId != null && electionEntity.deleted == "Y")
                 {
                     election.ElectionAmount = null;
