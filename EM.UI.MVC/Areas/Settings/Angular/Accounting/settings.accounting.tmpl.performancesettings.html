@@ -112,7 +112,7 @@
                     <div class="form form-group">
                         <label></label>
                         <button type="button" class="form-control input-sm btn btn-destructive"
-                                ng-disabled="ctrl.selectedRecords.length === 0 && !ctrl.isInitialized"
+                                ng-disabled="ctrl.selectedRecords.length === 0 || !ctrl.isInitialized"
                                 ng-click="ctrl.deleteSelected()">
                             DELETE SELECTED
                         </button>
