@@ -4428,7 +4428,7 @@ namespace EM.Entities.Repositories
                 election.LastModDateTime = electionEntity.lastmoddatetime;
                 election.EnrollmentPeriodId = electionEntity.enrollmentPeriodId;
                 election.historyDeleted = electionEntity.deleted;
-                election.EnrollmentCurrency = electionEntity.enrollmentCurrency;
+                election.EnrollmentCurrency = election.ElectionContributionMethod != ElectionContributionMethod.Percentage ? electionEntity.enrollmentCurrency : null;
                 if (electionEntity.refundTXNId != null && electionEntity.deleted == "Y")
                 {
                     election.ElectionAmount = null;
@@ -4767,7 +4767,11 @@ namespace EM.Entities.Repositories
                     }
                     election.EquityHolderId = electionEntity.EQUITYHOLDERID.ToInt();
                     election.ElectionId = electionEntity.PAYROLLELECTIONID.ToInt();
-                    election.EnrollmentCurrency = isMulticurrencyEnabled ? electionEntity.ENROLLMENTCURRENCY : default;
+                    if (election.ElectionContributionMethod != ElectionContributionMethod.Percentage)
+                    {
+                        election.EnrollmentCurrency = isMulticurrencyEnabled ? electionEntity.ENROLLMENTCURRENCY : default;
+                    }
+
                     payrollElections.Add(election);
                 }
                 enrollment.PayrollElections = payrollElections;
