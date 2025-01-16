@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Configuration;
 using System.Linq;
 using System.Web;
 using System.Web.Hosting;
@@ -10,6 +11,9 @@ namespace EM.UI.MVC.CustomHtmlHelper
 {
     public static class CustomHtmlHelper
     {
+        private const string WalkMeProdUrl = "https://cdn.walkme.com/users/95d9e3bc06934d6ab770ec2175a1a742/walkme_95d9e3bc06934d6ab770ec2175a1a742_https.js";
+        private const string WalkMeTestUrl = "https://cdn.walkme.com/users/95d9e3bc06934d6ab770ec2175a1a742/test/walkme_95d9e3bc06934d6ab770ec2175a1a742_https.js";
+        
         public static IHtmlString CSPNonce(this HtmlHelper htmlHelper)
         {
             if (htmlHelper == null) throw new ArgumentNullException(nameof(htmlHelper));
@@ -40,6 +44,30 @@ namespace EM.UI.MVC.CustomHtmlHelper
             string faviconPath = htmlHelper.GetBrandedAssetAbsolutePath("favicon.ico");
             if (faviconPath == null) return null;
             return new HtmlString($"<link rel=\"icon\" href=\"{faviconPath}\" />");
+        }
+
+        /// <summary>
+        /// Conditionally renders the WalkMe remote script tag based on if WalkMe is enabled for the
+        /// current environment.
+        /// </summary>
+        /// <param name="html">Instance of <see cref="HtmlHelper"/> used to render HTML.</param>
+        /// <returns>An <see cref="IHtmlString"/> representing the WalkMe script tag if enabled; otherwise,
+        /// <c>null</c> is returned.</returns>
+        /// <remarks>WalkMe is enabled if the App Settings key <c>EnableWalkMe</c> has a case-insensitive
+        /// value of <c>true</c>. Any other value or lack of a key will result in WalkMe being disabled.
+        /// Additionally, there is a walkme configuration script that needs to load after the userprofile
+        /// script. See <c>~/Scipts/walkme.config.ts</c>.</remarks>
+        public static IHtmlString RenderWalkMeScript(this HtmlHelper _)
+        {
+            var enableWalkMe = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["EnableWalkMe"])
+                && ConfigurationManager.AppSettings["EnableWalkMe"].Equals("true", StringComparison.OrdinalIgnoreCase);
+
+            if (!enableWalkMe) { return null; }
+
+            var isProduction = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["ColorScheme"]) 
+                && ConfigurationManager.AppSettings["ColorScheme"].Equals("prod", StringComparison.OrdinalIgnoreCase);
+
+            return new HtmlString($"<script async src=\"{(isProduction ? WalkMeProdUrl : WalkMeTestUrl)}\"></script>");
         }
 
         private static string GetBrandedAssetAbsolutePath(this HtmlHelper htmlHelper, string assetPath)

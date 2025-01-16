@@ -37,7 +37,6 @@ namespace EM.DTO.Users
         public List<string> ReadonlyMenusForRole { get; set; }
         public string DefaultSchema { get; set; }
         public bool CertentEmployee { get; set; }
-        public bool EnablePendo { get; set; }
         public bool EnableSeedCapital { get; set; }
         public bool EnableTotango { get; set; }
         public int SharePrecision { get; set; }

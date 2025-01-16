@@ -24,6 +24,7 @@ $nextgen-gallery: #EEEEEE;
 $nextgen-mercury: #e6e6e6;
 $nextgen-alto: #d7d7d7;
 $nextgen-silver: #cccccc;
+$nextgen-tundora: $nextgen-gray-7;
 $nextgen-cod: #1c1c1c;
 
 // Text, links and focus
@@ -34,7 +35,7 @@ $ubs-text-focus: $nextgen-focus; // Focus (Lagoon50)
 $ubs-text-link: #da0000; // Link text (Red60)
 $ubs-text-white: $nextgen-3; // White Text (Neutral00)
 
-$nextgen-concrete: #f9f9f7; // Nextgen Background color
+$nextgen-concrete: #f5f5f5; // Nextgen Background color
 $isw-background-light-gray: $nextgen-concrete;
 $neutral-background-light: $nextgen-concrete;
 $body-bg: $nextgen-concrete;
@@ -116,7 +117,10 @@ body.nextgen {
 
 .nextgen {
     label {
-        color: $nextgen-1;
+        color: $ubs-text-primary;
+    }
+    .label-info {
+        background-color: $nextgen-tundora;
     }
 
     .footer, .easi-page-header {
@@ -255,8 +259,24 @@ body.nextgen {
         }
     }
 
+    .bg-primary {
+        background-color: $nextgen-mercury;
+        color: $ubs-text-primary;
+    }
+
+    .text-primary {
+        color: $ubs-text-primary;
+    }
+
+    input:-internal-autofill-selected  {
+        appearance: menulist-button;
+        background-image: none !important;
+        color: fieldtext !important;
+        background-color: $nextgen-charlotte !important;
+    }
+
     .dropdown-menu > li > a, .dropdown-menu > li > a {
-        color: $nextgen-1 !important;
+        color: $ubs-text-primary !important;
 
         &:focus, &:hover {
             background-color: $nextgen-mercury !important;
@@ -265,6 +285,7 @@ body.nextgen {
     .dropdown-menu > .disabled > a, .dropdown-menu > .disabled > a:hover,
     .dropdown-menu > .disabled > a:focus {
         color: $ubs-text-disabled !important;
+        background-color: transparent !important;
     }
 
     .form-control {
@@ -320,7 +341,7 @@ body.nextgen {
         }
     }
 
-    .btn-primary {
+    .btn-primary, .btn-success {
         @include button-variant($nextgen-3, $nextgen-gray-7, $nextgen-gray-7);
 
         &:hover, &:focus {
@@ -338,18 +359,6 @@ body.nextgen {
 
     .btn-primary-inverse {
         @include button-inverse($nextgen-3, $nextgen-2, darken($nextgen-2, 5%),lighten($nextgen-3,10%));
-    }
-
-    .btn-success {
-        @include button-variant($nextgen-3, $nextgen-6, $nextgen-6);
-
-        &:hover, &:focus, &:active {
-            background-color: $nextgen-5 !important;
-        }
-
-        i {
-            color: $nextgen-3;
-        }
     }
 
     .form-control {
@@ -479,6 +488,9 @@ body.nextgen {
         color: $ubs-text-disabled;
         border-color: #b8c5d5 !important;
     }
+    .btn-destructive {
+        color: $nextgen-3 !important;
+    }
 
     .btn-destructive:disabled {
         border-color: #edbaba;
@@ -492,6 +504,11 @@ body.nextgen {
         }
     }
     .well {
+        background-color: $nextgen-concrete;
+    }
+
+    div.tooltip {
+        color: $nextgen-1;
         background-color: $nextgen-concrete;
     }
 
@@ -553,7 +570,7 @@ body.nextgen {
             border-color: $nextgen-silver !important;
             background-color: $nextgen-alto !important;
             color: $nextgen-1 !important;
-        }
+        }     
     }
 
     .btn-ghost:hover,
@@ -634,6 +651,10 @@ body.nextgen {
         background-color: $nextgen-alto !important;
         color: $nextgen-cod !important;
     }
+    
+    .master-detail .master .master-body .master-item:hover {
+        background-color:$nextgen-alto !important;
+    }
 
     input[type="radio"]:checked + label {
 
@@ -643,7 +664,7 @@ body.nextgen {
     }
 
     input[type="checkbox"]:checked + label::before {
-        background-color: $nextgen-cod !important;
+        background-color: $nextgen-tundora !important;
     }
 
     .ui-grid-selection-row-header-buttons {
@@ -658,6 +679,14 @@ body.nextgen {
             outline: 1px solid $nextgen-focus;
         }
     }
+
+    .intl-tel-input .country-list .country.highlight {
+        background-color: $nextgen-mercury;
+    }
+    .intl-tel-input .flag-container:has(.country-list:not(.hide)) .selected-flag {
+        background-color: $nextgen-mercury;
+    }
+
     select.ui-grid-filter-select.ng-not-empty {
         border-color: $nextgen-cod;
     }
@@ -666,6 +695,21 @@ body.nextgen {
         background-color: $nextgen-gray-9;
         border-color: $nextgen-gray-9;
     }
+
+    .btn-danger {
+        border-color: transparent !important;
+        color: $nextgen-1 !important;
+        background-color: $nextgen-gallery !important;
+
+        &:hover, &:active {
+            background-color: $nextgen-mercury !important;
+            border-color: $nextgen-mercury !important;
+            color: $nextgen-1 !important;
+        }
+        &:disabled {
+            color: $ubs-text-disabled;
+        }
+      }
 
     .btn-secondary {
         border-color: $nextgen-gray-1 !important;
@@ -755,7 +799,7 @@ body.nextgen {
     }
 
     .has-success .form-control {
-        border-color: $nextgen-gray-4;
+        border-color: $nextgen-cod;
     }
 
     .has-success .control-label {

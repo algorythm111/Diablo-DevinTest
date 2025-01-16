@@ -94,7 +94,7 @@ namespace EM.Entities.Repositories
             var F_TO_CHAR = oracleFunctions.F_TO_CHAR;
             bool isMultiCurrencyEnabled = _featureRepo.IsMulticurrencyEnabled(companyId);
 
-            if(restrictionPredicate != null)
+            if (restrictionPredicate != null)
             {
                 predicate = predicate.And(x => x.EMS_EQUITYHOLDER != null && restrictionPredicate.Invoke(x.EMS_EQUITYHOLDER));
             }
@@ -103,6 +103,7 @@ namespace EM.Entities.Repositories
             var enrollmentTypeQuery = GetEnrollmentTypeQuery();
             var nameQuery = equityHolderQueryFactory.DisplayNameSelector();
             var payrollAmountQuery = GetPayrollAmountQuery();
+            var payrollElectionCurrency = GetElectionCurrencyQuery();
             var payrollLocationQuery = GetConnectorEquityHolderPropQuery(payrollLocationKeyId);
             var payrollSiteIdQuery = GetConnectorEquityHolderPropQuery(payrollSiteKeyId);
             var terminationDateQuery = GetTerminationDateQuery();
@@ -130,7 +131,7 @@ namespace EM.Entities.Repositories
                     OpEndDate = DbFunctions.TruncateTime(x.en.ESPP_OFFERING_PERIOD.OFFERINGENDDATE),
                     OpName = x.en.ESPP_OFFERING_PERIOD.OFFERINGPERIODNUM,
                     PayrollAmount = payrollAmountQuery.Invoke(x.ele.PERCENTORDOLLAR ?? x.pe.PERCENTORDOLLAR, x.ele.ELECTIONAMT ?? x.pe.ELECTIONAMT.Value, isMultiCurrencyEnabled),
-                    PayrollCurrency = isMultiCurrencyEnabled ? x.ele.ENROLLMENTCURRENCY ?? x.pe.ENROLLMENTCURRENCY : null,
+                    PayrollCurrency = payrollElectionCurrency.Invoke(x.ele.PERCENTORDOLLAR ?? x.pe.PERCENTORDOLLAR, x.ele.ENROLLMENTCURRENCY ?? x.pe.ENROLLMENTCURRENCY, isMultiCurrencyEnabled),
                     PayrollLocation = payrollLocationQuery.Invoke(x.en.EMS_EQUITYHOLDER),
                     PayrollSiteId = payrollSiteIdQuery.Invoke(x.en.EMS_EQUITYHOLDER),
                     PlanName = x.en.ESPP_OFFERING_PERIOD.ESPP_PLAN.ESPPPLANNAME,
@@ -173,6 +174,13 @@ namespace EM.Entities.Repositories
                         : PERCENTORDOLLAR == "$" ? ISMULTICURRENCYENABLED ? F_TO_CHAR.Invoke(ELECTIONAMT, null) : F_CONCAT.Invoke("$", F_TO_CHAR.Invoke(ELECTIONAMT, null))
                         : PERCENTORDOLLAR == "L" ? F_TO_CHAR.Invoke(ELECTIONAMT, null)
                         : "";
+        }
+
+        [Trace]
+        private Expression<Func<string, string, bool, string>> GetElectionCurrencyQuery()
+        {
+            return (PERCENTORDOLLAR, CURRENCY, ISMULTICURRENCYENABLED) => PERCENTORDOLLAR == "%" ? default
+                        : (ISMULTICURRENCYENABLED ? CURRENCY : default);
         }
 
         [Trace]

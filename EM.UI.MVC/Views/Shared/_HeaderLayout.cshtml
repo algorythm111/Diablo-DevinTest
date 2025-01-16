@@ -1,31 +1,27 @@
-﻿@using System.Configuration
-@using System.Web.Optimization
+﻿@using System.Web.Optimization
 @{
-    Layout = "~/Views/Shared/_BaseLayout.cshtml";
+  Layout = "~/Views/Shared/_BaseLayout.cshtml";
 }
 
 @section AddStyles {
-    @Html.Partial("_HeaderCommon")
-    @RenderSection("AddStyles", required: false)
+  @Html.Partial("_HeaderCommon")
+  @RenderSection("AddStyles", required: false)
 }
 @section AddHeadScripts {
-    @Scripts.Render("~/bundles/angular")
-    @RenderSection("AddHeadScripts", required: false)
+  @Scripts.Render("~/bundles/angular")
+  @RenderSection("AddHeadScripts", required: false)
 }
 @section AddScripts {
-    @Scripts.Render("~/bundles/angularLibrariesCommon")
-    @Scripts.Render("~/bundles/angularLibraries")
-    @Scripts.Render("~/bundles/appCommon")
-    @Scripts.Render("~/bundles/app")
-    @Scripts.Render("~/bundles/js/contivio")
-    @Scripts.Render("~/bundles/js/pendo")
-    @Scripts.Render("~/bundles/js/totango")
-    @Scripts.Render("~/bundles/js/csh")
-    @RenderSection("AddScripts", required: false)
+  @Scripts.Render("~/bundles/angularLibrariesCommon")
+  @Scripts.Render("~/bundles/angularLibraries")
+  @Scripts.Render("~/bundles/appCommon")
+  @Scripts.Render("~/bundles/app")
+  @Scripts.Render("~/bundles/js/walkMeConfig")
+  @Scripts.Render("~/bundles/js/contivio")
+  @Scripts.Render("~/bundles/js/totango")
+  @Scripts.Render("~/bundles/js/csh")
+  @RenderSection("AddScripts", required: false)
 }
-
-
 
 @{Html.RenderAction("Navigation", "Header", new { Area = "" });}
 @RenderBody()
-
