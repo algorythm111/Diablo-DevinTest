@@ -31,6 +31,7 @@ namespace admin.Transactions {
 
         private init() {
             this.spinnerStatus.active = true;
+            this.uiAlertsService.clearAlerts();
             this.toggleAllText = this.txtCollapseAll;
             this.openTransferInfo = this.openTransferFrom = true;
             var pathArray = window.location.hash.split('/');
