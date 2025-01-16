@@ -4429,11 +4429,7 @@ namespace EM.Entities.Repositories
                 election.LastModDateTime = electionEntity.lastmoddatetime;
                 election.EnrollmentPeriodId = electionEntity.enrollmentPeriodId;
                 election.historyDeleted = electionEntity.deleted;
-                if (election.ElectionContributionMethod == ElectionContributionMethod.Percentage)
-                {
-                    election.EnrollmentCurrency = default;
-                }
-                else
+                if (election.ElectionContributionMethod != ElectionContributionMethod.Percentage)
                 {
                     election.EnrollmentCurrency = isMulticurrencyEnabled ? electionEntity.enrollmentCurrency : default;
                 }
