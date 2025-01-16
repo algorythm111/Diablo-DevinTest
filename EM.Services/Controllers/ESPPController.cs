@@ -1522,6 +1522,8 @@ namespace EM.Services.Controllers
             var eligibilities = _esppOfferingPeriodsRepository.GetOfferingPeriodEligibilitiesWithPaging(SessionVars.CompanyID, offeringPeriodId, pageSize, pageNum, deserializedFilters, deserializedSort.SortColumn, deserializedSort.SortDescending);
             var count = _esppOfferingPeriodsRepository.CountOfferingPeriodEligibilities(SessionVars.CompanyID, offeringPeriodId, deserializedFilters);
             var dtos = Mapper.Map<List<ESPPEligibilityDTO>>(eligibilities);
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            _maskingHelper.Mask<IList<ESPPEligibilityDTO>>(dtos);
             var response = Request.CreateResponseMessage(dtos, count);
             return response;
         }
