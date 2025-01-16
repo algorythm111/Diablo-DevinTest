@@ -16,6 +16,7 @@ namespace admin.status {
             "$scope",
             "statusGateway",
             "$uibModalInstance",
+            "modalAlertService",
             "$location",
             "$uibModal", 
             "uiAlertsService"
@@ -25,6 +26,7 @@ namespace admin.status {
             private readonly $scope: ng.IScope,
             private readonly statusGateway,
             private readonly $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
+            private readonly modalAlertService,
             private readonly $location: ng.ILocationService,
             private readonly $uibModal,
             private readonly uiAlertsService
@@ -74,6 +76,7 @@ namespace admin.status {
                             result.createdIds[0];
                         this.selectedFile =
                             this.fileTypes[this.fileTypes.findIndex(ft => ft.cImpLayoutId === result.createdIds[0])];
+                        this.modalAlertService.addNewAlert({ type: "success", message: "Layout Modified Successfully." });
                     }
                 }
                 return;

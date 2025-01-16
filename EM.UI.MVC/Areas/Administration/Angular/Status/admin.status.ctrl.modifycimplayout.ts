@@ -61,6 +61,8 @@ namespace admin.status {
                     this.selectedOperationType = result.value.operationType;
                     this.connectorFileId = result.value.connectorFileId;
                     this.initialized = true;
+                    this.hasChanges = false;
+                    this.watchForChanges();
                 }
                 else {
                     this.$confirm({ text: result.errors.join('\n'), title: 'Error' },
@@ -72,23 +74,11 @@ namespace admin.status {
                         });
                     this.$uibModalInstance.close(null);
                 }
-            });
-            this.hasChanges = false;
-            this.watchForChanges();
+            });            
         }
         private watchForChanges(): void {
             const unbindWatch = this.$scope.$watch(
                 () => this.tableRows,
-                (newValue, oldValue) => {
-                    if (newValue !== oldValue) {
-                        this.hasChanges = true;
-                        unbindWatch();
-                    }
-                },
-                true
-            );
-            const unbindWatchForOperationType = this.$scope.$watch(
-                () => this.selectedOperationType,
                 (newValue, oldValue) => {
                     if (newValue !== oldValue) {
                         this.hasChanges = true;
