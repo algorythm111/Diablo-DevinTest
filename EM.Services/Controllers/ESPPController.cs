@@ -1512,6 +1512,7 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage GetEsppEligibilities(int offeringPeriodId, int pageNum, int pageSize, [FromUri] string filters = "", [FromUri] string sort = "")
         {
+            _esppOfferingPeriodsRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             var deserializedSort = JsonConvert.DeserializeObject<SortDTO>(sort) ?? new SortDTO { SortColumn = null, SortDescending = false };
             // validate paging inputs
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
@@ -1522,6 +1523,8 @@ namespace EM.Services.Controllers
             var eligibilities = _esppOfferingPeriodsRepository.GetOfferingPeriodEligibilitiesWithPaging(SessionVars.CompanyID, offeringPeriodId, pageSize, pageNum, deserializedFilters, deserializedSort.SortColumn, deserializedSort.SortDescending);
             var count = _esppOfferingPeriodsRepository.CountOfferingPeriodEligibilities(SessionVars.CompanyID, offeringPeriodId, deserializedFilters);
             var dtos = Mapper.Map<List<ESPPEligibilityDTO>>(eligibilities);
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            _maskingHelper.Mask<IList<ESPPEligibilityDTO>>(dtos);
             var response = Request.CreateResponseMessage(dtos, count);
             return response;
         }
