@@ -63,6 +63,7 @@ namespace admin.status {
                     this.initialized = true;
                     this.hasChanges = false;
                     this.watchForChanges();
+                    this.watchForOperationTypeChanges();
                 }
                 else {
                     this.$confirm({ text: result.errors.join('\n'), title: 'Error' },
@@ -74,7 +75,7 @@ namespace admin.status {
                         });
                     this.$uibModalInstance.close(null);
                 }
-            });            
+            });
         }
         private watchForChanges(): void {
             const unbindWatch = this.$scope.$watch(
@@ -88,6 +89,19 @@ namespace admin.status {
                 true
             );
         }
+        private watchForOperationTypeChanges(): void {
+            const unbindWatch = this.$scope.$watch(
+                () => this.selectedOperationType,
+                (newValue, oldValue) => {
+                    if (newValue !== oldValue) {
+                        this.hasChanges = true;
+                        unbindWatch();
+                    }
+                },
+                true
+            );
+        }
+
         private validateLayout(): settings.utilities.ValidateCustomImportLayoutResult {
             let isValid = true;
             let errorMessages = [];
