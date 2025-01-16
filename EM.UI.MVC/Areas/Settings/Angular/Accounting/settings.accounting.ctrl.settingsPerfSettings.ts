@@ -224,17 +224,17 @@
                 let promises = [];
                 let promiseData;
 
-                if (this.perfSettings.analyticsPerfFactor > 0) {
+                if (this.perfSettings.analyticsPerfFactor) {
                     promiseData = this.prepareAnalyticsPerformanceFactor(this.perfSettings);
                     var savePromise = this.accountingSvc.createAnalyticsPerformanceFactorPromise(promiseData);
                     promises.push(savePromise);
                 }
-                if (this.perfSettings.expectedVestFactor > 0) {
+                if (this.perfSettings.expectedVestFactor) {
                     promiseData = this.prepareExpectedVestFactor(this.perfSettings);
                     var savePromise = this.accountingSvc.createExpectedVestFactorPromise(promiseData);
                     promises.push(savePromise);
                 }
-                if (this.perfSettings.performanceFactor > 0) {
+                if (this.perfSettings.performanceFactor) {
                     promiseData = this.prepareExpectedPerformanceFactor(this.perfSettings);
                     var savePromise = this.accountingSvc.createExpectedPerformanceFactorPromise(promiseData);
                     promises.push(savePromise);
@@ -248,15 +248,15 @@
                 this.$q.all(promises).then((result) => {
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createSavedAlert();
+                    this.reloadData();
                 });
                 this.$q.all(promises).catch((err) =>{
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createErrorAlert(err);
                 });
-                this.$q.all(promises).finally(() => {
-                    this.reloadData();
-                    this.isInitialized = true;
+                this.$q.all(promises).finally(()=> {
                     activeForm.$setPristine();
+                    this.isInitialized = true;
                 });
             }
         }
@@ -303,7 +303,6 @@
                 this.reloadData();
             });
             this.$q.all(promises).catch((err) => {
-                rowEntity[colDef.field] = oldValue;
                 this.uiAlertsService.clearAlerts();
                 this.uiAlertsService.createErrorAlert(err);
             });
@@ -452,8 +451,7 @@
                         "</select>" +
                         "</form>" +
                         "</div>",
-                    editDropdownOptionsFunction: this.getPerfFlags.bind(this),
-                    filter: { type: 'select' }
+                    editDropdownOptionsArray: this.getPerfFlags.bind(this),
                 },
                 {
                     field: 'planName',
@@ -552,8 +550,7 @@
                     "</select>" +
                     "</form>" +
                     "</div>",
-                editDropdownOptionsFunction: this.getPerfFlags.bind(this),
-                filter: { type: 'select' }
+                editDropdownOptionsArray: this.getPerfFlags.bind(this),
             },
             {
                 field: 'planName',
