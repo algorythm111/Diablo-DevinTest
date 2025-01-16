@@ -135,7 +135,7 @@
                 uiAlertsService.warning(uiMessageProvider.AwardsWithActiveLotsWarning);
                 return;
             }
-            let confirmationText = 'Selected grant(s) will be deleted. This cannot be reversed.';
+            let confirmationText = 'Selected grant(s) and associated Transfer grant(s) will be deleted. This cannot be reversed.';
 
             if ($scope.selectedGrants.find(x => x.awardType === 'NQSO' && !!x.isO422ID)) {
                 confirmationText = 'Some NQSO grant(s) relate to an ISO grant by way of an ISO 422 Adjustment. Deleting these NQSOs will also delete the underlying ISO grant. This also cannot be reversed.';
@@ -167,7 +167,7 @@
                     });
                     if (transactionIds.length > 0) {
                         uiAlertsService.clearAlerts();
-                        uiAlertsService.createErrorAlert(`The selected grant(s) cannot be deleted due to Transfer Transaction(s) associated. Please delete the Transfer Transaction before deleting the grant. The Transaction Ids are: ${transactionIds}.`);
+                        uiAlertsService.createErrorAlert(`The selected grant(s) cannot be deleted due to Transfer Transaction(s) associated. Please delete the Transfer Transaction before deleting the grant. The Transaction Id(s): ${transactionIds}.`);
                         me.spinnerStatus.active = false;
                         return;
                     }
