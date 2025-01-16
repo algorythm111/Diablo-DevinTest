@@ -486,7 +486,7 @@ body.nextgen {
     .btn-default:disabled, .btn-secondary:disabled, .btn-default:disabled:hover, .btn-secondary:disabled:hover {
         background-color: $nextgen-concrete !important;
         color: $ubs-text-disabled;
-        border-color: #b8c5d5 !important;
+        border-color: none !important;
     }
     .btn-destructive {
         color: $nextgen-3 !important;
@@ -507,9 +507,22 @@ body.nextgen {
         background-color: $nextgen-concrete;
     }
 
-    div.tooltip {
-        color: $nextgen-1;
-        background-color: $nextgen-concrete;
+    .has-success .input-group-addon {
+        color: $nextgen-3;
+        background-color: $nextgen-tundora;
+        border-color: $nextgen-tundora;
+    }
+
+    .tooltip .tooltip-arrow {
+        border-top: 8px solid $nextgen-tundora !important;
+        border-left: 8px solid transparent !important;
+        border-right: 8px solid transparent !important;
+    }
+
+    .tooltip .tooltip-inner {
+        background-color: $nextgen-tundora !important;
+        border: 1px solid $nextgen-tundora !important;
+        box-shadow: 0 4px 6px -1 $nextgen-tundora, 0 2px 4px -1px $nextgen-tundora;
     }
 
     .ui-grid-filter-container {
