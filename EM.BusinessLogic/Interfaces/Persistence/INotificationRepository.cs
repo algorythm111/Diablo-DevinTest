@@ -1,10 +1,11 @@
 ﻿using EM.BusinessLogic.Communications;
+using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Notifications;
 using EM.BusinessLogic.Notifications.Enums;
 using EM.BusinessLogic.PartnerIntegration;
-using EM.DTO;
 using EM.DTO.Common;
+using Hangfire;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -23,7 +24,9 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool GetCertentTrackingIdForOutboundEmail(decimal queueId, out string id);
         void LogEmailProviderAcceptance(decimal queueId);
         void LogQueueItemProcessingFailure(decimal queueId);
+        [Queue(JobNames.EMQueueId)]
         void ChangeQueueStatusOfItemsReadyToBeProcessed();
+        [Queue(JobNames.EMQueueId)]
         void QueueItemsForProcessing();
         AutomatedNotificationConfiguration GetAutomatedNotificationsConfiguration(int companyId);
         NotificationTokenAttemptResult AttemptNotificationToken(NotificationToken notificationToken);

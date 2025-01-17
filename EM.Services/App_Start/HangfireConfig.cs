@@ -1,10 +1,10 @@
 ﻿using Datadog.Trace.Annotations;
 using EM.BusinessLogic.BackgroundJobs;
+using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.Services.Background;
 using EM.Services.HangfireLogging;
-using EM.Services.Helpers;
 using EM.Utilities.Extensions;
 using Hangfire;
 using Hangfire.FluentNHibernateStorage;
@@ -59,7 +59,12 @@ namespace EM.Services
                 {
                     Logger.Information("Setting up Hangfire server mode for this instance...");
                     app.UseHangfireDashboard();
-                    app.UseHangfireServer();
+                    var hangfireOptions = new BackgroundJobServerOptions
+                    {
+                        Queues = new[] { JobNames.EMQueueId }
+                    };
+
+                    app.UseHangfireServer(hangfireOptions);
 
                     ConfigureHangfireJobs();
 

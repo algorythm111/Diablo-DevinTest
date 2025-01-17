@@ -1,13 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using EM.BusinessLogic.Enums;
+using Hangfire;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
     public interface IDocumentManagementMigrationRepository
     {
+        [Queue(JobNames.EMQueueId)]
         void MigrateCompanies();
     }
 }
