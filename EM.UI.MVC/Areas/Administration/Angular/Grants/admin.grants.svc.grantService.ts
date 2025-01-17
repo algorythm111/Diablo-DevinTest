@@ -670,58 +670,67 @@
     public assignAwardType(awardType, isPerformance) {
         switch (awardType) {
             case 'CPSUB':
-                this.updateGrantSettings(true, true, false, false);
+                this.updateGrantSettings(true, true, false, false, false);
                 break;
             case 'CPSUM':
-                this.updateGrantSettings(true, true, false, false);
+                this.updateGrantSettings(true, true, false, false, false);
+                break;
+            case 'CPSUH':
+                this.updateGrantSettings(true, true, false, false, true);
                 break;
             case 'CRSU':
-                this.updateGrantSettings(true, false, false, false);
+                this.updateGrantSettings(true, false, false, false, false);
                 break;
             case 'CSAR':
-                this.updateGrantSettings(false, false, true, false);
+                this.updateGrantSettings(false, false, true, false, false);
                 break;
             case 'ISO':
-                this.updateGrantSettings(false, false, true, false);
+                this.updateGrantSettings(false, false, true, false, false);
                 break;
             case 'NQSO':
-                this.updateGrantSettings(false, false, true, false);
+                this.updateGrantSettings(false, false, true, false, false);
                 break;
             case 'PNQ':
-                this.updateGrantSettings(false, false, true, true);
+                this.updateGrantSettings(false, false, true, true, false);
                 break;
             case 'PSSB':
-                this.updateGrantSettings(true, true, false, false);
+                this.updateGrantSettings(true, true, false, false, false);
                 break;
             case 'PSSM':
-                this.updateGrantSettings(true, true, false, false);
+                this.updateGrantSettings(true, true, false, false, false);
+                break;
+            case 'PSSH':
+                this.updateGrantSettings(true, true, false, false, true);
                 break;
             case 'PSUB':
-                this.updateGrantSettings(true, true, false, false);
+                this.updateGrantSettings(true, true, false, false, false);
                 break;
             case 'PSUM':
-                this.updateGrantSettings(true, true, false, false);
+                this.updateGrantSettings(true, true, false, false, false);
+                break;
+            case 'PSUH':
+                this.updateGrantSettings(true, true, false, false, true);
                 break;
             case 'A':
             case 'RSA':
-                this.updateGrantSettings(true, false, false, false);
+                this.updateGrantSettings(true, false, false, false, false);
                 break;
             case 'RSP':
-                this.updateGrantSettings(true, false, false, false);
+                this.updateGrantSettings(true, false, false, false, false);
                 break;
             case 'U':
             case 'RSU':
-                this.updateGrantSettings(true, false, false, false);
+                this.updateGrantSettings(true, false, false, false, false);
                 break;
             case 'SSAR':
-                this.updateGrantSettings(false, false, true, false);
+                this.updateGrantSettings(false, false, true, false, false);
                 break;
             case 'PIU':
             case 'PPIU':
-                this.updateGrantSettings(true, isPerformance, false, false);
+                this.updateGrantSettings(true, isPerformance, false, false, false);
                 break;
             default:
-                this.updateGrantSettings(false, false, false, false);
+                this.updateGrantSettings(false, false, false, false, false);
         }
     }
 
@@ -877,11 +886,12 @@
         return getPromise;
     }
 
-    private updateGrantSettings(isAward, isPerformanceAward, isOption, isPerformanceOption) {
+    private updateGrantSettings(isAward, isPerformanceAward, isOption, isPerformanceOption, isHybridModel) {
         this.isAward = isAward;
         this.isPerformanceAward = isPerformanceAward;
         this.isOption = isOption;
         this.isPerformanceOption = isPerformanceOption;
+        this.grant.isHybridModel = isHybridModel;
     }
 
     private checkCustomVestingTemplate(isNew) {
@@ -1717,6 +1727,11 @@
     public getGrantNumbersPostTransfer(data) {
         const getGrantNumbersPostTransferPromise = this.grantGateway.getCreatedChildGrantNumbersPostTransfer(data);
         return getGrantNumbersPostTransferPromise;
+    }
+
+    public getTransactionIdsForChild(id) {
+        const transactionIds = this.grantGateway.getTransactionIdsForChild(id);
+        return transactionIds;
     }
 
     public getNewTransferTransactionId() {

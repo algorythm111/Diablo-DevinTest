@@ -61,7 +61,6 @@ interface UserProfileDTO {
     readonlyMenusForRole: string[];
     defaultSchema: string;
     certentEmployee: boolean;
-    enablePendo: boolean;
     enableSeedCapital: boolean;
     enableTotango: boolean;
     sharePrecision: number;

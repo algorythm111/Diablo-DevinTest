@@ -1,32 +1,20 @@
-﻿if (window.pendo) {
+"use strict";
+if (window.pendo) {
     (function () {
-
-        class PendoInitialization {
-
-            private static initialized = false;
-
-            static readonly $inject = [
-                "$localStorage",
-                "profileState"
-            ];
-
-            constructor(
-                $localStorage: Storage,
-                profileState: ProfileState
-            ) {
-                if (PendoInitialization.initialized) return;
-
-                var profile = $localStorage["userProfileLocal"] as UserProfileLocalStorage;
+        var PendoInitialization = /** @class */ (function () {
+            function PendoInitialization($localStorage, profileState) {
+                if (PendoInitialization.initialized)
+                    return;
+                var profile = $localStorage["userProfileLocal"];
                 if (profile) {
-                    profileState.getUserSession().then(userSession => {
+                    profileState.getUserSession().then(function (userSession) {
                         var visitorInfo = PendoInitialization.getVisitorInfo(profile, userSession);
                         window.pendo.initialize(visitorInfo);
                         PendoInitialization.initialized = true;
                     });
                 }
             }
-
-            private static getVisitorInfo(profile: UserProfileLocalStorage, userSession: UserSession) {
+            PendoInitialization.getVisitorInfo = function (profile, userSession) {
                 return {
                     visitor: {
                         id: userSession.loginId,
@@ -42,11 +30,16 @@
                         city: profile["companyCity"],
                         publiclyTraded: profile["publiclyTradedFlag"] ? "Y" : "N"
                     }
-                }
-            }
-        }
-
+                };
+            };
+            PendoInitialization.initialized = false;
+            PendoInitialization.$inject = [
+                "$localStorage",
+                "profileState"
+            ];
+            return PendoInitialization;
+        }());
         angular.module("pendo").run(PendoInitialization);
-
     })();
 }
+//# sourceMappingURL=pendo.svc.js.map

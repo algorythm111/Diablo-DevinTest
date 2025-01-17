@@ -278,6 +278,7 @@ namespace EM.BusinessLogic.Equityholders
             EquityHolderInfo.HostCountryAsOf = hireDate;
             EquityHolderInfo.SecurityHolderCategoryAsOf = hireDate;
             EquityHolderInfo.SecurityHolderGroupAsOf = hireDate;
+            EquityHolderInfo.TaxGroupAsOf = hireDate;
 
             EquityHolderCompanyInfo.TerminationDate = null;
 

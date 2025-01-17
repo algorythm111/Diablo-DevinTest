@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace EM.BusinessLogic.FileManager.Base
+﻿namespace EM.BusinessLogic.FileManager.Base
 {
     public class FileManagerDirectoryContent
     {
@@ -18,9 +16,9 @@ namespace EM.BusinessLogic.FileManager.Base
 
         public string PreviousName { get; set; }
 
-        public DateTime DateModified { get; set; }
+        public string DateModified { get; set; }
 
-        public DateTime DateCreated { get; set; }
+        public string DateCreated { get; set; }
 
         public bool HasChild { get; set; }
 

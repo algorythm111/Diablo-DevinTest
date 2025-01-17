@@ -398,8 +398,6 @@ class TransferService {
                 var datas = this.selectedGrants;
             }).catch(err => {
                 completionCount++;
-                this.grantService.isInitialized.initialized = false;
-                /*this.uiAlertsService.createErrorAlert(err);*/
                 let result = [];
                 result.push(err.data);
                 let data = this.genrateAwardOptionIds(result, err.resource[0].awardType);

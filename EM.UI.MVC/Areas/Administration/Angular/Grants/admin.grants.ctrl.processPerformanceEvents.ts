@@ -59,6 +59,7 @@
         vm.bankingNotFullyProcessedError = "";
         vm.noMarketPriceErrorList = [];
         vm.bankingNotFullyProcessedErrorList = [];
+        vm.isPerformanceHybridEnabled = $localStorage.userProfileLocal.enabledHybridModel;
 
         vm.bankingGridOptions.columnDefs = [
             { field: 'name', displayName: 'NAME', visible: true, enableColumnMenu: false, minWidth: 150, maskColumns: 'f_FIRST NAME|f_LAST NAME' }, // participant name
@@ -70,10 +71,14 @@
             { field: 'endDate', displayName: 'END DATE', visible: true, enableColumnMenu: false, cellFilter: 'companyDate', type: 'date', cellClass: 'grid-align-center', minWidth: 150 },
             { field: 'metricName', displayName: 'METRIC NAME', visible: true, enableColumnMenu: false, minWidth: 150 },
             { field: 'eventTargetShares', displayName: 'EVENT TARGET SHARES', visible: true, enableColumnMenu: false, cellClass: 'grid-align-number-right-18', minWidth: 150, cellFilter: vm.grantService.formatShareNumber() },
+            { field: 'deuEventShares', displayName: 'EVENT DEU SHARES', visible: vm.isPerformanceHybridEnabled, enableColumnMenu: false, cellClass: 'grid-align-number-right-18', minWidth: 150, cellFilter: vm.grantService.formatShareNumber() },
             { field: 'cancelledShares', displayName: 'SHARES TO CANCEL', visible: true, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 150, cellFilter: vm.grantService.formatShareNumber() },
+            { field: 'deuCancelledShares', displayName: 'DEUs TO CANCEL', visible: vm.isPerformanceHybridEnabled, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 150, cellFilter: vm.grantService.formatShareNumber() },
             { field: 'incrementalShares', displayName: "INCREMENTAL SHARES", visible: true, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 200, cellFilter: vm.grantService.formatShareNumber() },
+            { field: 'deuIncrementalShares', displayName: "INCREMENTAL DEUs", visible: vm.isPerformanceHybridEnabled, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 200, cellFilter: vm.grantService.formatShareNumber() },
             { field: 'actualPerformanceFactor', displayName: "ACTUAL PERFORMANCE FACTOR", visible: true, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 220, cellFilter: "number" },
-            { field: 'factoredShares', displayName: "FACTORED SHARES", visible: true, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 150, cellFilter: vm.grantService.formatShareNumber() }
+            { field: 'factoredShares', displayName: "FACTORED SHARES", visible: true, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 150, cellFilter: vm.grantService.formatShareNumber() },
+            { field: 'deusToEarn', displayName: "FACTORED DEUs", visible: vm.isPerformanceHybridEnabled, enableCellEdit: false, enableColumnMenu: false, type: "number", cellClass: "grid-align-number-right-18", headerCellClass: "grid-align-right", minWidth: 150, cellFilter: vm.grantService.formatShareNumber() }
 
         ];
 

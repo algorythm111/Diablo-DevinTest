@@ -7,6 +7,7 @@ namespace admin.status {
         loadedFile: Uint8Array = null;
         actionType = settings.utilities.Action;
         selectedActionType: settings.utilities.Action = this.actionType.Validate;
+        fileName: string;
         cImpLayoutEditModalTemplate: string;
         protocol: any;
         host:any;
@@ -32,6 +33,7 @@ namespace admin.status {
             private readonly uiAlertsService
         ) {
             this.init();
+            this.setupFileWatcher();
         }
 
         //#region Methods: Public
@@ -39,7 +41,8 @@ namespace admin.status {
             var returnObj = {
                 layoutId: this.fileTypes.find(ft => ft.cImpLayoutId === this.selectedFile?.cImpLayoutId).cImpLayoutId,
                 actionType: this.selectedActionType,
-                file: this.loadedFile
+                fileContent: this.loadedFile,
+                fileName: this.fileName
             } as settings.utilities.ImportFileInfo;
             this.$uibModalInstance.close(returnObj);
         }
@@ -112,6 +115,17 @@ namespace admin.status {
                 this.protocol = this.$location.protocol();
                 this.host = this.$location.host();
                 this.cImpLayoutEditModalTemplate = this.protocol + "://" + this.host + "/em/Areas/Administration/Angular/Status/admin.status.modal.modifycimplayout.html";
+            });
+        }
+
+        private setupFileWatcher(): void {
+            this.$scope.$watch(() => this.loadedFile, (newVal) => {
+                if (newVal) {
+                    const fileInput = document.getElementById('file-upload') as HTMLInputElement;
+                    if (fileInput && fileInput.files.length > 0) {
+                        this.fileName = fileInput.files[0].name;
+                    }
+                }
             });
         }
         //#endregion

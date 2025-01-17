@@ -447,12 +447,12 @@ input[type="text"].grants-new-errorinfo {
     font-weight: bold;
 }
 
-.trasfer-body {
+.transfer-body {
     font-family: Arial, sans-serif;
     line-height: 1.6;
     margin: 20px;
     background-color: white;
-    height: 500px !important;
+    max-height: 500px !important;
     overflow-x: hidden !important;
     overflow-y: auto !important;
 }

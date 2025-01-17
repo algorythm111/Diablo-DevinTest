@@ -207,6 +207,7 @@ serilog.local.json
 /EM.UI.MVC/Scripts/EditDocument/*.js
 /EM.UI.MVC/Scripts/currentContext.js
 /EM.UI.MVC/Scripts/totango.js
+/EM.UI.MVC/Scripts/walkme.config.js
 
 # Scripts files converted to TypeScript
 /EM.UI.MVC/Scripts/Angular/modules/*.js
@@ -217,7 +218,6 @@ serilog.local.json
 /EM.UI.MVC/Scripts/Angular/modules/header/nav.ctrl.js
 /EM.UI.MVC/Scripts/Angular/modules/header/nav.svc.gateway.js
 /EM.UI.MVC/Scripts/Angular/modules/header/nav.svc.search.js
-/EM.UI.MVC/Scripts/Angular/modules/pendo/pendo.svc.js
 
 # Util area
 /EM.UI.MVC/Scripts/Angular/modules/util/util.common.js

@@ -9,10 +9,15 @@ namespace EM.DTO.ESPP
         public int Id { get; set; }
         public int EligibilityId { get; set; }
         public int CompanyId { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.ParticipantId)]
         public string Equityholdercode { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.FirstName)]
         public string FirstName { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.MiddleName)]
         public string MiddleName { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.LastName)]
         public string LastName { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.OwnerName)]
         public string OwnerName { get; set; }
         public string TaxId { get; set; }
         public string AddressLine1 { get; set; }
@@ -28,7 +33,9 @@ namespace EM.DTO.ESPP
         public string EmailAddress { get; set; }
         public string RelationshiptoCompanyCode { get; set; }
         public string RelationshiptoCompany { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.HireDate)]
         public DateTime? HireDate { get; set; }
+        [MaskAttribute(PropertyName = MaskableProperty.BirthDate)]
         public DateTime? BirthDate { get; set; }
         public string LineItem { get; set; }
         public string UserCode1 { get; set; }

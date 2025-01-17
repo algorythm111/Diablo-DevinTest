@@ -1012,10 +1012,6 @@ namespace EM.Services.Controllers
                 .GetSchemaPropertyValueByName("LEGACY_LOGIN_TO_DIABLO_REDIRECT")
                 .Equals("ON", StringComparison.OrdinalIgnoreCase);
 
-            dto.EnablePendo = _schemaPropertiesRepository
-                .GetSchemaPropertyValueByName("ENABLE_PENDO", "ON")
-                .Equals("ON", StringComparison.InvariantCultureIgnoreCase);
-
             dto.EnableSeedCapital = _schemaPropertiesRepository
                 .GetSchemaPropertyValueByName("ENABLE_SEED_CAPITAL", "ON")
                 .Equals("ON", StringComparison.InvariantCultureIgnoreCase);

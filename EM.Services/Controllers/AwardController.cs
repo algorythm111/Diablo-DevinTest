@@ -285,6 +285,12 @@ namespace EM.Services.Controllers
         {
             var exercises = _transactionRepository.GetTransferGrantsForGrant(SessionVars.CompanyID, id);
             var dtos = Mapper.Map<List<TransferDetailsDTO>>(exercises);
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+            _maskingHelper.Mask<IList<TransferDetailsDTO>>(dtos);
+            if (dtos.Any(dto => dto?.ChildGrants?.Any(grant => grant?.EquityHolder != null) == true))
+                _maskingHelper.Mask<IList<EquityHolderDTO>>(dtos.SelectMany(dto => dto.ChildGrants).Select(grant => grant.EquityHolder).ToList());
+            if (dtos.Any(dto => dto?.ParentGrant?.EquityHolder != null))
+                _maskingHelper.Mask<IList<EquityHolderDTO>>(dtos.Select(dto => dto?.ParentGrant?.EquityHolder).Where(eh => eh != null).ToList());
             return Request.CreateResponseMessage(dtos);
         }
 
@@ -334,6 +340,24 @@ namespace EM.Services.Controllers
                 return Request.CreateResponse(HttpStatusCode.BadRequest, masterResult);
             }
             return Request.CreateResponse(masterResult);
+        }
+
+        /// <summary>
+        /// Gets all the disqualifying dispositions for an iso
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("{id}/transfergrants/transactionid")]
+        [ResponseType(typeof(decimal))]
+        [Trace]
+        public HttpResponseMessage GetRelatedTransactionIdForChild(int id)
+        {
+            var transactionId = _awardRepository.GetTransactionIdFromGrantId(id,SessionVars.CompanyID);
+            PrimitiveDTO dto = new PrimitiveDTO() { Value = transactionId };
+            return Request.CreateResponse(HttpStatusCode.OK, dto);
         }
 
         /// <summary>

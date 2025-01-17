@@ -371,8 +371,9 @@
                             <div class="form form-group">
                                 <label class="form-label" for="hireDate">HIRED ON</label>
                                 <date-picker-input input-id="hireDate" input-name="hireDate" is-required="ctrl.participantService.isnewppt"
-                                                   is-disabled="ctrl.particiantInfoDisabled"
-                                                   date-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.hireDate"></date-picker-input>
+                                    ng-class="{'blur-field': ctrl.participantService.isComponentMasked('f_HIRE DATE')}"
+                                    is-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.isComponentMasked('f_HIRE DATE')"
+                                    date-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.hireDate"></date-picker-input>
                             </div>
                         </div>
 

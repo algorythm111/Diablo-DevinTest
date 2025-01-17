@@ -125,6 +125,23 @@ class GatewayService {
     );
     return genericResource;
 
+    }
+
+  basicUint8FilePostResource(endpointUrl: string, params: any) {
+      const actions = this.defaultResourceActions();
+      actions.set = this.defaultAction();
+      actions.set.method = 'POST';
+      actions.set.headers = angular.extend(actions.set
+          .headers ||
+          {},
+          { 'Content-Type': undefined });
+      actions.set.transformRequest = this.transformRequestWithUint8File;
+      const genericResource = this.$resource(
+          endpointUrl,
+          params,
+          actions
+      );
+      return genericResource;
   }
 
   createPostWithFile(endpointUrl: string, params: any, isArray: boolean, stripTrailingSlash: boolean) {
@@ -258,6 +275,22 @@ class GatewayService {
     });
 
     return formData;
+    }
+
+  transformRequestWithUint8File(data) {
+      const formData = new FormData();
+      const model = angular.copy(data);
+
+      angular.forEach(data, (value, key) => {
+          if (value instanceof Uint8Array) {
+              const blob = new Blob([value], { type: 'application/octet-stream' });
+              formData.append(key.toString(), blob);
+              delete model[key];
+          }
+      });
+
+      formData.append('model', angular.toJson(model));
+      return formData;
   }
 
   transformRequestWithFiles(data) {

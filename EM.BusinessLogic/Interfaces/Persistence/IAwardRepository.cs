@@ -158,6 +158,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         void SetRestrictionPredicate(int userId, int companyId);
         List<VestingSchedule> GetVestingSchedulesById(int scheduleId);
         decimal GetNextTransactionId();
+        decimal GetTransactionIdFromGrantId(decimal grantId, int companyId);
         List<ChildGrantResponseDTO> GetCreatedChildGrantNumbers(ChildGrantNumberDTO data);
         List<PerformanceCycleSegment> GetPerformanceCycleSegments(int awardId, bool isOption, AwardType awardType);
         List<IAward> GetAwardListFromTransactionId(decimal transactionId, int companyId, decimal grantId = 0);
