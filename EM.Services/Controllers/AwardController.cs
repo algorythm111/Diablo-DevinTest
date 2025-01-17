@@ -325,21 +325,14 @@ namespace EM.Services.Controllers
         public HttpResponseMessage DeleteTransferTransaction(int id)
         {
             var lstAward = _awardRepository.GetAwardListFromTransactionId(id, SessionVars.CompanyID);
-            ISaveResult masterResult = new SaveResult();
-            foreach (var award in lstAward)
+
+            var result = CleanupGeneratedData(lstAward);
+
+            if (!result.Successful)
             {
-                var result = CleanupGeneratedData(award);
-                masterResult.RecordsChanged += result.RecordsChanged;
-                if (result.Errors.Any())
-                    masterResult.Errors.AddRange(result.Errors);
-                if (result.Warnings.Any())
-                    masterResult.Warnings.AddRange(result.Warnings);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
             }
-            if (!masterResult.Successful)
-            {
-                return Request.CreateResponse(HttpStatusCode.BadRequest, masterResult);
-            }
-            return Request.CreateResponse(masterResult);
+            return Request.CreateResponse(result);
         }
 
         /// <summary>
@@ -650,11 +643,7 @@ namespace EM.Services.Controllers
                             {
                                 // Check in DB if any child addedd for same TransactionId than cleanup data for that child
                                 var lstAward = _awardRepository.GetAwardListFromTransactionId(bo.TransferData.TransactionId, SessionVars.CompanyID);
-
-                                foreach (var award in lstAward)
-                                {
-                                    CleanupGeneratedData(award);
-                                }
+                                CleanupGeneratedData(lstAward);
                             }
                         }
                         masterResult.RecordsChanged += result.RecordsChanged;
@@ -824,11 +813,7 @@ namespace EM.Services.Controllers
                             {
                                 // Check in DB if any child addedd for same TransactionId than cleanup data for that child
                                 var lstAward = _awardRepository.GetAwardListFromTransactionId(bo.TransferData.TransactionId, SessionVars.CompanyID);
-
-                                foreach (var award in lstAward)
-                                {
-                                    CleanupGeneratedData(award);
-                                }
+                                CleanupGeneratedData(lstAward);
                             }
                         }
                         masterResult.RecordsChanged += result.RecordsChanged;
@@ -938,11 +923,7 @@ namespace EM.Services.Controllers
                             {
                                 // Check in DB if any child addedd for same TransactionId than cleanup data for that child
                                 var lstAward = _awardRepository.GetAwardListFromTransactionId(bo.TransferData.TransactionId, SessionVars.CompanyID);
-
-                                foreach (var award in lstAward)
-                                {
-                                    CleanupGeneratedData(award);
-                                }
+                                CleanupGeneratedData(lstAward);
                             }
                         }
                         masterResult.RecordsChanged += result.RecordsChanged;
@@ -1053,11 +1034,7 @@ namespace EM.Services.Controllers
                             {
                                 // Check in DB if any child addedd for same TransactionId than cleanup data for that child
                                 var lstAward = _awardRepository.GetAwardListFromTransactionId(bo.TransferData.TransactionId, SessionVars.CompanyID);
-
-                                foreach (var award in lstAward)
-                                {
-                                    CleanupGeneratedData(award);
-                                }
+                                CleanupGeneratedData(lstAward);
                             }
                         }
                         masterResult.RecordsChanged += result.RecordsChanged;
@@ -1082,15 +1059,14 @@ namespace EM.Services.Controllers
         {
             var lstAward = _awardRepository.GetAwardListFromTransactionId(0, SessionVars.CompanyID, id);
             ISaveResult masterResult = new SaveResult();
-            foreach (var childAward in lstAward)
-            {
-                var transerResult = CleanupGeneratedData(childAward);
-                masterResult.RecordsChanged += transerResult.RecordsChanged;
-                if (transerResult.Errors.Any())
-                    masterResult.Errors.AddRange(transerResult.Errors);
-                if (transerResult.Warnings.Any())
-                    masterResult.Warnings.AddRange(transerResult.Warnings);
-            }
+
+            var transerResult = CleanupGeneratedData(lstAward, true);
+            masterResult.RecordsChanged += transerResult.RecordsChanged;
+            if (transerResult.Errors.Any())
+                masterResult.Errors.AddRange(transerResult.Errors);
+            if (transerResult.Warnings.Any())
+                masterResult.Warnings.AddRange(transerResult.Warnings);
+
             var award = _awardRepository.GetStockOption(SessionVars.CompanyID, id);
             var result = award.Delete(_awardRepository, SessionVars.CompanyID, SessionVars.UserID);
 
@@ -1344,11 +1320,7 @@ namespace EM.Services.Controllers
                             {
                                 // Check in DB if any child addedd for same TransactionId than cleanup data for that child
                                 var lstAward = _awardRepository.GetAwardListFromTransactionId(bo.TransferData.TransactionId, SessionVars.CompanyID);
-
-                                foreach (var award in lstAward)
-                                {
-                                    CleanupGeneratedData(award);
-                                }
+                                CleanupGeneratedData(lstAward);
                             }
                         }
                         masterResult.RecordsChanged += result.RecordsChanged;
@@ -1373,15 +1345,14 @@ namespace EM.Services.Controllers
         {
             var lstAward = _awardRepository.GetAwardListFromTransactionId(0, SessionVars.CompanyID, id);
             ISaveResult masterResult = new SaveResult();
-            foreach (var childAward in lstAward)
-            {
-                var transerResult = CleanupGeneratedData(childAward);
-                masterResult.RecordsChanged += transerResult.RecordsChanged;
-                if (transerResult.Errors.Any())
-                    masterResult.Errors.AddRange(transerResult.Errors);
-                if (transerResult.Warnings.Any())
-                    masterResult.Warnings.AddRange(transerResult.Warnings);
-            }
+
+            var transerResult = CleanupGeneratedData(lstAward, true);
+            masterResult.RecordsChanged += transerResult.RecordsChanged;
+            if (transerResult.Errors.Any())
+                masterResult.Errors.AddRange(transerResult.Errors);
+            if (transerResult.Warnings.Any())
+                masterResult.Warnings.AddRange(transerResult.Warnings);
+            
             var result = _awardRepository.DeletePerformanceStockOption(SessionVars.CompanyID, id);
 
             result.RecordsChanged += masterResult.RecordsChanged;
@@ -1833,11 +1804,7 @@ namespace EM.Services.Controllers
                             {
                                 // Check in DB if any child addedd for same TransactionId than cleanup data for that child
                                 var lstAward = _awardRepository.GetAwardListFromTransactionId(bo.TransferData.TransactionId, SessionVars.CompanyID);
-
-                                foreach (var award in lstAward)
-                                {
-                                    CleanupGeneratedData(award);
-                                }
+                                CleanupGeneratedData(lstAward);
                             }
                         }
                         masterResult.RecordsChanged += result.RecordsChanged;
@@ -1944,11 +1911,7 @@ namespace EM.Services.Controllers
                             {
                                 // Check in DB if any child addedd for same TransactionId than cleanup data for that child
                                 var lstAward = _awardRepository.GetAwardListFromTransactionId(bo.TransferData.TransactionId, SessionVars.CompanyID);
-
-                                foreach (var award in lstAward)
-                                {
-                                    CleanupGeneratedData(award);
-                                }
+                                CleanupGeneratedData(lstAward);
                             }
                         }
                         masterResult.RecordsChanged += result.RecordsChanged;
@@ -2055,11 +2018,7 @@ namespace EM.Services.Controllers
                             {
                                 // Check in DB if any child addedd for same TransactionId than cleanup data for that child
                                 var lstAward = _awardRepository.GetAwardListFromTransactionId(bo.TransferData.TransactionId, SessionVars.CompanyID);
-
-                                foreach (var award in lstAward)
-                                {
-                                    CleanupGeneratedData(award);
-                                }
+                                CleanupGeneratedData(lstAward);
                             }
                         }
                         masterResult.RecordsChanged += result.RecordsChanged;
@@ -2169,11 +2128,7 @@ namespace EM.Services.Controllers
                             {
                                 // Check in DB if any child addedd for same TransactionId than cleanup data for that child
                                 var lstAward = _awardRepository.GetAwardListFromTransactionId(bo.TransferData.TransactionId, SessionVars.CompanyID);
-
-                                foreach (var award in lstAward)
-                                {
-                                    CleanupGeneratedData(award);
-                                }
+                                CleanupGeneratedData(lstAward);
                             }
                         }
                         masterResult.RecordsChanged += result.RecordsChanged;
@@ -2199,15 +2154,14 @@ namespace EM.Services.Controllers
         {
             var lstAward = _awardRepository.GetAwardListFromTransactionId(0, SessionVars.CompanyID, id);
             ISaveResult masterResult = new SaveResult();
-            foreach (var childAward in lstAward)
-            {
-                var transerResult = CleanupGeneratedData(childAward);
-                masterResult.RecordsChanged += transerResult.RecordsChanged;
-                if (transerResult.Errors.Any())
-                    masterResult.Errors.AddRange(transerResult.Errors);
-                if (transerResult.Warnings.Any())
-                    masterResult.Warnings.AddRange(transerResult.Warnings);
-            }
+            
+            var transerResult = CleanupGeneratedData(lstAward, true);
+            masterResult.RecordsChanged += transerResult.RecordsChanged;
+            if (transerResult.Errors.Any())
+                masterResult.Errors.AddRange(transerResult.Errors);
+            if (transerResult.Warnings.Any())
+                masterResult.Warnings.AddRange(transerResult.Warnings);
+            
             var award = _awardRepository.GetRestrictedAward(SessionVars.CompanyID, id);
             var result = award.Delete(_awardRepository, SessionVars.CompanyID, id);
 
@@ -2450,11 +2404,7 @@ namespace EM.Services.Controllers
                             {
                                 // Check in DB if any child addedd for same TransactionId than cleanup data for that child
                                 var lstAward = _awardRepository.GetAwardListFromTransactionId(bo.TransferData.TransactionId, SessionVars.CompanyID);
-
-                                foreach (var award in lstAward)
-                                {
-                                    CleanupGeneratedData(award);
-                                }
+                                CleanupGeneratedData(lstAward);
                             }
                         }
                         masterResult.RecordsChanged += result.RecordsChanged;
@@ -2465,63 +2415,81 @@ namespace EM.Services.Controllers
             return ProcessResponse(masterResult);
         }
 
-        private ISaveResult CleanupGeneratedData(IAward award)
+        private ISaveResult CleanupGeneratedData(List<IAward> awards, bool isDeleteGrant = false)
         {
-            ISaveResult masterResult, awardResult = null, recordResult = null;
-            masterResult = _awardRepository.DeleteTransferRecord(award.TransferData.TransferId ?? 0, SessionVars.CompanyID);
-            if (!masterResult.Successful)
-                return masterResult;
+            ISaveResult masterResult = new SaveResult(), transferResult = null, awardResult = null, recordResult = null;
 
-            if (award.AwardType.IsPerformance())
-            { 
-                if (award is IPerformanceStockOption)
-                {
-                    awardResult = _awardRepository.DeletePerformanceStockOption(award.CompanyId, award.Id);
-                    recordResult = _awardRepository.DeleteOptionCancellationByTranId((int)award.TransferData.ParentOptionId, award.TransferData.CancellationTranNumber ?? 0, SessionVars.UserID);
-                }
-                if (award is IPerformanceRestrictedAward)
-                {
-                    awardResult = _awardRepository.DeletePerformanceRestrictedAward(award.CompanyId, award.Id);
-                    recordResult = _awardRepository.DeleteAwardCancellationByTranId((int)award.TransferData.ParentAwardId, award.TransferData.CancellationTranNumber ?? 0, SessionVars.UserID);
-                }
-            }
-            else
+            foreach (var award in awards)
             {
-                if (award is IStockOption)
+                transferResult = _awardRepository.DeleteTransferRecord(award.TransferData.TransferId ?? 0, SessionVars.CompanyID);
+
+                if (transferResult.Successful)
+                    masterResult.RecordsChanged += transferResult.RecordsChanged;
+                else
                 {
-                    awardResult = _awardRepository.DeleteStockOption(award.CompanyId, award.Id);
-                    recordResult = _awardRepository.DeleteOptionCancellationByTranId((int)award.TransferData.ParentOptionId, award.TransferData.CancellationTranNumber ?? 0, SessionVars.UserID);
+                    masterResult.Errors.Add((transferResult?.Errors.Any() ?? false) ? transferResult.Errors[0] : "");
+                    masterResult.Warnings.Add((transferResult?.Warnings.Any() ?? false) ? transferResult.Warnings[0] : "");
+                    return masterResult;
                 }
-                if (award is IRestrictedAward)
+
+                recordResult = _awardRepository.DeleteVestSegmentAtTrancheLevel(award.TransferData.TransferId ?? 0);
+                if (recordResult.Successful)
+                    masterResult.RecordsChanged += recordResult.RecordsChanged;
+                else
                 {
-                    awardResult = _awardRepository.DeleteRestrictedAward(award.CompanyId, award.Id);
-                    recordResult = _awardRepository.DeleteAwardCancellationByTranId((int)award.TransferData.ParentAwardId, award.TransferData.CancellationTranNumber ?? 0, SessionVars.UserID);
+                    masterResult.Errors.Add(recordResult.Errors.Any() ? recordResult.Errors[0] : "");
+                    masterResult.Warnings.Add(recordResult.Warnings.Any() ? recordResult.Warnings[0] : "");
                 }
             }
 
-            if (awardResult != null && awardResult.Successful)
-                masterResult.RecordsChanged += awardResult.RecordsChanged;
-            else
+            foreach (var award in awards.AsEnumerable().Reverse())
             {
-                masterResult.Errors.Add((awardResult?.Errors.Any() ?? false) ? awardResult.Errors[0] : "");
-                masterResult.Warnings.Add((awardResult?.Warnings.Any() ?? false) ? awardResult.Warnings[0] : "");
-            }
+                if (award.AwardType.IsPerformance())
+                {
+                    if (award is IPerformanceStockOption)
+                    {
+                        awardResult = _awardRepository.DeletePerformanceStockOption(award.CompanyId, award.Id);
+                        if (!isDeleteGrant)
+                            recordResult = _awardRepository.DeleteOptionCancellationByTranId((int)award.TransferData.ParentOptionId, award.TransferData.CancellationTranNumber ?? 0, SessionVars.UserID);
+                    }
+                    if (award is IPerformanceRestrictedAward)
+                    {
+                        awardResult = _awardRepository.DeletePerformanceRestrictedAward(award.CompanyId, award.Id);
+                        if (!isDeleteGrant)
+                            recordResult = _awardRepository.DeleteAwardCancellationByTranId((int)award.TransferData.ParentAwardId, award.TransferData.CancellationTranNumber ?? 0, SessionVars.UserID);
+                    }
+                }
+                else
+                {
+                    if (award is IStockOption)
+                    {
+                        awardResult = _awardRepository.DeleteStockOption(award.CompanyId, award.Id);
+                        if (!isDeleteGrant)
+                            recordResult = _awardRepository.DeleteOptionCancellationByTranId((int)award.TransferData.ParentOptionId, award.TransferData.CancellationTranNumber ?? 0, SessionVars.UserID);
+                    }
+                    if (award is IRestrictedAward)
+                    {
+                        awardResult = _awardRepository.DeleteRestrictedAward(award.CompanyId, award.Id);
+                        if (!isDeleteGrant)
+                            recordResult = _awardRepository.DeleteAwardCancellationByTranId((int)award.TransferData.ParentAwardId, award.TransferData.CancellationTranNumber ?? 0, SessionVars.UserID);
+                    }
+                }
 
-            if (recordResult != null && recordResult.Successful)
-                masterResult.RecordsChanged += recordResult.RecordsChanged;
-            else
-            {
-                masterResult.Errors.Add((recordResult?.Errors.Any() ?? false) ? recordResult.Errors[0] : "");
-                masterResult.Warnings.Add((recordResult?.Warnings.Any() ?? false) ? recordResult.Warnings[0] : "");
-            }
+                if (awardResult != null && awardResult.Successful)
+                    masterResult.RecordsChanged += awardResult.RecordsChanged;
+                else
+                {
+                    masterResult.Errors.Add((awardResult?.Errors.Any() ?? false) ? awardResult.Errors[0] : "");
+                    masterResult.Warnings.Add((awardResult?.Warnings.Any() ?? false) ? awardResult.Warnings[0] : "");
+                }
 
-            recordResult = _awardRepository.DeleteVestSegmentAtTrancheLevel(award.TransferData.TransferId ?? 0);
-            if (recordResult.Successful)
-                masterResult.RecordsChanged += recordResult.RecordsChanged;
-            else
-            {
-                masterResult.Errors.Add(recordResult.Errors.Any() ? recordResult.Errors[0] : "");
-                masterResult.Warnings.Add(recordResult.Warnings.Any() ? recordResult.Warnings[0] : "");
+                if (recordResult != null && recordResult.Successful)
+                    masterResult.RecordsChanged += recordResult.RecordsChanged;
+                else if (recordResult != null)
+                {
+                    masterResult.Errors.Add((recordResult?.Errors.Any() ?? false) ? recordResult.Errors[0] : "");
+                    masterResult.Warnings.Add((recordResult?.Warnings.Any() ?? false) ? recordResult.Warnings[0] : "");
+                }
             }
             return masterResult;
         }
@@ -2558,15 +2526,14 @@ namespace EM.Services.Controllers
         {
             var lstAward = _awardRepository.GetAwardListFromTransactionId(0, SessionVars.CompanyID, id);
             ISaveResult masterResult = new SaveResult();
-            foreach (var childAward in lstAward)
-            {
-                var transerResult = CleanupGeneratedData(childAward);
-                masterResult.RecordsChanged += transerResult.RecordsChanged;
-                if (transerResult.Errors.Any())
-                    masterResult.Errors.AddRange(transerResult.Errors);
-                if (transerResult.Warnings.Any())
-                    masterResult.Warnings.AddRange(transerResult.Warnings);
-            }
+            
+            var transerResult = CleanupGeneratedData(lstAward, true);
+            masterResult.RecordsChanged += transerResult.RecordsChanged;
+            if (transerResult.Errors.Any())
+                masterResult.Errors.AddRange(transerResult.Errors);
+            if (transerResult.Warnings.Any())
+                masterResult.Warnings.AddRange(transerResult.Warnings);
+            
             var award = _awardRepository.GetRestrictedAward(SessionVars.CompanyID, id);
             var result = award.Delete(_awardRepository, SessionVars.CompanyID, id);
 
@@ -2662,11 +2629,7 @@ namespace EM.Services.Controllers
                             {
                                 // Check in DB if any child addedd for same TransactionId than cleanup data for that child
                                 var lstAward = _awardRepository.GetAwardListFromTransactionId(bo.TransferData.TransactionId, SessionVars.CompanyID);
-
-                                foreach (var award in lstAward)
-                                {
-                                    CleanupGeneratedData(award);
-                                }
+                                CleanupGeneratedData(lstAward);
                             }
                         }
                         masterResult.RecordsChanged += result.RecordsChanged;
@@ -2711,15 +2674,14 @@ namespace EM.Services.Controllers
         {
             var lstAward = _awardRepository.GetAwardListFromTransactionId(0, SessionVars.CompanyID, id);
             ISaveResult masterResult = new SaveResult();
-            foreach (var childAward in lstAward)
-            {
-                var transerResult = CleanupGeneratedData(childAward);
-                masterResult.RecordsChanged += transerResult.RecordsChanged;
-                if (transerResult.Errors.Any())
-                    masterResult.Errors.AddRange(transerResult.Errors);
-                if (transerResult.Warnings.Any())
-                    masterResult.Warnings.AddRange(transerResult.Warnings);
-            }
+            
+            var transerResult = CleanupGeneratedData(lstAward, true);
+            masterResult.RecordsChanged += transerResult.RecordsChanged;
+            if (transerResult.Errors.Any())
+                masterResult.Errors.AddRange(transerResult.Errors);
+            if (transerResult.Warnings.Any())
+                masterResult.Warnings.AddRange(transerResult.Warnings);
+            
             var award = _awardRepository.GetPerformanceRestrictedAward(SessionVars.CompanyID, id);
             var result = award.Delete(_awardRepository, SessionVars.CompanyID, SessionVars.UserID);
 
@@ -2962,11 +2924,7 @@ namespace EM.Services.Controllers
                             {
                                 // Check in DB if any child addedd for same TransactionId than cleanup data for that child
                                 var lstAward = _awardRepository.GetAwardListFromTransactionId(bo.TransferData.TransactionId, SessionVars.CompanyID);
-
-                                foreach (var award in lstAward)
-                                {
-                                    CleanupGeneratedData(award);
-                                }
+                                CleanupGeneratedData(lstAward);
                             }
                         }
                         masterResult.RecordsChanged += result.RecordsChanged;
@@ -3077,11 +3035,7 @@ namespace EM.Services.Controllers
                             {
                                 // Check in DB if any child addedd for same TransactionId than cleanup data for that child
                                 var lstAward = _awardRepository.GetAwardListFromTransactionId(bo.TransferData.TransactionId, SessionVars.CompanyID);
-
-                                foreach (var award in lstAward)
-                                {
-                                    CleanupGeneratedData(award);
-                                }
+                                CleanupGeneratedData(lstAward);
                             }
                         }
                         masterResult.RecordsChanged += result.RecordsChanged;
@@ -3189,11 +3143,7 @@ namespace EM.Services.Controllers
                             {
                                 // Check in DB if any child addedd for same TransactionId than cleanup data for that child
                                 var lstAward = _awardRepository.GetAwardListFromTransactionId(bo.TransferData.TransactionId, SessionVars.CompanyID);
-
-                                foreach (var award in lstAward)
-                                {
-                                    CleanupGeneratedData(award);
-                                }
+                                CleanupGeneratedData(lstAward);
                             }
                         }
                         masterResult.RecordsChanged += result.RecordsChanged;
@@ -3301,11 +3251,7 @@ namespace EM.Services.Controllers
                             {
                                 // Check in DB if any child addedd for same TransactionId than cleanup data for that child
                                 var lstAward = _awardRepository.GetAwardListFromTransactionId(bo.TransferData.TransactionId, SessionVars.CompanyID);
-
-                                foreach (var award in lstAward)
-                                {
-                                    CleanupGeneratedData(award);
-                                }
+                                CleanupGeneratedData(lstAward);
                             }
                         }
                         masterResult.RecordsChanged += result.RecordsChanged;
@@ -3416,11 +3362,7 @@ namespace EM.Services.Controllers
                             {
                                 // Check in DB if any child addedd for same TransactionId than cleanup data for that child
                                 var lstAward = _awardRepository.GetAwardListFromTransactionId(bo.TransferData.TransactionId, SessionVars.CompanyID);
-
-                                foreach (var award in lstAward)
-                                {
-                                    CleanupGeneratedData(award);
-                                }
+                                CleanupGeneratedData(lstAward);
                             }
 
                         }
@@ -3532,11 +3474,7 @@ namespace EM.Services.Controllers
                             {
                                 // Check in DB if any child addedd for same TransactionId than cleanup data for that child
                                 var lstAward = _awardRepository.GetAwardListFromTransactionId(bo.TransferData.TransactionId, SessionVars.CompanyID);
-
-                                foreach (var award in lstAward)
-                                {
-                                    CleanupGeneratedData(award);
-                                }
+                                CleanupGeneratedData(lstAward);
                             }
                         }
                         masterResult.RecordsChanged += result.RecordsChanged;
@@ -3561,15 +3499,14 @@ namespace EM.Services.Controllers
         {
             var lstAward = _awardRepository.GetAwardListFromTransactionId(0, SessionVars.CompanyID, id);
             ISaveResult masterResult = new SaveResult();
-            foreach (var childAward in lstAward)
-            {
-                var transerResult = CleanupGeneratedData(childAward);
-                masterResult.RecordsChanged += transerResult.RecordsChanged;
-                if (transerResult.Errors.Any())
-                    masterResult.Errors.AddRange(transerResult.Errors);
-                if (transerResult.Warnings.Any())
-                    masterResult.Warnings.AddRange(transerResult.Warnings);
-            }
+            
+            var transerResult = CleanupGeneratedData(lstAward, true);
+            masterResult.RecordsChanged += transerResult.RecordsChanged;
+            if (transerResult.Errors.Any())
+                masterResult.Errors.AddRange(transerResult.Errors);
+            if (transerResult.Warnings.Any())
+                masterResult.Warnings.AddRange(transerResult.Warnings);
+            
             var award = _awardRepository.GetPerformanceRestrictedAward(SessionVars.CompanyID, id);
             var result = award.Delete(_awardRepository, SessionVars.CompanyID, SessionVars.UserID);
 
