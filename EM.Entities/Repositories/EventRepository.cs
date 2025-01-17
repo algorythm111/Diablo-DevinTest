@@ -2756,7 +2756,7 @@ namespace EM.Entities.Repositories
                     TargetSharesRemaining = banking.TargetSharesRemaining == null ? 0 : banking.TargetSharesRemaining,
                     DeuSharesManualCancels = isPerformanceHybridEnabled && !isHybrid && award.RESTRICTEDSTOCKTYPECODE == PSUAward && vestingSchedule.DeuSharesManualCancels != null ? vestingSchedule.DeuSharesManualCancels : 0,
                     TargetDEUSharesRemaining = isPerformanceHybridEnabled && !isHybrid && award.RESTRICTEDSTOCKTYPECODE == PSUAward && banking.TargetDEUSharesRemaining != null ? banking.TargetDEUSharesRemaining : 0,
-                    VestDate = isPerformanceHybridEnabled && !isHybrid && award.RESTRICTEDSTOCKTYPECODE == PSUAward ? award.VESTINGSTOPDATE : null
+                    VestDate = isPerformanceHybridEnabled && !isHybrid && award.RESTRICTEDSTOCKTYPECODE == PSUAward ? vestingSchedule.VestDate: null
                 };
 
             var performanceAwards1 = (from award in performanceAwards
