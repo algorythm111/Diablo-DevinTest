@@ -1,10 +1,10 @@
 ﻿using Datadog.Trace.Annotations;
 using EM.BusinessLogic.BackgroundJobs;
+using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.Services.Background;
 using EM.Services.HangfireLogging;
-using EM.Services.Helpers;
 using EM.Utilities.Extensions;
 using Hangfire;
 using Hangfire.FluentNHibernateStorage;
@@ -59,7 +59,12 @@ namespace EM.Services
                 {
                     Logger.Information("Setting up Hangfire server mode for this instance...");
                     app.UseHangfireDashboard();
-                    app.UseHangfireServer();
+                    var hangfireOptions = new BackgroundJobServerOptions
+                    {
+                        Queues = new[] { JobNames.NGQueueId }
+                    };
+
+                    app.UseHangfireServer(hangfireOptions);
 
                     ConfigureHangfireJobs();
 
@@ -96,7 +101,7 @@ namespace EM.Services
             // 0 * * * *    -> every hour
             // 0 1 * * *    -> every day at 1am
             // Default timezone: UTC
-            RecurringJob.AddOrUpdate<ITaLetterBackgroundJobs>(JobNames.TaLetterEnqueue, x => x.EnqueueTaLetters(easternTimeZone), "0 17,19,22 * * *", easternTimeZone); // 5pm, 7pm, 10pm ET
+            RecurringJob.AddOrUpdate<ITaLetterBackgroundJobs>(JobNames.TaLetterEnqueue, x => x.EnqueueTaLetters(easternTimeZone), "0 17,19,22 * * *", easternTimeZone, "hfqueue_em_nextgen"); // 5pm, 7pm, 10pm ET
             RecurringJob.AddOrUpdate<INotificationRepository>(JobNames.NotificationQueueItemsForProcessing, x => x.QueueItemsForProcessing(), "*/15 * * * *");
             RecurringJob.AddOrUpdate<INotificationRepository>(JobNames.NotificationChangeQueueStatus, x => x.ChangeQueueStatusOfItemsReadyToBeProcessed(), "*/3 * * * *");
             RecurringJob.AddOrUpdate<INotificationBackgroundJobs>(JobNames.NotificationProcessQueueItems, x => x.ProcessNotificationQueueItems(), "*/5 * * * *");

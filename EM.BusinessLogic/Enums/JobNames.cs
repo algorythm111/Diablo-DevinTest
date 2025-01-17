@@ -1,4 +1,4 @@
-﻿namespace EM.Services.Helpers
+﻿namespace EM.BusinessLogic.Enums
 {
     public static class JobNames
     {
@@ -18,6 +18,8 @@
         public const string DocumentManagementMigrationMigrateCompanies = "HFJOB:EM:MigrateCompanies";
         public const string LongSharesCompleteUnprocessedSoldLsTransactions = "HFJOB:EM:CompleteUnprocessedSoldLsTransactions";
         public const string DeltaFilesDeleteRedundantDeltaHistoryRecords = "HFJOB:EM:DeleteRedundantDeltaHistoryRecords";
+        public const string NGQueueId = "hfqueue_em";
+
 
     }
 }
