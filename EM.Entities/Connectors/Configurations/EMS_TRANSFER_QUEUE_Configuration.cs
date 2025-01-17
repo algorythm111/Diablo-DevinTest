@@ -78,10 +78,10 @@ namespace EM.Entities.Connectors.Configurations
                .HasForeignKey(e => e.CREATEDBY)
                .WillCascadeOnDelete(false);
 
-            HasOptional(e => e.EMS_CIMP_LAYOUT)
-                .WithMany()
-                .HasForeignKey(e => e.CIMPLAYOUTID)
-                .WillCascadeOnDelete(false);
+            //HasOptional(e => e.EMS_CIMP_LAYOUT)
+            //    .WithMany()
+            //    .HasForeignKey(e => e.CIMPLAYOUTID)
+            //    .WillCascadeOnDelete(false);
         }
     }
 }

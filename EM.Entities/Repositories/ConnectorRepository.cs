@@ -136,7 +136,6 @@ namespace EM.Entities.Repositories
                         TotalErrors = x.EMS_BROKER_VALIDATION_ERROR.Count,
                         UploadedBy = x.BS__EMS_USER_CREATEDBY == null ? "" : x.BS__EMS_USER_CREATEDBY.LOGINID,
                         IsCustomImportFile = true,
-                        CImpLayoutId = (int?)x.CIMPLAYOUTID,
                         // TODO find a better way to display edit queue status
                         Status = OracleFunctions.F_CONCAT(x.EMS_TRANSFER_QUEUE_STATE.QUEUESTATECODE,
                             x.EMS_TRANSFER_EDIT_QUEUE.Any(y => !completedStateIds.Contains(y.STATEID)) ?

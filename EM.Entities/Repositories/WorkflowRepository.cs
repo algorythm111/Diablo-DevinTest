@@ -89,7 +89,6 @@ namespace EM.Entities.Repositories
                             1 : 0,
                     UploadedBy = "File Manager",
                     IsCustomImportFile = false,
-                    CImpLayoutId = null,
                     Status = x.IMP_RUNLOGSTATE == null ? "" : x.IMP_RUNLOGSTATE.STATECODE,
                     ErrorTypes = x.ERRORTYPES ?? "",
                 });

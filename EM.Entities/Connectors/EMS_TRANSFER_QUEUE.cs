@@ -93,7 +93,5 @@ namespace EM.Entities.Connectors
         public virtual EMS_TRANSFER_QUEUE_STATE EMS_TRANSFER_QUEUE_STATE { get; set; }
 
         public virtual BS__EMS_USER BS__EMS_USER_CREATEDBY { get; set; }
-
-        public virtual EMS_CIMP_LAYOUT EMS_CIMP_LAYOUT { get; set; }
     }
 }
