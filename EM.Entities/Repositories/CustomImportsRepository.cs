@@ -211,7 +211,7 @@ namespace EM.Entities.Repositories
             {
                 try
                 {
-                    result = (SaveResult)_connectorRepository.ImportFile(companyId, userId, connector, fileTypeId ,customImportFile.FileContent, customImportFile.FileName, customImportFile.LayoutId);
+                    result = (SaveResult)_connectorRepository.ImportFile(companyId, userId, connector, fileTypeId, customImportFile.FileContent, customImportFile.FileName, customImportFile.LayoutId);
 
                     var actionTypeParams = new[] {
                          new OracleParameter("in_transferqueueid", result.CreatedIds.First()),
