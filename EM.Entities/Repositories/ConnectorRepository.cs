@@ -964,7 +964,7 @@ namespace EM.Entities.Repositories
                             "out_runid => :out_runid" +
                         "); END;",
                         parameters);
-                    if (p5.Value != null) result.CreatedIds.Add(p11.Value.ToInt());
+                    if (p5.Value != null) result.CreatedIds.Add(p12.Value.ToInt());
                     result.RecordsChanged++;
                 }
                 else
