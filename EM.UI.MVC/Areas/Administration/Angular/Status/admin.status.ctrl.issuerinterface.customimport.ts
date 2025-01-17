@@ -44,10 +44,12 @@ namespace admin.status {
                 fileContent: this.loadedFile,
                 fileName: this.fileName
             } as settings.utilities.ImportFileInfo;
+            this.modalAlertService.clearAlerts();
             this.$uibModalInstance.close(returnObj);
         }
 
         public cancel(): void {
+            this.modalAlertService.clearAlerts();
             this.$uibModalInstance.dismiss();
         }
         public openCImpLayoutModifyModal(): void {
@@ -69,8 +71,9 @@ namespace admin.status {
                     }
                 }
             });
-            modalInstance.result.then((result)=> {
-                if (result) {
+            modalInstance.result.then((result) => {
+                this.modalAlertService.clearAlerts();
+                if (result) {                    
                     var prevLayoutIndex =
                         this.fileTypes.findIndex(ft => ft.cImpLayoutId === this.selectedFile.cImpLayoutId);
                     if (prevLayoutIndex > -1) {
@@ -90,9 +93,11 @@ namespace admin.status {
             deleteCImpLayoutPromise.then((result) => {
                 if (result && result.successful) {
                     this.uiAlertsService.success("Layout Deleted Successfully");
+                    this.modalAlertService.clearAlerts();
                     this.$uibModalInstance.dismiss();
                 }
                 else {
+                    this.modalAlertService.clearAlerts();
                     this.showAlerts(result.errors);
                     this.$uibModalInstance.dismiss();
                 }
