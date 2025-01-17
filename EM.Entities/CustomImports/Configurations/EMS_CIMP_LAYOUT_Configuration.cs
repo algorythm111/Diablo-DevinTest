@@ -62,10 +62,6 @@ namespace EM.Entities.CustomImports.Configurations
             HasIndex(e => new { e.CIMPLAYOUTID, e.CIMPFILETYPEID })
                 .IsUnique()
                 .HasName("ems_cimp_layout_uk1");
-
-            HasIndex(e => new { e.COMPANYID, e.NAME })
-                .IsUnique()
-                .HasName("ems_cimp_layout_uk2");
         }
     }
 }
