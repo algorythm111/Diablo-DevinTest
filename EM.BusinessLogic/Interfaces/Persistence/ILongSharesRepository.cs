@@ -17,7 +17,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         TransferIntoOrOutOfLotResponse TransactWithLot(int companyId, int userId, Lot bo);
         List<LongShare> GetEquityHolderLongshares(int equityHolderId);
         RSSalesConfirmationResponse RSSalesConfirmation(int userId, RSSalesConfirmationRequests bo);
-        [Queue(JobNames.NGQueueId)]
+        [Queue(JobNames.EMQueueId)]
         void QueueLotsForProcessing();
         List<LongSharesLot> GetLongShares(int companyId, int roleId);
         LongSharesLotDetail GetLongSharesLotDetail(int companyId, int roleId, int lotId);
@@ -26,9 +26,9 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool CompleteSoldLongShareSales(decimal companyId, List<decimal> lotIds);
         ISaveResult CreateSharesDepositRequest(int companyId, List<decimal> lotIds, bool IsBackgroundJob);
         IEnumerable<LotTransactionDetails> GetLotTransactions(int lotId, int equityHolderId, int companyId);
-        [Queue(JobNames.NGQueueId)]
+        [Queue(JobNames.EMQueueId)]
         void CheckOrderAndUpdateSaleStatus();
-        [Queue(JobNames.NGQueueId)]
+        [Queue(JobNames.EMQueueId)]
         void LotSaleOrdersSplitDayAndCancelExpired();
         ISaveResult CreateLot(int companyId, int equityHolderId, int sourceId, string sourceEvent);
         ILotSaleReviewResult GetLotSaleReviewData(LotSaleRequestDto lotSalesRequest, int companyId, int equityHolderId);
@@ -50,9 +50,9 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult UpdateLongSharesOrder(UpdateLongSharesOrderDto dto, decimal equityHolderId, decimal companyId, RoleEnum role, string webserviceHost, string suid);
         IGetLongShareOrderResult GetLongShareOrdersAndBrokerSettings(int companyId, int equityHolderId, RoleEnum role);
         bool HasActiveLots(int companyId, int equityholderId, int sourceId);
-        [Queue(JobNames.NGQueueId)]
+        [Queue(JobNames.EMQueueId)]
         IGetLongSharesForSaleResult GetLongSharesForSale(int companyId, int roleID, int proxyEquityHolderID);
-        [Queue(JobNames.NGQueueId)]
+        [Queue(JobNames.EMQueueId)]
         void ProcessImportedLots();
         (double lastPrice, string ticker) GetCurrentMarketPriceTdaQuote(int companyId, int equityHolderId, int? brokerId = null);
         ISaveResult CreateLotFromPptExercise(CreateLongShareLotDto dto, int companyId, int equityHolderId);

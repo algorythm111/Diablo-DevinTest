@@ -115,7 +115,7 @@ namespace EM.BusinessLogic.Interfaces.Services
         bool AuthorizeRequest(IEnumerable<(string digest, string keyName)> digests, string body);
         ISaveResult ProcessEnvelopeRecipientStatus(int companyId, int envelopeRecipientId, int equityHolderId, RecipientStatus recipientStatus, int userId, int roleId);
         void ProcessEnvelopeWebhook(string requestBody);
-        [Queue(JobNames.NGQueueId)]
+        [Queue(JobNames.EMQueueId)]
         void ProcessEnvelopeEvents();
         EnvelopeDetailDTO GetEnvelopeDetail(int companyId, int envleopeId);
         List<EnvelopeDocumentDTO> GetEnvelopeDocuments(int companyId, int envelopeId);
@@ -136,7 +136,7 @@ namespace EM.BusinessLogic.Interfaces.Services
         ISaveResult EnqueuePackageRelease(IEnumerable<int> packageIds, int companyId, int userId, int roleId);
         ISaveResult EnqueueReminderNotifications(List<int> packageIds, List<int> envelopeIds, int companyId, int userId, int roleId);
 
-        [Queue(JobNames.NGQueueId)]
+        [Queue(JobNames.EMQueueId)]
         void ProcessEnvelopeReleaseQueue();
         void VoidEnvelopeJob(int envelopeId, string userMessage);
         void ReleasePackageJob(int packageId, int companyId, int userId, int roleId);

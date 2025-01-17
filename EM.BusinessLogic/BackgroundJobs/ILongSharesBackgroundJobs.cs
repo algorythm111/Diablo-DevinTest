@@ -5,16 +5,16 @@ namespace EM.BusinessLogic.BackgroundJobs
 {
     public interface ILongSharesBackgroundJobs
     {
-        [Queue(JobNames.NGQueueId)]
+        [Queue(JobNames.EMQueueId)]
         void CancelPendingBlackoutOrders();
         void CancelPendingBlackoutOrdersForSecurity(int securityId);
-        [Queue(JobNames.NGQueueId)]
+        [Queue(JobNames.EMQueueId)]
         void ProcessQueuedLotTransactions();
-        [Queue(JobNames.NGQueueId)]
+        [Queue(JobNames.EMQueueId)]
         void SendBeginProcessingNotification();
-        [Queue(JobNames.NGQueueId)]
+        [Queue(JobNames.EMQueueId)]
         void CompleteUnprocessedSoldLsTransactions();
-        [Queue(JobNames.NGQueueId)]
+        [Queue(JobNames.EMQueueId)]
         void QueueBatchedLotsForProcessing();
     }
 }

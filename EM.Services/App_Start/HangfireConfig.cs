@@ -61,7 +61,7 @@ namespace EM.Services
                     app.UseHangfireDashboard();
                     var hangfireOptions = new BackgroundJobServerOptions
                     {
-                        Queues = new[] { JobNames.NGQueueId }
+                        Queues = new[] { JobNames.EMQueueId }
                     };
 
                     app.UseHangfireServer(hangfireOptions);

@@ -10,7 +10,7 @@ namespace EM.BusinessLogic.BackgroundJobs
         /// Enqueue time-based TA letters.
         /// </summary>
         /// <param name="timeZoneInfo"></param>
-        [Queue(JobNames.NGQueueId)]
+        [Queue(JobNames.EMQueueId)]
         void EnqueueTaLetters(TimeZoneInfo timeZoneInfo);
 
         /// <summary>
@@ -24,7 +24,7 @@ namespace EM.BusinessLogic.BackgroundJobs
         /// the stored procedure `pkg_hangfire.enqueue_ta_letters(in_companyid in integer)` accordingly.
         /// </remarks>
         /// <param name="companyId">The unique identifier of the company for which TA letters to run.</param>
-        [Queue(JobNames.NGQueueId)]
+        [Queue(JobNames.EMQueueId)]
         void EnqueueTaLetters(int companyId);
 
         /// <summary>

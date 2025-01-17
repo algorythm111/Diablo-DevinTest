@@ -5,7 +5,7 @@ namespace EM.BusinessLogic.BackgroundJobs
 {
     public interface IDeltaFilesBackgroundJobs
     {
-        [Queue(JobNames.NGQueueId)]
+        [Queue(JobNames.EMQueueId)]
         void DeleteRedundantDeltaHistoryRecords();
     }
 }

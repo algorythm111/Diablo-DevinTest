@@ -24,9 +24,9 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool GetCertentTrackingIdForOutboundEmail(decimal queueId, out string id);
         void LogEmailProviderAcceptance(decimal queueId);
         void LogQueueItemProcessingFailure(decimal queueId);
-        [Queue(JobNames.NGQueueId)]
+        [Queue(JobNames.EMQueueId)]
         void ChangeQueueStatusOfItemsReadyToBeProcessed();
-        [Queue(JobNames.NGQueueId)]
+        [Queue(JobNames.EMQueueId)]
         void QueueItemsForProcessing();
         AutomatedNotificationConfiguration GetAutomatedNotificationsConfiguration(int companyId);
         NotificationTokenAttemptResult AttemptNotificationToken(NotificationToken notificationToken);

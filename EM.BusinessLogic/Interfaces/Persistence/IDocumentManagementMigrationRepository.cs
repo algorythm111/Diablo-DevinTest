@@ -5,7 +5,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 {
     public interface IDocumentManagementMigrationRepository
     {
-        [Queue(JobNames.NGQueueId)]
+        [Queue(JobNames.EMQueueId)]
         void MigrateCompanies();
     }
 }
