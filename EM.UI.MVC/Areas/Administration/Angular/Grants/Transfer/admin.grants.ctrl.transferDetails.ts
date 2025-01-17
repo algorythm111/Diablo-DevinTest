@@ -228,6 +228,7 @@ namespace admin.grants {
         };
 
         private warningForDisabledGrants(selectedGrants) {
+            this.uiAlertsService.clearAlerts();
             let disabledGrants = [];
             selectedGrants.forEach(grant => {
                 if (new Date(grant.grantDate) > this.cancellation.transferDate)

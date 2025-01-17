@@ -33,7 +33,9 @@ namespace EM.Entities.CustomImports.Configurations
             Property(e => e.ACTIONTYPE)
                 .IsRequired()
                 .HasMaxLength(1);
-                
+            Property(e=>e.ISACTIVE)
+                .IsRequired()
+                .HasMaxLength(1);
             Property(e => e.OPERATIONTYPE)
                 .IsRequired();
 
@@ -60,10 +62,6 @@ namespace EM.Entities.CustomImports.Configurations
             HasIndex(e => new { e.CIMPLAYOUTID, e.CIMPFILETYPEID })
                 .IsUnique()
                 .HasName("ems_cimp_layout_uk1");
-
-            HasIndex(e => new { e.COMPANYID, e.NAME })
-                .IsUnique()
-                .HasName("ems_cimp_layout_uk2");
         }
     }
 }

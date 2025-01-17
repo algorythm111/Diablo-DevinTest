@@ -21,8 +21,8 @@
     @Html.RenderBrandedFavicon()
     @Html.Partial("_RemoteFonts")
     @Styles.Render("~/Content/primaryCss")
+    @Html.RenderWalkMeScript()
     @RenderSection("AddStyles", required: false)
-
     @RenderSection("AddHeadScripts", required: false)
 </head>
 <body class="@(BrandingHelper.GetBrandClass()) @(colorScheme)">

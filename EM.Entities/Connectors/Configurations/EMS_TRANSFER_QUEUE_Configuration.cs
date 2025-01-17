@@ -57,6 +57,9 @@ namespace EM.Entities.Connectors.Configurations
             Property(e => e.RECORDSREAD)
             .HasPrecision(38, 0);
 
+            Property(e => e.CIMPLAYOUTID)
+            .HasPrecision(38, 0);
+
             HasMany(e => e.EMS_BROKER_VALIDATION_ERROR)
                 .WithOptional(e => e.EMS_TRANSFER_QUEUE)
                 .WillCascadeOnDelete();
@@ -74,8 +77,6 @@ namespace EM.Entities.Connectors.Configurations
                .WithMany()
                .HasForeignKey(e => e.CREATEDBY)
                .WillCascadeOnDelete(false);
-
-
         }
     }
 }

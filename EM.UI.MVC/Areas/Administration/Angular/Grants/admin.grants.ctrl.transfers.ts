@@ -57,6 +57,7 @@ namespace admin.grants {
                 filterCellFiltered: true,
                 enableCellEdit: false,
                 width: 250,
+                maskColumns: 'f_FIRST NAME|f_LAST NAME|f_OWNER NAME|f|MIDDLE NAME'
             },
             {
                 field: "transferFromParticipantId",
@@ -64,6 +65,7 @@ namespace admin.grants {
                 enableColumnMenu: false,
                 enableCellEdit: false,
                 width: 250,
+                maskColumns: 'f_PARTICIPANT ID'
             },
             {
                 field: "transferFromGrantNumber",
@@ -101,6 +103,7 @@ namespace admin.grants {
                 filterCellFiltered: true,
                 enableCellEdit: false,
                 width: 250,
+                maskColumns: 'f_FIRST NAME|f_LAST NAME|f_OWNER NAME|f|MIDDLE NAME'
             },
             {
                 field: "transferToParticipantId",
@@ -108,6 +111,7 @@ namespace admin.grants {
                 enableColumnMenu: false,
                 enableCellEdit: false,
                 width: 250,
+                maskColumns: 'f_PARTICIPANT ID'
             },
             {
                 field: "transferToGrantNumber",

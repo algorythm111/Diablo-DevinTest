@@ -24,16 +24,16 @@
 
 
         vm.columnDefs = [
-            { field: "equityholdercode", displayName: "PARTICIPANT ID", visible: true },
-            { field: "ownerName", displayName: "PARTICIPANT NAME", visible: true },
+            { field: "equityholdercode", displayName: "PARTICIPANT ID", visible: true, maskColumns: 'f_PARTICIPANT ID' },
+            { field: "ownerName", displayName: "PARTICIPANT NAME", visible: true, maskColumns: 'f_FIRST NAME|f_MIDDLE NAME|f_LAST NAME|f_OWNER NAME' },
             { field: "enrollmentPeriod.enrollmentNumber", displayName: "ENROLLMENT PERIOD NUMBER", visible: true, cellClass: "grid-align-center" },
             {
                 field: "hireDate", displayName: "HIRE DATE", visible: true, cellFilter: 'datetimeformat', filterCellFiltered: true, type: "date",
-                cellClass: "grid-align-center"
+                cellClass: "grid-align-center", maskColumns: 'f_HIRE DATE'
             },
             {
                 field: "birthDate", displayName: "BIRTH DATE", visible: true, cellFilter: 'datetimeformat', filterCellFiltered: true, type: "date",
-                cellClass: "grid-align-center"
+                cellClass: "grid-align-center", maskColumns: 'f_BIRTH DATE'
             },
             {
                 field: "eligibilityStatus", displayName: "ELIGIBILITY STATUS", visible: true, width: 280, filter: { type: 'select' }

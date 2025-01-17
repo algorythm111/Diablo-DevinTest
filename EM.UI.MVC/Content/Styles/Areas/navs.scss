@@ -212,15 +212,13 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px;
 
     & .nav-env-label,
     & .nav-env-label-sm {
-        float: left;
-        margin-left: 10px;
         font-weight: normal;
         font-size: .85em;
         padding: 3px 10px 10px 20px;
         border-left: 1px solid #ffffff;
         margin-top: 11px;
         color: #ffffff;
-
+        float: left;
 
         i[class^="ri-"] {
             font-family: 'remixicon' !important;
@@ -446,6 +444,7 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px;
 
         .nav-env-label-sm {
             display: inline-block;
+            margin-left: 5px;
         }
 
         .refresh-label-sm {
@@ -575,5 +574,36 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px;
         margin-left: auto;
         margin-right: auto;
         float: none;
+    }
+}
+
+.navbar-header {
+    .navbar-toggle-btn {
+        background-color: transparent;
+        background-image: none;
+        border: 1px solid transparent;
+        border-color: #ddd;
+        border-radius: 5px;
+        float: left;
+        position: relative;
+        padding: 9px 10px;
+        margin-bottom: 10px;
+        margin-top: 10px;
+
+        &:active, &:focus, &:hover {
+            background-color: #ddd;
+        }
+
+        &:focus {
+            outline: 0;
+        }
+    }
+}
+
+@media (min-width: 1280px) {
+    .nextgen {
+        .navbar-toggle-btn {
+            display: none;
+        }
     }
 }

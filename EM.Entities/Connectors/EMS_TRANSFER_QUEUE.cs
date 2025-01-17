@@ -1,5 +1,6 @@
 ﻿using EM.Entities.Brokers;
 using EM.Entities.Connectors;
+using EM.Entities.CustomImports;
 using EM.Entities.Users;
 using System;
 using System.Collections.Generic;
@@ -76,6 +77,8 @@ namespace EM.Entities.Connectors
         public decimal? CREATEDBY { get; set; }
 
         public decimal? RECORDSREAD { get; set; }
+
+        public decimal? CIMPLAYOUTID { get; set; }
 
         public virtual ICollection<EMS_BROKER_VALIDATION_ERROR> EMS_BROKER_VALIDATION_ERROR { get; set; }
 

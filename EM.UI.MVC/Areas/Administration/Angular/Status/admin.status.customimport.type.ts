@@ -1,0 +1,28 @@
+namespace admin.status {
+    export interface CustomImportMappingRow {
+        columnOrder: number;
+        title: string;
+        selectedMappingField?: settings.utilities.MappingField;
+        updateWithNull: boolean;
+    }
+    export interface CImpLog {
+        layoutId: number;
+        layoutName: string;
+        fileTypeId: number;
+        actionType: settings.utilities.Action;
+    }
+    export interface CustomImportLayout {
+        fileTypeId: number;
+        layoutName: string;
+        connectorFileId: number;
+        layoutColumns: CustomImportLayoutColumn[];
+        actionType: settings.utilities.Action;
+        operationType: settings.utilities.CustomImportOperation;
+    }
+    export interface CustomImportLayoutColumn {
+        columnId: number;
+        columnOrder: number;
+        title: string;
+        updateWithNull: boolean;
+    }
+}

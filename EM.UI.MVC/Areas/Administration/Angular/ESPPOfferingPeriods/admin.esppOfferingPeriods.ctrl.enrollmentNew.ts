@@ -17,7 +17,7 @@
         vm.isLoadingModal = false;
         vm.isCreatingNew = isCreatingNew;
         vm.options = [
-            { text: 'Percentage', value: 'Percentage' }, { text: 'Dollar' + (vm.isMulticurrencyEnabled ? ' (Currency)':''), value: 'Dollar' }]
+            { text: 'Percentage', value: 'Percentage' }, { text: 'Dollar' + (vm.isMulticurrencyEnabled ? ' (Currency)' : ''), value: 'Dollar' }]
 
         if (isCreatingNew) {
             vm.enrollment = initEnrollment();
@@ -44,8 +44,15 @@
         vm.showPurchasePeriod = false;
         vm.enrollmentPeriodMinDate = null;
         vm.enrollmentPeriodMaxDate = null;
+        vm.isEquityHolderNameMasked = false;
         // options
         vm.enrollmentOptions = {};
+
+        vm.maskingRestrictions = $localStorage.userProfileLocal?.maskingRestrictions;
+        
+        if (this.maskingRestrictions.includes('f_OWNER NAME') || this.maskingRestrictions.includes('f_FIRST NAME') || this.maskingRestrictions.includes('f_MIDDLE NAME') || this.maskingRestrictions.includes('f_LAST NAME')) {
+            this.isEquityHolderNameMasked = true;
+        }
 
         // init enrollment period options
         initEnrollmentOptions();
@@ -53,7 +60,7 @@
             if (vm.enrollment.payrollElections[0].electionContributionMethod === 'Dollar') {
                 var compCurrency = vm.offeringPeriodsSvc.getCompensationCurrency(vm.participant.id);
                 compCurrency.then(function (result) {
-                    if (result.value!=='') {
+                    if (result.value !== '') {
                         vm.enrollment.payrollElections[0].enrollmentCurrency = result.value
                     }
                     else {
@@ -64,20 +71,20 @@
         }
         vm.startEditingParticipant = function () {
             vm.isParticipantEditable = true;
-            
+
         }
 
         $scope.eqhTypeAheadLabel = function (eq) {
             var label = "";
             if (!vm.showIcon) {
-                label = eq.firstName + ' ' + eq.lastName + ' (' + eq.equityHolderCode + ') ' + eq.ownerName;
+                label = (eq.firstName ? eq.firstName : '') + ' ' + (eq.lastName ? eq.lastName : '') + ' (' + (eq.equityHolderCode ? eq.equityHolderCode : '') + ') ' + (eq.ownerName ? eq.ownerName : '');
             } else {
-                label = eq.firstName + ' ' + eq.lastName;
+                label = (eq.firstName ? eq.firstName : '') + ' ' + (eq.lastName ? eq.lastName : '');
             }
             return label;
         }
-      
-       
+
+
         vm.participantTypeAheadFormat = function (model) {
             if (vm.participant && vm.participant.constructor === Array) {
                 for (var i = 0; i < vm.proxyparticipant.length; i++) {
@@ -103,6 +110,7 @@
             var firstName = $item.firstName ? $item.firstName : ""; // first and last name could be undefined, so convert it to ""
             var lastName = $item.lastName ? $item.lastName : "";
             var ownerName = $item.ownerName ? $item.ownerName : "";
+            let equityHolderCode = $item.equityHolderCode ? $item.equityHolderCode : "";
 
             if (!vm.eqhCodeVisible) {
                 var buffer = "**********";
@@ -114,9 +122,9 @@
                 vm.lastSearchedName = vm.participantSearchName;
             } else {
                 if (firstName && lastName) {
-                    vm.participantSearchName = lastName + ", " + firstName + " (" + $item.equityHolderCode + ") " + $item.ownerName;
+                    vm.participantSearchName = lastName + ", " + firstName + " (" + equityHolderCode + ") " + $item.ownerName;
                 } else {
-                    vm.participantSearchName = "(" + $item.equityHolderCode + ")  " + ownerName;
+                    vm.participantSearchName = "(" + equityHolderCode + ")  " + ownerName;
                 }
 
                 vm.lastSearchedName = vm.participantSearchName;
@@ -145,7 +153,7 @@
                             vm.errorMessageName = "(" + $item.equityHolderCode + ")  " + ownerName;
                         }
                     }
-                    
+
                     modalAlertService.clearAlerts();
                     modalAlertService.createErrorAlert(vm.errorMessageName + " cannot enroll due to an enrollment in an overlapping offering period.");
 
@@ -166,7 +174,7 @@
 
         vm.startEditingParticipant = function () {
             vm.isParticipantEditable = true;
-           
+
         }
 
 
@@ -180,7 +188,7 @@
             },
                 500);
 
-          
+
         }
         vm.enrollmentPeriodChanged = function () {
             vm.isParticipantEditable = true;
@@ -455,7 +463,7 @@
                 electionDate: null,
                 esppPlanId: 0,
                 electionAmount: 0,
-                enrollmentCurrency:'-',
+                enrollmentCurrency: '-',
                 electionContributionMethod: "",
                 electionTypes: ["PayrollChange"],
                 electionSource: "UserInterface",

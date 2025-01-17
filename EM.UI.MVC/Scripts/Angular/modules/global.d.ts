@@ -32,7 +32,6 @@ interface Document {
 
 interface Window {
     [key: string]: any;
-    pendo: any;
     totango: TotangoContext;
 }
 

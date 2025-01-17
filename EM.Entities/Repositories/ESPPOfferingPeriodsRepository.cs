@@ -848,6 +848,10 @@ namespace EM.Entities.Repositories
                 withdraw = election.EsppContributionStatus == ESPPElectionStatus.WithdrawFromOfferingPeriod ? "Y" : "N";
                 modification = null;
             }
+            if (election.ElectionContributionMethod == ElectionContributionMethod.Percentage)
+            {
+                election.EnrollmentCurrency = null;
+            }
             // Converted to new param instantiation style
             var contributionMethod = translator.TranslateElectionContributionMethod(election.ElectionContributionMethod);
             var equityholderIdParam = new OracleParameter() { ParameterName = "InEquityholderID", Value = enrollment.Equityholder.Id };
@@ -4407,6 +4411,7 @@ namespace EM.Entities.Repositories
 
                 ).OrderBy(x => x.asOfDate).ThenBy(x => x.lastmoddatetime);
             var translator = new ESPPEnumTranslator();
+            bool isMulticurrencyEnabled = IsMulticurrencyEnabled(companyId);
             var materialized = entities.Skip(pageSize * (pageNum - 1)).Take(pageSize).ToList();
             foreach (var electionEntity in materialized)
             {
@@ -4424,7 +4429,11 @@ namespace EM.Entities.Repositories
                 election.LastModDateTime = electionEntity.lastmoddatetime;
                 election.EnrollmentPeriodId = electionEntity.enrollmentPeriodId;
                 election.historyDeleted = electionEntity.deleted;
-                election.EnrollmentCurrency = electionEntity.enrollmentCurrency;
+                if (election.ElectionContributionMethod != ElectionContributionMethod.Percentage)
+                {
+                    election.EnrollmentCurrency = isMulticurrencyEnabled ? electionEntity.enrollmentCurrency : default;
+                }
+
                 if (electionEntity.refundTXNId != null && electionEntity.deleted == "Y")
                 {
                     election.ElectionAmount = null;
@@ -4763,7 +4772,11 @@ namespace EM.Entities.Repositories
                     }
                     election.EquityHolderId = electionEntity.EQUITYHOLDERID.ToInt();
                     election.ElectionId = electionEntity.PAYROLLELECTIONID.ToInt();
-                    election.EnrollmentCurrency = isMulticurrencyEnabled ? electionEntity.ENROLLMENTCURRENCY : default;
+                    if (election.ElectionContributionMethod != ElectionContributionMethod.Percentage)
+                    {
+                        election.EnrollmentCurrency = isMulticurrencyEnabled ? electionEntity.ENROLLMENTCURRENCY : default;
+                    }
+
                     payrollElections.Add(election);
                 }
                 enrollment.PayrollElections = payrollElections;

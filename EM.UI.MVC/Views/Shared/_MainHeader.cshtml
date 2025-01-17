@@ -6,6 +6,8 @@
     var environment = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["ENV"]) ? ConfigurationManager.AppSettings["ENV"] : "";
     var colorScheme = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["ColorScheme"]) ?
         "navbar-" + ConfigurationManager.AppSettings["ColorScheme"].ToLower() : "navbar-prod";
+    var isNextGen = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) && 
+      ConfigurationManager.AppSettings["CompanyName"].Equals("nextgen", StringComparison.OrdinalIgnoreCase);
     var isTdaEnv = BrandingHelper.IsTdaBrand();
     bool displayLatestRefreshTimestamp;
     bool.TryParse(ConfigurationManager.AppSettings["LastRefreshTimestampEnabled"], out displayLatestRefreshTimestamp);
@@ -39,6 +41,13 @@
                         <img src="~/Content/assets/@BrandingHelper.GetBrandClass()/logo.png" ng-click="isNavCollapsed = !isNavCollapsed"/>
                     }
                 </a>
+
+                @if (isNextGen) 
+                {
+                  <button class="hidden-lg navbar-toggle-btn" ng-click="isNavCollapsed = !isNavCollapsed">
+                    <i class="ri-menu-line"></i>
+                  </button>
+                }
 
                 @if (colorScheme.ToLower().Contains("non-prod"))
                 {

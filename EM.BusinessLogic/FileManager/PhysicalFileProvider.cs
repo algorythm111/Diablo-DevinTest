@@ -1,11 +1,11 @@
-﻿using System;
+﻿using EM.BusinessLogic.FileManager.Base;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Web;
-using EM.BusinessLogic.FileManager.Base;
 
 namespace EM.BusinessLogic.FileManager
 {
@@ -41,8 +41,8 @@ namespace EM.BusinessLogic.FileManager
                     Name = directory.Name,
                     Size = 0,
                     IsFile = false,
-                    DateModified = directory.LastWriteTime,
-                    DateCreated = directory.CreationTime,
+                    DateModified = ((DateTimeOffset)directory.LastWriteTime).ToUnixTimeSeconds().ToString(),
+                    DateCreated = ((DateTimeOffset)directory.CreationTime).ToUnixTimeSeconds().ToString(),
                     HasChild = CheckChild(directory.FullName),
                     Type = directory.Extension,
                     FilterPath = GetRelativePath(_contentRootPath, directory.Parent?.FullName + Path.DirectorySeparatorChar),
@@ -105,8 +105,8 @@ namespace EM.BusinessLogic.FileManager
                     Name = directory.Name,
                     IsFile = false,
                     Size = 0,
-                    DateModified = directory.LastWriteTime,
-                    DateCreated = directory.CreationTime,
+                    DateModified = ((DateTimeOffset)directory.LastWriteTime).ToUnixTimeSeconds().ToString(),
+                    DateCreated = ((DateTimeOffset)directory.CreationTime).ToUnixTimeSeconds().ToString(),
                     HasChild = CheckChild(directory.FullName),
                     Type = directory.Extension,
                     Permission = GetPermission(physicalPath, directory.Name, false)
@@ -792,8 +792,8 @@ namespace EM.BusinessLogic.FileManager
                     Name = directory.Name,
                     Size = 0,
                     IsFile = false,
-                    DateModified = directory.LastWriteTime,
-                    DateCreated = directory.CreationTime,
+                    DateModified = ((DateTimeOffset)directory.LastWriteTime).ToUnixTimeSeconds().ToString(),
+                    DateCreated = ((DateTimeOffset)directory.CreationTime).ToUnixTimeSeconds().ToString(),
                     HasChild = CheckChild(directory.FullName),
                     Type = directory.Extension,
                     FilterPath = GetRelativePath(_contentRootPath, directory.Parent?.FullName + Path.DirectorySeparatorChar),
@@ -1039,8 +1039,8 @@ namespace EM.BusinessLogic.FileManager
                         Name = file.Name,
                         IsFile = true,
                         Size = file.Length,
-                        DateModified = file.LastWriteTime,
-                        DateCreated = file.CreationTime,
+                        DateModified = ((DateTimeOffset)file.LastWriteTime).ToUnixTimeSeconds().ToString(),
+                        DateCreated = ((DateTimeOffset)file.CreationTime).ToUnixTimeSeconds().ToString(),
                         HasChild = false,
                         Type = file.Extension,
                         FilterPath = GetRelativePath(_contentRootPath, directory.FullName),
@@ -1056,8 +1056,8 @@ namespace EM.BusinessLogic.FileManager
                         Name = file.Name,
                         IsFile = true,
                         Size = file.Length,
-                        DateModified = file.LastWriteTime,
-                        DateCreated = file.CreationTime,
+                        DateModified = ((DateTimeOffset)file.LastWriteTime).ToUnixTimeSeconds().ToString(),
+                        DateCreated = ((DateTimeOffset)file.CreationTime).ToUnixTimeSeconds().ToString(),
                         HasChild = false,
                         Type = file.Extension,
                         FilterPath = GetRelativePath(_contentRootPath, directory.FullName),
@@ -1098,8 +1098,8 @@ namespace EM.BusinessLogic.FileManager
                         Name = subDirectory.Name,
                         Size = 0,
                         IsFile = false,
-                        DateModified = subDirectory.LastWriteTime,
-                        DateCreated = subDirectory.CreationTime,
+                        DateModified = ((DateTimeOffset)subDirectory.LastWriteTime).ToUnixTimeSeconds().ToString(),
+                        DateCreated = ((DateTimeOffset)subDirectory.CreationTime).ToUnixTimeSeconds().ToString(),
                         HasChild = CheckChild(subDirectory.FullName),
                         Type = subDirectory.Extension,
                         FilterPath = GetRelativePath(_contentRootPath, directory.FullName),
@@ -1114,8 +1114,8 @@ namespace EM.BusinessLogic.FileManager
                     Name = subDirectory.Name,
                     Size = 0,
                     IsFile = false,
-                    DateModified = subDirectory.LastWriteTime,
-                    DateCreated = subDirectory.CreationTime,
+                    DateModified = ((DateTimeOffset)subDirectory.LastWriteTime).ToUnixTimeSeconds().ToString(),
+                    DateCreated = ((DateTimeOffset)subDirectory.CreationTime).ToUnixTimeSeconds().ToString(),
                     HasChild = CheckChild(subDirectory.FullName),
                     Type = subDirectory.Extension,
                     FilterPath = GetRelativePath(_contentRootPath, directory.FullName),
@@ -1423,8 +1423,8 @@ namespace EM.BusinessLogic.FileManager
                 Name = info.Name,
                 Size = isFile ? info.Length : 0,
                 IsFile = isFile,
-                DateModified = info.LastWriteTime,
-                DateCreated = info.CreationTime,
+                DateModified = ((DateTimeOffset)info.LastWriteTime).ToUnixTimeSeconds().ToString(),
+                DateCreated = ((DateTimeOffset)info.CreationTime).ToUnixTimeSeconds().ToString(),
                 Type = info.Extension,
                 HasChild = !isFile && CheckChild(info.FullName),
                 FilterPath = filterPath,

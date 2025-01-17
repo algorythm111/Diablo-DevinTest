@@ -1,8 +1,8 @@
 namespace settings.utilities {
     export enum Action {
-        ImportIfNoError,
-        ImportSkipError,
-        Validate
+        ImportIfNoError = "A",
+        ImportSkipError = "S",
+        Validate = "V"
     }
 
     export enum InputFileType {
@@ -24,8 +24,8 @@ namespace settings.utilities {
     }
 
     export interface ValidateCustomImportLayoutResult {
-        IsValid: boolean;
-        MissingCustomImportLayoutColumns: MappingField[];
+        isValid: boolean;
+        errorMessages: string[];
     }
     
     export enum TransferRequestType {
@@ -49,6 +49,7 @@ namespace settings.utilities {
         fields: string[];
         file: Uint8Array;
         action: Action;
+        fileName: string;
     }
 
     export interface MappingField {
@@ -61,6 +62,7 @@ namespace settings.utilities {
     export interface ISettingsUtilitiesCustomImportGateway {
         getFileTypes: () => Promise<Primitive<FileType[]>>;
         getMappingFields: (fileTypeId: number) => Promise<Primitive<MappingField[]>>;
+        getCustomImportLayouts: () => Promise<Primitive<CustomImportLayoutDescriptor[]>>;
         saveLayout: (layout: CustomImportLayout) => Promise<ISaveResult>;
         issuerImport: (request: ImportFileInfo) => Promise<ISaveResult>;
     }
@@ -95,7 +97,8 @@ namespace settings.utilities {
     export interface ImportFileInfo {
         layoutId: number;
         actionType: Action;
-        file: Uint8Array;
+        fileContent: Uint8Array;
+        fileName: string;
     }
 
     export interface CustomImportOperationType {
@@ -107,6 +110,7 @@ namespace settings.utilities {
         cImpLayoutId: number;
         name: string;
         fileTypeName: string;
+        fileTypeId : number;
     }
 
     export interface ColumnMeta {

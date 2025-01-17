@@ -63,6 +63,9 @@
         if (me.grantService.showPIU) {
             me.awardTypes.push("PIU");
         }
+        if (me.grantService.isHybridModelEnabled) {
+            me.awardTypes.push("PSSH", "PSUH", "CPSUH");
+        }
         me.justAddedGrantIdsToStorage = false;
         me.justAddedEquityHolderIdsToStorage = false;
         // selected grants
@@ -87,7 +90,7 @@
             for (let grant of $scope.selectedGrants) {
                 if (grant.grantStatus !== 'Active') {
                     uiAlertsService.clearAlerts();
-                    uiAlertsService.createErrorAlert('One or more selected grants are inactive. Please activate the grant(s) to proceed with Transfer.');
+                    uiAlertsService.createErrorAlert('One or more selected grants are not active. Please activate the grant(s) to proceed with Transfer.');
                     return;
                 }
             }
@@ -142,7 +145,7 @@
                 uiAlertsService.warning(uiMessageProvider.AwardsWithActiveLotsWarning);
                 return;
             }
-            let confirmationText = 'Selected grant(s) will be deleted. This cannot be reversed.';
+            let confirmationText = 'Selected grant(s) and associated Transfer grant(s) will be deleted. This cannot be reversed.';
 
             if ($scope.selectedGrants.find(x => x.awardType === 'NQSO' && !!x.isO422ID)) {
                 confirmationText = 'Some NQSO grant(s) relate to an ISO grant by way of an ISO 422 Adjustment. Deleting these NQSOs will also delete the underlying ISO grant. This also cannot be reversed.';
@@ -174,7 +177,7 @@
                     });
                     if (transactionIds.length > 0) {
                         uiAlertsService.clearAlerts();
-                        uiAlertsService.createErrorAlert(`The selected grant(s) cannot be deleted due to Transfer Transaction(s) associated. Please delete the Transfer Transaction before deleting the grant. The Transaction Ids are: ${transactionIds}.`);
+                        uiAlertsService.createErrorAlert(`The selected grant(s) cannot be deleted due to Transfer Transaction(s) associated. Please delete the Transfer Transaction before deleting the grant. The Transaction Id(s): ${transactionIds}.`);
                         me.spinnerStatus.active = false;
                         return;
                     }
@@ -488,6 +491,23 @@
                             row.releaseAtTermination = "Yes";
                         } else if (typeof row.releaseAtTermination === "boolean" && !row.releaseAtTermination) {
                             row.releaseAtTermination = "No";
+                        }
+                    });
+                    result.data.forEach(function (row) {
+                        if(row.isHybridModel === true && me.grantService.isHybridModelEnabled) {
+                            switch(row.awardType) {
+                                case "CPSUB":
+                                    row.awardType = "CPSUH";
+                                    break;
+                                case "PSSB":
+                                    row.awardType = "PSSH";
+                                    break;
+                                case "PSUB":
+                                    row.awardType = "PSUH";
+                                    break;
+                                default:
+                                    return row.awardType;
+                            }
                         }
                     });
                     deferredValue.resolve(result);

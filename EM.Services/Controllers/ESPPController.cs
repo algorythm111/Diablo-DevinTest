@@ -1522,6 +1522,8 @@ namespace EM.Services.Controllers
             var eligibilities = _esppOfferingPeriodsRepository.GetOfferingPeriodEligibilitiesWithPaging(SessionVars.CompanyID, offeringPeriodId, pageSize, pageNum, deserializedFilters, deserializedSort.SortColumn, deserializedSort.SortDescending);
             var count = _esppOfferingPeriodsRepository.CountOfferingPeriodEligibilities(SessionVars.CompanyID, offeringPeriodId, deserializedFilters);
             var dtos = Mapper.Map<List<ESPPEligibilityDTO>>(eligibilities);
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            _maskingHelper.Mask<IList<ESPPEligibilityDTO>>(dtos);
             var response = Request.CreateResponseMessage(dtos, count);
             return response;
         }
@@ -1536,9 +1538,12 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage GetEnrollmentParticipantList(int offeringPeriodId, int enrollmentPeriodId, string searchTerm)
         {
-
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+            
             var participants = _esppOfferingPeriodsRepository.GetEnrollmentParticipantList(SessionVars.CompanyID, SessionVars.UserID, offeringPeriodId, enrollmentPeriodId, searchTerm);
             var dtos = Mapper.Map<List<EquityHolderDTO>>(participants);
+            _maskingHelper.Mask<List<EquityHolderDTO>>(dtos);
+
             return Request.CreateResponseMessage(dtos);
         }
 
