@@ -136,8 +136,9 @@ namespace EM.Entities.Repositories
                         TotalErrors = x.EMS_BROKER_VALIDATION_ERROR.Count,
                         UploadedBy = x.BS__EMS_USER_CREATEDBY == null ? "" : x.BS__EMS_USER_CREATEDBY.LOGINID,
                         IsCustomImportFile = true,
+                        CImpLayoutId = (int?)x.CIMPLAYOUTID,
                         // TODO find a better way to display edit queue status
-                        Status = OracleFunctions.F_CONCAT(x.EMS_TRANSFER_QUEUE_STATE.QUEUESTATECODE, 
+                        Status = OracleFunctions.F_CONCAT(x.EMS_TRANSFER_QUEUE_STATE.QUEUESTATECODE,
                             x.EMS_TRANSFER_EDIT_QUEUE.Any(y => !completedStateIds.Contains(y.STATEID)) ?
                                 x.EMS_TRANSFER_EDIT_QUEUE.FirstOrDefault(y => !completedStateIds.Contains(y.STATEID)).REQUESTTYPE == validateEditQueueStatus ? " (validating)" : " (re-submitted)"
                                 :
@@ -909,7 +910,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public ISaveResult ImportFile(int companyId, int userId, ConnectorCompanyProfile connector, int fileTypeId, byte[] file)
+        public ISaveResult ImportFile(int companyId, int userId, ConnectorCompanyProfile connector, int fileTypeId, byte[] file, int? layoutId = null)
         {
             var result = new SaveResult();
             // Combines path of the user's temporary folder and the rendom file name to create the full path
@@ -943,8 +944,9 @@ namespace EM.Entities.Repositories
                     var p8 = new OracleParameter("in_filesize", GetFileLength(randomFileFullPath, ref shaHash));
                     var p9 = new OracleParameter("in_filehash", shaHash);
                     var p10 = new OracleParameter("in_userid", userId);
-                    var p11 = new OracleParameter("out_RunID", OracleDbType.Decimal, ParameterDirection.Output);
-                    var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11 };
+                    var p11 = new OracleParameter("in_cimplayoutid", layoutId);
+                    var p12 = new OracleParameter("out_RunID", OracleDbType.Decimal, ParameterDirection.Output);
+                    var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12 };
 
                     context.Database.ExecuteSqlCommand(
                         "BEGIN pkg_ems_connector_interface.sp_import_now(" +
@@ -958,6 +960,7 @@ namespace EM.Entities.Repositories
                             "in_filesize => :in_filesize," +
                             "in_filehash => :in_filehash," +
                             "in_userid => :in_userid," +
+                            "in_cimplayoutid => :in_cimplayoutid," +
                             "out_runid => :out_runid" +
                         "); END;",
                         parameters);
@@ -1210,8 +1213,8 @@ namespace EM.Entities.Repositories
 
             var ciLayoutColumns = await context.EMS_CIMP_LAYOUT_COLUMNS
                                         .Join(context.EMS_TRANSFER_QUEUE,
-                                            eclc => eclc.EMS_CIMP_LAYOUT.CONNECTORFILEID,
-                                            etq => etq.EMS_CONNECTOR_COMPANY_FILE.CONNECTORFILEID,
+                                            eclc => eclc.CIMPLAYOUTID,
+                                            etq => etq.CIMPLAYOUTID,
                                             (eclc, etq) =>
                                                 new
                                                 {

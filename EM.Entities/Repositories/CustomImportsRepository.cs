@@ -203,7 +203,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        public async Task<ISaveResult> Import(int companyId, int userId, ConnectorCompanyProfile connector, int fileTypeId, byte[] file, ActionType actionType)
+        public async Task<ISaveResult> Import(int companyId, int userId, ConnectorCompanyProfile connector, int fileTypeId, int layoutId, byte[] file, ActionType actionType)
         {
             var result = new SaveResult();
 
@@ -211,7 +211,7 @@ namespace EM.Entities.Repositories
             {
                 try
                 {
-                    result = (SaveResult)_connectorRepository.ImportFile(companyId, userId, connector, fileTypeId, file);
+                    result = (SaveResult)_connectorRepository.ImportFile(companyId, userId, connector, fileTypeId, file, layoutId);
 
                     var actionTypeParams = new[] {
                          new OracleParameter("in_transferqueueid", result.CreatedIds.First()),

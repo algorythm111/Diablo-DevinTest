@@ -285,7 +285,7 @@ namespace EM.Services.Controllers
                 var connectorCompanyFileId = await _customImportsRepository.GetConnectorCompanyFileId(layoutId);
                 var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Issuer);
 
-                var importFileResult = await _customImportsRepository.Import(SessionVars.CompanyID, SessionVars.UserID, connector, connectorCompanyFileId, file, actionType);
+                var importFileResult = await _customImportsRepository.Import(SessionVars.CompanyID, SessionVars.UserID, connector, connectorCompanyFileId, layoutId, file, actionType);
                 if (!importFileResult.Successful)
                 {
                     return Request.CreateResponse(HttpStatusCode.BadRequest, importFileResult);

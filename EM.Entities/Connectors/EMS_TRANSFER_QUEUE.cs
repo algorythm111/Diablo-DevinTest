@@ -1,5 +1,6 @@
 ﻿using EM.Entities.Brokers;
 using EM.Entities.Connectors;
+using EM.Entities.CustomImports;
 using EM.Entities.Users;
 using System;
 using System.Collections.Generic;
@@ -77,6 +78,8 @@ namespace EM.Entities.Connectors
 
         public decimal? RECORDSREAD { get; set; }
 
+        public decimal? CIMPLAYOUTID { get; set; }
+
         public virtual ICollection<EMS_BROKER_VALIDATION_ERROR> EMS_BROKER_VALIDATION_ERROR { get; set; }
 
         public virtual ICollection<EMS_TRANSFER_EDIT_QUEUE> EMS_TRANSFER_EDIT_QUEUE { get; set; }
@@ -90,5 +93,7 @@ namespace EM.Entities.Connectors
         public virtual EMS_TRANSFER_QUEUE_STATE EMS_TRANSFER_QUEUE_STATE { get; set; }
 
         public virtual BS__EMS_USER BS__EMS_USER_CREATEDBY { get; set; }
+
+        public virtual EMS_CIMP_LAYOUT EMS_CIMP_LAYOUT { get; set; }
     }
 }
