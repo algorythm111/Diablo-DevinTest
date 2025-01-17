@@ -45,10 +45,12 @@
                                typeahead-select-on-exact="true"
                                typeahead-wait-ms="250" />
                     </div>
-                    <div class="checkbox checkbox-inline checkbox-primary" ng-if="$parent.ctrl.isCheckbox">
+                    <div class="form form-group">
                         <div>&nbsp;&nbsp;</div>
-                        <input type="checkbox" id="{{::ctrl.label}}-{{::$index}}" name="{{::ctrl.label}}-{{::$index}}" ng-model="item.isChecked" ng-change="ctrl.onChange(item)">
-                        <label class="control-label" for="{{::ctrl.label}}-{{::$index}}">{{::ctrl.label}}</label>
+                        <div class="checkbox checkbox-primary" ng-if="$parent.ctrl.isCheckbox">
+                            <input type="checkbox" id="{{::ctrl.label}}-{{::$index}}" name="{{::ctrl.label}}-{{::$index}}" ng-model="item.isChecked" ng-change="ctrl.onChange(item)">
+                            <label class="control-label" for="{{::ctrl.label}}-{{::$index}}">{{::ctrl.label}}</label>
+                        </div>
                     </div>
                 </div>
                 <div class="col-sm-4">
@@ -63,7 +65,7 @@
                 <div class="col-sm-2">
                     <div class="form form-group">
                         <label>&nbsp;&nbsp;</label>
-                        <button class="btn btn-destructive" ng-disabled="(ctrl.historicalItems.length === 1 || ctrl.historicalItems.indexOf(item) === 0) && !ctrl.allowOriginalDelete" ng-click="ctrl.delete(item)" ng-hide="ctrl.forceReadOnly" disable-for-readonly>Delete</button>
+                        <button class="btn top-buffer5 btn-destructive" ng-disabled="(ctrl.historicalItems.length === 1 || ctrl.historicalItems.indexOf(item) === 0) && !ctrl.allowOriginalDelete" ng-click="ctrl.delete(item)" ng-hide="ctrl.forceReadOnly" disable-for-readonly>Delete</button>
                     </div>
                 </div>
             </div>
