@@ -101,7 +101,7 @@ namespace EM.Services
             // 0 * * * *    -> every hour
             // 0 1 * * *    -> every day at 1am
             // Default timezone: UTC
-            RecurringJob.AddOrUpdate<ITaLetterBackgroundJobs>(JobNames.TaLetterEnqueue, x => x.EnqueueTaLetters(easternTimeZone), "0 17,19,22 * * *", easternTimeZone, "hfqueue_em_nextgen"); // 5pm, 7pm, 10pm ET
+            RecurringJob.AddOrUpdate<ITaLetterBackgroundJobs>(JobNames.TaLetterEnqueue, x => x.EnqueueTaLetters(easternTimeZone), "0 17,19,22 * * *", easternTimeZone); // 5pm, 7pm, 10pm ET
             RecurringJob.AddOrUpdate<INotificationRepository>(JobNames.NotificationQueueItemsForProcessing, x => x.QueueItemsForProcessing(), "*/15 * * * *");
             RecurringJob.AddOrUpdate<INotificationRepository>(JobNames.NotificationChangeQueueStatus, x => x.ChangeQueueStatusOfItemsReadyToBeProcessed(), "*/3 * * * *");
             RecurringJob.AddOrUpdate<INotificationBackgroundJobs>(JobNames.NotificationProcessQueueItems, x => x.ProcessNotificationQueueItems(), "*/5 * * * *");
