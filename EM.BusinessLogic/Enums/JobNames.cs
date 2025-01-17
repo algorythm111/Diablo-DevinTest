@@ -18,7 +18,7 @@
         public const string DocumentManagementMigrationMigrateCompanies = "HFJOB:EM:MigrateCompanies";
         public const string LongSharesCompleteUnprocessedSoldLsTransactions = "HFJOB:EM:CompleteUnprocessedSoldLsTransactions";
         public const string DeltaFilesDeleteRedundantDeltaHistoryRecords = "HFJOB:EM:DeleteRedundantDeltaHistoryRecords";
-        public const string NGQueueId = "hfqueue_em";
+        public const string EMQueueId = "hfqueue_em";
 
 
     }
