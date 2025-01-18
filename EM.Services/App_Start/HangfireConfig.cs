@@ -5,7 +5,6 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.Services.Background;
 using EM.Services.HangfireLogging;
-using EM.Services.Helpers;
 using EM.Utilities.Extensions;
 using Hangfire;
 using Hangfire.FluentNHibernateStorage;
