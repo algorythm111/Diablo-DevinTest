@@ -11,9 +11,9 @@ namespace EM.BusinessLogic.Interfaces
     {
         List<IAward> AwardAndOptionsList(int userId, int companyId, int pageSize, int grantsLoaded, int awardsLoaded,
                Dictionary<string, List<string>> filters, DateTime asOfDate, string sortColumn = "Id", bool sortDescending = false, bool loadAll = false);
-        public int CountAllRestrictedAwards(int userId, int companyId, Dictionary<string, List<string>> filters);
-        public int CountAllOptions(int userId, int companyId, Dictionary<string, List<string>> filters);
-        public Dictionary<int, string> GetExperienceGroup(int? companyId = null);
+         int CountAllRestrictedAwards(int userId, int companyId, Dictionary<string, List<string>> filters);
+         int CountAllOptions(int userId, int companyId, Dictionary<string, List<string>> filters);
+         Dictionary<int, string> GetExperienceGroup(int? companyId = null);
         string GetEquityHolderExperience(decimal equityHolderId, DateTime asOfDate);
     }
 }
