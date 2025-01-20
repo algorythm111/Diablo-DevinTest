@@ -424,6 +424,8 @@
     <Compile Include="GrantAttribute\Validation\GrantAttributeUpdateValidator.cs" />
     <Compile Include="GrantAttribute\Validation\GrantAttributeCreateValidator.cs" />
     <Compile Include="GrantAttribute\Validation\GrantAttributeValidator.cs" />
+    <Compile Include="Interfaces\IBulkAccountingUpdateRepository.cs" />
+    <Compile Include="Interfaces\IBulkAccountingUpdateService.cs" />
     <Compile Include="Interfaces\IGrantAttributeMappingRepository.cs" />
     <Compile Include="Interfaces\IGrantAttributeRepository.cs" />
     <Compile Include="Interfaces\IGrantAttributeService.cs" />
@@ -500,6 +502,7 @@
     <Compile Include="Reports\ReportCategory.cs" />
     <Compile Include="Reports\Validation\LogiReportValidator.cs" />
     <Compile Include="Securities\Validation\IsinValidator.cs" />
+    <Compile Include="Services\BulkAccountingUpdateService.cs" />
     <Compile Include="Services\EquityHolderAttributeMappingService.cs" />
     <Compile Include="Services\EquityHolderAttributeService.cs" />
     <Compile Include="Services\Logi\LogiAccountService.cs" />
