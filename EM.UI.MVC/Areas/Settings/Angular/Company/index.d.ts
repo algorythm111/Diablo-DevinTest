@@ -9,6 +9,7 @@ interface Company {
     companybrokers: Array<any>;
     enableResidualCarryForward: boolean;
     deuPrecision: any;
+    companyLevelNextGrantNumber: number;
 }
 
 interface CurrencySettings {

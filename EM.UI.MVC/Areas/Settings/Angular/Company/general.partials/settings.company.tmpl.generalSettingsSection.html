@@ -129,7 +129,13 @@
                 </div>
             </div>
         </div>
-        <div class="col-sm-3"></div>
+        <div class="col-sm-3">
+            <div class="form form-group" ng-if="ctrl.isNextGrantNumberDisabled">
+                <label class="control-label" for="companyLevelNextGrantNumber">Next Grant Number</label>
+                <input type="number" class="form-control input-sm" id="companyLevelNextGrantNumber" ng-model="ctrl.companySvc.company.companyLevelNextGrantNumber"
+                       element-modifier="inputValModifier" name="companyLevelNextGrantNumber" required min="1" ng-max="ctrl.companyLevelNextGrantNumberMax" />
+            </div>
+        </div>
         <div class="col-sm-3">
             <div class="form form-group">
                 <label></label>

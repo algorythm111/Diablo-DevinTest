@@ -41,6 +41,10 @@
             return this.planSvc;
         }
 
+        get isNextGrantNumberDisabled() {
+            return this.$localStorage.userProfileLocal.compLevelGrantNumGenFlag;
+        }
+
         private getCurrencySettings() {
             this.currencySettings.allowMultiCurrency = this.$localStorage.userProfileLocal?.companyCurrencySettings?.allowMultiCurrency;
             this.currencySettings.currencies = this.$localStorage.userProfileLocal?.companyCurrencySettings?.currencies;
