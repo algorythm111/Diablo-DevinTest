@@ -44,15 +44,11 @@ namespace EM.Tests.BusinessObjectTests.Securities.Mocks
 
         #endregion
 
-        public ISaveResult AddTaxItemToExercise(int companyId, int exerciseId, int userId, bool isRate,
-            decimal rateOrAmount,string taxItemName, string taxItemCode)
+        public ISaveResult AddTaxItemToExercise(int companyId, int exerciseId, int userId, bool isRate, decimal rateOrAmount, decimal? taxitempaidamount, decimal? taxitemdueamount, decimal? taxitemresidualamount, string taxItemName, string taxItemCode)
         {
             throw new NotImplementedException();
         }
-
-        public ISaveResult AddTaxItemToRSEvent(int companyId, int rsEventId, int userId, bool isRate,
-            decimal rateOrAmount,string taxItemName, decimal? annualSalaryLimit, int taxItemId,
-            string taxItemCode)
+        public ISaveResult AddTaxItemToRSEvent(int companyId, int rsEventId, int userId, bool isRate, decimal rateOrAmount, decimal? taxitempaidamount, decimal? taxitemdueamount, decimal? taxitemresidualamount, string taxItemName, decimal? annualSalaryLimit, int taxItemId, string taxItemCode)
         {
             throw new NotImplementedException();
         }
@@ -700,5 +696,7 @@ namespace EM.Tests.BusinessObjectTests.Securities.Mocks
         {
             throw new NotImplementedException();
         }
+
+       
     }
 }

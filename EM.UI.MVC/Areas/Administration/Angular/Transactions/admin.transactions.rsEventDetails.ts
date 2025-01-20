@@ -50,11 +50,29 @@
         }
 
         vm.recalculateTotalTaxesDue = function () {
+          
             var total = 0;
             vm.transactionSvc.rsEvent.taxItems.forEach(function (taxItem) {
                 total += taxItem.cost;
             });
             vm.transactionSvc.rsEvent.totalTaxesDue = total;
+        }
+        vm.recaculateTotalTaxesPaid = function () {
+            var total = 0;
+            vm.transactionSvc.rsEvent.taxItems.forEach(function (taxItem) {
+                total += taxItem.TaxItemPaidAmount;
+            });
+            alert(total);
+            vm.transactionSvc.rsEvent.totalTaxesPaid = total;
+        }
+
+        vm.recaculateTotalTaxesResidual = function () {
+            var total = 0;
+            vm.transactionSvc.rsEvent.taxItems.forEach(function (taxItem) {
+                total += taxItem.TaxItemResidualAmount;
+            });
+            alert(total);
+            vm.transactionSvc.rsEvent.totalTaxesResidual = total;
         }
 
         vm.addNewTaxItem = function() {
@@ -104,6 +122,8 @@
                         $scope.$broadcast("focusTextInputAfterAdd");
                     });
                     vm.recalculateTotalTaxesDue();
+                    vm.recaculateTotalTaxesPaid();
+                    vm.recaculateTotalTaxesResidual();
                     activeForm.$setPristine();
 
                 });
@@ -168,6 +188,7 @@
             vm.transactionSvc.isInitialized.initialized = false;
             var taxItemsPromise = vm.transactionSvc.reloadTaxesForRSEvent(vm.transactionSvc.rsEvent.id);
             taxItemsPromise.then(function (result) {
+                
                 vm.transactionSvc.rsEvent.taxItems = result.taxItems;
                 if (result.dividendEquivalentShares != null && result.eventShares != null) {
                     vm.transactionSvc.rsEvent.grossShares = result.dividendEquivalentShares + result.eventShares;
@@ -180,6 +201,8 @@
                     }
                 }       
                 vm.recalculateTotalTaxesDue();
+                vm.recaculateTotalTaxesPaid();
+                vm.recaculateTotalTaxesResidual();
             });
             taxItemsPromise.catch(function (response) {
                 uiAlertsService.createErrorAlert(response);

@@ -10,5 +10,8 @@ namespace EM.BusinessLogic.Taxes
         public decimal Rate { get; set; }
         public TaxItemType RateOrAmountCode{ get; set; }
         public decimal? AnnualSalaryLimit { get; set; }
+        public decimal? TaxItemPaidAmount { get; set; }
+        public decimal? TaxItemDueAmount { get; set; }
+        public decimal? TaxItemResidualAmount { get; set; }
     }
 }

@@ -50,6 +50,8 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using static EM.Entities.DataAccess.GrantDal;
+using EM.BusinessLogic.Taxes;
+using Superpower.Model;
 
 namespace EM.Entities.Repositories
 {
@@ -911,9 +913,9 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public ISaveResult AddTaxItemToExercise(int companyId, int exerciseId, int userId, bool isRate,
-            decimal rateOrAmount, string taxItemName, string taxItemCode)
+        public ISaveResult AddTaxItemToExercise(int companyId, int exerciseId, int userId, bool isRate, decimal rateOrAmount, decimal? taxitempaidamount, decimal? taxitemdueamount, decimal? taxitemresidualamount, string taxItemName, string taxItemCode)
         {
+
             var result = new SaveResult();
             var exercise = GetExercise(companyId, exerciseId);
 
@@ -943,6 +945,9 @@ namespace EM.Entities.Repositories
                 TAXITEMNAME = taxItemName,
                 COMPANYID = companyId,
                 RATEORAMOUNT = rateOrAmount,
+                TAXITEMPAIDAMOUNT = taxitempaidamount,
+                TAXITEMDUEAMOUNT = taxitemdueamount,
+                TAXITEMRESIDUALAMOUNT = taxitemresidualamount,
                 RATEORAMOUNTCODE = isRate ? "R" : "A",
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = userId,
@@ -1088,10 +1093,8 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public ISaveResult AddTaxItemToRSEvent(int companyId, int rsEventId, int userId, bool isRate, decimal rateOrAmount,
-            string taxItemName, decimal? annualSalaryLimit, int taxItemId, string taxItemCode)
+        public ISaveResult AddTaxItemToRSEvent(int companyId, int rsEventId, int userId, bool isRate, decimal rateOrAmount, decimal? taxitempaidamount, decimal? taxitemdueamount, decimal? taxitemresidualamount, string taxItemName, decimal? annualSalaryLimit, int taxItemId, string taxItemCode)
         {
-
             var p1 = new OracleParameter("intransactionid", rsEventId);
             var p2 = new OracleParameter("incompanyid", companyId);
             var p3 = new OracleParameter("intaxitemname", taxItemName);
@@ -1959,9 +1962,13 @@ namespace EM.Entities.Repositories
             entity.SHARESSOLD = restrictedStockEvent.SharesSold;
             entity.BROKERFEES = restrictedStockEvent.FeesAndCommissions;
             entity.RESIDUALCASHPAID = restrictedStockEvent.CashDistributed;
+
+
+
             try
             {
                 result.RecordsChanged = context.SaveChanges();
+                UpdateTaxItems(companyId, restrictedStockEvent);
             }
             catch (Exception ex)
             {
@@ -1970,6 +1977,50 @@ namespace EM.Entities.Repositories
             }
 
             return result;
+        }
+
+        private void UpdateTaxItems(int companyId, RestrictedStockEvent restrictedStockEvent)
+        {
+
+
+            if (restrictedStockEvent.TaxItems != null && restrictedStockEvent.TaxItems.Any())
+            {
+                // Assume you have a collection of taxItems that you want to update
+                foreach (var taxItem in restrictedStockEvent.TaxItems) // taxItems is a collection you're iterating over
+                {
+                    // Retrieve the existing entity from the database based on the TRANSACTIONID and SEQUENCENUM
+                    var existingTaxItem = context.EMS_TRANSACTION_TAX_LISTS
+                        .FirstOrDefault(t => t.TRANSACTIONID == restrictedStockEvent.Id && t.SEQUENCENUM == taxItem.SequenceNumber);
+
+                    if (existingTaxItem != null)
+                    {
+                        // Update the properties
+                        existingTaxItem.TAXITEMPAIDAMOUNT = taxItem.TaxItemPaidAmount;
+                        existingTaxItem.TAXITEMDUEAMOUNT = taxItem.TaxItemDueAmount;
+                        existingTaxItem.TAXITEMRESIDUALAMOUNT = taxItem.TaxItemResidualAmount;
+
+                        // Optionally, mark the entity as modified (Entity Framework usually tracks changes)
+                        context.Entry(existingTaxItem).State = EntityState.Modified;
+                    }
+                    else
+                    {
+                        // If the item doesn't exist, you can choose to handle it (e.g., log it, skip it, or add a new one)
+                        Console.WriteLine($"Tax item not found for TransactionID: {restrictedStockEvent.Id} and SequenceNumber: {taxItem.SequenceNumber}");
+                    }
+                }
+                var result = new SaveResult();
+                try
+                {
+                    result.RecordsChanged = context.SaveChanges();
+                }
+                catch (Exception ex)
+                {
+                    Log.Error(ex, "Unable to update event");
+                    result.AddError("Unable to update event");
+                }
+
+
+            }
         }
 
         [Trace]
@@ -6435,6 +6486,7 @@ namespace EM.Entities.Repositories
 
             return sortExpression;
         }
+
 
         #endregion
     }
