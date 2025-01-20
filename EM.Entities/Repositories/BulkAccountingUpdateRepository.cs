@@ -24,12 +24,13 @@ using Z.EntityFramework.Plus;
 
 namespace EM.Entities.Repositories
 {
+    /// <summary>
+    /// Defining the contract for working with Bulk Accounting Updates DB operations
+    /// </summary>
     public class BulkAccountingUpdateRepository : SessionInfoRepository,IBulkAccountingUpdateRepository
     {
         private readonly IFeatureRepository _featureRepository;
         private readonly IFieldLevelRestrictionFilterRepository _fieldLevelRestrictionFilterRepository;
-        private static readonly string truths = "Y|N|true|false";
-        private Expression<Func<EMS_EQUITYHOLDER, bool>> restrictionPredicate;
 
         public BulkAccountingUpdateRepository(IOracleContext databaseContext, IFeatureRepository featureRepository, IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository) : base(databaseContext)
         {
@@ -37,6 +38,7 @@ namespace EM.Entities.Repositories
             _featureRepository = featureRepository;
             _fieldLevelRestrictionFilterRepository = fieldLevelRestrictionFilterRepository;
         }
+        /// <inheritdoc cref="IBulkAccountingUpdateRepository.CountAllRestrictedAwards"/>
         [Trace]
         public int CountAllRestrictedAwards(int userId, int companyId, Dictionary<string, List<string>> filters)
         {
@@ -59,7 +61,7 @@ namespace EM.Entities.Repositories
             var count = context.EMS_RS_AWARDS.AsExpandable().Where(predicate).Count();
             return count;
         }
-
+        /// <inheritdoc cref="IBulkAccountingUpdateRepository.CountAllOptions"/>
         [Trace]
         public int CountAllOptions(int userId, int companyId, Dictionary<string, List<string>> filters)
         {
@@ -82,14 +84,16 @@ namespace EM.Entities.Repositories
             var count = context.BS__EMS_OPTION_GRANTS.AsExpandable().Where(predicate).Count();
             return count;
         }
+        /// <inheritdoc cref="IBulkAccountingUpdateRepository.GetExperienceGroup"/>
         [Trace]
-        public Dictionary<int, string> GetExperienceGroup(int? companyId = null)
+        public Dictionary<int, string> GetExperienceGroup(int companyId)
         {
             var q = context.BS__LOOKUP_VALUES.Where(a => a.LOOKUPCATEGORYID == 20); //for experience Group
-            if (companyId.HasValue) q = q.Where(a => a.COMPANYID == companyId);
+            if (companyId>0) q = q.Where(a => a.COMPANYID == companyId);
 
             return q.Future().ToDictionary(x => (int)x.LOOKUPID, x => x.VALUE);
         }
+        /// <inheritdoc cref="IBulkAccountingUpdateRepository.GetEquityHolderExperience"/>
         [Trace]
         public string  GetEquityHolderExperience(decimal equityHolderId, DateTime asOfDate) {
             return context.EMS_EQUITYHOLDER_LOOKUP_CATEG.Where(x =>
@@ -100,7 +104,7 @@ namespace EM.Entities.Repositories
                                              x.EQUITYHOLDERID == equityHolderId &&
                                              x.LOOKUPCATEGORYID == (int)LookupCategory.ExperienceGroup).Max(x => x.BS__LOOKUP_VALUE.VALUE);
         }
-
+        /// <inheritdoc cref="IBulkAccountingUpdateRepository.AwardAndOptionsList"/>
         [Trace]
         public List<IAward> AwardAndOptionsList(int userId, int companyId, int pageSize, int grantsLoaded, int awardsLoaded,
             Dictionary<string, List<string>> filters, DateTime asOfDate, string sortColumn = "Id", bool sortDescending = false, bool loadAll = false)

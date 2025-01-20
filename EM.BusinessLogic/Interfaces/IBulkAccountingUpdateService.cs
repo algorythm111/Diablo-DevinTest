@@ -18,7 +18,7 @@ namespace EM.BusinessLogic.Interfaces
         public int CountAllOptions(int userId, int companyId, Dictionary<string, List<string>> filters);
         public string GetEquityHolderExperience(decimal equityHolderId, DateTime asOfDate);
 
-        public Dictionary<int, string> GetExperienceGroup(int? companyId = null);
+        public Dictionary<int, string> GetExperienceGroup(int companyId);
       }
 
 

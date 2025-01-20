@@ -30,7 +30,6 @@ namespace EM.Services.Controllers
         private readonly MaskingHelper _maskingHelper;
 
         private readonly IBulkAccountingUpdateService _bulkAccountingUpdateService;
-
         public BulkAccountingUpdateController(
            IBulkAccountingUpdateService bulkAccountingUpdateService, MaskingHelper maskingHelper)
         {
@@ -38,9 +37,9 @@ namespace EM.Services.Controllers
             _maskingHelper = maskingHelper;
         }
 
-        // GET: GrantBulk
+        // getting grantBulkList 
         [HttpGet]
-        [Route("~/awardList")]
+        [Route("GrantList")]
         [ResponseType(typeof(MetaData<List<BaseAwardDTO>>))]
         [Trace]
         public HttpResponseMessage GetAllGrants(int pageSize, int grantsLoaded, int awardsLoaded, DateTime? asOfDate, [FromUri] string filters = "", [FromUri] string sort = null, [FromUri] bool loadAll = false)
@@ -110,14 +109,13 @@ namespace EM.Services.Controllers
             return response;
         }
         [HttpGet]
-        [Route("~/experienceGroupList")]
+        [Route("ExperienceGroupList")]
         [ResponseType(typeof(MetaData<BulkAccountingDTO>))]
         [Trace]
         public BulkAccountingDTO GetExperienceGroup()
         {
             var experienceGroups = _bulkAccountingUpdateService.GetExperienceGroup(SessionVars.CompanyID);
-            BulkAccountingDTO bulkAccountingDTO = new BulkAccountingDTO();
-            bulkAccountingDTO.ExperienceGroups = experienceGroups;
+            var bulkAccountingDTO = Mapper.Map<BulkAccountingDTO>(experienceGroups);
             return bulkAccountingDTO;
         }
     }

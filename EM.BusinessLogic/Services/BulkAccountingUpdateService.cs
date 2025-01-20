@@ -35,7 +35,7 @@ namespace EM.BusinessLogic.Services
             var count = _bulkAccountingUpdateRepository.CountAllOptions(userId, companyId, filters);
             return count;
         }
-        public Dictionary<int, string> GetExperienceGroup(int? companyId = null)
+        public Dictionary<int, string> GetExperienceGroup(int companyId)
         {
             var experienceGroups = _bulkAccountingUpdateRepository.GetExperienceGroup(companyId);
             return experienceGroups;

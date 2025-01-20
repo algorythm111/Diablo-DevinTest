@@ -268,7 +268,7 @@
             }
 
             // Handle masked columns related to specific fields
-            this.removeMaskedColumns();
+           // this.removeMaskedColumns();
         }
 
         // Function to remove columns related to multi-currency
@@ -278,25 +278,6 @@
                 const idx = columnDefs.findIndex(x => x.field === c);
                 if (idx >= 0) columnDefs.splice(idx, 1);
             });
-        }
-
-        // Function to remove masked columns based on specific component checks
-        private removeMaskedColumns(): void {
-            const columnDefs = this.columnDefs as uiGrid.IColumnDef[];
-
-            // Check for masked fields and remove the corresponding columns
-            if (this.bulkAccountingService.isComponentMasked('f_OWNER NAME') ||
-                this.bulkAccountingService.isComponentMasked('f_FIRST NAME') ||
-                this.bulkAccountingService.isComponentMasked('f_MIDDLE NAME') ||
-                this.bulkAccountingService.isComponentMasked('f_LAST NAME')) {
-                const idx = columnDefs.findIndex(x => x.field === 'equityHolder.displayName');
-                if (idx >= 0) columnDefs.splice(idx, 1);
-            }
-
-            if (this.bulkAccountingService.isComponentMasked('f_PARTICIPANT ID')) {
-                const idx = columnDefs.findIndex(x => x.field === 'equityHolder.equityHolderCode');
-                if (idx >= 0) columnDefs.splice(idx, 1);
-            }
         }
 
         private initializeWindowUnload(): void {

@@ -1,7 +1,7 @@
 ﻿namespace settings.bulkAccountingUpdate {
    export class BulkAccountingGateway {
-       private readonly bulkAccountingUrl: string = '/em/api/awardList';
-       private readonly experienceGroup: string = '/em/api/experienceGroupList';
+       private readonly bulkAccountingUrl: string = '/em/api/BulkAccountingUpdate';
+       private readonly experienceGroupUrl: string = '/em/api/BulkAccountingUpdate';
 
         static readonly $inject = [
             "gatewaySvc",
@@ -15,26 +15,17 @@
         }
 
         public getAllGrantsList(pageSize, grantsLoaded, awardsLoaded, asOfDate, filters, sort, loadAll) {
-            const grantListResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl, {
+            const grantListResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl +"/GrantList", {
                 pageSize: pageSize, grantsLoaded: grantsLoaded, awardsLoaded: awardsLoaded,
                 asOfDate: asOfDate, filters: filters, sort: sort, loadAll: loadAll
             });
             return grantListResource.query().$promise;
-            //const deferredValue = this.$q.defer();
-            //const actualPromise = grantListResource.query().$promise;
-            //actualPromise.then((result) => {
-            //    deferredValue.resolve(result);
-            //});
-            //return deferredValue.promise;
+           
         }
 
         getExperienceGroup() {
-            const experienceGroupResource = this.gatewaySvc.createResource(this.experienceGroup);
-            //const deferredValue = this.$q.defer();
-            //const actualPromise = experienceGroupResource.query().$promise;
-            //actualPromise.then((result) => {
-            //    deferredValue.resolve(result);
-            //});
+            const experienceGroupResource = this.gatewaySvc.createResource(this.experienceGroupUrl +'/ExperienceGroupList');
+           
             return experienceGroupResource.query().$promise;
         }
 
@@ -44,8 +35,4 @@
     }
     angular.module('settings.bulkAccountingUpdate')
         .service('bulkAccountingGateway', BulkAccountingGateway);
-
-    //(() => {
-    //    angular.module('settings.bulkAccountingUpdate').service('bulkAccountingGateway', BulkAccountingGateway);
-    //})();
 }

@@ -87,9 +87,6 @@
                 && this.$localStorage.userProfileLocal.companyCurrencySettings.currencies?.length > 0;
         }
       
-        public isComponentMasked(componentName) {
-            return this.maskingRestrictions.includes(componentName);
-        }
 
         private createDefaultGrant() {
             this.grant = {} as admin.grants.IGrant;
