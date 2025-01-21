@@ -10,15 +10,15 @@ namespace EM.BusinessLogic.Interfaces
 {
     public interface IBulkAccountingUpdateService
     {
-        public List<IAward> AwardAndOptionsList(int userId, int companyId, int pageSize, int grantsLoaded, int awardsLoaded,
+         List<IAward> AwardAndOptionsList(int userId, int companyId, int pageSize, int grantsLoaded, int awardsLoaded,
             Dictionary<string, List<string>> filters, DateTime asOfDate, string sortColumn = "Id", bool sortDescending = false, bool loadAll = false);
 
         int CountAllRestrictedAwards(int userId, int companyId, Dictionary<string, List<string>> filters);
 
-        public int CountAllOptions(int userId, int companyId, Dictionary<string, List<string>> filters);
-        public string GetEquityHolderExperience(decimal equityHolderId, DateTime asOfDate);
+         int CountAllOptions(int userId, int companyId, Dictionary<string, List<string>> filters);
+         string GetEquityHolderExperience(decimal equityHolderId, DateTime asOfDate);
 
-        public BulkAccounting GetExperienceGroup(int companyId);
+         BulkAccounting GetExperienceGroup(int companyId);
       }
 
 
