@@ -47,7 +47,7 @@ namespace EM.BusinessLogic.Interfaces
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        Dictionary<int, string> GetExperienceGroup(int companyId);
+        BulkAccounting GetExperienceGroup(int companyId);
 
         /// <summary>
         /// Get all Experience Group

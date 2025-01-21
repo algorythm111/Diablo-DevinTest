@@ -37,7 +37,7 @@ namespace EM.Services.Controllers
             _maskingHelper = maskingHelper;
         }
 
-        // getting grantBulkList 
+      // return BaseAwardDTO 
         [HttpGet]
         [Route("GrantList")]
         [ResponseType(typeof(MetaData<List<BaseAwardDTO>>))]

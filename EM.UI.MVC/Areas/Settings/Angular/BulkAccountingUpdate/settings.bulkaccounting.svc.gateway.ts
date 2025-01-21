@@ -1,7 +1,7 @@
 ﻿namespace settings.bulkAccountingUpdate {
-   export class BulkAccountingGateway {
-       private readonly bulkAccountingUrl: string = '/em/api/BulkAccountingUpdate';
-       private readonly experienceGroupUrl: string = '/em/api/BulkAccountingUpdate';
+    export class BulkAccountingGateway {
+        private readonly bulkAccountingUrl: string = '/em/api/BulkAccountingUpdate';
+        private readonly experienceGroupUrl: string = '/em/api/BulkAccountingUpdate';
 
         static readonly $inject = [
             "gatewaySvc",
@@ -15,17 +15,17 @@
         }
 
         public getAllGrantsList(pageSize, grantsLoaded, awardsLoaded, asOfDate, filters, sort, loadAll) {
-            const grantListResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl +"/GrantList", {
+            const grantListResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + "/GrantList", {
                 pageSize: pageSize, grantsLoaded: grantsLoaded, awardsLoaded: awardsLoaded,
                 asOfDate: asOfDate, filters: filters, sort: sort, loadAll: loadAll
             });
             return grantListResource.query().$promise;
-           
+
         }
 
         getExperienceGroup() {
-            const experienceGroupResource = this.gatewaySvc.createResource(this.experienceGroupUrl +'/ExperienceGroupList');
-           
+            const experienceGroupResource = this.gatewaySvc.createResource(this.experienceGroupUrl + '/ExperienceGroupList');
+
             return experienceGroupResource.query().$promise;
         }
 

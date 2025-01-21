@@ -56,16 +56,10 @@
             this.awardsLoaded = 0;
             this.showPIU = this.$localStorage.showPIU;
             this.readonlyMenu = false;
-            this.detailRelativeUrl = '/em/Administration/Grants/Detail/';
             this.awardTypes = [
                 "ISO", "NQSO", "PNQ", "CSAR", "SSAR", "RSA", "RSU", "RSP", "CRSU", "PSSM", "PSSB", "PSUM", "PSUB",
                 "CPSUB", "CPSUM"
             ];
-
-            //if (this.bulkAccountingService.showPIU) {
-            //    this.awardTypes.push("PIU");
-            //};
-           
             this.isLoaded = true;
             this.columnDefs = this.getColumnDefs();
             this.updateColumnsBasedOnConditions();
@@ -196,11 +190,11 @@
             this.serverFilters = defer.promise;
         }
 
-        getColumnDefs(): uiGrid.IColumnDef[] {
+        getColumnDefs():uic.UiGridColumnDef[] {
             return [
                 // visible
-                { field: 'equityHolder.displayName', displayName: 'NAME', visible: true },
-                { field: 'equityHolder.equityHolderCode', displayName: 'PARTICIPANT ID', visible: true },
+                { field: 'equityHolder.displayName', displayName: 'NAME', visible: true, maskColumns: 'f_FIRST NAME|f_LAST NAME|f_OWNER NAME|f|MIDDLE NAME' },
+                { field: 'equityHolder.equityHolderCode', displayName: 'PARTICIPANT ID', visible: true, maskColumns: 'f_PARTICIPANT ID' },
                 { field: 'prefix', displayName: 'PREFIX', visible: false },
                 { field: 'awardNumber', displayName: 'GRANT NUMBER', visible: true },
                 { field: 'suffix', displayName: 'SUFFIX', visible: false },

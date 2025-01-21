@@ -86,12 +86,18 @@ namespace EM.Entities.Repositories
         }
         /// <inheritdoc cref="IBulkAccountingUpdateRepository.GetExperienceGroup"/>
         [Trace]
-        public Dictionary<int, string> GetExperienceGroup(int companyId)
+        public BulkAccounting GetExperienceGroup(int companyId)
         {
             var q = context.BS__LOOKUP_VALUES.Where(a => a.LOOKUPCATEGORYID == 20); //for experience Group
             if (companyId>0) q = q.Where(a => a.COMPANYID == companyId);
 
-            return q.Future().ToDictionary(x => (int)x.LOOKUPID, x => x.VALUE);
+            var experienceGroups= q.Future().ToDictionary(x => (int)x.LOOKUPID, x => x.VALUE);
+            var bulkAccounting = new BulkAccounting
+            {
+                ExperienceGroups = experienceGroups
+            };
+            return bulkAccounting;
+
         }
         /// <inheritdoc cref="IBulkAccountingUpdateRepository.GetEquityHolderExperience"/>
         [Trace]
