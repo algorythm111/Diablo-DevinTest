@@ -67,6 +67,12 @@ namespace EM.Entities.Taxes
         [StringLength(25)]
         public string TAXITEMCODE { get; set; }
 
+        public decimal? TAXITEMPAIDAMOUNT { get; set; }
+
+        public decimal? TAXITEMDUEAMOUNT { get; set; }
+
+        public decimal? TAXITEMRESIDUALAMOUNT { get; set; }
+
         public virtual BS__LOOKUP_VALUE BS__LOOKUP_VALUE { get; set; }
 
         public virtual BS__LOOKUP_VALUE BS__LOOKUP_VALUE1 { get; set; }

@@ -325,6 +325,9 @@ namespace EM.Entities.Repositories
                                       x.ANNUALSALARYLIMIT,
                                       x.RATEORAMOUNT,
                                       x.RATEORAMOUNTCODE,
+                                      x.TAXITEMDUEAMOUNT,
+                                      x.TAXITEMRESIDUALAMOUNT,
+                                      x.TAXITEMPAIDAMOUNT,
                                       ApplyTo = context.EMS_TAX_ITEMS.Where(a => a.COMPANYID == companyId && a.ITEMNAME == x.TAXITEMNAME).Max(a => a.APPLYTO),
                                       x.ADDITIONALTAX,
                                       Cost = OracleFunctions.F_EMS_TRANSACTION_TAXITEM_COST(x.TRANSACTIONID, x.TRANSACTIONTYPECODE, x.SEQUENCENUM, taxableGain)
@@ -344,6 +347,9 @@ namespace EM.Entities.Repositories
                 tax.Rate = entity.RATEORAMOUNT;
                 tax.Cost = entity.Cost ?? 0;
                 tax.AdditionalTax = entity.ADDITIONALTAX ?? 0;
+                tax.TaxItemDueAmount = entity.TAXITEMDUEAMOUNT ?? 0;
+                tax.TaxItemResidualAmount = entity.TAXITEMRESIDUALAMOUNT ?? 0;
+                tax.TaxItemPaidAmount = entity.TAXITEMPAIDAMOUNT ?? 0;
                 tax.SequenceNumber = entity.SEQUENCENUM.ToInt();
 
                 taxItems.Add(tax);

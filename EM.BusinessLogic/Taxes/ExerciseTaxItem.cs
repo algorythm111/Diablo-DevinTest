@@ -11,6 +11,11 @@ namespace EM.BusinessLogic.Taxes
         public decimal Rate { get; set; }
         public bool IsRate { get; set; }
         public decimal? AnnualSalaryLimit { get;set; }
+
+        public decimal? TaxItemPaidAmount { get; set; }
+        public decimal? TaxItemDueAmount { get; set; }
+        public decimal? TaxItemResidualAmount { get; set; }
+
         public decimal AdditionalTax { get; set; }
         public decimal Cost { get; set; }
         public int SequenceNumber { get; set; }

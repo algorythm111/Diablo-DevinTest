@@ -26,6 +26,10 @@ namespace EM.Entities.Taxes.Configurations
 
             Property(e => e.LASTMODUSERID)
                 .HasPrecision(38, 0);
+            Property(e => e.TAXITEMDUEAMOUNT)
+               .HasPrecision(38, 0);
+            Property(e => e.TAXITEMRESIDUALAMOUNT)
+               .HasPrecision(38, 0);
         }
     }
 }
