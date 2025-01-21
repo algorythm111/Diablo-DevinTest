@@ -1762,6 +1762,7 @@ namespace EM.Entities.Repositories
                     newFilter.LASTMODDATETIME = DateTime.Now;
                     newFilter.LASTMODUSERID = userId;
                     newFilter.LASTRUNDATETIME = newLookBackBaseline;
+                    newFilter.ENABLED = "Y";
                     newFilter.INCLUDED = "N"; // Should default to 'N' so no files get sent automatically to the client
                     newFilter.TRANSFERPARMS = ConvertFilterConfigurationToString(filterConfiguration);
                     context.EMS_CONNECTOR_COMPANY_FILES.Add(newFilter);
