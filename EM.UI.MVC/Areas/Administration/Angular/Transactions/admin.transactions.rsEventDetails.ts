@@ -49,29 +49,28 @@
             }
         }
 
-        vm.recalculateTotalTaxesDue = function () {
-          
+        vm.recaculateTotalTaxesDue = function () {
             var total = 0;
             vm.transactionSvc.rsEvent.taxItems.forEach(function (taxItem) {
-                total += taxItem.cost;
+                total += parseFloat(taxItem.cost) || 0; 
             });
             vm.transactionSvc.rsEvent.totalTaxesDue = total;
         }
         vm.recaculateTotalTaxesPaid = function () {
             var total = 0;
             vm.transactionSvc.rsEvent.taxItems.forEach(function (taxItem) {
-                total += taxItem.TaxItemPaidAmount;
+                total += parseFloat(taxItem.taxItemPaidAmount) || 0;  
             });
-            alert(total);
+           
             vm.transactionSvc.rsEvent.totalTaxesPaid = total;
         }
 
         vm.recaculateTotalTaxesResidual = function () {
             var total = 0;
             vm.transactionSvc.rsEvent.taxItems.forEach(function (taxItem) {
-                total += taxItem.TaxItemResidualAmount;
+                total += parseFloat(taxItem.taxItemResidualAmount) || 0; 
             });
-            alert(total);
+           
             vm.transactionSvc.rsEvent.totalTaxesResidual = total;
         }
 

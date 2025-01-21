@@ -1979,6 +1979,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Trace]
         private void UpdateTaxItems(int companyId, RestrictedStockEvent restrictedStockEvent)
         {
 
@@ -1996,7 +1997,7 @@ namespace EM.Entities.Repositories
                     {
                         // Update the properties
                         existingTaxItem.TAXITEMPAIDAMOUNT = taxItem.TaxItemPaidAmount;
-                        existingTaxItem.TAXITEMDUEAMOUNT = taxItem.TaxItemDueAmount;
+                        existingTaxItem.TAXITEMDUEAMOUNT = taxItem.Cost;
                         existingTaxItem.TAXITEMRESIDUALAMOUNT = taxItem.TaxItemResidualAmount;
 
                         // Optionally, mark the entity as modified (Entity Framework usually tracks changes)
