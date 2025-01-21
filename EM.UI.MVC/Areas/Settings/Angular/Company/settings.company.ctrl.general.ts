@@ -80,8 +80,7 @@
             }
 
             public get isNextGrantNumberDisabled() {
-                return this.$localStorage.userProfileLocal.roleId == this.roleEnum.Stock_Option_Admin
-                    && this.$localStorage.userProfileLocal.compLevelGrantNumGenFlag;
+                return this.$localStorage.userProfileLocal.compLevelGrantNumGenFlag;
             }
 
             public get companyLevelNextGrantNumberMax() {
