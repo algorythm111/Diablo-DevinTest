@@ -1,0 +1,38 @@
+﻿namespace settings.bulkAccountingUpdate {
+    export class BulkAccountingGateway {
+        private readonly bulkAccountingUrl: string = '/em/api/BulkAccountingUpdate';
+        private readonly experienceGroupUrl: string = '/em/api/BulkAccountingUpdate';
+
+        static readonly $inject = [
+            "gatewaySvc",
+            "$q"
+        ];
+
+        constructor(
+            private readonly gatewaySvc: GatewayService,
+            private readonly $q: IQService
+        ) {
+        }
+
+        public getAllGrantsList(pageSize, grantsLoaded, awardsLoaded, asOfDate, filters, sort, loadAll) {
+            const grantListResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + "/GrantList", {
+                pageSize: pageSize, grantsLoaded: grantsLoaded, awardsLoaded: awardsLoaded,
+                asOfDate: asOfDate, filters: filters, sort: sort, loadAll: loadAll
+            });
+            return grantListResource.query().$promise;
+
+        }
+
+        getExperienceGroup() {
+            const experienceGroupResource = this.gatewaySvc.createResource(this.experienceGroupUrl + '/ExperienceGroupList');
+
+            return experienceGroupResource.query().$promise;
+        }
+
+        propToArray(data) {
+            return this.gatewaySvc.propToArray(data);
+        }
+    }
+    angular.module('settings.bulkAccountingUpdate')
+        .service('bulkAccountingGateway', BulkAccountingGateway);
+}

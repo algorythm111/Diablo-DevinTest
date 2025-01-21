@@ -371,6 +371,7 @@ namespace EM.Services.Mappings
 
 
                 // awards
+                config.AddProfile(new ToBulkAccountingDTOProfile());
                 config.AddProfile(new ToBaseAwardDTOProfile());
                 config.AddProfile(new ToStockOptionDTOProfile());
                 config.AddProfile(new ToPerformanceStockOptionDTOProfile());

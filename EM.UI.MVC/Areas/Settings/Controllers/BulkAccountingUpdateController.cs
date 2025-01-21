@@ -6,10 +6,10 @@ namespace EM.UI.MVC.Areas.Settings.Controllers
 {
     [RouteArea("Settings")]
     [RoutePrefix("BulkAccountingUpdate")]
-    public class BulkAccountingUpdateController : BaseController
+    public class BulkAccountingUpdateController : Controller
     {
         [Route("Index")]
-        [Transaction(Web = true)]
+        [Trace]
         public ActionResult Index()
         {
             return View();

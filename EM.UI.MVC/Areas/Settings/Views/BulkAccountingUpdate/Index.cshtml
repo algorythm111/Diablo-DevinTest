@@ -2,4 +2,26 @@
     ViewBag.Title = "Bulk Accounting Update";
     Layout = "~/Areas/Settings/Views/Shared/_SettingsLayout.cshtml";
 }
-<div>Bulk Accounting Update</div>
+
+<div id="settings.bulkAccountingUpdate">
+    <div ng-controller="BulkAccountingUpdateListController as ctrl">
+
+        @* Directive controls list page *@
+        <list-page name="{{ctrl.pageName}}"
+                   datapager="ctrl.dataPager"
+                   actionlist="ctrl.actionList"
+                   columndefs="ctrl.columnDefs"
+                   preventRowClick="true"
+                   pagesource="ctrl.pageSource"
+                   spinnerstatus="ctrl.spinnerStatus"
+                   usegridalert="'true'"
+                   enabledatepicker="true"
+                   refreshafterdelfn="ctrl.setRefreshAfterDelFn(theDirFn)"
+                   callingdatapager="ctrl.setCallingDataPagerFn(theDirFn)"
+                   enableserverfiltering="'true'"
+                   serverfilterpromise="ctrl.serverFilters">
+        </list-page>
+
+
+    </div>
+    </div>
