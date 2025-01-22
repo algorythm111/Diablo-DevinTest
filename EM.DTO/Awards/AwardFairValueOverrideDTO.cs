@@ -11,5 +11,6 @@ namespace EM.DTO.Awards
         public decimal? PurchasePrice { get; set; }
         public DateTime? TrancheDate { get; set; }
         public string AccountingStandard { get; set; }
+        public decimal? Metric { get; set; }
     }
 }

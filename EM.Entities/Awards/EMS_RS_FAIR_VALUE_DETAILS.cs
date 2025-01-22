@@ -27,6 +27,7 @@ namespace EM.Entities.Awards
         public DateTime? TRANCHEDATE { get; set; }
 
         public string ACCOUNTINGSTANDARD { get; set; }
+        public decimal? METRIC { get; set; }
 
         [Key]
         public decimal RSFVID { get; set; }
