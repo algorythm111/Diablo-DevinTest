@@ -827,8 +827,7 @@ namespace EM.Entities.Repositories
             if (useConnection)
             {
                 result = PersistExercise(companyId, userId, roleId, null, null, exer, recalculate);
-
-            }
+                            }
             else
             {
                 using (var ctx = context.Database.Connection)
@@ -2416,9 +2415,53 @@ namespace EM.Entities.Repositories
                 // check for required approvals. this is new code as approvals seem borked in legacy.
                 ProcessApprovalNotications(id, userId, roleId);
             }
-
+            UpdateTaxItems(companyId, exer);
             return result;
 
+        }
+        [Trace]
+        private void UpdateTaxItems(int companyId, OptionExercise exer)
+        {
+
+
+            if (exer.TaxItems != null && exer.TaxItems.Any())
+            {
+                // Assume you have a collection of taxItems that you want to update
+                foreach (var taxItem in exer.TaxItems) // taxItems is a collection you're iterating over
+                {
+                    // Retrieve the existing entity from the database based on the TRANSACTIONID and SEQUENCENUM
+                    var existingTaxItem = context.EMS_TRANSACTION_TAX_LISTS
+                        .FirstOrDefault(t => t.TRANSACTIONID == exer.Id && t.SEQUENCENUM == taxItem.SequenceNumber);
+
+                    if (existingTaxItem != null)
+                    {
+                        // Update the properties
+                        existingTaxItem.TAXITEMPAIDAMOUNT = taxItem.TaxItemPaidAmount;
+                        existingTaxItem.TAXITEMDUEAMOUNT = taxItem.Cost;
+                        existingTaxItem.TAXITEMRESIDUALAMOUNT = taxItem.TaxItemResidualAmount;
+
+                        // Optionally, mark the entity as modified (Entity Framework usually tracks changes)
+                        context.Entry(existingTaxItem).State = EntityState.Modified;
+                    }
+                    else
+                    {
+                        // If the item doesn't exist, you can choose to handle it (e.g., log it, skip it, or add a new one)
+                        Console.WriteLine($"Tax item not found for TransactionID: {exer.Id} and SequenceNumber: {taxItem.SequenceNumber}");
+                    }
+                }
+                var result = new SaveResult();
+                try
+                {
+                    result.RecordsChanged = context.SaveChanges();
+                }
+                catch (Exception ex)
+                {
+                    Log.Error(ex, "Unable to update event");
+                    result.AddError("Unable to update event");
+                }
+
+
+            }
         }
 
         [Trace]
