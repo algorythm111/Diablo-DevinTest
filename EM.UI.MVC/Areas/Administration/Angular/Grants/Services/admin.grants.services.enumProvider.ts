@@ -135,6 +135,16 @@
                 description: "UKU",
                 enum: AwardType.UKU
             },
+        },
+        cancellationExpenseTreatment: {
+            [CancellationExpenseTreatment.Accelerate]: {
+                description: "Accelerate",
+                enum: CancellationExpenseTreatment.Accelerate
+            },
+            [CancellationExpenseTreatment.Reverse]: {
+                description: "Reverse",
+                enum: CancellationExpenseTreatment.Reverse
+            }
         }
     });
 }

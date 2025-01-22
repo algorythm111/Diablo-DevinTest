@@ -289,6 +289,8 @@
         HasRules: boolean;
         transferData?: GrantTransferDetail;
         taxGroup?: string;
+        enhancedAccountingFeatureEnabled: boolean;
+        cancellationExpenseTreatment?: CancellationExpenseTreatment;
     }
     export interface GrantAttribute {
         attributeId: number;
@@ -395,5 +397,10 @@
     export const enum TransferType {
         FullGrantTransfer = "Full Grant Transfer",
         PartialGrantTransfer = "Partial Grant Transfer"
+    }
+
+    export const enum CancellationExpenseTreatment {
+        Accelerate = 0,
+        Reverse = 1
     }
 }

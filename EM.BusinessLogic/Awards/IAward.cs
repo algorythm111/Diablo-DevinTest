@@ -1,12 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using EM.BusinessLogic.Awards.Enums;
+﻿using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Overrides;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.GrantAttribute;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Plans.Enums;
+using EM.DTO.Plans.Enums;
+using System;
+using System.Collections.Generic;
 
 namespace EM.BusinessLogic.Awards
 {
@@ -96,5 +97,8 @@ namespace EM.BusinessLogic.Awards
         ISaveResult Delete(IAwardRepository repo, int companyId, int userId);
         TransferData TransferData { get; set; }
         string TaxGroup { get; set; }
+
+        bool EnhancedAccountingFeatureEnabled { get; set; }
+        CancellationExpenseTreatment? CancellationExpenseTreatment { get; set; }
     }
 }
