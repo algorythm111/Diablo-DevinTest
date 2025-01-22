@@ -1,0 +1,71 @@
+﻿namespace settings.bulkAccountingUpdate {
+    class ExpenseOverrideController {
+
+        public static readonly $inject = [
+            "bulkAccountingService",
+            "$sessionStorage",
+            "uiGridConstants"
+        ];
+
+        private readonly spinnerStatus: { active: boolean };
+        private refreshAfterDelDirFn: Function | null;
+        private callingDataPagerDirFn: Function | null;
+        private readonly storage: any;
+        datasourcepromise: any;
+        columnDefs: uiGrid.IColumnDef[];
+        constructor(
+            private readonly bulkAccountingService: BulkAccountingService,
+            private readonly $sessionStorage: any,
+            private readonly uiGridConstants: uiGrid.IUiGridConstants
+        ) {
+            this.refreshAfterDelDirFn = null;
+            this.callingDataPagerDirFn = null;
+            this.storage = $sessionStorage;
+            this.columnDefs = this.getColumnDefs();
+            this.datasourcepromise = this.bulkAccountingService.getExpenseOverrides(this.bulkAccountingService.selectedGrantIds);
+        }
+        pageName = "Expense Overrides";
+
+
+        actionList: Readonly<uic.types.ICallbackAction[]> = [
+            {
+                displayName: 'Update',
+                action: () => null,
+                safeForReadOnly: true
+            },
+            {
+                displayName: 'Add New Override',
+                action: () => null,
+                safeForReadOnly: true
+            },
+            {
+                displayName: 'Delete',
+                action: () => null,
+                safeForReadOnly: true
+            },
+        ];
+
+        public setRefreshAfterDelFn(directiveFn: Function) {
+            this.refreshAfterDelDirFn = directiveFn;
+        }
+
+        public setCallingDataPagerFn = (directiveFn: Function) => {
+            this.callingDataPagerDirFn = directiveFn;
+        };
+
+        getColumnDefs(): uic.UiGridColumnDef[] {
+            return [
+                { field: 'NAME', displayName: 'NAME', visible: true, maskColumns: 'f_FIRST NAME|f_LAST NAME|f_OWNER NAME|f|MIDDLE NAME' },
+                { field: 'NAME1', displayName: 'PARTICIPANT ID', visible: true, maskColumns: 'f_PARTICIPANT ID' },
+                { field: 'NAME2', displayName: 'GRANT NUMBER', visible: true },
+                { field: 'NAME3', displayName: 'AS OF DATE', visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', sort: { direction: this.uiGridConstants.DESC } },
+                { field: 'NAME4', displayName: 'EXPENSE TO DATE', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:(row.entity.grantPriceInput.currency || entity.grantPriceInput.currency)', filterCellFiltered: true },
+                { field: 'NAME5', displayName: 'CE EXPENSE TO DATE', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:(row.entity.grantPriceInput.currency || entity.grantPriceInput.currency)', filterCellFiltered: true },
+                { field: 'NAME6', displayName: 'VESTED EXPENSE', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:(row.entity.grantPriceInput.currency || entity.grantPriceInput.currency)', filterCellFiltered: true },
+            ];
+        }
+    }
+
+    angular.module("settings.bulkAccountingUpdate")
+        .controller("expenseOverrideController", ExpenseOverrideController);
+}
