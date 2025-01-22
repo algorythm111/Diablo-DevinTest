@@ -58,6 +58,24 @@
             }
         }
 
+        vm.recaculateTotalTaxesDue = function () {
+            var total = 0;
+          
+            vm.transactionSvc.exercise.transaction.taxItems.forEach(function (taxItem) {
+                total += parseFloat(taxItem.cost) || 0;
+            });
+            vm.transactionSvc.exercise.transaction.totalTaxCost = total;
+        }
+        vm.recaculateTotalTaxesPaid = function () {
+            var total = 0;
+         
+            vm.transactionSvc.exercise.transaction.taxItems.forEach(function (taxItem) {
+                total += parseFloat(taxItem.taxItemPaidAmount) || 0;
+            });
+
+            vm.transactionSvc.exercise.transaction.totalTaxesPaid = total;
+        }
+
         vm.createTaxItem = function () {
             //validation
             var activeForm = $scope.optionDetailForm.taxItemDetailForm;

@@ -538,6 +538,7 @@
         vm.getOptionsEventTaxItemCostWithPrecision = function (eventTaxItems, taxItemsOptionList) {
             let highestPrecision = 0;
             vm.exercise.transaction.totalTaxCost = 0;
+            vm.exercise.transaction.totalTaxesPaid = 0;
             eventTaxItems.forEach(function (taxItem) {
                 // get taxItemOptions for the taxItem, so we can extract the precision
                 var eventTaxItemOptions = _.chain(taxItemsOptionList)
@@ -546,10 +547,15 @@
                 var eventTaxItemOptionsPrecision = eventTaxItemOptions ? eventTaxItemOptions.precision : 2;
                 taxItem.cost = round(taxItem.cost, eventTaxItemOptionsPrecision);
                 vm.exercise.transaction.totalTaxCost += + taxItem.cost;
+
+                taxItem.taxItemPaidAmount = round(taxItem.taxItemPaidAmount, eventTaxItemOptionsPrecision);
+                vm.exercise.transaction.totalTaxesPaid += + taxItem.taxItemPaidAmount;
+
                 // get highest precision of all tax items and set final total cost to highest precision
                 highestPrecision = Math.max(eventTaxItemOptionsPrecision, highestPrecision);
             });
             vm.exercise.transaction.totalTaxCost = round(vm.exercise.transaction.totalTaxCost, highestPrecision);
+            vm.exercise.transaction.totalTaxesPaid = round(vm.exercise.transaction.totalTaxesPaid, highestPrecision);
         }
 
         vm.getTaxItemCostWithPrecision = function (rsEventTaxItems, taxItemsOptionList) {

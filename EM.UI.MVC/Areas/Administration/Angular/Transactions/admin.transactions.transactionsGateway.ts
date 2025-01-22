@@ -75,7 +75,8 @@
             return resource.query().$promise;
         };
 
-        vm.getTransactionDetail = function(transactionId) {
+        vm.getTransactionDetail = function (transactionId) {
+            
             var transactionDetailResource = gatewaySvc
                 .createResourceWithParams('/em/api/transaction/exercise/:id', { id: transactionId });
             return transactionDetailResource.query().$promise;
