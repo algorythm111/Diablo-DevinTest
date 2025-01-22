@@ -1391,6 +1391,7 @@
     <Compile Include="Reports\EMS_REPORT_COMPANY.cs" />
     <Compile Include="Reports\EMS_REPORT_ERROR_LOG.cs" />
     <Compile Include="Reports\EMS_REPORT_JSON_DATA.cs" />
+    <Compile Include="Repositories\BulkAccountingUpdateRepository.cs" />
     <Compile Include="Repositories\CustomImportsRepository.cs" />
     <Compile Include="Repositories\Logi\EMSAppGlobalCacheRepository.cs" />
     <Compile Include="Repositories\Models\PagingParams.cs" />

@@ -467,6 +467,10 @@
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\runOptions.modal.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\Transfers\admin.transactions.transfers.tmpl.detail.html" />
     <Content Include="Areas\Administration\Angular\Transactions\Transfers\admin.transactions.transfers.tmpl.list.html" />
+    <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\settings.bulkaccounting.ctrl.list.js" />
+    <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\settings.bulkaccounting.module.js" />
+    <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\settings.bulkaccounting.svc.gateway.js" />
+    <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\settings.bulkaccounting.svc.grantService.js" />
     <Content Include="Content\assets\nextgen\favicon.ico" />
     <Content Include="Content\assets\nextgen\icon-alert-copy-white.svg" />
     <Content Include="Content\assets\nextgen\icon-alert-hover.svg" />
@@ -527,6 +531,10 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.brokerinterface.enabledisablefileTransferMode.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\Lockdown\settings.accounting.ctrl.lockdown.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\PeriodEndClose\settings.accounting.ctrl.periodendclose.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\BulkAccountingUpdate\settings.bulkaccounting.ctrl.list.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\BulkAccountingUpdate\settings.bulkaccounting.module.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\BulkAccountingUpdate\settings.bulkaccounting.svc.gateway.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\BulkAccountingUpdate\settings.bulkaccounting.svc.grantService.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\ApplyRestrictions\settings.restrictions.ctrl.apply-restrictions.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\Filtering\settings.restrictions.ctrl.filtering.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\Filtering\settings.restrictions.svc.filteringGateway.ts" />
@@ -551,6 +559,10 @@
     <Content Include="Areas\Reports\Views\ReportingStudio\Index.cshtml" />
     <Content Include="Areas\Reports\Views\VisualDataDiscovery\Index.cshtml" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.modal.modifycimplayout.html" />
+    <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\settings.bulkaccounting.ctrl.list.js.map" />
+    <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\settings.bulkaccounting.module.js.map" />
+    <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\settings.bulkaccounting.svc.gateway.js.map" />
+    <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\settings.bulkaccounting.svc.grantService.js.map" />
     <None Include="Areas\Settings\Content\_customimport.scss" />
     <None Include="Areas\Settings\Content\_customImportMapping.scss" />
     <Content Include="Areas\Reports\Views\Reports\LaunchCustomReport.cshtml" />

@@ -85,6 +85,7 @@
     public enableResidualCarryForward = false;
     public esppReleaseDateLabelFlag = false;
     public walkMeUuid = '';
+    public compLevelGrantNumGenFlag = false;
 
     private userSession = {} as UserSession;
 
@@ -191,6 +192,7 @@
         this.enableResidualCarryForward = false;
         this.esppReleaseDateLabelFlag = false;
         this.walkMeUuid = '';
+        this.compLevelGrantNumGenFlag = false;
     }
 
     public reload(forceReload: boolean) {
@@ -301,6 +303,7 @@
                 this.esppReleaseDateLabelFlag = result.company.esppReleaseDateLabelFlag;
                 // TODO Temporary solution for a value to uniquely identify the current logged in user without exposing PII
                 this.walkMeUuid = this.getHashCode(result.userId.toString());
+                this.compLevelGrantNumGenFlag = result.company.compLevelGrantNumGenFlag;
 
                 this.saveToCache();
                 this.initializing = false;
@@ -387,6 +390,7 @@
         this.enableResidualCarryForward = this.storage["enableResidualCarryForward"];
         this.esppReleaseDateLabelFlag = this.storage["esppReleaseDateLabelFlag"];
         this.walkMeUuid = this.storage["walkMeUuid"];
+        this.compLevelGrantNumGenFlag = this.storage["compLevelGrantNumGenFlag"];
     }
 
     public saveToCache() {
@@ -467,6 +471,7 @@
         this.storage["enableResidualCarryForward"] = this.enableResidualCarryForward;
         this.storage["esppReleaseDateLabelFlag"] = this.esppReleaseDateLabelFlag;
         this.storage["walkMeUuid"] = this.walkMeUuid;
+        this.storage["compLevelGrantNumGenFlag"] = this.compLevelGrantNumGenFlag;
     }
 
     public getUserSession() {

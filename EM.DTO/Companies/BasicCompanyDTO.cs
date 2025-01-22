@@ -34,6 +34,8 @@ namespace EM.DTO.Companies
         public bool EnableLongShares { get; set; }
         public bool EnableResidualCarryForward { get; set; }
         public bool EsppReleaseDateLabelFlag { get; set; }
+        public bool CompLevelGrantNumGenFlag { get; set; }
+        public long CompanyLevelNextGrantNumber { get; set; }
     }
 
 }

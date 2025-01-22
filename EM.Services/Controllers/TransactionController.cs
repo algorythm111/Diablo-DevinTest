@@ -341,7 +341,7 @@ namespace EM.Services.Controllers
         public HttpResponseMessage AddTaxItemToExercise(int id, SimpleNewTaxForEventDTO newTaxDto)
         {
             var result = _transactionRepository.AddTaxItemToExercise(SessionVars.CompanyID, id, SessionVars.UserID,
-                newTaxDto.IsRate, newTaxDto.RateOrAmount, newTaxDto.TaxItemName, newTaxDto.TaxItemCode);
+                newTaxDto.IsRate, newTaxDto.RateOrAmount, newTaxDto.TaxItemPaidAmount, newTaxDto.TaxItemDueAmount, newTaxDto.TaxItemResidualAmount, newTaxDto.TaxItemName, newTaxDto.TaxItemCode);
             if (!result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
@@ -860,7 +860,7 @@ namespace EM.Services.Controllers
         public HttpResponseMessage AddTaxItemToRsEvent(int id, SimpleNewTaxForEventDTO newTaxDto)
         {
             var result = _transactionRepository.AddTaxItemToRSEvent(SessionVars.CompanyID, id, SessionVars.UserID,
-                newTaxDto.IsRate, newTaxDto.RateOrAmount, newTaxDto.TaxItemName, newTaxDto.AnnualSalaryLimit, newTaxDto.Id, newTaxDto.TaxItemCode);
+                newTaxDto.IsRate, newTaxDto.RateOrAmount, newTaxDto.TaxItemPaidAmount, newTaxDto.TaxItemDueAmount, newTaxDto.TaxItemResidualAmount, newTaxDto.TaxItemName, newTaxDto.AnnualSalaryLimit, newTaxDto.Id, newTaxDto.TaxItemCode);
             if (!result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);

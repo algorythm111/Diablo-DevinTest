@@ -74,6 +74,10 @@ namespace EM.UI.MVC.Areas.Settings
 
                 .Include("~/Areas/Settings/Angular/Restrictions/settings.restrictions.module.js")
                 .IncludeDirectory("~/Areas/Settings/Angular/Restrictions", "*.js", true)
+
+                .Include("~/Areas/Settings/Angular/BulkAccountingUpdate/settings.bulkaccounting.module.js")
+                .IncludeDirectory("~/Areas/Settings/Angular/BulkAccountingUpdate", "*.js", true)
+
             );
 
             // CSS needed for this area

@@ -555,6 +555,7 @@
         vm.getTaxItemCostWithPrecision = function (rsEventTaxItems, taxItemsOptionList) {
             var highestPrecision = 0;
             rsEventTaxItems.forEach(function (taxItem) {
+ 
                 // get taxItemOptions for the taxItem, so we can extract the precision
                 var rsEventTaxItemOptions = _.chain(taxItemsOptionList)
                     .where({ name: taxItem.taxItemName })
@@ -562,13 +563,23 @@
                     .value();
                 var rsEventTaxItemOptionsPrecision = rsEventTaxItemOptions ? rsEventTaxItemOptions.precision : 2;
                 taxItem.cost = round(taxItem.cost, rsEventTaxItemOptionsPrecision);
+                taxItem.taxItemPaidAmount = round(taxItem.taxItemPaidAmount, rsEventTaxItemOptionsPrecision);
+                taxItem.taxItemResidualAmount = round(taxItem.taxItemResidualAmount, rsEventTaxItemOptionsPrecision);
+
                 vm.rsEvent.totalTaxesDue += + taxItem.cost;
+                vm.rsEvent.totalTaxesPaid += + taxItem.taxItemPaidAmount;
+                vm.rsEvent.totalTaxesResidual += + taxItem.taxItemResidualAmount;
+
+               // alert(vm.rsEvent.totalTaxesDue);
                 // get highest precision of all tax items and set final total cost to highest precision
                 if (rsEventTaxItemOptionsPrecision > highestPrecision) {
                     highestPrecision = rsEventTaxItemOptionsPrecision;
                 }
+
             });
             vm.rsEvent.totalTaxesDue = round(vm.rsEvent.totalTaxesDue, highestPrecision);
+            vm.rsEvent.totalTaxesPaid = round(vm.rsEvent.totalTaxesPaid, highestPrecision);
+            vm.rsEvent.totalTaxesResidual = round(vm.rsEvent.totalTaxesResidual, highestPrecision);
         };
 
         this.getPiuRepurchaseEvent = id => {
@@ -623,6 +634,8 @@
 
                 vm.rsEvent = result;
                 vm.rsEvent.totalTaxesDue = 0;
+                vm.rsEvent.totalTaxesPaid = 0;
+                vm.rsEvent.totalTaxesResidual = 0;
 
                 var grantDetailsPromise = "";
                 if (vm.transactionType === 'RS Event') {
