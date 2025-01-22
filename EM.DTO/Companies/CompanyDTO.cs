@@ -55,6 +55,6 @@ namespace EM.DTO.Companies
         public bool IsBamlOrFidelity { get; set; }
         public bool IsActive { get; set; }
         public bool DisplayBrokerAccountNumberOnReports { get; set; }
-
+        public long CompanyLevelNextGrantNumber { get; set; }
     }
 }

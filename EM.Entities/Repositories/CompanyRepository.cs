@@ -153,7 +153,8 @@ namespace EM.Entities.Repositories
                       && x.EMS_CONNECTOR.EMS_CONNECTOR_INTERFACE_TYPE.CONNECTORINTERFACETYPECODE.ToLower() == "bdbi"),
 
                 LegacyHRPC = context.EMS_INTG.Any(x => x.COMPANYID == companyId),
-                EsppReleaseDateLabelFlag = c.ESPPRELEASEDATELABELFLAG.ToUpper().Equals("Y")
+                EsppReleaseDateLabelFlag = c.ESPPRELEASEDATELABELFLAG.ToUpper().Equals("Y"),
+                CompLevelGrantNumGenFlag = c.COMPLEVELGRANTNUMGENFLAG.ToUpper().Equals("Y")
             }).FirstOrDefault();
 
             var internalId = context.Database.SqlQuery<int>("SELECT nt.INTERNALID FROM NETSUITE_CUST_DATA nt, BS__EMS_COMPANY cc WHERE cc.companyid = :companyId AND trim(nt.CUSTENTITY_EASI_EMS_ID) = to_char(cc.companyid)", companyId).FirstOrDefault();
@@ -198,7 +199,8 @@ namespace EM.Entities.Repositories
                 EnablePGV = entity.EnablePGV,
                 EnableLongShares = entity.EnableLongShares,
                 EnableResidualCarryForward = entity.EnableResidualCarryForward,
-                EsppReleaseDateLabelFlag = entity.EsppReleaseDateLabelFlag
+                EsppReleaseDateLabelFlag = entity.EsppReleaseDateLabelFlag,
+                CompLevelGrantNumGenFlag = entity.CompLevelGrantNumGenFlag
             };
         }
 

@@ -79,6 +79,14 @@
                         && this.companySvc.company.currencySettings.currencies.some(x => x.isoSymbol === isoSymbol));
             }
 
+            public get isNextGrantNumberDisabled() {
+                return this.$localStorage.userProfileLocal.compLevelGrantNumGenFlag;
+            }
+
+            public get companyLevelNextGrantNumberMax() {
+                return 0xFFFFFFFF; // 32-bit integer max
+            }
+
             public isBaselineCurrency(isoSymbol: string) {
                 return isoSymbol && this.getBaselineCurrencySymbol() === isoSymbol.toUpperCase();
             }
