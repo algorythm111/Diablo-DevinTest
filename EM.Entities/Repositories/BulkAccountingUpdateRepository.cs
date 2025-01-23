@@ -359,7 +359,9 @@ namespace EM.Entities.Repositories
                     FirstName = x.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER.FIRSTNAME,
                     LastName = x.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER.LASTNAME,
                     MiddleName = x.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER.MIDDLENAME,
-                    OwnerName = x.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER.OWNERNAME
+                    OwnerName = x.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER.OWNERNAME,
+                    EquityHolderCode = x.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                    GrantNumber = x.BS__EMS_OPTION_GRANT.GRANTNUMBER
 
                 })
                 .ToListAsync();
@@ -378,7 +380,9 @@ namespace EM.Entities.Repositories
                     FirstName = x.EMS_RS_AWARD.EMS_EQUITYHOLDER.FIRSTNAME,
                     LastName = x.EMS_RS_AWARD.EMS_EQUITYHOLDER.LASTNAME,
                     MiddleName = x.EMS_RS_AWARD.EMS_EQUITYHOLDER.MIDDLENAME,
-                    OwnerName = x.EMS_RS_AWARD.EMS_EQUITYHOLDER.OWNERNAME
+                    OwnerName = x.EMS_RS_AWARD.EMS_EQUITYHOLDER.OWNERNAME,
+                    EquityHolderCode = x.EMS_RS_AWARD.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                    GrantNumber = x.EMS_RS_AWARD.AWARDNUMBER
                 })
                 .ToListAsync();
 

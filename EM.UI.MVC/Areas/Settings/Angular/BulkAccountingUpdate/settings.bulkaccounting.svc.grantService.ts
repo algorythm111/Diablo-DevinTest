@@ -65,8 +65,8 @@
         public getExperienceGroup() {
             return this.bulkAccountingGateway.getExperienceGroup();
         }
-        public getExpenseOverrides(selectedGrantIds) {
-            const getExpenseOverridePromise = this.bulkAccountingGateway.getExpenseOverrides(selectedGrantIds);
+        public getExpenseOverrides(grantIds) {
+            const getExpenseOverridePromise = this.bulkAccountingGateway.getExpenseOverrides(grantIds);
             return getExpenseOverridePromise;
         }
 

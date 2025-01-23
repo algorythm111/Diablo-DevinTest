@@ -435,6 +435,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="APIControllerTests\BatchJobStatusControllerTests.cs" />
+    <Compile Include="APIControllerTests\BulkAccountingUpdateControllerTests.cs" />
     <Compile Include="APIControllerTests\CompanyControllerTests.cs" />
     <Compile Include="APIControllerTests\CompanyPlanRuleControllerTests.cs" />
     <Compile Include="APIControllerTests\ConnectorControllerTests.cs" />

@@ -29,7 +29,6 @@
         private optionTypes: string[];
         private serverFilters: ng.IPromise<any>;
         private isLoaded : boolean;
-        // column definitions to be passed into the list page directive
         columnDefs: uiGrid.IColumnDef[];
         private detailRelativeUrl = null;
         private experienceGroup;
@@ -41,7 +40,7 @@
             private readonly bulkAccountingService: BulkAccountingService,
             private $sessionStorage: any,
             private $localStorage: LocalStorageService,
-            private $scope: ng.IScope,  // Ensure $scope is injected properly
+            private $scope: ng.IScope,  
             private $timeout: ng.ITimeoutService,
             private uiGridConstants: uiGrid.IUiGridConstants
         ) {
@@ -99,6 +98,7 @@
                 }
             });
             this.bulkAccountingService.selectedGrantIds = this.selectedGrants;
+            this.storage["grantIds"] = this.selectedGrants;
             window.location.href = "/em/Settings/BulkAccountingUpdate/BulkUpdate#/expenseOverrides";
         }
 
