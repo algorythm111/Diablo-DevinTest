@@ -22,9 +22,6 @@ namespace EM.Entities.Taxes
         public string RATEORAMOUNTCODE { get; set; }
 
         public decimal? ANNUALSALARYLIMIT { get; set; }
-        public decimal? TAXITEMPAIDAMOUNT { get; set; }
-        public decimal? TAXITEMDUEAMOUNT { get; set; }
-        public decimal? TAXITEMRESIDUALAMOUNT { get; set; }
 
         public DateTime? LASTMODDATETIME { get; set; }
 
