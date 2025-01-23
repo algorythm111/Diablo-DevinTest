@@ -21,6 +21,9 @@ using EM.Utilities.Extensions;
 using EM.BusinessLogic.Features.Enums;
 using System.Threading.Tasks;
 using EM.DTO.BulkAccountingUpdate;
+using EM.BusinessLogic.DomainServices;
+using Serilog;
+using System.Net;
 
 namespace EM.Services.Controllers
 {
@@ -30,6 +33,8 @@ namespace EM.Services.Controllers
     {
         private readonly MaskingHelper _maskingHelper;
 
+        private const string ErrorWhileFetching = "There was an error while fetching the report restriction.";
+
         private readonly IBulkAccountingUpdateService _bulkAccountingUpdateService;
         public BulkAccountingUpdateController(
            IBulkAccountingUpdateService bulkAccountingUpdateService, MaskingHelper maskingHelper)
@@ -38,7 +43,6 @@ namespace EM.Services.Controllers
             _maskingHelper = maskingHelper;
         }
 
-      // return BaseAwardDTO 
         [HttpGet]
         [Route("GrantList")]
         [ResponseType(typeof(MetaData<List<BaseAwardDTO>>))]
@@ -98,7 +102,6 @@ namespace EM.Services.Controllers
                     awardDtos.Add(award);
                 }
 
-                // Performing Masking
 
                 _maskingHelper.FetchConfiguration(SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
 
@@ -132,11 +135,21 @@ namespace EM.Services.Controllers
         [Trace]
         public async Task<HttpResponseMessage> GetExpenseOverrides([FromUri] List<int> awardIds, [FromUri] List<int> optionIds)
         {
-            var expenseOverrides = await _bulkAccountingUpdateService.GetExpenseOverrides(SessionVars.CompanyID, awardIds, optionIds);
-            var dto = Mapper.Map<IList<BulkExpenseOverrideDTO>>(expenseOverrides);
-            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
-            _maskingHelper.Mask<IList<BulkExpenseOverrideDTO>>(dto);
-            return Request.CreateResponseMessage(dto);
+            try
+            {
+                var expenseOverrides = await _bulkAccountingUpdateService.GetExpenseOverrides(SessionVars.CompanyID, awardIds, optionIds);
+                var dto = Mapper.Map<IList<BulkExpenseOverrideDTO>>(expenseOverrides);
+                _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+                _maskingHelper.Mask<IList<BulkExpenseOverrideDTO>>(dto);
+                return Request.CreateResponseMessage(dto);
+            }
+            catch (Exception ex)
+            {
+                var errResult = new ResultErrorFactory();
+                Log.Error(ex, ErrorWhileFetching);
+                errResult.GetErrorResult(new[] { ErrorWhileFetching });
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
         }
     }
 }

@@ -344,45 +344,53 @@ namespace EM.Entities.Repositories
         [Trace]
         public async Task<IList<BulkExpenseOverride>> GetExpenseOverrides(int companyId, List<int> awardIds, List<int> optionIds)
         {
-            var optionEntities = await context.EMS_OPT_EXP_OVR
-                .AsNoTracking()
-                .AsExpandable()
-                .Where(option => optionIds.Contains((int)option.GRANTID) &&
-                option.BS__EMS_OPTION_GRANT.COMPANYID == companyId)
-                .Select(x => new BulkExpenseOverride
+            var multicurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
+            var optionEntities = await context.BS__EMS_OPTION_GRANTS
+                .Where(grant => optionIds.Contains((int)grant.GRANTID) && grant.COMPANYID == companyId)
+                .LeftJoin(
+                    context.EMS_OPT_EXP_OVR,
+                    grant => grant.GRANTID,
+                    option => option.GRANTID,
+                    (grant, option) => new { grant, option }
+                )
+                .Select(result => new BulkExpenseOverride
                 {
-                    ExpenseToDate = x.EXPENSETODATE,
-                    AsOfDate = x.ASOFDATE,
-                    CommonEquivalentExpenseToDate = x.CEEXPENSETODATE,
-                    VestedExpense = x.VESTEDEXPENSE,
-                    FirstName = x.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER.FIRSTNAME,
-                    LastName = x.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER.LASTNAME,
-                    MiddleName = x.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER.MIDDLENAME,
-                    OwnerName = x.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER.OWNERNAME,
-                    EquityHolderCode = x.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
-                    GrantNumber = x.BS__EMS_OPTION_GRANT.GRANTNUMBER,
-                    GrantId = (int)x.BS__EMS_OPTION_GRANT.GRANTID
+                    ExpenseToDate = result.option != null ? result.option.EXPENSETODATE : (decimal?)null,
+                    AsOfDate = result.option != null ? result.option.ASOFDATE : (DateTime?)null,
+                    CommonEquivalentExpenseToDate = result.option != null ? result.option.CEEXPENSETODATE : (decimal?)null,
+                    VestedExpense = result.option != null ? result.option.VESTEDEXPENSE : (decimal?)null,
+                    FirstName = result.grant.EMS_EQUITYHOLDER.FIRSTNAME,
+                    LastName = result.grant.EMS_EQUITYHOLDER.LASTNAME,
+                    MiddleName = result.grant.EMS_EQUITYHOLDER.MIDDLENAME,
+                    OwnerName = result.grant.EMS_EQUITYHOLDER.OWNERNAME,
+                    EquityHolderCode = result.grant.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                    GrantNumber = result.grant.GRANTNUMBER,
+                    GrantId = (int)result.grant.GRANTID,
+                    Currency = multicurrencyEnabled ? result.grant.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY : null
                 })
                 .ToListAsync();
-
-            var awardEntities = await context.EMS_RS_EXP_OVR
-                .AsNoTracking()
-                .AsExpandable()
-                .Where(award => awardIds.Contains((int)award.RSAWARDID) &&
-                award.EMS_RS_AWARD.COMPANYID == companyId)
-                .Select(x => new BulkExpenseOverride
+            var awardEntities = await context.EMS_RS_AWARDS
+                .Where(grant => awardIds.Contains((int)grant.RSAWARDID) && grant.COMPANYID == companyId)
+                .LeftJoin(
+                    context.EMS_RS_EXP_OVR,
+                    grant => grant.RSAWARDID,
+                    option => option.RSAWARDID,
+                    (grant, option) => new { grant, option }
+                )
+                .Select(result => new BulkExpenseOverride
                 {
-                    ExpenseToDate = x.EXPENSETODATE,
-                    AsOfDate = x.ASOFDATE,
-                    CommonEquivalentExpenseToDate = x.CEEXPENSETODATE,
-                    VestedExpense = x.VESTEDEXPENSE,
-                    FirstName = x.EMS_RS_AWARD.EMS_EQUITYHOLDER.FIRSTNAME,
-                    LastName = x.EMS_RS_AWARD.EMS_EQUITYHOLDER.LASTNAME,
-                    MiddleName = x.EMS_RS_AWARD.EMS_EQUITYHOLDER.MIDDLENAME,
-                    OwnerName = x.EMS_RS_AWARD.EMS_EQUITYHOLDER.OWNERNAME,
-                    EquityHolderCode = x.EMS_RS_AWARD.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
-                    GrantNumber = x.EMS_RS_AWARD.AWARDNUMBER,
-                    GrantId = (int)x.EMS_RS_AWARD.RSAWARDID
+                    ExpenseToDate = result.option != null ? result.option.EXPENSETODATE : (decimal?)null,
+                    AsOfDate = result.option != null ? result.option.ASOFDATE : (DateTime?)null,
+                    CommonEquivalentExpenseToDate = result.option != null ? result.option.CEEXPENSETODATE : (decimal?)null,
+                    VestedExpense = result.option != null ? result.option.VESTEDEXPENSE : (decimal?)null,
+                    FirstName = result.grant.EMS_EQUITYHOLDER.FIRSTNAME,
+                    LastName = result.grant.EMS_EQUITYHOLDER.LASTNAME,
+                    MiddleName = result.grant.EMS_EQUITYHOLDER.MIDDLENAME,
+                    OwnerName = result.grant.EMS_EQUITYHOLDER.OWNERNAME,
+                    EquityHolderCode = result.grant.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                    GrantNumber = result.grant.AWARDNUMBER,
+                    GrantId = (int)result.grant.RSAWARDID,
+                    Currency = multicurrencyEnabled ? result.grant.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY : null
                 })
                 .ToListAsync();
 

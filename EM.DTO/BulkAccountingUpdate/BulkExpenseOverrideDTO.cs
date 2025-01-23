@@ -18,6 +18,7 @@ namespace EM.DTO.BulkAccountingUpdate
         [MaskAttribute(PropertyName = MaskableProperty.ParticipantId)]
         public string EquityHolderCode { get; set; }
         public int GrantId { get; set; }
+        public string Currency { get; set; }
 
     }
 }
