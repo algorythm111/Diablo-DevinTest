@@ -22,6 +22,7 @@ using EM.Entities.Reports;
 using EM.Entities.Section16;
 using EM.Entities.Securities;
 using EM.Entities.Taxes;
+using EM.Entities.Termination;
 using EM.Entities.Users;
 using EM.Entities.Workflow;
 
@@ -435,7 +436,7 @@ namespace EM.Entities.Companies
         public string SENDRSRELEASESTOBROKERFLAG { get; set; }
 
         public decimal ALLOW_ESPP_FVO { get; set; }
-        
+
         [Required]
         [StringLength(1)]
         public string CAPTABLEANALYTICSFLAG { get; set; }
@@ -460,12 +461,12 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string ONTERMINATIONDISABLESSO { get; set; }
-        
+
         public string REPORTPARAMETERSONCSV { get; set; }
 
         [StringLength(1)]
         public string SHOWPARAMETERSONREPORTS { get; set; }
-        
+
         [StringLength(1)]
         public string ENABLERESIDUALCARRYFORWARD { get; set; } //Y/N
 
@@ -479,10 +480,10 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string OVERRIDEEXPIREFTPPASSWORD { get; set; }
-        
+
         [Required]
         [StringLength(1)]
-        public string DISPLAYBROKERACCOUNT { get; set; } 
+        public string DISPLAYBROKERACCOUNT { get; set; }
 
         [Required]
         [StringLength(1)]
@@ -537,7 +538,7 @@ namespace EM.Entities.Companies
         public virtual ICollection<EMS_COMPANY_FILE_DATA> EMS_COMPANY_FILE_DATA { get; set; }
 
         public virtual EASIMGT_COMPANY_SALESREP EASIMGT_COMPANY_SALESREP { get; set; }
-        
+
         public virtual EASIMGT_COMPANY_TYPE EASIMGT_COMPANY_TYPE { get; set; }
 
         public virtual ICollection<BS__LOOKUP_VALUE> BS__LOOKUP_VALUE { get; set; }
@@ -709,5 +710,7 @@ namespace EM.Entities.Companies
         public virtual ICollection<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS { get; set; }
         public virtual ICollection<EMS_GLOBAL_CACHE> EMS_GLOBAL_CACHE { get; set; }
 
+        [InverseProperty(nameof(EMS_TERM_RULE.BS__EMS_COMPANY))]
+        public virtual ICollection<EMS_TERM_RULE> TerminationRules { get; set; } = new HashSet<EMS_TERM_RULE>();
     }
 }

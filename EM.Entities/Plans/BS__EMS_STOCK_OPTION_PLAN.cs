@@ -1,10 +1,11 @@
-﻿using EM.Entities.Awards;
-using EM.Entities.BatchStatus;
-using EM.Entities.Securities;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using EM.Entities.Awards;
+using EM.Entities.BatchStatus;
+using EM.Entities.Securities;
+using EM.Entities.Termination;
 
 namespace EM.Entities.Plans
 {
@@ -263,6 +264,9 @@ namespace EM.Entities.Plans
 
         public virtual ICollection<EMS_PLAN_DIV_EQUIV> EMS_PLAN_DIV_EQUIV { get; set; }
         public virtual ICollection<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS { get; set; }
+
+        [InverseProperty(nameof(EMS_TERM_RULE_PLAN.BS__EMS_STOCK_OPTION_PLAN))]
+        public virtual ICollection<EMS_TERM_RULE_PLAN> TerminationRules { get; set; } = new HashSet<EMS_TERM_RULE_PLAN>();
 
     }
 }

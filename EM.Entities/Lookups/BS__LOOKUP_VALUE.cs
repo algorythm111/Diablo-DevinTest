@@ -5,13 +5,13 @@ using System.ComponentModel.DataAnnotations.Schema;
 using EM.Entities.Accounting;
 using EM.Entities.Awards;
 using EM.Entities.Companies;
-using EM.Entities.CompanyContacts;
 using EM.Entities.Equityholders;
 using EM.Entities.ESPP;
 using EM.Entities.Plans;
 using EM.Entities.Reports;
 using EM.Entities.Securities;
 using EM.Entities.Taxes;
+using EM.Entities.Termination;
 
 namespace EM.Entities.Lookups
 {
@@ -161,5 +161,8 @@ namespace EM.Entities.Lookups
    
         [InverseProperty(nameof(EMS_TAX_ITEM_GROUP.BS__LOOKUP_VALUE))]
         public virtual ICollection<EMS_TAX_ITEM_GROUP> TaxGroupItems { get; set; } = new HashSet<EMS_TAX_ITEM_GROUP>();
+
+        [InverseProperty(nameof(EMS_TERM_RULE_TERMREASON.BS__LOOKUP_VALUE))]
+        public virtual ICollection<EMS_TERM_RULE_TERMREASON> TerminationRules { get; set; } = new HashSet<EMS_TERM_RULE_TERMREASON>();
     }
 }

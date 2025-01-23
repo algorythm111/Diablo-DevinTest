@@ -80,7 +80,7 @@
                     useFiltered = attrs.selectLimitUseFiltered
                         ? originalScope.$eval(attrs.selectLimitUseFiltered)
                         : true,
-                    filterPlaceholder = attrs.filterPlaceholder ? attrs.filterPlaceholder : "Filter ..",
+                    filterPlaceholder = attrs.filterPlaceholder ? attrs.filterPlaceholder : "Filter\u2026",
                     appendToBody = attrs.appendToBody ? originalScope.$eval(attrs.appendToBody) : false,
                     required = false,
                     lastSelectedLabel = '',
