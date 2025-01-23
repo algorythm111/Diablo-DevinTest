@@ -448,6 +448,8 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToPreclearanceRequestDTO());
                 config.AddProfile(new ToCurrencyInputDTOProfile());
 
+                // Bulk Accounting Update
+                config.AddProfile(new ToBulkExpenseOverrideDTOProfile());
 
                 // users
                 config.AddProfile(new ToMenuDTOProfile());
