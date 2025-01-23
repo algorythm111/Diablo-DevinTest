@@ -6,6 +6,8 @@ using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using Datadog.Trace.Annotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using EM.BusinessLogic.Enums;
 
 namespace EM.BusinessLogic.Accounting.ValuationAssumptions
 {
@@ -30,6 +32,9 @@ namespace EM.BusinessLogic.Accounting.ValuationAssumptions
         public DateTime? AsuAdoptionDate { get; set; }
         public DateTime? Asu201807Date { get; set; }
         public bool IntrinsicValueForAwardValuation { get; set; }
+        [NotMapped]
+        public bool isPerformanceHybridEnabled { get; set; }
+        public ForfeitureMethod? ForfeitureMethod { get; set; }
 
         [Trace]
         public ISaveResult Save(IAccountingRepository accountingRepository)

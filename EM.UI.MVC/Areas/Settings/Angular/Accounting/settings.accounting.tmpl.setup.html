@@ -213,7 +213,7 @@
                 </div>
             </div>
 
-            <div class="row" ng-if="!ctrl.esppRole">
+            <div class="row" ng-if="!ctrl.esppRole && !ctrl.setup.isPerformanceHybridEnabled">
                 <div class="col-sm-12">
                     <div class="form form-group form-inline">
                         <label>USE HYPERBOLIC FORFEITURE CALCULATION</label>
@@ -224,6 +224,22 @@
                     </div>
                 </div>
             </div>
+
+            <div class="row" ng-if="!ctrl.esppRole && ctrl.setup.isPerformanceHybridEnabled">
+                <div class="col-sm-2">
+                    <div class="form form-group">
+                        <label for="period">FORFEITURE METHOD</label>
+                        <select class="form-control input-sm" ng-model="ctrl.setup.ForfeitureMethod" id="forfeiture" name="forfeiture" element-modifier="inputValModifier" required>
+                            <option value="Hyperbolic">Hyperbolic</option>
+                            <option value="HyperbolicByTranche">Hyperbolic by Tranche</option>
+                            <option value="StaticCompounded">Static Compounded</option>
+                            <option value="FlatEstimated">Flat Estimated</option>
+                            <option value="Actual">Actual</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <!--Needs to implent the Drop Down-->
 
             <div class="row">
                 <div class="col-sm-12">

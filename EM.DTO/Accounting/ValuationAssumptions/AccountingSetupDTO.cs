@@ -23,5 +23,7 @@ namespace EM.DTO.Accounting.ValuationAssumptions
         public DateTime? AsuAdoptionDate { get; set; }
         public DateTime? Asu201807Date { get; set; }
         public bool IntrinsicValueForAwardValuation { get; set; }
+        public bool isPerformanceHybridEnabled { get; set; }
+        public string ForfeitureMethod { get; set; }
     }
 }

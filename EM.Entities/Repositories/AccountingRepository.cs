@@ -42,6 +42,7 @@ using System.Drawing;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.BackgroundJobs;
 using Hangfire;
+using EM.BusinessLogic.Features.Enums;
 
 namespace EM.Entities.Repositories
 {
@@ -50,12 +51,14 @@ namespace EM.Entities.Repositories
         private readonly ReverseLookup _reverseLookup;
         private readonly IXignite _xignite;
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<AccountingRepository>();
+        private readonly IFeatureRepository _featureRepository;
 
-        public AccountingRepository(IOracleContext databaseContext, IXignite xIgnite)
+        public AccountingRepository(IOracleContext databaseContext, IXignite xIgnite, IFeatureRepository featureRepository)
             : base(databaseContext)
         {
             _reverseLookup = new ReverseLookup(databaseContext);
             _xignite = xIgnite;
+            _featureRepository = featureRepository;
         }
 
         [Trace]
@@ -2773,7 +2776,7 @@ namespace EM.Entities.Repositories
                 accountingSetup.AsuAdoptionDate = entity.AsuAdoptionDate;
                 accountingSetup.Asu201807Date = entity.Asu201807Date;
                 accountingSetup.IntrinsicValueForAwardValuation = entity.IntrinsicValueForAwardValuation == "Y";
-
+                accountingSetup.isPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;
             }
 
             return accountingSetup;
