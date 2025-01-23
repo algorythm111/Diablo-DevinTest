@@ -98,7 +98,6 @@ namespace EM.BusinessLogic.Awards
         TransferData TransferData { get; set; }
         string TaxGroup { get; set; }
 
-        bool EnhancedAccountingFeatureEnabled { get; set; }
         CancellationExpenseTreatment? CancellationExpenseTreatment { get; set; }
     }
 }

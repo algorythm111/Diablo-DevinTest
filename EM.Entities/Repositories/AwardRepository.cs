@@ -6098,7 +6098,6 @@ namespace EM.Entities.Repositories
             var optionFactory = new StockOptionFactory();
             var translator = new EquityHolderEnumTranslator();
             bool retirementEligibilityRuleEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnableRetirementEligibilityRule, companyId).Enabled;
-            bool enhancedAccountingEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnhancedAccounting, companyId).Enabled;
             foreach (var entity in materializedEntities)
             {
                 // get the specific award from the factory
@@ -6108,7 +6107,6 @@ namespace EM.Entities.Repositories
 
                 award.Id = entity.Id.ToInt();
                 award.CancellationExpenseTreatment = (CancellationExpenseTreatment?)entity.CancellationExpenseTreatment;
-                award.EnhancedAccountingFeatureEnabled = enhancedAccountingEnabled;
                 award.ExpenseStartType = planTranslator.TranslateExpenseStartType(entity.ExpenseStartDateFlag);
                 award.AwardComment = entity.Comment ?? "";
                 award.AwardNumber = entity.AwardNumber;
@@ -7172,7 +7170,6 @@ namespace EM.Entities.Repositories
             var translator = new EquityHolderEnumTranslator();
             var materializedEntities = entities.Skip(pageSize * (page - 1)).Take(pageSize).ToList();
             bool retirementEligibilityRuleEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnableRetirementEligibilityRule, companyId).Enabled;
-            bool enhancedAccountingEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnhancedAccounting, companyId).Enabled;
             foreach (var entity in materializedEntities)
             {
                 // get the specific award from the factory
@@ -7185,7 +7182,6 @@ namespace EM.Entities.Repositories
 
                 award.Id = entity.Id.ToInt();
                 award.CancellationExpenseTreatment = (CancellationExpenseTreatment?)entity.CancellationExpenseTreatment;
-                award.EnhancedAccountingFeatureEnabled = enhancedAccountingEnabled;
                 award.GrantStatus = awardTranslator.TranslateAwardStatusWithShareBalance(entity.AwardStatus, entity.ShareBalance);
                 award.FilingDate83b = entity.FilingDate83b?.Date;
                 award.MarketPriceAtAward = entity.MarketPriceAtAward ?? 0;
