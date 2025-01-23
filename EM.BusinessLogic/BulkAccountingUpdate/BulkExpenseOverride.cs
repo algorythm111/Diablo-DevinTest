@@ -20,6 +20,7 @@ namespace EM.BusinessLogic.BulkAccountingUpdate
         public string OwnerName { get; set; }
         public string GrantNumber { get; set; }
         public string EquityHolderCode { get; set; }
+        public int GrantId { get; set; }
 
     }
 }

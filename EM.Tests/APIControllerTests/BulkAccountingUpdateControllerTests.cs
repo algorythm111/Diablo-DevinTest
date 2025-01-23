@@ -35,8 +35,8 @@ namespace EM.Tests.APIControllerTests
         {
             //Arrange.
             var sut = GenerateBulkAccountingUpdateController(_bulkAccountingUpdateService);
-            var awardIds = new List<decimal>() { 1, 2};
-            var optionIds = new List<decimal>() { 1, 2};
+            var awardIds = new List<int>() { 1, 2};
+            var optionIds = new List<int>() { 1, 2};
 
             //Act
             var response = await sut.GetExpenseOverrides(awardIds, optionIds);

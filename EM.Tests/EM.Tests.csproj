@@ -453,6 +453,7 @@
     <Compile Include="APIControllerTests\RestrictionControllerTests.cs" />
     <Compile Include="APIControllerTests\GrantAttributeControllerTest.cs" />
     <Compile Include="BackgroundJobsTests\LongSharesBackgroundJobsTests.cs" />
+    <Compile Include="BusinessLogicTests\BulkAccountingUpdate\BulkAccountingUpdateServiceTest.cs" />
     <Compile Include="BusinessLogicTests\Companies\Validation\DashboardSettingsValidatorTests.cs" />
     <Compile Include="BusinessLogicTests\DocPackages\Validation\PackageValidationTests.cs" />
     <Compile Include="BusinessLogicTests\DocPackages\Validation\SeedCapitalAcceptancePackageUpdateValidatorTests.cs" />
@@ -486,6 +487,7 @@
     <Compile Include="LogiAPIControllerTests\LogiDatasourceControllerTest.cs" />
     <Compile Include="LogiServiceTests\LogiDatasourceServiceTest.cs" />
     <Compile Include="LogiServiceTests\LogiReportServiceTest.cs" />
+    <Compile Include="RepositoryTests\BulkAccountingUpdateRepositoryTests.cs" />
     <Compile Include="RepositoryTests\GrantAttributeMappingRepositoryTests.cs" />
     <Compile Include="RepositoryTests\GrantAttributeRepositoryTest.cs" />
     <Compile Include="Fixtures\AutoFixtureHelper.cs" />

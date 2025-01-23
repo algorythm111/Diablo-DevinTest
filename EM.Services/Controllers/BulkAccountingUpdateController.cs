@@ -130,10 +130,12 @@ namespace EM.Services.Controllers
         [Route("ExpenseOverrides")]
         [ResponseType(typeof(MetaData<IList<BulkExpenseOverrideDTO>>))]
         [Trace]
-        public async Task<HttpResponseMessage> GetExpenseOverrides([FromUri] List<decimal> awardIds, [FromUri] List<decimal> optionIds)
+        public async Task<HttpResponseMessage> GetExpenseOverrides([FromUri] List<int> awardIds, [FromUri] List<int> optionIds)
         {
             var expenseOverrides = await _bulkAccountingUpdateService.GetExpenseOverrides(SessionVars.CompanyID, awardIds, optionIds);
             var dto = Mapper.Map<IList<BulkExpenseOverrideDTO>>(expenseOverrides);
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            _maskingHelper.Mask<IList<BulkExpenseOverrideDTO>>(dto);
             return Request.CreateResponseMessage(dto);
         }
     }

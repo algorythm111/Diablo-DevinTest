@@ -342,13 +342,12 @@ namespace EM.Entities.Repositories
 
         /// <inheritdoc cref="IBulkAccountingUpdateRepository.GetExpenseOverrides"/>
         [Trace]
-        public async Task<IList<BulkExpenseOverride>> GetExpenseOverrides(int companyId, List<decimal> awardIds, List<decimal> optionIds)
+        public async Task<IList<BulkExpenseOverride>> GetExpenseOverrides(int companyId, List<int> awardIds, List<int> optionIds)
         {
-            var entities = new List<BulkExpenseOverride>();
             var optionEntities = await context.EMS_OPT_EXP_OVR
                 .AsNoTracking()
                 .AsExpandable()
-                .Where(option => optionIds.Contains(option.GRANTID) &&
+                .Where(option => optionIds.Contains((int)option.GRANTID) &&
                 option.BS__EMS_OPTION_GRANT.COMPANYID == companyId)
                 .Select(x => new BulkExpenseOverride
                 {
@@ -361,15 +360,15 @@ namespace EM.Entities.Repositories
                     MiddleName = x.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER.MIDDLENAME,
                     OwnerName = x.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER.OWNERNAME,
                     EquityHolderCode = x.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
-                    GrantNumber = x.BS__EMS_OPTION_GRANT.GRANTNUMBER
-
+                    GrantNumber = x.BS__EMS_OPTION_GRANT.GRANTNUMBER,
+                    GrantId = (int)x.BS__EMS_OPTION_GRANT.GRANTID
                 })
                 .ToListAsync();
 
             var awardEntities = await context.EMS_RS_EXP_OVR
                 .AsNoTracking()
                 .AsExpandable()
-                .Where(award => awardIds.Contains(award.RSAWARDID) &&
+                .Where(award => awardIds.Contains((int)award.RSAWARDID) &&
                 award.EMS_RS_AWARD.COMPANYID == companyId)
                 .Select(x => new BulkExpenseOverride
                 {
@@ -382,14 +381,14 @@ namespace EM.Entities.Repositories
                     MiddleName = x.EMS_RS_AWARD.EMS_EQUITYHOLDER.MIDDLENAME,
                     OwnerName = x.EMS_RS_AWARD.EMS_EQUITYHOLDER.OWNERNAME,
                     EquityHolderCode = x.EMS_RS_AWARD.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
-                    GrantNumber = x.EMS_RS_AWARD.AWARDNUMBER
+                    GrantNumber = x.EMS_RS_AWARD.AWARDNUMBER,
+                    GrantId = (int)x.EMS_RS_AWARD.RSAWARDID
                 })
                 .ToListAsync();
 
-            entities.AddRange(optionEntities);
-            entities.AddRange(awardEntities);
+            optionEntities.AddRange(awardEntities);
 
-            return entities.OrderByDescending(x => x.AsOfDate).ToList();
+            return optionEntities.OrderByDescending(x => x.AsOfDate).ToList();
         }
 
         [Trace]

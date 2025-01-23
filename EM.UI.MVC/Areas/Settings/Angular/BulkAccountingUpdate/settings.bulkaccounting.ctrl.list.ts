@@ -11,38 +11,37 @@
             "uiGridConstants"
         ];
 
-        private pageSource: string;
+        private readonly pageSource: string;
         private dataPager: Function;
-        private dataAsOfDate: Date;
-        private pageName: string;
-        private spinnerStatus: { active: boolean };
+        private readonly dataAsOfDate: Date;
+        private readonly pageName: string;
+        private readonly spinnerStatus: { active: boolean };
         private refreshAfterDelDirFn: Function | null;
         private callingDataPagerDirFn: Function | null;
-        private storage: any;
-        private justAddedGrantIdsToStorage: boolean;
-        private justAddedEquityHolderIdsToStorage: boolean;
+        private storage: ngStorage.StorageService;
+        private readonly justAddedGrantIdsToStorage: boolean;
+        private readonly justAddedEquityHolderIdsToStorage: boolean;
         private grantsLoaded: number;
         private awardsLoaded: number;
-        private showPIU: boolean;
-        private readonlyMenu: boolean;
-        private awardTypes: string[];
-        private optionTypes: string[];
+        private readonly showPIU: boolean;
+        private readonly readonlyMenu: boolean;
+        private readonly awardTypes: string[];
+        private readonly detailRelativeUrl = null;
+        private readonly optionTypes: string[];
         private serverFilters: ng.IPromise<any>;
         private isLoaded : boolean;
         columnDefs: uiGrid.IColumnDef[];
-        private detailRelativeUrl = null;
-        private experienceGroup;
         private readonly selectedRows;
         private selectedGrants;
 
         constructor(
-            private $q: ng.IQService,
+            private readonly $q: ng.IQService,
             private readonly bulkAccountingService: BulkAccountingService,
-            private $sessionStorage: any,
-            private $localStorage: LocalStorageService,
-            private $scope: ng.IScope,  
-            private $timeout: ng.ITimeoutService,
-            private uiGridConstants: uiGrid.IUiGridConstants
+            private $sessionStorage: ngStorage.StorageService,
+            private readonly $localStorage: LocalStorageService,
+            private readonly $scope: ng.IScope,  
+            private readonly $timeout: ng.ITimeoutService,
+            private readonly uiGridConstants: uiGrid.IUiGridConstants
         ) {
             this.pageSource = 'award';
             this.dataAsOfDate = new Date();
@@ -97,7 +96,6 @@
                     }
                 }
             });
-            this.bulkAccountingService.selectedGrantIds = this.selectedGrants;
             this.storage["grantIds"] = this.selectedGrants;
             window.location.href = "/em/Settings/BulkAccountingUpdate/BulkUpdate#/expenseOverrides";
         }

@@ -10,12 +10,12 @@
         private readonly spinnerStatus: { active: boolean };
         private refreshAfterDelDirFn: Function | null;
         private callingDataPagerDirFn: Function | null;
-        private readonly storage: any;
+        private readonly storage: ngStorage.StorageService;
         datasourcepromise: any;
         columnDefs: uiGrid.IColumnDef[];
         constructor(
             private readonly bulkAccountingService: BulkAccountingService,
-            private readonly $sessionStorage: any,
+            private readonly $sessionStorage: ngStorage.StorageService,
             private readonly uiGridConstants: uiGrid.IUiGridConstants
         ) {
             this.refreshAfterDelDirFn = null;
@@ -58,6 +58,7 @@
                 { field: 'displayName', displayName: 'NAME', visible: true, maskColumns: 'f_FIRST NAME|f_LAST NAME|f_OWNER NAME|f|MIDDLE NAME' },
                 { field: 'equityHolderCode', displayName: 'PARTICIPANT ID', visible: true, maskColumns: 'f_PARTICIPANT ID' },
                 { field: 'grantNumber', displayName: 'GRANT NUMBER', visible: true },
+                { field: 'grantId', displayName: 'GRANT ID', visible: false, removeFromAvailable: true },
                 { field: 'asOfDate', displayName: 'AS OF DATE', visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', sort: { direction: this.uiGridConstants.DESC } },
                 { field: 'expenseToDate', displayName: 'EXPENSE TO DATE', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:(row.entity.grantPriceInput.currency || entity.grantPriceInput.currency)', filterCellFiltered: true },
                 { field: 'commonEquivalentExpenseToDate', displayName: 'CE EXPENSE TO DATE', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:(row.entity.grantPriceInput.currency || entity.grantPriceInput.currency)', filterCellFiltered: true },

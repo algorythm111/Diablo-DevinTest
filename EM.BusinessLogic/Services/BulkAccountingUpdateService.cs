@@ -43,7 +43,7 @@ namespace EM.BusinessLogic.Services
         }
 
         /// <inheritdoc cref="IBulkAccountingUpdateService.GetExpenseOverrides"/>
-        public async Task<IList<BulkExpenseOverride>> GetExpenseOverrides(int companyID, List<decimal> awardIds, List<decimal> optionIds)
+        public async Task<IList<BulkExpenseOverride>> GetExpenseOverrides(int companyID, List<int> awardIds, List<int> optionIds)
         {
             var expenseOverrides = await _bulkAccountingUpdateRepository.GetExpenseOverrides(companyID, awardIds, optionIds);
             return expenseOverrides;
