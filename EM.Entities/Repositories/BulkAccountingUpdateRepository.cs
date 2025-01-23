@@ -21,6 +21,8 @@ using System.Linq;
 using System.Linq.Expressions;
 using EM.Entities.Lookups;
 using Z.EntityFramework.Plus;
+using System.Threading.Tasks;
+using EM.BusinessLogic.BulkAccountingUpdate;
 
 namespace EM.Entities.Repositories
 {
@@ -337,6 +339,55 @@ namespace EM.Entities.Repositories
 
             return awardAndOptions;
         }
+
+        /// <inheritdoc cref="IBulkAccountingUpdateRepository.GetExpenseOverrides"/>
+        [Trace]
+        public async Task<IList<BulkExpenseOverride>> GetExpenseOverrides(int companyId, List<decimal> awardIds, List<decimal> optionIds)
+        {
+            var entities = new List<BulkExpenseOverride>();
+            var optionEntities = await context.EMS_OPT_EXP_OVR
+                .AsNoTracking()
+                .AsExpandable()
+                .Where(option => optionIds.Contains(option.GRANTID) &&
+                option.BS__EMS_OPTION_GRANT.COMPANYID == companyId)
+                .Select(x => new BulkExpenseOverride
+                {
+                    ExpenseToDate = x.EXPENSETODATE,
+                    AsOfDate = x.ASOFDATE,
+                    CommonEquivalentExpenseToDate = x.CEEXPENSETODATE,
+                    VestedExpense = x.VESTEDEXPENSE,
+                    FirstName = x.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER.FIRSTNAME,
+                    LastName = x.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER.LASTNAME,
+                    MiddleName = x.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER.MIDDLENAME,
+                    OwnerName = x.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER.OWNERNAME
+
+                })
+                .ToListAsync();
+
+            var awardEntities = await context.EMS_RS_EXP_OVR
+                .AsNoTracking()
+                .AsExpandable()
+                .Where(award => awardIds.Contains(award.RSAWARDID) &&
+                award.EMS_RS_AWARD.COMPANYID == companyId)
+                .Select(x => new BulkExpenseOverride
+                {
+                    ExpenseToDate = x.EXPENSETODATE,
+                    AsOfDate = x.ASOFDATE,
+                    CommonEquivalentExpenseToDate = x.CEEXPENSETODATE,
+                    VestedExpense = x.VESTEDEXPENSE,
+                    FirstName = x.EMS_RS_AWARD.EMS_EQUITYHOLDER.FIRSTNAME,
+                    LastName = x.EMS_RS_AWARD.EMS_EQUITYHOLDER.LASTNAME,
+                    MiddleName = x.EMS_RS_AWARD.EMS_EQUITYHOLDER.MIDDLENAME,
+                    OwnerName = x.EMS_RS_AWARD.EMS_EQUITYHOLDER.OWNERNAME
+                })
+                .ToListAsync();
+
+            entities.AddRange(optionEntities);
+            entities.AddRange(awardEntities);
+
+            return entities.OrderByDescending(x => x.AsOfDate).ToList();
+        }
+
         [Trace]
         private QueryFutureEnumerable<BS__LOOKUP_VALUE> RetrieveLookupAsFuture(LookupCategory category, int? companyId = null,List<string> values=null )
         {

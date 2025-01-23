@@ -29,6 +29,11 @@
             return experienceGroupResource.query().$promise;
         }
 
+        public getExpenseOverrides(selectedGrants: any) {
+            const expenseOverrideResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/ExpenseOverrides', { awardOptionIdsDTO: selectedGrants });
+            return expenseOverrideResource.query().$promise;
+        }
+
         propToArray(data) {
             return this.gatewaySvc.propToArray(data);
         }
