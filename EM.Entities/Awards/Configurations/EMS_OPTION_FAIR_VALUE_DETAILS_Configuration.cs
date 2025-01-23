@@ -34,8 +34,11 @@ namespace EM.Entities.Awards.Configurations
                 Property(e => e.DIVIDENDRATE)
                 .HasPrecision(38, 0);
 
-            
-                Property(e => e.DIVIDENDPERIOD)
+                Property(e => e.METRIC)
+                .HasPrecision(38, 0);
+
+
+            Property(e => e.DIVIDENDPERIOD)
                 .IsFixedLength()
                 .IsUnicode(false);
 

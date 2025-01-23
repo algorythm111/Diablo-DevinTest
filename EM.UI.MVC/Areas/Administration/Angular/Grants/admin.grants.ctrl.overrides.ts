@@ -155,7 +155,7 @@
                         return;
                     }
                     if (this.isDateAndAccountingStandardDuplicated(this.newOptionFVO, this.optionFVOGridOptions.data[i], trancheDateCheck)) {
-                        this.uiAlertsService.warning("Only one Accounting standard allowed on any particular date and Tranche Date.");
+                        this.uiAlertsService.warning("Only one Accounting standard allowed on any particular date and Vesting Date.");
                         return;
                     }
                 }
@@ -199,7 +199,7 @@
                         return;
                     }
                     if (this.isDateAndAccountingStandardDuplicated(this.newFairValueForRS, this.RSFairValueGridOptions.data[i], trancheDateCheck)) {
-                        this.uiAlertsService.warning("Only one Accounting standard allowed on any particular date and Tranche Date.");
+                        this.uiAlertsService.warning("Only one Accounting standard allowed on any particular date and Vesting Date.");
                         return;
                     }
                 }
@@ -315,7 +315,8 @@
                 riskFreeInterestRate: null,
                 dividendRate: null,
                 trancheEndDate: null,
-                accountingStandard: "FAS"
+                accountingStandard: "FAS",
+                metric: null
             };
         }
 
@@ -479,13 +480,22 @@
                 },
                 {
                     field: "trancheEndDate",
-                    displayName: "Tranche Date",
+                    displayName: "Vesting Date",
                     enableColumnMenu: false,
                     cellFilter: "companyDate",
                     cellClass: 'grid-align-center',
                     filterCellFiltered: true,
                     enableCellEdit: false,
                     type: "date",
+                    minWidth: 100,
+                },
+                {
+                    field: "metric",
+                    displayName: "Metric",
+                    enableColumnMenu: false,
+                    enableCellEdit: false,
+                    filterCellFiltered: true,
+                    type: "number",
                     minWidth: 100,
                 },
                 {
@@ -640,13 +650,22 @@
                 },
                 {
                     field: "trancheDate",
-                    displayName: "Tranche Date",
+                    displayName: "Vesting Date",
                     enableColumnMenu: false,
                     cellFilter: "companyDate",
                     filterCellFiltered: true,
                     cellClass: 'grid-align-center',
                     enableCellEdit: false,
                     type: "date",
+                    minWidth: 100,
+                },
+                {
+                    field: "metric",
+                    displayName: "Metric",
+                    enableColumnMenu: false,
+                    enableCellEdit: false,
+                    filterCellFiltered: true,
+                    type: "number",
                     minWidth: 100,
                 },
                 {

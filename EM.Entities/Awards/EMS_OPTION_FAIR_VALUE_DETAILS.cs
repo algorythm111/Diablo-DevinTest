@@ -20,6 +20,7 @@ namespace EM.Entities.Awards
         public decimal? RISKFREEINTERESTRATE { get; set; }
 
         public decimal? DIVIDENDRATE { get; set; }
+        public decimal? METRIC { get; set; }
 
         [StringLength(1)]
         public string DIVIDENDPERIOD { get; set; }
