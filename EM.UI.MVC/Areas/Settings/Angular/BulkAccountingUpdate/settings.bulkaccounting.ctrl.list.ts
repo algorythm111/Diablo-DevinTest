@@ -26,19 +26,21 @@
         private showPIU: boolean;
         private readonlyMenu: boolean;
         private awardTypes: string[];
+        private optionTypes: string[];
         private serverFilters: ng.IPromise<any>;
         private isLoaded : boolean;
-        // column definitions to be passed into the list page directive
         columnDefs: uiGrid.IColumnDef[];
         private detailRelativeUrl = null;
         private experienceGroup;
+        private readonly selectedRows;
+        private selectedGrants;
 
         constructor(
             private $q: ng.IQService,
             private readonly bulkAccountingService: BulkAccountingService,
             private $sessionStorage: any,
             private $localStorage: LocalStorageService,
-            private $scope: ng.IScope,  // Ensure $scope is injected properly
+            private $scope: ng.IScope,  
             private $timeout: ng.ITimeoutService,
             private uiGridConstants: uiGrid.IUiGridConstants
         ) {
@@ -60,6 +62,7 @@
                 "ISO", "NQSO", "PNQ", "CSAR", "SSAR", "RSA", "RSU", "RSP", "CRSU", "PSSM", "PSSB", "PSUM", "PSUB",
                 "CPSUB", "CPSUM"
             ];
+            this.optionTypes = ["ISO", "NQSO", "PNQ", "CSAR", "SSAR"];
             this.isLoaded = true;
             this.columnDefs = this.getColumnDefs();
             this.updateColumnsBasedOnConditions();
@@ -69,17 +72,36 @@
             // Initialize event listeners
             this.setupEventListeners();
             this.getFilters();
+            this.selectedGrants = null;
         }
 
         actionList: Readonly<uic.types.ICallbackAction[]> = [
             {
                 displayName: 'Bulk Update',
-                action: () => null,
+                action: () => this.bulkUpdate(),
                 safeForReadOnly: true
             }
         ];
 
-       
+        bulkUpdate() {
+            this.selectedGrants = this.selectedGrants || {};
+            this.selectedGrants.optionIds = this.selectedGrants.optionIds || [];
+            this.selectedGrants.awardIds = this.selectedGrants.awardIds || [];
+
+            this.selectedRows?.forEach(row => {
+                if (row?.id != null) {
+                    if (this.optionTypes.includes(row.awardType || '')) {
+                        this.selectedGrants.optionIds.push(row.id);
+                    } else {
+                        this.selectedGrants.awardIds.push(row.id);
+                    }
+                }
+            });
+            this.bulkAccountingService.selectedGrantIds = this.selectedGrants;
+            this.storage["grantIds"] = this.selectedGrants;
+            window.location.href = "/em/Settings/BulkAccountingUpdate/BulkUpdate#/expenseOverrides";
+        }
+
 
         public setRefreshAfterDelFn(directiveFn: Function) {
             this.refreshAfterDelDirFn = directiveFn;

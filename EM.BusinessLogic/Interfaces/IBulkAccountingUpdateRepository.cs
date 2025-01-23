@@ -1,9 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using EM.BusinessLogic.Awards;
+using EM.BusinessLogic.BulkAccountingUpdate;
 
 namespace EM.BusinessLogic.Interfaces
 {
@@ -56,5 +55,14 @@ namespace EM.BusinessLogic.Interfaces
         /// <param name="asOfDate"></param>
         /// <returns></returns>
         string GetEquityHolderExperience(decimal equityHolderId, DateTime asOfDate);
+
+        /// <summary>
+        /// Returns all the expense overrides of the selected grants.
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="awardIds"></param>
+        /// <param name="optionIds"></param>
+        /// <returns></returns>
+        Task<IList<BulkExpenseOverride>> GetExpenseOverrides(int companyId, List<decimal> awardIds, List<decimal> optionIds);
     }
 }
