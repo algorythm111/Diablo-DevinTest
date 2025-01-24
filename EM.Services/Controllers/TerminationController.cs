@@ -86,6 +86,7 @@ namespace EM.Services.Controllers
         public async Task<HttpResponseMessage> CreateTerminationRule(TerminationRuleDTO dto, CancellationToken ct)
         {
             var model = Mapper.Map<TerminationRule>(dto);
+            model.Id = default;
             model.Validate();
             var result = await _terminationRepository.SaveTerminationRuleAsync(model, SessionVars.CompanyID, SessionVars.UserID, ct);
             return Request.CreateResponse(result);
