@@ -64,7 +64,9 @@ namespace EM.Entities.Repositories
                 MemberType = "S",
                 ParentMemberId = grp.PARENTGROUPID,
                 ShowIndividualFields = grp.SHOWINDIVIDUALFIELDS,
-                Selected = context.EMS_EQUITYHOLDER_MASK_GROUP_VALUE.Any(gv => gv.MASKID == maskId && gv.GROUPID == grp.GROUPID)
+                Selected = context.EMS_EQUITYHOLDER_MASK_GROUP_VALUE.Any(gv => gv.MASKID == maskId && gv.GROUPID == grp.GROUPID),
+                RestrictionDefined = grp.RESTRICTIONDEFINED,
+                RestrictioValue = context.EMS_EQUITYHOLDER_MASK_GROUP_VALUE.Where(gv => gv.MASKID == maskId && gv.GROUPID == grp.GROUPID).FirstOrDefault().RESTRICTIONVALUE
             }).OrderBy(g => g.Id).ToListAsync();
 
             foreach (var grp in maskGroups)
@@ -76,7 +78,9 @@ namespace EM.Entities.Repositories
                     MemberType = grp.MemberType,
                     ParentMemberId = grp.ParentMemberId,
                     IsSelected = grp.Selected,
-                    IsChildrenSelectable = grp.ShowIndividualFields == "Y"
+                    IsChildrenSelectable = grp.ShowIndividualFields == "Y",
+                    RestrictionDefined = grp.RestrictionDefined,
+                    RestrictionValue = grp.RestrictioValue
                 };
                 result.Add(g);
             }
@@ -88,7 +92,9 @@ namespace EM.Entities.Repositories
                 DisplayName = fld.DISPLAYNAME,
                 MemberType = "F",
                 ParentMemberId = fld.GROUPID,
-                Selected = context.EMS_EQUITYHOLDER_MASK_FIELD_VALUE.Any(fv => fv.MASKID == maskId && fv.FIELDID == fld.FIELDID)
+                Selected = context.EMS_EQUITYHOLDER_MASK_FIELD_VALUE.Any(fv => fv.MASKID == maskId && fv.FIELDID == fld.FIELDID),
+                RestrictionDefined = fld.RESTRICTIONDEFINED,
+                RestrictioValue = context.EMS_EQUITYHOLDER_MASK_FIELD_VALUE.Where(fv => fv.MASKID == maskId && fv.FIELDID == fld.FIELDID).FirstOrDefault().RESTRICTIONVALUE
             }).OrderBy(f => f.Id).ToListAsync();
 
             foreach (var fld in maskFields)
@@ -100,7 +106,9 @@ namespace EM.Entities.Repositories
                     MemberType = fld.MemberType,
                     ParentMemberId = fld.ParentMemberId,
                     IsChildrenSelectable = false,
-                    IsSelected = fld.Selected
+                    IsSelected = fld.Selected,
+                    RestrictionDefined = fld.RestrictionDefined,
+                    RestrictionValue = fld.RestrictioValue
                 };
                 result.Add(f);
             }
@@ -114,8 +122,9 @@ namespace EM.Entities.Repositories
                         DisplayName = pa.ATTRIBUTENAME,
                         MemberType = "P",
                         ParentMemberId = PARTICIPANT_ATTRIBUTE_GROUP_ID,
-                        Selected = context.EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE.Any(pv => pv.MASKID == maskId && pv.EQUITYHOLDERATTRIBUTEID == pa.ID)
-                    })
+                        Selected = context.EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE.Any(pv => pv.MASKID == maskId && pv.EQUITYHOLDERATTRIBUTEID == pa.ID),
+                        RestrictionValue = context.EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE.Where(pv => pv.MASKID == maskId && pv.EQUITYHOLDERATTRIBUTEID == pa.ID).FirstOrDefault().RESTRICTIONVALUE
+                })
                 .OrderBy(p => p.DisplayName.ToLower()).ToListAsync();
 
             foreach (var pa in maskParticipantAttributes)
@@ -126,7 +135,9 @@ namespace EM.Entities.Repositories
                     DisplayName = pa.DisplayName,
                     MemberType = pa.MemberType,
                     ParentMemberId = pa.ParentMemberId,
-                    IsSelected = pa.Selected
+                    IsSelected = pa.Selected,
+                    RestrictionDefined = "r",
+                    RestrictionValue = pa.RestrictionValue
                 };
                 result.Add(p);
             }
@@ -171,7 +182,8 @@ namespace EM.Entities.Repositories
                                     GROUPID = (int)member.MemberId,
                                     MASKID = (int)maskId,
                                     LASTMODUSERID = userId,
-                                    LASTMODDATETIME = DateTime.Now
+                                    LASTMODDATETIME = DateTime.Now,
+                                    RESTRICTIONVALUE = member.RestrictionValue
                                 };
                                 context.EMS_EQUITYHOLDER_MASK_GROUP_VALUE.Add(grp);
 
@@ -191,7 +203,8 @@ namespace EM.Entities.Repositories
                                     FIELDID = (int)member.MemberId,
                                     MASKID = (int)maskId,
                                     LASTMODUSERID = userId,
-                                    LASTMODDATETIME = DateTime.Now
+                                    LASTMODDATETIME = DateTime.Now,
+                                    RESTRICTIONVALUE = member.RestrictionValue
                                 };
                                 context.EMS_EQUITYHOLDER_MASK_FIELD_VALUE.Add(fld);
 
@@ -211,7 +224,8 @@ namespace EM.Entities.Repositories
                                     EQUITYHOLDERATTRIBUTEID = (int)member.MemberId,
                                     MASKID = (int)maskId,
                                     LASTMODUSERID = userId,
-                                    LASTMODDATETIME = DateTime.Now
+                                    LASTMODDATETIME = DateTime.Now,
+                                    RESTRICTIONVALUE = member.RestrictionValue
                                 };
                                 context.EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE.Add(pa);
 

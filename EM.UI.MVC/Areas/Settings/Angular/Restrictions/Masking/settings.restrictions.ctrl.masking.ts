@@ -9,6 +9,8 @@ namespace settings.restrictions{
         maskMembers: any = [];
         maskMembersFlat: any = [];
         isTabDirty: boolean = false;
+        restrictionDefined: any = [];
+        selectedNode: any = null;
         actionList: Readonly<uic.types.ICallbackAction[]> = [
             {
                 displayName: "Save",
@@ -82,12 +84,14 @@ namespace settings.restrictions{
             let tempMaskMembers = [{ name: "", nodes: [] }];
             this.maskMembers = [];
             this.restrictionSvc.isLoading = true;
+            this.restrictionDefined = [];
             this.maskingSvc.getMaskingEntitiyMembers(id).then((data: any) => {
                 if (!data) return;
                 for (let d of data) {
                     this.constructTree(d, tempMaskMembers[0]);
                 }
                 this.maskMembers = tempMaskMembers[0].nodes;
+                this.initializeParentSelection(tempMaskMembers[0]);
                 })
             .catch((err) => {
                 this.uiAlertsService.createErrorAlert(err);
@@ -272,11 +276,15 @@ namespace settings.restrictions{
         }
 
         constructTree(newMember, curMember) {
-            let node = { id: newMember.memberId, name: newMember.displayName, type: newMember.memberType, isSelected: newMember.isSelected, isDirty: false, parentId: newMember.parentMemberId, preventSelect: false, isChildrenSelectable: newMember.isChildrenSelectable, nodes: [] };
+            let node = {
+                id: newMember.memberId, name: newMember.displayName, type: newMember.memberType, isSelected: newMember.isSelected,
+                isDirty: false, parentId: newMember.parentMemberId, preventSelect: true, isChildrenSelectable: newMember.isChildrenSelectable,
+                labelSelectable: true, restrictionDefined: newMember.restrictionDefined, restrictionValue: newMember.restrictionValue, additionalLabel: this.getRestrictionType(newMember.restrictionValue),
+                nodes: []
+            };
             if (!newMember.parentMemberId) {
                 curMember.nodes.push(node);
             } else if (newMember.parentMemberId === curMember.id) {
-                node.preventSelect = !curMember.isChildrenSelectable;
                 curMember.nodes.push(node);
             } else {
                 for (let d of curMember.nodes) {
@@ -286,7 +294,7 @@ namespace settings.restrictions{
         }
 
         flattenTree(node) {
-            this.maskMembersFlat.push({ memberId: node.id, displayName: node.name, memberType: node.type, isSelected: node.isSelected, isDirty: node.isDirty });
+            this.maskMembersFlat.push({ memberId: node.id, displayName: node.name, memberType: node.type, isSelected: node.isSelected, isDirty: node.isDirty, restrictionValue: node.restrictionValue });
             for (let n of node.nodes) {
                 this.flattenTree(n);
             }
@@ -296,6 +304,103 @@ namespace settings.restrictions{
             node.isDirty = false;
             for (let n of node.nodes) {
                 this.makeUndirty(n);
+            }
+        }
+
+        fieldSelected(node) {
+            this.restrictionDefined = [
+                { key: '', value: '--None--', disabled: true },
+                { key: 'r', value: 'Hide (H)', disabled: true },
+                { key: 'w', value: 'Readonly (RO)', disabled: true }
+            ];
+            if (node.restrictionDefined && node.restrictionDefined.includes('r')) {
+                this.restrictionDefined.filter(r => r.key == 'r')[0].disabled = false;
+                this.restrictionDefined.filter(r => r.key == '')[0].disabled = false;
+            }
+            if (node.restrictionDefined && node.restrictionDefined.includes('w')) {
+                this.restrictionDefined.filter(r => r.key == 'w')[0].disabled = false;
+                this.restrictionDefined.filter(r => r.key == '')[0].disabled = false;
+            }
+            node.restrictionValue = node.restrictionValue || '';
+            this.selectedNode = node;
+        } 
+
+        accessValueChange() {
+            this.nodeSelected(this.selectedNode); 
+            this.updateChildren(this.selectedNode, this.selectedNode.restrictionValue != '', this.selectedNode.restrictionValue);
+            this.updateParent(this.selectedNode);
+        }
+
+        updateChildren = (node, select, value) => {
+            node.isSelected = select;
+            node.restrictionValue = value;
+            node.additionalLabel = this.getRestrictionType(value);
+            if (node.additionalLabel == '' && node.nodes.length == 0) node.additionalLabel = null;
+
+            node.isDirty = true;
+            for (let n of node.nodes) {
+                this.updateChildren(n, select, value);
+            }
+        }
+
+        updateParent = (node, isInit = false) => {
+            let parent = this.findParentById(node.parentId, this.maskMembers);
+            if (parent) {
+                if(!isInit) parent.isDirty = true;
+
+                if (parent.nodes.every(n => n.isSelected)) {
+                    parent.isSelected = true;
+                } else if (parent.nodes.every(n => n.isSelected == false)) {
+                    parent.isSelected = false;
+                } else {
+                    parent.isSelected = null;
+                    parent.additionalLabel = this.getRestrictionType('');
+                }
+
+                if (parent.nodes.every(n => n.restrictionValue == 'r')) {
+                    parent.restrictionValue = 'r';
+                    parent.additionalLabel = this.getRestrictionType('r');
+                } else if (parent.nodes.every(n => n.restrictionValue == 'w')) {
+                    parent.restrictionValue = 'w';
+                    parent.additionalLabel = this.getRestrictionType('w');
+                } else {
+                    parent.restrictionValue = '';
+                }
+
+                this.updateParent(parent, isInit);
+            }
+        }
+
+        findParentById = (id, nodes) => {
+            for (var i = 0; i < nodes.length; i++) {
+                var obj = nodes[i];
+                if (obj.id === id && obj.nodes.length > 0) {
+                    return obj;
+                }
+                if (obj.nodes) {
+                    var result = this.findParentById(id, obj.nodes);
+                    if (result) {
+                        return result;
+                    }
+                }
+            }
+            return null;
+        }
+
+        getRestrictionType(restrictionValue) {
+            if (restrictionValue == 'r') return 'H';
+            if (restrictionValue == 'w') return 'RO';
+            if (restrictionValue == '') return '';
+            return null;
+        }
+
+        initializeParentSelection(node) {
+            if (node.nodes.length == 0) {
+                this.updateParent(node, true);
+            }
+
+            for (let n of node.nodes) {
+                this.initializeParentSelection(n);
             }
         }
     }
