@@ -18,7 +18,7 @@ namespace EM.Tests.APIControllerTests
 {
     public class BulkAccountingUpdateControllerTests : BaseTest
     {
-        private const int COMPANY_ID = 111751; // AAA Demo Company
+        private const long COMPANY_ID = 111751; // AAA Demo Company
         private const int ROLE_ID = 22; // Stock Option Admin
 
         private readonly IBulkAccountingUpdateService _bulkAccountingUpdateService;
@@ -35,8 +35,8 @@ namespace EM.Tests.APIControllerTests
         {
             //Arrange.
             var sut = GenerateBulkAccountingUpdateController(_bulkAccountingUpdateService);
-            var awardIds = new List<int>() { 1, 2};
-            var optionIds = new List<int>() { 1, 2};
+            var awardIds = new List<long>() { 1, 2};
+            var optionIds = new List<long>() { 1, 2};
 
             //Act
             var response = await sut.GetExpenseOverrides(awardIds, optionIds);
@@ -52,7 +52,7 @@ namespace EM.Tests.APIControllerTests
         private BulkAccountingUpdateController GenerateBulkAccountingUpdateController(IBulkAccountingUpdateService bulkAccountingUpdateService = null, MaskingHelper maskingHelper = null)
         {
             var sUId = SessionScaffolder.DirectSessionGeneration(DefaultUser);
-            SessionScaffolder.Setup(sUId, ROLE_ID, COMPANY_ID);
+            SessionScaffolder.Setup(sUId, ROLE_ID, (int)COMPANY_ID);
             var controllerContextGenerator = new ContextGenerator();
             var context = string.IsNullOrEmpty(sUId)
                 ? controllerContextGenerator.GenerateEmptyControllerContext()

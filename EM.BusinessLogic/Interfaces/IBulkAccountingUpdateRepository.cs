@@ -63,6 +63,6 @@ namespace EM.BusinessLogic.Interfaces
         /// <param name="awardIds"></param>
         /// <param name="optionIds"></param>
         /// <returns></returns>
-        Task<IList<BulkExpenseOverride>> GetExpenseOverrides(int companyId, List<int> awardIds, List<int> optionIds);
+        Task<IList<BulkExpenseOverride>> GetExpenseOverrides(long companyId, List<long> awardIds, List<long> optionIds);
     }
 }

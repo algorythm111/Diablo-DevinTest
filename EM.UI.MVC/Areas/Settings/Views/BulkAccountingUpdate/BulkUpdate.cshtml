@@ -11,7 +11,7 @@
                     <h1>
                         <a class="disabled-gray" href="@Url.Action("Index", "BulkAccountingUpdate")">Grants</a>
                         <i class="fa fa-angle-right disabled-gray"></i>
-                        <span>Bulk Accounting Update</span>
+                        <span>{{headerCtrl.mainPageName}}</span>
                     </h1>
                 </div>
             </div>
@@ -26,22 +26,22 @@
                 <div class="col-sm-12">
                     <ul class="nav nav-tabs nav-tabs-title" role="tablist">
                         <li role="presentation">
-                            <a href="#" role="tab" ui-sref="" ui-sref-active="tab-title-active">Grant Details</a>
+                            <a href="#" role="tab" ui-sref="" ui-sref-active="tab-title-active">{{headerCtrl.grantDetailsPageName}}</a>
                         </li>
                         <li role="presentation" >
-                            <a href="#" role="tab" ui-sref="" ui-sref-active="tab-title-active">Cancellation Expense Treatment</a>
+                            <a href="#" role="tab" ui-sref="" ui-sref-active="tab-title-active">{{headerCtrl.cancellationExpenseTreatmentPageName}}</a>
                         </li>
                         <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.BULKACCOUNTINGUPDATE.EXPENSEOVERRIDE') > 0">
-                            <a href="#" role="tab" ui-sref="expenseOverride" ui-sref-active="tab-title-active">Expense Overrides</a>
+                            <a href="#" role="tab" ui-sref="expenseOverride" ui-sref-active="tab-title-active">{{headerCtrl.expenseOverridePageName}}</a>
                         </li>
                         <li role="presentation">
-                            <a href="#" role="tab" ui-sref="" ui-sref-active="tab-title-active">Fair Value Overrides</a>
+                            <a href="#" role="tab" ui-sref="" ui-sref-active="tab-title-active">{{headerCtrl.fairValueOverridesPageName}}</a>
                         </li>
                         <li role="presentation" >
-                            <a href="#" role="tab" ui-sref="" ui-sref-active="tab-title-active">Forfeiture Value Overrides</a>
+                            <a href="#" role="tab" ui-sref="" ui-sref-active="tab-title-active">{{headerCtrl.forfeitureValueOverrides}}</a>
                         </li>
                         <li role="presentation">
-                            <a href="#" role="tab" ui-sref="" ui-sref-active="tab-title-active">Service Period Overrides</a>
+                            <a href="#" role="tab" ui-sref="" ui-sref-active="tab-title-active">{{headerCtrl.servicePeriodOverrides}}</a>
                         </li>
 
                     </ul>

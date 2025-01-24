@@ -152,8 +152,8 @@ namespace EM.Tests.RepositoryTests
 
             // Act
             var sut = CreateSubjectUnderTest(_dbContextMock, _featureRepository, _fieldLevelRestrictionFilterRepository);
-            var awardIds = new List<int> { 3 };  
-            var optionIds = new List<int> { 3 }; 
+            var awardIds = new List<long> { 3 };  
+            var optionIds = new List<long> { 3 }; 
             var result = await sut.GetExpenseOverrides(COMPANY_ID, awardIds, optionIds);
 
             // Assert

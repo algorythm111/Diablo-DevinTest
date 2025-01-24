@@ -2,6 +2,13 @@
     export class BulkUpdateController {
 
         isTabLoading: boolean = false;
+        mainPageName: string = "Bulk Accounting Update";
+        grantDetailsPageName: string = "Grant Details";
+        expenseOverridePageName: string = "Expense Overrides";
+        cancellationExpenseTreatmentPageName: string = "Cancellation Expense Treatment";
+        fairValueOverridesPageName: string = "Fair Value Overrides";
+        forfeitureValueOverrides: string = "Forfeiture Value Overrides";
+        servicePeriodOverrides: string = "Service Period Overrides";
 
         public static readonly $inject = [
             '$localStorage'
