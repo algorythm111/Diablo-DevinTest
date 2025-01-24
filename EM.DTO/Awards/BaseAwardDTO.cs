@@ -83,7 +83,6 @@ namespace EM.DTO.Awards
         public string TaxationRetirementEligibilityRuleName { get; set; }
         public IList<GrantAttributeMappingDto> GrantAttributes { get; set; }
         public string TaxGroup { get; set; }
-        public bool EnhancedAccountingFeatureEnabled { get; set; }
         public CancellationExpenseTreatment? CancellationExpenseTreatment { get; set; }
         public BaseAwardDTO()
         {
