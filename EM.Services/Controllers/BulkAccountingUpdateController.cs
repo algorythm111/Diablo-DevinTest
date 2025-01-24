@@ -122,6 +122,39 @@ namespace EM.Services.Controllers
             var bulkAccountingDTO = Mapper.Map<BulkAccountingDTO>(experienceGroups);
             return bulkAccountingDTO;
         }
+
+        /// <summary>
+        /// Gets a list of grantList Details
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        /// <response code="500">Unhandled exception occurred.</response>
+        [HttpGet]
+        [Route("GrantInfo")]
+        [ResponseType(typeof(MetaData<IList<BulkGrantInfoDTO>>))]
+        [Trace]
+        public async Task<HttpResponseMessage> GetGrantInfo([FromUri] List<int> awardIds, [FromUri] List<int> optionIds)
+        {
+            try
+            {
+                var grantinfo = await _bulkAccountingUpdateService.GetGrantInfo(SessionVars.CompanyID, awardIds, optionIds);
+                var dto = Mapper.Map<IList<BulkGrantInfoDTO>>(grantinfo);
+                _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+                _maskingHelper.Mask<IList<BulkGrantInfoDTO>>(dto);
+                return Request.CreateResponseMessage(dto);
+            }
+            catch (Exception ex)
+            {
+                var errResult = new ResultErrorFactory();
+                Log.Error(ex, ErrorWhileFetching);
+                errResult.GetErrorResult(new[] { ErrorWhileFetching });
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+
+        }
+
+
         /// <summary>
         /// Gets a list of expense overrides
         /// </summary>

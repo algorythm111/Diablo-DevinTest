@@ -25,8 +25,8 @@
             <div class="row static-second-row-tall">
                 <div class="col-sm-12">
                     <ul class="nav nav-tabs nav-tabs-title" role="tablist">
-                        <li role="presentation">
-                            <a href="#" role="tab" ui-sref="" ui-sref-active="tab-title-active">Grant Details</a>
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.BULKACCOUNTINGUPDATE.GRANTINFO') > 0">
+                            <a href="#" role="tab" ui-sref="grantInfo" ui-sref-active="tab-title-active">Grant Information</a>
                         </li>
                         <li role="presentation" >
                             <a href="#" role="tab" ui-sref="" ui-sref-active="tab-title-active">Cancellation Expense Treatment</a>

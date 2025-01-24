@@ -5,6 +5,7 @@ using EM.Services.Mappings.FromDTO.Accounting;
 using EM.Services.Mappings.FromDTO.Analytics;
 using EM.Services.Mappings.FromDTO.Awards;
 using EM.Services.Mappings.FromDTO.Brokers;
+using EM.Services.Mappings.FromDTO.BulkAccountingUpdate;
 using EM.Services.Mappings.FromDTO.Common;
 using EM.Services.Mappings.FromDTO.Communications;
 using EM.Services.Mappings.FromDTO.Companies;
@@ -450,6 +451,7 @@ namespace EM.Services.Mappings
 
                 // Bulk Accounting Update
                 config.AddProfile(new ToBulkExpenseOverrideDTOProfile());
+                config.AddProfile(new ToBulkGrantInfoDTOProfile());
 
                 // users
                 config.AddProfile(new ToMenuDTOProfile());
@@ -983,6 +985,9 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromTaxItemRateDTOProfile());
                 config.AddProfile(new FromTaxItemTransactionDTOProfile());
                 config.AddProfile(new FromExerciseTaxItemDTOProfile());
+
+                // Bulk Accounting Update
+                config.AddProfile(new FromBulkGrantInfoDTOProfile());
 
                 // transactions
                 config.AddProfile(new FromOrderDTOProfile());

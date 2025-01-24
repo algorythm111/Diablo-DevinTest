@@ -57,6 +57,15 @@ namespace EM.BusinessLogic.Interfaces
         string GetEquityHolderExperience(decimal equityHolderId, DateTime asOfDate);
 
         /// <summary>
+        /// Returns all the grantInfo details of the selected grants.
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="awardIds"></param>
+        /// <param name="optionIds"></param>
+        /// <returns></returns>
+        Task<IList<BulkGrantInfo>> GetGrantInfo(int companyId, List<int> awardIds, List<int> optionIds);
+
+        /// <summary>
         /// Returns all the expense overrides of the selected grants.
         /// </summary>
         /// <param name="companyId"></param>

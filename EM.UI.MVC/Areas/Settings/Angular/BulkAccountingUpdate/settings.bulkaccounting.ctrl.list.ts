@@ -95,7 +95,7 @@
                 }
             });
             this.storage["grantIds"] = this.selectedGrants;
-            window.location.href = "/em/Settings/BulkAccountingUpdate/BulkUpdate#/expenseOverrides";
+            window.location.href = "/em/Settings/BulkAccountingUpdate/BulkUpdate#/grantInfo";
         }
 
 
