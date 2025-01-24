@@ -354,6 +354,8 @@ namespace EM.Entities.Repositories
                     Option = opt,
                     Override = o
                 })
+                .AsNoTracking()
+                .AsExpandable()   
                 .Select(x => new BulkExpenseOverride
                 {
                     ExpenseToDate = x.Override.EXPENSETODATE,
@@ -378,6 +380,8 @@ namespace EM.Entities.Repositories
                     Award = opt,
                     Override = o
                 })
+                .AsNoTracking()
+                .AsExpandable()
                 .Select(x => new BulkExpenseOverride
                 {
                     ExpenseToDate = x.Override.EXPENSETODATE,

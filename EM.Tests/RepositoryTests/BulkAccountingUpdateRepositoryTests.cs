@@ -29,7 +29,7 @@ namespace EM.Tests.RepositoryTests
             _fieldLevelRestrictionFilterRepository = Substitute.For<IFieldLevelRestrictionFilterRepository>();
             _featureRepository = Substitute.For<IFeatureRepository>();
         }
-        [Fact(Skip ="Ignore")]
+        [Fact]
         public async Task GetExpenseOverrides_Test()
         {
             //Mock

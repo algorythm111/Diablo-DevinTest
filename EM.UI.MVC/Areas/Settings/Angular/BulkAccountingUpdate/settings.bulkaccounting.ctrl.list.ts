@@ -69,6 +69,7 @@
 
             this.setupEventListeners();
             this.getFilters();
+            this.watchActionList();
             this.selectedGrants = null;
         }
 
@@ -76,9 +77,25 @@
             {
                 displayName: 'Bulk Update',
                 action: () => this.bulkUpdate(),
-                safeForReadOnly: true
+                safeForReadOnly: true,
+                disabled: true
             }
         ];
+
+        private watchActionList() {
+            this.$scope.$watch(
+                () => this.selectedRows,
+                (newVal) => {
+                    this.actionList.forEach((item) => {
+                        if (item.displayName === "BULK UPDATE") {
+                            item.disabled = !newVal || newVal.length === 0;
+                        }
+                    });
+                },
+                true
+            );
+        }
+
 
         bulkUpdate() {
             this.selectedGrants = this.selectedGrants || {};

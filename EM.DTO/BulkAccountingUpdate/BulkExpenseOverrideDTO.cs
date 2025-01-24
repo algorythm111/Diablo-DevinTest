@@ -2,6 +2,10 @@
 
 namespace EM.DTO.BulkAccountingUpdate
 {
+    /// <summary>
+    /// DTO for Bulk Expense Override
+    /// Includes masking of equityholder personal information
+    /// </summary>
     public class BulkExpenseOverrideDTO : ExpenseOverrideDTO
     {
         [MaskAttribute(PropertyName = MaskableProperty.FirstName)]

@@ -4,19 +4,22 @@
         public static readonly $inject = [
             "bulkAccountingService",
             "$sessionStorage",
-            "uiGridConstants"
+            "uiGridConstants",
+            "$scope"
         ];
 
         private readonly spinnerStatus: { active: boolean };
         private refreshAfterDelDirFn: Function | null;
         private callingDataPagerDirFn: Function | null;
+        private selectedRows: any;
         private readonly storage: ngStorage.StorageService;
         datasourcepromise: any;
         columnDefs: uiGrid.IColumnDef[];
         constructor(
             private readonly bulkAccountingService: BulkAccountingService,
             private readonly $sessionStorage: ngStorage.StorageService,
-            private readonly uiGridConstants: uiGrid.IUiGridConstants
+            private readonly uiGridConstants: uiGrid.IUiGridConstants,
+            private readonly $scope: ng.IScope
         ) {
             this.refreshAfterDelDirFn = null;
             this.callingDataPagerDirFn = null;
@@ -24,25 +27,42 @@
             this.columnDefs = this.getColumnDefs();
             this.initializeWindowUnload();
             this.datasourcepromise = this.bulkAccountingService.getExpenseOverrides(this.storage.grantIds);
+            this.watchActionList();
         }
         pageName = "Expense Overrides";
 
+        private watchActionList() {
+            this.$scope.$watch(
+                () => this.selectedRows,
+                (newVal) => {
+                    this.actionList.forEach((item) => {
+                        if (item.displayName === "UPDATE" || item.displayName === "ADD NEW OVERRIDE" ||item.displayName === "DELETE") {
+                            item.disabled = !newVal || newVal.length === 0;
+                        }
+                    });
+                },
+                true
+            );
+        }
 
         actionList: Readonly<uic.types.ICallbackAction[]> = [
             {
                 displayName: 'Update',
                 action: () => null,
-                safeForReadOnly: true
+                safeForReadOnly: true,
+                disabled: true
             },
             {
                 displayName: 'Add New Override',
                 action: () => null,
-                safeForReadOnly: true
+                safeForReadOnly: true,
+                disabled: true
             },
             {
                 displayName: 'Delete',
                 action: () => null,
-                safeForReadOnly: true
+                safeForReadOnly: true,
+                disabled: true
             },
         ];
 
