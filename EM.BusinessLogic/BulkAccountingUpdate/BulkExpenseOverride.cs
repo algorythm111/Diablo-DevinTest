@@ -15,8 +15,8 @@ namespace EM.BusinessLogic.BulkAccountingUpdate
         {
             get
             {
-                if (!string.IsNullOrEmpty(OwnerName)) return OwnerName;
-                if (string.IsNullOrEmpty(FirstName) && string.IsNullOrEmpty(LastName)) return "N/A";
+                if (!string.IsNullOrWhiteSpace(OwnerName)) return OwnerName;
+                if (string.IsNullOrWhiteSpace(FirstName) && string.IsNullOrWhiteSpace(LastName)) return "N/A";
                 return LastName + ", " + FirstName + " " + MiddleName;
             }
         }
