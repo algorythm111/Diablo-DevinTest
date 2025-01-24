@@ -20,9 +20,13 @@ using EM.BusinessLogic.FieldLevelRestriction.Processors;
 using EM.DTO.Equityholders;
 using EM.Utilities.Extensions;
 using EM.BusinessLogic.Features.Enums;
+using System.Threading.Tasks;
 
 namespace EM.Services.Controllers
 {
+    /// <summary>
+    /// Handles Bulk Accounting http verb end-point.
+    /// </summary>
     [RoutePrefix("BulkAccountingUpdate")]
     [FeatureFlagEnabledFilter(FeatureCode.EnhancedAccounting)]
     public class BulkAccountingUpdateController : BaseController
@@ -30,6 +34,9 @@ namespace EM.Services.Controllers
         private readonly MaskingHelper _maskingHelper;
 
         private readonly IBulkAccountingUpdateService _bulkAccountingUpdateService;
+        /// <summary>
+        /// Injecting end-point dependency.
+        /// </summary>
         public BulkAccountingUpdateController(
            IBulkAccountingUpdateService bulkAccountingUpdateService, MaskingHelper maskingHelper)
         {
@@ -37,12 +44,23 @@ namespace EM.Services.Controllers
             _maskingHelper = maskingHelper;
         }
 
-      // return BaseAwardDTO 
+        /// <summary>
+        /// Retrieves a list of grants, including their associated options, based on the provided filters, sorting, and pagination parameters.
+        /// The method handles different award types, maps them to their corresponding DTOs, and applies masking for sensitive data.
+        /// </summary>
+        /// <param name="pageSize">The number of grants to retrieve per page.</param>
+        /// <param name="grantsLoaded">The number of grants already loaded (used for pagination).</param>
+        /// <param name="awardsLoaded">The number of awards already loaded (used for pagination).</param>
+        /// <param name="asOfDate">The date as of which to retrieve the grants. If null, today's date is used.</param>
+        /// <param name="filters">A JSON-encoded string containing filters to apply to the grant retrieval.</param>
+        /// <param name="sort">A JSON-encoded string containing the sort configuration for the grants list.</param>
+        /// <param name="loadAll">Indicates whether to load all grants or only those within the specified pagination.</param>
+        /// <returns>A response containing a list of mapped award DTOs and a total count of grants matching the filters.</returns>
         [HttpGet]
         [Route("GrantList")]
         [ResponseType(typeof(MetaData<List<BaseAwardDTO>>))]
         [Trace]
-        public HttpResponseMessage GetAllGrants(int pageSize, int grantsLoaded, int awardsLoaded, DateTime? asOfDate, [FromUri] string filters = "", [FromUri] string sort = null, [FromUri] bool loadAll = false)
+        public async Task<HttpResponseMessage> GetAllGrants(int pageSize, int grantsLoaded, int awardsLoaded, DateTime? asOfDate, [FromUri] string filters = "", [FromUri] string sort = null, [FromUri] bool loadAll = false)
         {
             var dataAsOfDate = asOfDate ?? DateTime.Now.Date;
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
@@ -50,10 +68,10 @@ namespace EM.Services.Controllers
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
                           new Dictionary<string, List<string>>();
 
-            var optionsCount = _bulkAccountingUpdateService.CountAllOptions(SessionVars.UserID, SessionVars.CompanyID, deserializedFilters);
-            var rsCount = _bulkAccountingUpdateService.CountAllRestrictedAwards(SessionVars.UserID, SessionVars.CompanyID, deserializedFilters);
+            var optionsCount = await _bulkAccountingUpdateService.CountAllOptionsAsync(SessionVars.UserID, SessionVars.CompanyID, deserializedFilters);
+            var rsCount = await _bulkAccountingUpdateService.CountAllRestrictedAwardsAsync(SessionVars.UserID, SessionVars.CompanyID, deserializedFilters);
             var totalCount = optionsCount + rsCount;
-            var awardsAndOptions = _bulkAccountingUpdateService.AwardAndOptionsList(SessionVars.UserID, SessionVars.CompanyID, pageSize, grantsLoaded, awardsLoaded,
+            var awardsAndOptions = await _bulkAccountingUpdateService.AwardAndOptionsListAsync(SessionVars.UserID, SessionVars.CompanyID, pageSize, grantsLoaded, awardsLoaded,
                 deserializedFilters, dataAsOfDate, sortDto.SortColumn, sortDto.SortDescending, loadAll);
             var awardDtos = new List<BaseAwardDTO>();
             foreach (var awardsAndOption in awardsAndOptions)
@@ -108,15 +126,21 @@ namespace EM.Services.Controllers
             var response = Request.CreateResponseMessage(awardDtos, totalCount);
             return response;
         }
+
+        /// <summary>
+        /// Retrieves a list of experience groups for the specified company.
+        /// </summary>
+        /// <returns>A BulkAccountingDTO containing the experience groups.</returns>
         [HttpGet]
         [Route("ExperienceGroupList")]
         [ResponseType(typeof(MetaData<BulkAccountingDTO>))]
         [Trace]
-        public BulkAccountingDTO GetExperienceGroup()
+        public async Task<HttpResponseMessage> GetExperienceGroupAsync()
         {
-            var experienceGroups = _bulkAccountingUpdateService.GetExperienceGroup(SessionVars.CompanyID);
+            var experienceGroups = await _bulkAccountingUpdateService.GetExperienceGroupAsync(SessionVars.CompanyID);
             var bulkAccountingDTO = Mapper.Map<BulkAccountingDTO>(experienceGroups);
-            return bulkAccountingDTO;
+            var response = Request.CreateResponseMessage(bulkAccountingDTO);
+            return response;
         }
     }
 }
