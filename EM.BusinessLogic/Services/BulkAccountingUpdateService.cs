@@ -3,9 +3,8 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Awards;
+using EM.BusinessLogic.BulkAccountingUpdate;
 using EM.BusinessLogic.Interfaces;
-using EM.BusinessLogic.Interfaces.Persistence;
-using LinqKit;
 
 namespace EM.BusinessLogic.Services
 {
@@ -52,12 +51,12 @@ namespace EM.BusinessLogic.Services
 
             return experienceGroups;
         }
-        /// <inheritdoc cref="IBulkAccountingUpdateService.GetEquityHolderExperienceAsync"/> 
-        [Trace]
-        public async Task<string> GetEquityHolderExperienceAsync(decimal equityHolderId, DateTime asOfDate)
+
+        /// <inheritdoc cref="IBulkAccountingUpdateService.GetExpenseOverrides"/>
+        public async Task<IList<BulkExpenseOverride>> GetExpenseOverrides(long companyID, List<long> awardIds, List<long> optionIds)
         {
-            var experienceGroups = await _bulkAccountingUpdateRepository.GetEquityHolderExperienceAsync(equityHolderId, asOfDate);
-            return experienceGroups;
+            var expenseOverrides = await _bulkAccountingUpdateRepository.GetExpenseOverrides(companyID, awardIds, optionIds);
+            return expenseOverrides;
         }
     }
 }

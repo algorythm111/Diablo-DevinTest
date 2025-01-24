@@ -11,36 +11,37 @@
             "uiGridConstants"
         ];
 
-        private pageSource: string;
+        private readonly pageSource: string;
         private dataPager: Function;
-        private dataAsOfDate: Date;
-        private pageName: string;
-        private spinnerStatus: { active: boolean };
+        private readonly dataAsOfDate: Date;
+        private readonly pageName: string;
+        private readonly spinnerStatus: { active: boolean };
         private refreshAfterDelDirFn: Function | null;
         private callingDataPagerDirFn: Function | null;
-        private storage: any;
-        private justAddedGrantIdsToStorage: boolean;
-        private justAddedEquityHolderIdsToStorage: boolean;
+        private storage: ngStorage.StorageService;
+        private readonly justAddedGrantIdsToStorage: boolean;
+        private readonly justAddedEquityHolderIdsToStorage: boolean;
         private grantsLoaded: number;
         private awardsLoaded: number;
-        private showPIU: boolean;
-        private readonlyMenu: boolean;
-        private awardTypes: string[];
+        private readonly showPIU: boolean;
+        private readonly readonlyMenu: boolean;
+        private readonly awardTypes: string[];
+        private readonly detailRelativeUrl = null;
+        private readonly optionTypes: string[];
         private serverFilters: ng.IPromise<any>;
         private isLoaded : boolean;
-        // column definitions to be passed into the list page directive
         columnDefs: uiGrid.IColumnDef[];
-        private detailRelativeUrl = null;
-        private experienceGroup;
+        private readonly selectedRows;
+        private selectedGrants;
 
         constructor(
-            private $q: ng.IQService,
+            private readonly $q: ng.IQService,
             private readonly bulkAccountingService: BulkAccountingService,
-            private $sessionStorage: any,
-            private $localStorage: LocalStorageService,
-            private $scope: ng.IScope,  // Ensure $scope is injected properly
-            private $timeout: ng.ITimeoutService,
-            private uiGridConstants: uiGrid.IUiGridConstants
+            private $sessionStorage: ngStorage.StorageService,
+            private readonly $localStorage: LocalStorageService,
+            private readonly $scope: ng.IScope,  
+            private readonly $timeout: ng.ITimeoutService,
+            private readonly uiGridConstants: uiGrid.IUiGridConstants
         ) {
             this.pageSource = 'award';
             this.dataAsOfDate = new Date();
@@ -60,26 +61,60 @@
                 "ISO", "NQSO", "PNQ", "CSAR", "SSAR", "RSA", "RSU", "RSP", "CRSU", "PSSM", "PSSB", "PSUM", "PSUB",
                 "CPSUB", "CPSUM"
             ];
+            this.optionTypes = ["ISO", "NQSO", "PNQ", "CSAR", "SSAR"];
             this.isLoaded = true;
             this.columnDefs = this.getColumnDefs();
             this.updateColumnsBasedOnConditions();
-            // Initialize window unload event
             this.initializeWindowUnload();
 
-            // Initialize event listeners
             this.setupEventListeners();
             this.getFilters();
+            this.watchActionList();
+            this.selectedGrants = null;
         }
 
         actionList: Readonly<uic.types.ICallbackAction[]> = [
             {
                 displayName: 'Bulk Update',
-                action: () => null,
-                safeForReadOnly: true
+                action: () => this.bulkUpdate(),
+                safeForReadOnly: true,
+                disabled: true
             }
         ];
 
-       
+        private watchActionList() {
+            this.$scope.$watch(
+                () => this.selectedRows,
+                (newVal) => {
+                    this.actionList.forEach((item) => {
+                        if (item.displayName === "BULK UPDATE") {
+                            item.disabled = !newVal || newVal.length === 0;
+                        }
+                    });
+                },
+                true
+            );
+        }
+
+
+        bulkUpdate() {
+            this.selectedGrants = this.selectedGrants || {};
+            this.selectedGrants.optionIds = this.selectedGrants.optionIds || [];
+            this.selectedGrants.awardIds = this.selectedGrants.awardIds || [];
+
+            this.selectedRows?.forEach(row => {
+                if (row?.id != null) {
+                    if (this.optionTypes.includes(row.awardType || '')) {
+                        this.selectedGrants.optionIds.push(row.id);
+                    } else {
+                        this.selectedGrants.awardIds.push(row.id);
+                    }
+                }
+            });
+            this.storage["grantIds"] = this.selectedGrants;
+            window.location.href = "/em/Settings/BulkAccountingUpdate/BulkUpdate#/expenseOverrides";
+        }
+
 
         public setRefreshAfterDelFn(directiveFn: Function) {
             this.refreshAfterDelDirFn = directiveFn;
@@ -89,7 +124,6 @@
             this.callingDataPagerDirFn = directiveFn;
         };
 
-        // Method to mash values
         mashValues(result: any): any[] {
             const retItems = [];
             const items = this.bulkAccountingService.propToArray(result);
@@ -99,7 +133,6 @@
             return retItems;
         }
 
-        // Get data pager function
         getDataPager() {
             return (pageSize: number, pageNum: number, asOfDate: Date, filters: any, sort: any, loadAll: boolean) => {
                 const deferredValue = this.$q.defer();
@@ -127,7 +160,6 @@
                     filters["id"] = this.storage["grant_ids"];
                 }
 
-                // Reset the loaded grants and awards count if we're on the first page
                 if (pageNum === 1) {
                     this.grantsLoaded = this.awardsLoaded = 0;
                 }
@@ -150,7 +182,6 @@
                             this.awardsLoaded += 1;
                         }
 
-                        // Can't use the friendlyBoolFilter here because sometimes the columns are blank
                         if (typeof row.releaseAtTermination === "boolean" && row.releaseAtTermination) {
                             row.releaseAtTermination = "Yes";
                         } else if (typeof row.releaseAtTermination === "boolean" && !row.releaseAtTermination) {
@@ -165,7 +196,6 @@
             };
         }
 
-        // Method to get filters
         private getFilters() {
             const defer = this.$q.defer();
             const experienceGroup = this.bulkAccountingService.getExperienceGroup();
@@ -192,7 +222,6 @@
 
         getColumnDefs():uic.UiGridColumnDef[] {
             return [
-                // visible
                 { field: 'equityHolder.displayName', displayName: 'NAME', visible: true, maskColumns: 'f_FIRST NAME|f_LAST NAME|f_OWNER NAME|f|MIDDLE NAME' },
                 { field: 'equityHolder.equityHolderCode', displayName: 'PARTICIPANT ID', visible: true, maskColumns: 'f_PARTICIPANT ID' },
                 { field: 'prefix', displayName: 'PREFIX', visible: false },
@@ -201,9 +230,9 @@
                 { field: 'awardType', displayName: 'GRANT TYPE', visible: true, filter: { type: 'select' }  },
                 { field: 'grantDate', displayName: 'GRANT DATE', visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', sort: { direction: this.uiGridConstants.DESC } },
                 { field: 'grantPriceInput.value', displayName: 'GRANT PRICE INPUT', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:(row.entity.grantPriceInput.currency || entity.grantPriceInput.currency)', filterCellFiltered: true },
-                { field: 'grantPriceInput.currency', displayName: 'GRANT PRICE INPUT CURRENCY', visible: false, }, // for export
+                { field: 'grantPriceInput.currency', displayName: 'GRANT PRICE INPUT CURRENCY', visible: false, }, 
                 { field: 'grantPrice', displayName: 'GRANT PRICE', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:(row.entity.stockExchangeCurrency || entity.stockExchangeCurrency)', filterCellFiltered: true },
-                { field: 'stockExchangeCurrency', displayName: 'GRANT PRICE CURRENCY', visible: false, }, // for export
+                { field: 'stockExchangeCurrency', displayName: 'GRANT PRICE CURRENCY', visible: false, }, 
                 { field: 'grantStatus', displayName: 'GRANT STATUS', visible: true, filter: { type: 'select' } },
                 { field: 'sharesGranted', displayName: 'SHARES GRANTED', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.bulkAccountingService.formatShareNumber() },
                 { field: 'transferIn', displayName: 'TRANSFER IN', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.bulkAccountingService.formatShareNumber() },
@@ -213,10 +242,9 @@
                 { field: 'exercisedShares', displayName: 'OPTIONS EXERCISED', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.bulkAccountingService.formatShareNumber() },
                 { field: 'sharesReleased', displayName: 'SHARES RELEASED', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.bulkAccountingService.formatShareNumber() },
                 { field: 'cancelledShares', displayName: 'OPTIONS / SHARES CANCELLED', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.bulkAccountingService.formatShareNumber() },
-                { field: 'unvestedShares', displayName: 'UNVESTED BALANCE', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.bulkAccountingService.formatShareNumber() }, // number of shares granted - sharebalance, 
+                { field: 'unvestedShares', displayName: 'UNVESTED BALANCE', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.bulkAccountingService.formatShareNumber() },  
                 { field: 'shareBalance', displayName: 'OUTSTANDING', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.bulkAccountingService.formatShareNumber() },
-                { field: 'exercisableShares', displayName: 'EXERCISABLE SHARES', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.bulkAccountingService.formatShareNumber() }, //Exercisable Shares Vested
-                // not visible at first
+                { field: 'exercisableShares', displayName: 'EXERCISABLE SHARES', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.bulkAccountingService.formatShareNumber() },
                 { field: 'employeeAwardAccountingMethod', displayName: 'ACCOUNTING METHOD', visible: false },
                 { field: 'accountingCreateDate', displayName: 'ACCOUNTING CREATE DATE', visible: false, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                 { field: 'retirementEligibilityDate', displayName: 'RETIREMENT ELIGIBILITY DATE', visible: false, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
@@ -254,18 +282,13 @@
                 { field: 'equityHolder.equityHolderCompanyInfo.experienceGroup', displayName: 'EXPERIENCE GROUP', visible: true, filter: { type: 'select' }, name: 'equityHolder.equityHolderCompanyInfo.experienceGroup', filterCellFiltered: false }
             ];
         }
-        // Function to conditionally update columns
         private updateColumnsBasedOnConditions(): void {
-            // Handle multi-currency related column removal
             if (!this.bulkAccountingService.isMultiCurrencyEnabled) {
                 this.removeMultiCurrencyColumns();
             }
 
-            // Handle masked columns related to specific fields
-           // this.removeMaskedColumns();
         }
 
-        // Function to remove columns related to multi-currency
         private removeMultiCurrencyColumns(): void {
             const columnDefs = this.columnDefs as uiGrid.IColumnDef[];
             ['grantPriceInput.value', 'grantPriceInput.currency', 'stockExchangeCurrency'].forEach(c => {
@@ -279,35 +302,29 @@
         }
 
         private clearStorage(): void {
-            // Clear participant_ids if not recently added
             if (!this.justAddedEquityHolderIdsToStorage) {
                 this.clearSessionStorageKey('participant_ids');
             }
 
-            // Clear grant_ids if not recently added
             if (!this.justAddedGrantIdsToStorage) {
                 this.clearSessionStorageKey('grant_ids');
             }
         }
 
         private clearSessionStorageKey(key: string): void {
-            // Safely clear the session storage key
             if (this.$sessionStorage.hasOwnProperty(key)) {
                 this.$sessionStorage[key] = null;
             }
         }
 
         private setupEventListeners(): void {
-            // Watch for 'filtersChanged' event and reset the loading state accordingly
             this.$scope.$on("filtersChanged", this.handleFiltersChanged.bind(this));
         }
 
         private handleFiltersChanged(): void {
-            // Reset the loading state and reinitialize the data pager
             this.isLoaded = false;
             this.dataPager = this.getDataPager();
 
-            // After a short delay, set the loading state to true
             this.$timeout(() => {
                 this.isLoaded = true;
             });

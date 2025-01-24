@@ -1,7 +1,6 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
-using EM.BusinessLogic.Interfaces.Persistence;
 using EM.DTO;
 using EM.DTO.Awards;
 using EM.DTO.Common;
@@ -21,6 +20,7 @@ using EM.DTO.Equityholders;
 using EM.Utilities.Extensions;
 using EM.BusinessLogic.Features.Enums;
 using System.Threading.Tasks;
+using EM.DTO.BulkAccountingUpdate;
 
 namespace EM.Services.Controllers
 {
@@ -32,6 +32,7 @@ namespace EM.Services.Controllers
     public class BulkAccountingUpdateController : BaseController
     {
         private readonly MaskingHelper _maskingHelper;
+
 
         private readonly IBulkAccountingUpdateService _bulkAccountingUpdateService;
         /// <summary>
@@ -115,7 +116,6 @@ namespace EM.Services.Controllers
                     awardDtos.Add(award);
                 }
 
-                // Performing Masking
 
                 _maskingHelper.FetchConfiguration(SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
 
@@ -142,5 +142,24 @@ namespace EM.Services.Controllers
             var response = Request.CreateResponseMessage(bulkAccountingDTO);
             return response;
         }
+        /// <summary>
+        /// Gets a list of expense overrides
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        /// <response code="500">Unhandled exception occurred.</response>
+        [HttpGet]
+        [Route("ExpenseOverrides")]
+        [ResponseType(typeof(MetaData<IList<BulkExpenseOverrideDTO>>))]
+        [Trace]
+        public async Task<HttpResponseMessage> GetExpenseOverrides([FromUri] List<long> awardIds, [FromUri] List<long> optionIds)
+        {
+            var expenseOverrides = await _bulkAccountingUpdateService.GetExpenseOverrides(SessionVars.CompanyID, awardIds, optionIds);
+            var dto = Mapper.Map<IList<BulkExpenseOverrideDTO>>(expenseOverrides);
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            _maskingHelper.Mask<IList<BulkExpenseOverrideDTO>>(dto);
+            return Request.CreateResponseMessage(dto);
+    }
     }
 }
