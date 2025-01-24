@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Interfaces;
@@ -8,6 +9,9 @@ using LinqKit;
 
 namespace EM.BusinessLogic.Services
 {
+    /// <summary>
+    /// Defining the contract for working with bulk accounting update business operation.
+    /// </summary>
     public class BulkAccountingUpdateService : IBulkAccountingUpdateService
     {
         private readonly IBulkAccountingUpdateRepository _bulkAccountingUpdateRepository;
@@ -16,34 +20,43 @@ namespace EM.BusinessLogic.Services
             _bulkAccountingUpdateRepository = bulkAccountingUpdateRepository;
         }
 
+        /// <inheritdoc cref="IBulkAccountingUpdateService.AwardAndOptionsListAsync"/>
+
         [Trace]
-        public List<IAward> AwardAndOptionsList(int userId, int companyId, int pageSize, int grantsLoaded, int awardsLoaded,
+        public async Task<List<IAward>> AwardAndOptionsListAsync(int userId, int companyId, int pageSize, int grantsLoaded, int awardsLoaded,
                Dictionary<string, List<string>> filters, DateTime asOfDate, string sortColumn = "Id", bool sortDescending = false, bool loadAll = false)
         {
-            var awards = _bulkAccountingUpdateRepository.AwardAndOptionsList(userId, companyId, pageSize, grantsLoaded, awardsLoaded,
+            var awards = await _bulkAccountingUpdateRepository.AwardAndOptionsListAsync(userId, companyId, pageSize, grantsLoaded, awardsLoaded,
               filters, asOfDate, sortColumn, sortDescending, loadAll);
             return awards;
         }
-
-        public int CountAllRestrictedAwards(int userId, int companyId, Dictionary<string, List<string>> filters)
+        /// <inheritdoc cref="IBulkAccountingUpdateService.CountAllRestrictedAwardsAsync"/>
+        [Trace]
+        public async Task<int> CountAllRestrictedAwardsAsync(int userId, int companyId, Dictionary<string, List<string>> filters)
         {
-            var count = _bulkAccountingUpdateRepository.CountAllRestrictedAwards(userId, companyId, filters);
+            var count =await _bulkAccountingUpdateRepository.CountAllRestrictedAwardsAsync(userId, companyId, filters);
             return count;
         }
-        public int CountAllOptions(int userId, int companyId, Dictionary<string, List<string>> filters)
+        /// <inheritdoc cref="IBulkAccountingUpdateService.CountAllOptionsAsync"/> 
+        [Trace]
+        public async Task<int> CountAllOptionsAsync(int userId, int companyId, Dictionary<string, List<string>> filters)
         {
-            var count = _bulkAccountingUpdateRepository.CountAllOptions(userId, companyId, filters);
+            var count = await _bulkAccountingUpdateRepository.CountAllOptionsAsync(userId, companyId, filters);
             return count;
         }
-        public BulkAccounting GetExperienceGroup(int companyId)
+        /// <inheritdoc cref="IBulkAccountingUpdateService.GetExperienceGroupAsync"/>
+        [Trace]
+        public async Task<BulkAccounting> GetExperienceGroupAsync(int companyId)
         {
-            var experienceGroups = _bulkAccountingUpdateRepository.GetExperienceGroup(companyId);
+            var experienceGroups = await _bulkAccountingUpdateRepository.GetExperienceGroupAsync(companyId);
 
             return experienceGroups;
         }
-        public string GetEquityHolderExperience(decimal equityHolderId, DateTime asOfDate)
+        /// <inheritdoc cref="IBulkAccountingUpdateService.GetEquityHolderExperienceAsync"/> 
+        [Trace]
+        public async Task<string> GetEquityHolderExperienceAsync(decimal equityHolderId, DateTime asOfDate)
         {
-            var experienceGroups = _bulkAccountingUpdateRepository.GetEquityHolderExperience(equityHolderId, asOfDate);
+            var experienceGroups = await _bulkAccountingUpdateRepository.GetEquityHolderExperienceAsync(equityHolderId, asOfDate);
             return experienceGroups;
         }
     }

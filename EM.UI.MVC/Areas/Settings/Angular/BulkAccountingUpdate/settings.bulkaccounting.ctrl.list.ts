@@ -184,7 +184,7 @@
                 { id: "releaseAtTermination", value: ["No", "Yes"] },
                 { id: "performanceTreatmentType", value: ["Market", "Performance"] }
                 ];
-                filterOptionsObj.push({ id: 'equityHolder.equityHolderCompanyInfo.experienceGroup', value: this.mashValues(result.experienceGroups) });
+                filterOptionsObj.push({ id: 'equityHolder.equityHolderCompanyInfo.experienceGroup', value: this.mashValues(result.data.experienceGroups) });
                 defer.resolve(filterOptionsObj);
             });
             this.serverFilters = defer.promise;
