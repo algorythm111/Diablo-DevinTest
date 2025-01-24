@@ -30,6 +30,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Web.UI.WebControls;
 
@@ -117,7 +118,7 @@ namespace EM.Entities.Repositories
         {
             var translator = new ConnectorEnumTranslator();
             var validateEditQueueStatus = translator.TranslateTransferRequestType(TransferRequestType.Validate);
-            var completedStateIds = new[] { (decimal)TransferQueueState.Completed, (decimal)TransferQueueState.Failed };
+            var completedStateIds = new[] { (decimal)TransferQueueState.Completed, (decimal)TransferQueueState.Failed, (decimal)TransferQueueState.Canceled};
 
             return QueryTransferQueue(companyId, ConnectorType.Issuer, ConnectorInterfaceType.Boomi, roleId)
                     .Select(x => new ImportStatusLogQueryResult
@@ -128,8 +129,7 @@ namespace EM.Entities.Repositories
                         FileName = context.CONTIMP_FILES.FirstOrDefault(y => y.QUEUEID == x.TRANSFERQUEUEID).SOURCEFILENAME,
                         FileType = x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.DISPLAYNAME,
                         RecordsReadFromFile = x.RECORDSREAD,
-                        //TODO : Once the EMS_CIMP_STAGING data is available, get the loading error count from total records read minus staged records
-                        LoadingErrors = 0,
+                        LoadingErrors = x.RECORDSREAD - context.EMS_CIMP_STAGING_ROW_DETAILS.Where(y => y.TRANSFERQUEUEID == x.TRANSFERQUEUEID).Count(),
                         RecordsProcessed = x.RECORDSREAD,
                         RecordsUploaded = x.RECORDSTRANSFERRED,
                         RecordsRejected = x.EMS_BROKER_VALIDATION_ERROR.GroupBy(y => y.FILERECNUM).Count(),
@@ -140,8 +140,7 @@ namespace EM.Entities.Repositories
                         Status = OracleFunctions.F_CONCAT(x.EMS_TRANSFER_QUEUE_STATE.QUEUESTATECODE,
                             x.EMS_TRANSFER_EDIT_QUEUE.Any(y => !completedStateIds.Contains(y.STATEID)) ?
                                 x.EMS_TRANSFER_EDIT_QUEUE.FirstOrDefault(y => !completedStateIds.Contains(y.STATEID)).REQUESTTYPE == validateEditQueueStatus ? " (validating)" : " (re-submitted)"
-                                :
-                                ""
+                                : ""
                         ),
                         ErrorTypes = "" // ErrorTypes not available for custom imports yet
                     });
@@ -1254,7 +1253,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        public async Task<ISaveResult> StageImportDataAsync(int companyId, int userId, int transferId, TransferEdit transferEdit)
+        public async Task<ISaveResult> StageImportDataAsync(int companyId, int userId, int transferQueueId, TransferEdit transferEdit, CancellationToken cancellationToken)
         {
             var result = new SaveResult();
             var trans = new ConnectorEnumTranslator();
@@ -1263,15 +1262,15 @@ namespace EM.Entities.Repositories
                 try
                 {
                     var transfer = await context.EMS_TRANSFER_QUEUE
-                        .FirstOrDefaultAsync(x => x.EMS_CONNECTOR_COMPANY_FILE.COMPANYID == companyId && x.TRANSFERQUEUEID == transferId);
+                        .FirstOrDefaultAsync(x => x.EMS_CONNECTOR_COMPANY_FILE.COMPANYID == companyId && x.TRANSFERQUEUEID == transferQueueId);
 
                     if (transfer == null)
                     {
-                        result.AddError("No transfer found");
+                        result.AddError("Transfer not found");
                         return result;
                     }
 
-                    var isActiveTransfer = await CheckActiveEditTransfer(companyId, transferId);
+                    var isActiveTransfer = await CheckActiveEditTransfer(companyId, transferQueueId, cancellationToken);
 
                     if (isActiveTransfer)
                     {
@@ -1281,14 +1280,14 @@ namespace EM.Entities.Repositories
 
                     context.EMS_TRANSFER_EDIT_QUEUE.Add(new EMS_TRANSFER_EDIT_QUEUE
                     {
-                        TRANSFERQUEUEID = transferId,
+                        TRANSFERQUEUEID = transferQueueId,
                         REQUESTEDBY = userId,
                         STATEID = (decimal)TransferQueueState.Pending,
                         QUEUETIMESTAMP = DateTime.Now,
                         REQUESTTYPE = trans.TranslateTransferRequestType(transferEdit.RequestType)
                     });
 
-                    result.RecordsChanged += await context.SaveChangesAsync();
+                    result.RecordsChanged += await context.SaveChangesAsync(cancellationToken);
 
                     var stageItems = new List<CImpStageItem>();
 
@@ -1296,7 +1295,7 @@ namespace EM.Entities.Repositories
                     {
                         stageItems.AddRange(row.Row.Select(x => new CImpStageItem
                         {
-                            TransferQueueId = transferId,
+                            TransferQueueId = transferQueueId,
                             FileRecNum = row.RecNum,
                             CImpLayoutColumnId = x.Key,
                             Value = x.Value,
@@ -1309,14 +1308,20 @@ namespace EM.Entities.Repositories
 
                     var sql = @"BEGIN SP_EMS_CIMP_STAGE_DATA(IN_JSON_CLOB => :in_json); END;";
 
-                    await context.Database.ExecuteSqlCommandAsync(sql, parameters);
+                    await context.Database.ExecuteSqlCommandAsync(sql, cancellationToken, parameters);
                     transaction.Commit();
 
                 }
-                catch
+                catch (OperationCanceledException ex)
+                {
+                    result.AddError("Client closed connection");
+                    Log.Error(ex, "Client closed connection while staging data of {TransferQueueId}", transferQueueId);
+                    transaction.Rollback();
+                }
+                catch(Exception ex)
                 {
                     result.AddError("Error while staging items");
-                    Log.Error("Error while staging items for {TransferId}", transferId);
+                    Log.Error(ex, "Error while staging items for {TransferQueueId}", transferQueueId);
                     transaction.Rollback();
                 }
             }
@@ -1324,18 +1329,42 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        public async Task<bool> CheckActiveEditTransfer(int companyId, int transferId)
+        public async Task<ISaveResult> CancelActiveTransferEditRequest(int companyId, int transferId)
+        {
+            var result = new SaveResult();
+            try
+            {
+                var activeRequest = context.EMS_TRANSFER_EDIT_QUEUE
+                    .FirstOrDefault(x => x.TRANSFERQUEUEID == transferId &&
+                                      !new[] { (decimal)TransferQueueState.Completed, (decimal)TransferQueueState.Failed }.Contains(x.STATEID));
+
+                if (activeRequest != null)
+                {
+                    activeRequest.STATEID = (decimal)TransferQueueState.Canceled;
+                }
+                result.RecordsChanged = await context.SaveChangesAsync();
+            }
+            catch(Exception ex)
+            {
+                Log.Error(ex, "Error while cancelling active edit transfer for {TransferId}", transferId);
+                result.AddError("Error while cancelling validation request");
+            }
+
+            return result;
+        }
+
+        public async Task<bool> CheckActiveEditTransfer(int companyId, int transferId, CancellationToken cancellationToken = default)
         {
             try
             {
                 // TODO use TransferQueueState enum or fetch states every time?
                 return await context.EMS_TRANSFER_EDIT_QUEUE
                     .AnyAsync(x => x.TRANSFERQUEUEID == transferId &&
-                                      !new[] { (decimal)TransferQueueState.Completed, (decimal)TransferQueueState.Failed }.Contains(x.STATEID));
+                                      !new[] { (decimal)TransferQueueState.Completed, (decimal)TransferQueueState.Failed, (decimal)TransferQueueState.Canceled }.Contains(x.STATEID), cancellationToken);
             }
-            catch
+            catch(Exception ex)
             {
-                Log.Error("Error while fetching active edit transfer for {TransferId}", transferId);
+                Log.Error(ex, "Error while fetching active edit transfer for {TransferId}", transferId);
                 throw;
             }
         }

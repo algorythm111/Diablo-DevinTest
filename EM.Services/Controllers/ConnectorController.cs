@@ -19,6 +19,7 @@ using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
@@ -771,12 +772,12 @@ namespace EM.Services.Controllers
         [Route("issuer/transfers/{transferId:int}/stageitems")]
         [ResponseType(typeof(ISaveResult))]
         [Trace]
-        public async Task<HttpResponseMessage> StageTransferEditItems(int transferId, TransferEditDTO transferEditDTO)
+        public async Task<HttpResponseMessage> StageTransferEditItems(int transferId, TransferEditDTO transferEditDTO, CancellationToken cancellationToken)
         {
             try
             {
                 var transferEdit = Mapper.Map<TransferEdit>(transferEditDTO);
-                var result = await _connectorRepository.StageImportDataAsync(SessionVars.CompanyID, SessionVars.UserID, transferId, transferEdit);
+                var result = await _connectorRepository.StageImportDataAsync(SessionVars.CompanyID, SessionVars.UserID, transferId, transferEdit, cancellationToken);
                 return Request.CreateResponseMessage(result);
             }
             catch (Exception ex)
@@ -784,6 +785,22 @@ namespace EM.Services.Controllers
                 Log.Error(ex, "Error while staging items");
                 return Request.CreateErrorResponse(HttpStatusCode.InternalServerError, "Error while staging items");
             }
+        }
+
+        /// <summary>
+        /// Cancels the active transfer edit request
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        [HttpPut]
+        [Route("issuer/transfers/{transferId:int}/cancelactivetransferedit")]
+        [ResponseType(typeof(ISaveResult))]
+        [Trace]
+        public async Task<HttpResponseMessage> CancelActiveTransferEdit(int transferId)
+        {
+            var result = await _connectorRepository.CancelActiveTransferEditRequest(SessionVars.CompanyID, transferId);
+            return Request.CreateResponseMessage(result);
         }
 
         /// <summary>

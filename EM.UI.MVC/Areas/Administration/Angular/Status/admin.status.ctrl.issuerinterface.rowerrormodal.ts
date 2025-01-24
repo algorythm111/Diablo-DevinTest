@@ -1,6 +1,5 @@
 namespace admin.status {
     class StatusIssuerRowErrModalController {
-
         initialized: boolean = false;
         transferId: number;
         connectorFileId: number;
@@ -11,6 +10,8 @@ namespace admin.status {
         private intervalPromise: ng.IPromise<any>;
         private readonly timeout: number = 5000;
         private hasChanges: boolean = false;
+        private readonly issuerStagingUrl: string;
+        canceler: ng.IDeferred<any>;
 
         // Injection notation needed for proper minification
         public static $inject: string[] = [
@@ -21,7 +22,10 @@ namespace admin.status {
             'modalAlertService',
             '$timeout',
             '$scope',
-            "downloadFileSvc"
+            "downloadFileSvc",
+            "$q",
+            "$http",
+            "$location"
         ];
 
         constructor(
@@ -32,12 +36,15 @@ namespace admin.status {
             private readonly modalAlertService: any,
             private readonly $timeout: ng.ITimeoutService,
             private readonly $scope: ng.IScope,
-            private readonly downloadFileSvc
+            private readonly downloadFileSvc,
+            private readonly $q,
+            private readonly $http: ng.IHttpService,
+            private readonly $location: ng.ILocationService
         ) {
             this.transferId = this.issuerlog.id;
             this.connectorFileId = this.issuerlog.connectorFileId;
             this.init();
-
+            this.issuerStagingUrl = this.$location.protocol() + "://" + this.$location.host();
             this.$scope.$on('$destroy', () => {
                 this.stopTransferStatusCheck();
             });
@@ -58,25 +65,56 @@ namespace admin.status {
         }
 
         public verify(): void {
+            this.modalAlertService.clearAlerts();
+            // Creating a new canceler every time else the current request will be cancelled immediately if the previous request was cancelled
+            this.canceler = this.$q.defer();
             this.initialized = false;
             let requestBody = this.prepareEditRequest(settings.utilities.TransferRequestType.Validate);
+            this.isVerifiedOrSubmitted = false;
 
-            this.statusGateway.stageTransferEditItems(this.transferId, requestBody).then((result) => {
+            //Using $http instead of $resource because $resource does not support cancellation of token in server side
+            this.$http.post(this.issuerStagingUrl + "/em/api/connector/issuer/transfers/" + this.transferId + "/stageitems", requestBody, {
+                timeout: this.canceler.promise // Attach the cancellation token
+            }).then((result: any) => {
                 if (result.data.errors.length > 0) {
                     result.data.errors.forEach((error) => {
+                        this.modalAlertService.ClearAlerts();
                         this.modalAlertService.createErrorAlert(error);
                     });
                 }
                 else {
+                    this.modalAlertService.clearAlerts();
                     this.modalAlertService.addNewAlert({ type: "success", message: "Submitted edited data." });
                     this.isVerifiedOrSubmitted = false;
                     this.startTransferStatusCheck();
                 }
-            }).catch(() => {
-                this.modalAlertService.createErrorAlert("Unable to verify transfer data.");
+            }).catch(function (error) {
+                // Checking if the request was canceled
+                if (error && error.status === -1) {
+                    this.modalAlertService.createErrorAlert("Cancelling the validation request");
+                } else {
+                    this.modalAlertService.createErrorAlert("Unable to verify transfer data");
+                }
             }).finally(() => {
                 this.initialized = true;
-            });
+            })
+        }
+
+        public cancel(): void {
+            (this.canceler)
+            {
+                //Cancelling the staging request
+                this.canceler.resolve();
+                this.statusGateway.cancelActiveTransferEdit(this.transferId).then((result) => {
+                    this.modalAlertService.createErrorAlert("Validation cancelled successfully");
+
+                }).catch((err) => {
+                    this.modalAlertService.createErrorAlert(err);
+
+                });
+                this.stopTransferStatusCheck();
+                this.isVerifiedOrSubmitted = true;
+            }
         }
 
         public submit(): void {
@@ -120,6 +158,7 @@ namespace admin.status {
 
         //#region Methods: Private
         private init(): void {
+            this.modalAlertService.clearAlerts();
             this.initialized = false;
             var dataPromise = this.statusGateway.getIssuerTransferErrorRows(this.transferId);
             dataPromise.then((result) => {
