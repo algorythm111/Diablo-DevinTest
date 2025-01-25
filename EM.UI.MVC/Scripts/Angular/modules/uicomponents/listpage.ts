@@ -1698,7 +1698,7 @@
                     staticData: "=?staticdata", // optional static data. IF USED WITH DATAPAGER, MUST BE VERY CAREFUL. No recommend to use static data if data source promise can be used!! 
                     totalAvailableRows: "=?totalavailablerows", // optional, number of available rows from the server, particularly used with dataPager + staticData or staticData alone 
                     useGridAlert: "@?usegridalert", //optional, use it to prevent two alerts when two
-                    exportDisplayValue: "=?exportdisplayvalue", //optional, when true export will use display value instead of model value
+                    exportDisplayValue: "=?exportdisplayvalue", // Optional. When true, the export will use the display value instead of the model value.
                 },
                 templateUrl: "/em/Scripts/Angular/modules/uicomponents/listpage.template.html"
             };
