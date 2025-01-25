@@ -205,6 +205,7 @@ declare module uic {
         updateFilters?: () => void;
         /** optional, use it to prevent two alerts when two */
         useGridAlert?: boolean;
+        exportDisplayValue?: boolean;
     }
 
     type LocalStorageService = ngStorage.StorageService & UserProfileLocalStorage;
