@@ -33,11 +33,26 @@ namespace settings.utilities {
         Import = "I"
     }
 
+    export enum FileTypeConfigCode {
+        ValidateForErrorsOnlyAction = "VALIDATE_FOR_ERRORS_ONLY_ACTION",
+        ImportIfNoErrorsAction = "IMPORT_IF_NO_ERRORS_ACTION",
+        ImportSkippingErrorsAction = "IMPORT_SKIPPING_ERRORS_ACTION",
+        InsertImportType = "INSERT_IMPORT_TYPE",
+        UpdateImportType = "UPDATE_IMPORT_TYPE",
+        InsertAndUpdateImportType = "INSERT_AND_UPDATE_IMPORT_TYPE",
+    }
+
+    export interface FileTypeConfig {
+        configCode: FileTypeConfigCode;
+        enabled: boolean;
+    }
+
     export interface FileType {
         id: number;
         type: string;
         fileName: string;
         connectorFileDataTypeId: number;
+        configs: FileTypeConfig[];
     }
 
     export interface LoadedFileNameElement extends Element {

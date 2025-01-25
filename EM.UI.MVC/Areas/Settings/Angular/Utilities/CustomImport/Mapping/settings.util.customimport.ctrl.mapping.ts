@@ -237,20 +237,37 @@
         }
 
         private getCustomImportOperation(): CustomImportOperationType[] {
-            return [
-                {
+            const operations: CustomImportOperationType[] = [];
+            const { configs } = this.fileType;
+
+            const insertImportTypeConfig = configs.find(c => c.configCode === FileTypeConfigCode.InsertImportType);
+            const isInsertImportTypeEnabled = insertImportTypeConfig && insertImportTypeConfig.enabled;
+            if (isInsertImportTypeEnabled) {
+                operations.push({
                     name: "Insert",
-                    value: CustomImportOperation.Insert
-                },
-                {
+                    value: CustomImportOperation.Insert,
+                });
+            }
+
+            const updateImportTypeConfig = configs.find(c => c.configCode === FileTypeConfigCode.UpdateImportType);
+            const isUpdateImportTypeConfigEnabled = updateImportTypeConfig && updateImportTypeConfig.enabled;
+            if (isUpdateImportTypeConfigEnabled) {
+                operations.push({
                     name: "Update",
-                    value: CustomImportOperation.Update
-                },
-                {
+                    value: CustomImportOperation.Update,
+                });
+            }
+
+            const insertAndUpdateImportTypeConfig = configs.find(c => c.configCode === FileTypeConfigCode.InsertAndUpdateImportType);
+            const isinsertAndUpdateImportTypeEnabled = insertAndUpdateImportTypeConfig && insertAndUpdateImportTypeConfig.enabled;
+            if (isinsertAndUpdateImportTypeEnabled) {
+                operations.push({
                     name: "Insert and Update",
-                    value: CustomImportOperation.InsertAndUpdate
-                }
-            ] as CustomImportOperationType[];
+                    value: CustomImportOperation.InsertAndUpdate,
+                });
+            }
+
+            return operations;
         }
 
         //#endregion

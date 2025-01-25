@@ -258,6 +258,17 @@ namespace EM.Services.Controllers
         {
             var saveResult = new SaveResult();
             var errorMessage = "Layout is not valid.";
+
+            if (!validateCustomImportLayoutResult.IsActionTypeValid)
+            {
+                errorMessage += " Invalid action type.";
+            }
+
+            if (!validateCustomImportLayoutResult.IsOperationTypeValid)
+            {
+                errorMessage += " Invalid operation type.";
+            }
+
             if (validateCustomImportLayoutResult.MissingCustomImportLayoutColumns.Any())
             {
                 errorMessage += $" Missing required mapping fields: {String.Join(", ", validateCustomImportLayoutResult.MissingCustomImportLayoutColumns.Select(x => x.FieldName))}.";
@@ -267,6 +278,7 @@ namespace EM.Services.Controllers
             {
                 errorMessage += $" Invalid mapping fields: {String.Join(", ", validateCustomImportLayoutResult.NonNullableInvalidColumns.Select(x => x.FieldName))}.";
             }
+
             saveResult.AddError(errorMessage);
             return saveResult;
         }
