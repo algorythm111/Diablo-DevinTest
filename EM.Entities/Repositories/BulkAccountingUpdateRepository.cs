@@ -372,17 +372,16 @@ namespace EM.Entities.Repositories
         [Trace]
         public async Task<IList<BulkGrantInfo>> GetGrantInfo(long companyId, List<long> awardIds, List<long> optionIds)
         {
-            var multicurrencyEnabled = _featureRepository.IsMulticurrencyEnabled((int)(companyId));
 
             // Fetch Option Entities
             var optionEntities = await context.BS__EMS_OPTION_GRANTS
                 .AsNoTracking()
                 .AsExpandable()
-                .Where(option => optionIds.Contains((int)option.GRANTID) && option.COMPANYID == companyId)
+                .Where(option => optionIds.Contains((long)option.GRANTID) && option.COMPANYID == companyId)
                 .Select(x => new BulkGrantInfo
                 {
                     AccountingMethodCode = x.ACCOUNTINGMETHODCODE,
-                    RetEligibilityDate = x.RETELIGIBILITYDATE,
+                    ReEligibilityDate = x.RETELIGIBILITYDATE,
                     AccountingCreateDate = x.CREATEDATE,
                     FirstName = x.EMS_EQUITYHOLDER.FIRSTNAME,
                     LastName = x.EMS_EQUITYHOLDER.LASTNAME,
@@ -390,7 +389,7 @@ namespace EM.Entities.Repositories
                     OwnerName = x.EMS_EQUITYHOLDER.OWNERNAME,
                     GrantNumber = x.GRANTNUMBER,
                     ExpenseStartTypeCode = x.BS__EMS_STOCK_OPTION_PLAN.EXPENSINGSTARTDATEFLAG,
-                    AmortizationMethodCode = x.POSTADOPTEXPALLOC != null ? x.POSTADOPTEXPALLOC : x.BS__EMS_STOCK_OPTION_PLAN.EXPENSEALLOCATIONMETHOD
+                    AmortizationMethodCode = x.POSTADOPTEXPALLOC ?? x.BS__EMS_STOCK_OPTION_PLAN.EXPENSEALLOCATIONMETHOD
                 })
                 .ToListAsync();
 
@@ -398,11 +397,11 @@ namespace EM.Entities.Repositories
             var awardEntities = await context.EMS_RS_AWARDS
                 .AsNoTracking()
                 .AsExpandable()
-                .Where(award => awardIds.Contains((int)award.RSAWARDID) && award.COMPANYID == companyId)
+                .Where(award => awardIds.Contains((long)award.RSAWARDID) && award.COMPANYID == companyId)
                 .Select(x => new BulkGrantInfo
                 {
                     AccountingMethodCode = x.ACCOUNTINGMETHODCODE,
-                    RetEligibilityDate = x.RETELIGIBILITYDATE,
+                    ReEligibilityDate = x.RETELIGIBILITYDATE,
                     AccountingCreateDate = x.CREATEDATE,
                     FirstName = x.EMS_EQUITYHOLDER.FIRSTNAME,
                     LastName = x.EMS_EQUITYHOLDER.LASTNAME,
@@ -411,7 +410,7 @@ namespace EM.Entities.Repositories
                     EquityHolderCode = x.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
                     GrantNumber = x.AWARDNUMBER,
                     ExpenseStartTypeCode = x.BS__EMS_STOCK_OPTION_PLAN.EXPENSINGSTARTDATEFLAG,
-                    AmortizationMethodCode = x.POSTADOPTEXPALLOC != null ? x.POSTADOPTEXPALLOC : x.BS__EMS_STOCK_OPTION_PLAN.EXPENSEALLOCATIONMETHOD
+                    AmortizationMethodCode = x.POSTADOPTEXPALLOC ?? x.BS__EMS_STOCK_OPTION_PLAN.EXPENSEALLOCATIONMETHOD
                 })
                 .ToListAsync();
 

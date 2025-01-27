@@ -22,6 +22,7 @@
             this.callingDataPagerDirFn = null;
             this.storage = $sessionStorage;
             this.columnDefs = this.getColumnDefs();
+            this.initializeWindowUnload();
             this.datasourcepromise = this.bulkAccountingService.getGrantInfo(this.storage.grantIds);
         }
         pageName = "Grant Information";
@@ -34,6 +35,14 @@
                 safeForReadOnly: true
             },
         ];
+
+        private initializeWindowUnload(): void {
+            window.onbeforeunload = () => {
+                if (this.$sessionStorage.hasOwnProperty("grantIds")) {
+                    this.$sessionStorage["grantIds"] = null;
+                }
+            }
+        }
 
         public setRefreshAfterDelFn(directiveFn: Function) {
             this.refreshAfterDelDirFn = directiveFn;
@@ -48,11 +57,11 @@
                 { field: 'displayName', displayName: 'NAME', visible: true, maskColumns: 'f_FIRST NAME|f_LAST NAME|f_OWNER NAME|f|MIDDLE NAME' },
                 { field: 'equityHolderCode', displayName: 'PARTICIPANT ID', visible: true, maskColumns: 'f_PARTICIPANT ID' },
                 { field: 'grantNumber', displayName: 'GRANT NUMBER', visible: true },
-                { field: 'accountingMethod', displayName: 'ACCOUNTING METHOD', visible: true, type: 'number', cellClass: 'grid-align-number-left', headerCellClass: 'grid-align-number-left-header', cellFilter: 'customCurrency | suffix:(row.entity.grantPriceInput.currency || entity.grantPriceInput.currency)', filterCellFiltered: true },
-                { field: 'expenseStartType', displayName: 'AMORTIZATION EXPENSE FROM', visible: true, type: 'number', cellClass: 'grid-align-number-left', headerCellClass: 'grid-align-number-left-header', cellFilter: 'customCurrency | suffix:(row.entity.grantPriceInput.currency || entity.grantPriceInput.currency)', filterCellFiltered: true },
-                { field: 'accountingCreateDate', displayName: 'ACCOUNTING CREATE DATE', visible: true, type: 'number', cellClass: 'grid-align-number-left', headerCellClass: 'grid-align-number-left-header', cellFilter: 'customCurrency | suffix:(row.entity.currency)', filterCellFiltered: true },
-                { field: 'retEligibilityDate', displayName: 'RETIREMENT ELIGIBILITY DATE', visible: true, type: 'number', cellClass: 'grid-align-number-left', headerCellClass: 'grid-align-number-left-header', cellFilter: 'customCurrency | suffix:(row.entity.currency)', filterCellFiltered: true },
-                { field: 'amortizationMethod', displayName: 'AMORTIZATION METHOD', visible: true, type: 'number', cellClass: 'grid-align-number-left', headerCellClass: 'grid-align-number-left-header', cellFilter: 'customCurrency | suffix:(row.entity.grantPriceInput.currency || entity.grantPriceInput.currency)', filterCellFiltered: true },
+                { field: 'accountingMethod', displayName: 'ACCOUNTING METHOD', visible: true, type: 'number', cellClass: 'grid-align-number-left', headerCellClass: 'grid-align-number-left-header' },
+                { field: 'expenseStartType', displayName: 'AMORTIZATION EXPENSE FROM', visible: true, type: 'number', cellClass: 'grid-align-number-left', headerCellClass: 'grid-align-number-left-header' },
+                { field: 'accountingCreateDate', displayName: 'ACCOUNTING CREATE DATE', visible: true, type: 'number', cellClass: 'grid-align-number-left', headerCellClass: 'grid-align-number-left-header' },
+                { field: 'retEligibilityDate', displayName: 'RETIREMENT ELIGIBILITY DATE', visible: true, type: 'number', cellClass: 'grid-align-number-left', headerCellClass: 'grid-align-number-left-header' },
+                { field: 'amortizationMethod', displayName: 'AMORTIZATION METHOD', visible: true, type: 'number', cellClass: 'grid-align-number-left', headerCellClass: 'grid-align-number-left-header' },
             ];
         }
     }

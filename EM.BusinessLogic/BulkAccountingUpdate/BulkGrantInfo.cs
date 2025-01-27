@@ -25,7 +25,7 @@ namespace EM.BusinessLogic.BulkAccountingUpdate
         public string GrantNumber { get; set; }
         public string EquityHolderCode { get; set; }
         public string AccountingMethodCode { get; set; } = string.Empty;
-        public DateTime? RetEligibilityDate { get; set; }
+        public DateTime? ReEligibilityDate { get; set; }
         public string AmortizationMethodCode { get; set; } = string.Empty;
         public DateTime? AccountingCreateDate { get; set; }
         public string AccountingMethod
