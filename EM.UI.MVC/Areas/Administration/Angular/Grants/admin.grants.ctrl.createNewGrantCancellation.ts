@@ -26,7 +26,7 @@
             const localStorage = $localStorage;
 
             vm.grantEnumDetailLookup = grantEnumDetailLookup;
-            vm.enhancedAccountingEnabled = localStorage["userProfileLocal"]?.enhancedAccountingEnabled;
+            vm.enhancedAccountingEnabled = localStorage.userProfileLocal.enhancedAccountingEnabled;
             vm.grantService = grantService;
             vm.constants = grantConstants;
 
