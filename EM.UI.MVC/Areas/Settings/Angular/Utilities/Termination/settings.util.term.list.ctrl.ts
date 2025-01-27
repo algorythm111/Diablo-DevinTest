@@ -16,7 +16,7 @@
                 field: 'awardTypes',
                 displayName: 'Grant Types',
                 visible: true,
-                cellFilter: "join:', '", // ui-grid does not like double quotes here
+                cellFilter: "join", // ui-grid does not like double quotes here
                 filterCellFiltered: true,
                 cellTooltip: true,
             },
@@ -24,7 +24,7 @@
                 field: 'plans',
                 displayName: 'Plans',
                 visible: true,
-                cellFilter: "pluck:'value' | join:', '", // ui-grid does not like double quotes here
+                cellFilter: "pluck:'value' | join", // ui-grid does not like double quotes here
                 filterCellFiltered: true,
                 cellTooltip: true,
             },
@@ -32,7 +32,7 @@
                 field: 'terminationReasons',
                 displayName: 'Termination Reasons',
                 visible: true,
-                cellFilter: "pluck:'value' | join:', '", // ui-grid does not like double quotes here
+                cellFilter: "pluck:'value' | join", // ui-grid does not like double quotes here
                 filterCellFiltered: true,
                 cellTooltip: true,
             },

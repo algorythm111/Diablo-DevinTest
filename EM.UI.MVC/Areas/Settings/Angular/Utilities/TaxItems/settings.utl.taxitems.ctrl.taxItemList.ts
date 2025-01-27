@@ -30,7 +30,7 @@
                 field: 'taxGroups',
                 displayName: 'Tax Groups',
                 visible: false,
-                cellFilter: "pluck:'value' | join:', '",
+                cellFilter: "pluck:'value' | join",
                 cellTooltip: true,
                 filterCellFiltered: true,
             },
