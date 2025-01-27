@@ -90,7 +90,6 @@ namespace EM.Entities.Repositories
                     }).OrderByDescending(x => x.QUEUETIMESTAMP);
 
             var materializedEntities = entities.Skip(pageSize * (page - 1)).Take(pageSize).ToList();
-            var trans = new ConnectorEnumTranslator();
             foreach (var entity in materializedEntities)
             {
                 var job = new TransferJob();
@@ -98,8 +97,8 @@ namespace EM.Entities.Repositories
                 job.ScheduleTime = entity.QUEUETIMESTAMP;
                 job.FileTypeDiplayName = entity.DiplayName;
                 job.FileType = entity.Name;
-                job.TransferType = trans.TranslateTransferType(entity.TRANSFERTYPECODE, entity.MANUALLYQUEUED == "Y");
-                job.Status = trans.TranslateTransferStatus(entity.QUEUESTATECODE);
+                job.TransferType = ConnectorEnumTranslator.TranslateTransferType(entity.TRANSFERTYPECODE, entity.MANUALLYQUEUED == "Y");
+                job.Status = ConnectorEnumTranslator.TranslateTransferStatus(entity.QUEUESTATECODE);
                 job.Retries = entity.RETRYCOUNT.ToInt();
                 job.LastAttemptedTime = entity.LASTMODDATETIME;
                 job.Message = entity.COMMENTS;
@@ -116,9 +115,8 @@ namespace EM.Entities.Repositories
 
         public IQueryable<ImportStatusLogQueryResult> QueryCImpStatusLogs(int companyId, int roleId)
         {
-            var translator = new ConnectorEnumTranslator();
-            var validateEditQueueStatus = translator.TranslateTransferRequestType(TransferRequestType.Validate);
-            var completedStateIds = new[] { (decimal)TransferQueueState.Completed, (decimal)TransferQueueState.Failed, (decimal)TransferQueueState.Canceled};
+            var validateEditQueueStatus = ConnectorEnumTranslator.TranslateTransferRequestType(TransferRequestType.Validate);
+            var completedStateIds = new[] { (decimal)TransferQueueState.Completed, (decimal)TransferQueueState.Failed, (decimal)TransferQueueState.Cancelled };
 
             return QueryTransferQueue(companyId, ConnectorType.Issuer, ConnectorInterfaceType.Boomi, roleId)
                     .Select(x => new ImportStatusLogQueryResult
@@ -166,8 +164,7 @@ namespace EM.Entities.Repositories
             const int exportRestrictTime = 30;
             var now = DateTime.Now;
             bool exportScheduled = false;
-            var trans = new ConnectorEnumTranslator();
-            var dest = trans.TranslateExportType(exportType);
+            var dest = ConnectorEnumTranslator.TranslateExportType(exportType);
             var result = new SaveResult();
             try
             {
@@ -263,8 +260,7 @@ namespace EM.Entities.Repositories
         [Trace]
         public ISaveResult ExportDataByFileIds(List<int> fileIds, int companyId, ExportType exportType, int connectorId, int brokerId, int userId, DateTime asOfDate, bool includePrevious, DateTime? startDate = null, DateTime? endDate = null)
         {
-            var trans = new ConnectorEnumTranslator();
-            var dest = trans.TranslateExportType(exportType);
+            var dest = ConnectorEnumTranslator.TranslateExportType(exportType);
             var result = new SaveResult();
 
             try
@@ -321,8 +317,7 @@ namespace EM.Entities.Repositories
         {
             //gets the connector for the specified company / broker pairing
             DateTime now = DateTime.Now;
-            var trans = new ConnectorEnumTranslator();
-            string connector = trans.TranslateConnectorType(connectorType);
+            string connector = ConnectorEnumTranslator.TranslateConnectorType(connectorType);
             var entity =
                 context.EMS_CONNECTOR_COMPANY.Where(
                         x =>
@@ -516,9 +511,8 @@ namespace EM.Entities.Repositories
         {
             //gets the connector for the specified company / broker pairing
             DateTime now = DateTime.Now;
-            var trans = new ConnectorEnumTranslator();
-            string translateConnectorType = trans.TranslateConnectorType(connectorType);
-            string translateConnectorInterfaceType = trans.TranslateConnectorInterfaceType(connectorInterfaceType);
+            string translateConnectorType = ConnectorEnumTranslator.TranslateConnectorType(connectorType);
+            string translateConnectorInterfaceType = ConnectorEnumTranslator.TranslateConnectorInterfaceType(connectorInterfaceType);
             var entity =
                 context.EMS_CONNECTOR_COMPANY.Where(
                         x =>
@@ -1256,7 +1250,6 @@ namespace EM.Entities.Repositories
         public async Task<ISaveResult> StageImportDataAsync(int companyId, int userId, int transferQueueId, TransferEdit transferEdit, CancellationToken cancellationToken)
         {
             var result = new SaveResult();
-            var trans = new ConnectorEnumTranslator();
             using (var transaction = context.Database.BeginTransaction())
             {
                 try
@@ -1284,7 +1277,7 @@ namespace EM.Entities.Repositories
                         REQUESTEDBY = userId,
                         STATEID = (decimal)TransferQueueState.Pending,
                         QUEUETIMESTAMP = DateTime.Now,
-                        REQUESTTYPE = trans.TranslateTransferRequestType(transferEdit.RequestType)
+                        REQUESTTYPE = ConnectorEnumTranslator.TranslateTransferRequestType(transferEdit.RequestType)
                     });
 
                     result.RecordsChanged += await context.SaveChangesAsync(cancellationToken);
@@ -1329,18 +1322,19 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        public async Task<ISaveResult> CancelActiveTransferEditRequest(int companyId, int transferId)
+        public async Task<ISaveResult> CancelActiveTransferEditValidationRequest(int companyId, int transferId)
         {
             var result = new SaveResult();
             try
             {
                 var activeRequest = context.EMS_TRANSFER_EDIT_QUEUE
                     .FirstOrDefault(x => x.TRANSFERQUEUEID == transferId &&
-                                      !new[] { (decimal)TransferQueueState.Completed, (decimal)TransferQueueState.Failed }.Contains(x.STATEID));
+                                        x.REQUESTTYPE == ConnectorEnumTranslator.TranslateTransferRequestType(TransferRequestType.Validate) &&
+                                        !new[] { (decimal)TransferQueueState.Completed, (decimal)TransferQueueState.Failed }.Contains(x.STATEID));
 
                 if (activeRequest != null)
                 {
-                    activeRequest.STATEID = (decimal)TransferQueueState.Canceled;
+                    activeRequest.STATEID = (decimal)TransferQueueState.Cancelled;
                 }
                 result.RecordsChanged = await context.SaveChangesAsync();
             }
@@ -1360,7 +1354,7 @@ namespace EM.Entities.Repositories
                 // TODO use TransferQueueState enum or fetch states every time?
                 return await context.EMS_TRANSFER_EDIT_QUEUE
                     .AnyAsync(x => x.TRANSFERQUEUEID == transferId &&
-                                      !new[] { (decimal)TransferQueueState.Completed, (decimal)TransferQueueState.Failed, (decimal)TransferQueueState.Canceled }.Contains(x.STATEID), cancellationToken);
+                                      !new[] { (decimal)TransferQueueState.Completed, (decimal)TransferQueueState.Failed, (decimal)TransferQueueState.Cancelled }.Contains(x.STATEID), cancellationToken);
             }
             catch(Exception ex)
             {
@@ -1935,7 +1929,6 @@ namespace EM.Entities.Repositories
         private void UpdateDataFilter(int companyId, int userId, ConnectorDataFilter filter)
         {
             var entity = context.EMS_COMPANY_FILE_FILTERS.FirstOrDefault(x => x.COMPANYID == companyId && x.COMPANYFILEFILTERID == filter.Id);
-            var trans = new ConnectorEnumTranslator();
             if (entity == null)
             {
                 entity = new EMS_COMPANY_FILE_FILTER();
@@ -1948,7 +1941,7 @@ namespace EM.Entities.Repositories
             entity.LASTMODUSERID = userId;
             entity.FILTERNAME = filter.Name;
             entity.FILTERTYPE = filter.FilterType == ConnectorFilterType.Exclude ? "X" : "I";
-            entity.FILTERCATEGORY = trans.TranslateConnectorFilterCategory(filter.FilterCategory);
+            entity.FILTERCATEGORY = ConnectorEnumTranslator.TranslateConnectorFilterCategory(filter.FilterCategory);
             entity.ACTIVEFLAG = filter.IsEnabled ? "Y" : "N";
             entity.GRANTDATESTART = filter.StartDate;
             entity.GRANTDATEEND = filter.EndDate;
@@ -2029,13 +2022,12 @@ namespace EM.Entities.Repositories
             var entities = context.EMS_COMPANY_FILE_FILTERS.Where(x => x.COMPANYID == companyId).ToList();
 
             var filters = new List<ConnectorDataFilter>();
-            var trans = new ConnectorEnumTranslator();
             foreach (var entity in entities)
             {
                 var filter = new ConnectorDataFilter();
                 filter.Id = entity.COMPANYFILEFILTERID.ToInt();
-                filter.FilterType = trans.TranslateConnectorFilterType(entity.FILTERTYPE);
-                filter.FilterCategory = trans.TranslateConnectorFilterCategory(entity.FILTERCATEGORY);
+                filter.FilterType = ConnectorEnumTranslator.TranslateConnectorFilterType(entity.FILTERTYPE);
+                filter.FilterCategory = ConnectorEnumTranslator.TranslateConnectorFilterCategory(entity.FILTERCATEGORY);
                 filter.Name = entity.FILTERNAME;
                 filter.IsEnabled = entity.ACTIVEFLAG == "Y";
                 filter.StartDate = entity.GRANTDATESTART;

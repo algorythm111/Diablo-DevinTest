@@ -170,8 +170,7 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage ExportNow(int brokerId, string exportType, DateTime asOfDate, bool includePrevious, DateTime? startDate, DateTime? endDate, bool isDelta, bool includeFilters)
         {
-            var trans = new ConnectorEnumTranslator();
-            var exportCode = trans.TranslateExportType(exportType);
+            var exportCode = ConnectorEnumTranslator.TranslateExportType(exportType);
             var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Broker);
             var result = _connectorRepository.ExportData(SessionVars.CompanyID, exportCode, connector.ConnectorId, brokerId, SessionVars.UserID, asOfDate, includePrevious, startDate, endDate, isDelta, includeFilters);
             return CreateResponseFromResult(result);
@@ -393,8 +392,7 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage EsppExportNow(int brokerId, string exportType, DateTime asOfDate, bool includePrevious, DateTime? startDate, DateTime? endDate)
         {
-            var trans = new ConnectorEnumTranslator();
-            var exportCode = trans.TranslateExportType(exportType);
+            var exportCode = ConnectorEnumTranslator.TranslateExportType(exportType);
             var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Broker, ConnectorInterfaceType.Boomi);
             var result = _connectorRepository.ExportData(SessionVars.CompanyID, exportCode, connector.ConnectorId, brokerId, SessionVars.UserID, asOfDate, includePrevious, startDate, endDate);
             return CreateResponseFromResult(result);
@@ -427,8 +425,7 @@ namespace EM.Services.Controllers
                 return CreateResponseFromResult(errorResult);
             }
 
-            var trans = new ConnectorEnumTranslator();
-            var exportCode = trans.TranslateExportType(exportType);
+            var exportCode = ConnectorEnumTranslator.TranslateExportType(exportType);
             var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Broker);
             var result = _connectorRepository.ExportDataByFileIds(fileIds, SessionVars.CompanyID, exportCode, connector.ConnectorId, brokerId, SessionVars.UserID, asOfDate, includePrevious, startDate, endDate);
             return CreateResponseFromResult(result);
@@ -677,8 +674,7 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage IssuerExportNow(int connectorId, string exportType, DateTime asOfDate, DateTime? startDate, DateTime? endDate)
         {
-            var trans = new ConnectorEnumTranslator();
-            var exportCode = trans.TranslateExportType(exportType);
+            var exportCode = ConnectorEnumTranslator.TranslateExportType(exportType);
             var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Issuer);
             var result = _connectorRepository.ExportData(SessionVars.CompanyID, exportCode, connector.ConnectorId, 0, SessionVars.UserID, asOfDate, false, startDate, endDate);
             return CreateResponseFromResult(result);
@@ -799,7 +795,7 @@ namespace EM.Services.Controllers
         [Trace]
         public async Task<HttpResponseMessage> CancelActiveTransferEdit(int transferId)
         {
-            var result = await _connectorRepository.CancelActiveTransferEditRequest(SessionVars.CompanyID, transferId);
+            var result = await _connectorRepository.CancelActiveTransferEditValidationRequest(SessionVars.CompanyID, transferId);
             return Request.CreateResponseMessage(result);
         }
 

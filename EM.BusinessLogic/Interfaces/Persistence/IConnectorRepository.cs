@@ -33,7 +33,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<TransferJobError> GetTransferErrors(int companyId, int transferId, int connectorFileId, ConnectorType connectorType);
         Task<ISaveResult> StageImportDataAsync(int companyId, int userId, int transferId, TransferEdit transferEdit, CancellationToken cancellationToken);
         Task<TransferErrorRows> GetTransferErrorRows(int companyId, int transferId);
-        Task<ISaveResult> CancelActiveTransferEditRequest(int companyId, int transferId);
+        Task<ISaveResult> CancelActiveTransferEditValidationRequest(int companyId, int transferId);
         Task<bool> CheckActiveEditTransfer(int companyId, int transferId, CancellationToken cancellationToken = default);
         List<ConnectorFile> GetConnectorFiles(int connectorId, int companyId, string transferTypeCode);
         List<ConnectorCompanyFile> GetConnectorCompanyFiles(int connectorId, int companyId, bool includeConfigurablesOnly);

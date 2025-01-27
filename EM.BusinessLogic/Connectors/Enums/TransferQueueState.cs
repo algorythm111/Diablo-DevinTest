@@ -16,6 +16,6 @@
         Failed = 10,
         WaitingDelayed = 11,
         Validating = 12,
-        Canceled = 13
+        Cancelled = 13
     }
 }
