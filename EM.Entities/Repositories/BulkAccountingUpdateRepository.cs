@@ -23,7 +23,6 @@ using EM.Entities.Lookups;
 using Z.EntityFramework.Plus;
 using System.Threading.Tasks;
 using EM.BusinessLogic.BulkAccountingUpdate;
-using Superpower.Model;
 
 namespace EM.Entities.Repositories
 {
@@ -369,14 +368,11 @@ namespace EM.Entities.Repositories
             }
         }
 
-            return awardAndOptions;
-        }
-
         /// <inheritdoc cref="IBulkAccountingUpdateRepository.GetGrantInfo"/>
         [Trace]
-        public async Task<IList<BulkGrantInfo>> GetGrantInfo(int companyId, List<int> awardIds, List<int> optionIds)
+        public async Task<IList<BulkGrantInfo>> GetGrantInfo(long companyId, List<long> awardIds, List<long> optionIds)
         {
-            var multicurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
+            var multicurrencyEnabled = _featureRepository.IsMulticurrencyEnabled((int)(companyId));
 
             // Fetch Option Entities
             var optionEntities = await context.BS__EMS_OPTION_GRANTS
@@ -393,6 +389,7 @@ namespace EM.Entities.Repositories
                     OwnerName = x.EMS_EQUITYHOLDER.OWNERNAME,
                     GrantNumber = x.GRANTNUMBER,
                     ExpenseStartTypeCode = x.BS__EMS_STOCK_OPTION_PLAN.EXPENSINGSTARTDATEFLAG,
+                    AmortizationMethodCode = x.POSTADOPTEXPALLOC != null ? x.POSTADOPTEXPALLOC : x.BS__EMS_STOCK_OPTION_PLAN.EXPENSEALLOCATIONMETHOD
                 })
                 .ToListAsync();
 
@@ -413,6 +410,7 @@ namespace EM.Entities.Repositories
                     EquityHolderCode = x.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
                     GrantNumber = x.AWARDNUMBER,
                     ExpenseStartTypeCode = x.BS__EMS_STOCK_OPTION_PLAN.EXPENSINGSTARTDATEFLAG,
+                    AmortizationMethodCode = x.POSTADOPTEXPALLOC != null ? x.POSTADOPTEXPALLOC : x.BS__EMS_STOCK_OPTION_PLAN.EXPENSEALLOCATIONMETHOD
                 })
                 .ToListAsync();
 
@@ -437,7 +435,7 @@ namespace EM.Entities.Repositories
                     Override = o
                 })
                 .AsNoTracking()
-                .AsExpandable()   
+                .AsExpandable()
                 .Select(x => new BulkExpenseOverride
                 {
                     ExpenseToDate = x.Override.EXPENSETODATE,

@@ -21,6 +21,7 @@ public class BulkGrantInfo
     public string EquityHolderCode { get; set; }
     public string AccountingMethodCode { get; set; }
     public DateTime? RetEligibilityDate { get; set; }
+    public string AmortizationMethodCode { get; set; }
     public DateTime? AccountingCreateDate { get; set; }
     public string AccountingMethod
     {
@@ -31,6 +32,18 @@ public class BulkGrantInfo
                 "F" => "Fixed",
                 "V" => "Variable",
                 _ => null 
+            };
+        }
+    }
+    public string AmortizationMethod
+    {
+        get
+        {
+            return AmortizationMethodCode.ToUpper().Trim() switch
+            {
+                "S" => "Straight Line",
+                "G" => "Graded",
+                _ => null
             };
         }
     }

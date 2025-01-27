@@ -65,7 +65,7 @@ namespace EM.BusinessLogic.Interfaces
         /// <param name="awardIds"></param>
         /// <param name="optionIds"></param>
         /// <returns></returns>
-        Task<IList<BulkGrantInfo>> GetGrantInfo(int companyId, List<int> awardIds, List<int> optionIds);
+        Task<IList<BulkGrantInfo>> GetGrantInfo(long companyId, List<long> awardIds, List<long> optionIds);
 
         /// <summary>
         /// Returns all the expense overrides of the selected grants.

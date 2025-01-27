@@ -53,7 +53,7 @@ namespace EM.BusinessLogic.Services
         }
 
         /// <inheritdoc cref="IBulkAccountingUpdateService.GetGrantInfo"/>
-        public async Task<IList<BulkGrantInfo>> GetGrantInfo(int companyID, List<int> awardIds, List<int> optionIds)
+        public async Task<IList<BulkGrantInfo>> GetGrantInfo(long companyID, List<long> awardIds, List<long> optionIds)
         {
             var grantInfo = await _bulkAccountingUpdateRepository.GetGrantInfo(companyID, awardIds, optionIds);
             return grantInfo;

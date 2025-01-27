@@ -27,6 +27,8 @@ namespace EM.DTO.BulkAccountingUpdate
         public string ExpenseStartType { get; set; }
 
         public string AccountingMethod { get; set; }
+        public string AmortizationMethod { get; set; }
+        public string AmortizationMethodCode { get; set; }
 
     }
 }
