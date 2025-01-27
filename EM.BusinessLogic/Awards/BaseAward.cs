@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
+﻿using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Overrides;
 using EM.BusinessLogic.Equityholders;
@@ -11,8 +9,11 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Plans;
 using EM.BusinessLogic.Plans.Enums;
+using EM.DTO.Plans.Enums;
 using FluentValidation.Results;
-using Datadog.Trace.Annotations;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace EM.BusinessLogic.Awards
 {
@@ -88,6 +89,7 @@ namespace EM.BusinessLogic.Awards
         public string TaxationRetirementEligibilityRuleName { get; set; }
         public IList<GrantAttributeMappingResult> GrantAttributes { get; set; }
         public string TaxGroup { get; set; }
+        public CancellationExpenseTreatment? CancellationExpenseTreatment { get; set; }
 
         public abstract void Forfeit();
         public abstract void Transfer();
