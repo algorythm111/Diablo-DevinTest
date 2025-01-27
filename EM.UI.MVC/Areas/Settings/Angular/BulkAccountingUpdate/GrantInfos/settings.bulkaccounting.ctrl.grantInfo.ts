@@ -10,7 +10,7 @@
         private readonly spinnerStatus: { active: boolean };
         private refreshAfterDelDirFn: Function | null;
         private callingDataPagerDirFn: Function | null;
-        private readonly storage: any;
+        private readonly storage: ngStorage.StorageService;
         datasourcepromise: any;
         columnDefs: uiGrid.IColumnDef[];
         constructor(

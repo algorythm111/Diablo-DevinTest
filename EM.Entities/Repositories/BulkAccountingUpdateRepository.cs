@@ -377,12 +377,13 @@ namespace EM.Entities.Repositories
             // Fetch Option Entities
             var optionEntities = await context.BS__EMS_OPTION_GRANTS
                 .AsNoTracking()
+                .AsExpandable()
                 .Where(option => optionIds.Contains((int)option.GRANTID) && option.COMPANYID == companyId)
                 .Select(x => new BulkGrantInfo
                 {
                     AccountingMethodCode = x.ACCOUNTINGMETHODCODE,
-                    RetEligibilityDate = x.RETELIGIBILITYDATE != null ? x.RETELIGIBILITYDATE : (DateTime?)null,
-                    AccountingCreateDate = x.CREATEDATE != null ? x.CREATEDATE : (DateTime?)null,
+                    RetEligibilityDate = x.RETELIGIBILITYDATE,
+                    AccountingCreateDate = x.CREATEDATE,
                     FirstName = x.EMS_EQUITYHOLDER.FIRSTNAME,
                     LastName = x.EMS_EQUITYHOLDER.LASTNAME,
                     MiddleName = x.EMS_EQUITYHOLDER.MIDDLENAME,
@@ -401,8 +402,8 @@ namespace EM.Entities.Repositories
                 .Select(x => new BulkGrantInfo
                 {
                     AccountingMethodCode = x.ACCOUNTINGMETHODCODE,
-                    RetEligibilityDate = x.RETELIGIBILITYDATE != null ? x.RETELIGIBILITYDATE : (DateTime?)null,
-                    AccountingCreateDate = x.CREATEDATE != null ? x.CREATEDATE : (DateTime?)null,
+                    RetEligibilityDate = x.RETELIGIBILITYDATE,
+                    AccountingCreateDate = x.CREATEDATE,
                     FirstName = x.EMS_EQUITYHOLDER.FIRSTNAME,
                     LastName = x.EMS_EQUITYHOLDER.LASTNAME,
                     MiddleName = x.EMS_EQUITYHOLDER.MIDDLENAME,

@@ -1,65 +1,99 @@
 ﻿using System;
-
-public class BulkGrantInfo
+namespace EM.BusinessLogic.BulkAccountingUpdate
 {
-    public string FirstName { get; set; }
-    public string MiddleName { get; set; }
-    public string LastName { get; set; }
+    /// <summary>
+    /// Business Object for Bulk Grant Info
+    /// </summary>
 
-    public string DisplayName
+    public class BulkGrantInfo
     {
-        get
-        {
-            if (!string.IsNullOrEmpty(OwnerName)) return OwnerName;
-            if (string.IsNullOrEmpty(FirstName) && string.IsNullOrEmpty(LastName)) return "N/A";
-            return LastName + ", " + FirstName + " " + MiddleName;
-        }
-    }
+        public string FirstName { get; set; }
+        public string MiddleName { get; set; }
+        public string LastName { get; set; }
 
-    public string OwnerName { get; set; }
-    public string GrantNumber { get; set; }
-    public string EquityHolderCode { get; set; }
-    public string AccountingMethodCode { get; set; }
-    public DateTime? RetEligibilityDate { get; set; }
-    public string AmortizationMethodCode { get; set; }
-    public DateTime? AccountingCreateDate { get; set; }
-    public string AccountingMethod
-    {
-        get
+        public string DisplayName
         {
-            return AccountingMethodCode.ToUpper().Trim() switch
+            get
             {
-                "F" => "Fixed",
-                "V" => "Variable",
-                _ => null 
-            };
+                if (!string.IsNullOrEmpty(OwnerName)) return OwnerName;
+                if (string.IsNullOrEmpty(FirstName) && string.IsNullOrEmpty(LastName)) return "N/A";
+                return LastName + ", " + FirstName + " " + MiddleName;
+            }
         }
-    }
-    public string AmortizationMethod
-    {
-        get
+
+        public string OwnerName { get; set; }
+        public string GrantNumber { get; set; }
+        public string EquityHolderCode { get; set; }
+        public string AccountingMethodCode { get; set; } = string.Empty;
+        public DateTime? RetEligibilityDate { get; set; }
+        public string AmortizationMethodCode { get; set; } = string.Empty;
+        public DateTime? AccountingCreateDate { get; set; }
+        public string AccountingMethod
         {
-            return AmortizationMethodCode.ToUpper().Trim() switch
+            get
             {
-                "S" => "Straight Line",
-                "G" => "Graded",
-                _ => null
-            };
+                var methodCode = AccountingMethodCode.ToUpper().Trim();
+
+                if (methodCode == "F")
+                {
+                    return "Fixed";
+                }
+                else if (methodCode == "V")
+                {
+                    return "Variable";
+                }
+                else
+                {
+                    return string.Empty;
+                }
+            }
+        }
+
+        public string AmortizationMethod
+        {
+            get
+            {
+
+                var methodCode = AmortizationMethodCode.ToUpper().Trim();
+
+                if (methodCode == "S")
+                {
+                    return "Straight Line";
+                }
+                else if (methodCode == "G")
+                {
+                    return "Graded";
+                }
+                else
+                {
+                    return string.Empty;
+                }
+            }
+        }
+
+
+        public string ExpenseStartTypeCode { get; set; } = string.Empty;
+
+        public string ExpenseStartType
+        {
+            get
+            {
+                var typeCode = ExpenseStartTypeCode.ToUpper().Trim();
+
+                if (typeCode == "G")
+                {
+                    return "GrantDate";
+                }
+                else if (typeCode == "V")
+                {
+                    return "VestingStartDate";
+                }
+                else
+                {
+                    return string.Empty;
+                }
+            }
         }
     }
 
-    public string ExpenseStartTypeCode { get; set; }
-
-    public string ExpenseStartType
-    {
-        get
-        {
-            return ExpenseStartTypeCode.ToUpper().Trim() switch
-            {
-                "G" => "GrantDate",
-                "V" => "VestingStartDate",
-                _ => null 
-            };
-        }
-    }
 }

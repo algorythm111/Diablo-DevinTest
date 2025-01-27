@@ -4,6 +4,9 @@ using System.Text;
 
 namespace EM.DTO.BulkAccountingUpdate
 {
+    /// <summary>
+    /// Business Object for Bulk Grant Info
+    /// </summary>
     public class BulkGrantInfoDTO
     {
         [MaskAttribute(PropertyName = MaskableProperty.FirstName)]
@@ -20,15 +23,11 @@ namespace EM.DTO.BulkAccountingUpdate
         [MaskAttribute(PropertyName = MaskableProperty.ParticipantId)]
         public string EquityHolderCode { get; set; }
         public int GrantId { get; set; }
-        public string AccountingMethodCode { get; set; }
+        public string AccountingMethod { get; set; }
         public DateTime? RetEligibilityDate { get; set; }
         public DateTime? AccountingCreateDate { get; set; }
-        public string ExpenseStartTypeCode { get; set; }
         public string ExpenseStartType { get; set; }
-
-        public string AccountingMethod { get; set; }
         public string AmortizationMethod { get; set; }
-        public string AmortizationMethodCode { get; set; }
 
     }
 }
