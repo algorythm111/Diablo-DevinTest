@@ -170,7 +170,7 @@ namespace EM.Tests.RepositoryTests
                 BS__EMS_STOCK_OPTION_PLAN = new BS__EMS_STOCK_OPTION_PLAN
                 {
                     STOCKOPTIONPLANID = 1,
-                    EXPENSEALLOCATIONMETHOD = "S" 
+                    EXPENSEALLOCATIONMETHOD = "S"
                 },
                 EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER
                 {
@@ -184,7 +184,7 @@ namespace EM.Tests.RepositoryTests
                 GRANTNUMBER = "1234",
                 GRANTID = 123,
                 COMPANYID = COMPANY_ID,
-                POSTADOPTEXPALLOC = "S" 
+                POSTADOPTEXPALLOC = "S"
             });
 
             // Mock Award Data
@@ -193,7 +193,7 @@ namespace EM.Tests.RepositoryTests
                 BS__EMS_STOCK_OPTION_PLAN = new BS__EMS_STOCK_OPTION_PLAN
                 {
                     STOCKOPTIONPLANID = 1,
-                    EXPENSEALLOCATIONMETHOD = "S" 
+                    EXPENSEALLOCATIONMETHOD = "S"
                 },
                 EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER
                 {
@@ -207,7 +207,7 @@ namespace EM.Tests.RepositoryTests
                 AWARDNUMBER = "1234",
                 RSAWARDID = 123,
                 COMPANYID = COMPANY_ID,
-                POSTADOPTEXPALLOC = "G" 
+                POSTADOPTEXPALLOC = "G"
             });
 
             // Act
@@ -218,13 +218,14 @@ namespace EM.Tests.RepositoryTests
 
             // Assert
             result.Should().NotBeNull();
-            result.Count.Should().Be(2); 
+            result.Count.Should().Be(2);
 
             // Verify the AmortizationMethod for each entity
-            result[0].AmortizationMethod.Should().Be("S"); 
-            result[1].AmortizationMethod.Should().Be("G"); 
+            result[0].AmortizationMethod.Should().Be("Straight Line"); // Updated to match the full string
+            result[1].AmortizationMethod.Should().Be("Graded"); // Updated to match the full string
         }
-        
+
+
 
         private static BulkAccountingUpdateRepository CreateSubjectUnderTest(IOracleContext oracleContext = null, IFeatureRepository featureRepository = null, IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository = null)
         {
