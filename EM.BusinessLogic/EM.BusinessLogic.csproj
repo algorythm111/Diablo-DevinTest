@@ -347,6 +347,7 @@
     <Compile Include="Awards\TransferData.cs" />
     <Compile Include="Awards\Validation\GrantPriceInputValidator.cs" />
     <Compile Include="Awards\Validation\PlanProvisionOverrideValidator.cs" />
+    <Compile Include="BulkAccountingUpdate\BulkExpenseOverride.cs" />
     <Compile Include="Connectors\Enums\TransferQueueState.cs" />
     <Compile Include="Connectors\Enums\TransferRequestType.cs" />
     <Compile Include="CustomImport\CustomImportConstants.cs" />
@@ -386,6 +387,7 @@
     <Compile Include="EquityHolderAttribute\EquityHolderAttributeEquityHolderMappingResult.cs" />
     <Compile Include="EquityHolderAttribute\EquityHolderAttributeNameResult.cs" />
     <Compile Include="ESPP\Validation\ESPPElectionSettingsValidator.cs" />
+    <Compile Include="Features\EnhancedTerminationFeature.cs" />
     <Compile Include="Features\EnhancedAccountingFeature.cs" />
     <Compile Include="Features\EnableGrantTransferFeature.cs" />
     <Compile Include="Features\EnableRetirementEligibilityRuleFeature.cs" />
@@ -456,6 +458,7 @@
     <Compile Include="Interfaces\Persistence\IFxRateRepository.cs" />
     <Compile Include="Interfaces\Persistence\ISandboxEmailRepository.cs" />
     <Compile Include="Interfaces\Logi\ILogiUserRepository.cs" />
+    <Compile Include="Interfaces\Persistence\ITerminationRepository.cs" />
     <Compile Include="Interfaces\Results\ISaveResultGeneric.cs" />
     <Compile Include="Interfaces\Services\ICompanyPlanRuleService.cs" />
     <Compile Include="Interfaces\Validation\ICompanyRuleValidationRepository.cs" />
@@ -513,6 +516,9 @@
     <Compile Include="Services\Logi\LogiReportService.cs" />
     <Compile Include="Services\Logi\LogiGroupService.cs" />
     <Compile Include="Services\GrantAttributeService.cs" />
+    <Compile Include="Termination\TerminationRuleOptions.cs" />
+    <Compile Include="Termination\TerminationRule.cs" />
+    <Compile Include="Termination\Validation\TerminationRuleValidator.cs" />
     <Compile Include="Transactions\ChildTransferDetails.cs" />
     <Compile Include="Transactions\TaLetterLog.cs" />
     <Compile Include="Transactions\TaLetter.cs" />

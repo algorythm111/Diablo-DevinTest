@@ -113,6 +113,7 @@ namespace EM.Tests
         public IEquityHolderAttributeService EquityHolderAttributeService => _scope.ServiceProvider.GetService<IEquityHolderAttributeService>();
         public IEquityHolderAttributeMappingService EquityHolderAttributeMappingService => _scope.ServiceProvider.GetService<IEquityHolderAttributeMappingService>();
         public IReportRestrictionService ReportRestrictionService => _scope.ServiceProvider.GetService<IReportRestrictionService>();
+        public IBulkAccountingUpdateService BulkAccountingUpdateService => _scope.ServiceProvider.GetService<IBulkAccountingUpdateService>();
         public IReportRestrictionRepository ReportRestrictionRepository => _scope.ServiceProvider.GetService<IReportRestrictionRepository>();
         public IRestrictionService RestrictionService => _scope.ServiceProvider.GetService<IRestrictionService>();
         public IRestrictionRepository RestrictionRepository => _scope.ServiceProvider.GetService<IRestrictionRepository>();
@@ -122,6 +123,7 @@ namespace EM.Tests
         public ICurrencyRatesProvider CurrencyRatesProvider => _scope.ServiceProvider.GetService<ICurrencyRatesProvider>();
         public ILegacyRepository LegacyRepository => _scope.ServiceProvider.GetService<ILegacyRepository>();
         public ITaxRepository TaxRepository => _scope.ServiceProvider.GetService<ITaxRepository>();
+        public ITerminationRepository TerminationRepository => _scope.ServiceProvider.GetService<ITerminationRepository>();
         public IBrokerRepository BrokerRepository => _scope.ServiceProvider.GetService<IBrokerRepository>();
         public IConnectorRepository ConnectorRepository => _scope.ServiceProvider.GetService<IConnectorRepository>();
         public IEquityHolderRepository EquityHolderRepository => _scope.ServiceProvider.GetService<IEquityHolderRepository>();
@@ -404,6 +406,7 @@ namespace EM.Tests
             collection.AddScoped<IFeature, SecurityAdminRestrictionFeature>();
             collection.AddScoped<IFeature, EnableGrantTransfers>();
             collection.AddScoped<IFeature, EnhancedAccountingFeature>();
+            collection.AddScoped<IFeature, EnhancedTerminationFeature>();
             collection.AddScoped<ICompanyContactRepository, CompanyContactRepository>();
             collection.AddScoped<ICompanyContactService, CompanyContactService>();
             collection.AddScoped<IContactInfoRepository, ContactInfoRepository>();
@@ -502,6 +505,8 @@ namespace EM.Tests
             collection.AddScoped<PreclearanceEnumTranslator>();
             collection.AddScoped<IDocumentManagementDal, DocumentManagementDal>();
             collection.AddScoped<IEquityHolderAttributeService, EquityHolderAttributeService>();
+            collection.AddScoped<IBulkAccountingUpdateService, BulkAccountingUpdateService>();
+            collection.AddScoped<IBulkAccountingUpdateRepository, BulkAccountingUpdateRepository>();
             collection.AddScoped<IEquityHolderAttributeMappingService, EquityHolderAttributeMappingService>();
             collection.AddScoped<IReportRestrictionService, ReportRestrictionService>();
             collection.AddScoped<IRestrictionService, RestrictionService>();

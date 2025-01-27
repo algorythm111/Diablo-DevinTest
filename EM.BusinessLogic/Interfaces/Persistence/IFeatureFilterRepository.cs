@@ -17,7 +17,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         CustomImport = 11,
         EnableDividendProcessingNextgenAccessibleMenus = 12,
         EnableTransferGrantAccessibleMenus = 13,
-        EnhancedAccountingAccessibleMenus = 14
+        EnhancedAccountingAccessibleMenus = 14,
+        EnhancedTerminationAccessibleMenus = 15,
     }
 
     public interface IFeatureFilterRepository

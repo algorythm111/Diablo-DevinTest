@@ -1106,6 +1106,8 @@ namespace EM.Entities.Repositories
                     entity.BLOCKESPPFINANCIALREPORTS = "N";
                     entity.ALLOWMULTICURRENCY = "N";
                     entity.DISPLAYBROKERACCOUNT = company.DisplayBrokerAccountNumberOnReports ? "Y" : "N";
+                    entity.ESPPRELEASEDATELABELFLAG = "N";
+                    entity.COMPLEVELGRANTNUMGENFLAG = "N";
                     context.BS__EMS_COMPANIES.Add(entity);
                 }
                 else

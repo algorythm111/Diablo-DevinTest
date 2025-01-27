@@ -5,7 +5,7 @@
 
         ctrlFn.$inject = [
             'grantService', 'validationService', '$scope', '$state', 'uiAlertsService', '$confirm', '$timeout', '$uibModal', 'grantConstants',
-            "admin.grants.services.enumDetailLookup"
+            "admin.grants.services.enumDetailLookup", "$localStorage"
         ];
 
         function ctrlFn(
@@ -19,11 +19,14 @@
             $uibModal: ng.ui.bootstrap.IModalService,
             grantConstants: IGrantConstants,
             grantEnumDetailLookup: admin.grants.services.IEnumDetailProvider,
+            $localStorage: LocalStorageService,
         ) {
 
             let vm = this;
+            const localStorage = $localStorage;
 
             vm.grantEnumDetailLookup = grantEnumDetailLookup;
+            vm.enhancedAccountingEnabled = localStorage.userProfileLocal?.enhancedAccountingEnabled;
             vm.grantService = grantService;
             vm.constants = grantConstants;
 
@@ -495,7 +498,7 @@
                     0) {
                     segment.expenseTreatment = null;
                 }
-                else if (segment && segment.cancellationReason === this.constants.cancellationReason.cancellation) {
+                else if (vm.enhancedAccountingEnabled && segment && segment.cancellationReason === this.constants.cancellationReason.cancellation) {
                     segment.expenseTreatment = vm.grantEnumDetailLookup.cancellationExpenseTreatment[vm.grantService.grant.cancellationExpenseTreatment]?.description;
                 }
             };

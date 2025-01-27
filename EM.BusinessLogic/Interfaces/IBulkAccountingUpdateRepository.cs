@@ -1,60 +1,70 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using EM.BusinessLogic.Awards;
+using EM.BusinessLogic.BulkAccountingUpdate;
 
 namespace EM.BusinessLogic.Interfaces
 {
     public interface IBulkAccountingUpdateRepository
     {
         /// <summary>
-        /// Returns all Awards and options list
+        /// Returns all Awards and options list asynchronously.
         /// </summary>
         /// <param name="userId"></param>
         /// <param name="companyId"></param>
         /// <param name="pageSize"></param>
-        ///  /// <param name="grantsLoaded"></param>
+        /// <param name="grantsLoaded"></param>
         /// <param name="awardsLoaded"></param>
         /// <param name="filters"></param>
         /// <param name="asOfDate"></param>
         /// <param name="sortColumn"></param>
         /// <param name="sortDescending"></param>
-        /// /// <param name="loadAll"></param>
+        /// <param name="loadAll"></param>
         /// <returns></returns>
-        List<IAward> AwardAndOptionsList(int userId, int companyId, int pageSize, int grantsLoaded, int awardsLoaded,
-               Dictionary<string, List<string>> filters, DateTime asOfDate, string sortColumn = "Id", bool sortDescending = false, bool loadAll = false);
+        Task<List<IAward>> AwardAndOptionsListAsync(int userId, int companyId, int pageSize, int grantsLoaded, int awardsLoaded,
+                Dictionary<string, List<string>> filters, DateTime asOfDate, string sortColumn = "Id", bool sortDescending = false, bool loadAll = false);
 
         /// <summary>
-        /// Count all the Restricted Awards
+        /// Counts all the Restricted Awards asynchronously.
         /// </summary>
         /// <param name="userId"></param>
         /// <param name="companyId"></param>
         /// <param name="filters"></param>
         /// <returns></returns>
-        int CountAllRestrictedAwards(int userId, int companyId, Dictionary<string, List<string>> filters);
+        Task<int> CountAllRestrictedAwardsAsync(int userId, int companyId, Dictionary<string, List<string>> filters);
+
         /// <summary>
-        /// Count all Optons
+        /// Counts all Options asynchronously.
         /// </summary>
         /// <param name="userId"></param>
         /// <param name="companyId"></param>
         /// <param name="filters"></param>
         /// <returns></returns>
-        int CountAllOptions(int userId, int companyId, Dictionary<string, List<string>> filters);
+        Task<int> CountAllOptionsAsync(int userId, int companyId, Dictionary<string, List<string>> filters);
+
         /// <summary>
-        /// Get all Experience Group
+        /// Gets all Experience Group asynchronously.
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        BulkAccounting GetExperienceGroup(int companyId);
+        Task<BulkAccounting> GetExperienceGroupAsync(int companyId);
 
         /// <summary>
-        /// Get all Experience Group
+        /// Gets the Equity Holder Experience asynchronously.
         /// </summary>
         /// <param name="equityHolderId"></param>
         /// <param name="asOfDate"></param>
         /// <returns></returns>
-        string GetEquityHolderExperience(decimal equityHolderId, DateTime asOfDate);
+        Task<string> GetEquityHolderExperienceAsync(decimal equityHolderId, DateTime asOfDate);
+
+        /// <summary>
+        /// Returns all the expense overrides of the selected grants.
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="awardIds"></param>
+        /// <param name="optionIds"></param>
+        /// <returns></returns>
+        Task<IList<BulkExpenseOverride>> GetExpenseOverrides(long companyId, List<long> awardIds, List<long> optionIds);
     }
 }

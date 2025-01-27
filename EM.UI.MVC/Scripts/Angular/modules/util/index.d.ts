@@ -119,9 +119,9 @@ interface IFilterSuffix {
     /**
     * Appends the given suffix to the given string separated by a space. Usefull as cellFilter in ui-grid.
     * @param input An input string to process.
-    * @param suffix Suffix to append to the end of the given string.
+    * @param suffix Separator to use between the input string and the suffix. Default is a space.
     */
-    (input: string, suffix?: string | undefined): string;
+    (input: string, suffix?: string | undefined, separator?: string | undefined): string;
 }
 
 interface IFilterTelephone {

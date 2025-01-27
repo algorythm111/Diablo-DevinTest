@@ -5,7 +5,7 @@
     }
 
     class SettingsPlansAccountingController {
-
+        isEnchancedAccountingEnabled = false;
         expenseAllocationOptions = ["Straight-Line", "Graded"];
         grantLifeModelOptions = ["Single Life", "Multiple Life"];
         pricingModelOptions = ["Black Scholes Model", "FASB Minimum Value Model"];
@@ -22,16 +22,18 @@
             "planSvc",
             "$scope",
             "validationService",
+            "$localStorage"
         ];
 
         constructor(
             private readonly planService: settings.plans.PlanService,
             private readonly $scope: IScope,
             private readonly valSvc: ValidationService,
+            private readonly $localStorage: LocalStorageService
         ) {
 
             this.planService.validationContext.activeForm = 'Accounting';
-
+            this.isEnchancedAccountingEnabled = this.$localStorage.userProfileLocal?.enhancedAccountingEnabled;
             // validation
             this.$scope.$watch('accountingForm.$valid', (value) => {
                 if (!angular.isUndefined(value) && this.planService.isInitialized.initialized) {

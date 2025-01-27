@@ -361,6 +361,29 @@
                     currentContext.set('SETTINGS.UTILITIES.GRANTATTRIBUTE');
                 }
             });
+
+        $stateProvider.state('Termination', {
+            url: '/Termination',
+            templateUrl: '/EM/Areas/Settings/Angular/Utilities/Termination/settings.util.term.list.tmpl.html',
+            controller: 'settingsUtilTermListController as ctrl',
+            onEnter: () => {
+                currentContext.set('SETTINGS.UTILITIES.TERMINATION');
+            }
+        });
+
+        $stateProvider.state('Termination.Details',
+            {
+                url: '/:id',
+                views: {
+                    "main@Termination": {
+                        templateUrl: '/EM/Areas/Settings/Angular/Utilities/Termination/settings.util.term.detail.tmpl.html',
+                        controller: 'settingsUtilTermDetailController as ctrl'
+                    }
+                },
+                onEnter: () => {
+                    currentContext.set('SETTINGS.UTILITIES.TERMINATION.DETAILS');
+                }
+            });
     }
 
 })();

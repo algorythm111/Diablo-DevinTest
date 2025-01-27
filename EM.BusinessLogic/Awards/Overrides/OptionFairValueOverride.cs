@@ -13,6 +13,7 @@ namespace EM.BusinessLogic.Awards.Overrides
         public decimal? RiskFreeInterestRate { get; set; }
         public DateTime? TrancheEndDate { get; set; }
         public string AccountingStandard { get; set; }
+        public decimal? Metric { get; set; }
 
     }
 }

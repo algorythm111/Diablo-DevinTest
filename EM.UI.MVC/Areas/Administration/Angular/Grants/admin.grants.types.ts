@@ -289,7 +289,6 @@
         HasRules: boolean;
         transferData?: GrantTransferDetail;
         taxGroup?: string;
-        enhancedAccountingFeatureEnabled: boolean;
         cancellationExpenseTreatment?: CancellationExpenseTreatment;
     }
     export interface GrantAttribute {

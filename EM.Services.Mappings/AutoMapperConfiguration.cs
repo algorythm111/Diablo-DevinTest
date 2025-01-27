@@ -27,6 +27,7 @@ using EM.Services.Mappings.FromDTO.ReportRestriction;
 using EM.Services.Mappings.FromDTO.Reports;
 using EM.Services.Mappings.FromDTO.Securities;
 using EM.Services.Mappings.FromDTO.Taxes;
+using EM.Services.Mappings.FromDTO.Termination;
 using EM.Services.Mappings.FromDTO.Transactions;
 using EM.Services.Mappings.FromDTO.Users;
 using EM.Services.Mappings.FromDTO.Workflow;
@@ -80,6 +81,7 @@ using EM.Services.Mappings.ToDTO.Securities;
 using EM.Services.Mappings.ToDTO.Securities.Enums;
 using EM.Services.Mappings.ToDTO.Taxes;
 using EM.Services.Mappings.ToDTO.Taxes.Enums;
+using EM.Services.Mappings.ToDTO.Termination;
 using EM.Services.Mappings.ToDTO.Transactions;
 using EM.Services.Mappings.ToDTO.Transasctions;
 using EM.Services.Mappings.ToDTO.Transasctions.Enums;
@@ -448,6 +450,8 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToPreclearanceRequestDTO());
                 config.AddProfile(new ToCurrencyInputDTOProfile());
 
+                // Bulk Accounting Update
+                config.AddProfile(new ToBulkExpenseOverrideDTOProfile());
 
                 // users
                 config.AddProfile(new ToMenuDTOProfile());
@@ -1176,6 +1180,12 @@ namespace EM.Services.Mappings
 
                 // Investor View
                 config.AddProfile(new ToInvestorFirmCompanyLinkDtoProfile());
+
+                // Terminations
+                config.AddProfile(new ToTerminationRuleOptionsDTOProfile());
+                config.AddProfile(new ToTerminationRuleDTOProfile());
+                config.AddProfile(new FromTerminationRuleDTOProfile());
+                config.AddProfile(new FromTerminationRuleOptionsDTOProfile());
             });
 
             log.Information("AutoMapper initialization complete");
