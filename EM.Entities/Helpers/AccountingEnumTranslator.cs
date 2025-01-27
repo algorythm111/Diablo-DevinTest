@@ -272,61 +272,41 @@ namespace EM.Entities.Helpers
         [Trace]
         public string TranslateForfeitureMethod(ForfeitureMethod code)
         {
-            if (code == ForfeitureMethod.Hyperbolic)
+            switch (code)
             {
-                return "G";
+                case ForfeitureMethod.Hyperbolic:
+                    return "G";
+                case ForfeitureMethod.HyperbolicByTranche:
+                    return "T";
+                case ForfeitureMethod.StaticCompounded:
+                    return "S";
+                case ForfeitureMethod.FlatEstimated:
+                    return "F";
+                case ForfeitureMethod.Actual:
+                    return "A";
+                default:
+                    return "Y";
             }
-            if (code == ForfeitureMethod.HyperbolicByTranche)
-            {
-                return "T";
-            }
-            if (code == ForfeitureMethod.StaticCompounded)
-            {
-                return "S";
-            }
-            if (code == ForfeitureMethod.FlatEstimated)
-            {
-                return "F";
-            }
-            if (code == ForfeitureMethod.Actual)
-            {
-                return "A";
-            }
-            else
-            {
-                return "Y";
-            }
-            throw new ArgumentException("Could not find the code for the enum.");
         }
 
         [Trace]
         public ForfeitureMethod TranslateForfeitureMethod(string code)
         {
-            if (code == "G")
+            switch (code)
             {
-                return ForfeitureMethod.Hyperbolic;
+                case "G":
+                    return ForfeitureMethod.Hyperbolic;
+                case "T":
+                    return ForfeitureMethod.HyperbolicByTranche;
+                case "S":
+                    return ForfeitureMethod.StaticCompounded;
+                case "F":
+                    return ForfeitureMethod.FlatEstimated;
+                case "A":
+                    return ForfeitureMethod.Actual;
+                default:
+                    return ForfeitureMethod.Blank;
             }
-            if (code == "T")
-            {
-                return ForfeitureMethod.HyperbolicByTranche;
-            }
-            if (code == "S")
-            {
-                return ForfeitureMethod.StaticCompounded;
-            }
-            if (code == "F")
-            {
-                return ForfeitureMethod.FlatEstimated;
-            }
-            if (code == "A")
-            {
-                return ForfeitureMethod.Actual;
-            }
-            else
-            {
-                return ForfeitureMethod.Blank;
-            }
-            throw new ArgumentException("Could not find the enum for the corresponding code");
         }
     }
 }

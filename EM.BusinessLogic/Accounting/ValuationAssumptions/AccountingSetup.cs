@@ -33,7 +33,7 @@ namespace EM.BusinessLogic.Accounting.ValuationAssumptions
         public DateTime? Asu201807Date { get; set; }
         public bool IntrinsicValueForAwardValuation { get; set; }
         [NotMapped]
-        public bool isPerformanceHybridEnabled { get; set; }
+        public bool IsPerformanceHybridEnabled { get; set; }
         public ForfeitureMethod ForfeitureMethod { get; set; }
 
         [Trace]

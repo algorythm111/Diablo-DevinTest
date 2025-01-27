@@ -2768,9 +2768,9 @@ namespace EM.Entities.Repositories
                 accountingSetup.IgnoreCETaxBenefit = entity.IgnoreCETaxBenefit == "Y";
                 accountingSetup.DefaultPercentage = entity.DefaultPercentage ?? 100;
                 accountingSetup.UseFIFOForExpenseReversal = entity.UseFIFOForExpenseReversal == "Y";
-                accountingSetup.isPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;
-                accountingSetup.UseHyperbolicForfCalc = accountingSetup.isPerformanceHybridEnabled ? false : entity.UseHyperbolicForfCalc == "Y";
-                accountingSetup.ForfeitureMethod = (ForfeitureMethod)translator.TranslateForfeitureMethod(entity.UseHyperbolicForfCalc);
+                accountingSetup.IsPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;
+                accountingSetup.UseHyperbolicForfCalc = accountingSetup.IsPerformanceHybridEnabled ? false : entity.UseHyperbolicForfCalc == "Y";
+                accountingSetup.ForfeitureMethod = (ForfeitureMethod)translator.TranslateForfeitureMethod(entity.ForfeitureMethod);
                 accountingSetup.DefaultEffectiveTaxRate = entity.DefaultEffectiveTaxRate.ToDecimal();
                 accountingSetup.UseSalePriceOnExcerciseReporting = entity.UseSalePriceOnExcerciseReporting == "Y";
                 accountingSetup.DtaTaxReversalAsOf = entity.DtaTaxReversalAsOf != null
@@ -2809,7 +2809,7 @@ namespace EM.Entities.Repositories
             entity.IGNOREIFRSTAXBENEFIT = accountingSetupDetails.IgnoreCETaxBenefit ? "Y" : "N";
             entity.USEFIFO4EXPENSEREVERSAL = accountingSetupDetails.UseFIFOForExpenseReversal ? "Y" : "N";
             entity.DEFAULTEPFPERCENTAGE = accountingSetupDetails.DefaultPercentage;
-            entity.USEHYPERBOLICFORFCALC = accountingSetupDetails.isPerformanceHybridEnabled ? translator.TranslateForfeitureMethod(accountingSetupDetails.ForfeitureMethod) : accountingSetupDetails.UseHyperbolicForfCalc ? "Y" : "N";
+            entity.USEHYPERBOLICFORFCALC = accountingSetupDetails.IsPerformanceHybridEnabled ? translator.TranslateForfeitureMethod(accountingSetupDetails.ForfeitureMethod) : accountingSetupDetails.UseHyperbolicForfCalc ? "Y" : "N";
             entity.FEDTAXBRACKET = accountingSetupDetails.DefaultEffectiveTaxRate;
             entity.USESALEPRICEONPROXYREPORTS = accountingSetupDetails.UseSalePriceOnExcerciseReporting ? "Y" : "N";
             entity.DTAREVERSALTAXRATEASOF =
