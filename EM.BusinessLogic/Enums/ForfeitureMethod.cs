@@ -2,6 +2,7 @@
 {
     public enum ForfeitureMethod
     {
+        Blank,
         Hyperbolic,
         HyperbolicByTranche,
         StaticCompounded,

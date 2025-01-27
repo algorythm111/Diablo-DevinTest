@@ -2744,7 +2744,8 @@ namespace EM.Entities.Repositories
                     DtaTaxReversalAsOf = x.DTAREVERSALTAXRATEASOF,
                     AsuAdoptionDate = x.ASU201609ADOPTIONDATE,
                     Asu201807Date = x.ASU201807ADOPTIONDATE,
-                    IntrinsicValueForAwardValuation = x.INTRINSICVAL4LIABAWARDS
+                    IntrinsicValueForAwardValuation = x.INTRINSICVAL4LIABAWARDS,
+                    ForfeitureMethod = x.USEHYPERBOLICFORFCALC
                 }).FirstOrDefault();
             if (entity != null)
             {
@@ -2767,7 +2768,9 @@ namespace EM.Entities.Repositories
                 accountingSetup.IgnoreCETaxBenefit = entity.IgnoreCETaxBenefit == "Y";
                 accountingSetup.DefaultPercentage = entity.DefaultPercentage ?? 100;
                 accountingSetup.UseFIFOForExpenseReversal = entity.UseFIFOForExpenseReversal == "Y";
-                accountingSetup.UseHyperbolicForfCalc = entity.UseHyperbolicForfCalc == "Y";
+                accountingSetup.isPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;
+                accountingSetup.UseHyperbolicForfCalc = accountingSetup.isPerformanceHybridEnabled ? false : entity.UseHyperbolicForfCalc == "Y";
+                accountingSetup.ForfeitureMethod = (ForfeitureMethod)translator.TranslateForfeitureMethod(entity.UseHyperbolicForfCalc);
                 accountingSetup.DefaultEffectiveTaxRate = entity.DefaultEffectiveTaxRate.ToDecimal();
                 accountingSetup.UseSalePriceOnExcerciseReporting = entity.UseSalePriceOnExcerciseReporting == "Y";
                 accountingSetup.DtaTaxReversalAsOf = entity.DtaTaxReversalAsOf != null
@@ -2776,7 +2779,7 @@ namespace EM.Entities.Repositories
                 accountingSetup.AsuAdoptionDate = entity.AsuAdoptionDate;
                 accountingSetup.Asu201807Date = entity.Asu201807Date;
                 accountingSetup.IntrinsicValueForAwardValuation = entity.IntrinsicValueForAwardValuation == "Y";
-                accountingSetup.isPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;
+                
             }
 
             return accountingSetup;
@@ -2806,7 +2809,7 @@ namespace EM.Entities.Repositories
             entity.IGNOREIFRSTAXBENEFIT = accountingSetupDetails.IgnoreCETaxBenefit ? "Y" : "N";
             entity.USEFIFO4EXPENSEREVERSAL = accountingSetupDetails.UseFIFOForExpenseReversal ? "Y" : "N";
             entity.DEFAULTEPFPERCENTAGE = accountingSetupDetails.DefaultPercentage;
-            entity.USEHYPERBOLICFORFCALC = accountingSetupDetails.UseHyperbolicForfCalc ? "Y" : "N";
+            entity.USEHYPERBOLICFORFCALC = accountingSetupDetails.isPerformanceHybridEnabled ? translator.TranslateForfeitureMethod(accountingSetupDetails.ForfeitureMethod) : accountingSetupDetails.UseHyperbolicForfCalc ? "Y" : "N";
             entity.FEDTAXBRACKET = accountingSetupDetails.DefaultEffectiveTaxRate;
             entity.USESALEPRICEONPROXYREPORTS = accountingSetupDetails.UseSalePriceOnExcerciseReporting ? "Y" : "N";
             entity.DTAREVERSALTAXRATEASOF =

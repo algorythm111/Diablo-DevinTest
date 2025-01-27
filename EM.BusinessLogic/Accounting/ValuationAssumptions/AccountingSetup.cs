@@ -34,7 +34,7 @@ namespace EM.BusinessLogic.Accounting.ValuationAssumptions
         public bool IntrinsicValueForAwardValuation { get; set; }
         [NotMapped]
         public bool isPerformanceHybridEnabled { get; set; }
-        public ForfeitureMethod? ForfeitureMethod { get; set; }
+        public ForfeitureMethod ForfeitureMethod { get; set; }
 
         [Trace]
         public ISaveResult Save(IAccountingRepository accountingRepository)
