@@ -35,6 +35,7 @@ namespace EM.BusinessLogic.Taxes
         public DateTime? TaxItemEffectiveDate { get; set; }
         public string MostRecentRateOrAmount { get; set; }
         public decimal? BrokerJurisdictionId { get; set; }
+        public decimal? TaxTypeId { get; set; }
         public string IsoCurrencyCode { get; set; }
         public List<LookupValueDomain> TaxGroups { get; set; } = new List<LookupValueDomain>();
 

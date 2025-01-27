@@ -67,6 +67,7 @@ namespace EM.Entities.Taxes
         public string DEFAULTTAXITEMFLAG { get; set; }
 
         public decimal? BROKERJURISDICTIONID { get; set; }
+        public decimal? TAXTYPEID { get; set; }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 

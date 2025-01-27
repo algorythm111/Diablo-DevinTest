@@ -96,6 +96,7 @@
 
             if (this.isCreatingNew) {
                 this.taxItem.brokerJurisdictionDesc = "None";
+                this.taxItem.taxTypeDesc = "None";
             }
 
             uiAlertsService.clearAlerts();
@@ -230,6 +231,7 @@
 
                 this.taxItem = results[4].data;
                 this.taxItem.brokerJurisdictionDesc = this.GetBrokerJurisdiction(this.taxItem.brokerJurisdictionId);
+                this.taxItem.taxTypeDesc = this.GetTaxType(this.taxItem.taxTypeId);
                 this.taxItemRateGridOptions.data = this.taxItem.taxItemRates;
 
                 this.updateDropdownsBasedOnSelection();
@@ -298,6 +300,7 @@
             }
 
             this.taxItem.brokerJurisdictionId = this.GetBrokerJurisdictionId(this.taxItem.brokerJurisdictionDesc);
+            this.taxItem.taxTypeId = this.GetTaxTypeId(this.taxItem.taxTypeDesc);
             if (this.taxItem.district === '--None--') {
                 this.taxItem.district = null;
             }
@@ -410,6 +413,106 @@
                     break;
             }
             return brokerJurisdictionId;
+        };
+
+        private GetTaxType = (taxTypeId: number) => {
+            let taxTypeDesc = "";
+            switch (taxTypeId) {
+                case 0:
+                    taxTypeDesc = "None";
+                    break;
+
+                case 6:
+                    taxTypeDesc = "Federal";
+                    break;
+
+                case 7:
+                    taxTypeDesc = "State";
+                    break;
+
+                case 8:
+                    taxTypeDesc = "Local 1";
+                    break;
+
+                case 9:
+                    taxTypeDesc = "Local 2";
+                    break;
+
+                case 10:
+                    taxTypeDesc = "Local 3";
+                    break;
+
+                case 11:
+                    taxTypeDesc = "Local 4";
+                    break;
+
+                case 12:
+                    taxTypeDesc = "Local 5";
+                    break;
+
+                case 13:
+                    taxTypeDesc = "Local 6";
+                    break;
+
+                case 14:
+                    taxTypeDesc = "FICA Medicare";
+                    break;
+
+                default:
+                    taxTypeDesc = "None";
+                    break;
+            }
+            return taxTypeDesc;
+        };
+
+        private GetTaxTypeId = (taxTypeDesc: string) => {
+            let taxTypeId: number | null = null;
+            switch (taxTypeDesc) {
+                case "None":
+                    taxTypeId = 0;
+                    break;
+
+                case "Federal":
+                    taxTypeId = 6;
+                    break;
+
+                case "State":
+                    taxTypeId = 7;
+                    break;
+
+                case "Local 1":
+                    taxTypeId = 8;
+                    break;
+
+                case "Local 2":
+                    taxTypeId = 9;
+                    break;
+
+                case "Local 3":
+                    taxTypeId = 10;
+                    break;
+
+                case "Local 4":
+                    taxTypeId = 11;
+                    break;
+
+                case "Local 5":
+                    taxTypeId = 12;
+                    break;
+
+                case "Local 6":
+                    taxTypeId = 13;
+                    break;
+
+                case "FICA Medicare":
+                    taxTypeId = 14;
+                    break;
+
+                default:
+                    taxTypeId = null;
+                    break;
+            }
+            return taxTypeId;
         };
 
         public showTaxGroups = () => {

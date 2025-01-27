@@ -41,6 +41,7 @@ interface TaxItem {
     minAnnualSupplementalCompensation: number;
     maxAnnualSupplementalCompensation: number;
     brokerJurisdictionId: number;
+    taxTypeId: number;
     nameForTransactionTypes: string;
     mostRecentRateOrAmount: string;
     withholdingSalaryLimit: string;
@@ -50,6 +51,7 @@ interface TaxItem {
     taxGroups: LookupValue[];
 
     brokerJurisdictionDesc: string;
+    taxTypeDesc: string;
 }
 
 interface TaxItemRate {

@@ -170,6 +170,7 @@
         mostRecentRateOrAmount: string;
         withholdingSalaryLimit: string;
         brokerJurisdictionId: number | null;
+        taxTypeId: number | null;
     }
 
     export interface TaxItemRate {
