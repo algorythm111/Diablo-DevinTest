@@ -14,7 +14,7 @@
             },
             {
                 field: 'awardTypes',
-                displayName: 'Award Types',
+                displayName: 'Grant Types',
                 visible: true,
                 cellFilter: "join:', '", // ui-grid does not like double quotes here
                 filterCellFiltered: true,
