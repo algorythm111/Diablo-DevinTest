@@ -14,6 +14,7 @@
             "jcs-autoValidate",
             "uic",
             "userprofile",
+            "admin.grants.services",
             "admin.documentManagement.listDirectives"
         ]
     );

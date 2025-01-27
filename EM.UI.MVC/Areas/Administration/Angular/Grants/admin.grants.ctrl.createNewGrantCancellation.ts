@@ -1,10 +1,11 @@
 ﻿namespace admin.grants {
     (() => {
-        
+
         angular.module('admin.grants').controller('adminGrantsCreateNewCancellationController', ctrlFn);
 
         ctrlFn.$inject = [
-            'grantService', 'validationService', '$scope', '$state', 'uiAlertsService', '$confirm', '$timeout', '$uibModal', 'grantConstants'
+            'grantService', 'validationService', '$scope', '$state', 'uiAlertsService', '$confirm', '$timeout', '$uibModal', 'grantConstants',
+            "admin.grants.services.enumDetailLookup", "$localStorage"
         ];
 
         function ctrlFn(
@@ -16,10 +17,16 @@
             $confirm: IConfirmFactory,
             $timeout: ng.ITimeoutService,
             $uibModal: ng.ui.bootstrap.IModalService,
-            grantConstants: IGrantConstants) {
+            grantConstants: IGrantConstants,
+            grantEnumDetailLookup: admin.grants.services.IEnumDetailProvider,
+            $localStorage: LocalStorageService,
+        ) {
 
             let vm = this;
+            const localStorage = $localStorage;
 
+            vm.grantEnumDetailLookup = grantEnumDetailLookup;
+            vm.enhancedAccountingEnabled = localStorage["userProfileLocal"]?.enhancedAccountingEnabled;
             vm.grantService = grantService;
             vm.constants = grantConstants;
 
@@ -104,7 +111,7 @@
                         item.vested = 0;
                         item.unvested = item.shares - item.cancelledShares;
                     }
-                    
+
                     if (item.unvested < 0 || item.unvested + item.continueToVest === 0) {
                         item.disabled = true;
                     }
@@ -257,7 +264,7 @@
 
                 if ([vm.constants.baseGrantType.perfAward, vm.constants.baseGrantType.perfOption].indexOf(vm.baseType()) >= 0) {
                     if ([vm.constants.awardOrSecurityType.pssb, vm.constants.awardOrSecurityType.psub,
-                            vm.constants.awardOrSecurityType.cpsub, vm.constants.awardOrSecurityType.pnq]
+                    vm.constants.awardOrSecurityType.cpsub, vm.constants.awardOrSecurityType.pnq]
                         .indexOf(vm.grantService.grant.awardType) >= 0) {
                         $uibModal.open({
                             templateUrl:
@@ -287,24 +294,24 @@
 
                 //get cancellation Reasons
                 switch (vm.baseType()) {
-                case vm.constants.baseGrantType.option:
-                    vm.reasonOptions.unshift(vm.constants.cancellationReason.cancellation);
-                    vm.reasonOptions.unshift(vm.constants.cancellationReason.termination);
-                    break;
-                case vm.constants.baseGrantType.perfAward:
-                    vm.reasonOptions.unshift(vm.constants.cancellationReason.cancellation);
-                    vm.reasonOptions.unshift(vm.constants.cancellationReason.performance);
-                    vm.reasonOptions.unshift(vm.constants.cancellationReason.termination);
-                    break;
-                case vm.constants.baseGrantType.perfOption:
-                    vm.reasonOptions.unshift(vm.constants.cancellationReason.cancellation);
-                    vm.reasonOptions.unshift(vm.constants.cancellationReason.performance);
-                    vm.reasonOptions.unshift(vm.constants.cancellationReason.termination);
-                    break;
-                default:
-                    vm.reasonOptions.unshift(vm.constants.cancellationReason.cancellation);
-                    vm.reasonOptions.unshift(vm.constants.cancellationReason.termination);
-                    break;
+                    case vm.constants.baseGrantType.option:
+                        vm.reasonOptions.unshift(vm.constants.cancellationReason.cancellation);
+                        vm.reasonOptions.unshift(vm.constants.cancellationReason.termination);
+                        break;
+                    case vm.constants.baseGrantType.perfAward:
+                        vm.reasonOptions.unshift(vm.constants.cancellationReason.cancellation);
+                        vm.reasonOptions.unshift(vm.constants.cancellationReason.performance);
+                        vm.reasonOptions.unshift(vm.constants.cancellationReason.termination);
+                        break;
+                    case vm.constants.baseGrantType.perfOption:
+                        vm.reasonOptions.unshift(vm.constants.cancellationReason.cancellation);
+                        vm.reasonOptions.unshift(vm.constants.cancellationReason.performance);
+                        vm.reasonOptions.unshift(vm.constants.cancellationReason.termination);
+                        break;
+                    default:
+                        vm.reasonOptions.unshift(vm.constants.cancellationReason.cancellation);
+                        vm.reasonOptions.unshift(vm.constants.cancellationReason.termination);
+                        break;
                 }
 
                 vm.expenseTreatments = vm.constants.expenseTreatments;
@@ -424,9 +431,9 @@
 
                     let segments = this.cancellation.vestingSegments.filter(item => {
                         return item.vestDate <= this.cancellation.cancellationDate &&
-                        (item.cancellationReason &&
-                            item.cancellationReason !== this.constants.cancellationReason.cancellation ||
-                            item.expenseTreatment);
+                            (item.cancellationReason &&
+                                item.cancellationReason !== this.constants.cancellationReason.cancellation ||
+                                item.expenseTreatment);
                     });
 
                     segments.forEach(segment => {
@@ -452,10 +459,10 @@
                 uiAlertsService.clearAlerts();
                 this.enteredCancellationPercentage = this.enteredCancellationPercentage === null ? 0 : this.enteredCancellationPercentage;
                 $confirm({
-                            text:
-                                'Applying the changes will override Cancel/Forfeit and recalculate Continue to Vest based on the values in Cancellation date and Cancellation Percentage (%) fields.'
-                        },
-                        { size: 'sm' })
+                    text:
+                        'Applying the changes will override Cancel/Forfeit and recalculate Continue to Vest based on the values in Cancellation date and Cancellation Percentage (%) fields.'
+                },
+                    { size: 'sm' })
                     .then(() => {
                         //call to modify the vesting segments with new column
                         populateVestingRecordsForCancellation(false, true);
@@ -490,6 +497,9 @@
                     ].indexOf(segment.cancellationReason) >=
                     0) {
                     segment.expenseTreatment = null;
+                }
+                else if (vm.enhancedAccountingEnabled && segment && segment.cancellationReason === this.constants.cancellationReason.cancellation) {
+                    segment.expenseTreatment = vm.grantEnumDetailLookup.cancellationExpenseTreatment[vm.grantService.grant.cancellationExpenseTreatment]?.description;
                 }
             };
 
@@ -626,7 +636,7 @@
                             errorMessage = {
                                 title: 'DEU Cancellation Vesting segment',
                                 msg: 'For DEU record date - ' + deu.recordDate.toLocaleDateString() + '- Cancel/Forfeit should be in the range of 0 and ' + segment.unvested + ' for the vest date - ' + segment.vestDate.toLocaleDateString() + '.'
-                             };
+                            };
                             errorMessages.push(errorMessage);
                             cancelDeuSegmentValid = false;
                         }

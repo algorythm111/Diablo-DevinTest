@@ -1,20 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Configuration;
-using System.Globalization;
-using System.Linq;
-using System.Net;
-using System.Net.Http;
-using System.Net.Http.Headers;
-using System.Reflection;
-using System.Security.Claims;
-using System.Threading;
-using System.Threading.Tasks;
-using System.Web.Http;
-using System.Web.Http.Description;
-using System.Xml;
-using AutoMapper;
+﻿using AutoMapper;
 using Certent.EM.Logging;
+using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Features.Interface;
@@ -41,9 +27,23 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Owin.Security;
 using Microsoft.Owin.Security.DataHandler;
 using Microsoft.Owin.Security.OAuth;
-using Datadog.Trace.Annotations;
 using Newtonsoft.Json.Linq;
 using Serilog;
+using System;
+using System.Collections.Generic;
+using System.Configuration;
+using System.Globalization;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Reflection;
+using System.Security.Claims;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Web.Http;
+using System.Web.Http.Description;
+using System.Xml;
 
 namespace EM.Services.Controllers
 {
@@ -995,6 +995,7 @@ namespace EM.Services.Controllers
             // Features and flags
             dto.PreClearanceEnabled = features.Contains(FeatureCode.EnablePreClearance);
             dto.ForeignExchangeRateEnabled = features.Contains(FeatureCode.EnableForeignExchangeRate);
+            dto.EnhancedAccountingEnabled = features.Contains(FeatureCode.EnhancedAccounting);
             dto.GrantTransfersEnabled = features.Contains(FeatureCode.EnableGrantTransfer);
             dto.EsppTradeRestrictionsEnabled = features.Contains(FeatureCode.EnableEsppTradeRestrictions);
             dto.DividendProcessingNextgenEnabled = features.Contains(FeatureCode.EnableDividendProcessingNextgen);
