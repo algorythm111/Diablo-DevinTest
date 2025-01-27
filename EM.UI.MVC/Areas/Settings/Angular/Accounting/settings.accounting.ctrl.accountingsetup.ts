@@ -17,7 +17,16 @@
         }
 
         
-        vm.setup = {};
+        vm.setup = {
+            ForfeitureMethod: [
+                { id: 'Hyperbolic', value: "Hyperbolic (Grant level)" },
+                { id: 'HyperbolicByTranche', value: "Hyperbolic by Tranche" },
+                { id: 'StaticCompounded', value: "Static compounded (Annualized)" },
+                { id: 'FlatEstimated', value: "Flat Estimated" },                
+                { id: 'Actual', value: "Actual" }
+            ],
+        };
+
         accountingSvc.isInitialized.initialized = false;
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
 
@@ -26,6 +35,8 @@
         getAccountingSetupPromise.then(function (data) {
             accountingSvc.isInitialized.initialized = true;
             vm.setup = data;
+            console.log(data, "HEREEEEEEEEEEE");
+
             if (vm.setup.sfaS123REffectiveDate != null) {
                 vm.setup.sfaS123REffectiveDate = new Date(vm.setup.sfaS123REffectiveDate);
             }
@@ -35,8 +46,10 @@
             vm.setup.preAdoptionExpenseRecognized = vm.setup.preAdoptionExpenseRecognized ? "Y" : "N";
             if (vm.setup.asu201807Date != null) {
                 vm.setup.asu201807Date = new Date(vm.setup.asu201807Date);
-            }
+            }            
         });
+
+
 
         vm.saveChanges = function () {
 
