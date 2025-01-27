@@ -52,6 +52,13 @@ namespace EM.BusinessLogic.Services
             return experienceGroups;
         }
 
+        /// <inheritdoc cref="IBulkAccountingUpdateService.GetGrantInfo"/>
+        public async Task<IList<BulkGrantInfo>> GetGrantInfo(long companyID, List<long> awardIds, List<long> optionIds)
+        {
+            var grantInfo = await _bulkAccountingUpdateRepository.GetGrantInfo(companyID, awardIds, optionIds);
+            return grantInfo;
+        }
+
         /// <inheritdoc cref="IBulkAccountingUpdateService.GetExpenseOverrides"/>
         public async Task<IList<BulkExpenseOverride>> GetExpenseOverrides(long companyID, List<long> awardIds, List<long> optionIds)
         {

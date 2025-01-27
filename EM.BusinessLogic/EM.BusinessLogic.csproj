@@ -348,6 +348,7 @@
     <Compile Include="Awards\Validation\GrantPriceInputValidator.cs" />
     <Compile Include="Awards\Validation\PlanProvisionOverrideValidator.cs" />
     <Compile Include="BulkAccountingUpdate\BulkExpenseOverride.cs" />
+    <Compile Include="BulkAccountingUpdate\BulkGrantInfo.cs" />
     <Compile Include="Connectors\Enums\TransferQueueState.cs" />
     <Compile Include="Connectors\Enums\TransferRequestType.cs" />
     <Compile Include="CustomImport\CustomImportConstants.cs" />

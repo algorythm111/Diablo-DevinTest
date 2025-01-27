@@ -161,6 +161,72 @@ namespace EM.Tests.RepositoryTests
 
         }
 
+        [Fact]
+        public async Task GetGrantInfo_Test()
+        {
+            // Mock Option Grant Data
+            _dbContextMock.WithMockData(x => x.BS__EMS_OPTION_GRANTS, new BS__EMS_OPTION_GRANT
+            {
+                BS__EMS_STOCK_OPTION_PLAN = new BS__EMS_STOCK_OPTION_PLAN
+                {
+                    STOCKOPTIONPLANID = 1,
+                    EXPENSEALLOCATIONMETHOD = "S"
+                },
+                EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER
+                {
+                    EQUITYHOLDERID = 1,
+                    FIRSTNAME = "John",
+                    LASTNAME = "Doe",
+                    OWNERNAME = "owner",
+                    MIDDLENAME = "middle",
+                    EQUITYHOLDERCODE = "code"
+                },
+                GRANTNUMBER = "1234",
+                GRANTID = 123,
+                COMPANYID = COMPANY_ID,
+                POSTADOPTEXPALLOC = "S"
+            });
+
+            // Mock Award Data
+            _dbContextMock.WithMockData(x => x.EMS_RS_AWARDS, new EMS_RS_AWARD
+            {
+                BS__EMS_STOCK_OPTION_PLAN = new BS__EMS_STOCK_OPTION_PLAN
+                {
+                    STOCKOPTIONPLANID = 1,
+                    EXPENSEALLOCATIONMETHOD = "S"
+                },
+                EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER
+                {
+                    EQUITYHOLDERID = 1,
+                    FIRSTNAME = "John",
+                    LASTNAME = "Doe",
+                    OWNERNAME = "owner",
+                    MIDDLENAME = "middle",
+                    EQUITYHOLDERCODE = "code"
+                },
+                AWARDNUMBER = "1234",
+                RSAWARDID = 123,
+                COMPANYID = COMPANY_ID,
+                POSTADOPTEXPALLOC = "G"
+            });
+
+            // Act
+            var sut = CreateSubjectUnderTest(_dbContextMock, _featureRepository, _fieldLevelRestrictionFilterRepository);
+            var awardIds = new List<long> { 123 };
+            var optionIds = new List<long> { 123 };
+            var result = await sut.GetGrantInfo(COMPANY_ID, awardIds, optionIds);
+
+            // Assert
+            result.Should().NotBeNull();
+            result.Count.Should().Be(2);
+
+            // Verify the AmortizationMethod for each entity
+            result[0].AmortizationMethod.Should().Be("Straight Line"); // Updated to match the full string
+            result[1].AmortizationMethod.Should().Be("Graded"); // Updated to match the full string
+        }
+
+
+
         private static BulkAccountingUpdateRepository CreateSubjectUnderTest(IOracleContext oracleContext = null, IFeatureRepository featureRepository = null, IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository = null)
         {
             return new BulkAccountingUpdateRepository(oracleContext, featureRepository, fieldLevelRestrictionFilterRepository);
