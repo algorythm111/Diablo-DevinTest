@@ -89,6 +89,7 @@ using EM.Entities.Securities;
 using EM.Entities.Securities.Configurations;
 using EM.Entities.Taxes;
 using EM.Entities.Taxes.Configurations;
+using EM.Entities.Termination;
 using EM.Entities.TokenStore;
 using EM.Entities.TokenStore.Configurations;
 using EM.Entities.TransferAgent;
@@ -967,6 +968,7 @@ namespace EM.Entities
         public DbSet<EMS_CIMP_STAGING> EMS_CIMP_STAGINGS { get; set; }
         public DbSet<EMS_CIMP_STAGING_ROW_DETAIL> EMS_CIMP_STAGING_ROW_DETAILS { get; set; }
         #endregion
+        public DbSet<EMS_TERM_RULE> EMS_TERM_RULE { get; set; }
 
         public DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS { get; set; }
         public DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT { get; set; }

@@ -2,6 +2,9 @@
 
 namespace EM.BusinessLogic.BulkAccountingUpdate
 {
+    /// <summary>
+    /// Business Object for Bulk Expense Override
+    /// </summary>
     public class BulkExpenseOverride : ExpenseOverride
     {
         public string FirstName { get; set; }
@@ -12,8 +15,8 @@ namespace EM.BusinessLogic.BulkAccountingUpdate
         {
             get
             {
-                if (!string.IsNullOrEmpty(OwnerName)) return OwnerName;
-                if (string.IsNullOrEmpty(FirstName) && string.IsNullOrEmpty(LastName)) return "N/A";
+                if (!string.IsNullOrWhiteSpace(OwnerName)) return OwnerName;
+                if (string.IsNullOrWhiteSpace(FirstName) && string.IsNullOrWhiteSpace(LastName)) return "N/A";
                 return LastName + ", " + FirstName + " " + MiddleName;
             }
         }

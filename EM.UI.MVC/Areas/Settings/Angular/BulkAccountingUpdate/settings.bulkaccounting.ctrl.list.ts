@@ -69,6 +69,7 @@
 
             this.setupEventListeners();
             this.getFilters();
+            this.watchActionList();
             this.selectedGrants = null;
         }
 
@@ -76,9 +77,25 @@
             {
                 displayName: 'Bulk Update',
                 action: () => this.bulkUpdate(),
-                safeForReadOnly: true
+                safeForReadOnly: true,
+                disabled: true
             }
         ];
+
+        private watchActionList() {
+            this.$scope.$watch(
+                () => this.selectedRows,
+                (newVal) => {
+                    this.actionList.forEach((item) => {
+                        if (item.displayName === "BULK UPDATE") {
+                            item.disabled = !newVal || newVal.length === 0;
+                        }
+                    });
+                },
+                true
+            );
+        }
+
 
         bulkUpdate() {
             this.selectedGrants = this.selectedGrants || {};
@@ -197,7 +214,7 @@
                 { id: "releaseAtTermination", value: ["No", "Yes"] },
                 { id: "performanceTreatmentType", value: ["Market", "Performance"] }
                 ];
-                filterOptionsObj.push({ id: 'equityHolder.equityHolderCompanyInfo.experienceGroup', value: this.mashValues(result.experienceGroups) });
+                filterOptionsObj.push({ id: 'equityHolder.equityHolderCompanyInfo.experienceGroup', value: this.mashValues(result.data.experienceGroups) });
                 defer.resolve(filterOptionsObj);
             });
             this.serverFilters = defer.promise;

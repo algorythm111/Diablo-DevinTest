@@ -42,6 +42,7 @@ using EM.Entities.SchemaProperties;
 using EM.Entities.Section16;
 using EM.Entities.Securities;
 using EM.Entities.Taxes;
+using EM.Entities.Termination;
 using EM.Entities.TokenStore;
 using EM.Entities.TransferAgent;
 using EM.Entities.Users;
@@ -681,6 +682,8 @@ namespace EM.Entities
         DbSet<EMS_CIMP_STAGING> EMS_CIMP_STAGINGS { get; set; }
         DbSet<EMS_CIMP_STAGING_ROW_DETAIL> EMS_CIMP_STAGING_ROW_DETAILS { get; set; }
         #endregion
+
+        DbSet<EMS_TERM_RULE> EMS_TERM_RULE { get; set; }
 
         DbSet<LOCKDOWN_MASTER> LOCKDOWN_MASTERS { get; set; }
         DbSet<PEC_MASTER> PEC_MASTERS { get; set; }

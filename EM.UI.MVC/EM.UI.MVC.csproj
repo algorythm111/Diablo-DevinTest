@@ -624,6 +624,10 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.svc.Service.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.svc.Gateway.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.ctrl.ruleList.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\Termination\index.d.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\Termination\settings.util.term.detail.ctrl.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\Termination\settings.util.term.svc.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\Termination\settings.util.term.list.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\ReportRestriction\settings.restrictions.ctrl.reportRestriction.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\ReportRestriction\settings.restrictions.svc.reportRestrictionGateway.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\ReportRestriction\settings.restrictions.svc.reportRestrictionService.ts" />
@@ -2157,6 +2161,8 @@
     <Content Include="Areas\Settings\Angular\Utilities\TaxItems\settings.util.taxitems.tmpl.taxitemtransactions.html" />
     <Content Include="Areas\Settings\Angular\Utilities\VestingTemplates\settings.util.tmpl.vestingtemplatedetails.html" />
     <Content Include="Areas\Settings\Angular\Utilities\VestingTemplates\settings.util.tmpl.vestingtemplates.html" />
+    <Content Include="Areas\Settings\Angular\Utilities\Termination\settings.util.term.detail.tmpl.html" />
+    <Content Include="Areas\Settings\Angular\Utilities\Termination\settings.util.term.list.tmpl.html" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.tmpl.fiscalperiodsetup.html" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.tmpl.taxentitysetup.html" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.tmpl.setup.html" />

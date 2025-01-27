@@ -273,6 +273,7 @@ namespace EM.Services
             collection.AddScoped<IConnectorRepository, ConnectorRepository>();
             collection.AddScoped<IConnectorValidationRepository, ConnectorValidationRepository>();
             collection.AddScoped<ITaxRepository, TaxRepository>();
+            collection.AddScoped<ITerminationRepository, TerminationRepository>();
             collection.AddScoped<IEquityHolderRepository, EquityHolderRepository>();
             collection.AddScoped<IPlanRepository, PlanRepository>();
             collection.AddScoped<ISecuritiesRepository, SecuritiesRepository>();
@@ -383,6 +384,7 @@ namespace EM.Services
             collection.AddScoped<IFeature, CustomImportFeature>();
             collection.AddScoped<IFeature, LogiFeature>();
             collection.AddScoped<IFeature, EnableDividendProcessingNextgen>();
+            collection.AddScoped<IFeature, EnhancedTerminationFeature>();
             collection.AddScoped<IFeatureFilterRepository, FeatureFilterRepository>();
             collection.AddScoped<IFeatureDal, FeatureDal>();
             collection.AddScoped<ICompanyContactService, CompanyContactService>();

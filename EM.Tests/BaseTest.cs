@@ -123,6 +123,7 @@ namespace EM.Tests
         public ICurrencyRatesProvider CurrencyRatesProvider => _scope.ServiceProvider.GetService<ICurrencyRatesProvider>();
         public ILegacyRepository LegacyRepository => _scope.ServiceProvider.GetService<ILegacyRepository>();
         public ITaxRepository TaxRepository => _scope.ServiceProvider.GetService<ITaxRepository>();
+        public ITerminationRepository TerminationRepository => _scope.ServiceProvider.GetService<ITerminationRepository>();
         public IBrokerRepository BrokerRepository => _scope.ServiceProvider.GetService<IBrokerRepository>();
         public IConnectorRepository ConnectorRepository => _scope.ServiceProvider.GetService<IConnectorRepository>();
         public IEquityHolderRepository EquityHolderRepository => _scope.ServiceProvider.GetService<IEquityHolderRepository>();
@@ -405,6 +406,7 @@ namespace EM.Tests
             collection.AddScoped<IFeature, SecurityAdminRestrictionFeature>();
             collection.AddScoped<IFeature, EnableGrantTransfers>();
             collection.AddScoped<IFeature, EnhancedAccountingFeature>();
+            collection.AddScoped<IFeature, EnhancedTerminationFeature>();
             collection.AddScoped<ICompanyContactRepository, CompanyContactRepository>();
             collection.AddScoped<ICompanyContactService, CompanyContactService>();
             collection.AddScoped<IContactInfoRepository, ContactInfoRepository>();

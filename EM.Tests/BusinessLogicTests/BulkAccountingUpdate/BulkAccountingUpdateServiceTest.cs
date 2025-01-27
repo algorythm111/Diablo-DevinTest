@@ -12,7 +12,7 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
     [Trait("TestCategory", "UnitTest")]
     public class BulkAccountingUpdateServiceTest: BaseTest
     {
-        private const int COMPANY_ID = 111751; // AAA Demo Company
+        private const long COMPANY_ID = 111751; // AAA Demo Company
         private readonly IBulkAccountingUpdateRepository _bulkAccountingUpdateRepository;
 
         public BulkAccountingUpdateServiceTest()
@@ -27,7 +27,7 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
             var sut = CreateSubjectUnderTest(_bulkAccountingUpdateRepository);
 
             //Act
-            var result = await _bulkAccountingUpdateRepository.GetExpenseOverrides(COMPANY_ID, Arg.Any<List<int>>(), Arg.Any<List<int>>());
+            var result = await _bulkAccountingUpdateRepository.GetExpenseOverrides(COMPANY_ID, Arg.Any<List<long>>(), Arg.Any<List<long>>());
 
             //Assert
             result.Should().NotBeNull();
