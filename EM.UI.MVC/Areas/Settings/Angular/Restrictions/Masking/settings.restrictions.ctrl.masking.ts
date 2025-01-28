@@ -279,7 +279,8 @@ namespace settings.restrictions{
             let node = {
                 id: newMember.memberId, name: newMember.displayName, type: newMember.memberType, isSelected: newMember.isSelected,
                 isDirty: false, parentId: newMember.parentMemberId, preventSelect: true, isChildrenSelectable: newMember.isChildrenSelectable,
-                labelSelectable: true, restrictionDefined: newMember.restrictionDefined, restrictionValue: newMember.restrictionValue, additionalLabel: this.getRestrictionType(newMember.restrictionValue),
+                labelSelectable: true, restrictionDefined: newMember.restrictionDefined, restrictionValue: newMember.restrictionValue,
+                additionalLabel: this.getRestrictionType(newMember.restrictionValue),
                 nodes: []
             };
             if (!newMember.parentMemberId) {
@@ -310,7 +311,7 @@ namespace settings.restrictions{
         fieldSelected(node) {
             this.restrictionDefined = [
                 { key: '', value: '--None--', disabled: true },
-                { key: 'r', value: 'Hide (H)', disabled: true },
+                { key: 'r', value: 'Mask (M)', disabled: true },
                 { key: 'w', value: 'Readonly (RO)', disabled: true }
             ];
             if (node.restrictionDefined && node.restrictionDefined.includes('r')) {
@@ -321,14 +322,17 @@ namespace settings.restrictions{
                 this.restrictionDefined.filter(r => r.key == 'w')[0].disabled = false;
                 this.restrictionDefined.filter(r => r.key == '')[0].disabled = false;
             }
-            node.restrictionValue = node.restrictionValue || '';
             this.selectedNode = node;
         } 
 
-        accessValueChange() {
-            this.nodeSelected(this.selectedNode); 
-            this.updateChildren(this.selectedNode, this.selectedNode.restrictionValue != '', this.selectedNode.restrictionValue);
-            this.updateParent(this.selectedNode);
+        accessValueChange(value, oldValue) {
+            if (this.restrictionDefined.filter(r => r.key == value)[0].disabled) {
+                this.selectedNode.restrictionValue = oldValue;
+            } else {
+                this.nodeSelected(this.selectedNode);
+                this.updateChildren(this.selectedNode, this.selectedNode.restrictionValue != '', this.selectedNode.restrictionValue);
+                this.updateParent(this.selectedNode);
+            }
         }
 
         updateChildren = (node, select, value) => {
@@ -348,23 +352,22 @@ namespace settings.restrictions{
             if (parent) {
                 if(!isInit) parent.isDirty = true;
 
-                if (parent.nodes.every(n => n.isSelected)) {
+                if (parent.nodes.every(n => n.isSelected && n.restrictionValue == 'r')) {
                     parent.isSelected = true;
-                } else if (parent.nodes.every(n => n.isSelected == false)) {
-                    parent.isSelected = false;
-                } else {
-                    parent.isSelected = null;
-                    parent.additionalLabel = this.getRestrictionType('');
-                }
-
-                if (parent.nodes.every(n => n.restrictionValue == 'r')) {
                     parent.restrictionValue = 'r';
                     parent.additionalLabel = this.getRestrictionType('r');
-                } else if (parent.nodes.every(n => n.restrictionValue == 'w')) {
+                } else if (parent.nodes.every(n => n.isSelected && n.restrictionValue == 'w')) {
+                    parent.isSelected = true;
                     parent.restrictionValue = 'w';
                     parent.additionalLabel = this.getRestrictionType('w');
-                } else {
+                } else if (parent.nodes.some(n => n.isSelected)) {
+                    parent.isSelected = null;
                     parent.restrictionValue = '';
+                    parent.additionalLabel = '';
+                } else {
+                    parent.isSelected = false;
+                    parent.restrictionValue = '';
+                    parent.additionalLabel = null;
                 }
 
                 this.updateParent(parent, isInit);
@@ -388,9 +391,8 @@ namespace settings.restrictions{
         }
 
         getRestrictionType(restrictionValue) {
-            if (restrictionValue == 'r') return 'H';
+            if (restrictionValue == 'r') return 'M';
             if (restrictionValue == 'w') return 'RO';
-            if (restrictionValue == '') return '';
             return null;
         }
 

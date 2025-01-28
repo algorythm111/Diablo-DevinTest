@@ -188,6 +188,10 @@ namespace EM.Entities.Repositories
                                 context.EMS_EQUITYHOLDER_MASK_GROUP_VALUE.Add(grp);
 
                             }
+                            else if(member.IsSelected && existingMask != null && member.RestrictionValue != existingMask.RESTRICTIONVALUE)
+                            {
+                                existingMask.RESTRICTIONVALUE = member.RestrictionValue;
+                            }
                             else if (!member.IsSelected && existingMask != null)
                             {
                                 context.EMS_EQUITYHOLDER_MASK_GROUP_VALUE.Remove(existingMask);
@@ -209,6 +213,10 @@ namespace EM.Entities.Repositories
                                 context.EMS_EQUITYHOLDER_MASK_FIELD_VALUE.Add(fld);
 
                             }
+                            else if(member.IsSelected && existingMask != null && member.RestrictionValue != existingMask.RESTRICTIONVALUE)
+                            {
+                                existingMask.RESTRICTIONVALUE = member.RestrictionValue;
+                            }
                             else if (!member.IsSelected && existingMask != null)
                             {
                                 context.EMS_EQUITYHOLDER_MASK_FIELD_VALUE.Remove(existingMask);
@@ -229,6 +237,10 @@ namespace EM.Entities.Repositories
                                 };
                                 context.EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE.Add(pa);
 
+                            }
+                            else if(member.IsSelected && existingMask != null && member.RestrictionValue != existingMask.RESTRICTIONVALUE)
+                            {
+                                existingMask.RESTRICTIONVALUE = member.RestrictionValue;
                             }
                             else if (!member.IsSelected && existingMask != null)
                             {
