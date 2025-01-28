@@ -29,8 +29,12 @@
         }
 
         public getExpenseOverrides(grantIds) {
-            const expenseOverrideResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/ExpenseOverrides', {awardIds: grantIds.awardIds, optionIds: grantIds.optionIds});
+            const expenseOverrideResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/ExpenseOverrides', { awardIds: grantIds.awardIds, optionIds: grantIds.optionIds });
             return expenseOverrideResource.query().$promise;
+        }
+        public getGrantInfo(grantIds) {
+            const grantInfoResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/GrantInfo', { awardIds: grantIds.awardIds, optionIds: grantIds.optionIds });
+            return grantInfoResource.query().$promise;
         }
 
         propToArray(data) {

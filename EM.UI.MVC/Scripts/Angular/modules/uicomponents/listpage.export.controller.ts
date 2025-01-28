@@ -155,7 +155,7 @@
                         const value = c.field.split('.').reduce((memo, obj) => {
                             return memo && memo[obj];
                         }, x);
-                        return { value: value };
+                        return { value: value }; // TODO apply cellFilter
                     });
                 });
 

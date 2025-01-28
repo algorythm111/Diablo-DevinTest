@@ -2749,14 +2749,14 @@ namespace EM.Entities.Repositories
                     StockOptionPlanName = plan.STOCKOPTIONPLANNAME,
                     Relationship = ed.RELATIONSHIPTOCOMPANYCODE,
                     EquityholderStatus = ed.STATUSCODE,
-                    DeuEventShares = isPerformanceHybridEnabled && !isHybrid && award.RESTRICTEDSTOCKTYPECODE == PSUAward ? banking.TARGETDEUSFORMETRIC : (decimal?)null,
+                    DeuEventShares = isPerformanceHybridEnabled && award.RESTRICTEDSTOCKTYPECODE == PSUAward ? banking.TARGETDEUSFORMETRIC : (decimal?)null,
                     MinPerformanceFactor = banking.MINPERFFACTOR,
                     MaxPerformanceFactor = banking.MAXPERFFACTOR,
                     ManualCancels = vestingSchedule.ManualCancels == null ? 0 : vestingSchedule.ManualCancels,
                     TargetSharesRemaining = banking.TargetSharesRemaining == null ? 0 : banking.TargetSharesRemaining,
-                    DeuSharesManualCancels = isPerformanceHybridEnabled && !isHybrid && award.RESTRICTEDSTOCKTYPECODE == PSUAward && vestingSchedule.DeuSharesManualCancels != null ? vestingSchedule.DeuSharesManualCancels : 0,
-                    TargetDEUSharesRemaining = isPerformanceHybridEnabled && !isHybrid && award.RESTRICTEDSTOCKTYPECODE == PSUAward && banking.TargetDEUSharesRemaining != null ? banking.TargetDEUSharesRemaining : 0,
-                    VestDate = isPerformanceHybridEnabled && !isHybrid && award.RESTRICTEDSTOCKTYPECODE == PSUAward ? vestingSchedule.VestDate: null
+                    DeuSharesManualCancels = isPerformanceHybridEnabled && award.RESTRICTEDSTOCKTYPECODE == PSUAward && vestingSchedule.DeuSharesManualCancels != null ? vestingSchedule.DeuSharesManualCancels : 0,
+                    TargetDEUSharesRemaining = isPerformanceHybridEnabled && award.RESTRICTEDSTOCKTYPECODE == PSUAward && banking.TargetDEUSharesRemaining != null ? banking.TargetDEUSharesRemaining : 0,
+                    VestDate = isPerformanceHybridEnabled && award.RESTRICTEDSTOCKTYPECODE == PSUAward ? vestingSchedule.VestDate: null
                 };
 
             var performanceAwards1 = (from award in performanceAwards
@@ -2804,12 +2804,12 @@ namespace EM.Entities.Repositories
                                           award.StockOptionPlanName,
                                           award.Relationship,
                                           award.EquityholderStatus,
-                                          DeuEventShares = isPerformanceHybridEnabled && !isHybrid && award.RestrictedStockTypeCode == PSUAward ? 
+                                          DeuEventShares = isPerformanceHybridEnabled && award.RestrictedStockTypeCode == PSUAward ? 
                                                               award.DeuEventShares - (award.DeuSharesManualCancels > award.TargetDEUSharesRemaining ?
                                                                   ((award.DeuEventShares <= (award.DeuSharesManualCancels - award.TargetDEUSharesRemaining)) ? award.DeuEventShares : award.DeuSharesManualCancels - award.TargetDEUSharesRemaining)
                                                                   : 0)
                                                            : null,
-                                          DeuCancelledShares = isPerformanceHybridEnabled && !isHybrid && award.RestrictedStockTypeCode == PSUAward ?
+                                          DeuCancelledShares = isPerformanceHybridEnabled && award.RestrictedStockTypeCode == PSUAward ?
                                                                     performanceFactor < 100
                                                                          ? OracleFunctions.F_EMS_ROUND_VALUE(award.StockOptionPlanId, 5, 
                                                                             (award.DeuEventShares - (award.DeuSharesManualCancels > award.TargetDEUSharesRemaining ?
@@ -2818,7 +2818,7 @@ namespace EM.Entities.Repositories
                                                                              * (1 - performanceFactor / 100), 0, 1)
                                                                          : 0
                                                                  : (decimal?)null,
-                                          DeuIncrementalShares = isPerformanceHybridEnabled && !isHybrid && award.RestrictedStockTypeCode == PSUAward ?
+                                          DeuIncrementalShares = isPerformanceHybridEnabled && award.RestrictedStockTypeCode == PSUAward ?
                                                                     performanceFactor > 100
                                                                          ? OracleFunctions.F_EMS_ROUND_VALUE(award.StockOptionPlanId, 6,
                                                                             (award.DeuEventShares - (award.DeuSharesManualCancels > award.TargetDEUSharesRemaining ?
@@ -2866,7 +2866,7 @@ namespace EM.Entities.Repositories
                     DeuEventShares = a.DeuEventShares,
                     DeuCancelledShares = a.DeuCancelledShares,
                     DeuIncrementalShares = a.DeuIncrementalShares,
-                    DeusToEarn = isPerformanceHybridEnabled && !isHybrid && a.AwardType == PSUAward ? a.DeuEventShares - a.DeuCancelledShares + a.DeuIncrementalShares : (decimal?)null,
+                    DeusToEarn = isPerformanceHybridEnabled && a.AwardType == PSUAward ? a.DeuEventShares - a.DeuCancelledShares + a.DeuIncrementalShares : (decimal?)null,
                     PerformanceFactor = performanceFactor, //required to find awards outside range
                     ActualPerformanceFactor = performanceFactor,
                     FactoredShares = a.EventTargetShares - a.CancelledShares + a.IncrementalShares,
@@ -3358,7 +3358,7 @@ namespace EM.Entities.Repositories
                 var perfscheduleID = context.EMS_RS_AWARDS.Where(x => x.RSAWARDID == award.Id).Select(x => x.PERFSCHEDULEID).FirstOrDefault();
                 var isAutoGenerated = context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == perfscheduleID).Max(y => y.AUTOGENERATED);
                 var isHybridModel = context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == perfscheduleID).Max(y => y.HYBRIDMODEL);
-                isPSUBAward = isPerformanceHybridEnabled && isAutoGenerated == "N" && isHybridModel == "N";
+                isPSUBAward = isPerformanceHybridEnabled && isAutoGenerated == "N";
             }
 
             var p1 = new OracleParameter("in_companyid", companyId);

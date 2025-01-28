@@ -49,6 +49,26 @@ namespace EM.Tests.APIControllerTests
             fetchedExpenses.Should().NotBeNull();
         }
 
+        [Trait("TestCategory", "IntegrationTest")]
+        [Fact]
+        public async Task GetGrantInfo_Test()
+        {
+            //Arrange.
+            var sut = GenerateBulkAccountingUpdateController(_bulkAccountingUpdateService);
+            var awardIds = new List<long>() { 1, 2 };
+            var optionIds = new List<long>() { 1, 2 };
+
+            //Act
+            var response = await sut.GetGrantInfo(awardIds, optionIds);
+
+            //Assert
+            response.Should().BeAssignableTo<HttpResponseMessage>();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var fetchedExpenses = JsonConvert.DeserializeObject<MetaData<List<BulkGrantInfoDTO>>>(await response.Content.ReadAsStringAsync());
+            fetchedExpenses.Should().NotBeNull();
+        }
+
         private BulkAccountingUpdateController GenerateBulkAccountingUpdateController(IBulkAccountingUpdateService bulkAccountingUpdateService = null, MaskingHelper maskingHelper = null)
         {
             var sUId = SessionScaffolder.DirectSessionGeneration(DefaultUser);

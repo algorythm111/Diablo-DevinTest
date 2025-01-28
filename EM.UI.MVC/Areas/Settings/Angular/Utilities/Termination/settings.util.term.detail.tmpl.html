@@ -21,21 +21,21 @@
                 <div class="form-group">
                     <label class="form-label" for="awardTypes">Applicable Grant Types</label>
                     <multiselect class="multiselect" ng-model="ctrl.termRule.awardTypes" id="awardTypes" element-modifier="inputValModifier"
-                                 options="x for x in ctrl.options.awardTypes" multiple="true" header="-- SELECT --" enable-filter="false" required />
+                                 options="x for x in ctrl.options.awardTypes" multiple="true" header="-- SELECT --" show-all="true" enable-filter="false" required />
                 </div>
             </div>
             <div class="col-sm-3">
                 <div class="form-group">
                     <label class="form-label" for="plans">Plans</label>
                     <multiselect class="multiselect" ng-model="ctrl.termRule.plans" id="plans" element-modifier="inputValModifier"
-                                 options="x.id as x.value for x in ctrl.options.plans" complex-models="true" multiple="true" header="-- SELECT --" enable-filter="true" required />
+                                 options="x.id as x.value for x in ctrl.options.plans" complex-models="true" multiple="true" header="-- SELECT --" show-all="true" required />
                 </div>
             </div>
             <div class="col-sm-3">
                 <div class="form-group">
                     <label class="form-label" for="terminationReasons">Termination Reason</label>
                     <multiselect class="multiselect" ng-model="ctrl.termRule.terminationReasons" id="terminationReasons" element-modifier="inputValModifier"
-                                 options="x.id as (x.value | suffix:x.description:' - ') for x in ctrl.options.terminationReasons" complex-models="true" multiple="true" header="-- SELECT --" enable-filter="true" required />
+                                 options="x.id as (x.value | suffix:x.description:' - ') for x in ctrl.options.terminationReasons" complex-models="true" multiple="true" header="-- SELECT --" show-all="true" required />
                 </div>
             </div>
         </div>

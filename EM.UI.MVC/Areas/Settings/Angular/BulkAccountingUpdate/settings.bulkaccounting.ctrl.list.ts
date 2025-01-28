@@ -112,7 +112,7 @@
                 }
             });
             this.storage["grantIds"] = this.selectedGrants;
-            window.location.href = "/em/Settings/BulkAccountingUpdate/BulkUpdate#/expenseOverrides";
+            window.location.href = "/em/Settings/BulkAccountingUpdate/BulkUpdate#/grantInfo";
         }
 
 
@@ -279,7 +279,7 @@
                 { field: 'piuSharesRepurchased', displayName: 'PIU SHARES REPURCHASED', visible: false, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.bulkAccountingService.formatShareNumber() },
                 { field: 'vestingTemplateName', displayName: 'VESTING SCHEDULE NAME', visible: false },
                 { field: 'exerciseExpirationDate', displayName: 'EXERCISE EXPIRATION DATE', visible: false, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-                { field: 'equityHolder.equityHolderCompanyInfo.experienceGroup', displayName: 'EXPERIENCE GROUP', visible: true, filter: { type: 'select' }, name: 'equityHolder.equityHolderCompanyInfo.experienceGroup', filterCellFiltered: false }
+                { field: 'equityHolder.equityHolderCompanyInfo.experienceGroup', displayName: 'EXPERIENCE GROUP', visible: true, filter: { type: 'select' }, name: 'equityHolder.equityHolderCompanyInfo.experienceGroup', filterCellFiltered: false, maskColumns:'g_Employment' }
             ];
         }
         private updateColumnsBasedOnConditions(): void {

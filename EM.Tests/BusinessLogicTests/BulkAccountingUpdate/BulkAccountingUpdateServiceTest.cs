@@ -32,6 +32,19 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
             //Assert
             result.Should().NotBeNull();
         }
+
+        [Fact]
+        public async Task GetGrantInfo_Test()
+        {
+            //Arrange
+            var sut = CreateSubjectUnderTest(_bulkAccountingUpdateRepository);
+
+            //Act
+            var result = await _bulkAccountingUpdateRepository.GetGrantInfo(COMPANY_ID, Arg.Any<List<long>>(), Arg.Any<List<long>>());
+
+            //Assert
+            result.Should().NotBeNull();
+        }
         private static BulkAccountingUpdateService CreateSubjectUnderTest(IBulkAccountingUpdateRepository bulkAccountingUpdateRepository = null)
         {
             return new BulkAccountingUpdateService(bulkAccountingUpdateRepository);

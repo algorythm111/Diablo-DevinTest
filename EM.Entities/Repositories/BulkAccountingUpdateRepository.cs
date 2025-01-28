@@ -368,6 +368,58 @@ namespace EM.Entities.Repositories
             }
         }
 
+        /// <inheritdoc cref="IBulkAccountingUpdateRepository.GetGrantInfo"/>
+        [Trace]
+        public async Task<IList<BulkGrantInfo>> GetGrantInfo(long companyId, List<long> awardIds, List<long> optionIds)
+        {
+
+            // Fetch Option Entities
+            var optionEntities = await context.BS__EMS_OPTION_GRANTS
+                .AsNoTracking()
+                .AsExpandable()
+                .Where(option => optionIds.Contains((long)option.GRANTID) && option.COMPANYID == companyId)
+                .Select(x => new BulkGrantInfo
+                {
+                    AccountingMethodCode = x.ACCOUNTINGMETHODCODE,
+                    ReEligibilityDate = x.RETELIGIBILITYDATE,
+                    AccountingCreateDate = x.CREATEDATE,
+                    FirstName = x.EMS_EQUITYHOLDER.FIRSTNAME,
+                    LastName = x.EMS_EQUITYHOLDER.LASTNAME,
+                    MiddleName = x.EMS_EQUITYHOLDER.MIDDLENAME,
+                    OwnerName = x.EMS_EQUITYHOLDER.OWNERNAME,
+                    GrantNumber = x.GRANTNUMBER,
+                    ExpenseStartTypeCode = x.BS__EMS_STOCK_OPTION_PLAN.EXPENSINGSTARTDATEFLAG,
+                    AmortizationMethodCode = x.POSTADOPTEXPALLOC ?? x.BS__EMS_STOCK_OPTION_PLAN.EXPENSEALLOCATIONMETHOD
+                })
+                .ToListAsync();
+
+            // Fetch Award Entities
+            var awardEntities = await context.EMS_RS_AWARDS
+                .AsNoTracking()
+                .AsExpandable()
+                .Where(award => awardIds.Contains((long)award.RSAWARDID) && award.COMPANYID == companyId)
+                .Select(x => new BulkGrantInfo
+                {
+                    AccountingMethodCode = x.ACCOUNTINGMETHODCODE,
+                    ReEligibilityDate = x.RETELIGIBILITYDATE,
+                    AccountingCreateDate = x.CREATEDATE,
+                    FirstName = x.EMS_EQUITYHOLDER.FIRSTNAME,
+                    LastName = x.EMS_EQUITYHOLDER.LASTNAME,
+                    MiddleName = x.EMS_EQUITYHOLDER.MIDDLENAME,
+                    OwnerName = x.EMS_EQUITYHOLDER.OWNERNAME,
+                    EquityHolderCode = x.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                    GrantNumber = x.AWARDNUMBER,
+                    ExpenseStartTypeCode = x.BS__EMS_STOCK_OPTION_PLAN.EXPENSINGSTARTDATEFLAG,
+                    AmortizationMethodCode = x.POSTADOPTEXPALLOC ?? x.BS__EMS_STOCK_OPTION_PLAN.EXPENSEALLOCATIONMETHOD
+                })
+                .ToListAsync();
+
+            optionEntities.AddRange(awardEntities);
+
+            return optionEntities.OrderByDescending(x => x.AccountingCreateDate).ToList();
+        }
+
+
         /// <inheritdoc cref="IBulkAccountingUpdateRepository.GetExpenseOverrides"/>
         [Trace]
         public async Task<IList<BulkExpenseOverride>> GetExpenseOverrides(long companyId, List<long> awardIds, List<long> optionIds)
@@ -383,7 +435,7 @@ namespace EM.Entities.Repositories
                     Override = o
                 })
                 .AsNoTracking()
-                .AsExpandable()   
+                .AsExpandable()
                 .Select(x => new BulkExpenseOverride
                 {
                     ExpenseToDate = x.Override.EXPENSETODATE,
