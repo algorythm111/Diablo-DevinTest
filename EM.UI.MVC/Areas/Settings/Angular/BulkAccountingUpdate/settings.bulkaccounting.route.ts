@@ -20,7 +20,18 @@
                     currentContext.set('SETTINGS.BULKACCOUNTINGUPDATE.EXPENSEOVERRIDE');
                 }
             });
+
+            this.$stateProvider.state("grantInfo",
+                {
+                    url: "/grantInfo",
+                    templateUrl: '/EM/Areas/Settings/Angular/BulkAccountingUpdate/GrantInfos/settings.bulkaccounting.tmpl.grantInfo.html',
+                    controller: "grantInfoController as ctrl",
+                    onEnter: function () {
+                        currentContext.set('SETTINGS.BULKACCOUNTINGUPDATE.GRANTINFO');
+                    }
+                });
         }
+
     }
 
     angular

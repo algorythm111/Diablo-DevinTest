@@ -70,7 +70,12 @@
             return getExpenseOverridePromise;
         }
 
-       public propToArray(data) {
+        public getGrantInfo(grantIds) {
+            const getGrantInfoPromise = this.bulkAccountingGateway.getGrantInfo(grantIds);
+            return getGrantInfoPromise;
+        }
+
+        public propToArray(data) {
             return this.bulkAccountingGateway.propToArray(data);
         }
 
@@ -90,7 +95,7 @@
                 && this.$localStorage.userProfileLocal.companyCurrencySettings?.allowMultiCurrency
                 && this.$localStorage.userProfileLocal.companyCurrencySettings.currencies?.length > 0;
         }
-      
+
 
         private createDefaultGrant() {
             this.grant = {} as admin.grants.IGrant;

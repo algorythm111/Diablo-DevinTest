@@ -331,7 +331,7 @@
                                            min="0"
                                            max="99"
                                            min-err-type="notNegative"
-                                           onkeypress="return (event.charCode == 8 || event.charCode == 0 || event.charCode == 13) ? null : event.charCode >= 48 && event.charCode <= 57"
+                                           ng-keypress="ctrl.validatMetricKeyPress($event)"
                                            ng-model="ctrl.newOptionFVO.metric" />
                                 </div>
                             </div>
@@ -469,7 +469,7 @@
                                                min="0"
                                                max="99"
                                                min-err-type="notNegative"
-                                               onkeypress="return (event.charCode == 8 || event.charCode == 0 || event.charCode == 13) ? null : event.charCode >= 48 && event.charCode <= 57"
+                                               ng-keypress="ctrl.validatMetricKeyPress($event)"
                                                ng-model="ctrl.newFairValueForRS.metric" />
                                     </div>
                                 </div>

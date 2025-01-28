@@ -3,7 +3,7 @@
 
         isTabLoading: boolean = false;
         mainPageName: string = "Bulk Accounting Update";
-        grantDetailsPageName: string = "Grant Details";
+        grantInformationPageName: string = "Grant Information";
         expenseOverridePageName: string = "Expense Overrides";
         cancellationExpenseTreatmentPageName: string = "Cancellation Expense Treatment";
         fairValueOverridesPageName: string = "Fair Value Overrides";
