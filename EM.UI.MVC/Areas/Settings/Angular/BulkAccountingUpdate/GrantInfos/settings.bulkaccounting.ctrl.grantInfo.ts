@@ -12,20 +12,26 @@
         private callingDataPagerDirFn: Function | null;
         private readonly storage: ngStorage.StorageService;
         datasourcepromise: any;
-        columnDefs: uiGrid.IColumnDef[];
         constructor(
             private readonly bulkAccountingService: BulkAccountingService,
             private readonly $sessionStorage: any,
             private readonly uiGridConstants: uiGrid.IUiGridConstants
         ) {
-            this.refreshAfterDelDirFn = null;
-            this.callingDataPagerDirFn = null;
             this.storage = $sessionStorage;
-            this.columnDefs = this.getColumnDefs();
             this.initializeWindowUnload();
             this.datasourcepromise = this.bulkAccountingService.getGrantInfo(this.storage.grantIds);
         }
         pageName = "Grant Information";
+        columnDefs: uic.UiGridColumnDef[] = [
+            { field: 'displayName', displayName: 'NAME', visible: true, maskColumns: 'f_FIRST NAME|f_LAST NAME|f_OWNER NAME|f|MIDDLE NAME' },
+            { field: 'equityHolderCode', displayName: 'PARTICIPANT ID', visible: true, maskColumns: 'f_PARTICIPANT ID' },
+            { field: 'grantNumber', displayName: 'GRANT NUMBER', visible: true },
+            { field: 'accountingMethod', displayName: 'ACCOUNTING METHOD', visible: true, type: 'number', cellClass: 'grid-align-number-left', headerCellClass: 'grid-align-number-left-header' },
+            { field: 'expenseStartType', displayName: 'AMORTIZATION EXPENSE FROM', visible: true, type: 'number', cellClass: 'grid-align-number-left', headerCellClass: 'grid-align-number-left-header' },
+            { field: 'accountingCreateDate', displayName: 'ACCOUNTING CREATE DATE', visible: true, type: 'number', cellClass: 'grid-align-number-left', headerCellClass: 'grid-align-number-left-header' },
+            { field: 'reEligibilityDate', displayName: 'RETIREMENT ELIGIBILITY DATE', visible: true, type: 'number', cellClass: 'grid-align-number-left', headerCellClass: 'grid-align-number-left-header' },
+            { field: 'amortizationMethod', displayName: 'AMORTIZATION METHOD', visible: true, type: 'number', cellClass: 'grid-align-number-left', headerCellClass: 'grid-align-number-left-header' },
+        ];
 
 
         actionList: Readonly<uic.types.ICallbackAction[]> = [
@@ -51,19 +57,6 @@
         public setCallingDataPagerFn = (directiveFn: Function) => {
             this.callingDataPagerDirFn = directiveFn;
         };
-
-        getColumnDefs(): uic.UiGridColumnDef[] {
-            return [
-                { field: 'displayName', displayName: 'NAME', visible: true, maskColumns: 'f_FIRST NAME|f_LAST NAME|f_OWNER NAME|f|MIDDLE NAME' },
-                { field: 'equityHolderCode', displayName: 'PARTICIPANT ID', visible: true, maskColumns: 'f_PARTICIPANT ID' },
-                { field: 'grantNumber', displayName: 'GRANT NUMBER', visible: true },
-                { field: 'accountingMethod', displayName: 'ACCOUNTING METHOD', visible: true, type: 'number', cellClass: 'grid-align-number-left', headerCellClass: 'grid-align-number-left-header' },
-                { field: 'expenseStartType', displayName: 'AMORTIZATION EXPENSE FROM', visible: true, type: 'number', cellClass: 'grid-align-number-left', headerCellClass: 'grid-align-number-left-header' },
-                { field: 'accountingCreateDate', displayName: 'ACCOUNTING CREATE DATE', visible: true, type: 'number', cellClass: 'grid-align-number-left', headerCellClass: 'grid-align-number-left-header' },
-                { field: 'reEligibilityDate', displayName: 'RETIREMENT ELIGIBILITY DATE', visible: true, type: 'number', cellClass: 'grid-align-number-left', headerCellClass: 'grid-align-number-left-header' },
-                { field: 'amortizationMethod', displayName: 'AMORTIZATION METHOD', visible: true, type: 'number', cellClass: 'grid-align-number-left', headerCellClass: 'grid-align-number-left-header' },
-            ];
-        }
     }
 
     angular.module("settings.bulkAccountingUpdate")
