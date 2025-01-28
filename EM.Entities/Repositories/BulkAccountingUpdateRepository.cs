@@ -490,7 +490,7 @@ namespace EM.Entities.Repositories
 
         /// <inheritdoc cref="IBulkAccountingUpdateRepository.GetServicePeriodOverridesAsync"/>
         [Trace]
-        public async Task<IList<ServicePeriod>> GetServicePeriodOverridesAsync(long companyId, IEnumerable<long> awardIds, IEnumerable<long> optionIds)
+        public async Task<IList<ServicePeriod>> GetServicePeriodOverridesAsync(long companyId, long[] awardIds, long[] optionIds)
         {
             var optionEntities = await context.EMS_SERVICE_PERIOD_OVERRIDES
                 .AsNoTracking()

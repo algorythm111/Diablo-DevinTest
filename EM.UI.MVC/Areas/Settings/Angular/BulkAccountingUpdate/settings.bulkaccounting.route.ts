@@ -30,6 +30,25 @@
                         currentContext.set('SETTINGS.BULKACCOUNTINGUPDATE.GRANTINFO');
                     }
                 });
+
+            this.$stateProvider.state("expenseOverride", {
+                url: "/expenseOverrides",
+                templateUrl: '/EM/Areas/Settings/Angular/BulkAccountingUpdate/ExpenseOverrides/settings.bulkaccounting.tmpl.expenseOverride.html',
+                controller: "expenseOverrideController as ctrl",
+                onEnter: () => {
+                    currentContext.set('SETTINGS.BULKACCOUNTINGUPDATE.EXPENSEOVERRIDE');
+                }
+            });
+
+            this.$stateProvider.state("servicePeriodOverride",
+                {
+                    url: "/servicePeriodOverride",
+                    templateUrl: '/EM/Areas/Settings/Angular/BulkAccountingUpdate/ServicePeriodOverride/settings.bulkaccounting.serviceperiodoverride.tmpl.list.html',
+                    controller: "servicePeriodOverrideController as ctrl",
+                    onEnter: function () {
+                        currentContext.set('SETTINGS.BULKACCOUNTINGUPDATE.SERVICEPERIODOVERRIDES');
+                    }
+                });
         }
 
     }

@@ -196,7 +196,7 @@ namespace EM.Services.Controllers
         [Route("ServicePeriodOverrides")]
         [ResponseType(typeof(MetaData<IList<ServicePeriodDTO>>))]
         [Trace]
-        public async Task<HttpResponseMessage> GetServicePeriodOverridesAsync([FromUri] IEnumerable<long> awardIds, [FromUri] IEnumerable<long> optionIds)
+        public async Task<HttpResponseMessage> GetServicePeriodOverridesAsync([FromUri] long[] awardIds, [FromUri] long[] optionIds)
         {
             var servicePeriodOverrides = await _bulkAccountingUpdateService.GetServicePeriodOverridesAsync(SessionVars.CompanyID, awardIds, optionIds);
             var servicePeriodOverridesAsResponse = Mapper.Map<IList<ServicePeriodDTO>>(servicePeriodOverrides);

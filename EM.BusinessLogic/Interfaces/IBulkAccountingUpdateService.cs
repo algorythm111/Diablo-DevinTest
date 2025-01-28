@@ -75,6 +75,6 @@ namespace EM.BusinessLogic.Interfaces
         /// <param name="awardIds"></param>
         /// <param name="optionIds"></param>
         /// <returns><list type="ServicePeriod"</returns>
-        Task<IList<ServicePeriod>> GetServicePeriodOverridesAsync(long companyId, IEnumerable<long> awardIds, IEnumerable<long> optionIds);
+        Task<IList<ServicePeriod>> GetServicePeriodOverridesAsync(long companyId, long[] awardIds, long[] optionIds);
     }
 }
