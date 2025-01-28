@@ -31,15 +31,6 @@
                     }
                 });
 
-            this.$stateProvider.state("expenseOverride", {
-                url: "/expenseOverrides",
-                templateUrl: '/EM/Areas/Settings/Angular/BulkAccountingUpdate/ExpenseOverrides/settings.bulkaccounting.tmpl.expenseOverride.html',
-                controller: "expenseOverrideController as ctrl",
-                onEnter: () => {
-                    currentContext.set('SETTINGS.BULKACCOUNTINGUPDATE.EXPENSEOVERRIDE');
-                }
-            });
-
             this.$stateProvider.state("servicePeriodOverride",
                 {
                     url: "/servicePeriodOverride",
