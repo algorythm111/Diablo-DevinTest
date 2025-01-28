@@ -139,6 +139,8 @@ namespace EM.Services.Controllers
         {
             var experienceGroups = await _bulkAccountingUpdateService.GetExperienceGroupAsync(SessionVars.CompanyID);
             var bulkAccountingDTO = Mapper.Map<BulkAccountingDTO>(experienceGroups);
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+            _maskingHelper.Mask<BulkAccountingDTO>(bulkAccountingDTO);
             var response = Request.CreateResponseMessage(bulkAccountingDTO);
             return response;
         }
