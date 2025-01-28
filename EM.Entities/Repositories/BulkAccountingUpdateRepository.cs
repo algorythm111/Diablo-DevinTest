@@ -1,5 +1,8 @@
-﻿using EM.BusinessLogic.Awards;
+﻿using Datadog.Trace.Annotations;
+using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.BulkAccountingUpdate;
+using EM.BusinessLogic.BulkAccountingUpdate.Override;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
@@ -10,19 +13,17 @@ using EM.Entities.Enums;
 using EM.Entities.Equityholders;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
+using EM.Entities.Lookups;
 using EM.Utilities.Extensions;
 using LinqKit;
-using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
 using System.Linq;
 using System.Linq.Expressions;
-using EM.Entities.Lookups;
-using Z.EntityFramework.Plus;
 using System.Threading.Tasks;
-using EM.BusinessLogic.BulkAccountingUpdate;
+using Z.EntityFramework.Plus;
 
 namespace EM.Entities.Repositories
 {
@@ -477,6 +478,57 @@ namespace EM.Entities.Repositories
                     GrantId = (int)x.Award.RSAWARDID,
                     GrantNumber = x.Award.AWARDNUMBER,
                     Currency = multicurrencyEnabled ? x.Award.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY : null
+                })
+                .ToListAsync();
+
+            optionEntities.AddRange(awardEntities);
+
+            return optionEntities.OrderByDescending(x => x.AsOfDate).ToList();
+        }
+
+
+
+        /// <inheritdoc cref="IBulkAccountingUpdateRepository.GetServicePeriodOverridesAsync"/>
+        [Trace]
+        public async Task<IList<ServicePeriod>> GetServicePeriodOverridesAsync(long companyId, IEnumerable<long> awardIds, IEnumerable<long> optionIds)
+        {
+            var optionEntities = await context.EMS_SERVICE_PERIOD_OVERRIDES
+                .AsNoTracking()
+                .AsExpandable()
+                .Where(x => x.EMS_EQUITYHOLDER.COMPANYID == companyId && optionIds.Contains((long)x.AWARDID) && x.AWARDTYPE.ToUpper().Equals("O"))
+                .Select(x => new ServicePeriod
+                {
+                    OverrideId = (long)x.SERVICEPERIODOVERRIDEID,
+                    FirstName = x.EMS_EQUITYHOLDER.FIRSTNAME,
+                    MiddleName = x.EMS_EQUITYHOLDER.MIDDLENAME,
+                    LastName = x.EMS_EQUITYHOLDER.LASTNAME,
+                    OwnerName = x.EMS_EQUITYHOLDER.OWNERNAME,
+                    EquityHolderCode = x.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                    GrantNumber = (long)x.AWARDID,
+                    AsOfDate = x.ASOFDATE,
+                    BeginDate = x.SERVICEPERIODBEGINDATE,
+                    EndDate = x.SERVICEPERIODENDDATE,
+                    UnamortizedExpense = x.RECOGNIZEUNAMTEXP ?? "N"
+                })
+                .ToListAsync();
+
+            var awardEntities = await context.EMS_SERVICE_PERIOD_OVERRIDES
+                .AsNoTracking()
+                .AsExpandable()
+                .Where(x => x.EMS_EQUITYHOLDER.COMPANYID == companyId && awardIds.Contains((long)x.AWARDID) && x.AWARDTYPE.ToUpper().Equals("R"))
+                .Select(x => new ServicePeriod
+                {
+                    OverrideId = (long)x.SERVICEPERIODOVERRIDEID,
+                    FirstName = x.EMS_EQUITYHOLDER.FIRSTNAME,
+                    MiddleName = x.EMS_EQUITYHOLDER.MIDDLENAME,
+                    LastName = x.EMS_EQUITYHOLDER.LASTNAME,
+                    OwnerName = x.EMS_EQUITYHOLDER.OWNERNAME,
+                    EquityHolderCode = x.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                    GrantNumber = (long)x.AWARDID,
+                    AsOfDate = x.ASOFDATE,
+                    BeginDate = x.SERVICEPERIODBEGINDATE,
+                    EndDate = x.SERVICEPERIODENDDATE,
+                    UnamortizedExpense = x.RECOGNIZEUNAMTEXP ?? "N"
                 })
                 .ToListAsync();
 

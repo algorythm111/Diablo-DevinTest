@@ -1,8 +1,9 @@
-﻿using System;
+﻿using EM.BusinessLogic.Awards;
+using EM.BusinessLogic.BulkAccountingUpdate;
+using EM.BusinessLogic.BulkAccountingUpdate.Override;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using EM.BusinessLogic.Awards;
-using EM.BusinessLogic.BulkAccountingUpdate;
 
 namespace EM.BusinessLogic.Interfaces
 {
@@ -75,5 +76,14 @@ namespace EM.BusinessLogic.Interfaces
         /// <param name="optionIds"></param>
         /// <returns></returns>
         Task<IList<BulkExpenseOverride>> GetExpenseOverrides(long companyId, List<long> awardIds, List<long> optionIds);
+
+        /// <summary>
+        /// Fetch all service-period override data from database based on company, awards, & options And return to client.
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="awardIds"></param>
+        /// <param name="optionIds"></param>
+        /// <returns><list type="ServicePeriod"</returns>
+        Task<IList<ServicePeriod>> GetServicePeriodOverridesAsync(long companyId, IEnumerable<long> awardIds, IEnumerable<long> optionIds);
     }
 }

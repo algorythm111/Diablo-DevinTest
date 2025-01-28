@@ -1,10 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using Datadog.Trace.Annotations;
+﻿using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.BulkAccountingUpdate;
+using EM.BusinessLogic.BulkAccountingUpdate.Override;
 using EM.BusinessLogic.Interfaces;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Services
 {
@@ -33,7 +34,7 @@ namespace EM.BusinessLogic.Services
         [Trace]
         public async Task<int> CountAllRestrictedAwardsAsync(int userId, int companyId, Dictionary<string, List<string>> filters)
         {
-            var count =await _bulkAccountingUpdateRepository.CountAllRestrictedAwardsAsync(userId, companyId, filters);
+            var count = await _bulkAccountingUpdateRepository.CountAllRestrictedAwardsAsync(userId, companyId, filters);
             return count;
         }
         /// <inheritdoc cref="IBulkAccountingUpdateService.CountAllOptionsAsync"/> 
@@ -64,6 +65,12 @@ namespace EM.BusinessLogic.Services
         {
             var expenseOverrides = await _bulkAccountingUpdateRepository.GetExpenseOverrides(companyID, awardIds, optionIds);
             return expenseOverrides;
+        }
+
+        /// <inheritdoc cref="IBulkAccountingUpdateService.GetServicePeriodOverridesAsync"/>
+        public Task<IList<ServicePeriod>> GetServicePeriodOverridesAsync(long companyId, IEnumerable<long> awardIds, IEnumerable<long> optionIds)
+        {
+            return _bulkAccountingUpdateRepository.GetServicePeriodOverridesAsync(companyId, awardIds, optionIds);
         }
     }
 }
