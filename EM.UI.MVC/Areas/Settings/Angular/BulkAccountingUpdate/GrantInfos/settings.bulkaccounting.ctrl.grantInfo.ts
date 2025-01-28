@@ -60,7 +60,7 @@
                 { field: 'accountingMethod', displayName: 'ACCOUNTING METHOD', visible: true, type: 'number', cellClass: 'grid-align-number-left', headerCellClass: 'grid-align-number-left-header' },
                 { field: 'expenseStartType', displayName: 'AMORTIZATION EXPENSE FROM', visible: true, type: 'number', cellClass: 'grid-align-number-left', headerCellClass: 'grid-align-number-left-header' },
                 { field: 'accountingCreateDate', displayName: 'ACCOUNTING CREATE DATE', visible: true, type: 'number', cellClass: 'grid-align-number-left', headerCellClass: 'grid-align-number-left-header' },
-                { field: 'retEligibilityDate', displayName: 'RETIREMENT ELIGIBILITY DATE', visible: true, type: 'number', cellClass: 'grid-align-number-left', headerCellClass: 'grid-align-number-left-header' },
+                { field: 'reEligibilityDate', displayName: 'RETIREMENT ELIGIBILITY DATE', visible: true, type: 'number', cellClass: 'grid-align-number-left', headerCellClass: 'grid-align-number-left-header' },
                 { field: 'amortizationMethod', displayName: 'AMORTIZATION METHOD', visible: true, type: 'number', cellClass: 'grid-align-number-left', headerCellClass: 'grid-align-number-left-header' },
             ];
         }
