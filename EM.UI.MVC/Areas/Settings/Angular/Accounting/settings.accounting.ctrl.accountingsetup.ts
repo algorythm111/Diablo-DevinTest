@@ -11,20 +11,20 @@
 
         // if current role is ESPP, disable some fields in accounting setup page
         if ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin ||
-            $localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ANONYMOUS || 
+            $localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ANONYMOUS ||
             $localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN) {
             vm.esppRole = true;
         }
+                
+        vm.setup = {};
 
-        
-        vm.setup = {
-            ForfeitureMethod: [
-                { id: 'Hyperbolic', value: "Hyperbolic (Grant level)" },
-                { id: 'HyperbolicByTranche', value: "Hyperbolic by Tranche" },
-                { id: 'StaticCompounded', value: "Static compounded (Annualized)" },
-                { id: 'FlatEstimated', value: "Flat Estimated" },                
-                { id: 'Actual', value: "Actual" }
-            ],
+        vm.forfeitureMethod = {
+            'Blank': "",
+            'Hyperbolic': "Hyperbolic (Grant level)",
+            'HyperbolicByTranche': "Hyperbolic by Tranche",
+            'StaticCompounded': "Static compounded (Annualized)",
+            'FlatEstimated': "Flat Estimated",
+            'Actual': "Actual"
         };
 
         accountingSvc.isInitialized.initialized = false;
@@ -34,8 +34,7 @@
         var getAccountingSetupPromise = accountingSvc.getAccountingSetup();
         getAccountingSetupPromise.then(function (data) {
             accountingSvc.isInitialized.initialized = true;
-            vm.setup = data;
-            console.log(data, "HEREEEEEEEEEEE");
+            vm.setup = data;            
 
             if (vm.setup.sfaS123REffectiveDate != null) {
                 vm.setup.sfaS123REffectiveDate = new Date(vm.setup.sfaS123REffectiveDate);
@@ -46,7 +45,9 @@
             vm.setup.preAdoptionExpenseRecognized = vm.setup.preAdoptionExpenseRecognized ? "Y" : "N";
             if (vm.setup.asu201807Date != null) {
                 vm.setup.asu201807Date = new Date(vm.setup.asu201807Date);
-            }            
+            }
+                        
+            vm.setup.forfeitureMethod = vm.setup.forfeitureMethod != null ? vm.setup.forfeitureMethod : "";
         });
 
 

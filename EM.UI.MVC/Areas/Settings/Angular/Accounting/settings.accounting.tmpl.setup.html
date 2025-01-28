@@ -228,14 +228,11 @@
             <div class="row" ng-if="!ctrl.esppRole && ctrl.setup.isPerformanceHybridEnabled">
                 <div class="col-sm-2">
                     <div class="form form-group">
-                        <label for="period">FORFEITURE METHOD</label>
-                        <select class="form-control input-sm" ng-model="ctrl.setup.ForfeitureMethod" id="ForfeitureMethod" name="ForfeitureMethod" element-modifier="inputValModifier">                            
-                            <option value="Hyperbolic">Hyperbolic (Grant level)</option>
-                            <option value="HyperbolicByTranche">Hyperbolic by Tranche</option>
-                            <option value="StaticCompounded">Static compounded (Annualized)</option>
-                            <option value="FlatEstimated">Flat Estimated</option>
-                            <option value="Actual">Actual</option>
-                        </select>
+                        <label class="control-label" for="ForfeitureMethod">FORFEITURE METHOD</label>
+                        <select name="forfeitureMethod" id="forfeitureMethod" class="input-sm form-control" element-modifier="inputValModifier"
+                                ng-disabled="headerCtrl.isNewAdvisorRole()"
+                                ng-model="ctrl.setup.forfeitureMethod"
+                                ng-options="key as value for (key, value) in ctrl.forfeitureMethod"></select>
                     </div>
                 </div>
             </div>
