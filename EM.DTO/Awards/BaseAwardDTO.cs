@@ -1,7 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using EM.DTO.Equityholders;
+﻿using EM.DTO.Equityholders;
 using EM.DTO.GrantAttribute;
+using EM.DTO.Plans.Enums;
+using System;
+using System.Collections.Generic;
 
 namespace EM.DTO.Awards
 {
@@ -82,7 +83,7 @@ namespace EM.DTO.Awards
         public string TaxationRetirementEligibilityRuleName { get; set; }
         public IList<GrantAttributeMappingDto> GrantAttributes { get; set; }
         public string TaxGroup { get; set; }
-
+        public CancellationExpenseTreatment? CancellationExpenseTreatment { get; set; }
         public BaseAwardDTO()
         {
             EquityHolder = new EquityHolderDTO();

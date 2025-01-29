@@ -71,7 +71,8 @@
                                 </select>
                             </div>
                         </div>
-                        <div class="col-sm-5" ng-if="ctrl.planService.planDetail.enhancedAccountingFeatureEnabled">
+
+                        <div class="col-sm-5" ng-if="ctrl.isEnchancedAccountingEnabled">
                             <div class="form form-group">
                                 <label class="control-label" for="straightLineExpensingMethod">CANCELLATION EXPENSE TREATMENT</label>
                                 <select class="form-control input-sm" name="expenseTreatment" ng-model="ctrl.planService.planDetail.cancellationExpenseTreatment"

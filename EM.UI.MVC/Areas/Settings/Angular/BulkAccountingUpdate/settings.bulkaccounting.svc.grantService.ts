@@ -40,7 +40,7 @@
         public companyCurrencySettings = this.$localStorage.userProfileLocal.companyCurrencySettings;
         public sharePrecision = this.$localStorage.userProfileLocal.sharePrecision;
         public grant = {} as admin.grants.IGrant;
-
+        public selectedGrantIds;
         constructor(private readonly bulkAccountingGateway: BulkAccountingGateway, private readonly $q: ng.IQService,
             private readonly $localStorage: LocalStorageService,
             private readonly $sessionStorage: ngStorage.StorageService) {
@@ -65,8 +65,17 @@
         public getExperienceGroup() {
             return this.bulkAccountingGateway.getExperienceGroup();
         }
+        public getExpenseOverrides(grantIds) {
+            const getExpenseOverridePromise = this.bulkAccountingGateway.getExpenseOverrides(grantIds);
+            return getExpenseOverridePromise;
+        }
 
-       public propToArray(data) {
+        public getGrantInfo(grantIds) {
+            const getGrantInfoPromise = this.bulkAccountingGateway.getGrantInfo(grantIds);
+            return getGrantInfoPromise;
+        }
+
+        public propToArray(data) {
             return this.bulkAccountingGateway.propToArray(data);
         }
 
@@ -86,7 +95,7 @@
                 && this.$localStorage.userProfileLocal.companyCurrencySettings?.allowMultiCurrency
                 && this.$localStorage.userProfileLocal.companyCurrencySettings.currencies?.length > 0;
         }
-      
+
 
         private createDefaultGrant() {
             this.grant = {} as admin.grants.IGrant;

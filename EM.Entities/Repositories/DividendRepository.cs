@@ -885,6 +885,9 @@ namespace EM.Entities.Repositories
 
             deuVestingScheduleDetails.Unvested = deuVestingScheduleDetails.Unvested > 0 ? deuVestingScheduleDetails.Unvested : 0;
 
+            //To handle minus value cases when zero shares are vested but some shares are cancelled then it shows as minus value
+            deuVestingScheduleDetails.Vested = deuVestingScheduleDetails.Vested > 0 ? deuVestingScheduleDetails.Vested : 0; 
+
             //total cash + interest where vest date <= asofdate (we do not back out cancellations)
             deuVestingScheduleDetails.EarnedCash =
                 context.Database

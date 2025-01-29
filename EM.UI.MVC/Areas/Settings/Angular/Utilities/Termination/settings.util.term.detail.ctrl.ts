@@ -99,6 +99,14 @@
                 return;
             }
 
+            // TODO the 'required' validation isn't working for multi-selects, thus using this workaround
+            if (!Array.isArray(this.termRule.awardTypes) || !this.termRule.awardTypes.length
+                || !Array.isArray(this.termRule.plans) || !this.termRule.plans.length
+                || !Array.isArray(this.termRule.terminationReasons) || !this.termRule.terminationReasons.length) {
+                this.uiAlertsService.danger("Please select at least one grant type, plan and termination reason.");
+                return;
+            }
+
             this.uiAlertsService.createSavingAlert();
             this.utilitiesMainSvc.isInitialized.intialized = false;
             this.settingsUtilTermService.persistTerminationRule(this.termRule).then(r => {

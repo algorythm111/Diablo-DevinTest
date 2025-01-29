@@ -155,7 +155,7 @@ declare module uic {
         /** optional reload button enabled */
         enableReloadButton?: boolean;
         /** if true, allow server side filtering/sorting if over a certain record level */
-        enableServerFiltering?: boolean;       
+        enableServerFiltering?: boolean;
         /** optional and by default false, when true, enables the grid items to be draggable and reordered */
         enableDraggableRows?: boolean;
         /** optional for excluding the export button  */
@@ -205,6 +205,8 @@ declare module uic {
         updateFilters?: () => void;
         /** optional, use it to prevent two alerts when two */
         useGridAlert?: boolean;
+        /** Optional. When true, the export will use the display value instead of the model value. */
+        exportDisplayValue?: boolean;
     }
 
     type LocalStorageService = ngStorage.StorageService & UserProfileLocalStorage;
@@ -234,8 +236,8 @@ declare module uic {
         dataExportRows?: "selected" | "visible";
         disabled: boolean;
         displayName: string;
-    }   
-   
+    }
+
     interface UiGridApi extends uiGrid.IGridApi {
         core: UiGridCoreApi;
         grid: uiGrid.IGridInstance & UiGrid;
@@ -243,7 +245,7 @@ declare module uic {
         validate: {
             isInvalid: <TEntity = any>(rowEntity: TEntity, columnDef: UiGridColumnDef) => boolean;
         };
-    }      
+    }
 
     interface UiGridCoreApi<TEntity = any> extends uiGrid.IGridCoreApi<TEntity> {
         getVisibleRows: () => UiGridRow[];

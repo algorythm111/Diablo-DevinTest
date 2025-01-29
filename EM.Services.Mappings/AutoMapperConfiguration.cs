@@ -450,6 +450,9 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToPreclearanceRequestDTO());
                 config.AddProfile(new ToCurrencyInputDTOProfile());
 
+                // Bulk Accounting Update
+                config.AddProfile(new ToBulkExpenseOverrideDTOProfile());
+                config.AddProfile(new ToBulkGrantInfoDTOProfile());
 
                 // users
                 config.AddProfile(new ToMenuDTOProfile());

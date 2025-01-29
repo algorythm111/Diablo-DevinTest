@@ -80,6 +80,19 @@
             this.selectedExpenses = [];
         }
 
+        public validatMetricKeyPress(event) {
+            // Allow backspace (8), null (0), and enter (13) characters
+            if (event.charCode === 8 || event.charCode === 0 || event.charCode === 13) {
+                return true;
+            }
+            // Allow numeric characters (0-9)
+            if (event.charCode >= 48 && event.charCode <= 57) {
+                return true;
+            }
+            // Prevent any other keypress
+            event.preventDefault();
+        }
+
         // expense add functions
         public addExpenseOverride() {
             const activeForm = this.$scope.detailForm.overridesForm.addExpenseForm as IFormController;
