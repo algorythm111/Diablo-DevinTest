@@ -453,6 +453,7 @@ namespace EM.Services.Mappings
                 // Bulk Accounting Update
                 config.AddProfile(new ToBulkExpenseOverrideDTOProfile());
                 config.AddProfile(new ToBulkGrantInfoDTOProfile());
+                config.AddProfile(new ToBulkExpenseOverrideDTOProfile());
 
                 // users
                 config.AddProfile(new ToMenuDTOProfile());
