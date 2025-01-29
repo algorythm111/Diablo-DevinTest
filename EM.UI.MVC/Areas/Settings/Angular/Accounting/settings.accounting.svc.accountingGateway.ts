@@ -588,5 +588,16 @@
             var resource = gatewaySvc.createResourceWithParams('/EM/api/accounting/LockDown/:lockdownId', { lockdownId: lockdownId });
             return resource.delete(lockdownId).$promise;
         }
+
+        /////////////////              Equity Holder Attributes         //////////////////////////
+
+        me.getCategoryName = function () {
+            let getCategoryNamePromise = gatewaySvc.createResource('/EM/api/EquityHolderAttribute/names');
+            return getCategoryNamePromise.query().$promise;
+        }
+        me.getSelectedCategoryValues = function (categoryid) {
+            let getSelectedCategorValuesPromise = gatewaySvc.createResourceWithParams('/EM/api/EquityHolderAttributeMapping/:id/participantValues', { id: categoryid }, true);
+            return getSelectedCategorValuesPromise.query({ id: categoryid }).$promise;
+        }
     }
 })();
