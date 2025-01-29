@@ -427,6 +427,7 @@ namespace EM.Services
             collection.AddScoped<ILogiUserRepository, LogiUserRepository>();
             collection.AddScoped<ILogiGroupRepository, LogiGroupRepository>();
             collection.AddScoped<ICustomImportsRepository, CustomImportsRepository>();
+            collection.AddScoped<IGrantNumberRepository, GrantNumberRepository>();
             // Register Partner API client and factory
             collection.AddSingleton<PartnerApiHttpClient>();
             collection.AddSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();

@@ -641,6 +641,7 @@ namespace EM.Tests.RepositoryTests
             Assert.True(accountingDetails.UseFIFOForExpenseReversal);
             Assert.False(accountingDetails.UseSalePriceOnExcerciseReporting);
             Assert.True(accountingDetails.UseHyperbolicForfCalc);
+            Assert.Equal(ForfeitureMethod.Blank, accountingDetails.ForfeitureMethod);
         }
 
         [Fact]
@@ -657,8 +658,8 @@ namespace EM.Tests.RepositoryTests
             var newAccountingDetails = AccountingRepository.GetAccountingSetupDetails(companyId);
             Assert.Equal(TransitionMethod.ModifiedProspectiveApplication, newAccountingDetails.TransitionMethod);
             accountingDetails.TransitionMethod = TransitionMethod.ProspectiveApplication; // change it back
+            accountingDetails.ForfeitureMethod = ForfeitureMethod.Blank;
             AccountingRepository.SaveAccountingSetup(accountingDetails);
-
         }
 
         [Fact]

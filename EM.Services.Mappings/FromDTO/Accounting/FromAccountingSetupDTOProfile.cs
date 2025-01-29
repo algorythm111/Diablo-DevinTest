@@ -24,6 +24,7 @@ namespace EM.Services.Mappings.FromDTO.Accounting
                 .ForMember(dest => dest.CalculatedValueMethod, src => src.ResolveUsing(x => ReverseAccountingEnumMapping.MapPreAdoptionExpenseMethod(x.CalculatedValueMethod)))
                 .ForMember(dest => dest.ApicPoolCalculationMethod, src => src.ResolveUsing(x => ReverseAccountingEnumMapping.MapApicPoolCalculationMethod(x.ApicPoolCalculationMethod)))
                 .ForMember(dest => dest.DtaTaxReversalAsOf, src => src.ResolveUsing(x => ReverseAccountingEnumMapping.MapDTAReversalCalculation(x.DtaTaxReversalAsOf)))
+                .ForMember(dest => dest.ForfeitureMethod, src => src.ResolveUsing(x => ReverseAccountingEnumMapping.MapForfeitureMethod(x.ForfeitureMethod)))
                 .IgnoreAllNonExisting();
 
         }

@@ -213,7 +213,7 @@
                 </div>
             </div>
 
-            <div class="row" ng-if="!ctrl.esppRole">
+            <div class="row" ng-if="!ctrl.esppRole && !ctrl.setup.isPerformanceHybridEnabled">
                 <div class="col-sm-12">
                     <div class="form form-group form-inline">
                         <label>USE HYPERBOLIC FORFEITURE CALCULATION</label>
@@ -221,6 +221,18 @@
                             <input class="checkbox-primary" type="checkbox" id="useHyperbolicForfeitureCalculation" ng-model="ctrl.setup.useHyperbolicForfCalc" />
                             <label for="useHyperbolicForfeitureCalculation"></label>
                         </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row" ng-if="!ctrl.esppRole && ctrl.setup.isPerformanceHybridEnabled">
+                <div class="col-sm-2">
+                    <div class="form form-group">
+                        <label class="control-label" for="ForfeitureMethod">FORFEITURE METHOD</label>
+                        <select name="forfeitureMethod" id="forfeitureMethod" class="input-sm form-control" element-modifier="inputValModifier"
+                                ng-disabled="headerCtrl.isNewAdvisorRole()"
+                                ng-model="ctrl.setup.forfeitureMethod"
+                                ng-options="key as value for (key, value) in ctrl.forfeitureMethod"></select>
                     </div>
                 </div>
             </div>
