@@ -17,7 +17,8 @@ using EM.BusinessLogic.FieldLevelRestriction;
 
 namespace EM.Tests.RepositoryTests
 {
-    [Trait("TestCategory", "UnitTest")]
+    // TODO: This is temporary removed from UnitTest because of the dependency on the database. Re-enable it once the database dependency is removed.
+    //[Trait("TestCategory", "UnitTest")]
     public class RestrictionRepositoryTests : BaseTest
     {
         private const string InvalidReportRestriction = "Invalid report restriction.";
