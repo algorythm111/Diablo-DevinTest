@@ -2607,7 +2607,7 @@ namespace EM.Entities.Repositories
                     foreach (var paMapping in performanceFlag.ParticipantAttributes.SelectMany(mapping => mapping.ParticipantAttributeValues.Select(value => new { Mapping = mapping, Value = value })))
                     {
                         var performancePAMappingDb = new EMS_PERFORMANCE_EQUITYHOLDER_ATTRIBUTE_MAPPING();
-                        performancePAMappingDb.EMSPERFORMANCEFLAGID = performanceFlag.Id;
+                    performancePAMappingDb.EMSPERFORMANCEFLAGID = entity.PERFORMANCEFLAGID;
                         performancePAMappingDb.EQUITYHOLDERATTRIBUTEID = paMapping.Mapping.ParticipantAttributeId;
                         performancePAMappingDb.EQUITYHOLDERATTRIBUTEVALUE = paMapping.Value;
                         context.EMS_PERFORMANCE_EQUITYHOLDER_ATTRIBUTE_MAPPINGS.Add(performancePAMappingDb);

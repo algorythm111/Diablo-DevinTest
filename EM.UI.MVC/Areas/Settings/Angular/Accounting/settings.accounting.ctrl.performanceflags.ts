@@ -272,7 +272,7 @@
                
             });
         }();
-
+     
         // Save changes to a performance flag
         me.saveChangesFn = function (rowEntity, oldValue, colDef) {
             uiAlertsService.clearAlerts();
@@ -295,6 +295,7 @@
                 cycledate: rowEntity.cycledate,
                 participantAttributes: rowEntity.participantAttributes
             }
+       
             var savePromise = accountingSvc.updatePerformanceFlagsPromise(performanceFlag);
             savePromise.then(function (result) {
                 if (result.successful) {
@@ -331,7 +332,7 @@
                 me.isInitialized = true;
             }
             else {
-                me.perfs.participantAttributes = me.participantAttributeDetails;
+                me.performanceFlag.participantAttributes = me.participantAttributeDetails;
                 var savePromise = accountingSvc.createPerformanceFlagsPromise(me.performanceFlag);
                 savePromise.then(function (result) {
                     if(result.successful) {
