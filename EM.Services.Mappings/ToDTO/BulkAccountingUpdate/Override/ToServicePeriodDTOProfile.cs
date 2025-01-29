@@ -16,7 +16,12 @@ namespace EM.Services.Mappings.ToDTO.BulkAccountingUpdate.Override
         [Trace]
         protected override void Configure()
         {
-            Mapper.CreateMap<ServicePeriod, ServicePeriodDTO>();
+            Mapper.CreateMap<ServicePeriod, ServicePeriodDTO>()
+                .ForMember(dest => dest.UnamortizedExpense, opt =>
+                {
+                    opt.PreCondition(c => !string.IsNullOrWhiteSpace(c.UnamortizedExpense));
+                    opt.MapFrom(src => src.UnamortizedExpense.ToUpper().Equals("Y"));
+                });
         }
     }
 }

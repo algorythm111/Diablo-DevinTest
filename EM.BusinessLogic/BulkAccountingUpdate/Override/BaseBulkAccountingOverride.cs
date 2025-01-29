@@ -13,5 +13,14 @@ namespace EM.BusinessLogic.BulkAccountingUpdate.Override
         public string MiddleName { get; set; }
         public string LastName { get; set; }
         public string OwnerName { get; set; }
+        public string DisplayName
+        {
+            get
+            {
+                if (!string.IsNullOrWhiteSpace(OwnerName)) return OwnerName;
+                if (string.IsNullOrWhiteSpace(FirstName) && string.IsNullOrWhiteSpace(LastName)) return "N/A";
+                return LastName + ", " + FirstName + " " + MiddleName;
+            }
+        }
     }
 }

@@ -492,49 +492,56 @@ namespace EM.Entities.Repositories
         [Trace]
         public async Task<IList<ServicePeriod>> GetServicePeriodOverridesAsync(long companyId, long[] awardIds, long[] optionIds)
         {
-            var optionEntities = await context.EMS_SERVICE_PERIOD_OVERRIDES
+            var optionEntities = await context.BS__EMS_OPTION_GRANTS
                 .AsNoTracking()
                 .AsExpandable()
-                .Where(x => x.EMS_EQUITYHOLDER.COMPANYID == companyId && optionIds.Contains((long)x.AWARDID) && x.AWARDTYPE.ToUpper().Equals("O"))
-                .Select(x => new ServicePeriod
-                {
-                    OverrideId = (long)x.SERVICEPERIODOVERRIDEID,
-                    FirstName = x.EMS_EQUITYHOLDER.FIRSTNAME,
-                    MiddleName = x.EMS_EQUITYHOLDER.MIDDLENAME,
-                    LastName = x.EMS_EQUITYHOLDER.LASTNAME,
-                    OwnerName = x.EMS_EQUITYHOLDER.OWNERNAME,
-                    EquityHolderCode = x.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
-                    GrantNumber = (long)x.AWARDID,
-                    AsOfDate = x.ASOFDATE,
-                    BeginDate = x.SERVICEPERIODBEGINDATE,
-                    EndDate = x.SERVICEPERIODENDDATE,
-                    UnamortizedExpense = x.RECOGNIZEUNAMTEXP ?? "N"
-                })
-                .ToListAsync();
+                .Where(x => x.COMPANYID == companyId && optionIds.Contains((long)x.GRANTID))
+                 .LeftJoin(context.EMS_SERVICE_PERIOD_OVERRIDES, Option => Option.GRANTID, Override => Override.AWARDID,
+                    (Option, Override) => new { Option, Override }
+                )
+                 .Select(x => new ServicePeriod
+                 {
+                     OverrideId = (long)x.Override.SERVICEPERIODOVERRIDEID,
+                     FirstName = x.Option.EMS_EQUITYHOLDER.FIRSTNAME,
+                     MiddleName = x.Option.EMS_EQUITYHOLDER.MIDDLENAME,
+                     LastName = x.Option.EMS_EQUITYHOLDER.LASTNAME,
+                     OwnerName = x.Option.EMS_EQUITYHOLDER.OWNERNAME,
+                     EquityHolderCode = x.Option.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                     GrantNumber = (long)x.Option.GRANTID,
+                     AsOfDate = x.Override.ASOFDATE,
+                     BeginDate = x.Override.SERVICEPERIODBEGINDATE,
+                     EndDate = x.Override.SERVICEPERIODENDDATE,
+                     UnamortizedExpense = x.Override.RECOGNIZEUNAMTEXP
+                 })
+                 .ToListAsync();
 
-            var awardEntities = await context.EMS_SERVICE_PERIOD_OVERRIDES
+
+            var awardEntities = context.EMS_RS_AWARDS
                 .AsNoTracking()
                 .AsExpandable()
-                .Where(x => x.EMS_EQUITYHOLDER.COMPANYID == companyId && awardIds.Contains((long)x.AWARDID) && x.AWARDTYPE.ToUpper().Equals("R"))
+                 .Where(x => x.COMPANYID == companyId && awardIds.Contains((long)x.RSAWARDID))
+                 .LeftJoin(context.EMS_SERVICE_PERIOD_OVERRIDES, Award => Award.RSAWARDID, Override => Override.AWARDID,
+                    (Award, Override) => new { Award, Override }
+                )
                 .Select(x => new ServicePeriod
                 {
-                    OverrideId = (long)x.SERVICEPERIODOVERRIDEID,
-                    FirstName = x.EMS_EQUITYHOLDER.FIRSTNAME,
-                    MiddleName = x.EMS_EQUITYHOLDER.MIDDLENAME,
-                    LastName = x.EMS_EQUITYHOLDER.LASTNAME,
-                    OwnerName = x.EMS_EQUITYHOLDER.OWNERNAME,
-                    EquityHolderCode = x.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
-                    GrantNumber = (long)x.AWARDID,
-                    AsOfDate = x.ASOFDATE,
-                    BeginDate = x.SERVICEPERIODBEGINDATE,
-                    EndDate = x.SERVICEPERIODENDDATE,
-                    UnamortizedExpense = x.RECOGNIZEUNAMTEXP ?? "N"
-                })
-                .ToListAsync();
+                    OverrideId = (long)x.Override.SERVICEPERIODOVERRIDEID,
+                    FirstName = x.Award.EMS_EQUITYHOLDER.FIRSTNAME,
+                    MiddleName = x.Award.EMS_EQUITYHOLDER.MIDDLENAME,
+                    LastName = x.Award.EMS_EQUITYHOLDER.LASTNAME,
+                    OwnerName = x.Award.EMS_EQUITYHOLDER.OWNERNAME,
+                    EquityHolderCode = x.Award.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                    GrantNumber = (long)x.Award.RSAWARDID,
+                    AsOfDate = x.Override.ASOFDATE,
+                    BeginDate = x.Override.SERVICEPERIODBEGINDATE,
+                    EndDate = x.Override.SERVICEPERIODENDDATE,
+                    UnamortizedExpense = x.Override.RECOGNIZEUNAMTEXP
+                });
+
 
             optionEntities.AddRange(awardEntities);
 
-            return optionEntities.OrderByDescending(x => x.AsOfDate).ToList();
+            return optionEntities.OrderBy(x => x.GrantNumber).ThenBy(x => x.AsOfDate).ToList();
         }
 
         [Trace]
