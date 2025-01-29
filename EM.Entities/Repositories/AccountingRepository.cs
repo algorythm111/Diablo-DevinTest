@@ -2584,6 +2584,8 @@ namespace EM.Entities.Repositories
             entity.STOCKOPTIONPLANID = performanceFlag.PlanId;
             entity.GRANTDATE = performanceFlag.GrantDate;
             entity.ASOFDATE = performanceFlag.AsOfDate;
+            entity.CYCLEDATE = performanceFlag.CycleDate;
+            entity.METRIC = performanceFlag.Metric;
             entity.FLAG = accountingTranslator.TranslatePerformanceFlagType(performanceFlag.Flag);
             try
             {
@@ -2690,6 +2692,8 @@ namespace EM.Entities.Repositories
                         GrantDate = x.GRANTDATE,
                         Flag = x.FLAG,
                         AsOfDate = x.ASOFDATE,
+                        Metric=x.METRIC,
+                        CycleDate=x.CYCLEDATE,
                         PlanName = context.BS__EMS_STOCK_OPTION_PLANS.Where(y => y.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID).Select(y => y.STOCKOPTIONPLANNAME).FirstOrDefault()
                     }
                 );
@@ -2708,6 +2712,8 @@ namespace EM.Entities.Repositories
                 performanceFlag.AsOfDate = entity.AsOfDate;
                 performanceFlag.Flag = accountingTranslator.TranslatePerformanceFlagType(entity.Flag);
                 performanceFlag.PlanName = entity.PlanName;
+                performanceFlag.Metric = entity.Metric;
+                performanceFlag.CycleDate = entity.CycleDate;
                 performanceFlags.Add(performanceFlag);
             }
             return performanceFlags;

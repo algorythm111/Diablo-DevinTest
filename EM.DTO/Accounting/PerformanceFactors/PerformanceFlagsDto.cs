@@ -13,5 +13,8 @@ namespace EM.DTO.Accounting.PerformanceFactors
         public DateTime? GrantDate { get; set; }
         public string Flag { get; set; } //enum
         public DateTime AsOfDate { get; set; }
+
+        public int METRIC { get; set; }
+        public DateTime? CYCLEDATE { get; set; }
     }
 }

@@ -88,6 +88,15 @@
                         "<date-picker-inline-edit input-id=\"asOfDate\" input-name=\"asOfDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit>" +
                         "</form>" +
                         "</div>"
+                },
+                { field: 'metric', displayName: 'Metric Number', enableColumnMenu: false, enableCellEdit: true, type: 'text' },
+                {
+                    field: 'cycledate', displayName: 'Cycle Date', filterCellFiltered: true, enableColumnMenu: false, enableCellEdit: true, type: 'date', cellFilter: 'date:"MM/dd/yyyy"', cellClass: 'grid-align-center',
+                    editableCellTemplate:
+                        "<div><form name=\"inputForm\">" +
+                        "<date-picker-inline-edit input-id=\"cycledate\" input-name=\"cycledate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit>" +
+                        "</form>" +
+                        "</div>"
                 }
             ]
         }
@@ -116,12 +125,15 @@
                     });
                 });
                 me.plans = planOptionsList;
-
+                debugger;
                 // grid data
                 results[2].forEach(function (item) {
                     item.asOfDate = new Date(item.asOfDate);
                     if (item.grantDate) {
                         item.grantDate = new Date(item.grantDate);
+                    }
+                    if (item.cycledate) {
+                        item.cycledate = new Date(item.cycledate);
                     }
                 });
                 me.gridOptions.data = results[2];
@@ -152,7 +164,9 @@
                 flag: rowEntity.flag,
                 awardNumber: rowEntity.awardNumber,
                 grantDate: rowEntity.grantDate,
-                asOfDate: rowEntity.asOfDate
+                asOfDate: rowEntity.asOfDate,
+                metric: rowEntity.metric,
+                cycledate: rowEntity.cycledate
             }
             var savePromise = accountingSvc.updatePerformanceFlagsPromise(performanceFlag);
             savePromise.then(function (result) {
@@ -237,6 +251,7 @@
                 data.forEach(function (item) {
                     item.asOfDate = new Date(item.asOfDate);
                     item.grantDate = new Date(item.grantDate);
+                    item.cycledate = new Date(item.cycledate);
                 });
                 me.gridOptions.data = data;
             });

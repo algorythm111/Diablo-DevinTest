@@ -22,6 +22,10 @@ namespace EM.BusinessLogic.Accounting.PerformanceFactors
         public PerformanceFlagType Flag { get; set; }
         public DateTime AsOfDate { get; set; }
 
+        public int? Metric { get; set; }
+
+        public DateTime? CycleDate { get; set; }
+
         [Trace]
         public ISaveResult Save(IAccountingRepository accountingRepository)
         {
