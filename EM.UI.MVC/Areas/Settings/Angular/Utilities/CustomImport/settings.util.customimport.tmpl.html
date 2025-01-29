@@ -10,7 +10,7 @@
                     <div class="col-sm-8">
                         <select class="form-control input-sm selected-fily-type" name="fileType" id="fileType"
                                 ng-model="ctrl.selectedFileType"
-                                ng-change="ctrl.fileTypeChange($event)"
+                                ng-change="ctrl.fileTypeChange()"
                                 ng-options="item.fileName for item in ctrl.fileTypes">
                         </select>
                     </div>

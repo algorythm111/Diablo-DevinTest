@@ -23,7 +23,7 @@ namespace settings.utilities {
         OptionalOnInsertButNotNullOnUpdate = "U"
     }
 
-    export interface ValidateCustomImportLayoutResult {
+    export interface ValidateResult {
         isValid: boolean;
         errorMessages: string[];
     }
@@ -125,7 +125,8 @@ namespace settings.utilities {
         cImpLayoutId: number;
         name: string;
         fileTypeName: string;
-        fileTypeId : number;
+        fileTypeId: number;
+        configs: FileTypeConfig[];
     }
 
     export interface ColumnMeta {

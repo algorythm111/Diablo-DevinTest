@@ -256,13 +256,23 @@ namespace EM.Entities.Repositories
             try
             {
                 var files = await context.EMS_CIMP_LAYOUTS
-                    .Where(x => x.COMPANYID == companyId && x.ISACTIVE.ToUpper() == "Y")
+                    .LeftJoin(context.EMS_CIMP_FILE_TYPE_CONFIGS,
+                        cimpLayout => cimpLayout.CIMPFILETYPEID,
+                        config => config.CIMPFILETYPEID,
+                        (cimpLayout, config) => new { cimpLayout, config })
+                    .Where(x => x.cimpLayout.COMPANYID == companyId && x.cimpLayout.ISACTIVE.ToUpper() == "Y")
+                    .GroupBy(x => x.cimpLayout)
                     .Select(x => new CustomImportLayoutDescriptor
                     {
-                        CImpLayoutId = (int)x.CIMPLAYOUTID,
-                        Name = x.NAME,
-                        FileTypeName = x.EMS_CIMP_FILE_TYPE.DISPLAYNAME,
-                        FileTypeId = (int)x.CIMPFILETYPEID
+                        CImpLayoutId = (int)x.Key.CIMPLAYOUTID,
+                        Name = x.Key.NAME,
+                        FileTypeName = x.Key.EMS_CIMP_FILE_TYPE.DISPLAYNAME,
+                        FileTypeId = (int)x.Key.CIMPFILETYPEID,
+                        Configs = x.Select(c => new FileTypeConfig
+                        {
+                            ConfigCode = c.config.CONFIGCODE,
+                            Enabled = c.config.ENABLED == "Y",
+                        })
                     }).ToListAsync();
 
                 return files;

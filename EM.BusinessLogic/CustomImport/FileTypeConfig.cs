@@ -1,7 +1,8 @@
-﻿namespace EM.BusinessLogic.CustomImport;
-
-public class FileTypeConfig
+﻿namespace EM.BusinessLogic.CustomImport
 {
-    public string ConfigCode { get; set; }
-    public bool Enabled { get; set; }
+    public class FileTypeConfig
+    {
+        public string ConfigCode { get; set; }
+        public bool Enabled { get; set; }
+    }
 }

@@ -7,20 +7,7 @@ namespace admin.status {
         tableRows: CustomImportMappingRow[] = [];
         hasChanges: boolean = false;
         mappingFields: settings.utilities.MappingField[] = [];
-        customImportOperations: settings.utilities.CustomImportOperationType[] = [
-            {
-                name: "Insert",
-                value: settings.utilities.CustomImportOperation.Insert
-            },
-            {
-                name: "Update",
-                value: settings.utilities.CustomImportOperation.Update
-            },
-            {
-                name: "Insert and Update",
-                value: settings.utilities.CustomImportOperation.InsertAndUpdate
-            }
-        ];
+        customImportOperations: settings.utilities.CustomImportOperationType[] = [];
         selectedOperationType: settings.utilities.CustomImportOperation;
         connectorFileId: number;
         public static $inject: string[] = [
@@ -44,8 +31,9 @@ namespace admin.status {
         //#region Methods: Private
         private init(): void {
             this.cImpLayoutId = this.cImplog.layoutId;
-            this.layoutName = this.cImplog.layoutName;
-            this.fileTypeId = this.cImplog.fileTypeId;
+            this.fileTypeId = this.cImplog.fileType.fileTypeId;
+            this.layoutName = this.cImplog.fileType.name;
+            this.setCustomImportOperations();
             var mappingFieldsPromise = this.statusGateway.getMappingFields(this.fileTypeId);
             mappingFieldsPromise.then((result) => {
                 this.mappingFields = result.value;
@@ -89,6 +77,38 @@ namespace admin.status {
                 true
             );
         }
+
+        private setCustomImportOperations(): void {
+            const { configs } = this.cImplog.fileType;
+
+            const insertImportTypeConfig = configs.find(c => c.configCode === settings.utilities.FileTypeConfigCode.InsertImportType);
+            const isInsertImportTypeEnabled = insertImportTypeConfig && insertImportTypeConfig.enabled;
+            if (isInsertImportTypeEnabled) {
+                this.customImportOperations.push({
+                    name: "Insert",
+                    value: settings.utilities.CustomImportOperation.Insert,
+                });
+            }
+
+            const updateImportTypeConfig = configs.find(c => c.configCode === settings.utilities.FileTypeConfigCode.UpdateImportType);
+            const isUpdateImportTypeConfigEnabled = updateImportTypeConfig && updateImportTypeConfig.enabled;
+            if (isUpdateImportTypeConfigEnabled) {
+                this.customImportOperations.push({
+                    name: "Update",
+                    value: settings.utilities.CustomImportOperation.Update,
+                });
+            }
+
+            const insertAndUpdateImportTypeConfig = configs.find(c => c.configCode === settings.utilities.FileTypeConfigCode.InsertAndUpdateImportType);
+            const isinsertAndUpdateImportTypeEnabled = insertAndUpdateImportTypeConfig && insertAndUpdateImportTypeConfig.enabled;
+            if (isinsertAndUpdateImportTypeEnabled) {
+                this.customImportOperations.push({
+                    name: "Insert and Update",
+                    value: settings.utilities.CustomImportOperation.InsertAndUpdate,
+                });
+            }
+        }
+        
         private watchForOperationTypeChanges(): void {
             const unbindWatch = this.$scope.$watch(
                 () => this.selectedOperationType,
@@ -102,7 +122,7 @@ namespace admin.status {
             );
         }
 
-        private validateLayout(): settings.utilities.ValidateCustomImportLayoutResult {
+        private validateLayout(): settings.utilities.ValidateResult {
             let isValid = true;
             let errorMessages = [];
 

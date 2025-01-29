@@ -51,14 +51,12 @@ namespace settings.utilities {
 
             setTimeout(async () => {
                 try {
-                    if (!this.isFileSelected) {
-                        this.uiAlertsService.addWarning('File is not selected.');
+                    const validationResult = this.validateCreateNewLayoutForm();
+                    if (!validationResult.isValid) {
+                        this.uiAlertsService.createWarningAlerts(validationResult.errorMessages);
                         return;
                     }
-                    if (!this.selectedFileType || !this.selectedFileType.type) {
-                        this.uiAlertsService.addWarning('File type is not selected.');
-                        return;
-                    }
+                    
                     let fields = this.getFields();
                     if (!fields) {
                         return;
@@ -84,7 +82,7 @@ namespace settings.utilities {
             }, 0);
         }
 
-        public fileTypeChange($event): void {
+        public fileTypeChange(): void {
             this.selectedAction = null;
             const { configs } = this.selectedFileType;
             const validateForErrorsOnlyConfig = configs.find(c => c.configCode === FileTypeConfigCode.ValidateForErrorsOnlyAction);
@@ -274,6 +272,29 @@ namespace settings.utilities {
         private preprocessFirstLine(firstLine: string): string {
             firstLine = firstLine.replace(/\"([\w\d\n]*?)\"/g, '$1');
             return firstLine;
+        }
+
+        private validateCreateNewLayoutForm(): ValidateResult {
+            const errorMessages: string[] = [];
+            let isValid: boolean = true;
+
+            if (!this.selectedFileType || !this.selectedFileType.type) {
+                errorMessages.push('File type is not selected');
+                isValid = false;
+            }
+            if (!this.selectedAction) {
+                errorMessages.push('Action is not selected');
+                isValid = false;
+            }
+            if (!this.isFileSelected) {
+                errorMessages.push('File is not selected');
+                isValid = false;
+            }
+
+            return {
+                errorMessages,
+                isValid
+            };
         }
 
         //#endregion
