@@ -537,6 +537,7 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\BulkAccountingUpdate\settings.bulkaccounting.route.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\BulkAccountingUpdate\settings.bulkaccounting.svc.gateway.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\BulkAccountingUpdate\settings.bulkaccounting.svc.grantService.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\BulkAccountingUpdate\settings.bulkaccounting.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\ApplyRestrictions\settings.restrictions.ctrl.apply-restrictions.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\Filtering\settings.restrictions.ctrl.filtering.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\Filtering\settings.restrictions.svc.filteringGateway.ts" />
