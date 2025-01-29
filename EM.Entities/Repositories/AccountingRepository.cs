@@ -2236,7 +2236,6 @@ namespace EM.Entities.Repositories
                             performancePAMappingDb.EXPECTEDVESTFACTORID = entity.EXPECTEDVESTFACTORID;
                             performancePAMappingDb.EQUITYHOLDERATTRIBUTEID = paMapping.ParticipantAttributeId;
                             performancePAMappingDb.EQUITYHOLDERATTRIBUTEVALUE = paValue;
-
                             context.EMS_EVF_EQUITYHOLDER_ATTRIBUTE_MAPPING.Add(performancePAMappingDb);
                             context.SaveChanges();
                         }
@@ -2260,7 +2259,6 @@ namespace EM.Entities.Repositories
                         performancePAMappingDb.EXPECTEDVESTFACTORID = performanceFactor.Id;
                         performancePAMappingDb.EQUITYHOLDERATTRIBUTEID = paMapping.Mapping.ParticipantAttributeId;
                         performancePAMappingDb.EQUITYHOLDERATTRIBUTEVALUE = paMapping.Value;
-
                         context.EMS_EVF_EQUITYHOLDER_ATTRIBUTE_MAPPING.Add(performancePAMappingDb);
                     }
                 }
