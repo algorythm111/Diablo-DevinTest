@@ -493,6 +493,8 @@ namespace EM.Entities.Companies
         [StringLength(1)]
         public string COMPLEVELGRANTNUMGENFLAG { get; set; }
 
+        public BS__EMS_COMPANY_GRANT_NEXT_NUM BS__EMS_COMPANY_GRANT_NEXT_NUM { get; set; }
+
         public virtual ICollection<BS__COMPANY_LOOKUP_CATEGORY> BS__COMPANY_LOOKUP_CATEGORY { get; set; }
 
         public virtual EMS_BROKER EMS_BROKER { get; set; }

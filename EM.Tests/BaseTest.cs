@@ -234,6 +234,7 @@ namespace EM.Tests
         public IMergeService MergeService => _scope.ServiceProvider.GetService<IMergeService>();
         public INotificationService NotificationService => _scope.ServiceProvider.GetService<INotificationService>();
         public INotificationBackgroundJobs NotificationBackgroundJobs => _scope.ServiceProvider.GetService<INotificationBackgroundJobs>();
+        public IGrantNumberRepository GrantNumberRepository => _scope.ServiceProvider.GetService<IGrantNumberRepository>();
         #region Logi Symphony
         public ILogiReportRepository LogiReportRepository => _scope.ServiceProvider.GetService<ILogiReportRepository>();
         public ILogiGroupService LogiGroupService => _scope.ServiceProvider.GetService<ILogiGroupService>();
@@ -433,6 +434,7 @@ namespace EM.Tests
             collection.AddScoped<IEquityHolderQueryFactory, EquityHolderQueryFactory>();
             collection.AddScoped<IFeature, InvestorLinkingFeature>();
             collection.AddScoped<IFeature, EnableRetirementEligibilityRule>();
+            collection.AddScoped<IGrantNumberRepository, GrantNumberRepository>();
             // Register Partner API client and factory
             collection.AddSingleton<PartnerApiHttpClient>();
             collection.AddSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();

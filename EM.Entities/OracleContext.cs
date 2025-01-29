@@ -426,6 +426,7 @@ namespace EM.Entities
         public DbSet<BS__EMS_WEB_SITE_SESSION_SSO> BS__EMS_WEB_SITE_SESSION_SSO { get; set; }
         public DbSet<EMS_PARTICIPANT_HOME_PAGE_MSG> EMS_PARTICIPANT_HOME_PAGE_MSGS { get; set; }
         public DbSet<EMS_COMPANY_FILE_FILTER> EMS_COMPANY_FILE_FILTERS { get; set; }
+        public DbSet<BS__EMS_COMPANY_GRANT_NEXT_NUM> BS__EMS_COMPANY_GRANT_NEXT_NUMS { get; set; }
         #endregion
 
         // communication
