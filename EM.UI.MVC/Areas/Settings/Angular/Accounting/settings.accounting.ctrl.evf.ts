@@ -139,15 +139,13 @@
 
         vm.openPAEditModal = function (id, canEdit) {
             var record = vm.evfs.find(record => record.id === id);
-            let paList = [];
-            let pajsonpayload = [];
             let pa = [];
             let paCopy = [];
             let paCategories = [];
             vm.isInitialized = false;
             let promises = [];
             let attributes = record.participantAttributes;
-            /////
+            
             let paCategoryNamesPromise = accountingSvc.getCategoryNames();
 
             paCategoryNamesPromise.then(result => {

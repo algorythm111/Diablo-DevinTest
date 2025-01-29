@@ -2243,6 +2243,28 @@ namespace EM.Entities.Repositories
                         }
                     }
                 }
+                else
+                {
+                    //delete existing values for a specific participantID and EXPECTEDVESTFACTORID types and re-add
+                    var paMapped = context.EMS_EVF_EQUITYHOLDER_ATTRIBUTE_MAPPING.Where(x => x.EXPECTEDVESTFACTORID == performanceFactor.Id);
+
+                    foreach (var pa in performanceFactor.ParticipantAttributes)
+                    {
+                        var paMappingsToRemove = paMapped.Where(x => x.EQUITYHOLDERATTRIBUTEID == pa.ParticipantAttributeId);
+                        context.EMS_EVF_EQUITYHOLDER_ATTRIBUTE_MAPPING.RemoveRange(paMappingsToRemove);
+                        context.SaveChangesAsync().GetAwaiter().GetResult();
+                    }
+
+                    foreach (var paMapping in performanceFactor.ParticipantAttributes.SelectMany(mapping => mapping.ParticipantAttributeValues.Select(value => new { Mapping = mapping, Value = value })))
+                    {
+                        var performancePAMappingDb = new EMS_EVF_EQUITYHOLDER_ATTRIBUTE_MAPPING();
+                        performancePAMappingDb.EXPECTEDVESTFACTORID = performanceFactor.Id;
+                        performancePAMappingDb.EQUITYHOLDERATTRIBUTEID = paMapping.Mapping.ParticipantAttributeId;
+                        performancePAMappingDb.EQUITYHOLDERATTRIBUTEVALUE = paMapping.Value;
+
+                        context.EMS_EVF_EQUITYHOLDER_ATTRIBUTE_MAPPING.Add(performancePAMappingDb);
+                    }
+                }
                 result.RecordsChanged += context.SaveChanges();
             }
             catch (Exception ex)
