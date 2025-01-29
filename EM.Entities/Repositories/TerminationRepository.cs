@@ -22,6 +22,7 @@ namespace EM.Entities.Repositories
     public class TerminationRepository : BaseRepository, ITerminationRepository
     {
         private readonly ILookupDal _lookupDal;
+        private readonly AwardEnumTranslator _awardEnumTranslator = new AwardEnumTranslator();
 
         public TerminationRepository(IOracleContext dbContext, ILookupDal lookupDal) : base(dbContext)
         {
@@ -33,6 +34,7 @@ namespace EM.Entities.Repositories
         {
             var plans = await context.BS__EMS_STOCK_OPTION_PLANS
                 .Where(x => x.BS__EMS_SECURITIES.COMPANYID == companyId)
+                .OrderBy(x => x.SEQUENCENUM)
                 .Select(x => new LookupValueDomain()
                 {
                     Id = (int)x.STOCKOPTIONPLANID,
@@ -43,6 +45,7 @@ namespace EM.Entities.Repositories
             var lookupValSelector = _lookupDal.GetLookupValueSelector();
             var termReasons = await context.BS__LOOKUP_VALUES.AsExpandable()
                 .Where(x => x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.TerminationReason)
+                .OrderBy(x => x.VALUE.ToUpper())
                 .Select(x => lookupValSelector.Invoke(x))
                 .ToListAsync(ct);
 
@@ -83,12 +86,24 @@ namespace EM.Entities.Repositories
 
             using (var tr = context.BeginTransaction())
             {
-                if (await context.EMS_TERM_RULE.AnyAsync(
-                    x => x.COMPANYID == companyId
-                      && x.TERMRULENAME.ToUpper() == model.TerminationRuleName.ToUpper()
-                      && x.TERMRULEID != model.Id, ct))
+                var dupeQuery = context.EMS_TERM_RULE.Where(x => x.COMPANYID == companyId && x.TERMRULEID != model.Id);
+
+                // Validate duplicate names.
+                if (await dupeQuery.AnyAsync(x => x.TERMRULENAME.ToUpper() == model.TerminationRuleName.ToUpper(), ct))
                 {
                     return ResultErrorFactory.GetErrorResult("Termination rule name already exists.");
+                }
+
+                // Validate duplicate award types, plans, and termination reasons.
+                var awardTypeCodes = model.AwardTypes.Select(x => _awardEnumTranslator.TranslateAwardType(x)).ToList();
+                var planIds = model.Plans.Select(x => Convert.ToDecimal(x.Id)).ToList();
+                var termReasonIds = model.TerminationReasons.Select(x => Convert.ToDecimal(x.Id)).ToList();
+                if (await dupeQuery.AnyAsync(
+                    x => x.AwardTypes.Any(y => awardTypeCodes.Contains(y.AWARDTYPECODE))
+                      && x.Plans.Any(y => planIds.Contains(y.STOCKOPTIONPLANID))
+                      && x.TerminationReasons.Any(y => termReasonIds.Contains(y.TERMREASONLOOKUPID)), ct))
+                {
+                    return ResultErrorFactory.GetErrorResult("Termination rule with the same award type, plan, and termination reason already exists.");
                 }
 
                 EMS_TERM_RULE entity;
@@ -146,8 +161,7 @@ namespace EM.Entities.Repositories
         [Trace]
         private void UpdateAwardTypes(EMS_TERM_RULE entity, TerminationRule model)
         {
-            var translator = new AwardEnumTranslator();
-            var awardTypeCodes = model.AwardTypes.Select(x => translator.TranslateAwardType(x)).ToList();
+            var awardTypeCodes = model.AwardTypes.Select(x => _awardEnumTranslator.TranslateAwardType(x)).ToList();
 
             // delete removed award types
             foreach (var awardType in entity.AwardTypes.ToList())
@@ -257,13 +271,13 @@ namespace EM.Entities.Repositories
                     Id = (int)x.TERMRULEID,
                     TerminationRuleName = x.TERMRULENAME,
                     AwardTypes = x.AwardTypes.Select(y => awardTypeSelector.Invoke(y.AWARDTYPECODE).Value).ToList(),
-                    Plans = x.Plans.Select(y => new LookupValueDomain()
+                    Plans = x.Plans.OrderBy(y => y.BS__EMS_STOCK_OPTION_PLAN.SEQUENCENUM).Select(y => new LookupValueDomain()
                     {
                         Id = (int)y.STOCKOPTIONPLANID,
                         Value = y.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME,
                         Description = null,
                     }).ToList(),
-                    TerminationReasons = x.TerminationReasons.Select(y => new LookupValueDomain()
+                    TerminationReasons = x.TerminationReasons.OrderBy(y => y.BS__LOOKUP_VALUE.VALUE.ToUpper()).Select(y => new LookupValueDomain()
                     {
                         Id = (int)y.TERMREASONLOOKUPID,
                         Value = y.BS__LOOKUP_VALUE.VALUE,

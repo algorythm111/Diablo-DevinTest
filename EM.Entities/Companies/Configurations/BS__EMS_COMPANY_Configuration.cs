@@ -645,6 +645,10 @@ namespace EM.Entities.Companies.Configurations
                 .WithRequired(e => e.BS__EMS_COMPANY)
                 .WillCascadeOnDelete(true);
 
+            HasOptional(e => e.BS__EMS_COMPANY_GRANT_NEXT_NUM)
+            .WithRequired(e => e.BS__EMS_COMPANY)
+            .WillCascadeOnDelete();
+
         }
 
     }

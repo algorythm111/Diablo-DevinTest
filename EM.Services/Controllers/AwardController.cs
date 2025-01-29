@@ -46,6 +46,7 @@ namespace EM.Services.Controllers
     {
         private static readonly Serilog.ILogger log = Serilog.Log.ForContext<AwardController>();
         private readonly IAwardRepository _awardRepository;
+        private readonly IEquityHolderRepository _equityHolderRepository;
         private readonly IAwardValidationRepository _validationRepository;
         private readonly ITransactionRepository _transactionRepository;
         private readonly ITaxRepository _taxRepository;
@@ -59,16 +60,18 @@ namespace EM.Services.Controllers
         /// Default ctor for dependency injection
         /// </summary>
         /// <param name="awardRepository"></param>
+        /// <param name="equityHolderRepository"></param>
         /// <param name="validationRepo"></param>
         /// <param name="transactionRepository"></param>
         /// <param name="taxRepository"></param>
         /// <param name="planRepository"></param>
         /// <param name="userRepository"></param>
         /// <param name="grantAttributeMappingRepository"></param>
-        public AwardController(IAwardRepository awardRepository, IAwardValidationRepository validationRepo, ITransactionRepository transactionRepository,
+        public AwardController(IAwardRepository awardRepository, IEquityHolderRepository equityHolderRepository, IAwardValidationRepository validationRepo, ITransactionRepository transactionRepository,
              ITaxRepository taxRepository, IPlanRepository planRepository, IUserRepository userRepository, IGrantAttributeMappingRepository grantAttributeMappingRepository, MaskingHelper maskingHelper, IDividendRepository dividendRepository)
         {
             _awardRepository = awardRepository;
+            _equityHolderRepository = equityHolderRepository;
             _validationRepository = validationRepo;
             _transactionRepository = transactionRepository;
             _taxRepository = taxRepository;
@@ -521,6 +524,9 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage UpdateStockOptionISO(int id, ISODTO model)
         {
+            var equityholder = _equityHolderRepository.FindById(model.EquityHolder.Id, SessionVars.CompanyID.ToInt(), DateTime.Now);
+            model.EquityHolder = Mapper.Map<EquityHolderDTO>(equityholder);
+
             var bo = Mapper.Map<ISO>(model);
             var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID, SessionVars.CompanyID);
 
@@ -727,6 +733,9 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage UpdateStockOptionNQSO(int id, NQSODTO model)
         {
+            var equityholder = _equityHolderRepository.FindById(model.EquityHolder.Id, SessionVars.CompanyID.ToInt(), DateTime.Now);
+            model.EquityHolder = Mapper.Map<EquityHolderDTO>(equityholder);
+
             var bo = Mapper.Map<NQSO>(model);
             var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID, SessionVars.CompanyID);
             return ProcessResponse(result);
@@ -837,6 +846,9 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage UpdateStockOptionSSAR(int id, SSARDTO model)
         {
+            var equityholder = _equityHolderRepository.FindById(model.EquityHolder.Id, SessionVars.CompanyID.ToInt(), DateTime.Now);
+            model.EquityHolder = Mapper.Map<EquityHolderDTO>(equityholder);
+
             var bo = Mapper.Map<SSAR>(model);
             var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID, SessionVars.CompanyID);
             return ProcessResponse(result);
@@ -947,6 +959,9 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage UpdateStockOptionCSAR(int id, CSARDTO model)
         {
+            var equityholder = _equityHolderRepository.FindById(model.EquityHolder.Id, SessionVars.CompanyID.ToInt(), DateTime.Now);
+            model.EquityHolder = Mapper.Map<EquityHolderDTO>(equityholder);
+
             var bo = Mapper.Map<CSAR>(model);
             var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID, SessionVars.CompanyID);
             return ProcessResponse(result);
@@ -1234,6 +1249,9 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage UpdatePerformanceStockOptionPNQ(int id, PNQDTO model)
         {
+            var equityholder = _equityHolderRepository.FindById(model.EquityHolder.Id, SessionVars.CompanyID.ToInt(), DateTime.Now);
+            model.EquityHolder = Mapper.Map<EquityHolderDTO>(equityholder);
+
             var bo = Mapper.Map<PNQ>(model);
             var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID, SessionVars.CompanyID);
             return ProcessResponse(result);
@@ -1718,6 +1736,9 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage UpdateRestrictedAwardRSU(int id, RSUDTO model)
         {
+            var equityholder = _equityHolderRepository.FindById(model.EquityHolder.Id, SessionVars.CompanyID.ToInt(), DateTime.Now);
+            model.EquityHolder = Mapper.Map<EquityHolderDTO>(equityholder);
+
             var bo = Mapper.Map<RSU>(model);
             var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID, SessionVars.CompanyID);
             return ProcessResponse(result);
@@ -1828,6 +1849,9 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage UpdateRestrictedAwardRSA(int id, RSADTO model)
         {
+            var equityholder = _equityHolderRepository.FindById(model.EquityHolder.Id, SessionVars.CompanyID.ToInt(), DateTime.Now);
+            model.EquityHolder = Mapper.Map<EquityHolderDTO>(equityholder);
+
             var bo = Mapper.Map<RSA>(model);
             var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID, SessionVars.CompanyID);
             return ProcessResponse(result);
@@ -1935,6 +1959,9 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage UpdateRestrictedAwardRSP(int id, RSPDTO model)
         {
+            var equityholder = _equityHolderRepository.FindById(model.EquityHolder.Id, SessionVars.CompanyID.ToInt(), DateTime.Now);
+            model.EquityHolder = Mapper.Map<EquityHolderDTO>(equityholder);
+
             var bo = Mapper.Map<RSP>(model);
             var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID, SessionVars.CompanyID);
             return ProcessResponse(result);
@@ -2042,6 +2069,9 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage UpdateRestrictedAwardCRSU(int id, CRSUDTO model)
         {
+            var equityholder = _equityHolderRepository.FindById(model.EquityHolder.Id, SessionVars.CompanyID.ToInt(), DateTime.Now);
+            model.EquityHolder = Mapper.Map<EquityHolderDTO>(equityholder);
+
             var bo = Mapper.Map<CRSU>(model);
             var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID, SessionVars.CompanyID);
             return ProcessResponse(result);
@@ -2507,6 +2537,9 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage UpdateTimeBasedPIU(int id, PIUDTO model)
         {
+            var equityholder = _equityHolderRepository.FindById(model.EquityHolder.Id, SessionVars.CompanyID.ToInt(), DateTime.Now);
+            model.EquityHolder = Mapper.Map<EquityHolderDTO>(equityholder);
+
             var bo = Mapper.Map<PIU>(model);
             var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID, SessionVars.CompanyID);
             return ProcessResponse(result);
@@ -2654,6 +2687,9 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage UpdatePerformanceBasedPIU(int id, PPIUDTO model)
         {
+            var equityholder = _equityHolderRepository.FindById(model.EquityHolder.Id, SessionVars.CompanyID.ToInt(), DateTime.Now);
+            model.EquityHolder = Mapper.Map<EquityHolderDTO>(equityholder);
+
             var bo = Mapper.Map<PPIU>(model);
             var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID, SessionVars.CompanyID);
             return ProcessResponse(result);
@@ -2838,6 +2874,9 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage UpdatePerformanceRestrictedAwardCPSUB(int id, CPSUBDTO model)
         {
+            var equityholder = _equityHolderRepository.FindById(model.EquityHolder.Id, SessionVars.CompanyID.ToInt(), DateTime.Now);
+            model.EquityHolder = Mapper.Map<EquityHolderDTO>(equityholder);
+
             var bo = Mapper.Map<CPSUB>(model);
             var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID, SessionVars.CompanyID);
             return ProcessResponse(result);
@@ -2948,6 +2987,9 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage UpdatePerformanceRestrictedAwardCPSUM(int id, CPSUMDTO model)
         {
+            var equityholder = _equityHolderRepository.FindById(model.EquityHolder.Id, SessionVars.CompanyID.ToInt(), DateTime.Now);
+            model.EquityHolder = Mapper.Map<EquityHolderDTO>(equityholder);
+
             var bo = Mapper.Map<CPSUM>(model);
             var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID, SessionVars.CompanyID);
             return ProcessResponse(result);
@@ -3059,6 +3101,9 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage UpdatePerformanceRestrictedAwardPSSB(int id, PSSBDTO model)
         {
+            var equityholder = _equityHolderRepository.FindById(model.EquityHolder.Id, SessionVars.CompanyID.ToInt(), DateTime.Now);
+            model.EquityHolder = Mapper.Map<EquityHolderDTO>(equityholder);
+
             var bo = Mapper.Map<PSSB>(model);
             var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID, SessionVars.CompanyID);
             return ProcessResponse(result);
@@ -3167,6 +3212,9 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage UpdatePerformanceRestrictedAwardPSSM(int id, PSSMDTO model)
         {
+            var equityholder = _equityHolderRepository.FindById(model.EquityHolder.Id, SessionVars.CompanyID.ToInt(), DateTime.Now);
+            model.EquityHolder = Mapper.Map<EquityHolderDTO>(equityholder);
+
             var bo = Mapper.Map<PSSM>(model);
             var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID, SessionVars.CompanyID);
             return ProcessResponse(result);
@@ -3275,6 +3323,9 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage UpdatePerformanceRestrictedAwardPSUB(int id, PSUBDTO model)
         {
+            var equityholder = _equityHolderRepository.FindById(model.EquityHolder.Id, SessionVars.CompanyID.ToInt(), DateTime.Now);
+            model.EquityHolder = Mapper.Map<EquityHolderDTO>(equityholder);
+
             var bo = Mapper.Map<PSUB>(model);
             var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID, SessionVars.CompanyID);
             return ProcessResponse(result);
@@ -3387,6 +3438,9 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage UpdatePerformanceRestrictedAwardPSUM(int id, PSUMDTO model)
         {
+            var equityholder = _equityHolderRepository.FindById(model.EquityHolder.Id, SessionVars.CompanyID.ToInt(), DateTime.Now);
+            model.EquityHolder = Mapper.Map<EquityHolderDTO>(equityholder);
+
             var bo = Mapper.Map<PSUM>(model);
             var result = bo.Save(_awardRepository, _validationRepository, _planRepository, SessionVars.UserID, SessionVars.CompanyID);
             return ProcessResponse(result);

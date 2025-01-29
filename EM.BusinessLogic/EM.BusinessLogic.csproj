@@ -347,6 +347,8 @@
     <Compile Include="Awards\TransferData.cs" />
     <Compile Include="Awards\Validation\GrantPriceInputValidator.cs" />
     <Compile Include="Awards\Validation\PlanProvisionOverrideValidator.cs" />
+    <Compile Include="BulkAccountingUpdate\BulkExpenseOverride.cs" />
+    <Compile Include="BulkAccountingUpdate\BulkGrantInfo.cs" />
     <Compile Include="Connectors\Enums\TransferQueueState.cs" />
     <Compile Include="Connectors\Enums\TransferRequestType.cs" />
     <Compile Include="CustomImport\CustomImportConstants.cs" />
@@ -444,6 +446,7 @@
     <Compile Include="Interfaces\Logi\ILogiProjectService.cs" />
     <Compile Include="Interfaces\Persistence\ICustomImportsRepository.cs" />
     <Compile Include="Interfaces\Persistence\IFieldLevelRestrictionFilter.cs" />
+    <Compile Include="Interfaces\Persistence\IGrantNumberRepository.cs" />
     <Compile Include="Interfaces\Persistence\ILogiReportRepository.cs" />
     <Compile Include="Interfaces\Logi\ILogiGroupRepository.cs" />
     <Compile Include="Interfaces\Persistence\IBatchJobStatusRepository.cs" />

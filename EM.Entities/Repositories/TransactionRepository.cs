@@ -2413,7 +2413,10 @@ namespace EM.Entities.Repositories
                 // check for required approvals. this is new code as approvals seem borked in legacy.
                 ProcessApprovalNotications(id, userId, roleId);
             }
-            UpdateTaxItems(companyId, exer);
+            if (exer != null)
+            {
+                UpdateTaxItems(companyId, exer);
+            }
             return result;
 
         }

@@ -1,0 +1,45 @@
+﻿namespace Settings.BulkAccountingUpdate {
+    'use strict';
+
+    export class RouteConfig {
+        static $inject = ["$stateProvider", "$urlRouterProvider"];
+
+        constructor(
+            private $stateProvider: ng.ui.IStateProvider,
+            private $urlRouterProvider: ng.ui.IUrlRouterProvider
+        ) {
+            this.configureRoutes();
+        }
+
+        private configureRoutes(): void {
+            this.$stateProvider.state("expenseOverride", {
+                url: "/expenseOverrides",
+                templateUrl: '/EM/Areas/Settings/Angular/BulkAccountingUpdate/ExpenseOverrides/settings.bulkaccounting.tmpl.expenseOverride.html',
+                controller: "expenseOverrideController as ctrl",
+                onEnter: () => {
+                    currentContext.set('SETTINGS.BULKACCOUNTINGUPDATE.EXPENSEOVERRIDE');
+                }
+            });
+
+            this.$stateProvider.state("grantInfo",
+                {
+                    url: "/grantInfo",
+                    templateUrl: '/EM/Areas/Settings/Angular/BulkAccountingUpdate/GrantInfos/settings.bulkaccounting.tmpl.grantInfo.html',
+                    controller: "grantInfoController as ctrl",
+                    onEnter: function () {
+                        currentContext.set('SETTINGS.BULKACCOUNTINGUPDATE.GRANTINFO');
+                    }
+                });
+        }
+
+    }
+
+    angular
+        .module('settings.bulkAccountingUpdate')
+        .config([
+            "$stateProvider",
+            "$urlRouterProvider",
+            ($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider) =>
+                new RouteConfig($stateProvider, $urlRouterProvider)
+        ]);
+}
