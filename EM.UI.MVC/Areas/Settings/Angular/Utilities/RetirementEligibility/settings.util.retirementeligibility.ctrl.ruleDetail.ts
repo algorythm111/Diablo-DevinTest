@@ -138,58 +138,59 @@
                     categoryNamesPromise.then(result => {
                         this.retirementEligibilitySvc.categories = result.data;
                         let apiresponse = 0;
-                        this.attributes?.forEach((each) => {
-                            each.categoryDetails = this.retirementEligibilitySvc.categories?.filter(r =>
-                                !this.attributes?.some(cat => cat.participantAttributeId === r.id && cat.participantAttributeId !== each.participantAttributeId)
-                            );
-                            let paDropdownValues = this.retirementEligibilitySvc.getSelectedCategoryValues(each.participantAttributeId);
-                            paDropdownValues.then(result1 => {
-                                apiresponse++;
-                                let allDropdownValuesFromAPI = [];
-                                let unavailableSelectedValues = [];
-                                let selectedValuesfromAPI = [];
-                                result1.forEach(eachVal => {
-                                    allDropdownValuesFromAPI.push({
-                                        equityHolderAttributeValue: eachVal.equityHolderAttributeValue,
-                                        disabled: false
-                                    })
-                                });
-                                let unavailableValues = each.participantAttributeValues.filter(selectedValue =>
-                                    !allDropdownValuesFromAPI.some(val =>
-                                        val.equityHolderAttributeValue === selectedValue));
-                                unavailableValues.forEach(eachDelVal => {
-                                    unavailableSelectedValues.push({
-                                        equityHolderAttributeValue: eachDelVal,
-                                        disabled: true
-                                    })
-                                });
-                                each.participantAttributeDropdownValues = [...allDropdownValuesFromAPI, ...unavailableSelectedValues];
-
-                                each.participantAttributeValues.filter(selectedValue => {
-                                    let valueAvailable = allDropdownValuesFromAPI.find(val => val.equityHolderAttributeValue === selectedValue);
-                                    if (valueAvailable) {
-                                        selectedValuesfromAPI.push({
-                                            equityHolderAttributeValue: valueAvailable.equityHolderAttributeValue,
+                        this.attributes?.forEach(
+                            (each) => {
+                                each.categoryDetails = this.retirementEligibilitySvc.categories?.filter(r =>
+                                    !this.attributes?.some(cat => cat.participantAttributeId === r.id && cat.participantAttributeId !== each.participantAttributeId)
+                                );
+                                let paDropdownValues = this.retirementEligibilitySvc.getSelectedCategoryValues(each.participantAttributeId);
+                                paDropdownValues.then(result1 => {
+                                    apiresponse++;
+                                    let allDropdownValuesFromAPI = [];
+                                    let unavailableSelectedValues = [];
+                                    let selectedValuesfromAPI = [];
+                                    result1.forEach(eachVal => {
+                                        allDropdownValuesFromAPI.push({
+                                            equityHolderAttributeValue: eachVal.equityHolderAttributeValue,
                                             disabled: false
-                                        });
-                                    } else {
-                                        selectedValuesfromAPI.push({
-                                            equityHolderAttributeValue: selectedValue,
+                                        })
+                                    });
+                                    let unavailableValues = each.participantAttributeValues.filter(selectedValue =>
+                                        !allDropdownValuesFromAPI.some(val =>
+                                            val.equityHolderAttributeValue === selectedValue));
+                                    unavailableValues.forEach(eachDelVal => {
+                                        unavailableSelectedValues.push({
+                                            equityHolderAttributeValue: eachDelVal,
                                             disabled: true
-                                        });
+                                        })
+                                    });
+                                    each.participantAttributeDropdownValues = [...allDropdownValuesFromAPI, ...unavailableSelectedValues];
+
+                                    each.participantAttributeValues.filter(selectedValue => {
+                                        let valueAvailable = allDropdownValuesFromAPI.find(val => val.equityHolderAttributeValue === selectedValue);
+                                        if (valueAvailable) {
+                                            selectedValuesfromAPI.push({
+                                                equityHolderAttributeValue: valueAvailable.equityHolderAttributeValue,
+                                                disabled: false
+                                            });
+                                        } else {
+                                            selectedValuesfromAPI.push({
+                                                equityHolderAttributeValue: selectedValue,
+                                                disabled: true
+                                            });
+                                        }
+                                    });
+                                    each.participantAttributeValues = selectedValuesfromAPI;
+                                }).catch((err) => {
+                                    apiresponse++;
+                                });
+                                paDropdownValues.finally(() => {
+                                    if (apiresponse === this.attributes.length) {
+                                        this.retirementEligibilitySvc.participantAttributes = this.attributes;
+                                        this.retirementEligibilitySvc.participantAttributesCopy = JSON.parse(JSON.stringify(this.attributes));
+                                        this.utilitiesMainService.isInitialized.intialized = true;
                                     }
                                 });
-                                each.participantAttributeValues = selectedValuesfromAPI;
-                            }).catch((err) => {
-                                apiresponse++;
-                            });
-                            paDropdownValues.finally(() => {
-                                if (apiresponse === this.attributes.length) {
-                                    this.retirementEligibilitySvc.participantAttributes = this.attributes;
-                                    this.retirementEligibilitySvc.participantAttributesCopy = JSON.parse(JSON.stringify(this.attributes));
-                                    this.utilitiesMainService.isInitialized.intialized = true;
-                                }
-                            });
                         });
 
                     }).catch((err) => {

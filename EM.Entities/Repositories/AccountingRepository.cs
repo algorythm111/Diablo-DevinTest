@@ -2038,7 +2038,6 @@ namespace EM.Entities.Repositories
                 try
                 {
                     awardId = GetAwardId(performanceFactor.CompanyId, performanceFactor.AwardNumber, performanceFactor.GrantDate, awardType);
-                    //add validations for metric, vestingdate, PA as well
                 }
                 catch (Exception ex)
                 {
