@@ -81,7 +81,7 @@ interface IFilterJoin {
     /**
      * Joins an array of objects into a string separated by the given separator.
      * @param {Array} input The source array to join from.
-     * @param separator A string used to separate one element of the array from the next in the resulting string. If omitted, the array elements are separated with a comma.
+     * @param separator A string used to separate one element of the array from the next in the resulting string. If omitted, the array elements are separated with a comma followed by a space.
      */
     (input: Array<any>, separator?: string): string;
 }
@@ -117,11 +117,14 @@ interface IFilterSanitizeHtml {
 
 interface IFilterSuffix {
     /**
-    * Appends the given suffix to the given string separated by a space. Usefull as cellFilter in ui-grid.
+    * Appends the given suffix to the given string, separated by a specified separator.
+    * Useful as a cellFilter in ui-grid.
     * @param input An input string to process.
-    * @param suffix Suffix to append to the end of the given string.
+    * @param suffix The suffix to append to the input string. If omitted, no suffix is added.
+    * @param separator Separator to use between the input string and the suffix. If omitted, they are separated with a space.
+    * @returns The processed string with the suffix appended.
     */
-    (input: string, suffix?: string | undefined): string;
+    (input: string, suffix?: string | undefined, separator?: string | undefined): string;
 }
 
 interface IFilterTelephone {

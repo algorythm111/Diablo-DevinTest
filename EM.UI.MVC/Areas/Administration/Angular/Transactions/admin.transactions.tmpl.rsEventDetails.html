@@ -497,24 +497,24 @@
                         <div class="col-sm-1">
                             <label class="form-label">APPLIES TO</label>
                         </div>
-                        <div class="col-sm-1">
+                        <div class="col-sm-2">
                             <label class="form-label">RATE/AMOUNT</label>
                         </div>
-                        <div class="col-sm-1">
+                        <div class="col-sm-2">
                             <label class="form-label">ANNUAL SALARY LIMIT</label>
                         </div>
-                        <div class="col-sm-1">
+                        <div class="col-sm-2">
                             <label class="form-label">ADDITIONAL TAX</label>
                         </div>
-                        <div class="col-sm-1">
+                        <div class="col-sm-2">
                             <label class="form-label">COST</label>
                         </div>
-                        <div class="col-sm-1">
-                            <label class="form-label">TAX PAID</label>
+                        <div class="col-sm-2">
+                            <label for="PaidAmount" class="form-label">TAX PAID</label>
                         </div>
-                        <div class="col-sm-1">
+                        <!--<div class="col-sm-1">
                             <label class="form-label">TAX RESIDUAL AMOUNT</label>
-                        </div>
+                        </div>-->
                     </div>
 
                     <!-- Tax item list -->
@@ -532,42 +532,40 @@
                                        disabled="disabled" />
                             </div>
                         </div>
-                        <div class="col-sm-1" ng-if="taxItem.isRate">
+                        <div class="col-sm-2" ng-if="taxItem.isRate">
                             <div class="form-group">
                                 <input type="text" class="form-control input-sm text-right" value="{{::taxItem.rate}}%"
                                        disabled="disabled" />
                             </div>
                         </div>
-                        <div class="col-sm-1" ng-if="!taxItem.isRate">
+                        <div class="col-sm-2" ng-if="!taxItem.isRate">
                             <div class="form-group">
                                 <input type="text" class="form-control input-sm text-right" value="{{::taxItem.rate}}" disabled="disabled" />
                             </div>
                         </div>
-                        <div class="col-sm-1">
+                        <div class="col-sm-2">
                             <div class="form-group">
                                 <input type="text" class="form-control input-sm text-right" ng-model="taxItem.annualSalaryLimit" disabled="disabled" format-numbers />
                             </div>
                         </div>
-                        <div class="col-sm-1">
+                        <div class="col-sm-2">
                             <div class="form-group">
                                 <input type="text" class="form-control input-sm text-right" ng-model="taxItem.additionalTax" disabled="disabled" format-numbers />
                             </div>
                         </div>
-                        <div class="col-sm-1">
+                        <div class="col-sm-2">
                             <div class="form-group">
-                                <input type="text" class="form-control input-sm text-right" ng-model="taxItem.cost" ng-change="ctrl.recaculateTotalTaxesDue()" />
+                                <input type="text" class="form-control input-sm text-right" ng-model="taxItem.cost" disabled="disabled" ng-change="ctrl.recaculateTotalTaxesDue()" />
                             </div>
                         </div>
-                        <div class="col-sm-1">
-                            <div class="form-group">
-                                <input type="text" class="form-control input-sm text-right" ng-model="taxItem.taxItemPaidAmount" ng-change="ctrl.recaculateTotalTaxesPaid()" />
+                        <div class="col-sm-2">
+                            <div class="form-group" ng-class="{'input-group': ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}">
+                                <input type="text"  name="PaidAmount" id="PaidAmount" class="form-control input-sm text-right" ng-model="taxItem.taxItemPaidAmount" ng-change="ctrl.recaculateTotalTaxesPaid()" format-numbers  />
                             </div>
+                            <span ng-if="ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency"
+                                  class="input-group-addon">{{ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}}</span>
                         </div>
-                        <div class="col-sm-1">
-                            <div class="form-group">
-                                <input type="text" class="form-control input-sm text-right" ng-model="taxItem.taxItemResidualAmount" ng-change="ctrl.recaculateTotalTaxesResidual()" />
-                            </div>
-                        </div>
+
                         <div class="col-sm-1" ng-if="ctrl.safeForReadOnly">
                             <div class="form-group">
                                 <button type="button"
@@ -581,7 +579,19 @@
 
                      
                     <div class="row row-slim">
-                        <div class="col-sm-1 col-sm-offset-5">
+
+                        <div class="col-sm-1">
+
+                        </div>
+                        <div class="col-sm-1">
+                        </div>
+                        <div class="col-sm-2"> 
+                        </div>
+                        <div class="col-sm-2"> 
+                        </div>
+                        <div class="col-sm-2"> 
+                        </div>
+                        <div class="col-sm-2">
                             <div class="form form-group">
                                 <label class="control-label" for="totalTaxesDue">TOTAL TAXES DUE</label>
                                 <div ng-class="{'input-group': ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}">
@@ -589,7 +599,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-sm-1">
+                        <div class="col-sm-2">
                             <div class="form form-group">
                                 <label class="control-label" for="totalTaxesPaid">TOTAL TAXES PAID</label>
                                 <div ng-class="{'input-group': ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}">
@@ -597,14 +607,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-sm-1">
-                            <div class="form form-group">
-                                <label class="control-label" for="totalTaxesResidual">TOTAL TAXES RESIDUAL</label>
-                                <div ng-class="{'input-group': ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}">
-                                    <input type="text" id="totalTaxesResidual" name="totalTaxesResidual" class="form-control input-sm text-right ng-pristine ng-untouched ng-valid ng-not-empty" ng-model="ctrl.transactionSvc.rsEvent.totalTaxesResidual" disabled="disabled" aria-invalid="false">
-                                </div>
-                            </div>
-                        </div>
+                       
 
                     </div>
 

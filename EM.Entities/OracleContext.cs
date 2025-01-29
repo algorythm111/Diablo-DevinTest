@@ -89,6 +89,7 @@ using EM.Entities.Securities;
 using EM.Entities.Securities.Configurations;
 using EM.Entities.Taxes;
 using EM.Entities.Taxes.Configurations;
+using EM.Entities.Termination;
 using EM.Entities.TokenStore;
 using EM.Entities.TokenStore.Configurations;
 using EM.Entities.TransferAgent;
@@ -425,6 +426,7 @@ namespace EM.Entities
         public DbSet<BS__EMS_WEB_SITE_SESSION_SSO> BS__EMS_WEB_SITE_SESSION_SSO { get; set; }
         public DbSet<EMS_PARTICIPANT_HOME_PAGE_MSG> EMS_PARTICIPANT_HOME_PAGE_MSGS { get; set; }
         public DbSet<EMS_COMPANY_FILE_FILTER> EMS_COMPANY_FILE_FILTERS { get; set; }
+        public DbSet<BS__EMS_COMPANY_GRANT_NEXT_NUM> BS__EMS_COMPANY_GRANT_NEXT_NUMS { get; set; }
         #endregion
 
         // communication
@@ -581,6 +583,7 @@ namespace EM.Entities
         public DbSet<EMS_FORFEITURE_EXP_PERCENTAGE> EMS_FORFEITURE_EXP_PERCENTAGES { get; set; }
         public DbSet<EMS_ANALYTICS_PERFORMANCE_FACTOR> EMS_ANALYTICS_PERFORMANCE_FACTORS { get; set; }
         public DbSet<EMS_EXPECTED_VEST_FACTOR> EMS_EXPECTED_VEST_FACTORS { get; set; }
+        public DbSet<EMS_EVF_EQUITYHOLDER_ATTRIBUTE_MAPPING> EMS_EVF_EQUITYHOLDER_ATTRIBUTE_MAPPING { get; set; }
         public DbSet<EMS_OPTION_GRANT_BROKER_CODES> EMS_OPTION_GRANT_BROKER_CODES { get; set; }
         public DbSet<EMS_RS_AWARD_BROKER_CODES> EMS_RS_AWARD_BROKER_CODES { get; set; }
 
@@ -967,6 +970,7 @@ namespace EM.Entities
         public DbSet<EMS_CIMP_STAGING> EMS_CIMP_STAGINGS { get; set; }
         public DbSet<EMS_CIMP_STAGING_ROW_DETAIL> EMS_CIMP_STAGING_ROW_DETAILS { get; set; }
         #endregion
+        public DbSet<EMS_TERM_RULE> EMS_TERM_RULE { get; set; }
 
         public DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS { get; set; }
         public DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT { get; set; }

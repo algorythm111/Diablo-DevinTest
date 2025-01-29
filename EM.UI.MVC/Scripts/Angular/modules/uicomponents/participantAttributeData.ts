@@ -50,7 +50,9 @@ module uic {
                     textboxrows: "=textboxrows",
                     toresize: "=toresize",
                     getselectedcategoryvalues: "&?getselectedcategoryvalues",
-                    ruleuid: "=?ruleuid"
+                    ruleuid: "=?ruleuid",
+                    performanceresize: "=?performanceresize",
+                    showpreview: "=?showpreview"
                 },
                 templateUrl: "/em/Scripts/Angular/modules/uicomponents/participantAttributeData.html"
             };

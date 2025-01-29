@@ -66,6 +66,7 @@
             vm.newGrant.performanceScheduleId = null;
             vm.newGrant.vestingTemplateId = null;
             vm.newGrant.isHybridModel = false;
+            vm.newGrant.performanceAwardType = "Multiplier";
             vm.updateGrantPrice();
         }
 

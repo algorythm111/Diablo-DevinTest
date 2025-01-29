@@ -4,7 +4,7 @@
 
     function filterFactoryFunction() {
         /** {@link IFilterJoin}*/
-        return function join(array: Array<any>, separator?: string) {
+        return function join(array: Array<any>, separator: string = ', ') {
             if (!Array.isArray(array)) {
                 return array;
             }

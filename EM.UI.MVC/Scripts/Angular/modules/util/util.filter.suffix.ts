@@ -5,10 +5,11 @@
     filterFactoryFunction.$inject = [];
 
     function filterFactoryFunction() {
-        return (input, suffix) => {
+        /** {@link IFilterSuffix}*/
+        return (input: string, suffix?: string | undefined, separator = ' ') => {
             if (!input || !suffix) return input;
 
-            return input + ' ' + suffix;
+            return input + separator + suffix;
         };
     }
 })();

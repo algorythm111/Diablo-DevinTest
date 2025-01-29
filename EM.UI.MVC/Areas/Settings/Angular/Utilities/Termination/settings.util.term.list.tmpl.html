@@ -1,0 +1,14 @@
+﻿<div class="tabbedList">
+    <div ui-view="main">
+        <list-page name="Termination Rules"
+                   actionlist="ctrl.actionList"
+                   columndefs="ctrl.columnDefs"
+                   datasourcepromise="ctrl.dataSource"
+                   detailrelativeurl="'/em/Settings/Utilities/Index#/Termination/'"
+                   exportdisplayvalue="true"
+                   refreshafterdelfn="ctrl.setRefreshAfterDelFn(theDirFn)"
+                   selectedrows="ctrl.selectedItems"
+                   spinnerstatus="ctrl.spinnerStatus">
+        </list-page>
+    </div>
+</div>

@@ -80,6 +80,19 @@
             this.selectedExpenses = [];
         }
 
+        public validatMetricKeyPress(event) {
+            // Allow backspace (8), null (0), and enter (13) characters
+            if (event.charCode === 8 || event.charCode === 0 || event.charCode === 13) {
+                return true;
+            }
+            // Allow numeric characters (0-9)
+            if (event.charCode >= 48 && event.charCode <= 57) {
+                return true;
+            }
+            // Prevent any other keypress
+            event.preventDefault();
+        }
+
         // expense add functions
         public addExpenseOverride() {
             const activeForm = this.$scope.detailForm.overridesForm.addExpenseForm as IFormController;
@@ -155,7 +168,7 @@
                         return;
                     }
                     if (this.isDateAndAccountingStandardDuplicated(this.newOptionFVO, this.optionFVOGridOptions.data[i], trancheDateCheck)) {
-                        this.uiAlertsService.warning("Only one Accounting standard allowed on any particular date and Tranche Date.");
+                        this.uiAlertsService.warning("Only one Accounting standard allowed on any particular date and Vesting Date.");
                         return;
                     }
                 }
@@ -199,7 +212,7 @@
                         return;
                     }
                     if (this.isDateAndAccountingStandardDuplicated(this.newFairValueForRS, this.RSFairValueGridOptions.data[i], trancheDateCheck)) {
-                        this.uiAlertsService.warning("Only one Accounting standard allowed on any particular date and Tranche Date.");
+                        this.uiAlertsService.warning("Only one Accounting standard allowed on any particular date and Vesting Date.");
                         return;
                     }
                 }
@@ -315,7 +328,8 @@
                 riskFreeInterestRate: null,
                 dividendRate: null,
                 trancheEndDate: null,
-                accountingStandard: "FAS"
+                accountingStandard: "FAS",
+                metric: null
             };
         }
 
@@ -479,13 +493,22 @@
                 },
                 {
                     field: "trancheEndDate",
-                    displayName: "Tranche Date",
+                    displayName: "Vesting Date",
                     enableColumnMenu: false,
                     cellFilter: "companyDate",
                     cellClass: 'grid-align-center',
                     filterCellFiltered: true,
                     enableCellEdit: false,
                     type: "date",
+                    minWidth: 100,
+                },
+                {
+                    field: "metric",
+                    displayName: "Metric",
+                    enableColumnMenu: false,
+                    enableCellEdit: false,
+                    filterCellFiltered: true,
+                    type: "number",
                     minWidth: 100,
                 },
                 {
@@ -640,13 +663,22 @@
                 },
                 {
                     field: "trancheDate",
-                    displayName: "Tranche Date",
+                    displayName: "Vesting Date",
                     enableColumnMenu: false,
                     cellFilter: "companyDate",
                     filterCellFiltered: true,
                     cellClass: 'grid-align-center',
                     enableCellEdit: false,
                     type: "date",
+                    minWidth: 100,
+                },
+                {
+                    field: "metric",
+                    displayName: "Metric",
+                    enableColumnMenu: false,
+                    enableCellEdit: false,
+                    filterCellFiltered: true,
+                    type: "number",
                     minWidth: 100,
                 },
                 {

@@ -427,6 +427,7 @@ namespace EM.Entities.Repositories
                 // once we reached > 180 fields in the select some internal environments threw exception, while others still worked
                 var entities = context.BS__EMS_COMPANIES.AsExpandable().Where(predicate)
                     .Include(x => x.EMS_COMPANY_EXTENDED)
+                    .Include(x => x.BS__EMS_COMPANY_GRANT_NEXT_NUM)
                     .Select(x => new
                     {
                         Id = x.COMPANYID,
@@ -498,7 +499,8 @@ namespace EM.Entities.Repositories
                         x.ALLOWMULTICURRENCY,
                         x.EXCHANGERATEBASIS,
                         CompanyCurrencies = x.EMS_COMPANY_CURRENCIES.Select(c => c.ISOCURRENCYSYMBOL).ToList(),
-                        x.DISPLAYBROKERACCOUNT
+                        x.DISPLAYBROKERACCOUNT,
+                        CompanyLevelNextGrantNumber = x.BS__EMS_COMPANY_GRANT_NEXT_NUM != null ? x.BS__EMS_COMPANY_GRANT_NEXT_NUM.NEXTNUMBER : 0
                     }).ToList();
 
                 var companies = new List<Company>();
@@ -559,7 +561,8 @@ namespace EM.Entities.Repositories
                             ExchangeRateBasis = entity.EXCHANGERATEBASIS,
                             Currencies = entity.CompanyCurrencies.Any() ? GetCurrencyInfos(companyId.Value, entity.CompanyCurrencies).ToList() : new List<CurrencyInfo>()
                         } : null,
-                        DisplayBrokerAccountNumberOnReports = entity.DISPLAYBROKERACCOUNT.Equals("Y")
+                        DisplayBrokerAccountNumberOnReports = entity.DISPLAYBROKERACCOUNT.Equals("Y"),
+                        CompanyLevelNextGrantNumber = entity.CompanyLevelNextGrantNumber.ToInt64()
                     };
 
                     companies.Add(c);
@@ -1106,6 +1109,8 @@ namespace EM.Entities.Repositories
                     entity.BLOCKESPPFINANCIALREPORTS = "N";
                     entity.ALLOWMULTICURRENCY = "N";
                     entity.DISPLAYBROKERACCOUNT = company.DisplayBrokerAccountNumberOnReports ? "Y" : "N";
+                    entity.ESPPRELEASEDATELABELFLAG = "N";
+                    entity.COMPLEVELGRANTNUMGENFLAG = "N";
                     context.BS__EMS_COMPANIES.Add(entity);
                 }
                 else

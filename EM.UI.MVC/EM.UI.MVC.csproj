@@ -467,10 +467,8 @@
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\runOptions.modal.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\Transfers\admin.transactions.transfers.tmpl.detail.html" />
     <Content Include="Areas\Administration\Angular\Transactions\Transfers\admin.transactions.transfers.tmpl.list.html" />
-    <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\settings.bulkaccounting.ctrl.list.js" />
-    <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\settings.bulkaccounting.module.js" />
-    <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\settings.bulkaccounting.svc.gateway.js" />
-    <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\settings.bulkaccounting.svc.grantService.js" />
+    <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\ExpenseOverrides\settings.bulkaccounting.tmpl.expenseOverride.html" />
+    <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\GrantInfos\settings.bulkaccounting.tmpl.grantInfo.html" />
     <Content Include="Content\assets\nextgen\favicon.ico" />
     <Content Include="Content\assets\nextgen\icon-alert-copy-white.svg" />
     <Content Include="Content\assets\nextgen\icon-alert-hover.svg" />
@@ -531,8 +529,12 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.brokerinterface.enabledisablefileTransferMode.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\Lockdown\settings.accounting.ctrl.lockdown.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\PeriodEndClose\settings.accounting.ctrl.periodendclose.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\BulkAccountingUpdate\ExpenseOverrides\settings.bulkaccounting.ctrl.expenseOverride.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\BulkAccountingUpdate\GrantInfos\settings.bulkaccounting.ctrl.grantInfo.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\BulkAccountingUpdate\settings.bulkaccounting.ctrl.header.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\BulkAccountingUpdate\settings.bulkaccounting.ctrl.list.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\BulkAccountingUpdate\settings.bulkaccounting.module.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\BulkAccountingUpdate\settings.bulkaccounting.route.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\BulkAccountingUpdate\settings.bulkaccounting.svc.gateway.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\BulkAccountingUpdate\settings.bulkaccounting.svc.grantService.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\ApplyRestrictions\settings.restrictions.ctrl.apply-restrictions.ts" />
@@ -559,10 +561,6 @@
     <Content Include="Areas\Reports\Views\ReportingStudio\Index.cshtml" />
     <Content Include="Areas\Reports\Views\VisualDataDiscovery\Index.cshtml" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.modal.modifycimplayout.html" />
-    <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\settings.bulkaccounting.ctrl.list.js.map" />
-    <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\settings.bulkaccounting.module.js.map" />
-    <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\settings.bulkaccounting.svc.gateway.js.map" />
-    <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\settings.bulkaccounting.svc.grantService.js.map" />
     <None Include="Areas\Settings\Content\_customimport.scss" />
     <None Include="Areas\Settings\Content\_customImportMapping.scss" />
     <Content Include="Areas\Reports\Views\Reports\LaunchCustomReport.cshtml" />
@@ -626,6 +624,10 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.svc.Service.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.svc.Gateway.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.ctrl.ruleList.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\Termination\index.d.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\Termination\settings.util.term.detail.ctrl.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\Termination\settings.util.term.svc.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\Termination\settings.util.term.list.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\ReportRestriction\settings.restrictions.ctrl.reportRestriction.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\ReportRestriction\settings.restrictions.svc.reportRestrictionGateway.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\ReportRestriction\settings.restrictions.svc.reportRestrictionService.ts" />
@@ -983,6 +985,7 @@
     <Content Include="Content\assets\siebert\logo.png" />
     <Content Include="Content\assets\siebert\trans-background.png" />
     <Content Include="Areas\Settings\Views\BulkAccountingUpdate\Index.cshtml" />
+    <Content Include="Areas\Settings\Views\BulkAccountingUpdate\BulkUpdate.cshtml" />
     <None Include="Content\Styles\intl-tel-input\index.scss" />
     <Content Include="Areas\Administration\Views\FileManager\Index.cshtml" />
     <TypeScriptCompile Include="Areas\Administration\Angular\FileManager\admin.fileManager.module.ts" />
@@ -2158,6 +2161,8 @@
     <Content Include="Areas\Settings\Angular\Utilities\TaxItems\settings.util.taxitems.tmpl.taxitemtransactions.html" />
     <Content Include="Areas\Settings\Angular\Utilities\VestingTemplates\settings.util.tmpl.vestingtemplatedetails.html" />
     <Content Include="Areas\Settings\Angular\Utilities\VestingTemplates\settings.util.tmpl.vestingtemplates.html" />
+    <Content Include="Areas\Settings\Angular\Utilities\Termination\settings.util.term.detail.tmpl.html" />
+    <Content Include="Areas\Settings\Angular\Utilities\Termination\settings.util.term.list.tmpl.html" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.tmpl.fiscalperiodsetup.html" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.tmpl.taxentitysetup.html" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.tmpl.setup.html" />

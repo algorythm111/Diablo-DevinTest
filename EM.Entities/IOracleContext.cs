@@ -42,6 +42,7 @@ using EM.Entities.SchemaProperties;
 using EM.Entities.Section16;
 using EM.Entities.Securities;
 using EM.Entities.Taxes;
+using EM.Entities.Termination;
 using EM.Entities.TokenStore;
 using EM.Entities.TransferAgent;
 using EM.Entities.Users;
@@ -201,6 +202,7 @@ namespace EM.Entities
         DbSet<BS__EMS_OPTION_GRANT> BS__EMS_OPTION_GRANTS { get; set; }
         DbSet<BS__EMS_WARRANT> BS__EMS_WARRANTS { get; set; }
         DbSet<BS__EMS_OPTION_GRANT_NEXT_NUM> BS__EMS_OPTION_GRANT_NEXT_NUMS { get; set; }
+        DbSet<BS__EMS_COMPANY_GRANT_NEXT_NUM> BS__EMS_COMPANY_GRANT_NEXT_NUMS { get; set; }
         DbSet<EMS_RS_TAX_PMNT_METHOD> EMS_RS_TAX_PMNT_METHODS { get; set; }
         DbSet<EMS_PROP_RS_TAX_PMNT_METHOD> EMS_PROP_RS_TAX_PMNT_METHODS { get; set; }
         DbSet<EMS_TAX_PAYMENT_METHOD_TYPE> EMS_TAX_PAYMENT_METHOD_TYPES { get; set; }
@@ -292,6 +294,7 @@ namespace EM.Entities
         DbSet<EMS_FORFEITURE_EXP_PERCENTAGE> EMS_FORFEITURE_EXP_PERCENTAGES { get; set; }
         DbSet<EMS_ANALYTICS_PERFORMANCE_FACTOR> EMS_ANALYTICS_PERFORMANCE_FACTORS { get; set; }
         DbSet<EMS_EXPECTED_VEST_FACTOR> EMS_EXPECTED_VEST_FACTORS { get; set; }
+        DbSet<EMS_EVF_EQUITYHOLDER_ATTRIBUTE_MAPPING> EMS_EVF_EQUITYHOLDER_ATTRIBUTE_MAPPING { get; set; }
         DbSet<EMS_EQUITYHOLDER> EMS_EQUITYHOLDERS { get; set; }
         DbSet<EMS_EQUITYHOLDER_ADVISOR> EMS_EQUITYHOLDER_ADVISORS { get; set; }
         DbSet<EMS_EQUITYHOLDER_DATA> EMS_EQUITYHOLDER_DATA { get; set; }
@@ -681,6 +684,8 @@ namespace EM.Entities
         DbSet<EMS_CIMP_STAGING> EMS_CIMP_STAGINGS { get; set; }
         DbSet<EMS_CIMP_STAGING_ROW_DETAIL> EMS_CIMP_STAGING_ROW_DETAILS { get; set; }
         #endregion
+
+        DbSet<EMS_TERM_RULE> EMS_TERM_RULE { get; set; }
 
         DbSet<LOCKDOWN_MASTER> LOCKDOWN_MASTERS { get; set; }
         DbSet<PEC_MASTER> PEC_MASTERS { get; set; }

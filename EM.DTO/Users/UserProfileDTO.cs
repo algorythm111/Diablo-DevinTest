@@ -2,8 +2,8 @@ using EM.DTO.Brokers;
 using EM.DTO.Companies;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
-using System.Collections.Generic;
 using System;
+using System.Collections.Generic;
 
 namespace EM.DTO.Users
 {
@@ -46,6 +46,7 @@ namespace EM.DTO.Users
         public bool ShowPIU { get; set; }
         public bool EnableStatisticalVolatality { get; set; }
         public bool ForeignExchangeRateEnabled { get; set; }
+        public bool EnhancedAccountingEnabled { get; set; }
         public bool GrantTransfersEnabled { get; set; }
         public bool DividendProcessingNextgenEnabled { get; set; }
         public bool PreClearanceEnabled { get; set; }
