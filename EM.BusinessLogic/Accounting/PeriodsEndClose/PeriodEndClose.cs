@@ -8,6 +8,7 @@ using FluentValidation.Results;
 using Datadog.Trace.Annotations;
 using System;
 using System.Linq;
+using EM.BusinessLogic.Accounting.LockDowns;
 
 namespace EM.BusinessLogic.Accounting.PeriodsEndClose
 {
@@ -75,6 +76,20 @@ namespace EM.BusinessLogic.Accounting.PeriodsEndClose
                 var errorMsg = CheckDuplicatedReported(accountingRepository);
                 if (errorMsg != null)
                     return ResultErrorFactory.GetErrorResult(errorMsg);
+            }
+
+            if (LockDownId == 0)//Create a new Lockdown
+            {
+                var utcNow = DateTime.UtcNow;
+                var lockDown = new LockDown()
+                {
+                    AsOfDate = utcNow,
+                    Name = $"Lockdown_{utcNow:yyyyMMdd_HHmmss}",
+                    CompanyId = CompanyId,
+                    CreatedBy = CreatedBy
+                };
+                lockDown.Save(accountingRepository);
+                LockDownId = lockDown.Id;
             }
 
             var result = Validate(accountingRepository);
