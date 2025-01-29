@@ -34,7 +34,7 @@
             this.$stateProvider.state("servicePeriodOverride",
                 {
                     url: "/servicePeriodOverride",
-                    templateUrl: '/EM/Areas/Settings/Angular/BulkAccountingUpdate/ServicePeriodOverride/settings.bulkaccounting.serviceperiodoverride.tmpl.list.html',
+                    templateUrl: '/EM/Areas/Settings/Angular/BulkAccountingUpdate/ServicePeriodOverrides/settings.bulkaccounting.serviceperiodoverride.tmpl.list.html',
                     controller: "servicePeriodOverrideController as ctrl",
                     onEnter: function () {
                         currentContext.set('SETTINGS.BULKACCOUNTINGUPDATE.SERVICEPERIODOVERRIDES');
