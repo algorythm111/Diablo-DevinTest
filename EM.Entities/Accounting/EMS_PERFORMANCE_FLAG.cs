@@ -1,6 +1,9 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using EM.DTO.Companies;
+using EM.Entities.Plans;
 
 namespace EM.Entities.Accounting
 {
@@ -30,7 +33,7 @@ namespace EM.Entities.Accounting
 
         public int? METRIC { get; set; }
 
-
+        public virtual ICollection<EMS_PERFORMANCE_EQUITYHOLDER_ATTRIBUTE_MAPPING> EMS_EVF_EQUITYHOLDER_ATTRIBUTE_MAPPING { get; set; }
         public DateTime ASOFDATE { get; set; }
 
         public DateTime? GRANTDATE { get; set; }

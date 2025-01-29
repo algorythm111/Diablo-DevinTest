@@ -8,6 +8,8 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using FluentValidation.Results;
 using Datadog.Trace.Annotations;
+using EM.DTO.Companies;
+using System.Collections.Generic;
 
 namespace EM.BusinessLogic.Accounting.PerformanceFactors
 {
@@ -21,10 +23,9 @@ namespace EM.BusinessLogic.Accounting.PerformanceFactors
         public DateTime? GrantDate { get; set; }
         public PerformanceFlagType Flag { get; set; }
         public DateTime AsOfDate { get; set; }
-
         public int? Metric { get; set; }
-
         public DateTime? CycleDate { get; set; }
+        public List<EquityHolderAttributeDTO> ParticipantAttributes { get; set; }
 
         [Trace]
         public ISaveResult Save(IAccountingRepository accountingRepository)

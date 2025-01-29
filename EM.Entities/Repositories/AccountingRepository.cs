@@ -42,6 +42,7 @@ using System.Drawing;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.BackgroundJobs;
 using Hangfire;
+using EM.DTO.Companies;
 
 namespace EM.Entities.Repositories
 {
@@ -2591,6 +2592,28 @@ namespace EM.Entities.Repositories
             {
                 context.EMS_PERFORMANCE_FLAGS.Add(entity);
                 result.RecordsChanged += context.SaveChanges();
+         
+                    //delete existing values for a specific participantID and EXPECTEDVESTFACTORID types and re-add
+                    var paMapped = context.EMS_PERFORMANCE_EQUITYHOLDER_ATTRIBUTE_MAPPINGS.Where(x => x.EMSPERFORMANCEFLAGID == performanceFlag.Id).ToList();
+                if (paMapped.Count > 0)
+                {
+                    foreach (var pa in performanceFlag.ParticipantAttributes)
+                    {
+                        var paMappingsToRemove = paMapped.Where(x => x.EQUITYHOLDERATTRIBUTEID == pa.ParticipantAttributeId);
+                        context.EMS_PERFORMANCE_EQUITYHOLDER_ATTRIBUTE_MAPPINGS.RemoveRange(paMappingsToRemove);
+                        context.SaveChangesAsync().GetAwaiter().GetResult();
+                    }
+                }
+                    foreach (var paMapping in performanceFlag.ParticipantAttributes.SelectMany(mapping => mapping.ParticipantAttributeValues.Select(value => new { Mapping = mapping, Value = value })))
+                    {
+                        var performancePAMappingDb = new EMS_PERFORMANCE_EQUITYHOLDER_ATTRIBUTE_MAPPING();
+                        performancePAMappingDb.EMSPERFORMANCEFLAGID = performanceFlag.Id;
+                        performancePAMappingDb.EQUITYHOLDERATTRIBUTEID = paMapping.Mapping.ParticipantAttributeId;
+                        performancePAMappingDb.EQUITYHOLDERATTRIBUTEVALUE = paMapping.Value;
+                        context.EMS_PERFORMANCE_EQUITYHOLDER_ATTRIBUTE_MAPPINGS.Add(performancePAMappingDb);
+                    }
+                
+                result.RecordsChanged += context.SaveChanges();
             }
             catch (Exception ex)
             {
@@ -2694,6 +2717,23 @@ namespace EM.Entities.Repositories
                         AsOfDate = x.ASOFDATE,
                         Metric=x.METRIC,
                         CycleDate=x.CYCLEDATE,
+                        ParticipantAttributes = context.EMS_PERFORMANCE_EQUITYHOLDER_ATTRIBUTE_MAPPINGS
+                        .Where(y => y.EMSPERFORMANCEFLAGID == x.PERFORMANCEFLAGID)
+                        .Join(context.EMS_EQUITYHOLDER_ATTRIBUTE,
+                        paMapping => paMapping.EQUITYHOLDERATTRIBUTEID,
+                        participantAttribute => participantAttribute.ID,
+                        (paMapping, participantAttribute) => new
+                        {
+                            paMapping,
+                            participantAttribute
+                        })
+                        .GroupBy(joiningResult => joiningResult.paMapping.EQUITYHOLDERATTRIBUTEID,
+                        (key, group) => new
+                        {
+                            ParticipantAttributeId = key,
+                            ParticipantAttributeName = group.Select(y => y.participantAttribute.ATTRIBUTENAME).FirstOrDefault(),
+                            ParticipantAttributeValues = group.Select(y => y.paMapping.EQUITYHOLDERATTRIBUTEVALUE).ToList()
+                        }).ToList(),
                         PlanName = context.BS__EMS_STOCK_OPTION_PLANS.Where(y => y.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID).Select(y => y.STOCKOPTIONPLANNAME).FirstOrDefault()
                     }
                 );
@@ -2714,6 +2754,20 @@ namespace EM.Entities.Repositories
                 performanceFlag.PlanName = entity.PlanName;
                 performanceFlag.Metric = entity.Metric;
                 performanceFlag.CycleDate = entity.CycleDate;
+                var paMapping = new List<EquityHolderAttributeDTO>();
+                foreach (var pa in entity.ParticipantAttributes)
+                {
+                    var paType = new EquityHolderAttributeDTO();
+                    paType.ParticipantAttributeId = pa.ParticipantAttributeId.ToInt();
+                    paType.ParticipantAttributeName = pa.ParticipantAttributeName;
+                    paType.ParticipantAttributeValues = new List<string>();
+                    foreach (string value in pa.ParticipantAttributeValues)
+                    {
+                        paType.ParticipantAttributeValues.Add(value);
+                    }
+                    paMapping.Add(paType);
+                }
+                performanceFlag.ParticipantAttributes = paMapping;
                 performanceFlags.Add(performanceFlag);
             }
             return performanceFlags;
