@@ -12,7 +12,8 @@ using Xunit;
 
 namespace EM.Tests.BusinessLogicTests.ReportRestriction
 {
-    [Trait("TestCategory", "UnitTest")]
+    // TODO: This is temporary removed from UnitTest because of the dependency on the database. Re-enable it once the database dependency is removed.
+    //[Trait("TestCategory", "UnitTest")]
     public class ReportRestrictionServiceTests : BaseTest
     {
         private const string NameAlreadyExists = "Report Restriction Name already exists.";

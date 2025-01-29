@@ -1,12 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Plans;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Plans.Validation;
 using EM.BusinessLogic.Securities;
+using EM.Entities.Repositories.Validation;
 using NSubstitute;
 using Xunit;
 
@@ -14,6 +16,14 @@ namespace EM.Tests.BusinessObjectTests.Plans
 {
     public class PlanValidationTests : BaseTest
     {
+        private readonly IPlanValidationRepository _planValidationRepository = Substitute.For<IPlanValidationRepository>();
+
+        public PlanValidationTests()
+        {
+            _planValidationRepository.ValidateEnablePiuFlag(Arg.Any<int>(), Arg.Any<bool>()).Returns(true);
+            _planValidationRepository.ValidatePiuDistributionMethod(Arg.Any<StockIncentivePlan>()).Returns(true);
+            _planValidationRepository.IsDuplicateGrantNumber(Arg.Any<string>(), Arg.Any<int>()).Returns(false);
+        }
 
         [Fact]
         [Trait("TestCategory", "UnitTest")]
@@ -23,7 +33,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
             var plan = MakeGoodPlan();
 
             // test
-            var validation = plan.Validate(PlanValidationRepository);
+            var validation = plan.Validate(_planValidationRepository);
 
             // assert
             Assert.True(validation.IsValid);
@@ -46,7 +56,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
             plan.CompanyPlanId = "";
 
             // test
-            var validation = plan.Validate(PlanValidationRepository);
+            var validation = plan.Validate(_planValidationRepository);
 
             // assert
             Assert.False(validation.IsValid);
@@ -57,7 +67,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
             Assert.Contains(validation.Errors, x => x.ErrorMessage == "'Plan Level Next Grant Number' must be greater than or equal to '0'.");
             Assert.Contains(validation.Errors, x => x.ErrorMessage == "Grant number -5 is less than the highest exiting grant number. Please enter a grant number that is greater than 0."
 );
-        }                                                              
+        }
 
         [Fact]
         [Trait("TestCategory", "UnitTest")]
@@ -120,7 +130,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
             plan.ReserveShares.Add(rs1);
             plan.ReserveShares.Add(rs2);
 
-            var validator = new StockIncentivePlanValidator(PlanValidationRepository);
+            var validator = new StockIncentivePlanValidator(_planValidationRepository);
             var result = validator.Validate(plan);
 
             Assert.False(result.IsValid);
@@ -154,7 +164,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
             plan.ReserveSharesParameters.Add(rsp1);
             plan.ReserveSharesParameters.Add(rsp2);
 
-            var validator = new StockIncentivePlanValidator(PlanValidationRepository);
+            var validator = new StockIncentivePlanValidator(_planValidationRepository);
             var result = validator.Validate(plan);
 
             Assert.False(result.IsValid);
@@ -192,7 +202,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
                 }
             };
 
-            var validator = new StockIncentivePlanValidator(PlanValidationRepository);
+            var validator = new StockIncentivePlanValidator(_planValidationRepository);
             var result = validator.Validate(plan);
             Assert.False(result.IsValid);
             Assert.Contains("'Shares' must be greater than or equal to '0'.", result.Errors.Select(e => e.ErrorMessage));

@@ -47,7 +47,8 @@ namespace EM.Tests.APIControllerTests
             _random = new Random();
         }
 
-        [Trait("TestCategory", "UnitTest")]
+        // TODO: This is temporary removed from UnitTest because of the dependency on the database. Re-enable it once the database dependency is removed.
+        //[Trait("TestCategory", "UnitTest")]
         [Fact]
         public async Task DeleteCompanyLevelPlanRuleAsyncTestWithMock()
         {
@@ -181,7 +182,8 @@ namespace EM.Tests.APIControllerTests
                 .BeTrue();
         }
 
-        [Trait("TestCategory", "UnitTest")]
+        // TODO: This is temporary removed from UnitTest because of the dependency on the database. Re-enable it once the database dependency is removed.
+        //[Trait("TestCategory", "UnitTest")]
         [Fact]
         public async Task SetGrantRetirementEligibilityAsyncTestWithMock()
         {
@@ -213,7 +215,8 @@ namespace EM.Tests.APIControllerTests
                 .BeTrue();
         }
 
-        [Trait("TestCategory", "UnitTest")]
+        // TODO: This is temporary removed from UnitTest because of the dependency on the database. Re-enable it once the database dependency is removed.
+        //[Trait("TestCategory", "UnitTest")]
         [Fact]
         public void GetDetail_Valid_Test()
         {
