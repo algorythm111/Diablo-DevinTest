@@ -225,7 +225,7 @@
     <Compile Include="FromDTO\Termination\FromTerminationRuleDTOProfile.cs" />
     <Compile Include="FromDTO\Termination\FromTerminationRuleOptionsDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToBulkAccountingDTOProfile.cs" />
-    <Compile Include="ToDTO\BulkAccountingUpdate\Override\ToExpenseOverrideDTOProfile.cs" />
+    <Compile Include="ToDTO\BulkAccountingUpdate\Override\ToServicePeriodDTOProfile.cs" />
     <Compile Include="ToDTO\BulkAccountingUpdate\ToBulkExpenseOverrideDTOProfile.cs" />
     <Compile Include="ToDTO\BulkAccountingUpdate\ToBulkGrantInfoDTOProfile.cs" />
     <Compile Include="ToDTO\Connectors\ToTransferErrorRowsDTOProfile.cs" />

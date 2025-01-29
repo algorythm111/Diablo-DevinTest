@@ -41,6 +41,7 @@ using EM.Services.Mappings.ToDTO.Awards;
 using EM.Services.Mappings.ToDTO.Awards.Enums;
 using EM.Services.Mappings.ToDTO.Brokers;
 using EM.Services.Mappings.ToDTO.Brokers.Enums;
+using EM.Services.Mappings.ToDTO.BulkAccountingUpdate.Override;
 using EM.Services.Mappings.ToDTO.CapControls;
 using EM.Services.Mappings.ToDTO.Common;
 using EM.Services.Mappings.ToDTO.Common.Enums;
@@ -453,7 +454,7 @@ namespace EM.Services.Mappings
                 // Bulk Accounting Update
                 config.AddProfile(new ToBulkExpenseOverrideDTOProfile());
                 config.AddProfile(new ToBulkGrantInfoDTOProfile());
-                config.AddProfile(new ToBulkExpenseOverrideDTOProfile());
+                config.AddProfile(new ToServicePeriodDTOProfile());
 
                 // users
                 config.AddProfile(new ToMenuDTOProfile());
