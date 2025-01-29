@@ -1307,8 +1307,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (OperationCanceledException ex)
                 {
-                    result.AddError("Client closed connection");
-                    Log.Error(ex, "Client closed connection while staging data of {TransferQueueId}", transferQueueId);
+                    Log.Information(ex, "Client closed connection while staging data of {TransferQueueId}", transferQueueId);
                     transaction.Rollback();
                 }
                 catch(Exception ex)
