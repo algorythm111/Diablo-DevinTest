@@ -124,8 +124,7 @@
                         value: plan.planName
                     });
                 });
-                me.plans = planOptionsList;
-                debugger;
+                me.plans = planOptionsList;              
                 // grid data
                 results[2].forEach(function (item) {
                     item.asOfDate = new Date(item.asOfDate);
