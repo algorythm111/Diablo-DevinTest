@@ -268,5 +268,45 @@ namespace EM.Entities.Helpers
             if (code == "I") return PerformanceFlagType.Improbable;
             throw new ArgumentException("Could not find the enum for performance flag code.");
         }
+
+        [Trace]
+        public string TranslateForfeitureMethod(ForfeitureMethod code)
+        {
+            switch (code)
+            {
+                case ForfeitureMethod.Hyperbolic:
+                    return "G";
+                case ForfeitureMethod.HyperbolicByTranche:
+                    return "T";
+                case ForfeitureMethod.StaticCompounded:
+                    return "S";
+                case ForfeitureMethod.FlatEstimated:
+                    return "F";
+                case ForfeitureMethod.Actual:
+                    return "A";
+                default:
+                    return "Y";
+            }
+        }
+
+        [Trace]
+        public ForfeitureMethod TranslateForfeitureMethod(string code)
+        {
+            switch (code)
+            {
+                case "G":
+                    return ForfeitureMethod.Hyperbolic;
+                case "T":
+                    return ForfeitureMethod.HyperbolicByTranche;
+                case "S":
+                    return ForfeitureMethod.StaticCompounded;
+                case "F":
+                    return ForfeitureMethod.FlatEstimated;
+                case "A":
+                    return ForfeitureMethod.Actual;
+                default:
+                    return ForfeitureMethod.Blank;
+            }
+        }
     }
 }

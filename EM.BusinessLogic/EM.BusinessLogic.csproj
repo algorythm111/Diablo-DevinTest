@@ -383,6 +383,7 @@
     <Compile Include="Enums\BatchJobStatus.cs" />
     <Compile Include="Enums\EquityHolderAttributeValue.cs" />
     <Compile Include="Enums\EquityHolderFilterLevel.cs" />
+    <Compile Include="Enums\ForfeitureMethod.cs" />
     <Compile Include="Enums\QueueNames.cs" />
     <Compile Include="Enums\JobNames.cs" />
     <Compile Include="EquityHolderAttribute\EquityHolderAttributeEquityHolderMappingResult.cs" />
