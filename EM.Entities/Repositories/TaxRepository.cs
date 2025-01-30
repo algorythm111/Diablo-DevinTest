@@ -195,6 +195,12 @@ namespace EM.Entities.Repositories
                 entity.LASTMODDATETIME = DateTime.Now;
                 entity.LASTMODUSERID = userId;
 
+                // Map TaxType to TAXTYPELOOKUPID
+                entity.TAXTYPELOOKUPID = context.BS__LOOKUP_VALUES
+                         .Where(x => x.VALUE == taxItem.TaxType && x.LOOKUPCATEGORYID == (int)LookupCategory.TaxType)
+                         .Select(x => (int?)x.LOOKUPID)
+                         .FirstOrDefault();
+
                 // Filter out invalid lookups coming from the user (e.g. from other company or category)
                 List<decimal> incomingTaxGroupLookupIds = taxItem.TaxGroups.Select(x => (decimal)x.Id).ToList();
                 List<decimal> validTaxGroupLookupIds = context.BS__LOOKUP_VALUES
@@ -623,6 +629,7 @@ namespace EM.Entities.Repositories
                 RoundingRule = translateRoundingRule.Invoke(x.ROUNDING),
                 DefaultTaxItem = x.DEFAULTTAXITEMFLAG.ToUpper().Equals("Y"),
                 BrokerJurisdictionId = x.BROKERJURISDICTIONID,
+                TaxType = x.TaxType.VALUE,
                 Precision = (int)x.PRECISION,
                 MaxAnnualSupplementalCompensation = x.MAXYTDCOMP,
                 MinAnnualSupplementalCompensation = x.MINYTDCOMP,
