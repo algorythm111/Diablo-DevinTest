@@ -3,8 +3,6 @@ using EM.BusinessLogic.Accounting.PerformanceFactors;
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation;
 using Datadog.Trace.Annotations;
-using System.Collections.Generic;
-using EM.DTO.Companies;
 
 namespace EM.BusinessLogic.Accounting.Validations
 {
