@@ -91,7 +91,6 @@
             this.$uibModal.open({
                 controller: "expenseOverrideUpdateController",
                 controllerAs: "ctrl",
-                size:"md",
                 templateUrl: "/em/Areas/Settings/Angular/BulkAccountingUpdate/ExpenseOverrides/settings.bulkaccounting.tmpl.ExpenseOverridePopup.html",
                 resolve: {
                     action: () => action, // Passing the parameter to the modal
