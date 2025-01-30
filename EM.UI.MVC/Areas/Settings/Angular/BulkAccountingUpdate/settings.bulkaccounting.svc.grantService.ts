@@ -70,6 +70,10 @@
             return getExpenseOverridePromise;
         }
 
+        public getServicePeriodOverrides(grantIds) {
+            return this.bulkAccountingGateway.getServicePeriodOverrides(grantIds);
+        }
+
         public getGrantInfo(grantIds) {
             const getGrantInfoPromise = this.bulkAccountingGateway.getGrantInfo(grantIds);
             return getGrantInfoPromise;
