@@ -1,7 +1,6 @@
 ﻿using EM.BusinessLogic.Connectors;
 using EM.BusinessLogic.Connectors.Enums;
 using EM.BusinessLogic.CustomImport;
-using EM.BusinessLogic.CustomImport.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.Entities.CustomImports;
@@ -140,11 +139,10 @@ namespace EM.Entities.Repositories
 
         private async Task<int> GetOrCreateConnectorFileIdForCImp(CustomImportLayout customImportLayout, int companyId)
         {
-            var connectorEnumTranslator = new ConnectorEnumTranslator();
             var createConnectorParameters = new[] {
                          new OracleParameter("in_CompanyId", companyId),
-                         new OracleParameter("in_ConnectorTypeCode", connectorEnumTranslator.TranslateConnectorType(ConnectorType.Issuer)),
-                         new OracleParameter("in_ConnectorInterfaceTypeCode", connectorEnumTranslator.TranslateConnectorInterfaceType(ConnectorInterfaceType.Boomi)),
+                         new OracleParameter("in_ConnectorTypeCode", ConnectorEnumTranslator.TranslateConnectorType(ConnectorType.Issuer)),
+                         new OracleParameter("in_ConnectorInterfaceTypeCode", ConnectorEnumTranslator.TranslateConnectorInterfaceType(ConnectorInterfaceType.Boomi)),
                          new OracleParameter("in_ImportFolderTemplate", ""),
                          new OracleParameter("out_ConnectorId", OracleDbType.Int32, ParameterDirection.Output)
                     };

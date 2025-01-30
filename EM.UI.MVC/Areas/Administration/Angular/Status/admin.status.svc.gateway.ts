@@ -344,6 +344,11 @@
             return resource.set(stageItems).$promise;
         }
 
+        me.cancelActiveTransferEdit = function (transferId) {
+            var resource = gatewaySvc.createResourceWithParams('/em/api/connector/issuer/transfers/:transferId/cancelactivetransferedit', { transferId: transferId });
+            return resource.update().$promise;
+        }
+
         me.checkActiveEditTransfer = function (transferId) {
             var issuerResource = gatewaySvc.createResourceWithParams('/em/api/connector/issuer/transfers/:transferId/checkActiveEditTransfer', { transferId: transferId });
             return issuerResource.query().$promise;
