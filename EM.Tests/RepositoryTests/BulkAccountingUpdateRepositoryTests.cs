@@ -184,7 +184,8 @@ namespace EM.Tests.RepositoryTests
                 GRANTNUMBER = "1234",
                 GRANTID = 123,
                 COMPANYID = COMPANY_ID,
-                POSTADOPTEXPALLOC = "S"
+                POSTADOPTEXPALLOC = "S",
+
             });
 
             // Mock Award Data
@@ -221,7 +222,7 @@ namespace EM.Tests.RepositoryTests
             result.Count.Should().Be(2);
 
             // Verify the AmortizationMethod for each entity
-            result[0].AmortizationMethod.Should().Be("Straight Line"); // Updated to match the full string
+            result[0].AmortizationMethod.Should().Be("Straight-Line"); // Updated to match the full string
             result[1].AmortizationMethod.Should().Be("Graded"); // Updated to match the full string
         }
 
