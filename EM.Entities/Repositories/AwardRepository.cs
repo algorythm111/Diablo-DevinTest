@@ -5354,7 +5354,8 @@ namespace EM.Entities.Repositories
                     {
                         result.Errors.Add("Cannot locate award");
                         return result;
-                    } else if(isDuplicateAwardNumber)
+                    } 
+                    else if(isDuplicateAwardNumber)
                     {
                         result.Errors.Add("Award Number already exists.");
                         return result;
