@@ -39,14 +39,6 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-sm-4">
-                    <div class="form-group">
-                        <div class="checkbox checkbox-primary">
-                            <input type="checkbox" id="textitem.isFICAMedicare" ng-model="ctrl.taxItem.isFICAMedicare" ng-disabled="ctrl.ficaMedicareDisabled" />
-                            <label for="textitem.isFICAMedicare">FICA Medicare</label>
-                        </div>
-                    </div>
-                </div>
             </div>
             <!-- TAX TYPE -->
             <div class="row">
@@ -55,7 +47,8 @@
                         <label class="control-label">TAX TYPE</label>
                         <select type="text"
                                 ng-model="ctrl.taxItem.taxType"
-                                ng-options="type.value as type.value for type in ctrl.taxTypeOptions"
+                                ng-options="type.value as type.value disable when ctrl.ficaMedicareDisabled && type.value === 'FICA Medicare' for type in ctrl.taxTypeOptions"
+                                ng-change="ctrl.onTaxTypeChange()"
                                 class="form-control"
                                 id="taxItem.taxType">
                         </select>

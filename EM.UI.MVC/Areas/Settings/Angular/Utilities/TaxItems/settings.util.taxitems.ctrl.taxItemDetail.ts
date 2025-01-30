@@ -466,6 +466,14 @@
             const exclude = this.taxItem.taxGroups.map(x => x.id);
             return this.taxItemsSvc.getLookUpCategoryValues(38, searchText, 20, exclude).then(r => r.data.lookupValues);
         };
+
+        private onTaxTypeChange = () => {
+            if (this.taxItem.taxType === "FICA Medicare") {
+                this.taxItem.isFICAMedicare = true;
+            } else {
+                this.taxItem.isFICAMedicare = false;
+            }
+        };
     }
 
     angular.module('settings.util').controller('settingsUtilTaxItemDetailController', SettingsUtilTaxItemDetailController);
