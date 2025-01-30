@@ -603,7 +603,7 @@ namespace EM.Entities.Repositories
             var lookupValueSelector = _lookupDal.GetLookupValueSelector();
             var translateRoundingRule = PlanEnumTranslator.TranslateRoundingRule();
             var translateTaxAddressApplication = TaxEnumTranslator.TranslateTaxAddressApplication();
-            bool isParticipantTaxGroupEnabled = featureRepository.IsFeatureEnabled(FeatureCode.ParticipantTaxGroup, companyId).Enabled;
+            bool isEnableTaxGroup = featureRepository.IsFeatureEnabled(FeatureCode.EnableTaxGroup, companyId).Enabled;
 
             var predicate = PredicateBuilder.True<EMS_TAX_ITEM>();
             predicate = predicate.And(x => x.COMPANYID == companyId);
@@ -612,7 +612,7 @@ namespace EM.Entities.Repositories
                 predicate = predicate.And(x => x.TAXITEMID == taxItemId.Value);
             }
 
-            if (!isParticipantTaxGroupEnabled)
+            if (!isEnableTaxGroup)
             {
                 string taxGroupCode = (new TaxEnumTranslator()).TranslateTaxAddressApplication(TaxAddressApplication.TaxGroup);
                 predicate = predicate.And(x => x.APPLYTO != taxGroupCode);
