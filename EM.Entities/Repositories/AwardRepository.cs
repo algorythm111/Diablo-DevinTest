@@ -4803,7 +4803,7 @@ namespace EM.Entities.Repositories
                 else
                 {
                     bool isDuplicateGrantNumber = context.BS__EMS_OPTION_GRANTS
-                        .Include(X => X.BS__EMS_COMPANY.COMPLEVELGRANTNUMGENFLAG)
+                        .Include(company => company.BS__EMS_COMPANY.COMPLEVELGRANTNUMGENFLAG)
                         .Any(grant => grant.COMPANYID == companyId
                         && grant.BS__EMS_COMPANY.COMPLEVELGRANTNUMGENFLAG == "Y"
                         && grant.GRANTNUMBER == model.AwardNumber
@@ -5341,7 +5341,7 @@ namespace EM.Entities.Repositories
                 {
 
                     bool isDuplicateAwardNumber = context.EMS_RS_AWARDS
-                        .Include(X => X.BS__EMS_COMPANY.COMPLEVELGRANTNUMGENFLAG)
+                        .Include(company => company.BS__EMS_COMPANY.COMPLEVELGRANTNUMGENFLAG)
                         .Any(rsa => rsa.COMPANYID == companyId
                         && rsa.BS__EMS_COMPANY.COMPLEVELGRANTNUMGENFLAG == "Y"
                         && rsa.AWARDNUMBER == model.AwardNumber
