@@ -1,6 +1,8 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using EM.DTO.Companies;
 using EM.Entities.Companies;
 
 namespace EM.Entities.Plans
@@ -42,6 +44,12 @@ namespace EM.Entities.Plans
         public DateTime? VESTDATE { get; set; }
 
         public decimal? GRANTPACKAGECODEID { get; set; }
+
+        public DateTime? CYCLE { get; set; }
+
+        public decimal? METRIC { get; set; }
+
+        public virtual ICollection<EMS_EVF_EQUITYHOLDER_ATTRIBUTE_MAPPING> EMS_EVF_EQUITYHOLDER_ATTRIBUTE_MAPPING { get; set; }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
     }

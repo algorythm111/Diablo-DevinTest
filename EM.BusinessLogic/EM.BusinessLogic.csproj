@@ -349,6 +349,8 @@
     <Compile Include="Awards\Validation\PlanProvisionOverrideValidator.cs" />
     <Compile Include="BulkAccountingUpdate\BulkExpenseOverride.cs" />
     <Compile Include="BulkAccountingUpdate\BulkGrantInfo.cs" />
+    <Compile Include="BulkAccountingUpdate\Override\BaseBulkAccountingOverride.cs" />
+    <Compile Include="BulkAccountingUpdate\Override\ServicePeriod.cs" />
     <Compile Include="Connectors\Enums\TransferQueueState.cs" />
     <Compile Include="Connectors\Enums\TransferRequestType.cs" />
     <Compile Include="CustomImport\CustomImportConstants.cs" />
@@ -383,6 +385,7 @@
     <Compile Include="Enums\BatchJobStatus.cs" />
     <Compile Include="Enums\EquityHolderAttributeValue.cs" />
     <Compile Include="Enums\EquityHolderFilterLevel.cs" />
+    <Compile Include="Enums\ForfeitureMethod.cs" />
     <Compile Include="Enums\QueueNames.cs" />
     <Compile Include="Enums\JobNames.cs" />
     <Compile Include="EquityHolderAttribute\EquityHolderAttributeEquityHolderMappingResult.cs" />

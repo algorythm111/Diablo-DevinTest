@@ -101,5 +101,16 @@ namespace EM.Services.Mappings.FromDTO.Accounting
         {
             return performanceFlag.GetValueFromDescription<PerformanceFlagType>();
         }
+
+        /// <summary>
+        /// Maps from TransitionMethod
+        /// </summary>
+        /// <param name="transitionMethod"></param>
+        /// <returns></returns>
+        [Trace]
+        public static ForfeitureMethod MapForfeitureMethod(string forfeitureMethod)
+        {
+            return forfeitureMethod.GetValueFromDescription<ForfeitureMethod>();
+        }
     }
 }

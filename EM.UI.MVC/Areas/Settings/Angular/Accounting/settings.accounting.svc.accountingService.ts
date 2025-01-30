@@ -585,12 +585,13 @@
             var accoutingOptionsPromise = accountingGatewaySvc.getAccountingOptions();
             return accoutingOptionsPromise;
         };
-        me.getCategoryNames = function () {
+
+        me.getCategoryNames = function() {
             let getCategoryNamesPromise = accountingGatewaySvc.getCategoryName();
             return getCategoryNamesPromise;
         }
 
-        me.getSelectedCategoryValues = function (categoryid) {
+        me.getSelectedCategoryValues = function(categoryid) {
             let getSelectedCategorValuesPromise = accountingGatewaySvc.getSelectedCategoryValues(categoryid);
             return getSelectedCategorValuesPromise;
         }

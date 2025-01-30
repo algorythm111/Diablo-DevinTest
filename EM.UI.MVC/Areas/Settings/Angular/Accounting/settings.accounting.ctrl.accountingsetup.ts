@@ -11,13 +11,22 @@
 
         // if current role is ESPP, disable some fields in accounting setup page
         if ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin ||
-            $localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ANONYMOUS || 
+            $localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ANONYMOUS ||
             $localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN) {
             vm.esppRole = true;
         }
-
-        
+                
         vm.setup = {};
+
+        vm.forfeitureMethod = {
+            'Blank': "",
+            'Hyperbolic': "Hyperbolic (Grant level)",
+            'HyperbolicByTranche': "Hyperbolic by Tranche",
+            'StaticCompounded': "Static compounded (Annualized)",
+            'FlatEstimated': "Flat Estimated",
+            'Actual': "Actual"
+        };
+
         accountingSvc.isInitialized.initialized = false;
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
 
@@ -25,7 +34,8 @@
         var getAccountingSetupPromise = accountingSvc.getAccountingSetup();
         getAccountingSetupPromise.then(function (data) {
             accountingSvc.isInitialized.initialized = true;
-            vm.setup = data;
+            vm.setup = data;            
+
             if (vm.setup.sfaS123REffectiveDate != null) {
                 vm.setup.sfaS123REffectiveDate = new Date(vm.setup.sfaS123REffectiveDate);
             }
@@ -36,7 +46,11 @@
             if (vm.setup.asu201807Date != null) {
                 vm.setup.asu201807Date = new Date(vm.setup.asu201807Date);
             }
+                        
+            vm.setup.forfeitureMethod = vm.setup.forfeitureMethod != null ? vm.setup.forfeitureMethod : "";
         });
+
+
 
         vm.saveChanges = function () {
 

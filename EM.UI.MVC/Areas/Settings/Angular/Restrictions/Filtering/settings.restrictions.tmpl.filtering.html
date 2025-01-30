@@ -82,12 +82,6 @@
                         <div class="detail-body">
                             <div class="detail-item" ng-if="ctrl.selectedFilteringId != -1">
                                 <br />
-                                <div class="col-md-6">
-                                    <b>
-                                        <tree-view tree-source="ctrl.filterMembers" label-select="ctrl.labelSelected(node)" select-node-override="ctrl.preventDefault(event, node)">
-                                        </tree-view>
-                                    </b>
-                                </div>
                                 <div class="col-md-6" ng-if="ctrl.selectedFilterMemberName != '' && (ctrl.attributeCategory || ctrl.staticCategory)">
                                     <b>{{ctrl.selectedFilterMemberName}}</b>
                                     <hr />
@@ -99,7 +93,7 @@
                                                      header="-- Select --"
                                                      selected-header="Selected"
                                                      multiple="true"
-                                                     down-direction-only = "true"
+                                                     down-direction-only="true"
                                                      show-all="true"
                                                      complex-models="true"
                                                      ng-model="ctrl.attributeCategory.selected"
@@ -114,8 +108,8 @@
                                                      options="item.key as item.fieldName for item in ctrl.staticCategory.values"
                                                      header="-- Select --"
                                                      selected-header="Selected"
-                                                     multiple="true"                                                     
-                                                     down-direction-only = "true"
+                                                     multiple="true"
+                                                     down-direction-only="true"
                                                      show-all="true"
                                                      complex-models="true"
                                                      ng-model="ctrl.staticCategory.selected"
@@ -125,6 +119,12 @@
                                                      element-modifier="inputValModifier">
                                         </multiselect>
                                     </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <b>
+                                        <tree-view tree-source="ctrl.filterMembers" label-select="ctrl.labelSelected(node)" select-node-override="ctrl.preventDefault(event, node)">
+                                        </tree-view>
+                                    </b>
                                 </div>
                             </div>
                         </div>
