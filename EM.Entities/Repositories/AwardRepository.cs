@@ -4802,6 +4802,13 @@ namespace EM.Entities.Repositories
                 }
                 else
                 {
+                    bool isDuplicateGrantNumber = context.BS__EMS_OPTION_GRANTS
+                        .Include(company => company.BS__EMS_COMPANY.COMPLEVELGRANTNUMGENFLAG)
+                        .Any(grant => grant.COMPANYID == companyId
+                        && grant.BS__EMS_COMPANY.COMPLEVELGRANTNUMGENFLAG == "Y"
+                        && grant.GRANTNUMBER == model.AwardNumber
+                        && grant.GRANTID != model.Id);
+                    
                     entity = context.BS__EMS_OPTION_GRANTS
                         .Include(x => x.EMS_OPTION_TERM_PROVISION)
                         .FirstOrDefault(x => x.GRANTID == model.Id && x.COMPANYID == companyId);
@@ -4809,6 +4816,11 @@ namespace EM.Entities.Repositories
                     if (entity == null)
                     {
                         result.Errors.Add("Cannot locate award");
+                        return result;
+                    } 
+                    else if(isDuplicateGrantNumber)
+                    {
+                        result.Errors.Add("Grant Number already exists.");
                         return result;
                     }
                 }
@@ -5328,12 +5340,25 @@ namespace EM.Entities.Repositories
                 }
                 else
                 {
+
+                    bool isDuplicateAwardNumber = context.EMS_RS_AWARDS
+                        .Include(company => company.BS__EMS_COMPANY.COMPLEVELGRANTNUMGENFLAG)
+                        .Any(rsa => rsa.COMPANYID == companyId
+                        && rsa.BS__EMS_COMPANY.COMPLEVELGRANTNUMGENFLAG == "Y"
+                        && rsa.AWARDNUMBER == model.AwardNumber
+                        && rsa.RSAWARDID != model.Id);
+
                     entity = context.EMS_RS_AWARDS
                         .FirstOrDefault(x => x.RSAWARDID == model.Id && x.COMPANYID == companyId);
 
                     if (entity == null)
                     {
                         result.Errors.Add("Cannot locate award");
+                        return result;
+                    } 
+                    else if(isDuplicateAwardNumber)
+                    {
+                        result.Errors.Add("Award Number already exists.");
                         return result;
                     }
                     entity.PARTICIPATEINEARNINGS = model.PlanProvisionOverride.ParticipateInEarnings ? "Y" : "N";
