@@ -30,8 +30,8 @@
 
         pageName = "Grant Information";
         columnDefs: uic.UiGridColumnDef[] = [
-            { field: 'displayName', displayName: 'NAME', visible: true },
-            { field: 'equityHolderCode', displayName: 'PARTICIPANT ID', visible: true },
+            { field: 'displayName', displayName: 'NAME', visible: true, maskColumns: 'f_FIRST NAME|f_LAST NAME|f_OWNER NAME|f|MIDDLE NAME' },
+            { field: 'equityHolderCode', displayName: 'PARTICIPANT ID', visible: true, maskColumns: 'f_PARTICIPANT ID' },
             { field: 'grantNumber', displayName: 'GRANT NUMBER', visible: true },
             { field: 'accountingMethod', displayName: 'ACCOUNTING METHOD', visible: true },
             { field: 'expenseStartType', displayName: 'AMORTIZATION EXPENSE FROM', visible: true },

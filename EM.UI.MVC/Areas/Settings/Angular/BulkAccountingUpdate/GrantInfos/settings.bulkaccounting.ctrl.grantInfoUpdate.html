@@ -15,9 +15,9 @@
                     </div>
                 </div>
                 <div class="col-sm-5">
-                    <select class="form-control input-sm" id="accountingMethod" ng-model="ctrl.newGrantInfo.accountingMethod">
-                        <option value="Fixed">Fixed</option>
-                        <option value="Variable">Variable</option>
+                    <select class="form-control input-sm" id="accountingMethod"
+                            ng-model="ctrl.newGrantInfo.accountingMethod"
+                            ng-options="method.value as method.value for method in ctrl.accountingMethods">
                     </select>
                 </div>
             </div>
@@ -30,9 +30,9 @@
                     </div>
                 </div>
                 <div class="col-sm-5">
-                    <select class="form-control input-sm" id="expenseStartType" ng-model="ctrl.newGrantInfo.expenseStartType">
-                        <option value="Grant Date">Grant Date</option>
-                        <option value="Vesting Date">Vesting Date</option>
+                    <select class="form-control input-sm" id="expenseStartType"
+                            ng-model="ctrl.newGrantInfo.expenseStartType"
+                            ng-options="method.value as method.value for method in ctrl.expenseStartTypes">
                     </select>
                 </div>
             </div>
@@ -69,9 +69,9 @@
                     </div>
                 </div>
                 <div class="col-sm-5">
-                    <select class="form-control input-sm" id="amortizationMethod" ng-model="ctrl.newGrantInfo.amortizationMethod">
-                        <option value="Straight Line">Straight Line</option>
-                        <option value="Accelerated">Accelerated</option>
+                    <select class="form-control input-sm" id="amortizationMethod"
+                            ng-model="ctrl.newGrantInfo.amortizationMethod"
+                            ng-options="method.value as method.value for method in ctrl.amortizationMethods">
                     </select>
                 </div>
             </div>
