@@ -3,9 +3,9 @@
 
     angular.module('settings.accounting').controller('settingsAcctExpectedPerformanceFactorController', controllerFn);
 
-    controllerFn.$inject = ["accountingSvc", "accountingGatewaySvc", "uiAlertsService", "$q", "$scope", "validationService", "deleteService", "$localStorage"];
+    controllerFn.$inject = ["accountingSvc", "accountingGatewaySvc", "uiAlertsService", "$uibModal", "$q", "$scope", "validationService", "deleteService", "$localStorage", "uiGridConstants"];
 
-    function controllerFn(accountingSvc, accountingGatewaySvc, uiAlertsService: uic.UiAlertsService, $q: ng.IQService, $scope, validationService, deleteService, $localStorage) {
+    function controllerFn(accountingSvc, accountingGatewaySvc, uiAlertsService: uic.UiAlertsService, $uibModal, $q: ng.IQService, $scope, validationService, deleteService, $localStorage, uiGridConstants) {
 
         $scope.forms = {};
 
@@ -17,6 +17,23 @@
         vm.planList = [];
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;        
 
+        vm.epfs = [];
+        vm.PAPopData = {};
+
+        vm.categories = [];
+        vm.participantAttributes = [];
+        vm.participantAttributesCopy = [];
+        vm.isCreatingNew = true;
+        vm.participantAttributeDetails = [];
+
+        let categoryNamesPromise = accountingSvc.getCategoryNames();
+        categoryNamesPromise.then(result => {
+            this.categories = result.data;
+        });
+
+        vm.getSelectedCategoryValues = function ({ id }) {
+            return accountingSvc.getSelectedCategoryValues(id);
+        }
         vm.getAwardTypeOptions = function () {
             return vm.awardTypes;
         }
@@ -48,7 +65,7 @@
             columnDefs: [
                 {
                     field: 'awardType', displayName: 'Award Type', enableColumnMenu: false, enableCellEdit: true, editableCellTemplate: 'ui-grid/dropdownEditor',
-                    editDropdownOptionsFunction: vm.getAwardTypeOptions, filter: { type: 'select' }
+                    editDropdownOptionsFunction: vm.getAwardTypeOptions, filter: { type: 'select' }, width: 120
                 },
                 {
                     field: 'grantDate', displayName: 'Grant Date', enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', filterCellFiltered: true, type: 'date', enableCellEdit: true, cellClass: 'grid-align-center',
@@ -89,10 +106,130 @@
                     "</form>" +
                 "</div>",
                     editDropdownOptionsFunction: vm.getGrantPackageCodeListOptions, filter: { type: 'select' }
+                },
+                {
+                    field: 'vestingDate', displayName: 'Vesting Date', filterCellFiltered: true, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', enableCellEdit: true, cellClass: 'grid-align-center',
+                    editableCellTemplate:
+                        '<div>' +
+                        '<form name="inputForm">' +
+                        '<date-picker-inline-edit date-model="MODEL_COL_FIELD" input-id="vestingDate" input-name="vestingDate" no-button="true">' +
+                        '</date-picker-inline-edit>' +
+                        '</form>' +
+                        '</div>'
+                },
+                { field: 'metricNumber', displayName: 'Metric Number', enableColumnMenu: false, enableCellEdit: true, width: 130 },
+                {
+                    field: 'participantAttribute', displayName: 'Participant Attribute', enableColumnMenu: false, enableCellEdit: false, cellClass: 'grid-align-center', width: 160,
+                    cellTemplate: `
+                            <button type="button" class="btn btn-primary btn-sm" ng-click="grid.appScope.vm.rowActionFn(row.entity.id, true)">
+                                 <span class="glyphicon glyphicon-pencil" aria-hidden="true"></span>
+                            </button>
+                            <button type="button" class="btn btn-secondary btn-sm" ng-click="grid.appScope.vm.rowActionFn(row.entity.id, false)">
+                                 <span class="glyphicon glyphicon-eye-open" aria-hidden="true"></span>
+                            </button>`,
+                    enableFiltering: false
                 }
             ]
         };
 
+        vm.openPAEditModal = function (id, canEdit) {
+            var record = vm.epfs.find(record => record.id === id);
+            let pa = [];
+            let paCopy = [];
+            let paCategories = [];
+            vm.isInitialized = false;
+            let promises = [];
+            let attributes = record.participantAttributes;
+
+            let paCategoryNamesPromise = accountingSvc.getCategoryNames();
+
+            paCategoryNamesPromise.then(result => {
+                paCategories = result.data;
+                let apiresponse = 0;
+                attributes?.forEach((each) => {
+                    each.categoryDetails = paCategories?.filter(r =>
+                        !attributes?.some(cat => cat.participantAttributeId === r.id && cat.participantAttributeId !== each.participantAttributeId)
+                    );
+                    if (!each.isInitialized) {
+                        let paDropdownValues = accountingSvc.getSelectedCategoryValues(each.participantAttributeId);
+                        promises.push(
+                            paDropdownValues.then(result1 => {
+                                apiresponse++;
+                                let allDropdownValuesFromAPI = [];
+                                let unavailableSelectedValues = [];
+                                let selectedValuesfromAPI = [];
+                                result1.forEach(eachVal => {
+                                    allDropdownValuesFromAPI.push({
+                                        equityHolderAttributeValue: eachVal.equityHolderAttributeValue,
+                                        disabled: false
+                                    })
+                                });
+                                let unavailableValues = each.participantAttributeValues.filter(selectedValue =>
+                                    !allDropdownValuesFromAPI.some(val =>
+                                        val.equityHolderAttributeValue === selectedValue));
+                                unavailableValues.forEach(eachDelVal => {
+                                    unavailableSelectedValues.push({
+                                        equityHolderAttributeValue: eachDelVal,
+                                        disabled: true
+                                    })
+                                });
+                                each.participantAttributeDropdownValues = [...allDropdownValuesFromAPI, ...unavailableSelectedValues];
+
+                                each.participantAttributeValues.filter(selectedValue => {
+                                    let valueAvailable = allDropdownValuesFromAPI.find(val => val.equityHolderAttributeValue === selectedValue);
+                                    if (valueAvailable) {
+                                        selectedValuesfromAPI.push({
+                                            equityHolderAttributeValue: valueAvailable.equityHolderAttributeValue,
+                                            disabled: false
+                                        });
+                                    } else {
+                                        selectedValuesfromAPI.push({
+                                            equityHolderAttributeValue: selectedValue,
+                                            disabled: true
+                                        });
+                                    }
+                                });
+                                each.participantAttributeValues = selectedValuesfromAPI;
+                                each.isInitialized = true;
+                            }).catch((err) => {
+                                apiresponse++;
+                            })
+                        );
+                    }
+                });
+
+                Promise.all(promises).then(() => {
+                    pa = attributes;
+                    paCopy = JSON.parse(JSON.stringify(attributes));
+                    vm.isInitialized = true;
+
+                    const modalInstance = $uibModal.open({
+                        controller: "settingsUtilParticpantAttributeControllerDir",
+                        controllerAs: "ctrl",
+                        resolve: {
+                            attributeslist: () => pa,
+                            participantAttrPopUpEditMode: () => canEdit,
+                            categories: () => paCategories,
+                            isCreatingNew: () => false,
+                            participantAttributesCopy: () => paCopy,
+                            getselectedcategoryvalues: () => vm.getSelectedCategoryValues
+                        },
+                        scope: $scope,
+                        size: "lg",
+                        templateUrl: "/em/Scripts/Angular/modules/uicomponents/participantAttributePopUp.html"
+                    });
+
+                    modalInstance.result.then((result) => {
+                        record.participantAttributes = result.participantAttributeDetails;
+                        vm.saveChangesFn(record, _, _);
+                    });
+                });
+            }).catch((err) => {
+                vm.isInitialized = true;
+            });
+
+
+        }
 
         vm.getData = function () {
             vm.isInitialized = false;
@@ -125,6 +262,7 @@
                     item.grantDate = new Date(item.grantDate);
                 });
                 vm.gridOptions.data = results[2];
+                vm.epfs = results[2];
                 vm.isInitialized = true;
             });
         }();
@@ -144,7 +282,7 @@
                 vm.isInitialized = true;
             }
             else {
-
+                vm.epf.participantAttributes = vm.participantAttributeDetails;
                 var createPromise = accountingSvc.createExpectedPerformanceFactorPromise(vm.epf);
                 createPromise.then(function (result) {
                     if (result.successful) {
@@ -167,12 +305,7 @@
         vm.saveChangesFn = function (rowEntity, oldValue, colDef) {
             uiAlertsService.clearAlerts();
             uiAlertsService.createSavingAlert();
-            //if (colDef.name == "planName") {
-            //    rowEntity.plan = rowEntity.plan.id;
-            //}
-            //if (colDef.name == "grantPackageCode") {
-            //    rowEntity.grantPackageCodeId = rowEntity.grantPackageCodeId.id;
-            //}
+            vm.isInitialized = false;
             var savePromise = accountingSvc.updateExpectedPerformanceFactorPromise(rowEntity);
             savePromise.then(function (result) {
                 if (result.successful) {
@@ -214,6 +347,7 @@
                     item.grantDate = new Date(item.grantDate);
                 });
                 vm.gridOptions.data = data;
+                vm.epfs = data;
                 vm.isInitialized = true;
             });
         }
