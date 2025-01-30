@@ -467,10 +467,12 @@
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\runOptions.modal.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\Transfers\admin.transactions.transfers.tmpl.detail.html" />
     <Content Include="Areas\Administration\Angular\Transactions\Transfers\admin.transactions.transfers.tmpl.list.html" />
+    <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\ExpenseOverrides\settings.bulkaccounting.ctrl.expenseOverridePopup.js" />
     <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\ExpenseOverrides\settings.bulkaccounting.tmpl.expenseOverride.html" />
     <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\ExpenseOverrides\settings.bulkaccounting.tmpl.ExpenseOverridePopup.html" />
     <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\GrantInfos\settings.bulkaccounting.tmpl.grantInfo.html" />
     <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\ServicePeriodOverrides\settings.bulkaccounting.serviceperiodoverride.tmpl.list.html" />
+    <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\ServicePeriodOverrides\settings.bulkaccounting.tmpl.serviceperiodoverridePopup.html" />
     <Content Include="Content\assets\nextgen\favicon.ico" />
     <Content Include="Content\assets\nextgen\icon-alert-copy-white.svg" />
     <Content Include="Content\assets\nextgen\icon-alert-hover.svg" />
@@ -534,6 +536,7 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\BulkAccountingUpdate\ExpenseOverrides\settings.bulkaccounting.ctrl.expenseOverride.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\BulkAccountingUpdate\ExpenseOverrides\settings.bulkaccounting.ctrl.expenseOverridePopup.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\BulkAccountingUpdate\GrantInfos\settings.bulkaccounting.ctrl.grantInfo.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\BulkAccountingUpdate\ServicePeriodOverrides\settings.bulkaccounting.ctrl.serviceperiodoverridePopup.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\BulkAccountingUpdate\ServicePeriodOverrides\settings.bulkaccounting.serviceperiodoverrides.ctrl.list.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\BulkAccountingUpdate\settings.bulkaccounting.ctrl.header.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\BulkAccountingUpdate\settings.bulkaccounting.ctrl.list.ts" />

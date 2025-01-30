@@ -21,7 +21,7 @@
             private readonly $sessionStorage: ngStorage.StorageService,
             private readonly uiGridConstants: uiGrid.IUiGridConstants,
             private readonly $scope: ng.IScope,
-            private $uibModal: ng.ui.bootstrap.IModalService
+            private readonly $uibModal: ng.ui.bootstrap.IModalService
 
         ) {
             this.storage = $sessionStorage;
@@ -49,7 +49,7 @@
                 () => this.selectedRows,
                 (newVal) => {
                     this.actionList.forEach((item) => {
-                        if (item.displayName === "UPDATE" || item.displayName === "ADD NEW OVERRIDE" ||item.displayName === "DELETE") {
+                        if (item.displayName === "UPDATE" || item.displayName === "ADD NEW OVERRIDE" || item.displayName === "DELETE") {
                             item.disabled = !newVal || newVal.length === 0;
                         }
                     });
@@ -61,13 +61,13 @@
         actionList: Readonly<uic.types.ICallbackAction[]> = [
             {
                 displayName: 'Update',
-                action: () => this.updateAction('update'), 
+                action: () => this.updateAction('Update'),
                 safeForReadOnly: true,
                 disabled: true
             },
             {
                 displayName: 'Add New Override',
-            action: () => this.updateAction('New'),
+                action: () => this.updateAction('New'),
                 safeForReadOnly: true,
                 disabled: true
             },
@@ -86,23 +86,16 @@
                 }
             }
         }
-        private getNewExpenseOverride() {
-            return {
-                asOfDate: null as Date,
-                expenseToDate: null,
-                commonEquivalentExpenseToDate: null,
-                vestedExpense: null
-            };
-        }
 
         private updateAction(action: string): void {
             this.$uibModal.open({
                 controller: "expenseOverrideUpdateController",
                 controllerAs: "ctrl",
-                size: "lg",
+                size:"md",
                 templateUrl: "/em/Areas/Settings/Angular/BulkAccountingUpdate/ExpenseOverrides/settings.bulkaccounting.tmpl.ExpenseOverridePopup.html",
                 resolve: {
-                    action: () => action // Passing the parameter to the modal
+                    action: () => action, // Passing the parameter to the modal
+                    selectedRows: () => this.storage.grantIds
                 }
             });
         }
