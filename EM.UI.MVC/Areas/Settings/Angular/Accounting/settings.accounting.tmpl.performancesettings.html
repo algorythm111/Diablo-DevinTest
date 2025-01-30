@@ -438,7 +438,31 @@
                                                 <date-picker-input input-id="asOfDate" input-name="asOfDate" is-required="true" date-model="ctrl.performanceFlag.asOfDate"></date-picker-input>
                                             </div>
                                         </div>
+                                        <div class="col-sm-2">
+                                            <div class="form form-group">
+                                                <label class="control-label" for="metric">METRIC NUMBER</label>
+                                                <input class="form-control input-sm" name="metricNumber" id="metricNumber" type="text"
+                                                       ng-model="ctrl.performanceFlag.metric" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-2">
+                                            <div class="form form-group">
+                                                <label class="control-label" for="cycleDate">CYCLE DATE</label>
+                                                <date-picker-input input-id="cycleDate" input-name="cycleDate" is-required="false" date-model="ctrl.performanceFlag.cycleDate"></date-picker-input>
+                                            </div>
+                                        </div>
                                     </div>
+                                    <participant-attributedata ng-if="ctrl.safeForReadOnly" attributeslist="ctrl.participantAttributes"
+                                                               enablepopupeditview="ctrl.safeForReadOnly"
+                                                               textboxrows="2"
+                                                               toresize="true"
+                                                               categories="ctrl.categories"
+                                                               isnewrule="true"
+                                                               attributeslistcopy="ctrl.participantAttributesCopy"
+                                                               attributesjsonpayload="ctrl.participantAttributeDetails"
+                                                               getselectedcategoryvalues="ctrl.getSelectedCategoryValues({id})"
+                                                               performanceresize="true"
+                                                               showpreview="false" />
                                 </div>
 
                                 <!-- Action -->
@@ -479,7 +503,7 @@
                                 <!-- grid section -->
                                 <div class="row">
                                     <div class="col-sm-12">
-                                        <accounting-list options="ctrl.gridOptions" savechanges="ctrl.saveChangesFn" selected="ctrl.selectedPerformanceFlags" dirfunctionexporter="ctrl.dirFunctionExporter"></accounting-list>
+                                        <accounting-list options="ctrl.gridOptions" savechanges="ctrl.saveChangesFn" selected="ctrl.selectedPerformanceFlags" dirfunctionexporter="ctrl.dirFunctionExporter" rowActionFn="ctrl.openPAEditModal"></accounting-list>
                                     </div>
                                 </div>
                             </div>

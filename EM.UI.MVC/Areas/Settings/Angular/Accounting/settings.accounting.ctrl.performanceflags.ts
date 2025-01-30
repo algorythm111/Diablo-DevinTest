@@ -3,14 +3,30 @@
 
     angular.module('settings.accounting').controller('settingsAcctPerformanceFlagsController', controllerFn);
 
-    controllerFn.$inject = ["accountingSvc", "uiAlertsService", "accountingGatewaySvc", "$q", "$scope", "validationService", "deleteService", "$localStorage"];
+    controllerFn.$inject = ["accountingSvc", "uiAlertsService", "accountingGatewaySvc", "$uibModal", "$q", "$scope", "validationService", "deleteService", "$localStorage", "uiGridEditConstants","uiGridConstants"];
 
-    function controllerFn(accountingSvc, uiAlertsService: uic.UiAlertsService, accountingGatewaySvc, $q: ng.IQService, $scope, validationService, deleteService, $localStorage) {
+    function controllerFn(accountingSvc, uiAlertsService: uic.UiAlertsService, accountingGatewaySvc, $uibModal, $q: ng.IQService, $scope, validationService, deleteService, $localStorage, uiGridEditConstants: any, uiGridConstants) {
 
         $scope.forms = {};
 
         var me = this;
+        me.perfs = [];
+        me.PAPopData = {};
 
+        me.categories = [];
+        me.participantAttributes = [];
+        me.participantAttributesCopy = [];
+        me.isCreatingNew = true;
+        me.participantAttributeDetails = [];
+
+        let categoryNamesPromise = accountingSvc.getCategoryNames();
+        categoryNamesPromise.then(result => {
+            this.categories = result.data;
+        });
+
+        me.getSelectedCategoryValues = function ({ id }) {
+            return accountingSvc.getSelectedCategoryValues(id);
+        }
         me.isInitialized = false;
         uiAlertsService.alerts = [];
 
@@ -88,8 +104,126 @@
                         "<date-picker-inline-edit input-id=\"asOfDate\" input-name=\"asOfDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit>" +
                         "</form>" +
                         "</div>"
+                },
+                { field: 'metric', displayName: 'Metric Number', enableColumnMenu: false, enableCellEdit: true, type: 'text' },
+                {
+                    field: 'cycledate', displayName: 'Cycle Date', filterCellFiltered: true, enableColumnMenu: false, enableCellEdit: true, type: 'date', cellFilter: 'date:"MM/dd/yyyy"', cellClass: 'grid-align-center',
+                    editableCellTemplate:
+                        "<div><form name=\"inputForm\">" +
+                        "<date-picker-inline-edit input-id=\"cycledate\" input-name=\"cycledate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit>" +
+                        "</form>" +
+                        "</div>"
+                },
+                {
+                    field: 'participantAttribute', displayName: 'Participant Attribute', enableColumnMenu: false, enableCellEdit: false, cellClass: 'grid-align-center', width: 160,
+                    cellTemplate: `
+                            <button type="button" class="btn btn-primary btn-sm" ng-click="grid.appScope.vm.rowActionFn(row.entity.id, true)">
+                                 <span class="glyphicon glyphicon-pencil" aria-hidden="true"></span>
+                            </button>
+                            <button type="button" class="btn btn-secondary btn-sm" ng-click="grid.appScope.vm.rowActionFn(row.entity.id, false)">
+                                 <span class="glyphicon glyphicon-eye-open" aria-hidden="true"></span>
+                            </button>`,
+                    enableFiltering: false
                 }
             ]
+        }
+        me.openPAEditModal = function (id, canEdit) {
+            var record = me.perfs.find(record => record.id === id);
+            let pa = [];
+            let paCopy = [];
+            let paCategories = [];
+            me.isInitialized = false;
+            let promises = [];
+            let attributes = record.participantAttributes;
+
+            let paCategoryNamesPromise = accountingSvc.getCategoryNames();
+
+            paCategoryNamesPromise.then(result => {
+                paCategories = result.data;
+                let apiresponse = 0;
+                attributes?.forEach((each) => {
+                    each.categoryDetails = paCategories?.filter(r =>
+                        !attributes?.some(cat => cat.participantAttributeId === r.id && cat.participantAttributeId !== each.participantAttributeId)
+                    );
+                    if (!each.isInitialized) {
+                        let paDropdownValues = accountingSvc.getSelectedCategoryValues(each.participantAttributeId);
+                        promises.push(
+                            paDropdownValues.then(result1 => {
+                                apiresponse++;
+                                let allDropdownValuesFromAPI = [];
+                                let unavailableSelectedValues = [];
+                                let selectedValuesfromAPI = [];
+                                result1.forEach(eachVal => {
+                                    allDropdownValuesFromAPI.push({
+                                        equityHolderAttributeValue: eachVal.equityHolderAttributeValue,
+                                        disabled: false
+                                    })
+                                });
+                                let unavailableValues = each.participantAttributeValues.filter(selectedValue =>
+                                    !allDropdownValuesFromAPI.some(val =>
+                                        val.equityHolderAttributeValue === selectedValue));
+                                unavailableValues.forEach(eachDelVal => {
+                                    unavailableSelectedValues.push({
+                                        equityHolderAttributeValue: eachDelVal,
+                                        disabled: true
+                                    })
+                                });
+                                each.participantAttributeDropdownValues = [...allDropdownValuesFromAPI, ...unavailableSelectedValues];
+
+                                each.participantAttributeValues.filter(selectedValue => {
+                                    let valueAvailable = allDropdownValuesFromAPI.find(val => val.equityHolderAttributeValue === selectedValue);
+                                    if (valueAvailable) {
+                                        selectedValuesfromAPI.push({
+                                            equityHolderAttributeValue: valueAvailable.equityHolderAttributeValue,
+                                            disabled: false
+                                        });
+                                    } else {
+                                        selectedValuesfromAPI.push({
+                                            equityHolderAttributeValue: selectedValue,
+                                            disabled: true
+                                        });
+                                    }
+                                });
+                                each.participantAttributeValues = selectedValuesfromAPI;
+                                each.isInitialized = true;
+                            }).catch((err) => {
+                                apiresponse++;
+                            })
+                        );
+                    }
+                });
+
+                Promise.all(promises).then(() => {
+                    pa = attributes;
+                    paCopy = JSON.parse(JSON.stringify(attributes));
+                    me.isInitialized = true;
+
+                    const modalInstance = $uibModal.open({
+                        controller: "settingsUtilParticpantAttributeControllerDir",
+                        controllerAs: "ctrl",
+                        resolve: {
+                            attributeslist: () => pa,
+                            participantAttrPopUpEditMode: () => canEdit,
+                            categories: () => paCategories,
+                            isCreatingNew: () => false,
+                            participantAttributesCopy: () => paCopy,
+                            getselectedcategoryvalues: () => me.getSelectedCategoryValues
+                        },
+                        scope: $scope,
+                        size: "lg",
+                        templateUrl: "/em/Scripts/Angular/modules/uicomponents/participantAttributePopUp.html"
+                    });
+
+                    modalInstance.result.then((result) => {
+                        record.participantAttributes = result.participantAttributeDetails;
+                        me.saveChangesFn(record, _, _);
+                    });
+                });
+            }).catch((err) => {
+                me.isInitialized = true;
+            });
+
+
         }
 
         // get award types, plans, and grid data
@@ -115,16 +249,19 @@
                         value: plan.planName
                     });
                 });
-                me.plans = planOptionsList;
-
+                me.plans = planOptionsList;              
                 // grid data
                 results[2].forEach(function (item) {
                     item.asOfDate = new Date(item.asOfDate);
                     if (item.grantDate) {
                         item.grantDate = new Date(item.grantDate);
                     }
+                    if (item.cycledate) {
+                        item.cycledate = new Date(item.cycledate);
+                    }
                 });
                 me.gridOptions.data = results[2];
+                me.perfs = results[2];
                 me.isInitialized = true;
 
             }, function (err) {
@@ -135,11 +272,12 @@
                
             });
         }();
-
+     
         // Save changes to a performance flag
         me.saveChangesFn = function (rowEntity, oldValue, colDef) {
             uiAlertsService.clearAlerts();
             uiAlertsService.createSavingAlert();
+            me.isInitialized = false;
             // Only when we're changing the column will we have an object as the value. Otherwise, we shall have the Id
             if (colDef.name == "planName") {
                 rowEntity.planId = rowEntity.planId.id;
@@ -152,8 +290,12 @@
                 flag: rowEntity.flag,
                 awardNumber: rowEntity.awardNumber,
                 grantDate: rowEntity.grantDate,
-                asOfDate: rowEntity.asOfDate
+                asOfDate: rowEntity.asOfDate,
+                metric: rowEntity.metric,
+                cycledate: rowEntity.cycledate,
+                participantAttributes: rowEntity.participantAttributes
             }
+       
             var savePromise = accountingSvc.updatePerformanceFlagsPromise(performanceFlag);
             savePromise.then(function (result) {
                 if (result.successful) {
@@ -190,7 +332,7 @@
                 me.isInitialized = true;
             }
             else {
-
+                me.performanceFlag.participantAttributes = me.participantAttributeDetails;
                 var savePromise = accountingSvc.createPerformanceFlagsPromise(me.performanceFlag);
                 savePromise.then(function (result) {
                     if(result.successful) {
@@ -237,8 +379,10 @@
                 data.forEach(function (item) {
                     item.asOfDate = new Date(item.asOfDate);
                     item.grantDate = new Date(item.grantDate);
+                    item.cycledate = new Date(item.cycledate);
                 });
                 me.gridOptions.data = data;
+                me.perfs = data;
             });
 
             dataPromise.finally(function () {
