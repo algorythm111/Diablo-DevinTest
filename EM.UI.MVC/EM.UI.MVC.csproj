@@ -468,6 +468,7 @@
     <Content Include="Areas\Administration\Angular\Transactions\Transfers\admin.transactions.transfers.tmpl.detail.html" />
     <Content Include="Areas\Administration\Angular\Transactions\Transfers\admin.transactions.transfers.tmpl.list.html" />
     <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\ExpenseOverrides\settings.bulkaccounting.tmpl.expenseOverride.html" />
+    <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\GrantInfos\settings.bulkaccounting.ctrl.grantInfoUpdate.html" />
     <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\GrantInfos\settings.bulkaccounting.tmpl.grantInfo.html" />
     <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\ServicePeriodOverrides\settings.bulkaccounting.serviceperiodoverride.tmpl.list.html" />
     <Content Include="Content\assets\nextgen\favicon.ico" />
@@ -533,12 +534,14 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\BulkAccountingUpdate\ExpenseOverrides\settings.bulkaccounting.ctrl.expenseOverride.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\BulkAccountingUpdate\GrantInfos\settings.bulkaccounting.ctrl.grantInfo.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\BulkAccountingUpdate\ServicePeriodOverrides\settings.bulkaccounting.serviceperiodoverrides.ctrl.list.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\BulkAccountingUpdate\GrantInfos\settings.bulkaccounting.ctrl.grantInfoUpdate.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\BulkAccountingUpdate\settings.bulkaccounting.ctrl.header.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\BulkAccountingUpdate\settings.bulkaccounting.ctrl.list.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\BulkAccountingUpdate\settings.bulkaccounting.module.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\BulkAccountingUpdate\settings.bulkaccounting.route.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\BulkAccountingUpdate\settings.bulkaccounting.svc.gateway.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\BulkAccountingUpdate\settings.bulkaccounting.svc.grantService.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\BulkAccountingUpdate\settings.bulkaccounting.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\ApplyRestrictions\settings.restrictions.ctrl.apply-restrictions.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\Filtering\settings.restrictions.ctrl.filtering.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\Filtering\settings.restrictions.svc.filteringGateway.ts" />
@@ -2768,6 +2771,7 @@
     <Compile Include="Areas\Navigation\Controllers\NavigationController.cs" />
     <Compile Include="Areas\Navigation\NavigationAreaRegistration.cs" />
     <Compile Include="Areas\Administration\Controllers\CapControlsController.cs" />
+    <None Include="Areas\Settings\Content\_bulkAccountingUpdate.scss" />
     <Compile Include="Areas\Settings\Controllers\BulkAccountingUpdateController.cs" />
     <Compile Include="Areas\Settings\Controllers\DashboardEditorController.cs" />
     <Compile Include="Areas\Settings\Controllers\ESPPForfeiturePercentageController.cs" />

@@ -388,6 +388,7 @@ namespace EM.Entities.Repositories
                     LastName = x.EMS_EQUITYHOLDER.LASTNAME,
                     MiddleName = x.EMS_EQUITYHOLDER.MIDDLENAME,
                     OwnerName = x.EMS_EQUITYHOLDER.OWNERNAME,
+                    EquityHolderCode = x.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
                     GrantNumber = x.GRANTNUMBER,
                     ExpenseStartTypeCode = x.BS__EMS_STOCK_OPTION_PLAN.EXPENSINGSTARTDATEFLAG,
                     AmortizationMethodCode = x.POSTADOPTEXPALLOC ?? x.BS__EMS_STOCK_OPTION_PLAN.EXPENSEALLOCATIONMETHOD
