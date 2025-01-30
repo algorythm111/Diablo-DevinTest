@@ -7,7 +7,7 @@ namespace EM.DTO.BulkAccountingUpdate.Override
     /// </summary>
     public class BaseBulkAccountingOverrideDTO
     {
-        public long GrantNumber { get; set; }
+        public string GrantNumber { get; set; }
         public DateTime? AsOfDate { get; set; }
 
         [MaskAttribute(PropertyName = MaskableProperty.ParticipantId)]
