@@ -4298,6 +4298,7 @@ namespace EM.Entities.Repositories
             var result = new SaveResult();
             result.RecordsChanged += context.SaveChanges();
             result.CreatedIds.Add(dbLockdown.LOCKDOWNID);
+            lockdown.Id = dbLockdown.LOCKDOWNID;
             return result;
         }
 
