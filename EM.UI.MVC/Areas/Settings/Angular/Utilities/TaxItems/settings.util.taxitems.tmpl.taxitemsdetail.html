@@ -53,17 +53,11 @@
                 <div class="col-sm-4">
                     <div class="form-group">
                         <label class="control-label">TAX TYPE</label>
-                        <select id="taxItem.taxType" class="input-sm form-control" ng-model="ctrl.taxItem.taxTypeDesc" required>
-                            <option value="">-- Select Tax Type --</option>
-                            <option value="Federal">Federal</option>
-                            <option value="State">State</option>
-                            <option value="Local 1">Local 1</option>
-                            <option value="Local 2">Local 2</option>
-                            <option value="Local 3">Local 3</option>
-                            <option value="Local 4">Local 4</option>
-                            <option value="Local 5">Local 5</option>
-                            <option value="Local 6">Local 6</option>
-                            <option value="FICA Medicare">FICA Medicare</option>
+                        <select type="text"
+                                ng-model="ctrl.taxItem.taxType"
+                                ng-options="type.value as type.value for type in ctrl.taxTypeOptions"
+                                class="form-control"
+                                id="taxItem.taxType">
                         </select>
                     </div>
                 </div>

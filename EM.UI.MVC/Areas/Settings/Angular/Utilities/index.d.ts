@@ -51,7 +51,6 @@ interface TaxItem {
     taxGroups: LookupValue[];
 
     brokerJurisdictionDesc: string;
-    taxTypeDesc: string;
 }
 
 interface TaxItemRate {

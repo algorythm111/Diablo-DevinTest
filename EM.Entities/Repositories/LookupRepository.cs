@@ -366,10 +366,17 @@ namespace EM.Entities.Repositories
 
             if (lookup == null) return null;
 
-            // build query
+            // Check if the lookup category requires a company filter
+            bool requiresCompanyFilter = CompanyRequired(lookupCategoryId);
+
+            // Build query
             var predicate = PredicateBuilder.True<BS__LOOKUP_VALUE>()
-                .And(x => x.COMPANYID == companyId)
                 .And(x => x.LOOKUPCATEGORYID == lookupCategoryId);
+
+            if (requiresCompanyFilter)
+            {
+                predicate = predicate.And(x => x.COMPANYID == companyId);
+            }
 
             if (searchText != null)
             {
@@ -1706,6 +1713,16 @@ namespace EM.Entities.Repositories
                 trans.Commit();
             }
             return result;
+        }
+
+        [Trace]
+        private bool CompanyRequired(int lookupCategoryId)
+        {
+            var companyRequired =
+                context.BS__LOOKUP_CATEGORIES.Where(x => x.LOOKUPCATEGORYID == lookupCategoryId)
+                    .Select(x => x.COMPANYSPECIFICFLAG)
+                    .FirstOrDefault() == "Y";
+            return companyRequired;
         }
     }
 }
