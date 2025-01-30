@@ -4817,7 +4817,8 @@ namespace EM.Entities.Repositories
                     {
                         result.Errors.Add("Cannot locate award");
                         return result;
-                    } else if(isDuplicateGrantNumber)
+                    } 
+                    else if(isDuplicateGrantNumber)
                     {
                         result.Errors.Add("Grant Number already exists.");
                         return result;
