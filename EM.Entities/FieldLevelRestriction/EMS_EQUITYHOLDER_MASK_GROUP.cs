@@ -25,6 +25,7 @@ namespace EM.Entities.FieldLevelRestriction
         public long GROUPLEVEL { get; set; }
         public Nullable<long> PARENTGROUPID { get; set; }
         public string SHOWINDIVIDUALFIELDS { get; set; }
+        public string RESTRICTIONDEFINED { get; set; }
 
         public virtual ICollection<EMS_EQUITYHOLDER_MASK_FIELD> EMS_EQUITYHOLDER_MASK_FIELD { get; set; }
         public virtual ICollection<EMS_EQUITYHOLDER_MASK_GROUP> EMS_EQUITYHOLDER_MASK_GROUP1 { get; set; }
