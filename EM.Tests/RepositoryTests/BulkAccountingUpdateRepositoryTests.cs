@@ -184,8 +184,7 @@ namespace EM.Tests.RepositoryTests
                 GRANTNUMBER = "1234",
                 GRANTID = 123,
                 COMPANYID = COMPANY_ID,
-                POSTADOPTEXPALLOC = "S",
-
+                POSTADOPTEXPALLOC = "S"
             });
 
             // Mock Award Data
