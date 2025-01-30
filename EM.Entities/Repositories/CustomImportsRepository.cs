@@ -373,9 +373,9 @@ namespace EM.Entities.Repositories
 
                 var configs = await context.EMS_CIMP_FILE_TYPE_CONFIGS.Include(x => x.EMS_CIMP_FILE_TYPE)
                     .Where(x => x.CIMPFILETYPEID == customImportLayout.FileTypeId).ToListAsync();
-                var actionConfigCode = GetActionConfigCode(customImportLayout.ActionType);
+                var actionConfigCode = CustomImportEnumTranslator.GetActionConfigCode(customImportLayout.ActionType);
                 var isActionTypeValid = configs.Any(x => x.CONFIGCODE == actionConfigCode && x.ENABLED == "Y");
-                var operationTypeConfigCode = GetOperationTypeConfigCode(customImportLayout.OperationType);
+                var operationTypeConfigCode = CustomImportEnumTranslator.GetOperationTypeConfigCode(customImportLayout.OperationType);
                 var isOperationTypeValid = configs.Any(x => x.CONFIGCODE == operationTypeConfigCode && x.ENABLED == "Y");
 
                 if (!missingCustomImportLayoutColumns.Any() &&
@@ -392,36 +392,6 @@ namespace EM.Entities.Repositories
             {
                 _logger.LogError(ex, "Error during validating Custom Import Layout for file type id: {FileTypeId}", customImportLayout.FileTypeId);
                 throw;
-            }
-        }
-
-        private static string GetOperationTypeConfigCode(CustomImportOperationType selectedOperationType)
-        {
-            switch (selectedOperationType)
-            {
-                case CustomImportOperationType.Insert:
-                    return CustomImportFileConfigCode.InsertImportType;
-                case CustomImportOperationType.Update:
-                    return CustomImportFileConfigCode.UpdateImportType;
-                case CustomImportOperationType.InsertAndUpdate:
-                    return CustomImportFileConfigCode.InsertAndUpdateImportType;
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(selectedOperationType), selectedOperationType, null);
-            }
-        }
-
-        private static string GetActionConfigCode(ActionType actionType)
-        {
-            switch (actionType)
-            {
-                case ActionType.ImportIfNoErrors:
-                    return CustomImportFileConfigCode.ImportIfNoErrorsAction;
-                case ActionType.ImportSkipErrors:
-                    return CustomImportFileConfigCode.ImportSkippingErrorsAction;
-                case ActionType.Validate:
-                    return CustomImportFileConfigCode.ValidateForErrorsOnlyAction;
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(actionType), actionType, null);
             }
         }
     }

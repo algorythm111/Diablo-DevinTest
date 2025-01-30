@@ -164,31 +164,26 @@
         }
 
         private validateLayout(): ValidateResult {
-            let isValid = true;
             let errorMessages = [];
 
             // Validate Layout Name
             if (!this.layoutName) {
-                isValid = false;
                 errorMessages.push('Layout Name is empty');
             }
 
             // Validate Import Type selected
             if (!this.selectedOperationType.value) {
-                isValid = false;
                 errorMessages.push('Import Type is not selected');
             }
 
             // Validate Layout name is unique
             if (this.layoutName && this.existingFileTypes.find(x => x.name === this.layoutName)) {
-                isValid = false;
                 errorMessages.push('Layout with same name already exists');
             }
 
             const populatedMappingFields = this.tableRows.filter(x => x.selectedMappingField);
             var mappingFieldSet = new Set(populatedMappingFields.map(x => x.selectedMappingField.id));
             if (mappingFieldSet.size !== populatedMappingFields.length) {
-                isValid = false;
                 errorMessages.push('Mapping fields must be unique');
             }
 
@@ -208,12 +203,11 @@
             }
 
             if (missingCustomImportLayoutColumns.length) {
-                isValid = false;
                 errorMessages.push(`Missing required mapping fields: ${missingCustomImportLayoutColumns.map(x => x.fieldName).join(', ')}`);
             }
 
             return {
-                isValid,
+                isValid: errorMessages.length === 0,
                 errorMessages: errorMessages,
             };
         }

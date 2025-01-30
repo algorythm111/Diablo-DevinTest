@@ -276,24 +276,20 @@ namespace settings.utilities {
 
         private validateCreateNewLayoutForm(): ValidateResult {
             const errorMessages: string[] = [];
-            let isValid: boolean = true;
 
             if (!this.selectedFileType || !this.selectedFileType.type) {
                 errorMessages.push('File type is not selected');
-                isValid = false;
             }
             if (!this.selectedAction) {
                 errorMessages.push('Action is not selected');
-                isValid = false;
             }
             if (!this.isFileSelected) {
                 errorMessages.push('File is not selected');
-                isValid = false;
             }
 
             return {
                 errorMessages,
-                isValid
+                isValid: errorMessages.length === 0
             };
         }
 
