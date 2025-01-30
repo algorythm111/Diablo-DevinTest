@@ -192,7 +192,6 @@ namespace EM.Entities.Repositories
                 entity.MINYTDCOMP = taxItem.MinAnnualSupplementalCompensation;
                 entity.MAXYTDCOMP = taxItem.MaxAnnualSupplementalCompensation;
                 entity.BROKERJURISDICTIONID = (taxItem.BrokerJurisdictionId == 0) ? null : taxItem.BrokerJurisdictionId;
-                entity.TAXTYPEID = (taxItem.TaxTypeId == 0) ? null : taxItem.TaxTypeId;
                 entity.LASTMODDATETIME = DateTime.Now;
                 entity.LASTMODUSERID = userId;
 
@@ -624,7 +623,6 @@ namespace EM.Entities.Repositories
                 RoundingRule = translateRoundingRule.Invoke(x.ROUNDING),
                 DefaultTaxItem = x.DEFAULTTAXITEMFLAG.ToUpper().Equals("Y"),
                 BrokerJurisdictionId = x.BROKERJURISDICTIONID,
-                TaxTypeId = x.TAXTYPEID,
                 Precision = (int)x.PRECISION,
                 MaxAnnualSupplementalCompensation = x.MAXYTDCOMP,
                 MinAnnualSupplementalCompensation = x.MINYTDCOMP,

@@ -5,6 +5,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using EM.BusinessLogic.com.netsuite.webservices;
 using EM.Entities.Companies;
 using EM.Entities.Lookups;
 
@@ -67,7 +68,9 @@ namespace EM.Entities.Taxes
         public string DEFAULTTAXITEMFLAG { get; set; }
 
         public decimal? BROKERJURISDICTIONID { get; set; }
-        public decimal? TAXTYPEID { get; set; }
+
+        [ForeignKey(nameof(TaxType))]
+        public decimal? TAXTYPELOOKUPID { get; set; }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
@@ -85,6 +88,8 @@ namespace EM.Entities.Taxes
         /// STATE OR PROVINCE
         /// </summary>
         public virtual BS__LOOKUP_VALUE BS__LOOKUP_VALUE2 { get; set; }
+
+        public virtual BS__LOOKUP_VALUE TaxType { get; set; }
 
         public virtual ICollection<EMS_TAX_ITEM_DETAIL> EMS_TAX_ITEM_DETAIL { get; set; }
 

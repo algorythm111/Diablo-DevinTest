@@ -26,7 +26,7 @@ namespace EM.DTO.Taxes
         public string MostRecentRateOrAmount { get; set; }
         public string WithholdingSalaryLimit { get; set; }
         public decimal? BrokerJurisdictionId { get; set; }
-        public decimal? TaxTypeId { get; set; }
+        public string TaxType { get; set; }
         public string IsoCurrencyCode { get; set; }
         public List<LookupValueDTO> TaxGroups { get; set; } = new List<LookupValueDTO>();
 
