@@ -5339,12 +5339,24 @@ namespace EM.Entities.Repositories
                 }
                 else
                 {
+
+                    bool isDuplicateAwardNumber = context.EMS_RS_AWARDS
+                        .Include(X => X.BS__EMS_COMPANY.COMPLEVELGRANTNUMGENFLAG)
+                        .Any(rsa => rsa.COMPANYID == companyId
+                        && rsa.BS__EMS_COMPANY.COMPLEVELGRANTNUMGENFLAG == "Y"
+                        && rsa.AWARDNUMBER == model.AwardNumber
+                        && rsa.RSAWARDID != model.Id);
+
                     entity = context.EMS_RS_AWARDS
                         .FirstOrDefault(x => x.RSAWARDID == model.Id && x.COMPANYID == companyId);
 
                     if (entity == null)
                     {
                         result.Errors.Add("Cannot locate award");
+                        return result;
+                    } else if(isDuplicateAwardNumber)
+                    {
+                        result.Errors.Add("Award Number already exists.");
                         return result;
                     }
                     entity.PARTICIPATEINEARNINGS = model.PlanProvisionOverride.ParticipateInEarnings ? "Y" : "N";
