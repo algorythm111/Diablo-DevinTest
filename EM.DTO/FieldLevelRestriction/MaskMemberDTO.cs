@@ -12,5 +12,7 @@ namespace EM.DTO.FieldLevelRestriction
         public bool IsSelected { get; set; }
         public decimal? ParentMemberId { get; set; }
         public bool IsChildrenSelectable { get; set; }
+        public string RestrictionDefined {  get; set; }
+        public string RestrictionValue { get; set; }
     }
 }

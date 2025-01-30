@@ -32,6 +32,12 @@
             const expenseOverrideResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/ExpenseOverrides', { awardIds: grantIds.awardIds, optionIds: grantIds.optionIds });
             return expenseOverrideResource.query().$promise;
         }
+
+        public getServicePeriodOverrides(grantIds) {
+            const servicePeriodOverrideResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/ServicePeriodOverrides', { awardIds: grantIds.awardIds, optionIds: grantIds.optionIds });
+            return servicePeriodOverrideResource.query().$promise;
+        }
+
         public getGrantInfo(grantIds) {
             const grantInfoResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/GrantInfo', { awardIds: grantIds.awardIds, optionIds: grantIds.optionIds });
             return grantInfoResource.query().$promise;

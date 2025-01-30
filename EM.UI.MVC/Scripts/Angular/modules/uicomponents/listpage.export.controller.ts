@@ -32,6 +32,7 @@
         // Injection notation needed for proper minification
         static readonly $inject = [
             '$q',
+            '$parse',
             '$scope',
             '$uibModalInstance',
             'numberFilter',
@@ -42,6 +43,7 @@
 
         constructor(
             private readonly $q: ng.IQService,
+            private readonly $parse: ng.IParseService,
             private readonly $scope: uic.IListPageScope,
             private readonly $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
             private readonly numberFilter: ng.IFilterNumber,
@@ -152,10 +154,10 @@
                 // build data rows
                 const exportData = data.map(x => {
                     return this.gridOptions.columnDefs.map((c: uiGrid.IColumnDef) => {
-                        const value = c.field.split('.').reduce((memo, obj) => {
-                            return memo && memo[obj];
-                        }, x);
-                        return { value: value }; // TODO apply cellFilter
+                        const expression = (c.cellFilter && this.$scope.exportDisplayValue)
+                            ? c.field + ' | ' + c.cellFilter : c.field;
+                        const value = this.$parse(expression)(x);
+                        return { value: value };
                     });
                 });
 
