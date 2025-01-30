@@ -586,5 +586,14 @@
             return accoutingOptionsPromise;
         };
 
+        me.getCategoryNames = function() {
+            let getCategoryNamesPromise = accountingGatewaySvc.getCategoryName();
+            return getCategoryNamesPromise;
+        }
+
+        me.getSelectedCategoryValues = function(categoryid) {
+            let getSelectedCategorValuesPromise = accountingGatewaySvc.getSelectedCategoryValues(categoryid);
+            return getSelectedCategorValuesPromise;
+        }
     }
 })();

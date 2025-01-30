@@ -2434,7 +2434,7 @@ namespace EM.Entities.Repositories
                 {
                     // Retrieve the existing entity from the database based on the TRANSACTIONID and SEQUENCENUM
                     var existingTaxItem = context.EMS_TRANSACTION_TAX_LISTS
-                        .FirstOrDefault(t => t.TRANSACTIONID == exer.Id && t.SEQUENCENUM == taxItem.SequenceNumber);
+                        .FirstOrDefault(t => t.TRANSACTIONID == exer.Id && t.TAXITEMNAME == taxItem.TaxItemName && t.RATEORAMOUNT == taxItem.Rate);
 
                     if (existingTaxItem != null)
                     {

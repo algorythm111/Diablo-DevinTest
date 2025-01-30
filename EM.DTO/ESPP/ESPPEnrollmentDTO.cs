@@ -18,7 +18,7 @@ namespace EM.DTO.ESPP
         public DateTime EnrollmentPeriodEndDate { get; set; }
         public int OfferingPeriodId { get; set; }
         public DateTime EnrollmentElectionDate { get; set; }
-        public string ElectionType { get; set; }
+        //public string ElectionType { get; set; }
         public decimal ElectionAmount { get; set; }
         public DateTime WithdrawDate { get; set; }
         public List<ESPPElectionDTO> PayrollElections { get; set; }

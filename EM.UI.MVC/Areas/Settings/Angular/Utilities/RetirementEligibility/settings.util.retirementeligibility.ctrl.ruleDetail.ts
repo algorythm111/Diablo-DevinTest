@@ -191,7 +191,7 @@
                                         this.utilitiesMainService.isInitialized.intialized = true;
                                     }
                                 });
-                            });
+                        });
 
                     }).catch((err) => {
                         this.utilitiesMainService.isInitialized.intialized = true;
