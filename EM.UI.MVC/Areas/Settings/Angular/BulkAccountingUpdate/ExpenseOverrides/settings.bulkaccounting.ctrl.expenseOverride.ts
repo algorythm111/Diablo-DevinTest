@@ -5,7 +5,9 @@
             "bulkAccountingService",
             "$sessionStorage",
             "uiGridConstants",
-            "$scope"
+            "$scope",
+            "$uibModal"
+
         ];
 
         private readonly spinnerStatus: { active: boolean };
@@ -18,7 +20,9 @@
             private readonly bulkAccountingService: BulkAccountingService,
             private readonly $sessionStorage: ngStorage.StorageService,
             private readonly uiGridConstants: uiGrid.IUiGridConstants,
-            private readonly $scope: ng.IScope
+            private readonly $scope: ng.IScope,
+            private $uibModal: ng.ui.bootstrap.IModalService
+
         ) {
             this.storage = $sessionStorage;
             this.initializeWindowUnload();
@@ -57,13 +61,13 @@
         actionList: Readonly<uic.types.ICallbackAction[]> = [
             {
                 displayName: 'Update',
-                action: () => null,
+                action: () => this.updateAction('update'), 
                 safeForReadOnly: true,
                 disabled: true
             },
             {
                 displayName: 'Add New Override',
-                action: () => null,
+            action: () => this.updateAction('New'),
                 safeForReadOnly: true,
                 disabled: true
             },
@@ -82,6 +86,27 @@
                 }
             }
         }
+        private getNewExpenseOverride() {
+            return {
+                asOfDate: null as Date,
+                expenseToDate: null,
+                commonEquivalentExpenseToDate: null,
+                vestedExpense: null
+            };
+        }
+
+        private updateAction(action: string): void {
+            this.$uibModal.open({
+                controller: "expenseOverrideUpdateController",
+                controllerAs: "ctrl",
+                size: "lg",
+                templateUrl: "/em/Areas/Settings/Angular/BulkAccountingUpdate/ExpenseOverrides/settings.bulkaccounting.tmpl.ExpenseOverridePopup.html",
+                resolve: {
+                    action: () => action // Passing the parameter to the modal
+                }
+            });
+        }
+
 
         public setRefreshAfterDelFn(directiveFn: Function) {
             this.refreshAfterDelDirFn = directiveFn;
