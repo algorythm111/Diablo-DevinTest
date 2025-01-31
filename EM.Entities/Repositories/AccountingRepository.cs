@@ -2211,7 +2211,7 @@ namespace EM.Entities.Repositories
                 GetAwardId(performanceFactor.CompanyId, performanceFactor.AwardNumber, performanceFactor.GrantDate,
                     awardTypeTranslator.TranslateAwardType(performanceFactor.AwardType, ""));
             entity.SOURCE_FLAG = "O"; //means it's being set from UI
-            entity.CYCLE = performanceFactor.VestingDate;
+            entity.CYCLE = (performanceFactor.VestingDate == DateTime.MinValue || performanceFactor.VestingDate == default) ? (DateTime?)null : performanceFactor.VestingDate;
             entity.METRIC = performanceFactor.MetricNumber;
             try
             {
@@ -2499,7 +2499,7 @@ namespace EM.Entities.Repositories
             entity.STOCKOPTIONPLANID = expectedPerformanceFactor.Plan;
             entity.GRANTPACKAGECODEID = expectedPerformanceFactor.GrantPackageCodeId;
             entity.SOURCE_FLAG = "O"; // Source flag can be "O" or "P". O => evf from supplemental file or from UI. P => evf record set by importer. Hence, hard coding it to O. See column comments.
-            entity.CYCLE = expectedPerformanceFactor.VestingDate;
+            entity.CYCLE = (expectedPerformanceFactor.VestingDate == DateTime.MinValue || expectedPerformanceFactor.VestingDate == default) ? (DateTime?)null : expectedPerformanceFactor.VestingDate;
             entity.METRIC = expectedPerformanceFactor.MetricNumber;
             if (createNew)
             {
@@ -2727,7 +2727,7 @@ namespace EM.Entities.Repositories
             entity.STOCKOPTIONPLANID = performanceFlag.PlanId;
             entity.GRANTDATE = performanceFlag.GrantDate;
             entity.ASOFDATE = performanceFlag.AsOfDate;
-            entity.CYCLEDATE = performanceFlag.CycleDate;
+            entity.CYCLEDATE = (performanceFlag.CycleDate == DateTime.MinValue || performanceFlag.CycleDate == default) ? (DateTime?)null : performanceFlag.CycleDate;
             entity.METRIC = performanceFlag.Metric;
             entity.FLAG = accountingTranslator.TranslatePerformanceFlagType(performanceFlag.Flag);
             try
