@@ -1,6 +1,8 @@
 ﻿using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.BulkAccountingUpdate;
 using EM.BusinessLogic.BulkAccountingUpdate.Override;
+using EM.BusinessLogic.GrantAttribute;
+using EM.BusinessLogic.Interfaces.Results;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -67,6 +69,15 @@ namespace EM.BusinessLogic.Interfaces
         /// <param name="optionIds"></param>
         /// <returns></returns>
         Task<IList<BulkGrantInfo>> GetGrantInfo(long companyId, List<long> awardIds, List<long> optionIds);
+
+        /// <summary>
+        /// Updates a grant info
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <param name="companyId"></param>
+        /// <param name="bulkGrantInfoToUpdate"></param>
+        /// <returns></returns>
+        Task<ISaveResult> UpdateGrantInfoAsync(int companyId, int userId, BulkGrantInfoToUpdate bulkGrantInfoToUpdate);
 
         /// <summary>
         /// Returns all the expense overrides of the selected grants.

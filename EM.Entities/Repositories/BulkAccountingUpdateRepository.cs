@@ -3,17 +3,22 @@ using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.BulkAccountingUpdate;
 using EM.BusinessLogic.BulkAccountingUpdate.Override;
+using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Equityholders;
+using EM.BusinessLogic.GrantAttribute;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Plans.Enums;
 using EM.Entities.Awards;
 using EM.Entities.DataAccess;
 using EM.Entities.Enums;
 using EM.Entities.Equityholders;
 using EM.Entities.Functions;
+using EM.Entities.GrantAttribute;
 using EM.Entities.Helpers;
 using EM.Entities.Lookups;
+using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using LinqKit;
 using System;
@@ -544,6 +549,14 @@ namespace EM.Entities.Repositories
 
             return optionEntities.OrderBy(x => x.GrantNumber).ThenBy(x => x.AsOfDate).ToList();
         }
+
+        /// <inheritdoc cref="IBulkAccountingUpdateRepository.UpdateGrantInfoAsync"/>
+        [Trace]
+        public async Task<ISaveResult> UpdateGrantInfoAsync(int companyId, int userId, BulkGrantInfoToUpdate bulkGrantInfoToUpdate)
+        {
+            return await UpdateGrantInfoAsync(companyId, userId,bulkGrantInfoToUpdate);
+        }
+
 
         [Trace]
         private QueryFutureEnumerable<BS__LOOKUP_VALUE> RetrieveLookupAsFuture(LookupCategory category, int? companyId = null, List<string> values = null)

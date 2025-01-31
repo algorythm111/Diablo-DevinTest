@@ -1,6 +1,7 @@
 ﻿using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.BulkAccountingUpdate;
 using EM.BusinessLogic.BulkAccountingUpdate.Override;
+using EM.BusinessLogic.Interfaces.Results;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -67,6 +68,15 @@ namespace EM.BusinessLogic.Interfaces
         /// <param name="awardIds"></param>
         /// <param name="optionIds"></param>
         Task<IList<BulkExpenseOverride>> GetExpenseOverrides(long companyID, List<long> awardIds, List<long> optionIds);
+
+        /// <summary>
+        /// Updates a grant info
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <param name="companyId"></param>
+        /// <param name="bulkGrantInfoToUpdate"></param>
+        /// <returns></returns>
+        Task<ISaveResult> UpdateGrantInfoAsync(int companyId, int userId, BulkGrantInfoToUpdate bulkGrantInfoToUpdate);
 
         /// <summary>
         /// Get all service-period override data from repository based on company, awards, & options And return to client.

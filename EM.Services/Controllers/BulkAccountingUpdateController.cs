@@ -2,9 +2,11 @@
 using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.FieldLevelRestriction.Processors;
 using EM.BusinessLogic.Interfaces;
+using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO;
 using EM.DTO.Awards;
 using EM.DTO.BulkAccountingUpdate;
@@ -22,6 +24,10 @@ using System.Net.Http;
 using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
+using EM.BusinessLogic.BulkAccountingUpdate.Validation;
+using EM.BusinessLogic.BulkAccountingUpdate;
+using Microsoft.Extensions.Options;
+using FluentValidation;
 
 namespace EM.Services.Controllers
 {
@@ -33,6 +39,7 @@ namespace EM.Services.Controllers
     public class BulkAccountingUpdateController : BaseController
     {
         private readonly MaskingHelper _maskingHelper;
+        private const string InvalidUpdateParam = "Invalid request.";
 
 
         private readonly IBulkAccountingUpdateService _bulkAccountingUpdateService;
@@ -186,6 +193,31 @@ namespace EM.Services.Controllers
             _maskingHelper.Mask<IList<BulkExpenseOverrideDTO>>(dto);
             return Request.CreateResponseMessage(dto);
         }
+
+        /// <summary>
+        /// Updates a grant info
+        /// </summary>
+        /// <param name="updateDto"></param>
+        /// <returns></returns>
+        [HttpPut]
+        [Route("")]
+        [ResponseType(typeof(ISaveResult))]
+        [Trace]
+        public async Task<HttpResponseMessage> UpdateGrantInfoAsync(BulkGrantInfoUpdateDTO updateDto)
+        {
+            if (updateDto is null)
+            {
+                return CreateResponseFromResult(ResultErrorFactory.GetErrorResult(InvalidUpdateParam));
+            }
+
+            var grantInfoToUpdate = Mapper.Map<BulkGrantInfoToUpdate>(updateDto);
+            await new BulkGrantInfoUpdateValidator().ValidateAndThrowAsync(grantInfoToUpdate);
+
+            var result = await _bulkAccountingUpdateService.UpdateGrantInfoAsync(SessionVars.CompanyID, SessionVars.UserID, grantInfoToUpdate);
+
+            return CreateResponseFromResult(result);
+        }
+
 
         /// <summary>
         /// Get all service-period override data based on company, awards, and options And return to client.
