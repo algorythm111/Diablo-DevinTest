@@ -61,12 +61,12 @@
         me.gridOptions = {
             columnDefs: [
                 {
-                    field: 'awardType', displayName: 'Award Type', enableColumnMenu: false, enableCellEdit: true, editableCellTemplate: 'ui-grid/dropdownEditor', cellFilter: 'emptySelectFilter',
+                    field: 'awardType', displayName: 'Award Type', enableColumnMenu: false, enableCellEdit: me.safeForReadOnly, editableCellTemplate: 'ui-grid/dropdownEditor', cellFilter: 'emptySelectFilter',
                     editDropdownOptionsFunction: function () { return me.awardTypes; }, filter: { type: 'select' }
                 },
-                { field: 'awardNumber', displayName: 'Award Number', enableColumnMenu: false, enableCellEdit: true, type: 'text' },
+                { field: 'awardNumber', displayName: 'Award Number', enableColumnMenu: false, enableCellEdit: me.safeForReadOnly, type: 'text' },
                 {
-                    field: 'planName', displayName: 'Plan', enableColumnMenu: false, enableCellEdit: true, cellFilter: 'emptySelectFilter',
+                    field: 'planName', displayName: 'Plan', enableColumnMenu: false, enableCellEdit: me.safeForReadOnly, cellFilter: 'emptySelectFilter',
                     editableCellTemplate: "<div>" +
                         "<form name=\"inputForm\">" +
                             "<select ng-class=\"'colt' + col.uid\" ui-grid-edit-dropdown ng-model=\"row.entity.planId\" ng-change=\"MODEL_COL_FIELD=row.entity.planId.value\"" +
@@ -78,7 +78,7 @@
                     editDropdownOptionsFunction: function () { return me.plans; }, filter: { type: 'select' }
                 },
                 {
-                    field: 'flag', displayName: 'Perf. Flag', enableColumnMenu: false, enableCellEdit: true,
+                    field: 'flag', displayName: 'Perf. Flag', enableColumnMenu: false, enableCellEdit: me.safeForReadOnly,
                     editableCellTemplate: "<div>" +
                         "<form name=\"inputForm\">" +
                             "<select ng-class=\"'colt' + col.uid\" ui-grid-edit-dropdown ng-model=\"row.entity.flag\" ng-change=\"MODEL_COL_FIELD=row.entity.flag.value\"" +
@@ -90,7 +90,7 @@
                     editDropdownOptionsArray: me.perfFlags, filter: { type: 'select' }
                 },
                 {
-                    field: 'grantDate', displayName: 'Grant Date', filterCellFiltered: true, enableColumnMenu: false, enableCellEdit: true, type: 'date', cellFilter: 'date:"MM/dd/yyyy"', cellClass: 'grid-align-center',
+                    field: 'grantDate', displayName: 'Grant Date', filterCellFiltered: true, enableColumnMenu: false, enableCellEdit: me.safeForReadOnly, type: 'date', cellFilter: 'date:"MM/dd/yyyy"', cellClass: 'grid-align-center',
                     editableCellTemplate:
                         "<div><form name=\"inputForm\">" +
                         "<date-picker-inline-edit input-id=\"grantDate\" input-name=\"grantDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit>" +
@@ -98,31 +98,34 @@
                         "</div>"
                 },
                 {
-                    field: 'asOfDate', displayName: 'As Of Date', filterCellFiltered: true, enableColumnMenu: false, enableCellEdit: true, type: 'date', cellFilter: 'date:"MM/dd/yyyy"', cellClass: 'grid-align-center',
+                    field: 'asOfDate', displayName: 'As Of Date', filterCellFiltered: true, enableColumnMenu: false, enableCellEdit: me.safeForReadOnly, type: 'date', cellFilter: 'date:"MM/dd/yyyy"', cellClass: 'grid-align-center',
                     editableCellTemplate:
                         "<div><form name=\"inputForm\">" +
                         "<date-picker-inline-edit input-id=\"asOfDate\" input-name=\"asOfDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit>" +
                         "</form>" +
                         "</div>"
                 },
-                { field: 'metric', displayName: 'Metric Number', enableColumnMenu: false, enableCellEdit: true, type: 'text' },
                 {
-                    field: 'cycledate', displayName: 'Cycle Date', filterCellFiltered: true, enableColumnMenu: false, enableCellEdit: true, type: 'date', cellFilter: 'date:"MM/dd/yyyy"', cellClass: 'grid-align-center',
+                    field: 'cycledate', displayName: 'Vesting Date', filterCellFiltered: true, enableColumnMenu: false, enableCellEdit: me.safeForReadOnly, type: 'date', cellFilter: 'date:"MM/dd/yyyy"', cellClass: 'grid-align-center',
                     editableCellTemplate:
                         "<div><form name=\"inputForm\">" +
                         "<date-picker-inline-edit input-id=\"cycledate\" input-name=\"cycledate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit>" +
                         "</form>" +
                         "</div>"
                 },
+                { field: 'metric', displayName: 'Metric Number', enableColumnMenu: false, enableCellEdit: me.safeForReadOnly, type: 'number' },
                 {
                     field: 'participantAttribute', displayName: 'Participant Attribute', enableColumnMenu: false, enableCellEdit: false, cellClass: 'grid-align-center', width: 160,
-                    cellTemplate: `
-                            <button type="button" class="btn btn-primary btn-sm" ng-click="grid.appScope.vm.rowActionFn(row.entity.id, true)">
-                                 <span class="glyphicon glyphicon-pencil" aria-hidden="true"></span>
-                            </button>
-                            <button type="button" class="btn btn-secondary btn-sm" ng-click="grid.appScope.vm.rowActionFn(row.entity.id, false)">
-                                 <span class="glyphicon glyphicon-eye-open" aria-hidden="true"></span>
-                            </button>`,
+                    cellTemplate: me.safeForReadOnly ?
+                        `<button type="button" class="btn btn-primary btn-sm" ng-click="grid.appScope.vm.rowActionFn(row.entity.id, true)">
+                                <span class="glyphicon glyphicon-pencil" aria-hidden="true"></span>
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-sm" ng-click="grid.appScope.vm.rowActionFn(row.entity.id, false)">
+                                <span class="glyphicon glyphicon-eye-open" aria-hidden="true"></span>
+                        </button>` :
+                        `<button type="button" class="btn btn-secondary btn-sm" ng-click="grid.appScope.vm.rowActionFn(row.entity.id, false)">
+                                <span class="glyphicon glyphicon-eye-open" aria-hidden="true"></span>
+                        </button>`,
                     enableFiltering: false
                 }
             ]
@@ -276,6 +279,10 @@
         // Save changes to a performance flag
         me.saveChangesFn = function (rowEntity, oldValue, colDef) {
             uiAlertsService.clearAlerts();
+            if ((rowEntity.metric !== undefined && rowEntity.metric !== null) && (!Number.isInteger(rowEntity.metric) || rowEntity.metric < 0 || rowEntity.metric > 99)) {
+                uiAlertsService.createErrorAlert("Metric Number must be an integer between 0 and 99 or left empty.");
+                return;
+            }
             uiAlertsService.createSavingAlert();
             me.isInitialized = false;
             // Only when we're changing the column will we have an object as the value. Otherwise, we shall have the Id
@@ -295,7 +302,7 @@
                 cycledate: rowEntity.cycledate,
                 participantAttributes: rowEntity.participantAttributes
             }
-       
+
             var savePromise = accountingSvc.updatePerformanceFlagsPromise(performanceFlag);
             savePromise.then(function (result) {
                 if (result.successful) {
@@ -379,7 +386,6 @@
                 data.forEach(function (item) {
                     item.asOfDate = new Date(item.asOfDate);
                     item.grantDate = new Date(item.grantDate);
-                    item.cycledate = new Date(item.cycledate);
                 });
                 me.gridOptions.data = data;
                 me.perfs = data;
@@ -390,6 +396,18 @@
             });
         }
 
+        me.validatMetricKeyPress = function (event) {
+            // Allow backspace (8), null (0), and enter (13) characters
+            if (event.charCode === 8 || event.charCode === 0 || event.charCode === 13) {
+                return true;
+            }
+            // Allow numeric characters (0-9)
+            if (event.charCode >= 48 && event.charCode <= 57) {
+                return true;
+            }
+            // Prevent any other keypress
+            event.preventDefault();
+        }
     }
 
 })();
