@@ -19,7 +19,7 @@
         me.pageName = "Import Status";
 
         // enable refresh button
-        me.enableReloadButton = "ctrl.enableReloadButton"
+        me.enableReloadButton = "true"
 
         // must appear above action list due to hoisting issues
         me.delete = function () {
