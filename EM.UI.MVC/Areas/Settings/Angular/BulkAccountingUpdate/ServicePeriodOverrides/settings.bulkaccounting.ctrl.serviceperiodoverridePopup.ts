@@ -20,7 +20,7 @@
             private readonly bulkAccountingService: BulkAccountingService,
             private readonly $sessionStorage: ngStorage.StorageService,
             private readonly $scope,
-            private $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
+            private readonly $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
            private readonly selectedRows: any[],
             private readonly action: string,
 
