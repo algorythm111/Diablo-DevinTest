@@ -196,10 +196,9 @@ namespace EM.Entities.Repositories
                 entity.LASTMODUSERID = userId;
 
                 // Map TaxType to TAXTYPELOOKUPID
-                entity.TAXTYPELOOKUPID = context.BS__LOOKUP_VALUES
-                         .Where(x => x.VALUE == taxItem.TaxType && x.LOOKUPCATEGORYID == (int)LookupCategory.TaxType)
-                         .Select(x => (int?)x.LOOKUPID)
-                         .FirstOrDefault();
+                entity.TAXTYPELOOKUPID = !string.IsNullOrEmpty(taxItem.TaxType)
+                    ? (decimal?)lookup.LookupUsingValue(taxItem.TaxType, LookupCategory.TaxType, false, companyId)
+                        .Select(x => x.LOOKUPID).FirstOrDefault(): null;
 
                 // Filter out invalid lookups coming from the user (e.g. from other company or category)
                 List<decimal> incomingTaxGroupLookupIds = taxItem.TaxGroups.Select(x => (decimal)x.Id).ToList();

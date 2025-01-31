@@ -5,7 +5,6 @@ using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using EM.BusinessLogic.com.netsuite.webservices;
 using EM.Entities.Companies;
 using EM.Entities.Lookups;
 
