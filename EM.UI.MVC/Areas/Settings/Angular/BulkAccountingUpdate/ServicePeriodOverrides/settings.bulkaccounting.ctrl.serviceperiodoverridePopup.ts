@@ -57,7 +57,7 @@
                 }
             }
             else if (this.action == "New") {
-                if (this.newServicePeriod.asOfDate && this.newServicePeriod.servicePeriodBeginDate && this.newServicePeriod.servicePeriodEndDate) {
+                if (this.newServicePeriod.asOfDate && (this.newServicePeriod.servicePeriodBeginDate || (this.newServicePeriod.recognizeUnamortizedExpenseStraightline == true)) && this.newServicePeriod.servicePeriodEndDate) {
                     this.FormValid = true;
                 } else {
                     this.FormValid = false;
