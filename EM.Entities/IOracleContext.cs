@@ -680,6 +680,7 @@ namespace EM.Entities
 
         #region Custom Imports
         DbSet<EMS_CIMP_FILE_TYPE> EMS_CIMP_FILE_TYPES { get; set; }
+        DbSet<EMS_CIMP_FILE_TYPE_CONFIG> EMS_CIMP_FILE_TYPE_CONFIGS { get; set; }
         DbSet<EMS_CIMP_COLUMN> EMS_CIMP_COLUMNS { get; set; }
         DbSet<EMS_CIMP_LAYOUT> EMS_CIMP_LAYOUTS { get; set; }
         DbSet<EMS_CIMP_LAYOUT_COLUMN> EMS_CIMP_LAYOUT_COLUMNS { get; set; }

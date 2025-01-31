@@ -365,6 +365,7 @@
     <Compile Include="CustomImport\CustomImportLayoutColumn.cs" />
     <Compile Include="CustomImport\Enums\ActionType.cs" />
     <Compile Include="CustomImport\FileType.cs" />
+    <Compile Include="CustomImport\FileTypeConfig.cs" />
     <Compile Include="CustomImport\ImportFileInfo.cs" />
     <Compile Include="CustomImport\MappingField.cs" />
     <Compile Include="CustomImport\ValidateCustomImportLayoutResult.cs" />

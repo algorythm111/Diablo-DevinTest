@@ -15,6 +15,8 @@ using System.Data;
 using System.Data.Entity;
 using System.Linq;
 using System.Threading.Tasks;
+using EM.BusinessLogic.CustomImport.Enums;
+using LinqKit;
 
 namespace EM.Entities.Repositories
 {
@@ -58,12 +60,22 @@ namespace EM.Entities.Repositories
             try
             {
                 var fileTypes = await context.EMS_CIMP_FILE_TYPES
+                    .LeftJoin(context.EMS_CIMP_FILE_TYPE_CONFIGS,
+                        fileType => fileType.CIMPFILETYPEID,
+                        config => config.CIMPFILETYPEID,
+                        (fileType, config) => new { fileType, config })
+                    .GroupBy(x => x.fileType)
                     .Select(x => new FileType
                     {
-                        Id = (int)x.CIMPFILETYPEID,
-                        Type = x.CODE,
-                        FileName = x.DISPLAYNAME,
-                        ConnectorFileDataTypeId = (int)x.CONNECTORFILEDATATYPEID
+                        Id = (int)x.Key.CIMPFILETYPEID,
+                        Type = x.Key.CODE,
+                        FileName = x.Key.DISPLAYNAME,
+                        ConnectorFileDataTypeId = (int)x.Key.CONNECTORFILEDATATYPEID,
+                        Configs = x.Select(c => new FileTypeConfig
+                        {
+                            ConfigCode = c.config.CONFIGCODE,
+                            Enabled = c.config.ENABLED == "Y",
+                        })
                     }).ToListAsync();
 
                 return fileTypes;
@@ -243,13 +255,23 @@ namespace EM.Entities.Repositories
             try
             {
                 var files = await context.EMS_CIMP_LAYOUTS
-                    .Where(x => x.COMPANYID == companyId && x.ISACTIVE.ToUpper() == "Y")
+                    .LeftJoin(context.EMS_CIMP_FILE_TYPE_CONFIGS,
+                        cimpLayout => cimpLayout.CIMPFILETYPEID,
+                        config => config.CIMPFILETYPEID,
+                        (cimpLayout, config) => new { cimpLayout, config })
+                    .Where(x => x.cimpLayout.COMPANYID == companyId && x.cimpLayout.ISACTIVE.ToUpper() == "Y")
+                    .GroupBy(x => x.cimpLayout)
                     .Select(x => new CustomImportLayoutDescriptor
                     {
-                        CImpLayoutId = (int)x.CIMPLAYOUTID,
-                        Name = x.NAME,
-                        FileTypeName = x.EMS_CIMP_FILE_TYPE.DISPLAYNAME,
-                        FileTypeId = (int)x.CIMPFILETYPEID
+                        CImpLayoutId = (int)x.Key.CIMPLAYOUTID,
+                        Name = x.Key.NAME,
+                        FileTypeName = x.Key.EMS_CIMP_FILE_TYPE.DISPLAYNAME,
+                        FileTypeId = (int)x.Key.CIMPFILETYPEID,
+                        Configs = x.Select(c => new FileTypeConfig
+                        {
+                            ConfigCode = c.config.CONFIGCODE,
+                            Enabled = c.config.ENABLED == "Y",
+                        })
                     }).ToListAsync();
 
                 return files;
@@ -333,7 +355,6 @@ namespace EM.Entities.Repositories
                         RequirementType = x.REQUIREMENTTYPE
                     }).ToListAsync();
 
-
                 var missingCustomImportLayoutColumns = new List<MappingField>();
 
                 var keyMappingFields = requiredColumns.Where(x => x.RequirementType == RequirementTypeConstants.Key);
@@ -349,12 +370,22 @@ namespace EM.Entities.Repositories
 
                 var nonNullableInvalidColumns = requiredColumns.Where(x => customImportLayout.LayoutColumns.Any(column => column.ColumnId == x.Id && column.UpdateWithNull)).ToList();
 
-                if (!missingCustomImportLayoutColumns.Any())
+                var configs = await context.EMS_CIMP_FILE_TYPE_CONFIGS.Include(x => x.EMS_CIMP_FILE_TYPE)
+                    .Where(x => x.CIMPFILETYPEID == customImportLayout.FileTypeId).ToListAsync();
+                var actionConfigCode = CustomImportEnumTranslator.GetActionConfigCode(customImportLayout.ActionType);
+                var isActionTypeValid = configs.Any(x => x.CONFIGCODE == actionConfigCode && x.ENABLED == "Y");
+                var operationTypeConfigCode = CustomImportEnumTranslator.GetOperationTypeConfigCode(customImportLayout.OperationType);
+                var isOperationTypeValid = configs.Any(x => x.CONFIGCODE == operationTypeConfigCode && x.ENABLED == "Y");
+
+                if (!missingCustomImportLayoutColumns.Any() &&
+                    !nonNullableInvalidColumns.Any() &&
+                    isActionTypeValid &&
+                    isOperationTypeValid)
                 {
                     isValid = true;
                 }
 
-                return new ValidateCustomImportLayoutResult(isValid, missingCustomImportLayoutColumns, nonNullableInvalidColumns);
+                return new ValidateCustomImportLayoutResult(isValid, missingCustomImportLayoutColumns, nonNullableInvalidColumns, isActionTypeValid, isOperationTypeValid);
             }
             catch (Exception ex)
             {
