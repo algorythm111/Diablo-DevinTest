@@ -328,7 +328,11 @@ namespace EM.Services.Controllers
         public HttpResponseMessage DeleteTransferTransaction(int id)
         {
             var lstAward = _awardRepository.GetAwardListFromTransactionId(id, SessionVars.CompanyID);
-
+            var awardIds = CheckChildeGrantCanDelete(lstAward);
+            if (!string.IsNullOrEmpty(awardIds))
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, new SaveResult { Errors = new List<string> { $"There are Released/Exercised Shares for grant: {awardIds}" } });
+            }
             var result = CleanupGeneratedData(lstAward);
 
             if (!result.Successful)
@@ -4466,6 +4470,24 @@ namespace EM.Services.Controllers
         {
             var result = _awardRepository.GetCreatedChildGrantNumbers(data);
             return Request.CreateResponseMessage(result);
+        }
+
+        [Trace]
+        private string CheckChildeGrantCanDelete(List<IAward> lstAward)
+        {
+            var errorAwardNo = string.Empty;
+            foreach (var award in lstAward)
+            {
+                if ((award is PerformanceRestrictedAward performanceAward && performanceAward.SharesReleased > 0) ||
+                    (award is StockOption stockOption && stockOption.ExercisedShares > 0) ||
+                    (award is RestrictedAward restrictedAward && restrictedAward.SharesReleased > 0))
+                {
+                    errorAwardNo = string.IsNullOrWhiteSpace(errorAwardNo)
+                                   ? award.AwardNumber
+                                   : $"{errorAwardNo}, {award.AwardNumber}";
+                }
+            }
+            return errorAwardNo;
         }
         #endregion
     }
