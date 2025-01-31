@@ -30,7 +30,7 @@ namespace settings.bulkAccountingUpdate {
         ];
 
         columnDefs: uic.UiGridColumnDef[] = [
-            { field: 'overrideId', displayName: '', visible: false, removeFromAvailable: true },
+            { field: 'overrideId', displayName: 'OVERRIDE ID', visible: false, removeFromAvailable: true },
             { field: 'displayName', displayName: 'NAME', visible: true, maskColumns: 'f_FIRST NAME|f_LAST NAME|f_OWNER NAME|f|MIDDLE NAME' },
             { field: 'equityHolderCode', displayName: 'PARTICIPANT ID', visible: true, maskColumns: 'f_PARTICIPANT ID' },
             { field: 'grantNumber', displayName: 'GRANT NUMBER', visible: true },
