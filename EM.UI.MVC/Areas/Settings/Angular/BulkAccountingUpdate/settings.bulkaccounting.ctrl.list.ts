@@ -32,8 +32,8 @@
         private serverFilters: ng.IPromise<any>;
         private isLoaded : boolean;
         columnDefs: uiGrid.IColumnDef[];
-        isCreatingNew: boolean;
         attributes: IParticipantAttributes[];
+        pafilters: any;
         confirmUploadModal = "/em/Scripts/Angular/modules/uicomponents/participantAttributePopUp.html"
         private readonly selectedRows;
         private selectedGrants;
@@ -76,12 +76,10 @@
             this.getFilters();
             this.watchActionList();
             this.selectedGrants = null;
+            this.attributes = [];
+            this.bulkAccountingService.participantAttributes = [];
+            this.bulkAccountingService.participantAttributesCopy = [];
             this.loadParticipantAttributes();
-            if (this.isCreatingNew) {
-                this.attributes = [];
-                this.bulkAccountingService.participantAttributes = [];
-                this.bulkAccountingService.participantAttributesCopy = [];
-            }
         }
 
         actionList: Readonly<uic.types.ICallbackAction[]> = [
@@ -107,7 +105,7 @@
                         )
                     );
 
-                    let paDropdownValues = this.bulkAccountingService.getSelectedCategoryValues(attribute.participantAttributeId);
+                    let paDropdownValues = this.bulkAccountingService.getSelectedCategoryValues({ id: attribute.participantAttributeId });
                     paDropdownValues
                         .then((result1) => {
                             apiresponse++;
@@ -230,13 +228,40 @@
                 controller: 'settingsUtilParticpantAttributeControllerDir',
                 controllerAs: 'ctrl',
                 size: 'lg',
-                scope: this.$scope,
                 resolve:
                 {
+                    filterPopupTitle: () => "Participant Attributes",
+                    attributeslist: () => this.attributes,
+                    participantAttrPopUpEditMode: () => result === "edit",
+                    isCreatingNew:() => null,
+                    categories: () => this.bulkAccountingService.categories,
+                    participantAttributesCopy: () => this.bulkAccountingService.participantAttributesCopy,
+                    getselectedcategoryvalues: () => this.bulkAccountingService.getSelectedCategoryValues.bind(this.bulkAccountingService)
+                }
+            }).result.then((result) => {
+                this.attributes = result.participantAttributes;
+                let pafilters = result.participantAttributes.reduce((acc, item) => {
+                    acc[`participantAttributeId_${item.participantAttributeId}`] = item.participantAttributeValues
+                        .filter(value => !value.disabled)
+                        .map(value => value.equityHolderAttributeValue);
+                    return acc;
+                }, {});
+                this.pafilters = pafilters;
+                this.callingDataPagerDirFn();
+            });           
+        }
+        public openGAFilterModal(result) {
+            this.$uibModal.open({
+                templateUrl: this.confirmUploadModal,
+                controller: 'settingsUtilParticpantAttributeControllerDir',
+                controllerAs: 'ctrl',
+                size: 'md',
+                resolve:
+                {
+                    filterPopupTitle: () => "Grant Attributes",
                     attributeslist: () => this.attributes,
                     participantAttrPopUpEditMode: () => result === "edit",
                     categories: () => this.bulkAccountingService.categories,
-                    isCreatingNew: () => this.isCreatingNew,
                     participantAttributesCopy: () => this.bulkAccountingService.participantAttributesCopy,
                     getselectedcategoryvalues: () => this.bulkAccountingService.getSelectedCategoryValues
                 }
@@ -276,6 +301,8 @@
                 if (pageNum === 1) {
                     this.grantsLoaded = this.awardsLoaded = 0;
                 }
+                filters = { ...filters, ...this.pafilters };
+                filters = JSON.stringify(filters);
 
                 const grantDataPromise = this.bulkAccountingService.getAllGrantsList(
                     pageSize,

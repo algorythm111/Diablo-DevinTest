@@ -20,6 +20,7 @@
         actionList: Readonly<uic.types.ICallbackAction[]>;
         selectedGrantDateType: IType;
         grantDate: Date;
+        filterPopupTitle: string = "Participant Attributes";
         getYearMonthDays(key): IType[] {
             let yearMonthDays = [{ key: "Y", value: "YEARS", placeholder: "Years" }, { key: "M", value: "MONTHS", placeholder: "Months" },
             { key: "D", value: "DAYS", placeholder: "Days" }];

@@ -77,8 +77,8 @@
             const getCategoryNamesPromise = this.bulkAccountingGateway.getCategoryNames();
             return getCategoryNamesPromise;
         }
-        public getSelectedCategoryValues(categoryid) {
-            let getSelectedCategorValuesPromise = this.bulkAccountingGateway.getSelectedCategoryValues(categoryid);
+        public getSelectedCategoryValues({ id }) {
+            let getSelectedCategorValuesPromise = this.bulkAccountingGateway.getSelectedCategoryValues(id);
             return getSelectedCategorValuesPromise;
         }
 

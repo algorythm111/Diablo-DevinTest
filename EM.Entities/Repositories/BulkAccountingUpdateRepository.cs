@@ -153,10 +153,14 @@ namespace EM.Entities.Repositories
 
             if (filters != null)
             {
-                var awardFilterPredicate = BuildAwardFilterPredicate(filters, companyId);
-                awardsPredicate = awardsPredicate.And(awardFilterPredicate);
-                var optionsFilterPredicate = BuildOptionFilterPredicate(filters, companyId);
-                optionsPredicate = optionsPredicate.And(optionsFilterPredicate);
+                awardsPredicate = awardsPredicate.And(BuildAwardFilterPredicate(filters, companyId));
+                optionsPredicate = optionsPredicate.And(BuildOptionFilterPredicate(filters, companyId));
+
+                if (filters.Any(x => x.Key.StartsWith("participantAttributeId_")))
+                {
+                    BuildAwardParticipantAttributeFilterPredicate(awardsPredicate, filters, companyId);
+                    BuildOptionParticipantAttributeFilterPredicate(optionsPredicate, filters, companyId);
+                }
             }
 
             var stockOptions = GetStockOptionEntities(optionsPredicate, asOfDate);
@@ -212,6 +216,30 @@ namespace EM.Entities.Repositories
             return awardAndOptions;
         }
 
+        private static Expression<Func<EMS_RS_AWARD, bool>> BuildAwardParticipantAttributeFilterPredicate(Expression<Func<EMS_RS_AWARD, bool>> awardsPredicate, Dictionary<string, List<string>> paFilters, int companyId)
+        {
+            if (paFilters != null)
+            {
+                foreach (var pa in paFilters.Where(x => x.Key.StartsWith("participantAttributeId")))
+                {
+                    long.TryParse(pa.Key.Replace("participantAttributeId_", ""), out long id);
+                    awardsPredicate = awardsPredicate.And(x => x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPINGS.Any(y => y.EQUITYHOLDERATTRIBUTEID == id && y.COMPANYID == companyId && pa.Value.Any(v => y.EQUITYHOLDERATTRIBUTEVALUE.Contains(v, StringComparison.InvariantCultureIgnoreCase))));
+                }
+            }
+            return awardsPredicate;
+        }
+        private static Expression<Func<BS__EMS_OPTION_GRANT, bool>> BuildOptionParticipantAttributeFilterPredicate(Expression<Func<BS__EMS_OPTION_GRANT, bool>> optionsPredicate, Dictionary<string, List<string>> paFilters, int companyId)
+        {
+            if (paFilters != null)
+            {
+                foreach (var pa in paFilters.Where(x => x.Key.StartsWith("participantAttributeId")))
+                {
+                    long.TryParse(pa.Key.Replace("participantAttributeId_", ""), out long id);
+                    optionsPredicate = optionsPredicate.And(x => x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPINGS.Any(y => y.EQUITYHOLDERATTRIBUTEID == id && y.COMPANYID == companyId && pa.Value.Any(z => z.Equals(y.EQUITYHOLDERATTRIBUTEVALUE, StringComparison.InvariantCultureIgnoreCase))));
+                }
+            }
+            return optionsPredicate;
+        }
 
         [Trace]
         private void PopulateAwardDetails(IAward award, AwardAndOption entity, AwardEnumTranslator awardTranslator, PlanEnumTranslator planTranslator, bool longSharesEnabled, bool multicurrencyEnabled)
