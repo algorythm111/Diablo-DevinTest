@@ -35,8 +35,8 @@
             { field: 'grantNumber', displayName: 'GRANT NUMBER', visible: true },
             { field: 'accountingMethod', displayName: 'ACCOUNTING METHOD', visible: true, filter: { type: 'select' }, filterCellFiltered: true },
             { field: 'expenseStartType', displayName: 'AMORTIZATION EXPENSE FROM', visible: true, filter: { type: 'select' }, filterCellFiltered: true },
-            { field: 'accountingCreateDate', displayName: 'ACCOUNTING CREATE DATE', visible: true },
-            { field: 'reEligibilityDate', displayName: 'RETIREMENT ELIGIBILITY DATE', visible: true },
+            { field: 'accountingCreateDate', displayName: 'ACCOUNTING CREATE DATE', visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+            { field: 'reEligibilityDate', displayName: 'RETIREMENT ELIGIBILITY DATE', visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             { field: 'amortizationMethod', displayName: 'AMORTIZATION METHOD', visible: true, filter: { type: 'select' }, filterCellFiltered: true },
         ];
 
