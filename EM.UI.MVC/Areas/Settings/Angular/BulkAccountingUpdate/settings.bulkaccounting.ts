@@ -9,13 +9,13 @@
     /** Enum for Amortization Expense From */
     export enum ExpenseStartType {
         GrantDate = "Grant Date",
-        VestingDate = "Vesting Date",
+        VestingStartDate = "Vesting Start Date",
     }
 
     /** Enum for Amortization Method */
     export enum AmortizationMethod {
-        StraightLine = "Straight Line",
-        Accelerated = "Accelerated",
+        StraightLine = "Straight-Line",
+        Graded = "Graded",
     }
 
     /** Interface for Grant Information */
