@@ -13,13 +13,13 @@ namespace settings.bulkAccountingUpdate {
                 displayName: 'Update',
                 action: () => this.updateAction('Update'),
                 safeForReadOnly: true,
-                /*disabled: true*/
+                disabled: false
             },
             {
                 displayName: 'Add New Override',
                 action: () => this.updateAction('New'),
                 safeForReadOnly: true,
-               /* disabled: true*/
+                disabled: false
             },
             {
                 displayName: 'Delete',
@@ -52,23 +52,18 @@ namespace settings.bulkAccountingUpdate {
                 }
             });
         }
-
-
         constructor(
             private readonly bulkAccountingService: BulkAccountingService,
             private readonly $sessionStorage: ngStorage.StorageService,
-            private $uibModal: ng.ui.bootstrap.IModalService
-
+            private readonly $uibModal: ng.ui.bootstrap.IModalService
         ) {
             this.datasourcepromise = this.bulkAccountingService.getServicePeriodOverrides($sessionStorage.grantIds);
         }
-
 
         public setRefreshAfterDelFn(directiveFn: Function) {
             this.refreshAfterDelDirFn = directiveFn;
         }
     }
-
 
     angular.module("settings.bulkAccountingUpdate")
         .controller("servicePeriodOverrideController", ServicePeriodOverrideController);
