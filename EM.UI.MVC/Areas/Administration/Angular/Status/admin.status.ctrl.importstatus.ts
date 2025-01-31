@@ -18,6 +18,9 @@
         // name of the page to be passed into the list page directive
         me.pageName = "Import Status";
 
+        // enable refresh button
+        me.enableReloadButton = "ctrl.enableReloadButton"
+
         // must appear above action list due to hoisting issues
         me.delete = function () {
             var deletionIds = [];

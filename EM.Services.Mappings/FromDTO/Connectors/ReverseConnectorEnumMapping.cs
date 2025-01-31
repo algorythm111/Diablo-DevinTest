@@ -80,9 +80,9 @@ namespace EM.Services.Mappings.FromDTO.Connectors
         /// <param name="code"></param>
         /// <returns></returns>
         [Trace]
-        public static TransferRequestType MapTransferRequestType(string code)
+        public static TransferEditRequestType MapTransferRequestType(string code)
         {
-            return code.GetValueFromDescription<TransferRequestType>();
+            return code.GetValueFromDescription<TransferEditRequestType>();
         }
     }
 }
