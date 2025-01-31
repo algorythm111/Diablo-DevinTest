@@ -496,7 +496,7 @@ namespace EM.Entities.Repositories
                 .AsNoTracking()
                 .AsExpandable()
                 .Where(x => x.COMPANYID == companyId && optionIds.Contains((long)x.GRANTID))
-                 .LeftJoin(context.EMS_SERVICE_PERIOD_OVERRIDES, Option => Option.GRANTID, Override => Override.AWARDID,
+                 .LeftJoin(context.EMS_SERVICE_PERIOD_OVERRIDES.Where(c => c.AWARDTYPE.ToUpper().Equals("O")), Option => Option.GRANTID, Override => Override.AWARDID,
                     (Option, Override) => new { Option, Override }
                 )
                  .Select(x => new ServicePeriod
@@ -520,7 +520,7 @@ namespace EM.Entities.Repositories
                 .AsNoTracking()
                 .AsExpandable()
                  .Where(x => x.COMPANYID == companyId && awardIds.Contains((long)x.RSAWARDID))
-                 .LeftJoin(context.EMS_SERVICE_PERIOD_OVERRIDES, Award => Award.RSAWARDID, Override => Override.AWARDID,
+                 .LeftJoin(context.EMS_SERVICE_PERIOD_OVERRIDES.Where(c => c.AWARDTYPE.ToUpper().Equals("R")), Award => Award.RSAWARDID, Override => Override.AWARDID,
                     (Award, Override) => new { Award, Override }
                 )
                 .Select(x => new ServicePeriod
