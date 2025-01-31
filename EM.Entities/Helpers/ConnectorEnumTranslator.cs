@@ -291,13 +291,13 @@ namespace EM.Entities.Helpers
         }
 
         [Trace]
-        public static string TranslateTransferRequestType(TransferRequestType type)
+        public static string TranslateTransferRequestType(TransferEditRequestType type)
         {
             switch (type)
             {
-                case TransferRequestType.Validate:
+                case TransferEditRequestType.Validate:
                     return "V";
-                case TransferRequestType.Import:
+                case TransferEditRequestType.Import:
                     return "I";
                 default:
                     throw new ArgumentException("Could not translate TransferRequestType enum to code for " + type);

@@ -352,7 +352,7 @@
     <Compile Include="BulkAccountingUpdate\Override\BaseBulkAccountingOverride.cs" />
     <Compile Include="BulkAccountingUpdate\Override\ServicePeriod.cs" />
     <Compile Include="Connectors\Enums\TransferQueueState.cs" />
-    <Compile Include="Connectors\Enums\TransferRequestType.cs" />
+    <Compile Include="Connectors\Enums\TransferEditRequestType.cs" />
     <Compile Include="CustomImport\CustomImportConstants.cs" />
     <Compile Include="CustomImport\CImpStageItem.cs" />
     <Compile Include="BackgroundJobs\IPeriodEndCloseBackgroundJobs.cs" />
