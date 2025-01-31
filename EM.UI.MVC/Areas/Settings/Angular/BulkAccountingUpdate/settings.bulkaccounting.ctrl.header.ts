@@ -10,13 +10,17 @@
         forfeitureValueOverrides: string = "Forfeiture Value Overrides";
         servicePeriodOverrides: string = "Service Period Overrides";
 
+        servicePeriodOverridesIsAccessible: boolean;
+
         public static readonly $inject = [
             '$localStorage'
         ];
 
         constructor(
             private readonly $localStorage: LocalStorageService
-        ) { }
+        ) {
+            this.servicePeriodOverridesIsAccessible = this.accessibleMenus.indexOf('SETTINGS.BULKACCOUNTINGUPDATE.SERVICEPERIODOVERRIDES') > 0;
+        }
 
 
         get localStorage() {

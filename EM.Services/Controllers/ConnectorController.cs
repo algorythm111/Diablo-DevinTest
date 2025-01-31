@@ -19,6 +19,7 @@ using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
@@ -169,8 +170,7 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage ExportNow(int brokerId, string exportType, DateTime asOfDate, bool includePrevious, DateTime? startDate, DateTime? endDate, bool isDelta, bool includeFilters)
         {
-            var trans = new ConnectorEnumTranslator();
-            var exportCode = trans.TranslateExportType(exportType);
+            var exportCode = ConnectorEnumTranslator.TranslateExportType(exportType);
             var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Broker);
             var result = _connectorRepository.ExportData(SessionVars.CompanyID, exportCode, connector.ConnectorId, brokerId, SessionVars.UserID, asOfDate, includePrevious, startDate, endDate, isDelta, includeFilters);
             return CreateResponseFromResult(result);
@@ -392,8 +392,7 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage EsppExportNow(int brokerId, string exportType, DateTime asOfDate, bool includePrevious, DateTime? startDate, DateTime? endDate)
         {
-            var trans = new ConnectorEnumTranslator();
-            var exportCode = trans.TranslateExportType(exportType);
+            var exportCode = ConnectorEnumTranslator.TranslateExportType(exportType);
             var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Broker, ConnectorInterfaceType.Boomi);
             var result = _connectorRepository.ExportData(SessionVars.CompanyID, exportCode, connector.ConnectorId, brokerId, SessionVars.UserID, asOfDate, includePrevious, startDate, endDate);
             return CreateResponseFromResult(result);
@@ -426,8 +425,7 @@ namespace EM.Services.Controllers
                 return CreateResponseFromResult(errorResult);
             }
 
-            var trans = new ConnectorEnumTranslator();
-            var exportCode = trans.TranslateExportType(exportType);
+            var exportCode = ConnectorEnumTranslator.TranslateExportType(exportType);
             var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Broker);
             var result = _connectorRepository.ExportDataByFileIds(fileIds, SessionVars.CompanyID, exportCode, connector.ConnectorId, brokerId, SessionVars.UserID, asOfDate, includePrevious, startDate, endDate);
             return CreateResponseFromResult(result);
@@ -676,8 +674,7 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage IssuerExportNow(int connectorId, string exportType, DateTime asOfDate, DateTime? startDate, DateTime? endDate)
         {
-            var trans = new ConnectorEnumTranslator();
-            var exportCode = trans.TranslateExportType(exportType);
+            var exportCode = ConnectorEnumTranslator.TranslateExportType(exportType);
             var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Issuer);
             var result = _connectorRepository.ExportData(SessionVars.CompanyID, exportCode, connector.ConnectorId, 0, SessionVars.UserID, asOfDate, false, startDate, endDate);
             return CreateResponseFromResult(result);
@@ -771,12 +768,12 @@ namespace EM.Services.Controllers
         [Route("issuer/transfers/{transferId:int}/stageitems")]
         [ResponseType(typeof(ISaveResult))]
         [Trace]
-        public async Task<HttpResponseMessage> StageTransferEditItems(int transferId, TransferEditDTO transferEditDTO)
+        public async Task<HttpResponseMessage> StageTransferEditItems(int transferId, TransferEditDTO transferEditDTO, CancellationToken cancellationToken)
         {
             try
             {
                 var transferEdit = Mapper.Map<TransferEdit>(transferEditDTO);
-                var result = await _connectorRepository.StageImportDataAsync(SessionVars.CompanyID, SessionVars.UserID, transferId, transferEdit);
+                var result = await _connectorRepository.StageImportDataAsync(SessionVars.CompanyID, SessionVars.UserID, transferId, transferEdit, cancellationToken);
                 return Request.CreateResponseMessage(result);
             }
             catch (Exception ex)
@@ -784,6 +781,22 @@ namespace EM.Services.Controllers
                 Log.Error(ex, "Error while staging items");
                 return Request.CreateErrorResponse(HttpStatusCode.InternalServerError, "Error while staging items");
             }
+        }
+
+        /// <summary>
+        /// Cancels the active transfer edit request
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        [HttpPut]
+        [Route("issuer/transfers/{transferId:int}/cancelactivetransferedit")]
+        [ResponseType(typeof(ISaveResult))]
+        [Trace]
+        public async Task<HttpResponseMessage> CancelActiveTransferEdit(int transferId)
+        {
+            var result = await _connectorRepository.CancelActiveTransferEditValidationRequest(SessionVars.CompanyID, transferId);
+            return Request.CreateResponseMessage(result);
         }
 
         /// <summary>

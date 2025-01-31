@@ -306,6 +306,7 @@
     <Compile Include="Accounting\Configurations\BS__EMS_VESTING_TEMPLATE_Configurations.cs" />
     <Compile Include="Accounting\Configurations\BS__EMS_VESTING_TMPLT_SEGMENT_Configurations.cs" />
     <Compile Include="Accounting\Configurations\BS__EMS_VOLATILITY_Configuration.cs" />
+    <Compile Include="Accounting\Configurations\EMS_EPF_EQUITYHOLDER_ATTRIBUTE_MAPPING_Configuration.cs" />
     <Compile Include="Accounting\Configurations\PEC_MASTER_Configuration.cs" />
     <Compile Include="Accounting\Configurations\LOCKDOWN_MASTER_Configuration.cs" />
     <Compile Include="Accounting\Configurations\EMS_CE_PERFORMANCE_configuration.cs" />
@@ -327,6 +328,7 @@
     <Compile Include="Accounting\Configurations\EMS_RECHARGE_ENTITY_Configuration.cs" />
     <Compile Include="Accounting\Configurations\EMS_VOLATILITY_RATE_Configuration.cs" />
     <Compile Include="Accounting\EMS_CE_PERFORMANCE.cs" />
+    <Compile Include="Accounting\EMS_EPF_EQUITYHOLDER_ATTRIBUTE_MAPPING.cs" />
     <Compile Include="Accounting\EMS_FISCAL_PERIOD.cs" />
     <Compile Include="Accounting\EMS_OPTION_EXPECTED_LIFE.cs" />
     <Compile Include="Accounting\EMS_PEER_GROUP_PROFILE.cs" />
@@ -1320,6 +1322,7 @@
     <Compile Include="Plans\Configurations\EMS_LTEIP_PLAN_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_LTEIP_PLAN_PAYOUT_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_PAYMENT_METHOD_Configuration.cs" />
+    <Compile Include="Accounting\Configurations\EMS_PERFORMANCE_EQUITYHOLDER_ATTRIBUTE_MAPPING_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_PERF_SCHEDULE_2_PLAN_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_PLAN_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_PLAN_DIV_EQUIV_Configuration.cs" />
@@ -1330,6 +1333,7 @@
     <Compile Include="Plans\Configurations\EMS_PLAN_TERM_ACTION_Configuration.cs" />
     <Compile Include="Plans\EMS_ANALYTICS_PERFORMANCE_FACTOR.cs" />
     <Compile Include="Plans\EMS_EVF_EQUITYHOLDER_ATTRIBUTE_MAPPING.cs" />
+    <Compile Include="Accounting\EMS_PERFORMANCE_EQUITYHOLDER_ATTRIBUTE_MAPPING.cs" />
     <Compile Include="Plans\EMS_PLAN_TERM_PROVISION.cs" />
     <Compile Include="Plans\Proposed\Configurations\EMS_PROPOSED_PLAN_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_PSU_PLAN_PARAMETERS_Configuration.cs" />

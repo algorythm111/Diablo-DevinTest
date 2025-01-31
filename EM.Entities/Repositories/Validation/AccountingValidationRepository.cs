@@ -6,6 +6,7 @@ using EM.DTO.Companies;
 using System.Collections.Generic;
 using EM.BusinessLogic.Interfaces.Persistence;
 using System.Text;
+using EM.BusinessLogic.Accounting.PerformanceFactors;
 
 namespace EM.Entities.Repositories.Validation
 {
@@ -19,19 +20,20 @@ namespace EM.Entities.Repositories.Validation
         }
 
         [Trace]
-        public bool IsUniqueEVF(int companyId, string awardType, DateTime grantDate, DateTime asOfDate, string awardNumber, decimal evf, int planId, int grantPackageCodeId, DateTime? vestingDate, decimal? metricNumber, List<EquityHolderAttributeDTO> participantAttributes)
+        public bool IsUniqueEVF(EVFPerformanceFactor performanceFactor)
         {
-            var expectedVestFactorIds = context.Database.SqlQuery<int>("select expectedvestfactorid from EMS_EXPECTED_VEST_FACTOR where companyid = :company and EXPECTEDVESTFACTOR = :evf and awardtype = :awardType and grantdate = :grantdate and ((:awardnumber is null and (awardnumber is null or awardnumber = 0)) or awardnumber = :awardnumber) and ((:stockplanid is null and (stockoptionplanid=0 or stockoptionplanid is null)) or stockoptionplanid = :stockplanid) and ((:grantpackagecodeid is null and (grantpackagecodeid=0 or grantpackagecodeid is null)) or grantpackagecodeid = :grantpackagecodeid) and asofdate = :asofdate and ((:vestingDate is null and cycle is null) or cycle = :vestingDate) and ((:metricNumber is null and (metric=0 or metric is null)) or metric = :metricNumber)", companyId, evf, awardType, grantDate, awardNumber, awardNumber, planId, planId, grantPackageCodeId, grantPackageCodeId, asOfDate, vestingDate, vestingDate, metricNumber, metricNumber).ToList();
+            var expectedVestFactorIds = context.Database.SqlQuery<int>("select expectedvestfactorid from EMS_EXPECTED_VEST_FACTOR where companyid = :company and EXPECTEDVESTFACTOR = :evf and awardtype = :awardType and grantdate = :grantdate and ((:awardnumber is null and (awardnumber is null or awardnumber = 0)) or awardnumber = :awardnumber) and ((:stockplanid is null and (stockoptionplanid=0 or stockoptionplanid is null)) or stockoptionplanid = :stockplanid) and ((:grantpackagecodeid is null and (grantpackagecodeid=0 or grantpackagecodeid is null)) or grantpackagecodeid = :grantpackagecodeid) and asofdate = :asofdate and ((:vestingDate is null and cycle is null) or cycle = :vestingDate) and ((:metricNumber is null and (metric=0 or metric is null)) or metric = :metricNumber)", performanceFactor.CompanyId, performanceFactor.ExpectedVestFactor, performanceFactor.AwardType.ToString(), performanceFactor.GrantDate, performanceFactor.AwardNumber, performanceFactor.AwardNumber, performanceFactor.Plan, performanceFactor.Plan, performanceFactor.GrantPackageCodeId, performanceFactor.GrantPackageCodeId, performanceFactor.AsOfDate, performanceFactor.VestingDate, performanceFactor.VestingDate, performanceFactor.MetricNumber, performanceFactor.MetricNumber).ToList();
+            expectedVestFactorIds = expectedVestFactorIds.Where(x => x != performanceFactor.Id).ToList();
 
             foreach (var evfId in expectedVestFactorIds)
             {
-                var perfFactors = _accountingRepository.GetEvfPerformanceFactor(companyId, evfId);
+                var perfFactors = _accountingRepository.GetEvfPerformanceFactor(performanceFactor.CompanyId, evfId);
                 bool allMatch = true;
-                if (perfFactors.ParticipantAttributes.Count == participantAttributes.Count)
+                if (perfFactors.ParticipantAttributes.Count == performanceFactor.ParticipantAttributes.Count)
                 {
                     foreach (var pa in perfFactors.ParticipantAttributes)
                     {
-                        var matchingPA = participantAttributes.FirstOrDefault(i => i.ParticipantAttributeId == pa.ParticipantAttributeId);
+                        var matchingPA = performanceFactor.ParticipantAttributes.FirstOrDefault(i => i.ParticipantAttributeId == pa.ParticipantAttributeId);
                         if (matchingPA == null)
                         {
                             allMatch = false;

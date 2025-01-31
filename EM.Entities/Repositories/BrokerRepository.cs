@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Brokers;
+﻿using Datadog.Trace.Annotations;
+using EM.BusinessLogic.Brokers;
 using EM.BusinessLogic.Brokers.Enums;
 using EM.BusinessLogic.Companies;
 using EM.BusinessLogic.Connectors.Enums;
@@ -8,13 +9,11 @@ using EM.Entities.Brokers;
 using EM.Entities.Helpers;
 using EM.Utilities.Extensions;
 using LinqKit;
+using Oracle.ManagedDataAccess.Client;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Data;
-using System.Data.Entity;
-using Oracle.ManagedDataAccess.Client;
-using Datadog.Trace.Annotations;
+using System.Linq;
 
 namespace EM.Entities.Repositories
 {
@@ -104,8 +103,7 @@ namespace EM.Entities.Repositories
                     Log.Warning("Company has multiple broker relationships in the ems_company_broker table (CompanyId: {CompanyId})", companyId);
                 }
                 relation.FixBrokerId = context.BS__EMS_COMPANIES.FirstOrDefault(x => x.COMPANYID == companyId)?.COMPANYDEDICATEDFIXBROKER?.ToInt();
-                var trans = new ConnectorEnumTranslator();
-                string connectorTypeCode = trans.TranslateConnectorType(ConnectorType.Broker);
+                string connectorTypeCode = ConnectorEnumTranslator.TranslateConnectorType(ConnectorType.Broker);
                 var connectors = context.EMS_CONNECTOR_COMPANY.Where(x => (x.COMPANYID == companyId) && (x.EMS_CONNECTOR != null) && (x.EMS_CONNECTOR.CONNECTORID > 0)
                     && (x.EMS_CONNECTOR.EMS_CONNECTOR_TYPE != null) && (x.EMS_CONNECTOR.EMS_CONNECTOR_TYPE.CONNECTORTYPECODE != null)
                     && x.EMS_CONNECTOR.EMS_CONNECTOR_TYPE.CONNECTORTYPECODE.Equals(connectorTypeCode)).Select(x => x.EMS_CONNECTOR).Distinct().ToList();
