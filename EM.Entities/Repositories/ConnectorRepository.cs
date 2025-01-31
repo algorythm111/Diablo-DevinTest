@@ -1240,7 +1240,9 @@ namespace EM.Entities.Repositories
                                     {
                                         RecNum = y.Key,
                                         Errors = validationErrors.TryGetValue(y.Key, out var errors) 
-                                                    ? errors 
+                                                    ? errors
+                                                    //Incase of transfer edit cancellation 
+                                                    //Adding "Error details not available" message for rows that are not valid but still don't have errors
                                                     : (y.First().Status != "V" 
                                                         ? new List<string> { "Error details not available" }
                                                         : new List<string>()),
