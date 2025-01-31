@@ -1,7 +1,7 @@
 namespace settings.bulkAccountingUpdate {
     class ServicePeriodOverrideController {
 
-        public static readonly $inject = ["bulkAccountingService", "$sessionStorage"];
+        public static readonly $inject = ["bulkAccountingService", "$sessionStorage", "$uibModal"];
 
         private refreshAfterDelDirFn: Function | null;
         private readonly storage: ngStorage.StorageService;
@@ -11,15 +11,15 @@ namespace settings.bulkAccountingUpdate {
         actionList: Readonly<uic.types.ICallbackAction[]> = [
             {
                 displayName: 'Update',
-                action: () => null,
+                action: () => this.updateAction('Update'),
                 safeForReadOnly: true,
-                disabled: true
+                disabled: false
             },
             {
                 displayName: 'Add New Override',
-                action: () => null,
+                action: () => this.updateAction('New'),
                 safeForReadOnly: true,
-                disabled: true
+                disabled: false
             },
             {
                 displayName: 'Delete',
@@ -40,13 +40,25 @@ namespace settings.bulkAccountingUpdate {
             { field: 'unamortizedExpense', displayName: 'RECOGNIZE UNAMORTIZED EXPENSE STRAIGHTLINE FROM AS OF DATE', visible: true, cellFilter: "friendlyBoolFilter", filter: { type: 'select' }, filterCellFiltered: true },
         ];
 
+        private updateAction(action: string): void {
+            this.$uibModal.open({
+                controller: "servicePeriodOverrideUpdateController",
+                controllerAs: "ctrl",
+                templateUrl: "/em/Areas/Settings/Angular/BulkAccountingUpdate/ServicePeriodOverrides/settings.bulkaccounting.tmpl.serviceperiodoverridePopup.html",
+                size: 'lg',
+                resolve: {
+                    action: () => action,
+                    selectedRows: () => this.$sessionStorage.grantIds // Pass selected rows (grants)
+                }
+            });
+        }
         constructor(
             private readonly bulkAccountingService: BulkAccountingService,
-            private readonly $sessionStorage: ngStorage.StorageService
+            private readonly $sessionStorage: ngStorage.StorageService,
+            private readonly $uibModal: ng.ui.bootstrap.IModalService
         ) {
             this.datasourcepromise = this.bulkAccountingService.getServicePeriodOverrides($sessionStorage.grantIds);
         }
-
 
         public setRefreshAfterDelFn(directiveFn: Function) {
             this.refreshAfterDelDirFn = directiveFn;
