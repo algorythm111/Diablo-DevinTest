@@ -1,4 +1,10 @@
 ﻿namespace settings.bulkAccountingUpdate {
+    interface IExpenseOverride {
+        asOfDate: Date | null;
+        expenseToDate: number | null;
+        commonEquivalentExpenseToDate: number | null;
+        vestedExpense: number | null;
+    }
     class ExpenseOverrideUpdateController {
 
         public static readonly $inject = [
@@ -10,7 +16,8 @@
             "action"
         ];
         private readonly storage: ngStorage.StorageService;
-        private newExpenseOverride = this.getNewExpenseOverride();
+        private newExpenseOverride: IExpenseOverride;
+        FormValid: boolean = false;
         constructor(
             private readonly bulkAccountingService: BulkAccountingService,
             private readonly $sessionStorage: ngStorage.StorageService,
@@ -19,6 +26,7 @@
             private readonly selectedRows: any[],
             private readonly action: string,
         ) {
+            this.newExpenseOverride = this.getNewExpenseOverride();
             this.storage = $sessionStorage;
             this.$scope.$watch('ctrl.newExpenseOverride', (newValue, oldValue) => {
                 this.isFormValid();
@@ -26,30 +34,25 @@
         }
         pageName = "Expense Overrides";
 
-        private getNewExpenseOverride() {
+        private getNewExpenseOverride(): IExpenseOverride {
             return {
-                asOfDate: null as Date,
+                asOfDate: null,
                 expenseToDate: null,
                 commonEquivalentExpenseToDate: null,
                 vestedExpense: null
             };
         }
-        isFormValid = function () {
-            if (this.action == "Update") {
-                if (this.newExpenseOverride.asOfDate || this.newExpenseOverride.expenseToDate || this.newExpenseOverride.commonEquivalentExpenseToDate || this.newExpenseOverride.vestedExpense) {
-                    this.FormValid = true;
-                } else {
-                    this.FormValid = false;
-                }
+
+        private isFormValid(): void {
+            const { asOfDate, expenseToDate, commonEquivalentExpenseToDate, vestedExpense } = this.newExpenseOverride;
+
+            if (this.action === "Update") {
+                this.FormValid = Boolean(asOfDate || expenseToDate || commonEquivalentExpenseToDate || vestedExpense);
+            } else if (this.action === "New") {
+                this.FormValid = Boolean(asOfDate && expenseToDate && commonEquivalentExpenseToDate && vestedExpense);
             }
-            else if (this.action == "New") {
-                if (this.newExpenseOverride.asOfDate && this.newExpenseOverride.expenseToDate && this.newExpenseOverride.commonEquivalentExpenseToDate && this.newExpenseOverride.vestedExpense) {
-                    this.FormValid = true;
-                } else {
-                    this.FormValid = false;
-                }
-            }
-        };
+        }
+
 
         saveAndClose = () => {
         }

@@ -43,7 +43,6 @@
 
         ];
 
-
         private watchActionList() {
             this.$scope.$watch(
                 () => this.selectedRows,
@@ -61,13 +60,13 @@
         actionList: Readonly<uic.types.ICallbackAction[]> = [
             {
                 displayName: 'Update',
-                action: () => this.updateAction('Update'),
+                action: () => this.openUpdateModal(),
                 safeForReadOnly: true,
                 disabled: true
             },
             {
                 displayName: 'Add New Override',
-                action: () => this.updateAction('New'),
+                action: () => this.openAddNewOverrideModal(),
                 safeForReadOnly: true,
                 disabled: true
             },
@@ -87,17 +86,30 @@
             }
         }
 
-        private updateAction(action: string): void {
+        private openUpdateModal(): void {
             this.$uibModal.open({
                 controller: "expenseOverrideUpdateController",
                 controllerAs: "ctrl",
                 templateUrl: "/em/Areas/Settings/Angular/BulkAccountingUpdate/ExpenseOverrides/settings.bulkaccounting.tmpl.ExpenseOverridePopup.html",
                 resolve: {
-                    action: () => action, // Passing the parameter to the modal
+                    action: () => 'Update',
                     selectedRows: () => this.storage.grantIds
                 }
             });
         }
+
+        private openAddNewOverrideModal(): void {
+            this.$uibModal.open({
+                controller: "expenseOverrideUpdateController",
+                controllerAs: "ctrl",
+                templateUrl: "/em/Areas/Settings/Angular/BulkAccountingUpdate/ExpenseOverrides/settings.bulkaccounting.tmpl.ExpenseOverridePopup.html",
+                resolve: {
+                    action: () => 'New',
+                    selectedRows: () => this.storage.grantIds
+                }
+            });
+        }
+
 
 
         public setRefreshAfterDelFn(directiveFn: Function) {
