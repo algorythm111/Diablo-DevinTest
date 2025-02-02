@@ -12,7 +12,6 @@
             "$sessionStorage",
             "$scope",
             "$uibModalInstance",
-            "selectedRows",
             "action"
         ];
         private readonly storage: ngStorage.StorageService;
@@ -23,7 +22,6 @@
             private readonly $sessionStorage: ngStorage.StorageService,
             private readonly $scope: ng.IScope,
             private readonly $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
-            private readonly selectedRows: any[],
             private readonly action: string,
         ) {
             this.newExpenseOverride = this.getNewExpenseOverride();
