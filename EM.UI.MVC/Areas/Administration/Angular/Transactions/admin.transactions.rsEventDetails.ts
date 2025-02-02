@@ -186,6 +186,8 @@
             uiAlertsService.addNewAlert(alert);
             vm.transactionSvc.isInitialized.initialized = false;
             var taxItemsPromise = vm.transactionSvc.reloadTaxesForRSEvent(vm.transactionSvc.rsEvent.id);
+            vm.transactionSvc.rsEvent.totalTaxesPaid = 0;
+            vm.transactionSvc.rsEvent.totalTaxesDue = 0;
             taxItemsPromise.then(function (result) {
                 
                 vm.transactionSvc.rsEvent.taxItems = result.taxItems;
