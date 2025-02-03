@@ -41,6 +41,9 @@
         public sharePrecision = this.$localStorage.userProfileLocal.sharePrecision;
         public grant = {} as admin.grants.IGrant;
         public selectedGrantIds;
+        categories: ICategoryDetails[];
+        participantAttributes: IParticipantAttributes[];
+        participantAttributesCopy: IParticipantAttributes[];
         constructor(private readonly bulkAccountingGateway: BulkAccountingGateway, private readonly $q: ng.IQService,
             private readonly $localStorage: LocalStorageService,
             private readonly $sessionStorage: ngStorage.StorageService) {
@@ -65,6 +68,20 @@
         public getExperienceGroup() {
             return this.bulkAccountingGateway.getExperienceGroup();
         }
+
+        public loadParticipantAttributes() {
+            const loadParticipantAttributesPromise = this.bulkAccountingGateway.loadParticipantAttributes();
+            return loadParticipantAttributesPromise;
+        }
+        public getCategoryNames() {
+            const getCategoryNamesPromise = this.bulkAccountingGateway.getCategoryNames();
+            return getCategoryNamesPromise;
+        }
+        public getSelectedCategoryValues({ id }) {
+            let getSelectedCategorValuesPromise = this.bulkAccountingGateway.getSelectedCategoryValues(id);
+            return getSelectedCategorValuesPromise;
+        }
+
         public getExpenseOverrides(grantIds) {
             const getExpenseOverridePromise = this.bulkAccountingGateway.getExpenseOverrides(grantIds);
             return getExpenseOverridePromise;
