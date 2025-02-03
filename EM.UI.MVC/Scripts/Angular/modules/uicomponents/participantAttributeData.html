@@ -2,7 +2,7 @@
     <div ng-class="vm.performanceresize ? 'col-sm-6' : (vm.toresize ? 'col-sm-9' : 'col-sm-12')">
         <div class="form-group">
             <label for="participantAttribute-{{vm.ruleuid}}" ng-class="{'form-label text-uppercase': vm.toresize, 'control-label': !vm.toresize}">
-                Participate Attribute
+                Participant Attribute
             </label>
             <div class="input-group">
                 <textarea class="form-control re-pa-textContent" id="participantAttribute-{{vm.ruleuid}}" ng-value="vm.attributeslist | formatAttributesArraytoString" rows="{{vm.textboxrows}}" 

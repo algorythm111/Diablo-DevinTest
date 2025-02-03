@@ -68,18 +68,17 @@ namespace admin.status {
             let requestBody = this.prepareEditRequest(settings.utilities.TransferRequestType.Validate);
             this.isVerifiedOrSubmitted = false;
 
-            //Using $http instead of $resource because $resource does not support cancellation of token in server side
+            //Using $http instead of $resource because $resource does not support cancellationToken in server side
             this.$http.post("/em/api/connector/issuer/transfers/" + this.transferId + "/stageitems", requestBody, {
                 timeout: this.canceler.promise // Attach the cancellation token
             }).then((result: any) => {
-                if (result.data.errors.length > 0) {
-                    result.data.errors.forEach((error) => {
-                        this.modalAlertService.ClearAlerts();
+                this.modalAlertService.clearAlerts();
+                if (result.data.data.errors.length > 0) {
+                    result.data.data.errors.forEach((error) => {
                         this.modalAlertService.createErrorAlert(error);
                     });
                 }
                 else {
-                    this.modalAlertService.clearAlerts();
                     this.modalAlertService.addNewAlert({ type: "success", message: "Submitted edited data." });
                     this.isVerifiedOrSubmitted = false;
                     this.startTransferStatusCheck();

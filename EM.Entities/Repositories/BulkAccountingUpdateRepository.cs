@@ -393,7 +393,7 @@ namespace EM.Entities.Repositories
                     OwnerName = x.EMS_EQUITYHOLDER.OWNERNAME,
                     EquityHolderCode = x.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
                     GrantNumber = x.GRANTNUMBER,
-                    ExpenseStartTypeCode = x.BS__EMS_STOCK_OPTION_PLAN.EXPENSINGSTARTDATEFLAG,
+                    ExpenseStartTypeCode = x.EXPENSINGSTARTDATEFLAG,
                     AmortizationMethodCode = x.POSTADOPTEXPALLOC ?? x.BS__EMS_STOCK_OPTION_PLAN.EXPENSEALLOCATIONMETHOD
                 })
                 .ToListAsync();
@@ -414,7 +414,7 @@ namespace EM.Entities.Repositories
                     OwnerName = x.EMS_EQUITYHOLDER.OWNERNAME,
                     EquityHolderCode = x.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
                     GrantNumber = x.AWARDNUMBER,
-                    ExpenseStartTypeCode = x.BS__EMS_STOCK_OPTION_PLAN.EXPENSINGSTARTDATEFLAG,
+                    ExpenseStartTypeCode = x.EXPENSINGSTARTDATEFLAG,
                     AmortizationMethodCode = x.POSTADOPTEXPALLOC ?? x.BS__EMS_STOCK_OPTION_PLAN.EXPENSEALLOCATIONMETHOD
                 })
                 .ToListAsync();

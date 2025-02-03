@@ -7,8 +7,7 @@ namespace admin.status {
     }
     export interface CImpLog {
         layoutId: number;
-        layoutName: string;
-        fileTypeId: number;
+        fileType: settings.utilities.CustomImportLayoutDescriptor;
         actionType: settings.utilities.Action;
     }
     export interface CustomImportLayout {

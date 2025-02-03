@@ -115,7 +115,7 @@ namespace EM.Entities.Repositories
 
         public IQueryable<ImportStatusLogQueryResult> QueryCImpStatusLogs(int companyId, int roleId)
         {
-            var validateEditQueueStatus = ConnectorEnumTranslator.TranslateTransferRequestType(TransferRequestType.Validate);
+            var validateEditQueueStatus = ConnectorEnumTranslator.TranslateTransferRequestType(TransferEditRequestType.Validate);
             var completedStateIds = new[] { (decimal)TransferQueueState.Completed, (decimal)TransferQueueState.Failed, (decimal)TransferQueueState.Cancelled };
 
             return QueryTransferQueue(companyId, ConnectorType.Issuer, ConnectorInterfaceType.Boomi, roleId)
@@ -1184,7 +1184,7 @@ namespace EM.Entities.Repositories
                                           .ToDictionaryAsync(x => x.Key,
                                                         x => x.Select(y => y.ValidationError).ToList());
 
-            var cimpStagings = await context.EMS_CIMP_STAGINGS
+            var cImpStagings = await context.EMS_CIMP_STAGINGS
                                         .Join(context.EMS_CIMP_STAGING_ROW_DETAILS,
                                             ecs => new { TransferQueueId = (int)ecs.TRANSFERQUEUEID, FileRecNum = (int)ecs.FILERECNUM },
                                             ecsr => new { TransferQueueId = (int)ecsr.TRANSFERQUEUEID, FileRecNum = (int)ecsr.FILERECNUM },
@@ -1204,7 +1204,7 @@ namespace EM.Entities.Repositories
                                         .GroupBy(y => y.FileRecNum)
                                         .ToListAsync();
 
-            var ciLayoutColumns = await context.EMS_CIMP_LAYOUT_COLUMNS
+            var cImpLayoutColumns = await context.EMS_CIMP_LAYOUT_COLUMNS
                                         .Join(context.EMS_TRANSFER_QUEUE,
                                             eclc => eclc.CIMPLAYOUTID,
                                             etq => etq.CIMPLAYOUTID,
@@ -1223,7 +1223,7 @@ namespace EM.Entities.Repositories
                                                  x.CompanyId == companyId)
                                         .ToListAsync();
 
-            result.Columns = ciLayoutColumns
+            result.Columns = cImpLayoutColumns
                                 .Select(
                                     x => new ColumnMeta
                                     {
@@ -1234,14 +1234,19 @@ namespace EM.Entities.Repositories
                                 .OrderBy(x => x.Key)
                                 .ToList();
 
-            result.Rows = cimpStagings
+            result.Rows = cImpStagings
                                 .Select(y =>
                                     new ErrorRow
                                     {
                                         RecNum = y.Key,
-                                        Errors = validationErrors.TryGetValue(y.Key, out var errors) ? errors : new List<string>(),
-                                        Row = y.ToDictionary(p => (int)p.CImpLayoutColumnId,
-                                                            q => q.Value)
+                                        Errors = validationErrors.TryGetValue(y.Key, out var errors) 
+                                                    ? errors
+                                                    //Incase of transfer edit cancellation 
+                                                    //Adding "Error details not available" message for rows that are not valid but still don't have errors
+                                                    : (y.First().Status != "V" 
+                                                        ? new List<string> { "Error details not available" }
+                                                        : new List<string>()),
+                                        Row = y.ToDictionary(p => (int)p.CImpLayoutColumnId, q => q.Value)
                                     }
                                 ).OrderBy(x => x.RecNum).ToList();
             return result;
@@ -1327,9 +1332,9 @@ namespace EM.Entities.Repositories
             try
             {
                 var activeRequest = context.EMS_TRANSFER_EDIT_QUEUE
-                    .FirstOrDefault(x => x.TRANSFERQUEUEID == transferId &&
-                                        x.REQUESTTYPE == ConnectorEnumTranslator.TranslateTransferRequestType(TransferRequestType.Validate) &&
-                                        !new[] { (decimal)TransferQueueState.Completed, (decimal)TransferQueueState.Failed }.Contains(x.STATEID));
+                    .FirstOrDefault(x => x.TRANSFERQUEUEID == transferId 
+                                        && x.REQUESTTYPE == "V" 
+                                        && !new[] { (decimal)TransferQueueState.Completed, (decimal)TransferQueueState.Failed }.Contains(x.STATEID));
 
                 if (activeRequest != null)
                 {

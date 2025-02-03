@@ -63,11 +63,11 @@
         vm.gridOptions = {
             columnDefs: [
                 {
-                    field: 'awardType', displayName: 'Award Type', enableColumnMenu: false, enableCellEdit: true, editableCellTemplate: 'ui-grid/dropdownEditor',
+                    field: 'awardType', displayName: 'Award Type', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly, editableCellTemplate: 'ui-grid/dropdownEditor',
                     editDropdownOptionsFunction: vm.getAwardTypeOptions, filter: { type: 'select' }, width: 120
                 },
                 {
-                    field: 'grantDate', displayName: 'Grant Date', filterCellFiltered: true, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', enableCellEdit: true, cellClass: 'grid-align-center',
+                    field: 'grantDate', displayName: 'Grant Date', filterCellFiltered: true, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', enableCellEdit: vm.safeForReadOnly, cellClass: 'grid-align-center',
                     editableCellTemplate:
                         '<div>' + 
                         '<form name="inputForm">' +
@@ -77,7 +77,7 @@
                         '</div>'
                 },
                 {
-                    field: 'asOfDate', displayName: 'As Of Date', filterCellFiltered: true, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', enableCellEdit: true, cellClass: 'grid-align-center',
+                    field: 'asOfDate', displayName: 'As Of Date', filterCellFiltered: true, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', enableCellEdit: vm.safeForReadOnly, cellClass: 'grid-align-center',
                     editableCellTemplate:
                         '<div>'+
                         '<form name="inputForm">' +
@@ -86,10 +86,10 @@
                         '</form>'+
                         '</div>'
                 },
-                { field: 'awardNumber', displayName: 'Award Number', enableColumnMenu: false, enableCellEdit: true},
-                { field: 'expectedVestFactor', displayName: 'Expense Performance Factor', enableColumnMenu: false, enableCellEdit: true },
+                { field: 'awardNumber', displayName: 'Award Number', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly },
+                { field: 'expectedVestFactor', displayName: 'Expense Performance Factor', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly },
                 {
-                    field: 'planName', displayName: 'Plan', enableColumnMenu: false, enableCellEdit: true,
+                    field: 'planName', displayName: 'Plan', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly,
                     editableCellTemplate: "<div>" +
                         "<form name=\"inputForm\">" +
                             "<select ng-class=\"'colt' + col.uid\" ui-grid-edit-dropdown ng-model=\"row.entity.plan\" ng-change=\"MODEL_COL_FIELD=row.entity.plan\"" +
@@ -101,7 +101,7 @@
                     editDropdownOptionsFunction: vm.getPlanListOptions, filter: { type: 'select' }
                 },
                 {
-                    field: 'grantPackageCode', displayName: 'Grant Package Code', enableColumnMenu: false, enableCellEdit: true, cellFilter: 'emptySelectFilter',
+                    field: 'grantPackageCode', displayName: 'Grant Package Code', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly, cellFilter: 'emptySelectFilter',
                     editableCellTemplate: "<div>" +
                     "<form name=\"inputForm\">" +
                         "<select ng-class=\"'colt' + col.uid\" ui-grid-edit-dropdown ng-model=\"row.entity.grantPackageCodeId\" ng-change=\"MODEL_COL_FIELD = row.entity.grantPackageCodeId\" " +
@@ -113,23 +113,26 @@
                     editDropdownOptionsFunction: vm.getGrantPackageCodeListOptions, filter: { type: 'select' }
                 },
                 {
-                    field: 'vestingDate', displayName: 'Vesting Date', filterCellFiltered: true, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', enableCellEdit: true, cellClass: 'grid-align-center',
+                    field: 'vestingDate', displayName: 'Vesting Date', filterCellFiltered: true, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', enableCellEdit: vm.safeForReadOnly, cellClass: 'grid-align-center',
                     editableCellTemplate:
                         '<div>' +
                         '<form name="inputForm">' +
-                        '<date-picker-inline-edit date-model="MODEL_COL_FIELD" input-id="vestingDate" input-name="vestingDate" no-button="true">' +
+                        '<date-picker-inline-edit date-model="MODEL_COL_FIELD" input-id="vestingDate" input-name="vestingDate">' +
                         '</date-picker-inline-edit>' +
-                        '</form>' +
+                        '</form>' + 
                         '</div>'
                 },
-                { field: 'metricNumber', displayName: 'Metric Number', enableColumnMenu: false, enableCellEdit: true, width: 130 },
+                { field: 'metricNumber', displayName: 'Metric Number', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly, width: 130, type: 'number' },
                 {
                     field: 'participantAttribute', displayName: 'Participant Attribute', enableColumnMenu: false, enableCellEdit: false, cellClass: 'grid-align-center', width: 160,
-                    cellTemplate: `
-                            <button type="button" class="btn btn-primary btn-sm" ng-click="grid.appScope.vm.rowActionFn(row.entity.id, true)">
+                    cellTemplate: vm.safeForReadOnly ?
+                        `<button type="button" class="btn btn-primary btn-sm" ng-click="grid.appScope.vm.rowActionFn(row.entity.id, true)">
                                  <span class="glyphicon glyphicon-pencil" aria-hidden="true"></span>
                             </button>
                             <button type="button" class="btn btn-secondary btn-sm" ng-click="grid.appScope.vm.rowActionFn(row.entity.id, false)">
+                                 <span class="glyphicon glyphicon-eye-open" aria-hidden="true"></span>
+                            </button>` :
+                        `<button type="button" class="btn btn-secondary btn-sm" ng-click="grid.appScope.vm.rowActionFn(row.entity.id, false)">
                                  <span class="glyphicon glyphicon-eye-open" aria-hidden="true"></span>
                             </button>`,
                     enableFiltering: false
@@ -308,6 +311,10 @@
 
         vm.saveChangesFn = function (rowEntity, oldValue, colDef) {
             uiAlertsService.clearAlerts();
+            if ((rowEntity.metricNumber !== undefined && rowEntity.metricNumber !== null) && (!Number.isInteger(rowEntity.metricNumber) || rowEntity.metricNumber < 0 || rowEntity.metricNumber > 99)) {
+                uiAlertsService.createErrorAlert("Metric Number must be an integer between 0 and 99 or left empty.");
+                return;
+            }
             uiAlertsService.createSavingAlert();
             vm.isInitialized = false;
             var savePromise = accountingSvc.updateExpectedVestFactorPromise(rowEntity);
@@ -354,6 +361,19 @@
                 vm.evfs = data;
                 vm.isInitialized = true;
             });
+        }
+
+        vm.validatMetricKeyPress = function(event) {
+            // Allow backspace (8), null (0), and enter (13) characters
+            if (event.charCode === 8 || event.charCode === 0 || event.charCode === 13) {
+                return true;
+            }
+            // Allow numeric characters (0-9)
+            if (event.charCode >= 48 && event.charCode <= 57) {
+                return true;
+            }
+            // Prevent any other keypress
+            event.preventDefault();
         }
 
         vm.setDirtyByPlan = function () {

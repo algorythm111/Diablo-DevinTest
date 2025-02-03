@@ -354,7 +354,7 @@
     <Compile Include="BulkAccountingUpdate\Override\ServicePeriod.cs" />
     <Compile Include="BulkAccountingUpdate\Validation\GrantInfoUpdateValidator.cs" />
     <Compile Include="Connectors\Enums\TransferQueueState.cs" />
-    <Compile Include="Connectors\Enums\TransferRequestType.cs" />
+    <Compile Include="Connectors\Enums\TransferEditRequestType.cs" />
     <Compile Include="CustomImport\CustomImportConstants.cs" />
     <Compile Include="CustomImport\CImpStageItem.cs" />
     <Compile Include="BackgroundJobs\IPeriodEndCloseBackgroundJobs.cs" />
@@ -367,6 +367,7 @@
     <Compile Include="CustomImport\CustomImportLayoutColumn.cs" />
     <Compile Include="CustomImport\Enums\ActionType.cs" />
     <Compile Include="CustomImport\FileType.cs" />
+    <Compile Include="CustomImport\FileTypeConfig.cs" />
     <Compile Include="CustomImport\ImportFileInfo.cs" />
     <Compile Include="CustomImport\MappingField.cs" />
     <Compile Include="CustomImport\ValidateCustomImportLayoutResult.cs" />
