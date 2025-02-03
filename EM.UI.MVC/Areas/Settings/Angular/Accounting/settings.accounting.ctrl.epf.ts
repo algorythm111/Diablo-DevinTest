@@ -263,6 +263,7 @@
                 results[2].forEach(function (item) {
                     item.asOfDate = new Date(item.asOfDate);
                     item.grantDate = new Date(item.grantDate);
+                    item.vestingDate = item.vestingDate ? new Date(item.vestingDate) : "";
                 });
                 vm.gridOptions.data = results[2];
                 vm.epfs = results[2];
@@ -352,6 +353,7 @@
                 data.forEach(function (item) {
                     item.asOfDate = new Date(item.asOfDate);
                     item.grantDate = new Date(item.grantDate);
+                    item.vestingDate = item.vestingDate ? new Date(item.vestingDate) : "";
                 });
                 vm.gridOptions.data = data;
                 vm.epfs = data;
