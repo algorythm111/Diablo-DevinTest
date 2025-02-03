@@ -157,7 +157,7 @@ namespace EM.Entities.Repositories
                 awardsPredicate = awardsPredicate.And(BuildAwardFilterPredicate(filters, companyId));
                 optionsPredicate = optionsPredicate.And(BuildOptionFilterPredicate(filters, companyId));
 
-                if (filters.Any(x => x.Key.StartsWith("participantAttributeId_")))
+                if (filters.Any(participantAttributeFilter => participantAttributeFilter.Key.StartsWith("participantAttributeId_")))
                 {
                     awardsPredicate = awardsPredicate.And(BuildAwardParticipantAttributeFilterPredicate(filters, companyId));
                     optionsPredicate = optionsPredicate.And(BuildOptionParticipantAttributeFilterPredicate(filters, companyId));
