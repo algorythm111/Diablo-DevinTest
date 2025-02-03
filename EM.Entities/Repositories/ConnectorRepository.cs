@@ -30,6 +30,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Web.UI.WebControls;
 
@@ -89,7 +90,6 @@ namespace EM.Entities.Repositories
                     }).OrderByDescending(x => x.QUEUETIMESTAMP);
 
             var materializedEntities = entities.Skip(pageSize * (page - 1)).Take(pageSize).ToList();
-            var trans = new ConnectorEnumTranslator();
             foreach (var entity in materializedEntities)
             {
                 var job = new TransferJob();
@@ -97,8 +97,8 @@ namespace EM.Entities.Repositories
                 job.ScheduleTime = entity.QUEUETIMESTAMP;
                 job.FileTypeDiplayName = entity.DiplayName;
                 job.FileType = entity.Name;
-                job.TransferType = trans.TranslateTransferType(entity.TRANSFERTYPECODE, entity.MANUALLYQUEUED == "Y");
-                job.Status = trans.TranslateTransferStatus(entity.QUEUESTATECODE);
+                job.TransferType = ConnectorEnumTranslator.TranslateTransferType(entity.TRANSFERTYPECODE, entity.MANUALLYQUEUED == "Y");
+                job.Status = ConnectorEnumTranslator.TranslateTransferStatus(entity.QUEUESTATECODE);
                 job.Retries = entity.RETRYCOUNT.ToInt();
                 job.LastAttemptedTime = entity.LASTMODDATETIME;
                 job.Message = entity.COMMENTS;
@@ -115,9 +115,8 @@ namespace EM.Entities.Repositories
 
         public IQueryable<ImportStatusLogQueryResult> QueryCImpStatusLogs(int companyId, int roleId)
         {
-            var translator = new ConnectorEnumTranslator();
-            var validateEditQueueStatus = translator.TranslateTransferRequestType(TransferRequestType.Validate);
-            var completedStateIds = new[] { (decimal)TransferQueueState.Completed, (decimal)TransferQueueState.Failed };
+            var validateEditQueueStatus = ConnectorEnumTranslator.TranslateTransferRequestType(TransferEditRequestType.Validate);
+            var completedStateIds = new[] { (decimal)TransferQueueState.Completed, (decimal)TransferQueueState.Failed, (decimal)TransferQueueState.Cancelled };
 
             return QueryTransferQueue(companyId, ConnectorType.Issuer, ConnectorInterfaceType.Boomi, roleId)
                     .Select(x => new ImportStatusLogQueryResult
@@ -128,8 +127,7 @@ namespace EM.Entities.Repositories
                         FileName = context.CONTIMP_FILES.FirstOrDefault(y => y.QUEUEID == x.TRANSFERQUEUEID).SOURCEFILENAME,
                         FileType = x.EMS_CONNECTOR_COMPANY_FILE.EMS_CONNECTOR_FILE.DISPLAYNAME,
                         RecordsReadFromFile = x.RECORDSREAD,
-                        //TODO : Once the EMS_CIMP_STAGING data is available, get the loading error count from total records read minus staged records
-                        LoadingErrors = 0,
+                        LoadingErrors = x.RECORDSREAD - context.EMS_CIMP_STAGING_ROW_DETAILS.Where(y => y.TRANSFERQUEUEID == x.TRANSFERQUEUEID).Count(),
                         RecordsProcessed = x.RECORDSREAD,
                         RecordsUploaded = x.RECORDSTRANSFERRED,
                         RecordsRejected = x.EMS_BROKER_VALIDATION_ERROR.GroupBy(y => y.FILERECNUM).Count(),
@@ -140,8 +138,7 @@ namespace EM.Entities.Repositories
                         Status = OracleFunctions.F_CONCAT(x.EMS_TRANSFER_QUEUE_STATE.QUEUESTATECODE,
                             x.EMS_TRANSFER_EDIT_QUEUE.Any(y => !completedStateIds.Contains(y.STATEID)) ?
                                 x.EMS_TRANSFER_EDIT_QUEUE.FirstOrDefault(y => !completedStateIds.Contains(y.STATEID)).REQUESTTYPE == validateEditQueueStatus ? " (validating)" : " (re-submitted)"
-                                :
-                                ""
+                                : ""
                         ),
                         ErrorTypes = "" // ErrorTypes not available for custom imports yet
                     });
@@ -167,8 +164,7 @@ namespace EM.Entities.Repositories
             const int exportRestrictTime = 30;
             var now = DateTime.Now;
             bool exportScheduled = false;
-            var trans = new ConnectorEnumTranslator();
-            var dest = trans.TranslateExportType(exportType);
+            var dest = ConnectorEnumTranslator.TranslateExportType(exportType);
             var result = new SaveResult();
             try
             {
@@ -264,8 +260,7 @@ namespace EM.Entities.Repositories
         [Trace]
         public ISaveResult ExportDataByFileIds(List<int> fileIds, int companyId, ExportType exportType, int connectorId, int brokerId, int userId, DateTime asOfDate, bool includePrevious, DateTime? startDate = null, DateTime? endDate = null)
         {
-            var trans = new ConnectorEnumTranslator();
-            var dest = trans.TranslateExportType(exportType);
+            var dest = ConnectorEnumTranslator.TranslateExportType(exportType);
             var result = new SaveResult();
 
             try
@@ -322,8 +317,7 @@ namespace EM.Entities.Repositories
         {
             //gets the connector for the specified company / broker pairing
             DateTime now = DateTime.Now;
-            var trans = new ConnectorEnumTranslator();
-            string connector = trans.TranslateConnectorType(connectorType);
+            string connector = ConnectorEnumTranslator.TranslateConnectorType(connectorType);
             var entity =
                 context.EMS_CONNECTOR_COMPANY.Where(
                         x =>
@@ -517,9 +511,8 @@ namespace EM.Entities.Repositories
         {
             //gets the connector for the specified company / broker pairing
             DateTime now = DateTime.Now;
-            var trans = new ConnectorEnumTranslator();
-            string translateConnectorType = trans.TranslateConnectorType(connectorType);
-            string translateConnectorInterfaceType = trans.TranslateConnectorInterfaceType(connectorInterfaceType);
+            string translateConnectorType = ConnectorEnumTranslator.TranslateConnectorType(connectorType);
+            string translateConnectorInterfaceType = ConnectorEnumTranslator.TranslateConnectorInterfaceType(connectorInterfaceType);
             var entity =
                 context.EMS_CONNECTOR_COMPANY.Where(
                         x =>
@@ -1191,7 +1184,7 @@ namespace EM.Entities.Repositories
                                           .ToDictionaryAsync(x => x.Key,
                                                         x => x.Select(y => y.ValidationError).ToList());
 
-            var cimpStagings = await context.EMS_CIMP_STAGINGS
+            var cImpStagings = await context.EMS_CIMP_STAGINGS
                                         .Join(context.EMS_CIMP_STAGING_ROW_DETAILS,
                                             ecs => new { TransferQueueId = (int)ecs.TRANSFERQUEUEID, FileRecNum = (int)ecs.FILERECNUM },
                                             ecsr => new { TransferQueueId = (int)ecsr.TRANSFERQUEUEID, FileRecNum = (int)ecsr.FILERECNUM },
@@ -1211,7 +1204,7 @@ namespace EM.Entities.Repositories
                                         .GroupBy(y => y.FileRecNum)
                                         .ToListAsync();
 
-            var ciLayoutColumns = await context.EMS_CIMP_LAYOUT_COLUMNS
+            var cImpLayoutColumns = await context.EMS_CIMP_LAYOUT_COLUMNS
                                         .Join(context.EMS_TRANSFER_QUEUE,
                                             eclc => eclc.CIMPLAYOUTID,
                                             etq => etq.CIMPLAYOUTID,
@@ -1230,7 +1223,7 @@ namespace EM.Entities.Repositories
                                                  x.CompanyId == companyId)
                                         .ToListAsync();
 
-            result.Columns = ciLayoutColumns
+            result.Columns = cImpLayoutColumns
                                 .Select(
                                     x => new ColumnMeta
                                     {
@@ -1241,37 +1234,41 @@ namespace EM.Entities.Repositories
                                 .OrderBy(x => x.Key)
                                 .ToList();
 
-            result.Rows = cimpStagings
+            result.Rows = cImpStagings
                                 .Select(y =>
                                     new ErrorRow
                                     {
                                         RecNum = y.Key,
-                                        Errors = validationErrors.TryGetValue(y.Key, out var errors) ? errors : new List<string>(),
-                                        Row = y.ToDictionary(p => (int)p.CImpLayoutColumnId,
-                                                            q => q.Value)
+                                        Errors = validationErrors.TryGetValue(y.Key, out var errors) 
+                                                    ? errors
+                                                    //Incase of transfer edit cancellation 
+                                                    //Adding "Error details not available" message for rows that are not valid but still don't have errors
+                                                    : (y.First().Status != "V" 
+                                                        ? new List<string> { "Error details not available" }
+                                                        : new List<string>()),
+                                        Row = y.ToDictionary(p => (int)p.CImpLayoutColumnId, q => q.Value)
                                     }
                                 ).OrderBy(x => x.RecNum).ToList();
             return result;
         }
 
-        public async Task<ISaveResult> StageImportDataAsync(int companyId, int userId, int transferId, TransferEdit transferEdit)
+        public async Task<ISaveResult> StageImportDataAsync(int companyId, int userId, int transferQueueId, TransferEdit transferEdit, CancellationToken cancellationToken)
         {
             var result = new SaveResult();
-            var trans = new ConnectorEnumTranslator();
             using (var transaction = context.Database.BeginTransaction())
             {
                 try
                 {
                     var transfer = await context.EMS_TRANSFER_QUEUE
-                        .FirstOrDefaultAsync(x => x.EMS_CONNECTOR_COMPANY_FILE.COMPANYID == companyId && x.TRANSFERQUEUEID == transferId);
+                        .FirstOrDefaultAsync(x => x.EMS_CONNECTOR_COMPANY_FILE.COMPANYID == companyId && x.TRANSFERQUEUEID == transferQueueId);
 
                     if (transfer == null)
                     {
-                        result.AddError("No transfer found");
+                        result.AddError("Transfer not found");
                         return result;
                     }
 
-                    var isActiveTransfer = await CheckActiveEditTransfer(companyId, transferId);
+                    var isActiveTransfer = await CheckActiveEditTransfer(companyId, transferQueueId, cancellationToken);
 
                     if (isActiveTransfer)
                     {
@@ -1281,14 +1278,14 @@ namespace EM.Entities.Repositories
 
                     context.EMS_TRANSFER_EDIT_QUEUE.Add(new EMS_TRANSFER_EDIT_QUEUE
                     {
-                        TRANSFERQUEUEID = transferId,
+                        TRANSFERQUEUEID = transferQueueId,
                         REQUESTEDBY = userId,
                         STATEID = (decimal)TransferQueueState.Pending,
                         QUEUETIMESTAMP = DateTime.Now,
-                        REQUESTTYPE = trans.TranslateTransferRequestType(transferEdit.RequestType)
+                        REQUESTTYPE = ConnectorEnumTranslator.TranslateTransferRequestType(transferEdit.RequestType)
                     });
 
-                    result.RecordsChanged += await context.SaveChangesAsync();
+                    result.RecordsChanged += await context.SaveChangesAsync(cancellationToken);
 
                     var stageItems = new List<CImpStageItem>();
 
@@ -1296,7 +1293,7 @@ namespace EM.Entities.Repositories
                     {
                         stageItems.AddRange(row.Row.Select(x => new CImpStageItem
                         {
-                            TransferQueueId = transferId,
+                            TransferQueueId = transferQueueId,
                             FileRecNum = row.RecNum,
                             CImpLayoutColumnId = x.Key,
                             Value = x.Value,
@@ -1309,14 +1306,19 @@ namespace EM.Entities.Repositories
 
                     var sql = @"BEGIN SP_EMS_CIMP_STAGE_DATA(IN_JSON_CLOB => :in_json); END;";
 
-                    await context.Database.ExecuteSqlCommandAsync(sql, parameters);
+                    await context.Database.ExecuteSqlCommandAsync(sql, cancellationToken, parameters);
                     transaction.Commit();
 
                 }
-                catch
+                catch (OperationCanceledException ex)
+                {
+                    Log.Information(ex, "Client closed connection while staging data of {TransferQueueId}", transferQueueId);
+                    transaction.Rollback();
+                }
+                catch(Exception ex)
                 {
                     result.AddError("Error while staging items");
-                    Log.Error("Error while staging items for {TransferId}", transferId);
+                    Log.Error(ex, "Error while staging items for {TransferQueueId}", transferQueueId);
                     transaction.Rollback();
                 }
             }
@@ -1324,18 +1326,43 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        public async Task<bool> CheckActiveEditTransfer(int companyId, int transferId)
+        public async Task<ISaveResult> CancelActiveTransferEditValidationRequest(int companyId, int transferId)
+        {
+            var result = new SaveResult();
+            try
+            {
+                var activeRequest = context.EMS_TRANSFER_EDIT_QUEUE
+                    .FirstOrDefault(x => x.TRANSFERQUEUEID == transferId 
+                                        && x.REQUESTTYPE == "V" 
+                                        && !new[] { (decimal)TransferQueueState.Completed, (decimal)TransferQueueState.Failed }.Contains(x.STATEID));
+
+                if (activeRequest != null)
+                {
+                    activeRequest.STATEID = (decimal)TransferQueueState.Cancelled;
+                }
+                result.RecordsChanged = await context.SaveChangesAsync();
+            }
+            catch(Exception ex)
+            {
+                Log.Error(ex, "Error while cancelling active edit transfer for {TransferId}", transferId);
+                result.AddError("Error while cancelling validation request");
+            }
+
+            return result;
+        }
+
+        public async Task<bool> CheckActiveEditTransfer(int companyId, int transferId, CancellationToken cancellationToken = default)
         {
             try
             {
                 // TODO use TransferQueueState enum or fetch states every time?
                 return await context.EMS_TRANSFER_EDIT_QUEUE
                     .AnyAsync(x => x.TRANSFERQUEUEID == transferId &&
-                                      !new[] { (decimal)TransferQueueState.Completed, (decimal)TransferQueueState.Failed }.Contains(x.STATEID));
+                                      !new[] { (decimal)TransferQueueState.Completed, (decimal)TransferQueueState.Failed, (decimal)TransferQueueState.Cancelled }.Contains(x.STATEID), cancellationToken);
             }
-            catch
+            catch(Exception ex)
             {
-                Log.Error("Error while fetching active edit transfer for {TransferId}", transferId);
+                Log.Error(ex, "Error while fetching active edit transfer for {TransferId}", transferId);
                 throw;
             }
         }
@@ -1906,7 +1933,6 @@ namespace EM.Entities.Repositories
         private void UpdateDataFilter(int companyId, int userId, ConnectorDataFilter filter)
         {
             var entity = context.EMS_COMPANY_FILE_FILTERS.FirstOrDefault(x => x.COMPANYID == companyId && x.COMPANYFILEFILTERID == filter.Id);
-            var trans = new ConnectorEnumTranslator();
             if (entity == null)
             {
                 entity = new EMS_COMPANY_FILE_FILTER();
@@ -1919,7 +1945,7 @@ namespace EM.Entities.Repositories
             entity.LASTMODUSERID = userId;
             entity.FILTERNAME = filter.Name;
             entity.FILTERTYPE = filter.FilterType == ConnectorFilterType.Exclude ? "X" : "I";
-            entity.FILTERCATEGORY = trans.TranslateConnectorFilterCategory(filter.FilterCategory);
+            entity.FILTERCATEGORY = ConnectorEnumTranslator.TranslateConnectorFilterCategory(filter.FilterCategory);
             entity.ACTIVEFLAG = filter.IsEnabled ? "Y" : "N";
             entity.GRANTDATESTART = filter.StartDate;
             entity.GRANTDATEEND = filter.EndDate;
@@ -2000,13 +2026,12 @@ namespace EM.Entities.Repositories
             var entities = context.EMS_COMPANY_FILE_FILTERS.Where(x => x.COMPANYID == companyId).ToList();
 
             var filters = new List<ConnectorDataFilter>();
-            var trans = new ConnectorEnumTranslator();
             foreach (var entity in entities)
             {
                 var filter = new ConnectorDataFilter();
                 filter.Id = entity.COMPANYFILEFILTERID.ToInt();
-                filter.FilterType = trans.TranslateConnectorFilterType(entity.FILTERTYPE);
-                filter.FilterCategory = trans.TranslateConnectorFilterCategory(entity.FILTERCATEGORY);
+                filter.FilterType = ConnectorEnumTranslator.TranslateConnectorFilterType(entity.FILTERTYPE);
+                filter.FilterCategory = ConnectorEnumTranslator.TranslateConnectorFilterCategory(entity.FILTERCATEGORY);
                 filter.Name = entity.FILTERNAME;
                 filter.IsEnabled = entity.ACTIVEFLAG == "Y";
                 filter.StartDate = entity.GRANTDATESTART;

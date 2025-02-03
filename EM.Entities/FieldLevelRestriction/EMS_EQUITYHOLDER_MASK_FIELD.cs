@@ -22,6 +22,7 @@ namespace EM.Entities.FieldLevelRestriction
         public string DISPLAYNAME { get; set; }
         public string TABLENAME { get; set; }
         public string COLUMNNAME { get; set; }
+        public string RESTRICTIONDEFINED { get; set; }
 
         public virtual EMS_EQUITYHOLDER_MASK_GROUP EMS_EQUITYHOLDER_MASK_GROUP { get; set; }
         public virtual ICollection<EMS_EQUITYHOLDER_MASK_FIELD_VALUE> EMS_EQUITYHOLDER_MASK_FIELD_VALUE { get; set; }

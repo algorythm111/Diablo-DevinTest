@@ -32,6 +32,25 @@
             const expenseOverrideResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/ExpenseOverrides', { awardIds: grantIds.awardIds, optionIds: grantIds.optionIds });
             return expenseOverrideResource.query().$promise;
         }
+
+        public getServicePeriodOverrides(grantIds) {
+            const servicePeriodOverrideResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/ServicePeriodOverrides', { awardIds: grantIds.awardIds, optionIds: grantIds.optionIds });
+            return servicePeriodOverrideResource.query().$promise;
+        }
+
+        public loadParticipantAttributes() {
+            const loadParticipantAttributesPromise = this.gatewaySvc.createResource(this.bulkAccountingUrl + '/LoadParticipantAttribute');
+            return loadParticipantAttributesPromise.query().$promise;
+        }
+        public getCategoryNames() {
+            const getCategoryNamePromise = this.gatewaySvc.createResource('/EM/api/EquityHolderAttribute/names');
+            return getCategoryNamePromise.query().$promise;
+        }
+        public getSelectedCategoryValues(categoryid) {
+            const getSelectedCategorValuesPromise = this.gatewaySvc.createResourceWithParams('/EM/api/EquityHolderAttributeMapping/:id/participantValues', { id: categoryid }, true);
+            return getSelectedCategorValuesPromise.query({ id: categoryid }).$promise;
+        }
+
         public getGrantInfo(grantIds) {
             const grantInfoResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/GrantInfo', { awardIds: grantIds.awardIds, optionIds: grantIds.optionIds });
             return grantInfoResource.query().$promise;

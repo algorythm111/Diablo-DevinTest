@@ -1,5 +1,8 @@
-﻿using EM.BusinessLogic.Awards;
+﻿using Datadog.Trace.Annotations;
+using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.BulkAccountingUpdate;
+using EM.BusinessLogic.BulkAccountingUpdate.Override;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
@@ -10,19 +13,17 @@ using EM.Entities.Enums;
 using EM.Entities.Equityholders;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
+using EM.Entities.Lookups;
 using EM.Utilities.Extensions;
 using LinqKit;
-using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
 using System.Linq;
 using System.Linq.Expressions;
-using EM.Entities.Lookups;
-using Z.EntityFramework.Plus;
 using System.Threading.Tasks;
-using EM.BusinessLogic.BulkAccountingUpdate;
+using Z.EntityFramework.Plus;
 
 namespace EM.Entities.Repositories
 {
@@ -33,6 +34,9 @@ namespace EM.Entities.Repositories
     {
         private readonly IFeatureRepository _featureRepository;
         private readonly IFieldLevelRestrictionFilterRepository _fieldLevelRestrictionFilterRepository;
+
+        private const string AWARDTYPE_OPTION = "O";
+        private const string AWARDTYPE_RESTRICTION = "R";
 
         public BulkAccountingUpdateRepository(IOracleContext databaseContext, IFeatureRepository featureRepository, IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository) : base(databaseContext)
         {
@@ -53,6 +57,10 @@ namespace EM.Entities.Repositories
             {
                 var filterPredicate = BuildAwardFilterPredicate(filters, companyId);
                 predicate = predicate.And(filterPredicate);
+                if (filters.Any(participantAttributeFilter => participantAttributeFilter.Key.StartsWith("participantAttributeId_")))
+                {
+                    predicate = predicate.And(BuildAwardParticipantAttributeFilterPredicate(filters, companyId));
+                }
             }
 
             if (restrictionPredicate != null)
@@ -76,6 +84,10 @@ namespace EM.Entities.Repositories
             {
                 var filterPredicate = BuildOptionFilterPredicate(filters, companyId);
                 predicate = predicate.And(filterPredicate);
+                if (filters.Any(participantAttributeFilter => participantAttributeFilter.Key.StartsWith("participantAttributeId_")))
+                {
+                    predicate = predicate.And(BuildOptionParticipantAttributeFilterPredicate(filters, companyId));
+                }
             }
 
             if (restrictionPredicate != null)
@@ -153,10 +165,14 @@ namespace EM.Entities.Repositories
 
             if (filters != null)
             {
-                var awardFilterPredicate = BuildAwardFilterPredicate(filters, companyId);
-                awardsPredicate = awardsPredicate.And(awardFilterPredicate);
-                var optionsFilterPredicate = BuildOptionFilterPredicate(filters, companyId);
-                optionsPredicate = optionsPredicate.And(optionsFilterPredicate);
+                awardsPredicate = awardsPredicate.And(BuildAwardFilterPredicate(filters, companyId));
+                optionsPredicate = optionsPredicate.And(BuildOptionFilterPredicate(filters, companyId));
+
+                if (filters.Any(participantAttributeFilter => participantAttributeFilter.Key.StartsWith("participantAttributeId_")))
+                {
+                    awardsPredicate = awardsPredicate.And(BuildAwardParticipantAttributeFilterPredicate(filters, companyId));
+                    optionsPredicate = optionsPredicate.And(BuildOptionParticipantAttributeFilterPredicate(filters, companyId));
+                }
             }
 
             var stockOptions = GetStockOptionEntities(optionsPredicate, asOfDate);
@@ -212,6 +228,32 @@ namespace EM.Entities.Repositories
             return awardAndOptions;
         }
 
+        private static Expression<Func<EMS_RS_AWARD, bool>> BuildAwardParticipantAttributeFilterPredicate(Dictionary<string, List<string>> participantAttributeFilters, int companyId)
+        {
+            var awardpredicate = PredicateBuilder.True<EMS_RS_AWARD>();
+            if (participantAttributeFilters != null)
+            {
+                foreach (var participantAttributeFilter in participantAttributeFilters.Where(participantAttributeFilter => participantAttributeFilter.Key.StartsWith("participantAttributeId")))
+                {
+                    long.TryParse(participantAttributeFilter.Key.Replace("participantAttributeId_", ""), out long participantAttributeId);
+                    awardpredicate = awardpredicate.And(award => award.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPINGS.Any(mapping => mapping.EQUITYHOLDERATTRIBUTEID == participantAttributeId && mapping.COMPANYID == companyId && participantAttributeFilter.Value.Any(participantAttributeValue => participantAttributeValue.Equals(mapping.EQUITYHOLDERATTRIBUTEVALUE, StringComparison.OrdinalIgnoreCase))));
+                }
+            }
+            return awardpredicate;
+        }
+        private static Expression<Func<BS__EMS_OPTION_GRANT, bool>> BuildOptionParticipantAttributeFilterPredicate(Dictionary<string, List<string>> participantAttributeFilters, int companyId)
+        {
+            var optionPredicate = PredicateBuilder.True<BS__EMS_OPTION_GRANT>();
+            if (participantAttributeFilters != null)
+            {
+                foreach (var participantAttributeFilter in participantAttributeFilters.Where(participantAttributeFilter => participantAttributeFilter.Key.StartsWith("participantAttributeId")))
+                {
+                    long.TryParse(participantAttributeFilter.Key.Replace("participantAttributeId_", ""), out long participantAttributeId);
+                    optionPredicate = optionPredicate.And(option => option.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPINGS.Any(mapping => mapping.EQUITYHOLDERATTRIBUTEID == participantAttributeId && mapping.COMPANYID == companyId && participantAttributeFilter.Value.Any(z => z.Equals(mapping.EQUITYHOLDERATTRIBUTEVALUE, StringComparison.OrdinalIgnoreCase))));
+                }
+            }
+            return optionPredicate;
+        }
 
         [Trace]
         private void PopulateAwardDetails(IAward award, AwardAndOption entity, AwardEnumTranslator awardTranslator, PlanEnumTranslator planTranslator, bool longSharesEnabled, bool multicurrencyEnabled)
@@ -387,8 +429,9 @@ namespace EM.Entities.Repositories
                     LastName = x.EMS_EQUITYHOLDER.LASTNAME,
                     MiddleName = x.EMS_EQUITYHOLDER.MIDDLENAME,
                     OwnerName = x.EMS_EQUITYHOLDER.OWNERNAME,
+                    EquityHolderCode = x.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
                     GrantNumber = x.GRANTNUMBER,
-                    ExpenseStartTypeCode = x.BS__EMS_STOCK_OPTION_PLAN.EXPENSINGSTARTDATEFLAG,
+                    ExpenseStartTypeCode = x.EXPENSINGSTARTDATEFLAG,
                     AmortizationMethodCode = x.POSTADOPTEXPALLOC ?? x.BS__EMS_STOCK_OPTION_PLAN.EXPENSEALLOCATIONMETHOD
                 })
                 .ToListAsync();
@@ -409,7 +452,7 @@ namespace EM.Entities.Repositories
                     OwnerName = x.EMS_EQUITYHOLDER.OWNERNAME,
                     EquityHolderCode = x.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
                     GrantNumber = x.AWARDNUMBER,
-                    ExpenseStartTypeCode = x.BS__EMS_STOCK_OPTION_PLAN.EXPENSINGSTARTDATEFLAG,
+                    ExpenseStartTypeCode = x.EXPENSINGSTARTDATEFLAG,
                     AmortizationMethodCode = x.POSTADOPTEXPALLOC ?? x.BS__EMS_STOCK_OPTION_PLAN.EXPENSEALLOCATIONMETHOD
                 })
                 .ToListAsync();
@@ -483,6 +526,64 @@ namespace EM.Entities.Repositories
             optionEntities.AddRange(awardEntities);
 
             return optionEntities.OrderByDescending(x => x.AsOfDate).ToList();
+        }
+
+
+
+        /// <inheritdoc cref="IBulkAccountingUpdateRepository.GetServicePeriodOverridesAsync"/>
+        [Trace]
+        public async Task<IList<ServicePeriod>> GetServicePeriodOverridesAsync(long companyId, long[] awardIds, long[] optionIds)
+        {
+            var optionEntities = await context.BS__EMS_OPTION_GRANTS
+                .AsNoTracking()
+                .AsExpandable()
+                .Where(optionGrant => optionGrant.COMPANYID == companyId && optionIds.Contains((long)optionGrant.GRANTID))
+                 .LeftJoin(context.EMS_SERVICE_PERIOD_OVERRIDES.Where(servicePeriodOverride => servicePeriodOverride.AWARDTYPE.ToUpper().Equals(AWARDTYPE_OPTION)), Option => Option.GRANTID, Override => Override.AWARDID,
+                    (Option, Override) => new { Option, Override }
+                )
+                 .Select(servicePeriod => new ServicePeriod
+                 {
+                     OverrideId = (long)servicePeriod.Override.SERVICEPERIODOVERRIDEID,
+                     FirstName = servicePeriod.Option.EMS_EQUITYHOLDER.FIRSTNAME,
+                     MiddleName = servicePeriod.Option.EMS_EQUITYHOLDER.MIDDLENAME,
+                     LastName = servicePeriod.Option.EMS_EQUITYHOLDER.LASTNAME,
+                     OwnerName = servicePeriod.Option.EMS_EQUITYHOLDER.OWNERNAME,
+                     EquityHolderCode = servicePeriod.Option.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                     GrantNumber = servicePeriod.Option.GRANTNUMBER,
+                     AsOfDate = servicePeriod.Override.ASOFDATE,
+                     BeginDate = servicePeriod.Override.SERVICEPERIODBEGINDATE,
+                     EndDate = servicePeriod.Override.SERVICEPERIODENDDATE,
+                     UnamortizedExpense = servicePeriod.Override.RECOGNIZEUNAMTEXP
+                 })
+                 .ToListAsync();
+
+
+            var awardEntities = context.EMS_RS_AWARDS
+                .AsNoTracking()
+                .AsExpandable()
+                 .Where(rsAward => rsAward.COMPANYID == companyId && awardIds.Contains((long)rsAward.RSAWARDID))
+                 .LeftJoin(context.EMS_SERVICE_PERIOD_OVERRIDES.Where(servicePeriodOverride => servicePeriodOverride.AWARDTYPE.ToUpper().Equals(AWARDTYPE_RESTRICTION)), Award => Award.RSAWARDID, Override => Override.AWARDID,
+                    (Award, Override) => new { Award, Override }
+                )
+                .Select(servicePeriod => new ServicePeriod
+                {
+                    OverrideId = (long)servicePeriod.Override.SERVICEPERIODOVERRIDEID,
+                    FirstName = servicePeriod.Award.EMS_EQUITYHOLDER.FIRSTNAME,
+                    MiddleName = servicePeriod.Award.EMS_EQUITYHOLDER.MIDDLENAME,
+                    LastName = servicePeriod.Award.EMS_EQUITYHOLDER.LASTNAME,
+                    OwnerName = servicePeriod.Award.EMS_EQUITYHOLDER.OWNERNAME,
+                    EquityHolderCode = servicePeriod.Award.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                    GrantNumber = servicePeriod.Award.AWARDNUMBER,
+                    AsOfDate = servicePeriod.Override.ASOFDATE,
+                    BeginDate = servicePeriod.Override.SERVICEPERIODBEGINDATE,
+                    EndDate = servicePeriod.Override.SERVICEPERIODENDDATE,
+                    UnamortizedExpense = servicePeriod.Override.RECOGNIZEUNAMTEXP
+                });
+
+
+            optionEntities.AddRange(awardEntities);
+
+            return optionEntities.OrderBy(x => x.GrantNumber).ThenBy(x => x.AsOfDate).ToList();
         }
 
         [Trace]

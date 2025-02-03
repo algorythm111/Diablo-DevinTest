@@ -5,7 +5,9 @@
             "bulkAccountingService",
             "$sessionStorage",
             "uiGridConstants",
-            "$scope"
+            "$scope",
+            "$uibModal"
+
         ];
 
         private readonly spinnerStatus: { active: boolean };
@@ -18,7 +20,9 @@
             private readonly bulkAccountingService: BulkAccountingService,
             private readonly $sessionStorage: ngStorage.StorageService,
             private readonly uiGridConstants: uiGrid.IUiGridConstants,
-            private readonly $scope: ng.IScope
+            private readonly $scope: ng.IScope,
+            private readonly $uibModal: ng.ui.bootstrap.IModalService
+
         ) {
             this.storage = $sessionStorage;
             this.initializeWindowUnload();
@@ -39,13 +43,12 @@
 
         ];
 
-
         private watchActionList() {
             this.$scope.$watch(
                 () => this.selectedRows,
                 (newVal) => {
                     this.actionList.forEach((item) => {
-                        if (item.displayName === "UPDATE" || item.displayName === "ADD NEW OVERRIDE" ||item.displayName === "DELETE") {
+                        if (item.displayName === "UPDATE" || item.displayName === "ADD NEW OVERRIDE" || item.displayName === "DELETE") {
                             item.disabled = !newVal || newVal.length === 0;
                         }
                     });
@@ -57,13 +60,13 @@
         actionList: Readonly<uic.types.ICallbackAction[]> = [
             {
                 displayName: 'Update',
-                action: () => null,
+                action: () => this.openUpdateModal(),
                 safeForReadOnly: true,
                 disabled: true
             },
             {
                 displayName: 'Add New Override',
-                action: () => null,
+                action: () => this.openAddNewOverrideModal(),
                 safeForReadOnly: true,
                 disabled: true
             },
@@ -82,6 +85,32 @@
                 }
             }
         }
+
+        private openUpdateModal(): void {
+            this.$uibModal.open({
+                controller: "expenseOverrideUpdateController",
+                controllerAs: "ctrl",
+                templateUrl: "/em/Areas/Settings/Angular/BulkAccountingUpdate/ExpenseOverrides/settings.bulkaccounting.tmpl.ExpenseOverridePopup.html",
+                resolve: {
+                    action: () => 'Update',
+                    selectedRows: () => this.storage.grantIds
+                }
+            });
+        }
+
+        private openAddNewOverrideModal(): void {
+            this.$uibModal.open({
+                controller: "expenseOverrideUpdateController",
+                controllerAs: "ctrl",
+                templateUrl: "/em/Areas/Settings/Angular/BulkAccountingUpdate/ExpenseOverrides/settings.bulkaccounting.tmpl.ExpenseOverridePopup.html",
+                resolve: {
+                    action: () => 'New',
+                    selectedRows: () => this.storage.grantIds
+                }
+            });
+        }
+
+
 
         public setRefreshAfterDelFn(directiveFn: Function) {
             this.refreshAfterDelDirFn = directiveFn;

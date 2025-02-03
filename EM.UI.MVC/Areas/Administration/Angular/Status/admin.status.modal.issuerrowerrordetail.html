@@ -53,7 +53,7 @@
     <button type="button" class="btn btn-primary" ng-if="ctrl.isVerifiedOrSubmitted" ng-click="ctrl.submit()">
         Submit
     </button>
-    <button type="button" class="btn btn-danger" ng-if="!ctrl.isVerifiedOrSubmitted">
+    <button type="button" class="btn btn-danger" ng-if="!ctrl.isVerifiedOrSubmitted"  ng-click="ctrl.cancel()">
         Cancel
     </button>
     <button class="btn btn-secondary pull-right" type="button" ng-click="ctrl.close()">

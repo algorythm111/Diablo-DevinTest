@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Awards;
+﻿using Datadog.Trace.Annotations;
+using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Helpers;
 using EM.BusinessLogic.BackgroundJobs;
@@ -34,7 +35,6 @@ using EM.Utilities.Extensions;
 using Hangfire;
 using LinqKit;
 using Medallion.Threading;
-using Datadog.Trace.Annotations;
 using Oracle.ManagedDataAccess.Client;
 using Syncfusion.DocIO.DLS;
 using Syncfusion.DocToPDFConverter;
@@ -50,8 +50,6 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using static EM.Entities.DataAccess.GrantDal;
-using EM.BusinessLogic.Taxes;
-using Superpower.Model;
 
 namespace EM.Entities.Repositories
 {
@@ -5793,7 +5791,7 @@ namespace EM.Entities.Repositories
         public async Task<bool> HasTransactionImport(int companyId, CancellationToken ct = default)
         {
             const int ImportTransferTypeId = 2; // Named constant for import type
-            string BDBI = new ConnectorEnumTranslator().TranslateConnectorInterfaceType(ConnectorInterfaceType.BDBI);
+            string BDBI = ConnectorEnumTranslator.TranslateConnectorInterfaceType(ConnectorInterfaceType.BDBI);
 
             return await context.EMS_CONNECTOR_COMPANY_FILES
                 .Where(ncf => ncf.COMPANYID == companyId

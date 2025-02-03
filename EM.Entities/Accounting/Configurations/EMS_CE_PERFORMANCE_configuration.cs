@@ -41,7 +41,8 @@ namespace EM.Entities.Accounting.Configurations
             Property(e => e.GRANTPACKAGECODEID)
                 .HasPrecision(38, 0);
 
-
+            Property(e => e.METRIC)
+                .HasPrecision(38, 0);
         }
 
     }

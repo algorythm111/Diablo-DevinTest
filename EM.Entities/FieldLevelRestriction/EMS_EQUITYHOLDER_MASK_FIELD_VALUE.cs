@@ -16,6 +16,7 @@ namespace EM.Entities.FieldLevelRestriction
         public long ID { get; set; }
         public long MASKID { get; set; }
         public long FIELDID { get; set; }
+        public string RESTRICTIONVALUE { get; set; }
         public long LASTMODUSERID { get; set; }
         public System.DateTime LASTMODDATETIME { get; set; }
 

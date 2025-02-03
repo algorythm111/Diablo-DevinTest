@@ -2211,7 +2211,7 @@ namespace EM.Entities.Repositories
                 GetAwardId(performanceFactor.CompanyId, performanceFactor.AwardNumber, performanceFactor.GrantDate,
                     awardTypeTranslator.TranslateAwardType(performanceFactor.AwardType, ""));
             entity.SOURCE_FLAG = "O"; //means it's being set from UI
-            entity.CYCLE = performanceFactor.VestingDate;
+            entity.CYCLE = (performanceFactor.VestingDate == DateTime.MinValue || performanceFactor.VestingDate == default) ? (DateTime?)null : performanceFactor.VestingDate;
             entity.METRIC = performanceFactor.MetricNumber;
             try
             {
@@ -2499,9 +2499,44 @@ namespace EM.Entities.Repositories
             entity.STOCKOPTIONPLANID = expectedPerformanceFactor.Plan;
             entity.GRANTPACKAGECODEID = expectedPerformanceFactor.GrantPackageCodeId;
             entity.SOURCE_FLAG = "O"; // Source flag can be "O" or "P". O => evf from supplemental file or from UI. P => evf record set by importer. Hence, hard coding it to O. See column comments.
+            entity.CYCLE = (expectedPerformanceFactor.VestingDate == DateTime.MinValue || expectedPerformanceFactor.VestingDate == default) ? (DateTime?)null : expectedPerformanceFactor.VestingDate;
+            entity.METRIC = expectedPerformanceFactor.MetricNumber;
             if (createNew)
             {
                 context.EMS_CE_PERFORMANCES.Add(entity);
+                
+                foreach (var paMapping in expectedPerformanceFactor.ParticipantAttributes)
+                {
+                    foreach (var paValue in paMapping.ParticipantAttributeValues)
+                    {
+                        var performancePAMappingDb = new EMS_EPF_EQUITYHOLDER_ATTRIBUTE_MAPPING();
+                        performancePAMappingDb.PERFORMANCEFACTORID = entity.PERFORMANCEFACTORID;
+                        performancePAMappingDb.EQUITYHOLDERATTRIBUTEID = paMapping.ParticipantAttributeId;
+                        performancePAMappingDb.EQUITYHOLDERATTRIBUTEVALUE = paValue;
+                        context.EMS_EPF_EQUITYHOLDER_ATTRIBUTE_MAPPING.Add(performancePAMappingDb);
+                    }
+                };
+            }
+            else
+            {
+                //delete existing values for a specific participantID and EXPECTEDVESTFACTORID types and re-add
+                var paMapped = context.EMS_EPF_EQUITYHOLDER_ATTRIBUTE_MAPPING.Where(x => x.PERFORMANCEFACTORID == expectedPerformanceFactor.Id);
+
+                foreach (var pa in expectedPerformanceFactor.ParticipantAttributes)
+                {
+                    var paMappingsToRemove = paMapped.Where(x => x.EQUITYHOLDERATTRIBUTEID == pa.ParticipantAttributeId);
+                    context.EMS_EPF_EQUITYHOLDER_ATTRIBUTE_MAPPING.RemoveRange(paMappingsToRemove);
+                    context.SaveChangesAsync().GetAwaiter().GetResult();
+                }
+
+                foreach (var paMapping in expectedPerformanceFactor.ParticipantAttributes.SelectMany(mapping => mapping.ParticipantAttributeValues.Select(value => new { Mapping = mapping, Value = value })))
+                {
+                    var performancePAMappingDb = new EMS_EPF_EQUITYHOLDER_ATTRIBUTE_MAPPING();
+                    performancePAMappingDb.PERFORMANCEFACTORID = expectedPerformanceFactor.Id;
+                    performancePAMappingDb.EQUITYHOLDERATTRIBUTEID = paMapping.Mapping.ParticipantAttributeId;
+                    performancePAMappingDb.EQUITYHOLDERATTRIBUTEVALUE = paMapping.Value;
+                    context.EMS_EPF_EQUITYHOLDER_ATTRIBUTE_MAPPING.Add(performancePAMappingDb);
+                }
             }
             try
             {
@@ -2561,7 +2596,26 @@ namespace EM.Entities.Repositories
                         AwardNumber = x.AWARDNUMBER,
                         PerformanceFactor = x.PERFORMANCEFACTOR,
                         StockIncentivePlanId = x.STOCKOPTIONPLANID,
-                        GrantPackageCodeId = x.GRANTPACKAGECODEID
+                        GrantPackageCodeId = x.GRANTPACKAGECODEID,
+                        Cycle = x.CYCLE,
+                        Metric = x.METRIC,
+                        ParticipantAttributes = context.EMS_EPF_EQUITYHOLDER_ATTRIBUTE_MAPPING
+                        .Where(y => y.PERFORMANCEFACTORID == x.PERFORMANCEFACTORID)
+                        .Join(context.EMS_EQUITYHOLDER_ATTRIBUTE,
+                        paMapping => paMapping.EQUITYHOLDERATTRIBUTEID,
+                        participantAttribute => participantAttribute.ID,
+                        (paMapping, participantAttribute) => new
+                        {
+                            paMapping,
+                            participantAttribute
+                        })
+                        .GroupBy(joiningResult => joiningResult.paMapping.EQUITYHOLDERATTRIBUTEID,
+                        (key, group) => new
+                        {
+                            ParticipantAttributeId = key,
+                            ParticipantAttributeName = group.Select(y => y.participantAttribute.ATTRIBUTENAME).FirstOrDefault(),
+                            ParticipantAttributeValues = group.Select(y => y.paMapping.EQUITYHOLDERATTRIBUTEVALUE).ToList()
+                        }).ToList()
                     }
                 );
 
@@ -2584,6 +2638,23 @@ namespace EM.Entities.Repositories
                     context.BS__LOOKUP_VALUES.Where(x => x.LOOKUPID == entity.GrantPackageCodeId.Value)
                         .Select(y => y.VALUE)
                         .FirstOrDefault();
+                performanceFactor.VestingDate = entity.Cycle;
+                performanceFactor.MetricNumber = entity.Metric;
+
+                var paMapping = new List<EquityHolderAttributeDTO>();
+                foreach (var pa in entity.ParticipantAttributes)
+                {
+                    var paType = new EquityHolderAttributeDTO();
+                    paType.ParticipantAttributeId = pa.ParticipantAttributeId.ToInt();
+                    paType.ParticipantAttributeName = pa.ParticipantAttributeName;
+                    paType.ParticipantAttributeValues = new List<string>();
+                    foreach (string value in pa.ParticipantAttributeValues)
+                    {
+                        paType.ParticipantAttributeValues.Add(value);
+                    }
+                    paMapping.Add(paType);
+                }
+                performanceFactor.ParticipantAttributes = paMapping;
                 expectedPerformanceFactors.Add(performanceFactor);
             }
             return expectedPerformanceFactors;
@@ -2656,10 +2727,34 @@ namespace EM.Entities.Repositories
             entity.STOCKOPTIONPLANID = performanceFlag.PlanId;
             entity.GRANTDATE = performanceFlag.GrantDate;
             entity.ASOFDATE = performanceFlag.AsOfDate;
+            entity.CYCLEDATE = (performanceFlag.CycleDate == DateTime.MinValue || performanceFlag.CycleDate == default) ? (DateTime?)null : performanceFlag.CycleDate;
+            entity.METRIC = performanceFlag.Metric;
             entity.FLAG = accountingTranslator.TranslatePerformanceFlagType(performanceFlag.Flag);
             try
             {
                 context.EMS_PERFORMANCE_FLAGS.Add(entity);
+                result.RecordsChanged += context.SaveChanges();
+         
+                    //delete existing values for a specific participantID and EXPECTEDVESTFACTORID types and re-add
+                    var paMapped = context.EMS_PERFORMANCE_EQUITYHOLDER_ATTRIBUTE_MAPPINGS.Where(x => x.EMSPERFORMANCEFLAGID == performanceFlag.Id).ToList();
+                if (paMapped.Count > 0)
+                {
+                    foreach (var pa in performanceFlag.ParticipantAttributes)
+                    {
+                        var paMappingsToRemove = paMapped.Where(x => x.EQUITYHOLDERATTRIBUTEID == pa.ParticipantAttributeId);
+                        context.EMS_PERFORMANCE_EQUITYHOLDER_ATTRIBUTE_MAPPINGS.RemoveRange(paMappingsToRemove);
+                        context.SaveChangesAsync().GetAwaiter().GetResult();
+                    }
+                }
+                    foreach (var paMapping in performanceFlag.ParticipantAttributes.SelectMany(mapping => mapping.ParticipantAttributeValues.Select(value => new { Mapping = mapping, Value = value })))
+                    {
+                        var performancePAMappingDb = new EMS_PERFORMANCE_EQUITYHOLDER_ATTRIBUTE_MAPPING();
+                    performancePAMappingDb.EMSPERFORMANCEFLAGID = entity.PERFORMANCEFLAGID;
+                        performancePAMappingDb.EQUITYHOLDERATTRIBUTEID = paMapping.Mapping.ParticipantAttributeId;
+                        performancePAMappingDb.EQUITYHOLDERATTRIBUTEVALUE = paMapping.Value;
+                        context.EMS_PERFORMANCE_EQUITYHOLDER_ATTRIBUTE_MAPPINGS.Add(performancePAMappingDb);
+                    }
+                
                 result.RecordsChanged += context.SaveChanges();
             }
             catch (Exception ex)
@@ -2762,6 +2857,25 @@ namespace EM.Entities.Repositories
                         GrantDate = x.GRANTDATE,
                         Flag = x.FLAG,
                         AsOfDate = x.ASOFDATE,
+                        Metric=x.METRIC,
+                        CycleDate=x.CYCLEDATE,
+                        ParticipantAttributes = context.EMS_PERFORMANCE_EQUITYHOLDER_ATTRIBUTE_MAPPINGS
+                        .Where(y => y.EMSPERFORMANCEFLAGID == x.PERFORMANCEFLAGID)
+                        .Join(context.EMS_EQUITYHOLDER_ATTRIBUTE,
+                        paMapping => paMapping.EQUITYHOLDERATTRIBUTEID,
+                        participantAttribute => participantAttribute.ID,
+                        (paMapping, participantAttribute) => new
+                        {
+                            paMapping,
+                            participantAttribute
+                        })
+                        .GroupBy(joiningResult => joiningResult.paMapping.EQUITYHOLDERATTRIBUTEID,
+                        (key, group) => new
+                        {
+                            ParticipantAttributeId = key,
+                            ParticipantAttributeName = group.Select(y => y.participantAttribute.ATTRIBUTENAME).FirstOrDefault(),
+                            ParticipantAttributeValues = group.Select(y => y.paMapping.EQUITYHOLDERATTRIBUTEVALUE).ToList()
+                        }).ToList(),
                         PlanName = context.BS__EMS_STOCK_OPTION_PLANS.Where(y => y.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID).Select(y => y.STOCKOPTIONPLANNAME).FirstOrDefault()
                     }
                 );
@@ -2780,6 +2894,22 @@ namespace EM.Entities.Repositories
                 performanceFlag.AsOfDate = entity.AsOfDate;
                 performanceFlag.Flag = accountingTranslator.TranslatePerformanceFlagType(entity.Flag);
                 performanceFlag.PlanName = entity.PlanName;
+                performanceFlag.Metric = entity.Metric;
+                performanceFlag.CycleDate = entity.CycleDate;
+                var paMapping = new List<EquityHolderAttributeDTO>();
+                foreach (var pa in entity.ParticipantAttributes)
+                {
+                    var paType = new EquityHolderAttributeDTO();
+                    paType.ParticipantAttributeId = pa.ParticipantAttributeId.ToInt();
+                    paType.ParticipantAttributeName = pa.ParticipantAttributeName;
+                    paType.ParticipantAttributeValues = new List<string>();
+                    foreach (string value in pa.ParticipantAttributeValues)
+                    {
+                        paType.ParticipantAttributeValues.Add(value);
+                    }
+                    paMapping.Add(paType);
+                }
+                performanceFlag.ParticipantAttributes = paMapping;
                 performanceFlags.Add(performanceFlag);
             }
             return performanceFlags;
@@ -4087,7 +4217,8 @@ namespace EM.Entities.Repositories
                 Reported = dbPecMaster.REPORTED == "Y",
                 RunTimeStart = dbPecMaster.RUNTIMESTART,
                 RunTimeEnd = dbPecMaster.RUNTIMEEND,
-                LifeToDate = dbPecMaster.LIFETODATE == "Y"
+                LifeToDate = dbPecMaster.LIFETODATE == "Y",
+                Status = dbPecMaster.STATUS
             };
         }
 
@@ -4114,7 +4245,8 @@ namespace EM.Entities.Repositories
                 REPORTED = periodEndClose.Reported == true ? "Y" : "N",
                 LIFETODATE = periodEndClose.LifeToDate == true ? "Y" : "N",
                 ACCOUNTINGMETHOD = periodEndClose.AccountingStandard,
-                LASTMODUSERID = user.USERID
+                LASTMODUSERID = user.USERID,
+                STATUS = "READY TO START"
             };
 
             context.PEC_MASTERS.Add(pec);
@@ -4239,6 +4371,7 @@ namespace EM.Entities.Repositories
             var result = new SaveResult();
             result.RecordsChanged += context.SaveChanges();
             result.CreatedIds.Add(dbLockdown.LOCKDOWNID);
+            lockdown.Id = dbLockdown.LOCKDOWNID;
             return result;
         }
 

@@ -1,20 +1,21 @@
 namespace settings.utilities {
     class SettingsUtilitiesCustomImportController implements ng.IController {
 
-        isModifyLayoutChecked: boolean = false;
-        isNewLayout: boolean = true;
         selectedAction?: Action = null;
+        isValidateForErrorsOnlyDisabled: boolean = true;
+        isImportIfNoErrorsDisabled: boolean = true;
+        isImportSkippingErrorDisabled: boolean = true;
         ActionType = Action;
 
         defaultFileType: FileType = {
             id: -1,
             type: '',
             fileName: '',
-            connectorFileDataTypeId: -1
+            connectorFileDataTypeId: -1,
+            configs: []
         };
         fileTypes = <FileType[]>[];
         newFileTypes = <FileType[]>[];
-        savedFileTypes = <FileType[]>[];
         selectedFileType?: FileType = null;
 
         fileExtension: string = '';
@@ -45,24 +46,17 @@ namespace settings.utilities {
 
         //#region Methods: Public
 
-        public isNewLayoutChange(): void {
-            this.selectedFileType = this.defaultFileType;
-            this.fileTypes = this.isNewLayout ? this.newFileTypes : this.savedFileTypes;
-        }
-
         public continue(): void {
             this.utilitiesMainService.isInitialized.intialized = false;
 
             setTimeout(async () => {
                 try {
-                    if (!this.isFileSelected) {
-                        this.uiAlertsService.addWarning('File is not selected.');
+                    const validationResult = this.validateCreateNewLayoutForm();
+                    if (!validationResult.isValid) {
+                        this.uiAlertsService.createWarningAlerts(validationResult.errorMessages);
                         return;
                     }
-                    if (!this.selectedFileType || !this.selectedFileType.type) {
-                        this.uiAlertsService.addWarning('File type is not selected.');
-                        return;
-                    }
+                    
                     let fields = this.getFields();
                     if (!fields) {
                         return;
@@ -88,6 +82,17 @@ namespace settings.utilities {
             }, 0);
         }
 
+        public fileTypeChange(): void {
+            this.selectedAction = null;
+            const { configs } = this.selectedFileType;
+            const validateForErrorsOnlyConfig = configs.find(c => c.configCode === FileTypeConfigCode.ValidateForErrorsOnlyAction);
+            this.isValidateForErrorsOnlyDisabled = !validateForErrorsOnlyConfig || !validateForErrorsOnlyConfig.enabled;
+            const importIfNoErrorsConfig = configs.find(c => c.configCode === FileTypeConfigCode.ImportIfNoErrorsAction);
+            this.isImportIfNoErrorsDisabled = !importIfNoErrorsConfig || !importIfNoErrorsConfig.enabled;
+            const importSkippingErrorsConfig = configs.find(c => c.configCode === FileTypeConfigCode.ImportSkippingErrorsAction);
+            this.isImportSkippingErrorDisabled = !importSkippingErrorsConfig || !importSkippingErrorsConfig.enabled;
+        }
+
         //#endregion
 
         //#region Methods: Private
@@ -101,12 +106,8 @@ namespace settings.utilities {
                     this.defaultFileType,
                     ...fileTypesResponse,
                 ];
-                this.savedFileTypes = [
-                    this.defaultFileType,
-                ];
-                this.fileTypes = this.savedFileTypes;
+                this.fileTypes = this.newFileTypes;
                 this.selectedFileType = this.defaultFileType;
-                this.isNewLayoutChange();
                 angular.element(document).ready(() => {
                     const fileUpload = angular.element('#file-upload');
                     fileUpload.bind('change', this.onFileChange);
@@ -271,6 +272,25 @@ namespace settings.utilities {
         private preprocessFirstLine(firstLine: string): string {
             firstLine = firstLine.replace(/\"([\w\d\n]*?)\"/g, '$1');
             return firstLine;
+        }
+
+        private validateCreateNewLayoutForm(): ValidateResult {
+            const errorMessages: string[] = [];
+
+            if (!this.selectedFileType || !this.selectedFileType.type) {
+                errorMessages.push('File type is not selected');
+            }
+            if (!this.selectedAction) {
+                errorMessages.push('Action is not selected');
+            }
+            if (!this.isFileSelected) {
+                errorMessages.push('File is not selected');
+            }
+
+            return {
+                errorMessages,
+                isValid: errorMessages.length === 0
+            };
         }
 
         //#endregion

@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Datadog.Trace.Annotations;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Enums;
+using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Lookup;
@@ -46,6 +47,7 @@ namespace EM.Entities.Repositories
         [Trace]
         public IList<LookupCategoryDomain> GetLookups(int companyId, int userId, int roleId)
         {
+            bool isEnableTaxGroup = _featureRepository.IsFeatureEnabled(FeatureCode.EnableTaxGroup, companyId).Enabled;
 
             using (var trans = context.Database.BeginTransaction())
             {
@@ -114,7 +116,8 @@ namespace EM.Entities.Repositories
                     var esppLookup = context.BS__LOOKUP_CATEGORIES.Where(a => a.COMPANYSPECIFICFLAG == "Y"
                                                    && (a.LOOKUPCATEGORYID != (int)LookupCategory.AwardLabel && a.LOOKUPCATEGORYID != (int)LookupCategory.GrantPackageCode
                                                        && a.LOOKUPCATEGORYID != (int)LookupCategory.ExercisePackageCode)
-                                                       && a.LOOKUPCATEGORYID != (int)LookupCategory.CertificateLocation).Select(a => new
+                                                       && a.LOOKUPCATEGORYID != (int)LookupCategory.CertificateLocation
+                                                       && isEnableTaxGroup ? true: a.LOOKUPCATEGORYID != (int)LookupCategory.TaxGroup).Select(a => new
                                                        {
                                                            Id = (int)a.LOOKUPCATEGORYID,
                                                            Category = a.LOOKUPCATEGORY,
@@ -145,7 +148,7 @@ namespace EM.Entities.Repositories
                 }
             }
 
-            var lookup = context.BS__LOOKUP_CATEGORIES.Where(a => a.COMPANYSPECIFICFLAG == "Y").Select(a => new
+            var lookup = context.BS__LOOKUP_CATEGORIES.Where(a => a.COMPANYSPECIFICFLAG == "Y" && isEnableTaxGroup ? true : a.LOOKUPCATEGORYID != (int)LookupCategory.TaxGroup).Select(a => new
             {
                 Id = (int)a.LOOKUPCATEGORYID,
                 Category = a.LOOKUPCATEGORY,
@@ -355,8 +358,10 @@ namespace EM.Entities.Repositories
         [Trace]
         public LookupCategoryDomain GetLookupCategoriesByLookupId(int lookupCategoryId, int companyId, string searchText = null, int? limit = null, int[] exclude = null)
         {
+            bool isEnableTaxGroup = _featureRepository.IsFeatureEnabled(FeatureCode.EnableTaxGroup, companyId).Enabled;
+
             var lookup = context.BS__LOOKUP_CATEGORIES
-                .Where(x => x.LOOKUPCATEGORYID == lookupCategoryId)
+                .Where(x => x.LOOKUPCATEGORYID == lookupCategoryId && isEnableTaxGroup ? true : x.LOOKUPCATEGORYID != (int)LookupCategory.TaxGroup)
                 .Select(a => new
                 {
                     Id = (int)a.LOOKUPCATEGORYID,
@@ -376,6 +381,11 @@ namespace EM.Entities.Repositories
             if (requiresCompanyFilter)
             {
                 predicate = predicate.And(x => x.COMPANYID == companyId);
+            }
+
+            if (!isEnableTaxGroup)
+            {
+                predicate = predicate.And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.TaxGroup);
             }
 
             if (searchText != null)

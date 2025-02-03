@@ -9,6 +9,7 @@ module uic {
                 controller: "settingsUtilParticpantAttributeControllerDir",
                 controllerAs: "ctrl",
                 resolve: {
+                    filterPopupTitle: () => this.filterPopupTitle,
                     attributeslist: () => this.attributeslist,
                     participantAttrPopUpEditMode: () => data === "edit",
                     categories: () => this.categories,
@@ -41,6 +42,7 @@ module uic {
                 bindToController: true,
                 restrict: "E",
                 scope: {
+                    filterPopupTitle: "=filterPopupTitle",
                     attributeslist: "=attributeslist",
                     enablepopupeditview: "=enablepopupeditview",
                     categories: "=?categories",
