@@ -48,7 +48,7 @@
     }
 
     /** Interface for the selected Participant Attribute filter details */
-    export interface PAFilters {
+    export interface IParticipantAttributeFilters {
         [key: `participantAttributeId_${number}`]: string[];
     }
 

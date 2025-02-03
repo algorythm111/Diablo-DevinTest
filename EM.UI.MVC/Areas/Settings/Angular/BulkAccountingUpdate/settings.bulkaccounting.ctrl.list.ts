@@ -33,7 +33,8 @@
         private isLoaded : boolean;
         columnDefs: uiGrid.IColumnDef[];
         attributes: IParticipantAttributes[];
-        pafilters: PAFilters = {};
+        participantAttributeFilters: IParticipantAttributeFilters = {};
+        popupSize: string = 'lg';
         confirmUploadModal = "/em/Scripts/Angular/modules/uicomponents/participantAttributePopUp.html"
         private readonly selectedRows;
         private selectedGrants;
@@ -91,86 +92,64 @@
             }
         ];
         loadParticipantAttributes() {
-            let categoryPromise = this.bulkAccountingService.getCategoryNames();
-            categoryPromise.then((result) => {
+            this.bulkAccountingService.getCategoryNames().then((result) => {
                 this.bulkAccountingService.categories = result.data;
-                let apiresponse = 0;
-
-                this.attributes?.forEach((attribute) => {
-                    attribute.categoryDetails = this.bulkAccountingService.categories?.filter((r) =>
-                        !this.attributes?.some(
-                            (cat) =>
-                                cat.participantAttributeId === r.id &&
-                                cat.participantAttributeId !== attribute.participantAttributeId
-                        )
-                    );
-
-                    let paDropdownValues = this.bulkAccountingService.getSelectedCategoryValues({ id: attribute.participantAttributeId });
-                    paDropdownValues
-                        .then((result1) => {
-                            apiresponse++;
-                            let allDropdownValuesFromAPI = [];
-                            let unavailableSelectedValues = [];
-
-                            result1.forEach((eachVal) => {
-                                allDropdownValuesFromAPI.push({
-                                    equityHolderAttributeValue: eachVal.equityHolderAttributeValue,
-                                    disabled: false,
-                                });
-                            });
-
-                            let unavailableValues = attribute.participantAttributeValues.filter(
-                                (selectedValue) =>
-                                    !allDropdownValuesFromAPI.some(
-                                        (val) => val.equityHolderAttributeValue === selectedValue
-                                    )
-                            );
-
-                            unavailableValues.forEach((eachDelVal) => {
-                                unavailableSelectedValues.push({
-                                    equityHolderAttributeValue: eachDelVal,
-                                    disabled: true,
-                                });
-                            });
-
-                            attribute.participantAttributeDropdownValues = [
-                                ...allDropdownValuesFromAPI,
-                                ...unavailableSelectedValues,
-                            ];
-
-                            attribute.participantAttributeValues = attribute.participantAttributeValues.map(
-                                (selectedValue) => {
-                                    let valueAvailable = allDropdownValuesFromAPI.find(
-                                        (val) => val.equityHolderAttributeValue === selectedValue
-                                    );
-                                    if (valueAvailable) {
-                                        return {
-                                            equityHolderAttributeValue: valueAvailable.equityHolderAttributeValue,
-                                            disabled: false,
-                                        };
-                                    } else {
-                                        return {
-                                            equityHolderAttributeValue: selectedValue,
-                                            disabled: true,
-                                        };
-                                    }
-                                }
-                            );
-                        })
-                        .catch((err) => {
-                            apiresponse++;
-                        })
-                        .finally(() => {
-                            if (apiresponse === this.attributes.length) {
-                                this.bulkAccountingService.participantAttributes = this.attributes;
-                                this.bulkAccountingService.participantAttributesCopy = JSON.parse(
-                                    JSON.stringify(this.attributes)
-                                );
-                            }
-                        });
-                });
+                this.updateParticipantAttributes();
             });
         }
+
+        private updateParticipantAttributes() {
+            if (!this.attributes) return;
+
+            const attributePromises = this.attributes.map(attribute => this.updateAttributeDetails(attribute));
+
+            this.$q.all(attributePromises).finally(() => {
+                this.bulkAccountingService.participantAttributes = [...this.attributes];
+                this.bulkAccountingService.participantAttributesCopy = JSON.parse(JSON.stringify(this.attributes));
+            });
+        }
+
+        private updateAttributeDetails(attribute: IParticipantAttributes) {
+            this.setCategoryDetails(attribute);
+
+            return this.bulkAccountingService.getSelectedCategoryValues({ id: attribute.participantAttributeId })
+                .then(result => this.setDropdownValues(attribute, result));
+        }
+
+        private setCategoryDetails(attribute: IParticipantAttributes) {
+            if (!this.bulkAccountingService.categories) return;
+
+            attribute.categoryDetails = this.bulkAccountingService.categories.filter(category =>
+                !this.attributes.some(attributeCategory =>
+                    attributeCategory.participantAttributeId === category.id && attributeCategory.participantAttributeId !== attribute.participantAttributeId
+                )
+            );
+        }
+
+        private setDropdownValues(attribute: IParticipantAttributes, apiValues: any[]) {
+            const allDropdownValues = apiValues.map(categoryValue => ({
+                equityHolderAttributeValue: categoryValue.equityHolderAttributeValue,
+                disabled: false
+            }));
+
+            const unavailableValues = attribute.participantAttributeValues
+                .filter(selectedValue => !allDropdownValues.some(unavailableVal => unavailableVal.equityHolderAttributeValue === selectedValue))
+                .map(eachDelVal => ({
+                    equityHolderAttributeValue: eachDelVal,
+                    disabled: true
+                }));
+
+            attribute.participantAttributeDropdownValues = [...allDropdownValues, ...unavailableValues];
+
+            attribute.participantAttributeValues = attribute.participantAttributeValues.map(selectedValue => {
+                const foundValue = allDropdownValues.find(val => val.equityHolderAttributeValue === selectedValue);
+                return {
+                    equityHolderAttributeValue: selectedValue,
+                    disabled: !foundValue
+                };
+            });
+        }
+
 
         private watchActionList() {
             this.$scope.$watch(
@@ -227,7 +206,7 @@
                 templateUrl: this.confirmUploadModal,
                 controller: 'settingsUtilParticpantAttributeControllerDir',
                 controllerAs: 'ctrl',
-                size: 'lg',
+                size: this.popupSize,
                 resolve:
                 {
                     filterPopupTitle: () => "Participant Attributes",
@@ -238,15 +217,15 @@
                     participantAttributesCopy: () => this.bulkAccountingService.participantAttributesCopy,
                     getselectedcategoryvalues: () => this.bulkAccountingService.getSelectedCategoryValues.bind(this.bulkAccountingService)
                 }
-            }).result.then((result) => {
-                this.attributes = result.participantAttributes;
-                let pafilters = result.participantAttributes.reduce((acc, item) => {
-                    acc[`participantAttributeId_${item.participantAttributeId}`] = item.participantAttributeValues
+            }).result.then((participantAttributeResult) => {
+                this.attributes = participantAttributeResult.participantAttributes;
+                let participantAttributeFilters = participantAttributeResult.participantAttributes.reduce((participantAttributeKey, participantAttributeValue) => {
+                    participantAttributeKey[`participantAttributeId_${participantAttributeValue.participantAttributeId}`] = participantAttributeValue.participantAttributeValues
                         .filter(value => !value.disabled)
                         .map(value => value.equityHolderAttributeValue);
-                    return acc;
+                    return participantAttributeKey;
                 }, {});
-                this.pafilters = pafilters;
+                this.participantAttributeFilters = participantAttributeFilters;
                 this.callingDataPagerDirFn();
             });           
         }
@@ -255,7 +234,7 @@
                 templateUrl: this.confirmUploadModal,
                 controller: 'settingsUtilParticpantAttributeControllerDir',
                 controllerAs: 'ctrl',
-                size: 'md',
+                size: this.popupSize,
                 resolve:
                 {
                     filterPopupTitle: () => "Grant Attributes",
@@ -301,7 +280,7 @@
                 if (pageNum === 1) {
                     this.grantsLoaded = this.awardsLoaded = 0;
                 }
-                filters = { ...filters, ...this.pafilters };
+                filters = { ...filters, ...this.participantAttributeFilters };
                 filters = JSON.stringify(filters);
 
                 const grantDataPromise = this.bulkAccountingService.getAllGrantsList(

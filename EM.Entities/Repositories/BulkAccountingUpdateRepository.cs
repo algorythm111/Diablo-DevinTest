@@ -217,31 +217,31 @@ namespace EM.Entities.Repositories
             return awardAndOptions;
         }
 
-        private static Expression<Func<EMS_RS_AWARD, bool>> BuildAwardParticipantAttributeFilterPredicate(Dictionary<string, List<string>> paFilters, int companyId)
+        private static Expression<Func<EMS_RS_AWARD, bool>> BuildAwardParticipantAttributeFilterPredicate(Dictionary<string, List<string>> participantAttributeFilters, int companyId)
         {
-            var predicate = PredicateBuilder.True<EMS_RS_AWARD>();
-            if (paFilters != null)
+            var awardpredicate = PredicateBuilder.True<EMS_RS_AWARD>();
+            if (participantAttributeFilters != null)
             {
-                foreach (var pa in paFilters.Where(x => x.Key.StartsWith("participantAttributeId")))
+                foreach (var participantAttributeFilter in participantAttributeFilters.Where(x => x.Key.StartsWith("participantAttributeId")))
                 {
-                    long.TryParse(pa.Key.Replace("participantAttributeId_", ""), out long id);
-                    predicate = predicate.And(x => x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPINGS.Any(y => y.EQUITYHOLDERATTRIBUTEID == id && y.COMPANYID == companyId && pa.Value.Any(z => z.Equals(y.EQUITYHOLDERATTRIBUTEVALUE, StringComparison.InvariantCultureIgnoreCase))));
+                    long.TryParse(participantAttributeFilter.Key.Replace("participantAttributeId_", ""), out long participantAttributeId);
+                    awardpredicate = awardpredicate.And(award => award.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPINGS.Any(mapping => mapping.EQUITYHOLDERATTRIBUTEID == participantAttributeId && mapping.COMPANYID == companyId && participantAttributeFilter.Value.Any(participantAttributeValue => participantAttributeValue.Equals(mapping.EQUITYHOLDERATTRIBUTEVALUE, StringComparison.InvariantCultureIgnoreCase))));
                 }
             }
-            return predicate;
+            return awardpredicate;
         }
-        private static Expression<Func<BS__EMS_OPTION_GRANT, bool>> BuildOptionParticipantAttributeFilterPredicate(Dictionary<string, List<string>> paFilters, int companyId)
+        private static Expression<Func<BS__EMS_OPTION_GRANT, bool>> BuildOptionParticipantAttributeFilterPredicate(Dictionary<string, List<string>> participantAttributeFilters, int companyId)
         {
-            var predicate = PredicateBuilder.True<BS__EMS_OPTION_GRANT>();
-            if (paFilters != null)
+            var optionPredicate = PredicateBuilder.True<BS__EMS_OPTION_GRANT>();
+            if (participantAttributeFilters != null)
             {
-                foreach (var pa in paFilters.Where(x => x.Key.StartsWith("participantAttributeId")))
+                foreach (var participantAttributeFilter in participantAttributeFilters.Where(x => x.Key.StartsWith("participantAttributeId")))
                 {
-                    long.TryParse(pa.Key.Replace("participantAttributeId_", ""), out long id);
-                    predicate = predicate.And(x => x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPINGS.Any(y => y.EQUITYHOLDERATTRIBUTEID == id && y.COMPANYID == companyId && pa.Value.Any(z => z.Equals(y.EQUITYHOLDERATTRIBUTEVALUE, StringComparison.InvariantCultureIgnoreCase))));
+                    long.TryParse(participantAttributeFilter.Key.Replace("participantAttributeId_", ""), out long participantAttributeId);
+                    optionPredicate = optionPredicate.And(option => option.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPINGS.Any(mapping => mapping.EQUITYHOLDERATTRIBUTEID == participantAttributeId && mapping.COMPANYID == companyId && participantAttributeFilter.Value.Any(z => z.Equals(mapping.EQUITYHOLDERATTRIBUTEVALUE, StringComparison.InvariantCultureIgnoreCase))));
                 }
             }
-            return predicate;
+            return optionPredicate;
         }
 
         [Trace]
