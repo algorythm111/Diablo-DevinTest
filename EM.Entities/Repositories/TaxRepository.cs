@@ -198,7 +198,7 @@ namespace EM.Entities.Repositories
 
                 // Map TaxType to TAXTYPELOOKUPID
                 entity.TAXTYPELOOKUPID = !string.IsNullOrEmpty(taxItem.TaxType)
-                    ? (decimal?)lookup.LookupUsingValue(taxItem.TaxType, LookupCategory.TaxType, false, companyId)
+                    ? (decimal?)lookup.LookupUsingValue(taxItem.TaxType, LookupCategory.TaxType, true, companyId)
                         .Select(x => x.LOOKUPID).FirstOrDefault(): null;
 
                 // Filter out invalid lookups coming from the user (e.g. from other company or category)
