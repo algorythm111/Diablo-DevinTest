@@ -4808,6 +4808,8 @@ namespace EM.Entities.Repositories
                         && grant.BS__EMS_COMPANY.COMPLEVELGRANTNUMGENFLAG == "Y"
                         && grant.GRANTNUMBER == model.AwardNumber
                         && grant.GRANTID != model.Id);
+                    bool isAwardExists = context.EMS_RS_AWARDS.Include(company => company.BS__EMS_COMPANY.COMPLEVELGRANTNUMGENFLAG)
+                        .Any(award => award.AWARDNUMBER == model.AwardNumber && award.COMPANYID == companyId && award.BS__EMS_COMPANY.COMPLEVELGRANTNUMGENFLAG == "Y");
                     
                     entity = context.BS__EMS_OPTION_GRANTS
                         .Include(x => x.EMS_OPTION_TERM_PROVISION)
@@ -4818,7 +4820,7 @@ namespace EM.Entities.Repositories
                         result.Errors.Add("Cannot locate award");
                         return result;
                     } 
-                    else if(isDuplicateGrantNumber)
+                    else if(isDuplicateGrantNumber || isAwardExists)
                     {
                         result.Errors.Add("Grant Number already exists.");
                         return result;
@@ -5348,6 +5350,12 @@ namespace EM.Entities.Repositories
                         && rsa.AWARDNUMBER == model.AwardNumber
                         && rsa.RSAWARDID != model.Id);
 
+                    bool IsGrantExists = context.BS__EMS_OPTION_GRANTS
+                        .Include(company => company.BS__EMS_COMPANY.COMPLEVELGRANTNUMGENFLAG)
+                        .Any(grant => grant.COMPANYID == companyId
+                        && grant.BS__EMS_COMPANY.COMPLEVELGRANTNUMGENFLAG == "Y"
+                        && grant.GRANTNUMBER == model.AwardNumber);
+
                     entity = context.EMS_RS_AWARDS
                         .FirstOrDefault(x => x.RSAWARDID == model.Id && x.COMPANYID == companyId);
 
@@ -5356,7 +5364,7 @@ namespace EM.Entities.Repositories
                         result.Errors.Add("Cannot locate award");
                         return result;
                     } 
-                    else if(isDuplicateAwardNumber)
+                    else if(isDuplicateAwardNumber || IsGrantExists)
                     {
                         result.Errors.Add("Award Number already exists.");
                         return result;
