@@ -34,7 +34,6 @@
         columnDefs: uiGrid.IColumnDef[];
         attributes: IParticipantAttributes[];
         participantAttributeFilters: IParticipantAttributeFilters = {};
-        popupSize: string = 'lg';
         confirmUploadModal = "/em/Scripts/Angular/modules/uicomponents/participantAttributePopUp.html"
         private readonly selectedRows;
         private selectedGrants;
@@ -206,7 +205,6 @@
                 templateUrl: this.confirmUploadModal,
                 controller: 'settingsUtilParticpantAttributeControllerDir',
                 controllerAs: 'ctrl',
-                size: this.popupSize,
                 resolve:
                 {
                     filterPopupTitle: () => "Participant Attributes",
@@ -234,7 +232,6 @@
                 templateUrl: this.confirmUploadModal,
                 controller: 'settingsUtilParticpantAttributeControllerDir',
                 controllerAs: 'ctrl',
-                size: this.popupSize,
                 resolve:
                 {
                     filterPopupTitle: () => "Grant Attributes",
