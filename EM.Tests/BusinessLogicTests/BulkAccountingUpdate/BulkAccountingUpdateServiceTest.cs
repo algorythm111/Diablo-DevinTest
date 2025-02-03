@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Interfaces;
+﻿using EM.BusinessLogic.BulkAccountingUpdate.Override;
+using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Services;
 using EM.Tests.Fixtures;
 using FluentAssertions;
@@ -10,7 +11,7 @@ using Xunit;
 namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
 {
     [Trait("TestCategory", "UnitTest")]
-    public class BulkAccountingUpdateServiceTest: BaseTest
+    public class BulkAccountingUpdateServiceTest : BaseTest
     {
         private const long COMPANY_ID = 111751; // AAA Demo Company
         private readonly IBulkAccountingUpdateRepository _bulkAccountingUpdateRepository;
@@ -45,6 +46,24 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
             //Assert
             result.Should().NotBeNull();
         }
+
+        [Fact]
+        public async Task GetServicePeriodOverridesAsync_Test()
+        {
+            //Arrange
+            var sut = CreateSubjectUnderTest(_bulkAccountingUpdateRepository);
+
+            // Mock
+            _bulkAccountingUpdateRepository.GetServicePeriodOverridesAsync(Arg.Any<long>(), Arg.Any<long[]>(), Arg.Any<long[]>())
+                                        .Returns(new List<ServicePeriod>());
+
+            //Act
+            var result = await sut.GetServicePeriodOverridesAsync(COMPANY_ID, Arg.Any<long[]>(), Arg.Any<long[]>());
+
+            //Assert
+            result.Should().NotBeNull();
+        }
+
         private static BulkAccountingUpdateService CreateSubjectUnderTest(IBulkAccountingUpdateRepository bulkAccountingUpdateRepository = null)
         {
             return new BulkAccountingUpdateService(bulkAccountingUpdateRepository);
