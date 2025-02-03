@@ -50,6 +50,7 @@
         private taxGroupsOptionsCache = [] as LookupValue[];
 
         private taxItemId: number;
+        private isEnableTaxGroup = false;
 
         private taxItemOptions = {
             states: [] as LookupValue[],
@@ -217,6 +218,7 @@
                 this.taxItemsSvc.getLookUpCategoryValues(22),
                 this.taxItemsSvc.getLookUpCategoryValues(39),
                 this.cacheTaxGroupsForEmptySearchTerm(),
+                this.taxItemsSvc.getIsFeatureEnabled("EnableTaxGroup")
             ];
 
             if (!this.isCreatingNew) {
@@ -227,15 +229,16 @@
                 this.taxItemOptions.states = _.sortBy(results[0].data.lookupValues, 'description');
                 this.taxItemOptions.countries = _.sortBy(results[1].data.lookupValues, 'description');
                 this.taxItemOptions.districts = _.sortBy(results[2].data.lookupValues, 'value');
-                this.taxItemOptions.taxTypes = _.sortBy(results[3].data.lookupValues, 'value');
+                this.taxItemOptions.taxTypes = _.sortBy(results[3].data.lookupValues, (item) => parseInt(item.value, 10));
                 this.districtOptions = angular.copy(this.taxItemOptions.districts);
                 this.stateOptions = angular.copy(this.taxItemOptions.states);
                 this.countryOptions = angular.copy(this.taxItemOptions.countries);
                 this.taxTypeOptions = angular.copy(this.taxItemOptions.taxTypes);
 
-                this.taxItem = results[5].data;
+                this.taxItem = results[6].data;
                 this.taxItem.brokerJurisdictionDesc = this.GetBrokerJurisdiction(this.taxItem.brokerJurisdictionId);
                 this.taxItemRateGridOptions.data = this.taxItem.taxItemRates;
+                this.isEnableTaxGroup = results[5].data.enabled;
 
                 this.updateDropdownsBasedOnSelection();
             });

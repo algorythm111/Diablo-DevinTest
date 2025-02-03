@@ -39,9 +39,18 @@
                         </div>
                     </div>
                 </div>
+                <div class="col-sm-4" ng-if="!ctrl.isEnableTaxGroup">
+                    <div class="form-group">
+                        <div class="checkbox checkbox-primary">
+                            <input type="checkbox" id="textitem.isFICAMedicare" ng-model="ctrl.taxItem.isFICAMedicare" ng-disabled="ctrl.ficaMedicareDisabled" />
+                            <label for="textitem.isFICAMedicare">FICA Medicare</label>
+                        </div>
+                    </div>
+                </div>
+                
             </div>
             <!-- TAX TYPE -->
-            <div class="row">
+            <div class="row" ng-if="ctrl.isEnableTaxGroup">
                 <div class="col-sm-4">
                     <div class="form-group">
                         <label class="control-label">TAX TYPE</label>
