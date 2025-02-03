@@ -222,7 +222,7 @@ namespace EM.Entities.Repositories
             var awardpredicate = PredicateBuilder.True<EMS_RS_AWARD>();
             if (participantAttributeFilters != null)
             {
-                foreach (var participantAttributeFilter in participantAttributeFilters.Where(x => x.Key.StartsWith("participantAttributeId")))
+                foreach (var participantAttributeFilter in participantAttributeFilters.Where(participantAttributeFilter => participantAttributeFilter.Key.StartsWith("participantAttributeId")))
                 {
                     long.TryParse(participantAttributeFilter.Key.Replace("participantAttributeId_", ""), out long participantAttributeId);
                     awardpredicate = awardpredicate.And(award => award.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPINGS.Any(mapping => mapping.EQUITYHOLDERATTRIBUTEID == participantAttributeId && mapping.COMPANYID == companyId && participantAttributeFilter.Value.Any(participantAttributeValue => participantAttributeValue.Equals(mapping.EQUITYHOLDERATTRIBUTEVALUE, StringComparison.OrdinalIgnoreCase))));
@@ -235,7 +235,7 @@ namespace EM.Entities.Repositories
             var optionPredicate = PredicateBuilder.True<BS__EMS_OPTION_GRANT>();
             if (participantAttributeFilters != null)
             {
-                foreach (var participantAttributeFilter in participantAttributeFilters.Where(x => x.Key.StartsWith("participantAttributeId")))
+                foreach (var participantAttributeFilter in participantAttributeFilters.Where(participantAttributeFilter => participantAttributeFilter.Key.StartsWith("participantAttributeId")))
                 {
                     long.TryParse(participantAttributeFilter.Key.Replace("participantAttributeId_", ""), out long participantAttributeId);
                     optionPredicate = optionPredicate.And(option => option.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPINGS.Any(mapping => mapping.EQUITYHOLDERATTRIBUTEID == participantAttributeId && mapping.COMPANYID == companyId && participantAttributeFilter.Value.Any(z => z.Equals(mapping.EQUITYHOLDERATTRIBUTEVALUE, StringComparison.OrdinalIgnoreCase))));
