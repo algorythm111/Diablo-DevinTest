@@ -117,9 +117,9 @@
                     editableCellTemplate:
                         '<div>' +
                         '<form name="inputForm">' +
-                        '<date-picker-inline-edit date-model="MODEL_COL_FIELD" input-id="vestingDate" input-name="vestingDate">' +
+                        '<date-picker-inline-edit date-model="MODEL_COL_FIELD" input-id="vestingDate" input-name="vestingDate" no-button="true">' +
                         '</date-picker-inline-edit>' +
-                        '</form>' + 
+                        '</form>' +
                         '</div>'
                 },
                 { field: 'metricNumber', displayName: 'Metric Number', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly, width: 130, type: 'number' },
@@ -268,6 +268,7 @@
                 results[2].forEach(function (item) {
                     item.asOfDate = new Date(item.asOfDate);
                     item.grantDate = new Date(item.grantDate);
+                    item.vestingDate = item.vestingDate ? new Date(item.vestingDate) : "";
                 });
                 vm.gridOptions.data = results[2];
                 vm.evfs = results[2];
@@ -356,6 +357,7 @@
                 data.forEach(function (item) {
                     item.asOfDate = new Date(item.asOfDate);
                     item.grantDate = new Date(item.grantDate);
+                    item.vestingDate = item.vestingDate ? new Date(item.vestingDate) : "";
                 });
                 vm.gridOptions.data = data;
                 vm.evfs = data;
