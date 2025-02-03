@@ -236,7 +236,7 @@ namespace EM.Tests.RepositoryTests
 
             // Mock
 
-            _dbContextMock.WithMockData(x => x.BS__EMS_OPTION_GRANTS, new BS__EMS_OPTION_GRANT[]
+            _dbContextMock.WithMockData(optionGrant => optionGrant.BS__EMS_OPTION_GRANTS, new BS__EMS_OPTION_GRANT[]
             {
                 new BS__EMS_OPTION_GRANT
                 {
@@ -273,7 +273,7 @@ namespace EM.Tests.RepositoryTests
                 }
             });
 
-            _dbContextMock.WithMockData(x => x.EMS_RS_AWARDS, new EMS_RS_AWARD[]
+            _dbContextMock.WithMockData(awardGrant => awardGrant.EMS_RS_AWARDS, new EMS_RS_AWARD[]
             {
                 new EMS_RS_AWARD
                 {
@@ -314,7 +314,7 @@ namespace EM.Tests.RepositoryTests
                 }
             });
 
-            _dbContextMock.WithMockData(x => x.EMS_SERVICE_PERIOD_OVERRIDES, new EMS_SERVICE_PERIOD_OVERRIDE[]
+            _dbContextMock.WithMockData(servicePeriodOverride => servicePeriodOverride.EMS_SERVICE_PERIOD_OVERRIDES, new EMS_SERVICE_PERIOD_OVERRIDE[]
             {
                 new EMS_SERVICE_PERIOD_OVERRIDE
                 {
