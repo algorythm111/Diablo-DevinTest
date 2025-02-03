@@ -45,7 +45,6 @@ namespace settings.bulkAccountingUpdate {
                 controller: "servicePeriodOverrideUpdateController",
                 controllerAs: "ctrl",
                 templateUrl: "/em/Areas/Settings/Angular/BulkAccountingUpdate/ServicePeriodOverrides/settings.bulkaccounting.tmpl.serviceperiodoverridePopup.html",
-                size: 'lg',
                 resolve: {
                     action: () => action,
                     selectedRows: () => this.$sessionStorage.grantIds // Pass selected rows (grants)
