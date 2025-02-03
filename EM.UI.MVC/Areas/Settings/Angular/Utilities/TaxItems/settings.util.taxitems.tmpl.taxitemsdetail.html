@@ -47,7 +47,7 @@
                         <label class="control-label">TAX TYPE</label>
                         <select type="text"
                                 ng-model="ctrl.taxItem.taxType"
-                                ng-options="type.value as type.value disable when ctrl.ficaMedicareDisabled && type.value === 'FICA Medicare' for type in ctrl.taxTypeOptions"
+                                ng-options="type.value as type.description disable when ctrl.ficaMedicareDisabled && type.value === '6' for type in ctrl.taxTypeOptions"
                                 ng-change="ctrl.onTaxTypeChange()"
                                 class="form-control"
                                 id="taxItem.taxType">

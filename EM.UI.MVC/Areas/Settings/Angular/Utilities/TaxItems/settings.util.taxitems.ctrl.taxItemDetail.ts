@@ -468,7 +468,7 @@
         };
 
         public onTaxTypeChange = () => {
-            this.taxItem.isFICAMedicare = this.taxItem.taxType === "FICA Medicare";
+            this.taxItem.isFICAMedicare = this.taxItem.taxType === 6;
         };
     }
 
