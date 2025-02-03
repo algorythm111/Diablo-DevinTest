@@ -4217,7 +4217,8 @@ namespace EM.Entities.Repositories
                 Reported = dbPecMaster.REPORTED == "Y",
                 RunTimeStart = dbPecMaster.RUNTIMESTART,
                 RunTimeEnd = dbPecMaster.RUNTIMEEND,
-                LifeToDate = dbPecMaster.LIFETODATE == "Y"
+                LifeToDate = dbPecMaster.LIFETODATE == "Y",
+                Status = dbPecMaster.STATUS
             };
         }
 
@@ -4244,7 +4245,8 @@ namespace EM.Entities.Repositories
                 REPORTED = periodEndClose.Reported == true ? "Y" : "N",
                 LIFETODATE = periodEndClose.LifeToDate == true ? "Y" : "N",
                 ACCOUNTINGMETHOD = periodEndClose.AccountingStandard,
-                LASTMODUSERID = user.USERID
+                LASTMODUSERID = user.USERID,
+                STATUS = "READY TO START"
             };
 
             context.PEC_MASTERS.Add(pec);
