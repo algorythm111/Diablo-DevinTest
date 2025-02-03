@@ -37,6 +37,7 @@ namespace EM.BusinessLogic.Accounting.PeriodsEndClose
 
         public int LockDownId { get; set; }
         public string LockDownName { get; set; }
+        public string Status { get; set; }
 
         public int CompanyId { get; set; }
 
