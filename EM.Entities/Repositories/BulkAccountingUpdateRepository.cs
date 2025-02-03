@@ -54,6 +54,10 @@ namespace EM.Entities.Repositories
             {
                 var filterPredicate = BuildAwardFilterPredicate(filters, companyId);
                 predicate = predicate.And(filterPredicate);
+                if (filters.Any(participantAttributeFilter => participantAttributeFilter.Key.StartsWith("participantAttributeId_")))
+                {
+                    predicate = predicate.And(BuildAwardParticipantAttributeFilterPredicate(filters, companyId));
+                }
             }
 
             if (restrictionPredicate != null)
@@ -77,6 +81,10 @@ namespace EM.Entities.Repositories
             {
                 var filterPredicate = BuildOptionFilterPredicate(filters, companyId);
                 predicate = predicate.And(filterPredicate);
+                if (filters.Any(participantAttributeFilter => participantAttributeFilter.Key.StartsWith("participantAttributeId_")))
+                {
+                    predicate = predicate.And(BuildOptionParticipantAttributeFilterPredicate(filters, companyId));
+                }
             }
 
             if (restrictionPredicate != null)
