@@ -46,6 +46,8 @@
         disabled: boolean;
         equityHolderAttributeValue: string;
     }
+
+    /** Interface for the selected Participant Attribute filter details */
     export interface PAFilters {
         [key: `participantAttributeId_${number}`]: string[];
     }
