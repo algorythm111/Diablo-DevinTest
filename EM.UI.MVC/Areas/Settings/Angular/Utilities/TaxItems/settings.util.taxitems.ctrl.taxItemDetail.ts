@@ -229,7 +229,7 @@
                 this.taxItemOptions.states = _.sortBy(results[0].data.lookupValues, 'description');
                 this.taxItemOptions.countries = _.sortBy(results[1].data.lookupValues, 'description');
                 this.taxItemOptions.districts = _.sortBy(results[2].data.lookupValues, 'value');
-                this.taxItemOptions.taxTypes = _.sortBy(results[3].data.lookupValues, (item) => item.description.toLowerCase());
+                this.taxItemOptions.taxTypes = _.sortBy(results[3].data.lookupValues, (item) => item.description?.toLowerCase());
                 this.districtOptions = angular.copy(this.taxItemOptions.districts);
                 this.stateOptions = angular.copy(this.taxItemOptions.states);
                 this.countryOptions = angular.copy(this.taxItemOptions.countries);
