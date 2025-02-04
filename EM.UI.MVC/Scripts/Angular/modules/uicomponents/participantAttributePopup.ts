@@ -22,8 +22,9 @@ namespace uic {
             private isCreatingNew,
             private participantAttributesCopy,
             private getselectedcategoryvalues,
-            private filterPopupTitle: string
+            private filterPopupTitle?: string
         ) {
+            this.filterPopupTitle = filterPopupTitle ?? "Participant Attributes";
             this.attributes = angular.copy(attributeslist);
             if (this.participantAttrPopUpEditMode && this.attributes?.length === 0) { this.add(); }
             this.isCurrentProfileReadOnly = this.localStorage.securityLevel === 1;
