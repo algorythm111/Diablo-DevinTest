@@ -9,7 +9,7 @@ namespace admin.status {
         isValidateForErrorsOnlyDisabled: boolean = true;
         isImportIfNoErrorsDisabled: boolean = true;
         isImportSkippingErrorDisabled: boolean = true;
-        selectedActionType: settings.utilities.Action = this.actionType.Validate;
+        selectedActionType: settings.utilities.Action = null;
         fileName: string;
         cImpLayoutEditModalTemplate: string;
         protocol: any;
@@ -110,6 +110,7 @@ namespace admin.status {
         }
 
         public selectedFileChange(): void {
+            this.selectedActionType = null;
             const { configs } = this.selectedFile;
             const validateForErrorsOnlyConfig = configs.find(c => c.configCode === settings.utilities.FileTypeConfigCode.ValidateForErrorsOnlyAction);
             this.isValidateForErrorsOnlyDisabled = !validateForErrorsOnlyConfig || !validateForErrorsOnlyConfig.enabled;
