@@ -42,7 +42,7 @@ module uic {
                 bindToController: true,
                 restrict: "E",
                 scope: {
-                    filterPopupTitle: "=filterPopupTitle",
+                    filterPopupTitle: "=?filterPopupTitle",
                     attributeslist: "=attributeslist",
                     enablepopupeditview: "=enablepopupeditview",
                     categories: "=?categories",
