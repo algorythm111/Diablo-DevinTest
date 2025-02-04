@@ -12,6 +12,7 @@
         var me = this;
         me.perfs = [];
         me.PAPopData = {};
+        me.filterPopupTitle = "Participant Attributes";
 
         me.categories = [];
         me.participantAttributes = [];
@@ -210,7 +211,8 @@
                             categories: () => paCategories,
                             isCreatingNew: () => false,
                             participantAttributesCopy: () => paCopy,
-                            getselectedcategoryvalues: () => me.getSelectedCategoryValues
+                            getselectedcategoryvalues: () => me.getSelectedCategoryValues,
+                            filterPopupTitle: () => me.filterPopupTitle
                         },
                         scope: $scope,
                         size: "lg",

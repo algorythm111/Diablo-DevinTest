@@ -13,6 +13,7 @@
         vm.selectedExpectedPerformanceFactors = [];
         vm.isInitialized = false;
         vm.epf = {};
+        vm.filterPopupTitle = "Participant Attributes";
         vm.accountingOptions = {};
         vm.planList = [];
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;        
@@ -215,7 +216,8 @@
                             categories: () => paCategories,
                             isCreatingNew: () => false,
                             participantAttributesCopy: () => paCopy,
-                            getselectedcategoryvalues: () => vm.getSelectedCategoryValues
+                            getselectedcategoryvalues: () => vm.getSelectedCategoryValues,
+                            filterPopupTitle: () =>  vm.filterPopupTitle
                         },
                         scope: $scope,
                         size: "lg",

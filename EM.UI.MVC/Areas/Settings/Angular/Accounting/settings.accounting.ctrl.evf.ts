@@ -16,6 +16,7 @@
         vm.planList = [];
         vm.evfs = [];
         vm.PAPopData = {};
+        vm.filterPopupTitle = "Participant Attributes";
 
         vm.categories = [];
         vm.participantAttributes = [];
@@ -220,7 +221,8 @@
                             categories: () => paCategories,
                             isCreatingNew: () => false,
                             participantAttributesCopy: () => paCopy,
-                            getselectedcategoryvalues: () => vm.getSelectedCategoryValues
+                            getselectedcategoryvalues: () => vm.getSelectedCategoryValues,
+                            filterPopupTitle: () => vm.filterPopupTitle
                         },
                         scope: $scope,
                         size: "lg",
