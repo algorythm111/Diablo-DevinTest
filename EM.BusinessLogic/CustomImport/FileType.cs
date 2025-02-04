@@ -1,4 +1,6 @@
-﻿namespace EM.BusinessLogic.CustomImport
+﻿using System.Collections.Generic;
+
+namespace EM.BusinessLogic.CustomImport
 {
     public class FileType
     {
@@ -6,5 +8,6 @@
         public string Type { get; set; }
         public string FileName { get; set; }
         public int ConnectorFileDataTypeId { get; set; }
+        public IEnumerable<FileTypeConfig> Configs { get; set; }
     }
 }

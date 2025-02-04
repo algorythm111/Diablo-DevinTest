@@ -43,6 +43,7 @@ namespace EM.Entities.Accounting
         public string LIFETODATE { get; set; }
 
         public string ACCOUNTINGMETHOD { get; set; }
+        public string STATUS { get; set; }
         
 
         public DateTime LASTMODDATETIME { get; set; } = DateTime.Now;

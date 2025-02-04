@@ -30,7 +30,7 @@ namespace EM.BusinessLogic.Connectors
 
     public class TransferEdit
     {
-        public TransferRequestType RequestType { get; set; }
+        public TransferEditRequestType RequestType { get; set; }
         public RowBase[] Items { get; set; }
     }
 }

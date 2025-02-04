@@ -55,8 +55,18 @@ namespace EM.Entities.Repositories
         private readonly IFieldLevelRestrictionFilterRepository _fieldLevelRestrictionFilterRepository;
         private static readonly string truths = "Y|N|true|false";
         private Expression<Func<EMS_EQUITYHOLDER, bool>> restrictionPredicate;
+        private readonly IGrantNumberRepository _grantNumberRepository;
 
-        public AwardRepository(IOracleContext databaseContext, IGrantDal grantDal, IEquityHolderRepository equityHolderRepository, IFeatureRepository featureRepository, AwardEnumTranslator awardEnumTranslator, ICompanyPlanRuleRepository companyPlanRuleRepository, IGrantAttributeMappingRepository grantAttributeMappingRepository, IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository) : base(databaseContext)
+        public AwardRepository(
+            IOracleContext databaseContext,
+            IGrantDal grantDal,
+            IEquityHolderRepository equityHolderRepository,
+            IFeatureRepository featureRepository,
+            AwardEnumTranslator awardEnumTranslator,
+            ICompanyPlanRuleRepository companyPlanRuleRepository,
+            IGrantAttributeMappingRepository grantAttributeMappingRepository,
+            IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository,
+            IGrantNumberRepository grantNumberRepository) : base(databaseContext)
         {
             _equityHolderRepository = equityHolderRepository;
             _grantDal = grantDal;
@@ -65,6 +75,7 @@ namespace EM.Entities.Repositories
             _companyPlanRuleRepository = companyPlanRuleRepository;
             _grantAttributeMappingRepository = grantAttributeMappingRepository;
             _fieldLevelRestrictionFilterRepository = fieldLevelRestrictionFilterRepository;
+            _grantNumberRepository = grantNumberRepository;
         }
 
         [Trace]
@@ -2929,30 +2940,16 @@ namespace EM.Entities.Repositories
         public string GetNextGrantNumber(int planId, AwardType awardType, int userId, int companyId)
         {
             var nextNum = "";
-            var trans = new AwardEnumTranslator();
-            string awardCode = trans.TranslateAwardType(awardType, "BS__EMS_OPTION_GRANT_NEXT_NUM");
             if (awardType.IsOptionGrant() || awardType.IsRestrictedAward())
             {
-                var p1 = new OracleParameter("InStockOptionPlanID", planId);
-                var p2 = new OracleParameter("InOptionTypeCode", awardCode);
-                var p3 = new OracleParameter("InUserID", userId);
-                var p4 = new OracleParameter("OutNextNumber", OracleDbType.Varchar2, ParameterDirection.Output);
-                p4.Size = 38;
-
-                var parameters = new object[] { p1, p2, p3, p4 };
-
-                // must use raw SQL as we are calling a sequence incrementer which EF doesn't support
-                context.Database.ExecuteSqlCommand(
-                    "BEGIN SP_EMS_GET_NEXT_GRANTNUMBER(InStockOptionPlanID => :InStockOptionPlanID,InOptionTypeCode => :InOptionTypeCode,InUserID => :InUserID,OutNextNumber => :OutNextNumber);END;",
-                    parameters);
-
-                nextNum = p4.Value?.ToString() ?? "";
+                var trans = new AwardEnumTranslator();
+                string awardCode = trans.TranslateAwardType(awardType, "BS__EMS_OPTION_GRANT_NEXT_NUM");
+                nextNum = _grantNumberRepository.GetNextGrantNumber(planId, userId, companyId, awardCode);
             }
             else
             {
-                nextNum =
-                    context.Database.SqlQuery<decimal>(
-                        "select nvl(max(F_EMS_TO_NUMBER(awardnumber)), 0) + 1 from ems_rs_award where companyid = :companyid",
+                nextNum = context.Database.SqlQuery<decimal>(
+                    "select nvl(max(F_EMS_TO_NUMBER(awardnumber)), 0) + 1 from ems_rs_award where companyid = :companyid",
                         companyId).FirstOrDefault().ToString();
             }
 
@@ -4805,6 +4802,15 @@ namespace EM.Entities.Repositories
                 }
                 else
                 {
+                    bool isDuplicateGrantNumber = context.BS__EMS_OPTION_GRANTS
+                        .Include(company => company.BS__EMS_COMPANY.COMPLEVELGRANTNUMGENFLAG)
+                        .Any(grant => grant.COMPANYID == companyId
+                        && grant.BS__EMS_COMPANY.COMPLEVELGRANTNUMGENFLAG == "Y"
+                        && grant.GRANTNUMBER == model.AwardNumber
+                        && grant.GRANTID != model.Id);
+                    bool isAwardExists = context.EMS_RS_AWARDS.Include(company => company.BS__EMS_COMPANY.COMPLEVELGRANTNUMGENFLAG)
+                        .Any(award => award.AWARDNUMBER == model.AwardNumber && award.COMPANYID == companyId && award.BS__EMS_COMPANY.COMPLEVELGRANTNUMGENFLAG == "Y");
+                    
                     entity = context.BS__EMS_OPTION_GRANTS
                         .Include(x => x.EMS_OPTION_TERM_PROVISION)
                         .FirstOrDefault(x => x.GRANTID == model.Id && x.COMPANYID == companyId);
@@ -4812,6 +4818,11 @@ namespace EM.Entities.Repositories
                     if (entity == null)
                     {
                         result.Errors.Add("Cannot locate award");
+                        return result;
+                    } 
+                    else if(isDuplicateGrantNumber || isAwardExists)
+                    {
+                        result.Errors.Add("Grant Number already exists.");
                         return result;
                     }
                 }
@@ -5331,12 +5342,31 @@ namespace EM.Entities.Repositories
                 }
                 else
                 {
+
+                    bool isDuplicateAwardNumber = context.EMS_RS_AWARDS
+                        .Include(company => company.BS__EMS_COMPANY.COMPLEVELGRANTNUMGENFLAG)
+                        .Any(rsa => rsa.COMPANYID == companyId
+                        && rsa.BS__EMS_COMPANY.COMPLEVELGRANTNUMGENFLAG == "Y"
+                        && rsa.AWARDNUMBER == model.AwardNumber
+                        && rsa.RSAWARDID != model.Id);
+
+                    bool IsGrantExists = context.BS__EMS_OPTION_GRANTS
+                        .Include(company => company.BS__EMS_COMPANY.COMPLEVELGRANTNUMGENFLAG)
+                        .Any(grant => grant.COMPANYID == companyId
+                        && grant.BS__EMS_COMPANY.COMPLEVELGRANTNUMGENFLAG == "Y"
+                        && grant.GRANTNUMBER == model.AwardNumber);
+
                     entity = context.EMS_RS_AWARDS
                         .FirstOrDefault(x => x.RSAWARDID == model.Id && x.COMPANYID == companyId);
 
                     if (entity == null)
                     {
                         result.Errors.Add("Cannot locate award");
+                        return result;
+                    } 
+                    else if(isDuplicateAwardNumber || IsGrantExists)
+                    {
+                        result.Errors.Add("Award Number already exists.");
                         return result;
                     }
                     entity.PARTICIPATEINEARNINGS = model.PlanProvisionOverride.ParticipateInEarnings ? "Y" : "N";

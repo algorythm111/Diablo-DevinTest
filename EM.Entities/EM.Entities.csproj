@@ -306,6 +306,7 @@
     <Compile Include="Accounting\Configurations\BS__EMS_VESTING_TEMPLATE_Configurations.cs" />
     <Compile Include="Accounting\Configurations\BS__EMS_VESTING_TMPLT_SEGMENT_Configurations.cs" />
     <Compile Include="Accounting\Configurations\BS__EMS_VOLATILITY_Configuration.cs" />
+    <Compile Include="Accounting\Configurations\EMS_EPF_EQUITYHOLDER_ATTRIBUTE_MAPPING_Configuration.cs" />
     <Compile Include="Accounting\Configurations\PEC_MASTER_Configuration.cs" />
     <Compile Include="Accounting\Configurations\LOCKDOWN_MASTER_Configuration.cs" />
     <Compile Include="Accounting\Configurations\EMS_CE_PERFORMANCE_configuration.cs" />
@@ -327,6 +328,7 @@
     <Compile Include="Accounting\Configurations\EMS_RECHARGE_ENTITY_Configuration.cs" />
     <Compile Include="Accounting\Configurations\EMS_VOLATILITY_RATE_Configuration.cs" />
     <Compile Include="Accounting\EMS_CE_PERFORMANCE.cs" />
+    <Compile Include="Accounting\EMS_EPF_EQUITYHOLDER_ATTRIBUTE_MAPPING.cs" />
     <Compile Include="Accounting\EMS_FISCAL_PERIOD.cs" />
     <Compile Include="Accounting\EMS_OPTION_EXPECTED_LIFE.cs" />
     <Compile Include="Accounting\EMS_PEER_GROUP_PROFILE.cs" />
@@ -470,10 +472,12 @@
     <Compile Include="Communications\Configurations\EMS_DOCUMENT_MERGE_SQL_Configuration.cs" />
     <Compile Include="Communications\EMS_DOCUMENT_MERGE_FIELDS.cs" />
     <Compile Include="Communications\EMS_DOCUMENT_MERGE_SQL.cs" />
+    <Compile Include="Companies\BS__EMS_COMPANY_GRANT_NEXT_NUMBER.cs" />
     <Compile Include="Companies\BS__EMS_COMPANY_RULE.cs" />
     <Compile Include="Companies\BS__EMS_PLAN_COMPANY_RULE.cs" />
     <Compile Include="Companies\BS__EMS_RULE_GRANT_TYPE_MAPPING.cs" />
     <Compile Include="Companies\BS__EMS_RULE_PARTICIPANT_ATTRIBUTE_MAPPING.cs" />
+    <Compile Include="Companies\Configurations\BS__EMS_COMPANY_GRANT_NEXT_NUM_Configuration.cs" />
     <Compile Include="Companies\Configurations\BS__EMS_Company_Rule_Configuration.cs" />
     <Compile Include="Companies\Configurations\BS__EMS_Plan_Company_Rule_Configuration.cs" />
     <Compile Include="Companies\Configurations\BS__EMS_Rule_Grant_Type_Mapping_Configuration.cs" />
@@ -547,8 +551,10 @@
     <Compile Include="Connectors\EMS_TRANSFER_QUEUE.cs" />
     <Compile Include="Companies\Configurations\EMS_COMPANY_FILE_FILTER_Configuration.cs" />
     <Compile Include="Companies\EMS_COMPANY_FILE_FILTER.cs" />
+    <Compile Include="CustomImports\Configurations\EMS_CIMP_FILE_TYPE_CONFIG_Configuration.cs" />
     <Compile Include="CustomImports\Configurations\EMS_CIMP_STAGING_Configuration.cs" />
     <Compile Include="CustomImports\Configurations\EMS_CIMP_STAGING_ROW_DETAIL_Configuration.cs" />
+    <Compile Include="CustomImports\EMS_CIMP_FILE_TYPE_CONFIG.cs" />
     <Compile Include="CustomImports\EMS_CIMP_STAGING.cs" />
     <Compile Include="CustomImports\EMS_CIMP_STAGING_ROW_DETAIL.cs" />
     <Compile Include="Helpers\CustomImportEnumTranslator.cs" />
@@ -1307,6 +1313,7 @@
     <Compile Include="Plans\Configurations\EMS_DEU_CANCELLATION_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_DIV_EQUIVALENTS_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_DIV_EQUIV_PAYMENT_Configuration.cs" />
+    <Compile Include="Plans\Configurations\EMS_EVF_EQUITYHOLDER_ATTRIBUTE_MAPPING_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_EXPECTED_VEST_FACTOR_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_FORFEITURE_EXP_PERCENTAGE_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_LTEIP_AWARD_Configuration.cs" />
@@ -1315,6 +1322,7 @@
     <Compile Include="Plans\Configurations\EMS_LTEIP_PLAN_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_LTEIP_PLAN_PAYOUT_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_PAYMENT_METHOD_Configuration.cs" />
+    <Compile Include="Accounting\Configurations\EMS_PERFORMANCE_EQUITYHOLDER_ATTRIBUTE_MAPPING_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_PERF_SCHEDULE_2_PLAN_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_PLAN_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_PLAN_DIV_EQUIV_Configuration.cs" />
@@ -1324,6 +1332,8 @@
     <Compile Include="Plans\Configurations\EMS_PLAN_RESERVE_FACTOR_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_PLAN_TERM_ACTION_Configuration.cs" />
     <Compile Include="Plans\EMS_ANALYTICS_PERFORMANCE_FACTOR.cs" />
+    <Compile Include="Plans\EMS_EVF_EQUITYHOLDER_ATTRIBUTE_MAPPING.cs" />
+    <Compile Include="Accounting\EMS_PERFORMANCE_EQUITYHOLDER_ATTRIBUTE_MAPPING.cs" />
     <Compile Include="Plans\EMS_PLAN_TERM_PROVISION.cs" />
     <Compile Include="Plans\Proposed\Configurations\EMS_PROPOSED_PLAN_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_PSU_PLAN_PARAMETERS_Configuration.cs" />
@@ -1393,6 +1403,7 @@
     <Compile Include="Reports\EMS_REPORT_JSON_DATA.cs" />
     <Compile Include="Repositories\BulkAccountingUpdateRepository.cs" />
     <Compile Include="Repositories\CustomImportsRepository.cs" />
+    <Compile Include="Repositories\GrantNumberRepository.cs" />
     <Compile Include="Repositories\Logi\EMSAppGlobalCacheRepository.cs" />
     <Compile Include="Repositories\Models\PagingParams.cs" />
     <Compile Include="Repositories\TerminationRepository.cs" />

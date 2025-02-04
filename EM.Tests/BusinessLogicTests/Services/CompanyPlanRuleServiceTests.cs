@@ -20,7 +20,8 @@ using Xunit;
 
 namespace EM.Tests.BusinessLogicTests.Services
 {
-    [Trait("TestCategory", "UnitTest")]
+    // TODO: This is temporary removed from UnitTest because of the dependency on the database. Re-enable it once the database dependency is removed.
+    //[Trait("TestCategory", "UnitTest")] 
     public class CompanyPlanRuleServiceTests : BaseTest
     {
         private const string RuleNotFound = "Could not find the rule to delete.";

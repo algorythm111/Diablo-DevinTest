@@ -252,7 +252,9 @@ namespace EM.Entities
         public DbSet<EMS_VOLATILITY_RATE> EMS_VOLATILITY_RATES { get; set; }
         public DbSet<BS__EMS_VOLATILITY> BS__EMS_VOLATILITY { get; set; }
         public DbSet<EMS_PERFORMANCE_FLAG> EMS_PERFORMANCE_FLAGS { get; set; }
+        public DbSet<EMS_PERFORMANCE_EQUITYHOLDER_ATTRIBUTE_MAPPING> EMS_PERFORMANCE_EQUITYHOLDER_ATTRIBUTE_MAPPINGS { get; set; }
         public DbSet<EMS_CE_PERFORMANCE> EMS_CE_PERFORMANCES { get; set; }
+        public DbSet<EMS_EPF_EQUITYHOLDER_ATTRIBUTE_MAPPING> EMS_EPF_EQUITYHOLDER_ATTRIBUTE_MAPPING { get; set; }
         public DbSet<EMS_OPTION_EXPECTED_LIFE> EMS_OPTION_EXPECTED_LIVES { get; set; }
         public DbSet<EMS_PEER_GROUP_VOL_CALC> EMS_PEER_GROUP_VOL_CALC { get; set; }
         public DbSet<EMS_PEER_GRP_CALC_TICKERS> EMS_PEER_GRP_CALC_TICKERS { get; set; }
@@ -426,6 +428,7 @@ namespace EM.Entities
         public DbSet<BS__EMS_WEB_SITE_SESSION_SSO> BS__EMS_WEB_SITE_SESSION_SSO { get; set; }
         public DbSet<EMS_PARTICIPANT_HOME_PAGE_MSG> EMS_PARTICIPANT_HOME_PAGE_MSGS { get; set; }
         public DbSet<EMS_COMPANY_FILE_FILTER> EMS_COMPANY_FILE_FILTERS { get; set; }
+        public DbSet<BS__EMS_COMPANY_GRANT_NEXT_NUM> BS__EMS_COMPANY_GRANT_NEXT_NUMS { get; set; }
         #endregion
 
         // communication
@@ -582,6 +585,7 @@ namespace EM.Entities
         public DbSet<EMS_FORFEITURE_EXP_PERCENTAGE> EMS_FORFEITURE_EXP_PERCENTAGES { get; set; }
         public DbSet<EMS_ANALYTICS_PERFORMANCE_FACTOR> EMS_ANALYTICS_PERFORMANCE_FACTORS { get; set; }
         public DbSet<EMS_EXPECTED_VEST_FACTOR> EMS_EXPECTED_VEST_FACTORS { get; set; }
+        public DbSet<EMS_EVF_EQUITYHOLDER_ATTRIBUTE_MAPPING> EMS_EVF_EQUITYHOLDER_ATTRIBUTE_MAPPING { get; set; }
         public DbSet<EMS_OPTION_GRANT_BROKER_CODES> EMS_OPTION_GRANT_BROKER_CODES { get; set; }
         public DbSet<EMS_RS_AWARD_BROKER_CODES> EMS_RS_AWARD_BROKER_CODES { get; set; }
 
@@ -962,6 +966,7 @@ namespace EM.Entities
 
         #region Custom Imports
         public DbSet<EMS_CIMP_FILE_TYPE> EMS_CIMP_FILE_TYPES { get; set; }
+        public DbSet<EMS_CIMP_FILE_TYPE_CONFIG> EMS_CIMP_FILE_TYPE_CONFIGS { get; set; }
         public DbSet<EMS_CIMP_COLUMN> EMS_CIMP_COLUMNS { get; set; }
         public DbSet<EMS_CIMP_LAYOUT> EMS_CIMP_LAYOUTS { get; set; }
         public DbSet<EMS_CIMP_LAYOUT_COLUMN> EMS_CIMP_LAYOUT_COLUMNS { get; set; }
@@ -1815,6 +1820,7 @@ namespace EM.Entities
 
             #region Custom Imports
             modelBuilder.Configurations.Add(new EMS_CIMP_FILE_TYPE_Configuration());
+            modelBuilder.Configurations.Add(new EMS_CIMP_FILE_TYPE_CONFIG_Configuration());
             modelBuilder.Configurations.Add(new EMS_CIMP_COLUMN_Configuration());
             modelBuilder.Configurations.Add(new EMS_CIMP_LAYOUT_Configuration());
             modelBuilder.Configurations.Add(new EMS_CIMP_LAYOUT_COLUMN_Configuration());

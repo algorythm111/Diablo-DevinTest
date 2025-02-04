@@ -14,13 +14,13 @@ namespace EM.BusinessLogic.Accounting.Validations
             RuleFor(x => x.ExpectedVestFactor).GreaterThanOrEqualTo(0);
             RuleFor(x => x.AsOfDate).NotEmpty();
 
-            RuleFor(x => x).Must(x => IsUniqueEVF(repo, x.CompanyId, x.AwardType.ToString(), x.GrantDate, x.AsOfDate, x.AwardNumber, x.ExpectedVestFactor, x.Plan, x.GrantPackageCodeId)).WithMessage("Duplicate EVF found.");
+            RuleFor(x => x).Must(x => IsUniqueEVF(repo, x)).WithMessage("Duplicate EVF found.");
         }
 
         [Trace]
-        private bool IsUniqueEVF(IAccountingValidationRepository repo,  int companyId, string awardType, DateTime grantDate, DateTime asOfDate, string awardNumber, decimal evf,  int planId, int grantPackageCodeId)
+        private bool IsUniqueEVF(IAccountingValidationRepository repo,  EVFPerformanceFactor performanceFactor)
         {
-            return repo.IsUniqueEVF(companyId, awardType, grantDate, asOfDate, awardNumber, evf, planId, grantPackageCodeId);
+            return repo.IsUniqueEVF(performanceFactor);
         }
     }
 }

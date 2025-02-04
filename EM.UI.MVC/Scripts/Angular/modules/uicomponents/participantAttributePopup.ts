@@ -5,7 +5,7 @@ namespace uic {
             "$scope",
             "$uibModalInstance",
             '$localStorage',
-            'attributeslist', 'participantAttrPopUpEditMode', 'categories', 'isCreatingNew', 'participantAttributesCopy', 'getselectedcategoryvalues'
+            'attributeslist', 'participantAttrPopUpEditMode', 'categories', 'isCreatingNew', 'participantAttributesCopy', 'getselectedcategoryvalues', "filterPopupTitle"
         ];
 
         isLoading: boolean = false;
@@ -21,7 +21,8 @@ namespace uic {
             private categories,
             private isCreatingNew,
             private participantAttributesCopy,
-            private getselectedcategoryvalues
+            private getselectedcategoryvalues,
+            private filterPopupTitle: string
         ) {
             this.attributes = angular.copy(attributeslist);
             if (this.participantAttrPopUpEditMode && this.attributes?.length === 0) { this.add(); }

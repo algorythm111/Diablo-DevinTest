@@ -303,22 +303,6 @@
                                 </div>
                             </div>
 
-                            <!-- ACCOUNTING STANDARD -->
-                            <div class="col-sm-3" ng-show="ctrl.fasOrIrsfExpenseRewrite">
-                                <div class="form form-group">
-                                    <label class="control-label" for="newOptionFVOAccountingStandard">ACCOUNTING STANDARD</label>
-                                    <select element-modifier="inputValModifier"
-                                            ng-required="ctrl.fasOrIrsfExpenseRewrite"
-                                            class="form-control input-sm"
-                                            id="newOptionFVOAccountingStandard"
-                                            name="newOptionFVOAccountingStandard"
-                                            ng-model="ctrl.newOptionFVO.accountingStandard">
-                                        <option value="FAS">FAS</option>
-                                        <option value="IFRS">IFRS</option>
-                                    </select>
-                                </div>
-                            </div>
-
                             <!-- Metric -->
                             <div class="col-sm-3">
                                 <div class="form form-group">
@@ -333,6 +317,22 @@
                                            min-err-type="notNegative"
                                            ng-keypress="ctrl.validatMetricKeyPress($event)"
                                            ng-model="ctrl.newOptionFVO.metric" />
+                                </div>
+                            </div>
+
+                            <!-- ACCOUNTING STANDARD -->
+                            <div class="col-sm-3" ng-show="ctrl.fasOrIrsfExpenseRewrite">
+                                <div class="form form-group">
+                                    <label class="control-label" for="newOptionFVOAccountingStandard">ACCOUNTING STANDARD</label>
+                                    <select element-modifier="inputValModifier"
+                                            ng-required="ctrl.fasOrIrsfExpenseRewrite"
+                                            class="form-control input-sm"
+                                            id="newOptionFVOAccountingStandard"
+                                            name="newOptionFVOAccountingStandard"
+                                            ng-model="ctrl.newOptionFVO.accountingStandard">
+                                        <option value="FAS">FAS</option>
+                                        <option value="IFRS">IFRS</option>
+                                    </select>
                                 </div>
                             </div>
 
@@ -442,21 +442,6 @@
                                     </div>
                                 </div>
 
-                                <div class="col-sm-2" ng-show="ctrl.fasOrIrsfExpenseRewrite">
-                                    <div class="form form-group">
-                                        <label class="control-label" for="newFairValueForRSAccountingStandard">ACCOUNTING STANDARD</label>
-                                        <select element-modifier="inputValModifier"
-                                                ng-required="ctrl.fasOrIrsfExpenseRewrite"
-                                                class="form-control input-sm"
-                                                id="newFairValueForRSAccountingStandard"
-                                                name="newFairValueForRSAccountingStandard"
-                                                ng-model="ctrl.newFairValueForRS.accountingStandard">
-                                            <option value="FAS">FAS</option>
-                                            <option value="IFRS">IFRS</option>
-                                        </select>
-                                    </div>
-                                </div>
-
                                 <!-- Metric -->
                                 <div class="col-sm-2">
                                     <div class="form form-group">
@@ -471,6 +456,21 @@
                                                min-err-type="notNegative"
                                                ng-keypress="ctrl.validatMetricKeyPress($event)"
                                                ng-model="ctrl.newFairValueForRS.metric" />
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-2" ng-show="ctrl.fasOrIrsfExpenseRewrite">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="newFairValueForRSAccountingStandard">ACCOUNTING STANDARD</label>
+                                        <select element-modifier="inputValModifier"
+                                                ng-required="ctrl.fasOrIrsfExpenseRewrite"
+                                                class="form-control input-sm"
+                                                id="newFairValueForRSAccountingStandard"
+                                                name="newFairValueForRSAccountingStandard"
+                                                ng-model="ctrl.newFairValueForRS.accountingStandard">
+                                            <option value="FAS">FAS</option>
+                                            <option value="IFRS">IFRS</option>
+                                        </select>
                                     </div>
                                 </div>
 

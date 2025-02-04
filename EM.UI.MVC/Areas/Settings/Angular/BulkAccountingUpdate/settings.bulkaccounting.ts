@@ -1,0 +1,55 @@
+﻿namespace settings.bulkAccountingUpdate {
+
+    /** Enum for Accounting Method */
+    export enum AccountingMethod {
+        Fixed = "Fixed",
+        Variable = "Variable",
+    }
+
+    /** Enum for Amortization Expense From */
+    export enum ExpenseStartType {
+        GrantDate = "Grant Date",
+        VestingStartDate = "Vesting Start Date",
+    }
+
+    /** Enum for Amortization Method */
+    export enum AmortizationMethod {
+        StraightLine = "Straight-Line",
+        Graded = "Graded",
+    }
+
+    /** Interface for Grant Information */
+    export interface IGrantInfo {
+        accountingMethod: string;
+        expenseStartType: string;
+        accountingCreateDate: Date | null;
+        reEligibilityDate: Date | null;
+        amortizationMethod: string;
+    }
+
+    /** Interface for Participant Attribute Information */
+    export interface IParticipantAttributes {
+        participantAttributeName: string,
+        participantAttributeValues: any[],
+        participantAttributeDropdownValues?: IParticipantAttributeValueDetails[];
+        participantAttributeId: number,
+        categoryDetails?: ICategoryDetails[];
+    }
+
+    /** Interface for Participant Attribute Category Details */
+    export interface ICategoryDetails {
+        id: number;
+        name: string;
+    }
+    /** Interface for Participant Attribute value details */
+    export interface IParticipantAttributeValueDetails {
+        disabled: boolean;
+        equityHolderAttributeValue: string;
+    }
+
+    /** Interface for the selected Participant Attribute filter details */
+    export interface IParticipantAttributeFilters {
+        [key: `participantAttributeId_${number}`]: string[];
+    }
+
+}

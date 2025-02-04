@@ -72,15 +72,30 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-sm-8 detail">
+                    <div class="col-sm-6 detail">
                         <div class="detail-header">SETTINGS</div>
-                        <div class="detail-body">
+                        <div class="detail-body" style="overflow-x: hidden;">
                             <div class="detail-item">
-                                <br />
-                                <b>
-                                    <tree-view tree-source="ctrl.maskMembers" node-select="ctrl.nodeSelected(node)">
-                                    </tree-view>
-                                </b>
+                                <div class="col-sm-2" style="padding: 8px;scrollbar-width: thin;" ng-if="ctrl.restrictionDefined.length > 0">
+                                    <br />
+                                    <b>Restriction Type</b>
+                                    <hr />
+                                    <select class="form-control input-sm" ng-model="ctrl.selectedNode.restrictionValue" ng-change="ctrl.accessValueChange(ctrl.selectedNode.restrictionValue, '{{ctrl.selectedNode.restrictionValue}}')"
+                                            ng-init="'{{ctrl.selectedNode.restrictionValue}}'">
+                                        <option ng-repeat="item in ctrl.restrictionDefined"
+                                                ng-value="item.key"
+                                                ng-style="item.disabled && {'color': '#aaa'}">
+                                            {{ item.value }}
+                                        </option>
+                                    </select>
+                                </div>
+                                <div class="col-sm-10" style="height: 54vh; overflow-y: auto;">
+                                    <br />
+                                    <b>
+                                        <tree-view tree-source="ctrl.maskMembers" node-select="ctrl.nodeSelected(node)" label-select="ctrl.fieldSelected(node)">
+                                        </tree-view>
+                                    </b>
+                                </div>
                             </div>
                         </div>
                     </div>

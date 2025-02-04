@@ -41,7 +41,7 @@
             this.file = this.$stateParams.file;
             this.action = this.$stateParams.action;
             this.fileName = this.$stateParams.fileName;
-            this.customImportOperations = this.getCustomImportOperation();
+            this.customImportOperations = this.getCustomImportOperations();
             this.selectedOperationType = this.customImportOperations[0];
             this.init();
         }
@@ -52,34 +52,28 @@
             try {
                 this.utilitiesMainSvc.isInitialized.intialized = false;
 
-                if (this.layoutName) {
-                    const validationResult = this.validateLayout();
+                const validationResult = this.validateLayout();
 
-                    if (validationResult.isValid) {
-                        const layout = this.buildLayout();
+                if (validationResult.isValid) {
+                    const layout = this.buildLayout();
 
-                        const saveLayoutResult = await this.customImportGateway.saveLayout(layout);
+                    const saveLayoutResult = await this.customImportGateway.saveLayout(layout);
 
-                        if (saveLayoutResult && saveLayoutResult.successful) {
-                            const layoutId = saveLayoutResult.createdIds[0];
+                    if (saveLayoutResult && saveLayoutResult.successful) {
+                        const layoutId = saveLayoutResult.createdIds[0];
 
-                            const issuerImportResult = await this.customImportGateway.issuerImport({ layoutId: layoutId, fileContent: this.file, actionType: this.action, fileName: this.fileName });
+                        const issuerImportResult = await this.customImportGateway.issuerImport({ layoutId: layoutId, fileContent: this.file, actionType: this.action, fileName: this.fileName });
 
-                            if (issuerImportResult.successful) {
-                                this.uiAlertsService.createSavedAlert();
+                        if (issuerImportResult.successful) {
+                            this.uiAlertsService.createSavedAlert();
 
-                                window.location.href = '/em/Administration/Status/Index#/Integrations';
-                            }
-                        } else {
-                            this.showAlerts(saveLayoutResult.errors);
+                            window.location.href = '/em/Administration/Status/Index#/Integrations';
                         }
                     } else {
-                        this.uiAlertsService.createWarningAlerts(validationResult.errorMessages);
+                        this.showAlerts(saveLayoutResult.errors);
                     }
-                }
-                else {
-                    this.uiAlertsService.createWarningAlerts(["Layout Name is empty"]);
-                    return null;
+                } else {
+                    this.uiAlertsService.createWarningAlerts(validationResult.errorMessages);
                 }
             } catch (e) {
                 this.uiAlertsService.createErrorAlert(e);
@@ -93,27 +87,21 @@
             try {
                 this.utilitiesMainSvc.isInitialized.intialized = false;
 
-                if (this.layoutName) {
-                    const validationResult = this.validateLayout();
+                const validationResult = this.validateLayout();
 
-                    if (validationResult.isValid) {
-                        const layout = this.buildLayout();
+                if (validationResult.isValid) {
+                    const layout = this.buildLayout();
 
-                        const result = await this.customImportGateway.saveLayout(layout);
+                    const result = await this.customImportGateway.saveLayout(layout);
 
-                        if (result && result.successful) {
-                            this.uiAlertsService.createSavedAlert();
-                            this.$state.go("CustomImport", null, { reload: true });
-                        } else {
-                            result.errors.forEach(error => this.uiAlertsService.createErrorAlert(error));
-                        }
+                    if (result && result.successful) {
+                        this.uiAlertsService.createSavedAlert();
+                        this.$state.go("CustomImport", null, { reload: true });
                     } else {
-                        this.uiAlertsService.createWarningAlerts(validationResult.errorMessages);
+                        result.errors.forEach(error => this.uiAlertsService.createErrorAlert(error));
                     }
-                }
-                else {
-                    this.uiAlertsService.createWarningAlerts(["Layout Name is empty"]);
-                    return null;
+                } else {
+                    this.uiAlertsService.createWarningAlerts(validationResult.errorMessages);
                 }
             } catch (e) {
                 this.uiAlertsService.createErrorAlert(e);
@@ -175,21 +163,28 @@
             });
         }
 
-        private validateLayout(): ValidateCustomImportLayoutResult {
-            let isValid = true;
+        private validateLayout(): ValidateResult {
             let errorMessages = [];
 
+            // Validate Layout Name
+            if (!this.layoutName) {
+                errorMessages.push('Layout Name is empty');
+            }
+
+            // Validate Import Type selected
+            if (!this.selectedOperationType.value) {
+                errorMessages.push('Import Type is not selected');
+            }
+
             // Validate Layout name is unique
-            if (this.existingFileTypes.find(x => x.name === this.layoutName)) {
-                isValid = false;
-                errorMessages.push('Layout with same name already exists.');
+            if (this.layoutName && this.existingFileTypes.find(x => x.name === this.layoutName)) {
+                errorMessages.push('Layout with same name already exists');
             }
 
             const populatedMappingFields = this.tableRows.filter(x => x.selectedMappingField);
             var mappingFieldSet = new Set(populatedMappingFields.map(x => x.selectedMappingField.id));
             if (mappingFieldSet.size !== populatedMappingFields.length) {
-                isValid = false;
-                errorMessages.push('Mapping fields must be unique.');
+                errorMessages.push('Mapping fields must be unique');
             }
 
             // Validate Required Fields
@@ -208,12 +203,11 @@
             }
 
             if (missingCustomImportLayoutColumns.length) {
-                isValid = false;
                 errorMessages.push(`Missing required mapping fields: ${missingCustomImportLayoutColumns.map(x => x.fieldName).join(', ')}`);
             }
 
             return {
-                isValid,
+                isValid: errorMessages.length === 0,
                 errorMessages: errorMessages,
             };
         }
@@ -236,21 +230,44 @@
             } as CustomImportLayout;
         }
 
-        private getCustomImportOperation(): CustomImportOperationType[] {
-            return [
-                {
+        private getCustomImportOperations(): CustomImportOperationType[] {
+            const operations: CustomImportOperationType[] = [];
+            const { configs } = this.fileType;
+
+            const defaultImportOperation: CustomImportOperationType = {
+                name: "",
+                value: null
+            };
+            operations.push(defaultImportOperation);
+
+            const insertImportTypeConfig = configs.find(c => c.configCode === FileTypeConfigCode.InsertImportType);
+            const isInsertImportTypeEnabled = insertImportTypeConfig && insertImportTypeConfig.enabled;
+            if (isInsertImportTypeEnabled) {
+                operations.push({
                     name: "Insert",
-                    value: CustomImportOperation.Insert
-                },
-                {
+                    value: CustomImportOperation.Insert,
+                });
+            }
+
+            const updateImportTypeConfig = configs.find(c => c.configCode === FileTypeConfigCode.UpdateImportType);
+            const isUpdateImportTypeConfigEnabled = updateImportTypeConfig && updateImportTypeConfig.enabled;
+            if (isUpdateImportTypeConfigEnabled) {
+                operations.push({
                     name: "Update",
-                    value: CustomImportOperation.Update
-                },
-                {
+                    value: CustomImportOperation.Update,
+                });
+            }
+
+            const insertAndUpdateImportTypeConfig = configs.find(c => c.configCode === FileTypeConfigCode.InsertAndUpdateImportType);
+            const isinsertAndUpdateImportTypeEnabled = insertAndUpdateImportTypeConfig && insertAndUpdateImportTypeConfig.enabled;
+            if (isinsertAndUpdateImportTypeEnabled) {
+                operations.push({
                     name: "Insert and Update",
-                    value: CustomImportOperation.InsertAndUpdate
-                }
-            ] as CustomImportOperationType[];
+                    value: CustomImportOperation.InsertAndUpdate,
+                });
+            }
+
+            return operations;
         }
 
         //#endregion

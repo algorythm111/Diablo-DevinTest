@@ -24,17 +24,16 @@ namespace EM.Tests.RepositoryTests
         private const int ROLE_ID = 22; // SOA
         private const int PAGE_SIZE = 500;
         private const int PAGE_NO = 1;
+        private const int USER_ID = 1;
 
         private readonly List<string> _currencies = new List<string> { "USD", "EUR" };
         private readonly Dictionary<string, List<string>> _filters = default;
         private readonly SortDTO _sort = default;
-        private readonly int _userId;
 
         private readonly IOracleContext _dbContextMock;
 
         public FxRateRepositoryTests()
         {
-            _userId = SessionScaffolder.GetUserId("ENGR");
             _dbContextMock = Substitute.For<IOracleContext>();
         }
 
@@ -103,7 +102,7 @@ namespace EM.Tests.RepositoryTests
 
             // Act
             var sut = CreateSubjectUnderTest(_dbContextMock);
-            var result = await sut.CreateOverrideRateAsync(_userId, ROLE_ID, COMPANY_ID, fxRateToCreate);
+            var result = await sut.CreateOverrideRateAsync(USER_ID, ROLE_ID, COMPANY_ID, fxRateToCreate);
 
             //Assert.
             result.Successful.Should().BeFalse();
@@ -127,7 +126,7 @@ namespace EM.Tests.RepositoryTests
 
             // Act
             var sut = CreateSubjectUnderTest(_dbContextMock);
-            var result = await sut.CreateOverrideRateAsync(_userId, ROLE_ID, COMPANY_ID, fxRateToCreate);
+            var result = await sut.CreateOverrideRateAsync(USER_ID, ROLE_ID, COMPANY_ID, fxRateToCreate);
 
             //Assert.
             result.Successful.Should().BeTrue();
@@ -158,7 +157,7 @@ namespace EM.Tests.RepositoryTests
 
             // Act
             var sut = CreateSubjectUnderTest(_dbContextMock);
-            var result = await sut.UpdateOverrideRateAsync(_userId, ROLE_ID, COMPANY_ID, ratesForOverride);
+            var result = await sut.UpdateOverrideRateAsync(USER_ID, ROLE_ID, COMPANY_ID, ratesForOverride);
 
             //Assert.
             result.Successful.Should().BeTrue();
@@ -181,7 +180,7 @@ namespace EM.Tests.RepositoryTests
 
             // Act
             var sut = CreateSubjectUnderTest(_dbContextMock);
-            var result = await sut.UpdateOverrideRateAsync(_userId, ROLE_ID, COMPANY_ID, ratesForOverride);
+            var result = await sut.UpdateOverrideRateAsync(USER_ID, ROLE_ID, COMPANY_ID, ratesForOverride);
 
             //Assert.
             result.Successful.Should().BeTrue();
