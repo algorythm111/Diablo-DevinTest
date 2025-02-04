@@ -28,7 +28,7 @@ using EM.BusinessLogic.BulkAccountingUpdate.Validation;
 using EM.BusinessLogic.BulkAccountingUpdate;
 using Microsoft.Extensions.Options;
 using FluentValidation;
-using EM.BusinessLogic.BulkAccountingUpdate.Validation.EM.BusinessLogic.BulkAccountingUpdate.Validation;
+using EM.BusinessLogic.BulkAccountingUpdate.Validation;
 
 namespace EM.Services.Controllers
 {
@@ -215,9 +215,7 @@ namespace EM.Services.Controllers
 
             var grantInfoToUpdate = Mapper.Map<BulkGrantInfoToUpdate>(updateDto);
             await new BulkGrantInfoUpdateValidator().ValidateAndThrowAsync(grantInfoToUpdate);
-
             var result = await _bulkAccountingUpdateService.UpdateGrantInfoAsync(SessionVars.CompanyID,grantInfoToUpdate, updateDto.AwardIds, updateDto.OptionIds);
-
             return CreateResponseFromResult(result);
         }
 

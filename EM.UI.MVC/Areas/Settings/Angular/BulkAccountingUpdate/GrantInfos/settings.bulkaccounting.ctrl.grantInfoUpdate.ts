@@ -3,7 +3,7 @@
 namespace settings.bulkAccountingUpdate {
 
     class GrantModalController {
-        public static readonly $inject = ["$uibModalInstance", "bulkAccountingService", "$sessionStorage","selectedGrants"];
+        public static readonly $inject = ["$uibModalInstance", "bulkAccountingService", "$sessionStorage", "selectedGrants","uiAlertsService"];
         private readonly storage: ngStorage.StorageService;
         // Using the imported interface for newGrantInfo
         public newGrantInfo: IGrantInfo = {
@@ -12,8 +12,8 @@ namespace settings.bulkAccountingUpdate {
             accountingCreateDate: null, 
             reEligibilityDate: null,   
             amortizationMethod: "",   
-            awardIds: [],
-            optionIds: []
+            awardIds: [], 
+            optionIds:[],
         };
 
         /** Convert Enum to Array for Binding */
@@ -24,8 +24,9 @@ namespace settings.bulkAccountingUpdate {
         constructor(
             private readonly $uibModalInstance: ng.ui.bootstrap.IModalServiceInstance,
             private readonly bulkAccountingService: BulkAccountingService,
-            private readonly $sessionStorage: any,
+            private readonly $sessionStorage: ngStorage.StorageService,
             private readonly selectedGrants: any,
+            private uiAlertsService: uic.UiAlertsService,
         ) {
             this.storage = $sessionStorage;
             this.newGrantInfo.awardIds = selectedGrants.map(s => s.awardId).filter(id => id);
@@ -48,18 +49,17 @@ namespace settings.bulkAccountingUpdate {
             this.$uibModalInstance.dismiss();
         }
 
-        public saveAndClose(): void {
+        public save(): void {
             if (this.isFormValid()) {
                 this.bulkAccountingService.UpdateGrantInfo(this.newGrantInfo)
                     .then((updatedData) => {
                         // Send updated data back to GrantInfoController
                         this.$uibModalInstance.close(updatedData);
-                    }) // <-- Closing parenthesis was missing
-                    .catch((error) => {
-                        console.error("Error updating grant info:", error);
-                    });
+                        this.uiAlertsService.success("Grant Info Updated Successfully");
+                    })
             }
         }
+
     }
 
     angular.module("settings.bulkAccountingUpdate")
