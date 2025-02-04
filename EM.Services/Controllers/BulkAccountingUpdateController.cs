@@ -153,13 +153,13 @@ namespace EM.Services.Controllers
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         /// <response code="500">Unhandled exception occurred.</response>
-        [HttpGet]
+        [HttpPost]
         [Route("GrantInfo")]
         [ResponseType(typeof(MetaData<IList<BulkGrantInfoDTO>>))]
         [Trace]
-        public async Task<HttpResponseMessage> GetGrantInfo([FromUri] List<long> awardIds, [FromUri] List<long> optionIds)
+        public async Task<HttpResponseMessage> GetGrantInfo([FromBody] OverrideRequest request)
         {
-            var grantinfo = await _bulkAccountingUpdateService.GetGrantInfo(SessionVars.CompanyID, awardIds, optionIds);
+            var grantinfo = await _bulkAccountingUpdateService.GetGrantInfo(SessionVars.CompanyID, request.AwardIds, request.OptionIds);
             var dto = Mapper.Map<IList<BulkGrantInfoDTO>>(grantinfo);
             _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
             _maskingHelper.Mask<IList<BulkGrantInfoDTO>>(dto);
@@ -174,13 +174,13 @@ namespace EM.Services.Controllers
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         /// <response code="500">Unhandled exception occurred.</response>
-        [HttpGet]
+        [HttpPost]
         [Route("ExpenseOverrides")]
         [ResponseType(typeof(MetaData<IList<BulkExpenseOverrideDTO>>))]
         [Trace]
-        public async Task<HttpResponseMessage> GetExpenseOverrides([FromUri] List<long> awardIds, [FromUri] List<long> optionIds)
+        public async Task<HttpResponseMessage> GetExpenseOverrides([FromBody] OverrideRequest request)
         {
-            var expenseOverrides = await _bulkAccountingUpdateService.GetExpenseOverrides(SessionVars.CompanyID, awardIds, optionIds);
+            var expenseOverrides = await _bulkAccountingUpdateService.GetExpenseOverrides(SessionVars.CompanyID, request.AwardIds, request.OptionIds);
             var dto = Mapper.Map<IList<BulkExpenseOverrideDTO>>(expenseOverrides);
             _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
             _maskingHelper.Mask<IList<BulkExpenseOverrideDTO>>(dto);
@@ -194,12 +194,15 @@ namespace EM.Services.Controllers
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         /// <response code="500">Unhandled exception occurred.</response>
-        [HttpGet]
+        [HttpPost]
         [Route("ServicePeriodOverrides")]
         [ResponseType(typeof(MetaData<IList<ServicePeriodDTO>>))]
         [Trace]
-        public async Task<HttpResponseMessage> GetServicePeriodOverridesAsync([FromUri] long[] awardIds, [FromUri] long[] optionIds)
+        public async Task<HttpResponseMessage> GetServicePeriodOverridesAsync([FromBody] OverrideRequest request)
         {
+            long[] awardIds = request.AwardIds.ToArray();  
+            long[] optionIds = request.OptionIds.ToArray();  
+
             var servicePeriodOverrides = await _bulkAccountingUpdateService.GetServicePeriodOverridesAsync(SessionVars.CompanyID, awardIds, optionIds);
             var servicePeriodOverridesAsResponse = Mapper.Map<IList<ServicePeriodDTO>>(servicePeriodOverrides);
 

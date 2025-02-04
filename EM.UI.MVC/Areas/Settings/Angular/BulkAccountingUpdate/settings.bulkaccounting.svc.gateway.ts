@@ -29,13 +29,21 @@
         }
 
         public getExpenseOverrides(grantIds) {
-            const expenseOverrideResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/ExpenseOverrides', { awardIds: grantIds.awardIds, optionIds: grantIds.optionIds });
-            return expenseOverrideResource.query().$promise;
+            const data = {
+                awardIds: grantIds.awardIds,
+                optionIds: grantIds.optionIds
+            };
+            const expenseOverrideResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/ExpenseOverrides');
+            return expenseOverrideResource.save(data).$promise;
         }
 
         public getServicePeriodOverrides(grantIds) {
-            const servicePeriodOverrideResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/ServicePeriodOverrides', { awardIds: grantIds.awardIds, optionIds: grantIds.optionIds });
-            return servicePeriodOverrideResource.query().$promise;
+            const data = {
+                awardIds: grantIds.awardIds,
+                optionIds: grantIds.optionIds
+            };
+            const servicePeriodOverrideResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/ServicePeriodOverrides');
+            return servicePeriodOverrideResource.save(data).$promise;
         }
 
         public loadParticipantAttributes() {
@@ -52,8 +60,12 @@
         }
 
         public getGrantInfo(grantIds) {
-            const grantInfoResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/GrantInfo', { awardIds: grantIds.awardIds, optionIds: grantIds.optionIds });
-            return grantInfoResource.query().$promise;
+            const data = {
+                awardIds: grantIds.awardIds,
+                optionIds: grantIds.optionIds
+            };
+            const grantInfoResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/GrantInfo');
+            return grantInfoResource.save(data).$promise;
         }
 
         propToArray(data) {

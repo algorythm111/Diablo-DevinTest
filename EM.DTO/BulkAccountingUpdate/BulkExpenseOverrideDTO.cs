@@ -1,4 +1,5 @@
-﻿using EM.DTO.Awards;
+﻿using System.Collections.Generic;
+using EM.DTO.Awards;
 
 namespace EM.DTO.BulkAccountingUpdate
 {
@@ -24,5 +25,11 @@ namespace EM.DTO.BulkAccountingUpdate
         public int GrantId { get; set; }
         public string Currency { get; set; }
 
+    }
+
+    public class OverrideRequest
+    {
+        public List<long> AwardIds { get; set; }
+        public List<long> OptionIds { get; set; }
     }
 }
