@@ -238,7 +238,7 @@
                 this.taxItem = results[6].data;
                 this.taxItem.brokerJurisdictionDesc = this.GetBrokerJurisdiction(this.taxItem.brokerJurisdictionId);
                 this.taxItemRateGridOptions.data = this.taxItem.taxItemRates;
-                this.isEnableTaxGroup = results[5].data.enabled;
+                this.isEnableTaxGroup = results[5]?.flagValue;
 
                 this.updateDropdownsBasedOnSelection();
             });
