@@ -6217,10 +6217,16 @@ namespace EM.Entities.Repositories
         {
             var count = 0;
             var equityholders = new List<ESPPEligibility>();
-
             using (var ctx = context.Database.Connection)
             {
                 equityholders = GetEligibilityParticipantWithProc(companyId, searchTerm, enrollmentPeriodId);
+                var allCodes = equityholders.Select(x => x.Equityholdercode).ToList();
+
+                restrictionPredicate = restrictionPredicate.And(x => x.COMPANYID == companyId && allCodes.Any(y => y == x.EQUITYHOLDERCODE));
+
+                var validCodes = context.EMS_EQUITYHOLDERS.AsExpandable().Where(restrictionPredicate).Select(x => x.EQUITYHOLDERCODE).ToList();
+
+                equityholders = equityholders.Where(x => validCodes.Any(y => y == x.Equityholdercode)).ToList();
                 //equityholders = GetEligibilityParticipantWithProc(companyId, searchTerm);
             }
 

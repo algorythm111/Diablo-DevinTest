@@ -28,4 +28,30 @@
         awardIds: [];
         optionIds: [];
     }
+
+    /** Interface for Participant Attribute Information */
+    export interface IParticipantAttributes {
+        participantAttributeName: string,
+        participantAttributeValues: any[],
+        participantAttributeDropdownValues?: IParticipantAttributeValueDetails[];
+        participantAttributeId: number,
+        categoryDetails?: ICategoryDetails[];
+    }
+
+    /** Interface for Participant Attribute Category Details */
+    export interface ICategoryDetails {
+        id: number;
+        name: string;
+    }
+    /** Interface for Participant Attribute value details */
+    export interface IParticipantAttributeValueDetails {
+        disabled: boolean;
+        equityHolderAttributeValue: string;
+    }
+
+    /** Interface for the selected Participant Attribute filter details */
+    export interface IParticipantAttributeFilters {
+        [key: `participantAttributeId_${number}`]: string[];
+    }
+
 }

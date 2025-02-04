@@ -36,6 +36,13 @@ class TaxItemsGatewaySvc {
         const p = { searchText: searchText, limit: limit, e: exclude };
         return this.gatewaySvc.createResourceWithParams('/EM/api/lookup/category/:id', { id: categoryId }).query(p).$promise;
     }
+
+    getIsFeatureEnabled = (featureCode) => {
+        var apiResource = this.gatewaySvc.createResourceWithParams(
+            '/EM/api/featureflags/isfeatureenabled', { featureCode: featureCode }, false);
+        var getPromise = apiResource.query().$promise;
+        return getPromise;
+    }
 }
 
 angular.module('settings.util').service('taxItemsGatewaySvc', TaxItemsGatewaySvc);

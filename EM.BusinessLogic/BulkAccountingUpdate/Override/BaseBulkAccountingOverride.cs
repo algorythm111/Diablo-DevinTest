@@ -8,7 +8,7 @@ namespace EM.BusinessLogic.BulkAccountingUpdate.Override
     public abstract class BaseBulkAccountingOverride : BaseOverride
     {
         public string EquityHolderCode { get; set; }
-        public long GrantNumber { get; set; }
+        public string GrantNumber { get; set; }
         public string FirstName { get; set; }
         public string MiddleName { get; set; }
         public string LastName { get; set; }

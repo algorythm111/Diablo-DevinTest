@@ -68,6 +68,9 @@ namespace EM.Entities.Taxes
 
         public decimal? BROKERJURISDICTIONID { get; set; }
 
+        [ForeignKey(nameof(TaxType))]
+        public decimal? TAXTYPELOOKUPID { get; set; }
+
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
         /// <summary>
@@ -84,6 +87,8 @@ namespace EM.Entities.Taxes
         /// STATE OR PROVINCE
         /// </summary>
         public virtual BS__LOOKUP_VALUE BS__LOOKUP_VALUE2 { get; set; }
+
+        public virtual BS__LOOKUP_VALUE TaxType { get; set; }
 
         public virtual ICollection<EMS_TAX_ITEM_DETAIL> EMS_TAX_ITEM_DETAIL { get; set; }
 

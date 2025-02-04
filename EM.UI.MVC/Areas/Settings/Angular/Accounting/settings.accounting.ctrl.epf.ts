@@ -13,6 +13,7 @@
         vm.selectedExpectedPerformanceFactors = [];
         vm.isInitialized = false;
         vm.epf = {};
+        vm.filterPopupTitle = "Participant Attributes";
         vm.accountingOptions = {};
         vm.planList = [];
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;        
@@ -215,7 +216,8 @@
                             categories: () => paCategories,
                             isCreatingNew: () => false,
                             participantAttributesCopy: () => paCopy,
-                            getselectedcategoryvalues: () => vm.getSelectedCategoryValues
+                            getselectedcategoryvalues: () => vm.getSelectedCategoryValues,
+                            filterPopupTitle: () =>  vm.filterPopupTitle
                         },
                         scope: $scope,
                         size: "lg",
@@ -263,6 +265,7 @@
                 results[2].forEach(function (item) {
                     item.asOfDate = new Date(item.asOfDate);
                     item.grantDate = new Date(item.grantDate);
+                    item.vestingDate = item.vestingDate ? new Date(item.vestingDate) : "";
                 });
                 vm.gridOptions.data = results[2];
                 vm.epfs = results[2];
@@ -352,6 +355,7 @@
                 data.forEach(function (item) {
                     item.asOfDate = new Date(item.asOfDate);
                     item.grantDate = new Date(item.grantDate);
+                    item.vestingDate = item.vestingDate ? new Date(item.vestingDate) : "";
                 });
                 vm.gridOptions.data = data;
                 vm.epfs = data;

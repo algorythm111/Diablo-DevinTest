@@ -12,6 +12,7 @@
         var me = this;
         me.perfs = [];
         me.PAPopData = {};
+        me.filterPopupTitle = "Participant Attributes";
 
         me.categories = [];
         me.participantAttributes = [];
@@ -210,7 +211,8 @@
                             categories: () => paCategories,
                             isCreatingNew: () => false,
                             participantAttributesCopy: () => paCopy,
-                            getselectedcategoryvalues: () => me.getSelectedCategoryValues
+                            getselectedcategoryvalues: () => me.getSelectedCategoryValues,
+                            filterPopupTitle: () => me.filterPopupTitle
                         },
                         scope: $scope,
                         size: "lg",
@@ -259,9 +261,7 @@
                     if (item.grantDate) {
                         item.grantDate = new Date(item.grantDate);
                     }
-                    if (item.cycledate) {
-                        item.cycledate = new Date(item.cycledate);
-                    }
+                    item.cycledate = item.cycledate ? new Date(item.cycledate) : "";
                 });
                 me.gridOptions.data = results[2];
                 me.perfs = results[2];
@@ -386,6 +386,7 @@
                 data.forEach(function (item) {
                     item.asOfDate = new Date(item.asOfDate);
                     item.grantDate = new Date(item.grantDate);
+                    item.cycledate = item.cycledate ? new Date(item.cycledate) : "";
                 });
                 me.gridOptions.data = data;
                 me.perfs = data;

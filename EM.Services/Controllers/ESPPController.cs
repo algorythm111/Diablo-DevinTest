@@ -33,6 +33,7 @@ using System.Web.Http;
 using System.Web.Http.Description;
 using EM.BusinessLogic.FieldLevelRestriction.Processors;
 using EM.BusinessLogic.Equityholders;
+using EM.Entities.Repositories;
 
 
 namespace EM.Services.Controllers
@@ -1560,9 +1561,12 @@ namespace EM.Services.Controllers
         //public HttpResponseMessage GetEligibilityParticipantList(string searchTerm)
         public HttpResponseMessage GetEligibilityParticipantList(string searchTerm, int enrollmentPeriodId)
         {
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID.ToInt(), SessionVars.UserID.ToInt());
+            _esppOfferingPeriodsRepository.SetRestrictionPredicate(SessionVars.UserID, SessionVars.CompanyID);
             //var participants = _esppOfferingPeriodsRepository.GetEligibilityParticipantList(SessionVars.CompanyID, searchTerm);
             var participants = _esppOfferingPeriodsRepository.GetEligibilityParticipantList(SessionVars.CompanyID, searchTerm, enrollmentPeriodId);
             var dtos = Mapper.Map<List<ESPPEligibilityDTO>>(participants);
+            _maskingHelper.Mask<List<ESPPEligibilityDTO>>(dtos);
             return Request.CreateResponseMessage(dtos);
         }
 
