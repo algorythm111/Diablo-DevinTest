@@ -23,6 +23,8 @@ namespace EM.BusinessLogic.BulkAccountingUpdate
 
         public string OwnerName { get; set; }
         public string GrantNumber { get; set; }
+        public long? OptionId { get; set; }
+        public long? AwardId { get; set; }
         public string EquityHolderCode { get; set; }
         public string AccountingMethodCode { get; set; } = string.Empty;
         public DateTime? ReEligibilityDate { get; set; }

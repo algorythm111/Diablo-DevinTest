@@ -28,6 +28,7 @@ using EM.BusinessLogic.BulkAccountingUpdate.Validation;
 using EM.BusinessLogic.BulkAccountingUpdate;
 using Microsoft.Extensions.Options;
 using FluentValidation;
+using EM.BusinessLogic.BulkAccountingUpdate.Validation.EM.BusinessLogic.BulkAccountingUpdate.Validation;
 
 namespace EM.Services.Controllers
 {
@@ -198,9 +199,11 @@ namespace EM.Services.Controllers
         /// Updates a grant info
         /// </summary>
         /// <param name="updateDto"></param>
+        /// <param name="awardIds"></param>
+        /// <param name="optionIds"></param>
         /// <returns></returns>
         [HttpPut]
-        [Route("")]
+        [Route("GrantInfo")]
         [ResponseType(typeof(ISaveResult))]
         [Trace]
         public async Task<HttpResponseMessage> UpdateGrantInfoAsync(BulkGrantInfoUpdateDTO updateDto)
@@ -213,11 +216,10 @@ namespace EM.Services.Controllers
             var grantInfoToUpdate = Mapper.Map<BulkGrantInfoToUpdate>(updateDto);
             await new BulkGrantInfoUpdateValidator().ValidateAndThrowAsync(grantInfoToUpdate);
 
-            var result = await _bulkAccountingUpdateService.UpdateGrantInfoAsync(SessionVars.CompanyID, SessionVars.UserID, grantInfoToUpdate);
+            var result = await _bulkAccountingUpdateService.UpdateGrantInfoAsync(SessionVars.CompanyID,grantInfoToUpdate, updateDto.AwardIds, updateDto.OptionIds);
 
             return CreateResponseFromResult(result);
         }
-
 
         /// <summary>
         /// Get all service-period override data based on company, awards, and options And return to client.

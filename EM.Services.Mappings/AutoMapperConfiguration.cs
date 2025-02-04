@@ -5,6 +5,7 @@ using EM.Services.Mappings.FromDTO.Accounting;
 using EM.Services.Mappings.FromDTO.Analytics;
 using EM.Services.Mappings.FromDTO.Awards;
 using EM.Services.Mappings.FromDTO.Brokers;
+using EM.Services.Mappings.FromDTO.BulkAccountingUpdate;
 using EM.Services.Mappings.FromDTO.Common;
 using EM.Services.Mappings.FromDTO.Communications;
 using EM.Services.Mappings.FromDTO.Companies;
@@ -742,6 +743,9 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromGrantAttributeListValueProfile());
                 config.AddProfile(new FromGrantAttributeUpdateDtoProfile());
                 config.AddProfile(new FromGrantAttributeDisplayOrderUpdateDtoProfile());
+
+                // Bulk Accounting
+                config.AddProfile(new FromBulkGrantInfoUpdateTOProfile());
 
                 // analytics
                 config.AddProfile(new FromEquityDetailDTOProfile());

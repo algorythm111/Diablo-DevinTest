@@ -25,5 +25,7 @@
         accountingCreateDate: Date | null;  
         reEligibilityDate: Date | null;         
         amortizationMethod: string;      
+        awardIds: [];
+        optionIds: [];
     }
 }

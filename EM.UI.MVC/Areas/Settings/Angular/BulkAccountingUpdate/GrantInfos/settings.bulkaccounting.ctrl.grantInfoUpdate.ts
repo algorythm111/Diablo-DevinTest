@@ -3,15 +3,17 @@
 namespace settings.bulkAccountingUpdate {
 
     class GrantModalController {
-        public static readonly $inject = ["$uibModalInstance"];
-
+        public static readonly $inject = ["$uibModalInstance", "bulkAccountingService", "$sessionStorage","selectedGrants"];
+        private readonly storage: ngStorage.StorageService;
         // Using the imported interface for newGrantInfo
         public newGrantInfo: IGrantInfo = {
             accountingMethod: "",           
             expenseStartType: "",          
             accountingCreateDate: null, 
             reEligibilityDate: null,   
-            amortizationMethod: "",         
+            amortizationMethod: "",   
+            awardIds: [],
+            optionIds: []
         };
 
         /** Convert Enum to Array for Binding */
@@ -19,7 +21,17 @@ namespace settings.bulkAccountingUpdate {
         public expenseStartTypes = Object.values(ExpenseStartType).map(value => ({ value }));
         public amortizationMethods = Object.values(AmortizationMethod).map(value => ({ value }));
 
-        constructor(private readonly $uibModalInstance: ng.ui.bootstrap.IModalServiceInstance) { }
+        constructor(
+            private readonly $uibModalInstance: ng.ui.bootstrap.IModalServiceInstance,
+            private readonly bulkAccountingService: BulkAccountingService,
+            private readonly $sessionStorage: any,
+            private readonly selectedGrants: any,
+        ) {
+            this.storage = $sessionStorage;
+            this.newGrantInfo.awardIds = selectedGrants.map(s => s.awardId).filter(id => id);
+            this.newGrantInfo.optionIds = selectedGrants.map(s => s.optionId).filter(id => id);
+
+        }
 
         /** Check if at least one field is filled */
         public isFormValid(): boolean {
@@ -38,7 +50,14 @@ namespace settings.bulkAccountingUpdate {
 
         public saveAndClose(): void {
             if (this.isFormValid()) {
-                this.$uibModalInstance.close(this.newGrantInfo);
+                this.bulkAccountingService.UpdateGrantInfo(this.newGrantInfo)
+                    .then((updatedData) => {
+                        // Send updated data back to GrantInfoController
+                        this.$uibModalInstance.close(updatedData);
+                    }) // <-- Closing parenthesis was missing
+                    .catch((error) => {
+                        console.error("Error updating grant info:", error);
+                    });
             }
         }
     }

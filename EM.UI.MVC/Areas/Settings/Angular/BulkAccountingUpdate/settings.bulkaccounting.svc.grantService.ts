@@ -79,6 +79,10 @@
             return getGrantInfoPromise;
         }
 
+        public UpdateGrantInfo(grantIds) {
+            return this.bulkAccountingGateway.UpdateGrantInfo(grantIds);
+        }
+
         public propToArray(data) {
             return this.bulkAccountingGateway.propToArray(data);
         }

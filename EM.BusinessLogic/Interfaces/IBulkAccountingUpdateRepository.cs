@@ -72,11 +72,13 @@ namespace EM.BusinessLogic.Interfaces
         /// <summary>
         /// Updates a grant info
         /// </summary>
-        /// <param name="userId"></param>
         /// <param name="companyId"></param>
         /// <param name="bulkGrantInfoToUpdate"></param>
+        /// /// <param name="awardIds"></param>
+        /// <param name="optionIds"></param>
+        /// <param name="overrideIds"></param>
         /// <returns></returns>
-        Task<ISaveResult> UpdateGrantInfoAsync(int companyId, int userId, BulkGrantInfoToUpdate bulkGrantInfoToUpdate);
+        Task<ISaveResult> UpdateGrantInfoAsync(int companyId, BulkGrantInfoToUpdate bulkGrantInfoToUpdate, List<long> awardIds, List<long> optionIds);
 
         /// <summary>
         /// Returns all the expense overrides of the selected grants.

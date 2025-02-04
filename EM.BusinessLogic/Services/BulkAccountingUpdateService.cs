@@ -78,9 +78,9 @@ namespace EM.BusinessLogic.Services
 
         /// <inheritdoc cref="IBulkAccountingUpdateService.UpdateGrantInfoAsync"/>
         [Trace]
-        public async Task<ISaveResult> UpdateGrantInfoAsync(int companyId, int userId, BulkGrantInfoToUpdate bulkGrantInfoToUpdate)
+        public async Task<ISaveResult> UpdateGrantInfoAsync(int companyId, BulkGrantInfoToUpdate bulkGrantInfoToUpdate, List<long> awardIds, List<long> optionIds)
         {
-            var result = await _bulkAccountingUpdateRepository.UpdateGrantInfoAsync(companyId,userId, bulkGrantInfoToUpdate);
+            var result = await _bulkAccountingUpdateRepository.UpdateGrantInfoAsync(companyId,bulkGrantInfoToUpdate, awardIds, optionIds);
             return result;
         }
     }

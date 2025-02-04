@@ -14,5 +14,8 @@ namespace EM.DTO.BulkAccountingUpdate
         public DateTime? AccountingCreateDate { get; set; }
         public string ExpenseStartType { get; set; }
         public string AmortizationMethod { get; set; }
+
+        public List<long> AwardIds { get; set; }
+        public List<long> OptionIds { get; set; }
     }
 }

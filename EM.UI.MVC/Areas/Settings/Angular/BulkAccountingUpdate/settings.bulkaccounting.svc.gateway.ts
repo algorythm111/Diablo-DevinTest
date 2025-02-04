@@ -43,6 +43,11 @@
             return grantInfoResource.query().$promise;
         }
 
+        public UpdateGrantInfo(grantIds) {
+            const updateBulkAccountingGrantInfoResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/GrantInfo');
+            return updateBulkAccountingGrantInfoResource.update(grantIds).$promise;
+        }
+
         propToArray(data) {
             return this.gatewaySvc.propToArray(data);
         }

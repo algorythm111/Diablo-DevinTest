@@ -23,6 +23,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
+using System.Data.Entity.Validation;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Threading.Tasks;
@@ -393,6 +394,7 @@ namespace EM.Entities.Repositories
                     OwnerName = x.EMS_EQUITYHOLDER.OWNERNAME,
                     EquityHolderCode = x.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
                     GrantNumber = x.GRANTNUMBER,
+                    OptionId = (int)x.GRANTID,
                     ExpenseStartTypeCode = x.EXPENSINGSTARTDATEFLAG,
                     AmortizationMethodCode = x.POSTADOPTEXPALLOC ?? x.BS__EMS_STOCK_OPTION_PLAN.EXPENSEALLOCATIONMETHOD
                 })
@@ -414,6 +416,7 @@ namespace EM.Entities.Repositories
                     OwnerName = x.EMS_EQUITYHOLDER.OWNERNAME,
                     EquityHolderCode = x.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
                     GrantNumber = x.AWARDNUMBER,
+                    AwardId = (int)x.RSAWARDID,
                     ExpenseStartTypeCode = x.EXPENSINGSTARTDATEFLAG,
                     AmortizationMethodCode = x.POSTADOPTEXPALLOC ?? x.BS__EMS_STOCK_OPTION_PLAN.EXPENSEALLOCATIONMETHOD
                 })
@@ -550,9 +553,73 @@ namespace EM.Entities.Repositories
 
         /// <inheritdoc cref="IBulkAccountingUpdateRepository.UpdateGrantInfoAsync"/>
         [Trace]
-        public async Task<ISaveResult> UpdateGrantInfoAsync(int companyId, int userId, BulkGrantInfoToUpdate bulkGrantInfoToUpdate)
+        public async Task<ISaveResult> UpdateGrantInfoAsync(int companyId, BulkGrantInfoToUpdate bulkGrantInfoToUpdate, List<long> awardIds, List<long> optionIds)
         {
-            return await UpdateGrantInfoAsync(companyId, userId,bulkGrantInfoToUpdate);
+            if (bulkGrantInfoToUpdate == null)
+            {
+                return ResultErrorFactory.GetErrorResult();
+            }
+
+            // Normalize Accounting Method Code
+            string accountingMethodCode = null;
+            if (!string.IsNullOrEmpty(bulkGrantInfoToUpdate.AccountingMethod))
+            {
+                string method = bulkGrantInfoToUpdate.AccountingMethod.Trim().ToUpper();
+                if (method == "FIXED") accountingMethodCode = "F";
+                else if (method == "VARIABLE") accountingMethodCode = "V";
+            }
+
+            // Normalize Expense Start Type Code
+            string expenseStartTypeCode = null;
+            if (!string.IsNullOrEmpty(bulkGrantInfoToUpdate.ExpenseStartType))
+            {
+                string type = bulkGrantInfoToUpdate.ExpenseStartType.Trim().ToUpper();
+                if (type == "GRANT DATE") expenseStartTypeCode = "G";
+                else if (type == "VESTING START DATE") expenseStartTypeCode = "V";
+            }
+
+            // Normalize Amortization Method Code
+            string amortizationMethodCode = null;
+            if (!string.IsNullOrEmpty(bulkGrantInfoToUpdate.AmortizationMethod))
+            {
+                string method = bulkGrantInfoToUpdate.AmortizationMethod.Trim().ToUpper();
+                if (method == "STRAIGHT-LINE") amortizationMethodCode = "S";
+                else if (method == "GRADED") amortizationMethodCode = "G";
+            }
+
+            // Fetch Option Entities
+            var optionEntities = await context.BS__EMS_OPTION_GRANTS
+                .Where(option => optionIds.Contains((long)option.GRANTID) && option.COMPANYID == companyId)
+                .ToListAsync();
+
+            foreach (var option in optionEntities)
+            {
+                option.ACCOUNTINGMETHODCODE = accountingMethodCode ?? option.ACCOUNTINGMETHODCODE;
+                option.RETELIGIBILITYDATE = bulkGrantInfoToUpdate.ReEligibilityDate ?? option.RETELIGIBILITYDATE;
+                option.CREATEDATE = bulkGrantInfoToUpdate.AccountingCreateDate ?? option.CREATEDATE;
+                option.EXPENSINGSTARTDATEFLAG = expenseStartTypeCode ?? option.EXPENSINGSTARTDATEFLAG;
+                option.POSTADOPTEXPALLOC = amortizationMethodCode ?? option.POSTADOPTEXPALLOC;
+            }
+
+            int recordsChanged = optionEntities.Any() ? await context.SaveChangesAsync() : 0;
+
+            // Fetch Award Entities
+            var awardEntities = await context.EMS_RS_AWARDS
+                .Where(award => awardIds.Contains((long)award.RSAWARDID) && award.COMPANYID == companyId)
+                .ToListAsync();
+
+            foreach (var award in awardEntities)
+            {
+                award.ACCOUNTINGMETHODCODE = accountingMethodCode ?? award.ACCOUNTINGMETHODCODE;
+                award.RETELIGIBILITYDATE = bulkGrantInfoToUpdate.ReEligibilityDate ?? award.RETELIGIBILITYDATE;
+                award.CREATEDATE = bulkGrantInfoToUpdate.AccountingCreateDate ?? award.CREATEDATE;
+                award.EXPENSINGSTARTDATEFLAG = expenseStartTypeCode ?? award.EXPENSINGSTARTDATEFLAG;
+                award.POSTADOPTEXPALLOC = amortizationMethodCode ?? award.POSTADOPTEXPALLOC;
+            }
+
+            recordsChanged += awardEntities.Any() ? await context.SaveChangesAsync() : 0;
+
+            return new SaveResult(recordsChanged);
         }
 
 

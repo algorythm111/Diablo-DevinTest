@@ -8,11 +8,11 @@
             "$uibModal",
         ];
 
-        private readonly spinnerStatus: { active: boolean };
+        private spinnerStatus: { active: boolean };
         private refreshAfterDelDirFn: Function | null;
         private callingDataPagerDirFn: Function | null;
         private readonly storage: ngStorage.StorageService;
-        private selectedRows: any;
+        selectedRows: any;
         datasourcepromise: any;
 
         constructor(
@@ -26,10 +26,13 @@
             this.storage = $sessionStorage;
             this.initializeWindowUnload();
             this.datasourcepromise = this.bulkAccountingService.getGrantInfo(this.storage.grantIds);
+            this.spinnerStatus = { active: false };
         }
 
         pageName = "Grant Information";
         columnDefs: uic.UiGridColumnDef[] = [
+            //{ field: 'awardId', visible: false, removeFromAvailable: true },
+            //{ field: 'optionId', visible: false, removeFromAvailable: true },
             { field: 'displayName', displayName: 'NAME', visible: true, maskColumns: 'f_FIRST NAME|f_LAST NAME|f_OWNER NAME|f|MIDDLE NAME' },
             { field: 'equityHolderCode', displayName: 'PARTICIPANT ID', visible: true, maskColumns: 'f_PARTICIPANT ID' },
             { field: 'grantNumber', displayName: 'GRANT NUMBER', visible: true },
@@ -66,11 +69,39 @@
 
         /** Function to Open the Update Modal */
         private openUpdateModal(): void {
+            this.spinnerStatus.active = true;
             this.$uibModal.open({
                 templateUrl: "/em/Areas/Settings/Angular/BulkAccountingUpdate/GrantInfos/settings.bulkaccounting.ctrl.grantInfoUpdate.html",
                 controller: "GrantModalController",
                 controllerAs: "ctrl",
+                resolve: {
+                    selectedGrants: () => this.selectedRows.map(s => ({
+                        awardId: s.awardId,  
+                        optionId: s.optionId  
+                    }))
+                }
+            }).result.then((updatedData) => {
+                if (updatedData) {
+                    this.datasourcepromise = this.bulkAccountingService.getGrantInfo(this.storage.grantIds);
+                    this.datasourcepromise.then((result) => {
+                    this.updateGridData(result.data);
+                    });
+                    this.$scope.$broadcast("bulkGrantUpdated");
+                }
+            }).finally(() => {
+                    this.spinnerStatus.active = false;
+               });
+        }
+
+        private updateGridData(updatedData): void {
+            this.selectedRows.forEach(row => {
+                const updatedRow = updatedData.find(u => u.awardId === row.awardId);
+                if (updatedRow) {
+                    Object.assign(row, updatedRow); // Update row data
+                }
             });
+
+            this.$scope.$apply(); // Trigger Angular to refresh the UI
         }
 
         private initializeWindowUnload(): void {
