@@ -2116,7 +2116,7 @@ namespace EM.Entities.Repositories
 
             var optionIds = servicePeriodOverride.Where(sp => sp.OptionId != null).Select(sp => sp.OptionId).ToList();
             var awardIds = servicePeriodOverride.Where(sp => sp.AwardId != null).Select(sp => sp.AwardId).ToList();
-            var asOfDates = servicePeriodOverride.Where(sp => sp.AwardId != null).Select(sp => sp.AsOfDate).ToList();
+            var asOfDates = servicePeriodOverride.Select(sp => sp.AsOfDate).ToList();
             var grantIds = optionIds.Concat(awardIds);
 
             var options = await context.BS__EMS_OPTION_GRANTS.Where(g => optionIds.Contains((long)g.GRANTID) && g.COMPANYID == companyId).ToListAsync();
@@ -2129,7 +2129,7 @@ namespace EM.Entities.Repositories
             {
                 var grantId = (sp.AwardId ?? sp.OptionId);
                 var awardType = sp.AwardId != null ? AWARDTYPE_RESTRICTION : AWARDTYPE_OPTION;
-                var equityHolderId = awardType == AWARDTYPE_OPTION ? options.Where(g => g.GRANTID == grantId).FirstOrDefault().EQUITYHOLDERID : awards.Where(g => g.RSAWARDID == grantId).FirstOrDefault().EQUITYHOLDERID;
+                var equityHolderId = awardType == AWARDTYPE_OPTION ? options.Where(g => g.GRANTID == grantId).FirstOrDefault()?.EQUITYHOLDERID : awards.Where(g => g.RSAWARDID == grantId).FirstOrDefault()?.EQUITYHOLDERID;
 
 
                 if (equityHolderId != null)

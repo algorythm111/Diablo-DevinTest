@@ -351,7 +351,7 @@
     <Compile Include="BulkAccountingUpdate\BulkGrantInfo.cs" />
     <Compile Include="BulkAccountingUpdate\Override\BaseBulkAccountingOverride.cs" />
     <Compile Include="BulkAccountingUpdate\Override\ServicePeriod.cs" />
-    <Compile Include="BulkAccountingUpdate\Override\Validation\CreateServicePeriodValidator.cs" />
+    <Compile Include="BulkAccountingUpdate\Override\Validation\ServicePeriodListValidator.cs" />
     <Compile Include="Connectors\Enums\TransferQueueState.cs" />
     <Compile Include="Connectors\Enums\TransferEditRequestType.cs" />
     <Compile Include="CustomImport\CustomImportConstants.cs" />
