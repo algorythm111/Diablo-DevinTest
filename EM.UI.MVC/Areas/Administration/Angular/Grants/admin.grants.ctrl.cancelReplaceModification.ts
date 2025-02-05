@@ -264,9 +264,10 @@
                     vm.calculateGrantPrice();
                 });
         }
-
-// begin Hybrid model grant logic block
+        
+        // begin Hybrid model grant logic block
         vm.prepareHybridCycles = () => {
+            $timeout(() => {
                 if (vm.allValidValues === false) {
                     return;
                 }
@@ -360,7 +361,8 @@
 
                     vm.preparePerf();
                 }
-            }
+            }, 0);
+        }
 
         vm.preparePerf = () => {
 
