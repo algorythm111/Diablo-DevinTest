@@ -29,10 +29,7 @@ using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
 using EM.BusinessLogic.BulkAccountingUpdate.Validation;
-using EM.BusinessLogic.BulkAccountingUpdate;
 using Microsoft.Extensions.Options;
-using FluentValidation;
-using EM.BusinessLogic.BulkAccountingUpdate.Validation;
 
 namespace EM.Services.Controllers
 {
@@ -203,8 +200,6 @@ namespace EM.Services.Controllers
         /// Updates a grant info
         /// </summary>
         /// <param name="updateDto"></param>
-        /// <param name="awardIds"></param>
-        /// <param name="optionIds"></param>
         /// <returns></returns>
         [HttpPut]
         [Route("GrantInfo")]

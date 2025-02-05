@@ -6,7 +6,7 @@ using static EM.DTO.BulkAccountingUpdate.Enum.BulkAccountingEnum;
 namespace EM.DTO.BulkAccountingUpdate
 {
     /// <summary>
-    /// Business Object for Bulk Grant Update
+    /// This class represent all data-points for Bulk grant info.
     /// </summary>
     public class BulkGrantInfoUpdateDTO
     {

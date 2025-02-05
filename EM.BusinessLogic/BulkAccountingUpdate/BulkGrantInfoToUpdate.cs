@@ -8,6 +8,9 @@ using static EM.DTO.BulkAccountingUpdate.Enum.BulkAccountingEnum;
 
 namespace EM.BusinessLogic.BulkAccountingUpdate
 {
+    /// <summary>
+    /// This class represent all data-points for bulk grant info business object.
+    /// </summary>
     public class BulkGrantInfoToUpdate
     {
         public AccountingMethod AccountingMethod { get; set; }
