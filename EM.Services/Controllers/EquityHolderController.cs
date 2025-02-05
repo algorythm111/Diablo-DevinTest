@@ -37,6 +37,7 @@ using System.Web.Http.Description;
 using EM.Services.Security;
 using System.Linq.Expressions;
 using EM.BusinessLogic.FieldLevelRestriction.Processors;
+using EM.BusinessLogic.Equityholders.Enums;
 
 namespace EM.Services.Controllers
 {
@@ -607,6 +608,12 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage UpdateEquityholder(EquityHolderDTO model, [FromUri] bool applyRetirementDatetoAllGrants, [FromUri] bool applyTaxRetirementDatetoAllGrants)
         {
+            var transferResult = _equityHolderRepository.IsChildEquityHolder(model.Id, SessionVars.CompanyID.ToInt());
+            if (transferResult.Errors.Any())
+            {
+                return Request.CreateResponse(transferResult);
+            }
+            var childEquityHolders = _equityHolderRepository.GetTransferChildEquityHolders(model.Id, SessionVars.CompanyID.ToInt());
 
             var equityholderOld = _equityHolderRepository.FindById(model.Id, SessionVars.CompanyID.ToInt(), DateTime.UtcNow);
             var equityholderDtoOld = Mapper.Map<EquityHolderDTO>(equityholderOld);
@@ -621,7 +628,24 @@ namespace EM.Services.Controllers
             var bo = Mapper.Map<EquityHolder>(model);
             if (bo.ResidentialAddress != null) bo.ResidentialAddress.AddressType = AddressType.Residential;
             if (bo.BusinessAddress != null) bo.BusinessAddress.AddressType = AddressType.Work;
+
             var result = bo.Save(_equityHolderRepository, _awardRepository, _eqhValidationRepository, SessionVars.UserID, SessionVars.CompanyID, applyRetirementDatetoAllGrants, applyTaxRetirementDatetoAllGrants);
+            if (result.Successful && bo.EquityHolderCompanyInfo.Status == EquityHolderStatus.Terminated)
+            {
+                foreach (var equityHolder in childEquityHolders)
+                {
+                    equityHolder.EquityHolderCompanyInfo.Status = bo.EquityHolderCompanyInfo.Status;
+                    equityHolder.EquityHolderCompanyInfo.StatusAsOf = bo.EquityHolderCompanyInfo.StatusAsOf;
+                    equityHolder.EquityHolderCompanyInfo.TerminationTypeId = bo.EquityHolderCompanyInfo.TerminationTypeId;
+                
+                    var childUpdateResult = equityHolder.Save(_equityHolderRepository, _awardRepository, _eqhValidationRepository, SessionVars.UserID, SessionVars.CompanyID, applyRetirementDatetoAllGrants, applyTaxRetirementDatetoAllGrants);
+                    if (!childUpdateResult.Successful)
+                    {
+                        result.Errors.Add(childUpdateResult.Errors.Any() ? childUpdateResult.Errors[0] : "");
+                        result.Warnings.Add(childUpdateResult.Warnings.Any() ? childUpdateResult.Warnings[0] : "");
+                    }
+                }
+            }
             var response = Request.CreateResponse(result);
             return response;
         }

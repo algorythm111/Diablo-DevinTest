@@ -47,6 +47,8 @@ namespace EM.Entities.Awards
 
         public decimal? LASTMODUSERID { get; set; }
         public decimal? CANCELLATIONTRANNUMBER { get; set; }
+        public decimal? PARENTID { get; set; }
+        public decimal? CHILDID { get; set; }
 
         [ForeignKey("PARENTOPTIONID")]
         public virtual BS__EMS_OPTION_GRANT PARENT_OPTION_GRANT { get; set; }

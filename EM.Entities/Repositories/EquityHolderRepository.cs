@@ -42,8 +42,6 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Web.UI.WebControls;
 using Z.EntityFramework.Plus;
-using EM.Utilities;
-using System.Web.UI.WebControls;
 using EM.BusinessLogic.Plans;
 
 namespace EM.Entities.Repositories
@@ -8462,6 +8460,85 @@ namespace EM.Entities.Repositories
             }
 
             return saveResult;
+        }
+
+        [Trace]
+        public List<EquityHolder> GetTransferChildEquityHolders(int parentId, int companyId)
+        {
+            var allChildEquityHolders = new List<EquityHolder>();
+            var queue = new Queue<int>();
+            queue.Enqueue(parentId);
+
+            while (queue.Count > 0)
+            {
+                int currentParentId = queue.Dequeue();
+                var childIds = context.EMS_GRANT_TRANSFERS
+                    .Where(gt => gt.PARENTID == currentParentId && gt.CHILDID.HasValue)
+                    .Select(gt => (int)gt.CHILDID.Value)
+                    .ToList();
+
+                foreach (var childId in childIds)
+                {
+                    var equityHolder = FindById(childId, companyId, DateTime.UtcNow);
+                    if (equityHolder != null)
+                    {
+                        allChildEquityHolders.Add(equityHolder);
+                        queue.Enqueue(childId);
+                    }
+                }
+            }
+
+            return allChildEquityHolders;
+        }
+
+        [Trace]
+        public ISaveResult IsChildEquityHolder(int id, int companyId)
+        {
+            var isChild = context.EMS_GRANT_TRANSFERS.Any(gt => gt.CHILDID == id);
+
+            var result = new SaveResult();
+            var transfers = context.EMS_GRANT_TRANSFERS
+                .Where(gt => gt.CHILDID == id)
+                .Select(gt => new
+                {
+                    gt.AWARDID,
+                    gt.OPTIONID
+                })
+                .ToList();
+
+            if (transfers.Any())
+            {
+                var grantNumbers = new List<string>();
+                foreach (var transfer in transfers)
+                {
+                    if (transfer.AWARDID != null)
+                    {
+                        var awardGrantNumbers = context.EMS_RS_AWARDS
+                            .Where(g => g.COMPANYID == companyId && g.RSAWARDID == transfer.AWARDID)
+                            .Select(g => g.AWARDNUMBER)
+                            .ToList();
+
+                        grantNumbers.AddRange(awardGrantNumbers);
+                    }
+                    else
+                    {
+                        var optionGrantNumbers = context.BS__EMS_OPTION_GRANTS
+                            .Where(g => g.COMPANYID == companyId && g.GRANTID == transfer.OPTIONID)
+                            .Select(g => g.GRANTNUMBER)
+                            .ToList();
+
+                        grantNumbers.AddRange(optionGrantNumbers);
+                    }
+                }
+
+                if (grantNumbers.Any())
+                {
+                    string grantNumbersString = string.Join(", ", grantNumbers);
+                    result.Errors.Add($"Grant(s)# {grantNumbersString} contains transfer in shares, please delete transfer transaction before termination");
+                }
+            }
+
+            return result;
         }
     }
 }
