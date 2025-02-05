@@ -608,13 +608,6 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage UpdateEquityholder(EquityHolderDTO model, [FromUri] bool applyRetirementDatetoAllGrants, [FromUri] bool applyTaxRetirementDatetoAllGrants)
         {
-            var transferResult = _equityHolderRepository.IsChildEquityHolder(model.Id, SessionVars.CompanyID.ToInt());
-            if (transferResult.Errors.Any())
-            {
-                return Request.CreateResponse(transferResult);
-            }
-            var childEquityHolders = _equityHolderRepository.GetTransferChildEquityHolders(model.Id, SessionVars.CompanyID.ToInt());
-
             var equityholderOld = _equityHolderRepository.FindById(model.Id, SessionVars.CompanyID.ToInt(), DateTime.UtcNow);
             var equityholderDtoOld = Mapper.Map<EquityHolderDTO>(equityholderOld);
 
@@ -628,6 +621,16 @@ namespace EM.Services.Controllers
             var bo = Mapper.Map<EquityHolder>(model);
             if (bo.ResidentialAddress != null) bo.ResidentialAddress.AddressType = AddressType.Residential;
             if (bo.BusinessAddress != null) bo.BusinessAddress.AddressType = AddressType.Work;
+
+            if (bo.EquityHolderCompanyInfo.Status == EquityHolderStatus.Terminated)
+            {
+                var transferResult = _equityHolderRepository.IsChildEquityHolder(model.Id, SessionVars.CompanyID.ToInt());
+                if (transferResult.Errors.Any())
+                {
+                    return Request.CreateResponse(transferResult);
+                }
+            }
+            var childEquityHolders = _equityHolderRepository.GetTransferChildEquityHolders(model.Id, SessionVars.CompanyID.ToInt());
 
             var result = bo.Save(_equityHolderRepository, _awardRepository, _eqhValidationRepository, SessionVars.UserID, SessionVars.CompanyID, applyRetirementDatetoAllGrants, applyTaxRetirementDatetoAllGrants);
             if (result.Successful && bo.EquityHolderCompanyInfo.Status == EquityHolderStatus.Terminated)

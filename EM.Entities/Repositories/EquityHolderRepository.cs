@@ -8494,8 +8494,6 @@ namespace EM.Entities.Repositories
         [Trace]
         public ISaveResult IsChildEquityHolder(int id, int companyId)
         {
-            var isChild = context.EMS_GRANT_TRANSFERS.Any(gt => gt.CHILDID == id);
-
             var result = new SaveResult();
             var transfers = context.EMS_GRANT_TRANSFERS
                 .Where(gt => gt.CHILDID == id)
