@@ -113,25 +113,17 @@ namespace EM.Entities.Repositories
                 //AwardLabel, GrantPackageCode, ExercisePackageCode, CertificateLocation
                 if (userHasSOA == null)
                 {
-                    var predicateLookupCategory = PredicateBuilder.True<BS__LOOKUP_CATEGORY>()
-                   .And(x => x.COMPANYSPECIFICFLAG == "Y")
-                   .And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.AwardLabel)
-                   .And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.GrantPackageCode)
-                   .And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.ExercisePackageCode)
-                   .And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.CertificateLocation);
-
-                    if (isEnableTaxGroup)
-                    {
-                        predicateLookupCategory = predicateLookupCategory.And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.TaxGroup);
-                    }
-
-                    var esppLookup = context.BS__LOOKUP_CATEGORIES.AsExpandable().Where(predicateLookupCategory).Select(a => new
-                    {
-                        Id = (int)a.LOOKUPCATEGORYID,
-                        Category = a.LOOKUPCATEGORY,
-                        ParentCategories = a.BS__LOOKUP_CATEGORY1.ToList(),
-                        ParentCategory = a.BS__LOOKUP_CATEGORY2,
-                    });
+                    var esppLookup = context.BS__LOOKUP_CATEGORIES.Where(a => a.COMPANYSPECIFICFLAG == "Y"
+                                                   && (a.LOOKUPCATEGORYID != (int)LookupCategory.AwardLabel && a.LOOKUPCATEGORYID != (int)LookupCategory.GrantPackageCode
+                                                       && a.LOOKUPCATEGORYID != (int)LookupCategory.ExercisePackageCode)
+                                                       && a.LOOKUPCATEGORYID != (int)LookupCategory.CertificateLocation
+                                                       && isEnableTaxGroup ? true: a.LOOKUPCATEGORYID != (int)LookupCategory.TaxGroup).Select(a => new
+                                                       {
+                                                           Id = (int)a.LOOKUPCATEGORYID,
+                                                           Category = a.LOOKUPCATEGORY,
+                                                           ParentCategories = a.BS__LOOKUP_CATEGORY1.ToList(),
+                                                           ParentCategory = a.BS__LOOKUP_CATEGORY2,
+                                                       });
                     var esppCategories = new List<LookupCategoryDomain>();
 
                     foreach (var a in esppLookup.OrderBy(a => a.Category))
@@ -156,15 +148,7 @@ namespace EM.Entities.Repositories
                 }
             }
 
-            var predicateLC = PredicateBuilder.True<BS__LOOKUP_CATEGORY>()
-                  .And(x => x.COMPANYSPECIFICFLAG == "Y");
-
-            if (isEnableTaxGroup)
-            {
-                predicateLC = predicateLC.And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.TaxGroup);
-            }
-
-            var lookup = context.BS__LOOKUP_CATEGORIES.AsExpandable().Where(predicateLC).Select(a => new
+            var lookup = context.BS__LOOKUP_CATEGORIES.Where(a => a.COMPANYSPECIFICFLAG == "Y" && isEnableTaxGroup ? true : a.LOOKUPCATEGORYID != (int)LookupCategory.TaxGroup).Select(a => new
             {
                 Id = (int)a.LOOKUPCATEGORYID,
                 Category = a.LOOKUPCATEGORY,
@@ -376,20 +360,14 @@ namespace EM.Entities.Repositories
         {
             bool isEnableTaxGroup = _featureRepository.IsFeatureEnabled(FeatureCode.EnableTaxGroup, companyId).Enabled;
 
-            // build query
-            var predicateLC = PredicateBuilder.True<BS__LOOKUP_CATEGORY>()
-                .And(x => x.LOOKUPCATEGORYID == lookupCategoryId);
-
-            if(isEnableTaxGroup){
-                predicateLC = predicateLC.And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.TaxGroup);
-            }
-
-            var lookup = context.BS__LOOKUP_CATEGORIES.AsExpandable().Where(predicateLC).Select(a => new
-            {
-                Id = (int)a.LOOKUPCATEGORYID,
-                Category = a.LOOKUPCATEGORY,
-                ParentCategory = a.BS__LOOKUP_CATEGORY2,
-            }).FirstOrDefault(); // materialize
+            var lookup = context.BS__LOOKUP_CATEGORIES
+                .Where(x => x.LOOKUPCATEGORYID == lookupCategoryId && isEnableTaxGroup ? true : x.LOOKUPCATEGORYID != (int)LookupCategory.TaxGroup)
+                .Select(a => new
+                {
+                    Id = (int)a.LOOKUPCATEGORYID,
+                    Category = a.LOOKUPCATEGORY,
+                    ParentCategory = a.BS__LOOKUP_CATEGORY2,
+                }).FirstOrDefault(); // materialize
 
             if (lookup == null) return null;
 
