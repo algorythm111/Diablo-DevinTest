@@ -114,11 +114,11 @@ namespace EM.Entities.Repositories
                 if (userHasSOA == null)
                 {
                     var predicateLookupCategory = PredicateBuilder.True<BS__LOOKUP_CATEGORY>()
-                   .And(x => x.COMPANYSPECIFICFLAG == "Y")
-                   .And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.AwardLabel)
-                   .And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.GrantPackageCode)
-                   .And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.ExercisePackageCode)
-                   .And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.CertificateLocation);
+                       .And(x => x.COMPANYSPECIFICFLAG == "Y")
+                       .And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.AwardLabel)
+                       .And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.GrantPackageCode)
+                       .And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.ExercisePackageCode)
+                       .And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.CertificateLocation);
 
                     if (!isEnableTaxGroup)
                     {
@@ -374,22 +374,14 @@ namespace EM.Entities.Repositories
         [Trace]
         public LookupCategoryDomain GetLookupCategoriesByLookupId(int lookupCategoryId, int companyId, string searchText = null, int? limit = null, int[] exclude = null)
         {
-            bool isEnableTaxGroup = _featureRepository.IsFeatureEnabled(FeatureCode.EnableTaxGroup, companyId).Enabled;
-
-            // build query
-            var predicateLC = PredicateBuilder.True<BS__LOOKUP_CATEGORY>()
-                .And(x => x.LOOKUPCATEGORYID == lookupCategoryId);
-
-            if(!isEnableTaxGroup){
-                predicateLC = predicateLC.And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.TaxGroup);
-            }
-
-            var lookup = context.BS__LOOKUP_CATEGORIES.AsExpandable().Where(predicateLC).Select(a => new
-            {
-                Id = (int)a.LOOKUPCATEGORYID,
-                Category = a.LOOKUPCATEGORY,
-                ParentCategory = a.BS__LOOKUP_CATEGORY2,
-            }).FirstOrDefault(); // materialize
+            var lookup = context.BS__LOOKUP_CATEGORIES
+                .Where(x => x.LOOKUPCATEGORYID == lookupCategoryId)
+                .Select(a => new
+                {
+                    Id = (int)a.LOOKUPCATEGORYID,
+                    Category = a.LOOKUPCATEGORY,
+                    ParentCategory = a.BS__LOOKUP_CATEGORY2,
+                }).FirstOrDefault(); // materialize
 
             if (lookup == null) return null;
 
@@ -403,11 +395,6 @@ namespace EM.Entities.Repositories
             if (requiresCompanyFilter)
             {
                 predicate = predicate.And(x => x.COMPANYID == companyId);
-            }
-
-            if (!isEnableTaxGroup)
-            {
-                predicate = predicate.And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.TaxGroup);
             }
 
             if (searchText != null)
