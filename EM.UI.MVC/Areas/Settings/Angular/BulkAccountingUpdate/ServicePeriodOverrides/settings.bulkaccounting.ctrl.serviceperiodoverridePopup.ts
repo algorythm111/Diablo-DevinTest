@@ -80,7 +80,7 @@
                         this.$uibModalInstance.close('saved');
                     }
                 }).catch((ex) => {
-                    this.$uibModalInstance.close((ex.errors.filter((item, index) => ex.errors.indexOf(item) === index)).join('|'));
+                    this.$uibModalInstance.close((ex.data.errors.filter((item, index) => ex.data.errors.indexOf(item) === index)).join('|'));
                 }).finally(() => {
                     this.isLoading = false;
                 });
