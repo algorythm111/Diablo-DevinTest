@@ -7834,6 +7834,7 @@ namespace EM.Entities.Repositories
                 award.GrantStatus = awardTranslator.TranslateGrantStatusWithShareBalance(entity.GrantStatus, entity.ShareBalance);
                 award.AwardNumber = entity.AwardNumber;
                 award.EquityHolder = entity.EquityHolder;
+                award.EquityHolder.Id = entity.EquityHolder.EquityHolderId;
                 award.CompanyId = entity.CompanyId.ToInt();
                 award.PlanId = entity.PlanId.ToInt();
                 award.PlanName = entity.PlanName;
@@ -8048,6 +8049,7 @@ namespace EM.Entities.Repositories
                     AwardNumber = x.GRANTNUMBER,
                     EquityHolder = new EquityHolder()
                     {
+                        EquityHolderId = (int)x.EMS_EQUITYHOLDER.EQUITYHOLDERID,
                         FirstName = x.EMS_EQUITYHOLDER.FIRSTNAME,
                         MiddleName = x.EMS_EQUITYHOLDER.MIDDLENAME,
                         LastName = x.EMS_EQUITYHOLDER.LASTNAME,
@@ -8174,6 +8176,7 @@ namespace EM.Entities.Repositories
                 AwardNumber = x.AWARDNUMBER,
                 EquityHolder = new EquityHolder()
                 {
+                    EquityHolderId = (int)x.EMS_EQUITYHOLDER.EQUITYHOLDERID,
                     FirstName = x.EMS_EQUITYHOLDER.FIRSTNAME,
                     MiddleName = x.EMS_EQUITYHOLDER.MIDDLENAME,
                     LastName = x.EMS_EQUITYHOLDER.LASTNAME,
@@ -11094,6 +11097,8 @@ namespace EM.Entities.Repositories
             entity.CANCELLATIONTRANNUMBER = transferData.CancellationTranNumber;
             entity.TRANSFERTYPE = transferData.TransferType ? "Full" : "Partial";
             entity.TRANREFID = transferData.referenceId;
+            entity.PARENTID = transferData.ParentId;
+            entity.CHILDID = transferData.ChildId;
             context.EMS_GRANT_TRANSFERS.Add(entity);
 
             try

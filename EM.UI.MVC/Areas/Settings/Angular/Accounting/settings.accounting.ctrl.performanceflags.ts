@@ -281,6 +281,8 @@
             uiAlertsService.clearAlerts();
             if ((rowEntity.metric !== undefined && rowEntity.metric !== null) && (!Number.isInteger(rowEntity.metric) || rowEntity.metric < 0 || rowEntity.metric > 99)) {
                 uiAlertsService.createErrorAlert("Metric Number must be an integer between 0 and 99 or left empty.");
+                me.isInitialized = false;
+                me.reloadData();
                 return;
             }
             uiAlertsService.createSavingAlert();
@@ -347,6 +349,9 @@
                         uiAlertsService.createSavedAlert();
                         me.reloadData();
                         me.performanceFlag = {};
+                        me.participantAttributes = [];
+                        me.participantAttributesCopy = [];
+                        me.participantAttributeDetails = [];
                     }
                 });
                 savePromise.catch(function (err) {

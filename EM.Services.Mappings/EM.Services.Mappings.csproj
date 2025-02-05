@@ -167,6 +167,7 @@
     <Compile Include="FromDTO\Brokers\FromCompanyBrokerTierScheduleDTOProfile.cs" />
     <Compile Include="FromDTO\Brokers\FromScheduleDTOProfile.cs" />
     <Compile Include="FromDTO\BulkAccountingUpdate\FromBulkAccountingGrantInfoUpdateDTOProfile.cs" />
+    <Compile Include="FromDTO\BulkAccountingUpdate\FromServicePeriodDTOProfile.cs" />
     <Compile Include="FromDTO\Common\FromAddressDTOProfile.cs" />
     <Compile Include="FromDTO\Common\FromContactInfoDTOProfile.cs" />
     <Compile Include="FromDTO\Common\FromDateSensitivePrimitiveDTOProfile.cs" />

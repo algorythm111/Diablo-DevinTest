@@ -22,5 +22,8 @@ namespace EM.BusinessLogic.BulkAccountingUpdate.Override
                 return LastName + ", " + FirstName + " " + MiddleName;
             }
         }
+        public long? OptionId { get; set; }
+        public long? AwardId { get; set; }
+
     }
 }
