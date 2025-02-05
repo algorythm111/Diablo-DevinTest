@@ -59,6 +59,10 @@ namespace EM.Entities.Repositories
             {
                 var filterPredicate = BuildAwardFilterPredicate(filters, companyId);
                 predicate = predicate.And(filterPredicate);
+                if (filters.Any(participantAttributeFilter => participantAttributeFilter.Key.StartsWith("participantAttributeId_")))
+                {
+                    predicate = predicate.And(BuildAwardParticipantAttributeFilterPredicate(filters, companyId));
+                }
             }
 
             if (restrictionPredicate != null)
@@ -82,6 +86,10 @@ namespace EM.Entities.Repositories
             {
                 var filterPredicate = BuildOptionFilterPredicate(filters, companyId);
                 predicate = predicate.And(filterPredicate);
+                if (filters.Any(participantAttributeFilter => participantAttributeFilter.Key.StartsWith("participantAttributeId_")))
+                {
+                    predicate = predicate.And(BuildOptionParticipantAttributeFilterPredicate(filters, companyId));
+                }
             }
 
             if (restrictionPredicate != null)
@@ -159,10 +167,14 @@ namespace EM.Entities.Repositories
 
             if (filters != null)
             {
-                var awardFilterPredicate = BuildAwardFilterPredicate(filters, companyId);
-                awardsPredicate = awardsPredicate.And(awardFilterPredicate);
-                var optionsFilterPredicate = BuildOptionFilterPredicate(filters, companyId);
-                optionsPredicate = optionsPredicate.And(optionsFilterPredicate);
+                awardsPredicate = awardsPredicate.And(BuildAwardFilterPredicate(filters, companyId));
+                optionsPredicate = optionsPredicate.And(BuildOptionFilterPredicate(filters, companyId));
+
+                if (filters.Any(participantAttributeFilter => participantAttributeFilter.Key.StartsWith("participantAttributeId_")))
+                {
+                    awardsPredicate = awardsPredicate.And(BuildAwardParticipantAttributeFilterPredicate(filters, companyId));
+                    optionsPredicate = optionsPredicate.And(BuildOptionParticipantAttributeFilterPredicate(filters, companyId));
+                }
             }
 
             var stockOptions = GetStockOptionEntities(optionsPredicate, asOfDate);
@@ -218,6 +230,32 @@ namespace EM.Entities.Repositories
             return awardAndOptions;
         }
 
+        private static Expression<Func<EMS_RS_AWARD, bool>> BuildAwardParticipantAttributeFilterPredicate(Dictionary<string, List<string>> participantAttributeFilters, int companyId)
+        {
+            var awardpredicate = PredicateBuilder.True<EMS_RS_AWARD>();
+            if (participantAttributeFilters != null)
+            {
+                foreach (var participantAttributeFilter in participantAttributeFilters.Where(participantAttributeFilter => participantAttributeFilter.Key.StartsWith("participantAttributeId")))
+                {
+                    long.TryParse(participantAttributeFilter.Key.Replace("participantAttributeId_", ""), out long participantAttributeId);
+                    awardpredicate = awardpredicate.And(award => award.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPINGS.Any(mapping => mapping.EQUITYHOLDERATTRIBUTEID == participantAttributeId && mapping.COMPANYID == companyId && participantAttributeFilter.Value.Any(participantAttributeValue => participantAttributeValue.Equals(mapping.EQUITYHOLDERATTRIBUTEVALUE, StringComparison.OrdinalIgnoreCase))));
+                }
+            }
+            return awardpredicate;
+        }
+        private static Expression<Func<BS__EMS_OPTION_GRANT, bool>> BuildOptionParticipantAttributeFilterPredicate(Dictionary<string, List<string>> participantAttributeFilters, int companyId)
+        {
+            var optionPredicate = PredicateBuilder.True<BS__EMS_OPTION_GRANT>();
+            if (participantAttributeFilters != null)
+            {
+                foreach (var participantAttributeFilter in participantAttributeFilters.Where(participantAttributeFilter => participantAttributeFilter.Key.StartsWith("participantAttributeId")))
+                {
+                    long.TryParse(participantAttributeFilter.Key.Replace("participantAttributeId_", ""), out long participantAttributeId);
+                    optionPredicate = optionPredicate.And(option => option.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPINGS.Any(mapping => mapping.EQUITYHOLDERATTRIBUTEID == participantAttributeId && mapping.COMPANYID == companyId && participantAttributeFilter.Value.Any(z => z.Equals(mapping.EQUITYHOLDERATTRIBUTEVALUE, StringComparison.OrdinalIgnoreCase))));
+                }
+            }
+            return optionPredicate;
+        }
 
         [Trace]
         private void PopulateAwardDetails(IAward award, AwardAndOption entity, AwardEnumTranslator awardTranslator, PlanEnumTranslator planTranslator, bool longSharesEnabled, bool multicurrencyEnabled)

@@ -13,6 +13,7 @@
         vm.selectedExpectedPerformanceFactors = [];
         vm.isInitialized = false;
         vm.epf = {};
+        vm.filterPopupTitle = "Participant Attributes";
         vm.accountingOptions = {};
         vm.planList = [];
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;        
@@ -215,7 +216,8 @@
                             categories: () => paCategories,
                             isCreatingNew: () => false,
                             participantAttributesCopy: () => paCopy,
-                            getselectedcategoryvalues: () => vm.getSelectedCategoryValues
+                            getselectedcategoryvalues: () => vm.getSelectedCategoryValues,
+                            filterPopupTitle: () =>  vm.filterPopupTitle
                         },
                         scope: $scope,
                         size: "lg",
@@ -263,6 +265,7 @@
                 results[2].forEach(function (item) {
                     item.asOfDate = new Date(item.asOfDate);
                     item.grantDate = new Date(item.grantDate);
+                    item.vestingDate = item.vestingDate ? new Date(item.vestingDate) : "";
                 });
                 vm.gridOptions.data = results[2];
                 vm.epfs = results[2];
@@ -309,6 +312,8 @@
             uiAlertsService.clearAlerts();
             if ((rowEntity.metricNumber !== undefined && rowEntity.metricNumber !== null) && (!Number.isInteger(rowEntity.metricNumber) || rowEntity.metricNumber < 0 || rowEntity.metricNumber > 99)) {
                 uiAlertsService.createErrorAlert("Metric Number must be an integer between 0 and 99 or left empty.");
+                vm.isInitialized = false;
+                vm.reloadData();
                 return;
             }
             uiAlertsService.createSavingAlert();
@@ -352,6 +357,7 @@
                 data.forEach(function (item) {
                     item.asOfDate = new Date(item.asOfDate);
                     item.grantDate = new Date(item.grantDate);
+                    item.vestingDate = item.vestingDate ? new Date(item.vestingDate) : "";
                 });
                 vm.gridOptions.data = data;
                 vm.epfs = data;

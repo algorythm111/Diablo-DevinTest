@@ -177,6 +177,13 @@
                     width: '*',
                 },
                 {
+                    field: 'status',
+                    displayName: 'Status',
+                    enableColumnMenu: false,
+                    enableCellEdit: false,
+                    width: '*',
+                },
+                {
                     field: 'createdBy',
                     displayName: 'Created By',
                     enableColumnMenu: false,
