@@ -120,7 +120,7 @@ namespace EM.Entities.Repositories
                    .And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.ExercisePackageCode)
                    .And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.CertificateLocation);
 
-                    if (!isEnableTaxGroup)
+                    if (isEnableTaxGroup)
                     {
                         predicateLookupCategory = predicateLookupCategory.And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.TaxGroup);
                     }
@@ -159,7 +159,7 @@ namespace EM.Entities.Repositories
             var predicateLC = PredicateBuilder.True<BS__LOOKUP_CATEGORY>()
                   .And(x => x.COMPANYSPECIFICFLAG == "Y");
 
-            if (!isEnableTaxGroup)
+            if (isEnableTaxGroup)
             {
                 predicateLC = predicateLC.And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.TaxGroup);
             }
@@ -380,7 +380,7 @@ namespace EM.Entities.Repositories
             var predicateLC = PredicateBuilder.True<BS__LOOKUP_CATEGORY>()
                 .And(x => x.LOOKUPCATEGORYID == lookupCategoryId);
 
-            if(!isEnableTaxGroup){
+            if(isEnableTaxGroup){
                 predicateLC = predicateLC.And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.TaxGroup);
             }
 
