@@ -501,7 +501,7 @@
         if (userProfile.enabledTaxGroup) {
             vm.data.push(
                 {
-                    type: "Participant",
+                    type: "Other",
                     templateName: "Tax Groups",
                     fileName: "taxgroups.txt",
                     abstract: "Used to add tax groups to the system and assign/update tax items to tax groups."
