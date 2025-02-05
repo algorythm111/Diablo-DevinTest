@@ -26,7 +26,6 @@
         EnableGrantTransfer,
         EnableDividendProcessingNextgen,
         PerformanceHybridModel,
-        ParticipantTaxGroup,
         EnhancedAccounting,
         EnhancedTermination = 220,
     }
