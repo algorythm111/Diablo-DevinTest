@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Datadog.Trace.Annotations;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Enums;
+using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Lookup;
@@ -46,6 +47,7 @@ namespace EM.Entities.Repositories
         [Trace]
         public IList<LookupCategoryDomain> GetLookups(int companyId, int userId, int roleId)
         {
+            bool isEnableTaxGroup = _featureRepository.IsFeatureEnabled(FeatureCode.EnableTaxGroup, companyId).Enabled;
 
             using (var trans = context.Database.BeginTransaction())
             {
@@ -111,16 +113,25 @@ namespace EM.Entities.Repositories
                 //AwardLabel, GrantPackageCode, ExercisePackageCode, CertificateLocation
                 if (userHasSOA == null)
                 {
-                    var esppLookup = context.BS__LOOKUP_CATEGORIES.Where(a => a.COMPANYSPECIFICFLAG == "Y"
-                                                   && (a.LOOKUPCATEGORYID != (int)LookupCategory.AwardLabel && a.LOOKUPCATEGORYID != (int)LookupCategory.GrantPackageCode
-                                                       && a.LOOKUPCATEGORYID != (int)LookupCategory.ExercisePackageCode)
-                                                       && a.LOOKUPCATEGORYID != (int)LookupCategory.CertificateLocation).Select(a => new
-                                                       {
-                                                           Id = (int)a.LOOKUPCATEGORYID,
-                                                           Category = a.LOOKUPCATEGORY,
-                                                           ParentCategories = a.BS__LOOKUP_CATEGORY1.ToList(),
-                                                           ParentCategory = a.BS__LOOKUP_CATEGORY2,
-                                                       });
+                    var predicateLookupCategory = PredicateBuilder.True<BS__LOOKUP_CATEGORY>()
+                       .And(x => x.COMPANYSPECIFICFLAG == "Y")
+                       .And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.AwardLabel)
+                       .And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.GrantPackageCode)
+                       .And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.ExercisePackageCode)
+                       .And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.CertificateLocation);
+
+                    if (!isEnableTaxGroup)
+                    {
+                        predicateLookupCategory = predicateLookupCategory.And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.TaxGroup);
+                    }
+
+                    var esppLookup = context.BS__LOOKUP_CATEGORIES.AsExpandable().Where(predicateLookupCategory).Select(a => new
+                    {
+                        Id = (int)a.LOOKUPCATEGORYID,
+                        Category = a.LOOKUPCATEGORY,
+                        ParentCategories = a.BS__LOOKUP_CATEGORY1.ToList(),
+                        ParentCategory = a.BS__LOOKUP_CATEGORY2,
+                    });
                     var esppCategories = new List<LookupCategoryDomain>();
 
                     foreach (var a in esppLookup.OrderBy(a => a.Category))
@@ -145,7 +156,15 @@ namespace EM.Entities.Repositories
                 }
             }
 
-            var lookup = context.BS__LOOKUP_CATEGORIES.Where(a => a.COMPANYSPECIFICFLAG == "Y").Select(a => new
+            var predicateLC = PredicateBuilder.True<BS__LOOKUP_CATEGORY>()
+                  .And(x => x.COMPANYSPECIFICFLAG == "Y");
+
+            if (!isEnableTaxGroup)
+            {
+                predicateLC = predicateLC.And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.TaxGroup);
+            }
+
+            var lookup = context.BS__LOOKUP_CATEGORIES.AsExpandable().Where(predicateLC).Select(a => new
             {
                 Id = (int)a.LOOKUPCATEGORYID,
                 Category = a.LOOKUPCATEGORY,
