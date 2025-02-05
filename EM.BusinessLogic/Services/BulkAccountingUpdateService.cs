@@ -83,6 +83,13 @@ namespace EM.BusinessLogic.Services
             return await _bulkAccountingUpdateRepository.CreateServiceOverridesAsync(servicePeriodOverride, userId, companyId);
         }
 
+        /// <inheritdoc cref="IBulkAccountingUpdateService.AddExpenseOverridesAsync"/>
+        [Trace]
+        public async Task<ISaveResult> AddExpenseOverridesAsync(IList<BulkExpenseOverride> newExpenseOverrides, long companyId, int userId)
+        {
+            return  await _bulkAccountingUpdateRepository.AddExpenseOverridesAsync(newExpenseOverrides, companyId, userId);
+        }
+
         /// <inheritdoc cref="IBulkAccountingUpdateService.UpdateGrantInfoAsync"/>
         [Trace]
         public async Task<ISaveResult> UpdateGrantInfoAsync(int companyId, BulkGrantInfoToUpdate bulkGrantInfoToUpdate, List<long> awardIds, List<long> optionIds)
