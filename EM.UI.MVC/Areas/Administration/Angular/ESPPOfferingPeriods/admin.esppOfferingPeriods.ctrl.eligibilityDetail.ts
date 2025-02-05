@@ -173,6 +173,12 @@
             vm.isParticipantEditable = false;
             vm.participant = $item;
 
+            var hideCode = vm.isComponentMasked('f_PARTICIPANT ID'); 
+            var hideName = vm.isComponentMasked('f_FIRST NAME') ||
+                vm.isComponentMasked('f_MIDDLE NAME') ||
+                vm.isComponentMasked('f_LAST NAME') ||
+                vm.isComponentMasked('f_OWNER NAME');
+
             var firstName = $item.firstName ? $item.firstName : ""; // first and last name could be undefined, so convert it to ""
             var lastName = $item.lastName ? $item.lastName : "";
             var ownerName = $item.ownerName ? $item.ownerName : "";
@@ -181,17 +187,17 @@
             if (!vm.eqhCodeVisible) {
                 var buffer = "**********";
                 if (firstName && lastName) {
-                    vm.participantSearchName = lastName + ", " + firstName + " (" + buffer + ")";
+                    vm.participantSearchName = (hideName ? "" : (lastName + ", " + firstName)) + " (" + buffer + ")";
                 } else {
-                    vm.participantSearchName = "(" + buffer + ") " + ownerName;
+                    vm.participantSearchName = "(" + buffer + ") " + (hideName ? "" : ownerName);
                 }
                 vm.lastSearchedName = vm.participantSearchName;
             }
             else {
                 if (firstName && lastName) {
-                    vm.participantSearchName = lastName + ", " + firstName + " (" + equityholdercode + ") ";// + $item.ownerName;
+                    vm.participantSearchName = (hideName ? "" : (lastName + ", " + firstName)) + " (" + (hideCode ? "" : equityholdercode) + ") ";// + $item.ownerName;
                 } else {
-                    vm.participantSearchName = "(" + equityholdercode + ") " + ownerName;
+                    vm.participantSearchName = "(" + (hideCode ? "" : equityholdercode) + ") " + (hideName ? "" : ownerName);
                 }
                 vm.lastSearchedName = vm.participantSearchName;
             }
