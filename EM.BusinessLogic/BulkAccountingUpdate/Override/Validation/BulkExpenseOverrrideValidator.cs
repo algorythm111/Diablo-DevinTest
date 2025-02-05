@@ -12,6 +12,7 @@ namespace EM.BusinessLogic.BulkAccountingUpdate.Override.Validation
     {
         public BulkExpenseOverrrideValidator()
         {
+            RuleForEach(e => e).SetValidator(new ExpenseOverrideValidator());
         }
     }
 }
