@@ -7,6 +7,8 @@ namespace EM.DTO.BulkAccountingUpdate.Override
     /// </summary>
     public class ServicePeriodDTO : BaseBulkAccountingOverrideDTO
     {
+        public long? OptionId { get; set; }
+        public long? AwardId { get; set; }
         public long? OverrideId { get; set; }
         public DateTime? BeginDate { get; set; }
         public DateTime? EndDate { get; set; }

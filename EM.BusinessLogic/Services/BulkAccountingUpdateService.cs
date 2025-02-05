@@ -3,6 +3,7 @@ using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.BulkAccountingUpdate;
 using EM.BusinessLogic.BulkAccountingUpdate.Override;
 using EM.BusinessLogic.Interfaces;
+using EM.BusinessLogic.Interfaces.Results;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -72,6 +73,12 @@ namespace EM.BusinessLogic.Services
         public Task<IList<ServicePeriod>> GetServicePeriodOverridesAsync(long companyId, long[] awardIds, long[] optionIds)
         {
             return _bulkAccountingUpdateRepository.GetServicePeriodOverridesAsync(companyId, awardIds, optionIds);
+        }
+
+        [Trace]
+        public async Task<ISaveResult> CreateServiceOverridesAsync(IList<CreateServicePeriod> servicePeriodOverride, int userId)
+        {
+            return await _bulkAccountingUpdateRepository.CreateServiceOverridesAsync(servicePeriodOverride, userId);
         }
     }
 }

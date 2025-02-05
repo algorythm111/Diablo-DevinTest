@@ -74,6 +74,10 @@
             return this.bulkAccountingGateway.getServicePeriodOverrides(grantIds);
         }
 
+        public createServicePeriodOverrides(servicePeriodOverrides) {
+            return this.bulkAccountingGateway.createServicePeriodOverrides(servicePeriodOverrides);
+        }
+
         public getGrantInfo(grantIds) {
             const getGrantInfoPromise = this.bulkAccountingGateway.getGrantInfo(grantIds);
             return getGrantInfoPromise;
