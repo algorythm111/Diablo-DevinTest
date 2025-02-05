@@ -392,6 +392,11 @@ namespace EM.Entities.Repositories
             var predicate = PredicateBuilder.True<BS__LOOKUP_VALUE>()
                 .And(x => x.LOOKUPCATEGORYID == lookupCategoryId);
 
+            if (requiresCompanyFilter)
+            {
+                predicate = predicate.And(x => x.COMPANYID == companyId);
+            }
+
             if (searchText != null)
             {
                 searchText = searchText.ToUpperInvariant();
