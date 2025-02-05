@@ -166,6 +166,7 @@
     <Compile Include="FromDTO\Brokers\FromCompanyBrokerSettingsDTOProfile.cs" />
     <Compile Include="FromDTO\Brokers\FromCompanyBrokerTierScheduleDTOProfile.cs" />
     <Compile Include="FromDTO\Brokers\FromScheduleDTOProfile.cs" />
+    <Compile Include="FromDTO\BulkAccountingUpdate\FromServicePeriodDTOProfile.cs" />
     <Compile Include="FromDTO\Common\FromAddressDTOProfile.cs" />
     <Compile Include="FromDTO\Common\FromContactInfoDTOProfile.cs" />
     <Compile Include="FromDTO\Common\FromDateSensitivePrimitiveDTOProfile.cs" />
@@ -1038,8 +1039,6 @@
       <Name>EM.Utilities</Name>
     </ProjectReference>
   </ItemGroup>
-  <ItemGroup>
-    <Folder Include="FromDTO\BulkAccountingUpdate\" />
-  </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

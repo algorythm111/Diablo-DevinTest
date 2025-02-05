@@ -2,9 +2,12 @@
 using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.BulkAccountingUpdate.Override;
+using EM.BusinessLogic.BulkAccountingUpdate.Override.Validation;
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.FieldLevelRestriction.Processors;
 using EM.BusinessLogic.Interfaces;
+using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO;
 using EM.DTO.Awards;
 using EM.DTO.BulkAccountingUpdate;
@@ -14,6 +17,7 @@ using EM.DTO.Equityholders;
 using EM.Services.Attributes;
 using EM.Services.Helpers;
 using EM.Utilities.Extensions;
+using FluentValidation;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -207,6 +211,23 @@ namespace EM.Services.Controllers
             _maskingHelper.Mask<IList<ServicePeriodDTO>>(servicePeriodOverridesAsResponse);
 
             return Request.CreateResponseMessage(servicePeriodOverridesAsResponse);
+        }
+
+        /// <summary>
+        /// Create Service Override for selected grants
+        /// </summary>
+        /// <param name="servicePeriodDTOs"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("ServicePeriodOverrides")]
+        [ResponseType(typeof(ISaveResult))]
+        [Trace]
+        public async Task<HttpResponseMessage> AddNewServiceOverride(List<ServicePeriodDTO> servicePeriodDTOs)
+        {
+            var servicePeriods = Mapper.Map<IList<ServicePeriod>>(servicePeriodDTOs);
+            await new ServicePeriodListValidator().ValidateAndThrowAsync(servicePeriods);
+            var result = await _bulkAccountingUpdateService.CreateServiceOverridesAsync(servicePeriods, SessionVars.UserID, SessionVars.CompanyID);
+            return CreateResponseFromResult(result);
         }
     }
 }
