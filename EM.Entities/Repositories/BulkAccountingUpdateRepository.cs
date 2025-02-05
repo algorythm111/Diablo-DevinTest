@@ -600,44 +600,59 @@ namespace EM.Entities.Repositories
             if (expenseOverrides is null)
                 return ResultErrorFactory.GetErrorResult(InvalidExpenseOverride);
 
+            var grantIds = expenseOverrides.Select(e => e.GrantId).ToList();
+            var asOfDates = expenseOverrides.Select(e => e.AsOfDate).ToList();
+
+            var expenseOverridesOptions = await context.EMS_OPT_EXP_OVR
+                .Where(o => grantIds.Contains((int)o.GRANTID) && asOfDates.Contains(o.ASOFDATE))
+                .ToListAsync();
+
+            var expenseOverridesAwards = await context.EMS_RS_EXP_OVR
+                .Where(o => grantIds.Contains((int)o.RSAWARDID) && asOfDates.Contains(o.ASOFDATE))
+                .ToListAsync();
+
+            var newOptionOverrides = new List<EMS_OPT_EXP_OVR>();
+            var newRestrictionOverrides = new List<EMS_RS_EXP_OVR>();
+
             foreach (var newExpenseOverride in expenseOverrides)
             {
                 if (newExpenseOverride.GrantType == AWARDTYPE_OPTION)
                 {
-                    var expenseOverrideOption = await context.EMS_OPT_EXP_OVR.Where(optionOverride => optionOverride.GRANTID == newExpenseOverride.GrantId
-                    && optionOverride.ASOFDATE == newExpenseOverride.AsOfDate).FirstOrDefaultAsync();
+                    var existingOverride = expenseOverridesOptions
+                        .FirstOrDefault(x => x.GRANTID == newExpenseOverride.GrantId && x.ASOFDATE == newExpenseOverride.AsOfDate);
 
-                    if (expenseOverrideOption == null)
+                    if (existingOverride == null)
                     {
-                        var newExpenseOverrideOptionEntity = CreateNewExpenseOverrideOption(newExpenseOverride, userId);
-                        context.EMS_OPT_EXP_OVR.Add(newExpenseOverrideOptionEntity);
+                        newOptionOverrides.Add(CreateNewExpenseOverrideOption(newExpenseOverride, userId));
                     }
                     else
                     {
-                        UpdateExpenseOverrideOption(newExpenseOverride, userId, expenseOverrideOption);
+                        UpdateExpenseOverrideOption(newExpenseOverride, userId, existingOverride);
                     }
                 }
                 else if (newExpenseOverride.GrantType == AWARDTYPE_RESTRICTION)
                 {
-                    var expenseOverrideAward = await context.EMS_RS_EXP_OVR.Where(awardOverride => awardOverride.RSAWARDID == newExpenseOverride.GrantId
-                    && awardOverride.ASOFDATE == newExpenseOverride.AsOfDate).FirstOrDefaultAsync();
-                    if (expenseOverrideAward == null)
+                    var existingAwardOverride = expenseOverridesAwards
+                        .FirstOrDefault(x => x.RSAWARDID == newExpenseOverride.GrantId && x.ASOFDATE == newExpenseOverride.AsOfDate);
+
+                    if (existingAwardOverride == null)
                     {
-                        var newExpenseOverrideAwardEntity = CreateNewExpenseOverrideAward(newExpenseOverride, userId);
-                        context.EMS_RS_EXP_OVR.Add(newExpenseOverrideAwardEntity);
+                        newRestrictionOverrides.Add(CreateNewExpenseOverrideAward(newExpenseOverride, userId));
                     }
                     else
                     {
-                        UpdateExpenseOverrideAward(newExpenseOverride, userId, expenseOverrideAward);
+                        UpdateExpenseOverrideAward(newExpenseOverride, userId, existingAwardOverride);
                     }
                 }
             }
+
+            if (newOptionOverrides.Any()) context.EMS_OPT_EXP_OVR.AddRange(newOptionOverrides);
+            if (newRestrictionOverrides.Any()) context.EMS_RS_EXP_OVR.AddRange(newRestrictionOverrides);
+
             var result = new SaveResult();
             result.RecordsChanged += await context.SaveChangesAsync();
             return result;
         }
-
-
 
         private void UpdateExpenseOverrideAward(BulkExpenseOverride newExpenseOverride, int userId, EMS_RS_EXP_OVR existingExpenseOverrideAward)
         {

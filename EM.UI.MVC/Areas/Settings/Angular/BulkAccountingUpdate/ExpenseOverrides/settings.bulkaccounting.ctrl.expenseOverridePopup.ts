@@ -81,7 +81,6 @@
                 });
 
                 this.bulkAccountingService.createExpensePeriodOverrides(uniqueExpensePeriodOverrides).then(res => {
-                    debugger;
                     if (res.successful) {
                         this.newExpenseOverride = this.getNewExpenseOverride();
                         this.$uibModalInstance.close('saved');
