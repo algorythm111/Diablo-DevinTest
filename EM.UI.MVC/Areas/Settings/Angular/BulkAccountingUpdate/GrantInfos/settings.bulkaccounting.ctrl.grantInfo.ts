@@ -3,13 +3,12 @@
         public static readonly $inject = [
             "bulkAccountingService",
             "$sessionStorage",
-            "$scope",
-            "uiGridConstants",
             "$uibModal",
+            "uiAlertsService",
+            "$scope",
         ];
 
-        private refreshAfterDelDirFn: Function | null;
-        private callingDataPagerDirFn: Function | null;
+        private callingDataSourcePromiseFunction: Function | null;
         private readonly storage: ngStorage.StorageService;
         selectedRows: any;
         isLoading: boolean;
@@ -18,14 +17,16 @@
         constructor(
             private readonly bulkAccountingService: BulkAccountingService,
             private readonly $sessionStorage: ngStorage.StorageService,
+            private readonly $uibModal: ng.ui.bootstrap.IModalService,
+            private readonly uiAlertService: uic.UiAlertsService,
             private readonly $scope: ng.IScope,
-            private readonly uiGridConstants: uiGrid.IUiGridConstants,
-            private readonly $uibModal: ng.ui.bootstrap.IModalService
-        ) {
+        ) { 
             this.watchActionList();
             this.storage = $sessionStorage;
-            this.initializeWindowUnload();
             this.datasourcepromise = this.bulkAccountingService.getGrantInfo(this.storage.grantIds);
+        }
+        public setCallingDataSourcePromiseFunction(directiveFn: Function) {
+            this.callingDataSourcePromiseFunction = directiveFn;
         }
 
         pageName = "Grant Information";
@@ -38,6 +39,16 @@
             { field: 'accountingCreateDate', displayName: 'ACCOUNTING CREATE DATE', visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             { field: 'reEligibilityDate', displayName: 'RETIREMENT ELIGIBILITY DATE', visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             { field: 'amortizationMethod', displayName: 'AMORTIZATION METHOD', visible: true, filter: { type: 'select' }, filterCellFiltered: true },
+        ];
+
+        /** Action List with Update Modal */
+        actionList: Readonly<uic.types.ICallbackAction[]> = [
+            {
+                displayName: 'Update',
+                action: () => this.openUpdateModal(),
+                safeForReadOnly: true,
+                disabled: true
+            },
         ];
 
         private watchActionList() {
@@ -54,23 +65,14 @@
             );
         }
 
-        /** Action List with Update Modal */
-        actionList: Readonly<uic.types.ICallbackAction[]> = [
-            {
-                displayName: 'Update',
-                action: () => this.openUpdateModal(),
-                safeForReadOnly: true,
-                disabled: true
-            },
-        ];
-
         /** Function to Open the Update Modal */
         private openUpdateModal(): void {
             this.$uibModal.open({
                 templateUrl: "/em/Areas/Settings/Angular/BulkAccountingUpdate/GrantInfos/settings.bulkaccounting.ctrl.grantInfoUpdate.html",
                 controller: "GrantModalController",
                 controllerAs: "ctrl",
-                resolve: {
+                size: 'md',
+                 resolve: {
                     selectedGrants: () => this.selectedRows.map(s => ({
                         awardId: s.awardId,  
                         optionId: s.optionId  
@@ -80,37 +82,12 @@
                 if (updatedData) {
                     this.datasourcepromise = this.bulkAccountingService.getGrantInfo(this.storage.grantIds);
                     this.datasourcepromise.then((result) => {
-                        this.updateGridData(result.data);
+                        this.callingDataSourcePromiseFunction(this.bulkAccountingService.getGrantInfo(this.storage.grantIds));
                     });
                 }   
             }).finally(() => {
             });
         }
-
-        private updateGridData(updatedData): void {
-            this.selectedRows.forEach(row => {
-                const updatedRow = updatedData.find(u => u.awardId === row.awardId);
-                if (updatedRow) {
-                    Object.assign(row, updatedRow); 
-                }
-            });
-        }
-
-        private initializeWindowUnload(): void {
-            window.onbeforeunload = () => {
-                if (this.$sessionStorage.hasOwnProperty("grantIds")) {
-                    this.$sessionStorage["grantIds"] = null;
-                }
-            };
-        }
-
-        public setRefreshAfterDelFn(directiveFn: Function) {
-            this.refreshAfterDelDirFn = directiveFn;
-        }
-
-        public setCallingDataPagerFn = (directiveFn: Function) => {
-            this.callingDataPagerDirFn = directiveFn;
-        };
     }
 
     angular.module("settings.bulkAccountingUpdate")

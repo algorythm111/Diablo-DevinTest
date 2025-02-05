@@ -3,23 +3,31 @@
 namespace settings.bulkAccountingUpdate {
 
     class GrantModalController {
-        public static readonly $inject = ["$uibModalInstance", "bulkAccountingService", "$sessionStorage", "selectedGrants","uiAlertsService"];
+        public static readonly $inject = ["$uibModalInstance", "bulkAccountingService", "$sessionStorage", "selectedGrants", "uiAlertsService"];
         private readonly storage: ngStorage.StorageService;
-        // Using the imported interface for newGrantInfo
-        public newGrantInfo: IGrantInfo = {
-            accountingMethod: "",           
-            expenseStartType: "",          
-            accountingCreateDate: null, 
-            reEligibilityDate: null,   
-            amortizationMethod: "",   
-            awardIds: [], 
-            optionIds:[],
-        };
+        isLoading: boolean = false;
 
-        /** Convert Enum to Array for Binding */
-        public accountingMethods = Object.values(AccountingMethod).map(value => ({ value }));
-        public expenseStartTypes = Object.values(ExpenseStartType).map(value => ({ value }));
-        public amortizationMethods = Object.values(AmortizationMethod).map(value => ({ value }));
+        public newGrantInfo: IGrantInfo = {
+            accountingMethod: null,
+            expenseStartType: null,
+            accountingCreateDate: null,
+            reEligibilityDate: null,
+            amortizationMethod: null,
+            awardIds: [],
+            optionIds: [],
+        };
+        expenseStartTypes = Object.keys(ExpenseStartType)
+            .filter(key => key)
+            .map(key => ({ name: key, id: ExpenseStartType[key] }));
+        
+        accountingMethods = Object.keys(AccountingMethod)
+            .filter(key => key)
+            .map(key => ({ name: key, id: AccountingMethod[key] }));
+
+        amortizationMethods = Object.keys(AmortizationMethod)
+            .filter(key => key)
+            .map(key => ({ name: key, id: AmortizationMethod[key] }));
+
 
         constructor(
             private readonly $uibModalInstance: ng.ui.bootstrap.IModalServiceInstance,
@@ -29,9 +37,8 @@ namespace settings.bulkAccountingUpdate {
             private uiAlertsService: uic.UiAlertsService,
         ) {
             this.storage = $sessionStorage;
-            this.newGrantInfo.awardIds = selectedGrants.map(s => s.awardId).filter(id => id);
-            this.newGrantInfo.optionIds = selectedGrants.map(s => s.optionId).filter(id => id);
-
+            this.newGrantInfo.awardIds = selectedGrants.map(s => s.awardId);
+            this.newGrantInfo.optionIds = selectedGrants.map(s => s.optionId);
         }
 
         /** Check if at least one field is filled */
@@ -49,17 +56,21 @@ namespace settings.bulkAccountingUpdate {
             this.$uibModalInstance.dismiss();
         }
 
-        public save(): void {
+        public saveAndClose(): void {
             if (this.isFormValid()) {
+                this.isLoading = true;
                 this.bulkAccountingService.UpdateGrantInfo(this.newGrantInfo)
                     .then((updatedData) => {
-                        // Send updated data back to GrantInfoController
                         this.$uibModalInstance.close(updatedData);
                         this.uiAlertsService.success("Grant Info Updated Successfully");
                     })
+                    .catch((ex) => {
+                        this.$uibModalInstance.close((ex.data.errors.filter((item, index) => ex.data.errors.indexOf(item) === index)).join('|'));
+                    }).finally(() => {
+                        this.isLoading = false;
+                    });
             }
         }
-
     }
 
     angular.module("settings.bulkAccountingUpdate")

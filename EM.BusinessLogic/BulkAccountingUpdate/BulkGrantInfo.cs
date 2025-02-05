@@ -60,7 +60,7 @@ namespace EM.BusinessLogic.BulkAccountingUpdate
 
                 if (methodCode == "S")
                 {
-                    return "Straight-Line";
+                    return "Straight Line";
                 }
                 else if (methodCode == "G")
                 {

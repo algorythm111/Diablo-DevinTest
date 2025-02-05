@@ -28,7 +28,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Threading.Tasks;
 using Z.EntityFramework.Plus;
-using EM.BusinessLogic.BulkAccountingUpdate.Enums;
+using EM.DTO.BulkAccountingUpdate.Enum;
 
 namespace EM.Entities.Repositories
 {
@@ -602,14 +602,10 @@ namespace EM.Entities.Repositories
                 return ResultErrorFactory.GetErrorResult();
             }
 
-            // Normalize Accounting Method Code
-            string accountingMethodCode = GetAccountingMethodCode(bulkGrantInfoToUpdate);
-
-            // Normalize Expense Start Type Code
-            string expenseStartTypeCode = GetExpenseStartTypeCode(bulkGrantInfoToUpdate);
-
-            // Normalize Amortization Method Code
-            string amortizationMethodCode = GetAmortizationMethodCode(bulkGrantInfoToUpdate);
+            // Use BulkAccountingEnumTranslator for enum translations
+            string accountingMethodCode = BulkAccountingEnumTranslator.TranslateAccountingMethod(bulkGrantInfoToUpdate.AccountingMethod);
+            string expenseStartTypeCode = BulkAccountingEnumTranslator.TranslateExpenseStartType(bulkGrantInfoToUpdate.ExpenseStartType);
+            string amortizationMethodCode = BulkAccountingEnumTranslator.TranslateAmortizationMethod(bulkGrantInfoToUpdate.AmortizationMethod);
 
             var optionEntities = await context.BS__EMS_OPTION_GRANTS
                 .Where(option => optionIds.Contains((long)option.GRANTID) && option.COMPANYID == companyId)
@@ -630,10 +626,10 @@ namespace EM.Entities.Repositories
             }
 
             int recordsChanged = await context.SaveChangesAsync();
-
             return new SaveResult(recordsChanged);
         }
 
+        [Trace]
         private static void SetAwardEntities(BulkGrantInfoToUpdate bulkGrantInfoToUpdate, string accountingMethodCode, string expenseStartTypeCode, string amortizationMethodCode, EMS_RS_AWARD award)
         {
             award.ACCOUNTINGMETHODCODE = accountingMethodCode ?? award.ACCOUNTINGMETHODCODE;
@@ -643,6 +639,7 @@ namespace EM.Entities.Repositories
             award.POSTADOPTEXPALLOC = amortizationMethodCode ?? award.POSTADOPTEXPALLOC;
         }
 
+        [Trace]
         private static void SetOptionEntities(BulkGrantInfoToUpdate bulkGrantInfoToUpdate, string accountingMethodCode, string expenseStartTypeCode, string amortizationMethodCode, BS__EMS_OPTION_GRANT option)
         {
             option.ACCOUNTINGMETHODCODE = accountingMethodCode ?? option.ACCOUNTINGMETHODCODE;
@@ -650,33 +647,6 @@ namespace EM.Entities.Repositories
             option.CREATEDATE = bulkGrantInfoToUpdate.AccountingCreateDate ?? option.CREATEDATE;
             option.EXPENSINGSTARTDATEFLAG = expenseStartTypeCode ?? option.EXPENSINGSTARTDATEFLAG;
             option.POSTADOPTEXPALLOC = amortizationMethodCode ?? option.POSTADOPTEXPALLOC;
-        }
-
-        private static string GetAccountingMethodCode(BulkGrantInfoToUpdate bulkGrantInfoToUpdate)
-        {
-            string method = bulkGrantInfoToUpdate.AccountingMethod.ToString().ToUpper();
-            if (method == "FIXED") return "F";
-            if (method == "VARIABLE") return "V";
-
-            return null;
-        }
-
-        private static string GetExpenseStartTypeCode(BulkGrantInfoToUpdate bulkGrantInfoToUpdate)
-        {
-            string type = bulkGrantInfoToUpdate.ExpenseStartTypes.ToString().ToUpper();
-            if (type == "GRANT_DATE") return "G";
-            if (type == "VESTING_START_DATE") return "V";
-
-            return null;
-        }
-
-        private static string GetAmortizationMethodCode(BulkGrantInfoToUpdate bulkGrantInfoToUpdate)
-        {
-            string method = bulkGrantInfoToUpdate.AmortizationMethod.ToString().ToUpper();
-            if (method == "STRAIGHT_LINE") return "S";
-            if (method == "GRADED") return "G";
-
-            return null;
         }
 
         [Trace]

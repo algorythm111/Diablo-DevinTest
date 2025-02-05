@@ -1,9 +1,10 @@
-﻿using EM.BusinessLogic.BulkAccountingUpdate.Enums;
+﻿using EM.DTO.BulkAccountingUpdate.Enum;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using static EM.DTO.BulkAccountingUpdate.Enum.BulkAccountingEnum;
 
 namespace EM.BusinessLogic.BulkAccountingUpdate
 {
@@ -12,7 +13,7 @@ namespace EM.BusinessLogic.BulkAccountingUpdate
         public AccountingMethod AccountingMethod { get; set; }
         public DateTime? ReEligibilityDate { get; set; }
         public DateTime? AccountingCreateDate { get; set; }
-        public ExpenseStartTypes ExpenseStartTypes { get; set; }
+        public ExpenseStartType ExpenseStartType { get; set; }
         public AmortizationMethod AmortizationMethod { get; set; }
     }
 }

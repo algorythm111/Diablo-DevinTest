@@ -1,5 +1,4 @@
-﻿using EM.BusinessLogic.BulkAccountingUpdate.Enums;
-using EM.BusinessLogic.Plans.Enums;
+﻿using EM.DTO.BulkAccountingUpdate.Enum;
 using FluentValidation;
 using System;
 using System.Collections.Generic;
@@ -21,7 +20,7 @@ using System.Threading.Tasks;
                 .WithMessage(InvalidAccountingMethodMessage);
                 
 
-            RuleFor(x => x.ExpenseStartTypes)
+            RuleFor(x => x.ExpenseStartType)
                 .IsInEnum()
                 .WithMessage(InvalidExpenseTypeMessage);
 
