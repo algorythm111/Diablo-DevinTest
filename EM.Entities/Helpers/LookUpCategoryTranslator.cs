@@ -41,6 +41,7 @@ namespace EM.Entities.Helpers
             if (lookupCategory == LookupCategory.ExercisePackageCode) { return 30; }
             if (lookupCategory == LookupCategory.SuspendedText) { return 31; }
             if (lookupCategory == LookupCategory.ExerciseElectionMethod) { return 32; }
+            if (lookupCategory == LookupCategory.TaxType) { return 39; }
             throw new ArgumentException("Cannot translate");
         }
     }

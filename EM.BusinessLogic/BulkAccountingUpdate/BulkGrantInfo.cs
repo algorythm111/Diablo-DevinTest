@@ -58,7 +58,7 @@ namespace EM.BusinessLogic.BulkAccountingUpdate
 
                 if (methodCode == "S")
                 {
-                    return "Straight Line";
+                    return "Straight-Line";
                 }
                 else if (methodCode == "G")
                 {
@@ -82,11 +82,11 @@ namespace EM.BusinessLogic.BulkAccountingUpdate
 
                 if (typeCode == "G")
                 {
-                    return "GrantDate";
+                    return "Grant Date";
                 }
                 else if (typeCode == "V")
                 {
-                    return "VestingStartDate";
+                    return "Vesting Start Date";
                 }
                 else
                 {

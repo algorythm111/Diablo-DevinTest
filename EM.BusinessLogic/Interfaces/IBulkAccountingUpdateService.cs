@@ -1,8 +1,10 @@
-﻿using System;
+﻿using EM.BusinessLogic.Awards;
+using EM.BusinessLogic.BulkAccountingUpdate;
+using EM.BusinessLogic.BulkAccountingUpdate.Override;
+using EM.BusinessLogic.Interfaces.Results;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using EM.BusinessLogic.Awards;
-using EM.BusinessLogic.BulkAccountingUpdate;
 
 namespace EM.BusinessLogic.Interfaces
 {
@@ -22,8 +24,8 @@ namespace EM.BusinessLogic.Interfaces
         /// <param name="sortDescending"></param>
         /// <param name="loadAll"></param>
         /// <returns></returns>
-         Task<List<IAward>> AwardAndOptionsListAsync(int userId, int companyId, int pageSize, int grantsLoaded, int awardsLoaded,
-            Dictionary<string, List<string>> filters, DateTime asOfDate, string sortColumn = "Id", bool sortDescending = false, bool loadAll = false);
+        Task<List<IAward>> AwardAndOptionsListAsync(int userId, int companyId, int pageSize, int grantsLoaded, int awardsLoaded,
+           Dictionary<string, List<string>> filters, DateTime asOfDate, string sortColumn = "Id", bool sortDescending = false, bool loadAll = false);
 
         /// <summary>
         /// Count all the Restricted Awards
@@ -32,7 +34,7 @@ namespace EM.BusinessLogic.Interfaces
         /// <param name="companyId"></param>
         /// <param name="filters"></param>
         /// <returns></returns>
-         Task<int> CountAllRestrictedAwardsAsync(int userId, int companyId, Dictionary<string, List<string>> filters);
+        Task<int> CountAllRestrictedAwardsAsync(int userId, int companyId, Dictionary<string, List<string>> filters);
 
         /// <summary>
         /// Count all Optons
@@ -49,7 +51,7 @@ namespace EM.BusinessLogic.Interfaces
         /// <param name="companyId"></param>
         /// <returns></returns>
 
-         Task<BulkAccounting> GetExperienceGroupAsync(int companyId);
+        Task<BulkAccounting> GetExperienceGroupAsync(int companyId);
 
         /// <summary>
         /// Returns all the grantInfo details of the selected grants.
@@ -66,10 +68,31 @@ namespace EM.BusinessLogic.Interfaces
         /// <param name="awardIds"></param>
         /// <param name="optionIds"></param>
         Task<IList<BulkExpenseOverride>> GetExpenseOverrides(long companyID, List<long> awardIds, List<long> optionIds);
-      }
 
+        /// <summary>
+        /// Get all service-period override data from repository based on company, awards, & options And return to client.
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="awardIds"></param>
+        /// <param name="optionIds"></param>
+        /// <returns><list type="ServicePeriod"</returns>
+        Task<IList<ServicePeriod>> GetServicePeriodOverridesAsync(long companyId, long[] awardIds, long[] optionIds);
 
+        /// <summary>
+        /// Create Service Override for selected grants
+        /// </summary>
+        /// <param name="servicePeriodOverride"></param>
+        /// <param name="userId"></param>
+        /// <returns></returns>
+        Task<ISaveResult> CreateServiceOverridesAsync(IList<ServicePeriod> servicePeriodOverride, int userId, int companyId);
 
-
-
+        /// <summary>
+        /// Adds new expense override to the grant in the database
+        /// </summary>
+        /// <param name="newExpenseOverrides"></param>
+        /// <param name="companyId"></param>
+        /// <param name="userId"></param>
+        /// <returns></returns>
+        Task<ISaveResult> AddExpenseOverridesAsync(IList<BulkExpenseOverride> newExpenseOverrides, long companyId, int userId);
+    }
 }

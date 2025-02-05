@@ -4802,6 +4802,15 @@ namespace EM.Entities.Repositories
                 }
                 else
                 {
+                    bool isDuplicateGrantNumber = context.BS__EMS_OPTION_GRANTS
+                        .Include(company => company.BS__EMS_COMPANY.COMPLEVELGRANTNUMGENFLAG)
+                        .Any(grant => grant.COMPANYID == companyId
+                        && grant.BS__EMS_COMPANY.COMPLEVELGRANTNUMGENFLAG == "Y"
+                        && grant.GRANTNUMBER == model.AwardNumber
+                        && grant.GRANTID != model.Id);
+                    bool isAwardExists = context.EMS_RS_AWARDS.Include(company => company.BS__EMS_COMPANY.COMPLEVELGRANTNUMGENFLAG)
+                        .Any(award => award.AWARDNUMBER == model.AwardNumber && award.COMPANYID == companyId && award.BS__EMS_COMPANY.COMPLEVELGRANTNUMGENFLAG == "Y");
+                    
                     entity = context.BS__EMS_OPTION_GRANTS
                         .Include(x => x.EMS_OPTION_TERM_PROVISION)
                         .FirstOrDefault(x => x.GRANTID == model.Id && x.COMPANYID == companyId);
@@ -4809,6 +4818,11 @@ namespace EM.Entities.Repositories
                     if (entity == null)
                     {
                         result.Errors.Add("Cannot locate award");
+                        return result;
+                    } 
+                    else if(isDuplicateGrantNumber || isAwardExists)
+                    {
+                        result.Errors.Add("Grant Number already exists.");
                         return result;
                     }
                 }
@@ -5328,12 +5342,31 @@ namespace EM.Entities.Repositories
                 }
                 else
                 {
+
+                    bool isDuplicateAwardNumber = context.EMS_RS_AWARDS
+                        .Include(company => company.BS__EMS_COMPANY.COMPLEVELGRANTNUMGENFLAG)
+                        .Any(rsa => rsa.COMPANYID == companyId
+                        && rsa.BS__EMS_COMPANY.COMPLEVELGRANTNUMGENFLAG == "Y"
+                        && rsa.AWARDNUMBER == model.AwardNumber
+                        && rsa.RSAWARDID != model.Id);
+
+                    bool IsGrantExists = context.BS__EMS_OPTION_GRANTS
+                        .Include(company => company.BS__EMS_COMPANY.COMPLEVELGRANTNUMGENFLAG)
+                        .Any(grant => grant.COMPANYID == companyId
+                        && grant.BS__EMS_COMPANY.COMPLEVELGRANTNUMGENFLAG == "Y"
+                        && grant.GRANTNUMBER == model.AwardNumber);
+
                     entity = context.EMS_RS_AWARDS
                         .FirstOrDefault(x => x.RSAWARDID == model.Id && x.COMPANYID == companyId);
 
                     if (entity == null)
                     {
                         result.Errors.Add("Cannot locate award");
+                        return result;
+                    } 
+                    else if(isDuplicateAwardNumber || IsGrantExists)
+                    {
+                        result.Errors.Add("Award Number already exists.");
                         return result;
                     }
                     entity.PARTICIPATEINEARNINGS = model.PlanProvisionOverride.ParticipateInEarnings ? "Y" : "N";
@@ -7801,6 +7834,7 @@ namespace EM.Entities.Repositories
                 award.GrantStatus = awardTranslator.TranslateGrantStatusWithShareBalance(entity.GrantStatus, entity.ShareBalance);
                 award.AwardNumber = entity.AwardNumber;
                 award.EquityHolder = entity.EquityHolder;
+                award.EquityHolder.Id = entity.EquityHolder.EquityHolderId;
                 award.CompanyId = entity.CompanyId.ToInt();
                 award.PlanId = entity.PlanId.ToInt();
                 award.PlanName = entity.PlanName;
@@ -8015,6 +8049,7 @@ namespace EM.Entities.Repositories
                     AwardNumber = x.GRANTNUMBER,
                     EquityHolder = new EquityHolder()
                     {
+                        EquityHolderId = (int)x.EMS_EQUITYHOLDER.EQUITYHOLDERID,
                         FirstName = x.EMS_EQUITYHOLDER.FIRSTNAME,
                         MiddleName = x.EMS_EQUITYHOLDER.MIDDLENAME,
                         LastName = x.EMS_EQUITYHOLDER.LASTNAME,
@@ -8141,6 +8176,7 @@ namespace EM.Entities.Repositories
                 AwardNumber = x.AWARDNUMBER,
                 EquityHolder = new EquityHolder()
                 {
+                    EquityHolderId = (int)x.EMS_EQUITYHOLDER.EQUITYHOLDERID,
                     FirstName = x.EMS_EQUITYHOLDER.FIRSTNAME,
                     MiddleName = x.EMS_EQUITYHOLDER.MIDDLENAME,
                     LastName = x.EMS_EQUITYHOLDER.LASTNAME,
@@ -11061,6 +11097,8 @@ namespace EM.Entities.Repositories
             entity.CANCELLATIONTRANNUMBER = transferData.CancellationTranNumber;
             entity.TRANSFERTYPE = transferData.TransferType ? "Full" : "Partial";
             entity.TRANREFID = transferData.referenceId;
+            entity.PARENTID = transferData.ParentId;
+            entity.CHILDID = transferData.ChildId;
             context.EMS_GRANT_TRANSFERS.Add(entity);
 
             try

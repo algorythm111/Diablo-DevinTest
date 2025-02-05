@@ -5,7 +5,13 @@
 
 <div id="settings.bulkAccountingUpdate">
     <div ng-controller="BulkAccountingUpdateListController as ctrl">
-
+        <div class="container-fluid">
+            <div class="row pull-right">
+                <label>Filter:</label>
+                <button type="button" id="participant-attribute" ng-click="ctrl.openPAFilterModal('edit')" class="btn btn-primary">Participant Attribute</button>
+                <button type="button" id="grant-attribute" ng-click="ctrl.openGAFilterModal('edit')" class="btn btn-primary">Grant Attribute</button>
+            </div>
+        </div>
         @* Directive controls list page *@
         <list-page name="{{ctrl.pageName}}"
                    datapager="ctrl.dataPager"
@@ -25,4 +31,4 @@
 
 
     </div>
-    </div>
+</div>

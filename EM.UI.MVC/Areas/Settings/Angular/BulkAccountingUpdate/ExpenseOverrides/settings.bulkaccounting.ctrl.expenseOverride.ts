@@ -5,20 +5,23 @@
             "bulkAccountingService",
             "$sessionStorage",
             "uiGridConstants",
-            "$scope"
+            "$scope",
+            "$uibModal",
+            "uiAlertsService"
         ];
 
         private readonly spinnerStatus: { active: boolean };
-        private refreshAfterDelDirFn: Function | null;
-        private callingDataPagerDirFn: Function | null;
-        private selectedRows: any;
+        private callingDataSourcePromiseFunction: Function | null;
+        private readonly selectedRows: any;
         private readonly storage: ngStorage.StorageService;
         datasourcepromise: any;
         constructor(
             private readonly bulkAccountingService: BulkAccountingService,
             private readonly $sessionStorage: ngStorage.StorageService,
             private readonly uiGridConstants: uiGrid.IUiGridConstants,
-            private readonly $scope: ng.IScope
+            private readonly $scope: ng.IScope,
+            private readonly $uibModal: ng.ui.bootstrap.IModalService,
+            private readonly uiAlertsService: uic.UiAlertsService,
         ) {
             this.storage = $sessionStorage;
             this.initializeWindowUnload();
@@ -39,13 +42,12 @@
 
         ];
 
-
         private watchActionList() {
             this.$scope.$watch(
                 () => this.selectedRows,
                 (newVal) => {
                     this.actionList.forEach((item) => {
-                        if (item.displayName === "UPDATE" || item.displayName === "ADD NEW OVERRIDE" ||item.displayName === "DELETE") {
+                        if (item.displayName === "UPDATE" || item.displayName === "ADD NEW OVERRIDE" || item.displayName === "DELETE") {
                             item.disabled = !newVal || newVal.length === 0;
                         }
                     });
@@ -57,13 +59,13 @@
         actionList: Readonly<uic.types.ICallbackAction[]> = [
             {
                 displayName: 'Update',
-                action: () => null,
+                action: () => this.openModal("Update"),
                 safeForReadOnly: true,
                 disabled: true
             },
             {
                 displayName: 'Add New Override',
-                action: () => null,
+                action: () => this.openModal("Add"),
                 safeForReadOnly: true,
                 disabled: true
             },
@@ -83,14 +85,35 @@
             }
         }
 
-        public setRefreshAfterDelFn(directiveFn: Function) {
-            this.refreshAfterDelDirFn = directiveFn;
+        public setCallingDataSourcePromiseFunction(directiveFn: Function) {
+            this.callingDataSourcePromiseFunction = directiveFn;
         }
 
-        public setCallingDataPagerFn = (directiveFn: Function) => {
-            this.callingDataPagerDirFn = directiveFn;
-        };
-
+        private openModal(action: string): void
+        {
+            this.$uibModal.open({
+                controller: "expenseOverrideUpdateController",
+                controllerAs: "ctrl",
+                templateUrl: "/em/Areas/Settings/Angular/BulkAccountingUpdate/ExpenseOverrides/settings.bulkaccounting.tmpl.ExpenseOverridePopup.html",
+                resolve: {
+                    action: () => action,
+                    selectedRows: () => this.selectedRows.map(expenseOverrideRow => ({ grantId: expenseOverrideRow.grantId, grantType: expenseOverrideRow.grantType }))
+                }
+            }).result.then((result) => {
+                if (result === 'saved') {
+                    this.callingDataSourcePromiseFunction(this.bulkAccountingService.getExpenseOverrides(this.storage.grantIds));
+                    this.uiAlertsService.addSuccess("Expense Overrides added successfully");
+                }
+                else if (result === 'error') {
+                    this.uiAlertsService.addDanger("Expense override not updated");
+                }
+                else {
+                    for (let warn of result.split('|')) {
+                        this.uiAlertsService.addWarning(warn);
+                    }
+                }
+            });
+        }
     }
 
     angular.module("settings.bulkAccountingUpdate")

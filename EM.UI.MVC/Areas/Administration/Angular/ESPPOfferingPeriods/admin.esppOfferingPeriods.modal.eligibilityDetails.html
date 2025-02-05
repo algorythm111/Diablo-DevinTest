@@ -105,26 +105,38 @@
             <div class="col-sm-3">
                 <div class="form-group">
                     <label class="form-label" for="Name">FIRSTNAME</label>
-                    <input type="text" class="form-control input-sm" name="FirstName" id="FirstName" element-modifier="inputValModifier" required ng-disabled="!ctrl.enrollmentPeriodSelected" ng-model="ctrl.eligibility.firstName" />
+                    <input type="text" class="form-control input-sm" name="FirstName" id="FirstName" element-modifier="inputValModifier"
+                        ng-disabled="!ctrl.enrollmentPeriodSelected || ctrl.isComponentMasked('f_FIRST NAME')"
+                        ng-class="{'blur-field': ctrl.isComponentMasked('f_FIRST NAME')}"
+                        required ng-model="ctrl.eligibility.firstName" />
                 </div>
             </div>
             <div class="col-sm-3">
                 <div class="form-group">
                     <label class="form-label" for="Name">MIDDLENAME</label>
-                    <input type="text" class="form-control input-sm" name="MiddleName" id="MiddleName" element-modifier="inputValModifier" ng-disabled="!ctrl.enrollmentPeriodSelected" ng-model="ctrl.eligibility.middleName" />
+                    <input type="text" class="form-control input-sm" name="MiddleName" id="MiddleName" element-modifier="inputValModifier"
+                        ng-disabled="!ctrl.enrollmentPeriodSelected || ctrl.isComponentMasked('f_MIDDLE NAME')"
+                        ng-class="{'blur-field': ctrl.isComponentMasked('f_MIDDLE NAME')}"
+                        ng-model="ctrl.eligibility.middleName" />
                 </div>
             </div>
             <div class="col-sm-3">
                 <div class="form-group">
                     <label class="form-label" for="Name">LASTNAME</label>
-                    <input type="text" class="form-control input-sm" name="LastName" id="LastName" element-modifier="inputValModifier" required ng-disabled="!ctrl.enrollmentPeriodSelected" ng-model="ctrl.eligibility.lastName" />
+                    <input type="text" class="form-control input-sm" name="LastName" id="LastName" element-modifier="inputValModifier" required
+                        ng-disabled="!ctrl.enrollmentPeriodSelected || ctrl.isComponentMasked('f_LAST NAME')"
+                        ng-class="{'blur-field': ctrl.isComponentMasked('f_LAST NAME')}"
+                        ng-model="ctrl.eligibility.lastName" />
                 </div>
             </div>
 
             <div class="col-sm-3">
                 <div class="form-group">
                     <label for="TaxId" class="form-label">TAX ID</label>
-                    <input type="text" class="form-control input-sm" name="TaxId" id="TaxId" element-modifier="inputValModifier" ng-disabled="!ctrl.enrollmentPeriodSelected" ng-model="ctrl.eligibility.taxId" />
+                    <input type="text" class="form-control input-sm" name="TaxId" id="TaxId" element-modifier="inputValModifier"
+                        ng-class="{'blur-field': ctrl.isComponentMasked('f_TAX ID')}"
+                        ng-disabled="!ctrl.enrollmentPeriodSelected || ctrl.isComponentMasked('f_TAX ID')"
+                        ng-model="ctrl.eligibility.taxId" />
                 </div>
             </div>
         </div>
@@ -132,26 +144,37 @@
             <div class="col-sm-3">
                 <div class="form-group">
                     <label class="form-label" for="Name">ADDRESS1</label>
-                    <input type="text" class="form-control input-sm" name="Address1" id="Address1" element-modifier="inputValModifier" ng-disabled="!ctrl.enrollmentPeriodSelected" ng-model="ctrl.eligibility.address1" />
+                    <input type="text" class="form-control input-sm" name="Address1" id="Address1" element-modifier="inputValModifier"
+                        ng-class="{'blur-field': ctrl.isComponentMasked('g_Contact')}"
+                        ng-disabled="!ctrl.enrollmentPeriodSelected || ctrl.isComponentMasked('g_Contact')"
+                        ng-model="ctrl.eligibility.address1" />
                 </div>
             </div>
             <div class="col-sm-3">
                 <div class="form-group">
                     <label class="form-label" for="Name">ADDRESS2</label>
-                    <input type="text" class="form-control input-sm" name="Address2" id="Address2" element-modifier="inputValModifier" ng-disabled="!ctrl.enrollmentPeriodSelected" ng-model="ctrl.eligibility.address2" />
+                    <input type="text" class="form-control input-sm" name="Address2" id="Address2" element-modifier="inputValModifier" 
+                        ng-class="{'blur-field': ctrl.isComponentMasked('g_Contact')}"
+                        ng-disabled="!ctrl.enrollmentPeriodSelected || ctrl.isComponentMasked('g_Contact')"
+                        ng-model="ctrl.eligibility.address2" />
                 </div>
             </div>
             <div class="col-sm-3">
                 <div class="form-group">
                     <label class="form-label" for="Name">ADDRESS3</label>
-                    <input type="text" class="form-control input-sm" name="Address3" id="Address3" element-modifier="inputValModifier" ng-disabled="!ctrl.enrollmentPeriodSelected" ng-model="ctrl.eligibility.address3" />
+                    <input type="text" class="form-control input-sm" name="Address3" id="Address3" element-modifier="inputValModifier" 
+                        ng-class="{'blur-field': ctrl.isComponentMasked('g_Contact')}"
+                        ng-disabled="!ctrl.enrollmentPeriodSelected || ctrl.isComponentMasked('g_Contact')"
+                        ng-model="ctrl.eligibility.address3" />
                 </div>
             </div>
             <div class="col-sm-3">
                 <div class="form-group">
                     <label class="form-label" for="Name">DISTRICT / REGION</label>
-                    <select id="districtOrRegion" ng-model="ctrl.eligibility.districtOrRegion" class="form-control input-sm" ng-disabled="!ctrl.enrollmentPeriodSelected"
-                            ng-options="group.value  as group.value for group in ctrl.districtOrRegion" tabindex="1"></select>
+                    <select id="districtOrRegion" ng-model="ctrl.eligibility.districtOrRegion" class="form-control input-sm" 
+                        ng-disabled="!ctrl.enrollmentPeriodSelected || ctrl.isComponentMasked('g_Contact') "
+                        ng-class="{'blur-field': ctrl.isComponentMasked('g_Contact')}"
+                        ng-options="group.value  as group.value for group in ctrl.districtOrRegion" tabindex="1"></select>
                 </div>
             </div>
         </div>
@@ -159,27 +182,37 @@
             <div class="col-sm-3">
                 <div class="form-group">
                     <label class="form-label" for="city">CITY</label>
-                    <input type="text" class="form-control input-sm" name="city" id="city" element-modifier="inputValModifier" ng-disabled="!ctrl.enrollmentPeriodSelected" ng-model="ctrl.eligibility.city" />
+                    <input type="text" class="form-control input-sm" name="city" id="city" element-modifier="inputValModifier"
+                        ng-class="{'blur-field': ctrl.isComponentMasked('g_Contact')}"
+                        ng-disabled="!ctrl.enrollmentPeriodSelected || ctrl.isComponentMasked('g_Contact')"
+                        ng-model="ctrl.eligibility.city" />
                 </div>
             </div>
             <div class="col-sm-3">
                 <div class="form-group">
                     <label class="form-label" for="stateOrProvince">STATE / PROVINCE</label>
-                    <select id="stateOrProvince" ng-model="ctrl.eligibility.stateOrProvince" class="form-control input-sm" ng-disabled="!ctrl.enrollmentPeriodSelected"
-                            ng-options="group.value as group.value for group in ctrl.stateOrProvince" tabindex="1"></select>
+                    <select id="stateOrProvince" ng-model="ctrl.eligibility.stateOrProvince" class="form-control input-sm"
+                        ng-disabled="!ctrl.enrollmentPeriodSelected || ctrl.isComponentMasked('g_Contact') "
+                        ng-class="{'blur-field': ctrl.isComponentMasked('g_Contact')}"
+                        ng-options="group.value as group.value for group in ctrl.stateOrProvince" tabindex="1"></select>
                 </div>
             </div>
             <div class="col-sm-3">
                 <div class="form-group">
                     <label class="form-label" for="PostalCode">ZIP CODE / POSTAL CODE</label>
-                    <input type="text" class="form-control input-sm" name="PostalCode" id="PostalCode" element-modifier="inputValModifier" ng-disabled="!ctrl.enrollmentPeriodSelected" ng-model="ctrl.eligibility.postalCode" />
+                    <input type="text" class="form-control input-sm" name="PostalCode" id="PostalCode" element-modifier="inputValModifier"
+                        ng-class="{'blur-field': ctrl.isComponentMasked('g_Contact')}"
+                        ng-disabled="!ctrl.enrollmentPeriodSelected || ctrl.isComponentMasked('g_Contact')"
+                        ng-model="ctrl.eligibility.postalCode" />
                 </div>
             </div>
             <div class="col-sm-3">
                 <div class="form-group">
                     <label class="form-label" for="Country">COUNTRY</label>
-                    <select id="countryCode" ng-model="ctrl.eligibility.countryCode" class="form-control input-sm" ng-disabled="!ctrl.enrollmentPeriodSelected"
-                            ng-options="group.value  as group.value for group in ctrl.countryCode" tabindex="1"></select>
+                    <select id="countryCode" ng-model="ctrl.eligibility.countryCode" class="form-control input-sm"
+                        ng-disabled="!ctrl.enrollmentPeriodSelected || ctrl.isComponentMasked('g_Contact') "
+                        ng-class="{'blur-field': ctrl.isComponentMasked('g_Contact')}"
+                        ng-options="group.value  as group.value for group in ctrl.countryCode" tabindex="1"></select>
                 </div>
             </div>
         </div>
@@ -189,8 +222,10 @@
                     <div class="form form-group">
                         <label class="control-label">PARTICIPANT ID</label>
                         <div class="input-group">
-                            <input id="participantId" type="text" class="input-sm form-control z-index-default" isrequired="true" element-modifier="inputValModifier"
-                                   ng-model="ctrl.latestEqhCodeBuffer" ng-disabled="!ctrl.enrollmentPeriodSelected" ng-keyup="ctrl.concealEqhCode()" ng-disabled="!ctrl.eqhCodeVisible" />
+                            <input id="participantId" type="text" class="input-sm form-control z-index-default" 
+                                ng-class="{'blur-field': ctrl.isComponentMasked('f_PARTICIPANT ID')}"
+                                ng-disabled="!ctrl.enrollmentPeriodSelected || !ctrl.eqhCodeVisible || ctrl.isComponentMasked('f_PARTICIPANT ID')" 
+                                isrequired="true" element-modifier="inputValModifier" ng-model="ctrl.latestEqhCodeBuffer" ng-keyup="ctrl.concealEqhCode()" />
                             <div class="input-group-addon background-color-white no-border" ng-click="ctrl.revealEqhCode()" ng-if="ctrl.showIcon">
                                 <span ng-class="{'glyphicon glyphicon-eye-open': ctrl.eqhCodeVisible, 'glyphicon glyphicon-eye-close': !ctrl.eqhCodeVisible}"
                                       aria-hidden="true"></span>
@@ -203,7 +238,9 @@
                 <div class="form-group">
                     <label for="exerciseTaxTreatment" class="form-label">EXERCISE TAX TREATMENT</label>
                     <select class="form-control input-sm" id="exerciseTaxTreatment" name="exerciseTaxTreatment" element-modifier="inputValModifier" required ng-model="ctrl.eligibility.exerciseTaxTreatment"
-                            ng-disabled="!ctrl.enrollmentPeriodSelected" ng-options="option as option for option in ctrl.eligibilityOptions.exerciseTaxTreatmentOptions">
+                        ng-disabled="!ctrl.enrollmentPeriodSelected || ctrl.isComponentMasked('f_EXERCISE TAX TREATMENT')"
+                        ng-class="{'blur-field': ctrl.isComponentMasked('f_EXERCISE TAX TREATMENT')}"
+                        ng-options="option as option for option in ctrl.eligibilityOptions.exerciseTaxTreatmentOptions">
                         <option value=""></option>
                     </select>
                 </div>
@@ -212,7 +249,9 @@
                 <div class="form-group">
                     <label for="relationshiptoCompanyCode" class="form-label">RELATIONSHIP TO COMPANY</label>
                     <select class="form-control input-sm" id="relationshiptoCompanyCode" name="relationshiptoCompanyCode" element-modifier="inputValModifier" required ng-model="ctrl.eligibility.relationshiptoCompanyCode"
-                            ng-disabled="!ctrl.enrollmentPeriodSelected" ng-options="option as option for option in ctrl.eligibilityOptions.relationshipToCompanyOptions">
+                            ng-disabled="!ctrl.enrollmentPeriodSelected || ctrl.isComponentMasked('f_RELATIONSHIP') "
+                            ng-class="{'blur-field': ctrl.isComponentMasked('f_RELATIONSHIP')}"
+                            ng-options="option as option for option in ctrl.eligibilityOptions.relationshipToCompanyOptions">
                         <option value=""></option>
                     </select>
                 </div>
@@ -220,7 +259,10 @@
             <div class="col-sm-3">
                 <div class="form-group">
                     <label class="form-label" for="emailAddress">EMAIL ADDRESS</label>
-                    <input type="text" class="form-control input-sm" name="emailAddress" id="emailAddress" element-modifier="inputValModifier" ng-disabled="!ctrl.enrollmentPeriodSelected" ng-model="ctrl.eligibility.emailAddress" />
+                    <input type="text" class="form-control input-sm" name="emailAddress" id="emailAddress" element-modifier="inputValModifier" 
+                        ng-class="{'blur-field': ctrl.isComponentMasked('g_Contact')}"
+                        ng-disabled="!ctrl.enrollmentPeriodSelected || ctrl.isComponentMasked('g_Contact')"
+                        ng-model="ctrl.eligibility.emailAddress" />
                 </div>
             </div>
         </div>
@@ -228,13 +270,19 @@
             <div class="col-sm-3">
                 <div class="form-group">
                     <label class="form-label" for="birthDate">BIRTH DATE</label>
-                    <date-picker-input input-id="birthDate" input-name="birthDate" ng-disabled="!ctrl.enrollmentPeriodSelected" date-model="ctrl.eligibility.birthDate" is-required="true" ></date-picker-input>
+                    <date-picker-input input-id="birthDate" input-name="birthDate" 
+                        is-disabled="!ctrl.enrollmentPeriodSelected || ctrl.isComponentMasked('f_BIRTH DATE')"
+                        ng-class="{'blur-field': ctrl.isComponentMasked('f_BIRTH DATE')}"
+                        date-model="ctrl.eligibility.birthDate" is-required="true" ></date-picker-input>
                 </div>
             </div>
             <div class="col-sm-3">
                 <div class="form-group">
                     <label class="form-label" for="hireDate">HIRE DATE</label>
-                    <date-picker-input input-id="hireDate" input-name="hireDate" ng-disabled="!ctrl.enrollmentPeriodSelected" date-model="ctrl.eligibility.hireDate" is-required="true" ></date-picker-input>
+                    <date-picker-input input-id="hireDate" input-name="hireDate"
+                        ng-class="{'blur-field': ctrl.isComponentMasked('f_HIRE DATE')}"
+                        is-disabled="!ctrl.enrollmentPeriodSelected || ctrl.isComponentMasked('f_HIRE DATE')"
+                        date-model="ctrl.eligibility.hireDate" is-required="true" ></date-picker-input>
                 </div>
             </div>
             <div class="col-sm-3">
@@ -246,7 +294,10 @@
             <div class="col-sm-3">
                 <div class="form-group">
                     <label class="form-label" for="userCode1">USER CODE1</label>
-                    <input type="text" class="form-control input-sm" name="userCode1" id="userCode1" element-modifier="inputValModifier" ng-disabled="!ctrl.enrollmentPeriodSelected" ng-model="ctrl.eligibility.userCode1" />
+                    <input type="text" class="form-control input-sm" name="userCode1" id="userCode1" element-modifier="inputValModifier"
+                        ng-class="{'blur-field': ctrl.isComponentMasked('f_USERCODE1')}"
+                        ng-disabled="!ctrl.enrollmentPeriodSelected || ctrl.isComponentMasked('f_USERCODE1')"
+                        ng-model="ctrl.eligibility.userCode1" />
                 </div>
             </div>
         </div>

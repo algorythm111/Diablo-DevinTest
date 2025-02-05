@@ -28,5 +28,7 @@ namespace EM.BusinessLogic.Awards
         public int RoleId { get; set; }
         public decimal? CancellationTranNumber { get; set; }
         public byte[] referenceId { get; set; }
+        public decimal? ParentId { get; set; }
+        public decimal? ChildId { get; set; }
     }
 }

@@ -1,10 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using Datadog.Trace.Annotations;
+﻿using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.BulkAccountingUpdate;
+using EM.BusinessLogic.BulkAccountingUpdate.Override;
 using EM.BusinessLogic.Interfaces;
+using EM.BusinessLogic.Interfaces.Results;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Services
 {
@@ -33,7 +35,7 @@ namespace EM.BusinessLogic.Services
         [Trace]
         public async Task<int> CountAllRestrictedAwardsAsync(int userId, int companyId, Dictionary<string, List<string>> filters)
         {
-            var count =await _bulkAccountingUpdateRepository.CountAllRestrictedAwardsAsync(userId, companyId, filters);
+            var count = await _bulkAccountingUpdateRepository.CountAllRestrictedAwardsAsync(userId, companyId, filters);
             return count;
         }
         /// <inheritdoc cref="IBulkAccountingUpdateService.CountAllOptionsAsync"/> 
@@ -64,6 +66,27 @@ namespace EM.BusinessLogic.Services
         {
             var expenseOverrides = await _bulkAccountingUpdateRepository.GetExpenseOverrides(companyID, awardIds, optionIds);
             return expenseOverrides;
+        }
+
+        /// <inheritdoc cref="IBulkAccountingUpdateService.GetServicePeriodOverridesAsync"/>
+        [Trace]
+        public Task<IList<ServicePeriod>> GetServicePeriodOverridesAsync(long companyId, long[] awardIds, long[] optionIds)
+        {
+            return _bulkAccountingUpdateRepository.GetServicePeriodOverridesAsync(companyId, awardIds, optionIds);
+        }
+
+        /// <inheritdoc cref="IBulkAccountingUpdateService.CreateServiceOverridesAsync"/>
+        [Trace]
+        public async Task<ISaveResult> CreateServiceOverridesAsync(IList<ServicePeriod> servicePeriodOverride, int userId, int companyId)
+        {
+            return await _bulkAccountingUpdateRepository.CreateServiceOverridesAsync(servicePeriodOverride, userId, companyId);
+        }
+
+        /// <inheritdoc cref="IBulkAccountingUpdateService.AddExpenseOverridesAsync"/>
+        [Trace]
+        public async Task<ISaveResult> AddExpenseOverridesAsync(IList<BulkExpenseOverride> newExpenseOverrides, long companyId, int userId)
+        {
+            return  await _bulkAccountingUpdateRepository.AddExpenseOverridesAsync(newExpenseOverrides, companyId, userId);
         }
     }
 }

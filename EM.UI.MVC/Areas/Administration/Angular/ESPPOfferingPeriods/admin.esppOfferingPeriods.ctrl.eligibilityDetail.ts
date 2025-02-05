@@ -28,6 +28,11 @@
         vm.latestEqhCodeBuffer = "";
         vm.eqhCodeBuffer = "";
         vm.enrollmentPeriodSelected = false;
+        
+        vm.maskingRestrictions = $localStorage.userProfileLocal?.maskingRestrictions;
+        vm.isComponentMasked = function (key: string) {
+            return this.maskingRestrictions.includes(key);
+        }        
 
         if ($localStorage.userProfileLocal.hideEqhCode === 'Y' &&
             ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin || $localStorage.userProfile.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN)) {
@@ -135,10 +140,15 @@
 
         $scope.eqhTypeAheadLabel = function (eq) {
             var label = "";
+            
+            var firstName = eq.firstName ? eq.firstName : ""; // first and last name could be undefined, so convert it to ""
+            var lastName = eq.lastName ? eq.lastName : "";
+            var ownerName = eq.ownerName ? eq.ownerName : "";
+            var equityholdercode = eq.equityholdercode ? eq.equityholdercode : "";
             if (!vm.showIcon) {
-                label = eq.firstName + ' ' + eq.lastName + ' (' + eq.equityholdercode + ') ' + eq.ownerName;
+                label = firstName + ' ' + lastName + ' (' + equityholdercode + ') ' + ownerName;
             } else {
-                label = eq.firstName + ' ' + eq.lastName;
+                label = firstName + ' ' + lastName;
             }
             return label;
         }
@@ -163,24 +173,31 @@
             vm.isParticipantEditable = false;
             vm.participant = $item;
 
+            var hideCode = vm.isComponentMasked('f_PARTICIPANT ID'); 
+            var hideName = vm.isComponentMasked('f_FIRST NAME') ||
+                vm.isComponentMasked('f_MIDDLE NAME') ||
+                vm.isComponentMasked('f_LAST NAME') ||
+                vm.isComponentMasked('f_OWNER NAME');
+
             var firstName = $item.firstName ? $item.firstName : ""; // first and last name could be undefined, so convert it to ""
             var lastName = $item.lastName ? $item.lastName : "";
             var ownerName = $item.ownerName ? $item.ownerName : "";
+            var equityholdercode = $item.equityholdercode ? $item.equityholdercode : "";
 
             if (!vm.eqhCodeVisible) {
                 var buffer = "**********";
                 if (firstName && lastName) {
-                    vm.participantSearchName = lastName + ", " + firstName + " (" + buffer + ")";
+                    vm.participantSearchName = (hideName ? "" : (lastName + ", " + firstName)) + " (" + buffer + ")";
                 } else {
-                    vm.participantSearchName = "(" + buffer + ") " + ownerName;
+                    vm.participantSearchName = "(" + buffer + ") " + (hideName ? "" : ownerName);
                 }
                 vm.lastSearchedName = vm.participantSearchName;
             }
             else {
                 if (firstName && lastName) {
-                    vm.participantSearchName = lastName + ", " + firstName + " (" + $item.equityholdercode + ") ";// + $item.ownerName;
+                    vm.participantSearchName = (hideName ? "" : (lastName + ", " + firstName)) + " (" + (hideCode ? "" : equityholdercode) + ") ";// + $item.ownerName;
                 } else {
-                    vm.participantSearchName = "(" + $item.equityholdercode + ") " + ownerName;
+                    vm.participantSearchName = "(" + (hideCode ? "" : equityholdercode) + ") " + (hideName ? "" : ownerName);
                 }
                 vm.lastSearchedName = vm.participantSearchName;
             }

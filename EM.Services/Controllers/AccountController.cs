@@ -976,7 +976,7 @@ namespace EM.Services.Controllers
             var features = await _featureRepository.GetEnabledFeatureCodes(SessionVars.CompanyID, token);
             var dto = await _userRepo.GetUserProfileInfoAsync(SessionVars.UserID, SessionVars.RoleID, SessionVars.CompanyID, SessionVars.SUID, token);
             dto.Company = Mapper.Map<BasicCompanyDTO>(_companyRepo.GetBasicCompanyById(SessionVars.CompanyID));
-
+                        
             // Session
             dto.UserId = SessionVars.UserID;
             dto.RoleId = SessionVars.RoleID;

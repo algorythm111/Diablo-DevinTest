@@ -235,7 +235,7 @@ class TransferService {
                         let grant = null;
 
                         if (!hash.includes(g.grantNumber + '-' + t.participantId)) {
-                            grant = this.constructGrant(g, t, t.sharesToTransfer, t.dividendsToTransfer, this.transactionId, totalSharesTransferred, totalDividendsTransferred, referenceId);
+                            grant = this.constructGrant(g, t, t.sharesToTransfer, t.dividendsToTransfer, this.transactionId, totalSharesTransferred, totalDividendsTransferred, referenceId, g.equityHolder.id, t.id);
                             grant.transferData.cancellation.vestingAsOfdate = new Date(g.vestingSchedules[g.vestingSchedules.length - 1].vestingStart);
                             hash.push(g.grantNumber + '-' + t.participantId);
                             newGrants.push(grant);
@@ -502,7 +502,7 @@ class TransferService {
             return originalAwardType
     }
 
-    private constructGrant(newGrant, ppt, sharesTransferred, dividendsTransferred, transactionId, totalSharesTransferred, totalDividendsTransferred, refId) {
+    private constructGrant(newGrant, ppt, sharesTransferred, dividendsTransferred, transactionId, totalSharesTransferred, totalDividendsTransferred, refId, parentId, childId) {
         let grant = {} as any;
         grant.stockExchangeCurrency = newGrant.StockExchangeCurrency;
         grant.grantPriceInput = newGrant.grantPriceInput;
@@ -657,7 +657,9 @@ class TransferService {
             vestingSchedules: [],
             deuCancellationSegments: [],
             totalSharesTransferred: totalSharesTransferred,
-            totalDividendsTransferred: totalDividendsTransferred
+            totalDividendsTransferred: totalDividendsTransferred,
+            parentId: parentId,
+            childId: childId
         };
 
 

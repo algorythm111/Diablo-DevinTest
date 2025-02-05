@@ -177,6 +177,13 @@
                     width: '*',
                 },
                 {
+                    field: 'status',
+                    displayName: 'Status',
+                    enableColumnMenu: false,
+                    enableCellEdit: false,
+                    width: '*',
+                },
+                {
                     field: 'createdBy',
                     displayName: 'Created By',
                     enableColumnMenu: false,
@@ -374,7 +381,7 @@
 
             promise.then(function (result) {
                 vm.lockDownList = [];
-                //vm.lockDownList.push({ id: 0, value: "" });
+                vm.lockDownList.push({ id: 0, value: "" });
                 result.data.forEach(function (item) {
                     vm.lockDownList.push({ id: item.id, value: item.name });
                 });

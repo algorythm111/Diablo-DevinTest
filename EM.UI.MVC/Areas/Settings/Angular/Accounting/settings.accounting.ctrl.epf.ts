@@ -3,9 +3,9 @@
 
     angular.module('settings.accounting').controller('settingsAcctExpectedPerformanceFactorController', controllerFn);
 
-    controllerFn.$inject = ["accountingSvc", "accountingGatewaySvc", "uiAlertsService", "$q", "$scope", "validationService", "deleteService", "$localStorage"];
+    controllerFn.$inject = ["accountingSvc", "accountingGatewaySvc", "uiAlertsService", "$uibModal", "$q", "$scope", "validationService", "deleteService", "$localStorage", "uiGridConstants"];
 
-    function controllerFn(accountingSvc, accountingGatewaySvc, uiAlertsService: uic.UiAlertsService, $q: ng.IQService, $scope, validationService, deleteService, $localStorage) {
+    function controllerFn(accountingSvc, accountingGatewaySvc, uiAlertsService: uic.UiAlertsService, $uibModal, $q: ng.IQService, $scope, validationService, deleteService, $localStorage, uiGridConstants) {
 
         $scope.forms = {};
 
@@ -13,10 +13,28 @@
         vm.selectedExpectedPerformanceFactors = [];
         vm.isInitialized = false;
         vm.epf = {};
+        vm.filterPopupTitle = "Participant Attributes";
         vm.accountingOptions = {};
         vm.planList = [];
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;        
 
+        vm.epfs = [];
+        vm.PAPopData = {};
+
+        vm.categories = [];
+        vm.participantAttributes = [];
+        vm.participantAttributesCopy = [];
+        vm.isCreatingNew = true;
+        vm.participantAttributeDetails = [];
+
+        let categoryNamesPromise = accountingSvc.getCategoryNames();
+        categoryNamesPromise.then(result => {
+            this.categories = result.data;
+        });
+
+        vm.getSelectedCategoryValues = function ({ id }) {
+            return accountingSvc.getSelectedCategoryValues(id);
+        }
         vm.getAwardTypeOptions = function () {
             return vm.awardTypes;
         }
@@ -47,27 +65,27 @@
         vm.gridOptions = {
             columnDefs: [
                 {
-                    field: 'awardType', displayName: 'Award Type', enableColumnMenu: false, enableCellEdit: true, editableCellTemplate: 'ui-grid/dropdownEditor',
-                    editDropdownOptionsFunction: vm.getAwardTypeOptions, filter: { type: 'select' }
+                    field: 'awardType', displayName: 'Award Type', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly, editableCellTemplate: 'ui-grid/dropdownEditor',
+                    editDropdownOptionsFunction: vm.getAwardTypeOptions, filter: { type: 'select' }, width: 120
                 },
                 {
-                    field: 'grantDate', displayName: 'Grant Date', enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', filterCellFiltered: true, type: 'date', enableCellEdit: true, cellClass: 'grid-align-center',
+                    field: 'grantDate', displayName: 'Grant Date', enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', filterCellFiltered: true, type: 'date', enableCellEdit: vm.safeForReadOnly, cellClass: 'grid-align-center',
                     editableCellTemplate:
                         "<div><form name=\"inputForm\">" +
                             "<date-picker-inline-edit input-id=\"grantDate\" input-name=\"grantDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit>"+
                             "</form></div>"
                 },
                 {
-                    field: 'asOfDate', displayName: 'As Of Date', enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', filterCellFiltered: true, type: 'date', enableCellEdit: true, cellClass: 'grid-align-center',
+                    field: 'asOfDate', displayName: 'As Of Date', enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', filterCellFiltered: true, type: 'date', enableCellEdit: vm.safeForReadOnly, cellClass: 'grid-align-center',
                     editableCellTemplate:
                         "<div><form name=\"inputForm\">" +
                             "<date-picker-inline-edit input-id=\"asOfDate\" input-name=\"asOfDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit>"+
                             "</form></div>"
                 },
-                { field: 'awardNumber', displayName: 'Award Number', enableColumnMenu: false, enableCellEdit: true },
-                { field: 'performanceFactor', displayName: 'EPS Performance Factor', enableColumnMenu: false, enableCellEdit: true },
+                { field: 'awardNumber', displayName: 'Award Number', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly },
+                { field: 'performanceFactor', displayName: 'EPS Performance Factor', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly },
                 {
-                    field: 'planName', displayName: 'Plan', enableColumnMenu: false, enableCellEdit: true, cellFilter: 'emptySelectFilter',
+                    field: 'planName', displayName: 'Plan', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly, cellFilter: 'emptySelectFilter',
                     editableCellTemplate: "<div>" +
                         "<form name=\"inputForm\">" +
                             "<select ng-class=\"'colt' + col.uid\" ui-grid-edit-dropdown ng-model=\"row.entity.plan\" ng-change=\"MODEL_COL_FIELD=row.entity.plan\"" +
@@ -79,7 +97,7 @@
                     editDropdownOptionsFunction: vm.getPlanListOptions, filter: { type: 'select' }
                 },
                 {
-                    field: 'grantPackageCode', displayName: 'Grant Package Code', enableColumnMenu: false, enableCellEdit: true, cellFilter: 'emptySelectFilter',
+                    field: 'grantPackageCode', displayName: 'Grant Package Code', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly, cellFilter: 'emptySelectFilter',
                     editableCellTemplate: "<div>" +
                     "<form name=\"inputForm\">" +
                         "<select ng-class=\"'colt' + col.uid\" ui-grid-edit-dropdown ng-model=\"row.entity.grantPackageCodeId\" ng-change=\"MODEL_COL_FIELD=row.entity.grantPackageCodeId\" " +
@@ -89,10 +107,134 @@
                     "</form>" +
                 "</div>",
                     editDropdownOptionsFunction: vm.getGrantPackageCodeListOptions, filter: { type: 'select' }
+                },
+                {
+                    field: 'vestingDate', displayName: 'Vesting Date', filterCellFiltered: true, enableColumnMenu: false, cellFilter: 'date:"MM/dd/yyyy"', type: 'date', enableCellEdit: vm.safeForReadOnly, cellClass: 'grid-align-center',
+                    editableCellTemplate:
+                        '<div>' +
+                        '<form name="inputForm">' +
+                        '<date-picker-inline-edit date-model="MODEL_COL_FIELD" input-id="vestingDate" input-name="vestingDate" no-button="true">' +
+                        '</date-picker-inline-edit>' +
+                        '</form>' +
+                        '</div>'
+                },
+                { field: 'metricNumber', displayName: 'Metric Number', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly, width: 130, type: 'number' },
+                {
+                    field: 'participantAttribute', displayName: 'Participant Attribute', enableColumnMenu: false, enableCellEdit: false, cellClass: 'grid-align-center', width: 160,
+                    cellTemplate: vm.safeForReadOnly ?
+                            `<button type="button" class="btn btn-primary btn-sm" ng-click="grid.appScope.vm.rowActionFn(row.entity.id, true)">
+                                 <span class="glyphicon glyphicon-pencil" aria-hidden="true"></span>
+                            </button>
+                            <button type="button" class="btn btn-secondary btn-sm" ng-click="grid.appScope.vm.rowActionFn(row.entity.id, false)">
+                                 <span class="glyphicon glyphicon-eye-open" aria-hidden="true"></span>
+                            </button>` :
+                            `<button type="button" class="btn btn-secondary btn-sm" ng-click="grid.appScope.vm.rowActionFn(row.entity.id, false)">
+                                 <span class="glyphicon glyphicon-eye-open" aria-hidden="true"></span>
+                            </button>`,
+                    enableFiltering: false
                 }
             ]
         };
 
+        vm.openPAEditModal = function (id, canEdit) {
+            var record = vm.epfs.find(record => record.id === id);
+            let pa = [];
+            let paCopy = [];
+            let paCategories = [];
+            vm.isInitialized = false;
+            let promises = [];
+            let attributes = record.participantAttributes;
+
+            let paCategoryNamesPromise = accountingSvc.getCategoryNames();
+
+            paCategoryNamesPromise.then(result => {
+                paCategories = result.data;
+                let apiresponse = 0;
+                attributes?.forEach((each) => {
+                    each.categoryDetails = paCategories?.filter(r =>
+                        !attributes?.some(cat => cat.participantAttributeId === r.id && cat.participantAttributeId !== each.participantAttributeId)
+                    );
+                    if (!each.isInitialized) {
+                        let paDropdownValues = accountingSvc.getSelectedCategoryValues(each.participantAttributeId);
+                        promises.push(
+                            paDropdownValues.then(result1 => {
+                                apiresponse++;
+                                let allDropdownValuesFromAPI = [];
+                                let unavailableSelectedValues = [];
+                                let selectedValuesfromAPI = [];
+                                result1.forEach(eachVal => {
+                                    allDropdownValuesFromAPI.push({
+                                        equityHolderAttributeValue: eachVal.equityHolderAttributeValue,
+                                        disabled: false
+                                    })
+                                });
+                                let unavailableValues = each.participantAttributeValues.filter(selectedValue =>
+                                    !allDropdownValuesFromAPI.some(val =>
+                                        val.equityHolderAttributeValue === selectedValue));
+                                unavailableValues.forEach(eachDelVal => {
+                                    unavailableSelectedValues.push({
+                                        equityHolderAttributeValue: eachDelVal,
+                                        disabled: true
+                                    })
+                                });
+                                each.participantAttributeDropdownValues = [...allDropdownValuesFromAPI, ...unavailableSelectedValues];
+
+                                each.participantAttributeValues.filter(selectedValue => {
+                                    let valueAvailable = allDropdownValuesFromAPI.find(val => val.equityHolderAttributeValue === selectedValue);
+                                    if (valueAvailable) {
+                                        selectedValuesfromAPI.push({
+                                            equityHolderAttributeValue: valueAvailable.equityHolderAttributeValue,
+                                            disabled: false
+                                        });
+                                    } else {
+                                        selectedValuesfromAPI.push({
+                                            equityHolderAttributeValue: selectedValue,
+                                            disabled: true
+                                        });
+                                    }
+                                });
+                                each.participantAttributeValues = selectedValuesfromAPI;
+                                each.isInitialized = true;
+                            }).catch((err) => {
+                                apiresponse++;
+                            })
+                        );
+                    }
+                });
+
+                Promise.all(promises).then(() => {
+                    pa = attributes;
+                    paCopy = JSON.parse(JSON.stringify(attributes));
+                    vm.isInitialized = true;
+
+                    const modalInstance = $uibModal.open({
+                        controller: "settingsUtilParticpantAttributeControllerDir",
+                        controllerAs: "ctrl",
+                        resolve: {
+                            attributeslist: () => pa,
+                            participantAttrPopUpEditMode: () => canEdit,
+                            categories: () => paCategories,
+                            isCreatingNew: () => false,
+                            participantAttributesCopy: () => paCopy,
+                            getselectedcategoryvalues: () => vm.getSelectedCategoryValues,
+                            filterPopupTitle: () =>  vm.filterPopupTitle
+                        },
+                        scope: $scope,
+                        size: "lg",
+                        templateUrl: "/em/Scripts/Angular/modules/uicomponents/participantAttributePopUp.html"
+                    });
+
+                    modalInstance.result.then((result) => {
+                        record.participantAttributes = result.participantAttributeDetails;
+                        vm.saveChangesFn(record, _, _);
+                    });
+                });
+            }).catch((err) => {
+                vm.isInitialized = true;
+            });
+
+
+        }
 
         vm.getData = function () {
             vm.isInitialized = false;
@@ -123,8 +265,10 @@
                 results[2].forEach(function (item) {
                     item.asOfDate = new Date(item.asOfDate);
                     item.grantDate = new Date(item.grantDate);
+                    item.vestingDate = item.vestingDate ? new Date(item.vestingDate) : "";
                 });
                 vm.gridOptions.data = results[2];
+                vm.epfs = results[2];
                 vm.isInitialized = true;
             });
         }();
@@ -144,7 +288,7 @@
                 vm.isInitialized = true;
             }
             else {
-
+                vm.epf.participantAttributes = vm.participantAttributeDetails;
                 var createPromise = accountingSvc.createExpectedPerformanceFactorPromise(vm.epf);
                 createPromise.then(function (result) {
                     if (result.successful) {
@@ -166,13 +310,14 @@
 
         vm.saveChangesFn = function (rowEntity, oldValue, colDef) {
             uiAlertsService.clearAlerts();
+            if ((rowEntity.metricNumber !== undefined && rowEntity.metricNumber !== null) && (!Number.isInteger(rowEntity.metricNumber) || rowEntity.metricNumber < 0 || rowEntity.metricNumber > 99)) {
+                uiAlertsService.createErrorAlert("Metric Number must be an integer between 0 and 99 or left empty.");
+                vm.isInitialized = false;
+                vm.reloadData();
+                return;
+            }
             uiAlertsService.createSavingAlert();
-            //if (colDef.name == "planName") {
-            //    rowEntity.plan = rowEntity.plan.id;
-            //}
-            //if (colDef.name == "grantPackageCode") {
-            //    rowEntity.grantPackageCodeId = rowEntity.grantPackageCodeId.id;
-            //}
+            vm.isInitialized = false;
             var savePromise = accountingSvc.updateExpectedPerformanceFactorPromise(rowEntity);
             savePromise.then(function (result) {
                 if (result.successful) {
@@ -212,10 +357,25 @@
                 data.forEach(function (item) {
                     item.asOfDate = new Date(item.asOfDate);
                     item.grantDate = new Date(item.grantDate);
+                    item.vestingDate = item.vestingDate ? new Date(item.vestingDate) : "";
                 });
                 vm.gridOptions.data = data;
+                vm.epfs = data;
                 vm.isInitialized = true;
             });
+        }
+
+        vm.validatMetricKeyPress = function (event) {
+            // Allow backspace (8), null (0), and enter (13) characters
+            if (event.charCode === 8 || event.charCode === 0 || event.charCode === 13) {
+                return true;
+            }
+            // Allow numeric characters (0-9)
+            if (event.charCode >= 48 && event.charCode <= 57) {
+                return true;
+            }
+            // Prevent any other keypress
+            event.preventDefault();
         }
 
         vm.setDirtyByPlan = function () {

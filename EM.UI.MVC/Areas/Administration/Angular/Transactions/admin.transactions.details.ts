@@ -150,6 +150,7 @@
             uiAlertsService.info('Reloading Tax Items\u2026');
             vm.transactionSvc.isInitialized.initialized = false;
             var taxItemsPromise = vm.transactionSvc.relaodTaxItemsPromise(vm.transactionSvc.exercise.transaction.id);
+            vm.transactionSvc.exercise.transaction.totalTaxCost = 0;
             taxItemsPromise.then(function (result) {
                 vm.transactionSvc.exercise.transaction.taxItems = result.taxItems;
                 vm.transactionSvc.exercise.transaction.totalTaxCost = _

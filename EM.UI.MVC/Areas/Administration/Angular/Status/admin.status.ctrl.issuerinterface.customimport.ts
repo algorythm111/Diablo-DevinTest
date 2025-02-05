@@ -6,7 +6,10 @@ namespace admin.status {
         selectedFile: settings.utilities.CustomImportLayoutDescriptor = null;
         loadedFile: Uint8Array = null;
         actionType = settings.utilities.Action;
-        selectedActionType: settings.utilities.Action = this.actionType.Validate;
+        isValidateForErrorsOnlyDisabled: boolean = true;
+        isImportIfNoErrorsDisabled: boolean = true;
+        isImportSkippingErrorDisabled: boolean = true;
+        selectedActionType: settings.utilities.Action = null;
         fileName: string;
         cImpLayoutEditModalTemplate: string;
         protocol: any;
@@ -52,7 +55,9 @@ namespace admin.status {
             this.modalAlertService.clearAlerts();
             this.$uibModalInstance.dismiss();
         }
+
         public openCImpLayoutModifyModal(): void {
+            const fileType = this.fileTypes.find(ft => ft.cImpLayoutId === this.selectedFile.cImpLayoutId);
             var modalInstance = this.$uibModal.open({
                 templateUrl: this.cImpLayoutEditModalTemplate,
                 controller: 'cImpLayoutModifyModalController',
@@ -65,9 +70,8 @@ namespace admin.status {
                 resolve: {
                     cImplog: {
                         layoutId: this.selectedFile.cImpLayoutId,
-                        fileTypeId: this.fileTypes.find(ft => ft.cImpLayoutId === this.selectedFile.cImpLayoutId).fileTypeId,
-                        layoutName: this.fileTypes.find(ft => ft.cImpLayoutId === this.selectedFile.cImpLayoutId).name,
-                        actionType: this.selectedActionType
+                        actionType: this.selectedActionType,
+                        fileType: fileType,
                     }
                 }
             });
@@ -88,6 +92,7 @@ namespace admin.status {
                 return;
             });
         }
+
         public deleteLayout(): void {
             var deleteCImpLayoutPromise = this.statusGateway.deleteCustomImportLayout(this.selectedFile.cImpLayoutId);
             deleteCImpLayoutPromise.then((result) => {
@@ -103,6 +108,18 @@ namespace admin.status {
                 }
             });
         }
+
+        public selectedFileChange(): void {
+            this.selectedActionType = null;
+            const { configs } = this.selectedFile;
+            const validateForErrorsOnlyConfig = configs.find(c => c.configCode === settings.utilities.FileTypeConfigCode.ValidateForErrorsOnlyAction);
+            this.isValidateForErrorsOnlyDisabled = !validateForErrorsOnlyConfig || !validateForErrorsOnlyConfig.enabled;
+            const importIfNoErrorsConfig = configs.find(c => c.configCode === settings.utilities.FileTypeConfigCode.ImportIfNoErrorsAction);
+            this.isImportIfNoErrorsDisabled = !importIfNoErrorsConfig || !importIfNoErrorsConfig.enabled;
+            const importSkippingErrorsConfig = configs.find(c => c.configCode === settings.utilities.FileTypeConfigCode.ImportSkippingErrorsAction);
+            this.isImportSkippingErrorDisabled = !importSkippingErrorsConfig || !importSkippingErrorsConfig.enabled;
+        }
+
         //#endregion
 
         //#region Methods: Private
@@ -111,11 +128,13 @@ namespace admin.status {
                 this.uiAlertsService.createErrorAlert(error)
             });
         }
+
         private init(): void {
             var fileTypesPromise = this.statusGateway.getCustomImportLayouts();
             fileTypesPromise.then((result) => {
                 this.fileTypes = result.value;
                 this.selectedFile = this.fileTypes[0];
+                this.selectedFileChange();
                 this.initialized = true;
                 this.protocol = this.$location.protocol();
                 this.host = this.$location.host();

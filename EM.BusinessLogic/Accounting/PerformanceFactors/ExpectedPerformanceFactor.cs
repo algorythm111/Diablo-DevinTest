@@ -7,6 +7,8 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using FluentValidation.Results;
 using Datadog.Trace.Annotations;
+using EM.DTO.Companies;
+using System.Collections.Generic;
 
 namespace EM.BusinessLogic.Accounting.PerformanceFactors
 {
@@ -22,6 +24,9 @@ namespace EM.BusinessLogic.Accounting.PerformanceFactors
         public string PlanName { get; set; }
         public int GrantPackageCodeId { get; set; }
         public string GrantPackageCode { get; set; }
+        public DateTime? VestingDate { get; set; }
+        public decimal? MetricNumber { get; set; }
+        public List<EquityHolderAttributeDTO> ParticipantAttributes { get; set; }
 
         [Trace]
         private ValidationResult Validate()

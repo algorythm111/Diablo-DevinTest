@@ -2,7 +2,7 @@
 
 namespace EM.BusinessLogic.Connectors.Enums
 {
-    public enum TransferRequestType
+    public enum TransferEditRequestType
     {
         [Description("V")]
         Validate = 0,

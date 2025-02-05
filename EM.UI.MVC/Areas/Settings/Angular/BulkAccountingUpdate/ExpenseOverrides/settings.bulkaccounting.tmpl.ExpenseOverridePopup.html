@@ -1,0 +1,100 @@
+﻿<div>
+    <div class="modal-header">
+        <h1>Expense Override Value Updates</h1>
+
+        <div class="row">
+            <div class="col-sm-10 col-sm-offset-1 top-buffer2">
+                <modal-alert class="borderless"></modal-alert>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-body">
+        <treasure-overlay-spinner active="ctrl.isLoading">
+            <div class="row">
+                <div class="col-sm-4 divmargin">
+                    <div class="form form-group">
+                        <label class="control-label col-form-label" for="expenseAsOfDate">AS OF DATE</label>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <date-picker-input input-name="expenseAsOfDate" input-id="expenseAsOfDate" ng-model="ctrl.newExpenseOverride.asOfDate" date-model="ctrl.newExpenseOverride.asOfDate" ng-change="ctrl.isFormValid()"></date-picker-input>
+                </div>
+            </div>
+
+            <!-- Expense to date -->
+            <div class="row">
+                <div class="col-sm-4 divmargin">
+                    <div class="form form-group">
+                        <label class="control-labe col-form-label" for="expenseToDate">
+                            EXPENSE TO DATE
+                        </label>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <input type="number"
+                           class="form-control input-sm"
+                           name="expenseToDate"
+                           id="expenseToDate"
+                           element-modifier="inputValModifier"
+                           min="0"
+                           min-err-type="notNegative"
+                           ng-model="ctrl.newExpenseOverride.expenseToDate" ng-change="ctrl.isFormValid()" />
+                </div>
+            </div>
+
+            <!-- CE Expense to date -->
+            <div class="row">
+                <div class="col-sm-4 divmargin">
+                    <div class="form form-group">
+                        <label class="control-label col-form-label" for="ceExpenseToDate">
+                            CE EXPENSE TO DATE
+                        </label>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <input type="number"
+                           class="form-control input-sm"
+                           name="ceExpenseToDate"
+                           id="ceExpenseToDate"
+                           element-modifier="inputValModifier"
+                           min="0"
+                           min-err-type="notNegative"
+                           ng-model="ctrl.newExpenseOverride.commonEquivalentExpenseToDate" ng-change="ctrl.isFormValid()" />
+                </div>
+            </div>
+
+            <!-- Vested expense -->
+            <div class="row">
+                <div class="col-sm-4 divmargin">
+                    <div class="form form-group">
+                        <label class="control-label col-form-label" for="vestedExpense">
+                            VESTED EXPENSE
+                        </label>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <input type="number"
+                           class="form-control input-sm"
+                           name="vestedExpense"
+                           id="vestedExpense"
+                           element-modifier="inputValModifier"
+                           min="0"
+                           min-err-type="notNegative"
+                           ng-model="ctrl.newExpenseOverride.vestedExpense" ng-change="ctrl.isFormValid()" />
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" ng-click="ctrl.cancel()">
+                    Cancel
+                </button>
+
+                <button disable-for-readonly type="button" class="btn btn-primary" ng-click="ctrl.saveAndClose()" ng-disabled="!ctrl.FormValid">
+                    Save
+                </button>
+
+            </div>
+    </div>
+    </treasure-overlay-spinner>
+</div>
