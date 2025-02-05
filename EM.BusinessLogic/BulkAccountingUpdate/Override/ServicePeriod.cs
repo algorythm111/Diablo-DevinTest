@@ -7,8 +7,6 @@ namespace EM.BusinessLogic.BulkAccountingUpdate.Override
     /// </summary>
     public class ServicePeriod : BaseBulkAccountingOverride
     {
-        public long? OptionId { get; set; }
-        public long? AwardId { get; set; }
         public long? OverrideId { get; set; }
         public DateTime? BeginDate { get; set; }
         public DateTime? EndDate { get; set; }

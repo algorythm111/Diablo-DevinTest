@@ -222,12 +222,12 @@ namespace EM.Services.Controllers
         [Route("ServicePeriodOverrides")]
         [ResponseType(typeof(ISaveResult))]
         [Trace]
-        public async Task<HttpResponseMessage> AddNewServiceOverride(List<CreateServicePeriodDTO> servicePeriodDTOs)
+        public async Task<HttpResponseMessage> AddNewServiceOverride(List<ServicePeriodDTO> servicePeriodDTOs)
         {
-            var servicePeriods = Mapper.Map<IList<CreateServicePeriod>>(servicePeriodDTOs);
-            await new CreateServicePeriodValidator().ValidateAndThrowAsync(servicePeriods);
-            var result = await _bulkAccountingUpdateService.CreateServiceOverridesAsync(servicePeriods, SessionVars.UserID);
-            return Request.CreateResponseMessage(result);
+            var servicePeriods = Mapper.Map<IList<ServicePeriod>>(servicePeriodDTOs);
+            await new ServicePeriodListValidator().ValidateAndThrowAsync(servicePeriods);
+            var result = await _bulkAccountingUpdateService.CreateServiceOverridesAsync(servicePeriods, SessionVars.UserID, SessionVars.CompanyID);
+            return CreateResponseFromResult(result);
         }
     }
 }

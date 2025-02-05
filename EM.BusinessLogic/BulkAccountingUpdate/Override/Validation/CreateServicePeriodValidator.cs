@@ -7,9 +7,9 @@ using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.BulkAccountingUpdate.Override.Validation
 {
-    public class CreateServicePeriodValidator: AbstractValidator<IList<CreateServicePeriod>>
+    public class ServicePeriodListValidator: AbstractValidator<IList<ServicePeriod>>
     {
-        public CreateServicePeriodValidator() 
+        public ServicePeriodListValidator() 
         {
             RuleForEach(s => s).ChildRules(sp =>
             {

@@ -3,11 +3,13 @@ using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.BulkAccountingUpdate;
 using EM.BusinessLogic.BulkAccountingUpdate.Override;
+using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Plans.Enums;
+using EM.BusinessLogic.Users;
 using EM.Entities.Awards;
 using EM.Entities.DataAccess;
 using EM.Entities.Enums;
@@ -39,6 +41,7 @@ namespace EM.Entities.Repositories
 
         private const string AWARDTYPE_OPTION = "O";
         private const string AWARDTYPE_RESTRICTION = "R";
+        private const string InvalidServicePeriodOverrides = "Invalid  Service Period Overrides";
 
         public BulkAccountingUpdateRepository(IOracleContext databaseContext, IFeatureRepository featureRepository, IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository) : base(databaseContext)
         {
@@ -2106,94 +2109,38 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public async Task<ISaveResult> CreateServiceOverridesAsync(IList<CreateServicePeriod> servicePeriodOverride, int userId)
+        public async Task<ISaveResult> CreateServiceOverridesAsync(IList<ServicePeriod> servicePeriodOverride, int userId, int companyId)
         {
 
-            if (servicePeriodOverride == null) throw new ArgumentNullException(nameof(servicePeriodOverride));
+            if (servicePeriodOverride == null) return ResultErrorFactory.GetErrorResult(InvalidServicePeriodOverrides);
+
+            var optionIds = servicePeriodOverride.Where(sp => sp.OptionId != null).Select(sp => sp.OptionId).ToList();
+            var awardIds = servicePeriodOverride.Where(sp => sp.AwardId != null).Select(sp => sp.AwardId).ToList();
+            var asOfDates = servicePeriodOverride.Where(sp => sp.AwardId != null).Select(sp => sp.AsOfDate).ToList();
+            var grantIds = optionIds.Concat(awardIds);
+
+            var options = await context.BS__EMS_OPTION_GRANTS.Where(g => optionIds.Contains((long)g.GRANTID) && g.COMPANYID == companyId).ToListAsync();
+            var awards = await context.EMS_RS_AWARDS.Where(g => awardIds.Contains((long)g.RSAWARDID) && g.COMPANYID == companyId).ToListAsync();
+
+            var existingServicePeriodOverrides = await context.EMS_SERVICE_PERIOD_OVERRIDES.Where(s => grantIds.Contains((long)s.AWARDID)
+                                                                                        && asOfDates.Contains(s.ASOFDATE)).ToListAsync();
 
             foreach (var sp in servicePeriodOverride)
             {
-                if (sp.AwardType == AWARDTYPE_OPTION)
+                var grantId = (sp.AwardId ?? sp.OptionId);
+                var awardType = sp.AwardId != null ? AWARDTYPE_RESTRICTION : AWARDTYPE_OPTION;
+                var equityHolderId = awardType == AWARDTYPE_OPTION ? options.Where(g => g.GRANTID == grantId).FirstOrDefault().EQUITYHOLDERID : awards.Where(g => g.RSAWARDID == grantId).FirstOrDefault().EQUITYHOLDERID;
+
+
+                if (equityHolderId != null)
                 {
-                    var grant = await context.BS__EMS_OPTION_GRANTS.Where(g => g.GRANTID == sp.GrantId).FirstOrDefaultAsync();
-                    var equityHolderId = grant.EQUITYHOLDERID;
-                    if (equityHolderId != null)
-                    {
 
-                        var servicePeriod = await context.EMS_SERVICE_PERIOD_OVERRIDES.Where(s => s.AWARDID == sp.GrantId
-                                                                                        && s.ASOFDATE == sp.AsOfDate
-                                                                                        && s.AWARDTYPE == sp.AwardType
-                                                                                        && s.EQUITYHOLDERID == equityHolderId).FirstOrDefaultAsync();
+                    var servicePeriod = existingServicePeriodOverrides.Where(s => s.AWARDID == grantId
+                                                                                    && s.ASOFDATE == sp.AsOfDate
+                                                                                    && s.AWARDTYPE == awardType
+                                                                                    && s.EQUITYHOLDERID == equityHolderId).FirstOrDefault();
+                    await ProcessServicePeriodOverride(equityHolderId, grantId, awardType, sp, servicePeriod, userId);
 
-                        if (servicePeriod == null)
-                        {
-                            var overrideId = context.Database.SqlQuery<Int64>("SELECT SEQ_EMS_SVC_PERIOD_OVERRIDE.NEXTVAL FROM DUAL").FirstOrDefault().ToInt();
-                            EMS_SERVICE_PERIOD_OVERRIDE entity = new EMS_SERVICE_PERIOD_OVERRIDE
-                            {
-                                SERVICEPERIODOVERRIDEID = overrideId,
-                                EQUITYHOLDERID = equityHolderId,
-                                AWARDID = sp.GrantId,
-                                AWARDTYPE = sp.AwardType,
-                                SERVICEPERIODBEGINDATE = sp.BeginDate,
-                                SERVICEPERIODENDDATE = sp.EndDate,
-                                LASTMODDATETIME = System.DateTime.Now,
-                                LASTMODUSERID = userId,
-                                SOURCE_FLAG = "O",
-                                ASOFDATE = sp.AsOfDate ?? System.DateTime.Now.Date,
-                                RECOGNIZEUNAMTEXP = sp.UnamortizedExpense
-                            };
-                            context.EMS_SERVICE_PERIOD_OVERRIDES.Add(entity);
-                        }
-                        else
-                        {
-                            servicePeriod.SERVICEPERIODBEGINDATE = sp.BeginDate;
-                            servicePeriod.SERVICEPERIODENDDATE = sp.EndDate;
-                            servicePeriod.LASTMODDATETIME = System.DateTime.Now;
-                            servicePeriod.LASTMODUSERID = userId;
-                            servicePeriod.RECOGNIZEUNAMTEXP = sp.UnamortizedExpense;
-                        }
-                    }
-                }
-                else if (sp.AwardType == AWARDTYPE_RESTRICTION)
-                {
-                    var grant = await context.EMS_RS_AWARDS.Where(g => g.RSAWARDID == sp.GrantId).FirstOrDefaultAsync();
-                    var equityHolderId = grant.EQUITYHOLDERID;
-                    if (equityHolderId != null)
-                    {
-
-                        var servicePeriod = await context.EMS_SERVICE_PERIOD_OVERRIDES.Where(s => s.AWARDID == sp.GrantId
-                                                                                        && s.ASOFDATE == sp.AsOfDate
-                                                                                        && s.AWARDTYPE == sp.AwardType
-                                                                                        && s.EQUITYHOLDERID == equityHolderId).FirstOrDefaultAsync();
-
-                        if (servicePeriod == null)
-                        {
-                            var overrideId = context.Database.SqlQuery<Int64>("SELECT SEQ_EMS_SVC_PERIOD_OVERRIDE.NEXTVAL FROM DUAL").FirstOrDefault().ToInt();
-                            EMS_SERVICE_PERIOD_OVERRIDE entity = new EMS_SERVICE_PERIOD_OVERRIDE
-                            {
-                                SERVICEPERIODOVERRIDEID = overrideId,
-                                EQUITYHOLDERID = equityHolderId,
-                                AWARDID = sp.GrantId,
-                                AWARDTYPE = sp.AwardType,
-                                SERVICEPERIODBEGINDATE = sp.BeginDate,
-                                SERVICEPERIODENDDATE = sp.EndDate,
-                                LASTMODDATETIME = System.DateTime.Now,
-                                LASTMODUSERID = userId,
-                                SOURCE_FLAG = "O",
-                                ASOFDATE = sp.AsOfDate ?? System.DateTime.Now.Date,
-                                RECOGNIZEUNAMTEXP = sp.UnamortizedExpense
-                            };
-                            context.EMS_SERVICE_PERIOD_OVERRIDES.Add(entity);
-                        }
-                        else
-                        {
-                            servicePeriod.SERVICEPERIODBEGINDATE = sp.BeginDate;
-                            servicePeriod.SERVICEPERIODENDDATE = sp.EndDate;
-                            servicePeriod.LASTMODDATETIME = System.DateTime.Now;
-                            servicePeriod.LASTMODUSERID = userId;
-                            servicePeriod.RECOGNIZEUNAMTEXP = sp.UnamortizedExpense;
-                        }
-                    }
                 }
             }
 
@@ -2201,6 +2148,38 @@ namespace EM.Entities.Repositories
             result.RecordsChanged += await context.SaveChangesAsync();
             return result;
 
+        }
+
+        [Trace]
+        private async Task ProcessServicePeriodOverride(decimal? equityHolderId, long? grantId, string awardType, ServicePeriod sp, EMS_SERVICE_PERIOD_OVERRIDE servicePeriod, int userId)
+        {
+            if (servicePeriod == null)
+            {
+                var overrideId = (await context.Database.SqlQuery<Int64>("SELECT SEQ_EMS_SVC_PERIOD_OVERRIDE.NEXTVAL FROM DUAL").FirstOrDefaultAsync()).ToInt();
+                EMS_SERVICE_PERIOD_OVERRIDE entity = new EMS_SERVICE_PERIOD_OVERRIDE
+                {
+                    SERVICEPERIODOVERRIDEID = overrideId,
+                    EQUITYHOLDERID = equityHolderId,
+                    AWARDID = grantId,
+                    AWARDTYPE = awardType,
+                    SERVICEPERIODBEGINDATE = sp.BeginDate,
+                    SERVICEPERIODENDDATE = sp.EndDate,
+                    LASTMODDATETIME = System.DateTime.Now,
+                    LASTMODUSERID = userId,
+                    SOURCE_FLAG = "O",
+                    ASOFDATE = sp.AsOfDate ?? System.DateTime.Now.Date,
+                    RECOGNIZEUNAMTEXP = sp.UnamortizedExpense
+                };
+                context.EMS_SERVICE_PERIOD_OVERRIDES.Add(entity);
+            }
+            else
+            {
+                servicePeriod.SERVICEPERIODBEGINDATE = sp.BeginDate;
+                servicePeriod.SERVICEPERIODENDDATE = sp.EndDate;
+                servicePeriod.LASTMODDATETIME = System.DateTime.Now;
+                servicePeriod.LASTMODUSERID = userId;
+                servicePeriod.RECOGNIZEUNAMTEXP = sp.UnamortizedExpense;
+            }
         }
 
     }

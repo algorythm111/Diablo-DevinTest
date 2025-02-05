@@ -93,6 +93,6 @@ namespace EM.BusinessLogic.Interfaces
         /// <param name="servicePeriodOverride"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
-        Task<ISaveResult> CreateServiceOverridesAsync(IList<CreateServicePeriod> servicePeriodOverride, int userId);
+        Task<ISaveResult> CreateServiceOverridesAsync(IList<ServicePeriod> servicePeriodOverride, int userId, int companyId);
     }
 }

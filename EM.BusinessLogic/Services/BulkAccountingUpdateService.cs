@@ -76,9 +76,9 @@ namespace EM.BusinessLogic.Services
         }
 
         [Trace]
-        public async Task<ISaveResult> CreateServiceOverridesAsync(IList<CreateServicePeriod> servicePeriodOverride, int userId)
+        public async Task<ISaveResult> CreateServiceOverridesAsync(IList<ServicePeriod> servicePeriodOverride, int userId, int companyId)
         {
-            return await _bulkAccountingUpdateRepository.CreateServiceOverridesAsync(servicePeriodOverride, userId);
+            return await _bulkAccountingUpdateRepository.CreateServiceOverridesAsync(servicePeriodOverride, userId, companyId);
         }
     }
 }

@@ -12,6 +12,7 @@
 
         private readonly storage: ngStorage.StorageService;
         selectedGrantIds: any[];// This will hold the selected grants
+        private pageName: string = '';
         public newServicePeriod = this.getNewServicePeriod(); // This will hold the form data
         addNewServicePeriodForm: any; // This will hold the form reference
         FormValid: boolean = false;
@@ -32,7 +33,6 @@
                 this.isFormValid();
             }, true);
         }
-        pageName = "Service Period Overrides";
 
         private getNewServicePeriod() {
             return {
@@ -53,8 +53,8 @@
                 var servicePeriodOverrides = [];
                 for (let g of this.selectedGrantIds) {
                     let servicePeriodOverride = {
-                        grantId: g.awardId || g.optionId,
-                        awardType: g.awardId ? 'R' : 'O',
+                        optionId: g.optionId,
+                        awardId: g.awardId,
                         asOfDate: this.newServicePeriod.asOfDate,
                         beginDate: this.newServicePeriod.recognizeUnamortizedExpenseStraightline ? this.newServicePeriod.asOfDate : this.newServicePeriod.servicePeriodBeginDate,
                         endDate: this.newServicePeriod.servicePeriodEndDate,
@@ -65,22 +65,22 @@
 
                 const seen = new Set();
                 servicePeriodOverrides = servicePeriodOverrides.filter(o => {
-                    if (seen.has(o.grantId + o.awardType)) {
+                    let grantId = o.optionId || o.awardId;
+                    let awardType = o.optionId ? 'O' : 'R';
+                    if (seen.has(grantId + awardType)) {
                         return false; // Skip if already seen
                     }
-                    seen.add(o.grantId + o.awardType);
+                    seen.add(grantId + awardType);
                     return true;
                 });
 
                 this.bulkAccountingService.createServicePeriodOverrides(servicePeriodOverrides).then(res => {
-                    if (res.data.successful) {
+                    if (res.successful) {
                         this.newServicePeriod = this.getNewServicePeriod();
                         this.$uibModalInstance.close('saved');
-                    } else {
-                        this.$uibModalInstance.close("error");
                     }
                 }).catch((ex) => {
-                    this.$uibModalInstance.close((ex.data.errors.filter((item, index) => ex.data.errors.indexOf(item) === index)).join('|'));
+                    this.$uibModalInstance.close((ex.errors.filter((item, index) => ex.errors.indexOf(item) === index)).join('|'));
                 }).finally(() => {
                     this.isLoading = false;
                 });
@@ -89,6 +89,7 @@
 
         isFormValid = function () {
             if (this.action == "Update") {
+                this.pageName = "Service Period Overrides (Update)";
                 if (this.newServicePeriod.asOfDate || this.newServicePeriod.servicePeriodBeginDate || this.newServicePeriod.servicePeriodEndDate) {
                     this.FormValid = true;
                 } else {
@@ -96,6 +97,7 @@
                 }
             }
             else if (this.action == "New") {
+                this.pageName = "Service Period Overrides (Add New)";
                 if (this.newServicePeriod.asOfDate && (this.newServicePeriod.servicePeriodBeginDate || (this.newServicePeriod.recognizeUnamortizedExpenseStraightline == true)) && this.newServicePeriod.servicePeriodEndDate) {
                     this.FormValid = true;
                 } else {

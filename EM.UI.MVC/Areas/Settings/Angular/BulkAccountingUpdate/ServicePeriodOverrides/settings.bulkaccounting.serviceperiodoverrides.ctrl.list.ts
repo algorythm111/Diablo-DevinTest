@@ -71,10 +71,7 @@ namespace settings.bulkAccountingUpdate {
                 if (result == 'saved') {
                     this.callingDataSourcePromiseFunction(this.bulkAccountingService.getServicePeriodOverrides(this.$sessionStorage.grantIds));
                     this.uiAlertService.addSuccess("Bulk Update Successful.")
-                } else if (result == 'error') {
-                    this.uiAlertService.addDanger("Data not updated");
-                }
-                else {
+                } else {
                     for (let warn of result.split('|')) {
                         this.uiAlertService.addWarning(warn);
                     }

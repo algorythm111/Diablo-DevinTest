@@ -15,7 +15,7 @@ namespace EM.Services.Mappings.FromDTO.BulkAccountingUpdate
         [Trace]
         protected override void Configure()
         {
-            Mapper.CreateMap<CreateServicePeriodDTO, CreateServicePeriod>()
+            Mapper.CreateMap<ServicePeriodDTO, ServicePeriod>()
                   .ForMember(dest => dest.UnamortizedExpense, opt =>
                         opt.MapFrom(src => src.UnamortizedExpense.HasValue ? (src.UnamortizedExpense.Value ? "Y" : "N") : null)
                   );
