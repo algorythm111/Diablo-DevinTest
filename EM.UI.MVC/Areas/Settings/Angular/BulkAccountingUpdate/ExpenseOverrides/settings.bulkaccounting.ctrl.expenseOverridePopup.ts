@@ -56,44 +56,52 @@
 
 
         saveAndClose = () => {
-            if (this.action == "Add") {
+            if (this.action === "Add") {
                 this.isLoading = true;
-                const expenseperiodOverrides = [];
-                for (let g of this.selectedGrantIds) {
-                    let expenseperiodOverride = {
-                        grantId: g.grantId,
-                        grantType: g.grantType,
-                        asOfDate: this.newExpenseOverride.asOfDate,
-                        expenseToDate: this.newExpenseOverride.expenseToDate,
-                        commonEquivalentExpenseToDate: this.newExpenseOverride.commonEquivalentExpenseToDate,
-                        vestedExpense: this.newExpenseOverride.vestedExpense
-                    };
-                    expenseperiodOverrides.push(expenseperiodOverride);
-                }
+                const expensePeriodOverrides = this.createExpensePeriodOverrides();
+                const uniqueExpensePeriodOverrides = this.getUniqueExpensePeriodOverrides(expensePeriodOverrides);
 
-                const expenseOverideSet = new Set();
-                const uniqueExpensePeriodOverrides = expenseperiodOverrides.filter(o => {
-                    if (expenseOverideSet.has(o.grantId + o.grantType)) {
-                        return false;
-                    }
-                    expenseOverideSet.add(o.grantId + o.grantType);
-                    return true;
-                });
+                this.bulkAccountingService.createExpensePeriodOverrides(uniqueExpensePeriodOverrides)
+                    .then(createExpenseOverrideResult => this.handleSaveResponse(createExpenseOverrideResult))
+                    .catch(createExpenseOverrideException => this.handleSaveError(createExpenseOverrideException))
+                    .finally(() => this.isLoading = false);
+            }
+        };
 
-                this.bulkAccountingService.createExpensePeriodOverrides(uniqueExpensePeriodOverrides).then(res => {
-                    if (res.successful) {
-                        this.newExpenseOverride = this.getNewExpenseOverride();
-                        this.$uibModalInstance.close('saved');
-                    } else {
-                        this.$uibModalInstance.close("error");
-                    }
-                }).catch((ex) => {
-                    this.$uibModalInstance.close((ex.data.errors.filter((item, index) => ex.data.errors.indexOf(item) === index)).join('|'));
-                }).finally(() => {
-                    this.isLoading = false;
-                });
+        private createExpensePeriodOverrides() {
+            return this.selectedGrantIds.map(g => ({
+                grantId: g.grantId,
+                grantType: g.grantType,
+                asOfDate: this.newExpenseOverride.asOfDate,
+                expenseToDate: this.newExpenseOverride.expenseToDate,
+                commonEquivalentExpenseToDate: this.newExpenseOverride.commonEquivalentExpenseToDate,
+                vestedExpense: this.newExpenseOverride.vestedExpense
+            }));
+        }
+
+        private getUniqueExpensePeriodOverrides(expensePeriodOverrides) {
+            const expenseOverrideSet = new Set();
+            return expensePeriodOverrides.filter(o => {
+                const key = o.grantId + o.grantType;
+                if (expenseOverrideSet.has(key)) return false;
+                expenseOverrideSet.add(key);
+                return true;
+            });
+        }
+
+        private handleSaveResponse(createExpenseOverrideResult) {
+            if (createExpenseOverrideResult.successful) {
+                this.newExpenseOverride = this.getNewExpenseOverride();
+                this.$uibModalInstance.close('saved');
+            } else {
+                this.$uibModalInstance.close("error");
             }
         }
+
+        private handleSaveError(createExpenseOverrideException) {
+            this.$uibModalInstance.close((createExpenseOverrideException.data.errors.filter((item, index) => createExpenseOverrideException.data.errors.indexOf(item) === index)).join('|'));
+        }
+
 
         cancel = () => {
             this.$uibModalInstance.dismiss('cancel');
