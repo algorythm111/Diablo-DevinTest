@@ -5,6 +5,7 @@ using EM.Services.Mappings.FromDTO.Accounting;
 using EM.Services.Mappings.FromDTO.Analytics;
 using EM.Services.Mappings.FromDTO.Awards;
 using EM.Services.Mappings.FromDTO.Brokers;
+using EM.Services.Mappings.FromDTO.BulkAccountingUpdate.Overrides;
 using EM.Services.Mappings.FromDTO.Common;
 using EM.Services.Mappings.FromDTO.Communications;
 using EM.Services.Mappings.FromDTO.Companies;
@@ -777,6 +778,9 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromScheduleDTOProfile());
                 config.AddProfile(new FromBrokerPartnerDTOProfile());
                 config.AddProfile(new FromCompanyBrokerTierScheduleDTOProfile());
+
+                //Bulk Accounting Update
+                config.AddProfile(new FromBulkExpenseOverrideDTOProfile());
 
                 // connectors
                 config.AddProfile(new FromTransferJobDTOProfile());

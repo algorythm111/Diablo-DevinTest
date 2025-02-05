@@ -6,14 +6,13 @@
             "$sessionStorage",
             "uiGridConstants",
             "$scope",
-            "$uibModal"
-
+            "$uibModal",
+            "uiAlertsService"
         ];
 
         private readonly spinnerStatus: { active: boolean };
-        private refreshAfterDelDirFn: Function | null;
-        private callingDataPagerDirFn: Function | null;
-        private selectedRows: any;
+        private callingDataSourcePromiseFunction: Function | null;
+        private readonly selectedRows: any;
         private readonly storage: ngStorage.StorageService;
         datasourcepromise: any;
         constructor(
@@ -21,8 +20,8 @@
             private readonly $sessionStorage: ngStorage.StorageService,
             private readonly uiGridConstants: uiGrid.IUiGridConstants,
             private readonly $scope: ng.IScope,
-            private readonly $uibModal: ng.ui.bootstrap.IModalService
-
+            private readonly $uibModal: ng.ui.bootstrap.IModalService,
+            private readonly uiAlertsService: uic.UiAlertsService,
         ) {
             this.storage = $sessionStorage;
             this.initializeWindowUnload();
@@ -60,13 +59,13 @@
         actionList: Readonly<uic.types.ICallbackAction[]> = [
             {
                 displayName: 'Update',
-                action: () => this.openUpdateModal(),
+                action: () => this.openModal("Update"),
                 safeForReadOnly: true,
                 disabled: true
             },
             {
                 displayName: 'Add New Override',
-                action: () => this.openAddNewOverrideModal(),
+                action: () => this.openModal("Add"),
                 safeForReadOnly: true,
                 disabled: true
             },
@@ -86,40 +85,35 @@
             }
         }
 
-        private openUpdateModal(): void {
+        public setCallingDataSourcePromiseFunction(directiveFn: Function) {
+            this.callingDataSourcePromiseFunction = directiveFn;
+        }
+
+        private openModal(action: string): void
+        {
             this.$uibModal.open({
                 controller: "expenseOverrideUpdateController",
                 controllerAs: "ctrl",
                 templateUrl: "/em/Areas/Settings/Angular/BulkAccountingUpdate/ExpenseOverrides/settings.bulkaccounting.tmpl.ExpenseOverridePopup.html",
                 resolve: {
-                    action: () => 'Update',
-                    selectedRows: () => this.storage.grantIds
+                    action: () => action,
+                    selectedRows: () => this.selectedRows.map(expenseOverrideRow => ({ grantId: expenseOverrideRow.grantId, grantType: expenseOverrideRow.grantType }))
+                }
+            }).result.then((result) => {
+                if (result === 'saved') {
+                    this.datasourcepromise = this.bulkAccountingService.getExpenseOverrides(this.storage.grantIds);
+                    this.uiAlertsService.addSuccess("Expense Overrides added successfully");
+                }
+                else if (result === 'error') {
+                    this.uiAlertsService.addDanger("Expense override not updated");
+                }
+                else {
+                    for (let warn of result.split('|')) {
+                        this.uiAlertsService.addWarning(warn);
+                    }
                 }
             });
         }
-
-        private openAddNewOverrideModal(): void {
-            this.$uibModal.open({
-                controller: "expenseOverrideUpdateController",
-                controllerAs: "ctrl",
-                templateUrl: "/em/Areas/Settings/Angular/BulkAccountingUpdate/ExpenseOverrides/settings.bulkaccounting.tmpl.ExpenseOverridePopup.html",
-                resolve: {
-                    action: () => 'New',
-                    selectedRows: () => this.storage.grantIds
-                }
-            });
-        }
-
-
-
-        public setRefreshAfterDelFn(directiveFn: Function) {
-            this.refreshAfterDelDirFn = directiveFn;
-        }
-
-        public setCallingDataPagerFn = (directiveFn: Function) => {
-            this.callingDataPagerDirFn = directiveFn;
-        };
-
     }
 
     angular.module("settings.bulkAccountingUpdate")

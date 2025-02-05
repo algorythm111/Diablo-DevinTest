@@ -1,11 +1,14 @@
 ﻿using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Awards.Overrides;
 using EM.BusinessLogic.BulkAccountingUpdate;
 using EM.BusinessLogic.BulkAccountingUpdate.Override;
+using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Plans.Enums;
 using EM.Entities.Awards;
 using EM.Entities.DataAccess;
@@ -14,6 +17,7 @@ using EM.Entities.Equityholders;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
 using EM.Entities.Lookups;
+using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using LinqKit;
 using System;
@@ -37,6 +41,7 @@ namespace EM.Entities.Repositories
 
         private const string AWARDTYPE_OPTION = "O";
         private const string AWARDTYPE_RESTRICTION = "R";
+        private const string InvalidExpenseOverride = "Invalid expense override data.";
 
         public BulkAccountingUpdateRepository(IOracleContext databaseContext, IFeatureRepository featureRepository, IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository) : base(databaseContext)
         {
@@ -491,6 +496,7 @@ namespace EM.Entities.Repositories
                     OwnerName = x.Option.EMS_EQUITYHOLDER.OWNERNAME,
                     EquityHolderCode = x.Option.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
                     GrantId = (int)x.Option.GRANTID,
+                    GrantType = AWARDTYPE_OPTION,
                     GrantNumber = x.Option.GRANTNUMBER,
                     Currency = multicurrencyEnabled ? x.Option.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY : null
                 })
@@ -518,6 +524,7 @@ namespace EM.Entities.Repositories
                     OwnerName = x.Award.EMS_EQUITYHOLDER.OWNERNAME,
                     EquityHolderCode = x.Award.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
                     GrantId = (int)x.Award.RSAWARDID,
+                    GrantType = AWARDTYPE_RESTRICTION,
                     GrantNumber = x.Award.AWARDNUMBER,
                     Currency = multicurrencyEnabled ? x.Award.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY : null
                 })
@@ -584,6 +591,102 @@ namespace EM.Entities.Repositories
             optionEntities.AddRange(awardEntities);
 
             return optionEntities.OrderBy(x => x.GrantNumber).ThenBy(x => x.AsOfDate).ToList();
+        }
+
+        /// <inheritdoc cref="IBulkAccountingUpdateRepository.AddExpenseOverridesAsync"/>
+        [Trace]
+        public async Task<ISaveResult> AddExpenseOverridesAsync(IList<BulkExpenseOverride> expenseOverrides, long companyId, int userId)
+        {
+            if (expenseOverrides is null)
+                return ResultErrorFactory.GetErrorResult(InvalidExpenseOverride);
+
+            foreach (var newExpenseOverride in expenseOverrides)
+            {
+                if (newExpenseOverride.GrantType == AWARDTYPE_OPTION)
+                {
+                    var expenseOverrideOption = await context.EMS_OPT_EXP_OVR.Where(optionOverride => optionOverride.GRANTID == newExpenseOverride.GrantId
+                    && optionOverride.ASOFDATE == newExpenseOverride.AsOfDate).FirstOrDefaultAsync();
+
+                    if (expenseOverrideOption == null)
+                    {
+                        var newExpenseOverrideOptionEntity = CreateNewExpenseOverrideOption(newExpenseOverride, userId);
+                        context.EMS_OPT_EXP_OVR.Add(newExpenseOverrideOptionEntity);
+                    }
+                    else
+                    {
+                        UpdateExpenseOverrideOption(newExpenseOverride, userId, expenseOverrideOption);
+                    }
+                }
+                else if (newExpenseOverride.GrantType == AWARDTYPE_RESTRICTION)
+                {
+                    var expenseOverrideAward = await context.EMS_RS_EXP_OVR.Where(awardOverride => awardOverride.RSAWARDID == newExpenseOverride.GrantId
+                    && awardOverride.ASOFDATE == newExpenseOverride.AsOfDate).FirstOrDefaultAsync();
+                    if (expenseOverrideAward == null)
+                    {
+                        var newExpenseOverrideAwardEntity = CreateNewExpenseOverrideAward(newExpenseOverride, userId);
+                        context.EMS_RS_EXP_OVR.Add(newExpenseOverrideAwardEntity);
+                    }
+                    else
+                    {
+                        UpdateExpenseOverrideAward(newExpenseOverride, userId, expenseOverrideAward);
+                    }
+                }
+            }
+            var result = new SaveResult();
+            result.RecordsChanged += await context.SaveChangesAsync();
+            return result;
+        }
+
+
+
+        private void UpdateExpenseOverrideAward(BulkExpenseOverride newExpenseOverride, int userId, EMS_RS_EXP_OVR existingExpenseOverrideAward)
+        {
+            existingExpenseOverrideAward.ASOFDATE = (DateTime)newExpenseOverride.AsOfDate;
+            existingExpenseOverrideAward.CEEXPENSETODATE = newExpenseOverride.CommonEquivalentExpenseToDate;
+            existingExpenseOverrideAward.EXPENSETODATE = newExpenseOverride.ExpenseToDate;
+            existingExpenseOverrideAward.LASTMODDATETIME = DateTime.Now;
+            existingExpenseOverrideAward.LASTMODUSERID = userId;
+            existingExpenseOverrideAward.VESTEDEXPENSE = newExpenseOverride.VestedExpense;
+        }
+
+        private EMS_RS_EXP_OVR CreateNewExpenseOverrideAward(BulkExpenseOverride newExpenseOverride, int userId)
+        {
+            EMS_RS_EXP_OVR awardOverrideEntity = new EMS_RS_EXP_OVR
+            {
+                ASOFDATE = (DateTime)newExpenseOverride.AsOfDate,
+                CEEXPENSETODATE = newExpenseOverride.CommonEquivalentExpenseToDate,
+                EXPENSETODATE = newExpenseOverride.ExpenseToDate,
+                RSAWARDID = newExpenseOverride.GrantId,
+                VESTEDEXPENSE = newExpenseOverride.VestedExpense,
+                LASTMODDATETIME = DateTime.Now,
+                LASTMODUSERID = userId
+            };
+            return awardOverrideEntity;
+        }
+
+        private void UpdateExpenseOverrideOption(BulkExpenseOverride newExpenseOverride, int userId, EMS_OPT_EXP_OVR existingExpenseOverrideOption)
+        {
+            existingExpenseOverrideOption.ASOFDATE = (DateTime)newExpenseOverride.AsOfDate;
+            existingExpenseOverrideOption.CEEXPENSETODATE = newExpenseOverride.CommonEquivalentExpenseToDate;
+            existingExpenseOverrideOption.EXPENSETODATE = newExpenseOverride.ExpenseToDate;
+            existingExpenseOverrideOption.LASTMODDATETIME = DateTime.Now;
+            existingExpenseOverrideOption.LASTMODUSERID = userId;
+            existingExpenseOverrideOption.VESTEDEXPENSE = newExpenseOverride.VestedExpense;
+        }
+
+        private EMS_OPT_EXP_OVR CreateNewExpenseOverrideOption(BulkExpenseOverride newExpenseOverride, int userId)
+        {
+            EMS_OPT_EXP_OVR optionOverrideEntity = new EMS_OPT_EXP_OVR
+            {
+                ASOFDATE = (DateTime)newExpenseOverride.AsOfDate,
+                CEEXPENSETODATE = newExpenseOverride.CommonEquivalentExpenseToDate,
+                EXPENSETODATE = newExpenseOverride.ExpenseToDate,
+                GRANTID = newExpenseOverride.GrantId,
+                VESTEDEXPENSE = newExpenseOverride.VestedExpense,
+                LASTMODDATETIME = DateTime.Now,
+                LASTMODUSERID = userId
+            };
+            return optionOverrideEntity;
         }
 
         [Trace]
