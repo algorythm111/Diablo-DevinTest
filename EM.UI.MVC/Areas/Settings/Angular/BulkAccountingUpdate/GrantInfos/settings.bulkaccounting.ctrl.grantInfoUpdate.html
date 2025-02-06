@@ -56,7 +56,7 @@
                     </div>
                     <div class="col-sm-5">
                         <date-picker-input input-name="accountingCreateDate" input-id="accountingCreateDate"
-                                           date-model="ctrl.newGrantInfo.accountingCreateDate"></date-picker-input>
+                                           date-model="ctrl.newGrantInfo.accountingCreateDate" ng-change="ctrl.isFormValid()"></date-picker-input>
                     </div>
                 </div>
 
@@ -68,8 +68,8 @@
                         </div>
                     </div>
                     <div class="col-sm-5">
-                        <date-picker-input input-name="reEligibilityDate" input-id="reEligibilityDate"
-                                           date-model="ctrl.newGrantInfo.reEligibilityDate"></date-picker-input>
+                        <date-picker-input input-name="reEligibilityDate" input-id="reEligibilityDate" 
+                                           date-model="ctrl.newGrantInfo.reEligibilityDate" ng-change="ctrl.isFormValid()"></date-picker-input>
                     </div>
                 </div>
 
@@ -93,7 +93,9 @@
             <!-- Modal Footer -->
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" ng-click="ctrl.cancel()">Cancel</button>
-                <button type="submit" class="btn btn-primary" ng-click="ctrl.saveAndClose()" ng-disabled="!ctrl.isFormValid()">Save</button>
+                <button type="button" class="btn btn-primary" ng-click="ctrl.saveAndClose()" ng-disabled="!ctrl.FormValid">
+                    Save
+                </button>
             </div>
 
         </div>
