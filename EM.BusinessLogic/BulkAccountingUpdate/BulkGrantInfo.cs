@@ -26,7 +26,7 @@ namespace EM.BusinessLogic.BulkAccountingUpdate
         public long? OptionId { get; set; }
         public long? AwardId { get; set; }
         public string EquityHolderCode { get; set; }
-        public string AccountingMethodCode { get; set; } = string.Empty;
+        public string AccountingMethodCode { get; set; } 
         public DateTime? ReEligibilityDate { get; set; }
         public string AmortizationMethodCode { get; set; } = string.Empty;
         public DateTime? AccountingCreateDate { get; set; }
@@ -34,7 +34,7 @@ namespace EM.BusinessLogic.BulkAccountingUpdate
         {
             get
             {
-                var methodCode = AccountingMethodCode.ToUpper().Trim();
+                var methodCode = AccountingMethodCode?.ToUpper().Trim();
 
                 if (methodCode == "F")
                 {

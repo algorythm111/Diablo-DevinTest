@@ -163,7 +163,7 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         /// <response code="500">Unhandled exception occurred.</response>
         [HttpPost]
-        [Route("GrantInfo")]
+        [Route("GrantInfoList")]
         [ResponseType(typeof(MetaData<IList<BulkGrantInfoDTO>>))]
         [Trace]
         public async Task<HttpResponseMessage> GetGrantInfo([FromBody] OverrideRequest request)
@@ -184,7 +184,7 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         /// <response code="500">Unhandled exception occurred.</response>
         [HttpPost]
-        [Route("ExpenseOverrides")]
+        [Route("ExpenseOverridesList")]
         [ResponseType(typeof(MetaData<IList<BulkExpenseOverrideDTO>>))]
         [Trace]
         public async Task<HttpResponseMessage> GetExpenseOverrides([FromBody] OverrideRequest request)
@@ -226,7 +226,7 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         /// <response code="500">Unhandled exception occurred.</response>
         [HttpPost]
-        [Route("ServicePeriodOverrides")]
+        [Route("ServicePeriodOverridesList")]
         [ResponseType(typeof(MetaData<IList<ServicePeriodDTO>>))]
         [Trace]
         public async Task<HttpResponseMessage> GetServicePeriodOverridesAsync([FromBody] OverrideRequest request)

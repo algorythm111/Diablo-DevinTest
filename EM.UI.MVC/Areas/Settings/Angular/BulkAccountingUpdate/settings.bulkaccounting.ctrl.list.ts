@@ -37,6 +37,7 @@
         confirmUploadModal = "/em/Scripts/Angular/modules/uicomponents/participantAttributePopUp.html"
         private readonly selectedRows;
         private selectedGrants;
+        private IsGrantListLoading: boolean;
 
         constructor(
             private readonly $q: ng.IQService,
@@ -50,7 +51,7 @@
         ) {
             this.pageSource = 'award';
             this.dataAsOfDate = new Date();
-            this.pageName = "Grant";
+            this.pageName = "Grants";
             this.spinnerStatus = { active: true };
             this.refreshAfterDelDirFn = null;
             this.callingDataPagerDirFn = null;
@@ -80,6 +81,7 @@
             this.bulkAccountingService.participantAttributes = [];
             this.bulkAccountingService.participantAttributesCopy = [];
             this.loadParticipantAttributes();
+            this.IsGrantListLoading = false;
         }
 
         actionList: Readonly<uic.types.ICallbackAction[]> = [
@@ -156,7 +158,7 @@
                 (newVal) => {
                     this.actionList.forEach((item) => {
                         if (item.displayName === "BULK UPDATE") {
-                            item.disabled = !newVal || newVal.length === 0;
+                            item.disabled = !newVal || newVal.length === 0 || this.IsGrantListLoading;
                         }
                     });
                 },
@@ -249,6 +251,7 @@
 
         getDataPager() {
             return (pageSize: number, pageNum: number, asOfDate: Date, filters: any, sort: any, loadAll: boolean) => {
+                this.IsGrantListLoading = true;
                 const deferredValue = this.$q.defer();
                 if (angular.isUndefined(asOfDate)) {
                     asOfDate = angular.isUndefined(this.dataAsOfDate) ? new Date() : this.dataAsOfDate;
@@ -305,6 +308,7 @@
                         }
                     });
 
+                    this.IsGrantListLoading = false;
                     deferredValue.resolve(result);
                 });
 

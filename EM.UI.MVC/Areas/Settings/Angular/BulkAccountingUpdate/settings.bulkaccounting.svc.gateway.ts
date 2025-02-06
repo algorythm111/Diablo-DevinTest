@@ -32,7 +32,7 @@
                 awardIds: grantIds.awardIds,
                 optionIds: grantIds.optionIds
             };
-            const expenseOverrideResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/ExpenseOverrides');
+            const expenseOverrideResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/ExpenseOverridesList');
             return expenseOverrideResource.save(data).$promise;
         }
 
@@ -41,7 +41,7 @@
                 awardIds: grantIds.awardIds,
                 optionIds: grantIds.optionIds
             };
-            const servicePeriodOverrideResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/ServicePeriodOverrides');
+            const servicePeriodOverrideResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/ServicePeriodOverridesList');
             return servicePeriodOverrideResource.save(data).$promise;
         }
 
@@ -68,7 +68,7 @@
                 awardIds: grantIds.awardIds,
                 optionIds: grantIds.optionIds
             };
-            const grantInfoResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/GrantInfo');
+            const grantInfoResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/GrantInfoList');
             return grantInfoResource.save(data).$promise;
         }
         public createExpensePeriodOverrides(expensePeriodOverrides) {

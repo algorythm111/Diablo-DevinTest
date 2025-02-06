@@ -57,9 +57,13 @@ namespace EM.Tests.APIControllerTests
             var sut = GenerateBulkAccountingUpdateController(_bulkAccountingUpdateService);
             var awardIds = new List<long>() { 1, 2 };
             var optionIds = new List<long>() { 1, 2 };
+            var data = new OverrideRequest { 
+                AwardIds = awardIds,
+                OptionIds = optionIds
+            };
 
             //Act
-            var response = await sut.GetGrantInfo(awardIds, optionIds);
+            var response = await sut.GetGrantInfo(data);
 
             //Assert
             response.Should().BeAssignableTo<HttpResponseMessage>();
