@@ -28,6 +28,8 @@ using System.Net.Http;
 using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
+using EM.BusinessLogic.BulkAccountingUpdate.Validation;
+using Microsoft.Extensions.Options;
 
 namespace EM.Services.Controllers
 {
@@ -40,6 +42,7 @@ namespace EM.Services.Controllers
     {
         private readonly MaskingHelper _maskingHelper;
         private const string InvalidCreateParam = "Invalid request.";
+        private const string InvalidUpdateParam = "Invalid request.";
 
         private readonly IBulkAccountingUpdateService _bulkAccountingUpdateService;
         /// <summary>
@@ -191,6 +194,28 @@ namespace EM.Services.Controllers
             _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
             _maskingHelper.Mask<IList<BulkExpenseOverrideDTO>>(dto);
             return Request.CreateResponseMessage(dto);
+        }
+
+        /// <summary>
+        /// Updates a grant info
+        /// </summary>
+        /// <param name="updateDto"></param>
+        /// <returns></returns>
+        [HttpPut]
+        [Route("GrantInfo")]
+        [ResponseType(typeof(ISaveResult))]
+        [Trace]
+        public async Task<HttpResponseMessage> UpdateGrantInfoAsync(BulkGrantInfoUpdateDTO updateDto)
+        {
+            if (updateDto is null)
+            {
+                return CreateResponseFromResult(ResultErrorFactory.GetErrorResult(InvalidUpdateParam));
+            }
+
+            var grantInfoToUpdate = Mapper.Map<BulkGrantInfoToUpdate>(updateDto);
+            await new BulkGrantInfoUpdateValidator().ValidateAndThrowAsync(grantInfoToUpdate);
+            var result = await _bulkAccountingUpdateService.UpdateGrantInfoAsync(SessionVars.CompanyID,grantInfoToUpdate, updateDto.AwardIds, updateDto.OptionIds);
+            return CreateResponseFromResult(result);
         }
 
         /// <summary>

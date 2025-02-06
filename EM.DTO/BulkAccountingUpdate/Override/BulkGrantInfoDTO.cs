@@ -22,12 +22,13 @@ namespace EM.DTO.BulkAccountingUpdate
         public string GrantNumber { get; set; }
         [MaskAttribute(PropertyName = MaskableProperty.ParticipantId)]
         public string EquityHolderCode { get; set; }
-        public int GrantId { get; set; }
         public string AccountingMethod { get; set; }
         public DateTime? ReEligibilityDate { get; set; }
         public DateTime? AccountingCreateDate { get; set; }
         public string ExpenseStartType { get; set; }
         public string AmortizationMethod { get; set; }
+        public long? OptionId { get; set; }
+        public long? AwardId { get; set; }
 
     }
 }

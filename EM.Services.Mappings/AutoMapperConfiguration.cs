@@ -746,6 +746,8 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromGrantAttributeUpdateDtoProfile());
                 config.AddProfile(new FromGrantAttributeDisplayOrderUpdateDtoProfile());
 
+
+
                 // analytics
                 config.AddProfile(new FromEquityDetailDTOProfile());
                 config.AddProfile(new FromManagementCarveOutDTOProfile());
@@ -784,6 +786,7 @@ namespace EM.Services.Mappings
                 //Bulk Accounting Update
                 config.AddProfile(new FromBulkExpenseOverrideDTOProfile());
                 config.AddProfile(new FromServicePeriodOverrideDTOProfile());
+                config.AddProfile(new FromBulkGrantInfoUpdateTOProfile());
 
                 // connectors
                 config.AddProfile(new FromTransferJobDTOProfile());

@@ -23,10 +23,12 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
+using System.Data.Entity.Validation;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Threading.Tasks;
 using Z.EntityFramework.Plus;
+using EM.DTO.BulkAccountingUpdate.Enum;
 
 namespace EM.Entities.Repositories
 {
@@ -436,6 +438,7 @@ namespace EM.Entities.Repositories
                     OwnerName = x.EMS_EQUITYHOLDER.OWNERNAME,
                     EquityHolderCode = x.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
                     GrantNumber = x.GRANTNUMBER,
+                    OptionId = (long)x.GRANTID,
                     ExpenseStartTypeCode = x.EXPENSINGSTARTDATEFLAG,
                     AmortizationMethodCode = x.POSTADOPTEXPALLOC ?? x.BS__EMS_STOCK_OPTION_PLAN.EXPENSEALLOCATIONMETHOD
                 })
@@ -457,6 +460,7 @@ namespace EM.Entities.Repositories
                     OwnerName = x.EMS_EQUITYHOLDER.OWNERNAME,
                     EquityHolderCode = x.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
                     GrantNumber = x.AWARDNUMBER,
+                    AwardId = (long)x.RSAWARDID,
                     ExpenseStartTypeCode = x.EXPENSINGSTARTDATEFLAG,
                     AmortizationMethodCode = x.POSTADOPTEXPALLOC ?? x.BS__EMS_STOCK_OPTION_PLAN.EXPENSEALLOCATIONMETHOD
                 })
@@ -595,6 +599,7 @@ namespace EM.Entities.Repositories
             return optionEntities.OrderBy(x => x.GrantNumber).ThenBy(x => x.AsOfDate).ToList();
         }
 
+
         /// <inheritdoc cref="IBulkAccountingUpdateRepository.AddExpenseOverridesAsync"/>
         [Trace]
         public async Task<ISaveResult> AddExpenseOverridesAsync(IList<BulkExpenseOverride> expenseOverrides, long companyId, int userId)
@@ -731,6 +736,62 @@ namespace EM.Entities.Repositories
                 LASTMODUSERID = userId
             };
             return optionOverrideEntity;
+        }
+
+		/// <inheritdoc cref="IBulkAccountingUpdateRepository.UpdateGrantInfoAsync"/>
+        [Trace]
+        public async Task<ISaveResult> UpdateGrantInfoAsync(int companyId, BulkGrantInfoToUpdate bulkGrantInfoToUpdate, List<long> awardIds, List<long> optionIds)
+        {
+            if (bulkGrantInfoToUpdate == null)
+            {
+                return ResultErrorFactory.GetErrorResult();
+            }
+
+            // Use BulkAccountingEnumTranslator for enum translations
+            string accountingMethodCode = BulkAccountingEnumTranslator.TranslateAccountingMethod(bulkGrantInfoToUpdate.AccountingMethod);
+            string expenseStartTypeCode = BulkAccountingEnumTranslator.TranslateExpenseStartType(bulkGrantInfoToUpdate.ExpenseStartType);
+            string amortizationMethodCode = BulkAccountingEnumTranslator.TranslateAmortizationMethod(bulkGrantInfoToUpdate.AmortizationMethod);
+
+            var optionEntities = await context.BS__EMS_OPTION_GRANTS
+                .Where(option => optionIds.Contains((long)option.GRANTID) && option.COMPANYID == companyId)
+                .ToListAsync();
+
+            foreach (var option in optionEntities)
+            {
+                SetOptionEntities(bulkGrantInfoToUpdate, accountingMethodCode, expenseStartTypeCode, amortizationMethodCode, option);
+            }
+
+            var awardEntities = await context.EMS_RS_AWARDS
+                .Where(award => awardIds.Contains((long)award.RSAWARDID) && award.COMPANYID == companyId)
+                .ToListAsync();
+
+            foreach (var award in awardEntities)
+            {
+                SetAwardEntities(bulkGrantInfoToUpdate, accountingMethodCode, expenseStartTypeCode, amortizationMethodCode, award);
+            }
+
+            int recordsChanged = await context.SaveChangesAsync();
+            return new SaveResult(recordsChanged);
+        }
+
+        [Trace]
+        private static void SetAwardEntities(BulkGrantInfoToUpdate bulkGrantInfoToUpdate, string accountingMethodCode, string expenseStartTypeCode, string amortizationMethodCode, EMS_RS_AWARD award)
+        {
+            award.ACCOUNTINGMETHODCODE = accountingMethodCode ?? award.ACCOUNTINGMETHODCODE;
+            award.RETELIGIBILITYDATE = bulkGrantInfoToUpdate.ReEligibilityDate ?? award.RETELIGIBILITYDATE;
+            award.CREATEDATE = bulkGrantInfoToUpdate.AccountingCreateDate ?? award.CREATEDATE;
+            award.EXPENSINGSTARTDATEFLAG = expenseStartTypeCode ?? award.EXPENSINGSTARTDATEFLAG;
+            award.POSTADOPTEXPALLOC = amortizationMethodCode ?? award.POSTADOPTEXPALLOC;
+        }
+
+        [Trace]
+        private static void SetOptionEntities(BulkGrantInfoToUpdate bulkGrantInfoToUpdate, string accountingMethodCode, string expenseStartTypeCode, string amortizationMethodCode, BS__EMS_OPTION_GRANT option)
+        {
+            option.ACCOUNTINGMETHODCODE = accountingMethodCode ?? option.ACCOUNTINGMETHODCODE;
+            option.RETELIGIBILITYDATE = bulkGrantInfoToUpdate.ReEligibilityDate ?? option.RETELIGIBILITYDATE;
+            option.CREATEDATE = bulkGrantInfoToUpdate.AccountingCreateDate ?? option.CREATEDATE;
+            option.EXPENSINGSTARTDATEFLAG = expenseStartTypeCode ?? option.EXPENSINGSTARTDATEFLAG;
+            option.POSTADOPTEXPALLOC = amortizationMethodCode ?? option.POSTADOPTEXPALLOC;
         }
 
         [Trace]
