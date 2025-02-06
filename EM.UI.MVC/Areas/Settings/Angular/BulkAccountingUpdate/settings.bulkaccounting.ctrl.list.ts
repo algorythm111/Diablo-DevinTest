@@ -33,7 +33,8 @@
         private isLoaded : boolean;
         columnDefs: uiGrid.IColumnDef[];
         attributes: IParticipantAttributes[];
-        participantAttributeFilters: IParticipantAttributeFilters = {};
+        grantAttributes: IParticipantAttributes[];
+        participantORGrantAttributeFilters: IParticipantAttributeFilters = {};
         confirmUploadModal = "/em/Scripts/Angular/modules/uicomponents/participantAttributePopUp.html"
         private readonly selectedRows;
         private selectedGrants;
@@ -78,9 +79,12 @@
             this.watchActionList();
             this.selectedGrants = null;
             this.attributes = [];
+            this.grantAttributes = [];
             this.bulkAccountingService.participantAttributes = [];
             this.bulkAccountingService.participantAttributesCopy = [];
-            this.loadParticipantAttributes();
+            this.bulkAccountingService.grantAttributes = [];
+            this.bulkAccountingService.grantAttributesCopy = [];
+            this.loadParticipanGranttAttributes();
             this.IsGrantListLoading = false;
         }
 
@@ -92,10 +96,14 @@
                 disabled: true
             }
         ];
-        loadParticipantAttributes() {
+        loadParticipanGranttAttributes() {
             this.bulkAccountingService.getCategoryNames().then((result) => {
                 this.bulkAccountingService.categories = result.data;
                 this.updateParticipantAttributes();
+            });
+            this.bulkAccountingService.getGrantAttributeCategoryNames().then((result) => {
+                this.bulkAccountingService.grantAttributeCategories = result.data;
+                this.updateGrantAttributes();
             });
         }
 
@@ -110,10 +118,28 @@
             });
         }
 
+        private updateGrantAttributes() {
+            if (!this.attributes) return;
+
+            const attributePromises = this.grantAttributes.map(attribute => this.updateGrantAttributeDetails(attribute));
+
+            this.$q.all(attributePromises).finally(() => {
+                this.bulkAccountingService.grantAttributes = [...this.grantAttributes];
+                this.bulkAccountingService.grantAttributesCopy = JSON.parse(JSON.stringify(this.grantAttributes));
+            });
+        }
+
         private updateAttributeDetails(attribute: IParticipantAttributes) {
             this.setCategoryDetails(attribute);
 
             return this.bulkAccountingService.getSelectedCategoryValues({ id: attribute.participantAttributeId })
+                .then(result => this.setDropdownValues(attribute, result));
+        }
+
+        private updateGrantAttributeDetails(attribute: IParticipantAttributes) {
+            this.setCategoryDetails(attribute);
+
+            return this.bulkAccountingService.getSelectedGrantAttributeCategoryValues({ id: attribute.participantAttributeId })
                 .then(result => this.setDropdownValues(attribute, result));
         }
 
@@ -225,7 +251,7 @@
                         .map(value => value.equityHolderAttributeValue);
                     return participantAttributeKey;
                 }, {});
-                this.participantAttributeFilters = participantAttributeFilters;
+                this.participantORGrantAttributeFilters = participantAttributeFilters;
                 this.callingDataPagerDirFn();
             });           
         }
@@ -237,15 +263,23 @@
                 resolve:
                 {
                     filterPopupTitle: () => "Grant Attributes",
-                    attributeslist: () => this.attributes,
+                    attributeslist: () => this.grantAttributes,
                     participantAttrPopUpEditMode: () => result === "edit",
-                    categories: () => this.bulkAccountingService.categories,
-                    participantAttributesCopy: () => this.bulkAccountingService.participantAttributesCopy,
-                    getselectedcategoryvalues: () => this.bulkAccountingService.getSelectedCategoryValues
+                    isCreatingNew: () => null,
+                    categories: () => this.bulkAccountingService.grantAttributeCategories,
+                    participantAttributesCopy: () => this.bulkAccountingService.grantAttributesCopy,
+                    getselectedcategoryvalues: () => this.bulkAccountingService.getSelectedGrantAttributeCategoryValues.bind(this.bulkAccountingService)
                 }
             }).result.then((result) => {
-                this.attributes = result.attributes;
-            }, () => {
+                this.attributes = result.participantAttributes;
+                let participantAttributeFilters = result.participantAttributes.reduce((participantAttributeKey, participantAttributeValue) => {
+                    participantAttributeKey[`grantAttributeId_${participantAttributeValue.participantAttributeId}`] = participantAttributeValue.participantAttributeValues
+                        .filter(value => !value.disabled)
+                        .map(value => value.equityHolderAttributeValue);
+                    return participantAttributeKey;
+                }, {});
+                this.participantORGrantAttributeFilters = participantAttributeFilters;
+                this.callingDataPagerDirFn();
             });
         }
 
@@ -280,7 +314,7 @@
                 if (pageNum === 1) {
                     this.grantsLoaded = this.awardsLoaded = 0;
                 }
-                filters = { ...filters, ...this.participantAttributeFilters };
+                filters = { ...filters, ...this.participantORGrantAttributeFilters };
                 filters = JSON.stringify(filters);
 
                 const grantDataPromise = this.bulkAccountingService.getAllGrantsList(
