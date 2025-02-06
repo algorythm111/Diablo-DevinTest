@@ -1070,8 +1070,16 @@ namespace EM.Entities.Repositories
         {
             //Check if user has permissions to SOA role
             var userHasSOA = context.BS__EMS_COMPANY_ROLE_USERS.Where(x => x.USERID == userId && x.COMPANYID == companyId && x.ROLEID == (int)RoleEnum.Stock_Option_Admin).FirstOrDefault();
-
+            bool isEnableTaxGroup = _featureRepository.IsFeatureEnabled(FeatureCode.EnableTaxGroup, companyId).Enabled;
             //Check if current role is ESPP the company has SOA role.
+
+            var predicateLookupCategory = PredicateBuilder.True<BS__LOOKUP_CATEGORY>()
+                   .And(x => x.COMPANYSPECIFICFLAG == "Y");
+
+            if (!isEnableTaxGroup)
+            {
+                predicateLookupCategory = predicateLookupCategory.And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.TaxGroup);
+            }
 
             if (roleId == (int)RoleEnum.ESPP_Plan_Admin)
             {
@@ -1079,15 +1087,18 @@ namespace EM.Entities.Repositories
                 //AwardLabel, GrantPackageCode, ExercisePackageCode, CertificateLocation
                 if (userHasSOA == null)
                 {
-                    var esppLookup = context.BS__LOOKUP_CATEGORIES.Where(a => a.COMPANYSPECIFICFLAG == "Y"
-                                                   && (a.LOOKUPCATEGORYID != (int)LookupCategory.AwardLabel && a.LOOKUPCATEGORYID != (int)LookupCategory.GrantPackageCode
-                                                       && a.LOOKUPCATEGORYID != (int)LookupCategory.ExercisePackageCode)
-                                                       && a.LOOKUPCATEGORYID != (int)LookupCategory.CertificateLocation);
+                    predicateLookupCategory = predicateLookupCategory.And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.AwardLabel)
+                        .And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.GrantPackageCode)
+                        .And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.ExercisePackageCode)
+                        .And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.CertificateLocation);
+
+                    var esppLookup = context.BS__LOOKUP_CATEGORIES.AsExpandable().Where(predicateLookupCategory);
 
                     return esppLookup.Future();
                 }
             }
-            var categories = context.BS__LOOKUP_CATEGORIES.Where(a => a.COMPANYSPECIFICFLAG == "Y");
+            var categories = context.BS__LOOKUP_CATEGORIES.AsExpandable().Where(predicateLookupCategory);
+
             return categories.Future();
         }
 
