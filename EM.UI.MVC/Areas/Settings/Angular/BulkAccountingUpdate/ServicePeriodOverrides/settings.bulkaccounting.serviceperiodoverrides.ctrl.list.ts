@@ -1,23 +1,39 @@
 namespace settings.bulkAccountingUpdate {
     class ServicePeriodOverrideController {
 
-        public static readonly $inject = ["bulkAccountingService", "$sessionStorage", "$uibModal", "uiAlertsService"];
+        public static readonly $inject = ["bulkAccountingService", "$sessionStorage", "$uibModal", "uiAlertsService","$scope"];
 
         private callingDataSourcePromiseFunction: Function | null;
         private readonly storage: ngStorage.StorageService;
-        private selectedRows: any;
+        private readonly selectedRows: any;
 
         constructor(
             private readonly bulkAccountingService: BulkAccountingService,
             private readonly $sessionStorage: ngStorage.StorageService,
             private readonly $uibModal: ng.ui.bootstrap.IModalService,
-            private readonly uiAlertService: uic.UiAlertsService
+            private readonly uiAlertService: uic.UiAlertsService,
+            private readonly $scope: ng.IScope,
         ) {
             this.datasourcepromise = this.bulkAccountingService.getServicePeriodOverrides($sessionStorage.grantIds);
+            this.watchActionList();
         }
 
         public setCallingDataSourcePromiseFunction(directiveFn: Function) {
             this.callingDataSourcePromiseFunction = directiveFn;
+        }
+
+        private watchActionList() {
+            this.$scope.$watch(
+                () => this.selectedRows,
+                (newVal) => {
+                    this.actionList.forEach((item) => {
+                        if (item.displayName === "UPDATE" || item.displayName === "ADD NEW OVERRIDE" || item.displayName === "DELETE") {
+                            item.disabled = !newVal || newVal.length === 0;
+                        }
+                    });
+                },
+                true
+            );
         }
 
         pageName = "Service Period Overrides";
@@ -27,13 +43,13 @@ namespace settings.bulkAccountingUpdate {
                 displayName: 'Update',
                 action: () => this.updateAction('Update'),
                 safeForReadOnly: true,
-                disabled: false
+                disabled: true
             },
             {
                 displayName: 'Add New Override',
                 action: () => this.updateAction('New'),
                 safeForReadOnly: true,
-                disabled: false
+                disabled: true
             },
             {
                 displayName: 'Delete',
@@ -61,7 +77,6 @@ namespace settings.bulkAccountingUpdate {
                 controller: "servicePeriodOverrideUpdateController",
                 controllerAs: "ctrl",
                 templateUrl: "/em/Areas/Settings/Angular/BulkAccountingUpdate/ServicePeriodOverrides/settings.bulkaccounting.tmpl.serviceperiodoverridePopup.html",
-                size: 'md',
                 resolve: {
                     action: () => action,
                     selectedRows: () => this.selectedRows.map(g => ({ awardId: g.awardId, optionId: g.optionId }))
