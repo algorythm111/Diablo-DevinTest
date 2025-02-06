@@ -60,9 +60,6 @@ namespace settings.bulkAccountingUpdate {
         ];
 
         columnDefs: uic.UiGridColumnDef[] = [
-            { field: 'overrideId', displayName: 'OVERRIDE ID', visible: false, removeFromAvailable: true },
-            { field: 'awardId', displayName: '', visible: false, removeFromAvailable: true },
-            { field: 'optionId', displayName: '', visible: false, removeFromAvailable: true },
             { field: 'displayName', displayName: 'NAME', visible: true, maskColumns: 'f_FIRST NAME|f_LAST NAME|f_OWNER NAME|f_MIDDLE NAME' },
             { field: 'equityHolderCode', displayName: 'PARTICIPANT ID', visible: true, maskColumns: 'f_PARTICIPANT ID' },
             { field: 'grantNumber', displayName: 'GRANT NUMBER', visible: true },
@@ -70,6 +67,9 @@ namespace settings.bulkAccountingUpdate {
             { field: 'beginDate', displayName: 'SERVICE PERIOD BEGIN DATE', visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             { field: 'endDate', displayName: 'SERVICE PERIOD END DATE', visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             { field: 'unamortizedExpense', displayName: 'RECOGNIZE UNAMORTIZED EXPENSE STRAIGHTLINE FROM AS OF DATE', visible: true, cellFilter: "yesNo", filter: { type: 'select' }, filterCellFiltered: true },
+            { field: 'overrideId', displayName: 'OVERRIDE ID', visible: false, removeFromAvailable: true },
+            { field: 'awardId', displayName: 'AWARD ID', visible: false, removeFromAvailable: true },
+            { field: 'optionId', displayName: 'OPTION ID', visible: false, removeFromAvailable: true },
         ];
 
         private updateAction(action: string): void {
