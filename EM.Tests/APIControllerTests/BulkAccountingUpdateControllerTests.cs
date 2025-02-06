@@ -13,6 +13,7 @@ using Xunit;
 using EM.DTO;
 using Newtonsoft.Json;
 using EM.DTO.BulkAccountingUpdate;
+using EM.DTO.BulkAccountingUpdate.Override;
 
 namespace EM.Tests.APIControllerTests
 {

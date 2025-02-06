@@ -28,9 +28,4 @@ namespace EM.DTO.BulkAccountingUpdate
 
     }
 
-    public class OverrideRequest
-    {
-        public List<long> AwardIds { get; set; }
-        public List<long> OptionIds { get; set; }
-    }
 }
