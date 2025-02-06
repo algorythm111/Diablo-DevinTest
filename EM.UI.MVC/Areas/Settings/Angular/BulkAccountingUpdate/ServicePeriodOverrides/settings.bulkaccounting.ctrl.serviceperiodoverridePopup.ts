@@ -49,43 +49,52 @@
 
         saveAndClose = () => {
             if (this.action == "New") {
-                this.isLoading = true;
-                var servicePeriodOverrides = [];
-                for (let g of this.selectedGrantIds) {
-                    let servicePeriodOverride = {
-                        optionId: g.optionId,
-                        awardId: g.awardId,
-                        asOfDate: this.newServicePeriod.asOfDate,
-                        beginDate: this.newServicePeriod.recognizeUnamortizedExpenseStraightline ? this.newServicePeriod.asOfDate : this.newServicePeriod.servicePeriodBeginDate,
-                        endDate: this.newServicePeriod.servicePeriodEndDate,
-                        unamortizedExpense: this.newServicePeriod.recognizeUnamortizedExpenseStraightline
-                    };
-                    servicePeriodOverrides.push(servicePeriodOverride);
-                }
-
-                const seen = new Set();
-                servicePeriodOverrides = servicePeriodOverrides.filter(o => {
-                    let grantId = o.optionId || o.awardId;
-                    let awardType = o.optionId ? 'O' : 'R';
-                    if (seen.has(grantId + awardType)) {
-                        return false; // Skip if already seen
-                    }
-                    seen.add(grantId + awardType);
-                    return true;
-                });
-
-                this.bulkAccountingService.createServicePeriodOverrides(servicePeriodOverrides).then(res => {
-                    if (res.successful) {
-                        this.newServicePeriod = this.getNewServicePeriod();
-                        this.$uibModalInstance.close('saved');
-                    }
-                }).catch((ex) => {
-                    this.$uibModalInstance.close((ex.data.errors.filter((item, index) => ex.data.errors.indexOf(item) === index)).join('|'));
-                }).finally(() => {
-                    this.isLoading = false;
-                });
+                this.processNewServiceOverrideSave();   
             }
         }
+
+        processNewServiceOverrideSave = () => {
+            this.isLoading = true;
+            var servicePeriodOverrides = [];
+            for (let g of this.selectedGrantIds) {
+                let servicePeriodOverride = {
+                    optionId: g.optionId,
+                    awardId: g.awardId,
+                    asOfDate: this.newServicePeriod.asOfDate,
+                    beginDate: this.newServicePeriod.recognizeUnamortizedExpenseStraightline ? this.newServicePeriod.asOfDate : this.newServicePeriod.servicePeriodBeginDate,
+                    endDate: this.newServicePeriod.servicePeriodEndDate,
+                    unamortizedExpense: this.newServicePeriod.recognizeUnamortizedExpenseStraightline
+                };
+                servicePeriodOverrides.push(servicePeriodOverride);
+            }
+
+            const seen = new Set();
+            servicePeriodOverrides = servicePeriodOverrides.filter(o => {
+                let grantId = o.optionId || o.awardId;
+                let awardType = o.optionId ? 'O' : 'R';
+                if (seen.has(grantId + awardType)) {
+                    return false; // Skip if already seen
+                }
+                seen.add(grantId + awardType);
+                return true;
+            });
+
+            this.createServicePeriodOverrides(servicePeriodOverrides);
+            
+        }
+
+        createServicePeriodOverrides = (servicePeriodOverrides) => {
+            this.bulkAccountingService.createServicePeriodOverrides(servicePeriodOverrides).then(res => {
+                if (res.successful) {
+                    this.newServicePeriod = this.getNewServicePeriod();
+                    this.$uibModalInstance.close('saved');
+                }
+            }).catch((ex) => {
+                this.$uibModalInstance.close((ex.data.errors.filter((item, index) => ex.data.errors.indexOf(item) === index)).join('|'));
+            }).finally(() => {
+                this.isLoading = false;
+            });
+        } 
 
         isFormValid = function () {
             if (this.action == "Update") {
