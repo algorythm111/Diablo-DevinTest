@@ -29,25 +29,29 @@ namespace EM.Tests.APIControllerTests
         }
 
 
-        //[Trait("TestCategory", "IntegrationTest")]
-        //[Fact]
-        //public async Task GetExpenseOverrides_Test()
-        //{
-        //    //Arrange.
-        //    var sut = GenerateBulkAccountingUpdateController(_bulkAccountingUpdateService);
-        //    var awardIds = new List<long>() { 1, 2};
-        //    var optionIds = new List<long>() { 1, 2};
+        [Trait("TestCategory", "IntegrationTest")]
+        [Fact]
+        public async Task GetExpenseOverrides_Test()
+        {
+            //Arrange.
+            var sut = GenerateBulkAccountingUpdateController(_bulkAccountingUpdateService);
+            var awardIds = new List<long>() { 1, 2 };
+            var optionIds = new List<long>() { 1, 2 };
+            var data = new OverrideRequest
+            {
+                AwardIds = awardIds,
+                OptionIds = optionIds
+            };
+            //Act
+            var response = await sut.GetExpenseOverrides(data);
 
-        //    //Act
-        //    var response = await sut.GetExpenseOverrides(awardIds, optionIds);
+            //Assert
+            response.Should().BeAssignableTo<HttpResponseMessage>();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
 
-        //    //Assert
-        //    response.Should().BeAssignableTo<HttpResponseMessage>();
-        //    response.StatusCode.Should().Be(HttpStatusCode.OK);
-
-        //    var fetchedExpenses = JsonConvert.DeserializeObject<MetaData<List<BulkExpenseOverrideDTO>>>(await response.Content.ReadAsStringAsync());
-        //    fetchedExpenses.Should().NotBeNull();
-        //}
+            var fetchedExpenses = JsonConvert.DeserializeObject<MetaData<List<BulkExpenseOverrideDTO>>>(await response.Content.ReadAsStringAsync());
+            fetchedExpenses.Should().NotBeNull();
+        }
 
         [Trait("TestCategory", "IntegrationTest")]
         [Fact]

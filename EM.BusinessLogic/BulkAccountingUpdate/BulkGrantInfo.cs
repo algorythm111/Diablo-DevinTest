@@ -56,7 +56,7 @@ namespace EM.BusinessLogic.BulkAccountingUpdate
             get
             {
 
-                var methodCode = AmortizationMethodCode.ToUpper().Trim();
+                var methodCode = AmortizationMethodCode?.ToUpper().Trim();
 
                 if (methodCode == "S")
                 {
@@ -80,7 +80,7 @@ namespace EM.BusinessLogic.BulkAccountingUpdate
         {
             get
             {
-                var typeCode = ExpenseStartTypeCode.ToUpper().Trim();
+                var typeCode = ExpenseStartTypeCode?.ToUpper().Trim();
 
                 if (typeCode == "G")
                 {
