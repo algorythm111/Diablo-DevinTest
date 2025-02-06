@@ -10,11 +10,11 @@ namespace EM.DTO.BulkAccountingUpdate
     /// </summary>
     public class BulkGrantInfoUpdateDTO
     {
-        public string AccountingMethod { get; set; }
+        public string AccountingMethod { get; set; } = null;
         public DateTime? ReEligibilityDate { get; set; }
         public DateTime? AccountingCreateDate { get; set; }
-        public string ExpenseStartType { get; set; }
-        public string AmortizationMethod { get; set; }
+        public string ExpenseStartType { get; set; } = null;
+        public string AmortizationMethod { get; set; } = null;
 
         public List<long> AwardIds { get; set; }
         public List<long> OptionIds { get; set; }

@@ -13,10 +13,10 @@ namespace EM.BusinessLogic.BulkAccountingUpdate
     /// </summary>
     public class BulkGrantInfoToUpdate
     {
-        public AccountingMethod AccountingMethod { get; set; }
+        public AccountingMethod? AccountingMethod { get; set; }
         public DateTime? ReEligibilityDate { get; set; }
         public DateTime? AccountingCreateDate { get; set; }
-        public ExpenseStartType ExpenseStartType { get; set; }
-        public AmortizationMethod AmortizationMethod { get; set; }
+        public ExpenseStartType? ExpenseStartType { get; set; }
+        public AmortizationMethod? AmortizationMethod { get; set; }
     }
 }
