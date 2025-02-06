@@ -13,7 +13,7 @@ namespace EM.Entities.Helpers
     public static class BulkAccountingEnumTranslator
     {
         [Trace]
-        public static string TranslateAccountingMethod(AccountingMethod method)
+        public static string TranslateAccountingMethod(AccountingMethod? method)
         {
             switch (method)
             {
@@ -27,7 +27,7 @@ namespace EM.Entities.Helpers
         }
 
         [Trace]
-        public static string TranslateExpenseStartType(ExpenseStartType method)
+        public static string TranslateExpenseStartType(ExpenseStartType? method)
         {
             switch (method)
             {
@@ -41,7 +41,7 @@ namespace EM.Entities.Helpers
         }
 
         [Trace]
-        public static string TranslateAmortizationMethod(AmortizationMethod method)
+        public static string TranslateAmortizationMethod(AmortizationMethod? method)
         {
             switch (method)
             {
@@ -55,21 +55,22 @@ namespace EM.Entities.Helpers
         }
 
         [Trace]
-        public static ExpenseStartType MapExpenseStartType(string expenseStartType)
+        public static ExpenseStartType? MapExpenseStartType(string expenseStartType)
         {
-            return expenseStartType.GetValueFromDescription<ExpenseStartType>();
+            return expenseStartType?.GetValueFromDescription<ExpenseStartType>();
         }
 
         [Trace]
-        public static AccountingMethod MapAccountingMethod(string accountingMethod)
+        public static AccountingMethod? MapAccountingMethod(string accountingMethod)
         {
-            return accountingMethod.GetValueFromDescription<AccountingMethod>();
+            return accountingMethod?.GetValueFromDescription<AccountingMethod>();
         }
 
         [Trace]
-        public static AmortizationMethod MapAmortizationMethod(string amortizationMethod)
+        public static AmortizationMethod? MapAmortizationMethod(string amortizationMethod)
         {
-            return amortizationMethod.GetValueFromDescription<AmortizationMethod>();
+            return amortizationMethod?.GetValueFromDescription<AmortizationMethod>();
         }
+
     }
 }
