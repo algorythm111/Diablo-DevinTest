@@ -45,7 +45,7 @@
         actionList: Readonly<uic.types.ICallbackAction[]> = [
             {
                 displayName: 'Update',
-                action: () => this.openUpdateModal(),
+                action: () => this.openModal("Update"),
                 safeForReadOnly: true,
                 disabled: true
             },
@@ -66,13 +66,14 @@
         }
 
         /** Function to Open the Update Modal */
-        private openUpdateModal(): void {
+        private openModal(action: string): void {
             this.$uibModal.open({
                 templateUrl: "/em/Areas/Settings/Angular/BulkAccountingUpdate/GrantInfos/settings.bulkaccounting.ctrl.grantInfoUpdate.html",
                 controller: "GrantModalController",
                 controllerAs: "ctrl",
                 size: 'md',
-                 resolve: {
+                resolve: {
+                    action: () => action,
                     selectedGrants: () => this.selectedRows.map(s => ({
                         awardId: s.awardId,  
                         optionId: s.optionId  
