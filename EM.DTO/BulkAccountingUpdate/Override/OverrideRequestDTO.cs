@@ -6,7 +6,7 @@ namespace EM.DTO.BulkAccountingUpdate.Override
 {
     public class OverrideRequest
     {
-        public List<long> AwardIds { get; set; }
-        public List<long> OptionIds { get; set; }
+        public List<long> AwardIds { get; set; } = new List<long>();
+        public List<long> OptionIds { get; set; } = new List<long>();
     }
 }
