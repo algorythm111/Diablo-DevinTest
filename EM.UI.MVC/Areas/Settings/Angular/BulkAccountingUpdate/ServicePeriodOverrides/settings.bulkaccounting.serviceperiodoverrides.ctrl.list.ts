@@ -76,6 +76,7 @@ namespace settings.bulkAccountingUpdate {
             this.$uibModal.open({
                 controller: "servicePeriodOverrideUpdateController",
                 controllerAs: "ctrl",
+                size: "md",
                 templateUrl: "/em/Areas/Settings/Angular/BulkAccountingUpdate/ServicePeriodOverrides/settings.bulkaccounting.tmpl.serviceperiodoverridePopup.html",
                 resolve: {
                     action: () => action,
@@ -85,6 +86,7 @@ namespace settings.bulkAccountingUpdate {
                 this.uiAlertService.clearAlerts();
                 if (result == 'saved') {
                     this.callingDataSourcePromiseFunction(this.bulkAccountingService.getServicePeriodOverrides(this.$sessionStorage.grantIds));
+                    this.uiAlertService.clearAlerts();
                     this.uiAlertService.addSuccess("Bulk Update Successful.")
                 } else {
                     for (let warn of result.split('|')) {
