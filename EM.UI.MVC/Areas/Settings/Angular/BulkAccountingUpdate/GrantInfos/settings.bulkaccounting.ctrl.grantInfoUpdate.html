@@ -3,83 +3,96 @@
 </div>
 
 <div class="modal-body" ng-form="grantForm" style="overflow-x: hidden;">
-    <!-- Prevents horizontal scroll -->
-    <div class="container-fluid">
-        <!-- Ensures proper alignment without overflow -->
+    <treasure-overlay-spinner active="ctrl.isLoading">
         <div class="row">
-            <!-- Accounting Method -->
-            <div class="row align-items-center mb-3">
-                <div class="col-sm-5 col-sm-offset-1 divmargin">
-                    <div class="form form-group">
-                        <label class="control-label" for="accountingMethod">ACCOUNTING METHOD:</label>
-                    </div>
-                </div>
-                <div class="col-sm-5">
-                    <select class="form-control input-sm" id="accountingMethod"
-                            ng-model="ctrl.newGrantInfo.accountingMethod"
-                            ng-options="method.value as method.value for method in ctrl.accountingMethods">
-                    </select>
-                </div>
-            </div>
-
-            <!-- Amortization Expense From -->
-            <div class="row align-items-center mb-3">
-                <div class="col-sm-5 col-sm-offset-1 divmargin">
-                    <div class="form form-group">
-                        <label class="control-label" for="expenseStartType">AMORTIZATION EXPENSE FROM:</label>
-                    </div>
-                </div>
-                <div class="col-sm-5">
-                    <select class="form-control input-sm" id="expenseStartType"
-                            ng-model="ctrl.newGrantInfo.expenseStartType"
-                            ng-options="method.value as method.value for method in ctrl.expenseStartTypes">
-                    </select>
-                </div>
-            </div>
-
-            <!-- Accounting Create Date -->
-            <div class="row">
-                <div class="col-sm-5 col-sm-offset-1 divmargin">
-                    <div class="form form-group">
-                        <label class="control-label" for="accountingCreateDate">ACCOUNTING CREATE DATE:</label>
-                    </div>
-                </div>
-                <div class="col-sm-5">
-                    <date-picker-input input-name="accountingCreateDate" input-id="accountingCreateDate" date-model="ctrl.newGrantInfo.accountingCreateDate"></date-picker-input>
-                </div>
-            </div>
-
-            <!-- Retirement Eligibility Date -->
-            <div class="row">
-                <div class="col-sm-5 col-sm-offset-1 divmargin">
-                    <div class="form form-group">
-                        <label class="control-label" for="reEligibilityDate">RETIREMENT ELIGIBILITY DATE:</label>
-                    </div>
-                </div>
-                <div class="col-sm-5">
-                    <date-picker-input input-name="reEligibilityDate" input-id="reEligibilityDate" date-model="ctrl.newGrantInfo.reEligibilityDate"></date-picker-input>
-                </div>
-            </div>
-
-            <!-- Amortization Method -->
-            <div class="row align-items-center mb-3">
-                <div class="col-sm-5 col-sm-offset-1 divmargin">
-                    <div class="form form-group">
-                        <label class="control-label" for="amortizationMethod">AMORTIZATION METHOD:</label>
-                    </div>
-                </div>
-                <div class="col-sm-5">
-                    <select class="form-control input-sm" id="amortizationMethod"
-                            ng-model="ctrl.newGrantInfo.amortizationMethod"
-                            ng-options="method.value as method.value for method in ctrl.amortizationMethods">
-                    </select>
+            <div class="col-sm-11 divmargin">
+                <div class="form form-group">
+                    <label class="control-label col-form-label">
+                        <strong><em>Record will be added if does not exist or updated if it exists with unique identifier</em></strong>
+                    </label>
                 </div>
             </div>
         </div>
-    </div>
+        <!-- Prevents horizontal scroll -->
+        <div class="container-fluid">
+            <!-- Ensures proper alignment without overflow -->
+            <div class="row">
+                <!-- Accounting Method -->
+                <div class="row align-items-center mb-3">
+                    <div class="col-sm-5 col-sm-offset-1 divmargin">
+                        <div class="form form-group">
+                            <label class="control-label" for="accountingMethod">ACCOUNTING METHOD:</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-5">
+                        <select class="form-control input-sm" id="accountingMethod"
+                                ng-model="ctrl.newGrantInfo.accountingMethod"
+                                ng-options="data.name as data.id for data in ctrl.accountingMethods">
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Amortization Expense From -->
+                <div class="row align-items-center mb-3">
+                    <div class="col-sm-5 col-sm-offset-1 divmargin">
+                        <div class="form form-group">
+                            <label class="control-label" for="expenseStartType">AMORTIZATION EXPENSE FROM:</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-5">
+                        <select class="form-control input-sm" id="expenseStartType"
+                                ng-model="ctrl.newGrantInfo.expenseStartType"
+                                ng-options="data.name as data.id for data in ctrl.expenseStartTypes">
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Accounting Create Date -->
+                <div class="row">
+                    <div class="col-sm-5 col-sm-offset-1 divmargin">
+                        <div class="form form-group">
+                            <label class="control-label" for="accountingCreateDate">ACCOUNTING CREATE DATE:</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-5">
+                        <date-picker-input input-name="accountingCreateDate" input-id="accountingCreateDate" date-model="ctrl.newGrantInfo.accountingCreateDate"></date-picker-input>
+                    </div>
+                </div>
+
+                <!-- Retirement Eligibility Date -->
+                <div class="row">
+                    <div class="col-sm-5 col-sm-offset-1 divmargin">
+                        <div class="form form-group">
+                            <label class="control-label" for="reEligibilityDate">RETIREMENT ELIGIBILITY DATE:</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-5">
+                        <date-picker-input input-name="reEligibilityDate" input-id="reEligibilityDate" date-model="ctrl.newGrantInfo.reEligibilityDate"></date-picker-input>
+                    </div>
+                </div>
+
+                <!-- Amortization Method -->
+                <div class="row align-items-center mb-3">
+                    <div class="col-sm-5 col-sm-offset-1 divmargin">
+                        <div class="form form-group">
+                            <label class="control-label" for="amortizationMethod">AMORTIZATION METHOD:</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-5">
+                        <select class="form-control input-sm" id="amortizationMethod"
+                                ng-model="ctrl.newGrantInfo.amortizationMethod"
+                                ng-options="data.name as data.id for data in ctrl.amortizationMethods">
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" ng-click="ctrl.cancel()">Cancel</button>
+                <button type="submit" class="btn btn-primary" ng-click="ctrl.saveAndClose()" ng-disabled="!ctrl.isFormValid()">Save</button>
+            </div>
+        </div>
+    </treasure-overlay-spinner>
 </div>
 
-<div class="modal-footer">
-    <button type="button" class="btn btn-secondary" ng-click="ctrl.cancel()">Cancel</button>
-    <button type="submit" class="btn btn-primary" ng-click="ctrl.saveAndClose()" ng-disabled="!ctrl.isFormValid()">Save</button>
-</div>
+
+

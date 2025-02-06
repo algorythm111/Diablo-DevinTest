@@ -70,6 +70,16 @@ namespace EM.BusinessLogic.Interfaces
         Task<IList<BulkGrantInfo>> GetGrantInfo(long companyId, List<long> awardIds, List<long> optionIds);
 
         /// <summary>
+        /// Updates a grant info for selected grants
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="bulkGrantInfoToUpdate"></param>
+        /// <param name="awardIds"></param>
+        /// <param name="optionIds"></param>
+        /// <returns></returns>
+        Task<ISaveResult> UpdateGrantInfoAsync(int companyId, BulkGrantInfoToUpdate bulkGrantInfoToUpdate, List<long> awardIds, List<long> optionIds);
+
+        /// <summary>
         /// Returns all the expense overrides of the selected grants.
         /// </summary>
         /// <param name="companyId"></param>
