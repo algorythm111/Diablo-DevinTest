@@ -24,7 +24,6 @@
 
         getExperienceGroup() {
             const experienceGroupResource = this.gatewaySvc.createResource(this.bulkAccountingUrl + '/ExperienceGroupList');
-
             return experienceGroupResource.query().$promise;
         }
 
@@ -36,6 +35,11 @@
         public getServicePeriodOverrides(grantIds) {
             const servicePeriodOverrideResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/ServicePeriodOverrides', { awardIds: grantIds.awardIds, optionIds: grantIds.optionIds });
             return servicePeriodOverrideResource.query().$promise;
+        }
+
+        public createServicePeriodOverrides(servicePeriodOverrides) {
+            const servicePeriodOverrideResource = this.gatewaySvc.createResource(this.bulkAccountingUrl + '/ServicePeriodOverrides');
+            return servicePeriodOverrideResource.set(servicePeriodOverrides).$promise;
         }
 
         public loadParticipantAttributes() {
@@ -54,6 +58,14 @@
         public getGrantInfo(grantIds) {
             const grantInfoResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/GrantInfo', { awardIds: grantIds.awardIds, optionIds: grantIds.optionIds });
             return grantInfoResource.query().$promise;
+        }
+        public createExpensePeriodOverrides(expensePeriodOverrides) {
+            const createExpenseOverrideResource = this.gatewaySvc.createResource(this.bulkAccountingUrl + '/ExpenseOverrides');
+            return createExpenseOverrideResource.set(expensePeriodOverrides).$promise;
+        }
+        public UpdateGrantInfo(grantIds) {
+            const updateBulkAccountingGrantInfoResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/GrantInfo');
+            return updateBulkAccountingGrantInfoResource.update(grantIds).$promise;
         }
 
         propToArray(data) {

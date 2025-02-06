@@ -1334,7 +1334,7 @@ namespace EM.Entities.Repositories
                 var activeRequest = context.EMS_TRANSFER_EDIT_QUEUE
                     .FirstOrDefault(x => x.TRANSFERQUEUEID == transferId 
                                         && x.REQUESTTYPE == "V" 
-                                        && !new[] { (decimal)TransferQueueState.Completed, (decimal)TransferQueueState.Failed }.Contains(x.STATEID));
+                                        && !new[] { (decimal)TransferQueueState.Completed, (decimal)TransferQueueState.Failed,(decimal)TransferQueueState.Cancelled }.Contains(x.STATEID));
 
                 if (activeRequest != null)
                 {

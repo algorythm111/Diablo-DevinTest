@@ -1,10 +1,40 @@
 namespace settings.bulkAccountingUpdate {
     class ServicePeriodOverrideController {
 
-        public static readonly $inject = ["bulkAccountingService", "$sessionStorage", "$uibModal"];
+        public static readonly $inject = ["bulkAccountingService", "$sessionStorage", "$uibModal", "uiAlertsService","$scope"];
 
-        private refreshAfterDelDirFn: Function | null;
+        private callingDataSourcePromiseFunction: Function | null;
         private readonly storage: ngStorage.StorageService;
+        private readonly selectedRows: any;
+
+        constructor(
+            private readonly bulkAccountingService: BulkAccountingService,
+            private readonly $sessionStorage: ngStorage.StorageService,
+            private readonly $uibModal: ng.ui.bootstrap.IModalService,
+            private readonly uiAlertService: uic.UiAlertsService,
+            private readonly $scope: ng.IScope,
+        ) {
+            this.datasourcepromise = this.bulkAccountingService.getServicePeriodOverrides($sessionStorage.grantIds);
+            this.watchActionList();
+        }
+
+        public setCallingDataSourcePromiseFunction(directiveFn: Function) {
+            this.callingDataSourcePromiseFunction = directiveFn;
+        }
+
+        private watchActionList() {
+            this.$scope.$watch(
+                () => this.selectedRows,
+                (newVal) => {
+                    this.actionList.forEach((item) => {
+                        if (item.displayName === "UPDATE" || item.displayName === "ADD NEW OVERRIDE" || item.displayName === "DELETE") {
+                            item.disabled = !newVal || newVal.length === 0;
+                        }
+                    });
+                },
+                true
+            );
+        }
 
         pageName = "Service Period Overrides";
         datasourcepromise: any;
@@ -13,13 +43,13 @@ namespace settings.bulkAccountingUpdate {
                 displayName: 'Update',
                 action: () => this.updateAction('Update'),
                 safeForReadOnly: true,
-                disabled: false
+                disabled: true
             },
             {
                 displayName: 'Add New Override',
                 action: () => this.updateAction('New'),
                 safeForReadOnly: true,
-                disabled: false
+                disabled: true
             },
             {
                 displayName: 'Delete',
@@ -31,7 +61,9 @@ namespace settings.bulkAccountingUpdate {
 
         columnDefs: uic.UiGridColumnDef[] = [
             { field: 'overrideId', displayName: 'OVERRIDE ID', visible: false, removeFromAvailable: true },
-            { field: 'displayName', displayName: 'NAME', visible: true, maskColumns: 'f_FIRST NAME|f_LAST NAME|f_OWNER NAME|f|MIDDLE NAME' },
+            { field: 'awardId', displayName: '', visible: false, removeFromAvailable: true },
+            { field: 'optionId', displayName: '', visible: false, removeFromAvailable: true },
+            { field: 'displayName', displayName: 'NAME', visible: true, maskColumns: 'f_FIRST NAME|f_LAST NAME|f_OWNER NAME|f_MIDDLE NAME' },
             { field: 'equityHolderCode', displayName: 'PARTICIPANT ID', visible: true, maskColumns: 'f_PARTICIPANT ID' },
             { field: 'grantNumber', displayName: 'GRANT NUMBER', visible: true },
             { field: 'asOfDate', displayName: 'AS OF DATE', visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
@@ -47,21 +79,21 @@ namespace settings.bulkAccountingUpdate {
                 templateUrl: "/em/Areas/Settings/Angular/BulkAccountingUpdate/ServicePeriodOverrides/settings.bulkaccounting.tmpl.serviceperiodoverridePopup.html",
                 resolve: {
                     action: () => action,
-                    selectedRows: () => this.$sessionStorage.grantIds // Pass selected rows (grants)
+                    selectedRows: () => this.selectedRows.map(g => ({ awardId: g.awardId, optionId: g.optionId }))
+                }
+            }).result.then((result) => {
+                this.uiAlertService.clearAlerts();
+                if (result == 'saved') {
+                    this.callingDataSourcePromiseFunction(this.bulkAccountingService.getServicePeriodOverrides(this.$sessionStorage.grantIds));
+                    this.uiAlertService.addSuccess("Bulk Update Successful.")
+                } else {
+                    for (let warn of result.split('|')) {
+                        this.uiAlertService.addWarning(warn);
+                    }
                 }
             });
         }
-        constructor(
-            private readonly bulkAccountingService: BulkAccountingService,
-            private readonly $sessionStorage: ngStorage.StorageService,
-            private readonly $uibModal: ng.ui.bootstrap.IModalService
-        ) {
-            this.datasourcepromise = this.bulkAccountingService.getServicePeriodOverrides($sessionStorage.grantIds);
-        }
-
-        public setRefreshAfterDelFn(directiveFn: Function) {
-            this.refreshAfterDelDirFn = directiveFn;
-        }
+        
     }
 
     angular.module("settings.bulkAccountingUpdate")

@@ -166,6 +166,14 @@
                 vm.callingDataPager({ theDirFn: vm.callingDataPagerToFresh });
             }
 
+            // calling data pager
+            if (angular.isDefined($scope.callingDataSourcePromise)) {
+                if (angular.isUndefined(vm.callingDataSourcePromise)) {
+                    vm.callingDataSourcePromise = $scope.callingDataSourcePromise;
+                }
+                vm.callingDataSourcePromise({ theDirFn: vm.callingDataSourcePromiseForRefresh });
+            }
+
             // external parameter - default columns to show
             vm.columnDefs = $scope.columndefs;
             performMasking();
@@ -1179,6 +1187,44 @@
             $scope.gridApi.selection.clearSelectedRows();
         };
 
+        vm.callingDataSourcePromiseForRefresh = (newPromise): void => {
+            $scope.gridApi.selection.clearSelectedRows();
+
+            vm.dataPromise = newPromise;
+            vm.gridSpinner.active = true;
+            vm.serverSideControl = false;
+
+            vm.dataPromise.then((result: any) => {
+                if (angular.isDefined(vm.transformer)) {
+                    const originalData = angular.isDefined(result.data) ? result.data : result;
+                    vm.totalRecords = angular.isDefined(result.data) ? result.totalResults : result.length;
+
+                    $scope.data = vm.transformer()(originalData);
+                } else {
+                    if (angular.isDefined(result.data)) { // support presence of metadata which is the parent of .data
+                        $scope.data = result.data;
+                        vm.totalRecords = result.totalResults;
+                    } else {
+                        $scope.data = result;
+                        vm.totalRecords = result.length;
+                    }
+                }
+
+                vm.totalUnfilteredRecords = vm.totalRecords;
+
+                // default the filter to on
+                if (!vm.gridOptions.enableFiltering) {
+                    vm.toggleFilterDisplay();
+                }
+            }).catch((error: any) => {
+                vm.errorMsg = JSON.stringify(error);
+                vm.showErrorMsg = true;
+                console.log(`Encountered a problem getting data:${JSON.stringify(error)}`);
+            }).finally(() => {
+                vm.gridSpinner.active = false;
+            });
+        }
+
         // wire up the link to the detail page
         $scope.onRowClick = (row: uiGrid.IGridRow): void => {
             if (angular.isDefined(vm.onclickfunc)) {
@@ -1667,6 +1713,7 @@
                     actionlist: "=actionlist", // array of actions that can be done on this page. Key = display name, Value = function to fire
                     appscopeprovider: "=?appscopeprovider", // optional link to an external scope
                     callingDataPager: "&?callingdatapager", // optional, use it to call data pager as if refreshing the data without page reload
+                    callingDataSourcePromise: "&?callingdatasourcepromise", // optional, use it to call promise pager as if refreshing the data without page reload
                     columndefs: "=columndefs", // list of columns to initially be displayed in the grid
                     datapager: "&?datapager", // function to get a page of data. IF USED WITH STATICDATA, MUST BE VERY CAREFUL. 
                     datasourcepromise: "=?datasourcepromise", // array of data that will be displayed in the grid. for static display. DO NOT USE WITH DATA PAGER.

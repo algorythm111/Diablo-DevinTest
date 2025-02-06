@@ -16,6 +16,7 @@
         vm.planList = [];
         vm.evfs = [];
         vm.PAPopData = {};
+        vm.filterPopupTitle = "Participant Attributes";
 
         vm.categories = [];
         vm.participantAttributes = [];
@@ -220,7 +221,8 @@
                             categories: () => paCategories,
                             isCreatingNew: () => false,
                             participantAttributesCopy: () => paCopy,
-                            getselectedcategoryvalues: () => vm.getSelectedCategoryValues
+                            getselectedcategoryvalues: () => vm.getSelectedCategoryValues,
+                            filterPopupTitle: () => vm.filterPopupTitle
                         },
                         scope: $scope,
                         size: "lg",
@@ -314,6 +316,8 @@
             uiAlertsService.clearAlerts();
             if ((rowEntity.metricNumber !== undefined && rowEntity.metricNumber !== null) && (!Number.isInteger(rowEntity.metricNumber) || rowEntity.metricNumber < 0 || rowEntity.metricNumber > 99)) {
                 uiAlertsService.createErrorAlert("Metric Number must be an integer between 0 and 99 or left empty.");
+                vm.isInitialized = false;
+                vm.reloadData();
                 return;
             }
             uiAlertsService.createSavingAlert();

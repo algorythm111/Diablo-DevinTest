@@ -1,13 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using EM.DTO.Awards;
 
 namespace EM.DTO.BulkAccountingUpdate
 {
     /// <summary>
-    /// Business Object for Bulk Grant Info
+    /// DTO for Bulk Expense Override
+    /// Includes masking of equityholder personal information
     /// </summary>
-    public class BulkGrantInfoDTO
+    public class BulkExpenseOverrideDTO : ExpenseOverrideDTO
     {
         [MaskAttribute(PropertyName = MaskableProperty.FirstName)]
         public string FirstName { get; set; }
@@ -23,11 +22,8 @@ namespace EM.DTO.BulkAccountingUpdate
         [MaskAttribute(PropertyName = MaskableProperty.ParticipantId)]
         public string EquityHolderCode { get; set; }
         public int GrantId { get; set; }
-        public string AccountingMethod { get; set; }
-        public DateTime? ReEligibilityDate { get; set; }
-        public DateTime? AccountingCreateDate { get; set; }
-        public string ExpenseStartType { get; set; }
-        public string AmortizationMethod { get; set; }
+        public string GrantType { get; set; }
+        public string Currency { get; set; }
 
     }
 }

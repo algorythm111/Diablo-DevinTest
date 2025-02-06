@@ -4,7 +4,6 @@ using System.Linq;
 using System.Linq.Expressions;
 using Datadog.Trace.Annotations;
 using EM.BusinessLogic.DomainServices;
-using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.LongShares.Enums;
@@ -195,6 +194,11 @@ namespace EM.Entities.Repositories
                 entity.BROKERJURISDICTIONID = (taxItem.BrokerJurisdictionId == 0) ? null : taxItem.BrokerJurisdictionId;
                 entity.LASTMODDATETIME = DateTime.Now;
                 entity.LASTMODUSERID = userId;
+
+                // Map TaxType to TAXTYPELOOKUPID
+                entity.TAXTYPELOOKUPID = !string.IsNullOrEmpty(taxItem.TaxType)
+                    ? (decimal?)lookup.LookupUsingValue(taxItem.TaxType, LookupCategory.TaxType, true, companyId)
+                        .Select(x => x.LOOKUPID).FirstOrDefault(): null;
 
                 // Filter out invalid lookups coming from the user (e.g. from other company or category)
                 List<decimal> incomingTaxGroupLookupIds = taxItem.TaxGroups.Select(x => (decimal)x.Id).ToList();
@@ -603,19 +607,12 @@ namespace EM.Entities.Repositories
             var lookupValueSelector = _lookupDal.GetLookupValueSelector();
             var translateRoundingRule = PlanEnumTranslator.TranslateRoundingRule();
             var translateTaxAddressApplication = TaxEnumTranslator.TranslateTaxAddressApplication();
-            bool isEnableTaxGroup = featureRepository.IsFeatureEnabled(FeatureCode.EnableTaxGroup, companyId).Enabled;
 
             var predicate = PredicateBuilder.True<EMS_TAX_ITEM>();
             predicate = predicate.And(x => x.COMPANYID == companyId);
             if (taxItemId.HasValue)
             {
                 predicate = predicate.And(x => x.TAXITEMID == taxItemId.Value);
-            }
-
-            if (!isEnableTaxGroup)
-            {
-                string taxGroupCode = (new TaxEnumTranslator()).TranslateTaxAddressApplication(TaxAddressApplication.TaxGroup);
-                predicate = predicate.And(x => x.APPLYTO != taxGroupCode);
             }
 
             var query = context.EMS_TAX_ITEMS.AsExpandable().Where(predicate).Select(x => new TaxItem()
@@ -631,6 +628,7 @@ namespace EM.Entities.Repositories
                 RoundingRule = translateRoundingRule.Invoke(x.ROUNDING),
                 DefaultTaxItem = x.DEFAULTTAXITEMFLAG.ToUpper().Equals("Y"),
                 BrokerJurisdictionId = x.BROKERJURISDICTIONID,
+                TaxType = x.TaxType.VALUE,
                 Precision = (int)x.PRECISION,
                 MaxAnnualSupplementalCompensation = x.MAXYTDCOMP,
                 MinAnnualSupplementalCompensation = x.MINYTDCOMP,

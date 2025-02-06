@@ -495,9 +495,18 @@
                 templateName: "Grant Attribute Value",
                 fileName: "grantattributes.txt",
                 abstract: "Used to add/update value(s) for grant attribute label(s)."
-
             }
         ];
+
+        if (userProfile.enabledTaxGroup) {
+            vm.data.push(
+                {
+                    type: "Other",
+                    templateName: "Tax Groups",
+                    fileName: "taxgroups.txt",
+                    abstract: "Used to add tax groups to the system and assign/update tax items to tax groups."
+                });
+        }
 
         //Validate the multicurrency flag.
         if (!userProfile.companyCurrencySettings?.allowMultiCurrency) {

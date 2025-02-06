@@ -1,6 +1,7 @@
 ﻿namespace settings.bulkAccountingUpdate {
 
     export class BulkAccountingService {
+
         public static readonly $inject = [
             "bulkAccountingGateway",
             "$q",
@@ -91,9 +92,22 @@
             return this.bulkAccountingGateway.getServicePeriodOverrides(grantIds);
         }
 
+        public createServicePeriodOverrides(servicePeriodOverrides) {
+            return this.bulkAccountingGateway.createServicePeriodOverrides(servicePeriodOverrides);
+        }
+
         public getGrantInfo(grantIds) {
             const getGrantInfoPromise = this.bulkAccountingGateway.getGrantInfo(grantIds);
             return getGrantInfoPromise;
+        }
+
+        public createExpensePeriodOverrides(expensePeriodOverrides) {
+            const createExpensePeriodOverridesPromise = this.bulkAccountingGateway.createExpensePeriodOverrides(expensePeriodOverrides);
+            return createExpensePeriodOverridesPromise;
+        }
+
+        public UpdateGrantInfo(grantIds) {
+            return this.bulkAccountingGateway.UpdateGrantInfo(grantIds);
         }
 
         public propToArray(data) {

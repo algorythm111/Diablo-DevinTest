@@ -5,8 +5,8 @@
         static $inject = ["$stateProvider", "$urlRouterProvider"];
 
         constructor(
-            private $stateProvider: ng.ui.IStateProvider,
-            private $urlRouterProvider: ng.ui.IUrlRouterProvider
+            private readonly $stateProvider: ng.ui.IStateProvider,
+            private readonly $urlRouterProvider: ng.ui.IUrlRouterProvider
         ) {
             this.configureRoutes();
         }

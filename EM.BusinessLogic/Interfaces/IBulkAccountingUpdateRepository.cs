@@ -1,6 +1,7 @@
 ﻿using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.BulkAccountingUpdate;
 using EM.BusinessLogic.BulkAccountingUpdate.Override;
+using EM.BusinessLogic.Interfaces.Results;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -69,6 +70,16 @@ namespace EM.BusinessLogic.Interfaces
         Task<IList<BulkGrantInfo>> GetGrantInfo(long companyId, List<long> awardIds, List<long> optionIds);
 
         /// <summary>
+        /// Updates a grant info for selected grants
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="bulkGrantInfoToUpdate"></param>
+        /// <param name="awardIds"></param>
+        /// <param name="optionIds"></param>
+        /// <returns></returns>
+        Task<ISaveResult> UpdateGrantInfoAsync(int companyId, BulkGrantInfoToUpdate bulkGrantInfoToUpdate, List<long> awardIds, List<long> optionIds);
+
+        /// <summary>
         /// Returns all the expense overrides of the selected grants.
         /// </summary>
         /// <param name="companyId"></param>
@@ -85,5 +96,22 @@ namespace EM.BusinessLogic.Interfaces
         /// <param name="optionIds"></param>
         /// <returns><list type="ServicePeriod"</returns>
         Task<IList<ServicePeriod>> GetServicePeriodOverridesAsync(long companyId, long[] awardIds, long[] optionIds);
+
+        /// <summary>
+        /// Create Service Override for selected grants
+        /// </summary>
+        /// <param name="servicePeriodOverride"></param>
+        /// <param name="userId"></param>
+        /// <returns></returns>
+        Task<ISaveResult> CreateServiceOverridesAsync(IList<ServicePeriod> servicePeriodOverride, int userId, int companyId);
+
+        /// <summary>
+        /// Adds new expense override to the grant in the database
+        /// </summary>
+        /// <param name="expenseOverrides"></param>
+        /// <param name="companyId"></param>
+        /// <param name="userId"></param>
+        /// <returns></returns>
+        Task<ISaveResult> AddExpenseOverridesAsync(IList<BulkExpenseOverride> expenseOverrides, long companyId, int userId);
     }
 }
