@@ -1,4 +1,5 @@
 ﻿using System;
+using Datadog.Trace.Annotations;
 using EM.BusinessLogic.Enums;
 using EM.DTO.BulkAccountingUpdate.Enum;
 using EM.Utilities.Extensions;
@@ -6,8 +7,12 @@ using static EM.DTO.BulkAccountingUpdate.Enum.BulkAccountingEnum;
 
 namespace EM.Entities.Helpers
 {
+    /// <summary>
+    ///Added enums for GrantInfo
+    /// </summary> 
     public static class BulkAccountingEnumTranslator
     {
+        [Trace]
         public static string TranslateAccountingMethod(AccountingMethod method)
         {
             switch (method)
@@ -21,6 +26,7 @@ namespace EM.Entities.Helpers
             }
         }
 
+        [Trace]
         public static string TranslateExpenseStartType(ExpenseStartType method)
         {
             switch (method)
@@ -34,6 +40,7 @@ namespace EM.Entities.Helpers
             }
         }
 
+        [Trace]
         public static string TranslateAmortizationMethod(AmortizationMethod method)
         {
             switch (method)
@@ -46,14 +53,20 @@ namespace EM.Entities.Helpers
                     return null;
             }
         }
+
+        [Trace]
         public static ExpenseStartType MapExpenseStartType(string expenseStartType)
         {
             return expenseStartType.GetValueFromDescription<ExpenseStartType>();
         }
+
+        [Trace]
         public static AccountingMethod MapAccountingMethod(string accountingMethod)
         {
             return accountingMethod.GetValueFromDescription<AccountingMethod>();
         }
+
+        [Trace]
         public static AmortizationMethod MapAmortizationMethod(string amortizationMethod)
         {
             return amortizationMethod.GetValueFromDescription<AmortizationMethod>();
