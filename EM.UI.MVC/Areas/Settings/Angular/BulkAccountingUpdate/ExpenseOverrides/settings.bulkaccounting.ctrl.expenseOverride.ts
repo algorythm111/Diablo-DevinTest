@@ -94,6 +94,7 @@
             this.$uibModal.open({
                 controller: "expenseOverrideUpdateController",
                 controllerAs: "ctrl",
+                size: "md",
                 templateUrl: "/em/Areas/Settings/Angular/BulkAccountingUpdate/ExpenseOverrides/settings.bulkaccounting.tmpl.ExpenseOverridePopup.html",
                 resolve: {
                     action: () => action,
@@ -102,6 +103,7 @@
             }).result.then((result) => {
                 if (result === 'saved') {
                     this.callingDataSourcePromiseFunction(this.bulkAccountingService.getExpenseOverrides(this.storage.grantIds));
+                    this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.addSuccess("Expense Overrides added successfully");
                 }
                 else if (result === 'error') {

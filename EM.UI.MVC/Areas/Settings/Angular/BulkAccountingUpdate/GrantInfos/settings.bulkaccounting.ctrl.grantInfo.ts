@@ -83,6 +83,7 @@
                     this.datasourcepromise = this.bulkAccountingService.getGrantInfo(this.storage.grantIds);
                     this.datasourcepromise.then((result) => {
                         this.callingDataSourcePromiseFunction(this.bulkAccountingService.getGrantInfo(this.storage.grantIds));
+                        this.uiAlertService.clearAlerts();
                     });
                 }   
             }).finally(() => {
