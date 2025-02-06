@@ -82,6 +82,7 @@
     public setFMVWithDBJob = false;
     public enableRetirementEligibilityRule = false;
     public enabledHybridModel = false;
+    public enabledTaxGroup = false;
     public maskingRestrictions = [];
     public enableResidualCarryForward = false;
     public esppReleaseDateLabelFlag = false;
@@ -190,6 +191,7 @@
         this.setFMVWithDBJob = false;
         this.enableRetirementEligibilityRule = false;
         this.enabledHybridModel = false;
+        this.enabledTaxGroup = false;
         this.maskingRestrictions = [];
         this.enableResidualCarryForward = false;
         this.esppReleaseDateLabelFlag = false;
@@ -302,6 +304,7 @@
                 this.enableRetirementEligibilityRule = result.enableRetirementEligibilityRule;
                 this.maskingRestrictions = result.maskingRestrictions;
                 this.enabledHybridModel = result.enabledHybridModel;
+                this.enabledTaxGroup = result.enabledTaxGroup;
                 this.enableResidualCarryForward = result.company.enableResidualCarryForward;
                 this.esppReleaseDateLabelFlag = result.company.esppReleaseDateLabelFlag;
                 // TODO Temporary solution for a value to uniquely identify the current logged in user without exposing PII
@@ -391,6 +394,7 @@
         this.setFMVWithDBJob = this.storage["setFMVWithDBJob"];
         this.enableRetirementEligibilityRule = this.storage["enableRetirementEligibilityRule"];
         this.enabledHybridModel = this.storage["enabledHybridModel"];
+        this.enabledTaxGroup = this.storage["enabledTaxGroup"];
         this.enableResidualCarryForward = this.storage["enableResidualCarryForward"];
         this.esppReleaseDateLabelFlag = this.storage["esppReleaseDateLabelFlag"];
         this.walkMeUuid = this.storage["walkMeUuid"];
@@ -473,6 +477,7 @@
         this.storage["enableRetirementEligibilityRule"] = this.enableRetirementEligibilityRule;
         this.storage["maskingRestrictions"] = this.maskingRestrictions;
         this.storage["enabledHybridModel"] = this.enabledHybridModel;
+        this.storage["enabledTaxGroup"] = this.enabledTaxGroup;
         this.storage["enableResidualCarryForward"] = this.enableResidualCarryForward;
         this.storage["esppReleaseDateLabelFlag"] = this.esppReleaseDateLabelFlag;
         this.storage["walkMeUuid"] = this.walkMeUuid;

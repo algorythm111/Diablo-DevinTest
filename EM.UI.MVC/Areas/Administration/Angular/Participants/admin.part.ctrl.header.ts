@@ -3,8 +3,8 @@
         .controller("adminParticipantHeaderController", ctrlFn);
 
     //Injection notation needed for proper minification
-    ctrlFn.$inject = ["participantSvc", "$scope", "uiAlertsService", "$confirm", "$window", "$sessionStorage", "$localStorage", "$state", "$uibModal", "$q", "participantGatewaySvc", "roleEnum"];
-    function ctrlFn(participantSvc, $scope, uiAlertsService: uic.UiAlertsService, $confirm, $window, $sessionStorage, $localStorage, $state, $uibModal, $q, participantGatewaySvc, roleEnum) {
+    ctrlFn.$inject = ["participantSvc", "$scope", "uiAlertsService", "$confirm", "$window", "$sessionStorage", "$localStorage", "$state", "$uibModal", "$q", "participantGatewaySvc", "roleEnum", "customModalTemplateProvider"];
+    function ctrlFn(participantSvc, $scope, uiAlertsService: uic.UiAlertsService, $confirm, $window, $sessionStorage, $localStorage, $state, $uibModal, $q, participantGatewaySvc, roleEnum, customModalTemplateProvider) {
         var vm = this;
         //vm.isLoading = false;
         vm.isoCount = 0;
@@ -398,21 +398,30 @@
 
         vm.saveParticipant = function () {
             if (vm.participantService.latestStatus !== 'Terminated' && vm.participantService.equityHolder.equityHolderCompanyInfo.status === "Terminated") {
-                var uibModalInsance = $uibModal.open({
-                    templateUrl:
-                        "/em/Areas/Administration/Angular/Participants/admin.part.modal.cancellationNotificaton.html",
-                    controller: "cancellationNotification",
-                    controllerAs: "ctrl",
-                    size: "part-canc"
-                });
-                uibModalInsance.result.then(function (result) {
-                    if (result) {
-                        if (vm.participantService.equityHolder.equityHolderCompanyInfo.relationship === "Non-Employee" && vm.participantService.isEmployee && vm.isoCount > 0) {
-                            $scope.showEmploymentChangeAlert("save");
-                        } else {
-                            vm.persistParticipant(false);
+                const confirmText = "Transferee Grant participant will also be terminated. <br /> Click OK to proceed or Cancel to return.";
+                const confirmTextSize = "sm";
+                const confirmTitleText = "Please Note";
+                const confirm = $confirm(
+                    { text: confirmText, title: confirmTitleText },
+                    { size: confirmTextSize, template: customModalTemplateProvider.template }
+                );
+                confirm.then(() => {
+                    var uibModalInsance = $uibModal.open({
+                        templateUrl:
+                            "/em/Areas/Administration/Angular/Participants/admin.part.modal.cancellationNotificaton.html",
+                        controller: "cancellationNotification",
+                        controllerAs: "ctrl",
+                        size: "part-canc"
+                    });
+                    uibModalInsance.result.then(function (result) {
+                        if (result) {
+                            if (vm.participantService.equityHolder.equityHolderCompanyInfo.relationship === "Non-Employee" && vm.participantService.isEmployee && vm.isoCount > 0) {
+                                $scope.showEmploymentChangeAlert("save");
+                            } else {
+                                vm.persistParticipant(false);
+                            }
                         }
-                    }
+                    });
                 });
             } else {
                 if (vm.participantService.equityHolder.equityHolderCompanyInfo.relationship === "Non-Employee" && vm.participantService.isEmployee && vm.isoCount > 0) {

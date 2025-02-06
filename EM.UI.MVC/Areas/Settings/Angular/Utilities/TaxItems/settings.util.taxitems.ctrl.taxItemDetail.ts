@@ -135,7 +135,7 @@
 
         public get ficaMedicareDisabled() {
             return !this.taxItem.isFICAMedicare
-                && this.taxItem.taxItemRates.some((rate) => rate.rateOrAmountCode === "Amount");
+                && this.taxItem.taxItemRates?.some((rate) => rate.rateOrAmountCode === "Amount");
         }
 
         public get deleteSelectedTaxGroupDisplayed() {
@@ -229,16 +229,18 @@
                 this.taxItemOptions.states = _.sortBy(results[0].data.lookupValues, 'description');
                 this.taxItemOptions.countries = _.sortBy(results[1].data.lookupValues, 'description');
                 this.taxItemOptions.districts = _.sortBy(results[2].data.lookupValues, 'value');
-                this.taxItemOptions.taxTypes = _.sortBy(results[3].data.lookupValues, (item) => parseInt(item.value, 10));
+                this.taxItemOptions.taxTypes = _.sortBy(results[3].data.lookupValues, (item) => item.description?.toLowerCase());
+                this.isEnableTaxGroup = results[5]?.flagValue;
                 this.districtOptions = angular.copy(this.taxItemOptions.districts);
                 this.stateOptions = angular.copy(this.taxItemOptions.states);
                 this.countryOptions = angular.copy(this.taxItemOptions.countries);
                 this.taxTypeOptions = angular.copy(this.taxItemOptions.taxTypes);
 
-                this.taxItem = results[6].data;
-                this.taxItem.brokerJurisdictionDesc = this.GetBrokerJurisdiction(this.taxItem.brokerJurisdictionId);
-                this.taxItemRateGridOptions.data = this.taxItem.taxItemRates;
-                this.isEnableTaxGroup = results[5].data.enabled;
+                if (!this.isCreatingNew) {
+                    this.taxItem = results[6]?.data;
+                    this.taxItem.brokerJurisdictionDesc = this.GetBrokerJurisdiction(this.taxItem.brokerJurisdictionId);
+                    this.taxItemRateGridOptions.data = this.taxItem.taxItemRates;
+                }
 
                 this.updateDropdownsBasedOnSelection();
             });
