@@ -8532,7 +8532,7 @@ namespace EM.Entities.Repositories
                 if (grantNumbers.Any())
                 {
                     string grantNumbersString = string.Join(", ", grantNumbers);
-                    result.Errors.Add($"Grant(s)# {grantNumbersString} contains transfer in shares, please delete transfer transaction before termination");
+                    result.Errors.Add($"Grant(s) {grantNumbersString} contains transfer in shares, please delete transfer transaction before termination");
                 }
             }
 
