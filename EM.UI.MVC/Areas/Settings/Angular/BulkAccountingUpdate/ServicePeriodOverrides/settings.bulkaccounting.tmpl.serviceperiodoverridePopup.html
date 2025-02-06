@@ -8,13 +8,22 @@
             </div>
         </div>
     </div>
-    </div>
+</div>
 
 <div class="modal-body">
     <treasure-overlay-spinner active="ctrl.isLoading">
+        <div class="row">
+            <div class="col-sm-11 divmargin">
+                <div class="form form-group">
+                    <label class="control-label col-form-label">
+                        <strong><em>Record will be added if does not exist or updated if it exists with unique identifier</em></strong>
+                    </label>
+                </div>
+            </div>
+        </div>
         <!-- Service Period as of Date -->
         <div class="row">
-            <div class="col-sm-3 divmargin">
+            <div class="col-sm-5 divmargin">
                 <div class="form form-group">
                     <label class="control-label col-form-label" for="spoAsOfDate">
                         AS OF DATE
@@ -22,38 +31,38 @@
                 </div>
             </div>
             <div class="col-sm-6">
-                <date-picker-input input-id="spoAsOfDate" input-name="spoAsOfDate" date-model="ctrl.newServicePeriod.asOfDate" ng-change="ctrl.isFormValid()"></date-picker-input>
+                <date-picker-input input-id="spoAsOfDate" input-name="spoAsOfDate" ng-model="ctrl.newServicePeriod.asOfDate" date-model="ctrl.newServicePeriod.asOfDate" ng-change="ctrl.isFormValid()"></date-picker-input>
             </div>
         </div>
 
         <!-- Service Period Begin Date-->
         <div class="row">
-            <div class="col-sm-3 divmargin">
+            <div class="col-sm-5 divmargin">
                 <div class="form form-group">
                     <label class="control-label col-form-label" for="spoBegin">SERVICE PERIOD BEGIN DATE</label>
                 </div>
             </div>
             <div class="col-sm-6">
-                <date-picker-input input-id="spoBegin" input-name="spoBegin" date-model="ctrl.newServicePeriod.servicePeriodBeginDate" ng-change="ctrl.isFormValid()"
+                <date-picker-input input-id="spoBegin" input-name="spoBegin" ng-model="ctrl.newServicePeriod.servicePeriodBeginDate" date-model="ctrl.newServicePeriod.servicePeriodBeginDate" ng-change="ctrl.isFormValid()"
                                    is-disabled="ctrl.newServicePeriod.recognizeUnamortizedExpenseStraightline"></date-picker-input>
             </div>
         </div>
 
         <!-- Service Period End Date -->
         <div class="row">
-            <div class="col-sm-3 divmargin">
+            <div class="col-sm-5 divmargin">
                 <div class="form form-group">
                     <label class="control-label col-form-label" for="spoEnd">SERVICE PERIOD END DATE</label>
                 </div>
             </div>
             <div class="col-sm-6">
-                <date-picker-input input-id="spoEnd" input-name="spoEnd" date-model="ctrl.newServicePeriod.servicePeriodEndDate" ng-change="ctrl.isFormValid()"></date-picker-input>
+                <date-picker-input input-id="spoEnd" input-name="spoEnd" ng-model="ctrl.newServicePeriod.servicePeriodEndDate" date-model="ctrl.newServicePeriod.servicePeriodEndDate" ng-change="ctrl.isFormValid()"></date-picker-input>
             </div>
         </div>
 
         <!-- Recognize Unamortized Expense Straightline from the As of Date -->
         <div class="row">
-            <div class="col-sm-9 divmargin">
+            <div class="col-sm-11 divmargin">
                 <div class="checkbox checkbox-primary">
                     <input type="checkbox" id="recogStraightline" name="recogStraightline" ng-model="ctrl.newServicePeriod.recognizeUnamortizedExpenseStraightline" ng-change="ctrl.newServicePeriod.servicePeriodBeginDate = null">
                     <label class="control-label col-form-label" for="recogStraightline">RECOGNIZE UNAMORTIZED EXPENSE STRAIGHTLINE FROM AS OF DATE</label>
