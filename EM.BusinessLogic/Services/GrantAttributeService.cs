@@ -13,10 +13,6 @@ namespace EM.BusinessLogic.Services
     /// </summary>
     public class GrantAttributeService : IGrantAttributeService
     {
-        private const string LimitReachedMessage = "Only 150 grant attributes can be defined.";
-        private const string NameAlreadyExists = "Grant Attribute name already exists.";
-        private const int LimitReached = 150;
-
         private readonly IGrantAttributeRepository _grantAttributeRepo;
 
         public GrantAttributeService(IGrantAttributeRepository grantAttributeRepo)
@@ -83,6 +79,14 @@ namespace EM.BusinessLogic.Services
         public async Task<IList<GrantAttributeAutoCompleteResult>> GetGrantAttributeForAutocomplete(int companyId)
         {
             var result = await _grantAttributeRepo.GetGrantAttributeForAutocomplete(companyId);
+            return result;
+        }
+
+        /// <inheritdoc cref="IGrantAttributeService.GetGrantAttributeNamesAsync"/>
+        [Trace]
+        public async Task<IList<GrantAttributeNameResult>> GetGrantAttributeNamesAsync(long companyId)
+        {
+            var result = await _grantAttributeRepo.GetGrantAttributeNamesAsync(companyId);
             return result;
         }
     }

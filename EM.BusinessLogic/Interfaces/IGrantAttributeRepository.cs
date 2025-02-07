@@ -77,5 +77,12 @@ namespace EM.BusinessLogic.Interfaces
         /// <param name="companyId"></param>
         /// <returns></returns>
         Task<IList<GrantAttributeAutoCompleteResult>> GetGrantAttributeForAutocomplete(int companyId);
+
+        /// <summary>
+        /// Get grant attribute names
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        Task<IList<GrantAttributeNameResult>> GetGrantAttributeNamesAsync(long companyId);
     }
 }

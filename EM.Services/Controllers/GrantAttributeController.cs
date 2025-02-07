@@ -118,6 +118,21 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Gets a list of grant attributes names
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("names")]
+        [ResponseType(typeof(IList<GrantAttributeNameGetDto>))]
+        [Trace]
+        public async Task<HttpResponseMessage> GetGrantAttributeNamesAsync()
+        {
+            var attributeNames = await _grantAttributeService.GetGrantAttributeNamesAsync(SessionVars.CompanyID);
+            var grantAttributeNames = Mapper.Map<GrantAttributeNameGetDto>(attributeNames);
+            return Request.CreateResponse(grantAttributeNames);
+        }
+
+        /// <summary>
         /// Gets a list of grant attributes
         /// </summary>
         /// <returns></returns>
