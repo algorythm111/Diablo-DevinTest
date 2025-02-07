@@ -4,6 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using EM.Entities.Companies;
 using EM.Entities.Equityholders;
+using EM.Entities.GrantAttribute;
 using EM.Entities.Lookups;
 using EM.Entities.Plans;
 using EM.Entities.Securities;
@@ -280,6 +281,7 @@ namespace EM.Entities.Awards
 
         public virtual ICollection<EMS_RS_AWARD_TX_PMNT_METHOD> EMS_RS_AWARD_TX_PMNT_METHOD { get; set; }
         public virtual ICollection<EMS_STOCK_REPURCHASE> EMS_STOCK_REPURCHASE { get; set; }
+        public virtual ICollection<EMS_GRANT_ATTRIBUTE_RS_AWARD> EMS_GRANT_ATTRIBUTE_RS_AWARD { get; set; }
 
         public virtual BS__EMS_COMPANY_RULE BS__EMS_COMPANY_RULE_RETIREMENTELIGIBILITY { get; set; }
         public virtual BS__EMS_COMPANY_RULE BS__EMS_COMPANY_RULE_TAXATIONRETIREMENTELIGIBILITY { get; set; }

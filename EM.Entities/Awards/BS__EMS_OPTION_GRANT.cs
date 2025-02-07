@@ -5,6 +5,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 using EM.Entities.Companies;
 using EM.Entities.Equityholders;
 using EM.Entities.Exercises;
+using EM.Entities.GrantAttribute;
 using EM.Entities.Lookups;
 using EM.Entities.Plans;
 
@@ -288,6 +289,7 @@ namespace EM.Entities.Awards
         public virtual ICollection<EMS_RS_AWARD_BANKING> EMS_RS_AWARD_BANKING { get; set; }
 
         public virtual ICollection<EMS_OPTION_DTA_BALANCE> EMS_OPTION_DTA_BALANCE { get; set; }
+        public virtual ICollection<EMS_GRANT_ATTRIBUTE_OPTION_GRANT> EMS_GRANT_ATTRIBUTE_OPTION_GRANT { get; set; }
         public virtual BS__EMS_COMPANY_RULE BS__EMS_COMPANY_RULE { get; set; }
 
         [ForeignKey(nameof(GRANTPACKAGECODEID))]
