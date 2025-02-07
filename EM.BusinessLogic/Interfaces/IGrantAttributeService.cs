@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.GrantAttribute;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.DTO.GrantAttribute;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -83,5 +84,13 @@ namespace EM.BusinessLogic.Interfaces
         /// <param name="companyID"></param>
         /// <returns></returns>
         Task<IList<GrantAttributeNameResult>> GetGrantAttributeNamesAsync(long companyId);
+
+        /// <summary>
+        /// Get grant attribute Values by id
+        /// </summary>
+        /// <param name="companyID"></param>
+        /// <returns></returns>
+        Task<IList<GrantAttributeValuesMappingResult>> GetGrantAttributeValuesByIdAsync(decimal grantAttributeId, decimal companyId);
+
     }
 }

@@ -5,6 +5,8 @@ using Datadog.Trace.Annotations;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using EM.BusinessLogic.EquityHolderAttribute;
+using EM.DTO.GrantAttribute;
 
 namespace EM.BusinessLogic.Services
 {
@@ -14,10 +16,12 @@ namespace EM.BusinessLogic.Services
     public class GrantAttributeService : IGrantAttributeService
     {
         private readonly IGrantAttributeRepository _grantAttributeRepo;
+        private readonly IGrantAttributeMappingRepository _grantAttributeMappingRepo;
 
-        public GrantAttributeService(IGrantAttributeRepository grantAttributeRepo)
+        public GrantAttributeService(IGrantAttributeRepository grantAttributeRepo, IGrantAttributeMappingRepository grantAttributeMappingRepo)
         {
             _grantAttributeRepo = grantAttributeRepo;
+            _grantAttributeMappingRepo = grantAttributeMappingRepo;
         }
 
         /// <inheritdoc cref="IGrantAttributeService.CreateGrantAttributeAsync"/>
@@ -88,6 +92,14 @@ namespace EM.BusinessLogic.Services
         {
             var result = await _grantAttributeRepo.GetGrantAttributeNamesAsync(companyId);
             return result;
+        }
+
+        /// <inheritdoc cref="IGrantAttributeService.GetGrantAttributeValuesByIdAsync"/>
+        [Trace]
+        public async Task<IList<GrantAttributeValuesMappingResult>> GetGrantAttributeValuesByIdAsync(decimal grantAttributeId, decimal companyId)
+        {
+            var attributes = await _grantAttributeMappingRepo.GetGrantAttributeValuesByIdAsync(grantAttributeId, companyId);
+            return attributes;
         }
     }
 }

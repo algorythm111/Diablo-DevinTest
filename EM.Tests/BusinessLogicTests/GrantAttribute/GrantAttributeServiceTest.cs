@@ -22,6 +22,7 @@ namespace EM.Tests.BusinessLogicTests.GrantAttribute
         private const int _userId = 1;
 
         private readonly IGrantAttributeRepository _grantAttributeRepo;
+        private readonly IGrantAttributeMappingRepository _grantAttributeMappingRepo;
         private readonly GrantAttributeToCreate _gaToCreate;
         private readonly CancellationTokenSource _tokenSource = new CancellationTokenSource();
 
@@ -29,6 +30,7 @@ namespace EM.Tests.BusinessLogicTests.GrantAttribute
         {
             AutomapperFixture.Initialize();
             _grantAttributeRepo = Substitute.For<IGrantAttributeRepository>();
+            _grantAttributeMappingRepo = Substitute.For<IGrantAttributeMappingRepository>();
             _gaToCreate = Substitute.For<GrantAttributeToCreate>();
         }
 
@@ -116,9 +118,9 @@ namespace EM.Tests.BusinessLogicTests.GrantAttribute
             }
         }
 
-        private static GrantAttributeService CreateSubjectUnderTest(IGrantAttributeRepository grantAttributeRepo = null)
+        private static GrantAttributeService CreateSubjectUnderTest(IGrantAttributeRepository grantAttributeRepo = null, IGrantAttributeMappingRepository grantAttributeMappingRepo = null)
         {
-            return new GrantAttributeService(grantAttributeRepo);
+            return new GrantAttributeService(grantAttributeRepo, grantAttributeMappingRepo);
         }
     }
 }

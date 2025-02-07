@@ -10,6 +10,10 @@ using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using EM.DTO.GrantAttribute;
+using System.Threading.Tasks;
+using System.Data.Entity;
+using LinqKit;
 
 namespace EM.Entities.Repositories
 {
@@ -312,5 +316,38 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Trace]
+        public async Task<IList<GrantAttributeValuesMappingResult>> GetGrantAttributeValuesByIdAsync(decimal grantAttributeId, decimal companyId)
+        {
+            var optionAttributeValues = await context.EMS_GRANT_ATTRIBUTE_OPTION_GRANT
+                .AsNoTracking()
+                .AsExpandable()
+                .Where(a => a.CompanyId == companyId
+                            && a.GrantAttributeId == grantAttributeId)// && a.DISABLE == "N")
+                .Select(x => new GrantAttributeValuesMappingResult
+                {
+                    CompanyId = x.CompanyId,
+                    GrantAttributeValue = x.GrantAttributeValue
+                })
+                .Distinct()
+                .OrderBy(x => x.GrantAttributeValue)
+                .ToListAsync();
+            var awardAttributeValues = await context.EMS_GRANT_ATTRIBUTE_RS_AWARD
+                .AsNoTracking()
+                .AsExpandable()
+                .Where(a => a.CompanyId == companyId
+                            && a.GrantAttributeId == grantAttributeId)// && a.DISABLE == "N")
+                .Select(x => new GrantAttributeValuesMappingResult
+                {
+                    CompanyId = x.CompanyId,
+                    GrantAttributeValue = x.GrantAttributeValue
+                })
+                .Distinct()
+                .OrderBy(x => x.GrantAttributeValue)
+                .ToListAsync();
+            optionAttributeValues.AddRange(awardAttributeValues);
+
+            return optionAttributeValues.ToList();
+        }
     }
 }
