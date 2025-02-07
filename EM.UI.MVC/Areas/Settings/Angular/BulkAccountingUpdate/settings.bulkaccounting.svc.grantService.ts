@@ -43,8 +43,11 @@
         public grant = {} as admin.grants.IGrant;
         public selectedGrantIds;
         categories: ICategoryDetails[];
+        grantAttributeCategories: ICategoryDetails[];
         participantAttributes: IParticipantAttributes[];
         participantAttributesCopy: IParticipantAttributes[];
+        grantAttributes: IParticipantAttributes[];
+        grantAttributesCopy: IParticipantAttributes[];
         constructor(private readonly bulkAccountingGateway: BulkAccountingGateway, private readonly $q: ng.IQService,
             private readonly $localStorage: LocalStorageService,
             private readonly $sessionStorage: ngStorage.StorageService) {
@@ -78,9 +81,17 @@
             const getCategoryNamesPromise = this.bulkAccountingGateway.getCategoryNames();
             return getCategoryNamesPromise;
         }
+        public getGrantAttributeCategoryNames() {
+            const getGrantAttributeCategoryNamesPromise = this.bulkAccountingGateway.getGrantAttributeCategoryNames();
+            return getGrantAttributeCategoryNamesPromise;
+        }
         public getSelectedCategoryValues({ id }) {
             let getSelectedCategorValuesPromise = this.bulkAccountingGateway.getSelectedCategoryValues(id);
             return getSelectedCategorValuesPromise;
+        }
+        public getSelectedGrantAttributeCategoryValues({ id }) {
+            let getSelectedGrantAttributeCategorValuesPromise = this.bulkAccountingGateway.getSelectedGrantAttributeCategoryValues(id);
+            return getSelectedGrantAttributeCategorValuesPromise;
         }
 
         public getExpenseOverrides(grantIds) {
