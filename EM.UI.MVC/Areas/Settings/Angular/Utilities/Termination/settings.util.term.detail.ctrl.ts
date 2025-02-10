@@ -43,6 +43,7 @@
             "$state",
             "$stateParams",
             "$q",
+            "$uibModal",
             "uiAlertsService",
             "utilitiesMainSvc",
             "validationService",
@@ -55,6 +56,7 @@
             private readonly $state: ng.ui.IStateService,
             private readonly $stateParams: ng.ui.IStateParamsService,
             private readonly $q: ng.IQService,
+            private readonly $uibModal: ng.ui.bootstrap.IModalService,
             private readonly uiAlertsService: uic.UiAlertsService,
             private readonly utilitiesMainSvc: settings.utilities.MainUtilitiesService,
             private readonly validationService: ValidationService,
@@ -155,6 +157,18 @@
                         this.utilitiesMainSvc.isInitialized.intialized = true;
                     });
             });
+        };
+
+        openProrationSettings = () => {
+            this.$uibModal.open({
+                templateUrl: '/em/Areas/Settings/Angular/Utilities/Termination/settings.util.term.proration.modal.tmpl.html',
+                controller: 'settingsUtilTermProrationController',
+                controllerAs: 'ctrl',
+                backdrop: 'static',
+                keyboard: false,
+                size: 'proration', //'xl-auto',
+                resolve: {},
+            })
         };
 
         private exit = () => {

@@ -474,6 +474,7 @@
     <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\GrantInfos\settings.bulkaccounting.tmpl.grantInfo.html" />
     <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\ServicePeriodOverrides\settings.bulkaccounting.serviceperiodoverride.tmpl.list.html" />
     <Content Include="Areas\Settings\Angular\BulkAccountingUpdate\ServicePeriodOverrides\settings.bulkaccounting.tmpl.serviceperiodoverridePopup.html" />
+    <Content Include="Areas\Settings\Angular\Utilities\Termination\settings.util.term.proration.modal.tmpl.html" />
     <Content Include="Content\assets\nextgen\favicon.ico" />
     <Content Include="Content\assets\nextgen\icon-alert-copy-white.svg" />
     <Content Include="Content\assets\nextgen\icon-alert-hover.svg" />
@@ -635,6 +636,7 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.svc.Gateway.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.ctrl.ruleList.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\Termination\index.d.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\Termination\settings.util.term.proration.modal.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\Termination\settings.util.term.detail.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\Termination\settings.util.term.svc.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\Termination\settings.util.term.list.ctrl.ts" />

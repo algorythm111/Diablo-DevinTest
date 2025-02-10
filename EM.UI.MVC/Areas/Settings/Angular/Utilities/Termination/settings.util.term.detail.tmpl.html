@@ -16,7 +16,8 @@
                            ng-maxlength="100" required />
                 </div>
             </div>
-        </div><div class="row">
+        </div>
+        <div class="row">
             <div class="col-sm-2">
                 <div class="form-group">
                     <label class="form-label" for="awardTypes">Applicable Grant Types</label>
@@ -37,6 +38,14 @@
                     <multiselect class="multiselect" ng-model="ctrl.termRule.terminationReasons" id="terminationReasons" element-modifier="inputValModifier"
                                  options="x.id as (x.value | suffix:x.description:' - ') for x in ctrl.options.terminationReasons" complex-models="true" multiple="true" header="-- SELECT --" show-all="true" required />
                 </div>
+            </div>
+        </div>
+        <hr />
+        <div class="row">
+            <div class="col-sm-12">
+                <button class="btn btn-default" type="button" ng-click="ctrl.openProrationSettings()">
+                    Proration Settings
+                </button>
             </div>
         </div>
     </div>
