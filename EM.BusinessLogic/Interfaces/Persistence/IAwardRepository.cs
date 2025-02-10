@@ -1,11 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Numerics;
 using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Overrides;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Transactions;
+using EM.BusinessLogic.Users;
 using EM.DTO.Awards;
 using EquityHolderOption = EM.BusinessLogic.Awards.EquityHolderOption;
 
@@ -101,6 +103,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         IEnumerable<DividendEquivalentCashAccrued> GetDividendEquivalentsCashAccrued(int companyId, int awardId);
         PerformanceFactorCash GetPerformanceFactorCash(decimal performanceFactor, decimal targetCash);
         string GetNextGrantNumber(int planId, AwardType awardType, int userId, int companyId);
+        string GetTransferNextGrantNumber(int planId, AwardType awardType, int userId, int companyId);
         ISaveResult DeleteISODisqualifyingDisposition(int isoddid);
         ISaveResult CreateISODisqualifyingDisposition(int companyId, int awardId, int userId, ISODisqualifyingDisposition isodd);
         ISaveResult UpdateISODisqualifyingDisposition(int companyId, int userId, ISODisqualifyingDisposition isodd);
