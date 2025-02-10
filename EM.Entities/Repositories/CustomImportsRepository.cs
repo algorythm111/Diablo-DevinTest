@@ -273,7 +273,7 @@ namespace EM.Entities.Repositories
                             Enabled = c.config.ENABLED == "Y",
                         })
                     })
-                     .OrderBy(file => file.Name)//Sort files by name(ascending)
+                     .OrderBy(fileType => fileType.Name)
                     .ToListAsync();
 
                 return files;
