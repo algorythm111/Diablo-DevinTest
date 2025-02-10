@@ -272,7 +272,9 @@ namespace EM.Entities.Repositories
                             ConfigCode = c.config.CONFIGCODE,
                             Enabled = c.config.ENABLED == "Y",
                         })
-                    }).ToListAsync();
+                    })
+                     .OrderBy(file => file.Name)//Sort files by name(ascending)
+                    .ToListAsync();
 
                 return files;
             }
