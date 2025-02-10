@@ -316,38 +316,39 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        /// <inheritdoc cref="IGrantAttributeMappingRepository.GetGrantAttributeValuesByIdAsync"/>
         [Trace]
         public async Task<IList<GrantAttributeValuesMappingResult>> GetGrantAttributeValuesByIdAsync(decimal grantAttributeId, decimal companyId)
         {
             var optionAttributeValues = await context.EMS_GRANT_ATTRIBUTE_OPTION_GRANT
                 .AsNoTracking()
                 .AsExpandable()
-                .Where(a => a.CompanyId == companyId
-                            && a.GrantAttributeId == grantAttributeId)// && a.DISABLE == "N")
-                .Select(x => new GrantAttributeValuesMappingResult
+                .Where(optionAttributeValue => optionAttributeValue.CompanyId == companyId
+                            && optionAttributeValue.GrantAttributeId == grantAttributeId)// && a.DISABLE == "N")
+                .Select(optionAttributeValue => new GrantAttributeValuesMappingResult
                 {
-                    CompanyId = x.CompanyId,
-                    GrantAttributeValue = x.GrantAttributeValue
+                    CompanyId = optionAttributeValue.CompanyId,
+                    EquityHolderAttributeValue = optionAttributeValue.GrantAttributeValue
                 })
                 .Distinct()
-                .OrderBy(x => x.GrantAttributeValue)
+                .OrderBy(x => x.EquityHolderAttributeValue)
                 .ToListAsync();
             var awardAttributeValues = await context.EMS_GRANT_ATTRIBUTE_RS_AWARD
                 .AsNoTracking()
                 .AsExpandable()
-                .Where(a => a.CompanyId == companyId
-                            && a.GrantAttributeId == grantAttributeId)// && a.DISABLE == "N")
-                .Select(x => new GrantAttributeValuesMappingResult
+                .Where(grantAttributeValue => grantAttributeValue.CompanyId == companyId
+                            && grantAttributeValue.GrantAttributeId == grantAttributeId)// && a.DISABLE == "N")
+                .Select(grantAttributeValue => new GrantAttributeValuesMappingResult
                 {
-                    CompanyId = x.CompanyId,
-                    GrantAttributeValue = x.GrantAttributeValue
+                    CompanyId = grantAttributeValue.CompanyId,
+                    EquityHolderAttributeValue = grantAttributeValue.GrantAttributeValue
                 })
                 .Distinct()
-                .OrderBy(x => x.GrantAttributeValue)
+                .OrderBy(awardAttributeValue => awardAttributeValue.EquityHolderAttributeValue)
                 .ToListAsync();
             optionAttributeValues.AddRange(awardAttributeValues);
 
-            return optionAttributeValues.ToList();
+            return optionAttributeValues.OrderBy(optionAttributeValue => optionAttributeValue.EquityHolderAttributeValue).ToList();
         }
     }
 }
