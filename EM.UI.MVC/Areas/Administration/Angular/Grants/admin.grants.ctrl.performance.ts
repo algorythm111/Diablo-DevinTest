@@ -38,13 +38,13 @@
                 field: "cycleNumber", displayName: "Cycle Number", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-center', minWidth: 100
             },
             {
-                field: "cycleBeginDate", displayName: "Cycle Begin Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", filterCellFiltered: true, enableCellEdit: false, type: "date", cellClass: 'grid-align-center', minWidth: 150
+                field: "cycleBeginDate", displayName: "Cycle Begin Date", enableColumnMenu: false, cellFilter: 'companyDate', filterCellFiltered: true, enableCellEdit: false, type: "date", cellClass: 'grid-align-center', minWidth: 150
             },
             {
-                field: "cycleEndDate", displayName: "Cycle End Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", filterCellFiltered: true, enableCellEdit: false, type: "date", cellClass: 'grid-align-center', minWidth: 100
+                field: "cycleEndDate", displayName: "Cycle End Date", enableColumnMenu: false, cellFilter: 'companyDate', filterCellFiltered: true, enableCellEdit: false, type: "date", cellClass: 'grid-align-center', minWidth: 100
             },
             {
-                field: "vestDate", displayName: "Vesting Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", filterCellFiltered: true, enableCellEdit: false, type: "date", cellClass: 'grid-align-center', minWidth: 100
+                field: "vestDate", displayName: "Vesting Date", enableColumnMenu: false, cellFilter: 'companyDate', filterCellFiltered: true, enableCellEdit: false, type: "date", cellClass: 'grid-align-center', minWidth: 100
             },
             {
                 field: "cycleLength", displayName: "Cycle Length", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
@@ -89,7 +89,7 @@
                 field: "deuBankedSharesForCycle", displayName: "Banked DEUs for Cycle", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: formatNumber()
             },
             {
-                field: "accountingEffectiveDate", displayName: "Accounting Effective Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", filterCellFiltered: true, enableCellEdit: false, type: "date", cellClass: 'grid-align-center', minWidth: 100
+                field: "accountingEffectiveDate", displayName: "Accounting Effective Date", enableColumnMenu: false, cellFilter: 'companyDate', filterCellFiltered: true, enableCellEdit: false, type: "date", cellClass: 'grid-align-center', minWidth: 100
             }
         ];
 
@@ -99,13 +99,13 @@
                 field: "cycleNumber", displayName: "Cycle Number", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-center', minWidth: 100
             },
             {
-                field: "cycleBeginDate", displayName: "Cycle Begin Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", cellClass: 'grid-align-center', filterCellFiltered: true, enableCellEdit: false, type: "date", minWidth: 200
+                field: "cycleBeginDate", displayName: "Cycle Begin Date", enableColumnMenu: false, cellFilter: 'companyDate', cellClass: 'grid-align-center', filterCellFiltered: true, enableCellEdit: false, type: "date", minWidth: 200
             },
             {
-                field: "cycleEndDate", displayName: "Cycle End Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", cellClass: 'grid-align-center', filterCellFiltered: true, enableCellEdit: false, type: "date", minWidth: 100
+                field: "cycleEndDate", displayName: "Cycle End Date", enableColumnMenu: false, cellFilter: 'companyDate', cellClass: 'grid-align-center', filterCellFiltered: true, enableCellEdit: false, type: "date", minWidth: 100
             },
             {
-                field: "vestDate", displayName: "Vesting Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", filterCellFiltered: true, enableCellEdit: false, type: "date", cellClass: 'grid-align-center', minWidth: 100
+                field: "vestDate", displayName: "Vesting Date", enableColumnMenu: false, cellFilter: 'companyDate', filterCellFiltered: true, enableCellEdit: false, type: "date", cellClass: 'grid-align-center', minWidth: 100
             },
             {
                 field: "percentSharesGranted", displayName: "% of Granted Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100, cellFilter: vm.grantService.formatShareNumber()
@@ -147,7 +147,7 @@
                 field: "deuBankedSharesForCycle", displayName: "Banked DEUs for Cycle", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: formatNumber()
             },
             {
-                field: "accountingEffectiveDate", displayName: "Accounting Effective Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", filterCellFiltered: true, enableCellEdit: false, type: "date", cellClass: 'grid-align-center', minWidth: 100
+                field: "accountingEffectiveDate", displayName: "Accounting Effective Date", enableColumnMenu: false, cellFilter: 'companyDate', filterCellFiltered: true, enableCellEdit: false, type: "date", cellClass: 'grid-align-center', minWidth: 100
             }
         ];
 
@@ -156,13 +156,13 @@
                 field: "cycleNumber", displayName: "Cycle Number", enableColumnMenu: false, enableCellEdit: false, cellClass: 'grid-align-center', type: "number", minWidth: 100
             },
             {
-                field: "cycleBeginDate", displayName: "Cycle Begin Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", cellClass: 'grid-align-center', filterCellFiltered: true, enableCellEdit: false, type: "date", minWidth: 200
+                field: "cycleBeginDate", displayName: "Cycle Begin Date", enableColumnMenu: false, cellFilter: 'companyDate', cellClass: 'grid-align-center', filterCellFiltered: true, enableCellEdit: false, type: "date", minWidth: 200
             },
             {
-                field: "cycleEndDate", displayName: "Cycle End Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", cellClass: 'grid-align-center', filterCellFiltered: true, enableCellEdit: false, type: "date", minWidth: 100
+                field: "cycleEndDate", displayName: "Cycle End Date", enableColumnMenu: false, cellFilter: 'companyDate', cellClass: 'grid-align-center', filterCellFiltered: true, enableCellEdit: false, type: "date", minWidth: 100
             },
             {
-                field: "vestDate", displayName: "Vesting Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", filterCellFiltered: true, enableCellEdit: false, type: "date", cellClass: 'grid-align-center', minWidth: 100
+                field: "vestDate", displayName: "Vesting Date", enableColumnMenu: false, cellFilter: 'companyDate', filterCellFiltered: true, enableCellEdit: false, type: "date", cellClass: 'grid-align-center', minWidth: 100
             },
             {
                 field: "cycleLength", displayName: "Cycle Length", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
@@ -189,7 +189,7 @@
                 field: "bankedSharesForCycle", displayName: "Banked Shares For Cycle", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: vm.grantService.formatShareNumber()
             },
             {
-                field: "accountingEffectiveDate", displayName: "Accounting Effective Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", filterCellFiltered: true, enableCellEdit: false, type: "date", cellClass: 'grid-align-center', minWidth: 100
+                field: "accountingEffectiveDate", displayName: "Accounting Effective Date", enableColumnMenu: false, cellFilter: 'companyDate', filterCellFiltered: true, enableCellEdit: false, type: "date", cellClass: 'grid-align-center', minWidth: 100
             }
         ];
 
@@ -198,13 +198,13 @@
                 field: "cycleNumber", displayName: "Cycle Number", enableColumnMenu: false, enableCellEdit: false, cellClass: 'grid-align-center', type: "number", minWidth: 100
             },
             {
-                field: "cycleBeginDate", displayName: "Cycle Begin Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", cellClass: 'grid-align-center', filterCellFiltered: true, enableCellEdit: false, type: "date", minWidth: 200
+                field: "cycleBeginDate", displayName: "Cycle Begin Date", enableColumnMenu: false, cellFilter: 'companyDate', cellClass: 'grid-align-center', filterCellFiltered: true, enableCellEdit: false, type: "date", minWidth: 200
             },
             {
-                field: "cycleEndDate", displayName: "Cycle End Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", cellClass: 'grid-align-center', filterCellFiltered: true, enableCellEdit: false, type: "date", minWidth: 100
+                field: "cycleEndDate", displayName: "Cycle End Date", enableColumnMenu: false, cellFilter: 'companyDate', cellClass: 'grid-align-center', filterCellFiltered: true, enableCellEdit: false, type: "date", minWidth: 100
             },
             {
-                field: "vestDate", displayName: "Vesting Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", filterCellFiltered: true, enableCellEdit: false, type: "date", cellClass: 'grid-align-center', minWidth: 100
+                field: "vestDate", displayName: "Vesting Date", enableColumnMenu: false, cellFilter: 'companyDate', filterCellFiltered: true, enableCellEdit: false, type: "date", cellClass: 'grid-align-center', minWidth: 100
             },
             {
                 field: "percentSharesGranted", displayName: "% of Granted Shares", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 100
@@ -228,7 +228,7 @@
                 field: "bankedSharesForCycle", displayName: "Banked Shares For Cycle", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 100, cellFilter: vm.grantService.formatShareNumber()
             },
             {
-                field: "accountingEffectiveDate", displayName: "Accounting Effective Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", filterCellFiltered: true, enableCellEdit: false, type: "date", cellClass: 'grid-align-center', minWidth: 100
+                field: "accountingEffectiveDate", displayName: "Accounting Effective Date", enableColumnMenu: false, cellFilter: 'companyDate', filterCellFiltered: true, enableCellEdit: false, type: "date", cellClass: 'grid-align-center', minWidth: 100
             }
         ];
         
