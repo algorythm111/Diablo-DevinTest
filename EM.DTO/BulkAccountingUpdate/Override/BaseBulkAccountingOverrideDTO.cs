@@ -12,7 +12,10 @@ namespace EM.DTO.BulkAccountingUpdate.Override
 
         [MaskAttribute(PropertyName = MaskableProperty.ParticipantId)]
         public string EquityHolderCode { get; set; }
+
         [MaskAttribute(PropertyName = MaskableProperty.DisplayName)]
         public string DisplayName { get; set; }
+        public long? OptionId { get; set; }
+        public long? AwardId { get; set; }
     }
 }

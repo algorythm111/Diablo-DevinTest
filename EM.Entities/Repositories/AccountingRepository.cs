@@ -2691,12 +2691,6 @@ namespace EM.Entities.Repositories
                 return result;
             }
 
-
-            if (performanceFlag.Id > 0)
-            {
-                DeletePerformanceFlag(performanceFlag.Id.ToInt());
-            }
-
             result = PersistPerformanceFlag(performanceFlag);
             return result;
         }
@@ -2716,10 +2710,26 @@ namespace EM.Entities.Repositories
             {
                 awardType = null;
             }
-            var entity = new EMS_PERFORMANCE_FLAG();
-            var key = context.Database.SqlQuery<long>("SELECT SEQ_EMS_PERF_FLAG.NEXTVAL from DUAL").FirstOrDefault();
-            result.CreatedIds.Add(key.ToInt());
-            entity.PERFORMANCEFLAGID = key.ToInt();
+            EMS_PERFORMANCE_FLAG entity;
+            if (performanceFlag.Id == 0)
+            {
+                entity = new EMS_PERFORMANCE_FLAG();
+                var key = context.Database.SqlQuery<long>("SELECT SEQ_EMS_PERF_FLAG.NEXTVAL from DUAL").FirstOrDefault();
+                entity.PERFORMANCEFLAGID = key;
+                entity.COMPANYID = performanceFlag.CompanyId;
+                result.CreatedIds.Add(key.ToInt());
+            }
+            else
+            {
+                entity =
+                    context.EMS_PERFORMANCE_FLAGS.FirstOrDefault(
+                        x => x.PERFORMANCEFLAGID == performanceFlag.Id);
+                if (entity == null)
+                {
+                    result.Errors.Add("Could not find Expected Performance Factor to update.");
+                    return result;
+                }
+            }
             entity.COMPANYID = performanceFlag.CompanyId;
             entity.AWARDID = GetPerformanceFlagAwardId(awardType, performanceFlag.AwardNumber, performanceFlag.CompanyId);
             entity.AWARDTYPE = awardType;
@@ -2732,29 +2742,47 @@ namespace EM.Entities.Repositories
             entity.FLAG = accountingTranslator.TranslatePerformanceFlagType(performanceFlag.Flag);
             try
             {
-                context.EMS_PERFORMANCE_FLAGS.Add(entity);
-                result.RecordsChanged += context.SaveChanges();
-         
-                    //delete existing values for a specific participantID and EXPECTEDVESTFACTORID types and re-add
-                    var paMapped = context.EMS_PERFORMANCE_EQUITYHOLDER_ATTRIBUTE_MAPPINGS.Where(x => x.EMSPERFORMANCEFLAGID == performanceFlag.Id).ToList();
-                if (paMapped.Count > 0)
+                if (performanceFlag.Id == 0)
                 {
+                    context.EMS_PERFORMANCE_FLAGS.Add(entity);
+                }
+
+                if (performanceFlag.Id == 0)
+                {
+                    foreach (var paMapping in performanceFlag.ParticipantAttributes)
+                    {
+                        foreach (var paValue in paMapping.ParticipantAttributeValues)
+                        {
+                            var performancePAMappingDb = new EMS_PERFORMANCE_EQUITYHOLDER_ATTRIBUTE_MAPPING();
+                            performancePAMappingDb.EMSPERFORMANCEFLAGID = entity.PERFORMANCEFLAGID;
+                            performancePAMappingDb.EQUITYHOLDERATTRIBUTEID = paMapping.ParticipantAttributeId;
+                            performancePAMappingDb.EQUITYHOLDERATTRIBUTEVALUE = paValue;
+                            context.EMS_PERFORMANCE_EQUITYHOLDER_ATTRIBUTE_MAPPINGS.Add(performancePAMappingDb);
+                            context.SaveChanges();
+                        }
+                    }
+                }
+                else
+                {
+                    //delete existing values for a specific participantID and EXPECTEDVESTFACTORID types and re-add
+                    var paMapped = context.EMS_PERFORMANCE_EQUITYHOLDER_ATTRIBUTE_MAPPINGS.Where(x => x.EMSPERFORMANCEFLAGID == performanceFlag.Id);
+
                     foreach (var pa in performanceFlag.ParticipantAttributes)
                     {
                         var paMappingsToRemove = paMapped.Where(x => x.EQUITYHOLDERATTRIBUTEID == pa.ParticipantAttributeId);
                         context.EMS_PERFORMANCE_EQUITYHOLDER_ATTRIBUTE_MAPPINGS.RemoveRange(paMappingsToRemove);
                         context.SaveChangesAsync().GetAwaiter().GetResult();
                     }
-                }
+
                     foreach (var paMapping in performanceFlag.ParticipantAttributes.SelectMany(mapping => mapping.ParticipantAttributeValues.Select(value => new { Mapping = mapping, Value = value })))
                     {
                         var performancePAMappingDb = new EMS_PERFORMANCE_EQUITYHOLDER_ATTRIBUTE_MAPPING();
-                    performancePAMappingDb.EMSPERFORMANCEFLAGID = entity.PERFORMANCEFLAGID;
+                        performancePAMappingDb.EMSPERFORMANCEFLAGID = performanceFlag.Id;
                         performancePAMappingDb.EQUITYHOLDERATTRIBUTEID = paMapping.Mapping.ParticipantAttributeId;
                         performancePAMappingDb.EQUITYHOLDERATTRIBUTEVALUE = paMapping.Value;
                         context.EMS_PERFORMANCE_EQUITYHOLDER_ATTRIBUTE_MAPPINGS.Add(performancePAMappingDb);
                     }
-                
+                }
                 result.RecordsChanged += context.SaveChanges();
             }
             catch (Exception ex)
@@ -4170,7 +4198,8 @@ namespace EM.Entities.Repositories
                 case FiscalPeriodFrequency.Quarterly:
                 case FiscalPeriodFrequency.Monthly:
                 {
-                    fiscalPeriods = fiscalPeriods.Where(x => x.FISCALPERIODSTART.Value.Month == currentFiscalPeriod.FISCALPERIODEND.Value.Month + 1
+                    var nextMonth = currentFiscalPeriod.FISCALPERIODEND.GetValueOrDefault().AddMonths(1);
+                    fiscalPeriods = fiscalPeriods.Where(x => x.FISCALPERIODSTART.Value.Month == nextMonth.Month
                                                              && x.FISCALPERIODEND.Value.Year == yearOfTheNextFiscalPeriod);
                 }
                     break;

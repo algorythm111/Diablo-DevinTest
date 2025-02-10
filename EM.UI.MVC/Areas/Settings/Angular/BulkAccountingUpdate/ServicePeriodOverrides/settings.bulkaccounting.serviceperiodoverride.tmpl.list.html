@@ -1,10 +1,13 @@
 ﻿<div class="tabbedList">
-    <list-page name="{{ctrl.pageName}}"
-               datasourcepromise="ctrl.datasourcepromise"
-               actionlist="ctrl.actionList"
-               columndefs="ctrl.columnDefs"
-               refreshafterdelfn="ctrl.setRefreshAfterDelFn(theDirFn)"
-               selectedRows="ctrl.selectedRows"
-               preventRowClick="true">
-    </list-page>
+    <treasure-overlay-spinner active="ctrl.isLoading">
+        <list-page name="{{ctrl.pageName}}"
+                   datasourcepromise="ctrl.datasourcepromise"
+                   actionlist="ctrl.actionList"
+                   columndefs="ctrl.columnDefs"
+                   detailrelativeurl="ctrl.detailRelativeUrl"
+                   callingdatasourcepromise="ctrl.setCallingDataSourcePromiseFunction(theDirFn)"
+                   selectedRows="ctrl.selectedRows"
+                   preventRowClick="true">
+        </list-page>
+    </treasure-overlay-spinner>
 </div>

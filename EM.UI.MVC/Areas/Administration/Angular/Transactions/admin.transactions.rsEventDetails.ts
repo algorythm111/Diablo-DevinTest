@@ -178,6 +178,7 @@
         }
 
         vm.reloadTaxItems = function () {
+          
             uiAlertsService.clearAlerts();
             var alert = {
                 type: "info",
@@ -186,8 +187,7 @@
             uiAlertsService.addNewAlert(alert);
             vm.transactionSvc.isInitialized.initialized = false;
             var taxItemsPromise = vm.transactionSvc.reloadTaxesForRSEvent(vm.transactionSvc.rsEvent.id);
-            vm.transactionSvc.rsEvent.totalTaxesPaid = 0;
-            vm.transactionSvc.rsEvent.totalTaxesDue = 0;
+            
             taxItemsPromise.then(function (result) {
                 
                 vm.transactionSvc.rsEvent.taxItems = result.taxItems;
@@ -200,10 +200,21 @@
                     } else {
                         vm.transactionSvc.rsEvent.netSharesIssued = vm.transactionSvc.rsEvent.grossShares;
                     }
-                }       
-                vm.recalculateTotalTaxesDue();
-                vm.recaculateTotalTaxesPaid();
-                vm.recaculateTotalTaxesResidual();
+
+                    var total = 0;
+                    vm.transactionSvc.rsEvent.taxItems.forEach(function (taxItem) {
+                        total += parseFloat(taxItem.taxItemPaidAmount) || 0;
+                    });
+                    
+                    vm.transactionSvc.rsEvent.totalTaxesPaid = total;
+
+                    var totalTaxesDue = 0;
+                    vm.transactionSvc.rsEvent.taxItems.forEach(function (taxItem) {
+                        totalTaxesDue += parseFloat(taxItem.cost) || 0;
+                    });
+                    vm.transactionSvc.rsEvent.totalTaxesDue = totalTaxesDue;
+                }  
+                
             });
             taxItemsPromise.catch(function (response) {
                 uiAlertsService.createErrorAlert(response);

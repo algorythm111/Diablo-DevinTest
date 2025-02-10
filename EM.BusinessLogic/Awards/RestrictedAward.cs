@@ -144,13 +144,12 @@ namespace EM.BusinessLogic.Awards
                     }
                     else
                     {
-                        // Get the next grant number and prefix it with "T-"
-                        AwardNumber = "T-" + AwardType + repo.GetNextGrantNumber(PlanId, AwardType, userId, companyId);
+                        // Get the next grant number and prefix it with "T"
+                        AwardNumber = "T" + repo.GetTransferNextGrantNumber(PlanId, AwardType, userId, companyId);
                     }
 
                     // load the default termination overrides from the plan for a new grant
                     LoadPlanTerminationSettings(planRepo);
-
                     var saveResult = repo.CreateRestrictedAward(companyId, userId, this);
                     if (!saveResult.Successful) return saveResult;
                     Id = saveResult.CreatedIds.First();

@@ -1307,8 +1307,14 @@ namespace EM.Entities.Repositories
                     var sql = @"BEGIN SP_EMS_CIMP_STAGE_DATA(IN_JSON_CLOB => :in_json); END;";
 
                     await context.Database.ExecuteSqlCommandAsync(sql, cancellationToken, parameters);
-                    transaction.Commit();
-
+                    if (!cancellationToken.IsCancellationRequested)
+                    {
+                        transaction.Commit();
+                    }
+                    else
+                    {
+                        throw new OperationCanceledException();
+                    }
                 }
                 catch (OperationCanceledException ex)
                 {
@@ -1334,7 +1340,7 @@ namespace EM.Entities.Repositories
                 var activeRequest = context.EMS_TRANSFER_EDIT_QUEUE
                     .FirstOrDefault(x => x.TRANSFERQUEUEID == transferId 
                                         && x.REQUESTTYPE == "V" 
-                                        && !new[] { (decimal)TransferQueueState.Completed, (decimal)TransferQueueState.Failed }.Contains(x.STATEID));
+                                        && !new[] { (decimal)TransferQueueState.Completed, (decimal)TransferQueueState.Failed,(decimal)TransferQueueState.Cancelled }.Contains(x.STATEID));
 
                 if (activeRequest != null)
                 {

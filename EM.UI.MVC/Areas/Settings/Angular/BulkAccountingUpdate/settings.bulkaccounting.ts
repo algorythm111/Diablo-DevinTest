@@ -14,17 +14,19 @@
 
     /** Enum for Amortization Method */
     export enum AmortizationMethod {
-        StraightLine = "Straight-Line",
+        StraightLine = "Straight Line",
         Graded = "Graded",
     }
 
     /** Interface for Grant Information */
     export interface IGrantInfo {
-        accountingMethod: string;
-        expenseStartType: string;
-        accountingCreateDate: Date | null;
-        reEligibilityDate: Date | null;
-        amortizationMethod: string;
+        accountingMethod: AccountingMethod;          
+        expenseStartType: ExpenseStartType;         
+        accountingCreateDate: Date | null;  
+        reEligibilityDate: Date | null;         
+        amortizationMethod: AmortizationMethod;      
+        awardIds: number[];
+        optionIds: number[];
     }
 
     /** Interface for Participant Attribute Information */

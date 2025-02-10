@@ -5,6 +5,8 @@ using EM.Services.Mappings.FromDTO.Accounting;
 using EM.Services.Mappings.FromDTO.Analytics;
 using EM.Services.Mappings.FromDTO.Awards;
 using EM.Services.Mappings.FromDTO.Brokers;
+using EM.Services.Mappings.FromDTO.BulkAccountingUpdate;
+using EM.Services.Mappings.FromDTO.BulkAccountingUpdate.Overrides;
 using EM.Services.Mappings.FromDTO.Common;
 using EM.Services.Mappings.FromDTO.Communications;
 using EM.Services.Mappings.FromDTO.Companies;
@@ -455,6 +457,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToBulkExpenseOverrideDTOProfile());
                 config.AddProfile(new ToBulkGrantInfoDTOProfile());
                 config.AddProfile(new ToServicePeriodDTOProfile());
+                config.AddProfile(new FromServicePeriodDTOProfile());
 
                 // users
                 config.AddProfile(new ToMenuDTOProfile());
@@ -743,6 +746,8 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromGrantAttributeUpdateDtoProfile());
                 config.AddProfile(new FromGrantAttributeDisplayOrderUpdateDtoProfile());
 
+
+
                 // analytics
                 config.AddProfile(new FromEquityDetailDTOProfile());
                 config.AddProfile(new FromManagementCarveOutDTOProfile());
@@ -777,6 +782,11 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromScheduleDTOProfile());
                 config.AddProfile(new FromBrokerPartnerDTOProfile());
                 config.AddProfile(new FromCompanyBrokerTierScheduleDTOProfile());
+
+                //Bulk Accounting Update
+                config.AddProfile(new FromBulkExpenseOverrideDTOProfile());
+                config.AddProfile(new FromServicePeriodOverrideDTOProfile());
+                config.AddProfile(new FromBulkGrantInfoUpdateTOProfile());
 
                 // connectors
                 config.AddProfile(new FromTransferJobDTOProfile());
@@ -858,7 +868,6 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromPerformanceStockOptionDTOProfile());
                 config.AddProfile(new FromPlanProvisionOverrideDTOProfile());
                 config.AddProfile(new FromRestrictedAwardDTOProfile());
-                config.AddProfile(new FromServicePeriodOverrideDTOProfile());
                 config.AddProfile(new FromStockOptionDTOProfile());
                 config.AddProfile(new FromISODisqualifyingDispositionDTOProfile());
                 config.AddProfile(new FromCPSUBDTOProfile());

@@ -39,6 +39,11 @@
     getLookUpCategoryValues = (categoryId: number, searchText?: string, limit?: number, exclude?: number[]) => {
         return this.taxItemsGatewaySvc.getLookUpCategoryValues(categoryId, searchText, limit, exclude);
     }
+
+    getIsFeatureEnabled = (featureCode) => {
+        var getPromise = this.taxItemsGatewaySvc.getIsFeatureEnabled(featureCode);
+        return getPromise;
+    }
 }
 
 angular.module('settings.util').service('taxItemsSvc', TaxItemsSvc);

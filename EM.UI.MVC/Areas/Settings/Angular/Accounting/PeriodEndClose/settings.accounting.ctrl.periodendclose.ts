@@ -25,7 +25,7 @@
         vm.newPeriodEndClose.accountingStandard = "F";//F=FAS or I=IFRS
         vm.newPeriodEndClose.reported = "false";
         vm.newPeriodEndClose.futureProjection = "false";
-        vm.newPeriodEndClose.lifeToDate = "true";
+        vm.newPeriodEndClose.lifeToDate = "false";
         vm.isDropdownLifeToDateDisabled = false;
 
         vm.gridSelectedItems = [];
@@ -88,6 +88,7 @@
                     var period = data[i];
                     vm.fiscalPeriodList.push({ id: period.id, value: period.fiscalPeriodCode + " - " + period.fiscalPeriodFrequency })
                 }
+                vm.fiscalPeriodList.sort((a, b) => a.value.localeCompare(b.value));
 
                 vm.newPeriodEndClose.fiscalPeriod = vm.fiscalPeriodList[0];
                 vm.onFiscalPeriodDropDownChange();
@@ -515,7 +516,7 @@
             else {
                 vm.loadDropDownFiscalPeriodWithAll();
                 vm.isDropdownLifeToDateDisabled = false;
-                vm.newPeriodEndClose.lifeToDate = "true";
+                vm.newPeriodEndClose.lifeToDate = "false";
             }
 
             vm.updateDropDownLockDown(vm.newPeriodEndClose.prevSnapShot.id);  

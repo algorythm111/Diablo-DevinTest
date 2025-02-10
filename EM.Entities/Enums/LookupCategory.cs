@@ -40,5 +40,6 @@
         DistributionGroup = 36,
         Beneficiary = 37,
         TaxGroup = 38,
+        TaxType = 39,
     }
 }

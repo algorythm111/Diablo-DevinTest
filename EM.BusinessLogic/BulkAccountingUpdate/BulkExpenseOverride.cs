@@ -24,6 +24,7 @@ namespace EM.BusinessLogic.BulkAccountingUpdate
         public string GrantNumber { get; set; }
         public string EquityHolderCode { get; set; }
         public int GrantId { get; set; }
+        public string GrantType { get; set; }
         public string Currency { get; set; }
 
     }
