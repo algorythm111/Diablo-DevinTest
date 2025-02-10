@@ -1307,8 +1307,14 @@ namespace EM.Entities.Repositories
                     var sql = @"BEGIN SP_EMS_CIMP_STAGE_DATA(IN_JSON_CLOB => :in_json); END;";
 
                     await context.Database.ExecuteSqlCommandAsync(sql, cancellationToken, parameters);
-                    transaction.Commit();
-
+                    if (!cancellationToken.IsCancellationRequested)
+                    {
+                        transaction.Commit();
+                    }
+                    else
+                    {
+                        throw new OperationCanceledException();
+                    }
                 }
                 catch (OperationCanceledException ex)
                 {

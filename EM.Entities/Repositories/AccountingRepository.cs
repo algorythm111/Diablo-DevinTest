@@ -4198,7 +4198,8 @@ namespace EM.Entities.Repositories
                 case FiscalPeriodFrequency.Quarterly:
                 case FiscalPeriodFrequency.Monthly:
                 {
-                    fiscalPeriods = fiscalPeriods.Where(x => x.FISCALPERIODSTART.Value.Month == currentFiscalPeriod.FISCALPERIODEND.Value.Month + 1
+                    var nextMonth = currentFiscalPeriod.FISCALPERIODEND.GetValueOrDefault().AddMonths(1);
+                    fiscalPeriods = fiscalPeriods.Where(x => x.FISCALPERIODSTART.Value.Month == nextMonth.Month
                                                              && x.FISCALPERIODEND.Value.Year == yearOfTheNextFiscalPeriod);
                 }
                     break;
