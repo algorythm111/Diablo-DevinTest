@@ -10,6 +10,12 @@
 
         }
 
+        public async getEquityHolderAttributes(): Promise<Primitive<EquityHolderAttributeMappingField[]>> {
+            var mappingFieldsListResource = this.gatewaySvc.createResourceWithParams('/em/api/EquityHolderAttribute');
+
+            return mappingFieldsListResource.query().$promise;
+        }
+
         public async getMappingFields(fileTypeId: number): Promise<Primitive<MappingField[]>> {
             var mappingFieldsListResource = this.gatewaySvc.createResourceWithParams('/em/api/customimport/mappingFields/:fileTypeId', { fileTypeId: fileTypeId });
 
