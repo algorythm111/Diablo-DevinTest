@@ -3,15 +3,16 @@
 namespace settings.bulkAccountingUpdate {
 
     class GrantModalController {
-        public static readonly $inject = ["$uibModalInstance", "bulkAccountingService", "$sessionStorage", "selectedGrants", "uiAlertsService"];
+        public static readonly $inject = ["$uibModalInstance", "bulkAccountingService", "$sessionStorage", "selectedGrants", "uiAlertsService", "$scope", "action"];
         private readonly storage: ngStorage.StorageService;
         isLoading: boolean = false;
+        FormValid: boolean = false;
 
         public newGrantInfo: IGrantInfo = {
             accountingMethod: null,
             expenseStartType: null,
-            accountingCreateDate: null,
-            reEligibilityDate: null,
+            accountingCreateDate: null as Date,
+            reEligibilityDate: null as Date,
             amortizationMethod: null,
             awardIds: [],
             optionIds: [],
@@ -35,29 +36,44 @@ namespace settings.bulkAccountingUpdate {
             private readonly $sessionStorage: ngStorage.StorageService,
             private readonly selectedGrants: any,
             private uiAlertsService: uic.UiAlertsService,
+            private readonly $scope: ng.IScope,
+            private readonly action: string,
         ) {
             this.storage = $sessionStorage;
+            this.$scope.$watch('ctrl.newGrantInfo', (newValue, oldValue) => {
+                this.isFormValid();
+            }, true);
             this.newGrantInfo.awardIds = selectedGrants.map(s => s.awardId);
             this.newGrantInfo.optionIds = selectedGrants.map(s => s.optionId);
         }
 
         /** Check if at least one field is filled */
-        public isFormValid(): boolean {
-            return !!(
+        isFormValid = function () {
+            if (
+                (
                 this.newGrantInfo.accountingMethod ||
                 this.newGrantInfo.expenseStartType ||
                 this.newGrantInfo.accountingCreateDate ||
                 this.newGrantInfo.reEligibilityDate ||
                 this.newGrantInfo.amortizationMethod
-            );
-        }
+                ) &&
+                (
+                    typeof (this.newGrantInfo.accountingCreateDate) != 'undefined' &&
+                    typeof (this.newGrantInfo.reEligibilityDate) != 'undefined'
+                )
+            ) {
+                this.FormValid = true;
+            } else {
+                this.FormValid = false;
+            }
+        };
 
         public cancel(): void {
             this.$uibModalInstance.dismiss();
         }
 
         public saveAndClose(): void {
-            if (this.isFormValid()) {
+            if (this.action === "Update") {
                 this.isLoading = true;
                 this.bulkAccountingService.UpdateGrantInfo(this.newGrantInfo)
                     .then((updatedData) => {

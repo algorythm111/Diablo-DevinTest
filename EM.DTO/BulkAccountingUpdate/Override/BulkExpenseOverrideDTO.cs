@@ -1,4 +1,5 @@
-﻿using EM.DTO.Awards;
+﻿using System.Collections.Generic;
+using EM.DTO.Awards;
 
 namespace EM.DTO.BulkAccountingUpdate
 {
@@ -26,4 +27,5 @@ namespace EM.DTO.BulkAccountingUpdate
         public string Currency { get; set; }
 
     }
+
 }

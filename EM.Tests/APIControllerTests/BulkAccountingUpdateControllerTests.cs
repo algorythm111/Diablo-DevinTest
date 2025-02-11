@@ -13,6 +13,7 @@ using Xunit;
 using EM.DTO;
 using Newtonsoft.Json;
 using EM.DTO.BulkAccountingUpdate;
+using EM.DTO.BulkAccountingUpdate.Override;
 
 namespace EM.Tests.APIControllerTests
 {
@@ -35,11 +36,15 @@ namespace EM.Tests.APIControllerTests
         {
             //Arrange.
             var sut = GenerateBulkAccountingUpdateController(_bulkAccountingUpdateService);
-            var awardIds = new List<long>() { 1, 2};
-            var optionIds = new List<long>() { 1, 2};
-
+            var awardIds = new List<long>() { 1, 2 };
+            var optionIds = new List<long>() { 1, 2 };
+            var data = new OverrideRequest
+            {
+                AwardIds = awardIds,
+                OptionIds = optionIds
+            };
             //Act
-            var response = await sut.GetExpenseOverrides(awardIds, optionIds);
+            var response = await sut.GetExpenseOverrides(data);
 
             //Assert
             response.Should().BeAssignableTo<HttpResponseMessage>();
@@ -57,9 +62,13 @@ namespace EM.Tests.APIControllerTests
             var sut = GenerateBulkAccountingUpdateController(_bulkAccountingUpdateService);
             var awardIds = new List<long>() { 1, 2 };
             var optionIds = new List<long>() { 1, 2 };
+            var data = new OverrideRequest { 
+                AwardIds = awardIds,
+                OptionIds = optionIds
+            };
 
             //Act
-            var response = await sut.GetGrantInfo(awardIds, optionIds);
+            var response = await sut.GetGrantInfo(data);
 
             //Assert
             response.Should().BeAssignableTo<HttpResponseMessage>();

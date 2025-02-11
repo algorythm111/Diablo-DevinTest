@@ -33,19 +33,19 @@
         columnDefs: uic.UiGridColumnDef[] = [
             { field: 'displayName', displayName: 'NAME', visible: true, maskColumns: 'f_FIRST NAME|f_LAST NAME|f_OWNER NAME|f|MIDDLE NAME' },
             { field: 'equityHolderCode', displayName: 'PARTICIPANT ID', visible: true, maskColumns: 'f_PARTICIPANT ID' },
-            { field: 'grantNumber', displayName: 'GRANT NUMBER', visible: true },
             { field: 'accountingMethod', displayName: 'ACCOUNTING METHOD', visible: true, filter: { type: 'select' }, filterCellFiltered: true },
             { field: 'expenseStartType', displayName: 'AMORTIZATION EXPENSE FROM', visible: true, filter: { type: 'select' }, filterCellFiltered: true },
             { field: 'accountingCreateDate', displayName: 'ACCOUNTING CREATE DATE', visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             { field: 'reEligibilityDate', displayName: 'RETIREMENT ELIGIBILITY DATE', visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             { field: 'amortizationMethod', displayName: 'AMORTIZATION METHOD', visible: true, filter: { type: 'select' }, filterCellFiltered: true },
+            { field: 'grantNumber', displayName: 'GRANT NUMBER', visible: true, removeFromAvailable: true }
         ];
 
         /** Action List with Update Modal */
         actionList: Readonly<uic.types.ICallbackAction[]> = [
             {
                 displayName: 'Update',
-                action: () => this.openUpdateModal(),
+                action: () => this.openModal("Update"),
                 safeForReadOnly: true,
                 disabled: true
             },
@@ -66,13 +66,14 @@
         }
 
         /** Function to Open the Update Modal */
-        private openUpdateModal(): void {
+        private openModal(action: string): void {
             this.$uibModal.open({
                 templateUrl: "/em/Areas/Settings/Angular/BulkAccountingUpdate/GrantInfos/settings.bulkaccounting.ctrl.grantInfoUpdate.html",
                 controller: "GrantModalController",
                 controllerAs: "ctrl",
                 size: 'md',
-                 resolve: {
+                resolve: {
+                    action: () => action,
                     selectedGrants: () => this.selectedRows.map(s => ({
                         awardId: s.awardId,  
                         optionId: s.optionId  
@@ -83,6 +84,7 @@
                     this.datasourcepromise = this.bulkAccountingService.getGrantInfo(this.storage.grantIds);
                     this.datasourcepromise.then((result) => {
                         this.callingDataSourcePromiseFunction(this.bulkAccountingService.getGrantInfo(this.storage.grantIds));
+                        this.uiAlertService.clearAlerts();
                     });
                 }   
             }).finally(() => {
