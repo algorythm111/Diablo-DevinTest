@@ -36,7 +36,7 @@
             plans: [],
             terminationReasons: [],
             termRuleActions: [
-                // TODO Do we need to eventually create these server-side (i.e. enum)?
+                // TODO Move these server-side (i.e. as an enum) similar to term reasons?
                 { id: 1, value: 'Accelerate Unvested within a Grace Period, Cancel Balance' },
                 { id: 2, value: 'Cancel Outstanding (as of Effective Date)' },
                 { id: 3, value: 'Cancel Unvested (as of Effective Date)' },

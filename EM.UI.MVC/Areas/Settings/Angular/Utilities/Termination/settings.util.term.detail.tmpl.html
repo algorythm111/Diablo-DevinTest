@@ -18,7 +18,7 @@
             </div>
             <div class="col-sm-4">
                 <div class="form-group">
-                    <label class="form-label" for="termRuleAction">Actions</label>
+                    <label class="form-label" for="termRuleAction">Termination Action</label>
                     <multiselect class="multiselect" element-modifier="inputValModifier" header="-- SELECT --" id="termRuleAction" multiple="false"
                                  options="a.id as a.value for a in ctrl.options.termRuleActions" ng-model="ctrl.termRule.action" show-all="true"
                                  complex-models="true" enable-filter="false" ng-change="ctrl.onTermRuleActionChange()"/>
