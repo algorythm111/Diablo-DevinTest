@@ -46,6 +46,7 @@ namespace EM.Entities.Repositories
     public class AwardRepository : SessionInfoRepository, IAwardRepository
     {
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<AwardRepository>();
+        private readonly object lockObj = new object();
         private readonly IEquityHolderRepository _equityHolderRepository;
         private readonly IFeatureRepository _featureRepository;
         private readonly ICompanyPlanRuleRepository _companyPlanRuleRepository;
@@ -2935,8 +2936,15 @@ namespace EM.Entities.Repositories
                 EarnedCash = p5.Value.ToDecimal()
             };
         }
-
         [Trace]
+        public string GetTransferNextGrantNumber(int planId, AwardType awardType, int userId, int companyId)
+        {
+            lock (lockObj)
+            {
+                return GetNextGrantNumber(planId, awardType, userId, companyId);
+            }
+        }
+            [Trace]
         public string GetNextGrantNumber(int planId, AwardType awardType, int userId, int companyId)
         {
             var nextNum = "";

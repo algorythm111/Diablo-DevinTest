@@ -21,7 +21,7 @@
             this.reportSvc.getInfoForLogiReport()
                 .then((response: any) => {
                     // Step 1: Get the base URL
-                    this.url = response.logiBaseUrl + "/discovery/admin.html?access_token=";
+                    this.url = response.logiBaseUrl + "/discovery/visualization/library?access_token=";
 
                     // Step 2: Fetch the token 
                     return this.reportSvc.getLogiDataDiscoveryToken();

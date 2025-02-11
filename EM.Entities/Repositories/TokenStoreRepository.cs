@@ -152,17 +152,14 @@ namespace EM.Entities.Repositories
         {
             var ids = new HashSet<decimal>(tokenIds.Distinct());
             bool needsSaving = false;
-            if (ids.Count >= 0)
+            foreach (var token in ResolveActiveTokens().Where(x => ids.Contains(x.TOKENSTOREID)))
             {
-                foreach (var token in ResolveActiveTokens().Where(x => ids.Contains(x.TOKENSTOREID)))
-                {
-                    if (!needsSaving) needsSaving = true;
-                    token.ATTEMPTS++;
-                }
-                if (needsSaving)
-                {
-                    context.SaveChanges();
-                }
+                if (!needsSaving) needsSaving = true;
+                token.ATTEMPTS++;
+            }
+            if (needsSaving)
+            {
+                context.SaveChanges();
             }
         }
 
@@ -170,19 +167,16 @@ namespace EM.Entities.Repositories
         public void RevokeTokens(IEnumerable<decimal> tokenIds)
         {
             var ids = new HashSet<decimal>(tokenIds.Distinct());
-            if (ids.Count >= 0)
+            bool needsSaving = false;
+            var revokedId = GetTokenValidityId(TokenValidity.SystemRevoked);
+            foreach (var token in ResolveActiveTokens().Where(x => ids.Contains(x.TOKENSTOREID)))
             {
-                bool needsSaving = false;
-                var revokedId = GetTokenValidityId(TokenValidity.SystemRevoked);
-                foreach (var token in ResolveActiveTokens().Where(x => ids.Contains(x.TOKENSTOREID)))
-                {
-                    if (!needsSaving) needsSaving = true;
-                    token.TOKENVALIDITYID = revokedId;
-                }
-                if (needsSaving)
-                {
-                    context.SaveChanges();
-                }
+                if (!needsSaving) needsSaving = true;
+                token.TOKENVALIDITYID = revokedId;
+            }
+            if (needsSaving)
+            {
+                context.SaveChanges();
             }
         }
 

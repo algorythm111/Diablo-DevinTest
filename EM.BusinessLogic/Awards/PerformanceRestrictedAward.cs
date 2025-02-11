@@ -114,7 +114,7 @@ namespace EM.BusinessLogic.Awards
                     else
                     {
                         // Get the next grant number and prefix it with "T"
-                        AwardNumber = "T" + AwardType + repo.GetNextGrantNumber(PlanId, AwardType, userId, companyId);
+                        AwardNumber = "T" + repo.GetTransferNextGrantNumber(PlanId, AwardType, userId, companyId);
                     }
                     if (IsHybridModel)
                     {
