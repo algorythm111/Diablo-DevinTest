@@ -1,6 +1,7 @@
 ﻿using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.BulkAccountingUpdate;
 using EM.BusinessLogic.BulkAccountingUpdate.Override;
+using EM.BusinessLogic.BulkAccountingUpdate.Override.CancellationExpenseTreatment;
 using EM.BusinessLogic.Interfaces.Results;
 using System;
 using System.Collections.Generic;
@@ -87,6 +88,15 @@ namespace EM.BusinessLogic.Interfaces
         /// <param name="optionIds"></param>
         /// <returns><list type="ServicePeriod"</returns>
         Task<IList<ServicePeriod>> GetServicePeriodOverridesAsync(long companyId, long[] awardIds, long[] optionIds);
+
+        /// <summary>
+        /// Get all cancellation expense treatment data from repository based on company, awards, & options And return to client.
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="awardIds"></param>
+        /// <param name="optionIds"></param>
+        /// <returns><list type="CancellationExpenseTreatment"</returns>
+        Task<IList<CancellationExpenseTreatment>> GetCancellationExpenseTreatmentAsync(long companyId, long[] awardIds, long[] optionIds);
 
         /// <summary>
         /// Create Service Override for selected grants

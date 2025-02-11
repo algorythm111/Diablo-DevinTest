@@ -88,6 +88,11 @@
             return getExpenseOverridePromise;
         }
 
+        public getCancellationExpenseTreatment(grantIds) {
+            const getCancellationExpenseTreatmentPromise = this.bulkAccountingGateway.getCancellationExpenseTreatmentPromise(grantIds);
+            return getCancellationExpenseTreatmentPromise;
+        }
+
         public getServicePeriodOverrides(grantIds) {
             return this.bulkAccountingGateway.getServicePeriodOverrides(grantIds);
         }

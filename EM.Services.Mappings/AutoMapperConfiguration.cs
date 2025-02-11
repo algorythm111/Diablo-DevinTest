@@ -458,6 +458,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToBulkGrantInfoDTOProfile());
                 config.AddProfile(new ToServicePeriodDTOProfile());
                 config.AddProfile(new FromServicePeriodDTOProfile());
+                config.AddProfile(new ToCancellationExpenseTreatmentDTOProfile());
 
                 // users
                 config.AddProfile(new ToMenuDTOProfile());

@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.BulkAccountingUpdate;
 using EM.BusinessLogic.BulkAccountingUpdate.Override;
+using EM.BusinessLogic.BulkAccountingUpdate.Override.CancellationExpenseTreatment;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Users;
@@ -74,6 +75,13 @@ namespace EM.BusinessLogic.Services
         public Task<IList<ServicePeriod>> GetServicePeriodOverridesAsync(long companyId, long[] awardIds, long[] optionIds)
         {
             return _bulkAccountingUpdateRepository.GetServicePeriodOverridesAsync(companyId, awardIds, optionIds);
+        }
+
+        /// <inheritdoc cref="IBulkAccountingUpdateService.GetCancellationExpenseTreatmentAsync"/>
+        [Trace]
+        public Task<IList<CancellationExpenseTreatment>> GetCancellationExpenseTreatmentAsync(long companyId, long[] awardIds, long[] optionIds)
+        {
+            return _bulkAccountingUpdateRepository.GetCancellationExpenseTreatmentAsync(companyId, awardIds, optionIds);
         }
 
         /// <inheritdoc cref="IBulkAccountingUpdateService.CreateServiceOverridesAsync"/>

@@ -244,6 +244,31 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Get all cancellation expense treatment data based on company, awards, and options And return to client.
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        /// <response code="500">Unhandled exception occurred.</response>
+        [HttpPost]
+        [Route("CancellationExpenseTreatmentList")]
+        [ResponseType(typeof(MetaData<IList<CancellationExpenseTreatmentDTO>>))]
+        [Trace]
+        public async Task<HttpResponseMessage> GetCancellationExpenseTreatmentAsync([FromBody] OverrideRequest request)
+        {
+            long[] awardIds = request.AwardIds.ToArray();
+            long[] optionIds = request.OptionIds.ToArray();
+
+            var cancellationExpenseTreatment = await _bulkAccountingUpdateService.GetCancellationExpenseTreatmentAsync(SessionVars.CompanyID, awardIds, optionIds);
+            var cancellationExpenseTreatmentAsResponse = Mapper.Map<IList<CancellationExpenseTreatmentDTO>>(cancellationExpenseTreatment);
+
+            _maskingHelper.FetchConfiguration(SessionVars.CompanyID, SessionVars.UserID);
+            _maskingHelper.Mask<IList<CancellationExpenseTreatmentDTO>>(cancellationExpenseTreatmentAsResponse);
+
+            return Request.CreateResponseMessage(cancellationExpenseTreatmentAsResponse);
+        }
+
+        /// <summary>
         /// Create Service Override for selected grants
         /// </summary>
         /// <param name="servicePeriodDTOs"></param>

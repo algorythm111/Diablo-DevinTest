@@ -23,5 +23,20 @@ namespace EM.DTO.BulkAccountingUpdate.Enum
             StraightLine,
             Graded
         }
+
+        public enum CancellationReason
+        {
+            Termination,
+            Performance,
+            Expiration,
+            Modification,
+            Cancellation,
+            Transfer
+        }
+        public enum ExpenseTreatment
+        {
+            Accelerate,
+            Reverse
+        }
     }
 }
