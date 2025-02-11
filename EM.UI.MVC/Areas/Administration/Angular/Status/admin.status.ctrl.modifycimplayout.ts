@@ -7,6 +7,7 @@ namespace admin.status {
         tableRows: CustomImportMappingRow[] = [];
         hasChanges: boolean = false;
         mappingFields: settings.utilities.MappingField[] = [];
+        equityHolderAttributeMappingField: settings.utilities.EquityHolderAttributeMappingField[] = [];
         customImportOperations: settings.utilities.CustomImportOperationType[] = [];
         selectedOperationType: settings.utilities.CustomImportOperation;
         connectorFileId: number;
@@ -62,6 +63,11 @@ namespace admin.status {
                             return;
                         });
                     this.$uibModalInstance.close(null);
+                    return this.statusGateway.getEquityHolderAttributes()
+                }
+            }).then((result) => {
+                if (result && result.value) {
+                    this.equityHolderAttributeMappingField = result.value;
                 }
             });
         }

@@ -4,6 +4,7 @@
         fileType: FileType;
         fields: string[];
         mappingFields: MappingField[];
+        equityHolderAttributeMappingField: EquityHolderAttributeMappingField[] = [];
         tableRows: TableRow[];
         layoutName: string;
         file: Uint8Array;
@@ -147,7 +148,9 @@
                         this.existingFileTypes = result.value;
                     });
                     let getMappingFieldsResponse = await this.customImportGateway.getMappingFields(this.fileType.id);
+                    let equityHolderAttributeMappingField = await this.customImportGateway.getEquityHolderAttributes();
                     this.mappingFields = getMappingFieldsResponse.value;
+                    this.equityHolderAttributeMappingField = equityHolderAttributeMappingField.value;
                 } catch (e) {
                     this.uiAlertsService.createErrorAlert(e);
                 } finally {

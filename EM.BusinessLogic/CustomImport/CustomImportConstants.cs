@@ -17,4 +17,9 @@
         public const string UpdateImportType = "UPDATE_IMPORT_TYPE";
         public const string InsertAndUpdateImportType = "INSERT_AND_UPDATE_IMPORT_TYPE";
     }
+
+    public static class CustomImportSpecificFileTypeCode
+    {
+        public const string EquityHolderAttribute = "EquityHolderAttribute";
+    }
 }

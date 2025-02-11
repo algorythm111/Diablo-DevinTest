@@ -72,11 +72,22 @@ namespace settings.utilities {
         fieldName: string;
         type: string;
         requirementType: RequirementType;
+        isEquityHolderAttribute?: boolean;
+        selectedEquityHolderAttribute?: EquityHolderAttributeMappingField;
     }
 
+    export interface EquityHolderAttributeMappingField {
+        id: number;
+        name: string;
+        description: string;
+        isTracked: boolean;
+        disable: boolean;
+        displayOrder: number;
+    }
     export interface ISettingsUtilitiesCustomImportGateway {
         getFileTypes: () => Promise<Primitive<FileType[]>>;
         getMappingFields: (fileTypeId: number) => Promise<Primitive<MappingField[]>>;
+        getEquityHolderAttributes: () => Promise<Primitive<EquityHolderAttributeMappingField[]>>;
         getCustomImportLayouts: () => Promise<Primitive<CustomImportLayoutDescriptor[]>>;
         saveLayout: (layout: CustomImportLayout) => Promise<ISaveResult>;
         issuerImport: (request: ImportFileInfo) => Promise<ISaveResult>;
@@ -85,11 +96,8 @@ namespace settings.utilities {
     export interface TableRow {
         fieldName: string;
         selectedMappingField?: MappingField;
+        selectedEquityHoldeAttributeMappingField?: MappingField;
         updateWithNull: boolean;
-    }
-    
-    export interface DemographicMappingField extends MappingField {
-        isParticipantAttribute: boolean;
     }
 
     export interface CustomImportLayoutColumn {

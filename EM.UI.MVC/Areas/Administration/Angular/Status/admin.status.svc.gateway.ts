@@ -373,6 +373,10 @@
             var mappingFieldsListResource = gatewaySvc.createResourceWithParams('/em/api/customimport/mappingFields/:fileTypeId', { fileTypeId: fileTypeId });
             return mappingFieldsListResource.query().$promise;
         }
+        me.getEquityHolderAttributes = function () {
+            var mappingFieldsListResource = gatewaySvc.createResourceWithParams('/em/api/EquityHolderAttribute');
+            return mappingFieldsListResource.query().$promise;
+        }
         me.saveLayout = function (layout) {
             var fileTypesListResource = gatewaySvc.createResourceWithParams('/em/api/customimport/layout/overwrite');
             return fileTypesListResource.set(layout).$promise;

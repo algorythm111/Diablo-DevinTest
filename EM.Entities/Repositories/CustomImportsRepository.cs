@@ -7,6 +7,7 @@ using EM.Entities.CustomImports;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
+using LinqKit;
 using Microsoft.Extensions.Logging;
 using Oracle.ManagedDataAccess.Client;
 using System;
@@ -15,8 +16,6 @@ using System.Data;
 using System.Data.Entity;
 using System.Linq;
 using System.Threading.Tasks;
-using EM.BusinessLogic.CustomImport.Enums;
-using LinqKit;
 
 namespace EM.Entities.Repositories
 {
@@ -43,7 +42,8 @@ namespace EM.Entities.Repositories
                         Id = (int)x.CIMPCOLUMNID,
                         FieldName = x.DISPLAYNAME,
                         Type = x.DATATYPE,
-                        RequirementType = x.REQUIREMENTTYPE
+                        RequirementType = x.REQUIREMENTTYPE,
+                        IsEquityHolderAttribute = x.CODE == CustomImportSpecificFileTypeCode.EquityHolderAttribute
                     }).ToListAsync();
 
                 return columns;
@@ -139,7 +139,7 @@ namespace EM.Entities.Repositories
                     trans.Commit();
                     result.CreatedIds.Add(layout.CIMPLAYOUTID.ToInt());
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
                     trans.Rollback();
                     throw;
