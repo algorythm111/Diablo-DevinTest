@@ -216,7 +216,7 @@ namespace EM.Services.Controllers
         [Route("{grantAttributeId:int}/grantAttributeValues")]
         [ResponseType(typeof(IList<GrantAttributeValuesMappingGetDto>))]
         [Trace]
-        public async Task<HttpResponseMessage> GetEquityHolderAttributeValuesByIdAsync(decimal grantAttributeId)
+        public async Task<HttpResponseMessage> GetEquityHolderAttributeValuesByIdAsync(long grantAttributeId)
         {
             var attributeValues = await _grantAttributeService.GetGrantAttributeValuesByIdAsync(grantAttributeId, SessionVars.CompanyID);
             var participantAttributeValues = Mapper.Map<IList<GrantAttributeValuesMappingGetDto>>(attributeValues);

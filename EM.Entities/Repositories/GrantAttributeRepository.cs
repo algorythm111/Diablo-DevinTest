@@ -378,7 +378,7 @@ namespace EM.Entities.Repositories
                 .AsNoTracking()
                 .AsExpandable()
                 .Where(a => a.CompanyId == companyId &&
-                            a.Disable == "N")
+                            a.Disable.ToUpper().Equals("N"))
                 .OrderBy(x => x.DisplayOrder)
                 .Select(x => new GrantAttributeNameResult
                 {

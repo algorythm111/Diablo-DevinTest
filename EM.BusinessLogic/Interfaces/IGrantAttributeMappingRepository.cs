@@ -43,7 +43,7 @@ namespace EM.BusinessLogic.Interfaces
         ISaveResult UpdateAwardAttributeMapping(IRestrictedAward model, int userId, int companyId);
 
         /// <summary>
-        /// Update grant attribute values by Id
+        /// Gets the grant attribute values by the grant attribute Id
         /// </summary>
         /// <param name="grantAttributeId"></param>
         /// <param name="companyId"></param>

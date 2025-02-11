@@ -85,7 +85,7 @@
             this.bulkAccountingService.participantAttributesCopy = [];
             this.bulkAccountingService.grantAttributes = [];
             this.bulkAccountingService.grantAttributesCopy = [];
-            this.loadParticipanGranttAttributes();
+            this.loadParticipantAndGrantAttributes();
             this.IsGrantListLoading = false;
         }
 
@@ -97,7 +97,7 @@
                 disabled: true
             }
         ];
-        loadParticipanGranttAttributes() {
+        loadParticipantAndGrantAttributes() {
             this.bulkAccountingService.getCategoryNames().then((result) => {
                 this.bulkAccountingService.categories = result.data;
                 this.updateParticipantAttributes();
@@ -115,7 +115,7 @@
 
             this.$q.all(attributePromises).finally(() => {
                 this.bulkAccountingService.participantAttributes = [...this.attributes];
-                this.bulkAccountingService.participantAttributesCopy = JSON.parse(JSON.stringify(this.attributes));
+                this.bulkAccountingService.participantAttributesCopy = angular.copy(this.attributes);
             });
         }
 
@@ -179,9 +179,9 @@
             attribute.participantAttributeDropdownValues = [...allDropdownValues, ...unavailableValues];
 
             attribute.participantAttributeValues = attribute.participantAttributeValues.map(selectedValue => {
-                const foundValue = allDropdownValues.find(val => val.equityHolderAttributeValue === selectedValue);
+                const foundValue = allDropdownValues.find(val => val.equityHolderAttributeValue === selectedValue.equityHolderAttributeValue);
                 return {
-                    equityHolderAttributeValue: selectedValue,
+                    equityHolderAttributeValue: selectedValue.equityHolderAttributeValue,
                     disabled: !foundValue
                 };
             });
@@ -203,9 +203,9 @@
             attribute.grantAttributeDropdownValues = [...allDropdownValues, ...unavailableValues];
 
             attribute.grantAttributeValues = attribute.grantAttributeValues.map(selectedValue => {
-                const foundValue = allDropdownValues.find(val => val.grantAttributeValue === selectedValue);
+                const foundValue = allDropdownValues.find(val => val.grantAttributeValue === selectedValue.grantAttributeValue);
                 return {
-                    grantAttributeValue: selectedValue,
+                    grantAttributeValue: selectedValue.grantAttributeValue,
                     disabled: !foundValue
                 };
             });

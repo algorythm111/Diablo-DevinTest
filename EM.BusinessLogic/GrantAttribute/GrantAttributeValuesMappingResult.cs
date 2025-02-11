@@ -6,7 +6,7 @@
     public class GrantAttributeValuesMappingResult
     {
         public long CompanyId { get; set; }
-        public string EquityHolderAttributeValue { get; set; }
+        public string GrantAttributeValue { get; set; }
 
     }
 }

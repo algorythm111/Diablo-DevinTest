@@ -32,7 +32,7 @@
     /** Interface for Participant Attribute Information */
     export interface IParticipantAttributes {
         participantAttributeName: string,
-        participantAttributeValues: any[],
+        participantAttributeValues: IParticipantAttributeValueDetails[],
         participantAttributeDropdownValues?: IParticipantAttributeValueDetails[];
         participantAttributeId: number,
         categoryDetails?: ICategoryDetails[];
@@ -41,7 +41,7 @@
     /** Interface for Grant Attribute Information */
     export interface IGrantAttributes {
         grantAttributeName: string,
-        grantAttributeValues: any[],
+        grantAttributeValues: IGrantAttributeValueDetails[],
         grantAttributeDropdownValues?: IGrantAttributeValueDetails[];
         grantAttributeId: number,
         grantCategoryDetails?: ICategoryDetails[];

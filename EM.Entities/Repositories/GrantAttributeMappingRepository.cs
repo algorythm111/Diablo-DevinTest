@@ -327,11 +327,11 @@ namespace EM.Entities.Repositories
                 .Select(optionAttributeValue => new GrantAttributeValuesMappingResult
                 {
                     CompanyId = (long)optionAttributeValue.CompanyId,
-                    EquityHolderAttributeValue = optionAttributeValue.GrantAttributeValue
+                    GrantAttributeValue = optionAttributeValue.GrantAttributeValue
                 })
                 .Distinct()
-                .OrderBy(x => x.EquityHolderAttributeValue)
                 .ToListAsync();
+
             var awardAttributeValues = await context.EMS_GRANT_ATTRIBUTE_RS_AWARD
                 .AsNoTracking()
                 .AsExpandable()
@@ -340,14 +340,14 @@ namespace EM.Entities.Repositories
                 .Select(grantAttributeValue => new GrantAttributeValuesMappingResult
                 {
                     CompanyId = (long)grantAttributeValue.CompanyId,
-                    EquityHolderAttributeValue = grantAttributeValue.GrantAttributeValue
+                    GrantAttributeValue = grantAttributeValue.GrantAttributeValue
                 })
                 .Distinct()
-                .OrderBy(awardAttributeValue => awardAttributeValue.EquityHolderAttributeValue)
                 .ToListAsync();
+
             optionAttributeValues.AddRange(awardAttributeValues);
 
-            return optionAttributeValues.OrderBy(optionAttributeValue => optionAttributeValue.EquityHolderAttributeValue).ToList();
+            return optionAttributeValues.OrderBy(optionAttributeValue => optionAttributeValue.GrantAttributeValue).ToList();
         }
     }
 }

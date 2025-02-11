@@ -90,7 +90,7 @@ namespace EM.BusinessLogic.Interfaces
         /// <param name="grantAttributeId"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        Task<IList<GrantAttributeValuesMappingResult>> GetGrantAttributeValuesByIdAsync(decimal grantAttributeId, long companyId);
+        Task<IList<GrantAttributeValuesMappingResult>> GetGrantAttributeValuesByIdAsync(long grantAttributeId, long companyId);
 
     }
 }
