@@ -44,7 +44,7 @@ namespace EM.Entities.Repositories
                         FieldName = x.DISPLAYNAME,
                         Type = x.DATATYPE,
                         RequirementType = x.REQUIREMENTTYPE
-                    }).OrderBy(x => x.FieldName).ToListAsync();
+                    }).ToListAsync();
 
                 return columns;
             }
