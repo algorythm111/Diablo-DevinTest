@@ -495,6 +495,23 @@ namespace EM.Tests.APIControllerTests
             result.Should().NotBeNull();
         }
 
+        [Fact]
+        public async Task GetEquityHolderAttributeValuesByIdAsync_Test()
+        {
+            //Arrange
+            var sut = GenerateGrantAttributeController(_grantAttributeService);
+
+            //Act
+            var response = await sut.GetGrantAttributeValuesByIdAsync(default);
+
+            //Assert
+            response.Should().BeAssignableTo<HttpResponseMessage>();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+            var result = JsonConvert.DeserializeObject<IList<GrantAttributeValuesMappingGetDto>>(await response.Content.ReadAsStringAsync());
+
+            result.Should().NotBeNull();
+        }
+
         // TODO: This is temporary removed from UnitTest because of the dependency on the database. Re-enable it once the database dependency is removed.
         //[Trait("TestCategory", "UnitTest")]
         [Fact]

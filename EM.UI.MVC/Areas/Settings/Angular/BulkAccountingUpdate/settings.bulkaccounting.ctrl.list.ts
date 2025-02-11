@@ -126,7 +126,7 @@
 
             this.$q.all(attributePromises).finally(() => {
                 this.bulkAccountingService.grantAttributes = [...this.grantAttributes];
-                this.bulkAccountingService.grantAttributesCopy = JSON.parse(JSON.stringify(this.grantAttributes));
+                this.bulkAccountingService.grantAttributesCopy = angular.copy(this.grantAttributes);
             });
         }
 

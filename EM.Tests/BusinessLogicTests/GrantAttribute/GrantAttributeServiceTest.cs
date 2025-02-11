@@ -83,6 +83,31 @@ namespace EM.Tests.BusinessLogicTests.GrantAttribute
         }
 
         [Fact]
+        public async Task GetGrantAttributeValuesByIdAsync_Test()
+        {
+            //Arrange
+            var sut = CreateSubjectUnderTest(_grantAttributeRepo, _grantAttributeMappingRepo);
+
+            //Mock
+
+            _grantAttributeMappingRepo.GetGrantAttributeValuesByIdAsync(Arg.Any<long>(), COMPANY_ID)
+                .Returns(new List<GrantAttributeValuesMappingResult>
+                {
+                    new GrantAttributeValuesMappingResult
+                    {
+                        CompanyId = COMPANY_ID,
+                        GrantAttributeValue = "123"
+                    }
+                });
+
+            //Act
+            var result = await sut.GetGrantAttributeValuesByIdAsync(Arg.Any<long>(), COMPANY_ID);
+
+            //Assert
+            result.Should().NotBeNull();
+        }
+
+        [Fact]
         public async Task GetGrantAttributeForAutocomplete_Test()
         {
             //Arrange

@@ -317,7 +317,7 @@ namespace EM.Entities.Repositories
 
         /// <inheritdoc cref="IGrantAttributeMappingRepository.GetGrantAttributeValuesByIdAsync"/>
         [Trace]
-        public async Task<IList<GrantAttributeValuesMappingResult>> GetGrantAttributeValuesByIdAsync(decimal grantAttributeId, long companyId)
+        public async Task<IList<GrantAttributeValuesMappingResult>> GetGrantAttributeValuesByIdAsync(long grantAttributeId, long companyId)
         {
             var optionAttributeValues = await context.EMS_GRANT_ATTRIBUTE_OPTION_GRANT
                 .AsNoTracking()

@@ -246,6 +246,12 @@ namespace EM.Entities.Repositories
             return awardAndOptions;
         }
 
+        /// <summary>
+        /// Builds a predicate expression to filter EMS_RS_AWARD entities based on participant attribute filters.
+        /// </summary>
+        /// <param name="participantAttributeFilters"></param>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
         [Trace]
         private static Expression<Func<EMS_RS_AWARD, bool>> BuildAwardParticipantAttributeFilterPredicate(Dictionary<string, List<string>> participantAttributeFilters, int companyId)
         {
@@ -260,6 +266,12 @@ namespace EM.Entities.Repositories
             }
             return awardpredicate;
         }
+        /// <summary>
+        /// Builds a predicate expression to filter BS__EMS_OPTION_GRANT entities based on participant attribute filters.
+        /// </summary>
+        /// <param name="participantAttributeFilters"></param>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
         [Trace]
         private static Expression<Func<BS__EMS_OPTION_GRANT, bool>> BuildOptionParticipantAttributeFilterPredicate(Dictionary<string, List<string>> participantAttributeFilters, int companyId)
         {
@@ -274,7 +286,13 @@ namespace EM.Entities.Repositories
             }
             return optionPredicate;
         }
-        
+
+        /// <summary>
+        /// Builds a predicate expression to filter EMS_RS_AWARD entities based on grant attribute filters.
+        /// </summary>
+        /// <param name="grantAttributeFilters"></param>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
         [Trace]
         private static Expression<Func<EMS_RS_AWARD, bool>> BuildAwardGrantAttributeFilterPredicate(Dictionary<string, List<string>> grantAttributeFilters, int companyId)
         {
@@ -290,6 +308,12 @@ namespace EM.Entities.Repositories
             return awardpredicate;
         }
 
+        /// <summary>
+        /// Builds a predicate expression to filter BS__EMS_OPTION_GRANT entities based on grant attribute filters.
+        /// </summary>
+        /// <param name="grantAttributeFilters"></param>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
         [Trace]
         private static Expression<Func<BS__EMS_OPTION_GRANT, bool>> BuildOptionGrantAttributeFilterPredicate(Dictionary<string, List<string>> grantAttributeFilters, int companyId)
         {
