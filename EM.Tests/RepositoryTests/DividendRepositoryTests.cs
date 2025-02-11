@@ -254,9 +254,9 @@ namespace EM.Tests.RepositoryTests
             Assert.True(result.Successful);
         }
         private static DividendRepository CreateSubjectUnderTest(IOracleContext oracleContext = null, IAwardRepository awardRepository = null, IFeatureRepository featureRepository = null,
-            IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository = null)
+            IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository = null, ITransactionRepository transactionRepository = null)
         {
-            return new DividendRepository(oracleContext, awardRepository, featureRepository, fieldLevelRestrictionFilterRepository);
+            return new DividendRepository(oracleContext, awardRepository, featureRepository, fieldLevelRestrictionFilterRepository, transactionRepository);
         }
     }
 }

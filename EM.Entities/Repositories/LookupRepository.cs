@@ -113,17 +113,25 @@ namespace EM.Entities.Repositories
                 //AwardLabel, GrantPackageCode, ExercisePackageCode, CertificateLocation
                 if (userHasSOA == null)
                 {
-                    var esppLookup = context.BS__LOOKUP_CATEGORIES.Where(a => a.COMPANYSPECIFICFLAG == "Y"
-                                                   && (a.LOOKUPCATEGORYID != (int)LookupCategory.AwardLabel && a.LOOKUPCATEGORYID != (int)LookupCategory.GrantPackageCode
-                                                       && a.LOOKUPCATEGORYID != (int)LookupCategory.ExercisePackageCode)
-                                                       && a.LOOKUPCATEGORYID != (int)LookupCategory.CertificateLocation
-                                                       && isEnableTaxGroup ? true: a.LOOKUPCATEGORYID != (int)LookupCategory.TaxGroup).Select(a => new
-                                                       {
-                                                           Id = (int)a.LOOKUPCATEGORYID,
-                                                           Category = a.LOOKUPCATEGORY,
-                                                           ParentCategories = a.BS__LOOKUP_CATEGORY1.ToList(),
-                                                           ParentCategory = a.BS__LOOKUP_CATEGORY2,
-                                                       });
+                    var predicateLookupCategory = PredicateBuilder.True<BS__LOOKUP_CATEGORY>()
+                       .And(x => x.COMPANYSPECIFICFLAG == "Y")
+                       .And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.AwardLabel)
+                       .And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.GrantPackageCode)
+                       .And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.ExercisePackageCode)
+                       .And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.CertificateLocation);
+
+                    if (!isEnableTaxGroup)
+                    {
+                        predicateLookupCategory = predicateLookupCategory.And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.TaxGroup);
+                    }
+
+                    var esppLookup = context.BS__LOOKUP_CATEGORIES.AsExpandable().Where(predicateLookupCategory).Select(a => new
+                    {
+                        Id = (int)a.LOOKUPCATEGORYID,
+                        Category = a.LOOKUPCATEGORY,
+                        ParentCategories = a.BS__LOOKUP_CATEGORY1.ToList(),
+                        ParentCategory = a.BS__LOOKUP_CATEGORY2,
+                    });
                     var esppCategories = new List<LookupCategoryDomain>();
 
                     foreach (var a in esppLookup.OrderBy(a => a.Category))
@@ -148,7 +156,15 @@ namespace EM.Entities.Repositories
                 }
             }
 
-            var lookup = context.BS__LOOKUP_CATEGORIES.Where(a => a.COMPANYSPECIFICFLAG == "Y" && isEnableTaxGroup ? true : a.LOOKUPCATEGORYID != (int)LookupCategory.TaxGroup).Select(a => new
+            var predicateLC = PredicateBuilder.True<BS__LOOKUP_CATEGORY>()
+                  .And(x => x.COMPANYSPECIFICFLAG == "Y");
+
+            if (!isEnableTaxGroup)
+            {
+                predicateLC = predicateLC.And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.TaxGroup);
+            }
+
+            var lookup = context.BS__LOOKUP_CATEGORIES.AsExpandable().Where(predicateLC).Select(a => new
             {
                 Id = (int)a.LOOKUPCATEGORYID,
                 Category = a.LOOKUPCATEGORY,
@@ -358,10 +374,8 @@ namespace EM.Entities.Repositories
         [Trace]
         public LookupCategoryDomain GetLookupCategoriesByLookupId(int lookupCategoryId, int companyId, string searchText = null, int? limit = null, int[] exclude = null)
         {
-            bool isEnableTaxGroup = _featureRepository.IsFeatureEnabled(FeatureCode.EnableTaxGroup, companyId).Enabled;
-
             var lookup = context.BS__LOOKUP_CATEGORIES
-                .Where(x => x.LOOKUPCATEGORYID == lookupCategoryId && isEnableTaxGroup ? true : x.LOOKUPCATEGORYID != (int)LookupCategory.TaxGroup)
+                .Where(x => x.LOOKUPCATEGORYID == lookupCategoryId)
                 .Select(a => new
                 {
                     Id = (int)a.LOOKUPCATEGORYID,
@@ -371,14 +385,16 @@ namespace EM.Entities.Repositories
 
             if (lookup == null) return null;
 
-            // build query
+            // Check if the lookup category requires a company filter
+            bool requiresCompanyFilter = CompanyRequired(lookupCategoryId);
+
+            // Build query
             var predicate = PredicateBuilder.True<BS__LOOKUP_VALUE>()
-                .And(x => x.COMPANYID == companyId)
                 .And(x => x.LOOKUPCATEGORYID == lookupCategoryId);
 
-            if (!isEnableTaxGroup)
+            if (requiresCompanyFilter)
             {
-                predicate = predicate.And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.TaxGroup);
+                predicate = predicate.And(x => x.COMPANYID == companyId);
             }
 
             if (searchText != null)
@@ -1054,8 +1070,16 @@ namespace EM.Entities.Repositories
         {
             //Check if user has permissions to SOA role
             var userHasSOA = context.BS__EMS_COMPANY_ROLE_USERS.Where(x => x.USERID == userId && x.COMPANYID == companyId && x.ROLEID == (int)RoleEnum.Stock_Option_Admin).FirstOrDefault();
-
+            bool isEnableTaxGroup = _featureRepository.IsFeatureEnabled(FeatureCode.EnableTaxGroup, companyId).Enabled;
             //Check if current role is ESPP the company has SOA role.
+
+            var predicateLookupCategory = PredicateBuilder.True<BS__LOOKUP_CATEGORY>()
+                   .And(x => x.COMPANYSPECIFICFLAG == "Y");
+
+            if (!isEnableTaxGroup)
+            {
+                predicateLookupCategory = predicateLookupCategory.And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.TaxGroup);
+            }
 
             if (roleId == (int)RoleEnum.ESPP_Plan_Admin)
             {
@@ -1063,15 +1087,18 @@ namespace EM.Entities.Repositories
                 //AwardLabel, GrantPackageCode, ExercisePackageCode, CertificateLocation
                 if (userHasSOA == null)
                 {
-                    var esppLookup = context.BS__LOOKUP_CATEGORIES.Where(a => a.COMPANYSPECIFICFLAG == "Y"
-                                                   && (a.LOOKUPCATEGORYID != (int)LookupCategory.AwardLabel && a.LOOKUPCATEGORYID != (int)LookupCategory.GrantPackageCode
-                                                       && a.LOOKUPCATEGORYID != (int)LookupCategory.ExercisePackageCode)
-                                                       && a.LOOKUPCATEGORYID != (int)LookupCategory.CertificateLocation);
+                    predicateLookupCategory = predicateLookupCategory.And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.AwardLabel)
+                        .And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.GrantPackageCode)
+                        .And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.ExercisePackageCode)
+                        .And(x => x.LOOKUPCATEGORYID != (int)LookupCategory.CertificateLocation);
+
+                    var esppLookup = context.BS__LOOKUP_CATEGORIES.AsExpandable().Where(predicateLookupCategory);
 
                     return esppLookup.Future();
                 }
             }
-            var categories = context.BS__LOOKUP_CATEGORIES.Where(a => a.COMPANYSPECIFICFLAG == "Y");
+            var categories = context.BS__LOOKUP_CATEGORIES.AsExpandable().Where(predicateLookupCategory);
+
             return categories.Future();
         }
 
@@ -1716,6 +1743,16 @@ namespace EM.Entities.Repositories
                 trans.Commit();
             }
             return result;
+        }
+
+        [Trace]
+        private bool CompanyRequired(int lookupCategoryId)
+        {
+            var companyRequired =
+                context.BS__LOOKUP_CATEGORIES.Where(x => x.LOOKUPCATEGORYID == lookupCategoryId)
+                    .Select(x => x.COMPANYSPECIFICFLAG)
+                    .FirstOrDefault() == "Y";
+            return companyRequired;
         }
     }
 }

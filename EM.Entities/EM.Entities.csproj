@@ -557,6 +557,7 @@
     <Compile Include="CustomImports\EMS_CIMP_FILE_TYPE_CONFIG.cs" />
     <Compile Include="CustomImports\EMS_CIMP_STAGING.cs" />
     <Compile Include="CustomImports\EMS_CIMP_STAGING_ROW_DETAIL.cs" />
+    <Compile Include="Helpers\BulkAccountingEnumTranslator.cs" />
     <Compile Include="Helpers\CustomImportEnumTranslator.cs" />
     <Compile Include="ContImp\Configurations\CONTIMP_FILE_Configuration.cs" />
     <Compile Include="ContImp\Configurations\CONTIMP_FILE_STATUS_Configuration.cs" />

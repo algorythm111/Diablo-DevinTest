@@ -85,6 +85,7 @@ interface UserProfileDTO {
     enabledFeatures: UserProfileFeatures[];
     enableRetirementEligibilityRule: boolean;
     enabledHybridModel: boolean;
+    enabledTaxGroup: boolean;
     enhancedAccountingEnabled: boolean;
     maskingRestrictions: string[];
 }

@@ -3,6 +3,8 @@ using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.BulkAccountingUpdate;
 using EM.BusinessLogic.BulkAccountingUpdate.Override;
 using EM.BusinessLogic.Interfaces;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Users;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -72,6 +74,28 @@ namespace EM.BusinessLogic.Services
         public Task<IList<ServicePeriod>> GetServicePeriodOverridesAsync(long companyId, long[] awardIds, long[] optionIds)
         {
             return _bulkAccountingUpdateRepository.GetServicePeriodOverridesAsync(companyId, awardIds, optionIds);
+        }
+
+        /// <inheritdoc cref="IBulkAccountingUpdateService.CreateServiceOverridesAsync"/>
+        [Trace]
+        public async Task<ISaveResult> CreateServiceOverridesAsync(IList<ServicePeriod> servicePeriodOverride, int userId, int companyId)
+        {
+            return await _bulkAccountingUpdateRepository.CreateServiceOverridesAsync(servicePeriodOverride, userId, companyId);
+        }
+
+        /// <inheritdoc cref="IBulkAccountingUpdateService.AddExpenseOverridesAsync"/>
+        [Trace]
+        public async Task<ISaveResult> AddExpenseOverridesAsync(IList<BulkExpenseOverride> newExpenseOverrides, long companyId, int userId)
+        {
+            return  await _bulkAccountingUpdateRepository.AddExpenseOverridesAsync(newExpenseOverrides, companyId, userId);
+        }
+
+        /// <inheritdoc cref="IBulkAccountingUpdateService.UpdateGrantInfoAsync"/>
+        [Trace]
+        public async Task<ISaveResult> UpdateGrantInfoAsync(int companyId, BulkGrantInfoToUpdate bulkGrantInfoToUpdate, List<long> awardIds, List<long> optionIds)
+        {
+            var result = await _bulkAccountingUpdateRepository.UpdateGrantInfoAsync(companyId,bulkGrantInfoToUpdate, awardIds, optionIds);
+            return result;
         }
     }
 }

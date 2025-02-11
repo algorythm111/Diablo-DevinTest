@@ -133,6 +133,8 @@ declare module uic {
         appscopeprovider?: ng.IScope;
         /** Optional; use it to call data pager as if refreshing the data without page reload */
         callingDataPager?: any;
+        /** Optional; use it to call data source as if refreshing the data without page reload */
+        callingDataSourcePromise?: any;
         clearFiltersForInvisibleColumns?: () => void;
         /** List of columns to initially be displayed in the grid */
         columndefs: uiGrid.IColumnDef[];

@@ -12,7 +12,7 @@ using Datadog.Trace.Annotations;
 namespace EM.BusinessLogic.Awards
 {
     public abstract class StockOption : BaseAward, IStockOption
-    {
+    {       
         public DateTime OptionExpirationDate { get; set; }
         public DateTime? ExerciseExpirationDate { get; set; }
 
@@ -70,9 +70,8 @@ namespace EM.BusinessLogic.Awards
                         AwardNumber = repo.GetNextGrantNumber(PlanId, AwardType, userId, companyId);
                     }
                     else
-                    {
-                        // Get the next grant number and prefix it with "T-"
-                        AwardNumber = "T-" + AwardType + repo.GetNextGrantNumber(PlanId, AwardType, userId, companyId);
+                    {  // Get the next grant number and prefix it with "T"
+                        AwardNumber = "T" + repo.GetTransferNextGrantNumber(PlanId, AwardType, userId, companyId);                        
                     }
 
                     // load the default termination overrides from the plan for a new grant

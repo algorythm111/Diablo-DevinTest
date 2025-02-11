@@ -25,15 +25,7 @@
 
         public columnDefs = [
             { field: 'name', displayName: 'Tax Item Name', visible: true },
-            { field: 'code', displayName: 'Tax Item Code', visible: true },
-            {
-                field: 'taxGroups',
-                displayName: 'Tax Groups',
-                visible: false,
-                cellFilter: "pluck:'value' | join",
-                cellTooltip: true,
-                filterCellFiltered: true,
-            },
+            { field: 'code', displayName: 'Tax Item Code', visible: true },           
             { field: 'country', displayName: 'Country', visible: true },
             { field: 'stateOrProvince', displayName: 'State/Province', visible: true },
             { field: 'district', displayName: 'District/Region', visible: true },
@@ -66,6 +58,15 @@
             },
         ] as uiGrid.IColumnDef[];
 
+        public taxGroupColumn = {
+            field: 'taxGroups',
+            displayName: 'Tax Groups',
+            visible: false,
+            cellFilter: "pluck:'value' | join",
+            cellTooltip: true,
+            filterCellFiltered: true,
+        };
+
         static readonly $inject = [
             "$confirm",
             "$q",
@@ -73,6 +74,7 @@
             "taxItemsSvc",
             "uiAlertsService",
             "utilitiesMainSvc",
+            "$localStorage",
         ];
 
         constructor(
@@ -82,9 +84,12 @@
             private readonly taxItemsSvc: TaxItemsSvc,
             private readonly uiAlertsService: uic.UiAlertsService,
             private readonly utilitiesMainSvc: settings.utilities.IMainUtilitiesService,
+            private readonly $localStorage: LocalStorageService,
         ) {
             this.uiAlertsService.clearAlerts();
             this.utilitiesMainSvc.isInitialized.intialized = true;
+            if (this.$localStorage.userProfileLocal.enabledTaxGroup)
+                this.columnDefs.push(this.taxGroupColumn);
         }
 
         viewDetail = (rowEntity: TaxItem) => {

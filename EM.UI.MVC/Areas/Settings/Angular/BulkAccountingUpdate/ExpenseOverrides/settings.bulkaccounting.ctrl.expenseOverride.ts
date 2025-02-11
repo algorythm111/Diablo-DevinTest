@@ -6,14 +6,13 @@
             "$sessionStorage",
             "uiGridConstants",
             "$scope",
-            "$uibModal"
-
+            "$uibModal",
+            "uiAlertsService"
         ];
 
         private readonly spinnerStatus: { active: boolean };
-        private refreshAfterDelDirFn: Function | null;
-        private callingDataPagerDirFn: Function | null;
-        private selectedRows: any;
+        private callingDataSourcePromiseFunction: Function | null;
+        private readonly selectedRows: any;
         private readonly storage: ngStorage.StorageService;
         datasourcepromise: any;
         constructor(
@@ -21,8 +20,8 @@
             private readonly $sessionStorage: ngStorage.StorageService,
             private readonly uiGridConstants: uiGrid.IUiGridConstants,
             private readonly $scope: ng.IScope,
-            private readonly $uibModal: ng.ui.bootstrap.IModalService
-
+            private readonly $uibModal: ng.ui.bootstrap.IModalService,
+            private readonly uiAlertsService: uic.UiAlertsService,
         ) {
             this.storage = $sessionStorage;
             this.initializeWindowUnload();
@@ -34,12 +33,12 @@
             { field: 'displayName', displayName: 'NAME', visible: true, maskColumns: 'f_FIRST NAME|f_LAST NAME|f_OWNER NAME|f|MIDDLE NAME' },
             { field: 'equityHolderCode', displayName: 'PARTICIPANT ID', visible: true, maskColumns: 'f_PARTICIPANT ID' },
             { field: 'grantNumber', displayName: 'GRANT NUMBER', visible: true },
-            { field: 'grantId', displayName: 'GRANT ID', visible: false, removeFromAvailable: true },
             { field: 'asOfDate', displayName: 'AS OF DATE', visible: true, cellFilter: "companyDate", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', sort: { direction: this.uiGridConstants.DESC } },
             { field: 'expenseToDate', displayName: 'EXPENSE TO DATE', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:(row.entity.currency)', filterCellFiltered: true },
             { field: 'commonEquivalentExpenseToDate', displayName: 'CE EXPENSE TO DATE', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:(row.entity.currency)', filterCellFiltered: true },
             { field: 'vestedExpense', displayName: 'VESTED EXPENSE', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:(row.entity.currency)', filterCellFiltered: true },
             { field: 'currency', displayName: 'CURRENCY', visible: false, removeFromAvailable: true },
+            { field: 'grantId', displayName: 'GRANT ID', visible: false, removeFromAvailable: true }
 
         ];
 
@@ -60,13 +59,13 @@
         actionList: Readonly<uic.types.ICallbackAction[]> = [
             {
                 displayName: 'Update',
-                action: () => this.openUpdateModal(),
+                action: () => this.openModal("Update"),
                 safeForReadOnly: true,
                 disabled: true
             },
             {
                 displayName: 'Add New Override',
-                action: () => this.openAddNewOverrideModal(),
+                action: () => this.openModal("Add"),
                 safeForReadOnly: true,
                 disabled: true
             },
@@ -86,40 +85,37 @@
             }
         }
 
-        private openUpdateModal(): void {
+        public setCallingDataSourcePromiseFunction(directiveFn: Function) {
+            this.callingDataSourcePromiseFunction = directiveFn;
+        }
+
+        private openModal(action: string): void
+        {
             this.$uibModal.open({
                 controller: "expenseOverrideUpdateController",
                 controllerAs: "ctrl",
+                size: "md",
                 templateUrl: "/em/Areas/Settings/Angular/BulkAccountingUpdate/ExpenseOverrides/settings.bulkaccounting.tmpl.ExpenseOverridePopup.html",
                 resolve: {
-                    action: () => 'Update',
-                    selectedRows: () => this.storage.grantIds
+                    action: () => action,
+                    selectedRows: () => this.selectedRows.map(expenseOverrideRow => ({ grantId: expenseOverrideRow.grantId, grantType: expenseOverrideRow.grantType }))
+                }
+            }).result.then((result) => {
+                if (result === 'saved') {
+                    this.callingDataSourcePromiseFunction(this.bulkAccountingService.getExpenseOverrides(this.storage.grantIds));
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.addSuccess("Expense Overrides added successfully");
+                }
+                else if (result === 'error') {
+                    this.uiAlertsService.addDanger("Expense override not updated");
+                }
+                else {
+                    for (let warn of result.split('|')) {
+                        this.uiAlertsService.addWarning(warn);
+                    }
                 }
             });
         }
-
-        private openAddNewOverrideModal(): void {
-            this.$uibModal.open({
-                controller: "expenseOverrideUpdateController",
-                controllerAs: "ctrl",
-                templateUrl: "/em/Areas/Settings/Angular/BulkAccountingUpdate/ExpenseOverrides/settings.bulkaccounting.tmpl.ExpenseOverridePopup.html",
-                resolve: {
-                    action: () => 'New',
-                    selectedRows: () => this.storage.grantIds
-                }
-            });
-        }
-
-
-
-        public setRefreshAfterDelFn(directiveFn: Function) {
-            this.refreshAfterDelDirFn = directiveFn;
-        }
-
-        public setCallingDataPagerFn = (directiveFn: Function) => {
-            this.callingDataPagerDirFn = directiveFn;
-        };
-
     }
 
     angular.module("settings.bulkAccountingUpdate")
