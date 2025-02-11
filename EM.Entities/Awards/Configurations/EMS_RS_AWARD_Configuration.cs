@@ -301,6 +301,10 @@ namespace EM.Entities.Awards.Configurations
                 .WithMany()
                 .HasForeignKey(e => e.TAXATIONRULEUID)
                 .WillCascadeOnDelete(false);
+
+            HasMany(e => e.EMS_GRANT_ATTRIBUTE_RS_AWARDS)
+                .WithRequired(r => r.EMS_RS_AWARD)
+                .HasForeignKey(k => k.RSAwardId);
         }
     }
 }

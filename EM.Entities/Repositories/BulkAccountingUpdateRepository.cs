@@ -286,7 +286,7 @@ namespace EM.Entities.Repositories
                 foreach (var grantAttributeFilter in grantAttributeFilters.Where(grantAttributeFilter => grantAttributeFilter.Key.StartsWith("grantAttributeId")))
                 {
                     long.TryParse(grantAttributeFilter.Key.Replace("grantAttributeId_", ""), out long grantAttributeId);
-                    awardpredicate = awardpredicate.And(award => award.EMS_GRANT_ATTRIBUTE_RS_AWARD.Any(mapping => mapping.GrantAttributeId == grantAttributeId && mapping.CompanyId == companyId && grantAttributeFilter.Value.Any(grantAttributeValue => grantAttributeValue.Equals(mapping.GrantAttributeValue, StringComparison.OrdinalIgnoreCase))));
+                    awardpredicate = awardpredicate.And(award => award.EMS_GRANT_ATTRIBUTE_RS_AWARDS.Any(mapping => mapping.GrantAttributeId == grantAttributeId && mapping.CompanyId == companyId && grantAttributeFilter.Value.Any(grantAttributeValue => grantAttributeValue.Equals(mapping.GrantAttributeValue, StringComparison.OrdinalIgnoreCase))));
                 }
             }
             return awardpredicate;
@@ -301,7 +301,7 @@ namespace EM.Entities.Repositories
                 foreach (var grantAttributeFilter in grantAttributeFilters.Where(grantAttributeFilter => grantAttributeFilter.Key.StartsWith("grantAttributeId")))
                 {
                     long.TryParse(grantAttributeFilter.Key.Replace("grantAttributeId_", ""), out long grantAttributeId);
-                    optionPredicate = optionPredicate.And(option => option.EMS_GRANT_ATTRIBUTE_OPTION_GRANT.Any(mapping => mapping.GrantAttributeId == grantAttributeId && mapping.CompanyId == companyId && grantAttributeFilter.Value.Any(z => z.Equals(mapping.GrantAttributeValue, StringComparison.OrdinalIgnoreCase))));
+                    optionPredicate = optionPredicate.And(option => option.EMS_GRANT_ATTRIBUTE_OPTION_GRANTS.Any(mapping => mapping.GrantAttributeId == grantAttributeId && mapping.CompanyId == companyId && grantAttributeFilter.Value.Any(z => z.Equals(mapping.GrantAttributeValue, StringComparison.OrdinalIgnoreCase))));
                 }
             }
             return optionPredicate;

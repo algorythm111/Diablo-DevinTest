@@ -232,6 +232,7 @@
             this.$uibModal.open({
                 templateUrl: this.confirmUploadModal,
                 controller: 'settingsUtilParticpantAttributeControllerDir',
+                size: 'md',
                 controllerAs: 'ctrl',
                 resolve:
                 {
@@ -259,6 +260,7 @@
             this.$uibModal.open({
                 templateUrl: this.confirmUploadModal,
                 controller: 'settingsUtilParticpantAttributeControllerDir',
+                size: 'md',
                 controllerAs: 'ctrl',
                 resolve:
                 {

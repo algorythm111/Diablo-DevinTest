@@ -31,6 +31,7 @@ namespace EM.Entities.Awards
             EMS_OPTION_TERM_PROVISION = new HashSet<EMS_OPTION_TERM_PROVISION>();
             EMS_RS_AWARD_BANKING = new HashSet<EMS_RS_AWARD_BANKING>();
             EMS_OPTION_DTA_BALANCE = new HashSet<EMS_OPTION_DTA_BALANCE>();
+            EMS_GRANT_ATTRIBUTE_OPTION_GRANTS = new HashSet<EMS_GRANT_ATTRIBUTE_OPTION_GRANT>();
         }
 
         public decimal? COMPANYID { get; set; }
@@ -289,7 +290,7 @@ namespace EM.Entities.Awards
         public virtual ICollection<EMS_RS_AWARD_BANKING> EMS_RS_AWARD_BANKING { get; set; }
 
         public virtual ICollection<EMS_OPTION_DTA_BALANCE> EMS_OPTION_DTA_BALANCE { get; set; }
-        public virtual ICollection<EMS_GRANT_ATTRIBUTE_OPTION_GRANT> EMS_GRANT_ATTRIBUTE_OPTION_GRANT { get; set; }
+        public virtual ICollection<EMS_GRANT_ATTRIBUTE_OPTION_GRANT> EMS_GRANT_ATTRIBUTE_OPTION_GRANTS { get; set; }
         public virtual BS__EMS_COMPANY_RULE BS__EMS_COMPANY_RULE { get; set; }
 
         [ForeignKey(nameof(GRANTPACKAGECODEID))]

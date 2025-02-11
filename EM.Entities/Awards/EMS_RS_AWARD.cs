@@ -34,6 +34,7 @@ namespace EM.Entities.Awards
             EMS_RS_DTA_BALANCE = new HashSet<EMS_RS_DTA_BALANCE>();
             EMS_RS_AWARD_TX_PMNT_METHOD = new HashSet<EMS_RS_AWARD_TX_PMNT_METHOD>();
             EMS_STOCK_REPURCHASE = new HashSet<EMS_STOCK_REPURCHASE>();
+            EMS_GRANT_ATTRIBUTE_RS_AWARDS = new HashSet<EMS_GRANT_ATTRIBUTE_RS_AWARD>();
         }
 
         [Key]
@@ -281,7 +282,7 @@ namespace EM.Entities.Awards
 
         public virtual ICollection<EMS_RS_AWARD_TX_PMNT_METHOD> EMS_RS_AWARD_TX_PMNT_METHOD { get; set; }
         public virtual ICollection<EMS_STOCK_REPURCHASE> EMS_STOCK_REPURCHASE { get; set; }
-        public virtual ICollection<EMS_GRANT_ATTRIBUTE_RS_AWARD> EMS_GRANT_ATTRIBUTE_RS_AWARD { get; set; }
+        public virtual ICollection<EMS_GRANT_ATTRIBUTE_RS_AWARD> EMS_GRANT_ATTRIBUTE_RS_AWARDS { get; set; }
 
         public virtual BS__EMS_COMPANY_RULE BS__EMS_COMPANY_RULE_RETIREMENTELIGIBILITY { get; set; }
         public virtual BS__EMS_COMPANY_RULE BS__EMS_COMPANY_RULE_TAXATIONRETIREMENTELIGIBILITY { get; set; }
