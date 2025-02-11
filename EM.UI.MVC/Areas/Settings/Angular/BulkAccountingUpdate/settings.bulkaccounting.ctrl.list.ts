@@ -34,7 +34,8 @@
         columnDefs: uiGrid.IColumnDef[];
         attributes: IParticipantAttributes[];
         grantAttributes: IGrantAttributes[];
-        participantORGrantAttributeFilters: IAttributeFilters = {};
+        participantAttributeFilters: IAttributeFilters = {};
+        grantAttributeFilters: IAttributeFilters = {};
         confirmUploadModal = "/em/Scripts/Angular/modules/uicomponents/participantAttributePopUp.html"
         private readonly selectedRows;
         private selectedGrants;
@@ -285,7 +286,7 @@
                         .map(value => value.equityHolderAttributeValue);
                     return participantAttributeKey;
                 }, {});
-                this.participantORGrantAttributeFilters = participantAttributeFilters;
+                this.participantAttributeFilters = participantAttributeFilters;
                 this.callingDataPagerDirFn();
             });           
         }
@@ -313,7 +314,7 @@
                         .map(value => value.equityHolderAttributeValue);
                     return grantAttributeKey;
                 }, {});
-                this.participantORGrantAttributeFilters = grantAttributeFilters;
+                this.grantAttributeFilters = grantAttributeFilters;
                 this.callingDataPagerDirFn();
             });
         }
@@ -349,7 +350,7 @@
                 if (pageNum === 1) {
                     this.grantsLoaded = this.awardsLoaded = 0;
                 }
-                filters = { ...filters, ...this.participantORGrantAttributeFilters };
+                filters = { ...filters, ...this.participantAttributeFilters, ...this.grantAttributeFilters };
                 filters = JSON.stringify(filters);
 
                 const grantDataPromise = this.bulkAccountingService.getAllGrantsList(
