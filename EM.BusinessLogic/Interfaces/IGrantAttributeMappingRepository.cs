@@ -1,8 +1,6 @@
 ﻿using EM.BusinessLogic.Awards;
-using EM.BusinessLogic.EquityHolderAttribute;
 using EM.BusinessLogic.GrantAttribute;
 using EM.BusinessLogic.Interfaces.Results;
-using EM.DTO.GrantAttribute;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -47,9 +45,8 @@ namespace EM.BusinessLogic.Interfaces
         /// <summary>
         /// Update grant attribute values by Id
         /// </summary>
-        /// <param name="model"></param>
-        /// <param name="userId"></param>
+        /// <param name="grantAttributeId"></param>
         /// <param name="companyId"></param>
-        Task<IList<GrantAttributeValuesMappingResult>> GetGrantAttributeValuesByIdAsync(decimal grantAttributeId, decimal companyId);
+        Task<IList<GrantAttributeValuesMappingResult>> GetGrantAttributeValuesByIdAsync(decimal grantAttributeId, long companyId);
     }
 }

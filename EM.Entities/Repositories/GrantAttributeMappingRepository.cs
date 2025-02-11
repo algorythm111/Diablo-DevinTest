@@ -10,7 +10,6 @@ using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using EM.DTO.GrantAttribute;
 using System.Threading.Tasks;
 using System.Data.Entity;
 using LinqKit;
@@ -318,16 +317,16 @@ namespace EM.Entities.Repositories
 
         /// <inheritdoc cref="IGrantAttributeMappingRepository.GetGrantAttributeValuesByIdAsync"/>
         [Trace]
-        public async Task<IList<GrantAttributeValuesMappingResult>> GetGrantAttributeValuesByIdAsync(decimal grantAttributeId, decimal companyId)
+        public async Task<IList<GrantAttributeValuesMappingResult>> GetGrantAttributeValuesByIdAsync(decimal grantAttributeId, long companyId)
         {
             var optionAttributeValues = await context.EMS_GRANT_ATTRIBUTE_OPTION_GRANT
                 .AsNoTracking()
                 .AsExpandable()
                 .Where(optionAttributeValue => optionAttributeValue.CompanyId == companyId
-                            && optionAttributeValue.GrantAttributeId == grantAttributeId)// && a.DISABLE == "N")
+                            && optionAttributeValue.GrantAttributeId == grantAttributeId)
                 .Select(optionAttributeValue => new GrantAttributeValuesMappingResult
                 {
-                    CompanyId = optionAttributeValue.CompanyId,
+                    CompanyId = (long)optionAttributeValue.CompanyId,
                     EquityHolderAttributeValue = optionAttributeValue.GrantAttributeValue
                 })
                 .Distinct()
@@ -337,10 +336,10 @@ namespace EM.Entities.Repositories
                 .AsNoTracking()
                 .AsExpandable()
                 .Where(grantAttributeValue => grantAttributeValue.CompanyId == companyId
-                            && grantAttributeValue.GrantAttributeId == grantAttributeId)// && a.DISABLE == "N")
+                            && grantAttributeValue.GrantAttributeId == grantAttributeId)
                 .Select(grantAttributeValue => new GrantAttributeValuesMappingResult
                 {
-                    CompanyId = grantAttributeValue.CompanyId,
+                    CompanyId = (long)grantAttributeValue.CompanyId,
                     EquityHolderAttributeValue = grantAttributeValue.GrantAttributeValue
                 })
                 .Distinct()

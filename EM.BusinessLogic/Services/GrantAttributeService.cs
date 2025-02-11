@@ -96,7 +96,7 @@ namespace EM.BusinessLogic.Services
 
         /// <inheritdoc cref="IGrantAttributeService.GetGrantAttributeValuesByIdAsync"/>
         [Trace]
-        public async Task<IList<GrantAttributeValuesMappingResult>> GetGrantAttributeValuesByIdAsync(decimal grantAttributeId, decimal companyId)
+        public async Task<IList<GrantAttributeValuesMappingResult>> GetGrantAttributeValuesByIdAsync(decimal grantAttributeId, long companyId)
         {
             var attributes = await _grantAttributeMappingRepo.GetGrantAttributeValuesByIdAsync(grantAttributeId, companyId);
             return attributes;

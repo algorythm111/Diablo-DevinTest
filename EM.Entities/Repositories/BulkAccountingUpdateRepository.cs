@@ -23,12 +23,10 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
-using System.Data.Entity.Validation;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Threading.Tasks;
 using Z.EntityFramework.Plus;
-using EM.DTO.BulkAccountingUpdate.Enum;
 
 namespace EM.Entities.Repositories
 {
