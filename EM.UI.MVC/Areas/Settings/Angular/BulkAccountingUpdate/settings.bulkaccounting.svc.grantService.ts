@@ -46,8 +46,8 @@
         grantAttributeCategories: ICategoryDetails[];
         participantAttributes: IParticipantAttributes[];
         participantAttributesCopy: IParticipantAttributes[];
-        grantAttributes: IParticipantAttributes[];
-        grantAttributesCopy: IParticipantAttributes[];
+        grantAttributes: IGrantAttributes[];
+        grantAttributesCopy: IGrantAttributes[];
         constructor(private readonly bulkAccountingGateway: BulkAccountingGateway, private readonly $q: ng.IQService,
             private readonly $localStorage: LocalStorageService,
             private readonly $sessionStorage: ngStorage.StorageService) {

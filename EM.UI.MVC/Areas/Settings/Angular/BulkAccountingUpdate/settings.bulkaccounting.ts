@@ -38,6 +38,15 @@
         categoryDetails?: ICategoryDetails[];
     }
 
+    /** Interface for Grant Attribute Information */
+    export interface IGrantAttributes {
+        grantAttributeName: string,
+        grantAttributeValues: any[],
+        grantAttributeDropdownValues?: IGrantAttributeValueDetails[];
+        grantAttributeId: number,
+        grantCategoryDetails?: ICategoryDetails[];
+    }
+
     /** Interface for Participant Attribute Category Details */
     export interface ICategoryDetails {
         id: number;
@@ -48,10 +57,15 @@
         disabled: boolean;
         equityHolderAttributeValue: string;
     }
+    /** Interface for Grant Attribute value details */
+    export interface IGrantAttributeValueDetails {
+        disabled: boolean;
+        grantAttributeValue: string;
+    }
 
     /** Interface for the selected Participant Attribute filter details */
-    export interface IParticipantAttributeFilters {
-        [key: `participantAttributeId_${number}`]: string[];
+    export interface IAttributeFilters {
+        [key: string]: string[];
     }
 
 }

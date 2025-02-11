@@ -33,8 +33,8 @@
         private isLoaded : boolean;
         columnDefs: uiGrid.IColumnDef[];
         attributes: IParticipantAttributes[];
-        grantAttributes: IParticipantAttributes[];
-        participantORGrantAttributeFilters: IParticipantAttributeFilters = {};
+        grantAttributes: IGrantAttributes[];
+        participantORGrantAttributeFilters: IAttributeFilters = {};
         confirmUploadModal = "/em/Scripts/Angular/modules/uicomponents/participantAttributePopUp.html"
         private readonly selectedRows;
         private selectedGrants;
@@ -110,7 +110,7 @@
         private updateParticipantAttributes() {
             if (!this.attributes) return;
 
-            const attributePromises = this.attributes.map(attribute => this.updateAttributeDetails(attribute));
+            const attributePromises = this.attributes.map(attribute => this.updateParticipantAttributeDetails(attribute));
 
             this.$q.all(attributePromises).finally(() => {
                 this.bulkAccountingService.participantAttributes = [...this.attributes];
@@ -119,7 +119,7 @@
         }
 
         private updateGrantAttributes() {
-            if (!this.attributes) return;
+            if (!this.grantAttributes) return;
 
             const attributePromises = this.grantAttributes.map(attribute => this.updateGrantAttributeDetails(attribute));
 
@@ -129,21 +129,21 @@
             });
         }
 
-        private updateAttributeDetails(attribute: IParticipantAttributes) {
-            this.setCategoryDetails(attribute);
+        private updateParticipantAttributeDetails(attribute: IParticipantAttributes) {
+            this.setParticipantAttributeCategoryDetails(attribute);
 
             return this.bulkAccountingService.getSelectedCategoryValues({ id: attribute.participantAttributeId })
-                .then(result => this.setDropdownValues(attribute, result));
+                .then(result => this.setParticipantAttributeDropdownValues(attribute, result));
         }
 
-        private updateGrantAttributeDetails(attribute: IParticipantAttributes) {
-            this.setCategoryDetails(attribute);
+        private updateGrantAttributeDetails(attribute: IGrantAttributes) {
+            this.setGrantAttributeCategoryDetails(attribute);
 
-            return this.bulkAccountingService.getSelectedGrantAttributeCategoryValues({ id: attribute.participantAttributeId })
-                .then(result => this.setDropdownValues(attribute, result));
+            return this.bulkAccountingService.getSelectedGrantAttributeCategoryValues({ id: attribute.grantAttributeId })
+                .then(result => this.setGrantAttributeDropdownValues(attribute, result));
         }
 
-        private setCategoryDetails(attribute: IParticipantAttributes) {
+        private setParticipantAttributeCategoryDetails(attribute: IParticipantAttributes) {
             if (!this.bulkAccountingService.categories) return;
 
             attribute.categoryDetails = this.bulkAccountingService.categories.filter(category =>
@@ -152,8 +152,17 @@
                 )
             );
         }
+        private setGrantAttributeCategoryDetails(attribute: IGrantAttributes) {
+            if (!this.bulkAccountingService.categories) return;
 
-        private setDropdownValues(attribute: IParticipantAttributes, apiValues: any[]) {
+            attribute.grantCategoryDetails = this.bulkAccountingService.categories.filter(category =>
+                !this.grantAttributes.some(attributeCategory =>
+                    attributeCategory.grantAttributeId === category.id && attributeCategory.grantAttributeId !== attribute.grantAttributeId
+                )
+            );
+        }
+
+        private setParticipantAttributeDropdownValues(attribute: IParticipantAttributes, apiValues: any[]) {
             const allDropdownValues = apiValues.map(categoryValue => ({
                 equityHolderAttributeValue: categoryValue.equityHolderAttributeValue,
                 disabled: false
@@ -172,6 +181,30 @@
                 const foundValue = allDropdownValues.find(val => val.equityHolderAttributeValue === selectedValue);
                 return {
                     equityHolderAttributeValue: selectedValue,
+                    disabled: !foundValue
+                };
+            });
+        }
+
+        private setGrantAttributeDropdownValues(attribute: IGrantAttributes, apiValues: any[]) {
+            const allDropdownValues = apiValues.map(categoryValue => ({
+                grantAttributeValue: categoryValue.grantAttributeValue,
+                disabled: false
+            }));
+
+            const unavailableValues = attribute.grantAttributeValues
+                .filter(selectedValue => !allDropdownValues.some(unavailableVal => unavailableVal.grantAttributeValue === selectedValue))
+                .map(eachDelVal => ({
+                    grantAttributeValue: eachDelVal,
+                    disabled: true
+                }));
+
+            attribute.grantAttributeDropdownValues = [...allDropdownValues, ...unavailableValues];
+
+            attribute.grantAttributeValues = attribute.grantAttributeValues.map(selectedValue => {
+                const foundValue = allDropdownValues.find(val => val.grantAttributeValue === selectedValue);
+                return {
+                    grantAttributeValue: selectedValue,
                     disabled: !foundValue
                 };
             });
@@ -273,14 +306,14 @@
                     getselectedcategoryvalues: () => this.bulkAccountingService.getSelectedGrantAttributeCategoryValues.bind(this.bulkAccountingService)
                 }
             }).result.then((result) => {
-                this.attributes = result.participantAttributes;
-                let participantAttributeFilters = result.participantAttributes.reduce((participantAttributeKey, participantAttributeValue) => {
-                    participantAttributeKey[`grantAttributeId_${participantAttributeValue.participantAttributeId}`] = participantAttributeValue.participantAttributeValues
+                this.grantAttributes = result.participantAttributes;
+                let grantAttributeFilters = result.participantAttributes.reduce((grantAttributeKey, grantAttributeValue) => {
+                    grantAttributeKey[`grantAttributeId_${grantAttributeValue.participantAttributeId}`] = grantAttributeValue.participantAttributeValues
                         .filter(value => !value.disabled)
                         .map(value => value.equityHolderAttributeValue);
-                    return participantAttributeKey;
+                    return grantAttributeKey;
                 }, {});
-                this.participantORGrantAttributeFilters = participantAttributeFilters;
+                this.participantORGrantAttributeFilters = grantAttributeFilters;
                 this.callingDataPagerDirFn();
             });
         }
