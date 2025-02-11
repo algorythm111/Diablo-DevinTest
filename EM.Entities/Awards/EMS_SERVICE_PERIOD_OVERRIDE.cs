@@ -1,7 +1,7 @@
-﻿using System;
+﻿using EM.Entities.Equityholders;
+using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using EM.Entities.Equityholders;
 
 namespace EM.Entities.Awards
 {
@@ -34,6 +34,9 @@ namespace EM.Entities.Awards
 
         [StringLength(1)]
         public string RECOGNIZEUNAMTEXP { get; set; }
+
+        public short? MetricNumber { get; set; }
+        public DateTime? VestingDate { get; set; }
 
         public virtual EMS_EQUITYHOLDER EMS_EQUITYHOLDER { get; set; }
     }

@@ -14,10 +14,6 @@ using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
 using Xunit;
-using EM.DTO;
-using Newtonsoft.Json;
-using EM.DTO.BulkAccountingUpdate;
-using EM.DTO.BulkAccountingUpdate.Override;
 
 namespace EM.Tests.APIControllerTests
 {
@@ -66,7 +62,8 @@ namespace EM.Tests.APIControllerTests
             var sut = GenerateBulkAccountingUpdateController(_bulkAccountingUpdateService);
             var awardIds = new List<long>() { 1, 2 };
             var optionIds = new List<long>() { 1, 2 };
-            var data = new OverrideRequest { 
+            var data = new OverrideRequest
+            {
                 AwardIds = awardIds,
                 OptionIds = optionIds
             };
@@ -88,11 +85,14 @@ namespace EM.Tests.APIControllerTests
         {
             //Arrange.
             var sut = GenerateBulkAccountingUpdateController();
-            var awardIds = new long[] { 1, 2 };
-            var optionIds = new long[] { 1, 2 };
+            var inputData = new OverrideRequest
+            {
+                AwardIds = { 1, 2 },
+                OptionIds = { 1, 2 }
+            };
 
             //Act
-            var response = await sut.GetServicePeriodOverridesAsync(awardIds, optionIds);
+            var response = await sut.GetServicePeriodOverridesAsync(inputData);
 
             //Assert
             response.Should().BeAssignableTo<HttpResponseMessage>();

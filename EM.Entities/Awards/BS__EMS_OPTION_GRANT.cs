@@ -1,12 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-using EM.Entities.Companies;
+﻿using EM.Entities.Companies;
 using EM.Entities.Equityholders;
 using EM.Entities.Exercises;
 using EM.Entities.Lookups;
 using EM.Entities.Plans;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EM.Entities.Awards
 {
@@ -252,6 +252,8 @@ namespace EM.Entities.Awards
         public DateTime? GRANTACTIONACCEPTBYDATE { get; set; }
         public long? RULEUID { get; set; }
         public DateTime? RULEUIDLASTMODDATETIME { get; set; }
+
+        public string ForfeitureMethod { get; set; }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 

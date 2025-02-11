@@ -4,6 +4,9 @@ namespace EM.Entities.Awards.Configurations
 {
     public class EMS_SERVICE_PERIOD_OVERRIDE_Configuration : EntityTypeConfiguration<EMS_SERVICE_PERIOD_OVERRIDE>
     {
+        private const string METRIC_NUMBER = "METRICNUMBER";
+        private const string VESTING_DATE = "VESTINGDATE";
+
         public EMS_SERVICE_PERIOD_OVERRIDE_Configuration()
         {
             Property(e => e.SERVICEPERIODOVERRIDEID)
@@ -28,6 +31,13 @@ namespace EM.Entities.Awards.Configurations
             Property(e => e.RECOGNIZEUNAMTEXP)
                 .IsFixedLength()
                 .IsUnicode(false);
+
+            Property(v => v.MetricNumber)
+                .HasColumnName(METRIC_NUMBER);
+
+            Property(v => v.VestingDate)
+                .HasColumnName(VESTING_DATE);
+
         }
     }
 }

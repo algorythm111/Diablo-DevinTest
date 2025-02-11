@@ -1,8 +1,8 @@
-﻿using System;
+﻿using EM.Entities.Companies;
+using EM.Entities.Lookups;
+using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using EM.Entities.Companies;
-using EM.Entities.Lookups;
 
 namespace EM.Entities.Plans
 {
@@ -42,6 +42,10 @@ namespace EM.Entities.Plans
 
         [StringLength(5)]
         public string AWARDTYPE { get; set; }
+
+        public short? MetricNumber { get; set; }
+        public DateTime? VestingDate { get; set; }
+        public string ForfeitureMethod { get; set; }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
