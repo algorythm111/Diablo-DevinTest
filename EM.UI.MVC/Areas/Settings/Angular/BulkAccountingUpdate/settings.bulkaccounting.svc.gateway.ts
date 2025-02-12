@@ -59,7 +59,7 @@
             return getCategoryNamePromise.query().$promise;
         }
         public getGrantAttributeCategoryNames() {
-            const getGrantAttributeCategoryNamePromise = this.gatewaySvc.createResource('/EM/api/GrantAttribute/names');
+            const getGrantAttributeCategoryNamePromise = this.gatewaySvc.createResource('/EM/api/GrantAttribute/grantattributenames');
             return getGrantAttributeCategoryNamePromise.query().$promise;
         }
         public getSelectedCategoryValues(categoryid) {

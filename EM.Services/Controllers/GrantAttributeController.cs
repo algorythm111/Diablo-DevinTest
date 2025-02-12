@@ -122,7 +122,7 @@ namespace EM.Services.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpGet]
-        [Route("names")]
+        [Route("grantattributenames")]
         [ResponseType(typeof(IList<GrantAttributeNameGetDto>))]
         [Trace]
         public async Task<HttpResponseMessage> GetGrantAttributeNamesAsync()
