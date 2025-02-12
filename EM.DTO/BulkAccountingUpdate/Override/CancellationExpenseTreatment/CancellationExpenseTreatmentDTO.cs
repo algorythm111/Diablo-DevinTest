@@ -1,5 +1,5 @@
 ﻿using System;
-using static EM.DTO.BulkAccountingUpdate.Enum.BulkAccountingEnum;
+
 
 namespace EM.DTO.BulkAccountingUpdate.Override
 {
@@ -9,11 +9,13 @@ namespace EM.DTO.BulkAccountingUpdate.Override
     public class CancellationExpenseTreatmentDTO : BaseBulkAccountingOverrideDTO
     {
         public decimal? CancellationId { get; set; }
+
+        public string TRANSACTIONCODE { get; set; }
         public string ClientSequenceNumber { get; set; }
         public DateTime? CancellationDate { get; set; }
         public decimal SharesCancelled { get; set; }
-        public CancellationReason? CancellationReason { get; set; }
-        public ExpenseTreatment? ExpenseTreatment { get; set; }
+        public string CancellationReason { get; set; }
+        public string ExpenseTreatment { get; set; }
         public DateTime? EffectiveDate { get; set; }
         public DateTime? SystemEntryDate { get; set; }
         public decimal TransanctionNumber { get; set; }

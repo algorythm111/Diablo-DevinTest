@@ -352,7 +352,6 @@
     <Compile Include="BulkAccountingUpdate\BulkGrantInfoToUpdate.cs" />
     <Compile Include="BulkAccountingUpdate\Override\CancellationExpenseTreatment\CancellationExpenseTreatment.cs" />
     <Compile Include="BulkAccountingUpdate\Override\BaseBulkAccountingOverride.cs" />
-    <Compile Include="BulkAccountingUpdate\Override\Enum\BulkAccountingEnum.cs" />
     <Compile Include="BulkAccountingUpdate\Override\ServicePeriod.cs" />
     <Compile Include="BulkAccountingUpdate\Validation\BulkGrantInfoUpdateValidator.cs" />
     <Compile Include="BulkAccountingUpdate\Override\Validation\ServicePeriodListValidator.cs" />
@@ -2371,7 +2370,9 @@
       <Generator>ResXFileCodeGenerator</Generator>
     </EmbeddedResource>
   </ItemGroup>
-  <ItemGroup />
+  <ItemGroup>
+    <Folder Include="BulkAccountingUpdate\Override\Enum\" />
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.

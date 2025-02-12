@@ -30,6 +30,8 @@ using System.Threading.Tasks;
 using Z.EntityFramework.Plus;
 using EM.DTO.BulkAccountingUpdate.Enum;
 using EM.BusinessLogic.BulkAccountingUpdate.Override.CancellationExpenseTreatment;
+using Syncfusion.DocIO.DLS;
+using System.Drawing.Text;
 
 namespace EM.Entities.Repositories
 {
@@ -476,10 +478,13 @@ namespace EM.Entities.Repositories
         [Trace]
         public async Task<IList<CancellationExpenseTreatment>> GetCancellationExpenseTreatmentAsync(long companyId, long[] awardIds, long[] optionIds)
         {
-            var trans = new AwardEnumTranslator();
+             const string TRAN_CANC= "CANC";
+            const string TRAN_CANA = "CANA";
             var optionEntities = await context.BS__EMS_OPTION_GRANTS
                     .Where(x => x.COMPANYID == companyId && optionIds.Contains((int)x.GRANTID))
-                    .SelectMany(a => a.EMS_OPTION_CANCELLATION.DefaultIfEmpty(),
+                    .SelectMany(a => a.EMS_OPTION_CANCELLATION
+                    .Where(t=>t.TRANSACTIONCODE.ToUpper().Equals(TRAN_CANA) || t.TRANSACTIONCODE.ToUpper().Equals(TRAN_CANC))
+                    .DefaultIfEmpty(),
                     (opt, c) => new
                     {
                         Option = opt,
@@ -495,6 +500,7 @@ namespace EM.Entities.Repositories
                         ClientSequenceNumber = x.cancellation.CLIENTSEQUENCENO ?? "",
                         CancellationDate = x.cancellation.TRANSACTIONDATE,
                         SharesCancelled = x.cancellation.SHARESTRANSACTED ?? 0,
+                        TransactionCode = x.cancellation.TRANSACTIONCODE,
                         CancellationReason =null,
                         ExpenseTreatment = null,
                         EffectiveDate = x.cancellation.SYSENTRYDATE,
@@ -504,13 +510,16 @@ namespace EM.Entities.Repositories
                         LastName = x.Option.EMS_EQUITYHOLDER.LASTNAME,
                         OwnerName = x.Option.EMS_EQUITYHOLDER.OWNERNAME,
                         EquityHolderCode = x.Option.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
-                        AsOfDate = x.cancellation.VESTASOFDATE
+                        AsOfDate = x.cancellation.VESTASOFDATE,
+                        GrantNumber = x.Option.GRANTNUMBER
 
                     }).ToListAsync();
 
             var awardEntities = await context.EMS_RS_AWARDS
                 .Where(x => x.COMPANYID == companyId && awardIds.Contains((int)x.RSAWARDID))
-                .SelectMany(a => a.EMS_RS_AWARD_CANCELLATION.DefaultIfEmpty(),
+                .SelectMany(a => a.EMS_RS_AWARD_CANCELLATION
+                .Where(t => t.CANCELLATIONREASON.ToUpper().Equals(TRAN_CANA) || t.CANCELLATIONREASON.ToUpper().Equals(TRAN_CANC))
+                .DefaultIfEmpty(),
                 (opt, c) => new
                 {
                     Award = opt,
@@ -526,7 +535,8 @@ namespace EM.Entities.Repositories
                     ClientSequenceNumber = x.cancellation.CLIENTSEQUENCENO ?? "",
                     CancellationDate = x.cancellation.CANCELLATIONDATE,
                     SharesCancelled = x.cancellation.SHARESCANCELLED ?? 0,
-                    CancellationReason = null,
+                    TransactionCode = null,
+                    CancellationReason = x.cancellation.CANCELLATIONREASON,
                     ExpenseTreatment = null,
                     EffectiveDate = x.cancellation.ENTRYDATE,
                     DEUsCancelled = x.cancellation.DESHARESCANCELLED??0,
@@ -536,7 +546,8 @@ namespace EM.Entities.Repositories
                     LastName = x.Award.EMS_EQUITYHOLDER.LASTNAME,
                     OwnerName = x.Award.EMS_EQUITYHOLDER.OWNERNAME,
                     EquityHolderCode = x.Award.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
-                    AsOfDate = x.cancellation.VESTASOFDATE
+                    AsOfDate = x.cancellation.VESTASOFDATE,
+                    GrantNumber = x.Award.AWARDNUMBER
                 })
                 .ToListAsync();
 
