@@ -74,6 +74,9 @@ interface ISaveResultOfT<T> extends ISaveResult {
 interface Primitive<T> {
     value: T;
 }
+interface PrimitiveData<T> {
+    data: T;
+}
 
 /**
  * Represents a response containing one or more data records and information on

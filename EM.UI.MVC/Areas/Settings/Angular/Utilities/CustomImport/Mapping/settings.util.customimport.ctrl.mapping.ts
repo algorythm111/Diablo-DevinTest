@@ -150,7 +150,7 @@
                     let getMappingFieldsResponse = await this.customImportGateway.getMappingFields(this.fileType.id);
                     let equityHolderAttributeMappingField = await this.customImportGateway.getEquityHolderAttributes();
                     this.mappingFields = getMappingFieldsResponse.value;
-                    this.equityHolderAttributeMappingField = equityHolderAttributeMappingField.value;
+                    this.equityHolderAttributeMappingField = equityHolderAttributeMappingField.data;
                 } catch (e) {
                     this.uiAlertsService.createErrorAlert(e);
                 } finally {
@@ -226,7 +226,9 @@
                         columnId: x.selectedMappingField.id,
                         columnOrder: index + 1,
                         title: x.fieldName,
-                        updateWithNull: x.updateWithNull
+                        updateWithNull: x.updateWithNull,
+                        isEquityHolderAttribute: x.selectedEquityHoldeAttributeMappingField ? true : false,
+                        equityHolderAttributeColumnId: x.selectedEquityHoldeAttributeMappingField?.id
                     };
                 }),
                 actionType: this.action

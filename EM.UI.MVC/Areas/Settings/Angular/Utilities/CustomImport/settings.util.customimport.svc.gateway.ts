@@ -10,7 +10,7 @@
 
         }
 
-        public async getEquityHolderAttributes(): Promise<Primitive<EquityHolderAttributeMappingField[]>> {
+        public async getEquityHolderAttributes(): Promise<PrimitiveData<EquityHolderAttributeMappingField[]>> {
             var mappingFieldsListResource = this.gatewaySvc.createResourceWithParams('/em/api/EquityHolderAttribute');
 
             return mappingFieldsListResource.query().$promise;

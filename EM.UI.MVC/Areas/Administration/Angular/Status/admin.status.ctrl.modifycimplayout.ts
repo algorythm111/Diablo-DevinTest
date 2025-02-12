@@ -67,7 +67,7 @@ namespace admin.status {
                 }
             }).then((result) => {
                 if (result && result.value) {
-                    this.equityHolderAttributeMappingField = result.value;
+                    this.equityHolderAttributeMappingField = result.data;
                 }
             });
         }
@@ -198,7 +198,9 @@ namespace admin.status {
                         columnId: x.selectedMappingField.id,
                         columnOrder: x.columnOrder,
                         title: x.title,
-                        updateWithNull: x.updateWithNull
+                        updateWithNull: x.updateWithNull,
+                        isEquityHolderAttribute: x.selectedEquityHoldeAttributeMappingField ? true : false,
+                        equityHolderAttributeColumnId: x.selectedEquityHoldeAttributeMappingField?.id
                     };
                 }),
                 actionType: this.cImplog.actionType

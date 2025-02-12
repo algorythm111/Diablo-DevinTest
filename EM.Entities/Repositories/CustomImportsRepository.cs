@@ -129,7 +129,10 @@ namespace EM.Entities.Repositories
                             FORMAT = x.Format,
                             UPDATEWITHNULL = x.UpdateWithNull ? "Y" : "N",
                             LASTMODDATETIME = DateTime.Now,
-                            LASTMODUSERID = userId
+                            LASTMODUSERID = userId,
+                            ISEQUITYHOLDERATTRIBUTE = x.IsEquityHolderAttribute ? "Y" : "N",
+                            EQUITYHOLDERATTRIBUTECOLUMNID = x.EquityHolderAttributeColumnId
+
                         }).ToList()
                     };
 

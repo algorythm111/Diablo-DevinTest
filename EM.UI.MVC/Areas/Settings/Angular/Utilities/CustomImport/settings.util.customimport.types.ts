@@ -87,7 +87,7 @@ namespace settings.utilities {
     export interface ISettingsUtilitiesCustomImportGateway {
         getFileTypes: () => Promise<Primitive<FileType[]>>;
         getMappingFields: (fileTypeId: number) => Promise<Primitive<MappingField[]>>;
-        getEquityHolderAttributes: () => Promise<Primitive<EquityHolderAttributeMappingField[]>>;
+        getEquityHolderAttributes: () => Promise<PrimitiveData<EquityHolderAttributeMappingField[]>>;
         getCustomImportLayouts: () => Promise<Primitive<CustomImportLayoutDescriptor[]>>;
         saveLayout: (layout: CustomImportLayout) => Promise<ISaveResult>;
         issuerImport: (request: ImportFileInfo) => Promise<ISaveResult>;
@@ -96,16 +96,18 @@ namespace settings.utilities {
     export interface TableRow {
         fieldName: string;
         selectedMappingField?: MappingField;
-        selectedEquityHoldeAttributeMappingField?: MappingField;
+        selectedEquityHoldeAttributeMappingField?: EquityHolderAttributeMappingField;
         updateWithNull: boolean;
     }
 
     export interface CustomImportLayoutColumn {
         columnId: number;
+        equityHolderAttributeColumnId?: number;
         columnOrder: number;
         title: string;
         format: string;
-        updateWithNull: boolean;
+        updateWithNull: boolean; 
+        isEquityHolderAttribute: boolean; 
     }
 
     export interface CustomImportLayout {

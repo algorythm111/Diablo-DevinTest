@@ -7,5 +7,7 @@
         public string Title { get; set; }
         public string Format { get; set; }
         public bool UpdateWithNull { get; set; }
+        public bool IsEquityHolderAttribute { get; set; }
+        public int? EquityHolderAttributeColumnId { get; set; }
     }
 }
