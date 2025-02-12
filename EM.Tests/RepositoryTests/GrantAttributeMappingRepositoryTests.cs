@@ -70,6 +70,38 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        public void GetGrantAttributeValuesByIdAsync_Test()
+        {
+            //Arrange
+            long grantAttributeId = 1;
+
+            //Mock
+            _dbContextMock.WithMockData(x => x.EMS_GRANT_ATTRIBUTE_OPTION_GRANT, new EMS_GRANT_ATTRIBUTE_OPTION_GRANT
+            {
+                CompanyId = COMPANY_ID,
+                GrantAttributeId = 1,
+                GrantAttributeValue = "123",
+                Id = 1,
+                GrantId = 1
+            });
+            _dbContextMock.WithMockData(x => x.EMS_GRANT_ATTRIBUTE_RS_AWARD, new EMS_GRANT_ATTRIBUTE_RS_AWARD
+            {
+                CompanyId = COMPANY_ID,
+                GrantAttributeId = 1,
+                GrantAttributeValue = "123",
+                Id = 1,
+                RSAwardId = 1
+            });
+
+            //Act
+            var sut = CreateSubjectUnderTest(_dbContextMock);
+            var result = sut.GetGrantAttributeValuesByIdAsync(grantAttributeId, COMPANY_ID);
+
+            //Assert
+            result.Should().NotBeNull();
+        }
+
+        [Fact]
         public void UpdateGrantAttributeMapping_Test()
 
         {

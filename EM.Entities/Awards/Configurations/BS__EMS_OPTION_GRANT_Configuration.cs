@@ -323,6 +323,11 @@ namespace EM.Entities.Awards.Configurations
                 HasMany(e => e.EMS_RS_AWARD_BANKING)
                 .WithOptional(e => e.BS__EMS_OPTION_GRANT)
                 .WillCascadeOnDelete();
+
+
+                HasMany(e => e.EMS_GRANT_ATTRIBUTE_OPTION_GRANTS)
+                .WithRequired(r => r.BS__EMS_OPTION_GRANT)
+                .HasForeignKey(k => k.GrantId);
         }
     }
 }

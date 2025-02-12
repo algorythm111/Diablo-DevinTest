@@ -118,6 +118,21 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Gets a list of grant attributes names
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("grantattributenames")]
+        [ResponseType(typeof(IList<GrantAttributeNameGetDto>))]
+        [Trace]
+        public async Task<HttpResponseMessage> GetGrantAttributeNamesAsync()
+        {
+            var attributeNames = await _grantAttributeService.GetGrantAttributeNamesAsync(SessionVars.CompanyID);
+            var grantAttributeNames = Mapper.Map<IList<GrantAttributeNameGetDto>>(attributeNames);
+            return Request.CreateResponseMessage(grantAttributeNames);
+        }
+
+        /// <summary>
         /// Gets a list of grant attributes
         /// </summary>
         /// <returns></returns>
@@ -188,6 +203,24 @@ namespace EM.Services.Controllers
             var result = await _grantAttributeService.UpdateAttributeDisplayOrderAsync(newGrantAttributeAttributeOrders, SessionVars.CompanyID,
                  SessionVars.UserID, ct);
             return CreateResponseFromResult(result);
+        }
+        
+        /// <summary>
+         /// Gets grant attribute mapping values of a specified grant attribute 
+         /// </summary>
+         /// <returns></returns>
+         /// <response code="200">OK</response>
+         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+         /// <response code="500">Unhandled exception occurred.</response>
+        [HttpGet]
+        [Route("{grantAttributeId:int}/grantAttributeValues")]
+        [ResponseType(typeof(IList<GrantAttributeValuesMappingGetDto>))]
+        [Trace]
+        public async Task<HttpResponseMessage> GetGrantAttributeValuesByIdAsync(long grantAttributeId)
+        {
+            var attributeValues = await _grantAttributeService.GetGrantAttributeValuesByIdAsync(grantAttributeId, SessionVars.CompanyID);
+            var grantAttributeValues = Mapper.Map<IList<GrantAttributeValuesMappingGetDto>>(attributeValues);
+            return Request.CreateResponse(grantAttributeValues);
         }
 
     }
