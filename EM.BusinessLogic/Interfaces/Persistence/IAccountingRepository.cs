@@ -103,7 +103,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult SaveExerciseMarketValue(ExerciseMarketValue emv, int companyId);
         ISaveResult DeleteCountryRule(int allocId);
         ISaveResult SaveCountryRule(CountryRule rule, int companyId);
-        List<PeriodEndClose> GetPeriodEndCloseList(int companyId);
+        List<PeriodEndClose> GetPeriodEndCloseList(int companyId, bool includeIsLive);
         PeriodEndClose GetPeriodEndCloseOrDefault(int id);
         ISaveResult CreatePeriodEndClose(PeriodEndClose periodEndClose);
         ISaveResult UpdatePeriodEndClose(PeriodEndClose periodEndClose);

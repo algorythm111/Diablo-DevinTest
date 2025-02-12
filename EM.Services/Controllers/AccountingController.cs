@@ -2118,7 +2118,7 @@ namespace EM.Services.Controllers
         [Trace]
         public HttpResponseMessage GetPeriodEndCloseList()
         {
-            var boList = _accountingRepository.GetPeriodEndCloseList(SessionVars.CompanyID);
+            var boList = _accountingRepository.GetPeriodEndCloseList(SessionVars.CompanyID, false);
             var dtos = Mapper.Map<List<PeriodEndCloseDto>>(boList);
             var response = Request.CreateResponseMessage(dtos);
             return response;
