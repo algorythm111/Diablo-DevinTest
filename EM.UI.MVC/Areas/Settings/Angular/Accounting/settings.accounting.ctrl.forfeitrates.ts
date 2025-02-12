@@ -1,11 +1,11 @@
-﻿(function() {
+﻿(function () {
     'use strict';
 
     angular.module('settings.accounting').controller('settingsAcctForfeitRatesController', controllerFn);
 
-    controllerFn.$inject = ["$scope", "accountingSvc", "uiAlertsService", "accountingGatewaySvc", "$q", "validationService", "deleteService", "$localStorage"];
+    controllerFn.$inject = ["$scope", "accountingSvc", "uiAlertsService", "accountingGatewaySvc", "$q", "validationService", "deleteService", "$localStorage", "roleEnum"];
 
-    function controllerFn($scope, accountingSvc, uiAlertsService, accountingGatewaySvc, $q, validationService, deleteService, $localStorage) {
+    function controllerFn($scope, accountingSvc, uiAlertsService, accountingGatewaySvc, $q, validationService, deleteService, $localStorage, roleEnum) {
         var vm = this;
         vm.addingNew = false;
         accountingSvc.isInitialized.initialized = false;
@@ -14,7 +14,24 @@
         vm.forfeitureRate = {};
         vm.accountingOptions = [];
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
-        vm.getVestingPeriodOptions = function() {
+
+        // if current role is ESPP, disable some fields in accounting setup page
+        if ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin ||
+            $localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ANONYMOUS ||
+            $localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN) {
+            vm.esppRole = true;
+        }
+        vm.isPerformanceHybridEnabled = $localStorage.userProfileLocal.enabledHybridModel;
+        vm.forfeitureMethod = {
+            'Blank': "",
+            'Hyperbolic': "Hyperbolic (Grant level)",
+            'HyperbolicByTranche': "Hyperbolic by Tranche",
+            'StaticCompounded': "Static compounded (Annualized)",
+            'FlatEstimated': "Flat Estimated",
+            'Actual': "Actual"
+        };
+
+        vm.getVestingPeriodOptions = function () {
             var vestingPeriods = [
                 {
                     Id: null,
@@ -73,7 +90,7 @@
                     cellClass: 'grid-align-center',
                     editableCellTemplate:
                         "<div><form name=\"inputForm\">" +
-                        "<date-picker-inline-edit input-id=\"asOfDate\" input-name=\"asOfDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit>"+
+                        "<date-picker-inline-edit input-id=\"asOfDate\" input-name=\"asOfDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit>" +
                         "</form>" +
                         "</div>"
                 },
@@ -108,6 +125,12 @@
                     enableColumnMenu: false,
                     enableCellEdit: vm.safeForReadOnly,
                     type: 'number'
+                },
+                {
+                    field: 'forfeitureMethod',
+                    displayName: 'Forfeiture Method',
+                    enableColumnMenu: false,
+                    enableCellEdit: vm.safeForReadOnly
                 }
             ]
         };
@@ -137,7 +160,8 @@
                     asOfDate: vm.forfeitureRate.asOfDate,
                     vestingPeriod: vm.forfeitureRate.vestingPeriod ? vm.forfeitureRate.vestingPeriod.value : null,
                     awardType: vm.forfeitureRate.awardType ? vm.forfeitureRate.awardType.value : null,
-                    forfeitureExperiencePercentage: vm.forfeitureRate.forfeitureExperiencePercentage
+                    forfeitureExperiencePercentage: vm.forfeitureRate.forfeitureExperiencePercentage,
+                    forfeitureMethod: vm.forfeitureRate.forfeitureMethod
                 }
                 var createPromise = accountingSvc.createEstimatedForfeitureRate(forfeitureRate);
                 createPromise.then(function (result) {
@@ -147,7 +171,7 @@
                         vm.forfeitureRate.id = result.createdIds[0];
                         vm.reloadData();
                         accountingSvc.isInitialized.initialized = true;
-                         vm.forfeitureRate = {};
+                        vm.forfeitureRate = {};
                     }
                 });
                 createPromise.catch(function (err) {
@@ -193,7 +217,7 @@
         }
 
         // Delete
-        vm.deleteSelected = function() {
+        vm.deleteSelected = function () {
             deleteService.confirmAndDelete(
                 'Deleting an Estimated Forfeiture Rate value is permanent and cannot be undone. The Rate will no longer be available for expense calculations. Continue?',
                 'sm',
@@ -204,7 +228,7 @@
                 uiAlertsService,
                 accountingSvc.deleteEstimatedForfeitureRate,
                 null,
-                function() {
+                function () {
                     vm.selectedRates = [];
                 }
             );
@@ -231,13 +255,13 @@
             return data;
         };
 
-        vm.reloadData = function() {
+        vm.reloadData = function () {
             var reloadDataPromise = accountingSvc.getEstimatedForfeitureRatesList();
-            reloadDataPromise.then(function(data) {
+            reloadDataPromise.then(function (data) {
                 vm.gridOptions.data = formatDataToShow(data);
             });
 
-            reloadDataPromise.finally(function() {
+            reloadDataPromise.finally(function () {
                 accountingSvc.isInitialized.initialized = true;
             });
         };

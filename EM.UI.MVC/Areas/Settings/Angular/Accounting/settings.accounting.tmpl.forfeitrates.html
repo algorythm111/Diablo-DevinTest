@@ -46,7 +46,15 @@
                         <input id="forfeitureRate" ng-model="ctrl.forfeitureRate.forfeitureExperiencePercentage" required="required" element-modifier="inputValModifier" class="form-control input-sm" type="number" tabindex="5" />
                     </div>
                 </div>
-
+                <div class="col-sm-2" ng-if="!ctrl.esppRole && ctrl.isPerformanceHybridEnabled">
+                    <div class="form form-group">
+                        <label class="control-label" for="ForfeitureMethod">Forfeiture Method</label>
+                        <select name="forfeitureMethod" id="forfeitureMethod" class="input-sm form-control"
+                                ng-disabled="headerCtrl.isNewAdvisorRole()"
+                                ng-model="ctrl.forfeitureRate.forfeitureMethod"
+                                ng-options="key as value for (key, value) in ctrl.forfeitureMethod"></select>
+                    </div>
+                </div>
                 <div class="col-sm-2">
                     <div class="form form-group no-margin-bottom align-center">
                         <label>Action</label>

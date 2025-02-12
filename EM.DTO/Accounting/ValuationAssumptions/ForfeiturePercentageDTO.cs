@@ -12,5 +12,6 @@ namespace EM.DTO.Accounting.ValuationAssumptions
         public DateTime AsOfDate { get; set; }
         public decimal ForfeitureExperiencePercentage { get; set; }
         public decimal StatisticalForfeitureExperiencePercentage { get; set; }
+        public string ForfeitureMethod { get; set; }
     }
 }
