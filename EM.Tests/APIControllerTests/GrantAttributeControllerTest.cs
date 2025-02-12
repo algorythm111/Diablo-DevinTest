@@ -496,7 +496,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
-        public async Task GetEquityHolderAttributeValuesByIdAsync_Test()
+        public async Task GetGrantAttributeValuesByIdAsync_Test()
         {
             //Arrange
             var sut = GenerateGrantAttributeController(_grantAttributeService);
