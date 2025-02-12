@@ -370,6 +370,25 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        /// <inheritdoc cref="IGrantAttributeRepository.GetGrantAttributeNamesAsync"/>
+        [Trace]
+        public async Task<IList<GrantAttributeNameResult>> GetGrantAttributeNamesAsync(long companyId)
+        {
+            var grantAttributeNames = await context.EMS_GRANT_ATTRIBUTE
+                .AsNoTracking()
+                .AsExpandable()
+                .Where(a => a.CompanyId == companyId &&
+                            a.Disable.ToUpper().Equals("N"))
+                .OrderBy(x => x.DisplayOrder)
+                .Select(x => new GrantAttributeNameResult
+                {
+                    Id = x.Id,
+                    Name = x.AttributeName
+                })
+                .ToListAsync();
+            return grantAttributeNames;
+        }
+
         [Trace]
         private static EMS_GRANT_ATTRIBUTE CreateNewEntity(int userId, int companyId,
             GrantAttributeToCreate newGrantAttribute)

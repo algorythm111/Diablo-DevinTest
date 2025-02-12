@@ -34,10 +34,10 @@
             vm.dividend.paymentAmountPerUnitStr = vm.dividend.paymentAmountPerUnit;//.toFixed(2); // need this to get rid of angular error because paymentAmountPerUnit was assigned to type="number" in the previous state
             vm.dividend.paymentAmountPerUnit = parseFloat(vm.dividend.paymentAmountPerUnitStr);
         }
-        vm.selectedTransactions = [];      
+        vm.selectedTransactions = [];
         vm.discrepencyHighlightTemplate = function (field, isSuffix) {
             let template;
-            let suffix = isSuffix ? " {{row.entity.securityCurrency}}" : "";     
+            let suffix = isSuffix ? " {{row.entity.securityCurrency}}" : "";
 
             if (vm.isSavePreview) {
                 template = '<div ng-if="row.entity.updatedDividend != null" ng-class="{ \'transaction-grid-column-highlight\': row.entity.updatedDividend.'
@@ -182,7 +182,7 @@
                     vm.previewDetailPayload.grantType = vm.dividend.restrictedStockTypeCode;
                     vm.previewDetailPayload.securityCurrency = vm.dividend.securityCurrency;
                     vm.previewDetailPayload.dividendOrDividendEquivalent = vm.dividend.dividendOrDividendEquivalent;
-                    vm.previewDetailPayload.Id = vm.dividend.id;     
+                    vm.previewDetailPayload.Id = vm.dividend.id;
                     vm.previewDetailPayload.dividendRoundingRule = vm.dividend.dividendRoundingRule;
                     if (dividend.dividendOrDividendEquivalent === vm.constants.type.dividend && vm.dividend.dividendRate) {
                         vm.previewDetailPayload.dividendRate = vm.dividend.dividendRate;
@@ -204,15 +204,15 @@
                             transaction.calcPrice = 0;
                         }
                         else {
-                            vm.calcPriceExists = true; 
+                            vm.calcPriceExists = true;
                         }
-                    });                
+                    });
                     vm.gridOptions.data = result.transactions;
 
                     if (dividend.dividendOrDividendEquivalent === vm.constants.type.dividend && vm.calcPriceExists) {
                         vm.previewDetailPayload.calculationPrice = "FMVForPurchaseDate";
-                    }                    
-                  
+                    }
+
                     if (vm.appliesTo !== "Security" && vm.divOrDe === "DE") {
                         vm.gridOptions.columnDefs.forEach((each) => {
                             if (each.displayName === "Previous Residual Amount" || each.displayName === "Current Residual Amount") {
@@ -267,7 +267,7 @@
                         }
                         uiAlertsService.addNewAlert(alert);
                     });
-                
+
                     vm.previewDetailPayload.stockIncentivePlan = vm.dividend.stockIncentivePlan;
                     if (vm.dividend.dividendOrDividendEquivalent === vm.constants.type.dividend && vm.dividend.appliesTo === vm.constants.appliesTo.security) {
                         vm.previewDetailPayload.securityId = vm.dividend.securityId;
@@ -340,20 +340,20 @@
                                 let updatedDividend = null;
                                 if ((vm.dividend && vm.dividend.dividendOrDividendEquivalent === vm.constants.type.dividend && vm.dividend.appliesTo === vm.constants.appliesTo.grant)
                                     || vm.dividend.dividendOrDividendEquivalent === vm.constants.type.dividendEquivalent) {
-                                    updatedDividend = vm.updatedDividend.find(o => o.awardId === item.awardId);                                 
+                                    updatedDividend = vm.updatedDividend.find(o => o.awardId === item.awardId);
                                 }
                                 else if (vm.dividend && vm.dividend.dividendOrDividendEquivalent === vm.constants.type.dividend && vm.dividend.appliesTo === vm.constants.appliesTo.security) {
-                                    updatedDividend = vm.updatedDividend.find(o => o.equityHolderId === item.equityHolderId);                                   
+                                    updatedDividend = vm.updatedDividend.find(o => o.equityHolderId === item.equityHolderId);
                                 }
                                 if (updatedDividend != null && (item.stockIncentivePlan != updatedDividend.stockIncentivePlan || item.awardDate != updatedDividend.awardDate
                                     || item.awardNumber != updatedDividend.awardNumber || item.sharesHeld != updatedDividend.sharesHeld
                                     || item.totalPayment != updatedDividend.totalPayment || item.sharesPaid != updatedDividend.sharesPaid ||
-                                ((item.previousResidualAmount || item.currentResidualAmount) && (item.previousResidualAmount != updatedDividend.previousResidualAmount
-                                    || item.currentResidualAmount != updatedDividend.currentResidualAmount)))) {
+                                    ((item.previousResidualAmount || item.currentResidualAmount) && (item.previousResidualAmount != updatedDividend.previousResidualAmount
+                                        || item.currentResidualAmount != updatedDividend.currentResidualAmount)))) {
                                     vm.isDiscrepency = true;
                                 }
                                 item.paymentMethod = vm.dividend.paymentMethod;
-                                item.updatedDividend = updatedDividend;      
+                                item.updatedDividend = updatedDividend;
                                 if (vm.isDiscrepency) {
                                     uiAlertsService.clearAlerts();
                                     let alert = {
@@ -361,10 +361,10 @@
                                         message: "Accept all changes to proceed with this action."
                                     }
                                     uiAlertsService.addNewAlert(alert);
-                                }        
+                                }
                             });
-                        });                      
-                        vm.loading = false;                                   
+                        });
+                        vm.loading = false;
                     });
 
                     updatedPreviewPromise.catch(function (err) {
@@ -431,8 +431,8 @@
                     vm.gridOptions.data = result.data;
                     vm.loading = false;
                 });
-            }
-        }
+               }
+           }
 
         vm.getLinkUrl = function () {
             if (vm.isSavePreview)
@@ -534,7 +534,7 @@
                 return item.updatedDividend;
             });
 
-            if (vm.updatedDividend.TaxableCompFMV) 
+            if (vm.updatedDividend.TaxableCompFMV)
                 vm.dividend.TaxableCompFMV = vm.updatedDividend.TaxableCompFMV;
 
             var processPromise;
@@ -571,7 +571,9 @@
                 vm.loading = false;
             });
         }
-
+        vm.exportAll = function () {
+            vm.dirFunctionExporter.exportSelected("all");
+        }
         vm.dirFunctionExporter = {};
 
         vm.exportSelected = function () {
@@ -587,7 +589,7 @@
                     updatedDividend = vm.updatedDividend.find(o => o.awardId === item.awardId);
                 }
                 else if (vm.dividend && vm.dividend.dividendOrDividendEquivalent === vm.constants.type.dividend && vm.dividend.appliesTo === vm.constants.appliesTo.security) {
-                    updatedDividend = vm.updatedDividend.find(o => o.equityHolderId === item.equityHolderId);                   
+                    updatedDividend = vm.updatedDividend.find(o => o.equityHolderId === item.equityHolderId);
                 }
                 if (updatedDividend != null) {
                     item.stockIncentivePlan = updatedDividend.stockIncentivePlan;
@@ -609,7 +611,7 @@
             vm.actionsList = [
                 {
                     displayName: "Generate Preview Report",
-                    disabled: true
+                    action: vm.exportAll
                 },
                 {
                     displayName: "Process All",
@@ -647,7 +649,7 @@
                 },
                 {
                     displayName: "Generate Preview Report",
-                    disabled: true
+                    action: vm.exportAll
                 },
                 {
                     displayName: "Export Selected",
@@ -694,7 +696,7 @@
         },
             function (newVal, oldVal) {
                 vm.actionsList.forEach(function (action) {
-                    if (action.displayName === "PROCESS SELECTED" || action.displayName === "EXPORT SELECTED" || action.displayName === "SAVE PREVIEW" || action.displayName === "GENERATE PREVIEW REPORT") {
+                    if (action.displayName === "PROCESS SELECTED" || action.displayName === "EXPORT SELECTED" || action.displayName === "SAVE PREVIEW") {
                         action.disabled = newVal.length === 0;
                     }
                 });

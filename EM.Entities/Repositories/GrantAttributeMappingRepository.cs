@@ -10,6 +10,9 @@ using Datadog.Trace.Annotations;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
+using System.Data.Entity;
+using LinqKit;
 
 namespace EM.Entities.Repositories
 {
@@ -312,5 +315,39 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        /// <inheritdoc cref="IGrantAttributeMappingRepository.GetGrantAttributeValuesByIdAsync"/>
+        [Trace]
+        public async Task<IList<GrantAttributeValuesMappingResult>> GetGrantAttributeValuesByIdAsync(long grantAttributeId, long companyId)
+        {
+            var optionAttributeValues = await context.EMS_GRANT_ATTRIBUTE_OPTION_GRANT
+                .AsNoTracking()
+                .AsExpandable()
+                .Where(optionAttributeValue => optionAttributeValue.CompanyId == companyId
+                            && optionAttributeValue.GrantAttributeId == grantAttributeId)
+                .Select(optionAttributeValue => new GrantAttributeValuesMappingResult
+                {
+                    CompanyId = (long)optionAttributeValue.CompanyId,
+                    GrantAttributeValue = optionAttributeValue.GrantAttributeValue
+                })
+                .Distinct()
+                .ToListAsync();
+
+            var awardAttributeValues = await context.EMS_GRANT_ATTRIBUTE_RS_AWARD
+                .AsNoTracking()
+                .AsExpandable()
+                .Where(grantAttributeValue => grantAttributeValue.CompanyId == companyId
+                            && grantAttributeValue.GrantAttributeId == grantAttributeId)
+                .Select(grantAttributeValue => new GrantAttributeValuesMappingResult
+                {
+                    CompanyId = (long)grantAttributeValue.CompanyId,
+                    GrantAttributeValue = grantAttributeValue.GrantAttributeValue
+                })
+                .Distinct()
+                .ToListAsync();
+
+            optionAttributeValues.AddRange(awardAttributeValues);
+
+            return optionAttributeValues.OrderBy(optionAttributeValue => optionAttributeValue.GrantAttributeValue).ToList();
+        }
     }
 }

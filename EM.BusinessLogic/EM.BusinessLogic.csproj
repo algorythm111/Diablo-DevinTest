@@ -430,9 +430,11 @@
     <Compile Include="GrantAttribute\GrantAttributeListValueResult.cs" />
     <Compile Include="GrantAttribute\GrantAttributeDisplayOrderToUpdate.cs" />
     <Compile Include="GrantAttribute\GrantAttributeMappingResult.cs" />
+    <Compile Include="GrantAttribute\GrantAttributeNameResult.cs" />
     <Compile Include="GrantAttribute\GrantAttributeResult.cs" />
     <Compile Include="GrantAttribute\GrantAttributeToCreate.cs" />
     <Compile Include="GrantAttribute\GrantAttributeToUpdate.cs" />
+    <Compile Include="GrantAttribute\GrantAttributeValuesMappingResult.cs" />
     <Compile Include="GrantAttribute\Validation\GrantAttributeUpdateValidator.cs" />
     <Compile Include="GrantAttribute\Validation\GrantAttributeCreateValidator.cs" />
     <Compile Include="GrantAttribute\Validation\GrantAttributeValidator.cs" />
