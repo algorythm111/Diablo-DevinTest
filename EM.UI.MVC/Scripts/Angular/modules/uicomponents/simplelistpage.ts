@@ -62,8 +62,8 @@
                 }
 
                 if (vm.dirFunctionExporter) {
-                    vm.dirFunctionExporter.exportSelected = function() {
-                        $scope.gridApi.exporter.csvExport("selected", "all", "csv");
+                    vm.dirFunctionExporter.exportSelected = function (gridRows ="selected") {
+                        $scope.gridApi.exporter.csvExport(gridRows, "all", "csv");
                     }
                 }
 
