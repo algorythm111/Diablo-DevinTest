@@ -23,15 +23,11 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
-using System.Data.Entity.Validation;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Threading.Tasks;
 using Z.EntityFramework.Plus;
-using EM.DTO.BulkAccountingUpdate.Enum;
 using EM.BusinessLogic.BulkAccountingUpdate.Override.CancellationExpenseTreatment;
-using Syncfusion.DocIO.DLS;
-using System.Drawing.Text;
 
 namespace EM.Entities.Repositories
 {
