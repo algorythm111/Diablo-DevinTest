@@ -9,7 +9,6 @@ namespace EM.DTO.BulkAccountingUpdate.Override
     public class CancellationExpenseTreatmentDTO : BaseBulkAccountingOverrideDTO
     {
         public decimal? CancellationId { get; set; }
-
         public string TRANSACTIONCODE { get; set; }
         public string ClientSequenceNumber { get; set; }
         public DateTime? CancellationDate { get; set; }
@@ -17,11 +16,9 @@ namespace EM.DTO.BulkAccountingUpdate.Override
         public string CancellationReason { get; set; }
         public string ExpenseTreatment { get; set; }
         public DateTime? EffectiveDate { get; set; }
-        public DateTime? SystemEntryDate { get; set; }
         public decimal TransanctionNumber { get; set; }
-        public string Comment { get; set; }
         public DateTime? VestDateForCancelledShares { get; set; }
         public DateTime? VestDateAsOfDateForCancelledShares { get; set; }
-        public decimal DEUsCancelled { get; set; }
+        public decimal? DEUsCancelled { get; set; }
     }
 }

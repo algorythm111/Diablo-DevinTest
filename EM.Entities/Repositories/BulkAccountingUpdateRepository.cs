@@ -28,6 +28,7 @@ using System.Linq.Expressions;
 using System.Threading.Tasks;
 using Z.EntityFramework.Plus;
 using EM.BusinessLogic.BulkAccountingUpdate.Override.CancellationExpenseTreatment;
+using System.Diagnostics;
 
 namespace EM.Entities.Repositories
 {
@@ -474,12 +475,12 @@ namespace EM.Entities.Repositories
         [Trace]
         public async Task<IList<CancellationExpenseTreatment>> GetCancellationExpenseTreatmentAsync(long companyId, long[] awardIds, long[] optionIds)
         {
-             const string TRAN_CANC= "CANC";
+            const string TRAN_CANC = "CANC";
             const string TRAN_CANA = "CANA";
             var optionEntities = await context.BS__EMS_OPTION_GRANTS
-                    .Where(x => x.COMPANYID == companyId && optionIds.Contains((int)x.GRANTID))
+                    .Where(x => x.COMPANYID == companyId && optionIds.Contains((long)x.GRANTID))
                     .SelectMany(a => a.EMS_OPTION_CANCELLATION
-                    .Where(t=>t.TRANSACTIONCODE.ToUpper().Equals(TRAN_CANA) || t.TRANSACTIONCODE.ToUpper().Equals(TRAN_CANC))
+                    .Where(t => t.TRANSACTIONCODE.ToUpper().Equals(TRAN_CANA) || t.TRANSACTIONCODE.ToUpper().Equals(TRAN_CANC))
                     .DefaultIfEmpty(),
                     (opt, c) => new
                     {
@@ -492,15 +493,12 @@ namespace EM.Entities.Repositories
                     {
                         CancellationId = x.cancellation.TRANSACTIONID,
                         VestDateForCancelledShares = x.cancellation.VESTDATE,
-                        TransanctionNumber = x.cancellation.CANCTRANSACTIONNUMBER ?? 0,
-                        ClientSequenceNumber = x.cancellation.CLIENTSEQUENCENO ?? "",
+                        TransanctionNumber = x.cancellation.CANCTRANSACTIONNUMBER,
+                        ClientSequenceNumber = x.cancellation.CLIENTSEQUENCENO,
                         CancellationDate = x.cancellation.TRANSACTIONDATE,
-                        SharesCancelled = x.cancellation.SHARESTRANSACTED ?? 0,
+                        SharesCancelled = x.cancellation.SHARESTRANSACTED,
                         TransactionCode = x.cancellation.TRANSACTIONCODE,
-                        CancellationReason =null,
-                        ExpenseTreatment = null,
                         EffectiveDate = x.cancellation.SYSENTRYDATE,
-                        DEUsCancelled = 0,
                         FirstName = x.Option.EMS_EQUITYHOLDER.FIRSTNAME,
                         MiddleName = x.Option.EMS_EQUITYHOLDER.MIDDLENAME,
                         LastName = x.Option.EMS_EQUITYHOLDER.LASTNAME,
@@ -512,7 +510,7 @@ namespace EM.Entities.Repositories
                     }).ToListAsync();
 
             var awardEntities = await context.EMS_RS_AWARDS
-                .Where(x => x.COMPANYID == companyId && awardIds.Contains((int)x.RSAWARDID))
+                .Where(x => x.COMPANYID == companyId && awardIds.Contains((long)x.RSAWARDID))
                 .SelectMany(a => a.EMS_RS_AWARD_CANCELLATION
                 .Where(t => t.CANCELLATIONREASON.ToUpper().Equals(TRAN_CANA) || t.CANCELLATIONREASON.ToUpper().Equals(TRAN_CANC))
                 .DefaultIfEmpty(),
@@ -527,15 +525,13 @@ namespace EM.Entities.Repositories
                 {
                     CancellationId = x.cancellation.RSCANCELLATIONID,
                     VestDateForCancelledShares = x.cancellation.VESTDATE,
-                    TransanctionNumber = x.cancellation.CANCTRANSACTIONNUMBER ?? 0,
-                    ClientSequenceNumber = x.cancellation.CLIENTSEQUENCENO ?? "",
+                    TransanctionNumber = x.cancellation.CANCTRANSACTIONNUMBER,
+                    ClientSequenceNumber = x.cancellation.CLIENTSEQUENCENO,
                     CancellationDate = x.cancellation.CANCELLATIONDATE,
-                    SharesCancelled = x.cancellation.SHARESCANCELLED ?? 0,
-                    TransactionCode = null,
+                    SharesCancelled = x.cancellation.SHARESCANCELLED,
                     CancellationReason = x.cancellation.CANCELLATIONREASON,
-                    ExpenseTreatment = null,
                     EffectiveDate = x.cancellation.ENTRYDATE,
-                    DEUsCancelled = x.cancellation.DESHARESCANCELLED??0,
+                    DEUsCancelled = x.cancellation.DESHARESCANCELLED,
                     AwardId = (long)x.Award.RSAWARDID,
                     FirstName = x.Award.EMS_EQUITYHOLDER.FIRSTNAME,
                     MiddleName = x.Award.EMS_EQUITYHOLDER.MIDDLENAME,
@@ -1265,6 +1261,67 @@ namespace EM.Entities.Repositories
             }
             return predicate;
         }
+        [Trace]
+        private Expression<Func<EMS_RS_AWARD, bool>> BuildAwardTypePredicate(List<string> awardTypeFilters, AwardEnumTranslator awardTrans)
+        {
+            var predicateOr = PredicateBuilder.False<EMS_RS_AWARD>();
+            var codes = awardTypeFilters.Select(item => awardTrans.TranslateAwardType(item.GetValueFromDescription<AwardType>(), ""))
+                                        .Distinct()
+                                        .Where(code => !new[] { "PSS", "PSU", "CPSU" }.Contains(code))
+                                        .ToList();
+
+            var awardTypeConditions = new Dictionary<AwardType, Expression<Func<EMS_RS_AWARD, bool>>>
+    {
+        { AwardType.PSUM, x => x.PERFAWARDTYPEID == 2 && StringComparer.OrdinalIgnoreCase.Equals(x.RESTRICTEDSTOCKTYPECODE, "PSU") &&
+                                context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.AUTOGENERATED) == "Y" },
+
+        { AwardType.CPSUM, x => x.PERFAWARDTYPEID == 2 && StringComparer.OrdinalIgnoreCase.Equals(x.RESTRICTEDSTOCKTYPECODE, "CPSU") &&
+                                 context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.AUTOGENERATED) == "Y" },
+
+        { AwardType.PSSM, x => x.PERFAWARDTYPEID == 2 && StringComparer.OrdinalIgnoreCase.Equals(x.RESTRICTEDSTOCKTYPECODE, "PSS") &&
+                                context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.AUTOGENERATED) == "Y" },
+
+        { AwardType.PSUB, x => x.PERFAWARDTYPEID == 2 && StringComparer.OrdinalIgnoreCase.Equals(x.RESTRICTEDSTOCKTYPECODE, "PSU") &&
+                                context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.AUTOGENERATED) == "N" &&
+                                context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.HYBRIDMODEL) == "N" },
+
+        { AwardType.CPSUB, x => x.PERFAWARDTYPEID == 2 && StringComparer.OrdinalIgnoreCase.Equals(x.RESTRICTEDSTOCKTYPECODE, "CPSU") &&
+                                 context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.AUTOGENERATED) == "N" &&
+                                 context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.HYBRIDMODEL) == "N" },
+
+        { AwardType.PSSB, x => x.PERFAWARDTYPEID == 2 && StringComparer.OrdinalIgnoreCase.Equals(x.RESTRICTEDSTOCKTYPECODE, "PSS") &&
+                                context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.AUTOGENERATED) == "N" &&
+                                context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.HYBRIDMODEL) == "N" },
+
+        { AwardType.PSUH, x => x.PERFAWARDTYPEID == 2 && StringComparer.OrdinalIgnoreCase.Equals(x.RESTRICTEDSTOCKTYPECODE, "PSU") &&
+                                context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.AUTOGENERATED) == "N" &&
+                                context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.HYBRIDMODEL) == "Y" },
+
+        { AwardType.CPSUH, x => x.PERFAWARDTYPEID == 2 && StringComparer.OrdinalIgnoreCase.Equals(x.RESTRICTEDSTOCKTYPECODE, "CPSU") &&
+                                 context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.AUTOGENERATED) == "N" &&
+                                 context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.HYBRIDMODEL) == "Y" },
+
+        { AwardType.PSSH, x => x.PERFAWARDTYPEID == 2 && StringComparer.OrdinalIgnoreCase.Equals(x.RESTRICTEDSTOCKTYPECODE, "PSS") &&
+                                context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.AUTOGENERATED) == "N" &&
+                                context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.HYBRIDMODEL) == "Y" }
+    };
+            foreach (var item in awardTypeFilters)
+            {
+                var awardType = item.GetValueFromDescription<AwardType>();
+                if (awardTypeConditions.ContainsKey(awardType))
+                {
+                    predicateOr = predicateOr.Or(awardTypeConditions[awardType]);
+                }
+
+                // Add the translated codes condition
+                if (codes.Any())
+                {
+                    predicateOr = predicateOr.Or(x => codes.Contains(x.RESTRICTEDSTOCKTYPECODE));
+                }
+            }
+
+            return predicateOr;
+        }
 
         [Trace]
         private Expression<Func<EMS_RS_AWARD, bool>> BuildAwardFilterPredicate(Dictionary<string, List<string>> filters, int companyId)
@@ -1291,66 +1348,7 @@ namespace EM.Entities.Repositories
 
             if (filters.ContainsKey("awardType") && filters["awardType"].Count > 0)
             {
-                var searchItems = filters["awardType"].ToList();
-                var codes = new List<string>();
-                foreach (var item in searchItems)
-                {
-                    var code = awardTrans.TranslateAwardType(item.GetValueFromDescription<AwardType>(), "");
-                    if (!codes.Contains(code) && !new[] { "PSS", "PSU", "CPSU" }.Contains(code)) codes.Add(code);
-                }
-
-                var predicateOr = PredicateBuilder.False<EMS_RS_AWARD>();
-                foreach (var item in searchItems)
-                {
-                    if (codes.Any())
-                    {
-                        predicateOr = predicateOr.Or(x => codes.Contains(x.RESTRICTEDSTOCKTYPECODE));
-                    }
-                    if (item.GetValueFromDescription<AwardType>() == AwardType.PSUM)
-                    {
-                        predicateOr = predicateOr.Or(x => x.PERFAWARDTYPEID == 2 && x.RESTRICTEDSTOCKTYPECODE == "PSU" && context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.AUTOGENERATED) == "Y");
-                    }
-                    if (item.GetValueFromDescription<AwardType>() == AwardType.CPSUM)
-                    {
-                        predicateOr = predicateOr.Or(x => x.PERFAWARDTYPEID == 2 && x.RESTRICTEDSTOCKTYPECODE == "CPSU" && context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.AUTOGENERATED) == "Y");
-                    }
-                    if (item.GetValueFromDescription<AwardType>() == AwardType.PSSM)
-                    {
-                        predicateOr = predicateOr.Or(x => x.PERFAWARDTYPEID == 2 && x.RESTRICTEDSTOCKTYPECODE == "PSS" && context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.AUTOGENERATED) == "Y");
-                    }
-                    if (item.GetValueFromDescription<AwardType>() == AwardType.PSUB)
-                    {
-                        predicateOr = predicateOr.Or(x => x.PERFAWARDTYPEID == 2 && x.RESTRICTEDSTOCKTYPECODE == "PSU" && context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.AUTOGENERATED) == "N"
-                            && context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.HYBRIDMODEL) == "N");
-                    }
-                    if (item.GetValueFromDescription<AwardType>() == AwardType.CPSUB)
-                    {
-                        predicateOr = predicateOr.Or(x => x.PERFAWARDTYPEID == 2 && x.RESTRICTEDSTOCKTYPECODE == "CPSU" && context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.AUTOGENERATED) == "N"
-                            && context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.HYBRIDMODEL) == "N");
-                    }
-                    if (item.GetValueFromDescription<AwardType>() == AwardType.PSSB)
-                    {
-                        predicateOr = predicateOr.Or(x => x.PERFAWARDTYPEID == 2 && x.RESTRICTEDSTOCKTYPECODE == "PSS" && context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.AUTOGENERATED) == "N"
-                            && context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.HYBRIDMODEL) == "N");
-                    }
-                    if (item.GetValueFromDescription<AwardType>() == AwardType.PSUH)
-                    {
-                        predicateOr = predicateOr.Or(x => x.PERFAWARDTYPEID == 2 && x.RESTRICTEDSTOCKTYPECODE == "PSU" && context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.AUTOGENERATED) == "N"
-                            && context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.HYBRIDMODEL) == "Y");
-                    }
-                    if (item.GetValueFromDescription<AwardType>() == AwardType.CPSUH)
-                    {
-                        predicateOr = predicateOr.Or(x => x.PERFAWARDTYPEID == 2 && x.RESTRICTEDSTOCKTYPECODE == "CPSU" && context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.AUTOGENERATED) == "N"
-                            && context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.HYBRIDMODEL) == "Y");
-                    }
-                    if (item.GetValueFromDescription<AwardType>() == AwardType.PSSH)
-                    {
-                        predicateOr = predicateOr.Or(x => x.PERFAWARDTYPEID == 2 && x.RESTRICTEDSTOCKTYPECODE == "PSS" && context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.AUTOGENERATED) == "N"
-                            && context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.HYBRIDMODEL) == "Y");
-                    }
-                }
-
-                predicate = predicate.And(predicateOr);
+                predicate = predicate.And(BuildAwardTypePredicate(filters["awardType"], awardTrans));
 
             }
 
@@ -1597,7 +1595,7 @@ namespace EM.Entities.Repositories
 
             if (hasActive && hasInactive)
             {
-                predicate = predicate.And(x => (OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(x.GRANTID, asOfDate) > 0 && x.STATUS != "P" &&                        x.STATUS != "R") ||
+                predicate = predicate.And(x => (OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(x.GRANTID, asOfDate) > 0 && x.STATUS != "P" && x.STATUS != "R") ||
                                                (OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(x.GRANTID, asOfDate) <= 0 && x.STATUS != "P" && x.STATUS != "R") || codes.Contains(x.STATUS));
             }
 
@@ -1609,7 +1607,7 @@ namespace EM.Entities.Repositories
             {
                 predicate = predicate.And(x => (OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(x.GRANTID, asOfDate) > 0 && x.STATUS != "P" && x.STATUS != "R") || codes.Contains(x.STATUS));
             }
-           
+
             else
             {
                 predicate = predicate.And(x => codes.Contains(x.STATUS));
