@@ -109,7 +109,7 @@ namespace EM.Tests
         public IEquityHolderAttributeMappingRepository EquityHolderAttributeMappingRepository => _scope.ServiceProvider.GetService<IEquityHolderAttributeMappingRepository>();
         public IFieldLevelRestrictionMaskingRepository FieldLevelRestrictionMaskingRepository => _scope.ServiceProvider.GetService<IFieldLevelRestrictionMaskingRepository>();
         public IFieldLevelRestrictionFilterRepository FieldLevelRestrictionFilterRepository => _scope.ServiceProvider.GetService<IFieldLevelRestrictionFilterRepository>();
-        public MaskingHelper MaskingHelper => _scope.ServiceProvider.GetService<MaskingHelper>(); 
+        public MaskingHelper MaskingHelper => _scope.ServiceProvider.GetService<MaskingHelper>();
         public IEquityHolderAttributeService EquityHolderAttributeService => _scope.ServiceProvider.GetService<IEquityHolderAttributeService>();
         public IEquityHolderAttributeMappingService EquityHolderAttributeMappingService => _scope.ServiceProvider.GetService<IEquityHolderAttributeMappingService>();
         public IReportRestrictionService ReportRestrictionService => _scope.ServiceProvider.GetService<IReportRestrictionService>();
@@ -287,7 +287,7 @@ namespace EM.Tests
             collection.AddSingleton<IDistributedLockProvider>(_ => NSubstitute.Substitute.For<IDistributedLockProvider>());
 
             //session providers
-            collection.AddScoped<ISessionProvider, SessionProvider>(); 
+            collection.AddScoped<ISessionProvider, SessionProvider>();
             collection.AddScoped<IEMSAppGlobalCacheRepository, EMSAppGlobalCacheRepository>();
             collection.AddScoped<IEMSGlobalCache, EMSGlobalCacheProvider>();
 
@@ -443,6 +443,7 @@ namespace EM.Tests
             collection.AddScoped<INotificationBackgroundJobs, NotificationBackgroundJobs>();
             collection.AddScoped<IEquityHolderEnumTranslator, EquityHolderEnumTranslator>();
             collection.AddSingleton<IPersistenceHelper, PersistenceHelper>();
+            collection.AddScoped<MaskingHelper>();
             collection.AddScoped<IEquityHolderGroupRepository, EquityHolderGroupRepository>();
             collection.AddScoped<OutcomeScenarioValidator>();
             collection.AddScoped<CarveOutAllocationsValidator>();

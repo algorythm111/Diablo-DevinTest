@@ -4,6 +4,8 @@ namespace EM.Entities.Awards.Configurations
 {
     public class EMS_RS_AWARD_Configuration : EntityTypeConfiguration<EMS_RS_AWARD>
     {
+        private const string FORFEITURE_METHOD = "FORFEITUREMETHOD";
+
         public EMS_RS_AWARD_Configuration()
         {
 
@@ -262,6 +264,12 @@ namespace EM.Entities.Awards.Configurations
 
             Property(e => e.TAXATIONRULEUID)
                 .IsOptional();
+
+            Property(v => v.ForfeitureMethod)
+                .HasColumnName(FORFEITURE_METHOD)
+                .HasMaxLength(1)
+                .IsFixedLength()
+                .IsUnicode(false);
 
             HasMany(e => e.BS__EMS_SECURITY_ISSUE)
                 .WithOptional(e => e.EMS_RS_AWARD)
