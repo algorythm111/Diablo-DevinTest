@@ -7628,7 +7628,7 @@ namespace EM.Entities.Repositories
                     {
                         performanceRestrictedAward.PerformanceCycleSegments =
                             GetPerformanceCycleSegments(performanceRestrictedAward.Id, false,
-                                performanceRestrictedAward.AwardType);
+                                performanceRestrictedAward.AwardType, perfAward.IsHybridModel);
 
                         performanceRestrictedAward.VestingSchedules =
                             GetVestingSchedule(performanceRestrictedAward.VestingScheduleId,
@@ -8294,7 +8294,7 @@ namespace EM.Entities.Repositories
 
         [Trace]
         public List<PerformanceCycleSegment> GetPerformanceCycleSegments(int awardId, bool isOption,
-            AwardType awardType)
+            AwardType awardType, bool isHybridModel = false)
         {
             bool isPerformanceHybridEnabled = false;
             if (!isOption)
@@ -8512,9 +8512,13 @@ namespace EM.Entities.Repositories
                         }
                         else
                         {
-                            var metricTargetDEUsRemainingSum = entities.Where(x => (x.CycleId >= entity.CycleId)
-                                && (x.CycleId < lastCycle || countCycle <= 1)
-                                && (x.MetricId > entity.MetricId || x.CycleId > entity.CycleId)).Sum(x => x.DEUTargetShares);
+                            var metricTargetDEUsRemainingSum = (awardType == AwardType.PSUB && isHybridModel)
+                                                                ? entities.Where(x => (x.CycleId == entity.CycleId)
+                                                                    && (x.MetricId > entity.MetricId || x.CycleId > entity.CycleId)).Sum(x => x.DEUTargetShares)
+
+                                                                : entities.Where(x => (x.CycleId >= entity.CycleId)
+                                                                    && (x.CycleId < lastCycle || countCycle <= 1)
+                                                                    && (x.MetricId > entity.MetricId || x.CycleId > entity.CycleId)).Sum(x => x.DEUTargetShares);
 
                             var deusRemaining = metricTargetDEUsRemainingSum;
 
@@ -8524,9 +8528,12 @@ namespace EM.Entities.Repositories
                                     : ((manualCancelledDEUs - deusRemaining > entity.DEUTargetShares) ? entity.DEUTargetShares : manualCancelledDEUs - deusRemaining))
                                 : 0;
 
-                            var metricTargetSharesRemaining = entities.Where(x => (x.CycleId >= entity.CycleId)
-                                                                    && (x.CycleId < lastCycle || countCycle <= 1)
-                                                                    && (x.MetricId > entity.MetricId || x.CycleId > entity.CycleId)).Sum(x => x.TargetShares);
+                            var metricTargetSharesRemaining = (awardType == AwardType.PSUB && isHybridModel) 
+                                                                ? entities.Where(x => (x.CycleId == entity.CycleId)
+                                                                    && (x.MetricId > entity.MetricId || x.CycleId > entity.CycleId)).Sum(x => x.TargetShares)
+                                                                : entities.Where(x => (x.CycleId >= entity.CycleId)
+                                                                     && (x.CycleId < lastCycle || countCycle <= 1)
+                                                                     && (x.MetricId > entity.MetricId || x.CycleId > entity.CycleId)).Sum(x => x.TargetShares);
 
                             remaining = metricTargetSharesRemaining;
 
