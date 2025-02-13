@@ -310,7 +310,9 @@ namespace EM.Entities.Repositories
                             ColumnOrder = y.COLUMNORDER,
                             Title = y.TITLE,
                             Format = y.FORMAT,
-                            UpdateWithNull = y.UPDATEWITHNULL == "Y"
+                            UpdateWithNull = y.UPDATEWITHNULL == "Y",
+                            EquityHolderAttributeColumnId = y.EQUITYHOLDERATTRIBUTECOLUMNID,
+                            IsEquityHolderAttribute = y.ISEQUITYHOLDERATTRIBUTE == "Y"
                         }).ToList()
                     };
                 }

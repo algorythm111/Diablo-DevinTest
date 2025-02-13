@@ -39,7 +39,7 @@ namespace EM.Entities.CustomImports
 
         public string ISEQUITYHOLDERATTRIBUTE { get; set; }
 
-        public decimal? EQUITYHOLDERATTRIBUTECOLUMNID { get; set; }
+        public int? EQUITYHOLDERATTRIBUTECOLUMNID { get; set; }
 
         [ForeignKey("CimpFileTypeId")]
         public virtual EMS_CIMP_FILE_TYPE EMS_CIMP_FILE_TYPE { get; set; }
