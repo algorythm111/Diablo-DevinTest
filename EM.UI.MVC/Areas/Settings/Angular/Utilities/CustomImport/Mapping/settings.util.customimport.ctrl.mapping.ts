@@ -184,10 +184,17 @@
                 errorMessages.push('Layout with same name already exists');
             }
 
-            const populatedMappingFields = this.tableRows.filter(x => x.selectedMappingField);
+            const populatedMappingFields = this.tableRows.filter(x => x.selectedMappingField && !x.selectedMappingField.isEquityHolderAttribute);
             var mappingFieldSet = new Set(populatedMappingFields.map(x => x.selectedMappingField.id));
             if (mappingFieldSet.size !== populatedMappingFields.length) {
                 errorMessages.push('Mapping fields must be unique');
+            }
+
+            // Validate EquityHolderAttribute
+            const equityHolderAttributes = this.tableRows.filter(x => x.selectedEquityHoldeAttributeMappingField);
+            var equityHolderAttributeSet = new Set(equityHolderAttributes.map(x => x.selectedEquityHoldeAttributeMappingField.id));
+            if (equityHolderAttributeSet.size !== equityHolderAttributes.length) {
+                errorMessages.push('Partner Attribute fields must be unique');
             }
 
             // Validate Required Fields
