@@ -38,10 +38,10 @@ namespace EM.Services.Mappings.ToDTO.BulkAccountingUpdate.Override
         }
 
         [Trace]
-        private string GetTranslatedCancellationReason(CancellationExpenseTreatment src)
+        private CancellationReason? GetTranslatedCancellationReason(CancellationExpenseTreatment src)
         {
             var reasonToUse = !string.IsNullOrWhiteSpace(src.TransactionCode) ? src.TransactionCode : src.CancellationReason;
-            return new AwardEnumTranslator().TranslateCancellationReason(reasonToUse).ToString();
+            return new AwardEnumTranslator().TranslateCancellationReason(reasonToUse);
         }
 
         [Trace]
