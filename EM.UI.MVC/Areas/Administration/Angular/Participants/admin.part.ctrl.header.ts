@@ -4,7 +4,7 @@
 
     //Injection notation needed for proper minification
     ctrlFn.$inject = ["participantSvc", "$scope", "uiAlertsService", "$confirm", "$window", "$sessionStorage", "$localStorage", "$state", "$uibModal", "$q", "participantGatewaySvc", "roleEnum", "customModalTemplateProvider"];
-    function ctrlFn(participantSvc, $scope, uiAlertsService: uic.UiAlertsService, $confirm, $window, $sessionStorage, $localStorage, $state, $uibModal, $q, participantGatewaySvc, roleEnum, customModalTemplateProvider) {
+    function ctrlFn(participantSvc, $scope, uiAlertsService: uic.UiAlertsService, $confirm: IConfirmFactory, $window, $sessionStorage, $localStorage, $state, $uibModal: ng.ui.bootstrap.IModalService, $q: ng.IQService, participantGatewaySvc, roleEnum, customModalTemplateProvider) {
         var vm = this;
         //vm.isLoading = false;
         vm.isoCount = 0;
@@ -377,7 +377,7 @@
             });
         }
 
-        $scope.showEmploymentChangeAlert = function (value) {
+        $scope.showEmploymentChangeAlert = function (shouldExit?: boolean) {
             uiAlertsService.clearAlerts();
 
             if (vm.isoCount > 0) {
@@ -388,73 +388,76 @@
                     size: "sm"
                 });
                 uibModalInsance.result.then(function (result) {
-                    if (result && value === "save")
-                        vm.persistParticipant(false);
-                    if (result && value === "saveandexit")
-                        vm.persistParticipant(true);
+                    if (result) vm.persistParticipant(shouldExit);
                 });
             }
         }
 
-        vm.saveParticipant = function () {
-            if (vm.participantService.latestStatus !== 'Terminated' && vm.participantService.equityHolder.equityHolderCompanyInfo.status === "Terminated") {
-                const confirmText = "Transferee Grant participant will also be terminated. <br /> Click OK to proceed or Cancel to return.";
-                const confirmTextSize = "sm";
-                const confirmTitleText = "Please Note";
-                const confirm = $confirm(
-                    { text: confirmText, title: confirmTitleText },
-                    { size: confirmTextSize, template: customModalTemplateProvider.template }
-                );
-                confirm.then(() => {
-                    var uibModalInsance = $uibModal.open({
-                        templateUrl:
-                            "/em/Areas/Administration/Angular/Participants/admin.part.modal.cancellationNotificaton.html",
-                        controller: "cancellationNotification",
-                        controllerAs: "ctrl",
-                        size: "part-canc"
-                    });
-                    uibModalInsance.result.then(function (result) {
-                        if (result) {
-                            if (vm.participantService.equityHolder.equityHolderCompanyInfo.relationship === "Non-Employee" && vm.participantService.isEmployee && vm.isoCount > 0) {
-                                $scope.showEmploymentChangeAlert("save");
-                            } else {
-                                vm.persistParticipant(false);
-                            }
-                        }
-                    });
-                });
-            } else {
-                if (vm.participantService.equityHolder.equityHolderCompanyInfo.relationship === "Non-Employee" && vm.participantService.isEmployee && vm.isoCount > 0) {
-                    $scope.showEmploymentChangeAlert("save");
-                } else {
-                    vm.persistParticipant(false);
-                }
+        vm.showTerminationOverride = () => {
+            const equityHolder = vm.participantService.equityHolder as admin.participants.IEquityHolder;
+            if (equityHolder.equityHolderCompanyInfo.terminationTypeId <= 459) {
+                return $q.resolve();
             }
+            const confirm = $confirm({
+                title: "Termination Override",
+                text: "Would you like to review and potentially override the standard termination calculations for this participant's grants? This screen will show all grants with outstanding shares and allow you to adjust the number of shares to cancel, accelerate vesting, or modify option expiration dates.",
+                ok: "Termination Overrides",
+                cancel: "Continue Without Overrides",
+            }, { size: "md" });
+
+            return confirm.then(() => {
+                const modal = $uibModal.open({
+                    templateUrl: '/em/Areas/Administration/Angular/Participants/admin.part.modal.termOverride.html',
+                    controller: 'participantTermOverrideController',
+                    controllerAs: 'ctrl',
+                    backdrop: 'static',
+                    keyboard: false,
+                    size: 'ppt-term-override',
+                    resolve: {
+                        equityHolder: () => vm.participantService.equityHolder,
+                    },
+                });
+                return modal.result.then((data) => {
+                    vm.participantService.equityHolder.terminationOverride = data;
+                    return $q.resolve();
+                });
+            }, angular.noop);
         };
 
-        vm.saveParticipantAndExit = function () {
+        vm.saveParticipant = function (shouldExit?: boolean) {
             if (vm.participantService.latestStatus !== 'Terminated' && vm.participantService.equityHolder.equityHolderCompanyInfo.status === "Terminated") {
-                var uibModalInsance = $uibModal.open({
-                    templateUrl:
-                        "/em/Areas/Administration/Angular/Participants/admin.part.modal.cancellationNotificaton.html",
-                    controller: "cancellationNotification",
-                    controllerAs: "ctrl",
-                    size: "part-canc"
-                });
-                uibModalInsance.result.then(function (result) {
-                    if (result) {
-                        if (vm.participantService.equityHolder.equityHolderCompanyInfo.relationship === "Non-Employee" && vm.participantService.isEmployee && vm.isoCount > 0) {
-                            $scope.showEmploymentChangeAlert("saveandexit");
-                        } else {
-                            vm.persistParticipant(true);
-                        }
-                    }
+                vm.showTerminationOverride().then(() => {
+                    const confirmText = "Transferee Grant participant will also be terminated. <br /> Click OK to proceed or Cancel to return.";
+                    const confirmTextSize = "sm";
+                    const confirmTitleText = "Please Note";
+                    const confirm = $confirm(
+                        { text: confirmText, title: confirmTitleText },
+                        { size: confirmTextSize, template: customModalTemplateProvider.template }
+                    );
+                    confirm.then(() => {
+                        var uibModalInsance = $uibModal.open({
+                            templateUrl:
+                                "/em/Areas/Administration/Angular/Participants/admin.part.modal.cancellationNotificaton.html",
+                            controller: "cancellationNotification",
+                            controllerAs: "ctrl",
+                            size: "part-canc"
+                        });
+                        uibModalInsance.result.then(function (result) {
+                            if (result) {
+                                if (vm.participantService.equityHolder.equityHolderCompanyInfo.relationship === "Non-Employee" && vm.participantService.isEmployee && vm.isoCount > 0) {
+                                    $scope.showEmploymentChangeAlert(shouldExit);
+                                } else {
+                                    vm.persistParticipant(shouldExit);
+                                }
+                            }
+                        });
+                    });
                 });
             } else {
                 if (vm.participantService.equityHolder.equityHolderCompanyInfo.relationship === "Non-Employee" && vm.participantService.isEmployee && vm.isoCount > 0) {
-                    $scope.showEmploymentChangeAlert("saveandexit");
+                    $scope.showEmploymentChangeAlert(shouldExit);
                 } else {
-                    vm.persistParticipant(true);
+                    vm.persistParticipant(shouldExit);
                 }
             }
         };
@@ -481,13 +484,13 @@
         vm.actionList = [
             {
                 displayName: "Save",
-                action: vm.saveParticipant,
+                action: () => vm.saveParticipant(false),
                 safeForReadOnly: false,
                 disabled: () => !vm.participantService.isInitialized.initialized,
             },
             {
                 displayName: "Save & Exit",
-                action: vm.saveParticipantAndExit,
+                action: () => vm.saveParticipant(true),
                 safeForReadOnly: false,
                 disabled: () => !vm.participantService.isInitialized.initialized,
             },
@@ -519,8 +522,7 @@
             var earliestHireStatusTime = equityHolderCompanyInfo.earliestHireStatusAsOf.getTime();
 
             // for profile tab
-            if(!vm.participantService.isComponentMasked('f_COMPENSATION SOURCE'))
-            {
+            if (!vm.participantService.isComponentMasked('f_COMPENSATION SOURCE')) {
                 var compensationSourceAsOf = equityHolderHolderInfo.compensationSourceAsOf;
                 if (compensationSourceAsOf) {
                     compensationSourceAsOf.setHours(0, 0, 0, 0);
@@ -531,8 +533,7 @@
                 }
             }
 
-            if(!vm.participantService.isComponentMasked('f_CITIZENSHIP'))
-            {
+            if (!vm.participantService.isComponentMasked('f_CITIZENSHIP')) {
                 var citizenshipAsOf = equityHolderHolderInfo.citizenshipAsOf;
                 if (citizenshipAsOf) {
                     citizenshipAsOf.setHours(0, 0, 0, 0);
@@ -543,7 +544,7 @@
                 }
             }
 
-            if(!vm.participantService.isComponentMasked('f_EXERCISE TAX TREATMENT')){
+            if (!vm.participantService.isComponentMasked('f_EXERCISE TAX TREATMENT')) {
                 var exerciseTaxTreatmentAsOf = equityHolderHolderInfo.exerciseTaxTreatmentAsOf;
                 if (exerciseTaxTreatmentAsOf) {
                     exerciseTaxTreatmentAsOf.setHours(0, 0, 0, 0);
@@ -554,8 +555,7 @@
                 }
             }
 
-            if(!vm.participantService.isComponentMasked('f_HOME COUNTRY'))
-            {
+            if (!vm.participantService.isComponentMasked('f_HOME COUNTRY')) {
                 var homeCountryAsOf = equityHolderHolderInfo.homeCountryAsOf;
                 if (homeCountryAsOf) {
                     homeCountryAsOf.setHours(0, 0, 0, 0);
@@ -566,8 +566,7 @@
                 }
             }
 
-            if(vm.participantService.isComponentMasked('f_HOST COUNTRY'))
-            {
+            if (vm.participantService.isComponentMasked('f_HOST COUNTRY')) {
                 var hostCountryAsOf = equityHolderHolderInfo.hostCountryAsOf;
                 if (hostCountryAsOf) {
                     hostCountryAsOf.setHours(0, 0, 0, 0);
@@ -578,8 +577,7 @@
                 }
             }
 
-            if(!vm.participantService.isComponentMasked('f_EXPATRIATE TAX STATUS'))
-            {
+            if (!vm.participantService.isComponentMasked('f_EXPATRIATE TAX STATUS')) {
                 var expatriateTaxStatusAsOf = equityHolderHolderInfo.expatriateTaxStatusAsOf;
                 if (expatriateTaxStatusAsOf) {
                     expatriateTaxStatusAsOf.setHours(0, 0, 0, 0);
@@ -590,8 +588,7 @@
                 }
             }
 
-            if(!vm.participantService.isComponentMasked('f_ANNUAL SALARY'))
-            {
+            if (!vm.participantService.isComponentMasked('f_ANNUAL SALARY')) {
                 var annualSalaryAsOf = equityHolderHolderInfo.annualSalaryAsOf;
                 if (annualSalaryAsOf) {
                     annualSalaryAsOf.setHours(0, 0, 0, 0);
@@ -602,8 +599,7 @@
                 }
             }
 
-            if(!vm.participantService.isComponentMasked('f_STATUS'))
-            {
+            if (!vm.participantService.isComponentMasked('f_STATUS')) {
                 var statusAsOf = equityHolderCompanyInfo.statusAsOf;
                 statusAsOf.setHours(0, 0, 0, 0);
                 if (statusAsOf.getTime() < earliestHireStatusTime) {
@@ -614,8 +610,7 @@
                 }
             }
 
-            if(!vm.participantService.isComponentMasked('f_RELATIONSHIP'))
-            {
+            if (!vm.participantService.isComponentMasked('f_RELATIONSHIP')) {
                 var relationshipAsOf = equityHolderHolderInfo.relationshipAsOf;
                 if (relationshipAsOf) {
                     relationshipAsOf.setHours(0, 0, 0, 0);
@@ -627,9 +622,8 @@
             }
 
             // for employment tab
-            if(vm.participantService.isComponentMasked('g_Employment'))
-            { return isValidAsOfDate; }
-                
+            if (vm.participantService.isComponentMasked('g_Employment')) { return isValidAsOfDate; }
+
             var isBlackoutInsiderAsOf = equityHolderCompanyInfo.isBlackoutInsiderAsOf;
             if (isBlackoutInsiderAsOf) {
                 isBlackoutInsiderAsOf.setHours(0, 0, 0, 0);
