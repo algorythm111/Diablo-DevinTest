@@ -18,6 +18,12 @@
         Graded = "Graded",
     }
 
+    /** Enum for ExpenseTreatment */
+    export enum ExpenseTreatment {
+        Accelerate = 0,
+        Reverse = 1
+    }
+
     /** Interface for Grant Information */
     export interface IGrantInfo {
         accountingMethod: AccountingMethod;          
@@ -25,6 +31,13 @@
         accountingCreateDate: Date | null;  
         reEligibilityDate: Date | null;         
         amortizationMethod: AmortizationMethod;      
+        awardIds: number[];
+        optionIds: number[];
+    }
+
+    /** Interface for Cancellation Expense Override */
+    export interface ICancellationExpenseTreatment {
+        expenseTreatment: ExpenseTreatment;
         awardIds: number[];
         optionIds: number[];
     }

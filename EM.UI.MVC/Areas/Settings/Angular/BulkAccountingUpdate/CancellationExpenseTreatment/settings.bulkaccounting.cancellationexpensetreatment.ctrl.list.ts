@@ -1,16 +1,19 @@
 namespace settings.bulkAccountingUpdate {
     class CancellationExpenseTreatmentController {
 
-        public static readonly $inject = ["bulkAccountingService", "$sessionStorage","$scope"];
+        public static readonly $inject = ["bulkAccountingService", "$sessionStorage", "$scope", "$uibModal", "uiAlertsService"];
 
         private callingDataSourcePromiseFunction: Function | null;
         private readonly storage: ngStorage.StorageService;
-        private readonly selectedRows: any;
+        private selectedRows: any;
+        private datasourcepromise: any;
 
         constructor(
             private readonly bulkAccountingService: BulkAccountingService,
             private readonly $sessionStorage: ngStorage.StorageService,
-            private readonly $scope: ng.IScope
+            private readonly $scope: ng.IScope,
+            private readonly $uibModal: ng.ui.bootstrap.IModalService,
+            private readonly uiAlertService: uic.UiAlertsService,
         ) {
             this.datasourcepromise = this.bulkAccountingService.getCancellationExpenseTreatment($sessionStorage.grantIds);
             this.watchActionList();
@@ -19,6 +22,15 @@ namespace settings.bulkAccountingUpdate {
         public setCallingDataSourcePromiseFunction(directiveFn: Function) {
             this.callingDataSourcePromiseFunction = directiveFn;
         }
+
+        actionList: Readonly<uic.types.ICallbackAction[]> = [
+            {
+                displayName: 'Update',
+                action: () => this.openModal("Update"),
+                safeForReadOnly: true,
+                disabled: true
+            },
+        ];
 
         private watchActionList() {
             this.$scope.$watch(
@@ -34,16 +46,30 @@ namespace settings.bulkAccountingUpdate {
             );
         }
 
-        pageName = "Cancellation Expense Treatment";
-        datasourcepromise: any;
-        actionList: Readonly<uic.types.ICallbackAction[]> = [
-            {
-                displayName: 'Update',
-                action: () => null,
-                safeForReadOnly: true,
-                disabled: true
-            }
-        ];
+        private openModal(action: string): void {
+            this.$uibModal.open({
+                templateUrl: "/em/Areas/Settings/Angular/BulkAccountingUpdate/CancellationExpenseTreatment/settings.bulkaccounting.cancellationexpensetreatmentPopUp.html",
+                controller: "CancellationExpenseTreatmentUpdateController",
+                controllerAs: "ctrl",
+                size: 'md',
+                resolve: {
+                    action: () => action,
+                    selectedGrants: () => this.selectedRows.map(s => ({
+                        awardId: s.awardId,
+                        optionId: s.optionId
+                    }))
+                }
+            }).result.then((updatedData) => {
+                if (updatedData) {
+                    this.datasourcepromise = this.bulkAccountingService.getCancellationExpenseTreatment(this.storage.grantIds);
+                    this.datasourcepromise.then((result) => {
+                        this.callingDataSourcePromiseFunction(this.bulkAccountingService.getCancellationExpenseTreatment(this.storage.grantIds));
+                        this.uiAlertService.clearAlerts();
+                    });
+                }
+            }).finally(() => {
+            });
+        }
 
         columnDefs: uic.UiGridColumnDef[] = [
             {
