@@ -1,8 +1,9 @@
 ﻿using AutoMapper;
 using Datadog.Trace.Annotations;
-using EM.BusinessLogic.BulkAccountingUpdate.Override;
 using EM.DTO.BulkAccountingUpdate.Override;
 using EM.BusinessLogic.BulkAccountingUpdate.Override.CancellationExpenseTreatment;
+using EM.Entities.Helpers;
+using EM.BusinessLogic.Awards.Enums;
 
 namespace EM.Services.Mappings.ToDTO.BulkAccountingUpdate.Override
 {
@@ -17,20 +18,40 @@ namespace EM.Services.Mappings.ToDTO.BulkAccountingUpdate.Override
         [Trace]
         protected override void Configure()
         {
-            Mapper.CreateMap<CancellationExpenseTreatment, CancellationExpenseTreatmentDTO>();
-            //.ForMember(dest => dest.CancellationId, opt => opt.MapFrom(src => src.CancellationId))
-            //.ForMember(dest => dest.ClientSequenceNumber, opt => opt.MapFrom(src => src.ClientSequenceNumber))
-            //.ForMember(dest => dest.CancellationDate, opt => opt.MapFrom(src => src.CancellationDate))
-            //.ForMember(dest => dest.SharesCancelled, opt => opt.MapFrom(src => src.SharesCancelled ?? 0)) // Handle nullable SharesCancelled
-            //.ForMember(dest => dest.CancellationReason, opt => opt.MapFrom(src => src.CancellationReason))
-            //.ForMember(dest => dest.ExpenseTreatment, opt => opt.MapFrom(src => src.ExpenseTreatment))
-            //.ForMember(dest => dest.EffectiveDate, opt => opt.MapFrom(src => src.EffectiveDate))
-            //.ForMember(dest => dest.SystemEntryDate, opt => opt.MapFrom(src => src.SystemEntryDate))
-            //.ForMember(dest => dest.TransanctionNumber, opt => opt.MapFrom(src => src.TransanctionNumber ?? 0)) // Handle nullable TransanctionNumber
-            //.ForMember(dest => dest.VestDateForCancelledShares, opt => opt.MapFrom(src => src.VestDateForCancelledShares))
-            //.ForMember(dest => dest.VestDateAsOfDateForCancelledShares, opt => opt.MapFrom(src => src.VestDateAsOfDateForCancelledShares))
-            //.ForMember(dest => dest.DEUsCancelled, opt => opt.MapFrom(src => src.DEUsCancelled));
-
+            Mapper.CreateMap<CancellationExpenseTreatment, CancellationExpenseTreatmentDTO>()
+                .ForMember(dest => dest.CancellationReason, opt =>
+                {
+                    opt.PreCondition(c => HasValidCancellationData(c));
+                    opt.MapFrom(src => GetTranslatedCancellationReason(src));
+                })
+                .ForMember(dest => dest.ExpenseTreatment, opt =>
+                {
+                    opt.PreCondition(c => HasValidCancellationData(c));
+                    opt.MapFrom(src => GetTranslatedExpenseTreatment(src));
+                });
         }
+
+        [Trace]
+        private bool HasValidCancellationData(CancellationExpenseTreatment x)
+        {
+            return !string.IsNullOrWhiteSpace(x.TransactionCode) || !string.IsNullOrWhiteSpace(x.CancellationReason);
+        }
+
+        [Trace]
+        private CancellationReason? GetTranslatedCancellationReason(CancellationExpenseTreatment src)
+        {
+            var reasonToUse = !string.IsNullOrWhiteSpace(src.TransactionCode) ? src.TransactionCode : src.CancellationReason;
+            return new AwardEnumTranslator().TranslateCancellationReason(reasonToUse);
+        }
+
+        [Trace]
+        private ExpenseTreatment? GetTranslatedExpenseTreatment(CancellationExpenseTreatment src)
+        {
+            var reasonToUse = !string.IsNullOrWhiteSpace(src.TransactionCode) ? src.TransactionCode : src.CancellationReason.ToString();
+            return new AwardEnumTranslator().TranslateExpenseTreatment(reasonToUse);
+          
+        }
+
+
     }
 }

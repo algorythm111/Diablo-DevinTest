@@ -1,27 +1,13 @@
 namespace settings.bulkAccountingUpdate {
     class CancellationExpenseTreatmentController {
 
-        public static readonly $inject = ["bulkAccountingService", "$sessionStorage", "$scope", "$uibModal", "uiAlertsService"];
+        public static readonly $inject = ["bulkAccountingService", "$sessionStorage", "$scope", "$localStorage", "$uibModal", "uiAlertsService"];
 
         private callingDataSourcePromiseFunction: Function | null;
         private readonly storage: ngStorage.StorageService;
-        private selectedRows: any;
+        private readonly selectedRows: any;
         private datasourcepromise: any;
-
-        constructor(
-            private readonly bulkAccountingService: BulkAccountingService,
-            private readonly $sessionStorage: ngStorage.StorageService,
-            private readonly $scope: ng.IScope,
-            private readonly $uibModal: ng.ui.bootstrap.IModalService,
-            private readonly uiAlertService: uic.UiAlertsService,
-        ) {
-            this.datasourcepromise = this.bulkAccountingService.getCancellationExpenseTreatment($sessionStorage.grantIds);
-            this.watchActionList();
-        }
-
-        public setCallingDataSourcePromiseFunction(directiveFn: Function) {
-            this.callingDataSourcePromiseFunction = directiveFn;
-        }
+        pageName = "Cancellation Expense Treatment";
 
         actionList: Readonly<uic.types.ICallbackAction[]> = [
             {
@@ -29,22 +15,8 @@ namespace settings.bulkAccountingUpdate {
                 action: () => this.openModal("Update"),
                 safeForReadOnly: true,
                 disabled: true
-            },
+            }
         ];
-
-        private watchActionList() {
-            this.$scope.$watch(
-                () => this.selectedRows,
-                (newVal) => {
-                    this.actionList.forEach((item) => {
-                        if (item.displayName === "UPDATE") {
-                            item.disabled = !newVal || newVal.length === 0;
-                        }
-                    });
-                },
-                true
-            );
-        }
 
         private openModal(action: string): void {
             this.$uibModal.open({
@@ -82,33 +54,67 @@ namespace settings.bulkAccountingUpdate {
                 field: 'grantNumber', displayName: 'GRANT NUMBER', visible: true
             },
             {
-                field: "vestDateForCancelledShares", displayName: "Vest Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", filterCellFiltered: true, enableCellEdit: false, cellClass: 'grid-align-center', type: "date", width: '*'
+                field: "vestDate", displayName: "Vest Date", enableColumnMenu: false, cellFilter: "companyDate", filterCellFiltered: true, cellClass: 'grid-align-center', type: "date"
             },
             {
-                field: "transanctionNumber", displayName: "Transaction Number", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', width: '*'
+                field: "transanctionNumber", displayName: "Transaction Number", enableColumnMenu: false, type: "number", cellClass: 'grid-align-number-right'
             },
             {
-                field: "clientSequenceNumber", displayName: "Client Seq. Number", enableColumnMenu: false, enableCellEdit: false, type: "text", cellClass: 'grid-align-number-right', width: '*'
+                field: "clientSequenceNumber", displayName: "Client Seq. Number", enableColumnMenu: false, type: "text", cellClass: 'grid-align-number-right'
             },
             {
-                field: "displayCancellationDate", displayName: "Cancellation Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", filterCellFiltered: true, enableCellEdit: false, cellClass: 'grid-align-center', type: "date", width: '*'
+                field: "cancellationDate", displayName: "Cancellation Date", enableColumnMenu: false, cellFilter: "companyDate", filterCellFiltered: true, cellClass: 'grid-align-center', type: "date"
             },
             {
-                field: "sharesCancelled", displayName: "Shares Cancelled", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', width: '*', cellFilter: this.bulkAccountingService.formatShareNumber()
+                field: "sharesCancelled", displayName: "Shares Cancelled", enableColumnMenu: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: this.formatShareNumber
             },
             {
-                field: "deUsCancelled", displayName: "DE Shares Cancelled", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', width: '*', cellFilter: this.bulkAccountingService.formatShareNumber()
+                field: "deSharesCancelled", displayName: "DE Shares Cancelled", enableColumnMenu: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: this.formatShareNumber
             },
             {
-                field: "cancellationReason", displayName: "Reason", enableColumnMenu: false, enableCellEdit: false, type: "text", width: '*'
+                field: "cancellationReason", displayName: "Reason", enableColumnMenu: false, type: "text"
             },
             {
-                field: "expenseTreatment", displayName: "Expense Treatment", enableColumnMenu: false, enableCellEdit: false, type: "text", width: '*'
+                field: "expenseTreatment", displayName: "Expense Treatment", enableColumnMenu: false, type: "text"
             },
             {
-                field: "displayEffectiveDate", displayName: "Effective Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", filterCellFiltered: true, enableCellEdit: false, cellClass: 'grid-align-center', type: "date", width: '*'
+                field: "effectiveDate", displayName: "Effective Date", enableColumnMenu: false, cellFilter: "companyDate", filterCellFiltered: true, cellClass: 'grid-align-center', type: "date"
             }
-        ];  
+        ];
+        constructor(
+            private readonly bulkAccountingService: BulkAccountingService,
+            private readonly $sessionStorage: ngStorage.StorageService,
+            private readonly $scope: ng.IScope,
+            private readonly $localStorage: LocalStorageService,
+            private readonly $uibModal: ng.ui.bootstrap.IModalService,
+            private readonly uiAlertService: uic.UiAlertsService,
+        ) {
+            this.datasourcepromise = this.bulkAccountingService.getCancellationExpenseTreatment($sessionStorage.grantIds);
+            this.watchActionList();
+        }
+
+        public setCallingDataSourcePromiseFunction(directiveFn: Function) {
+            this.callingDataSourcePromiseFunction = directiveFn;
+        }
+
+        private watchActionList() {
+            this.$scope.$watch(
+                () => this.selectedRows,
+                (newVal) => {
+                    this.actionList.forEach((item) => {
+                        if (item.displayName === "UPDATE") {
+                            item.disabled = !newVal || newVal.length === 0;
+                        }
+                    });
+                },
+                true
+            );
+        }
+
+        private get formatShareNumber(): string {
+            return 'formatNumberLocale:' + this.$localStorage.userProfileLocal.sharePrecision;
+        }
+
     }
 
     angular.module("settings.bulkAccountingUpdate")

@@ -352,7 +352,6 @@
     <Compile Include="BulkAccountingUpdate\BulkGrantInfoToUpdate.cs" />
     <Compile Include="BulkAccountingUpdate\Override\CancellationExpenseTreatment\CancellationExpenseTreatment.cs" />
     <Compile Include="BulkAccountingUpdate\Override\BaseBulkAccountingOverride.cs" />
-    <Compile Include="BulkAccountingUpdate\Override\Enum\BulkAccountingEnum.cs" />
     <Compile Include="BulkAccountingUpdate\Override\ServicePeriod.cs" />
     <Compile Include="BulkAccountingUpdate\Validation\BulkGrantInfoUpdateValidator.cs" />
     <Compile Include="BulkAccountingUpdate\Override\Validation\ServicePeriodListValidator.cs" />
@@ -432,9 +431,11 @@
     <Compile Include="GrantAttribute\GrantAttributeListValueResult.cs" />
     <Compile Include="GrantAttribute\GrantAttributeDisplayOrderToUpdate.cs" />
     <Compile Include="GrantAttribute\GrantAttributeMappingResult.cs" />
+    <Compile Include="GrantAttribute\GrantAttributeNameResult.cs" />
     <Compile Include="GrantAttribute\GrantAttributeResult.cs" />
     <Compile Include="GrantAttribute\GrantAttributeToCreate.cs" />
     <Compile Include="GrantAttribute\GrantAttributeToUpdate.cs" />
+    <Compile Include="GrantAttribute\GrantAttributeValuesMappingResult.cs" />
     <Compile Include="GrantAttribute\Validation\GrantAttributeUpdateValidator.cs" />
     <Compile Include="GrantAttribute\Validation\GrantAttributeCreateValidator.cs" />
     <Compile Include="GrantAttribute\Validation\GrantAttributeValidator.cs" />

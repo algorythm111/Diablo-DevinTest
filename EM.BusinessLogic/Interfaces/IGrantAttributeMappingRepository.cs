@@ -2,6 +2,7 @@
 using EM.BusinessLogic.GrantAttribute;
 using EM.BusinessLogic.Interfaces.Results;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Interfaces
 {
@@ -41,5 +42,11 @@ namespace EM.BusinessLogic.Interfaces
         /// <returns></returns>
         ISaveResult UpdateAwardAttributeMapping(IRestrictedAward model, int userId, int companyId);
 
+        /// <summary>
+        /// Gets the grant attribute values by the grant attribute Id
+        /// </summary>
+        /// <param name="grantAttributeId"></param>
+        /// <param name="companyId"></param>
+        Task<IList<GrantAttributeValuesMappingResult>> GetGrantAttributeValuesByIdAsync(long grantAttributeId, long companyId);
     }
 }

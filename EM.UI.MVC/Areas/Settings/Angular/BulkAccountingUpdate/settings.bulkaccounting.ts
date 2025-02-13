@@ -45,10 +45,19 @@
     /** Interface for Participant Attribute Information */
     export interface IParticipantAttributes {
         participantAttributeName: string,
-        participantAttributeValues: any[],
+        participantAttributeValues: IParticipantAttributeValueDetails[],
         participantAttributeDropdownValues?: IParticipantAttributeValueDetails[];
         participantAttributeId: number,
         categoryDetails?: ICategoryDetails[];
+    }
+
+    /** Interface for Grant Attribute Information */
+    export interface IGrantAttributes {
+        grantAttributeName: string,
+        grantAttributeValues: IGrantAttributeValueDetails[],
+        grantAttributeDropdownValues?: IGrantAttributeValueDetails[];
+        grantAttributeId: number,
+        grantCategoryDetails?: ICategoryDetails[];
     }
 
     /** Interface for Participant Attribute Category Details */
@@ -61,10 +70,15 @@
         disabled: boolean;
         equityHolderAttributeValue: string;
     }
+    /** Interface for Grant Attribute value details */
+    export interface IGrantAttributeValueDetails {
+        disabled: boolean;
+        grantAttributeValue: string;
+    }
 
     /** Interface for the selected Participant Attribute filter details */
-    export interface IParticipantAttributeFilters {
-        [key: `participantAttributeId_${number}`]: string[];
+    export interface IAttributeFilters {
+        [key: string]: string[];
     }
 
 }

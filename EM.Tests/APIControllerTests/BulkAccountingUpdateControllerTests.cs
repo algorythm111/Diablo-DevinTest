@@ -1,19 +1,19 @@
 ﻿using EM.BusinessLogic.FieldLevelRestriction.Processors;
 using EM.BusinessLogic.Interfaces;
+using EM.DTO;
+using EM.DTO.BulkAccountingUpdate;
+using EM.DTO.BulkAccountingUpdate.Override;
 using EM.Services.Controllers;
 using EM.Tests.Fixtures;
 using EM.Tests.Helpers;
 using FluentAssertions;
+using Newtonsoft.Json;
 using NSubstitute;
 using System.Collections.Generic;
-using System.Net.Http;
 using System.Net;
+using System.Net.Http;
 using System.Threading.Tasks;
 using Xunit;
-using EM.DTO;
-using Newtonsoft.Json;
-using EM.DTO.BulkAccountingUpdate;
-using EM.DTO.BulkAccountingUpdate.Override;
 
 namespace EM.Tests.APIControllerTests
 {
@@ -62,7 +62,8 @@ namespace EM.Tests.APIControllerTests
             var sut = GenerateBulkAccountingUpdateController(_bulkAccountingUpdateService);
             var awardIds = new List<long>() { 1, 2 };
             var optionIds = new List<long>() { 1, 2 };
-            var data = new OverrideRequest { 
+            var data = new OverrideRequest
+            {
                 AwardIds = awardIds,
                 OptionIds = optionIds
             };
@@ -78,10 +79,38 @@ namespace EM.Tests.APIControllerTests
             fetchedExpenses.Should().NotBeNull();
         }
 
+        [Trait("TestCategory", "IntegrationTest")]
+        [Fact]
+        public async Task GetServicePeriodOverridesAsync_Test()
+        {
+            //Arrange.
+            var sut = GenerateBulkAccountingUpdateController();
+            var inputData = new OverrideRequest
+            {
+                AwardIds = { 1, 2 },
+                OptionIds = { 1, 2 }
+            };
+
+            //Act
+            var response = await sut.GetServicePeriodOverridesAsync(inputData);
+
+            //Assert
+            response.Should().BeAssignableTo<HttpResponseMessage>();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var servicePeriodOverride = JsonConvert.DeserializeObject<MetaData<List<ServicePeriodDTO>>>(await response.Content.ReadAsStringAsync());
+            servicePeriodOverride.Should().NotBeNull();
+        }
+
         private BulkAccountingUpdateController GenerateBulkAccountingUpdateController(IBulkAccountingUpdateService bulkAccountingUpdateService = null, MaskingHelper maskingHelper = null)
         {
-            var sUId = SessionScaffolder.DirectSessionGeneration(DefaultUser);
-            SessionScaffolder.Setup(sUId, ROLE_ID, (int)COMPANY_ID);
+            string sUId = string.Empty;
+            if (bulkAccountingUpdateService == null)
+            {
+                sUId = SessionScaffolder.DirectSessionGeneration(DefaultUser);
+                SessionScaffolder.Setup(sUId, ROLE_ID, (int)COMPANY_ID);
+            }
+
             var controllerContextGenerator = new ContextGenerator();
             var context = string.IsNullOrEmpty(sUId)
                 ? controllerContextGenerator.GenerateEmptyControllerContext()

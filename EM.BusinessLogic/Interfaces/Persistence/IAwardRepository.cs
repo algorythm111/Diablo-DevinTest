@@ -6,6 +6,7 @@ using EM.BusinessLogic.Awards.Overrides;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Transactions;
+using EM.BusinessLogic.Users;
 using EM.DTO.Awards;
 using EquityHolderOption = EM.BusinessLogic.Awards.EquityHolderOption;
 
@@ -101,6 +102,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         IEnumerable<DividendEquivalentCashAccrued> GetDividendEquivalentsCashAccrued(int companyId, int awardId);
         PerformanceFactorCash GetPerformanceFactorCash(decimal performanceFactor, decimal targetCash);
         string GetNextGrantNumber(int planId, AwardType awardType, int userId, int companyId);
+        string GetTransferNextGrantNumber(int planId, AwardType awardType, int userId, int companyId);
         ISaveResult DeleteISODisqualifyingDisposition(int isoddid);
         ISaveResult CreateISODisqualifyingDisposition(int companyId, int awardId, int userId, ISODisqualifyingDisposition isodd);
         ISaveResult UpdateISODisqualifyingDisposition(int companyId, int userId, ISODisqualifyingDisposition isodd);
@@ -160,7 +162,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal GetNextTransactionId();
         decimal GetTransactionIdFromGrantId(decimal grantId, int companyId);
         List<ChildGrantResponseDTO> GetCreatedChildGrantNumbers(ChildGrantNumberDTO data);
-        List<PerformanceCycleSegment> GetPerformanceCycleSegments(int awardId, bool isOption, AwardType awardType);
+        List<PerformanceCycleSegment> GetPerformanceCycleSegments(int awardId, bool isOption, AwardType awardType, bool IsHybridModel = false);
         List<IAward> GetAwardListFromTransactionId(decimal transactionId, int companyId, decimal grantId = 0);
         ISaveResult DeleteAwardCancellationByTranId(int id, decimal CancTranNumber, int userId);
         ISaveResult DeleteTransferRecord(decimal transferId, int companyId);

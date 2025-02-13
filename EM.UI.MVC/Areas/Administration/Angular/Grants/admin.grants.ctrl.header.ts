@@ -340,7 +340,7 @@
             {
                 displayName: "New Performance Event",
                 action: me.newPerformanceEvent,
-                disabled: ["PSS", "PSSM", "PSSB", "PSU", "PSUM", "PSUB", "CPSU", "CPSUM", "CPSUB", "PIU"]
+                disabled: ["PSS", "PSSM", "PSSB", "PSU", "PSUM", "PSUB", "PSUH", "CPSU", "CPSUM", "CPSUB", "PIU"]
                     .indexOf(me.grantType) ===
                     -1,
                 safeForReadOnly: false,
@@ -442,7 +442,7 @@
                         }
                         if (action.displayName === "NEW PERFORMANCE EVENT") {
                             action.disabled = [
-                                "PNQ", "PSS", "PSSM", "PSSB", "PSU", "PSUM", "PSUB", "CPSU", "CPSUM", "CPSUB"
+                                "PNQ", "PSS", "PSSM", "PSSB", "PSU", "PSUM", "PSUB", "PSUH", "CPSU", "CPSUM", "CPSUB"
                             ]
                                 .indexOf(me.grantType) ===
                                 -1;

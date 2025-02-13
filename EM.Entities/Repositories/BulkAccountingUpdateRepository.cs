@@ -23,13 +23,13 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
-using System.Data.Entity.Validation;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Threading.Tasks;
 using Z.EntityFramework.Plus;
-using EM.DTO.BulkAccountingUpdate.Enum;
+
 using EM.BusinessLogic.BulkAccountingUpdate.Override.CancellationExpenseTreatment;
+using System.Diagnostics;
 
 namespace EM.Entities.Repositories
 {
@@ -45,6 +45,8 @@ namespace EM.Entities.Repositories
         private const string AWARDTYPE_RESTRICTION = "R";
         private const string InvalidServicePeriodOverrides = "Invalid  Service Period Overrides";
         private const string InvalidExpenseOverride = "Invalid expense override data.";
+        private const string TRAN_CANC = "CANC";
+        private const string TRAN_CANA = "CANA";
 
         public BulkAccountingUpdateRepository(IOracleContext databaseContext, IFeatureRepository featureRepository, IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository) : base(databaseContext)
         {
@@ -68,6 +70,10 @@ namespace EM.Entities.Repositories
                 if (filters.Any(participantAttributeFilter => participantAttributeFilter.Key.StartsWith("participantAttributeId_")))
                 {
                     predicate = predicate.And(BuildAwardParticipantAttributeFilterPredicate(filters, companyId));
+                }
+                if (filters.Any(grantAttributeFilter => grantAttributeFilter.Key.StartsWith("grantAttributeId_")))
+                {
+                    predicate = predicate.And(BuildAwardGrantAttributeFilterPredicate(filters, companyId));
                 }
             }
 
@@ -95,6 +101,10 @@ namespace EM.Entities.Repositories
                 if (filters.Any(participantAttributeFilter => participantAttributeFilter.Key.StartsWith("participantAttributeId_")))
                 {
                     predicate = predicate.And(BuildOptionParticipantAttributeFilterPredicate(filters, companyId));
+                }
+                if (filters.Any(grantAttributeFilter => grantAttributeFilter.Key.StartsWith("grantAttributeId_")))
+                {
+                    predicate = predicate.And(BuildOptionGrantAttributeFilterPredicate(filters, companyId));
                 }
             }
 
@@ -181,6 +191,11 @@ namespace EM.Entities.Repositories
                     awardsPredicate = awardsPredicate.And(BuildAwardParticipantAttributeFilterPredicate(filters, companyId));
                     optionsPredicate = optionsPredicate.And(BuildOptionParticipantAttributeFilterPredicate(filters, companyId));
                 }
+                if (filters.Any(grantAttributeFilter => grantAttributeFilter.Key.StartsWith("grantAttributeId_")))
+                {
+                    awardsPredicate = awardsPredicate.And(BuildAwardGrantAttributeFilterPredicate(filters, companyId));
+                    optionsPredicate = optionsPredicate.And(BuildOptionGrantAttributeFilterPredicate(filters, companyId));
+                }
             }
 
             var stockOptions = GetStockOptionEntities(optionsPredicate, asOfDate);
@@ -236,6 +251,13 @@ namespace EM.Entities.Repositories
             return awardAndOptions;
         }
 
+        /// <summary>
+        /// Builds a predicate expression to filter EMS_RS_AWARD entities based on participant attribute filters.
+        /// </summary>
+        /// <param name="participantAttributeFilters"></param>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        [Trace]
         private static Expression<Func<EMS_RS_AWARD, bool>> BuildAwardParticipantAttributeFilterPredicate(Dictionary<string, List<string>> participantAttributeFilters, int companyId)
         {
             var awardpredicate = PredicateBuilder.True<EMS_RS_AWARD>();
@@ -249,6 +271,13 @@ namespace EM.Entities.Repositories
             }
             return awardpredicate;
         }
+        /// <summary>
+        /// Builds a predicate expression to filter BS__EMS_OPTION_GRANT entities based on participant attribute filters.
+        /// </summary>
+        /// <param name="participantAttributeFilters"></param>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        [Trace]
         private static Expression<Func<BS__EMS_OPTION_GRANT, bool>> BuildOptionParticipantAttributeFilterPredicate(Dictionary<string, List<string>> participantAttributeFilters, int companyId)
         {
             var optionPredicate = PredicateBuilder.True<BS__EMS_OPTION_GRANT>();
@@ -258,6 +287,48 @@ namespace EM.Entities.Repositories
                 {
                     long.TryParse(participantAttributeFilter.Key.Replace("participantAttributeId_", ""), out long participantAttributeId);
                     optionPredicate = optionPredicate.And(option => option.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPINGS.Any(mapping => mapping.EQUITYHOLDERATTRIBUTEID == participantAttributeId && mapping.COMPANYID == companyId && participantAttributeFilter.Value.Any(z => z.Equals(mapping.EQUITYHOLDERATTRIBUTEVALUE, StringComparison.OrdinalIgnoreCase))));
+                }
+            }
+            return optionPredicate;
+        }
+
+        /// <summary>
+        /// Builds a predicate expression to filter EMS_RS_AWARD entities based on grant attribute filters.
+        /// </summary>
+        /// <param name="grantAttributeFilters"></param>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        [Trace]
+        private static Expression<Func<EMS_RS_AWARD, bool>> BuildAwardGrantAttributeFilterPredicate(Dictionary<string, List<string>> grantAttributeFilters, int companyId)
+        {
+            var awardpredicate = PredicateBuilder.True<EMS_RS_AWARD>();
+            if (grantAttributeFilters != null)
+            {
+                foreach (var grantAttributeFilter in grantAttributeFilters.Where(grantAttributeFilter => grantAttributeFilter.Key.StartsWith("grantAttributeId")))
+                {
+                    long.TryParse(grantAttributeFilter.Key.Replace("grantAttributeId_", ""), out long grantAttributeId);
+                    awardpredicate = awardpredicate.And(award => award.EMS_GRANT_ATTRIBUTE_RS_AWARDS.Any(mapping => mapping.GrantAttributeId == grantAttributeId && mapping.CompanyId == companyId && grantAttributeFilter.Value.Any(grantAttributeValue => grantAttributeValue.Equals(mapping.GrantAttributeValue, StringComparison.OrdinalIgnoreCase))));
+                }
+            }
+            return awardpredicate;
+        }
+
+        /// <summary>
+        /// Builds a predicate expression to filter BS__EMS_OPTION_GRANT entities based on grant attribute filters.
+        /// </summary>
+        /// <param name="grantAttributeFilters"></param>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        [Trace]
+        private static Expression<Func<BS__EMS_OPTION_GRANT, bool>> BuildOptionGrantAttributeFilterPredicate(Dictionary<string, List<string>> grantAttributeFilters, int companyId)
+        {
+            var optionPredicate = PredicateBuilder.True<BS__EMS_OPTION_GRANT>();
+            if (grantAttributeFilters != null)
+            {
+                foreach (var grantAttributeFilter in grantAttributeFilters.Where(grantAttributeFilter => grantAttributeFilter.Key.StartsWith("grantAttributeId")))
+                {
+                    long.TryParse(grantAttributeFilter.Key.Replace("grantAttributeId_", ""), out long grantAttributeId);
+                    optionPredicate = optionPredicate.And(option => option.EMS_GRANT_ATTRIBUTE_OPTION_GRANTS.Any(mapping => mapping.GrantAttributeId == grantAttributeId && mapping.CompanyId == companyId && grantAttributeFilter.Value.Any(z => z.Equals(mapping.GrantAttributeValue, StringComparison.OrdinalIgnoreCase))));
                 }
             }
             return optionPredicate;
@@ -476,10 +547,11 @@ namespace EM.Entities.Repositories
         [Trace]
         public async Task<IList<CancellationExpenseTreatment>> GetCancellationExpenseTreatmentAsync(long companyId, long[] awardIds, long[] optionIds)
         {
-            var trans = new AwardEnumTranslator();
             var optionEntities = await context.BS__EMS_OPTION_GRANTS
-                    .Where(x => x.COMPANYID == companyId && optionIds.Contains((int)x.GRANTID))
-                    .SelectMany(a => a.EMS_OPTION_CANCELLATION.DefaultIfEmpty(),
+                    .Where(x => x.COMPANYID == companyId && optionIds.Contains((long)x.GRANTID))
+                    .SelectMany(a => a.EMS_OPTION_CANCELLATION
+                    .Where(t => t.TRANSACTIONCODE.ToUpper().Equals(TRAN_CANA) || t.TRANSACTIONCODE.ToUpper().Equals(TRAN_CANC))
+                    .DefaultIfEmpty(),
                     (opt, c) => new
                     {
                         Option = opt,
@@ -490,27 +562,29 @@ namespace EM.Entities.Repositories
                     .Select(x => new CancellationExpenseTreatment
                     {
                         CancellationId = x.cancellation.TRANSACTIONID,
-                        VestDateForCancelledShares = x.cancellation.VESTDATE,
-                        TransanctionNumber = x.cancellation.CANCTRANSACTIONNUMBER ?? 0,
-                        ClientSequenceNumber = x.cancellation.CLIENTSEQUENCENO ?? "",
+                        VestDate = x.cancellation.VESTDATE,
+                        TransanctionNumber = x.cancellation.CANCTRANSACTIONNUMBER,
+                        ClientSequenceNumber = x.cancellation.CLIENTSEQUENCENO,
                         CancellationDate = x.cancellation.TRANSACTIONDATE,
-                        SharesCancelled = x.cancellation.SHARESTRANSACTED ?? 0,
-                        CancellationReason =null,
-                        ExpenseTreatment = null,
+                        SharesCancelled = x.cancellation.SHARESTRANSACTED,
+                        TransactionCode = x.cancellation.TRANSACTIONCODE,
                         EffectiveDate = x.cancellation.SYSENTRYDATE,
-                        DEUsCancelled = 0,
                         FirstName = x.Option.EMS_EQUITYHOLDER.FIRSTNAME,
                         MiddleName = x.Option.EMS_EQUITYHOLDER.MIDDLENAME,
                         LastName = x.Option.EMS_EQUITYHOLDER.LASTNAME,
                         OwnerName = x.Option.EMS_EQUITYHOLDER.OWNERNAME,
                         EquityHolderCode = x.Option.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
-                        AsOfDate = x.cancellation.VESTASOFDATE
+                        AsOfDate = x.cancellation.VESTASOFDATE,
+                        GrantNumber = x.Option.GRANTNUMBER,
+                        OptionId = (long)x.Option.GRANTID,
 
                     }).ToListAsync();
 
             var awardEntities = await context.EMS_RS_AWARDS
-                .Where(x => x.COMPANYID == companyId && awardIds.Contains((int)x.RSAWARDID))
-                .SelectMany(a => a.EMS_RS_AWARD_CANCELLATION.DefaultIfEmpty(),
+                .Where(x => x.COMPANYID == companyId && awardIds.Contains((long)x.RSAWARDID))
+                .SelectMany(a => a.EMS_RS_AWARD_CANCELLATION
+                .Where(t => t.CANCELLATIONREASON.ToUpper().Equals(TRAN_CANA) || t.CANCELLATIONREASON.ToUpper().Equals(TRAN_CANC))
+                .DefaultIfEmpty(),
                 (opt, c) => new
                 {
                     Award = opt,
@@ -521,22 +595,22 @@ namespace EM.Entities.Repositories
                 .Select(x => new CancellationExpenseTreatment
                 {
                     CancellationId = x.cancellation.RSCANCELLATIONID,
-                    VestDateForCancelledShares = x.cancellation.VESTDATE,
-                    TransanctionNumber = x.cancellation.CANCTRANSACTIONNUMBER ?? 0,
-                    ClientSequenceNumber = x.cancellation.CLIENTSEQUENCENO ?? "",
+                    VestDate = x.cancellation.VESTDATE,
+                    TransanctionNumber = x.cancellation.CANCTRANSACTIONNUMBER,
+                    ClientSequenceNumber = x.cancellation.CLIENTSEQUENCENO,
                     CancellationDate = x.cancellation.CANCELLATIONDATE,
-                    SharesCancelled = x.cancellation.SHARESCANCELLED ?? 0,
-                    CancellationReason = null,
-                    ExpenseTreatment = null,
+                    SharesCancelled = x.cancellation.SHARESCANCELLED,
+                    CancellationReason = x.cancellation.CANCELLATIONREASON,
                     EffectiveDate = x.cancellation.ENTRYDATE,
-                    DEUsCancelled = x.cancellation.DESHARESCANCELLED??0,
+                    DESharesCancelled = x.cancellation.DESHARESCANCELLED,
                     AwardId = (long)x.Award.RSAWARDID,
                     FirstName = x.Award.EMS_EQUITYHOLDER.FIRSTNAME,
                     MiddleName = x.Award.EMS_EQUITYHOLDER.MIDDLENAME,
                     LastName = x.Award.EMS_EQUITYHOLDER.LASTNAME,
                     OwnerName = x.Award.EMS_EQUITYHOLDER.OWNERNAME,
                     EquityHolderCode = x.Award.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
-                    AsOfDate = x.cancellation.VESTASOFDATE
+                    AsOfDate = x.cancellation.VESTASOFDATE,
+                    GrantNumber = x.Award.AWARDNUMBER
                 })
                 .ToListAsync();
 
@@ -1282,71 +1356,6 @@ namespace EM.Entities.Repositories
             predicate = ApplySharesReleased(filters, ref predicate, asOfDate);
             predicate = ApplyCancelledShares(filters, ref predicate, asOfDate);
 
-            if (filters.ContainsKey("awardType") && filters["awardType"].Count > 0)
-            {
-                var searchItems = filters["awardType"].ToList();
-                var codes = new List<string>();
-                foreach (var item in searchItems)
-                {
-                    var code = awardTrans.TranslateAwardType(item.GetValueFromDescription<AwardType>(), "");
-                    if (!codes.Contains(code) && !new[] { "PSS", "PSU", "CPSU" }.Contains(code)) codes.Add(code);
-                }
-
-                var predicateOr = PredicateBuilder.False<EMS_RS_AWARD>();
-                foreach (var item in searchItems)
-                {
-                    if (codes.Any())
-                    {
-                        predicateOr = predicateOr.Or(x => codes.Contains(x.RESTRICTEDSTOCKTYPECODE));
-                    }
-                    if (item.GetValueFromDescription<AwardType>() == AwardType.PSUM)
-                    {
-                        predicateOr = predicateOr.Or(x => x.PERFAWARDTYPEID == 2 && x.RESTRICTEDSTOCKTYPECODE == "PSU" && context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.AUTOGENERATED) == "Y");
-                    }
-                    if (item.GetValueFromDescription<AwardType>() == AwardType.CPSUM)
-                    {
-                        predicateOr = predicateOr.Or(x => x.PERFAWARDTYPEID == 2 && x.RESTRICTEDSTOCKTYPECODE == "CPSU" && context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.AUTOGENERATED) == "Y");
-                    }
-                    if (item.GetValueFromDescription<AwardType>() == AwardType.PSSM)
-                    {
-                        predicateOr = predicateOr.Or(x => x.PERFAWARDTYPEID == 2 && x.RESTRICTEDSTOCKTYPECODE == "PSS" && context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.AUTOGENERATED) == "Y");
-                    }
-                    if (item.GetValueFromDescription<AwardType>() == AwardType.PSUB)
-                    {
-                        predicateOr = predicateOr.Or(x => x.PERFAWARDTYPEID == 2 && x.RESTRICTEDSTOCKTYPECODE == "PSU" && context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.AUTOGENERATED) == "N"
-                            && context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.HYBRIDMODEL) == "N");
-                    }
-                    if (item.GetValueFromDescription<AwardType>() == AwardType.CPSUB)
-                    {
-                        predicateOr = predicateOr.Or(x => x.PERFAWARDTYPEID == 2 && x.RESTRICTEDSTOCKTYPECODE == "CPSU" && context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.AUTOGENERATED) == "N"
-                            && context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.HYBRIDMODEL) == "N");
-                    }
-                    if (item.GetValueFromDescription<AwardType>() == AwardType.PSSB)
-                    {
-                        predicateOr = predicateOr.Or(x => x.PERFAWARDTYPEID == 2 && x.RESTRICTEDSTOCKTYPECODE == "PSS" && context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.AUTOGENERATED) == "N"
-                            && context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.HYBRIDMODEL) == "N");
-                    }
-                    if (item.GetValueFromDescription<AwardType>() == AwardType.PSUH)
-                    {
-                        predicateOr = predicateOr.Or(x => x.PERFAWARDTYPEID == 2 && x.RESTRICTEDSTOCKTYPECODE == "PSU" && context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.AUTOGENERATED) == "N"
-                            && context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.HYBRIDMODEL) == "Y");
-                    }
-                    if (item.GetValueFromDescription<AwardType>() == AwardType.CPSUH)
-                    {
-                        predicateOr = predicateOr.Or(x => x.PERFAWARDTYPEID == 2 && x.RESTRICTEDSTOCKTYPECODE == "CPSU" && context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.AUTOGENERATED) == "N"
-                            && context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.HYBRIDMODEL) == "Y");
-                    }
-                    if (item.GetValueFromDescription<AwardType>() == AwardType.PSSH)
-                    {
-                        predicateOr = predicateOr.Or(x => x.PERFAWARDTYPEID == 2 && x.RESTRICTEDSTOCKTYPECODE == "PSS" && context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.AUTOGENERATED) == "N"
-                            && context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID).Max(y => y.HYBRIDMODEL) == "Y");
-                    }
-                }
-
-                predicate = predicate.And(predicateOr);
-
-            }
-
             if (filters.ContainsKey("exercisedShares"))
             {
                 // not for RS
@@ -1590,7 +1599,7 @@ namespace EM.Entities.Repositories
 
             if (hasActive && hasInactive)
             {
-                predicate = predicate.And(x => (OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(x.GRANTID, asOfDate) > 0 && x.STATUS != "P" &&                        x.STATUS != "R") ||
+                predicate = predicate.And(x => (OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(x.GRANTID, asOfDate) > 0 && x.STATUS != "P" && x.STATUS != "R") ||
                                                (OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(x.GRANTID, asOfDate) <= 0 && x.STATUS != "P" && x.STATUS != "R") || codes.Contains(x.STATUS));
             }
 
@@ -1602,7 +1611,7 @@ namespace EM.Entities.Repositories
             {
                 predicate = predicate.And(x => (OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(x.GRANTID, asOfDate) > 0 && x.STATUS != "P" && x.STATUS != "R") || codes.Contains(x.STATUS));
             }
-           
+
             else
             {
                 predicate = predicate.And(x => codes.Contains(x.STATUS));
@@ -2371,7 +2380,7 @@ namespace EM.Entities.Repositories
         { "grantDate", "GrantDate" },
         { "grantPrice", "GrantPrice" },
         { "grantPriceInput.value", "GrantPriceInput" },
-        { "grantStatus", "GrantStatus" },
+        { "grantStatus", "OptionStatus" },
         { "marketPriceAtAward", "Id" },
         { "sharesGranted", "SharesGranted" },
         { "planName", "PlanName" },
