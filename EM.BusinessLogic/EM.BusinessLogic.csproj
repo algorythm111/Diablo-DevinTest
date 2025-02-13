@@ -393,7 +393,6 @@
     <Compile Include="Enums\EquityHolderFilterLevel.cs" />
     <Compile Include="Enums\ForfeitureMethod.cs" />
     <Compile Include="Enums\QueueNames.cs" />
-    <Compile Include="Enums\JobNames.cs" />
     <Compile Include="EquityHolderAttribute\EquityHolderAttributeEquityHolderMappingResult.cs" />
     <Compile Include="EquityHolderAttribute\EquityHolderAttributeNameResult.cs" />
     <Compile Include="ESPP\Validation\ESPPElectionSettingsValidator.cs" />
