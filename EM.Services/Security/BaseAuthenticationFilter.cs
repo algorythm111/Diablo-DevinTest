@@ -28,7 +28,7 @@ namespace EM.Services.Security
         private static readonly ReaderWriterLockSlim _lock = new ReaderWriterLockSlim();
 
         /// <summary>
-        /// Checks to make sure the user is authenticated and the token is from the same IP it was issued to.   
+        /// Checks to make sure the user is authenticated and the token is from the same IP it was issued to.
         /// We also check the route against the legacy menu tables to see if they have access.
         /// </summary>
         /// <param name="actionContext"></param>
