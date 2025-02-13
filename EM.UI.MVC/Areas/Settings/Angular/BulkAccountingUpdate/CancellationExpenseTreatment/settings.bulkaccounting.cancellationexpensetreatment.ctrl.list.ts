@@ -5,9 +5,8 @@ namespace settings.bulkAccountingUpdate {
 
         private callingDataSourcePromiseFunction: Function | null;
         private readonly selectedRows: any;
-        private readonly CancellationpageName = "Cancellation Expense Treatment";
         private readonly datasourcepromise: any;
-        pageName = this.CancellationpageName;
+        pageName = "Cancellation Expense Treatment";
 
         actionList: Readonly<uic.types.ICallbackAction[]> = [
             {
