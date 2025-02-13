@@ -17,8 +17,7 @@ namespace EM.BusinessLogic.BulkAccountingUpdate.Override.CancellationExpenseTrea
         public ExpenseTreatment? ExpenseTreatment { get; set; }
         public DateTime? EffectiveDate { get; set; }
         public decimal? TransanctionNumber { get; set; }
-        public DateTime? VestDateForCancelledShares { get; set; }
-        public DateTime? VestDateAsOfDateForCancelledShares { get; set; }
-        public decimal? DEUsCancelled { get; set; }
+        public DateTime? VestDate { get; set; }
+        public decimal? DESharesCancelled { get; set; }
     }
 }

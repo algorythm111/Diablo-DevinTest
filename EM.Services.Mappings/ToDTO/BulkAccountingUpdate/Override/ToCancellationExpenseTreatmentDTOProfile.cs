@@ -34,20 +34,20 @@ namespace EM.Services.Mappings.ToDTO.BulkAccountingUpdate.Override
         [Trace]
         private bool HasValidCancellationData(CancellationExpenseTreatment x)
         {
-            return !string.IsNullOrEmpty(x.TransactionCode) || !string.IsNullOrEmpty(x.CancellationReason);
+            return !string.IsNullOrWhiteSpace(x.TransactionCode) || !string.IsNullOrWhiteSpace(x.CancellationReason);
         }
 
         [Trace]
         private string GetTranslatedCancellationReason(CancellationExpenseTreatment src)
         {
-            var reasonToUse = !string.IsNullOrEmpty(src.TransactionCode) ? src.TransactionCode : src.CancellationReason;
+            var reasonToUse = !string.IsNullOrWhiteSpace(src.TransactionCode) ? src.TransactionCode : src.CancellationReason;
             return new AwardEnumTranslator().TranslateCancellationReason(reasonToUse).ToString();
         }
 
         [Trace]
         private ExpenseTreatment? GetTranslatedExpenseTreatment(CancellationExpenseTreatment src)
         {
-            var reasonToUse = !string.IsNullOrEmpty(src.TransactionCode) ? src.TransactionCode : src.CancellationReason;
+            var reasonToUse = !string.IsNullOrWhiteSpace(src.TransactionCode) ? src.TransactionCode : src.CancellationReason.ToString();
             return new AwardEnumTranslator().TranslateExpenseTreatment(reasonToUse);
           
         }

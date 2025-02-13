@@ -1,16 +1,18 @@
 namespace settings.bulkAccountingUpdate {
     class CancellationExpenseTreatmentController {
 
-        public static readonly $inject = ["bulkAccountingService", "$sessionStorage","$scope"];
+        public static readonly $inject = ["bulkAccountingService", "$sessionStorage", "$scope", "$localStorage"];
 
         private callingDataSourcePromiseFunction: Function | null;
-        private readonly storage: ngStorage.StorageService;
         private readonly selectedRows: any;
-
+        private readonly CancellationpageName = "Cancellation Expense Treatment";
+        private readonly datasourcepromise: any;
+        pageName = this.CancellationpageName;
         constructor(
             private readonly bulkAccountingService: BulkAccountingService,
             private readonly $sessionStorage: ngStorage.StorageService,
-            private readonly $scope: ng.IScope
+            private readonly $scope: ng.IScope,
+            private readonly $localStorage: LocalStorageService
         ) {
             this.datasourcepromise = this.bulkAccountingService.getCancellationExpenseTreatment($sessionStorage.grantIds);
             this.watchActionList();
@@ -34,8 +36,6 @@ namespace settings.bulkAccountingUpdate {
             );
         }
 
-        pageName = "Cancellation Expense Treatment";
-        datasourcepromise: any;
         actionList: Readonly<uic.types.ICallbackAction[]> = [
             {
                 displayName: 'Update',
@@ -56,31 +56,31 @@ namespace settings.bulkAccountingUpdate {
                 field: 'grantNumber', displayName: 'GRANT NUMBER', visible: true
             },
             {
-                field: "vestDateForCancelledShares", displayName: "Vest Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", filterCellFiltered: true, enableCellEdit: false, cellClass: 'grid-align-center', type: "date", width: '*'
+                field: "vestDate", displayName: "Vest Date", enableColumnMenu: false, cellFilter: "companyDate", filterCellFiltered: true,  cellClass: 'grid-align-center', type: "date"
             },
             {
-                field: "transanctionNumber", displayName: "Transaction Number", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', width: '*'
+                field: "transanctionNumber", displayName: "Transaction Number", enableColumnMenu: false,  type: "number", cellClass: 'grid-align-number-right'
             },
             {
-                field: "clientSequenceNumber", displayName: "Client Seq. Number", enableColumnMenu: false, enableCellEdit: false, type: "text", cellClass: 'grid-align-number-right', width: '*'
+                field: "clientSequenceNumber", displayName: "Client Seq. Number", enableColumnMenu: false,  type: "text", cellClass: 'grid-align-number-right'
             },
             {
-                field: "cancellationDate", displayName: "Cancellation Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", filterCellFiltered: true, enableCellEdit: false, cellClass: 'grid-align-center', type: "date", width: '*'
+                field: "cancellationDate", displayName: "Cancellation Date", enableColumnMenu: false, cellFilter: "companyDate", filterCellFiltered: true,  cellClass: 'grid-align-center', type: "date"
             },
             {
-                field: "sharesCancelled", displayName: "Shares Cancelled", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', width: '*', cellFilter: this.bulkAccountingService.formatShareNumber()
+                field: "sharesCancelled", displayName: "Shares Cancelled", enableColumnMenu: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: this.bulkAccountingService.formatShareNumber()
             },
             {
-                field: "deUsCancelled", displayName: "DE Shares Cancelled", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', width: '*', cellFilter: this.bulkAccountingService.formatShareNumber()
+                field: "deSharesCancelled", displayName: "DE Shares Cancelled", enableColumnMenu: false,  type: "number", cellClass: 'grid-align-number-right', cellFilter: this.bulkAccountingService.formatShareNumber()
             },
             {
-                field: "cancellationReason", displayName: "Reason", enableColumnMenu: false, enableCellEdit: false, type: "text", width: '*'
+                field: "cancellationReason", displayName: "Reason", enableColumnMenu: false,  type: "text"
             },
             {
-                field: "expenseTreatment", displayName: "Expense Treatment", enableColumnMenu: false, enableCellEdit: false, type: "text", width: '*'
+                field: "expenseTreatment", displayName: "Expense Treatment", enableColumnMenu: false,  type: "text"
             },
             {
-                field: "effectiveDate", displayName: "Effective Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", filterCellFiltered: true, enableCellEdit: false, cellClass: 'grid-align-center', type: "date", width: '*'
+                field: "effectiveDate", displayName: "Effective Date", enableColumnMenu: false, cellFilter: "companyDate", filterCellFiltered: true,  cellClass: 'grid-align-center', type: "date"
             }
         ];  
     }
