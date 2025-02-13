@@ -28,6 +28,9 @@ using System.Linq.Expressions;
 using System.Threading.Tasks;
 using Z.EntityFramework.Plus;
 
+using EM.BusinessLogic.BulkAccountingUpdate.Override.CancellationExpenseTreatment;
+using System.Diagnostics;
+
 namespace EM.Entities.Repositories
 {
     /// <summary>
@@ -42,6 +45,8 @@ namespace EM.Entities.Repositories
         private const string AWARDTYPE_RESTRICTION = "R";
         private const string InvalidServicePeriodOverrides = "Invalid  Service Period Overrides";
         private const string InvalidExpenseOverride = "Invalid expense override data.";
+        private const string TRAN_CANC = "CANC";
+        private const string TRAN_CANA = "CANA";
 
         public BulkAccountingUpdateRepository(IOracleContext databaseContext, IFeatureRepository featureRepository, IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository) : base(databaseContext)
         {
@@ -538,6 +543,82 @@ namespace EM.Entities.Repositories
             return optionEntities.OrderByDescending(x => x.AccountingCreateDate).ToList();
         }
 
+        /// <inheritdoc cref="IBulkAccountingUpdateRepository.GetCancellationExpenseTreatmentAsync."/>
+        [Trace]
+        public async Task<IList<CancellationExpenseTreatment>> GetCancellationExpenseTreatmentAsync(long companyId, long[] awardIds, long[] optionIds)
+        {
+            var optionEntities = await context.BS__EMS_OPTION_GRANTS
+                    .Where(x => x.COMPANYID == companyId && optionIds.Contains((long)x.GRANTID))
+                    .SelectMany(a => a.EMS_OPTION_CANCELLATION
+                    .Where(t => t.TRANSACTIONCODE.ToUpper().Equals(TRAN_CANA) || t.TRANSACTIONCODE.ToUpper().Equals(TRAN_CANC))
+                    .DefaultIfEmpty(),
+                    (opt, c) => new
+                    {
+                        Option = opt,
+                        cancellation = c
+                    })
+                    .AsNoTracking()
+                    .AsExpandable()
+                    .Select(x => new CancellationExpenseTreatment
+                    {
+                        CancellationId = x.cancellation.TRANSACTIONID,
+                        VestDate = x.cancellation.VESTDATE,
+                        TransanctionNumber = x.cancellation.CANCTRANSACTIONNUMBER,
+                        ClientSequenceNumber = x.cancellation.CLIENTSEQUENCENO,
+                        CancellationDate = x.cancellation.TRANSACTIONDATE,
+                        SharesCancelled = x.cancellation.SHARESTRANSACTED,
+                        TransactionCode = x.cancellation.TRANSACTIONCODE,
+                        EffectiveDate = x.cancellation.SYSENTRYDATE,
+                        FirstName = x.Option.EMS_EQUITYHOLDER.FIRSTNAME,
+                        MiddleName = x.Option.EMS_EQUITYHOLDER.MIDDLENAME,
+                        LastName = x.Option.EMS_EQUITYHOLDER.LASTNAME,
+                        OwnerName = x.Option.EMS_EQUITYHOLDER.OWNERNAME,
+                        EquityHolderCode = x.Option.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                        AsOfDate = x.cancellation.VESTASOFDATE,
+                        GrantNumber = x.Option.GRANTNUMBER,
+                        OptionId = (long)x.Option.GRANTID,
+
+                    }).ToListAsync();
+
+            var awardEntities = await context.EMS_RS_AWARDS
+                .Where(x => x.COMPANYID == companyId && awardIds.Contains((long)x.RSAWARDID))
+                .SelectMany(a => a.EMS_RS_AWARD_CANCELLATION
+                .Where(t => t.CANCELLATIONREASON.ToUpper().Equals(TRAN_CANA) || t.CANCELLATIONREASON.ToUpper().Equals(TRAN_CANC))
+                .DefaultIfEmpty(),
+                (opt, c) => new
+                {
+                    Award = opt,
+                    cancellation = c
+                })
+                .AsNoTracking()
+                .AsExpandable()
+                .Select(x => new CancellationExpenseTreatment
+                {
+                    CancellationId = x.cancellation.RSCANCELLATIONID,
+                    VestDate = x.cancellation.VESTDATE,
+                    TransanctionNumber = x.cancellation.CANCTRANSACTIONNUMBER,
+                    ClientSequenceNumber = x.cancellation.CLIENTSEQUENCENO,
+                    CancellationDate = x.cancellation.CANCELLATIONDATE,
+                    SharesCancelled = x.cancellation.SHARESCANCELLED,
+                    CancellationReason = x.cancellation.CANCELLATIONREASON,
+                    EffectiveDate = x.cancellation.ENTRYDATE,
+                    DESharesCancelled = x.cancellation.DESHARESCANCELLED,
+                    AwardId = (long)x.Award.RSAWARDID,
+                    FirstName = x.Award.EMS_EQUITYHOLDER.FIRSTNAME,
+                    MiddleName = x.Award.EMS_EQUITYHOLDER.MIDDLENAME,
+                    LastName = x.Award.EMS_EQUITYHOLDER.LASTNAME,
+                    OwnerName = x.Award.EMS_EQUITYHOLDER.OWNERNAME,
+                    EquityHolderCode = x.Award.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                    AsOfDate = x.cancellation.VESTASOFDATE,
+                    GrantNumber = x.Award.AWARDNUMBER
+                })
+                .ToListAsync();
+
+            optionEntities.AddRange(awardEntities);
+
+            return optionEntities.OrderByDescending(x => x.AsOfDate).ToList();
+        }
+
 
         /// <inheritdoc cref="IBulkAccountingUpdateRepository.GetExpenseOverrides"/>
         [Trace]
@@ -715,7 +796,7 @@ namespace EM.Entities.Repositories
                 ProcessRestrictionOverride(newExpenseOverride, userId, expenseOverridesAwards, newRestrictionOverrides);
             }
         }
-        
+
         [Trace]
         private void ProcessOptionOverride(BulkExpenseOverride newExpenseOverride, int userId,
             List<EMS_OPT_EXP_OVR> expenseOverridesOptions, List<EMS_OPT_EXP_OVR> newOptionOverrides)
@@ -805,7 +886,7 @@ namespace EM.Entities.Repositories
             return optionOverrideEntity;
         }
 
-		/// <inheritdoc cref="IBulkAccountingUpdateRepository.UpdateGrantInfoAsync"/>
+        /// <inheritdoc cref="IBulkAccountingUpdateRepository.UpdateGrantInfoAsync"/>
         [Trace]
         public async Task<ISaveResult> UpdateGrantInfoAsync(int companyId, BulkGrantInfoToUpdate bulkGrantInfoToUpdate, List<long> awardIds, List<long> optionIds)
         {
@@ -1510,36 +1591,35 @@ namespace EM.Entities.Repositories
                 return null;
 
             var items = grantStatuses.Select(x => x.GetValueFromDescription<GrantStatus>());
-            var codes = items
-                .Where(x => x != GrantStatus.Active && x != GrantStatus.Inactive)
-                .Select(x => awardTrans.TranslateGrantStatus(x));
+            var codes = items.Where(x => x != GrantStatus.Active && x != GrantStatus.Inactive)
+                              .Select(x => awardTrans.TranslateGrantStatus(x));
 
-            if (!items.Contains(GrantStatus.Active) && !items.Contains(GrantStatus.Inactive))
+            bool hasActive = items.Contains(GrantStatus.Active);
+            bool hasInactive = items.Contains(GrantStatus.Inactive);
+
+            if (hasActive && hasInactive)
+            {
+                predicate = predicate.And(x => (OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(x.GRANTID, asOfDate) > 0 && x.STATUS != "P" && x.STATUS != "R") ||
+                                               (OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(x.GRANTID, asOfDate) <= 0 && x.STATUS != "P" && x.STATUS != "R") || codes.Contains(x.STATUS));
+            }
+
+            else if (hasInactive)
+            {
+                predicate = predicate.And(x => (OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(x.GRANTID, asOfDate) <= 0 && x.STATUS != "P" && x.STATUS != "R") || codes.Contains(x.STATUS));
+            }
+            else if (hasActive)
+            {
+                predicate = predicate.And(x => (OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(x.GRANTID, asOfDate) > 0 && x.STATUS != "P" && x.STATUS != "R") || codes.Contains(x.STATUS));
+            }
+
+            else
             {
                 predicate = predicate.And(x => codes.Contains(x.STATUS));
             }
-            else
-            {
-                predicate = predicate.And(x =>
-                    ShouldIncludeGrantStatus(items, x, asOfDate) || codes.Contains(x.STATUS));
-            }
+
             return predicate;
         }
 
-        [Trace]
-        private bool ShouldIncludeGrantStatus(IEnumerable<GrantStatus> items, BS__EMS_OPTION_GRANT grant, DateTime asOfDate)
-        {
-            var isActive = items.Contains(GrantStatus.Active);
-            var isInactive = items.Contains(GrantStatus.Inactive);
-
-            var hasPositiveBalance = OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(grant.GRANTID, asOfDate) > 0;
-            var hasZeroOrNegativeBalance = !hasPositiveBalance;
-
-            var isValidStatus = grant.STATUS != "P" && grant.STATUS != "R";
-
-            return (isActive && hasPositiveBalance && isValidStatus) ||
-                   (isInactive && hasZeroOrNegativeBalance && isValidStatus);
-        }
 
         [Trace]
         private Expression<Func<BS__EMS_OPTION_GRANT, bool>> ApplyActualSharesEarnedFilter(Dictionary<string, List<string>> filters, ref Expression<Func<BS__EMS_OPTION_GRANT, bool>> predicate, int companyId, DateTime asOfDate)

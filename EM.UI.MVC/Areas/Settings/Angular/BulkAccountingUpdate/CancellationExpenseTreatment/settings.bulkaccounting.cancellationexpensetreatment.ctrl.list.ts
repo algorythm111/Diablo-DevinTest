@@ -1,0 +1,93 @@
+namespace settings.bulkAccountingUpdate {
+    class CancellationExpenseTreatmentController {
+
+        public static readonly $inject = ["bulkAccountingService", "$sessionStorage", "$scope", "$localStorage"];
+
+        private callingDataSourcePromiseFunction: Function | null;
+        private readonly selectedRows: any;
+        private readonly datasourcepromise: any;
+        pageName = "Cancellation Expense Treatment";
+
+        actionList: Readonly<uic.types.ICallbackAction[]> = [
+            {
+                displayName: 'Update',
+                action: () => null,
+                safeForReadOnly: true,
+                disabled: true
+            }
+        ];
+        columnDefs: uic.UiGridColumnDef[] = [
+            {
+                field: 'displayName', displayName: 'NAME', visible: true, maskColumns: 'f_FIRST NAME|f_LAST NAME|f_OWNER NAME|f_MIDDLE NAME'
+            },
+            {
+                field: 'equityHolderCode', displayName: 'PARTICIPANT ID', visible: true, maskColumns: 'f_PARTICIPANT ID'
+            },
+            {
+                field: 'grantNumber', displayName: 'GRANT NUMBER', visible: true
+            },
+            {
+                field: "vestDate", displayName: "Vest Date", enableColumnMenu: false, cellFilter: "companyDate", filterCellFiltered: true, cellClass: 'grid-align-center', type: "date"
+            },
+            {
+                field: "transanctionNumber", displayName: "Transaction Number", enableColumnMenu: false, type: "number", cellClass: 'grid-align-number-right'
+            },
+            {
+                field: "clientSequenceNumber", displayName: "Client Seq. Number", enableColumnMenu: false, type: "text", cellClass: 'grid-align-number-right'
+            },
+            {
+                field: "cancellationDate", displayName: "Cancellation Date", enableColumnMenu: false, cellFilter: "companyDate", filterCellFiltered: true, cellClass: 'grid-align-center', type: "date"
+            },
+            {
+                field: "sharesCancelled", displayName: "Shares Cancelled", enableColumnMenu: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: this.formatShareNumber
+            },
+            {
+                field: "deSharesCancelled", displayName: "DE Shares Cancelled", enableColumnMenu: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: this.formatShareNumber
+            },
+            {
+                field: "cancellationReason", displayName: "Reason", enableColumnMenu: false, type: "text"
+            },
+            {
+                field: "expenseTreatment", displayName: "Expense Treatment", enableColumnMenu: false, type: "text"
+            },
+            {
+                field: "effectiveDate", displayName: "Effective Date", enableColumnMenu: false, cellFilter: "companyDate", filterCellFiltered: true, cellClass: 'grid-align-center', type: "date"
+            }
+        ];  
+        constructor(
+            private readonly bulkAccountingService: BulkAccountingService,
+            private readonly $sessionStorage: ngStorage.StorageService,
+            private readonly $scope: ng.IScope,
+            private readonly $localStorage: LocalStorageService
+        ) {
+            this.datasourcepromise = this.bulkAccountingService.getCancellationExpenseTreatment($sessionStorage.grantIds);
+            this.watchActionList();
+        }
+
+        public setCallingDataSourcePromiseFunction(directiveFn: Function) {
+            this.callingDataSourcePromiseFunction = directiveFn;
+        }
+
+        private watchActionList() {
+            this.$scope.$watch(
+                () => this.selectedRows,
+                (newVal) => {
+                    this.actionList.forEach((item) => {
+                        if (item.displayName === "UPDATE") {
+                            item.disabled = !newVal || newVal.length === 0;
+                        }
+                    });
+                },
+                true
+            );
+        }
+
+        private get formatShareNumber(): string {
+            return 'formatNumberLocale:' + this.$localStorage.userProfileLocal.sharePrecision;
+        }
+       
+    }
+
+    angular.module("settings.bulkAccountingUpdate")
+        .controller("cancellationExpenseTreatmentController", CancellationExpenseTreatmentController);
+}
