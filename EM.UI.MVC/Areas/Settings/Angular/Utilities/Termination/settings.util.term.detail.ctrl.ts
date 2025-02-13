@@ -35,7 +35,22 @@
             awardTypes: ["ISO", "NQSO", "CSAR", "SSAR", "RSA", "RSP", "RSU", "CRSU", "PSS", "PSU", "CPSU", "PNQ"/*, "PIU"*/],
             plans: [],
             terminationReasons: [],
-        }
+            termRuleActions: [
+                // TODO Move these server-side (i.e. as an enum) similar to term reasons?
+                { id: 1, value: 'Accelerate Unvested within a Grace Period, Cancel Balance' },
+                { id: 2, value: 'Cancel Outstanding (as of Effective Date)' },
+                { id: 3, value: 'Cancel Unvested (as of Effective Date)' },
+                { id: 4, value: 'Cancel Unvested with Grace Period' },
+                { id: 5, value: 'Holding Period Date (as of Effective Date)' },
+                { id: 6, value: 'ISO/CSOP Disqualification Date (as of Effective Date)' },
+                { id: 7, value: 'Prorate Unvested and Cancel Balance' },
+                { id: 8, value: 'Set Applied Status' },
+                { id: 9, value: 'Set Grant Expiry Date (Offset from Status Event Date)' },
+                { id: 10, value: 'Status Event Description' },
+                { id: 11, value: 'Stock Options and Awards Vesting Acceleration (Effective Date)' },
+                { id: 12, value: 'Do Nothing' }
+            ]
+        };
 
         public static readonly $inject = [
             "$confirm",
@@ -43,6 +58,7 @@
             "$state",
             "$stateParams",
             "$q",
+            "$uibModal",
             "uiAlertsService",
             "utilitiesMainSvc",
             "validationService",
@@ -55,6 +71,7 @@
             private readonly $state: ng.ui.IStateService,
             private readonly $stateParams: ng.ui.IStateParamsService,
             private readonly $q: ng.IQService,
+            private readonly $uibModal: ng.ui.bootstrap.IModalService,
             private readonly uiAlertsService: uic.UiAlertsService,
             private readonly utilitiesMainSvc: settings.utilities.MainUtilitiesService,
             private readonly validationService: ValidationService,
@@ -155,6 +172,24 @@
                         this.utilitiesMainSvc.isInitialized.intialized = true;
                     });
             });
+        };
+
+        openProrationSettings = () => {
+            this.$uibModal.open({
+                templateUrl: '/em/Areas/Settings/Angular/Utilities/Termination/settings.util.term.proration.modal.tmpl.html',
+                controller: 'settingsUtilTermProrationController',
+                controllerAs: 'ctrl',
+                backdrop: 'static',
+                keyboard: false,
+                size: 'proration', //'xl-auto',
+                resolve: {},
+            })
+        };
+
+        onTermRuleActionChange = (): void => {
+            if (this.termRule.action?.id === 7) {
+                this.openProrationSettings();
+            }
         };
 
         private exit = () => {

@@ -4,6 +4,7 @@ interface ITerminationRule {
     plans: LookupValue[];
     terminationReasons: LookupValue[];
     awardTypes: string[];
+    action: { id: number, value: string };
 }
 
 interface ITerminationRuleOptions {
