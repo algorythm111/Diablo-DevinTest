@@ -4837,6 +4837,7 @@ namespace EM.Entities.Repositories
 
                 var awardTranslator = new AwardEnumTranslator();
                 var planTranslator = new PlanEnumTranslator();
+                var accountingTranslator = new AccountingEnumTranslator();
                 var stockOptionPlanIdChanged = entity.STOCKOPTIONPLANID != model.PlanId;
                 var awardDateChanged = entity.GRANTDATE != model.GrantDate.Date;
 
@@ -4943,6 +4944,7 @@ namespace EM.Entities.Repositories
                 entity.LASTMODEMPSALESREPID = userId;
                 entity.LASTMODCOMPANYFIRMID = 0;
                 entity.LASTMODDATETIME = DateTime.Now;
+                entity.FORFEITUREMETHOD = accountingTranslator.TranslateForfeitureMethod(model.ForfeitureMethod) == "Y" ? "" : accountingTranslator.TranslateForfeitureMethod(model.ForfeitureMethod);
 
                 // Map TaxGroup to TAXGROUPLOOKUPID
                 entity.TAXGROUPLOOKUPID = context.BS__LOOKUP_VALUES
@@ -5319,6 +5321,7 @@ namespace EM.Entities.Repositories
                 var awardTranslator = new AwardEnumTranslator();
                 var planTranslator = new PlanEnumTranslator();
                 var transTranslator = new TransactionEnumTranslator();
+                var accountingTranslator = new AccountingEnumTranslator();
 
                 var awardCode = awardTranslator.TranslateAwardType(model.AwardType, "EMS_RS_AWARD");
 
@@ -5490,6 +5493,8 @@ namespace EM.Entities.Repositories
                          .Where(x => x.VALUE == model.TaxGroup && x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.TaxGroup)
                          .Select(x => (int?)x.LOOKUPID)
                          .FirstOrDefault();
+
+                entity.FORFEITUREMETHOD = accountingTranslator.TranslateForfeitureMethod(model.ForfeitureMethod) == "Y" ? "" : accountingTranslator.TranslateForfeitureMethod(model.ForfeitureMethod);
 
                 // performance specific
                 if (model is IPerformanceRestrictedAward performanceModel && model.AwardType.IsPerformance(true))
@@ -5996,6 +6001,7 @@ namespace EM.Entities.Repositories
             var badExerCodes = new[] { "M", "P", "C" };
 
             var isMulticurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
+            var accountingTranslator = new AccountingEnumTranslator();
 
             Log.Debug("Building StockOptions query...");
 
@@ -6123,6 +6129,7 @@ namespace EM.Entities.Repositories
                 StockProvisionSuffix = context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID && a.OPTIONTYPECODE == x.OPTIONTYPECODE).Max(a => a.GRANTNBRSUFFIX),
                 ReturnExerciseToBroker = x.RETURNEXERCISESTOBROKERFLAG,
                 OriginalSharesGranted = x.ORIGINALSHARESGRANTED,
+                ForfeitureMethod = x.FORFEITUREMETHOD,
 
                 //this properties is only for pnq and is used only for pnq vesting tab under administration -> transaction -> pnq vesting events
                 VestDate = loadVestDateForPnq ? context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(a => a.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID && a.DATEPERFORMANCEFACTORAPPLIED.HasValue && a.ASOFDATE == context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(b => b.VESTINGSCHEDULEID == a.VESTINGSCHEDULEID).Max(b => b.ASOFDATE)).Max(a => a.VESTDATE) : null
@@ -6256,6 +6263,8 @@ namespace EM.Entities.Repositories
                 award.EquityHolder.EquityHolderCompanyInfo.TerminationDate = entity.TermDate?.Date;
                 award.EquityHolder.EquityHolderCompanyInfo.HireDate = entity.EquityHolder.HireDate?.Date;
                 award.EquityHolder.EquityHolderCompanyInfo.Status = translator.TranslateEquityHolderStatus(entity.EquityHolder.StatusCode ?? "A");
+                award.IsPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;
+                award.ForfeitureMethod = accountingTranslator.TranslateForfeitureMethod(entity.ForfeitureMethod);
 
                 // commenting out the Tax ID as this is not being used in the UI
                 //string taxid = context.Database.SqlQuery<string>("SELECT DECRYPT(TAXID) FROM EMS_EQUITYHOLDER WHERE EQUITYHOLDERID = :EQUITYHOLDERID", award.EquityHolder.Id).FirstOrDefault();
@@ -7203,7 +7212,8 @@ namespace EM.Entities.Repositories
                 x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRPREFIX,
                 x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRSUFFIX,
                 StockProvisionPrefix = context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID && a.OPTIONTYPECODE == x.RESTRICTEDSTOCKTYPECODE).Max(a => a.GRANTNBRPREFIX),
-                StockProvisionSuffix = context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID && a.OPTIONTYPECODE == x.RESTRICTEDSTOCKTYPECODE).Max(a => a.GRANTNBRSUFFIX)
+                StockProvisionSuffix = context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID && a.OPTIONTYPECODE == x.RESTRICTEDSTOCKTYPECODE).Max(a => a.GRANTNBRSUFFIX),                
+                ForfeitureMethod = x.FORFEITUREMETHOD
             }).Sort(sortColumn, sortDescending);
 
             var awards = new List<T>();
@@ -7212,6 +7222,7 @@ namespace EM.Entities.Repositories
             var awardFactory = new RestrictedAwardFactory();
             var eqhTranslator = new EquityHolderEnumTranslator();
             var translator = new EquityHolderEnumTranslator();
+            var accountingTranslator = new AccountingEnumTranslator();
             var materializedEntities = entities.Skip(pageSize * (page - 1)).Take(pageSize).ToList();
             bool retirementEligibilityRuleEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnableRetirementEligibilityRule, companyId).Enabled;
             foreach (var entity in materializedEntities)
@@ -7342,6 +7353,8 @@ namespace EM.Entities.Repositories
                 award.Cancellations = GetRestrictedAwardCancellationDetails(companyId, entity.Id.ToInt());
 
                 award.TaxGroup = entity.TaxGroup?.VALUE;
+                award.IsPerformanceHybridEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.PerformanceHybridModel, companyId).Enabled;
+                award.ForfeitureMethod = accountingTranslator.TranslateForfeitureMethod(entity.ForfeitureMethod);
 
                 if (award is ISupportsDEU)
                 {

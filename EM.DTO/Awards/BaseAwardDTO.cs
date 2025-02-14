@@ -84,6 +84,9 @@ namespace EM.DTO.Awards
         public IList<GrantAttributeMappingDto> GrantAttributes { get; set; }
         public string TaxGroup { get; set; }
         public CancellationExpenseTreatment? CancellationExpenseTreatment { get; set; }
+        public bool IsPerformanceHybridEnabled { get; set; }
+        public string ForfeitureMethod { get; set; }
+
         public BaseAwardDTO()
         {
             EquityHolder = new EquityHolderDTO();

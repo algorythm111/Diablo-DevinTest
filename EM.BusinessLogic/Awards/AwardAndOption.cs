@@ -99,7 +99,7 @@ namespace EM.BusinessLogic.Awards
         public bool RelatedISOSplitGrantPresent { get; set; }
         public decimal? ISO422ID { get; set; }
         public TransferData TransferData { get; set; }
-
+        public bool IsPerformanceHybridEnabled { get; set; }
         public AwardAndOption()
         {
             EquityHolder = new EquityHolder();

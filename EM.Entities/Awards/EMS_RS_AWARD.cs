@@ -239,8 +239,9 @@ namespace EM.Entities.Awards
 
         [ForeignKey(nameof(TaxGroup))]
         public decimal? TAXGROUPLOOKUPID { get; set; }
-
-        public string ForfeitureMethod { get; set; }
+        
+        [StringLength(1)]
+        public string FORFEITUREMETHOD { get; set; }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
