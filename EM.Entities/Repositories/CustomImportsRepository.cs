@@ -17,6 +17,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using EM.BusinessLogic.CustomImport.Enums;
 using LinqKit;
+using EM.BusinessLogic.DomainServices;
 
 namespace EM.Entities.Repositories
 {
@@ -223,7 +224,12 @@ namespace EM.Entities.Repositories
                 {
                     result = (SaveResult)_connectorRepository.ImportFile(companyId, userId, connector, fileTypeId, customImportFile.FileContent, customImportFile.FileName, customImportFile.LayoutId);
 
-                    var transferQueueId = context.Database.SqlQuery<int>("select transferqueueid from ems_transfer_queue where runid = :createdId", result.CreatedIds.First()).FirstOrDefault();
+                    var runId = result.CreatedIds[0];
+                    var transferQueueId = context.EMS_TRANSFER_QUEUE.Where(x => x.RUNID == runId).Select(x => x.TRANSFERQUEUEID).FirstOrDefault();
+                    if (transferQueueId == 0)
+                    {
+                        return ResultErrorFactory.GetErrorResult("TransferQueueId not found");
+                    }
 
                     var actionTypeParams = new[] {
                          new OracleParameter("in_transferqueueid", transferQueueId),
