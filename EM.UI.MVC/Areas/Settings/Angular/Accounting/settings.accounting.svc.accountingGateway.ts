@@ -570,6 +570,10 @@
             var resource = gatewaySvc.createResourceWithParams('/EM/api/accounting/LockDown/:periodEndCloseId', { periodEndCloseId: periodEndCloseId });
             return resource.query().$promise;
         }
+        me.RemovePeriodEndClosePromise = function (id) {
+            var resource = gatewaySvc.createResourceWithParams('/EM/api/accounting/PeriodEndClose/remove/:id', { id: id });
+            return resource.delete(id).$promise;
+        }
 
 
         ///////////                    Lock Down                   /////////////////////////////

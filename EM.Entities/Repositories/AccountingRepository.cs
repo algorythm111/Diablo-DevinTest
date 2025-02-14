@@ -36,6 +36,7 @@ using EM.BusinessLogic.BackgroundJobs;
 using Hangfire;
 using EM.BusinessLogic.Features.Enums;
 using EM.DTO.Companies;
+using Syncfusion.DocIO.DLS;
 
 namespace EM.Entities.Repositories
 {
@@ -4105,9 +4106,14 @@ namespace EM.Entities.Repositories
 
         #region Period End Close (Snapshot)
         [Trace]
-        public List<PeriodEndClose> GetPeriodEndCloseList(int companyId)
+        public List<PeriodEndClose> GetPeriodEndCloseList(int companyId, bool includeIsLive)
         {
-            return context.PEC_MASTERS.Where(x => x.COMPANYID == companyId).AsEnumerable()
+            if (includeIsLive)
+            {
+                return context.PEC_MASTERS.Where(x => x.COMPANYID == companyId).AsEnumerable()
+                    .Select(x => FromDbToPeriodEndClose(x)).ToList();
+            }
+            return context.PEC_MASTERS.Where(x => x.COMPANYID == companyId && x.ISLIVE == "N").AsEnumerable()
                 .Select(x => FromDbToPeriodEndClose(x)).ToList();
         }
 
@@ -4247,7 +4253,8 @@ namespace EM.Entities.Repositories
                 RunTimeStart = dbPecMaster.RUNTIMESTART,
                 RunTimeEnd = dbPecMaster.RUNTIMEEND,
                 LifeToDate = dbPecMaster.LIFETODATE == "Y",
-                Status = dbPecMaster.STATUS
+                Status = dbPecMaster.STATUS,
+                IsLive = dbPecMaster.ISLIVE == "Y"
             };
         }
 
@@ -4275,7 +4282,8 @@ namespace EM.Entities.Repositories
                 LIFETODATE = periodEndClose.LifeToDate == true ? "Y" : "N",
                 ACCOUNTINGMETHOD = periodEndClose.AccountingStandard,
                 LASTMODUSERID = user.USERID,
-                STATUS = "READY TO START"
+                STATUS = "READY TO START",
+                ISLIVE = periodEndClose.IsLive == true ? "Y" : "N"
             };
 
             context.PEC_MASTERS.Add(pec);
@@ -4316,6 +4324,20 @@ namespace EM.Entities.Repositories
             }
 
             throw new Exception("PEC_MASTER record not found.");
+        }
+
+        public ISaveResult RemovePeriodEndClose(PeriodEndClose periodEndClose)
+        {
+            var result = new SaveResult();
+            var dbPec = context.PEC_MASTERS.FirstOrDefault(x => x.PECMASTERID == periodEndClose.Id);
+            if (dbPec != null)
+            {
+                context.PEC_MASTERS.Remove(dbPec);
+                result.RecordsChanged += context.SaveChanges();
+                return result;
+            }
+
+            return result;
         }
 
         #endregion
