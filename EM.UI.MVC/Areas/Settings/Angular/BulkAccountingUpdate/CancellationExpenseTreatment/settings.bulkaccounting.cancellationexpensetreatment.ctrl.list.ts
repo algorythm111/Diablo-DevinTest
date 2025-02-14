@@ -12,20 +12,19 @@ namespace settings.bulkAccountingUpdate {
         actionList: Readonly<uic.types.ICallbackAction[]> = [
             {
                 displayName: 'Update',
-                action: () => this.openModal("Update"),
+                action: () => this.openModal(),
                 safeForReadOnly: true,
                 disabled: true
             }
         ];
 
-        private openModal(action: string): void {
+        private openModal(): void {
             this.$uibModal.open({
                 templateUrl: "/em/Areas/Settings/Angular/BulkAccountingUpdate/CancellationExpenseTreatment/settings.bulkaccounting.cancellationexpensetreatmentPopUp.html",
                 controller: "CancellationExpenseTreatmentUpdateController",
                 controllerAs: "ctrl",
                 size: 'md',
                 resolve: {
-                    action: () => action,
                     selectedGrants: () => this.selectedRows.map(s => ({
                         awardId: s.awardId,
                         optionId: s.optionId
@@ -35,11 +34,10 @@ namespace settings.bulkAccountingUpdate {
                 if (updatedData) {
                     this.datasourcepromise = this.bulkAccountingService.getCancellationExpenseTreatment(this.storage.grantIds);
                     this.datasourcepromise.then((result) => {
-                        this.callingDataSourcePromiseFunction(this.bulkAccountingService.getCancellationExpenseTreatment(this.storage.grantIds));
+                        this.callingDataSourcePromiseFunction(result);
                         this.uiAlertService.clearAlerts();
                     });
                 }
-            }).finally(() => {
             });
         }
 

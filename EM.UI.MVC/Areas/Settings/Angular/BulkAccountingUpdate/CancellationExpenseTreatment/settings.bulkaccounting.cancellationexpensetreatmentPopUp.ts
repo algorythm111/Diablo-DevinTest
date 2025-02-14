@@ -1,7 +1,7 @@
 ﻿namespace settings.bulkAccountingUpdate {
 
     class CancellationExpenseTreatmentUpdateController {
-        public static readonly $inject = ["$uibModalInstance", "bulkAccountingService", "$sessionStorage", "selectedGrants", "uiAlertsService", "$scope", "action"];
+        public static readonly $inject = ["$uibModalInstance", "$sessionStorage", "selectedGrants"];
         private readonly storage: ngStorage.StorageService;
         isLoading: boolean = false;
 
@@ -11,18 +11,14 @@
             optionIds: [],
         };
 
-        expenseTreatments = Object.keys(ExpenseTreatment)
+        ExpenseTreatments = Object.keys(settings.plans.CancellationExpenseTreatment)
             .filter(key => !isNaN(Number(key)))
-            .map(key => ({ name: ExpenseTreatment[key], id: Number(key) }));
+            .map(key => ({ name: settings.plans.CancellationExpenseTreatment[key], id: Number(key) }));
 
         constructor(
             private readonly $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
-            private readonly bulkAccountingService: BulkAccountingService,
             private readonly $sessionStorage: ngStorage.StorageService,
             private readonly selectedGrants: any,
-            private readonly uiAlertsService: uic.UiAlertsService,
-            private readonly $scope: ng.IScope,
-            private readonly action: string,
         ) {
             this.storage = $sessionStorage;
             this.newCancellationExpenseTreatment.awardIds = selectedGrants.map(s => s.awardId);

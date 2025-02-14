@@ -18,12 +18,6 @@
         Graded = "Graded",
     }
 
-    /** Enum for ExpenseTreatment */
-    export enum ExpenseTreatment {
-        Accelerate = 0,
-        Reverse = 1
-    }
-
     /** Interface for Grant Information */
     export interface IGrantInfo {
         accountingMethod: AccountingMethod;          
@@ -37,7 +31,7 @@
 
     /** Interface for Cancellation Expense Override */
     export interface ICancellationExpenseTreatment {
-        expenseTreatment: ExpenseTreatment;
+        expenseTreatment?: settings.plans.CancellationExpenseTreatment;
         awardIds: number[];
         optionIds: number[];
     }
