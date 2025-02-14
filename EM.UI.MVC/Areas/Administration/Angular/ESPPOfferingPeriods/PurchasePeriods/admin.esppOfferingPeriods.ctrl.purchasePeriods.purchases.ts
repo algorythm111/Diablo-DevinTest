@@ -8,7 +8,6 @@
         "$confirm", "$localStorage", "downloadFileSvc", "listpageSvc", "customModalTemplateProvider", "commonSvc"];
 
     function ctrlFn(adminEsppOfferingPeriodsService, $q, $uibModal, uiAlertsService, $state, $scope, $confirm, $localStorage, downloadFileSvc, listpageSvc, customModalTemplateProvider, commonSvc) {
-
         var vm = this;
         var profileStorage = $localStorage["userProfileLocal"];
         vm.readOnlyUser = Number(profileStorage["securityLevel"]) === 1;
@@ -227,14 +226,14 @@
                     vm.offeringPeriodsSvc.approvePurchase = false;
                     uiAlertsService.addNewAlert(alert);
                 }
-                vm.spinner.active = false;
+               // vm.spinner.active = false;
             });
             proceedPurchasePromise.catch(function (errors) {
                 uiAlertsService.clearAlerts();
                 uiAlertsService.createErrorAlert(errors);
             });
             proceedPurchasePromise.finally(function () {
-                vm.spinner.active = false;
+              //  vm.spinner.active = false;
             });
         }
         if (angular.isDefined(vm.offeringPeriodsSvc.previewPurchase) && vm.offeringPeriodsSvc.approvePurchase && (vm.readOnlyUser == false)) {

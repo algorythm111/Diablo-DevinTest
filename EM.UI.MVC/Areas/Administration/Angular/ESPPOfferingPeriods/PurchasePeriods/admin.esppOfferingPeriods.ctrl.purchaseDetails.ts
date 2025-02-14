@@ -7,7 +7,6 @@
     ctrlFn.$inject = ["adminEsppOfferingPeriodsService", "modalAlertService", "uiAlertsService", "$timeout", "$uibModalInstance", "purchase", "isCreatingNew", "$scope", "validationService", "$localStorage"];
 
     function ctrlFn(adminEsppOfferingPeriodsService, modalAlertService, uiAlertsService, $timeout, $uibModalInstance, purchase, isCreatingNew, $scope, validationService, $localStorage) {
-
         modalAlertService.clearAlerts();
 
         $scope.purchaseForm = {};
@@ -182,7 +181,7 @@
                 modalAlertService.createErrorAlert(errors);
             });
             sharesPromise.finally(function () {
-                vm.isLoadingModal = false;
+               // vm.isLoadingModal = false;
             }); 
         }
 
