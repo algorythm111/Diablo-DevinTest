@@ -24,7 +24,7 @@
                             <label class="control-label col-form-label" for="accountingMethod">ACCOUNTING METHOD:</label>
                         </div>
                     </div>
-                    <div class="col-sm-5">
+                    <div class="col-sm-6">
                         <select class="form-control input-sm" id="accountingMethod"
                                 ng-model="ctrl.newGrantInfo.accountingMethod"
                                 ng-options="data.name as data.id for data in ctrl.accountingMethods">
@@ -39,7 +39,7 @@
                             <label class="control-label col-form-label" for="expenseStartType">AMORTIZATION EXPENSE FROM:</label>
                         </div>
                     </div>
-                    <div class="col-sm-5">
+                    <div class="col-sm-6">
                         <select class="form-control input-sm" id="expenseStartType"
                                 ng-model="ctrl.newGrantInfo.expenseStartType"
                                 ng-options="data.name as data.id for data in ctrl.expenseStartTypes">
@@ -54,7 +54,7 @@
                             <label class="control-label col-form-label" for="accountingCreateDate">ACCOUNTING CREATE DATE:</label>
                         </div>
                     </div>
-                    <div class="col-sm-5">
+                    <div class="col-sm-6">
                         <date-picker-input input-name="accountingCreateDate" input-id="accountingCreateDate"
                                            date-model="ctrl.newGrantInfo.accountingCreateDate" ng-change="ctrl.isFormValid()"></date-picker-input>
                     </div>
@@ -67,7 +67,7 @@
                             <label class="control-label col-form-label" for="reEligibilityDate">RETIREMENT ELIGIBILITY DATE:</label>
                         </div>
                     </div>
-                    <div class="col-sm-5">
+                    <div class="col-sm-6">
                         <date-picker-input input-name="reEligibilityDate" input-id="reEligibilityDate" 
                                            date-model="ctrl.newGrantInfo.reEligibilityDate" ng-change="ctrl.isFormValid()"></date-picker-input>
                     </div>
@@ -80,7 +80,7 @@
                             <label class="control-label col-form-label" for="amortizationMethod">AMORTIZATION METHOD:</label>
                         </div>
                     </div>
-                    <div class="col-sm-5">
+                    <div class="col-sm-6">
                         <select class="form-control input-sm" id="amortizationMethod"
                                 ng-model="ctrl.newGrantInfo.amortizationMethod"
                                 ng-options="data.name as data.id for data in ctrl.amortizationMethods">

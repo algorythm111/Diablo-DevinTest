@@ -1,21 +1,46 @@
 namespace settings.bulkAccountingUpdate {
     class CancellationExpenseTreatmentController {
 
-        public static readonly $inject = ["bulkAccountingService", "$sessionStorage", "$scope", "$localStorage"];
+        public static readonly $inject = ["bulkAccountingService", "$sessionStorage", "$scope", "$localStorage", "$uibModal", "uiAlertsService"];
 
         private callingDataSourcePromiseFunction: Function | null;
+        private readonly storage: ngStorage.StorageService;
         private readonly selectedRows: any;
-        private readonly datasourcepromise: any;
+        private datasourcepromise: any;
         pageName = "Cancellation Expense Treatment";
 
         actionList: Readonly<uic.types.ICallbackAction[]> = [
             {
                 displayName: 'Update',
-                action: () => null,
+                action: () => this.openModal(),
                 safeForReadOnly: true,
                 disabled: true
             }
         ];
+
+        private openModal(): void {
+            this.$uibModal.open({
+                templateUrl: "/em/Areas/Settings/Angular/BulkAccountingUpdate/CancellationExpenseTreatment/settings.bulkaccounting.cancellationexpensetreatmentPopUp.html",
+                controller: "CancellationExpenseTreatmentUpdateController",
+                controllerAs: "ctrl",
+                size: 'md',
+                resolve: {
+                    selectedGrants: () => this.selectedRows.map(s => ({
+                        awardId: s.awardId,
+                        optionId: s.optionId
+                    }))
+                }
+            }).result.then((updatedData) => {
+                if (updatedData) {
+                    this.datasourcepromise = this.bulkAccountingService.getCancellationExpenseTreatment(this.storage.grantIds);
+                    this.datasourcepromise.then((result) => {
+                        this.callingDataSourcePromiseFunction(result);
+                        this.uiAlertService.clearAlerts();
+                    });
+                }
+            });
+        }
+
         columnDefs: uic.UiGridColumnDef[] = [
             {
                 field: 'displayName', displayName: 'NAME', visible: true, maskColumns: 'f_FIRST NAME|f_LAST NAME|f_OWNER NAME|f_MIDDLE NAME'
@@ -53,12 +78,14 @@ namespace settings.bulkAccountingUpdate {
             {
                 field: "effectiveDate", displayName: "Effective Date", enableColumnMenu: false, cellFilter: "companyDate", filterCellFiltered: true, cellClass: 'grid-align-center', type: "date"
             }
-        ];  
+        ];
         constructor(
             private readonly bulkAccountingService: BulkAccountingService,
             private readonly $sessionStorage: ngStorage.StorageService,
             private readonly $scope: ng.IScope,
-            private readonly $localStorage: LocalStorageService
+            private readonly $localStorage: LocalStorageService,
+            private readonly $uibModal: ng.ui.bootstrap.IModalService,
+            private readonly uiAlertService: uic.UiAlertsService,
         ) {
             this.datasourcepromise = this.bulkAccountingService.getCancellationExpenseTreatment($sessionStorage.grantIds);
             this.watchActionList();
@@ -85,7 +112,7 @@ namespace settings.bulkAccountingUpdate {
         private get formatShareNumber(): string {
             return 'formatNumberLocale:' + this.$localStorage.userProfileLocal.sharePrecision;
         }
-       
+
     }
 
     angular.module("settings.bulkAccountingUpdate")
