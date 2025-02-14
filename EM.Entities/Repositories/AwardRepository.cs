@@ -7411,8 +7411,7 @@ namespace EM.Entities.Repositories
                         supportsDeu.TargetDEUSharesGranted = entity.DEUsGranted ?? 0;
                         supportsDeu.DEUSharesScheduledToVest = entity.DEUsSchedToVest ?? 0;
                         var manualDEUCancellations = perfAward.Cancellations.Where(x => x.Comment == "Manual Cancellation").Sum(canc => canc.DEUsCancelled);
-                        var deuSharesCancelled = (entity.DEUsCancelled ?? 0) + manualDEUCancellations;
-                        supportsDeu.DEUSharesCancelledDueToPerformance = (award.AwardType == AwardType.PSUB || award.AwardType == AwardType.PSUH) ? (isPerformanceHybridEnabled ? deuSharesCancelled : manualDEUCancellations) : deuSharesCancelled;
+                        supportsDeu.DEUSharesCancelledDueToPerformance = (award.AwardType == AwardType.PSUB || award.AwardType == AwardType.PSUH) ? (isPerformanceHybridEnabled ? (perfAward.Cancellations.Sum(canc => canc.DEUsCancelled)) : manualDEUCancellations) : (perfAward.Cancellations.Sum(canc => canc.DEUsCancelled));
                         supportsDeu.DEUIncrementalShares = entity.DEUsIncremental ?? 0;
                         //supportsDeu.ActualDEUSharesEarned = (entity.UnprocessedTargetDEUs ?? 0) + (entity.UnprocessedIncrementalDEUs ?? 0) - (entity.UnprocessedCancelledDEUs ?? 0);
                         var totalDeuShares = (entity.DEUsGranted ?? 0) + (entity.DEUsIncremental ?? 0) - (entity.DEUsCancelled ?? 0) - manualDEUCancellations;
@@ -7658,7 +7657,7 @@ namespace EM.Entities.Repositories
                         }
 
                         //update banked cycle shares for performance award type multiplier
-                        if (performanceRestrictedAward.PerformanceAwardType == PerformanceAwardType.Multiplier && performanceRestrictedAward.CombinedCancellations.Any())
+                        if ((performanceRestrictedAward.PerformanceAwardType == PerformanceAwardType.Multiplier || performanceRestrictedAward.AwardType  == AwardType.PSUB || performanceRestrictedAward.AwardType == AwardType.PSUH) && performanceRestrictedAward.CombinedCancellations.Any())
                         {
                             var processedSegments = performanceRestrictedAward.PerformanceCycleSegments
                                 .Where(a => a.PerformanceMetricSegments.Any(b => b.ProcessedDate.HasValue)).ToList();
@@ -7668,9 +7667,13 @@ namespace EM.Entities.Repositories
                             {
                                 processedSegments.ForEach(processedSegment =>
                                 {
-                                    var cancelled = performanceRestrictedAward.CombinedCancellations.FirstOrDefault(c => c.VestDate == processedSegment.CycleEndDate)?.CancelledShares ?? 0;
+                                    var cancelled = performanceRestrictedAward.CombinedCancellations.FirstOrDefault(c => c.VestDate == (performanceRestrictedAward.AwardType == AwardType.PSUB && !award.IsHybridModel
+                                                                                ? processedSegment.VestDate
+                                                                                : processedSegment.CycleEndDate))?.CancelledShares ?? 0;
                                     processedSegment.BankedSharesForCycle = Math.Max(processedSegment.CycleTargetShares + processedSegment.CycleIncrementalShares - cancelled, 0);
-                                    var deuCancelled = performanceRestrictedAward.CombinedCancellations.FirstOrDefault(c => c.VestDate == processedSegment.CycleEndDate)?.DeuCancelledShares ?? 0;
+                                    var deuCancelled = performanceRestrictedAward.CombinedCancellations.FirstOrDefault(c => c.VestDate == (performanceRestrictedAward.AwardType == AwardType.PSUB && !award.IsHybridModel
+                                                                                ? processedSegment.VestDate
+                                                                                : processedSegment.CycleEndDate))?.DeuCancelledShares ?? 0;
                                     processedSegment.DEUBankedSharesForCycle = Math.Max(processedSegment.DEUCycleTargetShares + processedSegment.DEUCycleIncrementalShares - deuCancelled, 0);
                                 });
                             }
