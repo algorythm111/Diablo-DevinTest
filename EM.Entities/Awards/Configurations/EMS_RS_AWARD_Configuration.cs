@@ -265,7 +265,7 @@ namespace EM.Entities.Awards.Configurations
             Property(e => e.TAXATIONRULEUID)
                 .IsOptional();
 
-            Property(v => v.ForfeitureMethod)
+            Property(v => v.FORFEITUREMETHOD)
                 .HasColumnName(FORFEITURE_METHOD)
                 .HasMaxLength(1)
                 .IsFixedLength()

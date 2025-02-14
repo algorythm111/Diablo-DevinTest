@@ -157,6 +157,10 @@
             && this.isMultiCurrencyEnabled;
     }
 
+    public get IsPerformanceHybridEnabled() {
+        return this.grant.isPerformanceHybridEnabled;
+    }
+
     public get isMultiCurrencyEnabled() {
         return this.$localStorage.userProfileLocal.foreignExchangeRateEnabled
             && this.$localStorage.userProfileLocal.companyCurrencySettings?.allowMultiCurrency

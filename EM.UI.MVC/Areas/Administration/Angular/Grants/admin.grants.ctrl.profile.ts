@@ -76,6 +76,15 @@
             }
         }
 
+        me.forfeitureMethods = {
+            'Blank': "",
+            'Hyperbolic': "Hyperbolic (Grant level)",
+            'HyperbolicByTranche': "Hyperbolic by Tranche",
+            'StaticCompounded': "Static compounded (Annualized)",
+            'FlatEstimated': "Flat Estimated",
+            'Actual': "Actual"
+        };
+
         me.awardProcessingDefaults = {};
 
 
@@ -327,7 +336,7 @@
                             });
                         }
                     }
-
+                    me.grantService.grant.forfeitureMethod = me.grantService.grant.forfeitureMethod != null ? me.grantService.grant.forfeitureMethod : "";
                 });
             }
         }

@@ -23,14 +23,14 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="participant">NAME</label>
                                     <input type="text" class="form-control input-sm" name="participant" id="participant" element-modifier="inputValModifier"
-                                           ng-model="ctrl.grantService.grant.equityHolder.displayName" readonly 
-                                           ng-disabled="ctrl.grantService.isComponentMasked('f_OWNER NAME') || 
-                                                            ctrl.grantService.isComponentMasked('f_FIRST NAME') || 
-                                                            ctrl.grantService.isComponentMasked('f_MIDDLE NAME') || 
-                                                            ctrl.grantService.isComponentMasked('f_LAST NAME')" 
-                                            ng-class="{'blur-field': ctrl.grantService.isComponentMasked('f_OWNER NAME') || 
-                                                            ctrl.grantService.isComponentMasked('f_FIRST NAME') || 
-                                                            ctrl.grantService.isComponentMasked('f_MIDDLE NAME') || 
+                                           ng-model="ctrl.grantService.grant.equityHolder.displayName" readonly
+                                           ng-disabled="ctrl.grantService.isComponentMasked('f_OWNER NAME') ||
+                                                            ctrl.grantService.isComponentMasked('f_FIRST NAME') ||
+                                                            ctrl.grantService.isComponentMasked('f_MIDDLE NAME') ||
+                                                            ctrl.grantService.isComponentMasked('f_LAST NAME')"
+                                           ng-class="{'blur-field': ctrl.grantService.isComponentMasked('f_OWNER NAME') ||
+                                                            ctrl.grantService.isComponentMasked('f_FIRST NAME') ||
+                                                            ctrl.grantService.isComponentMasked('f_MIDDLE NAME') ||
                                                             ctrl.grantService.isComponentMasked('f_LAST NAME')}" />
                                 </div>
                             </div>
@@ -40,8 +40,8 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="participantId">PARTICIPANT ID</label>
                                     <input type="text" class="form-control input-sm" name="participantId" id="participantId" element-modifier="inputValModifier"
-                                           ng-model="ctrl.grantService.grant.equityHolder.equityHolderCode" readonly 
-                                           ng-disabled="ctrl.grantService.isComponentMasked('f_PARTICIPANT ID')" 
+                                           ng-model="ctrl.grantService.grant.equityHolder.equityHolderCode" readonly
+                                           ng-disabled="ctrl.grantService.isComponentMasked('f_PARTICIPANT ID')"
                                            ng-class="{'blur-field': ctrl.grantService.isComponentMasked('f_PARTICIPANT ID')}" />
                                 </div>
                             </div>
@@ -630,6 +630,18 @@
                                 </div>
                             </div>
 
+                        </div>
+
+                        <!--FORFEITURE METHOD-->
+                        <div class="row" ng-if="ctrl.grantService.grant.isPerformanceHybridEnabled">
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="ForfeitureMethod">FORFEITURE METHOD</label>
+                                    <select name="forfeitureMethod" id="forfeitureMethod" class="form-control input-sm" element-modifier="inputValModifier"
+                                            ng-model="ctrl.grantService.grant.forfeitureMethod"
+                                            ng-options="key as value for (key, value) in ctrl.forfeitureMethods"></select>
+                                </div>
+                            </div>
                         </div>
 
                         <!-- row 11 : Some Types -->
