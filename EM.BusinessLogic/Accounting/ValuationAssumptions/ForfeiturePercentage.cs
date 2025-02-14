@@ -20,7 +20,7 @@ namespace EM.BusinessLogic.Accounting.ValuationAssumptions
         public DateTime AsOfDate { get; set; }
         public decimal ForfeitureExperiencePercentage { get; set; }
         public decimal StatisticalForfeitureExperiencePercentage { get; set; }
-        public ForfeitureMethod? ForfeitureMethod { get; set; }
+        public ForfeitureMethod ForfeitureMethod { get; set; }
 
         [Trace]
         public ISaveResult Save(IAccountingRepository accountingRepository)

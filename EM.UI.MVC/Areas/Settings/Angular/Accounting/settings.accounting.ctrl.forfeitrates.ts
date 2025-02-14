@@ -11,7 +11,7 @@
         accountingSvc.isInitialized.initialized = false;
         uiAlertsService.alerts = [];
         vm.selectedRates = [];
-        vm.forfeitureRate = {};
+        vm.forfeitureRate = { forfeitureMethod: 'Blank' };
         vm.accountingOptions = [];
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
 
@@ -22,7 +22,7 @@
             vm.esppRole = true;
         }
         vm.isPerformanceHybridEnabled = $localStorage.userProfileLocal.enabledHybridModel;
-        vm.forfeitureMethod = {
+        vm.forfeitureMethods = {
             'Blank': "",
             'Hyperbolic': "Hyperbolic (Grant level)",
             'HyperbolicByTranche': "Hyperbolic by Tranche",
@@ -130,7 +130,7 @@
                     field: 'forfeitureMethod',
                     displayName: 'Forfeiture Method',
                     enableColumnMenu: false,
-                    enableCellEdit: vm.safeForReadOnly
+                    filter: { type: 'select' }
                 }
             ]
         };
@@ -171,7 +171,7 @@
                         vm.forfeitureRate.id = result.createdIds[0];
                         vm.reloadData();
                         accountingSvc.isInitialized.initialized = true;
-                        vm.forfeitureRate = {};
+                        vm.forfeitureRate = { forfeitureMethod: 'Blank' };
                     }
                 });
                 createPromise.catch(function (err) {
@@ -251,6 +251,7 @@
                 if (!item.awardType || item.awardType === null) {
                     item.awardType = '--ALL--';
                 }
+                item.forfeitureMethod = vm.forfeitureMethods[item.forfeitureMethod];
             });
             return data;
         };

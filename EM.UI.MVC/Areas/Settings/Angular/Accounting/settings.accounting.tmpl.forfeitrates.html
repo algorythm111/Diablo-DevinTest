@@ -1,7 +1,8 @@
-﻿<div class="row">
-    <div class="col-sm-12">
-        <div ng-form="forfeitureRateForm">
-            <div ng-if="ctrl.safeForReadOnly">
+﻿
+<div ng-form="forfeitureRateForm">
+    <div ng-if="ctrl.safeForReadOnly">
+        <div class="row">
+            <div class="col-sm-10">
                 <div class="col-sm-2">
                     <div class="form form-group">
                         <label class="control-label" for="experienceGroup">Experience Group</label>
@@ -46,36 +47,41 @@
                         <input id="forfeitureRate" ng-model="ctrl.forfeitureRate.forfeitureExperiencePercentage" required="required" element-modifier="inputValModifier" class="form-control input-sm" type="number" tabindex="5" />
                     </div>
                 </div>
+
                 <div class="col-sm-2" ng-if="!ctrl.esppRole && ctrl.isPerformanceHybridEnabled">
                     <div class="form form-group">
                         <label class="control-label" for="ForfeitureMethod">Forfeiture Method</label>
                         <select name="forfeitureMethod" id="forfeitureMethod" class="input-sm form-control"
                                 ng-disabled="headerCtrl.isNewAdvisorRole()"
                                 ng-model="ctrl.forfeitureRate.forfeitureMethod"
-                                ng-options="key as value for (key, value) in ctrl.forfeitureMethod"></select>
+                                ng-options="key as value for (key, value) in ctrl.forfeitureMethods"></select>
                     </div>
                 </div>
-                <div class="col-sm-2">
-                    <div class="form form-group no-margin-bottom align-center">
-                        <label>Action</label>
-                        <button type="button" ng-disabled="ctrl.addingNew" class="form-control no-margin-top input-sm btn btn-primary" ng-click="ctrl.createForfeitureRate()" tabindex="6">Add New</button>
-                    </div>
-                </div>
-                <div class="col-sm-offset-10 col-sm-2">
-                    <div class="form form-group">
-                        <button type="button" class="form-control input-sm btn btn-destructive"
-                                ng-disabled="ctrl.selectedRates.length == 0"
-                                ng-click="ctrl.deleteSelected()">
-                            Delete Selected
-                        </button>
-                    </div>
-                </div>
+
 
             </div>
+            <div class="col-sm-2">
+                <div class="form form-group align-center">
+                    <label class="control-label align-center" for="AddNew">Action</label>
+                    <button type="button" name="AddNew" ng-disabled="ctrl.addingNew" class="form-control input-sm btn btn-primary" ng-click="ctrl.createForfeitureRate()">Add New</button>
+                </div>
+            </div>
         </div>
+        <div class="row">
+            <div class="col-sm-offset-10 col-sm-2">
+                <div class="form form-group">
+                    <button type="button" class="form-control input-sm btn btn-destructive"
+                            ng-disabled="ctrl.selectedRates.length == 0"
+                            ng-click="ctrl.deleteSelected()">
+                        Delete Selected
+                    </button>
+                </div>
+            </div>
 
-        <div class="col-sm-12">
-            <accounting-list options="ctrl.gridOptions" savechanges="ctrl.saveChangesFn" selected="ctrl.selectedRates"></accounting-list>
         </div>
     </div>
+</div>
+
+<div class="col-sm-12">
+    <accounting-list options="ctrl.gridOptions" savechanges="ctrl.saveChangesFn" selected="ctrl.selectedRates"></accounting-list>
 </div>
