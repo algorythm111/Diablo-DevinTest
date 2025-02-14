@@ -9,6 +9,7 @@ using Datadog.Trace.Annotations;
 using System;
 using System.Linq;
 using EM.BusinessLogic.Accounting.LockDowns;
+using System.Data.Entity;
 
 namespace EM.BusinessLogic.Accounting.PeriodsEndClose
 {
@@ -182,6 +183,18 @@ namespace EM.BusinessLogic.Accounting.PeriodsEndClose
             Active = newActive;
             return accountingRepository.UpdatePeriodEndClose(this);
         }
+
+        public ISaveResult RemovePeriodEndClose(IAccountingRepository accountingRepository)
+        {
+            if (PredecessorId.GetValueOrDefault() > 0)
+                throw new Exception("You cannot delete this entry because it is part of data chain. Deleting this entry would disrupt the data continuity and is therefore not allowed.");
+
+            if (NextId.GetValueOrDefault() > 0)
+                throw new Exception("You cannot delete this entry because it is part of data chain. Deleting this entry would disrupt the data continuity and is therefore not allowed.");
+
+            return accountingRepository.RemovePeriodEndClose(this);
+        }
+
 
         [Trace]
         private ValidationResult Validate(IAccountingRepository accountingRepository)

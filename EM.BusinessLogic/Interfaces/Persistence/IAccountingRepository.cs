@@ -107,6 +107,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         PeriodEndClose GetPeriodEndCloseOrDefault(int id);
         ISaveResult CreatePeriodEndClose(PeriodEndClose periodEndClose);
         ISaveResult UpdatePeriodEndClose(PeriodEndClose periodEndClose);
+        ISaveResult RemovePeriodEndClose(PeriodEndClose periodEndClose);
         List<PeriodEndClose> GetPrevPeriodEndCloseList(int fiscalPeriodId, int companyId);
         List<LockDown> GetLockDownList(int periodEndCloseId, int companyId);
         List<LockDown> GetLockDownList(int companyId);

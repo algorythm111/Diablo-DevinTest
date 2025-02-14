@@ -36,6 +36,7 @@ using EM.BusinessLogic.BackgroundJobs;
 using Hangfire;
 using EM.BusinessLogic.Features.Enums;
 using EM.DTO.Companies;
+using Syncfusion.DocIO.DLS;
 
 namespace EM.Entities.Repositories
 {
@@ -4323,6 +4324,20 @@ namespace EM.Entities.Repositories
             }
 
             throw new Exception("PEC_MASTER record not found.");
+        }
+
+        public ISaveResult RemovePeriodEndClose(PeriodEndClose periodEndClose)
+        {
+            var result = new SaveResult();
+            var dbPec = context.PEC_MASTERS.FirstOrDefault(x => x.PECMASTERID == periodEndClose.Id);
+            if (dbPec != null)
+            {
+                context.PEC_MASTERS.Remove(dbPec);
+                result.RecordsChanged += context.SaveChanges();
+                return result;
+            }
+
+            return result;
         }
 
         #endregion
