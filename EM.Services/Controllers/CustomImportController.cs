@@ -109,7 +109,8 @@ namespace EM.Services.Controllers
                 {
                     return Request.CreateResponse(HttpStatusCode.NotFound, "Custom Import Layout not found.");
                 }
-                return Request.CreateResponse(HttpStatusCode.OK, new PrimitiveDTO { Value = cImportLayout });
+                var cImportLayoutDTO = Mapper.Map<CustomImportLayoutDTO>(cImportLayout);
+                return Request.CreateResponse(HttpStatusCode.OK, new PrimitiveDTO { Value = cImportLayoutDTO });
             }
             catch (Exception ex)
             {
@@ -175,7 +176,7 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Saves custom import layout
         /// </summary>
-        /// <param name="customImportLayout">Custom Import Layout</param>
+        /// <param name="customImportLayoutDTO">Custom Import Layout</param>
         /// <returns></returns>
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
@@ -183,10 +184,11 @@ namespace EM.Services.Controllers
         [Route("layout")]
         [ResponseType(typeof(ISaveResult))]
         [Trace]
-        public async Task<HttpResponseMessage> SaveLayout(CustomImportLayout customImportLayout)
+        public async Task<HttpResponseMessage> SaveLayout(CustomImportLayoutDTO customImportLayoutDTO)
         {
             try
             {
+                var customImportLayout = Mapper.Map<CustomImportLayout>(customImportLayoutDTO);
                 var validateCustomImportLayoutResult = await _customImportsRepository.ValidateCustomImportLayoutAsync(customImportLayout);
 
                 if (!validateCustomImportLayoutResult.IsValid)
@@ -216,7 +218,7 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Overwrites custom import layout
         /// </summary>
-        /// <param name="customImportLayout">Custom Import Layout</param>
+        /// <param name="customImportLayoutDTO">Custom Import Layout</param>
         /// <returns></returns>
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
@@ -224,10 +226,11 @@ namespace EM.Services.Controllers
         [Route("layout/overwrite")]
         [ResponseType(typeof(ISaveResult))]
         [Trace]
-        public async Task<HttpResponseMessage> OverwriteLayout(CustomImportLayout customImportLayout)
+        public async Task<HttpResponseMessage> OverwriteLayout(CustomImportLayoutDTO customImportLayoutDTO)
         {
             try
             {
+                var customImportLayout = Mapper.Map<CustomImportLayout>(customImportLayoutDTO);
                 var validateCustomImportLayoutResult = await _customImportsRepository.ValidateCustomImportLayoutAsync(customImportLayout);
 
                 if (!validateCustomImportLayoutResult.IsValid)
