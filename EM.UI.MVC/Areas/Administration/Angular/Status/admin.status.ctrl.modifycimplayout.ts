@@ -199,8 +199,8 @@ namespace admin.status {
                         columnOrder: x.columnOrder,
                         title: x.title,
                         updateWithNull: x.updateWithNull,
-                        isEquityHolderAttribute: x.selectedEquityHoldeAttributeMappingField ? true : false,
-                        equityHolderAttributeColumnId: x.selectedEquityHoldeAttributeMappingField?.id
+                        isEquityHolderAttribute: x.selectedEquityHolderAttributeMappingField ? true : false,
+                        equityHolderAttributeId: x.selectedEquityHolderAttributeMappingField?.id
                     };
                 }),
                 actionType: this.cImplog.actionType

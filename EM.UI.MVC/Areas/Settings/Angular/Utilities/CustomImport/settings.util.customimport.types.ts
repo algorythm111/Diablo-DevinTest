@@ -102,7 +102,7 @@ namespace settings.utilities {
 
     export interface CustomImportLayoutColumn {
         columnId: number;
-        equityHolderAttributeColumnId?: number;
+        equityHolderAttributeId?: number;
         columnOrder: number;
         title: string;
         format: string;

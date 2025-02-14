@@ -18,7 +18,7 @@
         public const string InsertAndUpdateImportType = "INSERT_AND_UPDATE_IMPORT_TYPE";
     }
 
-    public static class CustomImportSpecificFileTypeCode
+    public static class CustomImportSpecificColumnTypeCode
     {
         public const string EquityHolderAttribute = "EquityHolderAttribute";
     }

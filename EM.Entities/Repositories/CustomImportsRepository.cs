@@ -43,7 +43,7 @@ namespace EM.Entities.Repositories
                         FieldName = x.DISPLAYNAME,
                         Type = x.DATATYPE,
                         RequirementType = x.REQUIREMENTTYPE,
-                        IsEquityHolderAttribute = x.CODE == CustomImportSpecificFileTypeCode.EquityHolderAttribute
+                        IsEquityHolderAttribute = x.CODE == CustomImportSpecificColumnTypeCode.EquityHolderAttribute
                     }).ToListAsync();
 
                 return columns;
@@ -130,8 +130,7 @@ namespace EM.Entities.Repositories
                             UPDATEWITHNULL = x.UpdateWithNull ? "Y" : "N",
                             LASTMODDATETIME = DateTime.Now,
                             LASTMODUSERID = userId,
-                            ISEQUITYHOLDERATTRIBUTE = x.IsEquityHolderAttribute ? "Y" : "N",
-                            EQUITYHOLDERATTRIBUTECOLUMNID = x.EquityHolderAttributeColumnId
+                            EQUITYHOLDERATTRIBUTEID = x.EquityHolderAttributeId
 
                         }).ToList()
                     };
@@ -311,8 +310,7 @@ namespace EM.Entities.Repositories
                             Title = y.TITLE,
                             Format = y.FORMAT,
                             UpdateWithNull = y.UPDATEWITHNULL == "Y",
-                            EquityHolderAttributeColumnId = y.EQUITYHOLDERATTRIBUTECOLUMNID,
-                            IsEquityHolderAttribute = y.ISEQUITYHOLDERATTRIBUTE == "Y"
+                            EquityHolderAttributeId = y.EQUITYHOLDERATTRIBUTEID
                         }).ToList()
                     };
                 }

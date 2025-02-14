@@ -194,7 +194,7 @@
             const equityHolderAttributes = this.tableRows.filter(x => x.selectedEquityHoldeAttributeMappingField);
             var equityHolderAttributeSet = new Set(equityHolderAttributes.map(x => x.selectedEquityHoldeAttributeMappingField.id));
             if (equityHolderAttributeSet.size !== equityHolderAttributes.length) {
-                errorMessages.push('Partner Attribute fields must be unique');
+                errorMessages.push('Participant Attribute fields must be unique');
             }
 
             // Validate Required Fields
@@ -234,8 +234,8 @@
                         columnOrder: index + 1,
                         title: x.fieldName,
                         updateWithNull: x.updateWithNull,
-                        isEquityHolderAttribute: x.selectedEquityHoldeAttributeMappingField ? true : false,
-                        equityHolderAttributeColumnId: x.selectedEquityHoldeAttributeMappingField?.id
+                        isEquityHolderAttribute: x.selectedMappingField.isEquityHolderAttribute,
+                        equityHolderAttributeId: x.selectedEquityHoldeAttributeMappingField?.id
                     };
                 }),
                 actionType: this.action
