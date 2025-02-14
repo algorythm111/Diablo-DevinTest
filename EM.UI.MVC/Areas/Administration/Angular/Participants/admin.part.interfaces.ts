@@ -8,12 +8,15 @@
         equityHolderCode: string,
         equityHolderCompanyInfo: IEquityHolderCompanyInfo,
         beneficiaries?: EquityHolderBeneficiary[],
+        terminationOverride?: any[],
     }
 
     interface IEquityHolderCompanyInfo {
         relationship: string,
         status: string,
+        statusAsOf?: string | Date,
         hireDate: string | Date,
         terminationDate: string | Date,
+        terminationTypeId?: number,
     }
 }

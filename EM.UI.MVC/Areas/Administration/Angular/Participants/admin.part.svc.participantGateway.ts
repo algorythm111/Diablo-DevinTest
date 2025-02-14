@@ -590,6 +590,14 @@
             return getPromise;
         }
 
+        me.getAllGrantsList = function (pageSize: number, grantsLoaded: number, awardsLoaded: number, asOfDate: Date, filters: uic.types.IFilters, sort: uic.types.ISort, loadAll: boolean) {
+            const resource = gatewaySvc.createResourceWithParams('/em/api/awards', {
+                pageSize: pageSize, grantsLoaded: grantsLoaded, awardsLoaded: awardsLoaded,
+                asOfDate: asOfDate, filters: filters, sort: sort, loadAll: loadAll
+            });
+            return resource.query().$promise;
+        }
+
         me.deleteContact = function (id: number) {
             const url = "/em/api/companycontacts/:id";
             const resourse = gatewaySvc.createResourceWithParams(url, { id: id });
