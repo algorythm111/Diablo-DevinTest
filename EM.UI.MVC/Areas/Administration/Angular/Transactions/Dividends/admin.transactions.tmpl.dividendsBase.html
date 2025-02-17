@@ -9,7 +9,7 @@
                     <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.TRANSACTIONS.DIVIDENDSANDDEUS.DIVIDENDANDDEUDETAILLIST') > -1">
                         <a role="tab" ui-sref="Transactions.Dividends.Detail" ui-sref-active="tab-title-active">Detail</a>
                     </li>
-                    <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.TRANSACTIONS.DIVIDENDSANDDEUS.DIVIDENDANDDEUDETAILLIST') > -1">
+                    <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.TRANSACTIONS.DIVIDENDSANDDEUS.PREVIEW.DIVIDENDANDDEULIST') > -1 && headerCtrl.enableResidualCarryForward === true">
                         <a role="tab" ui-sref="Transactions.Dividends.Preview" ui-sref-active="tab-title-active">Preview</a>
                     </li>
                 </ul>

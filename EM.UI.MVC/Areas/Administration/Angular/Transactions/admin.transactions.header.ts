@@ -15,6 +15,7 @@
         }
         vm.localStorage = $localStorage["userProfileLocal"];
         vm.accessibleMenus = vm.localStorage["accessibleMenus"];
+        vm.enableResidualCarryForward = vm.localStorage["enableResidualCarryForward"];
         vm.IsCapTableAnalyticsCompany = $localStorage["userProfileLocal"].isCapTableAnalyticsCompany;
         vm.showPIUTab = vm.localStorage.showPIU;
         vm.showTransferGrant = vm.localStorage.grantTransfersEnabled;
