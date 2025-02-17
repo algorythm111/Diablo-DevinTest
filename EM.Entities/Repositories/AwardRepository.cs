@@ -2936,15 +2936,22 @@ namespace EM.Entities.Repositories
                 EarnedCash = p5.Value.ToDecimal()
             };
         }
+
         [Trace]
         public string GetTransferNextGrantNumber(int planId, AwardType awardType, int userId, int companyId)
         {
+            var awardTranslator = new AwardEnumTranslator();
+            string getNextNumber;
             lock (lockObj)
             {
-                return GetNextGrantNumber(planId, awardType, userId, companyId);
+                var nextNum = GetNextGrantNumber(planId, awardType, userId, companyId);
+                string awardTypeIdentity = awardTranslator.TranslateTranferAwardType(awardType);
+                getNextNumber = nextNum + awardTypeIdentity;
             }
+            return getNextNumber.ToString();
         }
-            [Trace]
+
+        [Trace]
         public string GetNextGrantNumber(int planId, AwardType awardType, int userId, int companyId)
         {
             var nextNum = "";
