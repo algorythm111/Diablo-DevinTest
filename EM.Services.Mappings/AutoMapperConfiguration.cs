@@ -789,6 +789,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromBulkExpenseOverrideDTOProfile());
                 config.AddProfile(new FromServicePeriodOverrideDTOProfile());
                 config.AddProfile(new FromBulkGrantInfoUpdateTOProfile());
+                config.AddProfile(new FromBulkCancellationExpenseTreatmentUpdateDTOProfile());
 
                 // connectors
                 config.AddProfile(new FromTransferJobDTOProfile());

@@ -942,6 +942,41 @@ namespace EM.Entities.Repositories
             option.POSTADOPTEXPALLOC = amortizationMethodCode ?? option.POSTADOPTEXPALLOC;
         }
 
+        /// <inheritdoc cref="IBulkAccountingUpdateRepository.UpdateCancellationExpenseTreatmentAsync"/>
+        [Trace]
+        public async Task<ISaveResult> UpdateCancellationExpenseTreatmentAsync( BulkCancellationExpenseTreatmentToUpdate bulkCancellationExpenseTreatmentToUpdate, List<long> awardIds, List<long> optionIds)
+        {
+            if (bulkCancellationExpenseTreatmentToUpdate == null)
+            {
+                return ResultErrorFactory.GetErrorResult();
+            }
+
+            string expenseTreatment = BulkAccountingEnumTranslator.TranslateExpenseTreatment(bulkCancellationExpenseTreatmentToUpdate.ExpenseTreatment);
+
+            var optionEntities = await context.EMS_OPTION_CANCELLATIONS
+                .Where(option => optionIds.Contains((long)option.GRANTID) && option.TRANSACTIONID == bulkCancellationExpenseTreatmentToUpdate.CancellationId)
+                .ToListAsync();
+
+            foreach (var option in optionEntities)
+            {
+                option.TRANSACTIONCODE = expenseTreatment ?? option.TRANSACTIONCODE;
+            }
+
+
+            var awardEntities = await context.EMS_RS_AWARD_CANCELLATIONS
+                .Where(award => awardIds.Contains((long)award.RSAWARDID) && award.RSCANCELLATIONID == bulkCancellationExpenseTreatmentToUpdate.CancellationId)
+                .ToListAsync();
+
+            foreach (var award in awardEntities)
+            {
+                award.CANCELLATIONREASON= expenseTreatment ?? award.CANCELLATIONREASON;
+            }
+
+
+            int recordsChanged = await context.SaveChangesAsync();
+            return new SaveResult(recordsChanged);
+        }
+
         [Trace]
         private QueryFutureEnumerable<BS__LOOKUP_VALUE> RetrieveLookupAsFuture(LookupCategory category, int? companyId = null, List<string> values = null)
         {

@@ -219,6 +219,28 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Updates cancellation expense treatment
+        /// </summary>
+        /// <param name="updateDto"></param>
+        /// <returns></returns>
+        [HttpPut]
+        [Route("CancellationExpenseTreatment")]
+        [ResponseType(typeof(ISaveResult))]
+        [Trace]
+        public async Task<HttpResponseMessage> UpdateCancellationExpenseTreatmentAsync(BulkCancellationExpenseTreatmentUpdateDTO updateDto)
+        {
+            if (updateDto is null)
+            {
+                return CreateResponseFromResult(ResultErrorFactory.GetErrorResult(InvalidUpdateParam));
+            }
+
+            var cancellationExpenseTreatmentToUpdate = Mapper.Map<BulkCancellationExpenseTreatmentToUpdate>(updateDto);
+            await new BulkCancellationExpenseTreatmentUpdateValidator().ValidateAndThrowAsync(cancellationExpenseTreatmentToUpdate);
+            var result = await _bulkAccountingUpdateService.UpdateCancellationExpenseTreatmentAsync(cancellationExpenseTreatmentToUpdate, updateDto.AwardIds, updateDto.OptionIds);
+            return CreateResponseFromResult(result);
+        }
+
+        /// <summary>
         /// Get all service-period override data based on company, awards, and options And return to client.
         /// </summary>
         /// <returns></returns>

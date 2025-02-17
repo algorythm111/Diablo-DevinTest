@@ -96,6 +96,10 @@
             const updateBulkAccountingGrantInfoResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/GrantInfo');
             return updateBulkAccountingGrantInfoResource.update(grantIds).$promise;
         }
+        public UpdateCancellationExpenseTreatment(grantIds) {
+            const updateBulkAccountingCancellationExpenseTreatmentResource = this.gatewaySvc.createResourceWithParams(this.bulkAccountingUrl + '/CancellationExpenseTreatment');
+            return updateBulkAccountingCancellationExpenseTreatmentResource.update(grantIds).$promise;
+        }
 
         propToArray(data) {
             return this.gatewaySvc.propToArray(data);

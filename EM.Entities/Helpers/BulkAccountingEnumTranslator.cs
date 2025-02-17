@@ -1,5 +1,6 @@
 ﻿using System;
 using Datadog.Trace.Annotations;
+using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Enums;
 using EM.DTO.BulkAccountingUpdate.Enum;
 using EM.Utilities.Extensions;
@@ -55,6 +56,21 @@ namespace EM.Entities.Helpers
         }
 
         [Trace]
+        public static string TranslateExpenseTreatment(ExpenseTreatment? method)
+        {
+            switch (method)
+            {
+                case ExpenseTreatment.Accelerate:
+                    return "CANA";
+                case ExpenseTreatment.Reverse:
+                    return "CANC";
+                default:
+                    return null;
+            }
+        }
+
+
+        [Trace]
         public static ExpenseStartType? MapExpenseStartType(string expenseStartType)
         {
             return expenseStartType?.GetValueFromDescription<ExpenseStartType>();
@@ -70,6 +86,12 @@ namespace EM.Entities.Helpers
         public static AmortizationMethod? MapAmortizationMethod(string amortizationMethod)
         {
             return amortizationMethod?.GetValueFromDescription<AmortizationMethod>();
+        }
+
+        [Trace]
+        public static ExpenseTreatment? MapExpenseTreatment(string expenseTreatment)
+        {
+            return expenseTreatment?.GetValueFromDescription<ExpenseTreatment>();
         }
 
     }
