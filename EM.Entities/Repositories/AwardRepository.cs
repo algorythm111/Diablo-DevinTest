@@ -39,6 +39,7 @@ using System.Data.Entity;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
@@ -2940,13 +2941,29 @@ namespace EM.Entities.Repositories
         [Trace]
         public string GetTransferNextGrantNumber(int planId, AwardType awardType, int userId, int companyId)
         {
-            var awardTranslator = new AwardEnumTranslator();
-            string getNextNumber;
+            decimal getNextNumber = 0;
             lock (lockObj)
             {
-                var nextNum = GetNextGrantNumber(planId, awardType, userId, companyId);
-                string awardTypeIdentity = awardTranslator.TranslateTranferAwardType(awardType);
-                getNextNumber = nextNum + awardTypeIdentity;
+                Thread.Sleep(2000);
+                using (OracleContext contextNextNum = new OracleContext())
+                {
+
+                    using (var transactionnextNum = contextNextNum.Database.BeginTransaction())
+                    {
+                        getNextNumber = contextNextNum.BS__EMS_OPTION_GRANT_NEXT_NUMS
+                            .Where(x => x.STOCKOPTIONPLANID == planId && x.OPTIONTYPECODE.ToUpper() == "PLAN")
+                            .Max(x => x.NEXTNUMBER) + 1;
+                        var nextGrantNum = contextNextNum.BS__EMS_OPTION_GRANT_NEXT_NUMS
+                            .FirstOrDefault(x => x.STOCKOPTIONPLANID == planId && x.OPTIONTYPECODE.ToUpper() == "PLAN");
+                        if (nextGrantNum != null)
+                        {
+                            nextGrantNum.NEXTNUMBER = getNextNumber;
+                            contextNextNum.SaveChanges();
+                            transactionnextNum.Commit();
+                        }
+
+                    }
+                }
             }
             return getNextNumber.ToString();
         }
