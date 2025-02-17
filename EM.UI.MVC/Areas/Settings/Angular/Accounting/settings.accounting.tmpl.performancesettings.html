@@ -70,7 +70,7 @@
                                 <div class="col-sm-2 no-padding-right">
                                     <div class="form form-group">
                                         <label class="control-label" for="grantDate">METRIC NUMBER</label>
-                                        <input ng-model="ctrl.apf.metricNumber" class="form-control input-sm" id="metricNumber" name="metricNumber" type="number" element-modifier="inputValModifier" ng-change="forms.apfForm.metricNumber.$setDirty()" />
+                                        <input ng-model="ctrl.apf.metricNumber" class="form-control input-sm" id="metricNumber" name="metricNumber" type="number" element-modifier="inputValModifier" min="0" max="99" min-err-type="notNegative" ng-keypress="ctrl.validatMetricKeyPress($event)" ng-change="forms.apfForm.metricNumber.$setDirty()" />
                                     </div>
                                 </div>
                             </div>
