@@ -1949,6 +1949,8 @@ namespace EM.Entities.Repositories
                 GetAwardId(performanceFactor.CompanyId, performanceFactor.AwardNumber, performanceFactor.GrantDate,
                     awardTypeTranslator.TranslateAwardType(performanceFactor.AwardType, ""));
             entity.SOURCE_FLAG = "O"; //means it's being set from UI
+            entity.CYCLE = (performanceFactor.VestingDate == DateTime.MinValue || performanceFactor.VestingDate == default) ? (DateTime?)null : performanceFactor.VestingDate;
+            entity.METRIC = performanceFactor.MetricNumber;
             try
             {
                 if (createNew)
@@ -1956,6 +1958,44 @@ namespace EM.Entities.Repositories
                     context.EMS_ANALYTICS_PERFORMANCE_FACTORS.Add(entity);
                 }
                 result.RecordsChanged = context.SaveChanges();
+
+                if (createNew)
+                {
+                    foreach (var paMapping in performanceFactor.ParticipantAttributes)
+                    {
+                        foreach (var paValue in paMapping.ParticipantAttributeValues)
+                        {
+                            var performancePAMappingDb = new EMS_APF_EQUITYHOLDER_ATTRIBUTE_MAPPING();
+                            performancePAMappingDb.ANALYTICSPERFORMANCEFACTORID = entity.ANALYTICSPERFORMANCEFACTORID;
+                            performancePAMappingDb.EQUITYHOLDERATTRIBUTEID = paMapping.ParticipantAttributeId;
+                            performancePAMappingDb.EQUITYHOLDERATTRIBUTEVALUE = paValue;
+                            context.EMS_APF_EQUITYHOLDER_ATTRIBUTE_MAPPING.Add(performancePAMappingDb);
+                            context.SaveChanges();
+                        }
+                    }
+                }
+                else
+                {
+                    //delete existing values for a specific participantID and ANALYTICSPERFORMANCEFACTORID types and re-add
+                    var paMapped = context.EMS_APF_EQUITYHOLDER_ATTRIBUTE_MAPPING.Where(x => x.ANALYTICSPERFORMANCEFACTORID == performanceFactor.Id);
+
+                    foreach (var pa in performanceFactor.ParticipantAttributes)
+                    {
+                        var paMappingsToRemove = paMapped.Where(x => x.EQUITYHOLDERATTRIBUTEID == pa.ParticipantAttributeId);
+                        context.EMS_APF_EQUITYHOLDER_ATTRIBUTE_MAPPING.RemoveRange(paMappingsToRemove);
+                        context.SaveChangesAsync().GetAwaiter().GetResult();
+                    }
+
+                    foreach (var paMapping in performanceFactor.ParticipantAttributes.SelectMany(mapping => mapping.ParticipantAttributeValues.Select(value => new { Mapping = mapping, Value = value })))
+                    {
+                        var performancePAMappingDb = new EMS_APF_EQUITYHOLDER_ATTRIBUTE_MAPPING();
+                        performancePAMappingDb.ANALYTICSPERFORMANCEFACTORID = performanceFactor.Id;
+                        performancePAMappingDb.EQUITYHOLDERATTRIBUTEID = paMapping.Mapping.ParticipantAttributeId;
+                        performancePAMappingDb.EQUITYHOLDERATTRIBUTEVALUE = paMapping.Value;
+                        context.EMS_APF_EQUITYHOLDER_ATTRIBUTE_MAPPING.Add(performancePAMappingDb);
+                    }
+                }
+                result.RecordsChanged += context.SaveChanges();
             }
             catch (Exception ex)
             {
@@ -1985,7 +2025,26 @@ namespace EM.Entities.Repositories
                     GrantDate = x.GRANTDATE,
                     AwardNumber = x.AWARDNUMBER,
                     AnalyticsPerformanceFactor = x.ANALYTICSPERFORMANCEFACTOR,
-                    StockIncetivePlanId = x.STOCKOPTIONPLANID
+                    StockIncetivePlanId = x.STOCKOPTIONPLANID,
+                    Cycle = x.CYCLE,
+                    Metric = x.METRIC,
+                    ParticipantAttributes = context.EMS_APF_EQUITYHOLDER_ATTRIBUTE_MAPPING
+                        .Where(y => y.ANALYTICSPERFORMANCEFACTORID == x.ANALYTICSPERFORMANCEFACTORID)
+                        .Join(context.EMS_EQUITYHOLDER_ATTRIBUTE,
+                        paMapping => paMapping.EQUITYHOLDERATTRIBUTEID,
+                        participantAttribute => participantAttribute.ID,
+                        (paMapping, participantAttribute) => new
+                        {
+                            paMapping,
+                            participantAttribute
+                        })
+                        .GroupBy(joiningResult => joiningResult.paMapping.EQUITYHOLDERATTRIBUTEID,
+                        (key, group) => new
+                        {
+                            ParticipantAttributeId = key,
+                            ParticipantAttributeName = group.Select(y => y.participantAttribute.ATTRIBUTENAME).FirstOrDefault(),
+                            ParticipantAttributeValues = group.Select(y => y.paMapping.EQUITYHOLDERATTRIBUTEVALUE).ToList()
+                        }).ToList()
                 }
                 );
 
@@ -2003,6 +2062,23 @@ namespace EM.Entities.Repositories
                 AnalyticsPerformanceFactor.AnalyticsPerfFactor = entity.AnalyticsPerformanceFactor.ToDecimal();
                 AnalyticsPerformanceFactor.Plan = entity.StockIncetivePlanId.ToInt();
                 AnalyticsPerformanceFactor.PlanName = planName;
+                AnalyticsPerformanceFactor.VestingDate = entity.Cycle;
+                AnalyticsPerformanceFactor.MetricNumber = entity.Metric;
+
+                var paMapping = new List<EquityHolderAttributeDTO>();
+                foreach (var pa in entity.ParticipantAttributes)
+                {
+                    var paType = new EquityHolderAttributeDTO();
+                    paType.ParticipantAttributeId = pa.ParticipantAttributeId.ToInt();
+                    paType.ParticipantAttributeName = pa.ParticipantAttributeName;
+                    paType.ParticipantAttributeValues = new List<string>();
+                    foreach (string value in pa.ParticipantAttributeValues)
+                    {
+                        paType.ParticipantAttributeValues.Add(value);
+                    }
+                    paMapping.Add(paType);
+                }
+                AnalyticsPerformanceFactor.ParticipantAttributes = paMapping;
                 AnalyticsPerformanceFactors.Add(AnalyticsPerformanceFactor);
             }
 

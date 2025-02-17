@@ -8,6 +8,8 @@ using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation.Results;
 using Datadog.Trace.Annotations;
 using System;
+using EM.DTO.Companies;
+using System.Collections.Generic;
 
 namespace EM.BusinessLogic.Accounting.PerformanceFactors
 {
@@ -20,6 +22,9 @@ namespace EM.BusinessLogic.Accounting.PerformanceFactors
         public decimal AnalyticsPerfFactor { get; set; }
         public int Plan { get; set; }
         public string PlanName { get; set; }
+        public DateTime? VestingDate { get; set; }
+        public decimal? MetricNumber { get; set; }
+        public List<EquityHolderAttributeDTO> ParticipantAttributes { get; set; }
 
         [Trace]
         public ISaveResult Save(IAccountingRepository accountingRepository, IAccountingValidationRepository validationRepo)

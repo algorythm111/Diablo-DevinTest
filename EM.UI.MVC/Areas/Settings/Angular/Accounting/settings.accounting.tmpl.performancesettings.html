@@ -61,26 +61,53 @@
                                         </select>
                                     </div>
                                 </div>
-                                <div class="col-sm-2 no-padding-right" ng-if="ctrl.safeForReadOnly">
+                                <div class="col-sm-2 no-padding-right">
                                     <div class="form form-group">
-                                        <label></label>
-                                        <button type="button" class="form-control input-sm btn btn-primary btn-analytics-perf-factor" ng-click="ctrl.createAnalyticsPerformanceFactor()">ADD NEW</button>
+                                        <label class="control-label" for="grantDate">VESTING DATE</label>
+                                        <date-picker-input input-id="vestingDate" input-name="vestingDate" date-model="ctrl.apf.vestingDate" date-change="forms.apfForm.vestingDate.$setDirty()"></date-picker-input>
                                     </div>
                                 </div>
-                                <div class="col-sm-2 no-padding-right" ng-if="ctrl.safeForReadOnly">
+                                <div class="col-sm-2 no-padding-right">
                                     <div class="form form-group">
-                                        <label></label>
-                                        <button type="button" class="form-control input-sm btn btn-destructive btn-analytics-perf-factor"
-                                                ng-disabled="ctrl.selectedAnalyticsPerformanceFactor.length === 0"
-                                                ng-click="ctrl.deleteSelected()">
-                                            DELETE SELECTED
-                                        </button>
+                                        <label class="control-label" for="grantDate">METRIC NUMBER</label>
+                                        <input ng-model="ctrl.apf.metricNumber" class="form-control input-sm" id="metricNumber" name="metricNumber" type="number" element-modifier="inputValModifier" ng-change="forms.apfForm.metricNumber.$setDirty()" />
                                     </div>
+                                </div>
+                            </div>
+                            <participant-attributedata ng-if="ctrl.safeForReadOnly" attributeslist="ctrl.participantAttributes"
+                                                       enablepopupeditview="ctrl.safeForReadOnly"
+                                                       textboxrows="2"
+                                                       toresize="true"
+                                                       categories="ctrl.categories"
+                                                       isnewrule="true"
+                                                       attributeslistcopy="ctrl.participantAttributesCopy"
+                                                       attributesjsonpayload="ctrl.participantAttributeDetails"
+                                                       getselectedcategoryvalues="ctrl.getSelectedCategoryValues({id})"
+                                                       performanceresize="true"
+                                                       showpreview="false" />
+
+                        </div>
+
+                        <div class="row" ng-if="ctrl.safeForReadOnly">
+                            <div class="col-sm-2 col-sm-offset-10">
+                                <div class="form form-group">
+                                    <label></label>
+                                    <button type="button" class="form-control input-sm btn btn-primary btn-analytics-perf-factor" ng-click="ctrl.createAnalyticsPerformanceFactor()">ADD NEW</button>
                                 </div>
                             </div>
                         </div>
                         <div class="row">
-                            <div class="col-sm-offset-10 col-sm-2 no-padding-right">
+                            <div class="col-sm-offset-8 col-sm-2" ng-if="ctrl.safeForReadOnly">
+                                <div class="form form-group">
+                                    <label></label>
+                                    <button type="button" class="form-control input-sm btn btn-destructive btn-analytics-perf-factor"
+                                            ng-disabled="ctrl.selectedAnalyticsPerformanceFactor.length === 0"
+                                            ng-click="ctrl.deleteSelected()">
+                                        DELETE SELECTED
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-sm-2" ng-class="{'col-sm-offset-10': !ctrl.safeForReadOnly}">
                                 <div class="form form-group">
                                     <label></label>
                                     <button type="button" class="form-control input-sm btn btn-secondary"
@@ -91,9 +118,10 @@
                                 </div>
                             </div>
                         </div>
+
                         <div class="row">
                             <div class="col-sm-12">
-                                <accounting-list options="ctrl.gridOptions" savechanges="ctrl.saveChangesFn" selected="ctrl.selectedAnalyticsPerformanceFactor" dirfunctionexporter="ctrl.dirFunctionExporter"></accounting-list>
+                                <accounting-list options="ctrl.gridOptions" savechanges="ctrl.saveChangesFn" selected="ctrl.selectedAnalyticsPerformanceFactor" dirfunctionexporter="ctrl.dirFunctionExporter" rowActionFn="ctrl.openPAEditModal"></accounting-list>
                             </div>
                         </div>
 
