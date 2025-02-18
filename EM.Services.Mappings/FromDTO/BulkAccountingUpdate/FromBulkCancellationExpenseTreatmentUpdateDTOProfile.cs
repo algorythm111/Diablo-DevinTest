@@ -19,8 +19,7 @@ namespace EM.Services.Mappings.FromDTO.BulkAccountingUpdate
         [Trace]
         protected override void Configure()
         {
-            Mapper.CreateMap<BulkCancellationExpenseTreatmentUpdateDTO, BulkCancellationExpenseTreatmentToUpdate>()
-            .ForMember(dest => dest.ExpenseTreatment, src => src.ResolveUsing(x => BulkAccountingEnumTranslator.MapExpenseStartType(x.ExpenseTreatment)));
+            Mapper.CreateMap<BulkCancellationExpenseTreatmentUpdateDTO, BulkCancellationExpenseTreatmentToUpdate>();
         }
     }
 }

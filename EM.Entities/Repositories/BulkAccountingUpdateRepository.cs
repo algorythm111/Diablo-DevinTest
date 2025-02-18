@@ -944,7 +944,7 @@ namespace EM.Entities.Repositories
 
         /// <inheritdoc cref="IBulkAccountingUpdateRepository.UpdateCancellationExpenseTreatmentAsync"/>
         [Trace]
-        public async Task<ISaveResult> UpdateCancellationExpenseTreatmentAsync( BulkCancellationExpenseTreatmentToUpdate bulkCancellationExpenseTreatmentToUpdate, List<long> awardIds, List<long> optionIds)
+        public async Task<ISaveResult> UpdateCancellationExpenseTreatmentAsync( BulkCancellationExpenseTreatmentToUpdate bulkCancellationExpenseTreatmentToUpdate, List<long> cancellationIds)
         {
             if (bulkCancellationExpenseTreatmentToUpdate == null)
             {
@@ -952,27 +952,23 @@ namespace EM.Entities.Repositories
             }
 
             string expenseTreatment = BulkAccountingEnumTranslator.TranslateExpenseTreatment(bulkCancellationExpenseTreatmentToUpdate.ExpenseTreatment);
-
-            var optionEntities = await context.EMS_OPTION_CANCELLATIONS
-                .Where(option => optionIds.Contains((long)option.GRANTID) && option.TRANSACTIONID == bulkCancellationExpenseTreatmentToUpdate.CancellationId)
-                .ToListAsync();
-
-            foreach (var option in optionEntities)
+            if(expenseTreatment == null)
             {
-                option.TRANSACTIONCODE = expenseTreatment ?? option.TRANSACTIONCODE;
+                return ResultErrorFactory.GetErrorResult();
+
             }
 
-
-            var awardEntities = await context.EMS_RS_AWARD_CANCELLATIONS
-                .Where(award => awardIds.Contains((long)award.RSAWARDID) && award.RSCANCELLATIONID == bulkCancellationExpenseTreatmentToUpdate.CancellationId)
-                .ToListAsync();
-
-            foreach (var award in awardEntities)
-            {
-                award.CANCELLATIONREASON= expenseTreatment ?? award.CANCELLATIONREASON;
+            var option_cancellations = context.EMS_OPTION_CANCELLATIONS.Where(c => cancellationIds.Contains((long)c.TRANSACTIONID)).ToList(); 
+            if (option_cancellations.Any()) {
+                option_cancellations.ForEach(c => c.TRANSACTIONCODE = expenseTreatment); 
+ 
             }
 
-
+            var award_cancellations = context.EMS_RS_AWARD_CANCELLATIONS.Where(c => cancellationIds.Contains((long)c.RSCANCELLATIONID)).ToList();
+            if (award_cancellations.Any())
+            {
+                award_cancellations.ForEach(c => c.CANCELLATIONREASON = expenseTreatment);
+            }
             int recordsChanged = await context.SaveChangesAsync();
             return new SaveResult(recordsChanged);
         }

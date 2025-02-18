@@ -84,10 +84,9 @@ namespace EM.BusinessLogic.Interfaces
         /// Updates cancellation expense treatment for selected grants
         /// </summary>
         /// <param name="bulkCancellationExpenseTreatmentToUpdate"></param>
-        /// <param name="awardIds"></param>
-        /// <param name="optionIds"></param>
+        /// <param name="cancellationIds"></param>
         /// <returns></returns>
-        Task<ISaveResult> UpdateCancellationExpenseTreatmentAsync(BulkCancellationExpenseTreatmentToUpdate bulkCancellationExpenseTreatmentToUpdate, List<long> awardIds, List<long> optionIds);
+        Task<ISaveResult> UpdateCancellationExpenseTreatmentAsync(BulkCancellationExpenseTreatmentToUpdate bulkCancellationExpenseTreatmentToUpdate, List<long> cancellationIds);
 
         /// <summary>
         /// Returns all the expense overrides of the selected grants.

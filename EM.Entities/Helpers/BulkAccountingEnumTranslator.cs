@@ -5,6 +5,7 @@ using EM.BusinessLogic.Enums;
 using EM.DTO.BulkAccountingUpdate.Enum;
 using EM.Utilities.Extensions;
 using static EM.DTO.BulkAccountingUpdate.Enum.BulkAccountingEnum;
+using EM.DTO.Plans.Enums;
 
 namespace EM.Entities.Helpers
 {
@@ -56,13 +57,13 @@ namespace EM.Entities.Helpers
         }
 
         [Trace]
-        public static string TranslateExpenseTreatment(ExpenseTreatment? method)
+        public static string TranslateExpenseTreatment(CancellationExpenseTreatment method)
         {
             switch (method)
             {
-                case ExpenseTreatment.Accelerate:
+                case CancellationExpenseTreatment.Accelerate:
                     return "CANA";
-                case ExpenseTreatment.Reverse:
+                case CancellationExpenseTreatment.Reverse:
                     return "CANC";
                 default:
                     return null;
@@ -86,12 +87,6 @@ namespace EM.Entities.Helpers
         public static AmortizationMethod? MapAmortizationMethod(string amortizationMethod)
         {
             return amortizationMethod?.GetValueFromDescription<AmortizationMethod>();
-        }
-
-        [Trace]
-        public static ExpenseTreatment? MapExpenseTreatment(string expenseTreatment)
-        {
-            return expenseTreatment?.GetValueFromDescription<ExpenseTreatment>();
         }
 
     }

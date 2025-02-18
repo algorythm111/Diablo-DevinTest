@@ -236,7 +236,7 @@ namespace EM.Services.Controllers
 
             var cancellationExpenseTreatmentToUpdate = Mapper.Map<BulkCancellationExpenseTreatmentToUpdate>(updateDto);
             await new BulkCancellationExpenseTreatmentUpdateValidator().ValidateAndThrowAsync(cancellationExpenseTreatmentToUpdate);
-            var result = await _bulkAccountingUpdateService.UpdateCancellationExpenseTreatmentAsync(cancellationExpenseTreatmentToUpdate, updateDto.AwardIds, updateDto.OptionIds);
+            var result = await _bulkAccountingUpdateService.UpdateCancellationExpenseTreatmentAsync(cancellationExpenseTreatmentToUpdate, updateDto.CancellationIds);
             return CreateResponseFromResult(result);
         }
 

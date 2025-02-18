@@ -108,9 +108,9 @@ namespace EM.BusinessLogic.Services
 
         /// <inheritdoc cref="IBulkAccountingUpdateService.UpdateCancellationExpenseTreatmentAsync"/>
         [Trace]
-        public async Task<ISaveResult> UpdateCancellationExpenseTreatmentAsync(BulkCancellationExpenseTreatmentToUpdate bulkCancellationExpenseTreatmentToUpdate, List<long> awardIds, List<long> optionIds)
+        public async Task<ISaveResult> UpdateCancellationExpenseTreatmentAsync(BulkCancellationExpenseTreatmentToUpdate bulkCancellationExpenseTreatmentToUpdate, List<long> cancellationIds)
         {
-            var result = await _bulkAccountingUpdateRepository.UpdateCancellationExpenseTreatmentAsync(bulkCancellationExpenseTreatmentToUpdate, awardIds, optionIds);
+            var result = await _bulkAccountingUpdateRepository.UpdateCancellationExpenseTreatmentAsync(bulkCancellationExpenseTreatmentToUpdate, cancellationIds);
             return result;
         }
     }

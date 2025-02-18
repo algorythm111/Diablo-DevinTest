@@ -1,34 +1,25 @@
-﻿<div class="modal-header">
-    <h2>Cancellation Expense Treatment Value Updates</h2>
+﻿<div class="modal-header" style="margin-bottom: 0;">
+    <h2 style="margin-top: 0;">Cancellation Expense Treatment Value Updates</h2>
 </div>
 
-<div class="modal-body" ng-form="grantForm" style="overflow-x: hidden;">
+<div class="modal-body" style="overflow-x: hidden;">
     <treasure-overlay-spinner active="ctrl.isLoading">
-        <div class="row">
-            <div class="col-sm-11 divmargin">
-                <div class="form form-group">
-                    <label class="control-label col-form-label">
-                        <i class="ri-error-warning-fill"></i><strong><em>Record will be added if does not exist or updated if it exists with unique identifier</em></strong>
-                    </label>
-                </div>
-            </div>
-        </div>
-        <!-- Prevents horizontal scroll -->
         <div class="container-fluid">
             <div class="row">
-
                 <!-- Expense Treatment -->
                 <div class="row">
                     <div class="col-sm-5 divmargin">
-                        <div class="form form-group">
+                        <div class="form-group">
                             <label class="control-label col-form-label" for="expenseTreatment">EXPENSE TREATMENT:</label>
                         </div>
                     </div>
                     <div class="col-sm-6">
-                        <select class="form-control input-sm" id="expenseTreatment"
-                                ng-model="ctrl.newCancellationExpenseTreatment.expenseTreatment"
-                                ng-options="data.id as data.name for data in ctrl.ExpenseTreatments">
-                        </select>
+                        <div class="form-group">
+                            <select class="form-control input-sm" id="expenseTreatment"
+                                    ng-model="ctrl.newCancellationExpenseTreatment.expenseTreatment"
+                                    ng-options="data.id as data.name for data in ctrl.ExpenseTreatments">
+                            </select>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -36,7 +27,8 @@
             <!-- Modal Footer -->
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" ng-click="ctrl.cancel()">Cancel</button>
-                <button type="button" class="btn btn-primary" ng-click="ctrl.saveAndClose()" ng-disabled="!ctrl.FormValid">
+                <button type="button" class="btn btn-primary" ng-click="ctrl.saveAndClose()"
+                        ng-disabled="!ctrl.FormValid">
                     Save
                 </button>
             </div>
