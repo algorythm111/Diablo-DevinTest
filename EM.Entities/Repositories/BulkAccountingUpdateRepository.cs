@@ -1349,7 +1349,7 @@ namespace EM.Entities.Repositories
                 var awardType = item.GetValueFromDescription<AwardType>();
                 var stockTypeCode = GetStockTypeCode(awardType);
 
-                if (!string.IsNullOrEmpty(stockTypeCode))
+                if (!string.IsNullOrWhiteSpace(stockTypeCode))
                 {
                     predicateOr = predicateOr.Or(x => codes.Contains(x.RESTRICTEDSTOCKTYPECODE));
                     predicateOr = predicateOr.Or(x => x.PERFAWARDTYPEID == perfAwardTypeCode && x.RESTRICTEDSTOCKTYPECODE == stockTypeCode &&
