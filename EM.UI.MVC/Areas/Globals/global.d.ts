@@ -14,7 +14,8 @@ interface Navigator {
 
 declare const enum accessRestrictionGroupComponents {
     AccountingSetup = 1169,
-    CorporateTaxEntities = 1170
+    CorporateTaxEntities = 1170,
+    AccountingPerformanceSettings = 1177
 }
 
 interface ITotangoModules {
