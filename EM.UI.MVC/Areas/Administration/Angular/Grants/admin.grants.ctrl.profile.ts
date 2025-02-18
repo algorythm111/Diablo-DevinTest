@@ -546,30 +546,116 @@
         me.changedVestingStartDate = function () {
             $timeout(function () {
                 if (me.grantService.grant.isHybridModel && me.grantService.grant.vestingStartDate) {
-                    let firstCycle = me.grantService.grant.performanceCycleSegmentsHybridCopy.find(cycle => cycle.cycleNumber === 1);
-                    let vestStartDate = new Date(me.grantService.grant.vestingStartDate);
-                    vestStartDate.setDate(vestStartDate.getDate() + 1);
-                    let isDownVestingStartDate = firstCycle.cycleBeginDate > vestStartDate;
-                    let leapYearCount = isDownVestingStartDate ?
-                        me.calculateLeapYears(vestStartDate, firstCycle.cycleBeginDate) :
-                        me.calculateLeapYears(firstCycle.cycleBeginDate, vestStartDate);
-                    let diffVestDate = firstCycle.cycleBeginDate.getTime() - vestStartDate.getTime() + (isDownVestingStartDate ? - leapYearCount * 86400000 : leapYearCount * 86400000);
-                    me.grantService.grant.performanceCycleSegmentsHybridCopy.forEach(segment => {
-                        segment.cycleBeginDate = me.getPrevVestDate(segment.cycleNumber);
-                        segment.cycleEndDate = me.getCycleEndDate(segment.cycleBeginDate, segment.unit, segment.time);
-                        segment.cycleEndDate.setDate(segment.cycleEndDate.getDate() - 1);
-                        let newDate = new Date(segment.vestDate);
-                        newDate.setTime(newDate.getTime() - diffVestDate);
-                        leapYearCount = isDownVestingStartDate ?
-                            me.calculateLeapYears(newDate, segment.vestDate) :
-                            me.calculateLeapYears(segment.vestDate, newDate);
-                        isDownVestingStartDate ? segment.vestDate.setTime(newDate.getTime() - leapYearCount * 86400000) :
-                            segment.vestDate.setTime(newDate.getTime() + leapYearCount * 86400000);
-                    });
+                    if (me.grantService.grant.vestingTemplateId === 0) {
+                        me.modifyCustomHybridCycles();
+                    }
+                    else {
+                        me.modifyHybridCycles();
+                    }
                     me.prepareVestingSegments();
                 }
             }, 0);
         }
+
+        me.modifyCustomHybridCycles = function () {
+            let firstCycle = me.grantService.grant.performanceCycleSegmentsHybridCopy.find(cycle => cycle.cycleNumber === 1);
+            let vestStartDate = new Date(me.grantService.grant.vestingStartDate);
+            vestStartDate.setDate(vestStartDate.getDate() + 1);
+            let isDownVestingStartDate = firstCycle.cycleBeginDate > vestStartDate;
+            let leapYearCount = isDownVestingStartDate ?
+                me.calculateLeapYears(vestStartDate, firstCycle.cycleBeginDate) :
+                me.calculateLeapYears(firstCycle.cycleBeginDate, vestStartDate);
+            let diffVestDate = firstCycle.cycleBeginDate.getTime() - vestStartDate.getTime() + (isDownVestingStartDate ? - leapYearCount * 86400000 : leapYearCount * 86400000);
+            me.grantService.grant.performanceCycleSegmentsHybridCopy.forEach(segment => {
+                segment.cycleBeginDate = me.getPrevVestDate(segment.cycleNumber);
+                segment.cycleEndDate = me.getCycleEndDate(segment.cycleBeginDate, segment.unit, segment.time);
+                segment.cycleEndDate.setDate(segment.cycleEndDate.getDate() - 1);
+                let newDate = new Date(segment.vestDate);
+                newDate.setTime(newDate.getTime() - diffVestDate);
+                leapYearCount = isDownVestingStartDate ?
+                    me.calculateLeapYears(newDate, segment.vestDate) :
+                    me.calculateLeapYears(segment.vestDate, newDate);
+                isDownVestingStartDate ? segment.vestDate.setTime(newDate.getTime() - leapYearCount * 86400000) :
+                    segment.vestDate.setTime(newDate.getTime() + leapYearCount * 86400000);
+
+                segment.vestDate.setHours(0, 0, 0, 0);
+                me.checkPerformanceSchedule(segment);
+            });
+        }
+
+        me.checkPerformanceSchedule = function (segment) {
+            if (!((segment.cycleEndDate.getTime() - segment.vestDate.getTime()) <= 0)) {
+                segment.performanceMetricSegments = [];
+                segment.performanceScheduleId = 0;
+            }
+        }
+
+        me.modifyHybridCycles = function () {
+            let vestingTemplate = me.grantService.awardOptions.vestingTemplates.find(x => x.id === me.grantService.grant.vestingTemplateId);
+            if (vestingTemplate) {
+                let vestingSegments = vestingTemplate.vestingTemplateSegments;
+                let vestStartDate = new Date(me.grantService.grant.vestingStartDate);
+                let segmentNumber = 0;
+
+                vestingSegments.forEach((value) => {
+                    let months = 0;
+
+                    switch (value.periodicUnitType) {
+                        case 'years': {
+                            months = 12;
+                            break;
+                        }
+                        case 'quarters': {
+                            months = 3;
+                            break;
+                        }
+                        case 'months': {
+                            months = 1;
+                            break;
+                        }
+                    }
+                    let segments = value.vestFrequency === 'Once at End' ? 1 : value.periodicUnits;
+                    let newDate = new Date(vestStartDate);
+
+                    for (var i = 1; i <= segments; i++) {
+                        segmentNumber = segmentNumber + 1;
+                        let cycleSegment = me.grantService.grant.performanceCycleSegmentsHybridCopy.find(x => x.cycleNumber === segmentNumber);
+                        cycleSegment.cycleBeginDate = new Date(newDate);
+                        cycleSegment.cycleEndDate = me.getCycleEndDate(cycleSegment.cycleBeginDate, cycleSegment.unit, cycleSegment.time);
+
+                        newDate = new Date(vestStartDate);
+
+                        if (value.vestFrequency === 'Once at End') {
+                            if (value.periodicUnitType === 'days') {
+                                cycleSegment.vestDate = new Date(newDate.setDate(newDate.getDate() + value.periodicUnits));
+                            }
+                            else {
+                                newDate.setMonth(newDate.getMonth() + value.periodicUnits * months)
+                                if (newDate.getDate() !== vestStartDate.getDate()) {
+                                    newDate.setDate(0);
+                                }
+                                cycleSegment.vestDate = new Date(newDate);
+                            }
+
+                        }
+                        else {
+                            if (value.periodicUnitType === 'days') {
+                                cycleSegment.vestDate = new Date(newDate.setDate(newDate.getDate() + i));
+                            }
+                            else {
+                                newDate.setMonth(newDate.getMonth() + i * months)
+                                if (newDate.getDate() !== vestStartDate.getDate()) {
+                                    newDate.setDate(0);
+                                }
+                                cycleSegment.vestDate = new Date(newDate);
+                            }
+                        }
+                    }
+                });
+            }
+
+        }
+
         me.calculateLeapYears = function (startDate, endDate) {
             let yearStart = startDate.getFullYear();
             let yearEnd = endDate.getFullYear();
@@ -605,6 +691,10 @@
                     cycleEndDate = new Date(cycleEndDate.setMonth(cycleEndDate.getMonth() + time * 12));
                     break;
             }
+
+            if (cycleBeginDate.getDate() !== cycleEndDate.getDate() && unit.toUpperCase() !== 'DAY(S)') {
+                cycleEndDate.setDate(0);
+            }
             return cycleEndDate;
         }
 
@@ -624,6 +714,7 @@
             });
             me.grantService.grant.vestingSchedules[me.grantService.grant.vestingSchedules.length - 1] = me.vestSchedule;
         }
+
         me.isLeap = function (year) {
             return new Date(year, 1, 29).getDate() === 29;
         }
