@@ -767,11 +767,11 @@ namespace EM.Entities.Repositories
 
             var expenseOverridesOptions = await context.EMS_OPT_EXP_OVR
                 .Where(o => grantIds.Contains((int)o.GRANTID) && asOfDates.Contains(o.ASOFDATE))
-                .ToListAsync();
+                .AsExpandable().ToListAsync();
 
             var expenseOverridesAwards = await context.EMS_RS_EXP_OVR
                 .Where(o => grantIds.Contains((int)o.RSAWARDID) && asOfDates.Contains(o.ASOFDATE))
-                .ToListAsync();
+                .AsExpandable().ToListAsync();
 
             var newOptionOverrides = new List<EMS_OPT_EXP_OVR>();
             var newRestrictionOverrides = new List<EMS_RS_EXP_OVR>();

@@ -1,6 +1,8 @@
-﻿using EM.BusinessLogic.BulkAccountingUpdate.Override;
+﻿using EM.BusinessLogic.BulkAccountingUpdate;
+using EM.BusinessLogic.BulkAccountingUpdate.Override;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Services;
+using EM.Entities.Results;
 using EM.Tests.Fixtures;
 using FluentAssertions;
 using NSubstitute;
@@ -13,13 +15,16 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
     [Trait("TestCategory", "UnitTest")]
     public class BulkAccountingUpdateServiceTest : BaseTest
     {
-        private const long COMPANY_ID = 111751; // AAA Demo Company
+        private const long AAA_DEMO_COMPANY_COMPANY_ID = 111751;
+        private const int USER_ID = 1;
         private readonly IBulkAccountingUpdateRepository _bulkAccountingUpdateRepository;
+        private readonly IList<BulkExpenseOverride> _bulkExpenseOverrideToUpdate;
 
         public BulkAccountingUpdateServiceTest()
         {
             AutomapperFixture.Initialize();
             _bulkAccountingUpdateRepository = Substitute.For<IBulkAccountingUpdateRepository>();
+            _bulkExpenseOverrideToUpdate = Substitute.For<IList<BulkExpenseOverride>>();
         }
         [Fact]
         public async Task GetExpenseOverride_Test()
@@ -28,7 +33,7 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
             var sut = CreateSubjectUnderTest(_bulkAccountingUpdateRepository);
 
             //Act
-            var result = await _bulkAccountingUpdateRepository.GetExpenseOverrides(COMPANY_ID, Arg.Any<List<long>>(), Arg.Any<List<long>>());
+            var result = await _bulkAccountingUpdateRepository.GetExpenseOverrides(AAA_DEMO_COMPANY_COMPANY_ID, Arg.Any<List<long>>(), Arg.Any<List<long>>());
 
             //Assert
             result.Should().NotBeNull();
@@ -41,7 +46,7 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
             var sut = CreateSubjectUnderTest(_bulkAccountingUpdateRepository);
 
             //Act
-            var result = await _bulkAccountingUpdateRepository.GetGrantInfo(COMPANY_ID, Arg.Any<List<long>>(), Arg.Any<List<long>>());
+            var result = await _bulkAccountingUpdateRepository.GetGrantInfo(AAA_DEMO_COMPANY_COMPANY_ID, Arg.Any<List<long>>(), Arg.Any<List<long>>());
 
             //Assert
             result.Should().NotBeNull();
@@ -58,10 +63,27 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
                                         .Returns(new List<ServicePeriod>());
 
             //Act
-            var result = await sut.GetServicePeriodOverridesAsync(COMPANY_ID, Arg.Any<long[]>(), Arg.Any<long[]>());
+            var result = await sut.GetServicePeriodOverridesAsync(AAA_DEMO_COMPANY_COMPANY_ID, Arg.Any<long[]>(), Arg.Any<long[]>());
 
             //Assert
             result.Should().NotBeNull();
+        }
+
+        [Fact]
+        public async Task UpdateExpenseOverridesAsync_Test()
+        {
+            //Arrange
+            var sut = CreateSubjectUnderTest(_bulkAccountingUpdateRepository);
+
+            //Mock
+            _bulkAccountingUpdateRepository.AddExpenseOverridesAsync(_bulkExpenseOverrideToUpdate, AAA_DEMO_COMPANY_COMPANY_ID, USER_ID).Returns(new SaveResult());
+
+            //Act
+            var updateExpenseOverrideResult = await sut.UpdateExpenseOverridesAsync(_bulkExpenseOverrideToUpdate, AAA_DEMO_COMPANY_COMPANY_ID, USER_ID);
+
+            //Assert
+            updateExpenseOverrideResult.Successful.Should().BeTrue();
+            updateExpenseOverrideResult.Errors.Count.Should().Be(0);
         }
 
         private static BulkAccountingUpdateService CreateSubjectUnderTest(IBulkAccountingUpdateRepository bulkAccountingUpdateRepository = null)

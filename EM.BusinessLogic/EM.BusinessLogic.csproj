@@ -354,6 +354,7 @@
     <Compile Include="BulkAccountingUpdate\Override\CancellationExpenseTreatment\CancellationExpenseTreatment.cs" />
     <Compile Include="BulkAccountingUpdate\Override\BaseBulkAccountingOverride.cs" />
     <Compile Include="BulkAccountingUpdate\Override\ServicePeriod.cs" />
+    <Compile Include="BulkAccountingUpdate\Override\Validation\BulkExpenseOverrrideUpdateValidator.cs" />
     <Compile Include="BulkAccountingUpdate\Validation\BulkGrantInfoUpdateValidator.cs" />
     <Compile Include="BulkAccountingUpdate\Override\Validation\ServicePeriodListValidator.cs" />
     <Compile Include="BulkAccountingUpdate\Override\Validation\BulkExpenseOverrrideValidator.cs" />

@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 namespace EM.BusinessLogic.BulkAccountingUpdate.Override.Validation
 {
     /// <summary>
-    /// Validation for Bulk Expense Override business object
+    /// Validation for Bulk Expense Override Add flow's business object
     /// </summary>
     public class BulkExpenseOverrrideValidator: AbstractValidator<IList<BulkExpenseOverride>>
     {
