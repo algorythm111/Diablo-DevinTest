@@ -27,7 +27,6 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Threading.Tasks;
 using Z.EntityFramework.Plus;
-
 using EM.BusinessLogic.BulkAccountingUpdate.Override.CancellationExpenseTreatment;
 using System.Diagnostics;
 
@@ -549,9 +548,10 @@ namespace EM.Entities.Repositories
         {
             var optionEntities = await context.BS__EMS_OPTION_GRANTS
                     .Where(x => x.COMPANYID == companyId && optionIds.Contains((long)x.GRANTID))
-                    .SelectMany(a => a.EMS_OPTION_CANCELLATION
-                    .Where(t => t.TRANSACTIONCODE.ToUpper().Equals(TRAN_CANA) || t.TRANSACTIONCODE.ToUpper().Equals(TRAN_CANC))
-                    .DefaultIfEmpty(),
+                    .Join(context.EMS_OPTION_CANCELLATIONS
+                    .Where(t => t.TRANSACTIONCODE.ToUpper().Equals(TRAN_CANA) || t.TRANSACTIONCODE.ToUpper().Equals(TRAN_CANC)),
+                    opt => opt.GRANTID,
+                    c => c.GRANTID,
                     (opt, c) => new
                     {
                         Option = opt,
@@ -568,7 +568,7 @@ namespace EM.Entities.Repositories
                         CancellationDate = x.cancellation.TRANSACTIONDATE,
                         SharesCancelled = x.cancellation.SHARESTRANSACTED,
                         TransactionCode = x.cancellation.TRANSACTIONCODE,
-                        EffectiveDate = x.cancellation.SYSENTRYDATE,
+                        EffectiveDate = x.cancellation.ENTRYDATE,
                         FirstName = x.Option.EMS_EQUITYHOLDER.FIRSTNAME,
                         MiddleName = x.Option.EMS_EQUITYHOLDER.MIDDLENAME,
                         LastName = x.Option.EMS_EQUITYHOLDER.LASTNAME,
@@ -582,9 +582,10 @@ namespace EM.Entities.Repositories
 
             var awardEntities = await context.EMS_RS_AWARDS
                 .Where(x => x.COMPANYID == companyId && awardIds.Contains((long)x.RSAWARDID))
-                .SelectMany(a => a.EMS_RS_AWARD_CANCELLATION
-                .Where(t => t.CANCELLATIONREASON.ToUpper().Equals(TRAN_CANA) || t.CANCELLATIONREASON.ToUpper().Equals(TRAN_CANC))
-                .DefaultIfEmpty(),
+                .Join(context.EMS_RS_AWARD_CANCELLATIONS
+                .Where(t => t.CANCELLATIONREASON.ToUpper().Equals(TRAN_CANA) || t.CANCELLATIONREASON.ToUpper().Equals(TRAN_CANC)),
+                 award => award.RSAWARDID,
+                  c => c.RSAWARDID,
                 (opt, c) => new
                 {
                     Award = opt,
@@ -618,7 +619,6 @@ namespace EM.Entities.Repositories
 
             return optionEntities.OrderByDescending(x => x.AsOfDate).ToList();
         }
-
 
         /// <inheritdoc cref="IBulkAccountingUpdateRepository.GetExpenseOverrides"/>
         [Trace]
@@ -1107,7 +1107,6 @@ namespace EM.Entities.Repositories
                 statusCodes.Contains(x.STATUS);
         }
 
-        // Market Price At Award
         [Trace]
         private Expression<Func<EMS_RS_AWARD, bool>> ApplyMarketPriceAtAward(Dictionary<string, List<string>> filters, ref Expression<Func<EMS_RS_AWARD, bool>> predicate)
         {
@@ -1376,8 +1375,6 @@ namespace EM.Entities.Repositories
             predicate = ApplyRetirementEligibilityDate(filters, ref predicate);
             predicate = ApplySystemEntryDate(filters, ref predicate);
             predicate = ApplyReleaseAtTermination(filters, ref predicate);
-
-
             if (filters.ContainsKey("specialInstructions") && filters["specialInstructions"].Count > 0)
             {
                 var searchItem = filters["specialInstructions"].FirstOrDefault();
@@ -2380,7 +2377,7 @@ namespace EM.Entities.Repositories
         { "grantDate", "GrantDate" },
         { "grantPrice", "GrantPrice" },
         { "grantPriceInput.value", "GrantPriceInput" },
-        { "grantStatus", "OptionStatus" },
+        { "grantStatus", "GrantStatus" },
         { "marketPriceAtAward", "Id" },
         { "sharesGranted", "SharesGranted" },
         { "planName", "PlanName" },

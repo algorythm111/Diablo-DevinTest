@@ -58,7 +58,7 @@ namespace settings.bulkAccountingUpdate {
                 field: "transanctionNumber", displayName: "Transaction Number", enableColumnMenu: false, type: "number", cellClass: 'grid-align-number-right'
             },
             {
-                field: "clientSequenceNumber", displayName: "Client Seq. Number", enableColumnMenu: false, type: "text", cellClass: 'grid-align-number-right'
+                field: "clientSequenceNumber", displayName: "Client Seq. Number", enableColumnMenu: false, cellClass: 'grid-align-number-right'
             },
             {
                 field: "cancellationDate", displayName: "Cancellation Date", enableColumnMenu: false, cellFilter: "companyDate", filterCellFiltered: true, cellClass: 'grid-align-center', type: "date"
@@ -70,10 +70,10 @@ namespace settings.bulkAccountingUpdate {
                 field: "deSharesCancelled", displayName: "DE Shares Cancelled", enableColumnMenu: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: this.formatShareNumber
             },
             {
-                field: "cancellationReason", displayName: "Reason", enableColumnMenu: false, type: "text"
+                field: "cancellationReason", displayName: "Reason", enableColumnMenu: false
             },
             {
-                field: "expenseTreatment", displayName: "Expense Treatment", enableColumnMenu: false, type: "text"
+                field: "expenseTreatment", displayName: "Expense Treatment", enableColumnMenu: false
             },
             {
                 field: "effectiveDate", displayName: "Effective Date", enableColumnMenu: false, cellFilter: "companyDate", filterCellFiltered: true, cellClass: 'grid-align-center', type: "date"
