@@ -25,6 +25,6 @@
         awardType: string,
         sharesToCancel: number,
         accelerateVesting: boolean,
-        expirationDate: Date | string,
+        optionExpirationDate: Date | string,
     }
 }

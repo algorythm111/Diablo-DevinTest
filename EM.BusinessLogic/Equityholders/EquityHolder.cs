@@ -92,6 +92,7 @@ namespace EM.BusinessLogic.Equityholders
             Beneficiaries = new List<EquityHolderBeneficiary>();
             ParticipantAdvisor = new ParticipantAdvisor();
             EquityHolderAttributes = new List<EquityHolderAttributeMappingCreate>();
+            TerminationOverrides = new List<TerminationOverride>();
         }
 
 

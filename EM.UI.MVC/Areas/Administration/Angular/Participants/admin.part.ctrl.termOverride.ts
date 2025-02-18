@@ -121,7 +121,7 @@
                     if (termOverrideItem) {
                         item.sharesToCancel = termOverrideItem.sharesToCancel;
                         item.accelerateVesting = termOverrideItem.accelerateVesting;
-                        item.expirationDate = termOverrideItem.expirationDate;
+                        item.optionExpirationDate = termOverrideItem.optionExpirationDate;
                     }
 
                     return item;
@@ -139,7 +139,7 @@
                 awardType: row.awardType,
                 sharesToCancel: row.sharesToCancel,
                 accelerateVesting: row.accelerateVesting,
-                expirationDate: row.expirationDate,
+                optionExpirationDate: row.optionExpirationDate,
             } as ITerminationOverrideItem));
             this.$uibModalInstance.close(result);
         };
