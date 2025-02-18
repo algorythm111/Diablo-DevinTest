@@ -611,7 +611,8 @@
             vm.actionsList = [
                 {
                     displayName: "Generate Preview Report",
-                    action: vm.exportAll
+                    action: vm.exportAll,
+                    hide: (!vm.dividendsService.enableDividendProcessingNextgen || !vm.dividendsService.enableResidualCarryForward)
                 },
                 {
                     displayName: "Process All",
@@ -645,11 +646,13 @@
                 {
                     displayName: "Save Preview",
                     action: vm.savePreview,
-                    disabled: true
+                    disabled: true,
+                    hide: (!vm.dividendsService.enableDividendProcessingNextgen || !vm.dividendsService.enableResidualCarryForward)
                 },
                 {
                     displayName: "Generate Preview Report",
-                    action: vm.exportAll
+                    action: vm.exportAll,
+                    hide: (!vm.dividendsService.enableDividendProcessingNextgen || !vm.dividendsService.enableResidualCarryForward)
                 },
                 {
                     displayName: "Export Selected",

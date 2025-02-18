@@ -227,8 +227,6 @@
             }).catch((err) => {
                 me.isInitialized = true;
             });
-
-
         }
 
         // get award types, plans, and grid data

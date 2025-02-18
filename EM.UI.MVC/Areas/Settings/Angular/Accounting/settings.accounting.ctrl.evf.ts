@@ -237,8 +237,6 @@
             }).catch((err) => {
                 vm.isInitialized = true;
             });
-            
-
         }
 
         vm.getData = function () {

@@ -218,6 +218,7 @@
     <Compile Include="FromDTO\Connectors\FromTransferJobDTOProfile.cs" />
     <Compile Include="FromDTO\Connectors\ReverseConnectorEnumMapping.cs" />
     <Compile Include="FromDTO\CustomImports\FromCustomImportFileDTO.cs" />
+    <Compile Include="FromDTO\CustomImports\FromCustomImportLayoutDTO.cs" />
     <Compile Include="FromDTO\CustomImports\ReverseCustomImportMapping.cs" />
     <Compile Include="FromDTO\Dividend\FromDEUDTOProfile.cs" />
     <Compile Include="FromDTO\Dividend\FromDEUTransferVestingScheduleDTOProfile.cs" />
@@ -234,6 +235,7 @@
     <Compile Include="ToDTO\BulkAccountingUpdate\Override\ToCancellationExpenseTreatmentDTOProfile.cs" />
     <Compile Include="ToDTO\BulkAccountingUpdate\Override\ToServicePeriodDTOProfile.cs" />
     <Compile Include="ToDTO\Connectors\ToTransferErrorRowsDTOProfile.cs" />
+    <Compile Include="ToDTO\CustomImports\ToCustomImportLayoutDTOProfile.cs" />
     <Compile Include="ToDTO\Dividend\ToDEUTransferVestingScheduleDTOProfile.cs" />
     <Compile Include="FromDTO\Documents\FromEnvelopeEventDTOProfile.cs" />
     <Compile Include="FromDTO\Documents\FromDocumentDTOProfile.cs" />

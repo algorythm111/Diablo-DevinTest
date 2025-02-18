@@ -674,5 +674,36 @@ namespace EM.Entities.Helpers
             if (code.ToUpper().Trim() == "Y") return "Year(s)";
             throw new ArgumentException("Cannot translate " + code + " to a long time unit");
         }
+
+        [Trace]
+        public string TranslateTranferAwardType(AwardType code)
+        {
+
+            if (code == AwardType.ISO) return "I";
+            if (code == AwardType.NQSO) return "N";
+            if (code == AwardType.SSAR) return "S";
+            if (code == AwardType.CSAR) return "C";
+            if (code == AwardType.PNQ) return "P";
+            if (code == AwardType.RSA) return "R";
+            if (code == AwardType.RSP) return "T";
+            if (code == AwardType.RSU) return "U";
+            if (code == AwardType.PSS) return "V";
+            if (code == AwardType.CRSU) return "W";
+            if (code == AwardType.PSU) return "X";
+            if (code == AwardType.CPSU) return "Y";
+            if (code == AwardType.PSA) return "A";
+            if (code == AwardType.PSSB) return "B";
+            if (code == AwardType.PSSM) return "M";
+            if (code == AwardType.PSSH) return "H";
+            if (code == AwardType.PSUB) return "L";
+            if (code == AwardType.PSUM) return "E";
+            if (code == AwardType.PSUH) return "Q";
+            if (code == AwardType.PSUB) return "K";
+            if (code == AwardType.CPSUM) return "J";
+            if (code == AwardType.CPSUH) return "D";
+            if (code == AwardType.PIU) return "O";
+            if (code == AwardType.PIU) return "Z";
+            throw new ArgumentException("Cannot translate " + code + " to a AwardType enum");
+        }
     }
 }

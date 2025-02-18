@@ -1311,6 +1311,7 @@
     <Compile Include="Plans\Configurations\BS__EMS_RESTRICTION_EXEMPTED_Configuration.cs" />
     <Compile Include="Plans\Configurations\BS__EMS_STK_OPT_PLAN_PROVISION_Configuration.cs" />
     <Compile Include="Plans\Configurations\BS__EMS_STOCK_OPTION_PLAN_Configuration.cs" />
+    <Compile Include="Plans\Configurations\EMS_APF_EQUITYHOLDER_ATTRIBUTE_MAPPING_CONFIGURATION.cs" />
     <Compile Include="Plans\Configurations\EMS_DEU_CANCELLATION_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_DIV_EQUIVALENTS_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_DIV_EQUIV_PAYMENT_Configuration.cs" />
@@ -1333,6 +1334,7 @@
     <Compile Include="Plans\Configurations\EMS_PLAN_RESERVE_FACTOR_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_PLAN_TERM_ACTION_Configuration.cs" />
     <Compile Include="Plans\EMS_ANALYTICS_PERFORMANCE_FACTOR.cs" />
+    <Compile Include="Plans\EMS_APF_EQUITYHOLDER_ATTRIBUTE_MAPPING.cs" />
     <Compile Include="Plans\EMS_EVF_EQUITYHOLDER_ATTRIBUTE_MAPPING.cs" />
     <Compile Include="Accounting\EMS_PERFORMANCE_EQUITYHOLDER_ATTRIBUTE_MAPPING.cs" />
     <Compile Include="Plans\EMS_PLAN_TERM_PROVISION.cs" />

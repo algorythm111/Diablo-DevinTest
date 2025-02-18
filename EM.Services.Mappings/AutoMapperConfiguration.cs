@@ -53,6 +53,7 @@ using EM.Services.Mappings.ToDTO.Companies;
 using EM.Services.Mappings.ToDTO.Companies.Enums;
 using EM.Services.Mappings.ToDTO.Connectors;
 using EM.Services.Mappings.ToDTO.Connectors.Enums;
+using EM.Services.Mappings.ToDTO.CustomImports;
 using EM.Services.Mappings.ToDTO.Dividend;
 using EM.Services.Mappings.ToDTO.EquityHolderAttribute;
 using EM.Services.Mappings.ToDTO.Equityholders;
@@ -201,6 +202,9 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToContactInfoDTOProfile());
                 config.AddProfile(new ToEquityHolderBulkUpdateDTOProfile());
                 config.AddProfile(new ToCommonDateTypeEnumDTOProfile());
+
+                // custom imports
+                config.AddProfile(new ToCustomImportLayoutDTOProfile());
 
                 // communications
                 config.AddProfile(new ToDocumentDTOProfile());
@@ -804,6 +808,7 @@ namespace EM.Services.Mappings
 
                 // custom imports
                 config.AddProfile(new FromCustomImportFileDTO());
+                config.AddProfile(new FromCustomImportLayoutDTO());
 
                 // common
                 config.AddProfile(new FromAddressDTOProfile());

@@ -19,5 +19,16 @@ namespace EM.Services.Mappings.FromDTO.CustomImports
         {
             return code.GetValueFromDescription<ActionType>();
         }
+
+        /// <summary>
+        /// Maps from ActionType
+        /// </summary>
+        /// <param name="actionType"></param>
+        /// <returns></returns>
+        [Trace]
+        public static string MapActionType(ActionType actionType)
+        {
+            return actionType.GetDescription();
+        }
     }
 }
