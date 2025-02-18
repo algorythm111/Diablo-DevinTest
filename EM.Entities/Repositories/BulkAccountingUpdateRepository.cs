@@ -550,7 +550,7 @@ namespace EM.Entities.Repositories
                     .Where(x => x.COMPANYID == companyId && optionIds.Contains((long)x.GRANTID))
                     .Join(context.EMS_OPTION_CANCELLATIONS
                     .Where(t => t.TRANSACTIONCODE.ToUpper().Equals(TRAN_CANA) || t.TRANSACTIONCODE.ToUpper().Equals(TRAN_CANC)),
-                    opt => opt.GRANTID, // Join condition on GRANTID
+                    opt => opt.GRANTID,
                     c => c.GRANTID,
                     (opt, c) => new
                     {
