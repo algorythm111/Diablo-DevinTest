@@ -252,6 +252,31 @@
             });
         };
 
+        vm.showTerminationOverride = () => {
+            const modal = $uibModal.open({
+                templateUrl: '/em/Areas/Administration/Angular/Participants/admin.part.modal.termOverride.html',
+                controller: 'participantTermOverrideController',
+                controllerAs: 'ctrl',
+                backdrop: 'static',
+                keyboard: false,
+                size: 'ppt-term-override',
+                resolve: {
+                    equityHolder: () => vm.participantService.equityHolder,
+                },
+            });
+            return modal.result.then((data) => {
+                vm.participantService.equityHolder.terminationOverride = data;
+                return $q.resolve();
+            });
+        };
+
+        
+        vm.isCustomTermitaionSelected = function () {
+            var terminationTypeId = vm.participantService.equityHolder.equityHolderCompanyInfo?.terminationTypeId;
+            var defaultTerminationTypes = [1, 2, 3, 4, 5, 459];
+            return terminationTypeId != null && terminationTypeId != 0 && defaultTerminationTypes.indexOf(terminationTypeId) === -1;
+        };
+
         vm.hireDateHistory = function () {
             var modalInstance = $uibModal.open({
                 templateUrl: historyTemplate,
