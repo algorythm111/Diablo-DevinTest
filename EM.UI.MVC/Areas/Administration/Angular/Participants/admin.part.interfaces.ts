@@ -8,7 +8,7 @@
         equityHolderCode: string,
         equityHolderCompanyInfo: IEquityHolderCompanyInfo,
         beneficiaries?: EquityHolderBeneficiary[],
-        terminationOverride?: any[],
+        terminationOverrides?: ITerminationOverrideItem[],
     }
 
     interface IEquityHolderCompanyInfo {
@@ -18,5 +18,13 @@
         hireDate: string | Date,
         terminationDate: string | Date,
         terminationTypeId?: number,
+    }
+
+    interface ITerminationOverrideItem {
+        id: number,
+        awardType: string,
+        sharesToCancel: number,
+        accelerateVesting: boolean,
+        expirationDate: Date | string,
     }
 }

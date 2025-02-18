@@ -4,6 +4,7 @@
         public readonly spinner = { active: false };
         public readonly selectedRows = [];
         public readonly dataSourcePromise = this.participantSvc.getAllGrantsList(this.equityHolder.id);
+        public readonly dataTransformer: (origData: any) => any;
 
         public readonly columnDefs = [
             {
@@ -61,7 +62,7 @@
                 visible: true,
                 cellTemplate: `
 <div class="ui-grid-cell-contents">
-    <input type="number" ng-model="MODEL_COL_FIELD" min="0" max="{{row.entity.shareBalance}}" id="{{row.entity.awardType}}-{{row.entity.id}}-stc" />
+    <input type="number" ng-model="MODEL_COL_FIELD" min="0" max="{{row.entity.shareBalance}}" id="{{row.entity.awardType}}-{{row.entity.id}}-stc" integer/>
 </div>`,
             }, {
                 name: "accelerateVesting",
@@ -107,6 +108,25 @@
             private readonly participantSvc,
             private readonly equityHolder: IEquityHolder,
         ) {
+            this.dataTransformer = (origData: any[]) => {
+                return origData.map((item/*: admin.grants.IGrant*/) => {
+                    if (item.optionExpirationDate) {
+                        item.optionExpirationDate = new Date(item.optionExpirationDate); // TODO timezone issues?
+                    }
+
+                    // if user repoened this modal, let's load their previous values
+                    var termOverrideItem = this.equityHolder.terminationOverrides?.find(
+                        (to) => to.id === item.id && to.awardType === item.awardType);
+
+                    if (termOverrideItem) {
+                        item.sharesToCancel = termOverrideItem.sharesToCancel;
+                        item.accelerateVesting = termOverrideItem.accelerateVesting;
+                        item.expirationDate = termOverrideItem.expirationDate;
+                    }
+
+                    return item;
+                });
+            };
         }
 
         cancel = () => {
@@ -120,18 +140,9 @@
                 sharesToCancel: row.sharesToCancel,
                 accelerateVesting: row.accelerateVesting,
                 expirationDate: row.expirationDate,
-            }));
+            } as ITerminationOverrideItem));
             this.$uibModalInstance.close(result);
         };
-
-        public dataTransformer = (origData) => {
-            return origData.map((item) => {
-                if (item.optionExpirationDate) {
-                    item.optionExpirationDate = new Date(item.optionExpirationDate); // TODO timezone issues?
-                }
-                return item;
-            });
-        }
     }
 
     angular.module("admin.participants")

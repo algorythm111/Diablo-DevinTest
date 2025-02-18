@@ -55,6 +55,7 @@ namespace EM.BusinessLogic.Awards
         public DateTime VestingStartDate { get; set; }
         public DateTime? VestingStopDate { get; set; }
         public PlanProvisionOverride PlanProvisionOverride { get; set; }
+        public List<TerminationOverride> TerminationOverrides { get; set; } = new List<TerminationOverride>();
         public List<ExpenseOverride> ExpenseOverrides { get; set; }
         public List<ForfeitureRateOverride> ForfeitureRateOverrides { get; set; }
         public List<ServicePeriodOverride> ServicePeriodOverrides { get; set; }

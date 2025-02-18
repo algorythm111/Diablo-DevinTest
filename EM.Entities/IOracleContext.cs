@@ -421,6 +421,7 @@ namespace EM.Entities
         DbSet<EMS_OPTION_CANCELLATION> EMS_OPTION_CANCELLATIONS { get; set; }
         DbSet<EMS_RE_BATCH_RPT> EMS_RE_BATCH_RPT { get; set; }
         DbSet<EMS_OPT_EXP_OVR> EMS_OPT_EXP_OVR { get; set; }
+        DbSet<EMS_OPT_TERM_OVR> EMS_OPT_TERM_OVR { get; set; }
         DbSet<EMS_OPTION_GRANT_PARAMETER> EMS_OPTION_GRANT_PARAMETERS { get; set; }
         DbSet<EMS_OPTION_TERM_ACTION> EMS_OPTION_TERM_ACTIONS { get; set; }
         DbSet<EMS_OPTION_DTA_BALANCE> EMS_OPTION_DTA_BALANCE { get; set; }
@@ -429,6 +430,7 @@ namespace EM.Entities
         DbSet<EMS_RSU_DEFERRAL> EMS_RSU_DEFERRALS { get; set; }
         DbSet<EMS_RS_TAXABLE_EVENT> EMS_RS_TAXABLE_EVENTS { get; set; }
         DbSet<EMS_RS_EXP_OVR> EMS_RS_EXP_OVR { get; set; }
+        DbSet<EMS_RS_TERM_OVR> EMS_RS_TERM_OVR { get; set; }
         DbSet<EMS_RS_FAIR_VALUE_DETAILS> EMS_RS_FAIR_VALUE_DETAILS { get; set; }
         DbSet<EMS_RS_AWARD_TERM_ACTION> EMS_RS_AWARD_TERM_ACTIONS { get; set; }
         DbSet<EMS_RS_DTA_BALANCE> EMS_RS_DTA_BALANCE { get; set; }
