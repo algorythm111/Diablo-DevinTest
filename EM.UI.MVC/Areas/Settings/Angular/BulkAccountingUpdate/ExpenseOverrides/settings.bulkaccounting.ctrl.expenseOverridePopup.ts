@@ -72,6 +72,8 @@
                 this.isLoading = true;
                 const shouldAddOverride = this.selectedGrantIds.some(expenseOverride => !expenseOverride.asOfDate || expenseOverride.asOfDate !== this.newExpenseOverride.asOfDate);
                 if (shouldAddOverride) {
+                    if (!this.newExpenseOverride.expenseToDate && !this.newExpenseOverride.commonEquivalentExpenseToDate && !this.newExpenseOverride.vestedExpense)
+                        this.$uibModalInstance.close("error");
                     const expensePeriodOverrides = this.createExpensePeriodOverrides();
                     const uniqueExpensePeriodOverrides = this.getUniqueExpensePeriodOverrides(expensePeriodOverrides);
                     this.bulkAccountingService.updateExpensePeriodOverrides(uniqueExpensePeriodOverrides)
