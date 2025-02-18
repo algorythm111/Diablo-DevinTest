@@ -12,6 +12,11 @@ interface Navigator {
     msSaveOrOpenBlob?: (...params: any[]) => any;
 }
 
+declare const enum accessRestrictionGroupComponents {
+    AccountingSetup = 1169,
+    CorporateTaxEntities = 1170
+}
+
 interface ITotangoModules {
     dashboard: string,
     grant: string,

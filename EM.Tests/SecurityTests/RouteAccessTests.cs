@@ -20,7 +20,7 @@ namespace EM.Tests.SecurityTests
         [Trait("TestCategory", "IntegrationTest")]
         public void CanAccessURLSuccessTest()
         {
-            var validator = new RouteAccessValidator(UserRepository);
+            var validator = new RouteAccessValidator(UserRepository, FieldLevelRestrictionMaskingRepository);
             var mockRequest = new HttpRequestMessage();
             mockRequest.Method = HttpMethod.Post;
             mockRequest.RequestUri = new Uri("http://localhost/EM/api/ACCOUNT/VALIDATION/ERRORCOMPANYACK");
@@ -37,7 +37,7 @@ namespace EM.Tests.SecurityTests
         [Trait("TestCategory", "IntegrationTest")]
         public void CanAccessURLCompanySpecificSuccessTest()
         {
-            var validator = new RouteAccessValidator(UserRepository);
+            var validator = new RouteAccessValidator(UserRepository, FieldLevelRestrictionMaskingRepository);
             var mockRequest = new HttpRequestMessage();
             mockRequest.Method = HttpMethod.Post;
             mockRequest.RequestUri = new Uri("http://localhost/sys/plan_admin/Recharge_Eligible_Entities.aspx");
@@ -54,7 +54,7 @@ namespace EM.Tests.SecurityTests
         [Trait("TestCategory", "IntegrationTest")]
         public void CanAccessURLFailTest()
         {
-            var validator = new RouteAccessValidator(UserRepository);
+            var validator = new RouteAccessValidator(UserRepository, FieldLevelRestrictionMaskingRepository);
             var mockRequest = new HttpRequestMessage();
             mockRequest.Method = HttpMethod.Post;
             mockRequest.RequestUri = new Uri("http://localhost/EM/api/equityholder");
@@ -71,7 +71,7 @@ namespace EM.Tests.SecurityTests
         [Trait("TestCategory", "IntegrationTest")]
         public void SkipUrlSecurityLevelPostPassTest()
         {
-            var validator = new RouteAccessValidator(UserRepository);
+            var validator = new RouteAccessValidator(UserRepository, FieldLevelRestrictionMaskingRepository);
             var mockRequest = new HttpRequestMessage();
             var skipUrlSecurityCheckMethodsList = new List<HttpMethod>() { HttpMethod.Post };
             mockRequest.Method = HttpMethod.Post;
@@ -87,7 +87,7 @@ namespace EM.Tests.SecurityTests
         [Trait("TestCategory", "IntegrationTest")]
         public void SecurityLevelFailTest()
         {
-            var validator = new RouteAccessValidator(UserRepository);
+            var validator = new RouteAccessValidator(UserRepository, FieldLevelRestrictionMaskingRepository);
             var mockRequest = new HttpRequestMessage();
             mockRequest.Method = HttpMethod.Post;
             mockRequest.RequestUri = new Uri("http://localhost/EM/api/equityholder");
