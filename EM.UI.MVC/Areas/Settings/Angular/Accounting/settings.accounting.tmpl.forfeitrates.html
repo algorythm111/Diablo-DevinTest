@@ -48,11 +48,10 @@
                     </div>
                 </div>
 
-                <div class="col-sm-2" ng-if="!ctrl.esppRole && ctrl.isPerformanceHybridEnabled">
+                <div class="col-sm-2" ng-if="ctrl.isPerformanceHybridEnabled">
                     <div class="form form-group">
                         <label class="control-label" for="ForfeitureMethod">Forfeiture Method</label>
                         <select name="forfeitureMethod" id="forfeitureMethod" class="input-sm form-control"
-                                ng-disabled="headerCtrl.isNewAdvisorRole()"
                                 ng-model="ctrl.forfeitureRate.forfeitureMethod"
                                 ng-options="key as value for (key, value) in ctrl.forfeitureMethods"></select>
                     </div>

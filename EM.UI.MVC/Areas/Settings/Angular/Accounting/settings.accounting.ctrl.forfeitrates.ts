@@ -15,12 +15,6 @@
         vm.accountingOptions = [];
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
 
-        // if current role is ESPP, disable some fields in accounting setup page
-        if ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin ||
-            $localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ANONYMOUS ||
-            $localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN) {
-            vm.esppRole = true;
-        }
         vm.isPerformanceHybridEnabled = $localStorage.userProfileLocal.enabledHybridModel;
         vm.forfeitureMethods = {
             'Blank': "",
@@ -130,7 +124,8 @@
                     field: 'forfeitureMethod',
                     displayName: 'Forfeiture Method',
                     enableColumnMenu: false,
-                    filter: { type: 'select' }
+                    filter: { type: 'select' },
+                    visible: vm.isPerformanceHybridEnabled
                 }
             ]
         };
