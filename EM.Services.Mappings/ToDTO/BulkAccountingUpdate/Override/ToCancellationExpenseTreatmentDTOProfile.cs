@@ -33,8 +33,7 @@ namespace EM.Services.Mappings.ToDTO.BulkAccountingUpdate.Override
                 .ForMember(dest => dest.DESharesCancelled, opt =>
                 {
                     opt.MapFrom(src => DesharesCancelledwithconditions(src));
-                }
-                );
+                });
         }
 
         [Trace]
@@ -56,16 +55,13 @@ namespace EM.Services.Mappings.ToDTO.BulkAccountingUpdate.Override
                     x.awardSubType = PSUH;
                 }
             }
-
             bool shouldAdjustDESharesCancelled = (x.awardSubType == PSUB || x.awardSubType == PSUH)
                                         && x.cancellationComment != ManualCancellationComment;
             if (shouldAdjustDESharesCancelled)
             {
                 x.DESharesCancelled = x.isPerformanceHybridEnabled ? x.DESharesCancelled : 0;
             }
-
             return x.DESharesCancelled;
-
         }
 
         [Trace]

@@ -52,10 +52,10 @@ namespace settings.bulkAccountingUpdate {
                 field: 'grantNumber', displayName: 'GRANT NUMBER', visible: true
             },
             {
-                field: "vestDate", displayName: "Vest Date", enableColumnMenu: false, cellFilter: "companyDate", filterCellFiltered: true, cellClass: 'grid-align-center', type: "date",visible: true
+                field: "vestDate", displayName: "Vest Date", enableColumnMenu: false, cellFilter: "companyDate", filterCellFiltered: true, cellClass: 'grid-align-center', type: "date", visible: true
             },
             {
-                field: "transanctionNumber", displayName: "Transaction Number", enableColumnMenu: false, type: "number", cellClass: 'grid-align-number-right',visible: true
+                field: "transanctionNumber", displayName: "Transaction Number", enableColumnMenu: false, type: "number", cellClass: 'grid-align-number-right', visible: true
             },
             {
                 field: "clientSequenceNumber", displayName: "Client Seq. Number", enableColumnMenu: false, cellClass: 'grid-align-number-right', visible: true
@@ -67,7 +67,7 @@ namespace settings.bulkAccountingUpdate {
                 field: "sharesCancelled", displayName: "Shares Cancelled", enableColumnMenu: false, type: "number", cellClass: 'grid-align-number-right', visible: true, cellFilter: this.formatShareNumber
             },
             {
-                field: "deSharesCancelled", displayName: "DE Shares Cancelled", enableColumnMenu: false, type: "number", cellClass: 'grid-align-number-right',visible: true, cellFilter: this.formatShareNumber
+                field: "deSharesCancelled", displayName: "DE Shares Cancelled", enableColumnMenu: false, type: "number", cellClass: 'grid-align-number-right', visible: true, cellFilter: this.formatShareNumber
             },
             {
                 field: "cancellationReason", displayName: "Reason", enableColumnMenu: false, visible: true
