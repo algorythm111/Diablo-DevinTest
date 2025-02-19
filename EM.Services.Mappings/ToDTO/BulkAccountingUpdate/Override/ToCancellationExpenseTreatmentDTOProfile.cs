@@ -39,7 +39,7 @@ namespace EM.Services.Mappings.ToDTO.BulkAccountingUpdate.Override
         [Trace]
         private decimal? DesharesCancelledwithconditions(CancellationExpenseTreatment x)
         {
-             string PSU =AwardType.PSU.ToString();
+             string PSU =  AwardType.PSU.ToString();
              string PSUB = AwardType.PSUB.ToString();
              string PSUH = AwardType.PSUH.ToString();
              string ManualCancellationComment = "Manual Cancellation";
