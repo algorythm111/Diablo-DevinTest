@@ -34,13 +34,13 @@
                 <div class="col-sm-2">
                     <div class="form form-group">
                         <label></label>
-                        <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.createTaxEntity()">ADD NEW</button>
+                        <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.createTaxEntity()" ng-if="!ctrl.isTabReadOnly()">ADD NEW</button>
                     </div>
                 </div>
                 <div class="col-sm-2">
                     <div class="form form-group">
                         <label></label>
-                        <button type="button" class="form-control input-sm btn btn-destructive" ng-disabled="ctrl.selectedRows.length === 0" ng-click="ctrl.deleteSelected()">
+                        <button type="button" class="form-control input-sm btn btn-destructive" ng-disabled="ctrl.selectedRows.length === 0" ng-click="ctrl.deleteSelected()" ng-if="!ctrl.isTabReadOnly()">
                             DELETE SELECTED
                         </button>
                     </div>

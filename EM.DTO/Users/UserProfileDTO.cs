@@ -1,5 +1,6 @@
 using EM.DTO.Brokers;
 using EM.DTO.Companies;
+using EM.DTO.FieldLevelRestriction;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 using System;
@@ -64,5 +65,6 @@ namespace EM.DTO.Users
         [JsonProperty(ItemConverterType = typeof(StringEnumConverter))]
         public List<UserProfileFeatures> EnabledFeatures { get; set; }
         public List<string> MaskingRestrictions { get; set; }
+        public List<AccessRestrictionConfigurationDTO> AccessRestrictionConfigurations { get; set; }
     }
 }

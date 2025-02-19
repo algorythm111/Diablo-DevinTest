@@ -55,14 +55,14 @@
                 </div>
             </div>
 
-            <div class="col-sm-1 no-padding-right">
+            <div class="col-sm-1 no-padding-right" ng-if="!ctrl.isTabReadOnly()">
                 <div class="form form-group">
                     <label></label>
                     <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.createTaxEntityRate()">ADD NEW</button>
                 </div>
             </div>
 
-            <div class="col-sm-2">
+            <div class="col-sm-2" ng-if="!ctrl.isTabReadOnly()">
                 <div class="form form-group">
                     <label></label>
                     <button type="button" class="form-control input-sm btn btn-destructive" ng-disabled="ctrl.selected.length==0" ng-click="ctrl.deleteSelected()">DELETE SELECTED</button>

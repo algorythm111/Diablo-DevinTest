@@ -13,6 +13,9 @@ using EM.Entities.Results;
 using EM.Entities.Helpers;
 using System.Text.RegularExpressions;
 using EM.Entities.EquityHolderAttribute;
+using EM.BusinessLogic.FieldLevelRestriction;
+using EM.BusinessLogic.Enums;
+using System.Net.Http;
 
 namespace EM.Entities.Repositories
 {
@@ -427,6 +430,41 @@ namespace EM.Entities.Repositories
                                         .ToListAsync());
 
             return result;
+        }
+
+        [Trace]
+        public async Task<IList<AccessRestrictionConfiguration>> GetAccessRestrictionConfiguration(int companyId, long userId)
+        {
+            var configs = await GetMaskMembersByUserId(userId, (int)companyId);
+            var configurations = new List<AccessRestrictionConfiguration>();
+            if(configs == null) return configurations;
+            foreach(var c in configs)
+            {
+                if (!c.IsSelected) continue;
+                configurations.Add(new AccessRestrictionConfiguration
+                {
+                    Id = (long)c.MemberId,
+                    ComponentType = c.MemberType == "S" ? AccessRestrictionComponentType.Group : AccessRestrictionComponentType.Field,
+                    RestrictionType = c.RestrictionValue == "r" ? AccessRestrictionType.Mask : AccessRestrictionType.Readonly
+                });
+            }
+            return configurations;
+        }
+
+        [Trace]
+        public async Task<bool> CanAccessUrl(int companyId, long userId, string route, HttpMethod httpMethod)
+        {
+            var groupId = await context.EMS_MASK_GROUP_API_ROUTE_MAPPING.Where(r => r.APIROUTE == route).Select(r => r.GROUPID).FirstOrDefaultAsync();
+            var config = (await GetAccessRestrictionConfiguration(companyId, userId)).Where(c => groupId == c.Id && c.ComponentType == AccessRestrictionComponentType.Group).FirstOrDefault();
+            
+            if (config == null) return true;
+            
+            if(httpMethod == HttpMethod.Get && config.RestrictionType == AccessRestrictionType.Readonly)
+            {
+                return true;
+            }
+
+            return false;
         }
 
         [Trace]
