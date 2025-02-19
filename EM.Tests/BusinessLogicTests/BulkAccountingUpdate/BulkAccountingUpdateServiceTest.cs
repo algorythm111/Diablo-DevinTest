@@ -18,13 +18,12 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
         private const long AAA_DEMO_COMPANY_COMPANY_ID = 111751;
         private const int USER_ID = 1;
         private readonly IBulkAccountingUpdateRepository _bulkAccountingUpdateRepository;
-        private readonly IList<BulkExpenseOverride> _bulkExpenseOverrideToUpdate;
+        private IList<BulkExpenseOverride> _bulkExpenseOverrideToUpdate;
 
         public BulkAccountingUpdateServiceTest()
         {
             AutomapperFixture.Initialize();
             _bulkAccountingUpdateRepository = Substitute.For<IBulkAccountingUpdateRepository>();
-            _bulkExpenseOverrideToUpdate = Substitute.For<IList<BulkExpenseOverride>>();
         }
         [Fact]
         public async Task GetExpenseOverride_Test()
@@ -76,6 +75,7 @@ namespace EM.Tests.BusinessLogicTests.BulkAccountingUpdate
             var sut = CreateSubjectUnderTest(_bulkAccountingUpdateRepository);
 
             //Mock
+            _bulkExpenseOverrideToUpdate = Substitute.For<IList<BulkExpenseOverride>>();
             _bulkAccountingUpdateRepository.AddExpenseOverridesAsync(_bulkExpenseOverrideToUpdate, AAA_DEMO_COMPANY_COMPANY_ID, USER_ID).Returns(new SaveResult());
 
             //Act

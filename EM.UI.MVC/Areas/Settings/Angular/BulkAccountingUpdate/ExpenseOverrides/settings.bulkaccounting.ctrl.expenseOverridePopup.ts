@@ -58,8 +58,8 @@
 
 
         saveAndClose = () => {
+            this.isLoading = true;
             if (this.action === "Add") {
-                this.isLoading = true;
                 const expensePeriodOverrides = this.createExpensePeriodOverrides();
                 const uniqueExpensePeriodOverrides = this.getUniqueExpensePeriodOverrides(expensePeriodOverrides);
 
@@ -69,8 +69,7 @@
                     .finally(() => this.isLoading = false);
             }
             if (this.action === "Update") {
-                this.isLoading = true;
-                const shouldAddOverride = this.selectedGrantIds.some(expenseOverride => !expenseOverride.asOfDate || expenseOverride.asOfDate !== this.newExpenseOverride.asOfDate);
+                const shouldAddOverride = this.selectedGrantIds.some(expenseOverride => !expenseOverride.asOfDate || (expenseOverride.asOfDate !== this.newExpenseOverride.asOfDate && this.newExpenseOverride.asOfDate));
                 if (shouldAddOverride) {
                     if (!this.newExpenseOverride.expenseToDate && !this.newExpenseOverride.commonEquivalentExpenseToDate && !this.newExpenseOverride.vestedExpense)
                         this.$uibModalInstance.close("error");
