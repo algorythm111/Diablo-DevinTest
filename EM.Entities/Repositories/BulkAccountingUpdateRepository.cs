@@ -962,13 +962,11 @@ namespace EM.Entities.Repositories
             if(expenseTreatment == null)
             {
                 return ResultErrorFactory.GetErrorResult();
-
             }
 
             var option_cancellations = context.EMS_OPTION_CANCELLATIONS.Where(c => cancellationIds.Contains((long)c.TRANSACTIONID)).ToList(); 
             if (option_cancellations.Any()) {
                 option_cancellations.ForEach(c => c.TRANSACTIONCODE = expenseTreatment); 
- 
             }
 
             var award_cancellations = context.EMS_RS_AWARD_CANCELLATIONS.Where(c => cancellationIds.Contains((long)c.RSCANCELLATIONID)).ToList();

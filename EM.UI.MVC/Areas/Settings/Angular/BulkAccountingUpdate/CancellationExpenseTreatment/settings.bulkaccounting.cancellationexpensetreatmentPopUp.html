@@ -1,5 +1,5 @@
-﻿<div class="modal-header" style="margin-bottom: 0;">
-    <h2 style="margin-top: 0;">Cancellation Expense Treatment Value Updates</h2>
+﻿<div class="modal-header">
+    <h2>Cancellation Expense Treatment Value Updates</h2>
 </div>
 
 <div class="modal-body" style="overflow-x: hidden;">
@@ -29,7 +29,7 @@
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" ng-click="ctrl.cancel()">Cancel</button>
                 <button type="button" class="btn btn-primary" ng-click="ctrl.saveAndClose()" 
-                         ng-disabled="ctrl.updateCancellationExpenseTreatment.expenseTreatment === undefined || ctrl.updateCancellationExpenseTreatment.expenseTreatment === null">
+                         ng-disabled="ctrl.isSaveDisabled()">
                     Save
                 </button>
             </div>

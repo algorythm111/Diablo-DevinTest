@@ -1,6 +1,6 @@
 ﻿namespace settings.bulkAccountingUpdate {
     class CancellationExpenseTreatmentUpdateController {
-        public static readonly $inject = ["$uibModalInstance", "$sessionStorage", "selectedGrants", "bulkAccountingService", "uiAlertsService", "$scope"];
+        public static readonly $inject = ["$uibModalInstance", "$sessionStorage", "selectedGrants", "bulkAccountingService", "uiAlertsService"];
         isLoading: boolean = false;  
 
         public updateCancellationExpenseTreatment: ICancellationExpenseTreatment = {
@@ -18,7 +18,6 @@
             private readonly selectedGrants: any,
             private readonly bulkAccountingService: BulkAccountingService,
             private readonly uiAlertsService: uic.UiAlertsService,
-            private readonly $scope: ng.IScope,
         ) {
             this.updateCancellationExpenseTreatment.cancellationIds = selectedGrants.map(s => s.cancellationId);
         }
@@ -39,6 +38,9 @@
                     }).finally(() => {
                         this.isLoading = false;
                     });
+        }
+        public isSaveDisabled(): boolean {
+            return this.updateCancellationExpenseTreatment.expenseTreatment === undefined || this.updateCancellationExpenseTreatment.expenseTreatment === null;
         }
     }
 

@@ -5,8 +5,8 @@ namespace settings.bulkAccountingUpdate {
 
         private callingDataSourcePromiseFunction: Function | null;
         private readonly storage: ngStorage.StorageService;
-        selectedRows: any;
-        datasourcepromise: any;
+        private readonly selectedRows: any;
+        private datasourcepromise: any;
 
         constructor(
             private readonly bulkAccountingService: BulkAccountingService,
@@ -17,8 +17,7 @@ namespace settings.bulkAccountingUpdate {
             private readonly uiAlertService: uic.UiAlertsService,
         ) {
             this.watchActionList();
-            this.storage = $sessionStorage;
-            this.datasourcepromise = this.bulkAccountingService.getCancellationExpenseTreatment(this.storage.grantIds);
+            this.datasourcepromise = this.bulkAccountingService.getCancellationExpenseTreatment(this.$sessionStorage.grantIds);
           }
 
         public setCallingDataSourcePromiseFunction(directiveFn: Function) {
@@ -65,7 +64,7 @@ namespace settings.bulkAccountingUpdate {
                 field: "effectiveDate", displayName: "Effective Date", enableColumnMenu: false, cellFilter: "companyDate", filterCellFiltered: true, cellClass: 'grid-align-center', type: "date"
             },
             {
-                field: "cancellationId", displayName: "cancellationId", visible:false, enableColumnMenu: false
+                field: "cancellationId", displayName: "cancellationId", visible:false, removeFromAvailable:true
             },
         ];
         
@@ -104,9 +103,9 @@ namespace settings.bulkAccountingUpdate {
                 }
             }).result.then((updatedData) => {
                 if (updatedData) {
-                    this.datasourcepromise = this.bulkAccountingService.getCancellationExpenseTreatment(this.storage.grantIds);
+                    this.datasourcepromise = this.bulkAccountingService.getCancellationExpenseTreatment(this.$sessionStorage.grantIds);
                     this.datasourcepromise.then((result) => {
-                        this.callingDataSourcePromiseFunction(this.bulkAccountingService.getCancellationExpenseTreatment(this.storage.grantIds));
+                        this.callingDataSourcePromiseFunction(this.bulkAccountingService.getCancellationExpenseTreatment(this.$sessionStorage.grantIds));
                         this.uiAlertService.clearAlerts();
                     });
                 }

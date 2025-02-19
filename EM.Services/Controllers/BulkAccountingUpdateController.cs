@@ -221,8 +221,8 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Updates cancellation expense treatment
         /// </summary>
-        /// <param name="updateDto"></param>
-        /// <returns></returns>
+        ///<param name = "updateDto" > The DTO containing the cancellation expense treatment details and the list of cancellation IDs to update.</param>
+        /// <returns>A response indicating the result of the update operation.</returns>
         [HttpPut]
         [Route("CancellationExpenseTreatment")]
         [ResponseType(typeof(ISaveResult))]
