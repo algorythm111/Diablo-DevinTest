@@ -106,9 +106,7 @@ namespace settings.bulkAccountingUpdate {
                 if (updatedData) {
                     this.datasourcepromise = this.bulkAccountingService.getCancellationExpenseTreatment(this.storage.grantIds);
                     this.datasourcepromise.then((result) => {
-                        if (this.callingDataSourcePromiseFunction) {
-                            this.callingDataSourcePromiseFunction(result);
-                        }
+                        this.callingDataSourcePromiseFunction(this.bulkAccountingService.getCancellationExpenseTreatment(this.storage.grantIds));
                         this.uiAlertService.clearAlerts();
                     });
                 }

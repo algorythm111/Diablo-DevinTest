@@ -1,10 +1,9 @@
 ﻿namespace settings.bulkAccountingUpdate {
     class CancellationExpenseTreatmentUpdateController {
         public static readonly $inject = ["$uibModalInstance", "$sessionStorage", "selectedGrants", "bulkAccountingService", "uiAlertsService", "$scope"];
-        isLoading: boolean = false;
-        FormValid: boolean = false;  
+        isLoading: boolean = false;  
 
-        public newCancellationExpenseTreatment: ICancellationExpenseTreatment = {
+        public updateCancellationExpenseTreatment: ICancellationExpenseTreatment = {
             expenseTreatment: null,
             cancellationIds: [],
         };
@@ -21,10 +20,7 @@
             private readonly uiAlertsService: uic.UiAlertsService,
             private readonly $scope: ng.IScope,
         ) {
-            this.newCancellationExpenseTreatment.cancellationIds = selectedGrants.map(s => s.cancellationId);
-            this.$scope.$watch(() => this.newCancellationExpenseTreatment.expenseTreatment, (newValue) => {
-                this.FormValid = newValue !== null && newValue !== undefined;
-            });
+            this.updateCancellationExpenseTreatment.cancellationIds = selectedGrants.map(s => s.cancellationId);
         }
 
         public cancel(): void {
@@ -32,9 +28,8 @@
         }
 
         public saveAndClose(): void {
-            if (this.FormValid) {
                 this.isLoading = true;
-                this.bulkAccountingService.UpdateCancellationExpenseTreatment(this.newCancellationExpenseTreatment)
+            this.bulkAccountingService.UpdateCancellationExpenseTreatment(this.updateCancellationExpenseTreatment)
                     .then((updatedData) => {
                         this.$uibModalInstance.close(updatedData);
                         this.uiAlertsService.success("Cancellation Expense Treatment Updated Successfully");
@@ -44,7 +39,6 @@
                     }).finally(() => {
                         this.isLoading = false;
                     });
-            }
         }
     }
 

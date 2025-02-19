@@ -16,8 +16,9 @@
                     <div class="col-sm-6">
                         <div class="form-group">
                             <select class="form-control input-sm" id="expenseTreatment"
-                                    ng-model="ctrl.newCancellationExpenseTreatment.expenseTreatment"
-                                    ng-options="data.id as data.name for data in ctrl.ExpenseTreatments">
+                                    ng-model="ctrl.updateCancellationExpenseTreatment.expenseTreatment"
+                                    ng-options="data.id as data.name for data in ctrl.ExpenseTreatments"
+                                    ng-required="true">
                             </select>
                         </div>
                     </div>
@@ -27,8 +28,8 @@
             <!-- Modal Footer -->
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" ng-click="ctrl.cancel()">Cancel</button>
-                <button type="button" class="btn btn-primary" ng-click="ctrl.saveAndClose()"
-                        ng-disabled="!ctrl.FormValid">
+                <button type="button" class="btn btn-primary" ng-click="ctrl.saveAndClose()" 
+                         ng-disabled="ctrl.updateCancellationExpenseTreatment.expenseTreatment === undefined || ctrl.updateCancellationExpenseTreatment.expenseTreatment === null">
                     Save
                 </button>
             </div>
