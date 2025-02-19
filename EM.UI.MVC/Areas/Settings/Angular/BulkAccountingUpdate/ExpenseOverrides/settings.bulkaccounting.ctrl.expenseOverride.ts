@@ -98,7 +98,15 @@
                 templateUrl: "/em/Areas/Settings/Angular/BulkAccountingUpdate/ExpenseOverrides/settings.bulkaccounting.tmpl.ExpenseOverridePopup.html",
                 resolve: {
                     action: () => action,
-                    selectedRows: () => this.selectedRows.map(expenseOverrideRow => ({ grantId: expenseOverrideRow.grantId, grantType: expenseOverrideRow.grantType }))
+                    selectedRows: () => this.selectedRows.map(expenseOverrideRow => (
+                        {
+                            grantId: expenseOverrideRow.grantId,
+                            grantType: expenseOverrideRow.grantType,
+                            asOfDate: expenseOverrideRow.asOfDate,
+                            expenseToDate: expenseOverrideRow.expenseToDate,
+                            commonEquivalentExpenseToDate: expenseOverrideRow.commonEquivalentExpenseToDate,
+                            vestedExpense: expenseOverrideRow.vestedExpense
+                        }))
                 }
             }).result.then((result) => {
                 if (result === 'saved') {

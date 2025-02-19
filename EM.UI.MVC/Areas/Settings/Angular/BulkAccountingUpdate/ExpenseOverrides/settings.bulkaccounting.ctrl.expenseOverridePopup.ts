@@ -46,18 +46,20 @@
             };
         }
 
-        isFormValid = function () {
-            if (this.newExpenseOverride.asOfDate && (this.newExpenseOverride.expenseToDate || (this.newExpenseOverride.commonEquivalentExpenseToDate == true)) && this.newExpenseOverride.vestedExpense) {
-                this.FormValid = true;
-            } else {
-                this.FormValid = false;
+        private isFormValid(): void {
+            const { asOfDate, expenseToDate, commonEquivalentExpenseToDate, vestedExpense } = this.newExpenseOverride;
+
+            if (this.action === "Update") {
+                this.FormValid = Boolean(asOfDate || expenseToDate || commonEquivalentExpenseToDate || vestedExpense);
+            } else if (this.action === "Add") {
+                this.FormValid = Boolean(asOfDate && expenseToDate && commonEquivalentExpenseToDate && vestedExpense);
             }
-        };
+        }
 
 
         saveAndClose = () => {
+            this.isLoading = true;
             if (this.action === "Add") {
-                this.isLoading = true;
                 const expensePeriodOverrides = this.createExpensePeriodOverrides();
                 const uniqueExpensePeriodOverrides = this.getUniqueExpensePeriodOverrides(expensePeriodOverrides);
 
@@ -66,16 +68,47 @@
                     .catch(createExpenseOverrideException => this.handleSaveError(createExpenseOverrideException))
                     .finally(() => this.isLoading = false);
             }
+            if (this.action === "Update") {
+                const shouldAddOverride = this.selectedGrantIds.some(expenseOverride => !expenseOverride.asOfDate || (expenseOverride.asOfDate !== this.newExpenseOverride.asOfDate && this.newExpenseOverride.asOfDate));
+                if (shouldAddOverride) {
+                    if (!this.newExpenseOverride.expenseToDate && !this.newExpenseOverride.commonEquivalentExpenseToDate && !this.newExpenseOverride.vestedExpense)
+                        this.$uibModalInstance.close("error");
+                    const expensePeriodOverrides = this.createExpensePeriodOverrides();
+                    const uniqueExpensePeriodOverrides = this.getUniqueExpensePeriodOverrides(expensePeriodOverrides);
+                    this.bulkAccountingService.updateExpensePeriodOverrides(uniqueExpensePeriodOverrides)
+                        .then(updateExpenseOverrideResult => this.handleSaveResponse(updateExpenseOverrideResult))
+                        .catch(updateExpenseOverrideException => this.handleSaveError(updateExpenseOverrideException))
+                        .finally(() => this.isLoading = false);
+                }
+                else {
+                    const expensePeriodOverrides = this.updateExpensePeriodOverrides();
+                    this.bulkAccountingService.updateExpensePeriodOverrides(expensePeriodOverrides)
+                        .then(updateExpenseOverrideResult => this.handleSaveResponse(updateExpenseOverrideResult))
+                        .catch(updateExpenseOverrideException => this.handleSaveError(updateExpenseOverrideException))
+                        .finally(() => this.isLoading = false);
+                }
+            }
         };
 
         private createExpensePeriodOverrides() {
-            return this.selectedGrantIds.map(g => ({
-                grantId: g.grantId,
-                grantType: g.grantType,
+            return this.selectedGrantIds.map(selectedGrant => ({
+                grantId: selectedGrant.grantId,
+                grantType: selectedGrant.grantType,
                 asOfDate: this.newExpenseOverride.asOfDate,
                 expenseToDate: this.newExpenseOverride.expenseToDate,
                 commonEquivalentExpenseToDate: this.newExpenseOverride.commonEquivalentExpenseToDate,
                 vestedExpense: this.newExpenseOverride.vestedExpense
+            }));
+        }
+
+        private updateExpensePeriodOverrides() {
+            return this.selectedGrantIds.map(selectedGrant => ({
+                grantId: selectedGrant.grantId,
+                grantType: selectedGrant.grantType,
+                asOfDate: this.newExpenseOverride.asOfDate ?? selectedGrant.asOfDate,
+                expenseToDate: this.newExpenseOverride.expenseToDate ?? selectedGrant.expenseToDate,
+                commonEquivalentExpenseToDate: this.newExpenseOverride.commonEquivalentExpenseToDate ?? selectedGrant.commonEquivalentExpenseToDate,
+                vestedExpense: this.newExpenseOverride.vestedExpense ?? selectedGrant.vestedExpense 
             }));
         }
 
@@ -89,8 +122,8 @@
             });
         }
 
-        private handleSaveResponse(createExpenseOverrideResult) {
-            if (createExpenseOverrideResult.successful) {
+        private handleSaveResponse(expenseOverrideResult) {
+            if (expenseOverrideResult.successful) {
                 this.newExpenseOverride = this.getNewExpenseOverride();
                 this.$uibModalInstance.close('saved');
             } else {
@@ -98,8 +131,8 @@
             }
         }
 
-        private handleSaveError(createExpenseOverrideException) {
-            this.$uibModalInstance.close((createExpenseOverrideException.data.errors.filter((item, index) => createExpenseOverrideException.data.errors.indexOf(item) === index)).join('|'));
+        private handleSaveError(expenseOverrideException) {
+            this.$uibModalInstance.close((expenseOverrideException.data.errors.filter((item, index) => expenseOverrideException.data.errors.indexOf(item) === index)).join('|'));
         }
 
 
