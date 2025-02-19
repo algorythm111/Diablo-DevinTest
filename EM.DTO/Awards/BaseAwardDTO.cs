@@ -42,6 +42,7 @@ namespace EM.DTO.Awards
         public DateTime VestingStartDate { get; set; }
         public DateTime? VestingStopDate { get; set; }
         public PlanProvisionOverrideDTO PlanProvisionOverride { get; set; }
+        public List<TerminationOverrideDTO> TerminationOverrides { get; set; } = new List<TerminationOverrideDTO>();
         public List<ExpenseOverrideDTO> ExpenseOverrides { get; set; }
         public List<ForfeitureRateOverrideDTO> ForfeitureRateOverrides { get; set; }
         public List<ServicePeriodOverrideDTO> ServicePeriodOverrides { get; set; }

@@ -58,7 +58,7 @@ namespace EM.Entities.Repositories
         private static readonly string truths = "Y|N|true|false";
         private Expression<Func<EMS_EQUITYHOLDER, bool>> restrictionPredicate;
         private readonly IGrantNumberRepository _grantNumberRepository;
-
+        private static Mutex _mutex = new Mutex(false, "Global\\MyUniqueMutex");
         public AwardRepository(
             IOracleContext databaseContext,
             IGrantDal grantDal,
@@ -2942,28 +2942,36 @@ namespace EM.Entities.Repositories
         public string GetTransferNextGrantNumber(int planId, AwardType awardType, int userId, int companyId)
         {
             decimal getNextNumber = 0;
-            lock (lockObj)
+            _mutex.WaitOne();
+            try
             {
-                Thread.Sleep(2000);
+                Thread.Sleep(4000);
                 using (OracleContext contextNextNum = new OracleContext())
                 {
 
                     using (var transactionnextNum = contextNextNum.Database.BeginTransaction())
                     {
-                        getNextNumber = contextNextNum.BS__EMS_OPTION_GRANT_NEXT_NUMS
-                            .Where(x => x.STOCKOPTIONPLANID == planId && x.OPTIONTYPECODE.ToUpper() == "PLAN")
-                            .Max(x => x.NEXTNUMBER) + 1;
+
                         var nextGrantNum = contextNextNum.BS__EMS_OPTION_GRANT_NEXT_NUMS
-                            .FirstOrDefault(x => x.STOCKOPTIONPLANID == planId && x.OPTIONTYPECODE.ToUpper() == "PLAN");
+                        .Where(x => x.STOCKOPTIONPLANID == planId && x.OPTIONTYPECODE.ToUpper() == "PLAN")
+                        .OrderByDescending(x => x.STOCKOPTIONPLANID)
+                        .ThenByDescending(x => x.NEXTNUMBER)
+                        .FirstOrDefault();
                         if (nextGrantNum != null)
                         {
-                            nextGrantNum.NEXTNUMBER = getNextNumber;
+                            nextGrantNum.NEXTNUMBER = nextGrantNum.NEXTNUMBER + 1;
                             contextNextNum.SaveChanges();
                             transactionnextNum.Commit();
+                            getNextNumber = nextGrantNum.NEXTNUMBER;
                         }
 
                     }
                 }
+            }
+            finally
+            {
+                // Release the mutex so other tasks can access MethodA
+                _mutex.ReleaseMutex();
             }
             return getNextNumber.ToString();
         }

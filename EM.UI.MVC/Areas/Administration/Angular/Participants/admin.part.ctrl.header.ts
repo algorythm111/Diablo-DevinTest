@@ -417,8 +417,9 @@
                         equityHolder: () => vm.participantService.equityHolder,
                     },
                 });
-                return modal.result.then((data) => {
-                    vm.participantService.equityHolder.terminationOverride = data;
+                return modal.result.then((data: admin.participants.ITerminationOverrideItem[]) => {
+                    const equityHolder = vm.participantService.equityHolder as admin.participants.IEquityHolder;
+                    equityHolder.terminationOverrides = data;
                     return $q.resolve();
                 });
             }, angular.noop);

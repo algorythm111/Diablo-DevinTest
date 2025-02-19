@@ -422,6 +422,8 @@
     <Compile Include="Awards\EMS_OPTION_GRANT_PARAMETER.cs" />
     <Compile Include="Awards\EMS_OPTION_TERM_ACTION.cs" />
     <Compile Include="Awards\EMS_OPTION_TRANSFER.cs" />
+    <Compile Include="Awards\EMS_RS_TERM_OVR.cs" />
+    <Compile Include="Awards\EMS_OPT_TERM_OVR.cs" />
     <Compile Include="Awards\EMS_OPT_EXP_OVR.cs" />
     <Compile Include="Awards\EMS_PERFORMANCE_AWARD_TYPE.cs" />
     <Compile Include="Awards\EMS_PERFORMANCE_TREATMENT_TYPE.cs" />

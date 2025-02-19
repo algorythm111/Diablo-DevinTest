@@ -397,6 +397,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToPerformanceCycleSegmentDTOProfile());
                 config.AddProfile(new ToAwardProcessingDefaultDTOProfile());
                 config.AddProfile(new ToAwardFairValueOverrideDTOProfile());
+                config.AddProfile(new ToTerminationOverrideDTOProfile());
                 config.AddProfile(new ToAwardOptionsDTOProfile());
                 config.AddProfile(new ToAwardPlanDTOProfile());
                 config.AddProfile(new ToISODisqualifyingDispositionDTOProfile());
@@ -875,6 +876,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromPerformanceRestrictedAwardDTOProfile());
                 config.AddProfile(new FromPerformanceStockOptionDTOProfile());
                 config.AddProfile(new FromPlanProvisionOverrideDTOProfile());
+                config.AddProfile(new FromTerminationOverrideDTOProfile());
                 config.AddProfile(new FromRestrictedAwardDTOProfile());
                 config.AddProfile(new FromStockOptionDTOProfile());
                 config.AddProfile(new FromISODisqualifyingDispositionDTOProfile());
