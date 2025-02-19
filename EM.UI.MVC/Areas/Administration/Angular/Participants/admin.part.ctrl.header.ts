@@ -75,7 +75,6 @@
             // clear errors
             uiAlertsService.clearAlerts();
 
-
             // check validation            
             var isValid = vm.participantService.validationContext.isValid();
 
@@ -106,16 +105,19 @@
                     var fieldTitles = [];
                     var isAllAsOfDatesValid = isValidAsOfDates(vm.participantService.equityHolder, fieldTitles);
                     if (isAllAsOfDatesValid) {
+                        showTerminationAlerts().then(() => {
+                            showEmploymentChangeAlert().then(() => {
+                                vm.participantService.equityHolder.residentialAddress.addressType = 'residential';
+                                vm.participantService.equityHolder.businessAddress.addressType = 'work';
+                                vm.participantService.validationContext.persistTabErrors = false;
+                                vm.shouldExitAfterOperation = shouldExit;
+                                uiAlertsService.addInfo("Saving...");
 
-                        vm.participantService.equityHolder.residentialAddress.addressType = 'residential';
-                        vm.participantService.equityHolder.businessAddress.addressType = 'work';
-                        vm.participantService.validationContext.persistTabErrors = false;
-                        vm.shouldExitAfterOperation = shouldExit;
-                        uiAlertsService.addInfo("Saving...");
-
-                        vm.updateParticipant();
-                        vm.participantService.applyRetirementDatetoAllGrants = false;
-                        vm.participantService.applyTaxRetirementDatetoAllGrants = false;
+                                vm.updateParticipant();
+                                vm.participantService.applyRetirementDatetoAllGrants = false;
+                                vm.participantService.applyTaxRetirementDatetoAllGrants = false;
+                            });
+                        });
                     } else {
 
                         vm.participantService.validationContext.persistTabErrors = true;
@@ -377,91 +379,61 @@
             });
         }
 
-        $scope.showEmploymentChangeAlert = function (shouldExit?: boolean) {
-            uiAlertsService.clearAlerts();
-
-            if (vm.isoCount > 0) {
-                var uibModalInsance = $uibModal.open({
+        const showEmploymentChangeAlert = function () {
+            if (vm.participantService.equityHolder.equityHolderCompanyInfo.relationship === "Non-Employee" && vm.participantService.isEmployee && vm.isoCount > 0) {
+                const uibModalInsance = $uibModal.open({
                     templateUrl: "/em/Areas/Administration/Angular/Participants/admin.part.modal.employmentRelationConfirm.html",
                     controller: "employmentRelationConfirmController",
                     controllerAs: "ctrl",
                     size: "sm"
                 });
-                uibModalInsance.result.then(function (result) {
-                    if (result) vm.persistParticipant(shouldExit);
-                });
+                return uibModalInsance.result;
+            } else {
+                return $q.resolve();
             }
         }
 
-        vm.showTerminationOverride = () => {
+        const showTerminationOverride = () => {
             const equityHolder = vm.participantService.equityHolder as admin.participants.IEquityHolder;
-            if (equityHolder.equityHolderCompanyInfo.terminationTypeId <= 459) {
-                delete equityHolder.terminationOverrides;
-                return $q.resolve();
-            }
-            const confirm = $confirm({
-                title: "Termination Override",
-                text: "Would you like to review and potentially override the standard termination calculations for this participant's grants? This screen will show all grants with outstanding shares and allow you to adjust the number of shares to cancel, accelerate vesting, or modify option expiration dates.",
-                ok: "Termination Overrides",
-                cancel: "Continue Without Overrides",
-            }, { size: "md" });
 
-            return confirm.then(() => {
-                const modal = $uibModal.open({
-                    templateUrl: '/em/Areas/Administration/Angular/Participants/admin.part.modal.termOverride.html',
-                    controller: 'participantTermOverrideController',
-                    controllerAs: 'ctrl',
-                    backdrop: 'static',
-                    keyboard: false,
-                    size: 'ppt-term-override',
-                    resolve: {
-                        equityHolder: () => vm.participantService.equityHolder,
-                    },
-                });
-                return modal.result.then((data: admin.participants.ITerminationOverrideItem[]) => {
-                    equityHolder.terminationOverrides = data;
-                    return $q.resolve();
-                });
-            }, _ => {
-                delete equityHolder.terminationOverrides;
+            const modal = $uibModal.open({
+                templateUrl: '/em/Areas/Administration/Angular/Participants/admin.part.modal.termOverride.html',
+                controller: 'participantTermOverrideController',
+                controllerAs: 'ctrl',
+                backdrop: 'static',
+                keyboard: false,
+                size: 'ppt-term-override',
+                resolve: {
+                    equityHolder: () => vm.participantService.equityHolder,
+                },
+            });
+
+            return modal.result.then((data: admin.participants.ITerminationOverrideItem[]) => {
+                equityHolder.terminationOverrides = data;
+                return $q.resolve();
             });
         };
 
-        vm.saveParticipant = function (shouldExit?: boolean) {
+        const showTerminationAlerts = () => {
             if (vm.participantService.latestStatus !== 'Terminated' && vm.participantService.equityHolder.equityHolderCompanyInfo.status === "Terminated") {
-                vm.showTerminationOverride().then(() => {
-                    const confirmText = "Transferee Grant participant will also be terminated. <br /> Click OK to proceed or Cancel to return.";
-                    const confirmTextSize = "sm";
-                    const confirmTitleText = "Please Note";
-                    const confirm = $confirm(
-                        { text: confirmText, title: confirmTitleText },
-                        { size: confirmTextSize, template: customModalTemplateProvider.template }
-                    );
-                    confirm.then(() => {
-                        var uibModalInsance = $uibModal.open({
-                            templateUrl:
-                                "/em/Areas/Administration/Angular/Participants/admin.part.modal.cancellationNotificaton.html",
-                            controller: "cancellationNotification",
-                            controllerAs: "ctrl",
-                            size: "part-canc"
-                        });
-                        uibModalInsance.result.then(function (result) {
-                            if (result) {
-                                if (vm.participantService.equityHolder.equityHolderCompanyInfo.relationship === "Non-Employee" && vm.participantService.isEmployee && vm.isoCount > 0) {
-                                    $scope.showEmploymentChangeAlert(shouldExit);
-                                } else {
-                                    vm.persistParticipant(shouldExit);
-                                }
-                            }
-                        });
-                    });
+                const uibModalInsance = $uibModal.open({
+                    templateUrl:
+                        "/em/Areas/Administration/Angular/Participants/admin.part.modal.terminationNotice.html",
+                    controller: "terminationNoticeController",
+                    controllerAs: "ctrl",
+                    size: "md",
+                    resolve: {
+                        showTermOverrideCheckbox: () => vm.participantService.equityHolder.equityHolderCompanyInfo.terminationTypeId > 459,
+                    }
+                });
+                return uibModalInsance.result.then((result) => {
+                    if (result) {
+                        return showTerminationOverride();
+                    }
+                    return $q.resolve();
                 });
             } else {
-                if (vm.participantService.equityHolder.equityHolderCompanyInfo.relationship === "Non-Employee" && vm.participantService.isEmployee && vm.isoCount > 0) {
-                    $scope.showEmploymentChangeAlert(shouldExit);
-                } else {
-                    vm.persistParticipant(shouldExit);
-                }
+                return $q.resolve();
             }
         };
 
@@ -487,13 +459,13 @@
         vm.actionList = [
             {
                 displayName: "Save",
-                action: () => vm.saveParticipant(false),
+                action: () => vm.persistParticipant(false),
                 safeForReadOnly: false,
                 disabled: () => !vm.participantService.isInitialized.initialized,
             },
             {
                 displayName: "Save & Exit",
-                action: () => vm.saveParticipant(true),
+                action: () => vm.persistParticipant(true),
                 safeForReadOnly: false,
                 disabled: () => !vm.participantService.isInitialized.initialized,
             },

@@ -801,7 +801,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.ctrl.addressHistory.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.ctrl.beneficiaries.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.ctrl.bulkEdit.ts" />
-    <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.ctrl.cancellationNotification.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.ctrl.terminationNotice.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.ctrl.closingStatementReportCtrl.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.ctrl.compensation.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.ctrl.employment.ts" />
@@ -1383,7 +1383,7 @@
     <Content Include="Areas\Administration\Angular\ESPPNotifications\admin.esppNotifications.modal.editNotification.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.performance.perfcyclesegments.html" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.modal.edit.cancellation.detail.html" />
-    <Content Include="Areas\Administration\Angular\Participants\admin.part.modal.cancellationNotificaton.html" />
+    <Content Include="Areas\Administration\Angular\Participants\admin.part.modal.terminationNotice.html" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.modal.employmentRelationConfirm.html" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.ctrl.header.ts" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.modal.addressHistory.html" />
