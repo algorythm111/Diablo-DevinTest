@@ -39,10 +39,10 @@ namespace EM.Services.Mappings.ToDTO.BulkAccountingUpdate.Override
         [Trace]
         private decimal? DesharesCancelledwithconditions(CancellationExpenseTreatment x)
         {
-             string PSU =  AwardType.PSU.ToString();
-             string PSUB = AwardType.PSUB.ToString();
-             string PSUH = AwardType.PSUH.ToString();
-             string ManualCancellationComment = "Manual Cancellation";
+            string PSU = AwardType.PSU.ToString();
+            string PSUB = AwardType.PSUB.ToString();
+            string PSUH = AwardType.PSUH.ToString();
+            string ManualCancellationComment = "Manual Cancellation";
 
             if (x.RestrictedStockTypeCode?.ToUpper() == PSU)
             {
@@ -82,7 +82,7 @@ namespace EM.Services.Mappings.ToDTO.BulkAccountingUpdate.Override
         {
             var reasonToUse = !string.IsNullOrWhiteSpace(src.TransactionCode) ? src.TransactionCode : src.CancellationReason.ToString();
             return new AwardEnumTranslator().TranslateExpenseTreatment(reasonToUse);
-          
+
         }
 
 
