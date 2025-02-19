@@ -3,9 +3,9 @@
 
     angular.module('settings.accounting').controller('settingsAcctForfeitRatesController', controllerFn);
 
-    controllerFn.$inject = ["$scope", "accountingSvc", "uiAlertsService", "accountingGatewaySvc", "$q", "validationService", "deleteService", "$localStorage", "roleEnum"];
+    controllerFn.$inject = ["$scope", "accountingSvc", "uiAlertsService", "accountingGatewaySvc", "$q", "validationService", "deleteService", "$localStorage"];
 
-    function controllerFn($scope, accountingSvc, uiAlertsService, accountingGatewaySvc, $q, validationService, deleteService, $localStorage, roleEnum) {
+    function controllerFn($scope, accountingSvc, uiAlertsService, accountingGatewaySvc, $q, validationService, deleteService, $localStorage) {
         var vm = this;
         vm.addingNew = false;
         accountingSvc.isInitialized.initialized = false;
