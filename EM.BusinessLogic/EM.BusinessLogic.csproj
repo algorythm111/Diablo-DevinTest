@@ -355,6 +355,7 @@
     <Compile Include="BulkAccountingUpdate\Override\CancellationExpenseTreatment\CancellationExpenseTreatment.cs" />
     <Compile Include="BulkAccountingUpdate\Override\BaseBulkAccountingOverride.cs" />
     <Compile Include="BulkAccountingUpdate\Override\ServicePeriod.cs" />
+    <Compile Include="BulkAccountingUpdate\Override\Validation\BulkExpenseOverrrideUpdateValidator.cs" />
     <Compile Include="BulkAccountingUpdate\Validation\BulkCancellationExpenseTreatmentUpdateValidator.cs" />
     <Compile Include="BulkAccountingUpdate\Validation\BulkGrantInfoUpdateValidator.cs" />
     <Compile Include="BulkAccountingUpdate\Override\Validation\ServicePeriodListValidator.cs" />
@@ -391,6 +392,8 @@
     <Compile Include="DomainServices\XIgnite\Xignite.cs" />
     <Compile Include="DomainServices\XIgnite\XigniteClient.cs" />
     <Compile Include="DomainServices\XIgnite\XigniteConfiguration.cs" />
+    <Compile Include="Enums\AccessRestrictionComponentType.cs" />
+    <Compile Include="Enums\AccessRestrictionType.cs" />
     <Compile Include="Enums\BatchJobStatus.cs" />
     <Compile Include="Enums\EquityHolderAttributeValue.cs" />
     <Compile Include="Enums\EquityHolderFilterLevel.cs" />
@@ -405,6 +408,7 @@
     <Compile Include="Features\EnableRetirementEligibilityRuleFeature.cs" />
     <Compile Include="Features\LogiFeature.cs" />
     <Compile Include="Features\CustomImportFeature.cs" />
+    <Compile Include="FieldLevelRestriction\AccessRestrictionConfiguration.cs" />
     <Compile Include="FieldLevelRestriction\FieldLevelRestrictionFilter.cs" />
     <Compile Include="FieldLevelRestriction\FieldLevelRestrictionFilterFiledValues.cs" />
     <Compile Include="FieldLevelRestriction\FieldLevelRestrictionFilterParticipantAttributes.cs" />

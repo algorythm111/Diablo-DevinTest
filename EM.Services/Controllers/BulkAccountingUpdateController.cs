@@ -331,5 +331,30 @@ namespace EM.Services.Controllers
 
             return CreateResponseFromResult(addExpenseOverrideResult);
         }
+
+        /// <summary>
+        /// Updates an expense override based on company, awards and options.
+        /// </summary>
+        /// <returns></returns>
+        /// <param name="updateExpenseOverridesDTO"></param>
+        /// <response code="200">OK</response>
+        /// <response code="400">Error(s) while adding the expense override. See validation results.</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        /// <response code="500">Unhandled exception occurred.</response>
+        [HttpPut]
+        [Route("ExpenseOverrides")]
+        [ResponseType(typeof(ISaveResult))]
+        [Trace]
+        public async Task<HttpResponseMessage> UpdateExpenseOverridesAsync([FromBody] IList<BulkExpenseOverrideDTO> updateExpenseOverridesDTO)
+        {
+            if (updateExpenseOverridesDTO is null)
+                return CreateResponseFromResult(ResultErrorFactory.GetErrorResult(InvalidUpdateParam));
+
+            var updateExpenseOverrides = Mapper.Map<IList<BulkExpenseOverride>>(updateExpenseOverridesDTO);
+            await new BulkExpenseOverrrideUpdateValidator().ValidateAndThrowAsync(updateExpenseOverrides);
+            var updateExpenseOverrideResult = await _bulkAccountingUpdateService.UpdateExpenseOverridesAsync(updateExpenseOverrides, SessionVars.CompanyID, SessionVars.UserID);
+
+            return CreateResponseFromResult(updateExpenseOverrideResult);
+        }
     }
 }
