@@ -102,10 +102,18 @@
                     cycleEndDate = new Date(cycleEndDate.setMonth(cycleEndDate.getMonth() + time * 12));
                     break;
             }
+
+            if (cycleBeginDate.getDate() !== cycleEndDate.getDate() && unit.toUpperCase() !== 'DAY(S)') {
+                cycleEndDate.setDate(0);
+            }
+
             return cycleEndDate;
         }
 
         private prepareVestingSegments() {
+            if (!this.vestSchedule) {
+                this.vestSchedule = this.grantService.grant.vestingSchedules[this.grantService.grant.vestingSchedules.length - 1];
+            }
             this.vestSchedule.vestingSegments = [];
             this.grantService.grant.performanceCycleSegmentsHybridCopy.forEach((value) => {
                 var segment = {
@@ -252,6 +260,7 @@
         public addCycles() {
             if (!this.additionalSegments)
                 this.additionalSegments = 1;
+            this.grantService.grant.vestingTemplateId = 0;
             for (let i = 0; i < this.additionalSegments; i++) {
                 let newCycle = { cycleNumber: this.grantService.grant.performanceCycleSegmentsHybridCopy.length + 1, cycleTargetShares: 0, percentSharesGranted: 0, percentOfSegmentShares: 0 };
                 if (this.grantService.grant.performanceCycleSegmentsHybridCopy.length === 0) {
@@ -266,6 +275,7 @@
         public deleteCycle(cycleNumber) {
             let index = this.grantService.grant.performanceCycleSegmentsHybridCopy.findIndex(x => x.cycleNumber === cycleNumber);
             this.grantService.grant.performanceCycleSegmentsHybridCopy.splice(index, 1);
+            this.grantService.grant.vestingTemplateId = 0;
             let segment = this.grantService.grant.performanceCycleSegmentsHybridCopy.find(x => x.cycleNumber === cycleNumber + 1);
             if (segment) {
                 segment.cycleBeginDate = this.getPrevVestDate(segment.cycleNumber - 1);
@@ -295,6 +305,7 @@
             this.$timeout(() => {
                 var cycle = this.getPerfCycle(cycleNumber);
                 if (cycle && cycle.vestDate) {
+                    this.grantService.grant.vestingTemplateId = 0;
                     var nextCycle = this.getPerfCycle(cycleNumber + 1);
                     if (nextCycle) {
                         nextCycle.cycleBeginDate = new Date(cycle.vestDate);
@@ -335,12 +346,12 @@
                     return true;
                 }
                 if (cycle.applyToHybridModel) {
-                    var cycleEndDate = this.getPrevVestDate(segment.cycleNumber);
+                    let cycleEndDate = new Date(segment.cycleBeginDate);
+                    cycleEndDate.setDate(cycleEndDate.getDate() - 1);
                     for (var i = 0; i < cycle.performanceCycleSegments.length; i++) {
                         cycleEndDate = this.getCycleEndDate(cycleEndDate, cycle.performanceCycleSegments[i].unit, cycle.performanceCycleSegments[i].time);
                     }
                     if (cycleEndDate && segment.vestDate) {
-                        cycleEndDate.setDate(cycleEndDate.getDate() - 1);
                         return ((cycleEndDate.getTime() - segment.vestDate.getTime()) <= 0) && (Object.keys(cycle.stockOptionPlans).indexOf(this.grantService.grant.planId.toString()) > -1);
                     }
                 }
