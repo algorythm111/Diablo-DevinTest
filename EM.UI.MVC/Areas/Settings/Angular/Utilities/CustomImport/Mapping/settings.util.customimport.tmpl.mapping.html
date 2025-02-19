@@ -60,15 +60,10 @@
                             </td>
                             <td class="col-xs-4">
                                 <div class="additional-information-cell">
-                                    <div class="row form-group" ng-show="tableRow.selectedMappingField && tableRow.selectedMappingField.type === 'Date'">
-                                        <div class="col-xs-4 col-md-3">
-                                            <label for="date-format">Date Format</label>
-                                        </div>
-                                        <div class="col-xs-8 col-md-9">
-                                            <select class="form-control" name="date-format" id="date-format">
-                                                <option value="1">YYYY-MM-DD</option>
-                                            </select>
-                                        </div>
+                                    <div class="col-xs-8 col-md-9 row form-group" ng-show="tableRow.selectedMappingField && tableRow.selectedMappingField.type === 'D'">
+                                        <input type="text" name="additional-field-map-{{$index}}" id="additional-field-map-{{$index}}" ng-model="tableRow.format" ng-change="" placeholder="Select Date Format..."
+                                                uib-typeahead="item for item in ctrl.dateFormats | filter:$viewValue" typeahead-select-on-exact="true"
+                                                class="form-control" typeahead-show-hint="true" typeahead-min-length="0" autocomplete="off">
                                     </div>
                                     <div class="blank form-group checkbox checkbox-default" ng-show="ctrl.shouldShowOverwriteExistingDataCheckbox(tableRow.selectedMappingField)">
                                         <input type="checkbox" ng-model="tableRow.updateWithNull" name="blank-{{$index}}" id="blank-{{$index}}">

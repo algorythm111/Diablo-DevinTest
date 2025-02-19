@@ -23,6 +23,14 @@
             'uiAlertsService'
         ];
 
+        public readonly dateFormats = [
+            'M/d/yyyy',
+            'M/d/yyyy h:mm:ss tt',
+            'yyyyMMdd',
+            'MMM dd yyyy h:mm:ss tt',
+            'MMM dd yyyy h:mm:ss tt'
+        ];
+
         constructor(
             private $stateParams: StateParams,
             private utilitiesMainSvc: utilities.MainUtilitiesService,
@@ -35,7 +43,7 @@
             this.fields = this.$stateParams.fields;
             this.tableRows = this.fields.map(field => ({
                 fieldName: field,
-                updateWithNull: false
+                updateWithNull: false,
             } as TableRow));
             this.fileType = this.$stateParams.fileType;
             this.file = this.$stateParams.file;
@@ -187,6 +195,18 @@
                 errorMessages.push('Mapping fields must be unique');
             }
 
+            //Validate for format on date mapping fields
+
+            const dateMappingFields = this.tableRows.filter(x => x.selectedMappingField && x.selectedMappingField.type === 'D');
+            const missingFormatDateFields = dateMappingFields.filter(x => !x.format);
+            
+            if (missingFormatDateFields)
+                errorMessages.push(`Missing date format for mapping fields: ${missingFormatDateFields.map(x => x.fieldName).join(', ')}`);
+
+            const incorrectFormatDateFields: string[] = [];
+            //dateMappingFields.forEach
+
+
             // Validate Required Fields
             const requiredColumns = this.mappingFields.filter(x => x.requirementType === RequirementType.Key || x.requirementType === RequirementType.NotNull);
 
@@ -223,7 +243,8 @@
                         columnId: x.selectedMappingField.id,
                         columnOrder: index + 1,
                         title: x.fieldName,
-                        updateWithNull: x.updateWithNull
+                        updateWithNull: x.updateWithNull,
+                        format: x.format
                     };
                 }),
                 actionType: this.action

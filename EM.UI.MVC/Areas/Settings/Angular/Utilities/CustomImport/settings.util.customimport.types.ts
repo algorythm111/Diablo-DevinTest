@@ -86,6 +86,7 @@ namespace settings.utilities {
         fieldName: string;
         selectedMappingField?: MappingField;
         updateWithNull: boolean;
+        format?: string;
     }
     
     export interface DemographicMappingField extends MappingField {
