@@ -22,7 +22,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool IsNameReserved(string dnsSubDomain);
         SiteSessionConfig GetSiteSessionConfiguration(Uri request, string suid = "");
         string IsNewLoginEnabled();
-        Task<List<string>> GetAccessibleMenus(int roleId, int companyId, List<FeatureCode> features, bool enableAuditUI, bool isCapTableAnalyticsEnabled, CancellationToken token = default);
+        Task<List<string>> GetAccessibleMenus(int roleId, int companyId, int userId, List<FeatureCode> features, bool enableAuditUI, bool isCapTableAnalyticsEnabled, CancellationToken token = default);
         List<DashboardMessage> GetDashboardMessages(int roleId);
         ISaveResult SaveDashboardMessage(DashboardMessage messageItem);
         ISaveResult DeleteDashboardMessage(int messageId);

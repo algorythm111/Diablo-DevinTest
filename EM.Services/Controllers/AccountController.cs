@@ -1028,7 +1028,7 @@ namespace EM.Services.Controllers
                     features.Contains(FeatureCode.DocumentManagement);
 
             // Menus
-            var accessibleMenus = await _siteRepo.GetAccessibleMenus(SessionVars.RoleID, SessionVars.CompanyID, features, dto.EnableAuditUI, dto.CapTableAnalyticsEnabled, token);
+            var accessibleMenus = await _siteRepo.GetAccessibleMenus(SessionVars.RoleID, SessionVars.CompanyID, SessionVars.UserID, features, dto.EnableAuditUI, dto.CapTableAnalyticsEnabled, token);
             dto.AccessibleMenus = _featureService.FilterAccessibleMenus(SessionVars.CompanyID, accessibleMenus, features);
             dto.EnabledFeatures = _featureService.GetUserProfileFeatures(SessionVars.CompanyID, features);
 
