@@ -949,6 +949,35 @@ namespace EM.Entities.Repositories
             option.POSTADOPTEXPALLOC = amortizationMethodCode ?? option.POSTADOPTEXPALLOC;
         }
 
+        /// <inheritdoc cref="IBulkAccountingUpdateRepository.UpdateCancellationExpenseTreatmentAsync"/>
+        [Trace]
+        public async Task<ISaveResult> UpdateCancellationExpenseTreatmentAsync( BulkCancellationExpenseTreatmentToUpdate bulkCancellationExpenseTreatmentToUpdate, List<long> cancellationIds)
+        {
+            if (bulkCancellationExpenseTreatmentToUpdate == null)
+            {
+                return ResultErrorFactory.GetErrorResult();
+            }
+
+            string expenseTreatment = BulkAccountingEnumTranslator.TranslateExpenseTreatment(bulkCancellationExpenseTreatmentToUpdate.ExpenseTreatment);
+            if(expenseTreatment == null)
+            {
+                return ResultErrorFactory.GetErrorResult();
+            }
+
+            var option_cancellations = context.EMS_OPTION_CANCELLATIONS.Where(c => cancellationIds.Contains((long)c.TRANSACTIONID)).ToList(); 
+            if (option_cancellations.Any()) {
+                option_cancellations.ForEach(c => c.TRANSACTIONCODE = expenseTreatment); 
+            }
+
+            var award_cancellations = context.EMS_RS_AWARD_CANCELLATIONS.Where(c => cancellationIds.Contains((long)c.RSCANCELLATIONID)).ToList();
+            if (award_cancellations.Any())
+            {
+                award_cancellations.ForEach(c => c.CANCELLATIONREASON = expenseTreatment);
+            }
+            int recordsChanged = await context.SaveChangesAsync();
+            return new SaveResult(recordsChanged);
+        }
+
         [Trace]
         private QueryFutureEnumerable<BS__LOOKUP_VALUE> RetrieveLookupAsFuture(LookupCategory category, int? companyId = null, List<string> values = null)
         {

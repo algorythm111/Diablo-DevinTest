@@ -31,9 +31,8 @@
 
     /** Interface for Cancellation Expense Override */
     export interface ICancellationExpenseTreatment {
-        expenseTreatment?: settings.plans.CancellationExpenseTreatment;
-        awardIds: number[];
-        optionIds: number[];
+        expenseTreatment: settings.plans.CancellationExpenseTreatment;
+        cancellationIds: number[];
     }
 
     /** Interface for Participant Attribute Information */
