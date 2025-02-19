@@ -399,6 +399,7 @@
     <Compile Include="Enums\QueueNames.cs" />
     <Compile Include="EquityHolderAttribute\EquityHolderAttributeEquityHolderMappingResult.cs" />
     <Compile Include="EquityHolderAttribute\EquityHolderAttributeNameResult.cs" />
+    <Compile Include="Equityholders\Validation\TerminationOverrideValidator.cs" />
     <Compile Include="ESPP\Validation\ESPPElectionSettingsValidator.cs" />
     <Compile Include="Features\EnhancedTerminationFeature.cs" />
     <Compile Include="Features\EnhancedAccountingFeature.cs" />
