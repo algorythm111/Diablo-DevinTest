@@ -396,6 +396,7 @@
         vm.showTerminationOverride = () => {
             const equityHolder = vm.participantService.equityHolder as admin.participants.IEquityHolder;
             if (equityHolder.equityHolderCompanyInfo.terminationTypeId <= 459) {
+                delete equityHolder.terminationOverrides;
                 return $q.resolve();
             }
             const confirm = $confirm({
@@ -418,11 +419,12 @@
                     },
                 });
                 return modal.result.then((data: admin.participants.ITerminationOverrideItem[]) => {
-                    const equityHolder = vm.participantService.equityHolder as admin.participants.IEquityHolder;
                     equityHolder.terminationOverrides = data;
                     return $q.resolve();
                 });
-            }, angular.noop);
+            }, _ => {
+                delete equityHolder.terminationOverrides;
+            });
         };
 
         vm.saveParticipant = function (shouldExit?: boolean) {

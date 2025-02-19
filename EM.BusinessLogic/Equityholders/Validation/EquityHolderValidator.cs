@@ -42,6 +42,10 @@ namespace EM.BusinessLogic.Equityholders.Validation
                 .WithMessage("Participant ID must be unique per participant.");
             RuleFor(x => x).Must(x => IsUniqueTaxId(repo, x.TaxID, x.CompanyId, x.Id)).WithMessage("Tax ID's must be unique per participant");
 
+            RuleFor(x => x.TerminationOverrides)
+                .Empty()
+                .When(x => x.EquityHolderCompanyInfo.Status != EquityHolderStatus.Terminated || x.EquityHolderCompanyInfo.TerminationTypeId <= 459);
+
             RuleFor(x => x.EquityHolderCompanyInfo).SetValidator(new EquityHolderCompanyInfoValidator(neverBeenTerminated));
             RuleFor(x => x.EquityHolderInfo).SetValidator(new EquityHolderInfoValidator());
             RuleFor(x => x.ResidentialAddress).SetValidator(new AddressValidator());
@@ -54,7 +58,7 @@ namespace EM.BusinessLogic.Equityholders.Validation
                                                .WithMessage("Invalid Compensation Currencies");
 
             RuleForEach(x => x.Beneficiaries).SetValidator(new EquityHolderBeneficiaryValidator(repo));
-
+            RuleForEach(x => x.TerminationOverrides).SetValidator(new TerminationOverrideValidator());
             RuleForEach(x => x.EquityHolderAttributes).SetValidator(new EquityHolderAttributeMappingValidator());
         }
 

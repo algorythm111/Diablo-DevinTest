@@ -120,6 +120,7 @@ body .report-table table.table-condensed > thead > tr > th {
 
                         label::after {
                             top: 0; // fix checkbox mark position
+                            padding-top: 2px;
                         }
                     }
 
